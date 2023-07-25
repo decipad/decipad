@@ -58,11 +58,11 @@ const codeLineStyles = (
   css({
     ...(variant === 'standalone'
       ? {
-          borderTop: `1px solid ${cssVar('borderColor')}`,
-          borderLeft: `1px solid ${cssVar('borderColor')}`,
-          borderRight: `1px solid ${cssVar('borderColor')}`,
+          borderTop: `1px solid ${cssVar('borderSubdued')}`,
+          borderLeft: `1px solid ${cssVar('borderSubdued')}`,
+          borderRight: `1px solid ${cssVar('borderSubdued')}`,
 
-          backgroundColor: cssVar('backgroundColor'),
+          backgroundColor: cssVar('backgroundMain'),
           padding: '6px 12px',
         }
       : {
@@ -82,7 +82,7 @@ const codeLineStyles = (
       : {}),
     ...(!hasNext && variant === 'standalone'
       ? {
-          borderBottom: `1px solid ${cssVar('borderColor')}`,
+          borderBottom: `1px solid ${cssVar('borderSubdued')}`,
         }
       : {}),
     position: 'relative',

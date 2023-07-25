@@ -227,7 +227,7 @@ const mainStyles = (hasLogs: boolean) =>
     borderRadius: '0 0 12px 12px',
     borderBottom: hasLogs
       ? 'unset'
-      : `1px solid ${cssVar('borderHighlightColor')}`,
+      : `1px solid ${cssVar('borderDefault')}`,
     '.cm-focused': {
       outline: 0,
     },
@@ -246,7 +246,7 @@ const outputWrapperStyles = css(codeLog, {
   height: logDetailHeight + 1, // as per design
   backgroundColor: cssVar('backgroundDefault'),
   borderRadius: '0 0 12px 12px',
-  borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
+  borderBottom: `1px solid ${cssVar('borderDefault')}`,
   padding: '10px',
 });
 
@@ -284,7 +284,7 @@ const runExecutionStyles = css({
 
 const outputErrorLabel = css({
   color: 'transparent',
-  textShadow: `0 0 0 ${cssVar('errorColor')}`,
+  textShadow: `0 0 0 ${cssVar('stateDangerBackground')}`,
 });
 
 const copyPasteWrapperStyle = css({
@@ -294,11 +294,11 @@ const copyPasteWrapperStyle = css({
   position: 'absolute',
   top: 150,
   right: 50,
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   zIndex: 13,
   cursor: 'pointer',
   ':hover': {
-    backgroundColor: cssVar('tintedBackgroundColor'),
+    backgroundColor: cssVar('backgroundSubdued'),
     outline: `solid 1px ${cssVar('backgroundHeavy')}`,
   },
 });

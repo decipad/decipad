@@ -13,7 +13,7 @@ export const BooleanCheckboxUnselected = (): ReturnType<React.FC> => (
     />
     <path
       d="M4.5 7.75L7 10.25L11.5 5.75"
-      stroke={cssVar('iconBackgroundColor')}
+      stroke={cssVar('backgroundHeavy')}
       strokeWidth="1.5"
       strokeLinejoin="round"
     />

@@ -69,7 +69,7 @@ export const tdBaseStyles = css(p14Medium, {
 
   caretColor: cssVar('tableFocusColor'),
 
-  background: cssVar('backgroundColor'),
+  background: cssVar('backgroundMain'),
 
   minHeight: tdMinHeight,
   minWidth: tdMinWidth + 50,

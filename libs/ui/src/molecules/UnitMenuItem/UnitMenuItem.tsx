@@ -9,8 +9,8 @@ import { cssVar, p12Medium, p13Medium, setCssVar } from '../../primitives';
 import { menu } from '../../styles';
 
 const menuItemStyles = css({
-  background: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('borderColor')}`,
+  background: cssVar('backgroundMain'),
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
   ':hover, :focus-within': {
     borderColor: `${cssVar('strongerHighlightColor')}`,

@@ -5,7 +5,7 @@ export const Code = () => (
     <title>Code</title>
     <path
       d="M11.9375 2.5625H4.0625C3.23407 2.5625 2.5625 3.23407 2.5625 4.0625V11.9375C2.5625 12.7659 3.23407 13.4375 4.0625 13.4375H11.9375C12.7659 13.4375 13.4375 12.7659 13.4375 11.9375V4.0625C13.4375 3.23407 12.7659 2.5625 11.9375 2.5625Z"
-      fill={cssVar('iconBackgroundColor')}
+      fill={cssVar('backgroundHeavy')}
       stroke={cssVar('textSubdued')}
       strokeLinecap="round"
       strokeLinejoin="round"

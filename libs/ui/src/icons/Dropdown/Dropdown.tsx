@@ -12,13 +12,13 @@ export const Dropdown: FC = () => (
       width="20.7"
       height="6.7"
       rx="2.35"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"
     />
     <path
       d="M22.65 11.65H28C29.2979 11.65 30.35 12.7021 30.35 14V16C30.35 17.2979 29.2979 18.35 28 18.35H22.65V11.65Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"
     />

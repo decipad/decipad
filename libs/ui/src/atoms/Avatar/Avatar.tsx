@@ -54,7 +54,7 @@ const initialBackgroundStyles = ({
   return css({
     transition: `fill ${shortAnimationDuration} ease-in-out`,
     fill: variant
-      ? cssVar('backgroundColor')
+      ? cssVar('backgroundMain')
       : greyedOut
       ? grey200.rgb
       : color.rgb,
@@ -122,7 +122,7 @@ export const Avatar = ({
           css={[
             { width: '100%', borderRadius: roundedSquare ? '8px' : '50%' },
             variant && {
-              border: `1px solid ${cssVar('borderColor')}`,
+              border: `1px solid ${cssVar('borderSubdued')}`,
             },
             cursorColor && {
               borderRadius: '50%',

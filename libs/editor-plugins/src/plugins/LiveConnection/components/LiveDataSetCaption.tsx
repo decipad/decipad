@@ -7,7 +7,7 @@ type LiveDataSetCaptionProps = PropsWithChildren<{
 }>;
 
 const wrapperStyles = css({
-  backgroundColor: cssVar('tintedBackgroundColor'),
+  backgroundColor: cssVar('backgroundSubdued'),
   marginTop: '2px',
   height: '21px',
   border: `1px solid ${cssVar('liveDataBackgroundColor')}`,

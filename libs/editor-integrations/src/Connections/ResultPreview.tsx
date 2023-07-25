@@ -170,8 +170,8 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
 
 const buttonLook = {
   borderRadius: '6px',
-  border: `1px solid ${cssVar('borderColor')}`,
-  backgroundColor: cssVar('tintedBackgroundColor'),
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  backgroundColor: cssVar('backgroundSubdued'),
   cursor: 'pointer',
   ':hover, :focus': {
     backgroundColor: cssVar('backgroundHeavy'),

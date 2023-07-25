@@ -21,7 +21,7 @@ const mainStyles = (readOnly: boolean, selected: boolean) =>
     transition: 'all 0.2s ease-in-out',
     ...(selected && { backgroundColor: cssVar('backgroundDefault') }),
     ...(!readOnly && {
-      border: `1px solid ${cssVar('borderColor')}`,
+      border: `1px solid ${cssVar('borderSubdued')}`,
       ':hover': {
         backgroundColor: cssVar('backgroundDefault'),
       },

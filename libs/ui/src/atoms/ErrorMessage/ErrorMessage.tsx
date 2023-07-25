@@ -6,13 +6,13 @@ import { CodeError } from '../CodeError/CodeError';
 
 const errorStyles = css(
   p16Medium,
-  setCssVar('currentTextColor', cssVar('errorColor')),
+  setCssVar('currentTextColor', cssVar('stateDangerBackground')),
   { display: 'flex', alignItems: 'center', gap: 4 }
 );
 
 const iconWrapperStyles = css({
   ...setCssVar('iconBackgroundColor', cssVar('errorColorLight')),
-  ...setCssVar('currentTextColor', cssVar('errorColor')),
+  ...setCssVar('currentTextColor', cssVar('stateDangerBackground')),
 
   display: 'inline-flex',
   //

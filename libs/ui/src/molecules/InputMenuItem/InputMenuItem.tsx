@@ -8,7 +8,7 @@ import { menu } from '../../styles';
 
 const menuItemStyles = css({
   ...setCssVar('currentTextColor', cssVar('textSubdued')),
-  background: cssVar('backgroundColor'),
+  background: cssVar('backgroundMain'),
 
   alignItems: 'center',
   display: 'flex',
@@ -32,7 +32,7 @@ const inputStyles = css(p13Medium, {
     ...setCssVar('currentTextColor', cssVar('textDefault')),
   },
 
-  border: `1px solid ${cssVar('borderColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
   '*:hover > &, :focus': {
     borderColor: `${cssVar('strongerHighlightColor')}`,

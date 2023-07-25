@@ -340,7 +340,7 @@ const intWrapperStyles = css({
   border: `1px solid ${cssVar('backgroundDefault')}`,
   borderRadius: '24px',
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   [mobileQuery]: { width: smallestMobile.landscape.width },
 });
 

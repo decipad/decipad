@@ -123,7 +123,7 @@ const dashboardSidebarStyles = () =>
     display: 'grid',
     gridTemplateRows: '[switcher] auto [navigation] 1fr',
     rowGap: '20px',
-    backgroundColor: cssVar('backgroundColor'),
+    backgroundColor: cssVar('backgroundMain'),
     [smallScreenQuery]: {
       padding: `${dashboard.topPadding} 24px 0px`,
 

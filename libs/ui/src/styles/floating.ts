@@ -13,7 +13,7 @@ export const plateButtonCss = css`
   border-width: 0;
   cursor: pointer;
 
-  background-color: ${cssVar('backgroundColor')};
+  background-color: ${cssVar('backgroundMain')};
 
   :hover {
     background-color: ${cssVar('backgroundDefault')};
@@ -41,7 +41,7 @@ export const plateButtonCss = css`
 `;
 
 export const floatingRootCss = css`
-  background-color: ${cssVar('backgroundColor')};
+  background-color: ${cssVar('backgroundMain')};
   width: auto;
   z-index: 10;
 

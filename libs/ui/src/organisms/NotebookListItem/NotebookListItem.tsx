@@ -465,7 +465,7 @@ const creationDateStyles = css(p12Medium, {
   paddingTop: '8px',
   lineHeight: '20px',
   backgroundColor: cssVar('backgroundDefault'),
-  border: `1px solid ${cssVar('borderColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   color: cssVar('textSubdued'),
   margin: '-7px',
   borderRadius: '0 0 8px 8px',

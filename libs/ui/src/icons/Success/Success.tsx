@@ -6,7 +6,7 @@ export const Success = (): ReturnType<FC> => (
     <title>Success</title>
     <path
       d="M2 8C2 4.6863 4.6863 2 8 2C11.3137 2 14 4.6863 14 8C14 11.3137 11.3137 14 8 14C4.6863 14 2 11.3137 2 8Z"
-      fill={cssVar('iconBackgroundColor')}
+      fill={cssVar('backgroundHeavy')}
       stroke={cssVar('textDefault')}
       strokeWidth="1.2"
       strokeLinecap="round"

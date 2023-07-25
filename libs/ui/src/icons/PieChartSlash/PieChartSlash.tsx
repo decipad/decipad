@@ -13,7 +13,7 @@ export const PieChartSlash = (): ReturnType<FC> => (
     />
     <path
       d="M28 20C28 18.9494 27.7931 17.9091 27.391 16.9385C26.989 15.9679 26.3997 15.086 25.6569 14.3431C24.914 13.6003 24.0321 13.011 23.0615 12.609C22.0909 12.2069 21.0506 12 20 12V20H28Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.5"
       strokeLinecap="round"

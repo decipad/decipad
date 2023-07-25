@@ -31,7 +31,7 @@ const popUpStyles = css({
     width: '250px',
   },
 
-  background: cssVar('backgroundColor'),
+  background: cssVar('backgroundMain'),
   border: '1px solid',
   borderColor: cssVar('backgroundHeavy'),
   borderRadius: '8px',

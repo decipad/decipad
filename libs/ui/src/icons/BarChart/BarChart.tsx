@@ -14,7 +14,7 @@ export const BarChart = (): ReturnType<FC> => (
     />
     <path
       d="M8.39961 2H7.79961C7.13685 2 6.59961 2.38932 6.59961 2.86957V11.1304C6.59961 11.6107 7.13685 12 7.79961 12H8.39961C9.06237 12 9.59961 11.6107 9.59961 11.1304V2.86957C9.59961 2.38932 9.06237 2 8.39961 2Z"
-      fill={cssVar('iconBackgroundColor')}
+      fill={cssVar('backgroundHeavy')}
       stroke={cssVar('textHeavy')}
       strokeWidth="1.2"
       strokeLinecap="round"

@@ -31,7 +31,7 @@ export const Slider = (): ReturnType<FC> => {
             width="10"
             height="10"
             rx="5"
-            fill={cssVar('backgroundColor')}
+            fill={cssVar('backgroundMain')}
           />
           <rect
             x="14.35"
@@ -102,7 +102,7 @@ export const Slider = (): ReturnType<FC> => {
           <rect
             width="24"
             height="24"
-            fill={cssVar('backgroundColor')}
+            fill={cssVar('backgroundMain')}
             transform="translate(8 8)"
           />
         </clipPath>

@@ -206,14 +206,14 @@ export const BlockDragHandle = ({
         <span
           css={css([
             p12Regular,
-            setCssVar('currentTextColor', cssVar('backgroundColor')),
+            setCssVar('currentTextColor', cssVar('backgroundMain')),
             { whiteSpace: 'nowrap', textAlign: 'center' },
           ])}
         >
           <strong
             css={css([
               p12Medium,
-              setCssVar('currentTextColor', cssVar('backgroundColor')),
+              setCssVar('currentTextColor', cssVar('backgroundMain')),
             ])}
           >
             Drag
@@ -223,7 +223,7 @@ export const BlockDragHandle = ({
           <strong
             css={css([
               p12Medium,
-              setCssVar('currentTextColor', cssVar('backgroundColor')),
+              setCssVar('currentTextColor', cssVar('backgroundMain')),
             ])}
           >
             Click

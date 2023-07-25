@@ -104,7 +104,7 @@ export const TableCellControls = forwardRef<
             <span
               css={css(
                 p12Regular,
-                setCssVar('currentTextColor', cssVar('backgroundColor')),
+                setCssVar('currentTextColor', cssVar('backgroundMain')),
                 {
                   whiteSpace: 'nowrap',
                   textAlign: 'center',
@@ -114,7 +114,7 @@ export const TableCellControls = forwardRef<
               <strong
                 css={css([
                   p12Medium,
-                  setCssVar('currentTextColor', cssVar('backgroundColor')),
+                  setCssVar('currentTextColor', cssVar('backgroundMain')),
                 ])}
               >
                 Drag
@@ -124,7 +124,7 @@ export const TableCellControls = forwardRef<
               <strong
                 css={css([
                   p12Medium,
-                  setCssVar('currentTextColor', cssVar('backgroundColor')),
+                  setCssVar('currentTextColor', cssVar('backgroundMain')),
                 ])}
               >
                 Click

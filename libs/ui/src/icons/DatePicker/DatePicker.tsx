@@ -9,13 +9,13 @@ export const DatePicker = (): ReturnType<FC> => {
       <rect width={40} height={40} rx={8} fill={cssVar('slashColorLight')} />
       <path
         d="M14.15 10.5C14.15 10.0306 14.5306 9.65 15 9.65C15.4694 9.65 15.85 10.0306 15.85 10.5V12.35H14.15V10.5Z"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
         stroke={cssVar('slashColorHeavy')}
         strokeWidth="1.3"
       />
       <path
         d="M24.15 10.5C24.15 10.0306 24.5306 9.65 25 9.65C25.4694 9.65 25.85 10.0306 25.85 10.5V12.35H24.15V10.5Z"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
         stroke={cssVar('slashColorHeavy')}
         strokeWidth="1.3"
       />
@@ -25,7 +25,7 @@ export const DatePicker = (): ReturnType<FC> => {
         width="17.7"
         height="17.7"
         rx="3.35"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
         stroke={cssVar('slashColorHeavy')}
         strokeWidth="1.3"
       />

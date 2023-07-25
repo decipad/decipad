@@ -31,7 +31,7 @@ export const BarChartSlash = (): ReturnType<FC> => (
     />
     <path
       d="M26.6 15.875H25.775C24.8637 15.875 24.125 16.4496 24.125 17.1583V24.2167C24.125 24.9255 24.8637 25.5 25.775 25.5H26.6C27.5113 25.5 28.25 24.9255 28.25 24.2167V17.1583C28.25 16.4496 27.5113 15.875 26.6 15.875Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"
       strokeLinecap="round"

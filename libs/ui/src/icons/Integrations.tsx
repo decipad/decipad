@@ -29,7 +29,7 @@ export const Integrations = (): ReturnType<FC> => (
     />
     <path
       d="M12.75 23.75V25.25C12.75 26.3546 13.6454 27.25 14.75 27.25H16.25C17.3546 27.25 18.25 26.3546 18.25 25.25V23.75C18.25 22.6454 17.3546 21.75 16.25 21.75H14.75C13.6454 21.75 12.75 22.6454 12.75 23.75Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.2"
       strokeLinecap="round"

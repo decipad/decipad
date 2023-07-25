@@ -62,7 +62,7 @@ const activeThemePickerStyles = css({
 });
 
 const toggleThemeSwitchStyles = css({
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   width: '28px',
   height: '28px',
   borderRadius: '6px',

@@ -13,7 +13,7 @@ import { codeBlock } from '../../styles';
 const { lineHeight } = codeBlock;
 
 export const highlightedLineStyles = {
-  borderColor: cssVar('borderHighlightColor'),
+  borderColor: cssVar('borderDefault'),
 };
 
 export const codeLineStyles = css({

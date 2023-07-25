@@ -8,9 +8,9 @@ import { inputLabel } from '../../primitives/text';
 const inputStyles = css({
   padding: '12px',
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
 
-  border: `1px solid ${cssVar('borderColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
 
   ...p14Regular,

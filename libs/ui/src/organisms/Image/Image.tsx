@@ -43,7 +43,7 @@ const imagePlaceholderStyles = css({
   background: `
   radial-gradient(
     ellipse at center,
-    ${cssVar('tintedBackgroundColor')} 0%,
+    ${cssVar('backgroundSubdued')} 0%,
     transparent 100%
   ),
   linear-gradient(

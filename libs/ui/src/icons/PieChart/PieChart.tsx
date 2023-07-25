@@ -13,7 +13,7 @@ export const PieChart = (): ReturnType<FC> => (
     />
     <path
       d="M13.9999 8.0014C13.9999 7.21329 13.8447 6.43289 13.5432 5.70476C13.2416 4.97664 12.7997 4.31505 12.2426 3.75777C11.6854 3.20049 11.024 2.75843 10.2961 2.45683C9.56811 2.15523 8.78792 2 8 2V8.0014H13.9999Z"
-      fill={cssVar('iconBackgroundColor')}
+      fill={cssVar('backgroundHeavy')}
       stroke={cssVar('textHeavy')}
       strokeWidth="1.2"
       strokeLinecap="round"

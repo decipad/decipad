@@ -15,7 +15,7 @@ export const Placeholder = (): ReturnType<FC> => {
           width="12"
           height="12"
           rx="6"
-          fill={cssVar('iconBackgroundColor')}
+          fill={cssVar('backgroundHeavy')}
         />
         <path
           d="M2 2L14 14"
@@ -47,7 +47,7 @@ export const Placeholder = (): ReturnType<FC> => {
             width="12"
             height="12"
             rx="6"
-            fill={cssVar('backgroundColor')}
+            fill={cssVar('backgroundMain')}
           />
         </clipPath>
       </defs>

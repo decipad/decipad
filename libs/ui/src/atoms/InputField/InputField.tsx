@@ -26,7 +26,7 @@ const containerStyles = css({
 const inputStyles = css({
   padding: '12px',
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   gridArea: 'input',
 
   ...p14Regular,
@@ -39,7 +39,7 @@ const inputStyles = css({
 const inputStylesSmall = css(inputStyles, {
   height: '32px',
   padding: '10px 12px',
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
 
   ...p13Medium,
 });
@@ -47,11 +47,11 @@ const inputStylesSmall = css(inputStyles, {
 const labelStyles = css([{ gridArea: 'label' }, inputLabel]);
 const errorStyles = css([
   inputLabel,
-  { gridArea: 'error', color: cssVar('errorColor') },
+  { gridArea: 'error', color: cssVar('stateDangerBackground') },
 ]);
 
 const disabledStyles = css({
-  backgroundColor: cssVar('tintedBackgroundColor'),
+  backgroundColor: cssVar('backgroundSubdued'),
   cursor: 'not-allowed',
 });
 
@@ -130,7 +130,7 @@ export const InputField = ({
         size === 'full' && fullWidth,
         type !== 'search'
           ? {
-              border: `1px solid ${cssVar('borderColor')}`,
+              border: `1px solid ${cssVar('borderSubdued')}`,
               borderRadius: '6px',
             }
           : { width: '100%', padding: 0 },

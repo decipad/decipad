@@ -27,7 +27,7 @@ export const DropZoneDetector: FC<DropZoneProps> = ({
     >
       {isOver && (
         <div css={warningForDNDStyles}>
-          <h1 css={css(p16Medium, { color: cssVar('backgroundColor') })}>
+          <h1 css={css(p16Medium, { color: cssVar('backgroundMain') })}>
             Upload images or data
           </h1>
           <span css={css(p14Medium, { color: cssVar('weakerSlashIconColor') })}>

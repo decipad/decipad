@@ -21,7 +21,7 @@ export const Actions = (): ReturnType<React.FC> => (
       y1="2.28078"
       x2="11.6808"
       y2="2.28078"
-      stroke={cssVar('backgroundColor')}
+      stroke={cssVar('backgroundMain')}
       strokeWidth="1.04"
       strokeLinecap="round"
     />
@@ -30,7 +30,7 @@ export const Actions = (): ReturnType<React.FC> => (
       y1="4.67922"
       x2="11.6808"
       y2="4.67922"
-      stroke={cssVar('backgroundColor')}
+      stroke={cssVar('backgroundMain')}
       strokeWidth="1.04"
       strokeLinecap="round"
     />

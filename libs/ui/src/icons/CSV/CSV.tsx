@@ -16,7 +16,7 @@ export const CSV = (): ReturnType<FC> => (
       />
       <path
         d="M23.2173 22.2655L23.788 29.3313C23.8192 29.7172 24.3258 29.8381 24.5279 29.5079L25.9549 27.176C26.0252 27.0611 26.1486 26.9893 26.2833 26.985L29.6763 26.8763C30.0604 26.8639 30.2078 26.3698 29.8932 26.149L23.8458 21.9059C23.5685 21.7113 23.1901 21.9279 23.2173 22.2655Z"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
         stroke={cssVar('slashColorNormal')}
         strokeWidth="1.3"
       />
@@ -26,7 +26,7 @@ export const CSV = (): ReturnType<FC> => (
         <rect
           width="24"
           height="24"
-          fill={cssVar('backgroundColor')}
+          fill={cssVar('backgroundMain')}
           transform="translate(8 8)"
         />
       </clipPath>

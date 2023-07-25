@@ -10,7 +10,7 @@ export const Generic = (): ReturnType<FC> => (
       width="12"
       height="12"
       rx="6"
-      fill={cssVar('iconBackgroundColor')}
+      fill={cssVar('backgroundHeavy')}
     />
     <path
       d="M14 2L2 14"

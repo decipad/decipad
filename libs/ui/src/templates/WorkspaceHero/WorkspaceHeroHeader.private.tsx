@@ -64,7 +64,7 @@ const SearchBarRestyle = styled.div({
     display: 'flex',
   },
   input: {
-    backgroundColor: cssVar('tintedBackgroundColor'),
+    backgroundColor: cssVar('backgroundSubdued'),
   },
   'span:has(> svg)': {
     display: 'none',

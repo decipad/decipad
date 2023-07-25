@@ -52,7 +52,7 @@ const layoutHeaderContainerStyles = css({
 const layoutNotebookFixedHeightContainerStyles = css(
   {
     borderRadius: 16,
-    backgroundColor: cssVar('backgroundColor'),
+    backgroundColor: cssVar('backgroundMain'),
   },
   !isE2E && { height: 'calc(100vh - 75px)' }
 );
@@ -72,7 +72,7 @@ const layoutArticleWrapperStyles = css({
   margin: '0 24px',
   width: '100%',
   [smallScreenQuery]: {
-    backgroundColor: cssVar('backgroundColor'),
+    backgroundColor: cssVar('backgroundMain'),
     margin: 0,
     padding: '0 24px',
     borderRadius: 16,

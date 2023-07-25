@@ -16,8 +16,8 @@ const styles = css(
     gridTemplateColumns: 'fit-content(75vw)',
     padding: '12px',
 
-    backgroundColor: cssVar('backgroundColor'),
-    border: `1px solid ${cssVar('borderColor')}`,
+    backgroundColor: cssVar('backgroundMain'),
+    border: `1px solid ${cssVar('borderSubdued')}`,
     borderRadius: '8px',
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
 

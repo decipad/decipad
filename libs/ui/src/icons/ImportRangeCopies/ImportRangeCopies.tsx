@@ -12,7 +12,7 @@ export const ImportRangeCopies = (): ReturnType<FC> => (
         width="13.7"
         height="13.7"
         rx="3.35"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
         stroke={cssVar('slashColorNormal')}
         strokeWidth="1.3"
       />
@@ -28,7 +28,7 @@ export const ImportRangeCopies = (): ReturnType<FC> => (
         width="13.7"
         height="13.7"
         rx="3.35"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
         stroke={cssVar('slashColorNormal')}
         strokeWidth="1.3"
       />
@@ -44,7 +44,7 @@ export const ImportRangeCopies = (): ReturnType<FC> => (
         width="13.7"
         height="13.7"
         rx="3.35"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
         stroke={cssVar('slashColorNormal')}
         strokeWidth="1.3"
       />
@@ -84,7 +84,7 @@ export const ImportRangeCopies = (): ReturnType<FC> => (
     </g>
     <defs>
       <clipPath id="clip0_7225_25548">
-        <rect width="40" height="40" rx="6" fill={cssVar('backgroundColor')} />
+        <rect width="40" height="40" rx="6" fill={cssVar('backgroundMain')} />
       </clipPath>
     </defs>
   </svg>

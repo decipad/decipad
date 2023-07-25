@@ -6,7 +6,7 @@ export const Blockquote = (): ReturnType<React.FC> => (
     <rect width="40" height="40" rx="8" fill={cssVar('slashColorLight')} />
     <path
       d="M19.25 19.25C19.25 20.3546 18.3546 21.25 17.25 21.25H14.75C13.6454 21.25 12.75 20.3546 12.75 19.25V17.0635C12.75 16.2262 13.0999 15.427 13.7152 14.8591L16 12.75V15.75H17.25C18.3546 15.75 19.25 16.6454 19.25 17.75V19.25Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       fillOpacity={normalOpacity}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"

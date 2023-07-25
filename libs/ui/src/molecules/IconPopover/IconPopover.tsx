@@ -20,7 +20,7 @@ import {
 
 const contentWrapper = css({
   marginTop: '6px',
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   padding: '12px',
   borderRadius: '8px',
   maxWidth: '272px',

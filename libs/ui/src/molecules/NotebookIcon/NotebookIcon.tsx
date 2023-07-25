@@ -46,7 +46,7 @@ const notebookIconStyles = css({
   },
 
   borderRadius: '4px',
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   ...setCssVar('currentTextColor', cssVar('iconColorDark')),
 
   boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,

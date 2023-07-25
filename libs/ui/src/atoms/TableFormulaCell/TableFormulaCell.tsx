@@ -13,7 +13,7 @@ const lineNumberWidth = '22px';
 const functionTdBaseStyles = css(p14Medium, {
   alignItems: 'center',
   justifyContent: 'center',
-  backgroundColor: cssVar('tintedBackgroundColor'),
+  backgroundColor: cssVar('backgroundSubdued'),
   height: table.tdMinHeight,
   verticalAlign: 'middle',
   cursor: 'default',

@@ -184,7 +184,7 @@ const iconStyles = css({
 });
 
 const inputStyles = css({
-  background: cssVar('backgroundColor'),
+  background: cssVar('backgroundMain'),
   borderRadius: '6px',
   padding: '6px 12px',
   border: `1px solid ${cssVar('strongerHighlightColor')}`,

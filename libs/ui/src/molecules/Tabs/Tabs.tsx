@@ -24,7 +24,7 @@ const tabsStyles = (variant: boolean) =>
     minWidth: 150,
     width: 'fit-content',
     backgroundColor: variant
-      ? cssVar('backgroundColor')
+      ? cssVar('backgroundMain')
       : cssVar('backgroundHeavy'),
     border: `1px solid ${cssVar('backgroundHeavy')}`,
     borderRadius: 8,

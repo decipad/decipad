@@ -11,7 +11,7 @@ export const ConnectRanges = (): ReturnType<FC> => (
       width="13.7"
       height="13.7"
       rx="3.35"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       fillOpacity={strongOpacity}
     />
     <rect
@@ -54,7 +54,7 @@ export const ConnectRanges = (): ReturnType<FC> => (
       width="13.7"
       height="13.7"
       rx="3.35"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       fillOpacity={strongOpacity}
     />
     <rect
@@ -97,7 +97,7 @@ export const ConnectRanges = (): ReturnType<FC> => (
       width="13.7"
       height="13.7"
       rx="3.35"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       fillOpacity={strongOpacity}
     />
     <rect
@@ -136,7 +136,7 @@ export const ConnectRanges = (): ReturnType<FC> => (
     />
     <path
       d="M27.4286 12.6207H24L29.5714 5V10.3793H33L27.4286 18V12.6207Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       fillOpacity={strongOpacity}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.5"

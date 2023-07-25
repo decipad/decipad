@@ -350,7 +350,7 @@ const hotKeyStyle = css({
   borderRadius: '6px',
   padding: '0 4px',
   border: `1px ${cssVar('strongerHighlightColor')} solid`,
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   color: cssVar('textSubdued'),
 });
 
@@ -378,7 +378,7 @@ const footerStyles = css(
     height: '26px',
     lineHeight: '24px',
     background: cssVar('backgroundDefault'),
-    boxShadow: `0px -1px 0px ${cssVar('borderColor')}`,
+    boxShadow: `0px -1px 0px ${cssVar('borderSubdued')}`,
     margin: '0px 0px',
     display: 'flex',
     alignItems: 'center',
@@ -406,8 +406,8 @@ const styles = (top: boolean) =>
     left: 0,
     userSelect: 'none',
 
-    backgroundColor: cssVar('backgroundColor'),
-    border: `1px solid ${cssVar('borderColor')}`,
+    backgroundColor: cssVar('backgroundMain'),
+    border: `1px solid ${cssVar('borderSubdued')}`,
     borderRadius: '10px',
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     position: 'absolute',

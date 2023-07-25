@@ -64,7 +64,7 @@ const activeCheckboxBgStyles = css({
 });
 
 const toggleSwitchStyles = css({
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   width: '18px',
   height: '18px',
   borderRadius: '100vmax',

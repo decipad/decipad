@@ -129,7 +129,7 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
               </span>
               <span
                 css={{
-                  color: cssVar('errorColor'),
+                  color: cssVar('stateDangerBackground'),
                 }}
               >
                 Delete Connection

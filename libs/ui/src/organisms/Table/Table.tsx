@@ -17,7 +17,7 @@ import {
   tableRowCounter,
 } from '../../utils';
 
-export const regularBorder = `1px solid ${cssVar('borderTable')}`;
+export const regularBorder = `1px solid ${cssVar('borderSubdued')}`;
 const borderRadius = '8px';
 
 const tableBaseStyles = css({

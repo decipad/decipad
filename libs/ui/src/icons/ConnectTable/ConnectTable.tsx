@@ -37,7 +37,7 @@ export const ConnectTable = (): ReturnType<FC> => (
       />
       <path
         d="M23.2173 22.2662L23.788 29.332C23.8192 29.7179 24.3258 29.8389 24.5279 29.5086L25.9549 27.1767C26.0252 27.0618 26.1486 26.99 26.2833 26.9857L29.6763 26.877C30.0604 26.8647 30.2078 26.3705 29.8932 26.1497L23.8458 21.9066C23.5685 21.712 23.1901 21.9286 23.2173 22.2662Z"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
         stroke={cssVar('slashColorNormal')}
         strokeWidth="1.5"
       />
@@ -47,7 +47,7 @@ export const ConnectTable = (): ReturnType<FC> => (
         <rect
           width="24"
           height="24"
-          fill={cssVar('backgroundColor')}
+          fill={cssVar('backgroundMain')}
           transform="translate(8 8)"
         />
       </clipPath>

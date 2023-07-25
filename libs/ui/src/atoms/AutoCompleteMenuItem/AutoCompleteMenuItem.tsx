@@ -14,7 +14,7 @@ const wrapperStyles = (focused: boolean) =>
     justifyContent: 'space-between',
     padding: '4px',
     ':hover': {
-      backgroundColor: cssVar('tintedBackgroundColor'),
+      backgroundColor: cssVar('backgroundSubdued'),
       borderRadius: '6px',
     },
     ...(focused && {

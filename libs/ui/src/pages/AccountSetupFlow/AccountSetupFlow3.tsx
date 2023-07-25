@@ -50,7 +50,7 @@ const avatarStyles = css({
   position: 'relative',
 
   boxShadow: `0px 2px 16px -4px ${smallShadow.rgba}`,
-  border: `1px solid ${cssVar('backgroundColor')}`,
+  border: `1px solid ${cssVar('backgroundMain')}`,
   borderRadius: '100px',
 
   '& + &': {

@@ -115,7 +115,7 @@ const nameTextStyles = css(p18Regular, {
 });
 
 const arrowDownButtonStyles = css({
-  backgroundColor: cssVar('borderHighlightColor'),
+  backgroundColor: cssVar('borderDefault'),
   borderRadius: '50%',
   height: '24px',
   width: '24px',

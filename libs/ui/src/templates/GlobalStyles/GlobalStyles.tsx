@@ -50,7 +50,7 @@ const DatePickerStyles: FC = () => {
         'div.react-datepicker': {
           padding: '8px 0',
           borderRadius: '8px',
-          border: `1px solid ${cssVar('borderColor')}`,
+          border: `1px solid ${cssVar('borderSubdued')}`,
         },
         'button.react-datepicker__navigation': {
           width: '4px',
@@ -78,11 +78,11 @@ const DatePickerStyles: FC = () => {
           },
         'div.react-datepicker-popper[data-placement^=bottom] div.react-datepicker__triangle::after':
           {
-            borderBottomColor: cssVar('backgroundColor'),
+            borderBottomColor: cssVar('backgroundMain'),
           },
         'div.react-datepicker-popper[data-placement^=top] div.react-datepicker__triangle::after':
           {
-            borderTopColor: cssVar('backgroundColor'),
+            borderTopColor: cssVar('backgroundMain'),
           },
         '.react-datepicker__year-text.react-datepicker__year-text--keyboard-selected':
           dateCellStyles,
@@ -119,7 +119,7 @@ const DatePickerStyles: FC = () => {
         'div.react-datepicker__time-container.react-datepicker__time-container--with-today-button > div.react-datepicker__time':
           {
             borderRadius: '8px',
-            border: `1px solid ${cssVar('borderColor')}`,
+            border: `1px solid ${cssVar('borderSubdued')}`,
           },
         'div.react-datepicker__month-container > div.react-datepicker__header > div.react-datepicker__day-names':
           {
@@ -133,7 +133,7 @@ const DatePickerStyles: FC = () => {
         '.react-datepicker .react-datepicker__time-container': {
           border: `none`,
           right: '-95px',
-          backgroundColor: cssVar('backgroundColor'),
+          backgroundColor: cssVar('backgroundMain'),
           ...p12Medium,
         },
         '.react-datepicker .react-datepicker__day-name , .react-datepicker .react-datepicker__time-name':
@@ -144,7 +144,7 @@ const DatePickerStyles: FC = () => {
         'div.react-datepicker__today-button': {
           border: 'none',
           ...p13Medium,
-          backgroundColor: cssVar('backgroundColor'),
+          backgroundColor: cssVar('backgroundMain'),
         },
       }}
     />
@@ -176,7 +176,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
 
           position: 'relative',
 
-          backgroundColor: cssVar('backgroundColor'),
+          backgroundColor: cssVar('backgroundMain'),
         },
         'button, [type="button"], [type="reset"], [type="submit"]': {
           WebkitAppearance: 'none',
@@ -213,7 +213,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
             display: 'none',
           },
         '.excalidraw main': {
-          backgroundColor: cssVar('backgroundColor'),
+          backgroundColor: cssVar('backgroundMain'),
           width: '100%',
           height: '100%',
         },
@@ -230,11 +230,11 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
             backgroundColor: 'transparent',
           },
         '.excalidraw button.ToolIcon': {
-          border: `1px solid ${cssVar('borderColor')}`,
+          border: `1px solid ${cssVar('borderSubdued')}`,
         },
         '.excalidraw .Island.App-toolbar': {
           padding: '4px',
-          border: `1px solid ${cssVar('borderColor')}`,
+          border: `1px solid ${cssVar('borderSubdued')}`,
           boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
           borderRadius: '8px',
         },

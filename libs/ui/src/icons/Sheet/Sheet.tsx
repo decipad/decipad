@@ -11,7 +11,7 @@ export const Sheet = () => (
     />
     <path
       d="M7.60926 5.6176L8.43502 2.72744C8.46524 2.62168 8.59523 2.58333 8.67801 2.65576L12.1996 5.73713C12.3038 5.82833 12.2393 6 12.1008 6H7.8977C7.6984 6 7.5545 5.80924 7.60926 5.6176Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('currentTextColor')}
       strokeWidth="1.19994"
     />

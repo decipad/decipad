@@ -116,7 +116,7 @@ const hrStyles = css({
   transform: 'translateX(0px)',
   width: '100%',
   hr: {
-    boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
+    boxShadow: `0 0 0 0.5px ${cssVar('borderSubdued')}`,
   },
 });
 

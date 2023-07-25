@@ -30,7 +30,7 @@ const dataViewTableHeaderGlobalStyles = css({
 });
 
 const dataViewTableHeaderRotatedStyles = css({
-  borderRight: `1px solid ${cssVar('borderColor')}`,
+  borderRight: `1px solid ${cssVar('borderSubdued')}`,
 });
 
 export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({

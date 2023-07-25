@@ -12,7 +12,7 @@ export const ImportTable = (): ReturnType<FC> => (
       width="18.7"
       height="16.7"
       rx="3.35"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"
     />

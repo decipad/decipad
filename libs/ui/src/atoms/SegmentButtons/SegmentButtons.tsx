@@ -40,7 +40,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
         visibleButtons.length > 1 &&
           lastBorder && {
             '& figure:last-of-type': {
-              borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
+              borderLeft: `1px solid ${cssVar('borderDefault')}`,
             },
           },
         variant === 'editor-sidebar' && {
@@ -139,8 +139,8 @@ const segmentButtonsStyles = css(hideOnPrint, {
   alignItems: 'center',
   borderRadius: '6px',
   padding: 1,
-  border: `1px solid ${cssVar('borderColor')}`,
-  backgroundColor: cssVar('tintedBackgroundColor'),
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  backgroundColor: cssVar('backgroundSubdued'),
   '& svg': {
     margin: '4px',
     width: '16px',

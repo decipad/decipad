@@ -20,7 +20,7 @@ export const Toggle: FC = () => (
           width="10"
           height="10"
           rx="5"
-          fill={cssVar('backgroundColor')}
+          fill={cssVar('backgroundMain')}
         />
         <rect
           x="18.35"
@@ -94,7 +94,7 @@ export const Toggle: FC = () => (
           width="24"
           height="24"
           rx="6"
-          fill={cssVar('backgroundColor')}
+          fill={cssVar('backgroundMain')}
         />
       </clipPath>
     </defs>

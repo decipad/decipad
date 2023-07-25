@@ -20,7 +20,7 @@ export const ScatterPlotSlash = (): ReturnType<FC> => (
     />
     <path
       d="M20 20C20.7594 20 21.375 19.3844 21.375 18.625C21.375 17.8656 20.7594 17.25 20 17.25C19.2406 17.25 18.625 17.8656 18.625 18.625C18.625 19.3844 19.2406 20 20 20Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.2"
       strokeLinecap="round"
@@ -35,7 +35,7 @@ export const ScatterPlotSlash = (): ReturnType<FC> => (
     />
     <path
       d="M26.375 17.25C27.1344 17.25 27.75 16.6344 27.75 15.875C27.75 15.1156 27.1344 14.5 26.375 14.5C25.6156 14.5 25 15.1156 25 15.875C25 16.6344 25.6156 17.25 26.375 17.25Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.2"
       strokeLinecap="round"

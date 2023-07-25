@@ -12,7 +12,7 @@ export const itemStyles = css(p14Regular, {
   padding: '6px',
   borderRadius: '6px',
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   '&:hover, &:focus, &[data-selected="true"]': {
     backgroundColor: cssVar('backgroundDefault'),
   },
@@ -23,9 +23,9 @@ export const itemStyles = css(p14Regular, {
 export const itemDisabledStyles = css(itemStyles, {
   cursor: 'default',
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   '&:hover, &:focus, &[data-selected="true"]': {
-    backgroundColor: cssVar('backgroundColor'),
+    backgroundColor: cssVar('backgroundMain'),
   },
 });
 

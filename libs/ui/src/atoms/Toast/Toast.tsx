@@ -120,12 +120,12 @@ const collapsedBaseStyles = css(baseStyles, {
 
 const errorStyle = css(baseStyles, {
   backgroundColor: cssVar('toastDanger'),
-  color: cssVar('backgroundColor'),
+  color: cssVar('backgroundMain'),
 });
 
 const infoStyle = css(baseStyles, {
   backgroundColor: cssVar('textHeavy'),
-  color: cssVar('backgroundColor'),
+  color: cssVar('backgroundMain'),
 });
 
 const successStyle = css(baseStyles, {

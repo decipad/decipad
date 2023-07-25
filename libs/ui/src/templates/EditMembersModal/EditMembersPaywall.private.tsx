@@ -81,7 +81,7 @@ const FeaturesCard = styled.div({
   flexDirection: 'column',
   gap: '16px',
   padding: '16px 24px',
-  border: `1px solid ${cssVar('borderColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '8px',
 });
 

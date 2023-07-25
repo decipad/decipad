@@ -20,7 +20,7 @@ export const TableSmall: FC<TableIconProps> = ({ css }) => (
       width="14"
       height="14"
       rx="2.4"
-      fill={cssVar('iconBackgroundColor')}
+      fill={cssVar('backgroundHeavy')}
     />
     <rect
       x="12"
@@ -28,7 +28,7 @@ export const TableSmall: FC<TableIconProps> = ({ css }) => (
       width="7"
       height="7"
       rx="2.4"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
     />
     <path
       fillRule="evenodd"

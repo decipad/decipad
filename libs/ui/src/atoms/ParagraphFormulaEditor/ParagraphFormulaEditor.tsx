@@ -78,7 +78,7 @@ const pFormulaEditStyles = css({
   flexDirection: 'row',
   padding: '6px 12px',
   minHeight: '40px',
-  background: cssVar('backgroundColor'),
+  background: cssVar('backgroundMain'),
   border: `1px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '6px',
   flex: 'none',

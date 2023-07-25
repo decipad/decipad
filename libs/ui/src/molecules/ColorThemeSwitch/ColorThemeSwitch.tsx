@@ -104,7 +104,7 @@ const themePreviewStyles = css({
   width: '100%',
   borderRadius: '12px',
 
-  border: `1px solid ${cssVar('borderColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   backgroundColor: grey100.rgb,
 
   cursor: 'pointer',

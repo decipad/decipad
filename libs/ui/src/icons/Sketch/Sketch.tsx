@@ -8,7 +8,7 @@ export const Sketch = (): ReturnType<FC> => (
     <g clipPath="url(#clip0_507_34818)">
       <path
         d="M14 18.5L18.4958 14.0029L20.496 17.5034L17.496 20.5034L14 18.5Z"
-        fill={cssVar('backgroundColor')}
+        fill={cssVar('backgroundMain')}
       />
       <path
         d="M14.0001 29.3209C18.9278 24.8453 24.7663 32.6699 29.6151 26.3759"
@@ -51,7 +51,7 @@ export const Sketch = (): ReturnType<FC> => (
         <rect
           width="24"
           height="24"
-          fill={cssVar('backgroundColor')}
+          fill={cssVar('backgroundMain')}
           transform="translate(8 8)"
         />
       </clipPath>

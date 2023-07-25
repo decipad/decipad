@@ -37,7 +37,7 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     marginTop: '4px',
     ...(selected && { backgroundColor: cssVar('backgroundDefault') }),
     ...(!readOnly && {
-      border: `1px solid ${cssVar('borderColor')}`,
+      border: `1px solid ${cssVar('borderSubdued')}`,
       ':hover': {
         backgroundColor: cssVar('backgroundDefault'),
       },

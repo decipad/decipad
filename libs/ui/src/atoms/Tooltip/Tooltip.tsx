@@ -34,9 +34,9 @@ const darkContentWrapperStyles = css(contentWrapperStyles, {
 });
 
 const lightWrapperStyles = css(contentWrapperStyles, {
-  background: cssVar('backgroundColor'),
+  background: cssVar('backgroundMain'),
   border: '1px solid',
-  borderColor: cssVar('borderHighlightColor'),
+  borderColor: cssVar('borderDefault'),
   boxShadow: `0px 2px 24px -4px ${transparency(offBlack, weakOpacity).rgba}`,
 });
 
@@ -65,13 +65,13 @@ const lightContentStyles = css(contentStyles, {
 });
 
 const darkContentStyles = css(contentStyles, {
-  color: cssVar('backgroundColor'),
+  color: cssVar('backgroundMain'),
 });
 
 const lightArrowStyles = css({
   polygon: {
-    fill: cssVar('backgroundColor'),
-    stroke: cssVar('borderHighlightColor'),
+    fill: cssVar('backgroundMain'),
+    stroke: cssVar('borderDefault'),
   },
 
   borderColor: 'black',

@@ -8,7 +8,7 @@ export const Image = (): ReturnType<FC> => (
 
     <path
       d="M13 13H27L26.5 19L23 17L19 20H16.5L13 22.5V13Z"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
     />
     <path
       d="M25.25 12.75H14.75C13.6454 12.75 12.75 13.6454 12.75 14.75V25.25C12.75 26.3546 13.6454 27.25 14.75 27.25H25.25C26.3546 27.25 27.25 26.3546 27.25 25.25V14.75C27.25 13.6454 26.3546 12.75 25.25 12.75Z"

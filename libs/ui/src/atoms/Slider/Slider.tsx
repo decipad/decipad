@@ -49,7 +49,7 @@ const rangeStyles = css({
 const thumbStyles = css({
   all: 'unset',
 
-  border: `${thumbBorderWidth}px solid ${cssVar('borderColor')}`,
+  border: `${thumbBorderWidth}px solid ${cssVar('borderSubdued')}`,
   borderRadius: '8px',
 
   height: `10px`,

@@ -54,8 +54,8 @@ const MembersCounter: React.FC<{ number: number }> = ({ number }) =>
 
 const Container = styled.div({
   padding: '14px 16px 64px 42px',
-  backgroundColor: cssVar('tintedBackgroundColor'),
-  borderBottom: `1px solid ${cssVar('borderColor')}`,
+  backgroundColor: cssVar('backgroundSubdued'),
+  borderBottom: `1px solid ${cssVar('borderSubdued')}`,
 });
 
 const DeciLogo = styled.div({

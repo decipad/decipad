@@ -42,7 +42,7 @@ const avatarStyles = css({
 
 export const tooltipNameStyles = css({
   ...p13Medium,
-  ...setCssVar('currentTextColor', cssVar('backgroundColor')),
+  ...setCssVar('currentTextColor', cssVar('backgroundMain')),
   marginBottom: '3px',
 });
 

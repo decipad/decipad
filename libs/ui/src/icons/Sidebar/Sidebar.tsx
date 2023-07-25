@@ -4,7 +4,7 @@ import { cssVar } from '../../primitives';
 export const Sidebar = (): ReturnType<React.FC> => (
   <svg xmlns="http://www.w3.org/2000/svg" fill="none">
     <path
-      fill={cssVar('iconBackgroundColor')}
+      fill={cssVar('backgroundHeavy')}
       stroke={cssVar('textDefault')}
       strokeLinecap="round"
       strokeLinejoin="round"

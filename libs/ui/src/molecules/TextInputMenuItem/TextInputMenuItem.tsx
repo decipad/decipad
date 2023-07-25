@@ -6,7 +6,7 @@ import { cssVar, p13Medium, setCssVar } from '../../primitives';
 import { menu } from '../../styles';
 
 const menuItemStyles = css({
-  background: cssVar('backgroundColor'),
+  background: cssVar('backgroundMain'),
 
   display: 'flex',
 

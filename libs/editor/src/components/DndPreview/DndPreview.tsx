@@ -50,8 +50,8 @@ export const DndPreview = () => {
 
               padding: '2px 8px',
 
-              backgroundColor: cssVar('backgroundColor'),
-              border: `1px solid ${cssVar('borderColor')}`,
+              backgroundColor: cssVar('backgroundMain'),
+              border: `1px solid ${cssVar('borderSubdued')}`,
               borderRadius: '8px',
               ...setCssVar('currentTextColor', cssVar('textSubdued')),
             },

@@ -12,7 +12,7 @@ export const Result = (): ReturnType<FC> => (
       width="18.7"
       height="13.7"
       rx="3.35"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"
     />
@@ -22,7 +22,7 @@ export const Result = (): ReturnType<FC> => (
       width="8.7"
       height="8.7"
       rx="4.35"
-      fill={cssVar('backgroundColor')}
+      fill={cssVar('backgroundMain')}
     />
     <path
       d="M15.7144 25.2143H20.053H21.4286M21.4286 25.2143L20.2823 23.7857M21.4286 25.2143L20.2823 26.6428"

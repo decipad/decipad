@@ -7,3 +7,13 @@ cat toChange.txt | xargs sed -i "s/cssVar('weakerTextColor')/cssVar('textDisable
 cat toChange.txt | xargs sed -i "s/cssVar('weakTextColor')/cssVar('textSubdued')/g"
 cat toChange.txt | xargs sed -i "s/cssVar('normalTextColor')/cssVar('textDefault')/g"
 cat toChange.txt | xargs sed -i "s/cssVar('strongTextColor')/cssVar('textHeavy')/g"
+
+cat toChange.txt | xargs sed -i "s/cssVar('errorColor')/cssVar('stateDangerBackground')/g"
+
+cat toChange.txt | xargs sed -i "s/cssVar('borderColor')/cssVar('borderSubdued')/g"
+cat toChange.txt | xargs sed -i "s/cssVar('borderTable')/cssVar('borderSubdued')/g"
+cat toChange.txt | xargs sed -i "s/cssVar('borderHighlightColor')/cssVar('borderDefault')/g"
+
+cat toChange.txt | xargs sed -i "s/cssVar('backgroundColor')/cssVar('backgroundMain')/g"
+cat toChange.txt | xargs sed -i "s/cssVar('tintedBackgroundColor')/cssVar('backgroundSubdued')/g"
+cat toChange.txt | xargs sed -i "s/cssVar('iconBackgroundColor')/cssVar('backgroundHeavy')/g"
