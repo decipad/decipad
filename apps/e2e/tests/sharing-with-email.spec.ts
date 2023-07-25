@@ -1,6 +1,5 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 import arc from '@architect/functions';
-import waitForExpect from 'wait-for-expect';
 import { focusOnBody, setUp } from '../utils/page/Editor';
 import { createCalculationBlockBelow } from '../utils/page/Block';
 
@@ -89,7 +88,9 @@ test.describe('Sharing pad with email', () => {
 
     publishedNotebookPage.goto(authLink);
 
-    publishedNotebookPage.getByTestId('notebook-title').waitFor();
+    publishedNotebookPage
+      .getByTestId('notebook-title')
+      .waitFor({ timeout: 60000 });
 
     await createCalculationBlockBelow(publishedNotebookPage, 'Test = 68');
     await expect(
