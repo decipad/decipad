@@ -135,7 +135,6 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
   );
 };
 
-const queriesLeftStyles = css({
-  ...p13Regular,
+const queriesLeftStyles = css(p13Regular, {
   paddingLeft: '5px',
 });
