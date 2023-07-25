@@ -5,15 +5,17 @@ import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { WorkspaceNavigation } from './WorkspaceNavigation';
 
-jest.mock('@decipad/graphql-client', () => ({
-  useAuthenticationState: () => ({ currentUser: user }),
-}));
+// jest.mock('@decipad/graphql-client', () => ({
+//   useAuthenticationState: () => ({ currentUser: user }),
+// }));
 
-const user = {
-  id: 'id',
-  email: 'decipad@decipad.com',
-  name: 'Test user',
-};
+jest.mock('../WorkspaceAccount/WorkspaceAccount');
+
+// const user = {
+//   id: 'id',
+//   email: 'decipad@decipad.com',
+//   name: 'Test user',
+// };
 
 it('renders navigation links', async () => {
   const { getByText } = await act(() =>
