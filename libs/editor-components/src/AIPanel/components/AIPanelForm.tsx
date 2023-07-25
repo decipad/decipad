@@ -35,10 +35,7 @@ const formCss = css({
     spinnerCss,
     {
       '&:disabled': {
-        ...setCssVar(
-          'currentTextColor',
-          cssVar('aiSendButtonDisabledStrokeColor')
-        ),
+        color: cssVar('textDisabled'),
         background: 'none',
       },
       svg: {

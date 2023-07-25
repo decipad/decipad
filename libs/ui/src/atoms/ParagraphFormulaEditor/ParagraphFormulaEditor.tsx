@@ -50,7 +50,7 @@ const pUnitsStyle = css({
   boxSizing: 'border-box',
   maxHeight: '40px',
   height: '40px',
-  color: cssVar('currentTextColor'),
+  color: cssVar('textDefault'),
   background: cssVar('backgroundMain'),
   paddingRight: 4,
   border: `1px solid ${cssVar('borderSubdued')}`,

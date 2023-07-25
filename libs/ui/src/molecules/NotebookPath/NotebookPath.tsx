@@ -18,7 +18,7 @@ const workspaceNameStyles = css(p14Medium, {
 });
 
 const notebookNameStyles = css(p14Medium, {
-  color: cssVar('currentTextColor'),
+  color: cssVar('textDefault'),
   cursor: 'default',
 });
 

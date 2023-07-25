@@ -155,7 +155,7 @@ export const Avatar = ({
                 p12Medium,
                 initialTextStyles,
                 variant
-                  ? { fill: cssVar('currentTextColor') }
+                  ? { fill: cssVar('textDefault') }
                   : { fill: cssVar('iconColorDark') },
               ])}
             >

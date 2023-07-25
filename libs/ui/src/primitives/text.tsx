@@ -75,7 +75,7 @@ const pFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
 
 const pDefault: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('textDefault')),
-  color: cssVar('currentTextColor'),
+  color: cssVar('textDefault'),
   fontFamily: pFontFamily,
   fontStyle: 'normal',
   fontWeight: 'normal',
@@ -209,7 +209,7 @@ const mFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
 
 export const jsCode: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('textHeavy')),
-  color: cssVar('currentTextColor'),
+  color: cssVar('textDefault'),
   fontFamily: mFontFamily,
   fontStyle: 'normal',
   fontWeight: 'normal',
@@ -232,7 +232,7 @@ export const code: TypographyStyles = {
 
 export const codeLog: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('textHeavy')),
-  color: cssVar('currentTextColor'),
+  color: cssVar('textDefault'),
   fontFamily: mFontFamily,
   fontStyle: 'normal',
   fontWeight: 'normal',

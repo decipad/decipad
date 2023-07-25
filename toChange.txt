@@ -743,10 +743,10 @@
 ./libs/editor-attachments/src/DropZoneDetector.tsx
 ./libs/editor-components/src/AIPanel/components/AIPanelTitle.tsx
 ./libs/editor-components/src/AIPanel/components/index.ts
-./libs/editor-components/src/AIPanel/components/AIPanelContainer.tsx
-./libs/editor-components/src/AIPanel/components/AIPanelForm.tsx
-./libs/editor-components/src/AIPanel/components/AIPanelSuggestion.tsx
 ./libs/editor-components/src/AIPanel/components/PromptSuggestions.tsx
+./libs/editor-components/src/AIPanel/components/AIPanelContainer.tsx
+./libs/editor-components/src/AIPanel/components/AIPanelSuggestion.tsx
+./libs/editor-components/src/AIPanel/components/AIPanelForm.tsx
 ./libs/editor-components/src/AIPanel/index.ts
 ./libs/editor-components/src/AIPanel/LiveQueryAIPanel.tsx
 ./libs/editor-components/src/AIPanel/ParagraphAIPanel.tsx
@@ -952,10 +952,10 @@
 ./libs/editor-integrations/src/Connections/Connection.tsx
 ./libs/editor-integrations/src/Connections/SQLConnection.tsx
 ./libs/editor-integrations/src/Connections/index.ts
-./libs/editor-integrations/src/Connections/CodeConnection.tsx
 ./libs/editor-integrations/src/Connections/Integrations.tsx
 ./libs/editor-integrations/src/Connections/ResultPreview.tsx
 ./libs/editor-integrations/src/Connections/IntegrationList.tsx
+./libs/editor-integrations/src/Connections/CodeConnection.tsx
 ./libs/editor-integrations/src/Integration/index.ts
 ./libs/editor-integrations/src/Integration/CodeIntegration.tsx
 ./libs/editor-integrations/src/Integration/IntegrationBlock.tsx
@@ -3270,10 +3270,10 @@
 ./libs/ui/src/primitives/viewport.spec.ts
 ./libs/ui/src/primitives/viewport.ts
 ./libs/ui/src/primitives/var.ts
-./libs/ui/src/primitives/CssVariables.ts
 ./libs/ui/src/primitives/color.stories.tsx
 ./libs/ui/src/primitives/color.ts
 ./libs/ui/src/primitives/text.tsx
+./libs/ui/src/primitives/CssVariables.ts
 ./libs/ui/src/storybook-utils/icon.tsx
 ./libs/ui/src/storybook-utils/index.ts
 ./libs/ui/src/storybook-utils/language.tsx

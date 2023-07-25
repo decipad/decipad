@@ -13,7 +13,7 @@ export const CurvedArrow = ({
   title = 'CurvedArrow',
 }: CurvedArrowProps): ReturnType<FC> => {
   const arrowColor = active
-    ? cssVar('currentTextColor')
+    ? cssVar('textDefault')
     : cssVar('textDisabled');
   return (
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

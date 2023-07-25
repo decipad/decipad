@@ -16,8 +16,8 @@ const buttonContainerCss = css({
   gridGap: 8,
   button: {
     flex: 'none',
-    color: cssVar('aiInsertButtonColor'),
-    background: cssVar('aiInsertButtonBgColor'),
+    color: cssVar('textDefault'),
+    background: cssVar('backgroundDefault'),
     radius: 4,
   },
 });

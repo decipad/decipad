@@ -67,7 +67,7 @@ function CustomDragLayer() {
             style={{
               backgroundColor: color.hex,
               opacity: 1,
-              color: cssVar('currentTextColor'),
+              color: cssVar('textDefault'),
               padding: 6,
               borderRadius: 6,
               display: 'inline-flex',

@@ -2,17 +2,13 @@ import {
   blue100,
   blue200,
   blue300,
-  blue400,
   blue50,
   blue500,
-  blue600,
   blue700,
   brand100,
   brand200,
   brand300,
-  brand400,
   brand500,
-  brand600,
   brand700,
   grey100,
   grey200,
@@ -27,40 +23,28 @@ import {
   orange100,
   orange200,
   orange300,
-  orange400,
   orange50,
   orange500,
   orange600,
   orange700,
   purple100,
   purple200,
-  purple300,
-  purple400,
-  purple50,
   purple500,
-  purple700,
-  red100,
   red200,
-  red300,
-  red400,
   red50,
   red500,
-  red600,
   red700,
   teal100,
   teal200,
-  teal300,
   teal50,
   teal500,
   teal600,
-  teal700,
   teal800,
   white,
   yellow100,
   yellow200,
   yellow300,
   yellow400,
-  yellow50,
   yellow500,
   yellow600,
   yellow700,
@@ -112,7 +96,6 @@ export const theme: CssVariables = {
   stateNeutralIconOutline: grey600.hex,
 
   // Old ones down here
-
   // TODO: Remove
   spoilerColor: offBlack.hex,
 
@@ -157,6 +140,7 @@ export const theme: CssVariables = {
   slashColorDaffodilHeavy: yellow600.hex,
 
   // buttons
+  // Ok. Something needs to be done about the buttons.
   buttonPrimaryText: white.hex,
   buttonPrimaryBackground: offBlack.hex,
   buttonPrimaryHover: grey600.hex,
@@ -188,8 +172,6 @@ export const theme: CssVariables = {
   errorPageGradientEnd: grey200.hex,
 
   mutationAnimationColor: yellow200.hex,
-
-  currentTextColor: grey600.hex,
 
   linkNormalColor: blue700.hex,
   linkLighterColor: blue500.hex,
@@ -254,15 +236,14 @@ export const theme: CssVariables = {
 
   // AI UI
   aiTextColor: teal600.hex,
-  aiPanelBorderColor: grey300.hex,
   aiBubbleBackgroundColor: teal50.hex,
   aiSendButtonStrokeColor: teal600.hex,
   aiSendButtonBgColor: teal100.hex,
-  aiFetchButtonBgColor: teal600.hex,
-  aiFetchButtonDisabledBgColor: grey100.hex,
-  aiSendButtonDisabledStrokeColor: grey400.hex,
-  aiInsertButtonColor: grey600.hex,
-  aiInsertButtonBgColor: grey100.hex,
 
   editorWidth: '100vw',
+
+  iconBackgroundColor: '-moz-initial',
+  buttonDangerLight: '-moz-initial',
+  buttonDangerHeavy: '-moz-initial',
+  offColor: '-moz-initial',
 };

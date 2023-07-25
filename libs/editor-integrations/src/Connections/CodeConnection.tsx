@@ -41,7 +41,7 @@ const fetchButtonStyles = css({
   whiteSpace: 'nowrap',
   gridGap: 8,
   '&:disabled': {
-    backgroundColor: cssVar('aiInsertButtonBgColor'),
+    backgroundColor: cssVar('backgroundDefault'),
     ...setCssVar('normalTextColor', cssVar('buttonPrimaryDisabledText')),
   },
 });

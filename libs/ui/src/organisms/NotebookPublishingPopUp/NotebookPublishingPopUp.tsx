@@ -111,7 +111,7 @@ const copyButtonIconStyles = css({
   width: '18px',
   height: '18px',
   marginRight: '3px',
-  '> svg > path': { stroke: cssVar('currentTextColor') },
+  '> svg > path': { stroke: cssVar('textDefault') },
 });
 
 /**
