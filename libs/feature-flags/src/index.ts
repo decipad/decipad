@@ -24,6 +24,8 @@ export const availableFlags = [
   'MUTED_CODELINES',
   // SQL Connections from workspace
   'WORKSPACE_CONNECTIONS',
+  // Notion Connections in-notebook
+  'NOTION_CONNECTIONS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

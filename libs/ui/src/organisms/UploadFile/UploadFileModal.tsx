@@ -42,12 +42,6 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
         maxSize: MAX_UPLOAD_FILE_SIZE.data,
         accept: '.csv, application/vnd.apache.arrow',
       };
-    case 'notion-data':
-      return {
-        title: 'Upload a Notion database',
-        maxSize: MAX_UPLOAD_FILE_SIZE.notion,
-        accept: 'application/vnd.apache.arrow', // TODO: Fix with proper files
-      };
     default:
       return { title: 'Upload a file', maxSize: 5_000_000 };
   }
@@ -61,9 +55,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   const { title, maxSize, accept } = getConfigForFileType(fileType);
   const MAX_LABEL = `${maxSize / 1_000_000}MB`;
 
-  const [activeTab, setActiveTab] =
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    fileType === 'notion-data' ? useState('embed') : useState('upload');
+  const [activeTab, setActiveTab] = useState('upload');
   const [fileName, setFileName] = useState('');
   const toast = useToast();
 
@@ -105,18 +97,16 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       </div>
       <div css={tabWrapStyles}>
         <Tabs variant>
-          {fileType !== 'notion-data' && (
-            <TextAndIconButton
-              key="tab-1"
-              size="fit"
-              text="Upload"
-              variantHover
-              aria-selected={activeTab === 'upload'}
-              notSelectedLook={activeTab !== 'upload'}
-              color={activeTab === 'upload' ? 'grey' : 'transparent'}
-              onClick={() => setActiveTab('upload')}
-            />
-          )}
+          <TextAndIconButton
+            key="tab-1"
+            size="fit"
+            text="Upload"
+            variantHover
+            aria-selected={activeTab === 'upload'}
+            notSelectedLook={activeTab !== 'upload'}
+            color={activeTab === 'upload' ? 'grey' : 'transparent'}
+            onClick={() => setActiveTab('upload')}
+          />
           <TextAndIconButton
             key="tab-2"
             size="fit"
@@ -142,11 +132,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               <Button
                 testId="embed-csv-button"
                 type="primary"
-                onClick={() => {
-                  fileType === 'notion-data'
-                    ? onUpload(fileName, 'notion-data')
-                    : onUpload(fileName, 'embed');
-                }}
+                onClick={() => onUpload(fileName, 'embed')}
                 disabled={!isValidURL(fileName)}
               >
                 {stringPerUploadFileType.button}

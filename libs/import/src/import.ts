@@ -22,6 +22,7 @@ export interface ImportOptions {
   maxCellCount?: number;
   jsonPath?: string;
   delimiter?: string;
+  isNotion?: boolean;
 }
 
 const internalTryImport = (

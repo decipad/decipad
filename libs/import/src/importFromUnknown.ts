@@ -4,6 +4,7 @@ import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
 import { ImportResult } from './types';
 import { sanitizeRawResult } from './utils/sanitizeRawResult';
+import { importFromNotion } from './importFromNotion';
 
 const unnestOneColumnOneCellIfNecessary = (
   result: Result.Result
@@ -35,11 +36,22 @@ const importFromUnknownResponse = async (
   const contentType = resp.headers.get('content-type');
   let rawResult: ImportResult['rawResult'] | undefined;
   let result: Result.Result;
+  console.log(contentType);
   if (contentType?.startsWith('application/json')) {
     rawResult = sanitizeRawResult(await resp.json()) as
       | ImportResult['rawResult']
       | undefined;
-    result = importFromUnknownJson(rawResult, options);
+    if (options.isNotion === true && typeof rawResult === 'string') {
+      console.log('yes');
+      result = (await importFromNotion(
+        computer,
+        rawResult?.toString(),
+        options
+      )) as Result.Result;
+    } else {
+      console.log('no');
+      result = importFromUnknownJson(rawResult, options);
+    }
   } else if (contentType?.startsWith('text/csv')) {
     rawResult = await resp.text();
     result = (await importFromCsv(

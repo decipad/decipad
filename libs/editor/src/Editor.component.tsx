@@ -1,4 +1,4 @@
-import { UploadFile } from '@decipad/editor-attachments';
+import { UploadFile, LinkNotion } from '@decipad/editor-attachments';
 import {
   BlockLengthSynchronizationProvider,
   TeleportEditor,
@@ -136,6 +136,7 @@ export const Editor = (props: EditorProps) => {
                 >
                   <InsidePlate {...props} containerRef={containerRef} />
                   <UploadFile />
+                  <LinkNotion />
                   <Integrations workspaceId={workspaceId} />
                   {!isEmbed && (
                     <NotebookState

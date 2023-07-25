@@ -18,6 +18,7 @@ import {
 import {
   useConnectionStore,
   useFileUploadStore,
+  useLinkNotionStore,
 } from '@decipad/react-contexts';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText, removeNodes, withoutNormalizing } from '@udecode/plate';
@@ -63,6 +64,7 @@ export const execute = ({
 }: ExecuteProps): void => {
   const { changeOpen } = useConnectionStore.getState();
   const { setDialogOpen, setFileType } = useFileUploadStore.getState();
+  const { setNotionDialogOpen } = useLinkNotionStore.getState();
 
   withoutNormalizing(editor, () => {
     setSelection(editor, null as unknown as Range);
@@ -161,8 +163,7 @@ export const execute = ({
         setDialogOpen(true);
         break;
       case 'upload-notion-db':
-        setFileType('notion-data' as FileType);
-        setDialogOpen(true);
+        setNotionDialogOpen(true);
         break;
     }
 
