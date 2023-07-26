@@ -18,7 +18,6 @@ import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
-import { useSearchParams } from 'react-router-dom';
 import { EditorChangeContext } from '../../react-contexts/src/editor-change';
 import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
@@ -75,7 +74,7 @@ export const Editor = (props: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const [searchParams] = useSearchParams();
+  const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
 
   const containerRef = useRef<HTMLDivElement>(null);

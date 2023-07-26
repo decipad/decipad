@@ -7,7 +7,6 @@ import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { EditorBlock, EditorTitle } from '@decipad/ui';
 import { isElementEmpty } from '@udecode/plate';
-import { useSearchParams } from 'react-router-dom';
 
 // TODO Title should probably not be a part of the editor in the first place
 
@@ -15,8 +14,9 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_H1);
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
-  const [searchParams] = useSearchParams();
+  const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
+  console.log(element);
   return (
     <>
       {!isEmbed && (
@@ -27,7 +27,6 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
           contentEditable={readOnly ? false : undefined}
         >
           <EditorTitle
-            Heading="h1"
             placeholder={
               isElementEmpty(editor, element) && !readOnly
                 ? 'My notebook'
