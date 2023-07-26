@@ -11,7 +11,7 @@ export const List = (): ReturnType<FC> => (
         width="14"
         height="14"
         rx="2.4"
-        fill={cssVar('backgroundHeavy')}
+        fill={cssVar('iconBackground')}
       />
       <rect
         x="1"
@@ -19,7 +19,7 @@ export const List = (): ReturnType<FC> => (
         width="14"
         height="7"
         rx="2.4"
-        fill={cssVar('backgroundMain')}
+        fill={cssVar('iconColorMain')}
       />
       <path
         d="M1.5 8H14.5"
