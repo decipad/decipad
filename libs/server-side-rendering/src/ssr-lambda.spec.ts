@@ -94,6 +94,9 @@ test('ssr many', (ctx) => {
       console.error(
         `The distance from the snapshot in __fixtures__/ssr-lambda.spec.snap.html is too big: ${distanceRatio}. Please update the fixture or change this thresold.`
       );
+
+      // eslint-disable-next-line no-console
+      console.error('Here is the produced document:', doc);
     }
     expect(distanceRatio).toBeLessThanOrEqual(maxDifferenceRatio);
   });
