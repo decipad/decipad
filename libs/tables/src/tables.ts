@@ -128,7 +128,8 @@ function putReplacer<T extends ConcreteRecord>(
     const ret = method.call(table, args);
 
     const publishEvent =
-      !process.env.DECI_NO_DOCSYNC_UPDATE_CHANGES &&
+      (tableName !== 'docsyncupdates' ||
+        !process.env.DECI_NO_DOCSYNC_UPDATE_CHANGES) &&
       (typeof eventProbability === 'boolean'
         ? eventProbability
         : randomPublish(eventProbability));
