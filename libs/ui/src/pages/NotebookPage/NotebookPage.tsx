@@ -152,6 +152,23 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     };
   }, []);
 
+  const overflowingDiv = useRef<HTMLDivElement>(null);
+  const animationSpeedRef = useRef<number>(0);
+
+  const animationRef = useRef<ReturnType<
+    typeof window.requestAnimationFrame
+  > | null>(null);
+
+  function AnimateScroll() {
+    if (!overflowingDiv.current) return;
+
+    overflowingDiv.current.scrollBy(0, animationSpeedRef.current);
+
+    if (animationRef.current) {
+      animationRef.current = window.requestAnimationFrame(AnimateScroll);
+    }
+  }
+
   return (
     <div css={layoutAppContainerStyles}>
       <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
@@ -159,8 +176,36 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           <article
             ref={articleRef}
             css={layoutNotebookFixedHeightContainerStyles}
+            onDragEnd={() => {
+              animationRef.current = null;
+            }}
+            onDragOver={(e) => {
+              const div = overflowingDiv.current!;
+
+              const top = div.offsetTop;
+              const bottom = div.offsetTop + div.offsetHeight;
+
+              if (e.clientY >= top && e.clientY <= top + 200) {
+                animationSpeedRef.current = 400 * (1 / (top - e.clientY));
+                if (!animationRef.current) {
+                  animationRef.current =
+                    window.requestAnimationFrame(AnimateScroll);
+                }
+              } else if (e.clientY <= bottom && e.clientY >= bottom - 200) {
+                animationSpeedRef.current = 400 * (1 / (bottom - e.clientY));
+                if (!animationRef.current) {
+                  animationRef.current =
+                    window.requestAnimationFrame(AnimateScroll);
+                }
+              } else {
+                animationRef.current = null;
+              }
+            }}
           >
-            <div css={css(layoutNotebookScrollerStyles, editorWidth)}>
+            <div
+              css={css(layoutNotebookScrollerStyles, editorWidth)}
+              ref={overflowingDiv}
+            >
               {notebookIcon}
               {notebook}
             </div>
