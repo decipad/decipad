@@ -262,7 +262,7 @@ const outputStyles = css({
 
 const successExecutionStyles = css({
   color: 'transparent',
-  textShadow: `0 0 0 ${cssVar('variableHighlightTextColor')}`,
+  textShadow: `0 0 0 ${cssVar('backgroundHeavy')}`,
 });
 
 const warningExecutionStyles = css({

@@ -129,23 +129,6 @@ export interface CssVariables {
   //
   // Numbers & Bubbles
   //
-  readonly magicNumberTextColor: Property.Color;
-  readonly bubbleColor: Property.Color;
-  readonly bubbleBackground: Property.Color;
-  readonly variableHighlightTextColor: Property.Color;
-  readonly variableHighlightColor: Property.Color;
-
-  readonly bubbleColumnSelectedColor: Property.Color;
-  readonly bubbleColumnTextSelectedColor: Property.Color;
-  readonly bubbleColumnColor: Property.Color;
-  readonly bubbleBackgroundColor: Property.Color;
-  readonly bubbleTableFormulaColor: Property.Color;
-  readonly bubbleFormulaColor: Property.Color;
-  readonly bubbleTextColor: Property.Color;
-  readonly bubbleColumnTextColor: Property.Color;
-  readonly bubbleFormulaTextColor: Property.Color;
-  readonly bubbleTableFormulaTextColor: Property.Color;
-
   readonly errorBlockColor: Property.Color;
   readonly errorBlockWarning: Property.Color;
   readonly errorBlockInfo: Property.Color;

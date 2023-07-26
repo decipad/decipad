@@ -21,15 +21,11 @@ import {
   offBlack,
   offWhite,
   orange100,
-  orange200,
   orange300,
   orange50,
   orange500,
   orange600,
   orange700,
-  purple100,
-  purple200,
-  purple500,
   red200,
   red50,
   red500,
@@ -37,7 +33,6 @@ import {
   teal100,
   teal200,
   teal50,
-  teal500,
   teal600,
   teal800,
   white,
@@ -161,31 +156,6 @@ export const theme: CssVariables = {
   linkDangerHoverColor: red700.hex,
 
   selectionColor: grey300.hex,
-
-  bubbleColor: teal800.hex,
-  bubbleBackground: teal200.hex,
-
-  // usage of variables Foo
-  variableHighlightColor: grey200.hex,
-  variableHighlightTextColor: grey600.hex,
-
-  // columns of tables Table1.Dogs
-  bubbleColumnSelectedColor: blue500.hex,
-  bubbleColumnColor: blue50.hex,
-  bubbleColumnTextSelectedColor: blue50.hex,
-  bubbleColumnTextColor: blue500.hex,
-
-  // formula definitions x = f + 1
-  bubbleFormulaColor: teal200.hex,
-  bubbleFormulaTextColor: teal800.hex,
-
-  // formula definitions in tables
-  bubbleTableFormulaColor: grey100.hex,
-  bubbleTableFormulaTextColor: grey500.hex,
-
-  // variables definition x = 1
-  bubbleBackgroundColor: teal600.hex,
-  bubbleTextColor: white.hex,
 
   // dropline
   droplineBgColor: blue100.hex,
