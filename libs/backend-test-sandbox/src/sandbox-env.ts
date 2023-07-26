@@ -11,6 +11,20 @@ import getPorts from './get-ports';
 export type Env = NodeJS.ProcessEnv & Record<string, string | undefined>;
 type ISandboxEnvReturn = [Env, Config];
 
+const getAwsCredentials = async () => {
+  try {
+    const credentials = await fromIni({ profile: 'default' })();
+    return {
+      AWS_ACCESS_KEY_ID: credentials.accessKeyId,
+      AWS_SECRET_ACCESS_KEY: credentials.secretAccessKey,
+    };
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(err);
+  }
+  return undefined;
+};
+
 export async function createSandboxEnv(
   workerId: number
 ): Promise<ISandboxEnvReturn> {
@@ -23,11 +37,7 @@ export async function createSandboxEnv(
   // process so that some libraries that run on the tests work.
   Object.assign(process.env, baseConfig);
 
-  const credentials = await fromIni({ profile: 'default' })();
-  const credentialsEnv = {
-    AWS_ACCESS_KEY_ID: credentials.accessKeyId,
-    AWS_SECRET_ACCESS_KEY: credentials.secretAccessKey,
-  };
+  const credentials = await getAwsCredentials();
 
   const envBaseConfig = {
     PATH: process.env.PATH,
@@ -81,7 +91,7 @@ export async function createSandboxEnv(
   // the final sandbox environment:
   const env = {
     ...baseConfig,
-    ...credentialsEnv,
+    ...credentials,
     ...envBaseConfig,
     ...appConfig,
   };
