@@ -17,6 +17,17 @@ interface UseDraggingScrollReturn<T extends HTMLElement> {
   readonly onDragOver: DragEventHandler<T>;
 }
 
+/**
+ * Used to scroll the a container when dragging events are picked up.
+ * It scrolls the container up or down depending on how close to the top/bottom you are.
+ *
+ * It uses window.requestAnimationFrame to provide a very smooth scrolling.
+ * As well as arctan (Math.atan), to have an even smoother non-linear scroll, depending on how close
+ * to the edge you are (closer you are, the faster it goes).
+ *
+ * @returns onDragEnd, onDragOver. Use them on the element you which to be triggered by
+ * the drag events, not necessarily the same you want to scroll.
+ */
 export function useDraggingScroll<T extends HTMLElement>(
   scrollingElement: RefObject<T>
 ): UseDraggingScrollReturn<T> {
