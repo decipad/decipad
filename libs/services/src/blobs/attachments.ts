@@ -6,7 +6,6 @@ import {
   GetObjectCommand,
   HeadObjectCommand,
   S3Client,
-  type S3ClientConfig,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
@@ -15,15 +14,8 @@ import { s3 as s3Config, app as getAppConfig } from '@decipad/config';
 import { URL } from 'url';
 
 const { buckets, ...config } = s3Config();
-const options: S3ClientConfig = {
-  ...config,
-  // @ts-expect-error Architect uses env name testing instead of the conventional test
-  tls: process.env.NODE_ENV !== 'testing',
-  forcePathStyle: true,
-};
-
 const Bucket = buckets.attachments;
-const s3 = new S3Client(options);
+const s3 = new S3Client(config);
 
 const fixURL = (urlString: string): string => {
   const url = new URL(urlString);

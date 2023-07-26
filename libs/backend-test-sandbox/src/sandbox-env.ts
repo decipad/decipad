@@ -54,10 +54,6 @@ export async function createSandboxEnv(
     process.env.DECI_ENV_CONFIG_FILE_PATH || join('tests', '.testing.env');
   const baseConfig = parseDotEnv(readFileSync(envConfigFilePath));
 
-  // we have to inject some of these variables into the worker
-  // process so that some libraries that run on the tests work.
-  Object.assign(process.env, baseConfig);
-
   const credentials = await getAwsCredentials();
 
   const envBaseConfig = {

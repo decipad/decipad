@@ -1,4 +1,5 @@
 import { Buffer } from 'buffer';
+import { S3ClientConfig } from '@aws-sdk/client-s3';
 import { defaultEnv, SupportedEnvKey } from './default';
 
 export { defaultEnv };
@@ -173,11 +174,20 @@ const awsEndpoint = (_url: string) => {
   };
 };
 
-export function s3() {
+export interface BucketsConfig {
+  pads: string;
+  attachments: string;
+}
+
+export function s3(): S3ClientConfig & { buckets: BucketsConfig } {
   return {
     endpoint: awsEndpoint(env('DECI_S3_ENDPOINT')),
-    accessKeyId: env('DECI_S3_ACCESS_KEY_ID'),
-    secretAccessKey: env('DECI_S3_SECRET_ACCESS_KEY'),
+    credentials: {
+      accessKeyId: env('DECI_S3_ACCESS_KEY_ID'),
+      secretAccessKey: env('DECI_S3_SECRET_ACCESS_KEY'),
+    },
+    tls: (process.env.NODE_ENV ?? 'testing') !== 'testing',
+    forcePathStyle: true,
     buckets: {
       pads: env('DECI_S3_PADS_BUCKET'),
       attachments: env('DECI_S3_ATTACHMENTS_BUCKET'),
