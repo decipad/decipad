@@ -187,8 +187,6 @@ export const theme: CssVariables = {
   bubbleBackgroundColor: teal600.hex,
   bubbleTextColor: white.hex,
 
-  magicNumberTextColor: teal600.hex,
-
   // dropline
   droplineBgColor: blue100.hex,
   droplineColor: blue300.hex,

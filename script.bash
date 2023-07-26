@@ -26,4 +26,4 @@ find \( -path "./node_modules" \) ! -prune -o -name "*.ts" -o -name "*.tsx" > to
 #
 # cat toChange.txt | xargs sed -i "s/cssVar('currentTextColor')/cssVar('textDefault')/g"
 
-cat toChange.txt | xargs sed -i "s/cssVar('currentTextColor')/cssVar('textDefault')/g"
+cat toChange.txt | xargs sed -i "s/cssVar('slashColorLight')/cssVar('textDefault')/g"

@@ -176,7 +176,7 @@ export const numberCatalogListItemStyles = (darkTheme: boolean) =>
       },
       'span:last-child span': {
         mixBlendMode: 'initial',
-        color: cssVar('magicNumberTextColor'),
+        color: cssVar('themeTextSubdued'),
       },
     },
   });
