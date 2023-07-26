@@ -115,29 +115,10 @@ export const theme: CssVariables = {
 
   // slash command default colors
   // overriden with setCssVar
+  // Heavily used
   slashColorLight: grey200.hex,
   slashColorNormal: grey500.hex,
   slashColorHeavy: grey600.hex,
-
-  slashColorOceanLight: blue100.hex,
-  slashColorOceanNormal: blue200.hex,
-  slashColorOceanHeavy: blue500.hex,
-
-  slashColorMintLight: teal100.hex,
-  slashColorMintNormal: teal200.hex,
-  slashColorMintHeavy: teal500.hex,
-
-  slashColorOrangeLight: orange100.hex,
-  slashColorOrangeNormal: orange200.hex,
-  slashColorOrangeHeavy: orange500.hex,
-
-  slashColorWineLight: purple100.hex,
-  slashColorWineNormal: purple200.hex,
-  slashColorWineHeavy: purple500.hex,
-
-  slashColorDaffodilLight: yellow200.hex,
-  slashColorDaffodilNormal: yellow300.hex,
-  slashColorDaffodilHeavy: yellow600.hex,
 
   // buttons
   // Ok. Something needs to be done about the buttons.
