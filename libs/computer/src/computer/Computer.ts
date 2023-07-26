@@ -93,10 +93,7 @@ interface IngestComputeRequestResponse {
 
 export class Computer {
   private locale = 'en-US';
-  private latestProgram: ComputerProgram = {
-    asBlockIdMap: new Map(),
-    asSequence: [],
-  };
+  private latestProgram: ComputerProgram = emptyComputerProgram();
   private latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm();
   private externalData = new BehaviorSubject<
@@ -667,15 +664,18 @@ export class Computer {
       this.latestVarNameToBlockMap
     );
 
-    const computerProgram = programToComputerProgram(newProgram);
     // console.log('newProgram', program);
     const newParse = topologicalSort(
-      updateChangedProgramBlocks(computerProgram, this.latestProgram)
+      updateChangedProgramBlocks(
+        programToComputerProgram(newProgram),
+        this.latestProgram
+      )
     );
     // console.log('newParse', prettyPrintProgram(newParse));
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
-    const newComputerProgram = programToComputerProgram(
+    const newComputerProgram = programToComputerProgram(newParse);
+    const newGoodBlocksComputerProgram = programToComputerProgram(
       getGoodBlocks(newParse)
     );
 
@@ -683,9 +683,7 @@ export class Computer {
       oldProgram: programToComputerProgram(
         getGoodBlocks(this.latestProgram.asSequence)
       ),
-      newProgram: programToComputerProgram(
-        getGoodBlocks(newComputerProgram.asSequence)
-      ),
+      newProgram: newGoodBlocksComputerProgram,
       oldExternalData: this.latestExternalData,
       newExternalData,
     });
