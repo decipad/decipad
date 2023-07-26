@@ -23,14 +23,13 @@ import {
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
+import { workspaces } from '@decipad/routing';
 import {
   AnimatedIcon,
   IntegrationBlock as UIIntegrationBlock,
   icons,
-  p13Regular,
-  UpgradePlanWarning,
+  Button,
 } from '@decipad/ui';
-import { css } from '@emotion/react';
 import { getPreviousNode, setNodes } from '@udecode/plate';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
@@ -45,6 +44,7 @@ import {
   useState,
   useEffect,
 } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Subject } from 'rxjs';
 import { CodeIntegration } from './CodeIntegration';
 import { SQLIntegration } from './SQLIntegration';
@@ -118,6 +118,7 @@ export const IntegrationBlock: PlateComponent = ({
       nrQueriesLeft > 0 &&
       nrQueriesLeft <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE
   );
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (queryCount && quotaLimit) {
@@ -269,6 +270,35 @@ export const IntegrationBlock: PlateComponent = ({
     removeFocusFromAllBecauseSlate();
   };
 
+  const UpgradeProComponent =
+    showQueryQuotaLimit || maxQueryExecution ? (
+      <>
+        <h3>Refresh Data</h3>
+        You are about to reach the limit of {quotaLimit} credits.{' '}
+        <Button
+          type="yellow"
+          onClick={() => {
+            if (workspaceInfo.id) {
+              navigate(
+                workspaces({})
+                  .workspace({
+                    workspaceId: workspaceInfo.id,
+                  })
+                  .members({}).$,
+                { replace: true }
+              );
+            }
+          }}
+          sameTab={true} // change this to false if you want to work on payments locally
+          testId="integration_upgrade_pro"
+        >
+          Upgrade to Pro
+        </Button>
+      </>
+    ) : (
+      <>Refresh Data</>
+    );
+
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
       <DraggableBlock
@@ -292,7 +322,7 @@ export const IntegrationBlock: PlateComponent = ({
             {
               children: <AnimatedIcon icon={<Refresh />} animated={animated} />,
               onClick: handleClick,
-              tooltip: 'Refresh data',
+              tooltip: UpgradeProComponent,
               visible: !readOnly,
             },
             {
@@ -307,27 +337,7 @@ export const IntegrationBlock: PlateComponent = ({
           displayResults={showData}
           result={blockResult?.result}
         />
-        {(showQueryQuotaLimit || maxQueryExecution) &&
-          workspaceInfo.id &&
-          quotaLimit && (
-            <UpgradePlanWarning
-              workspaceId={workspaceInfo.id}
-              showQueryQuotaLimit={showQueryQuotaLimit}
-              maxQueryExecution={maxQueryExecution}
-              quotaLimit={quotaLimit}
-            />
-          )}
-        {showQueryQuotaLimit && (
-          <p css={queriesLeftStyles}>
-            {nrQueriesLeft} of {quotaLimit} credits left
-          </p>
-        )}
       </DraggableBlock>
     </IntegrationBlockContext.Provider>
   );
 };
-
-const queriesLeftStyles = css({
-  ...p13Regular,
-  paddingLeft: '5px',
-});
