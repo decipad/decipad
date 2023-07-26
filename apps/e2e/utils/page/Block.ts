@@ -278,7 +278,9 @@ export async function createCalculationBlockBelow(
 ) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.typing);
-  await page.locator('[data-testid="paragraph-wrapper"] >> nth=-1').click();
+  await page
+    .locator('[data-testid="paragraph-wrapper"] >> nth=-1')
+    .click({ timeout: Timeouts.maxSelectorWaitTime });
 
   await page
     .locator(
