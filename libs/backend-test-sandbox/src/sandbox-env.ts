@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { parse as parseDotEnv } from 'dotenv';
 import { nanoid } from 'nanoid';
-import { fromIni } from '@aws-sdk/credential-providers';
+import { fromIni, fromEnv } from '@aws-sdk/credential-providers';
 import { Config } from './config';
 import baseUrl from './base-url';
 import getPorts from './get-ports';
@@ -11,7 +11,7 @@ import getPorts from './get-ports';
 export type Env = NodeJS.ProcessEnv & Record<string, string | undefined>;
 type ISandboxEnvReturn = [Env, Config];
 
-const getAwsCredentials = async () => {
+const getAwsCredentialsFromIni = async () => {
   try {
     const credentials = await fromIni({ profile: 'default' })();
     return {
@@ -26,6 +26,25 @@ const getAwsCredentials = async () => {
   }
   return undefined;
 };
+
+const getAwsCredentialsFromEnv = async () => {
+  try {
+    const credentials = await fromEnv()();
+    return {
+      AWS_ACCESS_KEY_ID: credentials.accessKeyId,
+      AWS_SECRET_ACCESS_KEY: credentials.secretAccessKey,
+    };
+  } catch (err) {
+    if (!process.env.CI) {
+      // eslint-disable-next-line no-console
+      console.error(err);
+    }
+  }
+  return undefined;
+};
+
+const getAwsCredentials = async () =>
+  (await getAwsCredentialsFromIni()) ?? getAwsCredentialsFromEnv();
 
 export async function createSandboxEnv(
   workerId: number
