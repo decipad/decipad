@@ -86,6 +86,7 @@
     "@architect/functions": "6.0.1",
     "@aws-sdk/client-dynamodb": "^3.370.0",
     "@aws-sdk/client-s3": "^3.374.0",
+    "@aws-sdk/client-ses": "^3.377.0",
     "@aws-sdk/credential-providers": "^3.370.0",
     "@aws-sdk/lib-dynamodb": "^3.370.0",
     "@aws-sdk/s3-presigned-post": "^3.374.0",

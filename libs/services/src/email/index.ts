@@ -1,5 +1,5 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { SESV2 } from 'aws-sdk';
+import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 import { email as emailConfig } from '@decipad/config';
 
 const { ses: sesConfig, senderEmailAddress } = emailConfig();
@@ -15,43 +15,32 @@ const serviceOptions = {
   apiVersion: '2019-09-27',
 };
 
-const service = new SESV2(serviceOptions);
+const service = new SESClient(serviceOptions);
 
-export function sendEmail({
+export async function sendEmail({
   to,
   body,
   subject,
 }: SendEmailParams): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const params: SESV2.SendEmailRequest = {
-      Content: {
-        Simple: {
-          Body: {
-            Html: {
-              Data: body,
-              Charset: 'UTF-8',
-            },
-          },
-          Subject: {
-            Data: subject,
+  await service.send(
+    new SendEmailCommand({
+      Message: {
+        Body: {
+          Html: {
+            Data: body,
             Charset: 'UTF-8',
           },
+        },
+        Subject: {
+          Data: subject,
+          Charset: 'UTF-8',
         },
       },
       Destination: {
         ToAddresses: [to],
       },
-      FromEmailAddress: senderEmailAddress,
+      Source: senderEmailAddress,
       ReplyToAddresses: [senderEmailAddress],
-      FeedbackForwardingEmailAddress: senderEmailAddress,
-    };
-
-    service.sendEmail(params, (err) => {
-      if (err) {
-        reject(err);
-      } else {
-        resolve();
-      }
-    });
-  });
+    })
+  );
 }
