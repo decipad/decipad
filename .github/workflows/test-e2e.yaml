@@ -31,7 +31,7 @@ jobs:
         run: echo "::set-output name=result::${{ github.run_id }}-$(date +%s)"
 
   build:
-    timeout-minutes: 35
+    timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
     needs: nonce
     env:
