@@ -67,6 +67,12 @@ export const theme: CssVariables = {
   borderSubdued: dark500.hex,
   borderDefault: dark500.hex,
 
+  iconBackground: dark600.hex,
+  iconColorMain: dark700.hex,
+  iconColorSubdued: dark600.hex,
+  iconColorDefault: dark500.hex,
+  iconColorHeavy: dark400.hex,
+
   themeTextSubdued: teal500.hex,
   themeTextDefault: teal200.hex,
   themeBackgroundSubdued: teal800.hex,

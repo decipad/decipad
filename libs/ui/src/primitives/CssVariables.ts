@@ -19,6 +19,12 @@ export interface CssVariables {
   readonly borderSubdued: Property.Color;
   readonly borderDefault: Property.Color;
 
+  readonly iconBackground: Property.Color;
+  readonly iconColorMain: Property.Color;
+  readonly iconColorSubdued: Property.Color;
+  readonly iconColorDefault: Property.Color;
+  readonly iconColorHeavy: Property.Color;
+
   readonly themeTextSubdued: Property.Color;
   readonly themeTextDefault: Property.Color;
   readonly themeBackgroundSubdued: Property.Color;
