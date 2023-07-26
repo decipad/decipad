@@ -145,8 +145,6 @@ export const theme: CssVariables = {
   errorBlockAnnotationWarning: yellow100.hex,
   errorBlockError: red50.hex,
 
-  errorPageGradientEnd: grey200.hex,
-
   mutationAnimationColor: yellow200.hex,
 
   linkNormalColor: blue700.hex,

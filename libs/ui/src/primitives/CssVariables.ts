@@ -134,7 +134,6 @@ export interface CssVariables {
   readonly errorBlockInfo: Property.Color;
   readonly errorBlockAnnotationWarning: Property.Color;
   readonly errorBlockError: Property.Color;
-  readonly errorPageGradientEnd: Property.Color;
 
   //
   // UI

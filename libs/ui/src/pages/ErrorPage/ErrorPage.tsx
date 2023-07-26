@@ -36,7 +36,7 @@ const styles = css({
     center repeat url(${gridTile}),
     linear-gradient(
       180deg, ${cssVar('backgroundMain')} 30.41%, ${cssVar(
-    'errorPageGradientEnd'
+    'backgroundHeavy'
   )} 90.69%
     )
   `,
