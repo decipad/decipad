@@ -26,6 +26,17 @@ export const IntegrationList: ComponentProps<
     enabled: true,
   },
   {
+    icon: <img alt="SQL" src={OtherSql} />,
+    title: 'SQL',
+    description:
+      'Effortlessly access data from SQL databases through simple queries.',
+    onClick: () => {
+      store.setConnectionType('mysql');
+      store.setStage('connect');
+    },
+    enabled: true,
+  },
+  {
     icon: <img alt="Google Sheet" src={GoogleSheet} />,
     title: 'Google sheet',
     description: 'Import, collaborate, and analyze Google Sheets data.',
@@ -36,14 +47,6 @@ export const IntegrationList: ComponentProps<
     icon: <icons.Paperclip />,
     title: 'CSV',
     description: 'Loads a CSV to Decipad',
-    onClick: noop,
-    enabled: false,
-  },
-  {
-    icon: <img alt="SQL" src={OtherSql} />,
-    title: 'SQL',
-    description:
-      'Effortlessly access data from SQL databases through simple queries.',
     onClick: noop,
     enabled: false,
   },

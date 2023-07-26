@@ -1,24 +1,21 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { WARNING_CREDITS_LEFT_PERCENTAGE } from '@decipad/editor-types';
+import {
+  useIncrementQueryCountMutation,
+  useWorkspaceSecrets,
+} from '@decipad/graphql-client';
 import {
   ExecutionContext,
   useCodeConnectionStore,
   useConnectionStore,
   useCurrentWorkspaceStore,
 } from '@decipad/react-contexts';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import {
-  useWorkspaceSecrets,
-  useIncrementQueryCountMutation,
-} from '@decipad/graphql-client';
 import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
 } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { getAnalytics } from '@decipad/client-events';
-import { workspaces } from '@decipad/routing';
-import { WARNING_CREDITS_LEFT_PERCENTAGE } from '@decipad/editor-types';
 import {
   FC,
   ReactNode,
@@ -27,25 +24,20 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button, TextAndIconButton } from '../../atoms';
+import { Button, TextAndIconButton, UpgradePlanWarning } from '../../atoms';
 import { Close, Play, Sparkles } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
 import {
   cssVar,
-  p13Medium,
+  mobileQuery,
   p13Regular,
   p15Medium,
   p16Medium,
+  smallestMobile,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
-type Stages =
-  | 'pick-integration'
-  | 'connect'
-  | 'create-query'
-  | 'settings'
-  | 'map';
+type Stages = 'pick-integration' | 'connect' | 'map';
 
 interface WrapperIntegrationModalDialogProps {
   readonly children: ReactNode;
@@ -64,10 +56,14 @@ interface WrapperIntegrationModalDialogProps {
 
   readonly isEditing?: boolean;
 
-  readonly secretsMenu: ReactNode;
-}
+  // REFACTOR: Remove this.
+  readonly isCode: boolean;
 
-const analytics = getAnalytics();
+  /** Display custom react component to perform some actions
+   * Currently being used for SecretsMenu or ConnectionsMenu
+   */
+  readonly actionMenu: ReactNode;
+}
 
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
@@ -83,8 +79,9 @@ export const WrapperIntegrationModalDialog: FC<
   isEditing = false,
   children,
   workspaceId,
+  isCode,
 
-  secretsMenu,
+  actionMenu,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
   const { resultPreview, stage, connectionType } = useConnectionStore();
@@ -92,7 +89,6 @@ export const WrapperIntegrationModalDialog: FC<
   const hasDataPreview = !!resultPreview;
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount } = workspaceInfo;
-  const navigate = useNavigate();
   const [maxQueryExecution, setMaxQueryExecution] = useState(
     !!quotaLimit && !!queryCount && quotaLimit <= queryCount
   );
@@ -163,20 +159,8 @@ export const WrapperIntegrationModalDialog: FC<
     } else if (limitExceededError) {
       setMaxQueryExecution(true);
       setRunButtonDisabled(true);
-      analytics?.track('query limit exceeded', {
-        type: 'LIMIT_EXCEEDED',
-        name: result.error?.name,
-        stack: result.error?.stack,
-        url: global.location.pathname,
-      });
     } else {
       setRunButtonDisabled(false);
-      analytics?.track('error', {
-        type: result?.error?.cause,
-        name: result?.error?.name,
-        stack: result?.error?.stack,
-        url: global.location.pathname,
-      });
     }
   };
 
@@ -210,17 +194,6 @@ export const WrapperIntegrationModalDialog: FC<
         color={tabStage === 'map' ? 'grey' : 'transparent'}
         onClick={() => onTabClick('map')}
       />
-      {false && (
-        <TextAndIconButton
-          key="tab-3"
-          size="normal"
-          text="Settings"
-          variantHover
-          notSelectedLook={tabStage !== 'settings'}
-          color={tabStage === 'settings' ? 'grey' : 'transparent'}
-          onClick={() => onTabClick('settings')}
-        />
-      )}
     </Tabs>
   );
 
@@ -243,7 +216,7 @@ export const WrapperIntegrationModalDialog: FC<
         <div css={rightButtonsContainerStyles}>
           {tabStage === 'connect' && (
             <>
-              {isFlagEnabled('CODE_INTEGRATIONS_AI_BUTTON') && showAiButton && (
+              {showAiButton && (
                 <TextAndIconButton
                   text="AI assistance"
                   size="normal"
@@ -256,49 +229,22 @@ export const WrapperIntegrationModalDialog: FC<
                   <Sparkles />
                 </TextAndIconButton>
               )}
-              {secretsMenu}
             </>
           )}
+          {actionMenu}
         </div>
       </div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
-      {(showQueryQuotaLimit || maxQueryExecution) && (
-        <div css={upgradeProStyles}>
-          {maxQueryExecution && (
-            <p>
-              You have used all of your {quotaLimit} credits.{<br />}
-              Upgrade to Pro for more credits.
-            </p>
-          )}
-          {showQueryQuotaLimit && (
-            <p>
-              You are about to reach the limit of {quotaLimit} credits.{<br />}
-              Upgrade to Pro for more credits.
-            </p>
-          )}
-          <div>
-            <Button
-              type="yellow"
-              onClick={() => {
-                if (workspaceId) {
-                  navigate(
-                    workspaces({})
-                      .workspace({
-                        workspaceId,
-                      })
-                      .members({}).$,
-                    { replace: true }
-                  );
-                }
-              }}
-              sameTab={true} // change this to false if you want to work on payments locally
-              testId="integration_upgrade_pro"
-            >
-              Upgrade to Pro
-            </Button>
-          </div>
-        </div>
-      )}
+      {(showQueryQuotaLimit || maxQueryExecution) &&
+        workspaceId &&
+        quotaLimit && (
+          <UpgradePlanWarning
+            workspaceId={workspaceId}
+            showQueryQuotaLimit={showQueryQuotaLimit}
+            maxQueryExecution={maxQueryExecution}
+            quotaLimit={quotaLimit}
+          />
+        )}
       {showTabs && (
         <div css={bottomBarStyles}>
           {isEditing ? (
@@ -331,10 +277,12 @@ export const WrapperIntegrationModalDialog: FC<
                     if (tabStage === 'map') {
                       onAbort();
                     } else if (tabStage === 'connect') {
-                      if (AIPanelOpen) {
+                      if (AIPanelOpen && isCode) {
                         codeStore.toggleShowAi();
-                      } else {
+                      } else if (isCode) {
                         onReset();
+                      } else {
+                        onAbort();
                       }
                     }
                   }}
@@ -345,16 +293,6 @@ export const WrapperIntegrationModalDialog: FC<
                     : 'Reset'}
                 </Button>
               </div>
-              <TextAndIconButton
-                text="Run"
-                size="normal"
-                iconPosition="left"
-                color="brand"
-                onClick={execSource}
-                disabled={runButtonDisabled}
-              >
-                <Play />
-              </TextAndIconButton>
               {showQueryQuotaLimit && (
                 <p css={queriesLeftStyles}>
                   {nrQueriesLeft} of {quotaLimit} credits left
@@ -362,6 +300,16 @@ export const WrapperIntegrationModalDialog: FC<
               )}
             </>
           )}
+          <TextAndIconButton
+            text="Run"
+            size="normal"
+            iconPosition="left"
+            color="brand"
+            onClick={execSource}
+            disabled={runButtonDisabled}
+          >
+            <Play />
+          </TextAndIconButton>
         </div>
       )}
     </div>
@@ -379,16 +327,6 @@ const queriesLeftStyles = css({
   paddingLeft: '5px',
 });
 
-const upgradeProStyles = css({
-  ...p13Medium,
-  backgroundColor: cssVar('errorBlockAnnotationWarning'),
-  padding: '12px 16px',
-  display: 'flex',
-  width: '100%',
-  gap: '20px',
-  justifyContent: 'space-between',
-});
-
 const intWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -403,6 +341,7 @@ const intWrapperStyles = css({
   borderRadius: '24px',
 
   backgroundColor: cssVar('backgroundColor'),
+  [mobileQuery]: { width: smallestMobile.landscape.width },
 });
 
 const titleWrapperStyles = css(p15Medium, {
