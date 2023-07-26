@@ -19,8 +19,10 @@ const getAwsCredentials = async () => {
       AWS_SECRET_ACCESS_KEY: credentials.secretAccessKey,
     };
   } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error(err);
+    if (!process.env.CI) {
+      // eslint-disable-next-line no-console
+      console.error(err);
+    }
   }
   return undefined;
 };
