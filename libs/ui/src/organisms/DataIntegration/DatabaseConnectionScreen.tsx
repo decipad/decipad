@@ -265,7 +265,7 @@ function NewDataConnection({
       name: `data-source/${workspaceId}/${protocol}/${url}`,
       externalId: url,
       workspace_id: workspaceId,
-      padId: undefined, // Resource belongs to the workspace, and not a spefic notebook
+      padId: undefined, // Resource belongs to the workspace, and not a specific notebook
       provider: ExternalProvider.Postgresql,
       dataSourceName: name,
     }).then((success) => {
