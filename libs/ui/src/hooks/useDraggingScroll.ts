@@ -22,8 +22,6 @@ interface UseDraggingScrollReturn<T extends HTMLElement> {
  * It scrolls the container up or down depending on how close to the top/bottom you are.
  *
  * It uses window.requestAnimationFrame to provide a very smooth scrolling.
- * As well as arctan (Math.atan), to have an even smoother non-linear scroll, depending on how close
- * to the edge you are (closer you are, the faster it goes).
  *
  * @returns onDragEnd, onDragOver. Use them on the element you which to be triggered by
  * the drag events, not necessarily the same you want to scroll.
@@ -68,14 +66,12 @@ export function useDraggingScroll<T extends HTMLElement>(
       const bottom = element.offsetTop + element.offsetHeight;
 
       if (e.clientY >= top && e.clientY <= top + ELEMENT_OFFSET) {
-        animationSpeedRef.current =
-          SCROLL_SCALAR * Math.atan(1 / (top - e.clientY));
+        animationSpeedRef.current = SCROLL_SCALAR * (1 / (top - e.clientY));
         if (!animationRef.current) {
           animationRef.current = window.requestAnimationFrame(AnimateScroll);
         }
       } else if (e.clientY <= bottom && e.clientY >= bottom - ELEMENT_OFFSET) {
-        animationSpeedRef.current =
-          SCROLL_SCALAR * Math.atan(1 / (bottom - e.clientY));
+        animationSpeedRef.current = SCROLL_SCALAR * (1 / (bottom - e.clientY));
         if (!animationRef.current) {
           animationRef.current = window.requestAnimationFrame(AnimateScroll);
         }
