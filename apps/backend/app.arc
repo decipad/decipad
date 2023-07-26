@@ -58,6 +58,7 @@ post /api/stripe/webhook
 
 @static
 folder public
+spa true
 
 @ws
 
