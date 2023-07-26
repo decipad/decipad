@@ -173,15 +173,6 @@ export const theme: CssVariables = {
   tableLiveMakeHeaderButton: blue200.hex,
   tableLiveMakeHeaderButtonHover: blue300.hex,
 
-  liveDataWeakBackgroundColor: yellow300.hex,
-  liveDataBackgroundColor: yellow400.hex,
-  liveDataTextColor: yellow800.hex,
-
-  liveDataIconStrokeColor: yellow500.hex,
-  liveDataIconBgColor: yellow200.hex,
-  liveDataIconDarkStrokeColor: yellow700.hex,
-  liveDataIconAccentColor: yellow300.hex,
-
   importDataIconStrokeColor: orange500.hex,
   importDataIconBgColor: orange100.hex,
   importDataIconDarkStrokeColor: orange600.hex,

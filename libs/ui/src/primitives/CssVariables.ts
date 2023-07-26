@@ -56,18 +56,6 @@ export interface CssVariables {
   //
   readonly tableFocusColor: Property.Color;
   readonly tableSelectionBackgroundColor: Property.Color;
-  readonly liveDataWeakBackgroundColor: Property.Color;
-  readonly liveDataBackgroundColor: Property.Color;
-  readonly liveDataTextColor: Property.Color;
-  readonly tableFooterBackgroundColor: Property.Color;
-
-  //
-  // Live Data Icons
-  //
-  readonly liveDataIconStrokeColor: Property.Color;
-  readonly liveDataIconAccentColor: Property.Color;
-  readonly liveDataIconDarkStrokeColor: Property.Color;
-  readonly liveDataIconBgColor: Property.Color;
 
   readonly importDataIconStrokeColor: Property.Color;
   readonly importDataIconAccentColor: Property.Color;
