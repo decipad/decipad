@@ -111,33 +111,6 @@ export const theme: CssVariables = {
   // scrollbar color
   scrollbarColor: grey300.hex,
 
-  // slash command default colors
-  // overriden with setCssVar
-  // Heavily used
-  slashColorLight: grey200.hex,
-  slashColorNormal: grey500.hex,
-  slashColorHeavy: grey600.hex,
-
-  // buttons
-  // Ok. Something needs to be done about the buttons.
-  buttonPrimaryText: white.hex,
-  buttonPrimaryBackground: offBlack.hex,
-  buttonPrimaryHover: grey600.hex,
-  buttonPrimaryDisabledText: grey500.hex,
-  buttonPrimaryDisabledBackground: offBlack.hex,
-
-  buttonBrandText: offBlack.hex,
-  buttonBrandBackground: brand500.hex,
-  buttonBrandHover: brand300.hex,
-  buttonBrandDisabledText: brand500.hex,
-  buttonBrandDisabledBackground: brand200.hex,
-
-  buttonSecondaryText: offBlack.hex,
-  buttonSecondaryBackground: grey300.hex,
-  buttonSecondaryHover: grey200.hex,
-  buttonSecondaryDisabledText: grey500.hex,
-  buttonSecondaryDisabledBackground: grey200.hex,
-
   // hover ui buttons
   buttonHoverBackground: grey200.hex,
   buttonHoverBackgroundHover: grey300.hex,
@@ -150,6 +123,7 @@ export const theme: CssVariables = {
 
   mutationAnimationColor: yellow200.hex,
 
+  // Change
   linkNormalColor: blue700.hex,
   linkLighterColor: blue500.hex,
   linkNormalHoverColor: blue700.hex,
@@ -169,11 +143,6 @@ export const theme: CssVariables = {
   tableLiveMakeHeaderButton: blue200.hex,
   tableLiveMakeHeaderButtonHover: blue300.hex,
 
-  importDataIconStrokeColor: orange500.hex,
-  importDataIconBgColor: orange100.hex,
-  importDataIconDarkStrokeColor: orange600.hex,
-  importDataIconAccentColor: orange300.hex,
-
   // AI UI
   aiTextColor: teal600.hex,
   aiBubbleBackgroundColor: teal50.hex,
@@ -183,7 +152,5 @@ export const theme: CssVariables = {
   editorWidth: '100vw',
 
   iconBackgroundColor: '-moz-initial',
-  buttonDangerLight: '-moz-initial',
-  buttonDangerHeavy: '-moz-initial',
   offColor: '-moz-initial',
 };

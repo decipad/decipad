@@ -57,11 +57,6 @@ export interface CssVariables {
   readonly tableFocusColor: Property.Color;
   readonly tableSelectionBackgroundColor: Property.Color;
 
-  readonly importDataIconStrokeColor: Property.Color;
-  readonly importDataIconAccentColor: Property.Color;
-  readonly importDataIconDarkStrokeColor: Property.Color;
-  readonly importDataIconBgColor: Property.Color;
-
   //
   // AI UI
   //
@@ -93,30 +88,6 @@ export interface CssVariables {
   readonly iconColorLight: Property.Color;
   readonly tooltipBackground: Property.Color;
   readonly tooltipCodeBackground: Property.Color;
-
-  //
-  // Buttons
-  //
-  readonly buttonPrimaryText: Property.Color;
-  readonly buttonPrimaryBackground: Property.Color;
-  readonly buttonPrimaryHover: Property.Color;
-  readonly buttonPrimaryDisabledText: Property.Color;
-  readonly buttonPrimaryDisabledBackground: Property.Color;
-
-  readonly buttonSecondaryText: Property.Color;
-  readonly buttonSecondaryBackground: Property.Color;
-  readonly buttonSecondaryHover: Property.Color;
-  readonly buttonSecondaryDisabledText: Property.Color;
-  readonly buttonSecondaryDisabledBackground: Property.Color;
-
-  readonly buttonBrandText: Property.Color;
-  readonly buttonBrandBackground: Property.Color;
-  readonly buttonBrandHover: Property.Color;
-  readonly buttonBrandDisabledText: Property.Color;
-  readonly buttonBrandDisabledBackground: Property.Color;
-
-  readonly buttonDangerLight: Property.Color;
-  readonly buttonDangerHeavy: Property.Color;
 
   readonly scrollbarColor: Property.Color;
 
