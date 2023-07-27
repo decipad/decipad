@@ -66,7 +66,7 @@ export const tdBaseStyles = css(p14Medium, {
   position: 'relative',
   alignItems: 'center',
 
-  caretColor: cssVar('tableFocusColor'),
+  caretColor: componentCssVars('TableFocusColor'),
 
   background: cssVar('backgroundMain'),
 

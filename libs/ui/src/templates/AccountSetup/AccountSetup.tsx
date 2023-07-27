@@ -26,12 +26,12 @@ const leftSideStyles = css({
   padding: '82px 64px',
 
   background: `linear-gradient(to top, ${cssVar(
-    'backgroundColor'
+    'backgroundDefault'
   )}, transparent)`,
 });
 const rightSideStyles = css({
   background: `center right 5% / 90% 50% no-repeat radial-gradient(farthest-side, ${cssVar(
-    'strongHighlightColor'
+    'backgroundHeavy'
   )}, ${cssVar('backgroundDefault')})`,
 
   [smallScreenQuery]: {

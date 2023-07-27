@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { List } from '../../icons';
-import { p13Medium } from '../../primitives';
-import { componentCssVars } from '../../styles';
+import { cssVar, p13Medium } from '../../primitives';
 
 export interface ColumnDndPreviewProps {
   readonly label: string;
@@ -21,7 +20,7 @@ export const ColumnDndPreview: React.FC<ColumnDndPreviewProps> = ({
 };
 
 const columnHeaderDndStyles = css(p13Medium, {
-  backgroundColor: componentCssVars('DroplineBgColor'),
+  backgroundColor: cssVar('themeBackgroundDefault'),
   //  opacity: 0.95,
   borderRadius: 8,
   transform: 'rotate(-3deg)',

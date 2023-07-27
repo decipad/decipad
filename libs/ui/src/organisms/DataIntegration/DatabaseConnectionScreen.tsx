@@ -445,7 +445,7 @@ function NewDataConnection({
                 ? {
                     color:
                       pingStatus === 'Connection Worked'
-                        ? cssVar('notebookStateOkHeavy')
+                        ? cssVar('stateOkText')
                         : cssVar('stateWarningBackground'),
                   }
                 : {},

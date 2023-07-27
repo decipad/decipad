@@ -25,7 +25,7 @@ const paginationControlWrapperTdStyles = css({
 });
 
 const footerRowStyles = css({
-  backgroundColor: cssVar('tableFooterBackgroundColor'),
+  backgroundColor: cssVar('backgroundDefault'),
 });
 
 const MAX_CELLS_PER_PAGE = 10;

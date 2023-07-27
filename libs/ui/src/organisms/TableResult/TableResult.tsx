@@ -47,7 +47,7 @@ const pageDescriptionStyles = css(p13Regular, {
 });
 
 const footerRowStyles = css({
-  backgroundColor: cssVar('tableFooterBackgroundColor'),
+  backgroundColor: cssVar('backgroundSubdued'),
 });
 
 type TableResultProps =

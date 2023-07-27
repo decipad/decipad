@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Formula } from '../../icons';
 import { cssVar, p12Medium, p12Regular, p13Bold } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
 const explanationTextStyles = css(p12Medium, {
   padding: '4px 2px',
@@ -12,7 +13,7 @@ const explanationTextStyles = css(p12Medium, {
     height: '100%',
     borderRadius: '3px',
     padding: '1px 2px',
-    backgroundColor: cssVar('tooltipCodeBackground'),
+    backgroundColor: componentCssVars('TooltipCodeBackground'),
     color: cssVar('textSubdued'),
   }),
 });
@@ -41,7 +42,7 @@ const maxSpace = css({
 
 const FormulaTooltipBoxStyles = css(p12Regular, {
   width: '235px',
-  backgroundColor: cssVar('notebookStateDisabledLight'),
+  backgroundColor: cssVar('backgroundDefault'),
   height: '100%',
   display: 'flex',
   flexDirection: 'column',

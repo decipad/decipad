@@ -371,12 +371,14 @@ export interface ComponentCssVariables {
   AiSendButtonBgColor: string;
   // ----------- End AI Colors ----------------
 
+  // REMOVE ME
   // ------------- Error Block ----------------
   ErrorBlockColor: string;
   ErrorBlockWarning: string;
   ErrorBlockInfo: string;
   ErrorBlockAnnotationWarning: string;
   ErrorBlockError: string;
+  // ----------- End Error Block --------------
 
   // ----------- Mutation Color ---------------
   MutationAnimationColor: string;
@@ -394,6 +396,7 @@ export interface ComponentCssVariables {
   TableFocusColor: string;
   // ------------ End Droplines ---------------
 
+  // REMOVE ME
   // ---------- Slash (remove me) -------------
   WeakerSlashIconColor: string;
   WeakSlashIconColor: string;

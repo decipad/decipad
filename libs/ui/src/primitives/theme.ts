@@ -5,7 +5,7 @@ import { CssVariableKey } from './var';
 export const darkTheme: Record<
   CssVariableKey<keyof CssVariables>,
   CssVariables[keyof CssVariables]
-> = Object.keys(theme).reduce<Partial<CssVariables>>((c, k) => {
+> = Object.keys(theme).reduce<Partial<CssVariables>>((c) => {
   return {
     ...c,
   };

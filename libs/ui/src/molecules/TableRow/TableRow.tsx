@@ -7,7 +7,6 @@ import { noop } from 'rxjs';
 import { useMergedRef } from '../../hooks';
 import { draggingOpacity } from '../../organisms/DraggableBlock/DraggableBlock';
 import { regularBorder } from '../../organisms/Table/Table';
-import { cssVar } from '../../primitives';
 import {
   TableCellControls,
   TableCellControlsProps,
