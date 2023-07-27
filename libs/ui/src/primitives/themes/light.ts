@@ -1,9 +1,4 @@
 import {
-  blue100,
-  blue200,
-  blue300,
-  blue50,
-  blue500,
   brand100,
   brand300,
   brand700,

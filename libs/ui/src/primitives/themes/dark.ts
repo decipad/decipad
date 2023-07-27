@@ -1,10 +1,4 @@
 import {
-  blue100,
-  blue200,
-  blue500,
-  blue600,
-  blue700,
-  blue900,
   brand100,
   brand300,
   brand700,
@@ -18,7 +12,6 @@ import {
   grey200,
   grey600,
   offBlack,
-  purple600,
   red200,
   red500,
   red700,

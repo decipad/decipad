@@ -212,13 +212,13 @@ const transparentGreenBackgroundStyles = (_disabled: boolean) =>
   css({
     backgroundColor: 'transparent',
     border: `solid 1px transparent`,
-    color: cssVar('aiTextColor'),
+    color: componentCssVars('AiTextColor'),
 
     span: {
-      color: cssVar('aiTextColor'),
+      color: componentCssVars('AiTextColor'),
     },
     svg: {
-      fill: cssVar('aiTextColor'),
+      fill: componentCssVars('AiTextColor'),
     },
     ':hover, :focus': {
       backgroundColor: 'transparent',
@@ -228,28 +228,34 @@ const transparentGreenBackgroundStyles = (_disabled: boolean) =>
 const greyBackgroundStyles = (disabled: boolean) =>
   css({
     backgroundColor: cssVar(
-      disabled ? 'highlightColor' : 'strongHighlightColor'
+      disabled ? 'backgroundSubdued' : 'backgroundDefault'
     ),
     border: `solid 1px ${transparency(black, 0.08).rgba}`,
 
     ':hover, :focus': {
       backgroundColor: cssVar(
-        disabled ? 'highlightColor' : 'strongHighlightColor'
+        disabled ? 'backgroundSubdued' : 'backgroundDefault'
       ),
     },
   });
 
 const brandBackgroundStyles = (disabled: boolean) =>
   css({
-    color: cssVar(disabled ? 'buttonBrandDisabledText' : 'buttonBrandText'),
-    backgroundColor: cssVar(
-      disabled ? 'buttonBrandDisabledBackground' : 'buttonBrandBackground'
+    color: componentCssVars(
+      disabled ? 'ButtonPrimaryDisabledText' : 'ButtonPrimaryDefaultText'
+    ),
+    backgroundColor: componentCssVars(
+      disabled
+        ? 'ButtonPrimaryDisabledBackground'
+        : 'ButtonPrimaryDefaultBackground'
     ),
     border: `solid 1px transparent`,
 
     ':hover, :focus': {
-      backgroundColor: cssVar(
-        disabled ? 'buttonBrandDisabledBackground' : 'buttonBrandHover'
+      backgroundColor: componentCssVars(
+        disabled
+          ? 'ButtonPrimaryDisabledBackground'
+          : 'ButtonPrimaryHoverBackground'
       ),
     },
   });
