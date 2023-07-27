@@ -79,7 +79,6 @@ export interface CssVariables {
   //
   readonly selectionColor: Property.Color;
 
-  readonly mutationAnimationColor: Property.Color;
   readonly tableLiveMakeHeaderButton: Property.Color;
   readonly tableLiveMakeHeaderButtonHover: Property.Color;
 

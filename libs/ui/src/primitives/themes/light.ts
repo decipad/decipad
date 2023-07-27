@@ -93,8 +93,6 @@ export const theme: CssVariables = {
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
 
-  mutationAnimationColor: yellow200.hex,
-
   selectionColor: grey300.hex,
 
   // dropline

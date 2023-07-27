@@ -372,6 +372,9 @@ export interface ComponentCssVariables {
   ErrorBlockInfo: string;
   ErrorBlockAnnotationWarning: string;
   ErrorBlockError: string;
+
+  // ----------- Mutation Color ---------------
+  MutationAnimationColor: string;
 }
 
 export function componentCssVars(
@@ -438,6 +441,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ErrorBlockInfo: grey100.hex,
       ErrorBlockAnnotationWarning: yellow100.hex,
       ErrorBlockError: red50.hex,
+
+      MutationAnimationColor: yellow200.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -491,6 +496,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ErrorBlockInfo: grey700.hex,
       ErrorBlockAnnotationWarning: yellow700.hex,
       ErrorBlockError: red700.hex,
+
+      MutationAnimationColor: yellow200.hex,
     },
   } as const;
 

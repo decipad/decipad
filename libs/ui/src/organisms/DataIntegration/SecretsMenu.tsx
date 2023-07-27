@@ -141,7 +141,7 @@ const iconStyles = css({
 
 const secretsWarning = css(p12Medium, {
   maxWidth: '132px',
-  backgroundColor: cssVar('mutationAnimationColor'),
+  backgroundColor: cssVar('stateWarningBackground'),
   borderRadius: '6px',
   padding: '6px',
   span: {
