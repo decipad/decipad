@@ -5,6 +5,7 @@ import {
   cssVar,
   cssVarName,
   mediumShadow,
+  setCssVar,
   shortAnimationDuration,
   smallScreenQuery,
   tabletScreenQuery,
@@ -129,13 +130,15 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     };
   }, []);
 
-  const [editorWidth, setEditorWidth] = useState();
+  const [editorWidth, setEditorWidth] = useState(
+    setCssVar('editorWidth', '100vw')
+  );
   useEffect(() => {
     // const refWidth = articleRef.current?.offsetWidth;
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const refWidth = entry.contentRect.width;
-        setEditorWid;
+        setEditorWidth(setCssVar('editorWidth', `${refWidth.toString()}px`));
         const root = document.documentElement;
         root.style.setProperty(cssVarName('editorWidth'), `${refWidth}px`);
       }
