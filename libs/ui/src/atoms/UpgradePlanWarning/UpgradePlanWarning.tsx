@@ -3,6 +3,7 @@ import { workspaces } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../Button/Button';
 import { cssVar, p13Medium } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
 interface UpgradePlanWarningProps {
   readonly quotaLimit: number;
@@ -59,7 +60,7 @@ export const UpgradePlanWarning = ({
 
 const upgradeProStyles = css({
   ...p13Medium,
-  backgroundColor: cssVar('errorBlockAnnotationWarning'),
+  backgroundColor: componentCssVars('ErrorBlockAnnotationWarning'),
   padding: '12px 16px',
   display: 'flex',
   width: '100%',

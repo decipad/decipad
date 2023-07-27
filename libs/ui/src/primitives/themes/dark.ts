@@ -85,8 +85,6 @@ export const theme: CssVariables = {
   stateNeutralIconBackground: grey200.hex,
   stateNeutralIconOutline: grey600.hex,
 
-  offColor: grey600.hex,
-
   tooltipBackground: dark300.hex,
   tooltipCodeBackground: offBlack.hex,
 
@@ -95,12 +93,6 @@ export const theme: CssVariables = {
   weakerSlashIconColor: blue100.hex,
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
-
-  errorBlockColor: red50.hex,
-  errorBlockWarning: orange700.hex,
-  errorBlockInfo: grey700.hex,
-  errorBlockAnnotationWarning: yellow700.hex,
-  errorBlockError: red700.hex,
 
   mutationAnimationColor: yellow700.hex,
 

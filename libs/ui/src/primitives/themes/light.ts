@@ -93,12 +93,6 @@ export const theme: CssVariables = {
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
 
-  errorBlockColor: orange700.hex,
-  errorBlockWarning: orange50.hex,
-  errorBlockInfo: grey100.hex,
-  errorBlockAnnotationWarning: yellow100.hex,
-  errorBlockError: red50.hex,
-
   mutationAnimationColor: yellow200.hex,
 
   selectionColor: grey300.hex,
@@ -115,6 +109,4 @@ export const theme: CssVariables = {
   tableLiveMakeHeaderButtonHover: blue300.hex,
 
   editorWidth: '100vw',
-
-  offColor: '-moz-initial',
 };

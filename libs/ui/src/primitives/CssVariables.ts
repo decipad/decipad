@@ -75,21 +75,11 @@ export interface CssVariables {
   readonly tooltipCodeBackground: Property.Color;
 
   //
-  // Numbers & Bubbles
-  //
-  readonly errorBlockColor: Property.Color;
-  readonly errorBlockWarning: Property.Color;
-  readonly errorBlockInfo: Property.Color;
-  readonly errorBlockAnnotationWarning: Property.Color;
-  readonly errorBlockError: Property.Color;
-
-  //
   // UI
   //
   readonly selectionColor: Property.Color;
 
   readonly mutationAnimationColor: Property.Color;
-  readonly offColor: Property.Color;
   readonly tableLiveMakeHeaderButton: Property.Color;
   readonly tableLiveMakeHeaderButtonHover: Property.Color;
 

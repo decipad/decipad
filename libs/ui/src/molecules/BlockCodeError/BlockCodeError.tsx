@@ -7,6 +7,7 @@ import { FC, useContext, useEffect } from 'react';
 import { cssVar, p16Regular, smallScreenQuery } from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { CodeResultProps } from '../../types';
+import { componentCssVars } from '../../styles';
 
 type BlockCodeErrorProps = CodeResultProps<'type-error'> & {
   element?: AnyElement;
@@ -67,7 +68,7 @@ const errorBlockWrapperStyles = css(centeredFlex, {
 });
 
 const errorMessageStypes = css(p16Regular, {
-  color: cssVar('errorBlockColor'),
+  color: componentCssVars('ErrorBlockColor'),
 });
 
 const errorBlockRowStyles = css(centeredFlex, {
@@ -76,6 +77,6 @@ const errorBlockRowStyles = css(centeredFlex, {
 });
 
 const errorBlockBgStyles = css(
-  { backgroundColor: cssVar('errorBlockError') },
+  { backgroundColor: componentCssVars('ErrorBlockError') },
   errorBlock
 );

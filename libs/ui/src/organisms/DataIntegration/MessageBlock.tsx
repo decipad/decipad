@@ -2,6 +2,7 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar, p12Bold, p12Regular } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
 interface MessageBlockProps {
   type: 'success' | 'warning' | 'error' | 'annotationWarning';
@@ -59,17 +60,17 @@ const getMessageBlockType = (type: string) => {
   switch (type) {
     case 'error':
       return {
-        backgroundColor: cssVar('errorBlockError'),
+        backgroundColor: componentCssVars('ErrorBlockError'),
         color: cssVar('textDefault'),
       };
     case 'warning':
       return {
-        backgroundColor: cssVar('errorBlockWarning'),
+        backgroundColor: componentCssVars('ErrorBlockWarning'),
         color: cssVar('textDefault'),
       };
     case 'annotationWarning':
       return {
-        backgroundColor: cssVar('errorBlockAnnotationWarning'),
+        backgroundColor: componentCssVars('ErrorBlockAnnotationWarning'),
         color: cssVar('textDefault'),
       };
     default:

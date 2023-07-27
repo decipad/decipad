@@ -27,8 +27,10 @@ import {
   grey200,
   grey400,
   grey600,
+  grey700,
   orange100,
   orange200,
+  orange50,
   orange500,
   orange600,
   orange700,
@@ -362,6 +364,14 @@ export interface ComponentCssVariables {
   AiBubbleBackgroundColor: string;
   AiSendButtonStrokeColor: string;
   AiSendButtonBgColor: string;
+  // ----------- End AI Colors ----------------
+
+  // ------------- Error Block ----------------
+  ErrorBlockColor: string;
+  ErrorBlockWarning: string;
+  ErrorBlockInfo: string;
+  ErrorBlockAnnotationWarning: string;
+  ErrorBlockError: string;
 }
 
 export function componentCssVars(
@@ -422,6 +432,12 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AiBubbleBackgroundColor: teal50.hex,
       AiSendButtonStrokeColor: teal600.hex,
       AiSendButtonBgColor: teal100.hex,
+
+      ErrorBlockColor: orange700.hex,
+      ErrorBlockWarning: orange50.hex,
+      ErrorBlockInfo: grey100.hex,
+      ErrorBlockAnnotationWarning: yellow100.hex,
+      ErrorBlockError: red50.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -469,6 +485,12 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AiBubbleBackgroundColor: teal800.hex,
       AiSendButtonStrokeColor: teal100.hex,
       AiSendButtonBgColor: teal700.hex,
+
+      ErrorBlockColor: red50.hex,
+      ErrorBlockWarning: orange700.hex,
+      ErrorBlockInfo: grey700.hex,
+      ErrorBlockAnnotationWarning: yellow700.hex,
+      ErrorBlockError: red700.hex,
     },
   } as const;
 
