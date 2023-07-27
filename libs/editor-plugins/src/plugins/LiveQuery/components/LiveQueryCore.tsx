@@ -16,6 +16,7 @@ import {
   LiveError,
   p13Regular,
   Spinner,
+  Tooltip,
   UpgradePlanWarning,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
@@ -74,7 +75,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   );
 
   const [, setVersion] = useState(0);
-
+  const [isHovered, setIsHovered] = useState(false);
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount } = workspaceInfo;
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
@@ -166,11 +167,23 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     }
   };
 
+  const runQueryButton = (
+    <Button
+      onClick={onRunQuery}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      Run Query
+    </Button>
+  );
+
   return (
     <div contentEditable={false}>
-      <Button onClick={onRunQuery} disabled={maxQueryExecution}>
-        Run Query
-      </Button>
+      <Tooltip trigger={runQueryButton} side="top" open={isHovered}>
+        <span css={css({ whiteSpace: 'nowrap', textAlign: 'center' })}>
+          something
+        </span>
+      </Tooltip>
       {persistedResult && (
         <LiveConnectionResult
           result={persistedResult}
