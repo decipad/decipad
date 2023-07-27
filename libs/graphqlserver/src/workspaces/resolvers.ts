@@ -10,6 +10,7 @@ import {
   WorkspaceRecord,
 } from '@decipad/backendtypes';
 import { maximumPermissionType } from '@decipad/graphqlresource';
+import { isLocalDev } from '@decipad/initial-workspace';
 import { pads } from '@decipad/services';
 import {
   queryAccessibleResources,
@@ -84,10 +85,7 @@ export default {
           // for development purposes we want
           // to be able to have premium
           // and non premium workspaces
-          if (
-            process.env.NODE_ENV === 'development' &&
-            workspaceName.includes('@n1n.co')
-          ) {
+          if (isLocalDev() && workspaceName.includes('@n1n.co')) {
             ws.isPremium = true;
           }
 
