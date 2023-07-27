@@ -5,19 +5,35 @@ import {
   TopLevelValue,
 } from '@decipad/editor-types';
 
-export const inlineChildToString = (child: InlineDescendant): string => {
-  if (!('type' in child)) {
-    return child.text;
-  }
-  switch (child.type) {
-    case 'a': {
-      return `[${inlineChildrenToString(child.children)}](${child.url})`;
+export const inlineChildToString = (
+  child: InlineChildren | InlineDescendant
+): string => {
+  if (Array.isArray(child)) {
+    return child.map(inlineChildToString).join('');
+  } else {
+    if (!('type' in child)) {
+      let text = child.text;
+      if (child.bold) {
+        text = `**${child.text}**`;
+      }
+      if (child.italic) {
+        text = `*${child.text}*`;
+      }
+      if (child.strikethrough) {
+        text = `~~${child.text}~~`;
+      }
+      return text;
     }
-    case 'inline-number': {
-      return inlineChildrenToString(child.children);
-    }
-    case 'smart-ref': {
-      return child.lastSeenVariableName || child.id; // not sure id is the right behaviour here...
+    switch (child.type) {
+      case 'a': {
+        return `[${inlineChildrenToString(child.children)}](${child.url})`;
+      }
+      case 'inline-number': {
+        return inlineChildrenToString(child.children);
+      }
+      case 'smart-ref': {
+        return child.lastSeenVariableName || child.id; // not sure id is the right behaviour here...
+      }
     }
   }
 };
@@ -57,7 +73,18 @@ const valuetoUnwrappedMarkup = (value: TopLevelValue): string => {
     case 'ul': {
       return (
         value.children
-          .map((li) => `* ${li.children[0].children[0].text}`)
+          .map((li) => {
+            const a = li.children[0];
+            const b = li.children[0].children;
+            return `* ${inlineChildToString(li.children[0].children)}`;
+          })
+          .join('\n') + '\n'
+      );
+    }
+    case 'ol': {
+      return (
+        value.children
+          .map((li, i) => `${i + 1}. ${li.children[0].children[0].text}`)
           .join('\n') + '\n'
       );
     }
@@ -177,7 +204,15 @@ function prependLinesWithNumbers(input: string) {
   return lines.join('\n');
 }
 
-export const valuesToMarkup = (values: MyValue): string => {
+type ValuesToMarkupOptions = {
+  lineNumbers: boolean;
+  toTypeScript: boolean;
+};
+
+export const valuesToMarkup = (
+  values: MyValue,
+  options: ValuesToMarkupOptions = { lineNumbers: true, toTypeScript: false }
+): string => {
   let string: string = '';
   let prevValueIsDecilang = false;
 
@@ -197,5 +232,7 @@ export const valuesToMarkup = (values: MyValue): string => {
     string = `${string}\n${valueStr}`;
     prevValueIsDecilang = currentValueIsDecilang;
   }
-  return prependLinesWithNumbers(string.trim());
+  return options.lineNumbers
+    ? prependLinesWithNumbers(string.trim())
+    : string.trim();
 };

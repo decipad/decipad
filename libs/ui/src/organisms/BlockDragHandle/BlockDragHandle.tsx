@@ -225,7 +225,7 @@ export const BlockDragHandle = ({
 
   const turboAiButton = (
     <MenuItem icon={<Sparkles />} onSelect={onTurboAI} isNew>
-      Turbo AI<Badge>New</Badge>
+      Turbo AI
     </MenuItem>
   );
 

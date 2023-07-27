@@ -33,7 +33,10 @@ describe('valueToMarkup', () => {
           },
         ],
       })
-    ).toEqual('Test paragraph');
+    ).toMatchInlineSnapshot(`
+      "Test paragraph
+      "
+    `);
   });
 
   it('should serialise a paragraph that contains a link', () => {
@@ -53,6 +56,7 @@ describe('valueToMarkup', () => {
                 text: 'with a link',
               },
             ],
+
             id: '7caTq-8mKj1Fuoh1ggjTQ',
           },
           {
@@ -60,7 +64,102 @@ describe('valueToMarkup', () => {
           },
         ],
       })
-    ).toEqual('Here is a first [with a link](https://google.com) paragraph');
+    ).toMatchInlineSnapshot(`
+      "Here is a first [with a link](https://google.com) paragraph
+      "
+    `);
+  });
+
+  it('should serialise text containing emphasis', () => {
+    expect(
+      valueToMarkup({
+        children: [
+          {
+            text: 'Here is a piece of text that is all in bold, but with ',
+            bold: true,
+          },
+          {
+            text: 'this part',
+            bold: true,
+            italic: true,
+          },
+          {
+            text: ' in italics.',
+            bold: true,
+          },
+        ],
+
+        type: 'p',
+        id: 't37Oa2OgCGcUEafRSB36F',
+      })
+    ).toMatchInlineSnapshot(`
+      "**Here is a piece of text that is all in bold, but with ***this part*** in italics.**
+      "
+    `);
+    expect(
+      valueToMarkup({
+        children: [
+          {
+            text: 'Here is a piece of text that is all in italics, but with ',
+            italic: true,
+          },
+          {
+            text: 'this part',
+            italic: true,
+            bold: true,
+          },
+          {
+            text: ' in bold.',
+            italic: true,
+          },
+        ],
+
+        type: 'p',
+        id: 'ITemBN43GCTcQihGFgyDl',
+      })
+    ).toMatchInlineSnapshot(`
+      "*Here is a piece of text that is all in italics, but with **this part** in bold.*
+      "
+    `);
+  });
+
+  it('should serialise a partially bold link', () => {
+    expect(
+      valueToMarkup({
+        children: [
+          {
+            text: '',
+          },
+          {
+            children: [
+              {
+                text: 'A ',
+              },
+              {
+                text: 'partially bold',
+                bold: true,
+              },
+              {
+                text: ' link',
+              },
+            ],
+
+            type: 'a',
+            url: 'https://github.com',
+            id: 'Ec8Jka8BiEmHlf6_u8JwC',
+          },
+          {
+            text: '',
+          },
+        ],
+
+        type: 'p',
+        id: 'yzIGzgPpEalaVXBowsVoV',
+      })
+    ).toMatchInlineSnapshot(`
+      "[A **partially bold** link](https://github.com)
+      "
+    `);
   });
 
   it('should serialise an h1', () => {
@@ -72,9 +171,13 @@ describe('valueToMarkup', () => {
             text: 'header',
           },
         ],
+
         id: 'eyQ99hkWZynOdu7btUkOq',
       })
-    ).toEqual('# header');
+    ).toMatchInlineSnapshot(`
+      "# header
+      "
+    `);
   });
 
   it('should serialise an h2', () => {
@@ -86,12 +189,16 @@ describe('valueToMarkup', () => {
             text: 'header',
           },
         ],
+
         id: 'eyQ99hkWZynOdu7btUkOq',
       })
-    ).toEqual('## header');
+    ).toMatchInlineSnapshot(`
+      "## header
+      "
+    `);
   });
 
-  it('should serialise an h1', () => {
+  it('should serialise an h3', () => {
     expect(
       valueToMarkup({
         type: 'h3',
@@ -100,9 +207,13 @@ describe('valueToMarkup', () => {
             text: 'header',
           },
         ],
+
         id: 'eyQ99hkWZynOdu7btUkOq',
       })
-    ).toEqual('### header');
+    ).toMatchInlineSnapshot(`
+      "### header
+      "
+    `);
   });
 
   it('should serialise a codeline', () => {
@@ -559,10 +670,12 @@ Table1 = {
                     text: 'First bullet',
                   },
                 ],
+
                 type: 'lic',
                 id: 'qomDr6W4eXXPz09YVoM_n',
               },
             ],
+
             id: '2dsCb4nmGVqtjRJM4LlQp',
           },
           {
@@ -575,15 +688,195 @@ Table1 = {
                     text: 'Second bullet',
                   },
                 ],
+
                 id: 'pGuHUhuJCl_6NU_jIWCVu',
               },
             ],
+
             id: 'vjjBQYXqm8_Lqgk5FMIC9',
           },
         ],
+
         id: 'lOm_CQQfoY7hyUkN0FxgY',
       })
-    ).toEqual('* First bullet\n* Second bullet');
+    ).toMatchInlineSnapshot(`
+      "* First bullet
+      * Second bullet
+      "
+    `);
+  });
+
+  it('should serialize bullet points with inline markup', () => {
+    expect(
+      valueToMarkup({
+        children: [
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'list item with ',
+                  },
+                  {
+                    text: 'italics',
+                    italic: true,
+                  },
+                ],
+
+                type: 'lic',
+                id: 'mcIU0alFmmeEVfTTA65ke',
+              },
+            ],
+
+            type: 'li',
+            id: 'QLmysiPZcQTYfZeAjp52b',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'List item with ',
+                  },
+                  {
+                    text: 'bold',
+                    italic: true,
+                  },
+                ],
+
+                type: 'lic',
+                id: 'z3jqOkNKMMtnCRa0tbApf',
+              },
+            ],
+
+            type: 'li',
+            id: 'hChJEykRjFzPV8Eeyf_Yw',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'List item with ',
+                  },
+                  {
+                    text: 'underline',
+                    underline: true,
+                  },
+                  {
+                    text: ' and stuff',
+                  },
+                ],
+
+                type: 'lic',
+                id: 'c9TqUCbrYHWIEdieran-G',
+              },
+            ],
+
+            type: 'li',
+            id: 'MQrcPKe2glCZG-d0o5LFG',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'List item with ',
+                  },
+                  {
+                    text: 'strikethrough',
+                    strikethrough: true,
+                  },
+                ],
+
+                type: 'lic',
+                id: 'ONsJEhGwUBTGLA2LIirsl',
+              },
+            ],
+
+            type: 'li',
+            id: '3cgVTgVsqH-Bkp51UlJh5',
+          },
+        ],
+
+        type: 'ul',
+        id: '4tNicNnsI9ZbQ1OwClPml',
+      })
+    ).toMatchInlineSnapshot(`
+      "* list item with *italics*
+      * List item with *bold*
+      * List item with underline and stuff
+      * List item with ~~strikethrough~~
+      "
+    `);
+  });
+
+  it('should serialize ol', () => {
+    expect(
+      valueToMarkup({
+        children: [
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'hello',
+                  },
+                ],
+
+                type: 'lic',
+                id: 'BvkJ3UUKa4eV3JW_GXQY2',
+              },
+            ],
+
+            type: 'li',
+            id: 'rHwhF_vbL8N1DEcc7MIgW',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'there',
+                  },
+                ],
+
+                type: 'lic',
+                id: '3Tz5eskxzgvSVSvV1WEaT',
+              },
+            ],
+
+            type: 'li',
+            id: 'wcZff7q6mDo9LEo6acoc4',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'you',
+                  },
+                ],
+
+                type: 'lic',
+                id: 'YU8K4xl1rdQc6MtdcFHDt',
+              },
+            ],
+
+            type: 'li',
+            id: 'Juxy0lgab5BaaZodUoG3M',
+          },
+        ],
+
+        type: 'ol',
+        id: 'Tazko2TiYNqCObmd4Ghng',
+      })
+    ).toMatchInlineSnapshot(`
+      "1. hello
+      2. there
+      3. you
+      "
+    `);
   });
 
   it('should serialise blockquotes', () => {
@@ -604,7 +897,10 @@ Table1 = {
           },
         ],
       })
-    ).toEqual('> Here is a quote with italics\n> and multiple lines');
+    ).toMatchInlineSnapshot(`
+      "> Here is a quote with *italics*
+      > and multiple lines"
+    `);
   });
 });
 
@@ -618,6 +914,7 @@ describe('valuesToMarkup', () => {
             text: 'My notebook title',
           },
         ],
+
         id: 'eJ5uuToCI4evgdvduGswK',
       },
       {
@@ -627,6 +924,7 @@ describe('valuesToMarkup', () => {
             text: 'First paragraph',
           },
         ],
+
         id: 'c-THGIKGio8hHiS0RdmpK',
       },
       {
@@ -714,18 +1012,23 @@ describe('valuesToMarkup', () => {
         ],
       },
     ])
-  ).toEqual(`# My notebook title
-First paragraph
-\`\`\`decilang
-Table1 = {
-  col1 = [1,2]
-  col2 = col1 + 1
-}
-x = 50
-y = 100
-\`\`\`
-Second paragraph
-\`\`\`decilang
-100
-\`\`\``);
+  ).toMatchInlineSnapshot(`
+    " 1 | # My notebook title
+     2 | 
+     3 | First paragraph
+     4 | 
+     5 | \`\`\`decilang
+     6 | Table1 = {
+     7 |   col1 = [1,2]
+     8 |   col2 = col1 + 1
+     9 | }
+    10 | x = 50
+    11 | y = 100
+    12 | \`\`\`
+    13 | Second paragraph
+    14 | 
+    15 | \`\`\`decilang
+    16 | 100
+    17 | \`\`\`"
+  `);
 });
