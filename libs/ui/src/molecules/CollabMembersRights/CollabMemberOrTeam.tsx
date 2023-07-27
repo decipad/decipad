@@ -53,7 +53,7 @@ export const CollabMemberOrTeam: FC<CollabMemberOrTeamProps> = (props) => {
       disabled = false,
     } = props;
     const { user, permission, isTeamMember } = info;
-    const { name, id, email, emailValidatedAt } = user;
+    const { name, id, email } = user;
 
     return (
       <div css={collaboratorStyles} key={id}>
