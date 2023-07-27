@@ -52,17 +52,29 @@ const tooltipRoleStyles = css({
 });
 
 export type NotebookAvatarsProps = {
-  isWriter?: boolean;
-  usersWithAccess?: NotebookAvatar[];
-  usersFromTeam?: NotebookAvatar[];
-  allUsers: NotebookAvatar[] | null;
-  allowInvitation?: boolean;
-  isPremiumWorkspace?: boolean;
+  readonly isWriter?: boolean;
+  readonly usersWithAccess?: NotebookAvatar[];
+  readonly usersFromTeam?: NotebookAvatar[];
+  readonly invitedUsers: NotebookAvatar[] | null;
+  readonly teamUsers: NotebookAvatar[] | null;
+  readonly teamName?: string;
+  readonly allowInvitation?: boolean;
+  readonly isPremiumWorkspace?: boolean;
 
-  notebook?: { id: string; name: string; snapshots?: { createdAt?: string }[] };
-  onInvite?: (email: string, permission: PermissionType) => Promise<void>;
-  onChange?: (userId: string, permission: PermissionType) => Promise<void>;
-  onRemove?: (userId: string) => Promise<void>;
+  readonly notebook?: {
+    id: string;
+    name: string;
+    snapshots?: { createdAt?: string }[];
+  };
+  readonly onInvite?: (
+    email: string,
+    permission: PermissionType
+  ) => Promise<void>;
+  readonly onChange?: (
+    userId: string,
+    permission: PermissionType
+  ) => Promise<void>;
+  readonly onRemove?: (userId: string) => Promise<void>;
 };
 
 interface EmailLookup {
@@ -71,10 +83,10 @@ interface EmailLookup {
 
 export const NotebookAvatars = ({
   isWriter,
-  allUsers,
+  invitedUsers,
 }: NotebookAvatarsProps): ReturnType<FC> => {
   const showHowMany = 3;
-  const users = sortAvatars(allUsers || []);
+  const users = sortAvatars(invitedUsers || []);
   const firstThree = users.slice(0, showHowMany).reverse();
   const showPlus = users.length > showHowMany;
   const cursors = cursorStore.use.cursors();

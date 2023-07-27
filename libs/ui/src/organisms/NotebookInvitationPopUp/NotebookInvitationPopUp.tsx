@@ -96,6 +96,9 @@ interface NotebookSharingPopUpProps {
   };
   readonly isAdmin: boolean;
   readonly usersWithAccess?: NotebookAvatar[] | null;
+  readonly teamUsers?: NotebookAvatar[] | null;
+  readonly manageTeamURL?: string;
+  readonly teamName?: string;
   readonly onRemove?: (userId: string) => Promise<void>;
   readonly onInvite?: (
     email: string,
@@ -115,6 +118,9 @@ interface NotebookSharingPopUpProps {
 export const NotebookInvitationPopUp = ({
   hasPaywall,
   usersWithAccess,
+  teamName,
+  teamUsers,
+  manageTeamURL,
   isAdmin,
   onInvite = () => Promise.resolve(),
   onRemove = () => Promise.resolve(),
@@ -238,6 +244,9 @@ export const NotebookInvitationPopUp = ({
 
       <CollabMembersRights
         usersWithAccess={usersWithAccess}
+        teamName={teamName}
+        manageTeamURL={manageTeamURL}
+        teamUsers={teamUsers}
         onRemoveCollaborator={handleRemoveCollaborator}
         onChangePermission={handleChangePermission}
         disabled={!isAdmin}

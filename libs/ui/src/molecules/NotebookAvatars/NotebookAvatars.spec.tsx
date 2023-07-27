@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { NotebookAvatars, NotebookAvatarsProps } from './NotebookAvatars';
 
 const props: NotebookAvatarsProps = {
-  allUsers: [
+  teamUsers: [],
+  invitedUsers: [
     {
       user: {
         id: '0',

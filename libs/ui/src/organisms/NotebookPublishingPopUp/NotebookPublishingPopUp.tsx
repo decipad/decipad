@@ -129,10 +129,13 @@ const padLinkTextStyles = css(
 );
 
 interface NotebookSharingPopUpProps {
-  hasPaywall?: boolean;
-  allUsers?: NotebookAvatar[] | null;
-  isAdmin?: boolean;
-  notebook: {
+  readonly hasPaywall?: boolean;
+  readonly invitedUsers?: NotebookAvatar[] | null;
+  readonly teamUsers?: NotebookAvatar[] | null;
+  readonly manageTeamURL?: string;
+  readonly teamName?: string;
+  readonly isAdmin?: boolean;
+  readonly notebook: {
     id: string;
     name: string;
     snapshots?: {
@@ -141,12 +144,12 @@ interface NotebookSharingPopUpProps {
       snapshotName?: string;
     }[];
   };
-  hasUnpublishedChanges?: boolean;
-  isPublished?: boolean;
-  isPublishing?: boolean;
-  onPublish?: () => void;
-  onRestore?: () => void;
-  onUnpublish?: () => void;
+  readonly hasUnpublishedChanges?: boolean;
+  readonly isPublished?: boolean;
+  readonly isPublishing?: boolean;
+  readonly onPublish?: () => void;
+  readonly onRestore?: () => void;
+  readonly onUnpublish?: () => void;
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -178,7 +181,10 @@ export const NotebookPublishingPopUp = ({
   isPublishing = false,
   onPublish = noop,
   hasPaywall,
-  allUsers,
+  invitedUsers,
+  teamName,
+  teamUsers,
+  manageTeamURL,
   isAdmin = false,
   onUnpublish = noop,
   ...sharingProps
@@ -221,7 +227,10 @@ export const NotebookPublishingPopUp = ({
           <NotebookInvitationPopUp
             notebook={notebook}
             hasPaywall={hasPaywall}
-            usersWithAccess={allUsers}
+            usersWithAccess={invitedUsers}
+            teamUsers={teamUsers}
+            teamName={teamName}
+            manageTeamURL={manageTeamURL}
             isAdmin={isAdmin}
             {...sharingProps}
           />
