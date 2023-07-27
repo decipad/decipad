@@ -97,20 +97,6 @@ interface BlockDragHandleProps {
   };
 }
 
-const aiAssitanceCss = css({
-  ...setCssVar('currentTextColor', cssVar('aiTextColor')), // set stroke color
-  color: cssVar('aiTextColor'),
-  svg: {
-    fill: cssVar('aiTextColor'),
-  },
-});
-
-const aiAssitanceCssNew = css({
-  background: cssVar('aiBubbleBackgroundColor'),
-  color: cssVar('aiTextColor'),
-  marginLeft: 8,
-});
-
 export const BlockDragHandle = ({
   children,
   menuOpen = false,
@@ -171,12 +157,8 @@ export const BlockDragHandle = ({
   );
 
   const aiButton = aiPanel ? (
-    <MenuItem
-      icon={<Sparkles />}
-      onSelect={aiPanel.toggle}
-      css={aiAssitanceCss}
-    >
-      AI assistance<Badge styles={aiAssitanceCssNew}>New</Badge>
+    <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle} isNew>
+      AI assistance
     </MenuItem>
   ) : null;
 
@@ -242,8 +224,8 @@ export const BlockDragHandle = ({
   };
 
   const turboAiButton = (
-    <MenuItem icon={<Sparkles />} onSelect={onTurboAI} css={aiAssitanceCss}>
-      Turbo AI<Badge styles={aiAssitanceCssNew}>New</Badge>
+    <MenuItem icon={<Sparkles />} onSelect={onTurboAI} isNew>
+      Turbo AI<Badge>New</Badge>
     </MenuItem>
   );
 
