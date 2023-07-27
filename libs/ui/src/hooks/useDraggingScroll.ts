@@ -21,7 +21,7 @@ interface UseDraggingScrollReturn<T extends HTMLElement> {
  * Used to scroll the a container when dragging events are picked up.
  * It scrolls the container up or down depending on how close to the top/bottom you are.
  *
- * It uses window.requestAnimationFrame to provide a very smooth scrolling.
+ * It uses window.requestAnimationFrame to provide very smooth scrolling.
  *
  * @returns onDragEnd, onDragOver. Use them on the element you which to be triggered by
  * the drag events, not necessarily the same you want to scroll.
