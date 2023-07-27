@@ -4,13 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useEffect, useState } from 'react';
 import { Refresh } from '../../icons';
-import {
-  black,
-  cssVar,
-  p13Medium,
-  setCssVar,
-  transparency,
-} from '../../primitives';
+import { black, cssVar, p13Medium, transparency } from '../../primitives';
 import { Anchor, TextChildren } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
@@ -219,7 +213,7 @@ const transparentGreenBackgroundStyles = (_disabled: boolean) =>
     backgroundColor: 'transparent',
     border: `solid 1px transparent`,
     color: cssVar('aiTextColor'),
-    ...setCssVar('currentTextColor', cssVar('aiTextColor')), // set stroke color
+
     span: {
       color: cssVar('aiTextColor'),
     },

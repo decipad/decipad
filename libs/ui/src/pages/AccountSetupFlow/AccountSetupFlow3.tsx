@@ -18,7 +18,6 @@ import {
   p14Regular,
   p16Regular,
   purple300,
-  setCssVar,
   smallShadow,
 } from '../../primitives';
 import { AccountSetup } from '../../templates';
@@ -88,7 +87,7 @@ const inputStyles = css({
 
 const termsAndPrivacyStyles = css(
   p10Regular,
-  setCssVar('currentTextColor', cssVar('textDisabled')),
+
   {}
 );
 
@@ -103,7 +102,7 @@ const bottomStyles = css({
 
 const stepStyles = css(
   p12Medium,
-  setCssVar('currentTextColor', cssVar('textDisabled')),
+
   {
     flexGrow: 100,
     display: 'flex',
@@ -142,15 +141,9 @@ const backCardStyles = css({
   boxShadow: '0px 3px 24px -10px black',
 });
 
-const nameStyles = css(
-  p14Medium,
-  setCssVar('currentTextColor', cssVar('textHeavy'))
-);
+const nameStyles = css(p14Medium);
 
-const usernameStyles = css(
-  p14Regular,
-  setCssVar('currentTextColor', cssVar('textSubdued'))
-);
+const usernameStyles = css(p14Regular);
 
 const backCardAvatarStyles = css({
   flexGrow: 100,
@@ -179,7 +172,7 @@ const frontCardStyles = css({
 
 const descriptionStyles = css(
   p14Regular,
-  setCssVar('currentTextColor', cssVar('textSubdued')),
+
   {
     border: `1px dashed ${cssVar('textDisabled')}`,
     borderRadius: '8px',
@@ -188,14 +181,11 @@ const descriptionStyles = css(
   }
 );
 
-const placeholderStyles = css(
-  descriptionStyles,
-  setCssVar('currentTextColor', cssVar('textDisabled'))
-);
+const placeholderStyles = css(descriptionStyles);
 
 const frontCardBottomStyles = css(
   p14Regular,
-  setCssVar('currentTextColor', cssVar('textDefault')),
+
   {
     display: 'flex',
     gap: '8px',

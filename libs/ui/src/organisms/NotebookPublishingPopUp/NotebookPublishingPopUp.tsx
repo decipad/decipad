@@ -15,7 +15,6 @@ import {
   cssVar,
   p13Regular,
   p14Medium,
-  setCssVar,
   smallScreenQuery,
   smallShadow,
 } from '../../primitives';
@@ -75,9 +74,7 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
 /**
  * The styles for the description of the pop up.
  */
-const descriptionStyles = css(p13Regular, {
-  ...setCssVar('currentTextColor', cssVar('textDisabled')),
-});
+const descriptionStyles = css(p13Regular, {});
 
 /**
  * The styles for the parent div that wraps the copy button and the text box.
@@ -119,7 +116,7 @@ const copyButtonIconStyles = css({
  */
 const padLinkTextStyles = css(
   p13Regular,
-  setCssVar('currentTextColor', cssVar('textSubdued')),
+
   {
     userSelect: 'all',
 
@@ -244,20 +241,13 @@ export const NotebookPublishingPopUp = ({
                     display: 'flex',
                     gap: 4,
                     alignItems: 'center',
-                    svg: {
-                      ...setCssVar('currentTextColor', cssVar('textSubdued')),
-                    },
+                    svg: {},
                   }}
                 >
                   <span css={{ display: 'grid', width: 16, height: 16 }}>
                     <World />
                   </span>
-                  <p
-                    css={css(
-                      p14Medium,
-                      setCssVar('currentTextColor', cssVar('textSubdued'))
-                    )}
-                  >
+                  <p css={css(p14Medium)}>
                     {isPublishing
                       ? 'Creating link...'
                       : isPublished

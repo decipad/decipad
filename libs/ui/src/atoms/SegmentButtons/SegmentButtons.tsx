@@ -2,7 +2,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, setCssVar, smallScreenQuery } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { Tooltip } from '../Tooltip/Tooltip';
 
@@ -156,5 +156,4 @@ const segmentButtonStyle = css({
 
 const segmentDisabledButtonStyle = css({
   cursor: 'not-allowed',
-  '& svg': { ...setCssVar('currentTextColor', cssVar('backgroundHeavy')) },
 });

@@ -24,7 +24,7 @@ import {
 } from '../../atoms';
 import { ArrowDiagonalTopRight } from '../../icons/ArrowDiagonalTopRight/ArrowDiagonalTopRight';
 import { AutoCompleteMenuGroup } from '../../molecules';
-import { cssVar, mediumShadow, p12Medium, setCssVar } from '../../primitives';
+import { cssVar, mediumShadow, p12Medium } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { groupIdentifiers } from './groupIdentifiers';
 
@@ -369,25 +369,21 @@ const exploreDocsLinkIconStyles = css({
   },
 });
 
-const footerStyles = css(
-  p12Medium,
-  {
-    padding: '2px 0px 4px 6px',
-    width: '100%',
-    bottom: '0px',
-    height: '26px',
-    lineHeight: '24px',
-    background: cssVar('backgroundDefault'),
-    boxShadow: `0px -1px 0px ${cssVar('borderSubdued')}`,
-    margin: '0px 0px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: '4px',
-    zIndex: '4',
-  },
-  setCssVar('currentTextColor', cssVar('textSubdued'))
-);
+const footerStyles = css(p12Medium, {
+  padding: '2px 0px 4px 6px',
+  width: '100%',
+  bottom: '0px',
+  height: '26px',
+  lineHeight: '24px',
+  background: cssVar('backgroundDefault'),
+  boxShadow: `0px -1px 0px ${cssVar('borderSubdued')}`,
+  margin: '0px 0px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '4px',
+  zIndex: '4',
+});
 
 const resultStyles = css({
   display: 'block',

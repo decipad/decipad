@@ -13,7 +13,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { Caret } from '../../icons';
 import * as icons from '../../icons';
-import { cssVar, p14Regular, p24Medium, setCssVar } from '../../primitives';
+import { cssVar, p14Regular, p24Medium } from '../../primitives';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -52,7 +52,6 @@ const textWrapperStyles = css({
 });
 
 const iconWrapperStyles = css({
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   alignItems: 'center',
   display: 'grid',
   height: `20px`,

@@ -1,6 +1,6 @@
 import { css, CSSObject, Global } from '@emotion/react';
 import { abcDiatype, abcDiatypeMono } from '../fonts';
-import { cssVar, setCssVar } from './var';
+import { cssVar } from './var';
 
 /** When the browser is being automated by a test driver, use the fallback font */
 const simpleFontIfTesting = (font: string, fallback: string) => {
@@ -74,7 +74,6 @@ const pFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
 );
 
 const pDefault: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('textDefault')),
   color: cssVar('textDefault'),
   fontFamily: pFontFamily,
   fontStyle: 'normal',
@@ -87,7 +86,7 @@ const pDefault: TypographyStyles = {
 
 export const p8Regular: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
+
   fontSize: `${8 / usualRemPxs}rem`,
   lineHeight: 1,
 };
@@ -97,7 +96,7 @@ export const p8Medium: TypographyStyles = {
 };
 export const p10Regular: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
+
   fontSize: `${10 / usualRemPxs}rem`,
   lineHeight: 1,
 };
@@ -107,7 +106,7 @@ export const p10Medium: TypographyStyles = {
 };
 export const p12Regular: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
+
   fontSize: `${12 / usualRemPxs}rem`,
   lineHeight: 1.4,
 };
@@ -157,7 +156,7 @@ export const p15Regular: TypographyStyles = {
 };
 export const p15Medium: TypographyStyles = {
   ...p15Regular,
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
+
   fontWeight: 500,
   lineHeight: 1,
 };
@@ -184,7 +183,7 @@ export const p18Medium: TypographyStyles = {
 };
 export const p20Medium: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
+
   fontWeight: 500,
 };
 export const p24Medium: TypographyStyles = {
@@ -208,7 +207,6 @@ const mFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
 );
 
 export const jsCode: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   color: cssVar('textDefault'),
   fontFamily: mFontFamily,
   fontStyle: 'normal',
@@ -231,7 +229,6 @@ export const code: TypographyStyles = {
 };
 
 export const codeLog: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   color: cssVar('textDefault'),
   fontFamily: mFontFamily,
   fontStyle: 'normal',

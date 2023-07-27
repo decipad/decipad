@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, p12Bold, p12Regular, setCssVar } from '../../primitives';
+import { cssVar, p12Bold, p12Regular } from '../../primitives';
 
 interface MessageBlockProps {
   type: 'success' | 'warning' | 'error' | 'annotationWarning';
@@ -49,12 +49,10 @@ export const MessageBlock: FC<MessageBlockProps> = ({
 
 const titleStyles = css({
   ...p12Bold,
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 });
 
 const messageStyles = css({
   ...p12Regular,
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 });
 
 const getMessageBlockType = (type: string) => {

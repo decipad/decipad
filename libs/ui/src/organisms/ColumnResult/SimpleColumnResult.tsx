@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { cssVar, setCssVar } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { TableData } from '../../atoms';
 import { TableRow } from '../../molecules';
 import { CodeResult, Table, PaginationControl } from '..';
@@ -11,7 +11,6 @@ import { useSimplePagination } from '../../utils/usePagination';
 import { useMaterializedResult } from '../../hooks';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   color: cssVar('textDefault'),
   display: 'inline-block',
   lineHeight: 1.2,

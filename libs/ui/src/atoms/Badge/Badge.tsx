@@ -1,10 +1,10 @@
 import { SerializedStyles, css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, p12Medium, setCssVar } from '../../primitives';
+import { cssVar, p12Medium } from '../../primitives';
 
 const defaultStyles = css(
   p12Medium,
-  setCssVar('currentTextColor', cssVar('iconColorDark')),
+
   {
     backgroundColor: cssVar('stateOkBackground'),
     padding: '4px 8px',

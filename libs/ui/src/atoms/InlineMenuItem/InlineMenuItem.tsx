@@ -3,7 +3,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback, useRef } from 'react';
-import { cssVar, p12Regular, p14Medium, setCssVar } from '../../primitives';
+import { cssVar, p12Regular, p14Medium } from '../../primitives';
 import { soonStyles } from '../../styles/menu';
 
 const inlineMenuStyles = css({
@@ -37,21 +37,12 @@ const inlineStyles = css({
   gap: '8px',
 });
 
-const titleStyles = css(
-  p14Medium,
-  setCssVar('currentTextColor', 'strongTextColor')
-);
+const titleStyles = css(p14Medium);
 const descriptionStyles = css(p12Regular);
 
-const disabledStyles = css(
-  setCssVar('currentTextColor', cssVar('textDisabled'))
-);
-const enabledStyles = css(
-  setCssVar('currentTextColor', cssVar('textSubdued'))
-);
-const blackFontStyles = css(
-  setCssVar('currentTextColor', cssVar('textHeavy'))
-);
+const disabledStyles = css();
+const enabledStyles = css();
+const blackFontStyles = css();
 
 interface InlineMenuItemProps {
   readonly icon: ReactNode;

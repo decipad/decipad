@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { nanoid } from 'nanoid';
 import { FC, ReactNode, useState } from 'react';
-import { cssVar, p13Medium, p14Regular, setCssVar } from '../../primitives';
+import { cssVar, p13Medium, p14Regular } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 
 const containerStyles = css({
@@ -30,10 +30,8 @@ const inputStyles = css({
   gridArea: 'input',
 
   ...p14Regular,
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
-  '&::placeholder': {
-    ...setCssVar('currentTextColor', cssVar('textSubdued')),
-  },
+
+  '&::placeholder': {},
 });
 
 const inputStylesSmall = css(inputStyles, {

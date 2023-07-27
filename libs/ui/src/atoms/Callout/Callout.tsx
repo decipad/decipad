@@ -8,7 +8,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
-import { cssVar, setCssVar, transparency } from '../../primitives';
+import { cssVar, transparency } from '../../primitives';
 import { blockAlignment } from '../../styles';
 import { AvailableSwatchColor, UserIconKey, swatchesThemed } from '../../utils';
 
@@ -18,7 +18,7 @@ const verticalPadding = '12px';
 
 const styles = css(
   callout.typography,
-  setCssVar('currentTextColor', cssVar('textSubdued')),
+
   {
     borderRadius: '12px',
 
@@ -32,7 +32,6 @@ const styles = css(
 );
 
 const iconWrapperStyles = css({
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   alignItems: 'center',
   display: 'grid',
   height: `calc(${callout.typography?.fontSize} * ${callout.typography?.lineHeight})`,

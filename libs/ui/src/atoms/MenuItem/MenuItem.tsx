@@ -4,7 +4,7 @@ import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Badge } from '@decipad/ui';
 import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import { menu } from '../../styles';
-import { cssVar, setCssVar } from '../../primitives';
+import { cssVar } from '../../primitives';
 
 const iconWrapperStyles = css({
   display: 'grid',
@@ -24,7 +24,6 @@ const newBadgeStyles = css({
 });
 
 const newCss = css({
-  ...setCssVar('currentTextColor', cssVar('aiTextColor')), // set stroke color
   color: cssVar('aiTextColor'),
   svg: {
     fill: cssVar('aiTextColor'),

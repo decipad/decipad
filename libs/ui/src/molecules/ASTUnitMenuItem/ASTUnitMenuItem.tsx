@@ -4,7 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useRef, useState } from 'react';
 import { MenuItem } from '../../atoms';
-import { cssVar, p12Medium, p13Medium, setCssVar } from '../../primitives';
+import { cssVar, p12Medium, p13Medium } from '../../primitives';
 import { menu } from '../../styles';
 
 const menuItemStyles = css({
@@ -21,10 +21,7 @@ const menuItemStyles = css({
 });
 
 const inputStyles = css(p13Medium, {
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
-  ':focus-within': {
-    ...setCssVar('currentTextColor', cssVar('textDefault')),
-  },
+  ':focus-within': {},
   background: cssVar('backgroundDefault'),
   borderRadius: '6px',
   padding: '6px 12px',

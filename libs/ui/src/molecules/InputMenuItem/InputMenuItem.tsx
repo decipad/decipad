@@ -3,11 +3,10 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, InputHTMLAttributes } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
-import { cssVar, p13Medium, red200, setCssVar } from '../../primitives';
+import { cssVar, p13Medium, red200 } from '../../primitives';
 import { menu } from '../../styles';
 
 const menuItemStyles = css({
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   background: cssVar('backgroundMain'),
 
   alignItems: 'center',
@@ -27,10 +26,7 @@ const labelStyles = css({
 });
 
 const inputStyles = css(p13Medium, {
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
-  ':focus-within': {
-    ...setCssVar('currentTextColor', cssVar('textDefault')),
-  },
+  ':focus-within': {},
 
   border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',

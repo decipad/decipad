@@ -13,7 +13,6 @@ import {
   cssVar,
   p12Medium,
   p14Medium,
-  setCssVar,
   shortAnimationDuration,
   tabletScreenQuery,
 } from '../../primitives';
@@ -419,12 +418,9 @@ const nameStyles = css({
   textOverflow: 'ellipsis',
 
   ...p14Medium,
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 });
 
-const noNameNameStyles = css({
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
-});
+const noNameNameStyles = css({});
 
 const notebookListInlineTags = css({
   display: 'flex',
@@ -447,8 +443,6 @@ const menuActionsStyles = css({
   gridTemplateRows: '28px',
 
   transition: `opacity ${shortAnimationDuration} ease-out`,
-
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 
   position: 'relative',
   opacity: 1,

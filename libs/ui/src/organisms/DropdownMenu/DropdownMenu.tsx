@@ -7,7 +7,7 @@ import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditItemsOptions, SelectItems } from '../../atoms';
 import { Plus } from '../../icons';
 import { DropdownOption } from '../../molecules';
-import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
+import { cssVar, mediumShadow, p13Medium } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { DropdownMenuGroup } from '../DropdownMenuGroup/DropdownMenuGroup';
 
@@ -44,22 +44,18 @@ const mainStyles = css(
   deciOverflowYStyles
 );
 
-const footerStyles = css(
-  p13Medium,
-  {
-    padding: '6px 0px 8px 16px',
-    width: '100%',
-    bottom: '0px',
-    height: '32px',
-    lineHeight: '24px',
-    background: cssVar('backgroundDefault'),
-    boxShadow: `0px -1px 0px ${cssVar('borderSubdued')}`,
-    display: 'flex',
-    alignItems: 'center',
-    gap: '4px',
-  },
-  setCssVar('currentTextColor', cssVar('textSubdued'))
-);
+const footerStyles = css(p13Medium, {
+  padding: '6px 0px 8px 16px',
+  width: '100%',
+  bottom: '0px',
+  height: '32px',
+  lineHeight: '24px',
+  background: cssVar('backgroundDefault'),
+  boxShadow: `0px -1px 0px ${cssVar('borderSubdued')}`,
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+});
 
 const hotKeyStyle = css({
   display: 'inline-flex',

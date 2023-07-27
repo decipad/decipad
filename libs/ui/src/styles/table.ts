@@ -1,6 +1,6 @@
 import { SerializedType } from '@decipad/computer';
 import { css, CSSObject } from '@emotion/react';
-import { cssVar, p14Medium, setCssVar } from '../primitives';
+import { cssVar, p14Medium } from '../primitives';
 import { isTabularType } from '../utils';
 
 export const tableControlWidth = 20;
@@ -34,10 +34,8 @@ export const importTableDragHandleStyles = css({
   cursor: 'pointer',
   borderRadius: '6px 0 0px 6px',
   backgroundColor: cssVar('tableLiveMakeHeaderButton'),
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
-  ...setCssVar('slashColorLight', 'transparent'),
+
   ':hover': {
-    ...setCssVar('slashColorLight', 'transparent'),
     backgroundColor: cssVar('tableLiveMakeHeaderButtonHover'),
   },
 });
@@ -48,7 +46,7 @@ export const normalDragHandleStyles = css({
   width: '18px',
   height: '18px',
   borderRadius: '6px',
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
+
   padding: '5px',
   ':hover': {
     background: cssVar('backgroundDefault'),

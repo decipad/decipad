@@ -16,7 +16,7 @@ import {
 } from 'react';
 import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
-import { cssVar, p12Medium, setCssVar } from '../../primitives';
+import { cssVar, p12Medium } from '../../primitives';
 import { table } from '../../styles';
 import {
   innerTablesNoBottomBorderStyles,
@@ -38,7 +38,6 @@ const tdPlaceholderStyles = css({
   },
 
   '&:first-of-type::before': {
-    ...setCssVar('normalTextColor', cssVar('textSubdued')),
     ...p12Medium,
     backgroundColor: 'transparent',
 
@@ -61,9 +60,7 @@ const editableStyles = css({
   paddingRight: '12px',
 });
 
-const tdDisabledStyles = css({
-  ...setCssVar('normalTextColor', cssVar('textDisabled')),
-});
+const tdDisabledStyles = css({});
 
 const alignRightStyles = css({
   textAlign: 'right',

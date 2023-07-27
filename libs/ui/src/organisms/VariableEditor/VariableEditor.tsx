@@ -14,7 +14,6 @@ import {
   grey300,
   grey700,
   offBlack,
-  setCssVar,
   smallestDesktop,
   transparency,
   white,
@@ -68,23 +67,22 @@ const headerWrapperStyles = css({
   padding: '0 2px',
 });
 
-const iconWrapperStyles = ({ variant }: Variant) =>
-  css(setCssVar('currentTextColor', cssVar('textSubdued')), {
-    display: 'grid',
-    height: '20px',
-    width: '20px',
-    flexShrink: 0,
-    ...(variant === 'display' && {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-    }),
+const iconWrapperStyles = ({ variant }: Variant) => ({
+  display: 'grid',
+  height: '20px',
+  width: '20px',
+  flexShrink: 0,
+  ...(variant === 'display' && {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+  }),
 
-    [smallScreenQuery]: {
-      height: '16px',
-      width: '16px',
-    },
-  });
+  [smallScreenQuery]: {
+    height: '16px',
+    width: '16px',
+  },
+});
 
 const buttonWrapperStyles = ({ variant }: Variant) =>
   css({

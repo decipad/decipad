@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { InlineMenuItem } from '../../atoms';
 import { InlineMenuGroup } from '../../molecules';
-import { cssVar, mediumShadow, p14Regular, setCssVar } from '../../primitives';
+import { cssVar, mediumShadow, p14Regular } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 const styles = css(
@@ -23,7 +23,7 @@ const styles = css(
 
     ':empty::before': {
       ...p14Regular,
-      ...setCssVar('currentTextColor', cssVar('textSubdued')),
+
       content: '"No matching items found"',
     },
   },

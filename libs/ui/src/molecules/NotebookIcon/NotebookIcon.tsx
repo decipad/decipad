@@ -3,7 +3,7 @@ import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import * as icons from '../../icons';
-import { cssVar, mediumShadow, setCssVar } from '../../primitives';
+import { cssVar, mediumShadow } from '../../primitives';
 import { AvailableSwatchColor, UserIconKey, swatchesThemed } from '../../utils';
 
 export interface NotebookIconProps {
@@ -47,7 +47,6 @@ const notebookIconStyles = css({
 
   borderRadius: '4px',
   backgroundColor: cssVar('backgroundMain'),
-  ...setCssVar('currentTextColor', cssVar('iconColorDark')),
 
   boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
 });

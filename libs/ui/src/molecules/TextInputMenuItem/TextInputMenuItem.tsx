@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { ChangeEvent, FC, PropsWithChildren, useCallback, useRef } from 'react';
 import { justStopPropagation } from '@decipad/react-utils';
 import { Label, MenuItem } from '../../atoms';
-import { cssVar, p13Medium, setCssVar } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { menu } from '../../styles';
 
 const menuItemStyles = css({
@@ -14,10 +14,7 @@ const menuItemStyles = css({
 });
 
 const inputStyles = css(p13Medium, {
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
-  ':focus-within': {
-    ...setCssVar('currentTextColor', cssVar('textDefault')),
-  },
+  ':focus-within': {},
   background: cssVar('backgroundDefault'),
   borderRadius: '6px',
 

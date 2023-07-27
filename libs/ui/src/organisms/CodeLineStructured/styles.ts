@@ -4,7 +4,6 @@ import {
   code,
   cssVar,
   mobileQuery,
-  setCssVar,
   smallScreenQuery,
   wiggle,
 } from '../../primitives';
@@ -47,7 +46,7 @@ export const variableNameContainerStyles = css({
 
 export const codeContainerStyles = css(code, {
   gridArea: 'code',
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
+
   lineHeight,
   display: 'block',
   flexGrow: 1,

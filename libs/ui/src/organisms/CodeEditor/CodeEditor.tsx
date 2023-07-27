@@ -28,7 +28,6 @@ import {
   deciCodeThemeDark,
   deciCodeThemeLight,
   jsCode,
-  setCssVar,
 } from '../../primitives';
 
 interface CodeEditorProps {
@@ -303,5 +302,4 @@ const copyPasteWrapperStyle = css({
 const copyPasteButtonStyle = css({
   width: 20,
   height: 20,
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
 });

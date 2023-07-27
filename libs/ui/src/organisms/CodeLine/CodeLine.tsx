@@ -23,7 +23,6 @@ import {
   cssVar,
   p14Medium,
   p14Regular,
-  setCssVar,
   smallScreenQuery,
   transparency,
   wiggle,
@@ -126,7 +125,7 @@ const inlineStyles = css({
 
 const codeStyles = css(code, {
   gridArea: 'code',
-  ...setCssVar('currentTextColor', cssVar('textHeavy')),
+
   lineHeight,
   whiteSpace: 'pre-wrap',
 
@@ -152,8 +151,6 @@ const inlineResultStyles = (bubble: boolean) =>
 
     textOverflow: 'ellipsis',
     padding: '2px 8px',
-
-    ...setCssVar('currentTextColor', cssVar('textSubdued')),
 
     ...(!bubble && {
       paddingTop: '4px',

@@ -1,4 +1,4 @@
-import { Button, InputField, Spinner, cssVar, setCssVar } from '@decipad/ui';
+import { Button, InputField, Spinner, cssVar } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Send } from 'libs/ui/src/icons';
 import { RemoteDataStatus } from '../hooks';
@@ -13,7 +13,6 @@ const spinnerCss = css({
   borderRadius: 4,
   display: 'grid',
   placeItems: 'center',
-  ...setCssVar('currentTextColor', cssVar('aiSendButtonStrokeColor')),
 });
 
 const formCss = css({

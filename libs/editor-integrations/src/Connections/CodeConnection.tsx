@@ -18,7 +18,6 @@ import {
   Spinner,
   TextareaField,
   cssVar,
-  setCssVar,
 } from '@decipad/ui';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
@@ -42,7 +41,6 @@ const fetchButtonStyles = css({
   gridGap: 8,
   '&:disabled': {
     backgroundColor: cssVar('backgroundDefault'),
-    ...setCssVar('normalTextColor', cssVar('buttonPrimaryDisabledText')),
   },
 });
 const textAreaStyles = css({

@@ -4,7 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { Calendar, Formula, Number, TableSmall, Text } from '../../icons';
-import { cssVar, grey400, p12Medium, setCssVar } from '../../primitives';
+import { cssVar, p12Medium } from '../../primitives';
 
 const wrapperStyles = (focused: boolean) =>
   css({
@@ -31,7 +31,7 @@ const styles = css({
   columnGap: '4px',
 });
 
-const iconStyles = css(setCssVar('currentTextColor', grey400.rgb), {
+const iconStyles = css({
   width: '16px',
   height: '16px',
   display: 'grid',

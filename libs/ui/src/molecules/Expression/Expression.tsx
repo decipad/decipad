@@ -8,7 +8,6 @@ import {
   cssVar,
   display,
   p24Medium,
-  setCssVar,
   smallScreenQuery,
 } from '../../primitives';
 
@@ -21,7 +20,6 @@ const baseWrapperStyles = css({
 });
 
 const expressionInputStyles = css({
-  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   borderRadius: '8px',
   minWidth: 0,
   padding: '0 8px',
@@ -50,7 +48,7 @@ const placeholderStyles = css({
   '::before': {
     ...display,
     ...p24Medium,
-    ...setCssVar('currentTextColor', cssVar('textSubdued')),
+
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,

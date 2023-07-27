@@ -7,11 +7,9 @@ import { useSelected } from 'slate-react';
 import { Spinner, Tag } from '../../atoms';
 import { Data, Zap } from '../../icons';
 import {
-  cssVar,
   normalOpacity,
   offBlack,
   p13Medium,
-  setCssVar,
   transparency,
   yellow400,
   yellow800,
