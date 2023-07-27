@@ -11,6 +11,7 @@ import {
   tabletScreenQuery,
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { useDraggingScroll } from '../../hooks';
 
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
@@ -156,6 +157,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
       resizeObserver.disconnect();
     };
   }, []);
+
+  const overflowingDiv = useRef<HTMLDivElement>(null);
+  const { onDragEnd, onDragOver } = useDraggingScroll(overflowingDiv);
 
   return (
     <div
