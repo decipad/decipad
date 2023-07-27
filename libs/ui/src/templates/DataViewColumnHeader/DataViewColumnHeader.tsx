@@ -13,6 +13,7 @@ import { DragHandle as DragHandleIcon } from '../../icons';
 import { DataViewColumnMenu } from '../../molecules';
 import { DataViewColumnMenuProps } from '../../molecules/DataViewColumnMenu/DataViewColumnMenu';
 import { cssVar } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
 const dragHandleStyles = css({
   width: '8px',
@@ -69,7 +70,7 @@ const dataViewColumnHeaderStyles = css({
 
 const dataViewColumnHeaderBorderLeftStyles = css({
   '&::before': {
-    background: cssVar('droplineColor'),
+    background: componentCssVars('DroplineColor'),
     translate: '-8px',
   },
 });
@@ -123,7 +124,7 @@ export const DataViewColumnHeader = forwardRef<
 
   const borderRightStyles = css({
     '&::after': {
-      background: cssVar('droplineColor'),
+      background: componentCssVars('DroplineColor'),
       translate: getBorderRightTranslation(),
     },
   });

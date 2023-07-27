@@ -16,8 +16,8 @@ import {
 } from 'react';
 import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
-import { cssVar, p12Medium } from '../../primitives';
-import { table } from '../../styles';
+import { p12Medium } from '../../primitives';
+import { componentCssVars, table } from '../../styles';
 import {
   innerTablesNoBottomBorderStyles,
   innerTablesNoTopBorderStyles,
@@ -67,11 +67,11 @@ const alignRightStyles = css({
 });
 
 const selectedStyles = css({
-  backgroundColor: cssVar('tableSelectionBackgroundColor'),
+  backgroundColor: componentCssVars('TableSelectionBackgroundColor'),
 });
 
 const focusedStyles = css({
-  boxShadow: `0 0 0 2px ${cssVar('tableFocusColor')} inset`,
+  boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
 });
 
 const draggableStyles = css({

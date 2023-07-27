@@ -12,6 +12,7 @@ import {
   TableCellControls,
   TableCellControlsProps,
 } from '../TableCellControls/TableCellControls';
+import { componentCssVars } from '../../styles';
 
 const tableRowStyles = (isBeingDragged: boolean) =>
   css({
@@ -98,9 +99,9 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
 );
 
 const bottomDroplineStyles = css({
-  td: { boxShadow: `0 2px 0 ${cssVar('droplineColor')}` },
+  td: { boxShadow: `0 2px 0 ${componentCssVars('DroplineColor')}` },
 });
 
 const topDroplineStyles = css({
-  td: { boxShadow: `0 -2px 0 ${cssVar('droplineColor')}` },
+  td: { boxShadow: `0 -2px 0 ${componentCssVars('DroplineColor')}` },
 });

@@ -2,6 +2,7 @@ import { SerializedType } from '@decipad/computer';
 import { css, CSSObject } from '@emotion/react';
 import { cssVar, p14Medium } from '../primitives';
 import { isTabularType } from '../utils';
+import { componentCssVars } from './Style';
 
 export const tableControlWidth = 20;
 
@@ -33,10 +34,10 @@ export const importTableDragHandleStyles = css({
   gridArea: 'handle',
   cursor: 'pointer',
   borderRadius: '6px 0 0px 6px',
-  backgroundColor: cssVar('tableLiveMakeHeaderButton'),
+  backgroundColor: componentCssVars('TableFocusColor'),
 
   ':hover': {
-    backgroundColor: cssVar('tableLiveMakeHeaderButtonHover'),
+    backgroundColor: componentCssVars('TableFocusColor'),
   },
 });
 

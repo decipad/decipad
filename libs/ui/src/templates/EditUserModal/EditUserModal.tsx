@@ -7,7 +7,7 @@ import {
 } from '@decipad/graphql-client';
 import { useCallback } from 'react';
 import { ClosableModal } from '../../organisms';
-import { cssVar, p13Regular } from '../../primitives';
+import { p13Regular } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 import { Button } from '../../atoms';
 import { ColorThemeSwitch } from '../../molecules';
@@ -16,6 +16,7 @@ import {
   serializeAccountSettingsForm,
 } from '../../molecules/AccountSettingsForm/AccountSettingsForm';
 import { Link } from '../../atoms/Link/Link';
+import { componentCssVars } from '../../styles';
 
 export const useEditUserModalStore = create<{
   isOpened: boolean;
@@ -78,7 +79,7 @@ export const EditUserModal: React.FC = () => {
             Please upload and manage your avatar at{' '}
             <a
               css={{
-                color: cssVar('droplineColor'),
+                color: componentCssVars('DroplineColor'),
                 textDecoration: 'underline',
               }}
               href="https://gravatar.com"

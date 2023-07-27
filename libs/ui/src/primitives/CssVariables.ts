@@ -51,27 +51,5 @@ export interface CssVariables {
   readonly stateNeutralIconBackground: Property.Color;
   readonly stateNeutralIconOutline: Property.Color;
 
-  //
-  // Tables
-  //
-  readonly tableFocusColor: Property.Color;
-  readonly tableSelectionBackgroundColor: Property.Color;
-
-  //
-  // Drag&Drop: Dropline
-  //
-  readonly droplineBgColor: Property.Color;
-  readonly droplineColor: Property.Color;
-
-  //
-  // Icons
-  //
-  readonly weakerSlashIconColor: Property.Color;
-  readonly weakSlashIconColor: Property.Color;
-  readonly strongSlashIconColor: Property.Color;
-
-  readonly tableLiveMakeHeaderButton: Property.Color;
-  readonly tableLiveMakeHeaderButtonHover: Property.Color;
-
   readonly editorWidth: string;
 }

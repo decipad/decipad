@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { AnimatedIcon } from '@decipad/ui';
+import { AnimatedIcon, componentCssVars } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useEffect, useState } from 'react';
@@ -180,11 +180,11 @@ const buttonTextStyles = (size: 'fit' | 'normal', notSelectedLook: boolean) =>
 
 const blueBackgroundStyles = (_disabled: boolean) =>
   css({
-    backgroundColor: cssVar('weakerSlashIconColor'),
+    backgroundColor: componentCssVars('WeakerSlashIconColor'),
     border: `solid 1px ${transparency(black, 0.08).rgba}`,
 
     ':hover, :focus': {
-      backgroundColor: cssVar('weakSlashIconColor'),
+      backgroundColor: componentCssVars('WeakSlashIconColor'),
     },
   });
 

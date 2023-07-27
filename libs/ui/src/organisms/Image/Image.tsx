@@ -26,6 +26,7 @@ import {
   handleSelectedStyles,
   resizableStyles,
 } from '../MediaEmbed/styles';
+import { componentCssVars } from '../../styles';
 
 export const imgStyles = css({
   display: 'block',
@@ -48,14 +49,16 @@ const imagePlaceholderStyles = css({
   ),
   linear-gradient(
     180deg, ${cssVar('backgroundDefault')} 30.41%, ${cssVar(
-    'tintedBackgroundColor'
+    'backgroundHeavy'
   )} 100%
   )
 `,
 });
 
 const resizableImagePlaceholderStyles = css({
-  background: `no-repeat center ${cssVar('tableSelectionBackgroundColor')}`,
+  background: `no-repeat center ${componentCssVars(
+    'TableSelectionBackgroundColor'
+  )}`,
 });
 
 type ImageComponent = PlateComponent<{

@@ -82,21 +82,5 @@ export const theme: CssVariables = {
   stateNeutralIconBackground: grey200.hex,
   stateNeutralIconOutline: grey600.hex,
 
-  // legacy slash command colours
-  // used in other stuff for now
-  weakerSlashIconColor: blue100.hex,
-  weakSlashIconColor: blue200.hex,
-  strongSlashIconColor: blue500.hex,
-
-  // dropline
-  droplineBgColor: blue900.hex,
-  droplineColor: blue600.hex,
-
-  tableSelectionBackgroundColor: blue900.hex,
-  tableFocusColor: blue600.hex,
-
-  tableLiveMakeHeaderButton: blue700.hex,
-  tableLiveMakeHeaderButtonHover: blue500.hex,
-
   editorWidth: '100vw',
 };

@@ -29,6 +29,7 @@ import {
   deciCodeThemeLight,
   jsCode,
 } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
 interface CodeEditorProps {
   code: string;
@@ -271,12 +272,12 @@ const warningExecutionStyles = css({
 
 const logExecutionStyles = css({
   color: 'transparent',
-  textShadow: `0 0 0 ${cssVar('strongSlashIconColor')}`,
+  textShadow: `0 0 0 ${componentCssVars('StrongSlashIconColor')}`,
 });
 
 const runExecutionStyles = css({
   color: 'transparent',
-  textShadow: `0 0 0 ${cssVar('strongSlashIconColor')}`,
+  textShadow: `0 0 0 ${componentCssVars('StrongSlashIconColor')}`,
 });
 
 const outputErrorLabel = css({

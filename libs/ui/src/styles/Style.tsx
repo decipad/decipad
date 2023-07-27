@@ -5,10 +5,13 @@ import {
   blackWhiteBlack,
   blue100,
   blue200,
+  blue300,
+  blue50,
   blue500,
   blue600,
   blue700,
   blue800,
+  blue900,
   brand200,
   brand300,
   brand400,
@@ -383,6 +386,19 @@ export interface ComponentCssVariables {
   TooltipBackground: string;
   TooltipCodeBackground: string;
   // -------------End  Tooltips ---------------
+
+  // ------------- Droplines ------------------
+  DroplineBgColor: string;
+  DroplineColor: string;
+  TableSelectionBackgroundColor: string;
+  TableFocusColor: string;
+  // ------------ End Droplines ---------------
+
+  // ---------- Slash (remove me) -------------
+  WeakerSlashIconColor: string;
+  WeakSlashIconColor: string;
+  StrongSlashIconColor: string;
+  // ------------- End Slash ------------------
 }
 
 export function componentCssVars(
@@ -454,6 +470,15 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       TooltipBackground: offBlack.hex,
       TooltipCodeBackground: grey300.hex,
+
+      DroplineBgColor: blue100.hex,
+      DroplineColor: blue300.hex,
+      TableSelectionBackgroundColor: blue50.hex,
+      TableFocusColor: blue300.hex,
+
+      WeakerSlashIconColor: blue100.hex,
+      WeakSlashIconColor: blue200.hex,
+      StrongSlashIconColor: blue500.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -512,6 +537,15 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       TooltipBackground: dark300.hex,
       TooltipCodeBackground: offBlack.hex,
+
+      DroplineBgColor: blue900.hex,
+      DroplineColor: blue600.hex,
+      TableSelectionBackgroundColor: blue900.hex,
+      TableFocusColor: blue600.hex,
+
+      WeakerSlashIconColor: blue100.hex,
+      WeakSlashIconColor: blue200.hex,
+      StrongSlashIconColor: blue500.hex,
     },
   } as const;
 

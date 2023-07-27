@@ -119,6 +119,8 @@ const colorNames: Record<ColorId, string> = {
   boldOpacity: 'Bold Opacity',
   smallShadow: 'SmallShadow',
   mediumShadow: 'MediumShadow',
+  blackWhiteBlack: 'BlackWhiteBlack',
+  fullTransparent: 'Transparent',
 };
 export default {
   title: 'Primitives / Color',
