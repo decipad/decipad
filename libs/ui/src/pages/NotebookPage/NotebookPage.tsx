@@ -73,7 +73,7 @@ const layoutNotebookScrollerStyles = css([
 ]);
 
 const layoutArticleWrapperStyles = css({
-  margin: '0 24px 24px 24px',
+  margin: '0 24px',
   width: '100%',
   [smallScreenQuery]: {
     backgroundColor: cssVar('backgroundColor'),
@@ -136,8 +136,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     };
   }, []);
 
-  // const url = window.location.href.split(/[?#]/)[0];
-  const [, setEditorWidth] = useState(setCssVar('editorWidth', '100vw'));
+  const [editorWidth, setEditorWidth] = useState(
+    setCssVar('editorWidth', '100vw')
+  );
   useEffect(() => {
     // const refWidth = articleRef.current?.offsetWidth;
     const resizeObserver = new ResizeObserver((entries) => {
@@ -173,12 +174,16 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           <article
             ref={articleRef}
             css={layoutNotebookFixedHeightContainerStyles(isEmbed)}
+            onDragEnd={onDragEnd}
+            onDragOver={onDragOver}
           >
             <div
               css={[
                 layoutNotebookSpacingStyles(isEmbed),
                 layoutNotebookScrollerStyles,
+                editorWidth,
               ]}
+              ref={overflowingDiv}
             >
               {!isEmbed && notebookIcon}
               {notebook}
