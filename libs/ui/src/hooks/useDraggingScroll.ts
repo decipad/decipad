@@ -23,8 +23,10 @@ interface UseDraggingScrollReturn<T extends HTMLElement> {
  *
  * It uses window.requestAnimationFrame to provide very smooth scrolling.
  *
- * @returns onDragEnd, onDragOver. Use them on the element you which to be triggered by
- * the drag events, not necessarily the same you want to scroll.
+ * @param ref of the element you want to scroll.
+ *
+ * @returns onDragEnd, onDragOver. Use these functions on the element that
+ * triggers the scrolling (It doesn't have to be the same element that is itself scrolled).
  */
 export function useDraggingScroll<T extends HTMLElement>(
   scrollingElement: RefObject<T>
