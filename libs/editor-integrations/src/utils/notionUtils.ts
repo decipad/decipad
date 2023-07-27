@@ -1,6 +1,3 @@
-import { Client } from '@notionhq/client';
-import { useGetNotionQuery } from '../../../graphql-client/src';
-
 interface NotionResponse {
   type: string;
   column_name: string;
@@ -35,7 +32,8 @@ const getValue = (object: {
       return object.number;
     }
     case 'formula': {
-      return object.formula;
+      const { type } = object.formula;
+      return object.formula[type];
     }
     case 'checkbox': {
       return object.checkbox;
@@ -76,20 +74,15 @@ const getValue = (object: {
   }
 };
 
-function getDatabaseResponse(url: string): Promise<any> {
-  const [query] = useGetNotionQuery({ variables: { url } });
-}
-
-export async function getDatabase(
-  url: string
-): Promise<Array<Array<NotionResponse>>> {
-  const response: any = (await getDatabaseResponse(url)).results;
-  if (typeof response === 'undefined') throw new Error('No response found');
+export function filterNotionQuery(
+  source: string
+): Array<Array<NotionResponse>> {
+  if (source === '') throw new Error('No response found');
 
   // unsupported types: multi_select, rollup, relation, people, files and media, unique_id
   const pageTable = new Array<Array<NotionResponse>>();
 
-  for (const page of response) {
+  for (const page of JSON.parse(source)) {
     const pageRow = [];
     for (const property in page.properties) {
       if (property) {

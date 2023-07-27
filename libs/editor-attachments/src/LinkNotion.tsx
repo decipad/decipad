@@ -5,7 +5,7 @@ import { Dialog, LinkNotionModal } from '@decipad/ui';
 import { getStartPoint } from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { Path } from 'slate';
-import { getDatabase } from '@decipad/editor-integrations';
+import { filterNotionQuery } from '@decipad/editor-integrations';
 import { BackendUrl } from '../../utils/src';
 import { useGetNotionQuery } from '../../graphql-client/src';
 
@@ -26,10 +26,9 @@ export const LinkNotion: FC = () => {
   const insertFunctionForFileType = useCallback(
     async (editor: MyEditor, path: Path, url: string) => {
       const notebookId = await fetch(BackendUrl.fetchProxy(editor.id));
-      getNotionQuery({
-        variables: { notebookId, url },
-      });
-      console.log(JSON.parse(query.data!.getNotion));
+      getNotionQuery({ variables: { notebookId, url } });
+      const filteredNotionQuery = filterNotionQuery(query.data!.getNotion);
+      console.log(filteredNotionQuery);
       // return insertLiveConnection({
       //   computer,
       //   editor,
