@@ -19,6 +19,7 @@ import {
   weakOpacity,
 } from '../../primitives';
 import { useIsDragging } from './useIsDragging';
+import { componentCssVars } from '../../styles';
 
 const contentWrapperStyles = css({
   borderRadius: '6px',
@@ -30,7 +31,7 @@ const contentWrapperStyles = css({
 });
 
 const darkContentWrapperStyles = css(contentWrapperStyles, {
-  background: cssVar('tooltipBackground'),
+  background: componentCssVars('TooltipBackground'),
 });
 
 const lightWrapperStyles = css(contentWrapperStyles, {
@@ -77,7 +78,7 @@ const lightArrowStyles = css({
   borderColor: 'black',
 });
 const darkArrowStyles = css({
-  fill: cssVar('tooltipBackground'),
+  fill: componentCssVars('TooltipBackground'),
 });
 
 const clickableStyles = css({
