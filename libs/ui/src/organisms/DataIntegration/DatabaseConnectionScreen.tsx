@@ -531,10 +531,10 @@ const existingConStyle = css({
 });
 
 const inputStyles = css({
-  background: cssVar('backgroundColor'),
+  background: cssVar('backgroundDefault'),
   borderRadius: '6px',
   padding: '6px 12px',
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
+  border: `1px solid ${cssVar('borderDefault')}`,
 
   width: '100%',
 });
