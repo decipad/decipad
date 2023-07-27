@@ -58,14 +58,6 @@ export interface CssVariables {
   readonly tableSelectionBackgroundColor: Property.Color;
 
   //
-  // AI UI
-  //
-  readonly aiTextColor: Property.Color;
-  readonly aiBubbleBackgroundColor: Property.Color;
-  readonly aiSendButtonStrokeColor: Property.Color;
-  readonly aiSendButtonBgColor: Property.Color;
-
-  //
   // Drag&Drop: Dropline
   //
   readonly droplineBgColor: Property.Color;
@@ -79,13 +71,8 @@ export interface CssVariables {
   readonly weakSlashIconColor: Property.Color;
   readonly strongSlashIconColor: Property.Color;
 
-  readonly iconBackgroundColor: Property.Color;
-  readonly iconColorDark: Property.Color;
-  readonly iconColorLight: Property.Color;
   readonly tooltipBackground: Property.Color;
   readonly tooltipCodeBackground: Property.Color;
-
-  readonly scrollbarColor: Property.Color;
 
   //
   // Numbers & Bubbles
@@ -103,15 +90,8 @@ export interface CssVariables {
 
   readonly mutationAnimationColor: Property.Color;
   readonly offColor: Property.Color;
-  readonly spoilerColor: Property.Color;
   readonly tableLiveMakeHeaderButton: Property.Color;
   readonly tableLiveMakeHeaderButtonHover: Property.Color;
-
-  //
-  // Hover UI Buttons
-  //
-  readonly buttonHoverBackground: Property.Color;
-  readonly buttonHoverBackgroundHover: Property.Color;
 
   readonly editorWidth: string;
 }

@@ -93,7 +93,7 @@ const Section = styled.div({
 
 const Heading = styled.h3(p32Medium, {
   letterSpacing: '-0.03em',
-  color: cssVar('spoilerColor'),
+  color: cssVar('textHeavy'),
 });
 
 const SubHeading = styled.h4(p14Bold, {

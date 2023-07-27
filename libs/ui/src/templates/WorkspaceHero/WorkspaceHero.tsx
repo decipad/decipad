@@ -66,7 +66,7 @@ const DeciLogo = styled.div({
 });
 
 const Title = styled.h2(p32Medium, {
-  color: cssVar('spoilerColor'),
+  color: cssVar('textHeavy'),
   lineHeight: 1.1,
 });
 

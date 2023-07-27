@@ -52,6 +52,7 @@ import {
   setCssVar,
   teal100,
   teal200,
+  teal50,
   teal500,
   teal600,
   teal700,
@@ -355,6 +356,12 @@ export interface ComponentCssVariables {
   LinkDangerColor: string;
   LinkDangerHoverColor: string;
   // ------------- End Links ------------------
+
+  // ------------- AI Colors ------------------
+  AiTextColor: string;
+  AiBubbleBackgroundColor: string;
+  AiSendButtonStrokeColor: string;
+  AiSendButtonBgColor: string;
 }
 
 export function componentCssVars(
@@ -410,6 +417,11 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       LinkDefaultHoverColor: blue700.hex,
       LinkDangerColor: red500.hex,
       LinkDangerHoverColor: red700.hex,
+
+      AiTextColor: teal600.hex,
+      AiBubbleBackgroundColor: teal50.hex,
+      AiSendButtonStrokeColor: teal600.hex,
+      AiSendButtonBgColor: teal100.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -452,6 +464,11 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       LinkDefaultHoverColor: blue700.hex,
       LinkDangerColor: red500.hex,
       LinkDangerHoverColor: red700.hex,
+
+      AiTextColor: teal500.hex,
+      AiBubbleBackgroundColor: teal800.hex,
+      AiSendButtonStrokeColor: teal100.hex,
+      AiSendButtonBgColor: teal700.hex,
     },
   } as const;
 

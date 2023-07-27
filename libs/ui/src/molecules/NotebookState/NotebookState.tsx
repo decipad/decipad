@@ -29,7 +29,7 @@ const wrapperStyles = css({
 const buttonStyles = css({
   width: '32px',
   height: '32px',
-  backgroundColor: cssVar('buttonHoverBackground'),
+  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: 6,
   display: 'flex',
   justifyContent: 'center',
@@ -45,9 +45,9 @@ const activeStyles = {
 };
 
 const activeButtonStyles = css({
-  backgroundColor: cssVar('buttonHoverBackground'),
+  backgroundColor: cssVar('backgroundDefault'),
   ':hover': {
-    backgroundColor: cssVar('buttonHoverBackgroundHover'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });
 
@@ -63,9 +63,9 @@ const revertChangesStyles = css([
     borderRadius: '6px',
     height: '32px',
     color: cssVar('textDisabled'),
-    backgroundColor: cssVar('buttonHoverBackground'),
+    backgroundColor: cssVar('backgroundDefault'),
     ':hover': {
-      backgroundColor: cssVar('buttonHoverBackgroundHover'),
+      backgroundColor: cssVar('backgroundHeavy'),
     },
   },
 ]);
@@ -73,7 +73,7 @@ const revertChangesStyles = css([
 const activeRevertChangesStyles = css({
   color: cssVar('textDefault'),
   ':hover': {
-    backgroundColor: cssVar('buttonHoverBackgroundHover'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });
 
@@ -121,7 +121,7 @@ const stateStyles = (state: State) => {
     justifyContent: 'center',
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
-    backgroundColor: cssVar('buttonHoverBackground'),
+    backgroundColor: cssVar('backgroundDefault'),
     ':hover': {
       backgroundColor: colours.background,
     },

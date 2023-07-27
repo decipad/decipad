@@ -103,11 +103,11 @@ const dataCardStyles = css(p14Medium, {
   cursor: 'pointer',
 
   borderRadius: '6px',
-  backgroundColor: cssVar('buttonHoverBackground'),
+  backgroundColor: cssVar('backgroundDefault'),
 
   ':hover': {
     boxShadow: '0px 3px 24px -4px rgba(0, 0, 0, 0.08)',
-    backgroundColor: cssVar('buttonHoverBackgroundHover'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 
   div: {

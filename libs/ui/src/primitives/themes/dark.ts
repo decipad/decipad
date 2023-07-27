@@ -16,18 +16,15 @@ import {
   dark600,
   dark700,
   grey200,
-  grey500,
   grey600,
   grey700,
   offBlack,
-  offWhite,
   orange700,
   purple600,
   red200,
   red50,
   red500,
   red700,
-  teal100,
   teal200,
   teal500,
   teal700,
@@ -88,14 +85,7 @@ export const theme: CssVariables = {
   stateNeutralIconBackground: grey200.hex,
   stateNeutralIconOutline: grey600.hex,
 
-  iconBackgroundColor: grey500.hex,
   offColor: grey600.hex,
-  spoilerColor: offWhite.hex,
-
-  scrollbarColor: dark400.hex,
-
-  iconColorDark: offBlack.hex,
-  iconColorLight: offWhite.hex,
 
   tooltipBackground: dark300.hex,
   tooltipCodeBackground: offBlack.hex,
@@ -105,16 +95,6 @@ export const theme: CssVariables = {
   weakerSlashIconColor: blue100.hex,
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
-
-  // slash command default colors
-  // overriden with setCssVar
-  slashColorLight: dark600.hex,
-  slashColorNormal: dark500.hex,
-  slashColorHeavy: dark400.hex,
-
-  // hover ui buttons
-  buttonHoverBackground: dark600.hex,
-  buttonHoverBackgroundHover: dark500.hex,
 
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
@@ -137,11 +117,5 @@ export const theme: CssVariables = {
   tableLiveMakeHeaderButton: blue700.hex,
   tableLiveMakeHeaderButtonHover: blue500.hex,
 
-  // AI UI
-  aiTextColor: teal500.hex,
-  aiBubbleBackgroundColor: teal800.hex,
-  aiSendButtonStrokeColor: teal100.hex,
-
   editorWidth: '100vw',
-  aiSendButtonBgColor: '-moz-initial',
 };

@@ -10,9 +10,9 @@ const styles = css(p13Bold, {
   borderRadius: '6px',
   padding: '0px 8px 0px 10px',
 
-  backgroundColor: cssVar('buttonHoverBackground'),
+  backgroundColor: cssVar('backgroundDefault'),
   ':hover': {
-    backgroundColor: cssVar('buttonHoverBackgroundHover'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 
   fontWeight: 900,

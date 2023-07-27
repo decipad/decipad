@@ -31,5 +31,8 @@ find \( -path "./node_modules" \) ! -prune -o -name "*.ts" -o -name "*.tsx" > to
 # cat icons.txt | xargs sed -i "s/cssVar('textSubdued')/cssVar('iconColorDefault')/g"
 # cat icons.txt | xargs sed -i "s/cssVar('backgroundMain')/cssVar('iconColorMain')/g"
 
-cat toChange.txt | xargs sed -i "s/...setCssVar(.*//g"
-cat toChange.txt | xargs sed -i "s/setCssVar(.*//g"
+# cat toChange.txt | xargs sed -i "s/...setCssVar(.*//g"
+# cat toChange.txt | xargs sed -i "s/setCssVar(.*//g"
+
+cat toChange.txt | xargs sed -i "s/cssVar('buttonHoverBackground')/cssVar('backgroundDefault')/g"
+cat toChange.txt | xargs sed -i "s/cssVar('buttonHoverBackgroundHover')/cssVar('backgroundHeavy')/g"

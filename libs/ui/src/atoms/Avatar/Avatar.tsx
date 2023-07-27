@@ -156,7 +156,7 @@ export const Avatar = ({
                 initialTextStyles,
                 variant
                   ? { fill: cssVar('textDefault') }
-                  : { fill: cssVar('iconColorDark') },
+                  : { fill: cssVar('iconColorHeavy') },
               ])}
             >
               {gravatarBackdrop === 'blank' && firstLetter}

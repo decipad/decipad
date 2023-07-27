@@ -16,7 +16,6 @@ import {
   grey600,
   grey700,
   offBlack,
-  offWhite,
   orange50,
   orange700,
   red200,
@@ -25,7 +24,6 @@ import {
   red700,
   teal100,
   teal200,
-  teal50,
   teal600,
   teal800,
   white,
@@ -87,11 +85,6 @@ export const theme: CssVariables = {
 
   // Old ones down here
   // TODO: Remove
-  spoilerColor: offBlack.hex,
-
-  iconColorDark: offBlack.hex,
-  iconColorLight: offWhite.hex,
-
   tooltipBackground: offBlack.hex,
   tooltipCodeBackground: grey300.hex,
 
@@ -99,13 +92,6 @@ export const theme: CssVariables = {
   weakerSlashIconColor: blue100.hex,
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
-
-  // scrollbar color
-  scrollbarColor: grey300.hex,
-
-  // hover ui buttons
-  buttonHoverBackground: grey200.hex,
-  buttonHoverBackgroundHover: grey300.hex,
 
   errorBlockColor: orange700.hex,
   errorBlockWarning: orange50.hex,
@@ -128,14 +114,7 @@ export const theme: CssVariables = {
   tableLiveMakeHeaderButton: blue200.hex,
   tableLiveMakeHeaderButtonHover: blue300.hex,
 
-  // AI UI
-  aiTextColor: teal600.hex,
-  aiBubbleBackgroundColor: teal50.hex,
-  aiSendButtonStrokeColor: teal600.hex,
-  aiSendButtonBgColor: teal100.hex,
-
   editorWidth: '100vw',
 
-  iconBackgroundColor: '-moz-initial',
   offColor: '-moz-initial',
 };
