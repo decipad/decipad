@@ -45,17 +45,48 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
     return null;
   }
 
-  const sortedUsersWithAccess = usersWithAccess.sort((a, b) => {
+  const invitedUsers: NotebookAvatar[] = [];
+  const activeUsers: NotebookAvatar[] = [];
+
+  usersWithAccess.forEach((info) => {
+    if (info.user.emailValidatedAt == null) {
+      invitedUsers.push(info);
+    } else {
+      activeUsers.push(info);
+    }
+  });
+
+  const sortedUsersWithAccess = activeUsers.sort((a, b) => {
+    return a.user.name.localeCompare(b.user.name);
+  });
+
+  const sortedInvitedUsers = invitedUsers.sort((a, b) => {
     return a.user.name.localeCompare(b.user.name);
   });
 
   return (
     <>
       <div css={titleAndToggleStyles}>
-        <p css={css(p14Medium)}>List of collaborators</p>
+        <p css={css(p14Medium)}>Pending</p>
       </div>
 
       <div css={groupStyles}>
+        {sortedInvitedUsers.map((info) => (
+          <CollabMemberOrTeam
+            key={info.user.id}
+            info={info}
+            disabled={disabled}
+            onRemoveCollaborator={onRemoveCollaborator}
+            onChangePermission={onChangePermission}
+          />
+        ))}
+      </div>
+
+      <div css={titleAndToggleStyles}>
+        <p css={css(p14Medium)}>Collaborators</p>
+      </div>
+
+      <div css={[groupStyles]}>
         {sortedUsersWithAccess.map((info) => (
           <CollabMemberOrTeam
             key={info.user.id}
@@ -65,6 +96,7 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
             onChangePermission={onChangePermission}
           />
         ))}
+
         {teamName &&
           teamUsers &&
           teamUsers.length > 1 && ( // dont show unless theres at least two people

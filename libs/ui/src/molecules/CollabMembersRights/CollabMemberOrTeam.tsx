@@ -4,7 +4,6 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { CollabAccessDropdown, NotebookAvatar } from '..';
 import { Avatar, TextAndIconButton } from '../../atoms';
-import { Settings } from '../../icons';
 import { ellipsis, p12Medium, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 
@@ -83,7 +82,6 @@ export const CollabMemberOrTeam: FC<CollabMemberOrTeamProps> = (props) => {
         <CollabAccessDropdown
           disable={isTeamMember || disabled}
           currentPermission={permission}
-          isActivatedAccount={emailValidatedAt != null}
           onRemove={() => onRemoveCollaborator(user.id)}
           onChange={(newPerm) => onChangePermission(user.id, newPerm)}
         />
@@ -106,9 +104,11 @@ export const CollabMemberOrTeam: FC<CollabMemberOrTeamProps> = (props) => {
       </div>
 
       {!disabled && (
-        <TextAndIconButton text={'Team'} href={manageTeamURL} color={'default'}>
-          <Settings />
-        </TextAndIconButton>
+        <TextAndIconButton
+          text={'team'}
+          href={manageTeamURL}
+          color={'default'}
+        />
       )}
     </div>
   );

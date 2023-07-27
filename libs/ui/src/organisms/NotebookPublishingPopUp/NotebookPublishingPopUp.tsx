@@ -154,21 +154,6 @@ interface NotebookSharingPopUpProps {
 
 const SNAPSHOT_NAME = 'Published 1';
 
-const HorizontalDivider = () => (
-  <div
-    css={[
-      {
-        width: '100%',
-        height: '1px',
-        backgroundColor: cssVar('strongerHighlightColor'),
-        [smallScreenQuery]: {
-          display: 'none',
-        },
-      },
-    ]}
-  />
-);
-
 /**
  * A component that handles the rendering of the notebook sharing pop up and the toggle logic.
  * @param link The notebook link to be rendered in the text box and copied to the clipboard on button click.
@@ -238,7 +223,6 @@ export const NotebookPublishingPopUp = ({
 
         {isAdmin && (
           <>
-            <HorizontalDivider />
             <div css={groupStyles}>
               <div
                 css={[
@@ -282,11 +266,6 @@ export const NotebookPublishingPopUp = ({
                   disabled={isPublishing}
                 />
               </div>
-              <p css={descriptionStyles}>
-                {isPublished
-                  ? 'Anyone with this link can view your notebook.'
-                  : ''}
-              </p>
             </div>
           </>
         )}

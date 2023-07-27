@@ -17,17 +17,18 @@ import { sortAvatars } from './sortAvatars';
 const genRole = (permission: PermissionType) => {
   switch (permission) {
     case 'ADMIN':
-      return 'Author';
+      return 'author';
     case 'WRITE':
-      return 'Collaborator';
+      return 'collaborator';
     case 'READ':
-      return 'Reader';
+      return 'reader';
   }
 };
 
 const avatarsWrapperStyles = css({
   position: 'relative',
   display: 'flex',
+  flexDirection: 'row-reverse',
   alignItems: 'center',
   marginLeft: '8px',
   zIndex: 2,
@@ -87,7 +88,7 @@ export const NotebookAvatars = ({
 }: NotebookAvatarsProps): ReturnType<FC> => {
   const showHowMany = 3;
   const users = sortAvatars(invitedUsers || []);
-  const firstThree = users.slice(0, showHowMany).reverse();
+  const firstThree = users.slice(0, showHowMany);
   const showPlus = users.length > showHowMany;
   const cursors = cursorStore.use.cursors();
 
@@ -110,11 +111,6 @@ export const NotebookAvatars = ({
 
   return (
     <div data-testid="notebook-avatars" css={avatarsWrapperStyles}>
-      {showPlus && (
-        <div css={avatarStyles}>
-          <Avatar name={`+${users.length - showHowMany}`} greyedOut={true} />
-        </div>
-      )}
       {firstThree?.map((avatar, index) => {
         const email = avatar.user.email || avatar.user.name;
         const cursorColor = backgroundColorFor[email] || null;
@@ -150,6 +146,11 @@ export const NotebookAvatars = ({
           </div>
         );
       })}
+      {showPlus && (
+        <div css={avatarStyles}>
+          <Avatar name={`+${users.length - showHowMany}`} greyedOut={true} />
+        </div>
+      )}
     </div>
   );
 };
