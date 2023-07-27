@@ -1,5 +1,5 @@
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { s3 as s3Config } from '@decipad/config';
+import { s3 as s3Config } from '@decipad/backend-config';
 
 export const storeSnapshotDataAsFile = async (
   path: string,

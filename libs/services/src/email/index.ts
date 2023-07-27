@@ -1,6 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
-import { email as emailConfig } from '@decipad/config';
+import { email as emailConfig } from '@decipad/backend-config';
 
 const { ses: sesConfig, senderEmailAddress } = emailConfig();
 

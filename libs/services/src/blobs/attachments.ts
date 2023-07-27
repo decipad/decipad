@@ -10,7 +10,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { nanoid } from 'nanoid';
-import { s3 as s3Config, app as getAppConfig } from '@decipad/config';
+import { s3 as s3Config, app as getAppConfig } from '@decipad/backend-config';
 import { URL } from 'url';
 
 const { buckets, ...config } = s3Config();
