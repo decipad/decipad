@@ -42,7 +42,7 @@ const addElementLineWrapper = css({
 const addElementLine = css({
   width: '100%',
   height: 2,
-  backgroundColor: cssVar('droplineGreyColor'),
+  backgroundColor: cssVar('backgroundHeavy'),
 });
 
 const buttonStyles = (hasSibling: boolean) =>

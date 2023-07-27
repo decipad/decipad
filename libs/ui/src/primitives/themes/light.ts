@@ -84,12 +84,9 @@ export const theme: CssVariables = {
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
 
-  selectionColor: grey300.hex,
-
   // ASKED ABOUT THESE, LEAVE FOR LAST
   droplineBgColor: blue100.hex,
   droplineColor: blue300.hex,
-  droplineGreyColor: grey300.hex,
   tableSelectionBackgroundColor: blue50.hex,
   tableFocusColor: blue300.hex,
   tableLiveMakeHeaderButton: blue200.hex,

@@ -62,7 +62,6 @@ export interface CssVariables {
   //
   readonly droplineBgColor: Property.Color;
   readonly droplineColor: Property.Color;
-  readonly droplineGreyColor: Property.Color;
 
   //
   // Icons
@@ -70,11 +69,6 @@ export interface CssVariables {
   readonly weakerSlashIconColor: Property.Color;
   readonly weakSlashIconColor: Property.Color;
   readonly strongSlashIconColor: Property.Color;
-
-  //
-  // UI
-  //
-  readonly selectionColor: Property.Color;
 
   readonly tableLiveMakeHeaderButton: Property.Color;
   readonly tableLiveMakeHeaderButtonHover: Property.Color;

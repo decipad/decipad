@@ -17,12 +17,9 @@ import {
   dark700,
   grey200,
   grey600,
-  grey700,
   offBlack,
-  orange700,
   purple600,
   red200,
-  red50,
   red500,
   red700,
   teal200,
@@ -91,12 +88,9 @@ export const theme: CssVariables = {
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
 
-  selectionColor: blue700.hex,
-
   // dropline
   droplineBgColor: blue900.hex,
   droplineColor: blue600.hex,
-  droplineGreyColor: purple600.hex,
 
   tableSelectionBackgroundColor: blue900.hex,
   tableFocusColor: blue600.hex,

@@ -183,11 +183,11 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           WebkitAppearance: 'none',
         },
         '::selection': {
-          backgroundColor: cssVar('selectionColor'),
+          backgroundColor: cssVar('backgroundHeavy'),
         },
 
         '.slate-selection-area': {
-          background: cssVar('selectionColor'),
+          background: cssVar('backgroundHeavy'),
           borderRadius: 8,
           opacity: strongOpacity,
         },
