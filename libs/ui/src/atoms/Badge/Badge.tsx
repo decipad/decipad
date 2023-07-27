@@ -1,12 +1,13 @@
 import { SerializedStyles, css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, p12Medium } from '../../primitives';
+import { p12Medium } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
 const defaultStyles = css(
   p12Medium,
 
   {
-    backgroundColor: cssVar('stateOkBackground'),
+    backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
     padding: '4px 8px',
     borderRadius: '6px',
   }
