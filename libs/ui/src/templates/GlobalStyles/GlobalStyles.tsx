@@ -14,6 +14,7 @@ import {
   p14Medium,
   strongOpacity,
 } from '../../primitives';
+import { GlobalComponentStyles } from '../../styles';
 
 const DarkThemeStyles = (): ReturnType<React.FC> => {
   const [darkThemeAllowed] = useThemeFromStore();
@@ -247,6 +248,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
     <GlobalTextStyles />
     <DarkThemeStyles />
     <DatePickerStyles />
+    <GlobalComponentStyles />
     {children}
   </>
 );

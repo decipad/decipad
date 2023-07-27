@@ -96,6 +96,8 @@ export const grey700 = color(50, 59, 73);
 
 export const offBlack = color(22, 31, 44);
 export const black = color(0, 0, 0);
+export const blackWhiteBlack = color(22, 31, 44);
+export const fullTransparent = transparency(blackWhiteBlack, 0);
 
 //
 // brand

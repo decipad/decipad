@@ -2,6 +2,7 @@ import { Global } from '@emotion/react';
 import { FC, useMemo } from 'react';
 import { themeStore } from '@decipad/react-contexts';
 import {
+  blackWhiteBlack,
   blue100,
   blue200,
   blue500,
@@ -11,9 +12,21 @@ import {
   brand200,
   brand300,
   brand400,
+  brand500,
   brand600,
   brand700,
   brand800,
+  dark100,
+  dark300,
+  dark400,
+  dark500,
+  dark600,
+  dark700,
+  fullTransparent,
+  grey100,
+  grey200,
+  grey400,
+  grey600,
   orange100,
   orange200,
   orange500,
@@ -22,16 +35,20 @@ import {
   orange800,
   purple100,
   purple200,
+  purple300,
   purple500,
   purple600,
   purple700,
   purple800,
   red100,
+  red200,
+  red400,
   red50,
   red500,
   red600,
   red700,
   red800,
+  red900,
   setCssVar,
   teal100,
   teal200,
@@ -39,6 +56,7 @@ import {
   teal600,
   teal700,
   teal800,
+  white,
   yellow100,
   yellow200,
   yellow300,
@@ -76,52 +94,6 @@ type Themes =
   | 'Yellow';
 
 type ThemeColorsType = Record<Themes, ThemeColorObject>;
-
-/**
- * Component rendered alongside the editor to apply the global theme CSS Variables.
- * These variables change depending on the editor icon color, and also if the app is in
- * light/dark mode.
- */
-export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
-  color,
-}) => {
-  const isDarkMode = themeStore((store) => store.theme);
-  const mode = isDarkMode ? 'Dark' : 'Light';
-
-  const ThemeColor = useMemo<keyof typeof ThemeColors>(
-    () => translateOldThemeColor(color),
-    [color]
-  );
-
-  return (
-    <Global
-      styles={{
-        ':root': {
-          ...setCssVar(
-            'themeTextSubdued',
-            ThemeColors[ThemeColor][mode].Text.Subdued
-          ),
-          ...setCssVar(
-            'themeTextDefault',
-            ThemeColors[ThemeColor][mode].Text.Default
-          ),
-          ...setCssVar(
-            'themeBackgroundSubdued',
-            ThemeColors[ThemeColor][mode].Background.Subdued
-          ),
-          ...setCssVar(
-            'themeBackgroundDefault',
-            ThemeColors[ThemeColor][mode].Background.Default
-          ),
-          ...setCssVar(
-            'themeBackgroundHeavy',
-            ThemeColors[ThemeColor][mode].Background.Heavy
-          ),
-        },
-      }}
-    />
-  );
-};
 
 /**
  * Returns the new theme colors based on old theme names (Catskill, Malibu, etc...)
@@ -336,4 +308,196 @@ export const ThemeColors: ThemeColorsType = {
       },
     },
   },
+};
+
+export interface ComponentCssVariables {
+  // ---------------- Buttons ----------------
+  ButtonPrimaryDefaultBackground: string;
+  ButtonPrimaryDefaultText: string;
+  ButtonPrimaryHoverBackground: string;
+  ButtonPrimaryHoverText: string;
+  ButtonPrimaryDisabledBackground: string;
+  ButtonPrimaryDisabledText: string;
+
+  ButtonSecondaryDefaultBackground: string;
+  ButtonSecondaryDefaultText: string;
+  ButtonSecondaryHoverBackground: string;
+  ButtonSecondaryHoverText: string;
+  ButtonSecondaryDisabledBackground: string;
+  ButtonSecondaryDisabledText: string;
+
+  ButtonTertiaryDefaultBackground: string;
+  ButtonTertiaryDefaultText: string;
+  ButtonTertiaryHoverBackground: string;
+  ButtonTertiaryHoverText: string;
+  ButtonTertiaryDisabledBackground: string;
+  ButtonTertiaryDisabledText: string;
+
+  ButtonBorderlessDefaultBackground: string;
+  ButtonBorderlessDefaultText: string;
+  ButtonBorderlessHoverBackground: string;
+  ButtonBorderlessHoverText: string;
+  ButtonBorderlessDisabledBackground: string;
+  ButtonBorderlessDisabledText: string;
+
+  ButtonDangerDefaultBackground: string;
+  ButtonDangerDefaultText: string;
+  ButtonDangerHoverBackground: string;
+  ButtonDangerHoverText: string;
+  ButtonDangerDisabledBackground: string;
+  ButtonDangerDisabledText: string;
+  // -------------End Buttons ----------------
+}
+
+export function componentCssVars(
+  variable: keyof typeof ComponentColors['Light']
+): string {
+  return `var(--deci-${variable})`;
+}
+
+/**
+ * Object containing specific component colors, both for light and dark mode.
+ * Keep the light and dark parts consistent.
+ */
+export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
+  {
+    Light: {
+      ButtonPrimaryDefaultBackground: brand500.hex,
+      ButtonPrimaryDefaultText: blackWhiteBlack.hex,
+      ButtonPrimaryHoverBackground: brand300.hex,
+      ButtonPrimaryHoverText: blackWhiteBlack.hex,
+      ButtonPrimaryDisabledBackground: brand200.hex,
+      ButtonPrimaryDisabledText: grey400.hex,
+
+      ButtonSecondaryDefaultBackground: blackWhiteBlack.hex,
+      ButtonSecondaryDefaultText: white.hex,
+      ButtonSecondaryHoverBackground: grey600.hex,
+      ButtonSecondaryHoverText: white.hex,
+      ButtonSecondaryDisabledBackground: grey400.hex,
+      ButtonSecondaryDisabledText: white.hex,
+
+      ButtonTertiaryDefaultBackground: grey200.hex,
+      ButtonTertiaryDefaultText: blackWhiteBlack.hex,
+      ButtonTertiaryHoverBackground: grey100.hex,
+      ButtonTertiaryHoverText: grey600.hex,
+      ButtonTertiaryDisabledBackground: grey200.hex,
+      ButtonTertiaryDisabledText: grey400.hex,
+
+      ButtonBorderlessDefaultBackground: fullTransparent.rgba,
+      ButtonBorderlessDefaultText: blackWhiteBlack.hex,
+      ButtonBorderlessHoverBackground: grey100.hex,
+      ButtonBorderlessHoverText: grey600.hex,
+      ButtonBorderlessDisabledBackground: fullTransparent.rgba,
+      ButtonBorderlessDisabledText: grey400.hex,
+
+      ButtonDangerDefaultBackground: red500.hex,
+      ButtonDangerDefaultText: white.hex,
+      ButtonDangerHoverBackground: red400.hex,
+      ButtonDangerHoverText: white.hex,
+      ButtonDangerDisabledBackground: red200.hex,
+      ButtonDangerDisabledText: white.hex,
+    },
+    Dark: {
+      ButtonPrimaryDefaultBackground: purple300.hex,
+      ButtonPrimaryDefaultText: dark700.hex,
+      ButtonPrimaryHoverBackground: purple500.hex,
+      ButtonPrimaryHoverText: dark700.hex,
+      ButtonPrimaryDisabledBackground: purple600.hex,
+      ButtonPrimaryDisabledText: dark500.hex,
+
+      ButtonSecondaryDefaultBackground: dark400.hex,
+      ButtonSecondaryDefaultText: dark700.hex,
+      ButtonSecondaryHoverBackground: dark500.hex,
+      ButtonSecondaryHoverText: dark700.hex,
+      ButtonSecondaryDisabledBackground: dark600.hex,
+      ButtonSecondaryDisabledText: dark500.hex,
+
+      ButtonTertiaryDefaultBackground: dark600.hex,
+      ButtonTertiaryDefaultText: dark300.hex,
+      ButtonTertiaryHoverBackground: dark500.hex,
+      ButtonTertiaryHoverText: dark400.hex,
+      ButtonTertiaryDisabledBackground: dark400.hex,
+      ButtonTertiaryDisabledText: dark500.hex,
+
+      ButtonBorderlessDefaultBackground: fullTransparent.rgba,
+      ButtonBorderlessDefaultText: dark400.hex,
+      ButtonBorderlessHoverBackground: dark600.hex,
+      ButtonBorderlessHoverText: dark400.hex,
+      ButtonBorderlessDisabledBackground: fullTransparent.rgba,
+      ButtonBorderlessDisabledText: dark500.hex,
+
+      ButtonDangerDefaultBackground: red700.hex,
+      ButtonDangerDefaultText: dark100.hex,
+      ButtonDangerHoverBackground: red800.hex,
+      ButtonDangerHoverText: dark100.hex,
+      ButtonDangerDisabledBackground: red900.hex,
+      ButtonDangerDisabledText: dark500.hex,
+    },
+  } as const;
+
+export const GlobalComponentStyles: FC = () => {
+  const isDarkMode = themeStore((store) => store.theme);
+  const mode = isDarkMode ? 'Dark' : 'Light';
+
+  const CssVars = useMemo(() => {
+    const componentVars: Record<`--deci-${string}`, string> = {};
+    for (const [k, v] of Object.entries(ComponentColors[mode])) {
+      componentVars[`--deci-${k}`] = v;
+    }
+    return componentVars;
+  }, [mode]);
+
+  return (
+    <Global
+      styles={{
+        ':root': CssVars,
+      }}
+    />
+  );
+};
+
+/**
+ * Component rendered alongside the editor to apply the global theme CSS Variables.
+ * These variables change depending on the editor icon color, and also if the app is in
+ * light/dark mode.
+ */
+export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
+  color,
+}) => {
+  const isDarkMode = themeStore((store) => store.theme);
+  const mode = isDarkMode ? 'Dark' : 'Light';
+
+  const ThemeColor = useMemo<keyof typeof ThemeColors>(
+    () => translateOldThemeColor(color),
+    [color]
+  );
+
+  return (
+    <Global
+      styles={{
+        ':root': {
+          ...setCssVar(
+            'themeTextSubdued',
+            ThemeColors[ThemeColor][mode].Text.Subdued
+          ),
+          ...setCssVar(
+            'themeTextDefault',
+            ThemeColors[ThemeColor][mode].Text.Default
+          ),
+          ...setCssVar(
+            'themeBackgroundSubdued',
+            ThemeColors[ThemeColor][mode].Background.Subdued
+          ),
+          ...setCssVar(
+            'themeBackgroundDefault',
+            ThemeColors[ThemeColor][mode].Background.Default
+          ),
+          ...setCssVar(
+            'themeBackgroundHeavy',
+            ThemeColors[ThemeColor][mode].Background.Heavy
+          ),
+        },
+      }}
+    />
+  );
 };

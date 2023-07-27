@@ -1,3 +1,4 @@
+import { ComponentCssVariables } from '../../styles';
 import {
   blue100,
   blue200,
@@ -38,12 +39,8 @@ import {
   white,
   yellow100,
   yellow200,
-  yellow300,
-  yellow400,
-  yellow500,
   yellow600,
   yellow700,
-  yellow800,
 } from '../color';
 import { CssVariables } from '../CssVariables';
 
@@ -168,7 +165,6 @@ export const theme: CssVariables = {
 
   tableSelectionBackgroundColor: blue50.hex,
   tableFocusColor: blue300.hex,
-  tableFooterBackgroundColor: grey100.hex,
 
   tableLiveMakeHeaderButton: blue200.hex,
   tableLiveMakeHeaderButtonHover: blue300.hex,
