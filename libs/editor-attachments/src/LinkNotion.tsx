@@ -5,23 +5,40 @@ import { Dialog, LinkNotionModal } from '@decipad/ui';
 import { getStartPoint } from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { Path } from 'slate';
+import { getDatabase } from '@decipad/editor-integrations';
+import { BackendUrl } from '../../utils/src';
+import { useGetNotionQuery } from '../../graphql-client/src';
 
 export const LinkNotion: FC = () => {
   const computer = useComputer();
   const { dialogOpen, setNotionDialogOpen, resetNotionStore } =
     useLinkNotionStore();
 
-  const insertFunctionForFileType = useCallback(
-    (editor: MyEditor, path: Path, url: string) => {
-      return insertLiveConnection({
-        computer,
-        editor,
-        url,
-        path,
-        source: 'notion',
-      });
+  const [query, getNotionQuery] = useGetNotionQuery({
+    variables: {
+      notebookId: '123123',
+      url: 'https://www.notion.so/d3997d34a95b49e29036a131c432edc6?v=01887cdd7d9140a98b548245cfec7220&pvs=4',
     },
-    [computer]
+  });
+  // const queryValue = query;
+  // console.log(query.data);
+
+  const insertFunctionForFileType = useCallback(
+    async (editor: MyEditor, path: Path, url: string) => {
+      const notebookId = await fetch(BackendUrl.fetchProxy(editor.id));
+      getNotionQuery({
+        variables: { notebookId, url },
+      });
+      console.log(JSON.parse(query.data!.getNotion));
+      // return insertLiveConnection({
+      //   computer,
+      //   editor,
+      //   url,
+      //   path,
+      //   source: 'notion',
+      // });
+    },
+    [getNotionQuery, query.data]
   );
 
   const editor = useTEditorRef();

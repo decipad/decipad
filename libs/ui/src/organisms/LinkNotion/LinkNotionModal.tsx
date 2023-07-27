@@ -1,7 +1,7 @@
 import { FileType } from '@decipad/editor-types';
 import { isValidURL } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { ChangeEvent, FC, useMemo, useRef, useState } from 'react';
+import { FC, useState } from 'react';
 import { Button, TextAndIconButton } from '../../atoms';
 import { Close } from '../../icons';
 import { modalDialogStyles } from '../../molecules/Modal/Modal';
@@ -21,7 +21,6 @@ export const LinkNotionModal: FC<LinkNotionModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState('embed');
   const [fileName, setFileName] = useState('');
-
   return (
     <div css={allWrapperStyles}>
       <div css={titleWrapperStyles}>

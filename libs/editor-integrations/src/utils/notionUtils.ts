@@ -1,4 +1,5 @@
 import { Client } from '@notionhq/client';
+import { useGetNotionQuery } from '../../../graphql-client/src';
 
 interface NotionResponse {
   type: string;
@@ -23,6 +24,9 @@ const getValue = (object: {
   created_by: { id: any };
   last_edited_time: any;
 }) => {
+  // Each type has a different structure for data
+  // To access the plain values, we have to check
+  // per Notion type
   switch (object.type) {
     case 'title': {
       return object.title[0].plain_text;
@@ -73,16 +77,7 @@ const getValue = (object: {
 };
 
 function getDatabaseResponse(url: string): Promise<any> {
-  const notion = new Client({
-    auth: process.env.REACT_APP_NOTION_TOKEN,
-  });
-
-  // The database ID comes from the 32-character ID between
-  // the last slash and the first URL argument
-  const databaseId = url.split('/').at(-1)!!.split('?').at(0);
-  return notion.databases.query({
-    database_id: `${databaseId}`,
-  });
+  const [query] = useGetNotionQuery({ variables: { url } });
 }
 
 export async function getDatabase(
