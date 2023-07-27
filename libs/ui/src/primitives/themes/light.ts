@@ -1,15 +1,11 @@
-import { ComponentCssVariables } from '../../styles';
 import {
   blue100,
   blue200,
   blue300,
   blue50,
   blue500,
-  blue700,
   brand100,
-  brand200,
   brand300,
-  brand500,
   brand700,
   grey100,
   grey200,
@@ -21,11 +17,7 @@ import {
   grey700,
   offBlack,
   offWhite,
-  orange100,
-  orange300,
   orange50,
-  orange500,
-  orange600,
   orange700,
   red200,
   red50,
@@ -122,13 +114,6 @@ export const theme: CssVariables = {
   errorBlockError: red50.hex,
 
   mutationAnimationColor: yellow200.hex,
-
-  // Change
-  linkNormalColor: blue700.hex,
-  linkLighterColor: blue500.hex,
-  linkNormalHoverColor: blue700.hex,
-  linkDangerColor: red500.hex,
-  linkDangerHoverColor: red700.hex,
 
   selectionColor: grey300.hex,
 

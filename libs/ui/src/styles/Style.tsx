@@ -347,13 +347,14 @@ export interface ComponentCssVariables {
   ButtonDangerDisabledBackground: string;
   ButtonDangerDisabledText: string;
   // ------------- End Buttons ----------------
-  //
+
   // ---------------- Links -------------------
   LinkDefaultColor: string;
   LinkLighterColor: string;
   LinkDefaultHoverColor: string;
   LinkDangerColor: string;
   LinkDangerHoverColor: string;
+  // ------------- End Links ------------------
 }
 
 export function componentCssVars(
