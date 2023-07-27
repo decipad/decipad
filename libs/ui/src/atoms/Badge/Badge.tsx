@@ -6,7 +6,7 @@ const defaultStyles = css(
   p12Medium,
   setCssVar('currentTextColor', cssVar('iconColorDark')),
   {
-    backgroundColor: cssVar('buttonBrandBackground'),
+    backgroundColor: cssVar('stateOkBackground'),
     padding: '4px 8px',
     borderRadius: '6px',
   }

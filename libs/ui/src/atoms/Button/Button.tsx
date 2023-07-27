@@ -4,25 +4,16 @@ import { css, CSSObject, SerializedStyles } from '@emotion/react';
 import { forwardRef, MouseEvent, ReactNode, useCallback } from 'react';
 import {
   cssVar,
-  grey400,
   grey700,
-  offBlack,
-  orange300,
-  orange700,
   orange800,
   p13Bold,
-  red200,
-  red400,
-  red500,
   red800,
   transparency,
-  white,
   yellow100,
   yellow200,
   yellow300,
   yellow400,
   yellow500,
-  yellow900,
 } from '../../primitives';
 import { Anchor } from '../../utils';
 import { componentCssVars } from '../../styles';
@@ -71,7 +62,7 @@ const typeStyles: Record<
       },
     },
     disabled: {
-      backgroundColor: cssVar('buttonPrimaryDisabledBackground'),
+      backgroundColor: componentCssVars('ButtonPrimaryDisabledBackground'),
       color: componentCssVars('ButtonPrimaryDisabledText'),
     },
   },
