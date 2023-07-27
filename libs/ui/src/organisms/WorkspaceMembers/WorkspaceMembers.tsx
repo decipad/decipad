@@ -18,6 +18,7 @@ import {
   red500,
 } from '../../primitives';
 import { PermissionType } from '../../types';
+import { componentCssVars } from '../../styles';
 
 export type WorkspaceMembersProps = {
   workspaceId: string;
@@ -185,7 +186,7 @@ const pricingWrapper = css({
 });
 
 const pricingLink = css({
-  color: cssVar('linkLighterColor'),
+  color: componentCssVars('LinkLighterColor'),
 });
 
 const inputLabelStyles = css({

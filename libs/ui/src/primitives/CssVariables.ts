@@ -117,11 +117,5 @@ export interface CssVariables {
   readonly buttonHoverBackground: Property.Color;
   readonly buttonHoverBackgroundHover: Property.Color;
 
-  readonly linkNormalColor: Property.Color;
-  readonly linkNormalHoverColor: Property.Color;
-  readonly linkLighterColor: Property.Color;
-  readonly linkDangerColor: Property.Color;
-  readonly linkDangerHoverColor: Property.Color;
-
   readonly editorWidth: string;
 }

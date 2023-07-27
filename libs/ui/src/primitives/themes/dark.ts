@@ -21,17 +21,8 @@ import {
   grey700,
   offBlack,
   offWhite,
-  orange100,
-  orange300,
-  orange500,
-  orange600,
   orange700,
-  purple200,
-  purple300,
-  purple500,
   purple600,
-  purple800,
-  purple900,
   red200,
   red50,
   red500,
@@ -43,8 +34,6 @@ import {
   teal800,
   white,
   yellow200,
-  yellow300,
-  yellow500,
   yellow600,
   yellow700,
 } from '../color';
@@ -123,27 +112,6 @@ export const theme: CssVariables = {
   slashColorNormal: dark500.hex,
   slashColorHeavy: dark400.hex,
 
-  buttonPrimaryText: dark700.hex,
-  buttonPrimaryBackground: dark400.hex,
-  buttonPrimaryHover: dark500.hex,
-  buttonPrimaryDisabledText: dark700.hex,
-  buttonPrimaryDisabledBackground: grey200.hex,
-
-  buttonSecondaryText: offBlack.hex,
-  buttonSecondaryBackground: dark400.hex,
-  buttonSecondaryHover: dark500.hex,
-  buttonSecondaryDisabledText: dark500.hex,
-  buttonSecondaryDisabledBackground: dark600.hex,
-
-  buttonBrandText: offBlack.hex,
-  buttonBrandBackground: purple300.hex,
-  buttonBrandHover: purple500.hex,
-  buttonBrandDisabledText: purple300.hex,
-  buttonBrandDisabledBackground: purple600.hex,
-
-  buttonDangerLight: red700.hex,
-  buttonDangerHeavy: red500.hex,
-
   // hover ui buttons
   buttonHoverBackground: dark600.hex,
   buttonHoverBackgroundHover: dark500.hex,
@@ -156,12 +124,6 @@ export const theme: CssVariables = {
 
   mutationAnimationColor: yellow700.hex,
 
-  linkNormalColor: blue700.hex,
-  linkLighterColor: blue500.hex,
-  linkNormalHoverColor: blue700.hex,
-  linkDangerColor: red500.hex,
-  linkDangerHoverColor: red700.hex,
-
   selectionColor: blue700.hex,
 
   // dropline
@@ -171,24 +133,9 @@ export const theme: CssVariables = {
 
   tableSelectionBackgroundColor: blue900.hex,
   tableFocusColor: blue600.hex,
-  tableFooterBackgroundColor: grey700.hex,
 
   tableLiveMakeHeaderButton: blue700.hex,
   tableLiveMakeHeaderButtonHover: blue500.hex,
-
-  liveDataWeakBackgroundColor: purple900.hex,
-  liveDataBackgroundColor: purple800.hex,
-  liveDataTextColor: purple200.hex,
-
-  liveDataIconStrokeColor: yellow500.hex,
-  liveDataIconBgColor: yellow200.hex,
-  liveDataIconDarkStrokeColor: yellow700.hex,
-  liveDataIconAccentColor: yellow300.hex,
-
-  importDataIconStrokeColor: orange500.hex,
-  importDataIconBgColor: orange100.hex,
-  importDataIconDarkStrokeColor: orange600.hex,
-  importDataIconAccentColor: orange300.hex,
 
   // AI UI
   aiTextColor: teal500.hex,

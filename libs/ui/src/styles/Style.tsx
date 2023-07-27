@@ -346,7 +346,14 @@ export interface ComponentCssVariables {
   ButtonDangerHoverText: string;
   ButtonDangerDisabledBackground: string;
   ButtonDangerDisabledText: string;
-  // -------------End Buttons ----------------
+  // ------------- End Buttons ----------------
+  //
+  // ---------------- Links -------------------
+  LinkDefaultColor: string;
+  LinkLighterColor: string;
+  LinkDefaultHoverColor: string;
+  LinkDangerColor: string;
+  LinkDangerHoverColor: string;
 }
 
 export function componentCssVars(
@@ -396,6 +403,12 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonDangerHoverText: white.hex,
       ButtonDangerDisabledBackground: red200.hex,
       ButtonDangerDisabledText: white.hex,
+
+      LinkDefaultColor: blue700.hex,
+      LinkLighterColor: blue500.hex,
+      LinkDefaultHoverColor: blue700.hex,
+      LinkDangerColor: red500.hex,
+      LinkDangerHoverColor: red700.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -432,6 +445,12 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonDangerHoverText: dark100.hex,
       ButtonDangerDisabledBackground: red900.hex,
       ButtonDangerDisabledText: dark500.hex,
+
+      LinkDefaultColor: blue700.hex,
+      LinkLighterColor: blue500.hex,
+      LinkDefaultHoverColor: blue700.hex,
+      LinkDangerColor: red500.hex,
+      LinkDangerHoverColor: red700.hex,
     },
   } as const;
 
