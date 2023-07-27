@@ -85,9 +85,6 @@ export const theme: CssVariables = {
   stateNeutralIconBackground: grey200.hex,
   stateNeutralIconOutline: grey600.hex,
 
-  tooltipBackground: dark300.hex,
-  tooltipCodeBackground: offBlack.hex,
-
   // legacy slash command colours
   // used in other stuff for now
   weakerSlashIconColor: blue100.hex,

@@ -25,9 +25,11 @@ import {
   fullTransparent,
   grey100,
   grey200,
+  grey300,
   grey400,
   grey600,
   grey700,
+  offBlack,
   orange100,
   orange200,
   orange50,
@@ -375,6 +377,12 @@ export interface ComponentCssVariables {
 
   // ----------- Mutation Color ---------------
   MutationAnimationColor: string;
+  // --------- End Mutation Color -------------
+
+  // --------------- Tooltips -----------------
+  TooltipBackground: string;
+  TooltipCodeBackground: string;
+  // -------------End  Tooltips ---------------
 }
 
 export function componentCssVars(
@@ -443,6 +451,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ErrorBlockError: red50.hex,
 
       MutationAnimationColor: yellow200.hex,
+
+      TooltipBackground: offBlack.hex,
+      TooltipCodeBackground: grey300.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -498,6 +509,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ErrorBlockError: red700.hex,
 
       MutationAnimationColor: yellow200.hex,
+
+      TooltipBackground: dark300.hex,
+      TooltipCodeBackground: offBlack.hex,
     },
   } as const;
 

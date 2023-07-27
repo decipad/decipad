@@ -71,9 +71,6 @@ export interface CssVariables {
   readonly weakSlashIconColor: Property.Color;
   readonly strongSlashIconColor: Property.Color;
 
-  readonly tooltipBackground: Property.Color;
-  readonly tooltipCodeBackground: Property.Color;
-
   //
   // UI
   //
