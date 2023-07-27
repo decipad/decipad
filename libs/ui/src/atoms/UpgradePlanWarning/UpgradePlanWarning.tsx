@@ -19,7 +19,7 @@ export const UpgradePlanWarning = ({
   const navigate = useNavigate();
 
   return (
-    <div css={upgradeProStyles}>
+    <div css={upgradeProStyles} contentEditable={false}>
       {maxQueryExecution && (
         <p>
           You have used all of your {quotaLimit} credits.{<br />}
