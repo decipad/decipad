@@ -12,12 +12,10 @@ index aa09dfe..7e19c07 100644
      AWS_LAMBDA_FUNCTION_MEMORY_SIZE: lambda.config.memory,
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
 new file mode 100644
-index 0000000..da35664
+index 0000000..6a024dd
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
-@@ -0,0 +1,49 @@
-+let { readdirSync } = require('fs')
-+let kill = require('tree-kill')
+@@ -0,0 +1,47 @@
 +let errors = require('../../lib/errors')
 +let { invocations } = require('../../arc/_runtime-api')
 +let { workerFor } = require('./workers');
@@ -99,15 +97,15 @@ index 0000000..181ed79
 +  return parsedSandbox.ports;
 +};
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/index.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/index.js
-index 02fec75..47e55fe 100644
+index 02fec75..47156c4 100644
 --- a/node_modules/@architect/sandbox/src/invoke-lambda/exec/index.js
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/index.js
-@@ -1,13 +1,12 @@
+@@ -1,13 +1,11 @@
  let _asap = require('@architect/asap')
 -let load = require('./loader')
 -let spawn = require('./spawn')
+-let { runtimeEval } = require('../../lib')
 +let execute = require('./execute')
- let { runtimeEval } = require('../../lib')
  let { invocations } = require('../../arc/_runtime-api')
  
  module.exports = function exec (lambda, params, callback) {
@@ -118,9 +116,11 @@ index 02fec75..47e55fe 100644
      let asap = _asap({
        // Runs ASAP in local mode, skipping bucket config / env var checks, etc.
        env: 'testing',
-@@ -25,28 +24,6 @@ module.exports = function exec (lambda, params, callback) {
+@@ -23,30 +21,7 @@ module.exports = function exec (lambda, params, callback) {
+       })
+       .catch(callback)
    }
-   // Built-in runtimes or custom runtimes that rely on a `baseRuntime`
+-  // Built-in runtimes or custom runtimes that rely on a `baseRuntime`
    else {
 -    let run = getRuntime(lambda)
 -    if (run === '_compiled') {
