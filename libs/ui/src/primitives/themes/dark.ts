@@ -235,7 +235,8 @@ export const theme: CssVariables = {
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
   errorBlockInfo: grey700.hex,
-  errorBlockAnnotationWarning: yellow700.hex,
+  // TODO: remove this if we can use errorBlockInfo instead
+  errorBlockAnnotationWarning: purple900.hex,
   errorBlockError: red700.hex,
 
   errorPageGradientEnd: dark500.hex,

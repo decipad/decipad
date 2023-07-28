@@ -1,8 +1,8 @@
 import { workspaces } from '@decipad/routing';
+import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
-import { ReactNode } from 'react';
+import { cssVar, p13Regular, p14Medium } from '../../primitives';
 import { Button } from '../Button/Button';
-import { Tooltip } from '../Tooltip/Tooltip';
 
 interface UpgradePlanWarningTooltipProps {
   readonly quotaLimit?: number;
@@ -10,7 +10,6 @@ interface UpgradePlanWarningTooltipProps {
   readonly maxQueryExecution?: boolean;
   readonly showQueryQuotaLimit?: boolean;
   readonly featureCustomText?: string;
-  readonly triggerElement: ReactNode;
 }
 export const UpgradePlanWarningTooltip = ({
   quotaLimit,
@@ -18,28 +17,32 @@ export const UpgradePlanWarningTooltip = ({
   maxQueryExecution = false,
   showQueryQuotaLimit = false,
   featureCustomText = '',
-  triggerElement,
 }: UpgradePlanWarningTooltipProps): ReturnType<React.FC> => {
   const navigate = useNavigate();
 
   return (
-    <Tooltip trigger={triggerElement} side="top">
+    <>
       {maxQueryExecution && (
-        <p>
-          You have used all of your {quotaLimit} credits.{<br />}
-          {featureCustomText}
-        </p>
+        <>
+          <p>
+            You have used all of your {quotaLimit} credits.{<br />}
+          </p>
+          <p css={tooltipTitle}>{featureCustomText}</p>
+        </>
       )}
       {showQueryQuotaLimit && (
-        <p>
-          You are about to reach the limit of {quotaLimit} credits.{<br />}
-          {featureCustomText}
-        </p>
+        <>
+          <p css={p14Medium}>
+            You are about to reach the limit of {quotaLimit} credits.{<br />}
+            {featureCustomText}
+          </p>
+          <p css={p13Regular}>{featureCustomText}</p>
+        </>
       )}
       <div>
         <Button
           type="primaryBrand"
-          size="extraSlim"
+          size="extraExtraSlim"
           onClick={() => {
             if (workspaceId) {
               navigate(
@@ -58,6 +61,10 @@ export const UpgradePlanWarningTooltip = ({
           Upgrade to Pro
         </Button>
       </div>
-    </Tooltip>
+    </>
   );
 };
+
+const tooltipTitle = css({
+  fontSize: '13px',
+});

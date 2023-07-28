@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { workspaces } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../Button/Button';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Medium, p13Regular, p14Medium } from '../../primitives';
 
 interface UpgradePlanWarningProps {
   readonly quotaLimit: number;
@@ -20,21 +20,28 @@ export const UpgradePlanWarning = ({
 
   return (
     <div css={upgradeProStyles} contentEditable={false}>
-      {maxQueryExecution && (
-        <p>
-          You have used all of your {quotaLimit} credits.{<br />}
-          Upgrade to Pro for more credits.
-        </p>
-      )}
-      {showQueryQuotaLimit && (
-        <p>
-          You are about to reach the limit of {quotaLimit} credits.{<br />}
-          Upgrade to Pro for more credits.
-        </p>
-      )}
+      <div>
+        {maxQueryExecution && (
+          <>
+            <p css={p14Medium}>
+              You have used all of your {quotaLimit} credits.
+            </p>
+            <p css={p13Regular}>Upgrade to Pro for more credits.</p>
+          </>
+        )}
+        {showQueryQuotaLimit && (
+          <>
+            <p css={p14Medium}>
+              You are about to reach the limit of {quotaLimit} credits.{<br />}
+            </p>
+            <p css={p13Regular}>Upgrade to Pro for more credits.</p>
+          </>
+        )}
+      </div>
       <div>
         <Button
-          type="yellow"
+          type="primaryBrand"
+          size="extraSlim"
           onClick={() => {
             if (workspaceId) {
               navigate(
@@ -57,12 +64,12 @@ export const UpgradePlanWarning = ({
   );
 };
 
-const upgradeProStyles = css({
-  ...p13Medium,
+const upgradeProStyles = css(p13Medium, {
   backgroundColor: cssVar('errorBlockAnnotationWarning'),
   padding: '12px 16px',
   display: 'flex',
   width: '100%',
   gap: '20px',
   justifyContent: 'space-between',
+  alignItems: 'center',
 });

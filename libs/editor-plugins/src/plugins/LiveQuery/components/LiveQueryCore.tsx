@@ -18,6 +18,7 @@ import {
   p13Bold,
   setCssVar,
   Spinner,
+  Tooltip,
   transparency,
   UpgradePlanWarningTooltip,
 } from '@decipad/ui';
@@ -176,13 +177,14 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
 
   return (
     <div contentEditable={false}>
-      <UpgradePlanWarningTooltip
-        workspaceId={workspaceInfo.id}
-        quotaLimit={quotaLimit}
-        maxQueryExecution={maxQueryExecution}
-        showQueryQuotaLimit={showQueryQuotaLimit}
-        triggerElement={runQueryButton}
-      ></UpgradePlanWarningTooltip>
+      <Tooltip trigger={runQueryButton} side="top">
+        <UpgradePlanWarningTooltip
+          workspaceId={workspaceInfo.id}
+          quotaLimit={quotaLimit}
+          maxQueryExecution={maxQueryExecution}
+          showQueryQuotaLimit={showQueryQuotaLimit}
+        ></UpgradePlanWarningTooltip>
+      </Tooltip>
       {persistedResult && (
         <LiveConnectionResult
           result={persistedResult}

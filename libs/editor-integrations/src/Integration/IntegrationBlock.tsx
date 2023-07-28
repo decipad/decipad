@@ -29,6 +29,7 @@ import {
   icons,
   p13Regular,
   UpgradePlanWarning,
+  UpgradePlanWarningTooltip,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { getPreviousNode, setNodes } from '@udecode/plate';
@@ -269,6 +270,19 @@ export const IntegrationBlock: PlateComponent = ({
     removeFocusFromAllBecauseSlate();
   };
 
+  const tooltipContent =
+    showQueryQuotaLimit || maxQueryExecution ? (
+      <UpgradePlanWarningTooltip
+        maxQueryExecution={maxQueryExecution}
+        quotaLimit={quotaLimit}
+        showQueryQuotaLimit={showQueryQuotaLimit}
+        workspaceId={workspaceInfo.id}
+        featureCustomText="Upgrade to Pro to refresh data"
+      />
+    ) : (
+      'Refresh data'
+    );
+
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
       <DraggableBlock
@@ -292,7 +306,7 @@ export const IntegrationBlock: PlateComponent = ({
             {
               children: <AnimatedIcon icon={<Refresh />} animated={animated} />,
               onClick: handleClick,
-              tooltip: 'Refresh data',
+              tooltip: tooltipContent,
               visible: !readOnly,
             },
             {
