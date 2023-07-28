@@ -35,6 +35,7 @@ import {
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
+import { componentCssVars } from '../../styles';
 
 const topBarWrapperStyles = css({
   display: 'flex',
@@ -71,10 +72,11 @@ const hideForSmallScreenStyles = css({
 });
 
 const linksStyles = css({
+  backgroundColor: componentCssVars('ButtonSecondaryDefaultBackground'),
+  color: componentCssVars('ButtonSecondaryDefaultText'),
   display: 'flex',
   gap: '12px',
   height: '32px',
-  backgroundColor: cssVar('borderSubdued'),
   ':hover': {
     filter: 'brightness(95%)',
   },
@@ -129,13 +131,11 @@ export const NotebookTopbar = ({
   workspace,
   notebook,
   onDuplicateNotebook = noop,
-  onRevertChanges = noop,
   usersWithAccess,
   usersFromTeam,
   permission,
   isSharedNotebook,
   workspaceAccess,
-  hasLocalChanges: hasLocalChanges$,
   toggleSidebar,
   sidebarOpen,
 
@@ -271,6 +271,7 @@ export const NotebookTopbar = ({
                       gridTemplateColumns: '1fr auto',
                       gap: '8px',
                       alignItems: 'center',
+                      color: componentCssVars('ButtonSecondaryDefaultText'),
                     }}
                   >
                     <span css={iconStyles}>
