@@ -73,7 +73,7 @@ const layoutNotebookScrollerStyles = css([
 ]);
 
 const layoutArticleWrapperStyles = css({
-  margin: '0 24px',
+  margin: '0 24px 24px 24px',
   width: '100%',
   [smallScreenQuery]: {
     backgroundColor: cssVar('backgroundColor'),
