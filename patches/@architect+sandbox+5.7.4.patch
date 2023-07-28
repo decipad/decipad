@@ -12,10 +12,10 @@ index aa09dfe..7e19c07 100644
      AWS_LAMBDA_FUNCTION_MEMORY_SIZE: lambda.config.memory,
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
 new file mode 100644
-index 0000000..6a024dd
+index 0000000..bd746ec
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,51 @@
 +let errors = require('../../lib/errors')
 +let { invocations } = require('../../arc/_runtime-api')
 +let { workerFor } = require('./workers');
@@ -26,9 +26,8 @@ index 0000000..6a024dd
 +  const { context, timeout, requestID } = params;
 +  const { update } = context;
 +
-+  // let { args, context, command, lambda, options, requestID, timeout } = params
-+  let isInLambda = process.env.AWS_LAMBDA_FUNCTION_NAME
 +  let timedOut = false
++  let replied = false
 +
 +  // Let's go!
 +  const ports = getPorts(params.options.env);
@@ -47,19 +46,24 @@ index 0000000..6a024dd
 +    done(new Error(`${duration} timeout`))
 +  }, timeout)
 +
++
 +  // End execution
 +  function done (err, response) {
++    if (replied) {
++      return;
++    }
 +    if (err) {
 +      invocations[requestID].error = errors({
 +        lambdaError: {
 +          errorType: `Function is missing or not defined, or unknown execution error`,
-+          errorMessage: `<p>${error}</p>`,
++          errorMessage: `<p>${err.message ?? err}</p>`,
 +        },
 +        lambda,
 +      })
 +    } else {
 +      invocations[requestID].response = response;
 +    }
++    replied = true;
 +    callback()
 +  }
 +}
