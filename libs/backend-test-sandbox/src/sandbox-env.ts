@@ -84,6 +84,9 @@ export async function createSandboxEnv(
     ports,
   };
 
+  // eslint-disable-next-line no-console
+  console.log('starting sandbox', ARC_SANDBOX);
+
   const appConfig: Record<string, string | undefined> = {
     PORT: portBase,
     ARC_WSS_URL: `ws://localhost:${portBase}/`,
