@@ -70,7 +70,7 @@ test.describe('Sharing pad with email', () => {
 
     const data = await arc.tables();
 
-    let authLink;
+    let authLink: string | undefined;
     // eslint-disable-next-line playwright/valid-expect
     await waitForExpect(async () => {
       const verificationRequests = (
