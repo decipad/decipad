@@ -12,10 +12,10 @@ index aa09dfe..7e19c07 100644
      AWS_LAMBDA_FUNCTION_MEMORY_SIZE: lambda.config.memory,
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
 new file mode 100644
-index 0000000..4ed7a33
+index 0000000..e362723
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,53 @@
 +let errors = require('../../lib/errors')
 +let { invocations } = require('../../arc/_runtime-api')
 +let { workerFor } = require('./workers');
@@ -42,13 +42,14 @@ index 0000000..4ed7a33
 +  let to = setTimeout(function () {
 +    timedOut = true
 +    let duration = `${timeout / 1000}s`
-+    update.warn(`[${requestID}] Timed out after hitting its ${duration} timeout!`)
++    update.warn(`[${requestID}] ${lambda.handlerFile} timed out after hitting its ${duration} timeout!`)
 +    done(new Error(`${duration} timeout`))
 +  }, timeout)
 +
 +
 +  // End execution
 +  function done (err, response) {
++    clearTimeout(to);
 +    if (replied) {
 +      return;
 +    }
