@@ -143,7 +143,7 @@ export const InlineMenu: FC<InlineMenuProps> = ({
       {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) => {
         return matchingItems.length ? (
           <InlineMenuGroup key={i} {...group}>
-            {matchingItems.map(({ command, extraSearchTerms, ...item }) => {
+            {matchingItems.map(({ command, ...item }) => {
               const setFocus =
                 variant === 'block' &&
                 focusedCommand === command &&

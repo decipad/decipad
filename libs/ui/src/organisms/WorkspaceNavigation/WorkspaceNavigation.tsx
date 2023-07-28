@@ -51,7 +51,9 @@ const workspaceNavContainerStyles = css({
   gap: '2px',
 });
 
-const itemTextStyles = css({ padding: '8px 0' });
+const itemTextStyles = css({
+  padding: '8px 0',
+});
 const hrStyles = css({
   padding: '12px 0',
   textOverflow: 'ellipsis',

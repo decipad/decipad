@@ -189,6 +189,7 @@ const containerStyles = css({
 
 const activeStyles = (backgroundColor: OpaqueColor | string) =>
   css({
+    color: cssVar('textTitle'),
     backgroundColor:
       typeof backgroundColor === 'string'
         ? backgroundColor

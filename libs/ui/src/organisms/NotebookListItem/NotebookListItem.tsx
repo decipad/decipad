@@ -85,7 +85,13 @@ function CustomDragLayer() {
             >
               <Icon />
             </span>
-            <span css={{ alignItems: 'center', justifyContent: 'center' }}>
+            <span
+              css={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: cssVar('textTitle'),
+              }}
+            >
               {item.title}
             </span>
           </div>
@@ -406,7 +412,7 @@ const anchorStyles = css(gridStyles, {
   },
 });
 
-const nameStyles = css({
+const nameStyles = css(p14Medium, {
   gridArea: 'title',
   gridColumnEnd: 'tags',
   alignSelf: 'center',
@@ -417,7 +423,7 @@ const nameStyles = css({
   },
   textOverflow: 'ellipsis',
 
-  ...p14Medium,
+  color: cssVar('textTitle'),
 });
 
 const noNameNameStyles = css({});
