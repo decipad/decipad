@@ -8,6 +8,7 @@ import {
   cssVar,
   darkTheme,
   GlobalTextStyles,
+  lightTheme,
   mediumShadow,
   p12Medium,
   p13Medium,
@@ -24,7 +25,13 @@ const DarkThemeStyles = (): ReturnType<React.FC> => {
         ':root': darkTheme,
       }}
     />
-  ) : null;
+  ) : (
+    <Global
+      styles={{
+        ':root': lightTheme,
+      }}
+    />
+  );
 };
 
 const dateCellStyles = {
