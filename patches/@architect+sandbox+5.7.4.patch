@@ -67,7 +67,7 @@ index 0000000..da35664
 +}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js
 new file mode 100644
-index 0000000..d04245a
+index 0000000..45fc8ce
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js
 @@ -0,0 +1,13 @@
@@ -76,7 +76,7 @@ index 0000000..d04245a
 +});
 +
 +module.exports.getEnv = function getEnv(_env, ports) {
-+  const env = {..._env};
++  const env = {...process.env, ..._env};
 +  for (const [key, value] of Object.entries(defaultEnv(ports))) {
 +    if (!env[key]) {
 +      env[key] = value;
