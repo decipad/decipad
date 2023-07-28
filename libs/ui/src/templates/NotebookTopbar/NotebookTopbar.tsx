@@ -72,8 +72,8 @@ const hideForSmallScreenStyles = css({
 });
 
 const linksStyles = css({
-  backgroundColor: componentCssVars('ButtonSecondaryDefaultBackground'),
-  color: componentCssVars('ButtonSecondaryDefaultText'),
+  backgroundColor: cssVar('backgroundHeavy'),
+  color: cssVar('textHeavy'),
   display: 'flex',
   gap: '12px',
   height: '32px',
@@ -271,7 +271,7 @@ export const NotebookTopbar = ({
                       gridTemplateColumns: '1fr auto',
                       gap: '8px',
                       alignItems: 'center',
-                      color: componentCssVars('ButtonSecondaryDefaultText'),
+                      color: cssVar('textHeavy'),
                     }}
                   >
                     <span css={iconStyles}>

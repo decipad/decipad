@@ -35,7 +35,7 @@ const makeCheckbox = css({
 });
 
 const makeToggle = css({
-  backgroundColor: cssVar('backgroundHeavy'),
+  backgroundColor: cssVar('backgroundSubdued'),
   width: '46px',
   height: '24px',
   borderRadius: '100vmax',
@@ -64,7 +64,7 @@ const activeCheckboxBgStyles = css({
 });
 
 const toggleSwitchStyles = css({
-  backgroundColor: cssVar('backgroundMain'),
+  backgroundColor: cssVar('backgroundHeavy'),
   width: '18px',
   height: '18px',
   borderRadius: '100vmax',
