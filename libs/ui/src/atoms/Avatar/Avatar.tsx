@@ -12,6 +12,7 @@ import {
   transparency,
 } from '../../primitives';
 import { avatarColor } from '../../utils';
+import { componentCssVars } from '../../styles';
 
 const containerStyles = (variant: boolean) =>
   css([
@@ -68,6 +69,7 @@ const initialTextStyles = css({
   dominantBaseline: 'central',
   textAnchor: 'middle',
   fontSize: '1.2em',
+  color: cssVar('textDefault'),
 });
 
 type AvatarProps = {
@@ -148,17 +150,7 @@ export const Avatar = ({
                 hoverSelector,
               })}
             />
-            <text
-              x="50%"
-              y="50%"
-              css={css([
-                p12Medium,
-                initialTextStyles,
-                variant
-                  ? { fill: cssVar('textDefault') }
-                  : { fill: cssVar('iconColorHeavy') },
-              ])}
-            >
+            <text x="50%" y="50%" css={[p12Medium, initialTextStyles]}>
               {gravatarBackdrop === 'blank' && firstLetter}
               {gravatarBackdrop === 'blank' &&
                 useSecondLetter &&
