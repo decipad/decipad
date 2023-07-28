@@ -24,6 +24,9 @@ teardown () {
 
 trap "teardown" EXIT
 
+echo "AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}"
+echo "AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}"
+
 if [[ -z "${DECI_E2E:-}" ]]; then
   yarn build:backend:watch&
   SERVICE_PIDS="${SERVICE_PIDS} ${!}"
