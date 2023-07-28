@@ -217,8 +217,6 @@ type ButtonProps = {
   readonly submit?: boolean;
   readonly styles?: SerializedStyles;
   readonly sameTab?: boolean;
-  readonly onMouseEnter?: () => void;
-  readonly onMouseLeave?: () => void;
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -236,8 +234,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       href,
       styles: extraStyles,
       sameTab,
-      onMouseEnter = noop,
-      onMouseLeave = noop,
     },
     ref
   ) => {
@@ -282,8 +278,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         tabIndex={tabIndex}
         onClick={submit ? onClick : onButtonClick}
         data-testid={testId}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
       >
         {children}
       </button>

@@ -1,19 +1,16 @@
-import { css } from '@emotion/react';
 import { workspaces } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 import { ReactNode } from 'react';
 import { Button } from '../Button/Button';
-import { cssVar, p13Medium } from '../../primitives';
 import { Tooltip } from '../Tooltip/Tooltip';
 
 interface UpgradePlanWarningTooltipProps {
-  readonly quotaLimit: number;
-  readonly workspaceId: string;
+  readonly quotaLimit?: number;
+  readonly workspaceId?: string;
   readonly maxQueryExecution?: boolean;
   readonly showQueryQuotaLimit?: boolean;
   readonly featureCustomText?: string;
   readonly triggerElement: ReactNode;
-  readonly openTooltip: boolean;
 }
 export const UpgradePlanWarningTooltip = ({
   quotaLimit,
@@ -22,12 +19,11 @@ export const UpgradePlanWarningTooltip = ({
   showQueryQuotaLimit = false,
   featureCustomText = '',
   triggerElement,
-  openTooltip,
 }: UpgradePlanWarningTooltipProps): ReturnType<React.FC> => {
   const navigate = useNavigate();
 
   return (
-    <Tooltip trigger={triggerElement} side="top" open={openTooltip}>
+    <Tooltip trigger={triggerElement} side="top">
       {maxQueryExecution && (
         <p>
           You have used all of your {quotaLimit} credits.{<br />}
@@ -43,6 +39,7 @@ export const UpgradePlanWarningTooltip = ({
       <div>
         <Button
           type="primaryBrand"
+          size="extraSlim"
           onClick={() => {
             if (workspaceId) {
               navigate(
@@ -64,13 +61,3 @@ export const UpgradePlanWarningTooltip = ({
     </Tooltip>
   );
 };
-
-const upgradeProStyles = css({
-  ...p13Medium,
-  backgroundColor: cssVar('errorBlockAnnotationWarning'),
-  padding: '12px 16px',
-  display: 'flex',
-  width: '100%',
-  gap: '20px',
-  justifyContent: 'space-between',
-});

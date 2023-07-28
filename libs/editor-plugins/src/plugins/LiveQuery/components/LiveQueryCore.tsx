@@ -11,13 +11,15 @@ import { pluginStore } from '@decipad/editor-utils';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import {
-  Button,
+  cssVar,
+  grey700,
   LiveConnectionResult,
   LiveError,
-  p13Regular,
+  p13Bold,
+  setCssVar,
   Spinner,
-  Tooltip,
-  UpgradePlanWarning,
+  transparency,
+  UpgradePlanWarningTooltip,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { setNodes } from '@udecode/plate';
@@ -75,7 +77,6 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   );
 
   const [, setVersion] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount } = workspaceInfo;
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
@@ -168,22 +169,20 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   };
 
   const runQueryButton = (
-    <Button
-      onClick={onRunQuery}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
+    <button onClick={onRunQuery} css={buttonStyles}>
       Run Query
-    </Button>
+    </button>
   );
 
   return (
     <div contentEditable={false}>
-      <Tooltip trigger={runQueryButton} side="top" open={isHovered}>
-        <span css={css({ whiteSpace: 'nowrap', textAlign: 'center' })}>
-          something
-        </span>
-      </Tooltip>
+      <UpgradePlanWarningTooltip
+        workspaceId={workspaceInfo.id}
+        quotaLimit={quotaLimit}
+        maxQueryExecution={maxQueryExecution}
+        showQueryQuotaLimit={showQueryQuotaLimit}
+        triggerElement={runQueryButton}
+      ></UpgradePlanWarningTooltip>
       {persistedResult && (
         <LiveConnectionResult
           result={persistedResult}
@@ -204,26 +203,23 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
           <Spinner />
         </div>
       )}
-      {(showQueryQuotaLimit || maxQueryExecution) &&
-        workspaceInfo.id &&
-        quotaLimit && (
-          <UpgradePlanWarning
-            workspaceId={workspaceInfo.id}
-            showQueryQuotaLimit={showQueryQuotaLimit}
-            maxQueryExecution={maxQueryExecution}
-            quotaLimit={quotaLimit}
-          />
-        )}
-      {showQueryQuotaLimit && (
-        <p css={queriesLeftStyles}>
-          {nrQueriesLeft} of {quotaLimit} credits left
-        </p>
-      )}
     </div>
   );
 };
 
-const queriesLeftStyles = css({
-  ...p13Regular,
-  paddingLeft: '5px',
+// Sorry for the duplication but native <button> events are passed into our Button component
+const buttonStyles = css(p13Bold, {
+  padding: '8px 14px',
+  backgroundColor: cssVar('buttonSecondaryBackground'),
+  ...setCssVar('currentTextColor', cssVar('buttonSecondaryText')),
+  ':hover, :focus': {
+    backgroundColor: cssVar('buttonSecondaryHover'),
+  },
+  ':disabled': {
+    backgroundColor: cssVar('buttonSecondaryDisabledBackground'),
+    ...setCssVar('currentTextColor', cssVar('buttonSecondaryDisabledText')),
+    cursor: 'not-allowed',
+  },
+  borderRadius: '6px',
+  boxShadow: `0px 1px 12px -4px ${transparency(grey700, 0.04).rgba}`,
 });
