@@ -19,6 +19,7 @@ import { GlobalComponentStyles } from '../../styles';
 
 const DarkThemeStyles = (): ReturnType<React.FC> => {
   const [darkThemeAllowed] = useThemeFromStore();
+  console.log(lightTheme);
   return darkThemeAllowed ? (
     <Global
       styles={{

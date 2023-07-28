@@ -89,19 +89,7 @@ export const NumberCatalogItem = ({
             },
           })}
         >
-          <span
-            css={css({
-              svg: {
-                transform: 'translateY(-4px)',
-              },
-              'svg > path': {
-                stroke: cssVar('backgroundHeavy'),
-              },
-            })}
-          >
-            <NestIndicator />
-          </span>
-
+          <NestIndicator />
           <span
             css={css(p14Medium, {
               position: 'relative',
@@ -150,9 +138,6 @@ const dragHandleStyles = css({
   svg: {
     width: '10px',
     height: '10px',
-  },
-  'svg > path': {
-    fill: cssVar('textSubdued'),
   },
 });
 
