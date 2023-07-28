@@ -72,6 +72,7 @@ import {
   yellow600,
   yellow700,
   yellow800,
+  yellow900,
 } from '../primitives';
 import { AvailableSwatchColor } from '../utils';
 
@@ -310,9 +311,9 @@ export const ThemeColors: ThemeColorsType = {
         Default: yellow200.hex,
       },
       Background: {
-        Subdued: yellow800.hex,
-        Default: yellow800.hex,
-        Heavy: yellow700.hex,
+        Subdued: yellow900.hex,
+        Default: yellow900.hex,
+        Heavy: yellow800.hex,
       },
     },
   },
