@@ -415,10 +415,10 @@ index 54beb54..0000000
 -}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/workers.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/workers.js
 new file mode 100644
-index 0000000..3ed5da1
+index 0000000..1f4bcfb
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/workers.js
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,130 @@
 +const { Worker } = require('worker_threads');
 +const assert = require('assert');
 +const watch = require('node-watch');
@@ -543,7 +543,6 @@ index 0000000..3ed5da1
 +module.exports.workerFor = function workerFor(functionName, env, update) {
 +  let fn = workers.get(functionName);
 +  if (!fn) {
-+    update.status('Creating worker for ' + functionName, env.ARC_SANDBOX);
 +    fn = createWorkerFor(functionName, env, update);
 +    workers.set(functionName, fn);
 +  }
