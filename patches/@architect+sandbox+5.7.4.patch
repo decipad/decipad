@@ -10,68 +10,64 @@ index aa09dfe..7e19c07 100644
      // AWS-specific
      AWS_ACCESS_KEY_ID,
      AWS_LAMBDA_FUNCTION_MEMORY_SIZE: lambda.config.memory,
-diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/spawn.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
-similarity index 87%
-rename from node_modules/@architect/sandbox/src/invoke-lambda/exec/spawn.js
-rename to node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
-index 54beb54..a144db5 100644
---- a/node_modules/@architect/sandbox/src/invoke-lambda/exec/spawn.js
+diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
+new file mode 100644
+index 0000000..da35664
+--- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
-@@ -1,29 +1,41 @@
--let { spawn } = require('child_process')
- let { readdirSync } = require('fs')
- let kill = require('tree-kill')
- let errors = require('../../lib/errors')
- let { invocations } = require('../../arc/_runtime-api')
+@@ -0,0 +1,49 @@
++let { readdirSync } = require('fs')
++let kill = require('tree-kill')
++let errors = require('../../lib/errors')
++let { invocations } = require('../../arc/_runtime-api')
 +let { workerFor } = require('./workers');
 +let { getEnv } = require('./get-env')
 +let { getPorts } = require('./get-ports')
- 
--module.exports = function spawnChild (params, callback) {
--  let { args, context, command, lambda, options, requestID, timeout } = params
--  let { apiType, update } = context
-+module.exports = function execute (lambda, params, request, callback) {
-+  // console.log('will execute', lambda, params);
 +
++module.exports = function execute (lambda, params, request, callback) {
 +  const { context, timeout, requestID } = params;
-+  const { apiType, update, inventory } = context;
-+  console.log('params: ', params)
++  const { update } = context;
 +
 +  // let { args, context, command, lambda, options, requestID, timeout } = params
-   let isInLambda = process.env.AWS_LAMBDA_FUNCTION_NAME
-   let timedOut = false
- 
-   // Let's go!
--  let child = spawn(command, args, options)
--  let pid = child.pid
++  let isInLambda = process.env.AWS_LAMBDA_FUNCTION_NAME
++  let timedOut = false
++
++  // Let's go!
 +  const ports = getPorts(params.options.env);
-+  const env = getEnv(ports);
++  const env = getEnv(params.options.env, ports);
 +  const worker = workerFor(lambda.handlerFile, env, update);
 +  worker.work(request, (err, response) => {
 +    returned = true;
 +    done(err, response);
 +  });
-   let error
-   let closed
- 
--  child.stdout.on('data', data => process.stdout.write('\n' + data))
--  child.stderr.on('data', data => process.stderr.write('\n' + data))
--  child.on('error', err => {
-+  worker.worker.stdout.on('data', data => process.stdout.write('\n' + data))
-+  worker.worker.stderr.on('data', data => process.stderr.write('\n' + data))
-+  worker.worker.on('error', err => {
-     error = err
-     // Seen some non-string oob errors come via binary compilation
-     if (err.code) shutdown('error')
-   })
--  child.on('close', (code, signal) => {
-+  worker.worker.on('close', (code, signal) => {
-     update.debug.status(`[${requestID}] Emitted 'close' (pid ${pid}, code '${code}', signal '${signal}')`)
-     shutdown('child process closure')
-   })
++
++  // Set an execution timeout
++  let to = setTimeout(function () {
++    timedOut = true
++    let duration = `${timeout / 1000}s`
++    update.warn(`[${requestID}] Timed out after hitting its ${duration} timeout!`)
++    done(new Error(`${duration} timeout`))
++  }, timeout)
++
++  // End execution
++  function done (err, response) {
++    if (err) {
++      invocations[requestID].error = errors({
++        lambdaError: {
++          errorType: `Function is missing or not defined, or unknown execution error`,
++          errorMessage: `<p>${error}</p>`,
++        },
++        lambda,
++      })
++    } else {
++      invocations[requestID].response = response;
++    }
++    callback()
++  }
++}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js
 new file mode 100644
-index 0000000..38d7e2c
+index 0000000..d04245a
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js
 @@ -0,0 +1,13 @@
@@ -79,8 +75,8 @@ index 0000000..38d7e2c
 +  ARC_WSS_URL: `ws://localhost:${ports.http}/ws`,
 +});
 +
-+module.exports.getEnv = function getEnv(ports) {
-+  const { env } = process;
++module.exports.getEnv = function getEnv(_env, ports) {
++  const env = {..._env};
 +  for (const [key, value] of Object.entries(defaultEnv(ports))) {
 +    if (!env[key]) {
 +      env[key] = value;
@@ -244,12 +240,185 @@ index 0000000..3035b1d
 +    return undefined;
 +  }
 +}
+diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/spawn.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/spawn.js
+deleted file mode 100644
+index 54beb54..0000000
+--- a/node_modules/@architect/sandbox/src/invoke-lambda/exec/spawn.js
++++ /dev/null
+@@ -1,167 +0,0 @@
+-let { spawn } = require('child_process')
+-let { readdirSync } = require('fs')
+-let kill = require('tree-kill')
+-let errors = require('../../lib/errors')
+-let { invocations } = require('../../arc/_runtime-api')
+-
+-module.exports = function spawnChild (params, callback) {
+-  let { args, context, command, lambda, options, requestID, timeout } = params
+-  let { apiType, update } = context
+-  let isInLambda = process.env.AWS_LAMBDA_FUNCTION_NAME
+-  let timedOut = false
+-
+-  // Let's go!
+-  let child = spawn(command, args, options)
+-  let pid = child.pid
+-  let error
+-  let closed
+-
+-  child.stdout.on('data', data => process.stdout.write('\n' + data))
+-  child.stderr.on('data', data => process.stderr.write('\n' + data))
+-  child.on('error', err => {
+-    error = err
+-    // Seen some non-string oob errors come via binary compilation
+-    if (err.code) shutdown('error')
+-  })
+-  child.on('close', (code, signal) => {
+-    update.debug.status(`[${requestID}] Emitted 'close' (pid ${pid}, code '${code}', signal '${signal}')`)
+-    shutdown('child process closure')
+-  })
+-
+-  // Set an execution timeout
+-  let to = setTimeout(function () {
+-    timedOut = true
+-    let duration = `${timeout / 1000}s`
+-    update.warn(`[${requestID}] Timed out after hitting its ${duration} timeout!`)
+-    shutdown(`${duration} timeout`)
+-  }, timeout)
+-
+-  // Terminate once we find a result from the runtime API
+-  // 25ms is arbitrary, but hopefully it should be solid enough
+-  let check = setInterval(function () {
+-    if (invocations[requestID].response ||
+-        invocations[requestID].initError ||
+-        invocations[requestID].error) {
+-      shutdown('runtime API completion check')
+-    }
+-  }, 25)
+-
+-  // Ensure we don't have dangling processes due to open connections, etc. before we wrap up
+-  function shutdown (event) {
+-    // Immediately shut down all timeouts and intervals
+-    clearTimeout(to)
+-    clearInterval(check)
+-
+-    // Only ever begin the shutdown process once per execution
+-    if (closed) return
+-    closed = true
+-
+-    update.debug.status(`[${requestID}] Shutting down (pid ${pid}, via ${event})`)
+-
+-    // Check if the process with specified PID is running or not
+-    // Stolen from: https://github.com/nisaacson/is-running/blob/master/index.js
+-    let isRunning = true
+-    try {
+-      // Signal 0 is a special node construct, see: https://nodejs.org/docs/latest-v14.x/api/process.html#process_process_kill_pid_signal
+-      isRunning = process.kill(pid, 0)
+-    }
+-    catch (err) {
+-      isRunning = err.code === 'EPERM'
+-    }
+-
+-    // Wrap up here if we can verify the process is no longer running
+-    if (!isRunning) {
+-      update.debug.status(`[${requestID}] Process is no longer running (pid ${pid}, process closed: ${isRunning}; termination is not necessary)`)
+-      done()
+-      return
+-    }
+-
+-    // Ok, so the process is still running (which is totally normal!)
+-    update.debug.status(`[${requestID}] Process is still running, terminating pid ${pid} now...`)
+-    if (error) {
+-      update.error(`[${requestID}] Caught child process execution error (pid ${pid})`)
+-    }
+-
+-    let isTesting = process.env.CI || process.env.NODE_ENV === 'testing'
+-    // During testing/CI, the server is constantly being started and stopped
+-    // This may create race conditions for compiled Lambdae, which may request the `/next` runtime API endpoint only to discover the Sandbox has already shut down
+-    // Under normal end-user circumstances, we can go ahead and respond to clients immediately while Lambda process termination carries on in the background
+-    if (!isTesting) {
+-      done()
+-    }
+-
+-    if (!isInLambda) {
+-      kill(pid, 'SIGINT', err => {
+-        if (err) {
+-          update.debug.status(`[${requestID}] tree-kill process termination error (pid ${pid})`)
+-          update.debug.raw(err)
+-        }
+-        else update.debug.status(`[${requestID}] Successfully terminated process (pid ${pid})`)
+-        // If we're in CI, it's best to wait for processes to terminate, even if slightly slower
+-        if (isTesting) done()
+-      })
+-    }
+-    else {
+-      // tree-kill relies on *nix `ps`, which Lambda doesn't have – but it does have /proc
+-      // Node process.kill() + Lambda Linux /proc/<pid>/task/<tid> is mysterious, so this may not be the best or proper approach
+-      try {
+-        let tasks = readdirSync(`/proc/${pid}/task`)
+-        tasks.forEach(tid => {
+-          try { process.kill(tid) }
+-          catch (err) {
+-            // Task may have ended naturally or been killed by killing child.pid, I guess we don't really know
+-            update.debug.status(`[${requestID}] Did not kill task (pid ${pid}, tid ${tid})`)
+-            update.debug.raw(err)
+-          }
+-        })
+-        update.debug.status(`[${requestID}] Process (probably) successfully terminated inside Lambda (pid ${pid})`)
+-        // If we're in CI, it's best to wait for processes to terminate, even if slightly slower
+-        if (isTesting) done()
+-      }
+-      catch (err) {
+-        update.debug.status(`[${requestID}] Failed to terminate process inside Lambda (pid ${pid})`)
+-        update.debug.raw(err)
+-      }
+-    }
+-  }
+-
+-  // End execution
+-  function done () {
+-    let completed = invocations[requestID].response ||
+-                    invocations[requestID].initError ||
+-                    invocations[requestID].error
+-    if (timedOut) {
+-      invocations[requestID].error = errors({
+-        lambdaError: {
+-          errorType: 'Timeout error',
+-          errorMessage: `<p>Lambda timed out after <b>${timeout / 1000} seconds</b></p>`,
+-        },
+-        lambda,
+-      })
+-    }
+-    else if (error) {
+-      invocations[requestID].error = errors({
+-        lambdaError: {
+-          errorType: `Function is missing or not defined, or unknown execution error`,
+-          errorMessage: `<p>${error}</p>`,
+-        },
+-        lambda,
+-      })
+-    }
+-    else if (![ 'http', 'httpv2' ].includes(apiType) && !completed) {
+-      invocations[requestID].error = errors({
+-        lambdaError: {
+-          errorType: `No response found`,
+-          errorMessage: `Lambda did not execute the completion callback or return a value`,
+-          additional: `Dependency-free functions, or functions that use <code>@architect/functions arc.http.async()</code> must return a correctly formatted response object.</p>
+-
+-<p>Functions that utilize <code>@architect/functions arc.http()</code> must ensure <code>res</code> gets called</p>
+-
+-<p>Learn more about <a href="https://arc.codes/primitives/http">dependency-free responses</a>, or about using <code><a href="https://arc.codes/reference/functions/http/node/classic">arc.http()</a></code> and <code><a href="https://arc.codes/reference/functions/http/node/async">arc.http.async()</a></code>.`,
+-        },
+-        lambda,
+-      })
+-    }
+-    callback()
+-  }
+-}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/workers.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/workers.js
 new file mode 100644
-index 0000000..1f4bcfb
+index 0000000..3ed5da1
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/workers.js
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,131 @@
 +const { Worker } = require('worker_threads');
 +const assert = require('assert');
 +const watch = require('node-watch');
@@ -374,6 +543,7 @@ index 0000000..1f4bcfb
 +module.exports.workerFor = function workerFor(functionName, env, update) {
 +  let fn = workers.get(functionName);
 +  if (!fn) {
++    update.status('Creating worker for ' + functionName, env.ARC_SANDBOX);
 +    fn = createWorkerFor(functionName, env, update);
 +    workers.set(functionName, fn);
 +  }
