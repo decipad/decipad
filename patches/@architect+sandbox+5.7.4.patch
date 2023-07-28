@@ -12,10 +12,10 @@ index aa09dfe..7e19c07 100644
      AWS_LAMBDA_FUNCTION_MEMORY_SIZE: lambda.config.memory,
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
 new file mode 100644
-index 0000000..bd746ec
+index 0000000..e6335e0
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,52 @@
 +let errors = require('../../lib/errors')
 +let { invocations } = require('../../arc/_runtime-api')
 +let { workerFor } = require('./workers');
@@ -53,6 +53,7 @@ index 0000000..bd746ec
 +      return;
 +    }
 +    if (err) {
++      update.error(err);
 +      invocations[requestID].error = errors({
 +        lambdaError: {
 +          errorType: `Function is missing or not defined, or unknown execution error`,
