@@ -7,6 +7,7 @@ const defaultStyles = css(
   p12Medium,
 
   {
+    color: componentCssVars('ButtonPrimaryDefaultText'),
     backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
     padding: '4px 8px',
     borderRadius: '6px',
