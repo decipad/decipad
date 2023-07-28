@@ -218,7 +218,10 @@ export const WorkspaceNavigation = ({
           isActive={isHomePage}
           icon={<Home />}
         >
-          <span css={itemTextStyles} data-testid="my-notebooks-button">
+          <span
+            css={[itemTextStyles, isHomePage && { color: cssVar('textTitle') }]}
+            data-testid="my-notebooks-button"
+          >
             My Notebooks
           </span>
         </NavigationItem>
@@ -387,7 +390,14 @@ export const WorkspaceNavigation = ({
           href={activeWorkspaceRoute.archived({}).$}
           isActive={isArchivePage}
         >
-          <span css={itemTextStyles}>Archived</span>
+          <span
+            css={[
+              itemTextStyles,
+              isArchivePage && { color: cssVar('textTitle') },
+            ]}
+          >
+            Archived
+          </span>
         </NavigationItem>
       </NavigationList>
 
@@ -402,7 +412,14 @@ export const WorkspaceNavigation = ({
           isActive={isSharedPage}
           icon={<Users />}
         >
-          <span css={itemTextStyles}>Shared with me</span>
+          <span
+            css={[
+              itemTextStyles,
+              isSharedPage && { color: cssVar('textTitle') },
+            ]}
+          >
+            Shared with me
+          </span>
         </NavigationItem>
       </NavigationList>
 
