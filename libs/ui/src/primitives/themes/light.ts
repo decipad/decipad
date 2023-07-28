@@ -1,4 +1,5 @@
 import {
+  black,
   brand100,
   brand300,
   brand700,
@@ -32,7 +33,7 @@ export const theme: CssVariables = {
   textSubdued: grey500.hex,
   textDefault: grey600.hex,
   textHeavy: grey700.hex,
-  textTitle: offBlack.hex,
+  textTitle: black.hex,
 
   backgroundMain: white.hex,
   backgroundSubdued: grey50.hex,

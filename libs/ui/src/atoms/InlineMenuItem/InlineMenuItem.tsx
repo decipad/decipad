@@ -37,12 +37,8 @@ const inlineStyles = css({
   gap: '8px',
 });
 
-const titleStyles = css(p14Medium);
+const titleStyles = css(p14Medium, { color: cssVar('textTitle') });
 const descriptionStyles = css(p12Regular);
-
-const disabledStyles = css();
-const enabledStyles = css();
-const blackFontStyles = css();
 
 interface InlineMenuItemProps {
   readonly icon: ReactNode;
@@ -107,18 +103,10 @@ export const InlineMenuItem = ({
       </span>
       <div css={textStyles}>
         <div css={inlineStyles}>
-          <strong
-            css={[titleStyles, enabled ? blackFontStyles : disabledStyles]}
-          >
-            {title}
-          </strong>
+          <strong css={titleStyles}>{title}</strong>
           {!enabled && <span css={soonStyles}>SOON</span>}
         </div>
-        <span
-          css={[descriptionStyles, enabled ? enabledStyles : disabledStyles]}
-        >
-          {description}
-        </span>
+        <span css={descriptionStyles}>{description}</span>
       </div>
     </button>
   );
