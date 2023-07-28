@@ -172,8 +172,9 @@ const broadcastMessage = async (
 
 const isSeriousError = (err: Error) => {
   const isGone =
-    (err as ErrorWithCode)?.code?.match('Gone') ||
-    (err as Error).message.includes('Gone');
+    (err as ErrorWithCode)?.code?.includes('Gone') ||
+    (err as Error).message.includes('Gone') ||
+    err.name.includes('Gone');
   return !isGone;
 };
 
