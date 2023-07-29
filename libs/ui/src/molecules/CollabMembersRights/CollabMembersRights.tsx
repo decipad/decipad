@@ -66,21 +66,25 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
 
   return (
     <>
-      <div css={titleAndToggleStyles}>
-        <p css={css(p14Medium)}>Pending</p>
-      </div>
+      {sortedInvitedUsers.length > 0 && (
+        <>
+          <div css={titleAndToggleStyles}>
+            <p css={css(p14Medium)}>Pending</p>
+          </div>
 
-      <div css={groupStyles}>
-        {sortedInvitedUsers.map((info) => (
-          <CollabMemberOrTeam
-            key={info.user.id}
-            info={info}
-            disabled={disabled}
-            onRemoveCollaborator={onRemoveCollaborator}
-            onChangePermission={onChangePermission}
-          />
-        ))}
-      </div>
+          <div css={groupStyles}>
+            {sortedInvitedUsers.map((info) => (
+              <CollabMemberOrTeam
+                key={info.user.id}
+                info={info}
+                disabled={disabled}
+                onRemoveCollaborator={onRemoveCollaborator}
+                onChangePermission={onChangePermission}
+              />
+            ))}
+          </div>
+        </>
+      )}
 
       <div css={titleAndToggleStyles}>
         <p css={css(p14Medium)}>Collaborators</p>
