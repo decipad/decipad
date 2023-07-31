@@ -97,11 +97,11 @@ const Heading = styled.h3(p32Medium, {
 });
 
 const SubHeading = styled.h4(p14Bold, {
-  color: cssVar('textDefault'),
+  color: cssVar('textHeavy'),
 });
 
 const Paragraph = styled.p(p14Regular, {
-  color: cssVar('textDefault'),
+  color: cssVar('textHeavy'),
 });
 
 const List = styled.ul(p14Regular, {
