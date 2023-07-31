@@ -86,32 +86,36 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
         </>
       )}
 
-      <div css={titleAndToggleStyles}>
-        <p css={css(p14Medium)}>Collaborators</p>
-      </div>
+      {sortedUsersWithAccess.length > 0 && (
+        <>
+          <div css={titleAndToggleStyles}>
+            <p css={css(p14Medium)}>Collaborators</p>
+          </div>
 
-      <div css={[groupStyles]}>
-        {sortedUsersWithAccess.map((info) => (
-          <CollabMemberOrTeam
-            key={info.user.id}
-            info={info}
-            disabled={disabled}
-            onRemoveCollaborator={onRemoveCollaborator}
-            onChangePermission={onChangePermission}
-          />
-        ))}
+          <div css={[groupStyles]}>
+            {sortedUsersWithAccess.map((info) => (
+              <CollabMemberOrTeam
+                key={info.user.id}
+                info={info}
+                disabled={disabled}
+                onRemoveCollaborator={onRemoveCollaborator}
+                onChangePermission={onChangePermission}
+              />
+            ))}
 
-        {teamName &&
-          teamUsers &&
-          teamUsers.length > 1 && ( // dont show unless theres at least two people
-            <CollabMemberOrTeam
-              teamName={teamName}
-              disabled={disabled}
-              teamMembers={teamUsers.length}
-              manageTeamURL={manageTeamURL}
-            />
-          )}
-      </div>
+            {teamName &&
+              teamUsers &&
+              teamUsers.length > 1 && ( // dont show unless theres at least two people
+                <CollabMemberOrTeam
+                  teamName={teamName}
+                  disabled={disabled}
+                  teamMembers={teamUsers.length}
+                  manageTeamURL={manageTeamURL}
+                />
+              )}
+          </div>
+        </>
+      )}
     </>
   );
 };
