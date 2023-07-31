@@ -16,7 +16,7 @@ import {
 } from '../../icons';
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { cssVar, p12Medium, p12Regular } from '../../primitives';
-import { editorLayout } from '../../styles';
+import { componentCssVars, editorLayout } from '../../styles';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -204,11 +204,21 @@ export const BlockDragHandle = ({
 
       <Tooltip trigger={menuButton} side="bottom" hoverOnly>
         <span
-          css={css([p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' }])}
+          css={css([
+            p12Medium,
+            { color: componentCssVars('TooltipText') },
+            { whiteSpace: 'nowrap', textAlign: 'center' },
+          ])}
         >
-          <strong css={css([p12Medium])}>Drag</strong> to move
+          <strong css={[p12Medium, { color: componentCssVars('TooltipText') }]}>
+            Drag
+          </strong>{' '}
+          to move
           <br />
-          <strong css={css([p12Medium])}>Click</strong> for options
+          <strong css={[p12Medium, { color: componentCssVars('TooltipText') }]}>
+            Click
+          </strong>{' '}
+          for options
         </span>
       </Tooltip>
     </div>

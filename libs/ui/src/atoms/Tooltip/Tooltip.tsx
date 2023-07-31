@@ -11,13 +11,7 @@ import {
 } from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { FC, MouseEventHandler, useCallback } from 'react';
-import {
-  cssVar,
-  offBlack,
-  p12Medium,
-  transparency,
-  weakOpacity,
-} from '../../primitives';
+import { cssVar, p12Medium } from '../../primitives';
 import { useIsDragging } from './useIsDragging';
 import { componentCssVars } from '../../styles';
 
@@ -28,17 +22,8 @@ const contentWrapperStyles = css({
   padding: '12px 16px',
   wordBreak: 'break-word',
   zIndex: '10000',
-});
 
-const darkContentWrapperStyles = css(contentWrapperStyles, {
-  background: componentCssVars('TooltipBackground'),
-});
-
-const lightWrapperStyles = css(contentWrapperStyles, {
-  background: cssVar('backgroundMain'),
-  border: '1px solid',
-  borderColor: cssVar('borderDefault'),
-  boxShadow: `0px 2px 24px -4px ${transparency(offBlack, weakOpacity).rgba}`,
+  backgroundColor: componentCssVars('TooltipBackground'),
 });
 
 const smallVariantStyles = (
@@ -59,14 +44,7 @@ const contentStyles = css(p12Medium, {
   alignItems: 'center',
   flexDirection: 'column',
   gap: '4px',
-});
-
-const lightContentStyles = css(contentStyles, {
-  color: cssVar('textDefault'),
-});
-
-const darkContentStyles = css(contentStyles, {
-  color: cssVar('backgroundMain'),
+  color: componentCssVars('TooltipText'),
 });
 
 const lightArrowStyles = css({
@@ -144,7 +122,7 @@ export const Tooltip = ({
       side={side}
       align={align}
       css={[
-        theme === 'light' ? lightWrapperStyles : darkContentWrapperStyles,
+        contentWrapperStyles,
         variant === 'small' && smallVariantStyles(side),
         onClick && clickableStyles,
         wrapperStyles,
@@ -157,9 +135,7 @@ export const Tooltip = ({
         height={9}
         offset={6}
       />
-      <div css={theme === 'dark' ? darkContentStyles : lightContentStyles}>
-        {children}
-      </div>
+      <div css={contentStyles}>{children}</div>
     </Content>
   );
 
