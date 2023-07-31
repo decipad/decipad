@@ -23,6 +23,7 @@ import {
   NotebookIconPlaceholder,
   NotebookPage,
   TopbarPlaceholder,
+  GlobalThemeStyles,
 } from '@decipad/ui';
 import { SelectedTab } from 'libs/ui/src/organisms/EditorSidebar/types';
 import { FC, lazy, useCallback, useEffect, useMemo, useState } from 'react';
@@ -98,6 +99,8 @@ const Notebook: FC = () => {
     setCurrentWorkspaceInfo({
       id: workspace?.id,
       isPremium: !!workspace?.isPremium,
+      quotaLimit: workspace?.workspaceExecutedQuery?.quotaLimit,
+      queryCount: workspace?.workspaceExecutedQuery?.queryCount,
     });
   }, [workspace, setCurrentWorkspaceInfo]);
 
@@ -124,10 +127,10 @@ const Notebook: FC = () => {
     [notebookId, renameNotebook]
   );
 
-  const styles = useMemo(
+  const styles = useMemo<EditorStylesContextValue>(
     () => ({ color: iconColor }),
     [iconColor]
-  ) as EditorStylesContextValue;
+  );
 
   const [computer, setComputer] = useState<Computer>(new Computer());
 
@@ -148,6 +151,7 @@ const Notebook: FC = () => {
     <DeciEditorContextProvider value={docsync}>
       <ComputerContextProvider computer={computer}>
         <EditorStylesContext.Provider value={styles}>
+          <GlobalThemeStyles color={iconColor} />
           <Frame
             Heading="h1"
             title={notebook?.name ?? ''}
@@ -198,7 +202,7 @@ const Notebook: FC = () => {
                 >
                   <EditorIcon
                     color={iconColor}
-                    icon={icon ?? 'Rocket'}
+                    icon={icon ?? 'Deci'}
                     onChangeIcon={updateIcon}
                     onChangeColor={updateIconColor}
                     readOnly={isReadOnly}

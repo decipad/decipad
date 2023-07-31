@@ -33,9 +33,11 @@ get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 any /api/externaldatasources/db/:id/data
-any /api/ai/generate-sql/:id
+any /api/externaldatasources/db/testconn
+any /api/ai/generate-sql
 any /api/ai/rewrite-paragraph
 any /api/ai/generate-fetch-js
+any /api/ai/complete-column
 get /api/pads/:padid/attachments/:attachmentid
 post /api/pads/:padid/images
 any /api/pads/:padid/export
@@ -62,6 +64,9 @@ folder public
 @tables
 workspacesubscriptions
   id *String # Stripe's subscription id
+
+workspacexecutedqueries
+  id *String
 
 users
   id *String
@@ -214,7 +219,7 @@ fileattachments
 
 externaldatasources
   id *String
-  padId: String
+  encrypt true
 
 externaldatasourcekeys
   id *String
@@ -265,6 +270,9 @@ secrets
 workspacesubscriptions
   workspace_id *String
   name byWorkspace
+
+workspacexecutedqueries
+  id *String
 
 users
   secret *String
@@ -395,6 +403,10 @@ fileattachments
 externaldatasources
   padId *String
   name byPadId
+
+externaldatasources
+  workspace_id *String
+  name byWorkspace
 
 externaldatasourcekeys
   resource_uri *String

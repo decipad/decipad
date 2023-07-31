@@ -1,14 +1,17 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { ReactNode, useEffect, useRef } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import {
   cssVar,
+  cssVarName,
   mediumShadow,
+  setCssVar,
   shortAnimationDuration,
   smallScreenQuery,
   tabletScreenQuery,
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { useDraggingScroll } from '../../hooks';
 
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
@@ -106,6 +109,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   sidebarOpen,
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -126,12 +130,46 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     };
   }, []);
 
+  const [editorWidth, setEditorWidth] = useState(
+    setCssVar('editorWidth', '100vw')
+  );
+  useEffect(() => {
+    // const refWidth = articleRef.current?.offsetWidth;
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const refWidth = entry.contentRect.width;
+        setEditorWidth(setCssVar('editorWidth', `${refWidth.toString()}px`));
+        const root = document.documentElement;
+        root.style.setProperty(cssVarName('editorWidth'), `${refWidth}px`);
+      }
+    });
+
+    if (articleRef.current) {
+      resizeObserver.observe(articleRef.current);
+    }
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  const overflowingDiv = useRef<HTMLDivElement>(null);
+  const { onDragEnd, onDragOver } = useDraggingScroll(overflowingDiv);
+
   return (
     <div css={layoutAppContainerStyles}>
       <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
         <div css={layoutArticleWrapperStyles}>
-          <article css={layoutNotebookFixedHeightContainerStyles}>
-            <div css={layoutNotebookScrollerStyles}>
+          <article
+            ref={articleRef}
+            css={layoutNotebookFixedHeightContainerStyles}
+            onDragEnd={onDragEnd}
+            onDragOver={onDragOver}
+          >
+            <div
+              css={css(layoutNotebookScrollerStyles, editorWidth)}
+              ref={overflowingDiv}
+            >
               {notebookIcon}
               {notebook}
             </div>

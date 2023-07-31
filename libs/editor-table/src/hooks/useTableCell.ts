@@ -9,7 +9,7 @@ import {
   useSelection,
   useTableColumnFormulaResultForCell,
 } from '@decipad/editor-hooks';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
 import { useDelayedTrue } from '@decipad/react-utils';
 import {
   TElement,
@@ -19,14 +19,8 @@ import {
   isCollapsed,
 } from '@udecode/plate';
 import { useCallback, useMemo } from 'react';
-import { ConnectDropTarget } from 'react-dnd';
 import { useSelected } from 'slate-react';
-import {
-  useCellType,
-  useDropColumn,
-  useIsCellSelected,
-  useIsColumnSelected,
-} from '.';
+import { useCellType, useIsCellSelected, useIsColumnSelected } from '.';
 import { useTableStore } from '../contexts/tableStore';
 import { DropdownOption } from '../types';
 import { useDropdownConsumer } from './useDropdownConsumer';
@@ -40,7 +34,6 @@ interface UseTableCellResult {
   editable: boolean;
   disabled: boolean;
   selectedCells: TElement[] | null;
-  dropTarget: ConnectDropTarget;
   formulaResult: Result.Result | undefined;
   unit: string | undefined;
   parseErrorMessage: string | undefined;
@@ -62,8 +55,9 @@ export const useTableCell = (
   const focused = useSelected();
   const collapsed = isCollapsed(useSelection());
   const selectedCells = useTableStore().get.selectedCells();
-  const [, dropTarget] = useDropColumn(editor, element!);
+  const { tableFrozen } = useEditorTableContext();
 
+  // FIXME: Causes re-render on unrelated computer update
   const formulaResult = useTableColumnFormulaResultForCell(element);
 
   const width = useTableCellWidth(element);
@@ -74,15 +68,18 @@ export const useTableCell = (
   const isColumnSelected = useIsColumnSelected(element);
   const isSeriesColumn = useMemo(() => cellType?.kind === 'series', [cellType]);
   const editable = useMemo(() => {
+    if (tableFrozen) return false;
     const path = findNodePath(editor, element);
+
     if (path && path[path.length - 2] !== 2 && isSeriesColumn) {
       // first data row
       return false;
     }
     return true;
-  }, [editor, element, isSeriesColumn]);
+  }, [editor, element, isSeriesColumn, tableFrozen]);
 
   const disabled = useMemo(() => {
+    if (tableFrozen) return true;
     const path = findNodePath(editor, element);
     return (
       (isSeriesColumn &&
@@ -91,7 +88,7 @@ export const useTableCell = (
         isColumnSelected) ??
       false
     );
-  }, [editor, element, isColumnSelected, isSeriesColumn]);
+  }, [editor, element, isColumnSelected, isSeriesColumn, tableFrozen]);
 
   const computer = useComputer();
   // Displaying the unit on an empty cell creates a visual glitch
@@ -144,7 +141,6 @@ export const useTableCell = (
       editable,
       disabled,
       selectedCells,
-      dropTarget,
       formulaResult,
       unit,
       parseErrorMessage,
@@ -159,7 +155,6 @@ export const useTableCell = (
       cellType,
       collapsed,
       disabled,
-      dropTarget,
       dropdownOptions,
       dropdownResult,
       editable,

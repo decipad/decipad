@@ -1,4 +1,3 @@
-import { BlockIsActiveProvider } from '@decipad/react-contexts';
 import { Meta, StoryFn } from '@storybook/react';
 import { Heading2 } from './Heading2';
 
@@ -11,11 +10,9 @@ export default {
 } as Meta;
 
 export const Normal: StoryFn<typeof args> = (props) => (
-  <Heading2 id="1" Heading="h3" {...props} />
+  <Heading2 id="1" {...props} />
 );
 
 export const Active: StoryFn<typeof args> = (props) => (
-  <BlockIsActiveProvider>
-    <Heading2 id="1" Heading="h3" {...props} />
-  </BlockIsActiveProvider>
+  <Heading2 id="1" {...props} />
 );

@@ -4,12 +4,12 @@ export { CreateWorkspaceModal } from './CreateWorkspaceModal/CreateWorkspaceModa
 export { DashboardPlaceholder } from './DashboardPlaceholder/DashboardPlaceholder';
 export { DashboardSidebar } from './DashboardSidebar/DashboardSidebar';
 export { DashboardTopbar } from './DashboardTopbar/DashboardTopbar';
-export { BigAssTopbar } from './BigAssTopbar/BigAssTopbar';
+export { WorkspaceHero } from './WorkspaceHero/WorkspaceHero';
 export { DataViewColumnHeader } from './DataViewColumnHeader/DataViewColumnHeader';
 export { EditorIcon } from './EditorIcon/EditorIcon';
 export { EditMembersModal } from './EditMembersModal/EditMembersModal';
 export { EditUserModal } from './EditUserModal/EditUserModal';
-export { EditSecretsModal } from './EditSecretsModal/EditSecretsModal';
+export { EditDataConnectionsModal } from './EditDataConnectionsModal/EditDataConnectionsModal';
 export { EditWorkspaceModal } from './EditWorkspaceModal/EditWorkspaceModal';
 export { PaymentSubscriptionStatusModal } from './PaymentSubscriptionStatusModal/PaymentSubscriptionStatusModal';
 export { ErrorModal } from './ErrorModal/ErrorModal';

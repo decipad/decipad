@@ -11,9 +11,7 @@ import {
 import {
   insertBlockOfTypeBelow,
   insertCodeLineBelow,
-  insertDataMapping,
   insertDividerBelow,
-  insertJavascriptBlockBelow,
   insertStructuredCodeLineBelow,
   setSelection,
 } from '@decipad/editor-utils';
@@ -69,9 +67,6 @@ export const execute = ({
   withoutNormalizing(editor, () => {
     setSelection(editor, null as unknown as Range);
     switch (command) {
-      case 'javascript-block':
-        insertJavascriptBlockBelow(editor, path, getAvailableIdentifier);
-        break;
       case 'structured-input':
         insertStructuredCodeLineBelow({
           editor,
@@ -135,9 +130,6 @@ export const execute = ({
         break;
       case 'scatter-plot':
         insertPlotBelow(editor, path, 'point');
-        break;
-      case 'data-mapping':
-        insertDataMapping(editor, path, getAvailableIdentifier);
         break;
       case 'import':
         insertBlockOfTypeBelow(editor, path, ELEMENT_FETCH);
