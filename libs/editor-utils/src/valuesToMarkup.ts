@@ -206,12 +206,12 @@ function prependLinesWithNumbers(input: string) {
 
 type ValuesToMarkupOptions = {
   lineNumbers: boolean;
-  toTypeScript: boolean;
+  toJavaScript: boolean;
 };
 
 export const valuesToMarkup = (
   values: MyValue,
-  options: ValuesToMarkupOptions = { lineNumbers: true, toTypeScript: false }
+  options: ValuesToMarkupOptions = { lineNumbers: true, toJavaScript: false }
 ): string => {
   let string: string = '';
   let prevValueIsDecilang = false;
