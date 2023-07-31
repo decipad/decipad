@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { create } from 'zustand';
-import { THEME_PREFERENCE_LOCAL_STORAGE_KEY } from '@decipad/utils';
+import { THEME_PREFERENCE_LOCAL_STORAGE_KEY } from './storage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
