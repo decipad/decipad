@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { workspaces } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../Button/Button';
-import { p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { componentCssVars } from '../../styles';
 
 interface UpgradePlanWarningProps {
@@ -35,7 +35,7 @@ export const UpgradePlanWarning = ({
       )}
       <div>
         <Button
-          type="yellow"
+          type="primaryBrand"
           onClick={() => {
             if (workspaceId) {
               navigate(
@@ -60,7 +60,8 @@ export const UpgradePlanWarning = ({
 
 const upgradeProStyles = css({
   ...p13Medium,
-  backgroundColor: componentCssVars('ErrorBlockAnnotationWarning'),
+  backgroundColor: cssVar('backgroundSubdued'),
+  borderRadius: '6px',
   padding: '12px 16px',
   display: 'flex',
   width: '100%',
