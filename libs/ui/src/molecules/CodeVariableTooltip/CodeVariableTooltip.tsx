@@ -4,8 +4,11 @@ import { FC, ReactNode } from 'react';
 import { Tooltip } from '../../atoms';
 import { CodeResult } from '../../organisms';
 import { p8Regular } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
-const goToDefStyles = css(p8Regular);
+const goToDefStyles = css(p8Regular, {
+  color: componentCssVars('TooltipText'),
+});
 
 interface CodeVariableTooltipProps {
   variableMissing?: boolean;
