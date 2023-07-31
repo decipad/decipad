@@ -20,7 +20,7 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
       </SearchBarRestyle>
 
       <Buttons>
-        <Button href={membersHref}>
+        <Button href={membersHref} type="secondary">
           <TextWithIcon>
             <Users />
             <span>Invite team</span>

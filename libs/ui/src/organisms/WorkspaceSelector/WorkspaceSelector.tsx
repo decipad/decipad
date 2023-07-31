@@ -5,7 +5,7 @@ import { ComponentProps, FC } from 'react';
 import { IconButton, Tooltip } from '../../atoms';
 import { Create } from '../../icons';
 import { WorkspaceItem } from '../../molecules';
-import { smallScreenQuery } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { WorkspaceButtonSelector } from './WorkspaceSelectorButton';
 
 interface WorkspaceSelectorProps {

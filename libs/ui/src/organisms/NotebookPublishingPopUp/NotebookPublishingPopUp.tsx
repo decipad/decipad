@@ -30,9 +30,9 @@ const popUpStyles = css({
     width: '250px',
   },
 
-  background: cssVar('backgroundMain'),
+  backgroundColor: cssVar('backgroundMain'),
   border: '1px solid',
-  borderColor: cssVar('backgroundHeavy'),
+  borderColor: cssVar('borderDefault'),
   borderRadius: '8px',
   boxShadow: `0px 2px 16px -4px ${smallShadow.rgba}`,
 });
