@@ -156,10 +156,10 @@ index 02fec75..47156c4 100644
 -}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/run.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/run.js
 new file mode 100644
-index 0000000..733603d
+index 0000000..3035b1d
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/run.js
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,86 @@
 +/* eslint-disable no-console */
 +const { parentPort, workerData } = require('worker_threads');
 +const { join } = require('path');
@@ -193,8 +193,6 @@ index 0000000..733603d
 +    : result;
 +  if (payload) payload.__DEP_ISSUES__ = [];
 +  if (payload) payload.__DEP_DEBUG__ = debug;
-+
-+  console.log('worker result payload', payload)
 +
 +  parentPort.postMessage(payload);
 +}
