@@ -72,13 +72,14 @@ const hideForSmallScreenStyles = css({
 });
 
 const linksStyles = css({
-  backgroundColor: cssVar('backgroundHeavy'),
-  color: cssVar('textHeavy'),
+  backgroundColor: componentCssVars('ButtonTertiaryDefaultBackground'),
+  color: componentCssVars('ButtonTertiaryDefaultText'),
   display: 'flex',
   gap: '12px',
   height: '32px',
   ':hover': {
-    filter: 'brightness(95%)',
+    backgroundColor: componentCssVars('ButtonTertiaryHoverBackground'),
+    color: componentCssVars('ButtonTertiaryHoverText'),
   },
   borderRadius: 6,
   justifyContent: 'center',

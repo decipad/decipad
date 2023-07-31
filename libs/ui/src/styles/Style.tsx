@@ -585,8 +585,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       WeakSlashIconColor: blue200.hex,
       StrongSlashIconColor: blue500.hex,
 
-      StatusIndicatorSavedForeground: brand800.hex,
-      StatusIndicatorSavedBackground: brand600.hex,
+      StatusIndicatorSavedForeground: brand600.hex,
+      StatusIndicatorSavedBackground: brand800.hex,
       StatusIndicatorUnsavedForeground: orange500.hex,
       StatusIndicatorUnsavedBackground: orange700.hex,
       StatusIndicatorOfflineForeground: grey100.hex,

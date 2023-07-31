@@ -9,6 +9,7 @@ import {
   dark500,
   dark600,
   dark700,
+  dark800,
   grey200,
   grey600,
   offBlack,
@@ -35,10 +36,11 @@ export const theme: CssVariables = {
   textHeavy: dark200.hex,
   textTitle: dark200.hex,
 
+  backgroundAccent: dark800.hex,
   backgroundMain: dark700.hex,
   backgroundSubdued: dark600.hex,
   backgroundDefault: dark600.hex,
-  backgroundHeavy: dark700.hex,
+  backgroundHeavy: dark600.hex,
 
   borderSubdued: dark500.hex,
   borderDefault: dark500.hex,

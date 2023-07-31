@@ -33,7 +33,7 @@ const layoutEditorAndSidebarContainerStyles = css(
     width: '100%',
     display: 'flex',
     justifyContent: 'flex-end',
-    backgroundColor: cssVar('backgroundDefault'),
+    backgroundColor: cssVar('backgroundAccent'),
 
     [smallScreenQuery]: {
       paddingTop: 0,
@@ -47,7 +47,7 @@ const layoutHeaderContainerStyles = css({
   width: '100%',
   position: 'sticky',
   padding: '0 32px',
-  backgroundColor: cssVar('backgroundDefault'),
+  backgroundColor: cssVar('backgroundAccent'),
 });
 
 const layoutNotebookFixedHeightContainerStyles = css(

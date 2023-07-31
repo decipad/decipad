@@ -208,6 +208,7 @@ export const dark400 = color(155, 154, 172);
 export const dark500 = color(106, 104, 133);
 export const dark600 = color(41, 40, 58);
 export const dark700 = color(27, 26, 40);
+export const dark800 = color(20, 19, 30);
 
 //
 // Opacity

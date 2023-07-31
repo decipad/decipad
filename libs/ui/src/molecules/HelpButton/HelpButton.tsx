@@ -4,15 +4,18 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { Tooltip } from '../../atoms';
 import { QuestionMark } from '../../icons';
 import { cssVar, p13Bold } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
 const styles = css(p13Bold, {
   boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
   borderRadius: '6px',
   padding: '0px 8px 0px 10px',
 
-  backgroundColor: cssVar('backgroundHeavy'),
+  backgroundColor: componentCssVars('ButtonTertiaryDefaultBackground'),
+  color: componentCssVars('ButtonTertiaryDefaultText'),
   ':hover': {
-    backgroundColor: cssVar('borderDefault'),
+    backgroundColor: componentCssVars('ButtonTertiaryHoverBackground'),
+    color: componentCssVars('ButtonTertiaryHoverText'),
   },
 
   fontWeight: 900,
