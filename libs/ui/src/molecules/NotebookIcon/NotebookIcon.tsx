@@ -20,7 +20,15 @@ export const NotebookIcon = ({
 
   return (
     <div
-      css={[notebookIconStyles, { backgroundColor: theme.Background.Default }]}
+      css={[
+        notebookIconStyles,
+        {
+          backgroundColor:
+            color !== 'Catskill'
+              ? theme.Background.Default
+              : cssVar('backgroundHeavy'),
+        },
+      ]}
     >
       <Icon />
     </div>
