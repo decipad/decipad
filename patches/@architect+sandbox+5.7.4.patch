@@ -12,10 +12,10 @@ index aa09dfe..7e19c07 100644
      AWS_LAMBDA_FUNCTION_MEMORY_SIZE: lambda.config.memory,
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
 new file mode 100644
-index 0000000..e362723
+index 0000000..f522d4a
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/execute.js
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,54 @@
 +let errors = require('../../lib/errors')
 +let { invocations } = require('../../arc/_runtime-api')
 +let { workerFor } = require('./workers');
@@ -32,6 +32,7 @@ index 0000000..e362723
 +  // Let's go!
 +  const ports = getPorts(params.options.env);
 +  const env = getEnv(params.options.env, ports);
++  console.log('worker env', env)
 +  const worker = workerFor(lambda.handlerFile, env, update);
 +  worker.work(request, (err, response) => {
 +    returned = true;
@@ -71,10 +72,10 @@ index 0000000..e362723
 +}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js
 new file mode 100644
-index 0000000..45fc8ce
+index 0000000..e1963ac
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-env.js
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,14 @@
 +const defaultEnv = (ports) => ({
 +  ARC_WSS_URL: `ws://localhost:${ports.http}/ws`,
 +});
@@ -86,6 +87,7 @@ index 0000000..45fc8ce
 +      env[key] = value;
 +    }
 +  }
++  delete env.AWS_PROFILE;
 +  return env;
 +};
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-ports.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/get-ports.js
