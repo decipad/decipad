@@ -52,25 +52,31 @@ index 70f27a8..67506f9 100644
  let http = require('./http')
  let _static = require('./static')
 diff --git a/node_modules/@architect/functions/src/tables/dynamo.js b/node_modules/@architect/functions/src/tables/dynamo.js
-index adfe2e3..bbedbfc 100644
+index adfe2e3..5983eb2 100644
 --- a/node_modules/@architect/functions/src/tables/dynamo.js
 +++ b/node_modules/@architect/functions/src/tables/dynamo.js
-@@ -5,6 +5,14 @@ let { getPorts, isNode18, useAWS } = require('../lib')
+@@ -5,6 +5,20 @@ let { getPorts, isNode18, useAWS } = require('../lib')
   */
  let db, doc
  
++const clientCredentials = {
++  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
++  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
++}
++
 +const clientOptions = {
 +  marshallOptions: {
 +    removeUndefinedValues: true
 +  },
 +  maxAttempts: 10,
 +    retryMode: 'adaptive',
++  ...(clientCredentials.accessKeyId && clientCredentials.secretAccessKey ? {credentials: clientCredentials} : {} )
 +};
 +
  function getDynamo (type, callback) {
  
    if (!type)
-@@ -49,7 +57,7 @@ function getDynamo (type, callback) {
+@@ -49,7 +63,7 @@ function getDynamo (type, callback) {
        }
      }
      db = new DB(config)
@@ -79,7 +85,7 @@ index adfe2e3..bbedbfc 100644
      return callback(null, type === 'db' ? db : doc)
    }
    else {
-@@ -73,7 +81,7 @@ function getDynamo (type, callback) {
+@@ -73,7 +87,7 @@ function getDynamo (type, callback) {
            })
          }
          db = new DB(config)
