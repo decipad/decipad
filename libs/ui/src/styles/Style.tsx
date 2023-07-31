@@ -6,6 +6,7 @@ import {
   blue100,
   blue200,
   blue300,
+  blue400,
   blue50,
   blue500,
   blue600,
@@ -428,6 +429,8 @@ export interface ComponentCssVariables {
   StatusIndicatorErrorBackground: string;
 
   SecretsWarningBackground: string;
+
+  ChartBlueColor: string;
 }
 
 export function componentCssVars(
@@ -520,6 +523,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       StatusIndicatorErrorBackground: red100.hex,
 
       SecretsWarningBackground: yellow200.hex,
+      ChartBlueColor: blue400.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -599,6 +603,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       StatusIndicatorErrorBackground: red300.hex,
 
       SecretsWarningBackground: yellow700.hex,
+      ChartBlueColor: blue600.hex,
     },
   } as const;
 

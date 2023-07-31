@@ -1,3 +1,5 @@
+import { themeStore } from '@decipad/react-contexts';
+import { ComponentColors, ComponentCssVariables } from '../styles';
 import { CssVariables } from './CssVariables';
 import { theme as lightTheme } from './themes/light';
 
@@ -9,6 +11,13 @@ export type CssVariableKey<V extends keyof CssVariables> =
 
 export function cssVarHex<V extends keyof CssVariables>(name: V) {
   return defaults[name];
+}
+
+export function componentCssVarHex<V extends keyof ComponentCssVariables>(
+  name: V
+) {
+  const { theme: isDarkMode } = themeStore.getState();
+  return ComponentColors[isDarkMode ? 'Dark' : 'Light'][name];
 }
 
 export function cssVarName<V extends keyof CssVariables>(name: V) {
