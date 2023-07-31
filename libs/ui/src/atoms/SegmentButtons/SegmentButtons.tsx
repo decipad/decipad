@@ -28,8 +28,6 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
 }) => {
   const lastBorder = variant === 'default';
   const side = variant === 'editor-sidebar' ? 'bottom' : 'top';
-  const selectedColor =
-    variant === 'topbar' ? 'backgroundHeavy' : 'backgroundDefault';
   // visible is undefined by default, so !== false is the right
   // thing to do.
   const visibleButtons = buttons.filter((btn) => btn.visible !== false);

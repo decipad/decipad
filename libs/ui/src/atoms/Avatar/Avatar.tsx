@@ -12,7 +12,6 @@ import {
   transparency,
 } from '../../primitives';
 import { avatarColor } from '../../utils';
-import { componentCssVars } from '../../styles';
 
 const containerStyles = (variant: boolean) =>
   css([

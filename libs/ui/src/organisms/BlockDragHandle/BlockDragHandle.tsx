@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from '../../icons';
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
-import { cssVar, p12Medium, p12Regular } from '../../primitives';
+import { cssVar, p12Medium } from '../../primitives';
 import { componentCssVars, editorLayout } from '../../styles';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { hideOnPrint } from '../../styles/editor-layout';
