@@ -13,7 +13,6 @@ import {
   PlateComponent,
   SimpleTableCellType,
   useTEditorRef,
-  WARNING_CREDITS_LEFT_PERCENTAGE,
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
@@ -104,33 +103,21 @@ export const IntegrationBlock: PlateComponent = ({
   const editor = useTEditorRef();
   const path = useNodePath(element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
-  const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+  const {
+    workspaceInfo,
+    setCurrentWorkspaceInfo,
+    nrQueriesLeft,
+    isQuotaLimitBeingReached,
+  } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount, id } = workspaceInfo;
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
-  const [maxQueryExecution, setMaxQueryExecution] = useState(
-    !!quotaLimit && !!queryCount && quotaLimit <= queryCount
-  );
-  const [nrQueriesLeft, setNrQueriesLeft] = useState(
-    quotaLimit && queryCount ? quotaLimit - queryCount : null
-  );
-  const [showQueryQuotaLimit, setShowQueryQuotaLimit] = useState(
-    !!nrQueriesLeft &&
-      !!quotaLimit &&
-      nrQueriesLeft > 0 &&
-      nrQueriesLeft <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE
-  );
+  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
 
   useEffect(() => {
     if (queryCount && quotaLimit) {
-      setNrQueriesLeft(quotaLimit - queryCount);
-      setShowQueryQuotaLimit(
-        !!nrQueriesLeft &&
-          nrQueriesLeft <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE &&
-          nrQueriesLeft > 0
-      );
       setMaxQueryExecution(quotaLimit <= queryCount);
     }
-  }, [quotaLimit, queryCount, nrQueriesLeft]);
+  }, [quotaLimit, queryCount]);
   const updateQueryExecutionCount = useCallback(async () => {
     return updateQueryExecCount({
       id: id || '',
@@ -271,13 +258,13 @@ export const IntegrationBlock: PlateComponent = ({
   };
 
   const tooltipContent =
-    showQueryQuotaLimit || maxQueryExecution ? (
+    isQuotaLimitBeingReached || maxQueryExecution ? (
       <UpgradePlanWarningTooltip
         maxQueryExecution={maxQueryExecution}
         quotaLimit={quotaLimit}
-        showQueryQuotaLimit={showQueryQuotaLimit}
+        showQueryQuotaLimit={isQuotaLimitBeingReached}
         workspaceId={workspaceInfo.id}
-        featureCustomText="Upgrade to Pro to refresh data"
+        featureCustomText="Unlock refresh data"
       />
     ) : (
       'Refresh data'
@@ -321,17 +308,17 @@ export const IntegrationBlock: PlateComponent = ({
           displayResults={showData}
           result={blockResult?.result}
         />
-        {(showQueryQuotaLimit || maxQueryExecution) &&
+        {(isQuotaLimitBeingReached || maxQueryExecution) &&
           workspaceInfo.id &&
           quotaLimit && (
             <UpgradePlanWarning
               workspaceId={workspaceInfo.id}
-              showQueryQuotaLimit={showQueryQuotaLimit}
+              showQueryQuotaLimit={isQuotaLimitBeingReached}
               maxQueryExecution={maxQueryExecution}
               quotaLimit={quotaLimit}
             />
           )}
-        {showQueryQuotaLimit && (
+        {isQuotaLimitBeingReached && (
           <p css={queriesLeftStyles}>
             {nrQueriesLeft} of {quotaLimit} credits left
           </p>

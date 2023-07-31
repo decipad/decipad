@@ -5,7 +5,6 @@ import {
   LiveQueryElement,
   TableCellType,
   useTEditorRef,
-  WARNING_CREDITS_LEFT_PERCENTAGE,
 } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
@@ -16,7 +15,6 @@ import {
   LiveConnectionResult,
   LiveError,
   p13Bold,
-  setCssVar,
   Spinner,
   Tooltip,
   transparency,
@@ -78,21 +76,11 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   );
 
   const [, setVersion] = useState(0);
-  const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+  const { workspaceInfo, setCurrentWorkspaceInfo, isQuotaLimitBeingReached } =
+    useCurrentWorkspaceStore();
   const { quotaLimit, queryCount } = workspaceInfo;
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
-  const [maxQueryExecution, setMaxQueryExecution] = useState(
-    !!quotaLimit && !!queryCount && quotaLimit <= queryCount
-  );
-  const [nrQueriesLeft, setNrQueriesLeft] = useState(
-    quotaLimit && queryCount ? quotaLimit - queryCount : null
-  );
-  const [showQueryQuotaLimit, setShowQueryQuotaLimit] = useState(
-    !!nrQueriesLeft &&
-      !!quotaLimit &&
-      nrQueriesLeft > 0 &&
-      nrQueriesLeft <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE
-  );
+  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
 
   const updateQueryExecutionCount = useCallback(async () => {
     return updateQueryExecCount({
@@ -101,16 +89,10 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   }, [workspaceInfo.id, updateQueryExecCount]);
 
   useEffect(() => {
-    if (queryCount && quotaLimit) {
-      setNrQueriesLeft(quotaLimit - queryCount);
-      setShowQueryQuotaLimit(
-        !!nrQueriesLeft &&
-          nrQueriesLeft <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE &&
-          nrQueriesLeft > 0
-      );
+    if (quotaLimit && queryCount) {
       setMaxQueryExecution(quotaLimit <= queryCount);
     }
-  }, [quotaLimit, queryCount, nrQueriesLeft]);
+  }, [queryCount, quotaLimit]);
 
   useEffect(() => {
     const { error, result } = liveQuery;
@@ -170,21 +152,30 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   };
 
   const runQueryButton = (
-    <button onClick={onRunQuery} css={buttonStyles}>
+    <button
+      onClick={onRunQuery}
+      css={buttonStyles}
+      disabled={maxQueryExecution}
+    >
       Run Query
     </button>
   );
 
   return (
     <div contentEditable={false}>
-      <Tooltip trigger={runQueryButton} side="top">
-        <UpgradePlanWarningTooltip
-          workspaceId={workspaceInfo.id}
-          quotaLimit={quotaLimit}
-          maxQueryExecution={maxQueryExecution}
-          showQueryQuotaLimit={showQueryQuotaLimit}
-        ></UpgradePlanWarningTooltip>
-      </Tooltip>
+      {maxQueryExecution || isQuotaLimitBeingReached ? (
+        <Tooltip trigger={runQueryButton} side="top">
+          <UpgradePlanWarningTooltip
+            workspaceId={workspaceInfo.id}
+            quotaLimit={quotaLimit}
+            maxQueryExecution={maxQueryExecution}
+            showQueryQuotaLimit={isQuotaLimitBeingReached}
+            featureCustomText="Unlock this feature"
+          ></UpgradePlanWarningTooltip>
+        </Tooltip>
+      ) : (
+        runQueryButton
+      )}
       {persistedResult && (
         <LiveConnectionResult
           result={persistedResult}
@@ -213,13 +204,13 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
 const buttonStyles = css(p13Bold, {
   padding: '8px 14px',
   backgroundColor: cssVar('buttonSecondaryBackground'),
-  ...setCssVar('currentTextColor', cssVar('buttonSecondaryText')),
+  color: cssVar('buttonSecondaryText'),
   ':hover, :focus': {
     backgroundColor: cssVar('buttonSecondaryHover'),
   },
   ':disabled': {
     backgroundColor: cssVar('buttonSecondaryDisabledBackground'),
-    ...setCssVar('currentTextColor', cssVar('buttonSecondaryDisabledText')),
+    color: cssVar('buttonSecondaryDisabledText'),
     cursor: 'not-allowed',
   },
   borderRadius: '6px',

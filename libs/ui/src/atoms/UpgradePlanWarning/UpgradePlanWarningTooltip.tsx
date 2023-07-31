@@ -1,7 +1,7 @@
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
-import { cssVar, p13Regular, p14Medium } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { Button } from '../Button/Button';
 
 interface UpgradePlanWarningTooltipProps {
@@ -24,19 +24,18 @@ export const UpgradePlanWarningTooltip = ({
     <>
       {maxQueryExecution && (
         <>
-          <p>
+          <p css={tooltipTitle}>{featureCustomText}</p>
+          <p css={tooltipContent}>
             You have used all of your {quotaLimit} credits.{<br />}
           </p>
-          <p css={tooltipTitle}>{featureCustomText}</p>
         </>
       )}
       {showQueryQuotaLimit && (
         <>
-          <p css={p14Medium}>
-            You are about to reach the limit of {quotaLimit} credits.{<br />}
-            {featureCustomText}
+          <p css={tooltipTitle}>{featureCustomText}</p>
+          <p css={tooltipContent}>
+            You are about to reach the limit of {quotaLimit} credits.
           </p>
-          <p css={p13Regular}>{featureCustomText}</p>
         </>
       )}
       <div>
@@ -66,5 +65,14 @@ export const UpgradePlanWarningTooltip = ({
 };
 
 const tooltipTitle = css({
+  // TODO: to avoid using setCssVar for font colour. Check John and Anna's refactor
+  fontSize: '14px',
+  fontWeight: '500',
+  textAlign: 'center',
+});
+
+// TODO: to avoid using setCssVar for font colour. Check John and Anna's refactor
+const tooltipContent = css({
   fontSize: '13px',
+  color: cssVar('weakerTextColor'),
 });
