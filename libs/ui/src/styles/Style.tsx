@@ -142,6 +142,13 @@ export function getThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
   return ThemeColors[theme][isDarkMode ? 'Dark' : 'Light'];
 }
 
+export function useThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
+  const isDarkMode = themeStore((s) => s.theme);
+  const theme = translateOldThemeColor(swatchColor);
+
+  return ThemeColors[theme][isDarkMode ? 'Dark' : 'Light'];
+}
+
 /**
  * Global object containing the different themes in our app.
  * These are not themselves CSS Variables, but are used to SET the CSS Variables.

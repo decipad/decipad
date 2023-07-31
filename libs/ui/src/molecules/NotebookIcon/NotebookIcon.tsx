@@ -1,10 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import * as icons from '../../icons';
 import { cssVar, mediumShadow } from '../../primitives';
-import { AvailableSwatchColor, UserIconKey, swatchesThemed } from '../../utils';
+import { AvailableSwatchColor, UserIconKey } from '../../utils';
+import { useThemeColor } from '../../styles';
 
 export interface NotebookIconProps {
   readonly icon: UserIconKey;
@@ -15,13 +15,12 @@ export const NotebookIcon = ({
   icon,
   color = 'Catskill',
 }: NotebookIconProps): ReturnType<FC> => {
-  const [darkTheme] = useThemeFromStore();
-  const baseSwatches = swatchesThemed(darkTheme);
   const Icon = icons[icon];
+  const theme = useThemeColor(color);
 
   return (
     <div
-      css={[notebookIconStyles, { backgroundColor: baseSwatches[color].hex }]}
+      css={[notebookIconStyles, { backgroundColor: theme.Background.Default }]}
     >
       <Icon />
     </div>
