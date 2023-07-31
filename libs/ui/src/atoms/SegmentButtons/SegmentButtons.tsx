@@ -5,6 +5,7 @@ import { FC, ReactNode } from 'react';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { componentCssVars } from '../../styles';
 
 interface SegmentButton {
   readonly children: ReactNode;
@@ -89,22 +90,14 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
               disabled ? segmentDisabledButtonStyle : segmentButtonStyle,
               variant === 'editor-sidebar' && {
                 borderRadius: 6,
-                ':hover, :focus': {
-                  backgroundColor: 'initial',
-                  color: cssVar('textHeavy'),
-                },
               },
               variant === 'topbar' && {
-                borderRadius: 4,
-                ':hover, :focus': {
-                  filter: 'brightness(95%)',
-                },
+                borderRadius: 6,
               },
               selected && {
-                backgroundColor: cssVar(selectedColor),
-                ':hover, :focus': {
-                  backgroundColor: cssVar(selectedColor),
-                },
+                backgroundColor: componentCssVars(
+                  'ButtonTertiaryDefaultBackground'
+                ),
               },
             ]}
           >
@@ -150,10 +143,13 @@ const segmentButtonsStyles = css(hideOnPrint, {
 
 const segmentButtonStyle = css({
   ':hover, :focus': {
-    backgroundColor: cssVar('backgroundHeavy'),
+    backgroundColor: componentCssVars('ButtonTertiaryHoverBackground'),
+    color: componentCssVars('ButtonTertiaryHoverText'),
   },
 });
 
 const segmentDisabledButtonStyle = css({
   cursor: 'not-allowed',
+  backgroundColor: componentCssVars('ButtonTertiaryDisabledBackground'),
+  color: componentCssVars('ButtonTertiaryDisabledText'),
 });
