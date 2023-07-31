@@ -11,7 +11,6 @@ export default function adaptReqRes(handle: NextApiHandler) {
   return async function respondWithAuth(
     req: APIGatewayProxyEventV2
   ): Promise<APIGatewayProxyResultV2> {
-    debug('auth request', req);
     return new Promise((resolve) => {
       const { method, path } = req.requestContext.http;
       const url = req.rawPath;
@@ -133,8 +132,6 @@ export default function adaptReqRes(handle: NextApiHandler) {
             cookies.length === 0 ? {} : { 'Set-Cookie': cookies },
           body: replyBody,
         };
-
-        debug('auth response', response);
 
         resolve(response);
       }
