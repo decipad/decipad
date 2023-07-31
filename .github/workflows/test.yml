@@ -65,6 +65,8 @@ jobs:
           NODE_OPTIONS: --max_old_space_size=32768
           DECI_VERBOSE: 'true'
           DEBUG: 'decipad/*'
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: yarn test
 
   notify:
