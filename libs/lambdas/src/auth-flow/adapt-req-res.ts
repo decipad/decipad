@@ -5,12 +5,13 @@ import type { NextApiRequest, NextApiResponse, NextApiHandler } from 'next';
 import { parse as parseCookie } from 'simple-cookie';
 import { boomify } from '@hapi/boom';
 import { TOKEN_COOKIE_NAMES } from '@decipad/services/authentication';
+import { debug } from '../debug';
 
 export default function adaptReqRes(handle: NextApiHandler) {
   return async function respondWithAuth(
     req: APIGatewayProxyEventV2
   ): Promise<APIGatewayProxyResultV2> {
-    console.log('auth request', req);
+    debug('auth request', req);
     return new Promise((resolve) => {
       const { method, path } = req.requestContext.http;
       const url = req.rawPath;
@@ -133,7 +134,7 @@ export default function adaptReqRes(handle: NextApiHandler) {
           body: replyBody,
         };
 
-        console.log('auth response', response);
+        debug('auth response', response);
 
         resolve(response);
       }

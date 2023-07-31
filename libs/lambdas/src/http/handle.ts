@@ -9,15 +9,16 @@ import {
 import chalk from 'chalk';
 import { Handler } from '@decipad/backendtypes';
 import { captureException, trace } from '@decipad/backend-trace';
+import { debug } from '../debug';
 
 export default (handler: Handler) => {
   return trace(
     async (req: APIGatewayProxyEvent): Promise<APIGatewayProxyResultV2> => {
-      console.log('request', req);
+      debug('request', req);
       try {
         let body = await handler(req);
         if (isFullReturnObject(body)) {
-          console.log('response', body);
+          debug('response', body);
           return body;
         }
 
@@ -36,7 +37,7 @@ export default (handler: Handler) => {
           body: body ?? '',
           headers,
         };
-        console.log('response', response);
+        debug('response', response);
 
         return response;
       } catch (_err) {
