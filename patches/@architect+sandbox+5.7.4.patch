@@ -156,10 +156,10 @@ index 02fec75..47156c4 100644
 -}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/exec/run.js b/node_modules/@architect/sandbox/src/invoke-lambda/exec/run.js
 new file mode 100644
-index 0000000..3035b1d
+index 0000000..29fbff3
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/exec/run.js
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,94 @@
 +/* eslint-disable no-console */
 +const { parentPort, workerData } = require('worker_threads');
 +const { join } = require('path');
@@ -194,6 +194,8 @@ index 0000000..3035b1d
 +  if (payload) payload.__DEP_ISSUES__ = [];
 +  if (payload) payload.__DEP_DEBUG__ = debug;
 +
++  console.error('worker result payload', payload)
++
 +  parentPort.postMessage(payload);
 +}
 +
@@ -215,13 +217,19 @@ index 0000000..3035b1d
 +    return;
 +  }
 +  const context = {};
-+  const result = fn(event, context, callbackGuard);
-+  if (result instanceof Promise) {
-+    result
-+      .then((res) => callbackGuard(null, res))
-+      .catch((err) => callbackGuard(err));
-+  } else if (typeof result !== 'undefined') {
-+    callbackGuard(null, result);
++  try {
++    console.error('lambda EVENT:', event);
++    const result = fn(event, context, callbackGuard);
++    if (result instanceof Promise) {
++      result
++        .then((res) => callbackGuard(null, res))
++        .catch((err) => callbackGuard(err));
++    } else if (typeof result !== 'undefined') {
++      callbackGuard(null, result);
++    }
++  } catch (err) {
++    console.error('unexpected lambda error', err);
++    callbackGuard(err);
 +  }
 +});
 +
