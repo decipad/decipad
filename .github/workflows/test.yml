@@ -63,9 +63,9 @@ jobs:
       - name: Test
         env:
           NODE_OPTIONS: --max_old_space_size=32768
-          DECI_VERBOSE: true
+          DECI_VERBOSE: 'true'
           DEBUG: 'decipad/*'
-        run: npx nx affected --parallel=3 --ci --skip-nx-cache --target test --code-coverage
+        run: yarn test
 
   notify:
     name: Discord Notification
