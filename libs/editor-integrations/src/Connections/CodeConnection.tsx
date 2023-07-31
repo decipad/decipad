@@ -17,6 +17,7 @@ import {
   InputField,
   Spinner,
   TextareaField,
+  componentCssVars,
   cssVar,
 } from '@decipad/ui';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
@@ -36,7 +37,7 @@ const fieldsetStyles = css({
 });
 
 const fetchButtonStyles = css({
-  backgroundColor: cssVar('aiSendButtonStrokeColor'),
+  backgroundColor: componentCssVars('AiSendButtonStrokeColor'),
   whiteSpace: 'nowrap',
   gridGap: 8,
   '&:disabled': {
