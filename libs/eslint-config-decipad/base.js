@@ -66,6 +66,7 @@ module.exports = {
       },
     ],
 
+    'import/order': 'off',
     'no-restricted-imports': [
       'error',
       {
