@@ -1,16 +1,13 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import {
-  useIsEditorReadOnly,
-  useThemeFromStore,
-} from '@decipad/react-contexts';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
-import { cssVar, transparency } from '../../primitives';
-import { blockAlignment, getThemeColor } from '../../styles';
-import { AvailableSwatchColor, UserIconKey, swatchesThemed } from '../../utils';
+import { cssVar } from '../../primitives';
+import { blockAlignment } from '../../styles';
+import { AvailableSwatchColor, UserIconKey } from '../../utils';
 
 const { callout } = blockAlignment;
 
