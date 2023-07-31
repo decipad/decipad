@@ -1,6 +1,6 @@
 import { Global } from '@emotion/react';
 import { FC, useMemo } from 'react';
-import { themeStore } from '@decipad/react-contexts';
+import { themeStore } from '@decipad/utils';
 import {
   blackWhiteBlack,
   blue100,
@@ -62,7 +62,6 @@ import {
   red700,
   red800,
   red900,
-  setCssVar,
   teal100,
   teal200,
   teal50,
@@ -79,8 +78,9 @@ import {
   yellow700,
   yellow800,
   yellow900,
-} from '.';
+} from './color';
 import { AvailableSwatchColor } from '../utils';
+import { setCssVar } from './var';
 
 type ColorPalette = {
   Text: {
@@ -433,12 +433,6 @@ export interface ComponentCssVariables {
   ChartBlueColor: string;
 }
 
-export function componentCssVars(
-  variable: keyof typeof ComponentColors['Light']
-): string {
-  return `var(--deci-${variable})`;
-}
-
 /**
  * Object containing specific component colors, both for light and dark mode.
  * Keep the light and dark parts consistent.
@@ -673,3 +667,15 @@ export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
     />
   );
 };
+
+export function componentCssVars(
+  variable: keyof typeof ComponentColors['Light']
+): string {
+  return `var('--deci-${variable}')`;
+}
+
+export function componentCssVarHex<V extends keyof ComponentCssVariables>(
+  name: V
+) {
+  return ComponentColors.Light[name];
+}

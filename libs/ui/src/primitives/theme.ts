@@ -1,7 +1,7 @@
 import { CssVariables } from './CssVariables';
 import { theme } from './themes/dark';
 import { theme as lightThemeVars } from './themes/light';
-import { CssVariableKey, setCssVar } from './var';
+import { setCssVar, CssVariableKey } from './var';
 
 export const darkTheme: Record<
   CssVariableKey<keyof CssVariables>,
