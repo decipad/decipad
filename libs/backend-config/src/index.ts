@@ -130,12 +130,15 @@ export interface BucketsConfig {
 }
 
 export function s3(): S3ClientConfig & { buckets: BucketsConfig } {
+  const credentials = {
+    accessKeyId: env('DECI_S3_ACCESS_KEY_ID'),
+    secretAccessKey: env('DECI_S3_SECRET_ACCESS_KEY'),
+  };
   return {
     endpoint: awsEndpoint(env('DECI_S3_ENDPOINT')),
-    credentials: {
-      accessKeyId: env('DECI_S3_ACCESS_KEY_ID'),
-      secretAccessKey: env('DECI_S3_SECRET_ACCESS_KEY'),
-    },
+    ...(credentials.accessKeyId && credentials.secretAccessKey
+      ? { credentials }
+      : {}),
     tls: (process.env.NODE_ENV ?? 'testing') !== 'testing',
     forcePathStyle: true,
     buckets: {
@@ -195,12 +198,15 @@ export interface EmailConfig {
 }
 
 export function email(): EmailConfig {
+  const credentials = {
+    accessKeyId: env('DECI_SES_ACCESS_KEY_ID'),
+    secretAccessKey: env('DECI_SES_SECRET_ACCESS_KEY'),
+  };
   return {
     ses: {
-      credentials: {
-        accessKeyId: env('DECI_SES_ACCESS_KEY_ID'),
-        secretAccessKey: env('DECI_SES_SECRET_ACCESS_KEY'),
-      },
+      ...(credentials.accessKeyId && credentials.secretAccessKey
+        ? { credentials }
+        : {}),
       region: env('AWS_REGION'),
     },
     senderEmailAddress: env('DECI_FROM_EMAIL_ADDRESS'),
