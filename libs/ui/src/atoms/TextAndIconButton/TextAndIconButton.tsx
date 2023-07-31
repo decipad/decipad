@@ -160,17 +160,12 @@ const styles = (size: 'fit' | 'normal', variantHover: boolean) =>
     },
   ]);
 
-const buttonTextStyles = (size: 'fit' | 'normal', notSelectedLook: boolean) =>
+const buttonTextStyles = (notSelectedLook: boolean) =>
   css([
-    p13Medium,
     {
       whiteSpace: 'nowrap',
       padding: '0 4px',
     },
-    size === 'normal' &&
-      !notSelectedLook && {
-        color: cssVar('textHeavy'), // used in integration tabs
-      },
     notSelectedLook && {
       ':hover': {
         color: cssVar('textHeavy'),
@@ -189,7 +184,7 @@ const blueBackgroundStyles = (_disabled: boolean) =>
   });
 
 const redBackgroundStyles = (_disabled: boolean) =>
-  css({
+  css(p13Medium, {
     backgroundColor: cssVar('stateDangerBackground'),
     border: `solid 1px ${transparency(black, 0.08).rgba}`,
 
@@ -199,7 +194,7 @@ const redBackgroundStyles = (_disabled: boolean) =>
   });
 
 const transparentBackgroundStyles = (_disabled: boolean) =>
-  css({
+  css(p13Medium, {
     backgroundColor: 'transparent',
     border: `solid 1px transparent`,
 
@@ -209,7 +204,7 @@ const transparentBackgroundStyles = (_disabled: boolean) =>
   });
 
 const transparentGreenBackgroundStyles = (_disabled: boolean) =>
-  css({
+  css(p13Medium, {
     backgroundColor: 'transparent',
     border: `solid 1px transparent`,
     color: componentCssVars('AiTextColor'),
@@ -226,7 +221,7 @@ const transparentGreenBackgroundStyles = (_disabled: boolean) =>
   });
 
 const greyBackgroundStyles = (disabled: boolean) =>
-  css({
+  css(p13Medium, {
     backgroundColor: cssVar(
       disabled ? 'backgroundSubdued' : 'backgroundDefault'
     ),
@@ -240,7 +235,7 @@ const greyBackgroundStyles = (disabled: boolean) =>
   });
 
 const brandBackgroundStyles = (disabled: boolean) =>
-  css({
+  css(p13Medium, {
     color: componentCssVars(
       disabled ? 'ButtonPrimaryDisabledText' : 'ButtonPrimaryDefaultText'
     ),
