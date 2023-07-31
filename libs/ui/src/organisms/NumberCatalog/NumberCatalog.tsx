@@ -65,7 +65,7 @@ export const NumberCatalog = ({
 };
 
 const wrapperStyles = css(hideOnPrint, {
-width: '100%'
+  width: '100%',
 });
 
 const borderRadius = '16px';
@@ -76,7 +76,7 @@ const numberCatalogMenuStyles = css({
 });
 
 const menuBodyStyles = css({
-    borderRadius: '10px',
-    minHeight: '40px',
-    overflowX: 'hidden',
-  });
+  borderRadius: '10px',
+  minHeight: '40px',
+  overflowX: 'hidden',
+});

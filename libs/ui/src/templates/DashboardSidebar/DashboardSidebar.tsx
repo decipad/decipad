@@ -38,9 +38,6 @@ type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
 
 export const DashboardSidebar = ({
   onPointerEnter,
-  name,
-  email,
-  onLogout,
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
   const permission = useWorkspacePermission(props.activeWorkspace.id);

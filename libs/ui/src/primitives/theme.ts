@@ -22,7 +22,10 @@ export const lightTheme: Record<
 > = Object.keys(lightThemeVars).reduce<Partial<CssVariables>>((c, k) => {
   return {
     ...c,
-    ...setCssVar(k as keyof CssVariables, lightThemeVars[k as keyof CssVariables]),
+    ...setCssVar(
+      k as keyof CssVariables,
+      lightThemeVars[k as keyof CssVariables]
+    ),
   };
 }, {} as CssVariables) as Record<
   CssVariableKey<keyof CssVariables>,
