@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { MenuList } from '../../molecules';
 import { ArrowDiagonalTopRight, Caret } from '../../icons';
-import { editorLayout } from '../../styles';
+import { componentCssVars, editorLayout } from '../../styles';
 import { cssVar, p12Bold, p12Medium, p13Medium } from '../../primitives';
 import { Divider, MenuItem } from '../../atoms';
 import { Anchor } from '../../utils';
@@ -141,7 +141,7 @@ const iconStyles = css({
 
 const secretsWarning = css(p12Medium, {
   maxWidth: '132px',
-  backgroundColor: cssVar('stateWarningBackground'),
+  backgroundColor: componentCssVars('SecretsWarningBackground'),
   borderRadius: '6px',
   padding: '6px',
   span: {

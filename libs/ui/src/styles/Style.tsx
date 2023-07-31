@@ -424,6 +424,8 @@ export interface ComponentCssVariables {
   StatusIndicatorOfflineBackground: string;
   StatusIndicatorErrorForeground: string;
   StatusIndicatorErrorBackground: string;
+
+  SecretsWarningBackground: string;
 }
 
 export function componentCssVars(
@@ -513,6 +515,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       StatusIndicatorOfflineBackground: grey100.hex,
       StatusIndicatorErrorForeground: red300.hex,
       StatusIndicatorErrorBackground: red100.hex,
+
+      SecretsWarningBackground: yellow200.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -589,6 +593,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       StatusIndicatorOfflineBackground: grey600.hex,
       StatusIndicatorErrorForeground: red100.hex,
       StatusIndicatorErrorBackground: red300.hex,
+
+      SecretsWarningBackground: yellow700.hex,
     },
   } as const;
 
