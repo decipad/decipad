@@ -41,17 +41,7 @@ const importFromUnknownResponse = async (
     rawResult = sanitizeRawResult(await resp.json()) as
       | ImportResult['rawResult']
       | undefined;
-    if (options.isNotion === true && typeof rawResult === 'string') {
-      console.log('yes');
-      result = (await importFromNotion(
-        computer,
-        rawResult?.toString(),
-        options
-      )) as Result.Result;
-    } else {
-      console.log('no');
-      result = importFromUnknownJson(rawResult, options);
-    }
+    result = importFromUnknownJson(rawResult, options);
   } else if (contentType?.startsWith('text/csv')) {
     rawResult = await resp.text();
     result = (await importFromCsv(
