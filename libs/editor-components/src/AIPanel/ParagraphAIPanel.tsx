@@ -102,6 +102,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
         prompt={prompt}
         setPrompt={setPrompt}
         status={rd.status}
+        disableSubmitButton={maxQueryExecution}
       />
       <AIPanelSuggestion
         completionRd={rd}

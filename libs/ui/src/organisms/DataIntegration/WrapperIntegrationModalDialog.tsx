@@ -93,9 +93,7 @@ export const WrapperIntegrationModalDialog: FC<
     isQuotaLimitBeingReached,
   } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount } = workspaceInfo;
-  const [maxQueryExecution, setMaxQueryExecution] = useState(
-    !!quotaLimit && !!queryCount && quotaLimit <= queryCount
-  );
+  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
   const [runButtonDisabled, setRunButtonDisabled] = useState(maxQueryExecution);
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
 
