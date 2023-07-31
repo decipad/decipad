@@ -9,7 +9,7 @@ import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
 import { cssVar, transparency } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import { blockAlignment, getThemeColor } from '../../styles';
 import { AvailableSwatchColor, UserIconKey, swatchesThemed } from '../../utils';
 
 const { callout } = blockAlignment;
@@ -55,7 +55,6 @@ export const Callout = ({
   saveColor = noop,
 }: CalloutProps): ReturnType<FC> => {
   const Icon = icons[icon];
-  const [darkTheme] = useThemeFromStore();
   return (
     <p
       className={'block-figure'}
@@ -63,8 +62,7 @@ export const Callout = ({
       css={[
         styles,
         {
-          backgroundColor: transparency(swatchesThemed(darkTheme)[color], 0.4)
-            .rgba,
+          backgroundColor: cssVar('themeBackgroundSubdued'),
           color: cssVar('textSubdued'),
         },
       ]}
