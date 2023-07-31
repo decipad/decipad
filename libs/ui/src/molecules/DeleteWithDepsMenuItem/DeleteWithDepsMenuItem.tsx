@@ -16,6 +16,7 @@ import {
   transparency,
   wiggle,
 } from '../../primitives';
+import { componentCssVars } from '../../styles';
 
 interface DeleteWithDepsMenuItemProps {
   readonly blockInfo: BlockDependents;
@@ -120,7 +121,7 @@ export const DeleteWithDepsMenuItem: FC<DeleteWithDepsMenuItemProps> = ({
 const deleteWithDepsMenuItemStyles = css(p12Medium, {
   borderRadius: 4,
   backgroundColor: cssVar('stateDangerIconBackground'),
-  color: cssVar('stateDangerText'),
+  color: componentCssVars('TooltipText'),
   border: `1px solid ${cssVar('stateDangerIconOutline')}`,
   cursor: 'pointer',
   width: 17,
@@ -133,6 +134,7 @@ ${animationTwoColours(
   cssVar('stateDangerBackground'),
   cssVar('stateDangerBackground')
 )} 0.5s ease-in-out`,
+    color: cssVar('textDefault'),
   },
 
   ':hover:after': {
