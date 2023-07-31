@@ -1,5 +1,6 @@
 import { Buffer } from 'buffer';
 import { S3ClientConfig } from '@aws-sdk/client-s3';
+import { SESClientConfig } from '@aws-sdk/client-ses';
 import { defaultEnv, SupportedEnvKey } from './default';
 
 export { defaultEnv };
@@ -188,11 +189,18 @@ export function auth() {
   };
 }
 
-export function email() {
+export interface EmailConfig {
+  senderEmailAddress: string;
+  ses: SESClientConfig;
+}
+
+export function email(): EmailConfig {
   return {
     ses: {
-      accessKeyId: env('DECI_SES_ACCESS_KEY_ID'),
-      secretAccessKey: env('DECI_SES_SECRET_ACCESS_KEY'),
+      credentials: {
+        accessKeyId: env('DECI_SES_ACCESS_KEY_ID'),
+        secretAccessKey: env('DECI_SES_SECRET_ACCESS_KEY'),
+      },
       region: env('AWS_REGION'),
     },
     senderEmailAddress: env('DECI_FROM_EMAIL_ADDRESS'),
