@@ -189,7 +189,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         'button, [type="button"], [type="reset"], [type="submit"]': {
           WebkitAppearance: 'none',
         },
-        '::selection': {
+        '::-moz-selection, ::selection': {
           backgroundColor: cssVar('backgroundHeavy'),
         },
 
