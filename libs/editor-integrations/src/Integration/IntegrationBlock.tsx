@@ -26,9 +26,9 @@ import {
   AnimatedIcon,
   IntegrationBlock as UIIntegrationBlock,
   icons,
-  p13Regular,
   UpgradePlanWarning,
   UpgradePlanWarningTooltip,
+  p13Medium,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { getPreviousNode, setNodes } from '@udecode/plate';
@@ -328,7 +328,6 @@ export const IntegrationBlock: PlateComponent = ({
   );
 };
 
-const queriesLeftStyles = css({
-  ...p13Regular,
+const queriesLeftStyles = css(p13Medium, {
   paddingLeft: '5px',
 });

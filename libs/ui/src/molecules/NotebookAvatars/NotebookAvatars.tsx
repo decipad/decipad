@@ -40,8 +40,7 @@ const avatarStyles = css({
   position: 'relative',
 });
 
-export const tooltipNameStyles = css({
-  ...p13Medium,
+export const tooltipNameStyles = css(p13Medium, {
   ...setCssVar('currentTextColor', cssVar('backgroundColor')),
   marginBottom: '3px',
 });

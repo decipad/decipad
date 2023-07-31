@@ -36,12 +36,10 @@ const inputStyles = css({
   },
 });
 
-const inputStylesSmall = css(inputStyles, {
+const inputStylesSmall = css(inputStyles, p13Medium, {
   height: '32px',
   padding: '10px 12px',
   backgroundColor: cssVar('backgroundColor'),
-
-  ...p13Medium,
 });
 
 const labelStyles = css([{ gridArea: 'label' }, inputLabel]);

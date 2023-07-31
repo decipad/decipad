@@ -100,6 +100,7 @@ export const WrapperIntegrationModalDialog: FC<
   useEffect(() => {
     if (queryCount && quotaLimit) {
       setMaxQueryExecution(quotaLimit <= queryCount);
+      setRunButtonDisabled(quotaLimit <= queryCount);
     }
   }, [quotaLimit, queryCount]);
 
@@ -309,8 +310,7 @@ const buttonWrapperStyles = css({
   },
 });
 
-const queriesLeftStyles = css({
-  ...p13Regular,
+const queriesLeftStyles = css(p13Regular, {
   paddingLeft: '5px',
 });
 
