@@ -4,10 +4,13 @@ import { AnyElement } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, useContext, useEffect } from 'react';
-import { p16Regular, smallScreenQuery } from '../../primitives';
+import {
+  componentCssVars,
+  p16Regular,
+  smallScreenQuery,
+} from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { CodeResultProps } from '../../types';
-import { componentCssVars } from '../../styles';
 
 type BlockCodeErrorProps = CodeResultProps<'type-error'> & {
   element?: AnyElement;

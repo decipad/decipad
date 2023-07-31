@@ -12,8 +12,7 @@ import { useMergedRef } from '../../hooks';
 import { DragHandle as DragHandleIcon } from '../../icons';
 import { DataViewColumnMenu } from '../../molecules';
 import { DataViewColumnMenuProps } from '../../molecules/DataViewColumnMenu/DataViewColumnMenu';
-import { cssVar } from '../../primitives';
-import { componentCssVars } from '../../styles';
+import { componentCssVars, cssVar } from '../../primitives';
 
 const dragHandleStyles = css({
   width: '8px',

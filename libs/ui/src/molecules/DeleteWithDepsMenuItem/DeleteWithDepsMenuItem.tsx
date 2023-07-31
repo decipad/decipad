@@ -15,8 +15,8 @@ import {
   purple700,
   transparency,
   wiggle,
+  componentCssVars,
 } from '../../primitives';
-import { componentCssVars } from '../../styles';
 
 interface DeleteWithDepsMenuItemProps {
   readonly blockInfo: BlockDependents;

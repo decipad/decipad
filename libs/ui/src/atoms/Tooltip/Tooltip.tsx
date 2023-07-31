@@ -11,9 +11,8 @@ import {
 } from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { FC, MouseEventHandler, useCallback } from 'react';
-import { cssVar, p12Medium } from '../../primitives';
+import { componentCssVars, cssVar, p12Medium } from '../../primitives';
 import { useIsDragging } from './useIsDragging';
-import { componentCssVars } from '../../styles';
 
 const contentWrapperStyles = css({
   borderRadius: '6px',

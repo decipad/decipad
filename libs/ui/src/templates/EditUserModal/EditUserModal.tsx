@@ -7,7 +7,7 @@ import {
 } from '@decipad/graphql-client';
 import { useCallback } from 'react';
 import { ClosableModal } from '../../organisms';
-import { p13Regular } from '../../primitives';
+import { componentCssVars, p13Regular } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 import { Button } from '../../atoms';
 import { ColorThemeSwitch } from '../../molecules';
@@ -16,7 +16,6 @@ import {
   serializeAccountSettingsForm,
 } from '../../molecules/AccountSettingsForm/AccountSettingsForm';
 import { Link } from '../../atoms/Link/Link';
-import { componentCssVars } from '../../styles';
 
 export const useEditUserModalStore = create<{
   isOpened: boolean;

@@ -2,9 +2,8 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import * as icons from '../../icons';
-import { cssVar, mediumShadow } from '../../primitives';
+import { cssVar, mediumShadow, useThemeColor } from '../../primitives';
 import { AvailableSwatchColor, UserIconKey } from '../../utils';
-import { useThemeColor } from '../../styles';
 
 export interface NotebookIconProps {
   readonly icon: UserIconKey;

@@ -1,8 +1,7 @@
 import { SerializedType } from '@decipad/computer';
 import { css, CSSObject } from '@emotion/react';
-import { cssVar, p14Medium } from '../primitives';
+import { componentCssVars, cssVar, p14Medium } from '../primitives';
 import { isTabularType } from '../utils';
-import { componentCssVars } from './Style';
 
 export const tableControlWidth = 20;
 

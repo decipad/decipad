@@ -2,8 +2,13 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Formula } from '../../icons';
-import { cssVar, p12Medium, p12Regular, p13Bold } from '../../primitives';
-import { componentCssVars } from '../../styles';
+import {
+  componentCssVars,
+  cssVar,
+  p12Medium,
+  p12Regular,
+  p13Bold,
+} from '../../primitives';
 
 const explanationTextStyles = css(p12Medium, {
   padding: '4px 2px',

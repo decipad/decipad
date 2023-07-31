@@ -31,11 +31,11 @@ import {
   p13Medium,
   smallScreenQuery,
   tinyPhone,
+  componentCssVars,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
-import { componentCssVars } from '../../styles';
 
 const topBarWrapperStyles = css({
   display: 'flex',

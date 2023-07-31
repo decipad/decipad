@@ -12,7 +12,7 @@ import {
 } from '@udecode/plate';
 import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import { useFocused, useSelected } from 'slate-react';
-import { cssVar } from '../../primitives';
+import { componentCssVars, cssVar } from '../../primitives';
 import { FigCaption } from '../../utils/resizing';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 import { FloatingMedia } from '../FloatingMedia/FloatingMedia';
@@ -26,7 +26,6 @@ import {
   handleSelectedStyles,
   resizableStyles,
 } from '../MediaEmbed/styles';
-import { componentCssVars } from '../../styles';
 
 export const imgStyles = css({
   display: 'block',

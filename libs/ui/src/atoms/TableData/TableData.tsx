@@ -16,8 +16,8 @@ import {
 } from 'react';
 import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
-import { p12Medium } from '../../primitives';
-import { componentCssVars, table } from '../../styles';
+import { componentCssVars, p12Medium } from '../../primitives';
+import { table } from '../../styles';
 import {
   innerTablesNoBottomBorderStyles,
   innerTablesNoTopBorderStyles,

@@ -1,6 +1,5 @@
 import { css } from '@emotion/react';
-import { p14Regular } from '../../primitives';
-import { componentCssVars } from '../../styles';
+import { componentCssVars, p14Regular } from '../../primitives';
 
 export const rootStyles = css({
   padding: '10px 10px',

@@ -11,9 +11,9 @@ import {
   red100,
   red200,
   red500,
+  componentCssVars,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { componentCssVars } from '../../styles';
 
 const wrapperStyles = css({
   display: 'flex',

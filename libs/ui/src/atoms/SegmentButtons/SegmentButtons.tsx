@@ -2,10 +2,9 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, smallScreenQuery } from '../../primitives';
+import { componentCssVars, cssVar, smallScreenQuery } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { componentCssVars } from '../../styles';
 
 interface SegmentButton {
   readonly children: ReactNode;

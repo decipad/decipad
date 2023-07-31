@@ -28,8 +28,8 @@ import {
   deciCodeThemeDark,
   deciCodeThemeLight,
   jsCode,
+  componentCssVars,
 } from '../../primitives';
-import { componentCssVars } from '../../styles';
 
 interface CodeEditorProps {
   code: string;

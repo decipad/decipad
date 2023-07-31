@@ -8,6 +8,7 @@ import {
   cssVar,
   darkTheme,
   GlobalTextStyles,
+  GlobalComponentStyles,
   lightTheme,
   mediumShadow,
   p12Medium,
@@ -15,7 +16,6 @@ import {
   p14Medium,
   strongOpacity,
 } from '../../primitives';
-import { GlobalComponentStyles } from '../../styles';
 
 const DarkThemeStyles = (): ReturnType<React.FC> => {
   const [darkThemeAllowed] = useThemeFromStore();

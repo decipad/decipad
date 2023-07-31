@@ -16,9 +16,9 @@ import {
   p13Medium,
   p14Medium,
   red500,
+  componentCssVars,
 } from '../../primitives';
 import { PermissionType } from '../../types';
-import { componentCssVars } from '../../styles';
 
 export type WorkspaceMembersProps = {
   workspaceId: string;

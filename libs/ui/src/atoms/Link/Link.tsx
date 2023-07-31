@@ -2,7 +2,7 @@
 import { SerializedStyles, css } from '@emotion/react';
 import { HTMLPropsAs } from '@udecode/plate';
 import { Anchor } from '../../utils';
-import { componentCssVars } from '../../styles';
+import { componentCssVars } from '../../primitives';
 
 type LinkColor = 'default' | 'danger';
 

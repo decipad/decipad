@@ -1,5 +1,5 @@
 import { themeStore } from '@decipad/react-contexts';
-import { ComponentColors, ComponentCssVariables } from '../styles';
+import { ComponentColors, ComponentCssVariables } from '.';
 import { CssVariables } from './CssVariables';
 import { theme as lightTheme } from './themes/light';
 

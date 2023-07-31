@@ -79,7 +79,7 @@ import {
   yellow700,
   yellow800,
   yellow900,
-} from '../primitives';
+} from '.';
 import { AvailableSwatchColor } from '../utils';
 
 type ColorPalette = {

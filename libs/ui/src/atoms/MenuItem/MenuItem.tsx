@@ -1,9 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
-import { Badge } from '@decipad/ui';
+import { componentCssVars, Badge } from '@decipad/ui';
 import { ComponentProps, FC, ReactNode, useCallback } from 'react';
-import { componentCssVars, menu } from '../../styles';
+import { menu } from '../../styles';
 
 const iconWrapperStyles = css({
   display: 'grid',

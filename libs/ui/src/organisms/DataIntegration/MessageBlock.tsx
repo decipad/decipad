@@ -1,8 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, p12Bold, p12Regular } from '../../primitives';
-import { componentCssVars } from '../../styles';
+import {
+  componentCssVars,
+  cssVar,
+  p12Bold,
+  p12Regular,
+} from '../../primitives';
 
 interface MessageBlockProps {
   type: 'success' | 'warning' | 'error' | 'annotationWarning';

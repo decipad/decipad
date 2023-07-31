@@ -1,9 +1,13 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Button } from '../../atoms';
-import { cssVar, p16Regular, smallScreenQuery } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p16Regular,
+  smallScreenQuery,
+} from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
-import { componentCssVars } from '../../styles';
 
 // complete-error should never happen, but if it does it's when the fallback
 // component cannot determine the path of it.

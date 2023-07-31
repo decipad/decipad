@@ -3,8 +3,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Tooltip } from '../../atoms';
 import { CodeResult } from '../../organisms';
-import { p8Regular } from '../../primitives';
-import { componentCssVars } from '../../styles';
+import { componentCssVars, p8Regular } from '../../primitives';
 
 const goToDefStyles = css(p8Regular, {
   color: componentCssVars('TooltipText'),

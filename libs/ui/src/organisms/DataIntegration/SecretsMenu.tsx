@@ -5,8 +5,14 @@ import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { MenuList } from '../../molecules';
 import { ArrowDiagonalTopRight, Caret } from '../../icons';
-import { componentCssVars, editorLayout } from '../../styles';
-import { cssVar, p12Bold, p12Medium, p13Medium } from '../../primitives';
+import { editorLayout } from '../../styles';
+import {
+  componentCssVars,
+  cssVar,
+  p12Bold,
+  p12Medium,
+  p13Medium,
+} from '../../primitives';
 import { Divider, MenuItem } from '../../atoms';
 import { Anchor } from '../../utils';
 

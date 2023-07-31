@@ -11,7 +11,7 @@ import {
   TableCellControls,
   TableCellControlsProps,
 } from '../TableCellControls/TableCellControls';
-import { componentCssVars } from '../../styles';
+import { componentCssVars } from '../../primitives';
 
 const tableRowStyles = (isBeingDragged: boolean) =>
   css({
