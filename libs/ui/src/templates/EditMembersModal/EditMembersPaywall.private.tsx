@@ -55,7 +55,7 @@ export const EditMembersPaywall: React.FC<EditMembersPaywallProps> = ({
         </FeaturesCard>
 
         <Button
-          type="yellow"
+          type="primaryBrand"
           href={paymentHref}
           sameTab={true} // change this to false if you want to work on payments locally
           testId="paywall_upgrade_pro"
