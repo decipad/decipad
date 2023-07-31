@@ -42,10 +42,9 @@ const inputCss = css`
 
 export const floatingLinkRootCss = css`
   background: ${cssVar('backgroundMain')};
+  border: 1px solid ${cssVar('borderDefault')};
   z-index: 20 !important;
-  border-radius: 4px;
-  box-shadow: rgb(15 15 15 / 5%) 0 0 0 1px, rgb(15 15 15 / 10%) 0 3px 6px,
-    rgb(15 15 15 / 20%) 0 9px 24px;
+  border-radius: 6px;
 `;
 
 const VerticalDivider = () => (
