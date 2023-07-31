@@ -30,7 +30,7 @@ const wrapperStyles = css({
 const buttonStyles = css({
   width: '32px',
   height: '32px',
-  backgroundColor: cssVar('backgroundDefault'),
+  backgroundColor: cssVar('backgroundHeavy'),
   borderRadius: 6,
   display: 'flex',
   justifyContent: 'center',
@@ -122,7 +122,7 @@ const stateStyles = (state: State) => {
     justifyContent: 'center',
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
-    backgroundColor: cssVar('backgroundDefault'),
+    backgroundColor: cssVar('backgroundHeavy'),
     ':hover': {
       backgroundColor: colours.background,
     },
