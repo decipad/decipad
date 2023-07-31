@@ -13,6 +13,7 @@ import {
   red500,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { componentCssVars } from '../../styles';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -90,23 +91,23 @@ const getColour = (
   switch (state) {
     case 'saved':
       return {
-        background: cssVar('stateOkIconOutline'),
-        foreground: cssVar('stateOkBackground'),
+        background: componentCssVars('StatusIndicatorSavedBackground'),
+        foreground: componentCssVars('StatusIndicatorSavedForeground'),
       };
     case 'unsaved':
       return {
-        background: cssVar('stateWarningIconOutline'),
-        foreground: cssVar('stateWarningBackground'),
+        background: componentCssVars('StatusIndicatorUnsavedBackground'),
+        foreground: componentCssVars('StatusIndicatorUnsavedForeground'),
       };
     case 'offline':
       return {
-        background: cssVar('stateNeutralIconOutline'),
-        foreground: cssVar('stateNeutralBackground'),
+        background: componentCssVars('StatusIndicatorOfflineBackground'),
+        foreground: componentCssVars('StatusIndicatorOfflineForeground'),
       };
     case 'error':
       return {
-        background: cssVar('stateDangerIconOutline'),
-        foreground: cssVar('stateDangerBackground'),
+        background: componentCssVars('StatusIndicatorErrorBackground'),
+        foreground: componentCssVars('StatusIndicatorErrorForeground'),
       };
   }
 };

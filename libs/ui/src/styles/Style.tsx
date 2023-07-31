@@ -12,6 +12,7 @@ import {
   blue700,
   blue800,
   blue900,
+  brand100,
   brand200,
   brand300,
   brand400,
@@ -36,6 +37,7 @@ import {
   offBlack,
   orange100,
   orange200,
+  orange300,
   orange50,
   orange500,
   orange600,
@@ -50,6 +52,7 @@ import {
   purple800,
   red100,
   red200,
+  red300,
   red400,
   red50,
   red500,
@@ -404,6 +407,16 @@ export interface ComponentCssVariables {
   WeakSlashIconColor: string;
   StrongSlashIconColor: string;
   // ------------- End Slash ------------------
+  //
+  // ---------- Status Indicators -------------
+  StatusIndicatorSavedForeground: string;
+  StatusIndicatorSavedBackground: string;
+  StatusIndicatorUnsavedForeground: string;
+  StatusIndicatorUnsavedBackground: string;
+  StatusIndicatorOfflineForeground: string;
+  StatusIndicatorOfflineBackground: string;
+  StatusIndicatorErrorForeground: string;
+  StatusIndicatorErrorBackground: string;
 }
 
 export function componentCssVars(
@@ -484,6 +497,15 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       WeakerSlashIconColor: blue100.hex,
       WeakSlashIconColor: blue200.hex,
       StrongSlashIconColor: blue500.hex,
+
+      StatusIndicatorSavedForeground: brand600.hex,
+      StatusIndicatorSavedBackground: brand100.hex,
+      StatusIndicatorUnsavedForeground: orange300.hex,
+      StatusIndicatorUnsavedBackground: orange50.hex,
+      StatusIndicatorOfflineForeground: grey300.hex,
+      StatusIndicatorOfflineBackground: grey100.hex,
+      StatusIndicatorErrorForeground: red300.hex,
+      StatusIndicatorErrorBackground: red100.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -551,6 +573,15 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       WeakerSlashIconColor: blue100.hex,
       WeakSlashIconColor: blue200.hex,
       StrongSlashIconColor: blue500.hex,
+
+      StatusIndicatorSavedForeground: brand600.hex,
+      StatusIndicatorSavedBackground: brand100.hex,
+      StatusIndicatorUnsavedForeground: orange300.hex,
+      StatusIndicatorUnsavedBackground: orange50.hex,
+      StatusIndicatorOfflineForeground: grey300.hex,
+      StatusIndicatorOfflineBackground: grey100.hex,
+      StatusIndicatorErrorForeground: red300.hex,
+      StatusIndicatorErrorBackground: red100.hex,
     },
   } as const;
 
