@@ -574,14 +574,14 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       WeakSlashIconColor: blue200.hex,
       StrongSlashIconColor: blue500.hex,
 
-      StatusIndicatorSavedForeground: brand600.hex,
-      StatusIndicatorSavedBackground: brand100.hex,
-      StatusIndicatorUnsavedForeground: orange300.hex,
-      StatusIndicatorUnsavedBackground: orange50.hex,
-      StatusIndicatorOfflineForeground: grey300.hex,
-      StatusIndicatorOfflineBackground: grey100.hex,
-      StatusIndicatorErrorForeground: red300.hex,
-      StatusIndicatorErrorBackground: red100.hex,
+      StatusIndicatorSavedForeground: brand800.hex,
+      StatusIndicatorSavedBackground: brand600.hex,
+      StatusIndicatorUnsavedForeground: orange500.hex,
+      StatusIndicatorUnsavedBackground: orange700.hex,
+      StatusIndicatorOfflineForeground: grey100.hex,
+      StatusIndicatorOfflineBackground: grey600.hex,
+      StatusIndicatorErrorForeground: red100.hex,
+      StatusIndicatorErrorBackground: red300.hex,
     },
   } as const;
 
