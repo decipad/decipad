@@ -1,8 +1,8 @@
 import { Provider } from '../types';
-import { importNotionFromGraphQl } from './importNotion';
+import { importNotion } from './importNotion';
 
 export const notion: Provider = {
   name: 'notion',
   matchUrl: (url) => url.hostname === 'notion.so',
-  import: importNotionFromGraphQl,
+  import: importNotion,
 };

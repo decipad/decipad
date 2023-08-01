@@ -1,15 +1,13 @@
 export const importFromNotion = (
-  source: string
+  source: object
 ): Record<string, Array<unknown>> => {
   const data: Record<string, Array<unknown>> = {};
-  const json = JSON.parse(source);
-
   // Iterate through first row of json to get column names
-  for (const column of json[0]) {
+  for (const column of source[0]) {
     data[column.column_name] = [];
   }
 
-  for (const row of json) {
+  for (const row of source) {
     for (const column of row) {
       data[column.column_name].push(column.value);
     }

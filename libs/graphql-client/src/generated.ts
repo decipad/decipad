@@ -1282,8 +1282,8 @@ export type GetNotebookByIdQueryVariables = Exact<{
 export type GetNotebookByIdQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, isPublic?: boolean | null, initialState?: string | null, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } }> | null }, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null }> } | null };
 
 export type GetNotionQueryVariables = Exact<{
-  notebookId: Scalars['ID']['input'];
   url: Scalars['String']['input'];
+  notebookId: Scalars['ID']['input'];
 }>;
 
 
@@ -2051,8 +2051,8 @@ export function useGetNotebookByIdQuery(options: Omit<Urql.UseQueryArgs<GetNoteb
   return Urql.useQuery<GetNotebookByIdQuery, GetNotebookByIdQueryVariables>({ query: GetNotebookByIdDocument, ...options });
 };
 export const GetNotionDocument = gql`
-    query GetNotion($notebookId: ID!, $url: String!) {
-  getNotion(notebookId: $notebookId, url: $url)
+    query GetNotion($url: String!, $notebookId: ID!) {
+  getNotion(url: $url, notebookId: $notebookId)
 }
     `;
 

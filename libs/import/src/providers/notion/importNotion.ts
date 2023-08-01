@@ -1,18 +1,3 @@
-// import { filterNotionQuery } from '@decipad/editor-integrations';
-// import {
-//   GetNotionDocument,
-//   GetNotionQuery,
-//   GetNotionQueryVariables,
-//   createClient,
-// } from '@decipad/graphql-client';
-// import { getDefined } from '@decipad/utils';
-// import { ImportResult } from '../../types';
-// import { importFromUnknownJson } from '../../importFromUnknownJson';
-// import { importFromNotion } from '../../importFromNotion';
-// import { ImportParams } from '../../import';
-
-// TODO: FIX CIRCULAR DEPENDENCY
-// import { filterNotionQuery } from '@decipad/editor-integrations/';
 import {
   GetNotionDocument,
   GetNotionQuery,
@@ -24,8 +9,9 @@ import { ImportResult } from '../../types';
 import { getDefined } from '../../../../utils/src';
 import { importFromUnknownJson } from '../../importFromUnknownJson';
 import { importFromNotion } from '../../importFromNotion';
+import { filterNotionQuery } from './parseNotionQuery';
 
-export const importNotionFromGraphQl = async (
+export const importNotion = async (
   props: ImportParams
 ): Promise<ImportResult[]> => {
   const client = createClient();
@@ -46,13 +32,14 @@ export const importNotionFromGraphQl = async (
   const filteredQuery = filterNotionQuery(query.data?.getNotion);
 
   const materializedTable = importFromUnknownJson(
-    importFromNotion(JSON.stringify(filteredQuery)),
+    importFromNotion(filteredQuery),
     {}
   );
 
-  const importResult = {
-    result: materializedTable,
-    loading: false,
-  };
-  return [importResult];
+  return [
+    {
+      result: materializedTable,
+      loading: false,
+    },
+  ];
 };
