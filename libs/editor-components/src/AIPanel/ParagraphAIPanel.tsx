@@ -131,6 +131,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
 };
 
 const queriesLeftStyles = css(p13Regular, {
+  marginTop: '10px',
   paddingLeft: '5px',
 });
 
