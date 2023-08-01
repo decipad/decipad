@@ -132,12 +132,16 @@ export function app() {
 const isLocalDev = () => app().urlBase.includes('localhost');
 
 const awsEndpoint = (_url: string) => {
-  let url = _url;
-  if (!url.startsWith('http')) {
-    url = (isLocalDev() ? 'http://' : 'https://') + url;
+  let urlString = _url;
+  if (!urlString.startsWith('http')) {
+    urlString = (isLocalDev() ? 'http://' : 'https://') + urlString;
+  }
+  const url = new URL(urlString);
+  if (!url.port) {
+    url.port = url.protocol === 'https:' ? '443' : '80';
   }
   return {
-    url: new URL(url),
+    url,
   };
 };
 
