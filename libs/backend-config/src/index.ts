@@ -156,7 +156,7 @@ export function s3(): S3ClientConfig & { buckets: BucketsConfig } {
     ...(credentials.accessKeyId && credentials.secretAccessKey
       ? { credentials }
       : {}),
-    tls: (process.env.NODE_ENV ?? 'testing') !== 'testing',
+    tls: !isLocalDev(),
     forcePathStyle: true,
     buckets: {
       pads: env('DECI_S3_PADS_BUCKET'),
