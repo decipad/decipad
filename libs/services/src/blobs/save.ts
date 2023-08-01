@@ -6,15 +6,23 @@ export const save = async (
   data: Buffer,
   contentType: string
 ): Promise<void> => {
-  const { buckets, ...config } = s3Config();
-  const Bucket = buckets.attachments;
-  const s3 = new S3Client(config);
+  try {
+    const { buckets, ...config } = s3Config();
+    // eslint-disable-next-line no-console
+    console.log('s3 config', config);
+    const Bucket = buckets.attachments;
+    const s3 = new S3Client(config);
 
-  const command = new PutObjectCommand({
-    Bucket,
-    Key: path,
-    Body: data,
-    ContentType: contentType,
-  });
-  await s3.send(command);
+    const command = new PutObjectCommand({
+      Bucket,
+      Key: path,
+      Body: data,
+      ContentType: contentType,
+    });
+    await s3.send(command);
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Error saving file', err);
+    throw err;
+  }
 };
