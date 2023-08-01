@@ -671,7 +671,7 @@ export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
 export function componentCssVars(
   variable: keyof typeof ComponentColors['Light']
 ): string {
-  return `var('--deci-${variable}')`;
+  return `var(--deci-${variable})`;
 }
 
 export function componentCssVarHex<V extends keyof ComponentCssVariables>(
