@@ -200,7 +200,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   );
 };
 
-// Sorry for the duplication but native <button> events are passed into our Button component
+// Sorry for the duplication but native <button> events are not passed into our Button component
 const buttonStyles = css(p13Bold, {
   padding: '8px 14px',
   backgroundColor: componentCssVars('ButtonTertiaryDefaultBackground'),
