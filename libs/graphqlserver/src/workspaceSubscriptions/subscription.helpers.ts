@@ -95,7 +95,7 @@ export const cancelSubscriptionFromWorkspaceId = async (workspaceId: ID) => {
     throw new Error('Stripe Subscription does not exist');
   }
 
-  track({
+  await track({
     event: 'Stripe subscription cancelled',
     properties: {
       id: subscription.id,

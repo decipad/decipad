@@ -58,7 +58,7 @@ export const processSessionComplete = async (event: Stripe.Event) => {
     isPremium: payment_status === 'paid',
   });
 
-  track({
+  await track({
     event: 'Stripe subscription created',
     properties: {
       id: subscriptionId,
@@ -101,7 +101,7 @@ export const processSubscriptionDeleted = async (event: Stripe.Event) => {
       isPremium: false,
     });
 
-    track({
+    await track({
       event: 'Stripe subscription deleted',
       properties: {
         id,
