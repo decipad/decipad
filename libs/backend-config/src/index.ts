@@ -136,13 +136,7 @@ const awsEndpoint = (_url: string) => {
   if (!urlString.startsWith('http')) {
     urlString = (isLocalDev() ? 'http://' : 'https://') + urlString;
   }
-  const url = new URL(urlString);
-  if (!url.port) {
-    url.port = url.protocol === 'https:' ? '443' : '80';
-  }
-  return {
-    url,
-  };
+  return urlString;
 };
 
 export interface BucketsConfig {
