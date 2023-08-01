@@ -6,9 +6,9 @@ const leafStylesByTokenType = {
   number: css(p24Medium, {
     fontSize: 24,
   }),
-  date: css(p24Medium, {}),
-  identifier: css(p14Medium, {}),
-  string: css(p24Medium, {}),
+  date: css(p24Medium),
+  identifier: css(p14Medium),
+  string: css(p24Medium),
   ws: undefined,
 };
 
