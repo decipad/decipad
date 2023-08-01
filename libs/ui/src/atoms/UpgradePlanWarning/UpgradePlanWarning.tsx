@@ -65,7 +65,7 @@ export const UpgradePlanWarning = ({
 };
 
 const upgradeProStyles = css(p13Medium, {
-  backgroundColor: cssVar('backgroundSubdued'), // TODO:change
+  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: '6px',
   padding: '12px 16px',
   display: 'flex',

@@ -26,11 +26,8 @@ import {
   AnimatedIcon,
   IntegrationBlock as UIIntegrationBlock,
   icons,
-  UpgradePlanWarning,
   UpgradePlanWarningTooltip,
-  p13Medium,
 } from '@decipad/ui';
-import { css } from '@emotion/react';
 import { getPreviousNode, setNodes } from '@udecode/plate';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
@@ -103,12 +100,8 @@ export const IntegrationBlock: PlateComponent = ({
   const editor = useTEditorRef();
   const path = useNodePath(element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
-  const {
-    workspaceInfo,
-    setCurrentWorkspaceInfo,
-    nrQueriesLeft,
-    isQuotaLimitBeingReached,
-  } = useCurrentWorkspaceStore();
+  const { workspaceInfo, setCurrentWorkspaceInfo, isQuotaLimitBeingReached } =
+    useCurrentWorkspaceStore();
   const { quotaLimit, queryCount, id } = workspaceInfo;
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
   const [maxQueryExecution, setMaxQueryExecution] = useState(false);

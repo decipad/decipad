@@ -10,7 +10,7 @@ import { pluginStore } from '@decipad/editor-utils';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import {
-  cssVar,
+  componentCssVars,
   grey700,
   LiveConnectionResult,
   LiveError,
@@ -203,14 +203,15 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
 // Sorry for the duplication but native <button> events are passed into our Button component
 const buttonStyles = css(p13Bold, {
   padding: '8px 14px',
-  backgroundColor: cssVar('buttonSecondaryBackground'),
-  color: cssVar('buttonSecondaryText'),
+  backgroundColor: componentCssVars('ButtonTertiaryDefaultBackground'),
+  color: componentCssVars('ButtonTertiaryDefaultText'),
   ':hover, :focus': {
-    backgroundColor: cssVar('buttonSecondaryHover'),
+    backgroundColor: componentCssVars('ButtonTertiaryHoverBackground'),
+    color: componentCssVars('ButtonTertiaryHoverText'),
   },
   ':disabled': {
-    backgroundColor: cssVar('buttonSecondaryDisabledBackground'),
-    color: cssVar('buttonSecondaryDisabledText'),
+    backgroundColor: componentCssVars('ButtonTertiaryDisabledBackground'),
+    color: componentCssVars('ButtonTertiaryDisabledText'),
     cursor: 'not-allowed',
   },
   borderRadius: '6px',

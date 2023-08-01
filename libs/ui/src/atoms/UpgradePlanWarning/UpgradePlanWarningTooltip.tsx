@@ -1,7 +1,7 @@
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
-import { cssVar } from '../../primitives';
+import { componentCssVarHex, p14Medium } from '../../primitives';
 import { Button } from '../Button/Button';
 
 interface UpgradePlanWarningTooltipProps {
@@ -64,15 +64,12 @@ export const UpgradePlanWarningTooltip = ({
   );
 };
 
-const tooltipTitle = css({
-  // TODO: to avoid using setCssVar for font colour. Check John and Anna's refactor
-  fontSize: '14px',
-  fontWeight: '500',
+const tooltipTitle = css(p14Medium, {
   textAlign: 'center',
+  color: componentCssVarHex('TooltipText'),
 });
 
-// TODO: to avoid using setCssVar for font colour. Check John and Anna's refactor
 const tooltipContent = css({
   fontSize: '13px',
-  color: cssVar('weakerTextColor'),
+  color: componentCssVarHex('TooltipTextSecondary'),
 });
