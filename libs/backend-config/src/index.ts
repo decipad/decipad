@@ -156,6 +156,7 @@ export function s3(): S3ClientConfig & { buckets: BucketsConfig } {
     ...(credentials.accessKeyId && credentials.secretAccessKey
       ? { credentials }
       : {}),
+    region: env('AWS_REGION'),
     tls: !isLocalDev(),
     forcePathStyle: true,
     buckets: {
