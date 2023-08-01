@@ -113,14 +113,12 @@ function env(name: SupportedEnvKey): string {
   }
 }
 
+const isLocalDev = () => app().urlBase.includes('localhost');
+
 const awsEndpoint = (_url: string) => {
   let url = _url;
   if (!url.startsWith('http')) {
-    url =
-      (process.env.NODE_ENV === 'production' ||
-      process.env.NODE_ENV === 'testing'
-        ? 'https://'
-        : 'http://') + url;
+    url = (isLocalDev() ? 'http://' : 'https://') + url;
   }
   return {
     url: new URL(url),
