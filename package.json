@@ -313,7 +313,7 @@
     "workbox-webpack-plugin": "7.0.0",
     "y-protocols": "1.0.5",
     "yjs": "13.6.2",
-    "zustand": "4.3.1"
+    "zustand": "4.4.0"
   },
   "devDependencies": {
     "@architect/deploy": "4.5.1",
