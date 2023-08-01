@@ -5,10 +5,11 @@ import { useState, useRef, ReactElement } from 'react';
 import { cssVar, grey500, transparency } from '../../primitives';
 
 interface DropdownItem {
-  label: string;
-  icon?: ReactElement<any, any>;
-  onClick?: () => void;
-  disabled?: boolean;
+  readonly label: string;
+  readonly icon?: ReactNode;
+  readonly onClick?: () => void;
+  readonly disabled?: boolean;
+  readonly isNew?: boolean;
 }
 
 interface DropdownMenuProps {
@@ -36,21 +37,30 @@ const DropdownMenu = ({
   useWindowListener('mousedown', handleClickOutside);
 
   return (
-    <div data-testid={testId} ref={ref} onClick={() => setIsOpen(!isOpen)}>
-      {trigger}
-      {isOpen && !readonly && (
-        <div css={dropdownStyles}>
-          {items.map((item) => (
-            <div
-              css={[dropdownItemStyles, item.disabled && disabledStyles]}
-              onClick={item.onClick}
-            >
-              <span css={iconStyle}>{item.icon}</span>
-              {item.label}
-            </div>
-          ))}
-        </div>
-      )}
+    <div
+      data-testid={testId}
+      className={className}
+      css={styles}
+      contentEditable={false}
+    >
+      <MenuList
+        root
+        dropdown
+        open={open}
+        onChangeOpen={onChangeOpen}
+        trigger={trigger}
+      >
+        {items.map((item, i) => (
+          <MenuItem
+            key={`column-menu-left-${i}`}
+            icon={item.icon}
+            onSelect={item.onClick}
+            isNew={item.isNew}
+          >
+            {item.label}
+          </MenuItem>
+        ))}
+      </MenuList>
     </div>
   );
 };

@@ -32,6 +32,7 @@ type TableColumnHeaderProps = PropsWithChildren<
     | 'draggable'
     | 'onSelectColumn'
     | 'onRemoveColumn'
+    | 'onPopulateColumn'
     | 'onAddColRight'
     | 'onAddColLeft'
   > &
@@ -58,6 +59,7 @@ type TableColumnHeaderProps = PropsWithChildren<
 export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   onChangeColumnType,
   onRemoveColumn,
+  onPopulateColumn,
   onAddColLeft,
   onAddColRight,
   onCreateCategory,
@@ -78,6 +80,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
     <TableHeader
       {...props}
       onRemoveColumn={onRemoveColumn}
+      onPopulateColumn={onPopulateColumn}
       onAddColLeft={onAddColLeft}
       onAddColRight={onAddColRight}
       isEditable={!readOnly}

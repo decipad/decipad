@@ -1,8 +1,8 @@
-import React from 'react';
 import Layout from '@theme/Layout';
+import React from 'react';
 
 import { DocSearch } from '@docsearch/react';
-import { GridContainer, Card } from '@site/src/components/GalleryCards';
+import { Card, GridContainer } from '@site/src/components/GalleryCards';
 
 import '@docsearch/css';
 
@@ -46,7 +46,7 @@ export default function Hello() {
             img2="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
             title="Get started with Decipad"
             notebook="/docs/quick-start/notebooks#video-create-your-first-notebook"
-            description="Decipad is an interactive notebook where you can create and explain calculations, empowering you to make better decisions with numbers."
+            description="Decipad is a smart document where you can create and explain calculations, empowering you to make better decisions with numbers."
           />
           <Card
             img2="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
@@ -68,7 +68,7 @@ export default function Hello() {
           />
           <Card
             title="Join our community"
-            notebook="https://discord.gg/CUtKEd3rBn"
+            notebook="https://discord.gg/decipad"
             description="Get a closer look behind the scenes by joining our Discord channel, where the team is always a click away."
           />
           <Card
@@ -78,19 +78,18 @@ export default function Hello() {
           />
           <Card
             title="Join our community"
-            notebook="https://discord.gg/CUtKEd3rBn"
+            notebook="http://discord.gg/decipad"
             description="Get a closer look behind the scenes by joining our Discord channel, where the team is always a click away."
           />
         </GridContainer>
 
         <br />
 
-<h2>Browse by category</h2>
+        <h2>Browse by category</h2>
 
+        <h2>Popular Articles</h2>
 
-<h2>Popular Articles</h2>
-
-<h2>Recent Releases</h2>
+        <h2>Recent Releases</h2>
       </div>
     </Layout>
   );

@@ -1,7 +1,7 @@
 import { queues } from '@architect/functions';
 import { timestamp } from '@decipad/backend-utils';
 import { ID, PermissionType, User } from '@decipad/backendtypes';
-import { app as appConfig, auth as authConfig } from '@decipad/config';
+import { app as appConfig, auth as authConfig } from '@decipad/backend-config';
 import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 import { createVerifier } from '../authentication';
@@ -90,7 +90,7 @@ export async function notify(args: INotifyInviteArguments) {
   });
 }
 
-async function generateAuthLink(args: INotifyInviteArguments) {
+export async function generateAuthLink(args: INotifyInviteArguments) {
   const { jwt: jwtConfig, inviteExpirationSeconds } = authConfig();
   const { urlBase } = appConfig();
 
@@ -105,5 +105,20 @@ async function generateAuthLink(args: INotifyInviteArguments) {
     expirationSeconds: inviteExpirationSeconds,
   });
 
-  return loginLink;
+  let signUpMessage;
+  const { name } = args.invitedByUser;
+
+  if (name && name !== '' && !name.includes('@')) {
+    signUpMessage = `${name} invited you to workspace ${args.resourceName}`;
+  } else {
+    signUpMessage = `You have been invited to ${args.resourceName}`;
+  }
+  const params = new URLSearchParams({
+    email: args.email,
+    // invitedBy: args.invitedByUser.email || args.invitedByUser.name,
+    message: signUpMessage,
+    redirect: loginLink,
+  });
+
+  return `${urlBase}/w?${params.toString()}`;
 }
