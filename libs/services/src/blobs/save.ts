@@ -7,8 +7,6 @@ export const save = async (
   contentType: string
 ): Promise<void> => {
   const { buckets, ...config } = s3Config();
-  // eslint-disable-next-line no-console
-  console.log('blobs save: S3 config:', config);
   const Bucket = buckets.attachments;
   const s3 = new S3Client(config);
 
