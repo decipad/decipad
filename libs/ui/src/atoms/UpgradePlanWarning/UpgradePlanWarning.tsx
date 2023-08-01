@@ -65,7 +65,8 @@ export const UpgradePlanWarning = ({
 };
 
 const upgradeProStyles = css(p13Medium, {
-  backgroundColor: cssVar('errorBlockAnnotationWarning'),
+  backgroundColor: cssVar('backgroundSubdued'), // TODO:change
+  borderRadius: '6px',
   padding: '12px 16px',
   display: 'flex',
   width: '100%',
