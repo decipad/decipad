@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { cssVar } from '../../primitives';
+import { offBlack } from '../../primitives';
 
 export const Plus = (): ReturnType<FC> => {
   return (
@@ -7,13 +7,13 @@ export const Plus = (): ReturnType<FC> => {
       <title>Plus</title>
       <path
         d="M10 6.5V14.5"
-        stroke={cssVar('iconColorHeavy')}
+        stroke={offBlack.hex}
         strokeWidth="1.5"
         strokeLinecap="round"
       />
       <path
         d="M6 10.5H14"
-        stroke={cssVar('iconColorHeavy')}
+        stroke={offBlack.hex}
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
