@@ -1,7 +1,7 @@
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
-import { componentCssVarHex, p14Medium } from '../../primitives';
+import { componentCssVars, p13Regular, p14Medium } from '../../primitives';
 import { Button } from '../Button/Button';
 
 interface UpgradePlanWarningTooltipProps {
@@ -66,10 +66,9 @@ export const UpgradePlanWarningTooltip = ({
 
 const tooltipTitle = css(p14Medium, {
   textAlign: 'center',
-  color: componentCssVarHex('TooltipText'),
+  color: componentCssVars('TooltipText'),
 });
 
-const tooltipContent = css({
-  fontSize: '13px',
-  color: componentCssVarHex('TooltipTextSecondary'),
+const tooltipContent = css(p13Regular, {
+  color: componentCssVars('TooltipTextSecondary'),
 });
