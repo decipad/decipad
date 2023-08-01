@@ -233,11 +233,6 @@ export const WrapperIntegrationModalDialog: FC<
             quotaLimit={quotaLimit}
           />
         )}
-      {isQuotaLimitBeingReached && (
-        <p css={queriesLeftStyles}>
-          {nrQueriesLeft} of {quotaLimit} credits left
-        </p>
-      )}
       {showTabs && (
         <div css={bottomBarStyles}>
           {isEditing ? (
