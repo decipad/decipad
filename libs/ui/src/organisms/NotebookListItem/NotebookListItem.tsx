@@ -407,7 +407,7 @@ const anchorStyles = css(gridStyles, {
   },
 });
 
-const nameStyles = css({
+const nameStyles = css(p14Medium, {
   gridArea: 'title',
   gridColumnEnd: 'tags',
   alignSelf: 'center',
@@ -418,7 +418,6 @@ const nameStyles = css({
   },
   textOverflow: 'ellipsis',
 
-  ...p14Medium,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 });
 

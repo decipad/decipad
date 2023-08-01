@@ -5,7 +5,7 @@ import { nanoid } from 'nanoid';
 import { cssVar, p14Regular, setCssVar } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 
-const inputStyles = css({
+const inputStyles = css(p14Regular, {
   padding: '12px',
 
   backgroundColor: cssVar('backgroundColor'),
@@ -13,7 +13,6 @@ const inputStyles = css({
   border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '6px',
 
-  ...p14Regular,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   '&::placeholder': {
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),

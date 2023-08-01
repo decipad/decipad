@@ -23,13 +23,12 @@ const containerStyles = css({
   },
 });
 
-const inputStyles = css({
+const inputStyles = css(p14Regular, {
   padding: '12px',
 
   backgroundColor: cssVar('backgroundColor'),
   gridArea: 'input',
 
-  ...p14Regular,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   '&::placeholder': {
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),

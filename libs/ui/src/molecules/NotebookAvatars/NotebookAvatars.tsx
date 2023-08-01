@@ -45,8 +45,7 @@ export const tooltipNameStyles = css(p13Medium, {
   marginBottom: '3px',
 });
 
-const tooltipRoleStyles = css({
-  ...p12Regular,
+const tooltipRoleStyles = css(p12Regular, {
   ...setCssVar('currentTextColor', cssVar('highlightColor')),
 });
 

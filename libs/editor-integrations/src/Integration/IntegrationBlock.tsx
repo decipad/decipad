@@ -295,6 +295,7 @@ export const IntegrationBlock: PlateComponent = ({
               onClick: handleClick,
               tooltip: tooltipContent,
               visible: !readOnly,
+              disabled: maxQueryExecution,
             },
             {
               children: showData ? <Hide /> : <Show />,
@@ -308,26 +309,7 @@ export const IntegrationBlock: PlateComponent = ({
           displayResults={showData}
           result={blockResult?.result}
         />
-        {(isQuotaLimitBeingReached || maxQueryExecution) &&
-          workspaceInfo.id &&
-          quotaLimit && (
-            <UpgradePlanWarning
-              workspaceId={workspaceInfo.id}
-              showQueryQuotaLimit={isQuotaLimitBeingReached}
-              maxQueryExecution={maxQueryExecution}
-              quotaLimit={quotaLimit}
-            />
-          )}
-        {isQuotaLimitBeingReached && (
-          <p css={queriesLeftStyles}>
-            {nrQueriesLeft} of {quotaLimit} credits left
-          </p>
-        )}
       </DraggableBlock>
     </IntegrationBlockContext.Provider>
   );
 };
-
-const queriesLeftStyles = css(p13Medium, {
-  paddingLeft: '5px',
-});

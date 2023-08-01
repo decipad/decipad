@@ -13,8 +13,7 @@ interface MessageBlockProps {
   extraButtonClick?: () => void;
 }
 
-const extraButtonStyles = css({
-  ...p12Regular,
+const extraButtonStyles = css(p12Regular, {
   position: 'absolute',
   right: '20px',
   textDecoration: 'underline',
@@ -47,13 +46,11 @@ export const MessageBlock: FC<MessageBlockProps> = ({
   );
 };
 
-const titleStyles = css({
-  ...p12Bold,
+const titleStyles = css(p12Bold, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 });
 
-const messageStyles = css({
-  ...p12Regular,
+const messageStyles = css(p12Regular, {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
 });
 
