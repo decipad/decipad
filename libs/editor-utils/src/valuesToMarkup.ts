@@ -74,8 +74,6 @@ const valuetoUnwrappedMarkup = (value: TopLevelValue): string => {
       return (
         value.children
           .map((li) => {
-            const a = li.children[0];
-            const b = li.children[0].children;
             return `* ${inlineChildToString(li.children[0].children)}`;
           })
           .join('\n') + '\n'

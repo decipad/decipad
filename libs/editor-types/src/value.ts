@@ -321,7 +321,7 @@ export type Document = {
 export type InlineDescendant = InlineElement | RichText;
 
 export type InlineChildren = Array<InlineDescendant>;
-type PlainTextChildren = [PlainText];
+export type PlainTextChildren = [PlainText];
 
 export type AnyElement =
   | BlockElement

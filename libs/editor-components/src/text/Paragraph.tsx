@@ -5,7 +5,11 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { getRangeSafe, isDragAndDropHorizontal } from '@decipad/editor-utils';
+import {
+  getRangeSafe,
+  isDragAndDropHorizontal,
+  markdownToValues,
+} from '@decipad/editor-utils';
 import {
   useNodePath,
   useNodeText,
@@ -18,6 +22,7 @@ import {
   isElementEmpty,
   isSelectionExpanded,
   findNodePath,
+  insertNodes,
 } from '@udecode/plate';
 import { Range } from 'slate';
 import { useState } from 'react';
@@ -106,7 +111,8 @@ export const Paragraph: PlateComponent = ({
           paragraph={paragraph || ''}
           toggle={toggleAiPanel}
           updateParagraph={(s) => {
-            insertText(editor, s, { at: findNodePath(editor, element) });
+            const nodes = markdownToValues(s);
+            insertNodes(editor, nodes, { at: findNodePath(editor, element) });
             toggleAiPanel();
           }}
         />

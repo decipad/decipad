@@ -61,3 +61,4 @@ export * from './useIsOffline';
 export * from './useMaterializedResult';
 export * from './withPath';
 export * from './valuesToMarkup';
+export * from './markdownToValues';
