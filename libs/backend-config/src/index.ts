@@ -113,6 +113,22 @@ function env(name: SupportedEnvKey): string {
   }
 }
 
+export function app() {
+  return {
+    urlBase: env('DECI_APP_URL_BASE'),
+    apiPathBase: `/api`,
+    limits: {
+      maxAttachmentSize: Number(env('DECI_MAX_ATTACHMENT_SIZE')),
+      maxAttachmentUploadTokenExpirationSeconds: Number(
+        env('DECI_MAX_ATTACHMENT_UPLOAD_TOKEN_EXPIRATION_SECONDS')
+      ),
+      maxAttachmentDownloadTokenExpirationSeconds: Number(
+        env('DECI_MAX_ATTACHMENT_DOWNLOAD_TOKEN_EXPIRATION_SECONDS')
+      ),
+    },
+  };
+}
+
 const isLocalDev = () => app().urlBase.includes('localhost');
 
 const awsEndpoint = (_url: string) => {
@@ -153,22 +169,6 @@ export function monitor() {
   return {
     sentry: {
       dsn: env('SENTRY_DSN'),
-    },
-  };
-}
-
-export function app() {
-  return {
-    urlBase: env('DECI_APP_URL_BASE'),
-    apiPathBase: `/api`,
-    limits: {
-      maxAttachmentSize: Number(env('DECI_MAX_ATTACHMENT_SIZE')),
-      maxAttachmentUploadTokenExpirationSeconds: Number(
-        env('DECI_MAX_ATTACHMENT_UPLOAD_TOKEN_EXPIRATION_SECONDS')
-      ),
-      maxAttachmentDownloadTokenExpirationSeconds: Number(
-        env('DECI_MAX_ATTACHMENT_DOWNLOAD_TOKEN_EXPIRATION_SECONDS')
-      ),
     },
   };
 }
