@@ -9,7 +9,7 @@ export const LinkNotion = (): ReturnType<FC> => (
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <rect width="40" height="40" rx="8" fill={cssVar('iconColorHeavy')} />
+    <rect width="40" height="40" rx="8" fill={cssVar('iconBackground')} />
     <path
       d="M27.25 15C27.25 16.1046 23.866 17.25 20 17.25C16.134 17.25 12.75 16.1046 12.75 15C12.75 13.8954 16.134 12.75 20 12.75C23.866 12.75 27.25 13.8954 27.25 15Z"
       stroke={cssVar('iconColorHeavy')}
