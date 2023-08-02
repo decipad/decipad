@@ -245,7 +245,7 @@ export const NotebookTopbar = ({
           </span>
         )}
         <NotebookPath
-          notebookName={isWriter ? notebook.name : `Decipad — ${notebook.name}`}
+          notebookName={isWriter ? notebook.name : `Decipad — ${isEmbed ? notebook.name : 'smart document'}`}
           workspaceName={workspaceName}
           href={!isWriter ? 'https://decipad.com' : undefined}
           target="_blank"
