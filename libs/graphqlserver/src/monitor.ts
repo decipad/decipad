@@ -83,7 +83,7 @@ export const monitor: ApolloServerPlugin = {
   async requestDidStart(rc: GraphQLRequestContext) {
     debug('request started', rc.operationName);
     if (rc.errors) {
-      onError(rc);
+      await onError(rc);
     }
     return {
       async didEncounterErrors(): Promise<void> {

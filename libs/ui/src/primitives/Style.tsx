@@ -2,6 +2,7 @@ import { Global } from '@emotion/react';
 import { FC, useMemo } from 'react';
 import { themeStore } from '@decipad/utils';
 import {
+  black,
   blackWhiteBlack,
   blue100,
   blue200,
@@ -144,6 +145,12 @@ export function getThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
   return ThemeColors[theme][isDarkMode ? 'Dark' : 'Light'];
 }
 
+/**
+ * React hook for when you want to use a theme color that isn't specified by the editor.
+ * It has to be a hook, because it must react to changes in light and dark mode.
+ *
+ * If you cannot use a hook, then you can use the @see `getThemeColor` function instead.
+ */
 export function useThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
   const isDarkMode = themeStore((s) => s.theme);
   const theme = translateOldThemeColor(swatchColor);
@@ -355,6 +362,13 @@ export interface ComponentCssVariables {
   ButtonTertiaryDisabledBackground: string;
   ButtonTertiaryDisabledText: string;
 
+  ButtonTertiaryAltDefaultBackground: string;
+  ButtonTertiaryAltDefaultText: string;
+  ButtonTertiaryAltHoverBackground: string;
+  ButtonTertiaryAltHoverText: string;
+  ButtonTertiaryAltDisabledBackground: string;
+  ButtonTertiaryAltDisabledText: string;
+
   ButtonBorderlessDefaultBackground: string;
   ButtonBorderlessDefaultText: string;
   ButtonBorderlessHoverBackground: string;
@@ -402,6 +416,7 @@ export interface ComponentCssVariables {
   TooltipBackground: string;
   TooltipCodeBackground: string;
   TooltipText: string;
+  TooltipTextSecondary: string;
   // -------------End  Tooltips ---------------
 
   // ------------- Droplines ------------------
@@ -431,6 +446,9 @@ export interface ComponentCssVariables {
   SecretsWarningBackground: string;
 
   ChartBlueColor: string;
+
+  ToggleOffBackgroundColor: string;
+  ToggleOnBackgroundColor: string;
 }
 
 /**
@@ -460,6 +478,13 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonTertiaryHoverText: grey600.hex,
       ButtonTertiaryDisabledBackground: grey200.hex,
       ButtonTertiaryDisabledText: grey400.hex,
+
+      ButtonTertiaryAltDefaultBackground: grey300.hex,
+      ButtonTertiaryAltDefaultText: black.hex,
+      ButtonTertiaryAltHoverBackground: grey200.hex,
+      ButtonTertiaryAltHoverText: grey600.hex,
+      ButtonTertiaryAltDisabledBackground: grey200.hex,
+      ButtonTertiaryAltDisabledText: grey400.hex,
 
       ButtonBorderlessDefaultBackground: fullTransparent.rgba,
       ButtonBorderlessDefaultText: blackWhiteBlack.hex,
@@ -497,6 +522,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       TooltipBackground: offBlack.hex,
       TooltipCodeBackground: grey300.hex,
       TooltipText: offWhite.hex,
+      TooltipTextSecondary: grey400.hex,
 
       DroplineBgColor: blue100.hex,
       DroplineColor: blue300.hex,
@@ -518,6 +544,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       SecretsWarningBackground: yellow200.hex,
       ChartBlueColor: blue400.hex,
+
+      ToggleOffBackgroundColor: grey300.hex,
+      ToggleOnBackgroundColor: grey600.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -534,12 +563,19 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonSecondaryDisabledBackground: dark600.hex,
       ButtonSecondaryDisabledText: dark500.hex,
 
-      ButtonTertiaryDefaultBackground: dark600.hex,
+      ButtonTertiaryDefaultBackground: dark700.hex,
       ButtonTertiaryDefaultText: dark300.hex,
       ButtonTertiaryHoverBackground: dark500.hex,
       ButtonTertiaryHoverText: dark400.hex,
       ButtonTertiaryDisabledBackground: dark400.hex,
       ButtonTertiaryDisabledText: dark500.hex,
+
+      ButtonTertiaryAltDefaultBackground: dark600.hex,
+      ButtonTertiaryAltDefaultText: dark300.hex,
+      ButtonTertiaryAltHoverBackground: dark500.hex,
+      ButtonTertiaryAltHoverText: dark400.hex,
+      ButtonTertiaryAltDisabledBackground: dark400.hex,
+      ButtonTertiaryAltDisabledText: dark500.hex,
 
       ButtonBorderlessDefaultBackground: fullTransparent.rgba,
       ButtonBorderlessDefaultText: dark400.hex,
@@ -577,6 +613,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       TooltipBackground: dark300.hex,
       TooltipCodeBackground: offBlack.hex,
       TooltipText: offBlack.hex,
+      TooltipTextSecondary: dark500.hex,
 
       DroplineBgColor: blue900.hex,
       DroplineColor: blue600.hex,
@@ -598,6 +635,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       SecretsWarningBackground: yellow700.hex,
       ChartBlueColor: blue600.hex,
+
+      ToggleOffBackgroundColor: dark500.hex,
+      ToggleOnBackgroundColor: dark300.hex,
     },
   } as const;
 
