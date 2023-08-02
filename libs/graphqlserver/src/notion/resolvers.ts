@@ -22,13 +22,12 @@ const resolvers = {
       const queryData = await notion.databases.query({
         database_id: `${databaseId}`,
       });
+      await notebooks.expectAuthorizedForGraphql({
+        context,
+        recordId: notebookId,
+        minimumPermissionType: 'READ',
+      });
       return JSON.stringify(queryData.results);
-
-      // await notebooks.expectAuthorizedForGraphql({
-      //   context,
-      //   recordId: notebookId,
-      //   minimumPermissionType: 'READ',
-      // });
     },
   },
 };
