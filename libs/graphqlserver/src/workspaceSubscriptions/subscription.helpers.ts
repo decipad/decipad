@@ -96,7 +96,7 @@ export const cancelSubscriptionFromWorkspaceId = async (workspaceId: ID) => {
   }
 
   await track({
-    event: 'Stripe subscription cancelled',
+    event: 'Stripe subscription deleted',
     properties: {
       id: subscription.id,
       workspaceId: subscription.workspace_id,
