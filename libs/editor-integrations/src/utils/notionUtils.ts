@@ -24,54 +24,50 @@ const getValue = (object: {
   // Each type has a different structure for data
   // To access the plain values, we have to check
   // per Notion type
-  switch (object.type) {
-    case 'title': {
-      return object.title[0].plain_text;
-    }
-    case 'number': {
-      return object.number;
-    }
-    case 'formula': {
-      const { type } = object.formula;
-      return object.formula[type];
-    }
-    case 'checkbox': {
-      return object.checkbox;
-    }
-    case 'rich_text': {
-      return object.rich_text[0].plain_text;
-    }
-    case 'select': {
-      return object.select.name;
-    }
-    case 'status': {
-      return object.status.name;
-    }
-    case 'date': {
-      return object.date.start;
-    }
-    case 'url': {
-      return object.url;
-    }
-    case 'email': {
-      return object.email;
-    }
-    case 'phone_number': {
-      return object.phone_number;
-    }
-    case 'created_time': {
-      return object.created_time;
-    }
-    case 'created_by': {
-      return object.created_by.id;
-    }
-    case 'last_edited_time': {
-      return object.last_edited_time;
-    }
-    default: {
-      throw new Error('Unknown or Unsupported Notion type');
-    }
+  if (object.type === 'title') {
+    return object.title[0].plain_text;
   }
+  if (object.type === 'number') {
+    return object.number;
+  }
+  if (object.type === 'formula') {
+    const { type } = object.formula;
+    return object.formula[type];
+  }
+  if (object.type === 'checkbox') {
+    return object.checkbox;
+  }
+  if (object.type === 'rich_text') {
+    return object.rich_text[0].plain_text;
+  }
+  if (object.type === 'select') {
+    return object.select.name;
+  }
+  if (object.type === 'status') {
+    return object.status.name;
+  }
+  if (object.type === 'date') {
+    return object.date.start;
+  }
+  if (object.type === 'url') {
+    return object.url;
+  }
+  if (object.type === 'email') {
+    return object.email;
+  }
+  if (object.type === 'phone_number') {
+    return object.phone_number;
+  }
+  if (object.type === 'created_time') {
+    return object.created_time;
+  }
+  if (object.type === 'created_by') {
+    return object.created_by.id;
+  }
+  if (object.type === 'last_edited_time') {
+    return object.last_edited_time;
+  }
+  throw new Error('Unknown or Unsupported Notion type');
 };
 
 export function filterNotionQuery(

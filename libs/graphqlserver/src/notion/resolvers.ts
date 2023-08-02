@@ -1,11 +1,12 @@
 import { resource } from '@decipad/backend-resources';
 import { Client } from '@notionhq/client';
 import { GraphqlContext } from '../../../backendtypes/src';
+import { thirdParty } from '../../../backend-config/src';
 
 const notebooks = resource('notebook');
 
 const notion = new Client({
-  auth: process.env.NOTION_TOKEN,
+  auth: thirdParty().notion.apiKey,
 });
 
 const resolvers = {

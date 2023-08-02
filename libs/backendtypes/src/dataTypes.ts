@@ -214,8 +214,7 @@ export type ExternalDataSourceProvider =
   | 'oracledb'
   | 'cockroachdb'
   | 'redshift'
-  | 'mariadb'
-  | 'notion';
+  | 'mariadb';
 
 /* Pagination */
 

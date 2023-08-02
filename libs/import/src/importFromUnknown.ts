@@ -36,7 +36,6 @@ const importFromUnknownResponse = async (
   const contentType = resp.headers.get('content-type');
   let rawResult: ImportResult['rawResult'] | undefined;
   let result: Result.Result;
-  console.log(contentType);
   if (contentType?.startsWith('application/json')) {
     rawResult = sanitizeRawResult(await resp.json()) as
       | ImportResult['rawResult']

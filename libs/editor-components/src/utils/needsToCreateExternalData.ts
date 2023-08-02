@@ -11,7 +11,6 @@ const sourcesThatNeedExternalData = once(
       'cockroachdb',
       'redshift',
       'mariadb',
-      'notion',
     ])
 );
 

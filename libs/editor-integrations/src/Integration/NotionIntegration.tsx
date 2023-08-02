@@ -12,11 +12,6 @@ interface NotionIntegrationProps {
   blockOptions: IntegrationTypes.NotionBlockIntegration;
 }
 
-/**
- * Code block integration, child of the regular IntegrationBlock
- * This component handles the execution of user code, and also
- * pushing it to the computer.
- */
 export const NotionIntegration = function CodeIntegration({
   blockOptions,
   id,
