@@ -25,7 +25,6 @@ module.exports = {
   ],
 
   setupFilesAfterEnv: [
-    require.resolve('./libs/testutils/src/ipv4first.js'),
     require.resolve('./libs/testutils/src/serialize-big-int.js'),
     require.resolve('./libs/testutils/src/feature-flags-setup-after-env.js'),
     require.resolve('./libs/testutils/src/suppress-console-warnings.js'),
