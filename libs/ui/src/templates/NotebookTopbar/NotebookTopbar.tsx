@@ -375,7 +375,7 @@ export const NotebookTopbar = ({
             />
           </>
         )}
-        {sessionStatus === 'authenticated' ? (
+        {sessionStatus === 'authenticated' && !isEmbed ? (
           (isAdmin || isWriter) && !isServerSideRendering() ? (
             <NotebookPublishingPopUp
               notebook={notebook}
