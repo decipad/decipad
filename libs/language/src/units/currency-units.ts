@@ -34,7 +34,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'swedishkrona',
-    symbols: ['sek', 'skr'],
+    symbols: ['sek'],
     baseQuantity: 'SEK',
     pretty: 'skr',
     toBaseQuantity: identity,
@@ -52,7 +52,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'norwegiankrona',
-    symbols: ['nok', 'nkr'],
+    symbols: ['nok'],
     baseQuantity: 'NOK',
     pretty: 'nkr',
     toBaseQuantity: identity,
@@ -242,7 +242,7 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'danishkrone',
-    symbols: ['dkk', 'dkr'],
+    symbols: ['dkk'],
     baseQuantity: 'DKK',
     pretty: 'dkr',
     toBaseQuantity: identity,
