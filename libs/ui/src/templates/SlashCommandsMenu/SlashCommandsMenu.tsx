@@ -19,6 +19,7 @@ import {
   Input,
   Integrations,
   LineChartSlash,
+  LinkNotion,
   PieChartSlash,
   Result,
   ScatterPlotSlash,
@@ -36,10 +37,10 @@ type Theme = 'Ocean' | 'Mint' | 'Orange' | 'Wine' | 'Daffodil';
 const paintIcon = (icon: ReactNode, theme?: Theme): ReactNode => {
   const groupIcon = theme
     ? css({
-        ...setCssVar('slashColorLight', cssVar(`slashColor${theme}Light`)),
-        ...setCssVar('slashColorNormal', cssVar(`slashColor${theme}Normal`)),
-        ...setCssVar('slashColorHeavy', cssVar(`slashColor${theme}Heavy`)),
-      })
+      ...setCssVar('slashColorLight', cssVar(`slashColor${theme}Light`)),
+      ...setCssVar('slashColorNormal', cssVar(`slashColor${theme}Normal`)),
+      ...setCssVar('slashColorHeavy', cssVar(`slashColor${theme}Heavy`)),
+    })
     : {};
   return <span css={groupIcon}>{icon}</span>;
 };
@@ -159,7 +160,7 @@ const integrationsGroups = (paint: boolean) => ({
       command: 'upload-notion-db',
       title: 'Notion Database',
       description: 'Link a Notion database',
-      icon: paintIcon(<CSV />, paint ? 'Daffodil' : undefined),
+      icon: paintIcon(<LinkNotion />, paint ? 'Daffodil' : undefined),
       enabled: isFlagEnabled('NOTION_CONNECTIONS'),
       extraSearchTerms: ['notion', 'database'],
     },
