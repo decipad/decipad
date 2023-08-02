@@ -8,6 +8,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { format } from 'date-fns';
 import { FC, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import { Link, World } from '../../icons';
 import { NotebookAvatar } from '../../molecules';
@@ -328,53 +329,60 @@ export const NotebookPublishingPopUp = ({
                 <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
               </div>
             </div>
-            <p css={descriptionStyles}>
-              {isPublished
-                ? 'Anyone with this link can embed your notebook.'
-                : ''}
-            </p>
-            <div css={groupStyles}>
-              <div css={clipboardWrapperStyles}>
-                <Tooltip
-                  variant="small"
-                  open={copiedPublicEmbedStatusVisible}
-                  usePortal={false}
-                  trigger={
-                    <div>
-                      <CopyToClipboard
-                        text={`${link}?embed=true`}
-                        onCopy={() => {
-                          setCopiedPublicEmbedStatusVisible(true);
-                          setTimeout(() => {
-                            setCopiedPublicEmbedStatusVisible(false);
-                            setShareMenuOpen(false);
-                          }, 1000);
-                          // Analytics
-                          clientEvent({
-                            type: 'action',
-                            action: 'notebook share link copied',
-                          });
-                        }}
-                      >
-                        <button
-                          css={copyButtonStyles}
-                          aria-roledescription="copy url to clipboard"
-                          data-testid="copy-published-embed-link"
-                        >
-                          <span css={copyButtonIconStyles}>
-                            <Link />
-                          </span>
-                          Copy
-                        </button>
-                      </CopyToClipboard>
-                    </div>
-                  }
-                >
-                  <p>Copied!</p>
-                </Tooltip>
-                <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
-              </div>
-            </div>
+
+            {isFlagEnabled('NOTION_CONNECTIONS') && (
+              <>
+                <p css={descriptionStyles}>
+                  {isPublished
+                    ? 'Anyone with this link can embed your notebook.'
+                    : ''}
+                </p>
+                <div css={groupStyles}>
+                  <div css={clipboardWrapperStyles}>
+                    <Tooltip
+                      variant="small"
+                      open={copiedPublicEmbedStatusVisible}
+                      usePortal={false}
+                      trigger={
+                        <div>
+                          <CopyToClipboard
+                            text={`${link}?embed=true`}
+                            onCopy={() => {
+                              setCopiedPublicEmbedStatusVisible(true);
+                              setTimeout(() => {
+                                setCopiedPublicEmbedStatusVisible(false);
+                                setShareMenuOpen(false);
+                              }, 1000);
+                              // Analytics
+                              clientEvent({
+                                type: 'action',
+                                action: 'notebook share link copied',
+                              });
+                            }}
+                          >
+                            <button
+                              css={copyButtonStyles}
+                              aria-roledescription="copy url to clipboard"
+                              data-testid="copy-published-embed-link"
+                            >
+                              <span css={copyButtonIconStyles}>
+                                <Link />
+                              </span>
+                              Copy
+                            </button>
+                          </CopyToClipboard>
+                        </div>
+                      }
+                    >
+                      <p>Copied!</p>
+                    </Tooltip>
+                    <p css={padLinkTextStyles}>
+                      {link.replace(/https?:\/\//, '')}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
           </>
         )}
         {isAdmin && hasUnpublishedChanges && (
