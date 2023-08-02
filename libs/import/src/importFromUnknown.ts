@@ -4,7 +4,6 @@ import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
 import { ImportResult } from './types';
 import { sanitizeRawResult } from './utils/sanitizeRawResult';
-import { importFromNotion } from './importFromNotion';
 
 const unnestOneColumnOneCellIfNecessary = (
   result: Result.Result
