@@ -144,6 +144,12 @@ export function getThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
   return ThemeColors[theme][isDarkMode ? 'Dark' : 'Light'];
 }
 
+/**
+ * React hook for when you want to use a theme color that isn't specified by the editor.
+ * It has to be a hook, because it must react to changes in light and dark mode.
+ *
+ * If you cannot use a hook, then you can use the @see `getThemeColor` function instead.
+ */
 export function useThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
   const isDarkMode = themeStore((s) => s.theme);
   const theme = translateOldThemeColor(swatchColor);
