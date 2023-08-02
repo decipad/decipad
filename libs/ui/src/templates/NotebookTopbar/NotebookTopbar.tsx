@@ -31,6 +31,7 @@ import {
   p13Medium,
   smallScreenQuery,
   tinyPhone,
+  componentCssVars,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
@@ -71,12 +72,14 @@ const hideForSmallScreenStyles = css({
 });
 
 const linksStyles = css({
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  color: componentCssVars('ButtonTertiaryAltDefaultText'),
   display: 'flex',
   gap: '12px',
   height: '32px',
-  backgroundColor: cssVar('strongerHighlightColor'),
   ':hover': {
-    filter: 'brightness(95%)',
+    backgroundColor: componentCssVars('ButtonTertiaryAltHoverBackground'),
+    color: componentCssVars('ButtonTertiaryAltHoverText'),
   },
   borderRadius: 6,
   justifyContent: 'center',
@@ -97,7 +100,7 @@ const VerticalDivider = () => (
       {
         width: '1px',
         height: '100%',
-        backgroundColor: cssVar('strongerHighlightColor'),
+        backgroundColor: cssVar('borderSubdued'),
       },
       hideForSmallScreenStyles,
     ]}
@@ -129,13 +132,11 @@ export const NotebookTopbar = ({
   workspace,
   notebook,
   onDuplicateNotebook = noop,
-  onRevertChanges = noop,
   usersWithAccess,
   usersFromTeam,
   permission,
   isSharedNotebook,
   workspaceAccess,
-  hasLocalChanges: hasLocalChanges$,
   toggleSidebar,
   sidebarOpen,
 
@@ -275,6 +276,7 @@ export const NotebookTopbar = ({
                       gridTemplateColumns: '1fr auto',
                       gap: '8px',
                       alignItems: 'center',
+                      color: cssVar('textHeavy'),
                     }}
                   >
                     <span css={iconStyles}>
@@ -285,29 +287,37 @@ export const NotebookTopbar = ({
                 </Anchor>
               </em>
             </div>
-            <SegmentButtons
-              variant="topbar"
-              buttons={[
-                {
-                  children: <SidebarOpen />,
-                  onClick: toggleSidebar || noop,
-                  selected: sidebarOpen,
-                  tooltip: 'Open the sidebar',
-                  testId: 'top-bar-sidebar',
+
+            <div
+              css={{
+                [smallScreenQuery]: {
+                  visibility: 'hidden',
                 },
-              ]}
-            />
+              }}
+            >
+              <SegmentButtons
+                variant="darker"
+                buttons={[
+                  {
+                    children: <SidebarOpen />,
+                    onClick: toggleSidebar || noop,
+                    selected: sidebarOpen,
+                    tooltip: 'Open the sidebar',
+                    testId: 'top-bar-sidebar',
+                  },
+                ]}
+              />
+            </div>
           </div>
         )}
         {isWriter && <VerticalDivider />}
-
         {!isEmbed && (
           <>
             {sessionStatus === 'authenticated' ? (
               isWriter && !isServerSideRendering() ? null : (
                 <div
                   css={css(p13Medium, {
-                    color: cssVar('weakTextColor'),
+                    color: cssVar('textSubdued'),
                     display: 'flex',
                   })}
                 >
@@ -341,22 +351,17 @@ export const NotebookTopbar = ({
                 </div>
               )
             ) : (
-              <>
-                {!isEmbed && (
-                  <p
-                    css={css(p13Medium, {
-                      color: cssVar('weakTextColor'),
-                      [tinyPhone]: {
-                        display: 'none',
-                      },
-                    })}
-                  >
-                    Authors behind this notebook
-                  </p>
-                )}
-              </>
+              <p
+                css={css(p13Medium, {
+                  color: cssVar('textSubdued'),
+                  [tinyPhone]: {
+                    display: 'none',
+                  },
+                })}
+              >
+                Authors behind this notebook
+              </p>
             )}
-
             <NotebookAvatars
               allowInvitation={isAdmin}
               isWriter={!!isWriter}
