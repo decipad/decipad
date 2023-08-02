@@ -10,7 +10,7 @@
     "libs/ui"
   ],
   "engines": {
-    "node": ">=v18.16.1"
+    "node": ">=v18.17.0"
   },
   "scripts": {
     "start": "yarn serve:all",
@@ -381,7 +381,7 @@
     "@types/mkdirp": "1.0.2",
     "@types/moo": "0.5.5",
     "@types/nearley": "2.11.2",
-    "@types/node": "18.14.2",
+    "@types/node": "18.17.1",
     "@types/oauth": "0.9.1",
     "@types/pluralize": "0.0.29",
     "@types/ramda": "0.29.2",
