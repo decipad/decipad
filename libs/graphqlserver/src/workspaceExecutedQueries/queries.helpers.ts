@@ -73,7 +73,7 @@ export const incrementQueryCount = async (
       event: 'Query execution limit exceeded',
       properties: {
         workspaceId,
-        isPremium: workspace.isPremium,
+        isPremium: !!workspace.isPremium,
       },
     });
     throw new GraphQLError(
