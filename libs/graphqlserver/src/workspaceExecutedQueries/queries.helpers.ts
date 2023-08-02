@@ -89,7 +89,7 @@ export const incrementQueryCount = async (
     // eslint-disable-next-line camelcase
     const isCurrentDateNextMonth = query_reset_date
       ? isSameMonth(currentDate, addMonths(query_reset_date, 1))
-      : false;
+      : true;
 
     let newQueryResetDate;
     let newQueryCount;
