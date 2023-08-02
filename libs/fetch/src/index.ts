@@ -1,3 +1,5 @@
+import fetchImpl from 'cross-fetch';
+
 export function fetch(
   _url: string | URL,
   init?: RequestInit
@@ -13,5 +15,5 @@ export function fetch(
     url = _url;
   }
   const { href } = url;
-  return global.fetch(href, init);
+  return fetchImpl(href, init);
 }
