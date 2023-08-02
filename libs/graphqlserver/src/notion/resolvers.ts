@@ -13,7 +13,7 @@ const resolvers = {
   Query: {
     async getNotion(
       _: unknown,
-      { url, notebookId }: { url: string; notebookId: string }, // { url, notebookId }: { url: string; notebookId: string },
+      { url, notebookId }: { url: string; notebookId: string },
       context: GraphqlContext
     ): Promise<string> {
       // The database ID comes from the 32-character ID between
