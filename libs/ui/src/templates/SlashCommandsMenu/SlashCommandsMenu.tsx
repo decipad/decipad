@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode, useMemo } from 'react';
 import {
@@ -8,7 +7,6 @@ import {
   CSV,
   Calculations,
   Callout,
-  ConnectTable,
   DataView,
   DatePicker,
   Divider,
@@ -17,7 +15,6 @@ import {
   Heading1,
   Heading2,
   Image,
-  ImportTable,
   Input,
   Integrations,
   LineChartSlash,
@@ -31,18 +28,11 @@ import {
   Value,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
-import { cssVar, setCssVar } from '../../primitives';
 
 type Theme = 'Ocean' | 'Mint' | 'Orange' | 'Wine' | 'Daffodil';
 
 const paintIcon = (icon: ReactNode, theme?: Theme): ReactNode => {
-  const groupIcon = theme
-    ? css({
-        ...setCssVar('slashColorLight', cssVar(`slashColor${theme}Light`)),
-        ...setCssVar('slashColorNormal', cssVar(`slashColor${theme}Normal`)),
-        ...setCssVar('slashColorHeavy', cssVar(`slashColor${theme}Heavy`)),
-      })
-    : {};
+  const groupIcon = theme ? css({}) : {};
   return <span css={groupIcon}>{icon}</span>;
 };
 
@@ -137,14 +127,6 @@ const dataItems = (paint: boolean) => {
       enabled: true,
       extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
     },
-    {
-      command: 'data-mapping',
-      title: 'Data Mapping',
-      description: 'Map data into variables',
-      icon: paintIcon(<ImportTable />, color),
-      enabled: isFlagEnabled('DATA_MAPPINGS'),
-      extraSearchTerms: [],
-    },
   ];
 };
 
@@ -157,14 +139,6 @@ const integrationsGroups = (paint: boolean) => ({
   title: 'Integrations',
   items: [
     integrationCmd(paint ? 'Daffodil' : undefined),
-    {
-      command: 'live-query',
-      title: 'SQL',
-      description: 'Query a SQL database',
-      icon: paintIcon(<ConnectTable />, paint ? 'Daffodil' : undefined),
-      enabled: isFlagEnabled('LIVE_QUERY'),
-      extraSearchTerms: ['sql', 'db', 'database'],
-    },
     {
       command: 'upload-csv',
       title: 'CSV',
