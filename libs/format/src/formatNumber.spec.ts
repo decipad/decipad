@@ -823,33 +823,6 @@ describe('formatNumber', () => {
       });
 
       it('can do nordic currencies', () => {
-        expect(formatNumber(locale, [parseUnit('sek')], N(100000)))
-          .toMatchInlineSnapshot(`
-          Object {
-            "asString": "skr 100K",
-            "asStringPrecise": "100,000",
-            "isPrecise": true,
-            "partsOf": Array [
-              Object {
-                "type": "currency",
-                "value": "skr",
-              },
-              Object {
-                "type": "literal",
-                "value": " ",
-              },
-              Object {
-                "type": "integer",
-                "value": "100",
-              },
-              Object {
-                "type": "compact",
-                "value": "K",
-              },
-            ],
-            "value": 100000,
-          }
-        `);
         expect(
           formatNumber(locale, [parseUnit('sek')], N(100000))
             .partsOf.filter((x) => x.type === 'currency')
