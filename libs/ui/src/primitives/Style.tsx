@@ -445,6 +445,9 @@ export interface ComponentCssVariables {
   SecretsWarningBackground: string;
 
   ChartBlueColor: string;
+
+  ToggleOffBackgroundColor: string;
+  ToggleOnBackgroundColor: string;
 }
 
 /**
@@ -539,6 +542,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       SecretsWarningBackground: yellow200.hex,
       ChartBlueColor: blue400.hex,
+
+      ToggleOffBackgroundColor: grey300.hex,
+      ToggleOnBackgroundColor: grey600.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -626,6 +632,9 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       SecretsWarningBackground: yellow700.hex,
       ChartBlueColor: blue600.hex,
+
+      ToggleOffBackgroundColor: dark500.hex,
+      ToggleOnBackgroundColor: dark300.hex,
     },
   } as const;
 
