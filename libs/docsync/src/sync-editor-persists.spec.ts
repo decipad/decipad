@@ -87,7 +87,7 @@ describe('pad editor persistence', () => {
       {
         children: [
           {
-            text: 'Welcome do Decipad!',
+            text: 'Welcome to Decipad!',
           },
         ],
         type: 'h1',
