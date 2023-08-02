@@ -6,7 +6,6 @@ sidebar_position: 0
 
 Decipad Notebooks combine numbers and narrative to share insights on data.
 
-import YouTubePlayer from '@site/src/components/VideoCards/videos';
 import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation';
 import NewNotebook from './img/NewNotebook.png';
 import NewNotebook1 from './img/NewNotebook1.png';
