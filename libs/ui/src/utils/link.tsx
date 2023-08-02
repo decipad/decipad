@@ -102,7 +102,7 @@ export const Anchor: React.FC<AnchorProps> = ({
     internal &&
     matchRoutes(SERVER_SIDE_ROUTE_OBJECTS, resolved) == null;
 
-  if (hasRouter && resolved && sameApp) {
+  if (hasRouter && resolved && sameApp && sameTab) {
     const children = (
       <span
         className={className}
@@ -141,7 +141,7 @@ export const Anchor: React.FC<AnchorProps> = ({
       {...props}
       className={className}
       href={resolved}
-      target={sameApp || sameTab ? undefined : '_blank'}
+      target={sameApp && sameTab ? undefined : '_blank'}
       rel={internal ? undefined : 'noreferrer noopener'}
     />
   );
