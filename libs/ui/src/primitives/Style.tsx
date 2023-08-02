@@ -549,7 +549,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       ButtonSecondaryDisabledBackground: dark600.hex,
       ButtonSecondaryDisabledText: dark500.hex,
 
-      ButtonTertiaryDefaultBackground: dark600.hex,
+      ButtonTertiaryDefaultBackground: dark700.hex,
       ButtonTertiaryDefaultText: dark300.hex,
       ButtonTertiaryHoverBackground: dark500.hex,
       ButtonTertiaryHoverText: dark400.hex,
