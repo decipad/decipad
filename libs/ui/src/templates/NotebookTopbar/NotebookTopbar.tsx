@@ -171,25 +171,25 @@ export const NotebookTopbar = ({
   const workspaceName = isSharedNotebook
     ? 'Shared with me'
     : isWriter && workspace
-    ? workspace?.name
-    : undefined;
+      ? workspace?.name
+      : undefined;
 
   const onBack = useCallback(() => {
     const redirectToWorkspace =
       workspace && workspaceAccess
         ? workspaces({}).workspace({
-            workspaceId: workspace.id,
-          }).$
+          workspaceId: workspace.id,
+        }).$
         : null;
 
     const hasWorkspaces = userWorkspaces && userWorkspaces.length > 0;
     const redirectToShared =
       isSharedNotebook && hasWorkspaces
         ? workspaces({})
-            .workspace({
-              workspaceId: userWorkspaces[0].id,
-            })
-            .shared({}).$
+          .workspace({
+            workspaceId: userWorkspaces[0].id,
+          })
+          .shared({}).$
         : null;
 
     if (redirectToWorkspace) {
@@ -246,7 +246,7 @@ export const NotebookTopbar = ({
           </span>
         )}
         <NotebookPath
-          notebookName={isWriter ? notebook.name : `Decipad — ${notebook.name}`}
+          notebookName={isWriter ? notebook.name : `Decipad — ${isEmbed ? notebook.name : 'smart document'}`}
           workspaceName={workspaceName}
           href={!isWriter ? 'https://decipad.com' : undefined}
           target="_blank"
@@ -339,11 +339,10 @@ export const NotebookTopbar = ({
                       </span>
                     }
                   >
-                    {`Ask ${
-                      oneAdminUser && oneAdminUser.user.name
-                        ? oneAdminUser.user.name
-                        : 'an admin'
-                    } to change this`}
+                    {`Ask ${oneAdminUser && oneAdminUser.user.name
+                      ? oneAdminUser.user.name
+                      : 'an admin'
+                      } to change this`}
                   </Tooltip>
                   <span css={css({ [tinyPhone]: { display: 'none' } })}>
                     You are in reading mode
