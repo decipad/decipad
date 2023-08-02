@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/role-supports-aria-props */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -7,7 +8,11 @@ import {
   BooleanCheckboxSelected,
   BooleanCheckboxUnselected,
 } from '../../icons';
-import { cssVar, shortAnimationDuration } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  shortAnimationDuration,
+} from '../../primitives';
 
 // Skinny = true means the toggle will be in a table.
 // Therefore needs to be smaller
@@ -35,7 +40,7 @@ const makeCheckbox = css({
 });
 
 const makeToggle = css({
-  backgroundColor: cssVar('strongHighlightColor'),
+  backgroundColor: componentCssVars('ToggleOffBackgroundColor'),
   width: '46px',
   height: '24px',
   borderRadius: '100vmax',
@@ -44,14 +49,13 @@ const makeToggle = css({
   padding: '2px',
   transition: `background-color ${shortAnimationDuration} ease-in-out`,
   position: 'relative',
+  '&[aria-checked="true"]': {
+    backgroundColor: componentCssVars('ToggleOnBackgroundColor'),
+  },
 });
 
 const disabledSwitchBgStyles = css({
-  backgroundColor: cssVar('weakerTextColor'),
-});
-
-const activeSwitchBgStyles = css({
-  backgroundColor: cssVar('normalTextColor'),
+  backgroundColor: cssVar('backgroundMain'),
 });
 
 const activeCheckboxBgStyles = css({
@@ -64,13 +68,16 @@ const activeCheckboxBgStyles = css({
 });
 
 const toggleSwitchStyles = css({
-  backgroundColor: cssVar('backgroundColor'),
   width: '18px',
   height: '18px',
   borderRadius: '100vmax',
   position: 'absolute',
   left: '2px',
   transition: `left ${shortAnimationDuration} ease-out`,
+  backgroundColor: cssVar('backgroundMain'),
+  '&[aria-checked="true"]': {
+    backgroundColor: cssVar('backgroundMain'),
+  },
 });
 
 const checkboxSwitchStyles = css({
@@ -118,15 +125,14 @@ export const Toggle = ({
       aria-roledescription={ariaRoleDescription}
       css={[
         toggleStyles(skinny),
-        skinny
-          ? active && activeCheckboxBgStyles
-          : active && activeSwitchBgStyles,
+        skinny && active && activeCheckboxBgStyles,
         !skinny && disabled && disabledSwitchBgStyles,
       ]}
       onClick={() => {
         onChange(!active);
       }}
       disabled={disabled}
+      aria-checked={active}
     >
       <span
         role="checkbox"
