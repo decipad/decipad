@@ -93,6 +93,7 @@ export enum ExternalProvider {
   Mariadb = 'mariadb',
   Mssql = 'mssql',
   Mysql = 'mysql',
+  Notion = 'notion',
   Oracledb = 'oracledb',
   Postgresql = 'postgresql',
   Redshift = 'redshift'

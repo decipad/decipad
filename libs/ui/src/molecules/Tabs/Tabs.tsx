@@ -23,9 +23,9 @@ const tabsStyles = (variant: boolean) =>
     padding: '2px',
     width: 'fit-content',
     backgroundColor: variant
-      ? cssVar('backgroundColor')
-      : cssVar('strongHighlightColor'),
-    border: `1px solid ${cssVar('strongHighlightColor')}`,
+      ? cssVar('backgroundMain')
+      : cssVar('backgroundHeavy'),
+    border: `1px solid ${cssVar('backgroundHeavy')}`,
     borderRadius: 8,
     gap: 0,
     button: {

@@ -8,6 +8,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { format } from 'date-fns';
 import { FC, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import { Link, World } from '../../icons';
 import { NotebookAvatar } from '../../molecules';
@@ -15,7 +16,6 @@ import {
   cssVar,
   p13Regular,
   p14Medium,
-  setCssVar,
   smallScreenQuery,
   smallShadow,
 } from '../../primitives';
@@ -31,9 +31,9 @@ const popUpStyles = css({
     width: '250px',
   },
 
-  background: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   border: '1px solid',
-  borderColor: cssVar('strongHighlightColor'),
+  borderColor: cssVar('borderDefault'),
   borderRadius: '8px',
   boxShadow: `0px 2px 16px -4px ${smallShadow.rgba}`,
 });
@@ -60,7 +60,7 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
   padding: 8,
   alignItems: 'flex-start',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: 8,
   button: {
     height: 18,
@@ -75,16 +75,14 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
 /**
  * The styles for the description of the pop up.
  */
-const descriptionStyles = css(p13Regular, {
-  ...setCssVar('currentTextColor', cssVar('weakerTextColor')),
-});
+const descriptionStyles = css(p13Regular, {});
 
 /**
  * The styles for the parent div that wraps the copy button and the text box.
  */
 const clipboardWrapperStyles = css({
   border: '1px solid',
-  borderColor: cssVar('highlightColor'),
+  borderColor: cssVar('backgroundDefault'),
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -99,7 +97,7 @@ const clipboardWrapperStyles = css({
 const copyButtonStyles = css(p13Regular, {
   display: 'flex',
   alignItems: 'center',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   padding: '6px 12px',
   borderRadius: '6px',
 });
@@ -111,7 +109,7 @@ const copyButtonIconStyles = css({
   width: '18px',
   height: '18px',
   marginRight: '3px',
-  '> svg > path': { stroke: cssVar('currentTextColor') },
+  '> svg > path': { stroke: cssVar('textDefault') },
 });
 
 /**
@@ -119,7 +117,7 @@ const copyButtonIconStyles = css({
  */
 const padLinkTextStyles = css(
   p13Regular,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+
   {
     userSelect: 'all',
 
@@ -157,7 +155,7 @@ const HorizontalDivider = () => (
       {
         width: '100%',
         height: '1px',
-        backgroundColor: cssVar('strongerHighlightColor'),
+        backgroundColor: cssVar('borderSubdued'),
         [smallScreenQuery]: {
           display: 'none',
         },
@@ -246,20 +244,13 @@ export const NotebookPublishingPopUp = ({
                     display: 'flex',
                     gap: 4,
                     alignItems: 'center',
-                    svg: {
-                      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-                    },
+                    svg: {},
                   }}
                 >
                   <span css={{ display: 'grid', width: 16, height: 16 }}>
                     <World />
                   </span>
-                  <p
-                    css={css(
-                      p14Medium,
-                      setCssVar('currentTextColor', cssVar('weakTextColor'))
-                    )}
-                  >
+                  <p css={css(p14Medium)}>
                     {isPublishing
                       ? 'Creating link...'
                       : isPublished
@@ -328,53 +319,60 @@ export const NotebookPublishingPopUp = ({
                 <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
               </div>
             </div>
-            <p css={descriptionStyles}>
-              {isPublished
-                ? 'Anyone with this link can embed your notebook.'
-                : ''}
-            </p>
-            <div css={groupStyles}>
-              <div css={clipboardWrapperStyles}>
-                <Tooltip
-                  variant="small"
-                  open={copiedPublicEmbedStatusVisible}
-                  usePortal={false}
-                  trigger={
-                    <div>
-                      <CopyToClipboard
-                        text={`${link}?embed=true`}
-                        onCopy={() => {
-                          setCopiedPublicEmbedStatusVisible(true);
-                          setTimeout(() => {
-                            setCopiedPublicEmbedStatusVisible(false);
-                            setShareMenuOpen(false);
-                          }, 1000);
-                          // Analytics
-                          clientEvent({
-                            type: 'action',
-                            action: 'notebook share link copied',
-                          });
-                        }}
-                      >
-                        <button
-                          css={copyButtonStyles}
-                          aria-roledescription="copy url to clipboard"
-                          data-testid="copy-published-embed-link"
-                        >
-                          <span css={copyButtonIconStyles}>
-                            <Link />
-                          </span>
-                          Copy
-                        </button>
-                      </CopyToClipboard>
-                    </div>
-                  }
-                >
-                  <p>Copied!</p>
-                </Tooltip>
-                <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
-              </div>
-            </div>
+
+            {isFlagEnabled('NOTION_CONNECTIONS') && (
+              <>
+                <p css={descriptionStyles}>
+                  {isPublished
+                    ? 'Anyone with this link can embed your notebook.'
+                    : ''}
+                </p>
+                <div css={groupStyles}>
+                  <div css={clipboardWrapperStyles}>
+                    <Tooltip
+                      variant="small"
+                      open={copiedPublicEmbedStatusVisible}
+                      usePortal={false}
+                      trigger={
+                        <div>
+                          <CopyToClipboard
+                            text={`${link}?embed=true`}
+                            onCopy={() => {
+                              setCopiedPublicEmbedStatusVisible(true);
+                              setTimeout(() => {
+                                setCopiedPublicEmbedStatusVisible(false);
+                                setShareMenuOpen(false);
+                              }, 1000);
+                              // Analytics
+                              clientEvent({
+                                type: 'action',
+                                action: 'notebook share link copied',
+                              });
+                            }}
+                          >
+                            <button
+                              css={copyButtonStyles}
+                              aria-roledescription="copy url to clipboard"
+                              data-testid="copy-published-embed-link"
+                            >
+                              <span css={copyButtonIconStyles}>
+                                <Link />
+                              </span>
+                              Copy
+                            </button>
+                          </CopyToClipboard>
+                        </div>
+                      }
+                    >
+                      <p>Copied!</p>
+                    </Tooltip>
+                    <p css={padLinkTextStyles}>
+                      {link.replace(/https?:\/\//, '')}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
           </>
         )}
         {isAdmin && hasUnpublishedChanges && (
