@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { cssVar, p14Regular } from '../../primitives';
+import { componentCssVars, p14Regular } from '../../primitives';
 
 export const rootStyles = css({
   padding: '10px 10px',
@@ -12,7 +12,7 @@ export const resizableStyles = css({
 });
 
 export const resizableSelectedStyles = css({
-  background: cssVar('tableSelectionBackgroundColor'),
+  background: componentCssVars('TableSelectionBackgroundColor'),
 });
 
 export const figureStyles = css({
@@ -24,8 +24,7 @@ export const captionStyles = css({
   cursor: 'text',
 });
 
-export const captionTextareaStyles = css({
-  ...p14Regular,
+export const captionTextareaStyles = css(p14Regular, {
   padding: '0',
   marginTop: 8,
   width: '100%',

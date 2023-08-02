@@ -5,10 +5,9 @@ import { FC } from 'react';
 import { Avatar, Tooltip } from '../../atoms';
 import {
   OpaqueColor,
-  cssVar,
+  componentCssVars,
   p12Regular,
   p13Medium,
-  setCssVar,
 } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Cursor, NotebookAvatar } from './NotebookAvatars.types';
@@ -41,15 +40,13 @@ const avatarStyles = css({
   position: 'relative',
 });
 
-export const tooltipNameStyles = css({
-  ...p13Medium,
-  ...setCssVar('currentTextColor', cssVar('backgroundColor')),
+export const tooltipNameStyles = css(p13Medium, {
   marginBottom: '3px',
+  color: componentCssVars('TooltipText'),
 });
 
-const tooltipRoleStyles = css({
-  ...p12Regular,
-  ...setCssVar('currentTextColor', cssVar('highlightColor')),
+const tooltipRoleStyles = css(p12Regular, {
+  color: componentCssVars('TooltipText'),
 });
 
 export type NotebookAvatarsProps = {

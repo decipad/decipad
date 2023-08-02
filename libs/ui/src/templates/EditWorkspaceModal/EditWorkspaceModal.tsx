@@ -7,7 +7,7 @@ import { Button, InputField } from '../../atoms';
 import { People } from '../../icons';
 import { ClosableModalHeader } from '../../molecules';
 import { ClosableModal } from '../../organisms';
-import { cssVar, p13Medium, p13Regular, setCssVar } from '../../primitives';
+import { p13Medium, p13Regular } from '../../primitives';
 
 type EditWorkspaceModalProps = {
   readonly name: string;
@@ -86,15 +86,17 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
             Rename
           </Button>
         </form>
+
         <div css={membersStyle}>
           <h3 css={headingStyles}>Workspace members</h3>
-          <Button type="secondary" href={membersHref}>
+          <Button type="tertiaryAlt" href={membersHref}>
             <span css={buttonIconStyle}>
               <People />
             </span>
             Manage members
           </Button>
         </div>
+
         {allowDelete && (
           <form css={formStyles} onSubmit={deleteWorkspace}>
             <h3 css={headingStyles}>Delete Workspace</h3>
@@ -123,10 +125,7 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
   );
 };
 
-const headingStyles = css(
-  p13Medium,
-  setCssVar('currentTextColor', cssVar('weakTextColor'))
-);
+const headingStyles = css(p13Medium);
 
 const modalStyles = css({
   display: 'grid',
