@@ -102,7 +102,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
               );
             })
           )}
-          <SegmentButtons buttons={buttons} />
+          <SegmentButtons buttons={buttons} variant="default" border />
         </div>
       </div>
 

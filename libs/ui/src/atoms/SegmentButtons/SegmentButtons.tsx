@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { FC, ReactNode } from 'react';
-import { componentCssVars } from '../../primitives';
+import { componentCssVars, cssVar } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { Tooltip } from '../Tooltip/Tooltip';
 import styled from '@emotion/styled';
@@ -18,12 +18,14 @@ interface SegmentButton {
 
 type SegmentButtonsProps = {
   readonly buttons: SegmentButton[];
-  readonly variant?: 'transparent' | 'darker';
+  readonly variant?: 'transparent' | 'darker' | 'default';
+  readonly border?: boolean;
 };
 
 export const SegmentButtons: FC<SegmentButtonsProps> = ({
   buttons,
   variant = 'transparent',
+  border = false,
 }) => {
   return (
     <WrapperDiv variant={variant}>
@@ -48,6 +50,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             aria-disabled={disabled}
             variant={variant}
             selected={selected}
+            border={border}
           >
             {children}
           </FigureButton>
@@ -78,6 +81,7 @@ const WrapperDiv = styled.div<{ variant: SegmentButtonsProps['variant'] }>(
     display: 'flex',
     alignItems: 'center',
     borderRadius: '6px',
+    gap: '6px',
     backgroundColor:
       props.variant === 'transparent'
         ? 'inherit'
@@ -88,28 +92,28 @@ const WrapperDiv = styled.div<{ variant: SegmentButtonsProps['variant'] }>(
 
 const FigureButton = styled.figure<{
   variant: SegmentButtonsProps['variant'];
+  border: SegmentButtonsProps['border'];
   selected: boolean;
 }>((props) => ({
   display: 'grid',
   alignItems: 'center',
   justifyContent: 'center',
   borderRadius: '6px',
-  minHeight: '30px',
-  minWidth: '30px',
   cursor: 'pointer',
+  padding: '2px',
 
-  svg: {
-    width: '16px',
-    height: '16px',
-  },
+  ...(props.border && {
+    border: `1px solid ${cssVar('borderDefault')}`,
+  }),
 
   transition: 'background 0.1s ease-in-out',
 
-  backgroundColor: props.selected
-    ? props.variant === 'transparent'
+  backgroundColor:
+    props.variant === 'transparent'
       ? componentCssVars('ButtonTertiaryDefaultBackground')
-      : componentCssVars('ButtonTertiaryAltDefaultBackground')
-    : 'inherit',
+      : props.variant === 'darker'
+      ? componentCssVars('ButtonTertiaryAltDefaultBackground')
+      : cssVar('backgroundSubdued'),
 
   ':disabled': {
     cursor: 'not-allowed',
