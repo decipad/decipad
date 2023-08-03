@@ -53,8 +53,6 @@ export const LinkNotion: FC = () => {
         id: nanoid(),
       };
 
-      // insertNodes(editor, integration, { at: [1] });
-
       insertNodes(editor, integration, {
         at: findNodePath(editor, integration),
       });
