@@ -1,0 +1,53 @@
+name: Lighthouse CI
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Audit URLs using Lighthouse
+        uses: treosh/lighthouse-ci-action@v10
+        with:
+          urls: |
+            https://app.decipad.com/n/Spotify-Price-Increase%3AWRnGDJFV2WMCtxboy6B57
+            https://app.decipad.com/n/Bonus-Distribution-Based-on-KPIs%3ADnhuhR1MV4-W5tmHAXJ3Y
+            https://app.decipad.com/n/What-is-your-founder-number-%3AuKfErMkqmL4rKC95xK0vS
+            https://app.decipad.com/n/Investment-Portfolio%3A3p5xglV7U4iyPokEBPKwO
+            https://www.decipad.com/templates/a-rental-model-for-you-home
+            https://www.decipad.com/templates/lemonade-stand-business-model
+            https://www.decipad.com/templates/mortgage-loan-calculator
+            https://www.decipad.com/templates/how-to-price-your-business-pricing-optimization-model
+            https://www.decipad.com/templates/sdr-sales-compensation-plan
+            https://www.decipad.com/templates/understanding-stock-options-at-a-startup
+            https://www.decipad.com/templates/vc-fund-unique-profit-sharing-model
+            https://www.decipad.com/templates/discounted-cashflow-valuation-model-aapl
+            https://www.decipad.com/templates/sales-crm-pipeline-report
+            https://www.decipad.com/templates/consulting-business-project-plan
+            https://www.decipad.com/templates/simple-business-model-starting-a-business
+            https://www.decipad.com/templates/startup-compensation-letter
+            https://www.decipad.com/templates/dimensional-model-microbrewery-financial-plan
+            https://www.decipad.com/templates/cost-comparison-github-and-buildjet
+            https://www.decipad.com/templates/cost-effectiveness-of-solar-panels
+            https://www.decipad.com/templates/simple-monthly-revenue-report
+            https://www.decipad.com/templates/investor-update-for-startups
+            https://www.decipad.com/templates/interactive-pricing-proposal
+            https://www.decipad.com/templates/petsapp-customer-roi-calculator
+            https://www.decipad.com/templates/tiered-sales-commission-plan
+          budgetPath: ./lighthouse-budget.json # test performance budgets
+          uploadArtifacts: true # save results as an action artifacts
+
+  notify:
+    name: Discord Notification
+    runs-on: ubuntu-latest
+    needs: # make sure the notification is sent AFTER the jobs you want included have completed
+      - lighthouse
+    if: ${{ failure() && github.ref == 'refs/heads/main' }}
+
+    steps:
+      - name: Notify
+        uses: nobrayner/discord-webhook@v1
+        with:
+          github-token: ${{ secrets.github_token }}
+          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
