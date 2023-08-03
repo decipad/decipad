@@ -21,6 +21,9 @@ const s3 = new S3Client(config);
 
 const fixURL = (urlString: string): string => {
   const url = new URL(urlString);
+  if (url.hostname === 's3.eu-west-2.amazonaws.com') {
+    url.hostname = `${Bucket}.${url.hostname}`;
+  }
   if (url.hostname.endsWith('amazonaws.com') && url.protocol === 'http:') {
     url.protocol = 'https';
   }
