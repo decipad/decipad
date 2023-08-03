@@ -20,6 +20,7 @@ type SegmentButtonsProps = {
   readonly buttons: SegmentButton[];
   readonly variant?: 'transparent' | 'darker' | 'default';
   readonly border?: boolean;
+  readonly hideDivider?: boolean;
   readonly padding?: 'default' | 'skinny';
 };
 
@@ -27,10 +28,11 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
   buttons,
   variant = 'transparent',
   border = false,
+  hideDivider = false,
   padding = 'default',
 }) => {
   return (
-    <WrapperDiv variant={variant} border={border}>
+    <WrapperDiv variant={variant} border={border} hideDivider={hideDivider}>
       {buttons.map((button, i) => {
         const {
           children,
@@ -81,6 +83,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
 const WrapperDiv = styled.div<{
   variant: SegmentButtonsProps['variant'];
   border: SegmentButtonsProps['border'];
+  hideDivider: SegmentButtonsProps['hideDivider'];
 }>(
   (props) => ({
     display: 'flex',
@@ -100,10 +103,20 @@ const WrapperDiv = styled.div<{
         ? 'inherit'
         : componentCssVars('ButtonTertiaryDefaultBackground'),
 
+    ...(props.hideDivider && {
+      gap: '4px',
+    }),
+
     figure: {
-      ':not(:last-child)': {
-        borderRight: `1px solid ${cssVar('borderDefault')}`,
-      },
+      ...(!props.hideDivider
+        ? {
+            ':not(:last-child)': {
+              borderRight: `1px solid ${cssVar('borderDefault')}`,
+            },
+          }
+        : {
+            borderRadius: '6px',
+          }),
     },
   }),
   hideOnPrint
@@ -122,12 +135,13 @@ const FigureButton = styled.figure<{
 
   transition: 'background 0.1s ease-in-out',
 
-  backgroundColor:
-    props.variant === 'transparent'
-      ? componentCssVars('ButtonTertiaryDefaultBackground')
-      : props.variant === 'darker'
-      ? componentCssVars('ButtonTertiaryAltDefaultBackground')
-      : cssVar('backgroundSubdued'),
+  backgroundColor: props.selected
+    ? componentCssVars('ButtonTertiaryAltDefaultBackground')
+    : props.variant === 'transparent'
+    ? componentCssVars('ButtonTertiaryDefaultBackground')
+    : props.variant === 'darker'
+    ? componentCssVars('ButtonTertiaryAltDefaultBackground')
+    : cssVar('backgroundSubdued'),
 
   ':disabled': {
     cursor: 'not-allowed',
