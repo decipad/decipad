@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable no-underscore-dangle */
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
@@ -23,9 +24,19 @@ type WindowWithSession = typeof window & {
 
 const container = document.getElementById('root');
 if (container) {
+  const session = (window as WindowWithSession).__SESSION__;
+
+  const realSession = session
+    ? Object.keys(session).length === 0
+      ? undefined
+      : session
+    : undefined;
+
+  console.debug(realSession);
+
   const app = (
     <StrictMode>
-      <SessionProvider session={(window as WindowWithSession).__SESSION__}>
+      <SessionProvider session={realSession}>
         <CacheProvider value={cache}>
           <BrowserRouter>
             <GraphqlProvider>
