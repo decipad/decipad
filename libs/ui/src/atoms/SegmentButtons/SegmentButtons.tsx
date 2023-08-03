@@ -30,7 +30,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
   padding = 'default',
 }) => {
   return (
-    <WrapperDiv variant={variant}>
+    <WrapperDiv variant={variant} border={border}>
       {buttons.map((button, i) => {
         const {
           children,
@@ -52,7 +52,6 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             aria-disabled={disabled}
             variant={variant}
             selected={selected}
-            border={border}
             padding={padding}
           >
             {children}
@@ -79,12 +78,22 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
   );
 };
 
-const WrapperDiv = styled.div<{ variant: SegmentButtonsProps['variant'] }>(
+const WrapperDiv = styled.div<{
+  variant: SegmentButtonsProps['variant'];
+  border: SegmentButtonsProps['border'];
+}>(
   (props) => ({
     display: 'flex',
     alignItems: 'center',
+
+    // Interstingly, border radius isn't respected by children.
+    // So you have to hide the overflow.
     borderRadius: '6px',
-    gap: '6px',
+    overflow: 'hidden',
+    ...(props.border && {
+      border: `1px solid ${cssVar('borderDefault')}`,
+    }),
+
     height: '100%',
     backgroundColor:
       props.variant === 'transparent'
@@ -96,20 +105,14 @@ const WrapperDiv = styled.div<{ variant: SegmentButtonsProps['variant'] }>(
 
 const FigureButton = styled.figure<{
   variant: SegmentButtonsProps['variant'];
-  border: SegmentButtonsProps['border'];
   padding: SegmentButtonsProps['padding'];
   selected: boolean;
 }>((props) => ({
   display: 'grid',
   alignItems: 'center',
   justifyContent: 'center',
-  borderRadius: '6px',
   cursor: 'pointer',
   padding: props.padding === 'default' ? '6px' : '4px',
-
-  ...(props.border && {
-    border: `1px solid ${cssVar('borderDefault')}`,
-  }),
 
   transition: 'background 0.1s ease-in-out',
 
