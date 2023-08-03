@@ -7,9 +7,9 @@ import { handle } from './handle';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { renderNotebook } from './renderNotebook';
 import { Handler } from './types';
-import { baseUrlFromReq } from './utils/baseUrlFromReq';
 import { loadManifest } from './utils/loadManifest';
 import { sessionFromReq } from './utils/sessionFromReq';
+import { app } from '@decipad/backend-config';
 
 type GlobalWithSSR = typeof global & { __DECI_IS_SSR__?: boolean };
 (global as GlobalWithSSR).__DECI_IS_SSR__ = true;
@@ -29,7 +29,7 @@ export const handler: Handler = handle(async (req) => {
   const start = Date.now();
   const body = await renderNotebook({
     jsEntryPoint: manifest.files['main.js'],
-    baseUrl: baseUrlFromReq(req),
+    baseUrl: app().urlBase,
     notebookId,
     cookies: req.cookies ?? [],
     session,
