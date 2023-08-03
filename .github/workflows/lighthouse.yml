@@ -5,6 +5,8 @@ on:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
+    concurrency:
+      group: lighthouse-${{ github.head_ref }}
     steps:
       - uses: actions/checkout@v3
       - name: Audit URLs using Lighthouse
@@ -36,7 +38,7 @@ jobs:
             https://www.decipad.com/templates/petsapp-customer-roi-calculator
             https://www.decipad.com/templates/tiered-sales-commission-plan
           budgetPath: ./lighthouse-budget.json # test performance budgets
-          uploadArtifacts: true # save results as an action artifacts
+          temporaryPublicStorage: true # upload lighthouse report to the temporary storage
 
   notify:
     name: Discord Notification
