@@ -70,6 +70,10 @@ const configureWebpack = (_config) => {
 
   config.plugins = config.plugins.filter(shouldIncludePlugin);
 
+  config.plugins.push(nwe EnvironmentPlugin({
+    DECI_APP_URL_BASE: process.env.DECI_APP_URL_BASE
+  }));
+
   // config.mode = 'development';
   // config.optimization = {};
 
