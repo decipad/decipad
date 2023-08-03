@@ -5,7 +5,7 @@ import {
 } from '@decipad/editor-types';
 import { useLinkNotionStore } from '@decipad/react-contexts';
 import { Dialog, LinkNotionModal } from '@decipad/ui';
-import { insertNodes } from '@udecode/plate';
+import { findNodePath, insertNodes } from '@udecode/plate';
 import { FC, useCallback } from 'react';
 import { filterNotionQuery } from '@decipad/editor-integrations';
 import {
@@ -53,7 +53,11 @@ export const LinkNotion: FC = () => {
         id: nanoid(),
       };
 
-      insertNodes(editor, integration, { at: [1] });
+      // insertNodes(editor, integration, { at: [1] });
+
+      insertNodes(editor, integration, {
+        at: findNodePath(editor, integration),
+      });
 
       resetNotionStore();
     },
