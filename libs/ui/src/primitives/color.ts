@@ -1,3 +1,4 @@
+/* eslint-disable no-bitwise */
 interface Color {
   readonly red: number;
   readonly green: number;
@@ -78,6 +79,31 @@ export function transparency(
     blue,
     rgba: `rgba(${red}, ${green}, ${blue}, ${opacity})`,
   };
+}
+
+/**
+ * same as @see transparency but with hexadecimal colour.
+ * @throws if string is not 6 characters of hexadecimal.
+ */
+export function transparencyHex(hexColor: string, opacity: Opacity): string {
+  if (hexColor.length !== 7) {
+    throw new Error(
+      `Hex color doesn't contain 7 chracters (1 for #, 6 for digits), got: ${hexColor}`
+    );
+  }
+
+  // eslint-disable-next-line no-param-reassign
+  hexColor = hexColor.slice(1);
+  const parsedHex = parseInt(hexColor, 16);
+  if (isNaN(parsedHex)) {
+    throw new Error('Hexadecimal was not a valid number');
+  }
+
+  const r = (parsedHex >> 16) & 255;
+  const g = (parsedHex >> 8) & 255;
+  const b = parsedHex & 255;
+
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }
 
 //
