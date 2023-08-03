@@ -1,6 +1,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line import/no-extraneous-dependencies
+import dns from 'node:dns';
 import './globalPolyfills';
 import Boom from '@hapi/boom';
 import { handle } from './handle';
@@ -10,6 +11,8 @@ import { Handler } from './types';
 import { loadManifest } from './utils/loadManifest';
 import { sessionFromReq } from './utils/sessionFromReq';
 import { app } from '@decipad/backend-config';
+
+dns.setDefaultResultOrder('ipv4first');
 
 type GlobalWithSSR = typeof global & { __DECI_IS_SSR__?: boolean };
 (global as GlobalWithSSR).__DECI_IS_SSR__ = true;
