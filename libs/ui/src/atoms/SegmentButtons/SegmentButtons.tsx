@@ -99,6 +99,12 @@ const WrapperDiv = styled.div<{
       props.variant === 'transparent'
         ? 'inherit'
         : componentCssVars('ButtonTertiaryDefaultBackground'),
+
+    figure: {
+      ':not(:last-child)': {
+        borderRight: `1px solid ${cssVar('borderDefault')}`,
+      },
+    },
   }),
   hideOnPrint
 );
