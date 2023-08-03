@@ -12,13 +12,18 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { nanoid } from 'nanoid';
 import { s3 as s3Config, app as getAppConfig } from '@decipad/backend-config';
 import { URL } from 'url';
+import { isReadableStream } from 'is-stream';
+import { getStreamAsBuffer } from 'get-stream';
 
 const { buckets, ...config } = s3Config();
 const Bucket = buckets.attachments;
 const s3 = new S3Client(config);
 
-const fixURL = (urlString: string): string => {
+const fixURL = (urlString: string, cors = false): string => {
   const url = new URL(urlString);
+  if (cors && url.hostname === 's3.eu-west-2.amazonaws.com') {
+    url.hostname = `${Bucket}.${url.hostname}`;
+  }
   if (url.hostname.endsWith('amazonaws.com') && url.protocol === 'http:') {
     url.protocol = 'https';
   }
@@ -53,6 +58,9 @@ export const getAttachmentContent = async (
   });
   const result = await s3.send(command);
   const content = result.Body;
+  if (isReadableStream(content)) {
+    return getStreamAsBuffer(content);
+  }
   if (!Buffer.isBuffer(content)) {
     throw new Error('Expected buffer as response from s3.getObject');
   }
@@ -77,7 +85,7 @@ export async function getCreateAttachmentForm(
     Conditions: [['content-length-range', 0, maxAttachmentSize]],
   }).then(({ url, ...data }) => ({
     ...data,
-    url: fixURL(url),
+    url: fixURL(url, true),
     fileName: key,
     fileType,
   }));
