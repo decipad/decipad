@@ -316,6 +316,6 @@ export const IntegrationBlock: PlateComponent = ({
 };
 
 const IconWrapper = styled.div({
-  width: '17px',
-  height: '17px',
+  width: '14px',
+  height: '14px',
 });

@@ -20,12 +20,14 @@ type SegmentButtonsProps = {
   readonly buttons: SegmentButton[];
   readonly variant?: 'transparent' | 'darker' | 'default';
   readonly border?: boolean;
+  readonly padding?: 'default' | 'skinny';
 };
 
 export const SegmentButtons: FC<SegmentButtonsProps> = ({
   buttons,
   variant = 'transparent',
   border = false,
+  padding = 'default',
 }) => {
   return (
     <WrapperDiv variant={variant}>
@@ -51,6 +53,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             variant={variant}
             selected={selected}
             border={border}
+            padding={padding}
           >
             {children}
           </FigureButton>
@@ -82,6 +85,7 @@ const WrapperDiv = styled.div<{ variant: SegmentButtonsProps['variant'] }>(
     alignItems: 'center',
     borderRadius: '6px',
     gap: '6px',
+    height: '100%',
     backgroundColor:
       props.variant === 'transparent'
         ? 'inherit'
@@ -93,6 +97,7 @@ const WrapperDiv = styled.div<{ variant: SegmentButtonsProps['variant'] }>(
 const FigureButton = styled.figure<{
   variant: SegmentButtonsProps['variant'];
   border: SegmentButtonsProps['border'];
+  padding: SegmentButtonsProps['padding'];
   selected: boolean;
 }>((props) => ({
   display: 'grid',
@@ -100,7 +105,7 @@ const FigureButton = styled.figure<{
   justifyContent: 'center',
   borderRadius: '6px',
   cursor: 'pointer',
-  padding: '2px',
+  padding: props.padding === 'default' ? '6px' : '4px',
 
   ...(props.border && {
     border: `1px solid ${cssVar('borderDefault')}`,
