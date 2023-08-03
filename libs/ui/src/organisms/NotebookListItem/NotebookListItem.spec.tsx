@@ -33,7 +33,7 @@ it('links to the notebook with its name', () => {
   );
   expect(getByText('My Notebook').closest('a')).toHaveAttribute(
     'href',
-    expect.stringContaining('Welcome-to-Decipad')
+    expect.stringContaining('my-notebook')
   );
 });
 
