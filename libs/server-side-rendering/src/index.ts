@@ -21,7 +21,7 @@ export const handler: Handler = handle(async (req) => {
   }
 
   const [manifest, session] = await Promise.all([
-    loadManifest(req),
+    loadManifest(),
     sessionFromReq(req),
   ]);
   // eslint-disable-next-line no-console
