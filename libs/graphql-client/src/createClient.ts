@@ -7,7 +7,7 @@ import { graphCacheConfig } from './cacheConfig';
 
 const cache = cacheExchange(graphCacheConfig);
 
-const defaultClientOpts = (): ClientOptions => ({
+const defaultClientOpts = () => ({
   url: new URL(`/graphql`, window.location.origin).toString(),
   fetchOptions: {
     credentials: 'same-origin',
@@ -15,7 +15,6 @@ const defaultClientOpts = (): ClientOptions => ({
   },
   suspense: true, // React Suspense
   exchanges: [devtoolsExchange, cache, fetchExchange],
-  requestPolicy: 'cache-first',
 });
 
 export const clientOptions = (options: Partial<ClientOptions>): ClientOptions =>
