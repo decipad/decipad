@@ -1,6 +1,6 @@
 name: Run E2E Tests
 
-disableon:
+on:
   push:
     # Since Percy will auto-approve main, it'll become the new baseline for
     # future PRs.

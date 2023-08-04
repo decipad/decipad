@@ -1,6 +1,6 @@
 name: Run Tests
 
-disableon:
+on:
   push:
     branches: [main]
     paths-ignore:

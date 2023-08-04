@@ -1,6 +1,6 @@
 name: Deploy PR
 
-disabledon:
+on:
   pull_request:
     types: [opened, reopened, synchronize]
     paths-ignore:
@@ -119,7 +119,7 @@ jobs:
       - name: Notify
         uses: nobrayner/discord-webhook@v1
         with:
-          title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
+          title: "Deploy PR ${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
           description: 'https://${{  github.event.pull_request.number  }}.dev.decipad.com'
           github-token: ${{ secrets.github_token }}
           avatar-url: "https://singlecolorimage.com/get/${{ needs.deploy.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
