@@ -1,6 +1,6 @@
 name: Lint & Typecheck
 
-disabledon:
+on:
   push:
     branches: [main]
   pull_request:

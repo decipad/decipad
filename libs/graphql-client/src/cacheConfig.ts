@@ -1,5 +1,6 @@
 import { Cache } from '@urql/exchange-graphcache';
 import {
+  GetNotebookByIdDocument,
   GetWorkspacesDocument,
   GetWorkspacesQuery,
   GraphCacheConfig,
@@ -7,6 +8,7 @@ import {
   Section,
   UserDocument,
   UserQuery,
+  WithTypename,
   Workspace,
 } from './generated';
 import * as schema from './schema.generated.json';
@@ -63,6 +65,21 @@ export const graphCacheConfig: GraphCacheConfig = {
           new Date(parent.createdAt).getTime() * 1000
         ).toISOString();
       },
+    },
+  },
+  optimistic: {
+    updatePad: (vars, cache) => {
+      const nowPad = cache.readQuery({
+        query: GetNotebookByIdDocument,
+        variables: {
+          id: vars.id,
+        },
+      });
+      const pad: WithTypename<Pad> = {
+        ...nowPad.,
+        ...vars.pad,
+      };
+      return pad;
     },
   },
   updates: {
