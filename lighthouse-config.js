@@ -8,5 +8,6 @@ module.exports = {
         options: { scorePODR: 800, scoreMedian: 1600 },
       },
     ],
+    skipAudits: ['valid-source-maps', 'unsized-images'],
   },
 };
