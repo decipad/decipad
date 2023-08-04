@@ -9,19 +9,21 @@
     "assert": {
       "preset": "lighthouse:recommended",
       "assertions": {
-        "offscreen-images": "off",
-        "uses-webp-images": "off",
-        "first-contentful-paint": [
+        "categories:performance": [
           "error",
-          {
-            "maxNumericValue": 2000
-          }
+          { "minScore": 0.9, "aggregationMethod": "median-run" }
         ],
-        "interactive": [
+        "categories:accessibility": [
           "error",
-          {
-            "maxNumericValue": 5000
-          }
+          { "minScore": 1, "aggregationMethod": "pessimistic" }
+        ],
+        "categories:best-practices": [
+          "error",
+          { "minScore": 1, "aggregationMethod": "pessimistic" }
+        ],
+        "categories:seo": [
+          "error",
+          { "minScore": 1, "aggregationMethod": "pessimistic" }
         ]
       }
     }
