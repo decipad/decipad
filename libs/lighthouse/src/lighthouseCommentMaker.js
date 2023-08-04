@@ -63,7 +63,7 @@ ${scoreRow('PWA', summary.pwa)}
  * @param {LighthouseOutputs} lighthouseOutputs
  */
 function makeComment(lighthouseOutputs) {
-  lighthouseOutputs.manifest
+  return lighthouseOutputs.manifest
     .map((manifestEntry) => {
       const { url } = manifestEntry;
       const reportUrl = lighthouseOutputs.links[url];
