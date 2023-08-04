@@ -3,7 +3,12 @@ import { cursorStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Avatar, Tooltip } from '../../atoms';
-import { OpaqueColor, p12Regular, p13Medium } from '../../primitives';
+import {
+  OpaqueColor,
+  componentCssVars,
+  p12Regular,
+  p13Medium,
+} from '../../primitives';
 import { PermissionType } from '../../types';
 import { Cursor, NotebookAvatar } from './NotebookAvatars.types';
 import { sortAvatars } from './sortAvatars';
@@ -11,7 +16,7 @@ import { sortAvatars } from './sortAvatars';
 const genRole = (permission: PermissionType) => {
   switch (permission) {
     case 'ADMIN':
-      return 'Author';
+      return 'Admin';
     case 'WRITE':
       return 'Collaborator';
     case 'READ':
@@ -34,14 +39,13 @@ const avatarStyles = css({
   position: 'relative',
 });
 
-export const tooltipNameStyles = css({
-  ...p13Medium,
-
+export const tooltipNameStyles = css(p13Medium, {
   marginBottom: '3px',
+  color: componentCssVars('TooltipText'),
 });
 
-const tooltipRoleStyles = css({
-  ...p12Regular,
+const tooltipRoleStyles = css(p12Regular, {
+  color: componentCssVars('TooltipText'),
 });
 
 export type NotebookAvatarsProps = {

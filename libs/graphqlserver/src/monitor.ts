@@ -15,6 +15,7 @@ import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import { Class } from 'utility-types';
 import { captureException } from '@decipad/backend-trace';
 import { boomify } from '@hapi/boom';
+import { debug } from './debug';
 
 const UserErrors: Array<Class<Error>> = [ForbiddenError, UserInputError];
 
@@ -51,7 +52,9 @@ const onError = async (rc: GraphQLRequestContext) => {
         });
       }
 
-      if (!process.env.CI) {
+      const shouldCaptureError = !isUserError(error);
+
+      if (shouldCaptureError) {
         // eslint-disable-next-line no-console
         console.error(
           'error detected by graphql monitor',
@@ -68,7 +71,7 @@ const onError = async (rc: GraphQLRequestContext) => {
           id: userId,
         });
       }
-      if (!isUserError(error)) {
+      if (shouldCaptureError) {
         // eslint-disable-next-line no-await-in-loop
         await captureException(error);
       }
@@ -78,8 +81,9 @@ const onError = async (rc: GraphQLRequestContext) => {
 
 export const monitor: ApolloServerPlugin = {
   async requestDidStart(rc: GraphQLRequestContext) {
+    debug('request started', rc.operationName);
     if (rc.errors) {
-      onError(rc);
+      await onError(rc);
     }
     return {
       async didEncounterErrors(): Promise<void> {
