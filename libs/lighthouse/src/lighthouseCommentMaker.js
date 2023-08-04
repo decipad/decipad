@@ -41,9 +41,9 @@ const scoreRow = (
 function makeManifestComment(lighthouseManifest, testedUrl, reportUrl) {
   const { summary } = lighthouseManifest;
 
-  const comment = `## ⚡️🏠 Lighthouse report
+  const comment = `## ⚡️🏠 Lighthouse report for ${testedUrl}
 
-We ran Lighthouse against the changes and produced this [report](${reportUrl}). Here's the summary:
+We ran Lighthouse against [this URL](${testedUrl}) and produced this [report](${reportUrl}). Here's the summary:
 
 | Category | Score |
 | -------- | ----- |
