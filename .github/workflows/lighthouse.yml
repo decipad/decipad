@@ -44,18 +44,12 @@ jobs:
           header: lighthouse
           message: ${{ steps.format_lighthouse_score.outputs.comment }}
 
-  notify:
-    name: Discord Notification
-    runs-on: ubuntu-latest
-    needs: # make sure the notification is sent AFTER the jobs you want included have completed
-      - lighthouse
-    steps:
       - name: Notify
         uses: nobrayner/discord-webhook@v1
         with:
-          title: "${{ needs.lighthouse.result == 'failure' && '🔴' || '💚'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
+          title: "${{ steps.lighthouse_audit.result == 'failure' && '🔴' || '💚'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
           description: 'https://${{  github.event.pull_request.number  }}.dev.decipad.com'
           github-token: ${{ secrets.github_token }}
-          avatar-url: "https://singlecolorimage.com/get/${{ needs.lighthouse.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
+          avatar-url: "https://singlecolorimage.com/get/${{ steps.lighthouse_audit.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
           include-details: false
