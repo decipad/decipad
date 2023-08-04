@@ -34,11 +34,12 @@ const scoreRow = (
 ) => `| ${emojiScore(score)} ${label} | ${formatScore(score)} |`;
 
 /**
- * @param {LighthouseOutputs} lighthouseOutputs
+ * @param {Manifest} lighthouseManifest
+ * @param {string} testedUrl
+ * @param {string} reportUrl
  */
-function makeComment(lighthouseOutputs) {
-  const { summary } = lighthouseOutputs.manifest[0];
-  const [[testedUrl, reportUrl]] = Object.entries(lighthouseOutputs.links);
+function makeManifestComment(lighthouseManifest, testedUrl, reportUrl) {
+  const { summary } = lighthouseManifest;
 
   const comment = `## ⚡️🏠 Lighthouse report
 
@@ -56,6 +57,19 @@ ${scoreRow('PWA', summary.pwa)}
 `;
 
   return comment;
+}
+
+/**
+ * @param {LighthouseOutputs} lighthouseOutputs
+ */
+function makeComment(lighthouseOutputs) {
+  lighthouseOutputs.manifest
+    .map((manifestEntry) => {
+      const { url } = manifestEntry;
+      const reportUrl = lighthouseOutputs.links[url];
+      return makeManifestComment(manifestEntry, url, reportUrl);
+    })
+    .join('\n\n');
 }
 
 module.exports = ({ lighthouseOutputs }) => {
