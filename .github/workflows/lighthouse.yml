@@ -37,7 +37,7 @@ jobs:
             https://www.decipad.com/templates/interactive-pricing-proposal
             https://www.decipad.com/templates/petsapp-customer-roi-calculator
             https://www.decipad.com/templates/tiered-sales-commission-plan
-          budgetPath: ./lighthouse-budget.json # test performance budgets
+          budgetPath: ../../lighthouse-budget.json # test performance budgets
           temporaryPublicStorage: true # upload lighthouse report to the temporary storage
 
   notify:
