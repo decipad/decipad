@@ -6,7 +6,7 @@
         "configPath": "./libs/lighthouse/src/lighthouse-config.js"
       }
     },
-    "audit": {
+    "assert": {
       "settings": {
         "configPath": "./libs/lighthouse/src/lighthouse-config.js"
       },
