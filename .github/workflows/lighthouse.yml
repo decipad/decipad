@@ -1,11 +1,7 @@
 name: Lighthouse CI
 on:
-  workflow_run:
-    workflows:
-      - Deploy Prod'
-    branches: [main]
-    types:
-      - completed
+  pull_request:
+    types: [opened, reopened, synchronize]
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
