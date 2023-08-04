@@ -1,6 +1,6 @@
 name: Deploy PR
 
-on:
+disabledon:
   pull_request:
     types: [opened, reopened, synchronize]
     paths-ignore:
