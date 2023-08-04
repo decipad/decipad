@@ -15,7 +15,7 @@ const functions: Array<ChatCompletionFunctions> = [
   {
     name: 'insert_content',
     description:
-      "Insert text into the user's document. Takes a text string and a line number and inserts the text below the line number. It is best to use this to make small insertions to update the document.",
+      "Insert markdown-formatted text into the user's document. Takes a text string and a line number and inserts the text below the line number. It is best to use this to make small insertions to update the document.",
     parameters: {
       type: 'object',
       properties: {
@@ -34,7 +34,7 @@ const functions: Array<ChatCompletionFunctions> = [
   {
     name: 'replace_lines',
     description:
-      'Replace the lines in the inclusive range of `from` to `optional_to` with the text provided in the `text` argument. If no  value is specified for `optional_to` then only the line at `from` is replaced.',
+      'Replace the lines in the inclusive range of `from` to `optional_to` with the text provided in the `text` argument. If no  value is specified for `optional_to` then only the line at `from` is replaced. If the operation only removes content then use the delete_lines function call instead.',
     parameters: {
       type: 'object',
       properties: {
@@ -52,25 +52,6 @@ const functions: Array<ChatCompletionFunctions> = [
         },
       },
       required: ['from', 'text'],
-    },
-  },
-  {
-    name: 'delete_lines',
-    description:
-      'Delete the lines in the inclusive range of `from` to `optional_to`. If no  value is specified for `optional_to` then only the line at `from` is deleted.',
-    parameters: {
-      type: 'object',
-      properties: {
-        from: {
-          type: 'number',
-          description: 'Line number at start of range to be deleted.',
-        },
-        optional_to: {
-          type: 'number',
-          description: 'Line number at end of range to be deleted (optional).',
-        },
-      },
-      required: ['from'],
     },
   },
 ];
@@ -109,7 +90,7 @@ export const handler = handle(async (event) => {
     model: 'gpt-3.5-turbo-0613',
     messages: createMessages(requestBody.document, requestBody.prompt),
     functions,
-    temperature: 0.1,
+    temperature: 0,
   });
 
   const completionData = completion.data;

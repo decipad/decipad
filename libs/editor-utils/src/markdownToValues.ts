@@ -130,7 +130,11 @@ export const rootContentToValue = (
 };
 
 export const markdownToValues = (markdown: string): TopLevelValue[] => {
-  const root = unified().use(remarkParse).parse(markdown) as Root;
+  // ChatGPT will often return • as a bullet point instead of *, but remark can't parse this.
+  const normalisedMarkdownString = markdown.replace(/(^\s*)•\s/gm, '* ');
+  const root = unified()
+    .use(remarkParse)
+    .parse(normalisedMarkdownString) as Root;
 
   return root.children
     .map(rootContentToValue)

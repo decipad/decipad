@@ -7,9 +7,15 @@ import {
   CreateChatCompletionResponse,
 } from 'openai';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
-import { useEditorState } from '@udecode/plate';
-import { MyValue } from '@decipad/editor-types';
-import { valuesToMarkup } from '@decipad/editor-utils';
+import {
+  findNodeKey,
+  findNodePath,
+  insertNodes,
+  removeNodes,
+  useEditorState,
+} from '@udecode/plate';
+import { MyValue, TopLevelValue } from '@decipad/editor-types';
+import { markdownToValues, valuesToMarkup } from '@decipad/editor-utils';
 import { Badge, MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
@@ -165,29 +171,60 @@ export const BlockDragHandle = ({
   const state = useEditorState<MyValue>();
 
   const handleFunctionCall = (
+    call: ChatCompletionRequestMessageFunctionCall,
     doc: string,
-    call: ChatCompletionRequestMessageFunctionCall
+    linePaths: [number][]
   ) => {
     console.log(doc, call.name, JSON.parse(call.arguments as string));
     switch (call.name) {
-      case 'insert_content_after_line': {
+      case 'insert_content': {
         if (!call.arguments) throw new Error("Didn't receive arguments");
 
         const args: { text: string; line: number } = JSON.parse(call.arguments);
         if (typeof args.text !== 'string' || typeof args.line !== 'number')
           throw new Error('Arguments have wrong type');
 
-        return doc
-          .split('\n')
-          .splice(args.line + 1, 0, args.text)
-          .join('\n');
+        const values = markdownToValues(args.text);
+
+        insertNodes(state, values, {
+          at: linePaths[args.line - 1],
+        });
+        return;
       }
       case 'replace_lines': {
-      }
-      case 'delete_lines': {
-      }
-      case undefined: {
-        throw new Error('Function name not defined');
+        if (!call.arguments) throw new Error("Didn't receive arguments");
+
+        const args: { from: number; optional_to?: number; text: string } =
+          JSON.parse(call.arguments);
+        if (
+          typeof args.from !== 'number' ||
+          (args.optional_to !== undefined &&
+            typeof args.optional_to !== 'number') ||
+          typeof args.text !== 'string'
+        )
+          throw new Error('Arguments have wrong type');
+
+        const to =
+          args.optional_to === undefined ? args.from : args.optional_to + 1;
+        const nodes = linePaths.slice(args.from - 1, to);
+        const deduplicatedNodes = [...new Set(nodes)];
+        console.log('nodes', nodes);
+        console.log('deduped', deduplicatedNodes);
+        console.log('state', state);
+        deduplicatedNodes.reverse().forEach((path) => {
+          removeNodes(state, {
+            at: path,
+          });
+          console.log('path', path);
+        });
+
+        const values = markdownToValues(args.text);
+
+        insertNodes(state, values, {
+          at: linePaths[args.from - 2],
+        });
+
+        return;
       }
       default: {
         throw new Error('Unknown function call');
@@ -196,7 +233,7 @@ export const BlockDragHandle = ({
   };
 
   const onTurboAI = async () => {
-    const document = valuesToMarkup(state.children);
+    const [document, lineNodes] = valuesToMarkup(state.children);
     const prompt = window.prompt('What do you want?');
     try {
       const res = await fetch('/api/ai/complete-document', {
@@ -215,7 +252,11 @@ export const BlockDragHandle = ({
       }
 
       if (message.function_call) {
-        const result = handleFunctionCall(document, message.function_call);
+        const result = handleFunctionCall(
+          message.function_call,
+          document,
+          lineNodes
+        );
         console.log('result', result);
       }
     } catch (e) {

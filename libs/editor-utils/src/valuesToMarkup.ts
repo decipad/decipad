@@ -4,6 +4,7 @@ import {
   MyValue,
   TopLevelValue,
 } from '@decipad/editor-types';
+import { findNodePath } from '@udecode/plate';
 
 export const inlineChildToString = (
   child: InlineChildren | InlineDescendant
@@ -210,11 +211,13 @@ type ValuesToMarkupOptions = {
 export const valuesToMarkup = (
   values: MyValue,
   options: ValuesToMarkupOptions = { lineNumbers: true, toJavaScript: false }
-): string => {
+): [string, [number][]] => {
   let string: string = '';
+  const linePaths: [number][] = [];
   let prevValueIsDecilang = false;
 
-  for (let value of values) {
+  for (let i = 0; i < values.length; i += 1) {
+    const value = values[i];
     const valueStr = valueToMarkup(value);
     const currentValueIsDecilang = isDecilangValue(value);
 
@@ -228,9 +231,12 @@ export const valuesToMarkup = (
     }
 
     string = `${string}\n${valueStr}`;
+    const valueStrLineCount = valueStr.split('\n').length;
+    linePaths.push(...new Array(valueStrLineCount).fill([i]));
     prevValueIsDecilang = currentValueIsDecilang;
   }
-  return options.lineNumbers
-    ? prependLinesWithNumbers(string.trim())
-    : string.trim();
+  const markdown = options.lineNumbers
+    ? prependLinesWithNumbers(string)
+    : string;
+  return [markdown, linePaths];
 };

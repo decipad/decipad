@@ -1013,22 +1013,46 @@ describe('valuesToMarkup', () => {
       },
     ])
   ).toMatchInlineSnapshot(`
-    " 1 | # My notebook title
-     2 | 
-     3 | First paragraph
-     4 | 
-     5 | \`\`\`decilang
-     6 | Table1 = {
-     7 |   col1 = [1,2]
-     8 |   col2 = col1 + 1
-     9 | }
-    10 | x = 50
-    11 | y = 100
-    12 | \`\`\`
-    13 | Second paragraph
-    14 | 
-    15 | \`\`\`decilang
-    16 | 100
-    17 | \`\`\`"
+    Array [
+      " 1 | 
+     2 | # My notebook title
+     3 | 
+     4 | First paragraph
+     5 | 
+     6 | \`\`\`decilang
+     7 | Table1 = {
+     8 |   col1 = [1,2]
+     9 |   col2 = col1 + 1
+    10 | }
+    11 | x = 50
+    12 | y = 100
+    13 | \`\`\`
+    14 | Second paragraph
+    15 | 
+    16 | \`\`\`decilang
+    17 | 100
+    18 | \`\`\`
+    19 | 
+    20 | ",
+      Array [
+        "eJ5uuToCI4evgdvduGswK",
+        "eJ5uuToCI4evgdvduGswK",
+        "c-THGIKGio8hHiS0RdmpK",
+        "c-THGIKGio8hHiS0RdmpK",
+        "tcjdpFHpvk_5neb0EtBeQ",
+        "tcjdpFHpvk_5neb0EtBeQ",
+        "tcjdpFHpvk_5neb0EtBeQ",
+        "tcjdpFHpvk_5neb0EtBeQ",
+        "tcjdpFHpvk_5neb0EtBeQ",
+        "tcjdpFHpvk_5neb0EtBeQ",
+        "jwEY-AHWeIjl8UBYb0bLN",
+        "jwEY-AHWeIjl8UBYb0bLN",
+        "cxmK_stDjwB9s6H0shoib",
+        "cxmK_stDjwB9s6H0shoib",
+        "cxmK_stDjwB9s6H0shoib",
+        "qomDr6W4eXXPz09YVoM_n",
+        "qomDr6W4eXXPz09YVoM_n",
+      ],
+    ]
   `);
 });

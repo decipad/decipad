@@ -18,7 +18,6 @@ import {
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { ParagraphPlaceholder, Paragraph as UIParagraph } from '@decipad/ui';
 import {
-  insertText,
   isElementEmpty,
   isSelectionExpanded,
   findNodePath,
