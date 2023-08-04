@@ -7,9 +7,6 @@
       }
     },
     "assert": {
-      "settings": {
-        "configPath": "./libs/lighthouse/src/lighthouse-config.js"
-      },
       "preset": "lighthouse:recommended",
       "assertions": {
         "offscreen-images": "off",
