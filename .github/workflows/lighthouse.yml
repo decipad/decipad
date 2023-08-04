@@ -56,22 +56,11 @@ jobs:
             const comment = lighthouseCommentMaker({ lighthouseOutputs });
             core.setOutput("comment", comment);
 
-      - name: Add Lighthouse stats as comment
-        id: comment_to_pr
-        uses: marocchino/sticky-pull-request-comment@v2.0.0
-        with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          recreate: true
-          number: ${{ github.event.pull_request.number }}
-          header: lighthouse
-          message: ${{ steps.format_lighthouse_score.outputs.comment }}
-
       - name: Notify
         uses: nobrayner/discord-webhook@v1
-        if: ${{ failure() && github.ref == 'refs/heads/main' }}
         with:
           title: "${{ steps.lighthouse_audit.result == 'failure' && '🔴' || '💚'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
-          description: 'Lighthouse CI failed'
+          description: '${{steps.format_lighthouse_score.outputs.comment}}'
           github-token: ${{ secrets.github_token }}
           avatar-url: "https://singlecolorimage.com/get/${{ steps.lighthouse_audit.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
