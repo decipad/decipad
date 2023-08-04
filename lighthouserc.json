@@ -5,6 +5,11 @@
       "settings": {
         "configPath": "./libs/lighthouse/src/lighthouse-config.js"
       }
+    },
+    "audit": {
+      "settings": {
+        "configPath": "./libs/lighthouse/src/lighthouse-config.js"
+      }
     }
   }
 }
