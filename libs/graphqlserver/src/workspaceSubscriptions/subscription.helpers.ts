@@ -1,12 +1,13 @@
 import tables from '@decipad/tables';
 import { Stripe } from 'stripe';
-import { thirdParty } from '@decipad/config';
+import { thirdParty } from '@decipad/backend-config';
 import { resource } from '@decipad/backend-resources';
 import {
   GraphqlContext,
   ID,
   WorkspaceSubscriptionRecord,
 } from '@decipad/backendtypes';
+import { track } from '@decipad/backend-analytics';
 
 const stripeConfig = thirdParty().stripe;
 const stripe = new Stripe(stripeConfig.secretKey, {
@@ -93,6 +94,15 @@ export const cancelSubscriptionFromWorkspaceId = async (workspaceId: ID) => {
   if (!subscription) {
     throw new Error('Stripe Subscription does not exist');
   }
+
+  await track({
+    event: 'Stripe subscription deleted',
+    properties: {
+      id: subscription.id,
+      workspaceId: subscription.workspace_id,
+      billingEmail: subscription.email,
+    },
+  });
 
   await cancelStripeSubscription(subscription.id);
 };

@@ -6,15 +6,13 @@ import { KeyboardKey, Tooltip } from '../../atoms';
 import { cssVar, p12Medium } from '../../primitives';
 
 const highlightStyles = css({
-  color: cssVar('strongTextColor'),
-  borderBottom: `1px dashed ${cssVar('normalTextColor')}`,
+  color: cssVar('textHeavy'),
+  borderBottom: `1px dashed ${cssVar('textDefault')}`,
 });
 
 const activateStyles = css({
   textDecoration: 'underline',
 });
-
-const tooltipContentStyles = css({ ...p12Medium });
 
 interface PotentialFormulaHighlightProps {
   attributes?: LeafAttributes;
@@ -45,7 +43,7 @@ export const PotentialFormulaHighlight = forwardRef<
           trigger={<span>{children}</span>}
           open={tooltipOpen}
         >
-          <span css={tooltipContentStyles}>
+          <span css={p12Medium}>
             <button css={activateStyles}>Click to activate</button> (or use{' '}
             <KeyboardKey variant>TAB</KeyboardKey>)
           </span>
