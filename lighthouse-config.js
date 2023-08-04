@@ -9,5 +9,20 @@ module.exports = {
       },
     ],
     skipAudits: ['valid-source-maps', 'unsized-images'],
+    budgets: [
+      {
+        path: '/*',
+        resourceSizes: [
+          {
+            resourceType: 'document',
+            budget: 18,
+          },
+          {
+            resourceType: 'total',
+            budget: 200,
+          },
+        ],
+      },
+    ],
   },
 };

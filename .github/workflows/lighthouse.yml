@@ -16,7 +16,6 @@ jobs:
           urls: |
             https://app.decipad.com/n/Spotify-Price-Increase%3AWRnGDJFV2WMCtxboy6B57
             https://app.decipad.com/wrongurl
-          budgetPath: ../../lighthouse-budget.json # test performance budgets
           temporaryPublicStorage: true # upload lighthouse report to the temporary storage
 
       - name: Format lighthouse score
