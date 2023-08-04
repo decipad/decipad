@@ -56,11 +56,13 @@ test.describe('Simple does publish work test', () => {
   test('it can share', async () => {
     await page.getByRole('button', { name: 'Share' }).click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
+    // eslint-disable-next-line playwright/no-networkidle
+    await page.waitForLoadState('networkidle');
     await page.getByTestId('copy-published-link').click();
     const clipboardText = (
       (await page.evaluate('navigator.clipboard.readText()')) as string
     ).toString();
-    expect(clipboardText).toContain('My-notebook');
+    expect(clipboardText).toContain('Welcome-to-Decipad');
     sharedPageLocation = clipboardText;
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);

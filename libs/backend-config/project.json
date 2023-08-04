@@ -1,34 +1,27 @@
 {
-  "name": "retry",
+  "name": "backend-config",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/retry/src",
+  "sourceRoot": "libs/backend-config/src",
   "projectType": "library",
   "targets": {
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/retry/**/*.ts"],
+        "lintFilePatterns": ["libs/backend-config/src/**/*.ts"],
         "maxWarnings": 0
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/retry"],
-      "options": {
-        "jestConfig": "libs/retry/jest.config.js"
       }
     },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "yarn tsc -b libs/retry"
+        "command": "yarn tsc -b libs/backend-config"
       }
     },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {
         "command": "../../node_modules/.bin/madge --circular src",
-        "cwd": "libs/retry"
+        "cwd": "libs/backend-config"
       }
     }
   },

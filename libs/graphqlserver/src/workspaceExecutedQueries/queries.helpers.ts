@@ -69,11 +69,11 @@ export const incrementQueryCount = async (
   const { queryCount, query_reset_date } = executedQuery;
 
   if (queryCount >= maxCreditsPerPlan) {
-    track({
+    await track({
       event: 'Query execution limit exceeded',
       properties: {
         workspaceId,
-        isPremium: workspace.isPremium,
+        isPremium: !!workspace.isPremium,
       },
     });
     throw new GraphQLError(
@@ -87,15 +87,15 @@ export const incrementQueryCount = async (
   } else {
     const currentDate = timestamp();
     // eslint-disable-next-line camelcase
-    const isCurrentDateNextMonth = query_reset_date
+    const shouldResetDate = query_reset_date
       ? isSameMonth(currentDate, addMonths(query_reset_date, 1))
-      : false;
+      : true;
 
     let newQueryResetDate;
     let newQueryCount;
 
     // eslint-disable-next-line camelcase
-    if (isCurrentDateNextMonth) {
+    if (shouldResetDate) {
       newQueryCount = 1;
       newQueryResetDate = currentDate;
     } else {

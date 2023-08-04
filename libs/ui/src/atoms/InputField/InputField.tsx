@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { nanoid } from 'nanoid';
-import { cssVar, p13Medium, p14Regular, setCssVar } from '../../primitives';
+import { cssVar, p13Medium, p14Regular } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 
 const containerStyles = css({
@@ -23,35 +23,29 @@ const containerStyles = css({
   },
 });
 
-const inputStyles = css({
+const inputStyles = css(p14Regular, {
   padding: '12px',
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   gridArea: 'input',
 
-  ...p14Regular,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  '&::placeholder': {
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  },
+  '&::placeholder': {},
 });
 
-const inputStylesSmall = css(inputStyles, {
+const inputStylesSmall = css(inputStyles, p13Medium, {
   height: '32px',
   padding: '10px 12px',
-  backgroundColor: cssVar('backgroundColor'),
-
-  ...p13Medium,
+  backgroundColor: cssVar('backgroundMain'),
 });
 
 const labelStyles = css([{ gridArea: 'label' }, inputLabel]);
 const errorStyles = css([
   inputLabel,
-  { gridArea: 'error', color: cssVar('errorColor') },
+  { gridArea: 'error', color: cssVar('stateDangerBackground') },
 ]);
 
 const disabledStyles = css({
-  backgroundColor: cssVar('tintedBackgroundColor'),
+  backgroundColor: cssVar('backgroundSubdued'),
   cursor: 'not-allowed',
 });
 
@@ -126,11 +120,16 @@ export const InputField = ({
       autoFocus={autoFocus}
       disabled={disabled}
       css={[
+        {
+          '::placeholder': {
+            color: cssVar('textDefault'),
+          },
+        },
         size === 'small' ? inputStylesSmall : inputStyles,
         size === 'full' && fullWidth,
         type !== 'search'
           ? {
-              border: `1px solid ${cssVar('borderColor')}`,
+              border: `1px solid ${cssVar('borderSubdued')}`,
               borderRadius: '6px',
             }
           : { width: '100%', padding: 0 },
