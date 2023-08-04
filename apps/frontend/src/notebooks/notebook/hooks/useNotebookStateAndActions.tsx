@@ -26,7 +26,6 @@ import {
   PermissionType,
 } from '@decipad/graphql-client';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
-import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import { useDuplicateNotebook } from './useDuplicateNotebook';
 import EditorIcon from '../EditorIcon';
 
@@ -99,9 +98,14 @@ export const useNotebookStateAndActions = ({
     },
   });
   const notebook = getNotebookResult.data?.getPadById;
+  const [icon, iconColor] = notebook?.icon?.split('-') ?? ['Deci', 'Catskill'];
+
+  useEffect(() => {
+    console.log('Changing notebook');
+    console.log(notebook);
+  }, [notebook]);
+
   const [error, setError] = useState<Error | undefined>();
-  const [icon, setIcon] = useState<Icon | undefined>();
-  const [iconColor, setIconColor] = useState<IconColor>(() => 'Catskill');
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
   const isReadOnly = useMemo(
@@ -192,25 +196,9 @@ export const useNotebookStateAndActions = ({
     }
   }, [error, getNotebookResult]);
 
-  useEffect(() => {
-    if (notebook) {
-      const { icon: remoteIcon, iconColor: remoteIconColor } =
-        parseIconColorFromIdentifier(notebook.icon);
-      if (remoteIcon && icon !== remoteIcon) {
-        setIcon(remoteIcon);
-      }
-      if (remoteIconColor && remoteIconColor !== iconColor) {
-        setIconColor(remoteIconColor);
-      }
-    }
-  }, [icon, iconColor, notebook]);
-
   // -------- user callbacks -------------
   const updateIcon = useCallback(
     (newIcon: Icon) => {
-      if (newIcon !== icon) {
-        setIcon(newIcon);
-      }
       if (iconColor) {
         const iconString = `${newIcon}-${iconColor}`;
         if (iconString !== notebook?.icon) {
@@ -226,7 +214,6 @@ export const useNotebookStateAndActions = ({
     },
     [
       event,
-      icon,
       iconColor,
       notebook?.icon,
       notebookId,
@@ -237,9 +224,6 @@ export const useNotebookStateAndActions = ({
 
   const updateIconColor = useCallback(
     (newIconColor: IconColor) => {
-      if (newIconColor !== iconColor) {
-        setIconColor(newIconColor);
-      }
       if (icon) {
         const iconString = `${icon}-${newIconColor}`;
         if (iconString !== notebook?.icon) {
@@ -253,15 +237,7 @@ export const useNotebookStateAndActions = ({
         }
       }
     },
-    [
-      event,
-      icon,
-      iconColor,
-      notebook?.icon,
-      notebookId,
-      remoteUpdateNotebookIcon,
-      toast,
-    ]
+    [event, icon, notebook?.icon, notebookId, remoteUpdateNotebookIcon, toast]
   );
 
   // -------- publishing -------------

@@ -20,7 +20,6 @@ import { isServerSideRendering } from '@decipad/support';
 import {
   EditorPlaceholder,
   LoadingLogo,
-  NotebookIconPlaceholder,
   NotebookPage,
   TopbarPlaceholder,
   GlobalThemeStyles,
