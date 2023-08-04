@@ -9,6 +9,23 @@
     "audit": {
       "settings": {
         "configPath": "./libs/lighthouse/src/lighthouse-config.js"
+      },
+      "preset": "lighthouse:recommended",
+      "assertions": {
+        "offscreen-images": "off",
+        "uses-webp-images": "off",
+        "first-contentful-paint": [
+          "error",
+          {
+            "maxNumericValue": 2000
+          }
+        ],
+        "interactive": [
+          "error",
+          {
+            "maxNumericValue": 5000
+          }
+        ]
       }
     }
   }
