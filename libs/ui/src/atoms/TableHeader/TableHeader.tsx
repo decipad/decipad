@@ -2,6 +2,7 @@
 import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import {
+  useCurrentWorkspaceStore,
   useEditorTableContext,
   useThemeFromStore,
 } from '@decipad/react-contexts';
@@ -166,6 +167,9 @@ export const TableHeader = ({
 }: TableHeaderProps): ReturnType<FC> => {
   const tempWidth = useRef<number | undefined>(undefined);
   const [open, onChangeOpen] = useState(false);
+  const {
+    workspaceInfo: { queryCount, quotaLimit },
+  } = useCurrentWorkspaceStore();
 
   const toggleOpen = useCallback(() => {
     onChangeOpen(!open);
@@ -216,6 +220,13 @@ export const TableHeader = ({
     document.body.addEventListener('mousemove', onMouseMove);
     document.body.addEventListener('mouseup', onMouseUp, { once: true });
   };
+
+  console.log('queryCount: ', queryCount);
+  console.log('quotaLimit: ', quotaLimit);
+  console.log(
+    '!!quotaLimit && !!queryCount && queryCount >= quotaLimit: ',
+    !!quotaLimit && !!queryCount && queryCount >= quotaLimit
+  );
   const columOptionItems = [
     {
       label: 'Populate column',
@@ -223,6 +234,7 @@ export const TableHeader = ({
       icon: <Sparkles />,
       badgeText: 'New',
       isNew: true,
+      disabled: !!quotaLimit && !!queryCount && queryCount >= quotaLimit,
     },
     {
       label: 'Add column left',
