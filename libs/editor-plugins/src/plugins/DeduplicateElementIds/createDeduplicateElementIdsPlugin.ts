@@ -32,11 +32,15 @@ export const createDeduplicateElementIdsPlugin = createTPluginFactory({
       }
     };
 
-    const removeNeedsDeduping = (id: string, element: Element) => {
+    const removeNeedsDeduping = (id: string, element?: Element) => {
       const elements = getDefined(needsDeduping.get(id));
-      const elementPos = elements.indexOf(element);
-      elements.splice(elementPos, 1);
-      if (elements.length === 0) {
+      if (element) {
+        const elementPos = elements.indexOf(element);
+        elements.splice(elementPos, 1);
+        if (elements.length === 0) {
+          needsDeduping.delete(id);
+        }
+      } else {
         needsDeduping.delete(id);
       }
     };
@@ -58,6 +62,7 @@ export const createDeduplicateElementIdsPlugin = createTPluginFactory({
         seenIds.delete(op.newProperties.id as string);
       } else if (op.type === 'remove_node' && 'id' in op.node && op.node.id) {
         seenIds.delete(op.node.id as string);
+        removeNeedsDeduping(op.node.id as string);
       } else if (
         op.type === 'split_node' &&
         'id' in op.properties &&
