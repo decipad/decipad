@@ -378,7 +378,7 @@ export const useNotebookStateAndActions = ({
     isReadOnly,
     isPublic,
     isPublishing,
-    icon: icon ?? 'Deci',
+    icon: cacheIcon,
     iconColor: cacheIconColor,
     hasLocalChanges,
     isSavedRemotely,
