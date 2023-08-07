@@ -1,9 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { Cache } from '@urql/exchange-graphcache';
 import {
-  EditorNotebookFragmentDoc,
-  GetNotebookByIdDocument,
-  GetNotebookByIdQuery,
   GetWorkspacesDocument,
   GetWorkspacesQuery,
   GraphCacheConfig,
@@ -11,11 +8,9 @@ import {
   Section,
   UserDocument,
   UserQuery,
-  WithTypename,
   Workspace,
 } from './generated';
 import * as schema from './schema.generated.json';
-import { EditorNotebookFragment } from './generated';
 
 const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
   cache.updateQuery<GetWorkspacesQuery>(
