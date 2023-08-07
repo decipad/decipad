@@ -36,7 +36,7 @@ export const createDeduplicateElementIdsPlugin = createTPluginFactory({
       const elements = getDefined(needsDeduping.get(id));
       if (element) {
         const elementPos = elements.indexOf(element);
-        if (elementPos <= 0) {
+        if (elementPos >= 0) {
           elements.splice(elementPos, 1);
         }
         if (elements.length === 0) {
