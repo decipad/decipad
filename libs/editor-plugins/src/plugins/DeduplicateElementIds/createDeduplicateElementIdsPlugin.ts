@@ -1,7 +1,7 @@
 import { AnyElement, createTPluginFactory } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
-import { captureException } from '@sentry/core';
+import { captureException } from '@sentry/browser';
 import { findNode, isElement, nanoid, setNodes } from '@udecode/plate';
 import { Element } from 'slate';
 
