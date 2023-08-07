@@ -65,7 +65,7 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
   onUndo = () => {},
   message = '',
 }: ErrorBlockProps) => (
-  <div css={errorBlock} contentEditable={false}>
+  <div css={errorBlock} contentEditable={false} data-testid="error-block">
     <div css={textRow}>
       <span>
         <Warning variant="warning" />
