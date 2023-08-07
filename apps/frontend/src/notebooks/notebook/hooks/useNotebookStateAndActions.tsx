@@ -89,11 +89,11 @@ const SNAPSHOT_NAME = 'Published 1';
  */
 function getIconAndColor(
   iconString: string | undefined | null
-): [Icon, AvailableSwatchColor] | [undefined, undefined] {
+): [Icon, AvailableSwatchColor] {
   const [icon, iconColor] = (iconString?.split('-') as [
     Icon,
     AvailableSwatchColor
-  ]) || [undefined, undefined];
+  ]) || ['Deci', 'Catskill'];
 
   return [icon, iconColor];
 }

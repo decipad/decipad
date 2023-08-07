@@ -14,7 +14,7 @@ const defaultClientOpts = (): ClientOptions => ({
     headers: {},
   },
   requestPolicy: 'cache-first',
-  exchanges: [cache, devtoolsExchange, fetchExchange],
+  exchanges: [devtoolsExchange, cache, fetchExchange],
 });
 
 export const clientOptions = (options: Partial<ClientOptions>): ClientOptions =>

@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { Cache } from '@urql/exchange-graphcache';
 import {
+  EditorNotebookFragmentDoc,
   GetNotebookByIdDocument,
   GetNotebookByIdQuery,
   GetWorkspacesDocument,
@@ -14,6 +15,7 @@ import {
   Workspace,
 } from './generated';
 import * as schema from './schema.generated.json';
+import { EditorNotebookFragment } from './generated';
 
 const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
   cache.updateQuery<GetWorkspacesQuery>(
@@ -69,24 +71,6 @@ export const graphCacheConfig: GraphCacheConfig = {
       },
     },
   },
-  optimistic: {
-    updatePad(args, cache) {
-      const padToReturn = cache.readQuery<GetNotebookByIdQuery>({
-        query: GetNotebookByIdDocument,
-        variables: {
-          id: args.id,
-        },
-      });
-
-      const x: WithTypename<Pad> = {
-        __typename: 'Pad',
-        ...padToReturn?.getPadById,
-        ...args.pad,
-      };
-
-      return x;
-    },
-  },
   updates: {
     Mutation: {
       createWorkspace: (result, _args, cache) => {
@@ -114,7 +98,7 @@ export const graphCacheConfig: GraphCacheConfig = {
         addNotebookToItsWorkspace(cache, result.importPad as Pad);
       },
       updatePad: (_result, args, cache) => {
-        // cache.invalidate({ __typename: 'Pad', id: args.id });
+        cache.invalidate({ __typename: 'Pad', id: args.id });
       },
       setPadPublic: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });
