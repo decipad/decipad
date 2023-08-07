@@ -115,7 +115,7 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     return map;
   }, new Map());
 
-  const visit = (n: Node): void | boolean => {
+  const visit = (n: Node, isRoot = false): void | boolean => {
     if (n.permanentMark) {
       return;
     }
@@ -189,12 +189,6 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
         }
       }
     }
-    // console.log(
-    //   'depedencies for ',
-    //   node.entities,
-    //   prettyPrintProgramBlock(node.value),
-    //   deps
-    // );
     return deps;
   };
   for (const node of nodes) {
@@ -217,45 +211,45 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     }
   }
 
-  const nodeIsTable = (node: Node): [string, Node[]] | undefined => {
-    for (const entity of node.entities) {
-      const table = tables[entity];
-      if (table) {
-        return [entity, table];
-      }
-    }
-    return undefined;
-  };
+  // const nodeIsTable = (node: Node): [string, Node[]] | undefined => {
+  //   for (const entity of node.entities) {
+  //     const table = tables[entity];
+  //     if (table) {
+  //       return [entity, table];
+  //     }
+  //   }
+  //   return undefined;
+  // };
 
   // if some node A has a table as a dep, and A is not a property of that table, add all the table's columns as a dep
-  for (const node of nodes) {
-    if (!node.edges) continue;
-    for (const edge of node.edges) {
-      const pointsToTable = nodeIsTable(edge);
-      if (!pointsToTable) {
-        continue;
-      }
-      const [table, columns] = pointsToTable;
-      const tableOrColumnEntities: Set<string> = new Set([
-        table,
-        ...columns.flatMap((n) => Array.from(n.entities)),
-      ]);
-      if (
-        node.entities.size > 0 &&
-        Array.from(node.entities).every(
-          (nodeEnt) => !tableOrColumnEntities.has(nodeEnt)
-        )
-      ) {
-        for (const col of columns) {
-          node.edges.add(col);
-        }
-      }
-    }
-  }
+  // for (const node of nodes) {
+  //   if (!node.edges) continue;
+  //   for (const edge of node.edges) {
+  //     const pointsToTable = nodeIsTable(edge);
+  //     if (!pointsToTable) {
+  //       continue;
+  //     }
+  //     const [table, columns] = pointsToTable;
+  //     const tableOrColumnEntities: Set<string> = new Set([
+  //       table,
+  //       ...columns.flatMap((n) => Array.from(n.entities)),
+  //     ]);
+  //     if (
+  //       node.entities.size > 0 &&
+  //       Array.from(node.entities).every(
+  //         (nodeEnt) => !tableOrColumnEntities.has(nodeEnt)
+  //       )
+  //     ) {
+  //       for (const col of columns) {
+  //         node.edges.add(col);
+  //       }
+  //     }
+  //   }
+  // }
 
   // Useful for debugging
   for (const node of nodes) {
-    visit(node);
+    visit(node, true);
   }
 
   return [...sorted, ...errored];
