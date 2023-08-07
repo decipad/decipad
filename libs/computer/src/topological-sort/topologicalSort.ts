@@ -72,9 +72,9 @@ const drawEdges = (
   // Filter out builtin functions etc.
   let edges = deps
     .flatMap((dep) => {
-      const depNode = allNodes.get(dep);
-      if (depNode) {
-        return depNode;
+      const node = allNodes.get(dep);
+      if (node) {
+        return node;
       }
 
       // If a table is derived from a function like "filter" or "lookup" then its column
@@ -166,7 +166,6 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   const tableToFirstColMap = new Map<string, Node>();
   const getDeps: GetDepsFunction = (node) => {
     const deps = dependencies(node.value.block, depNamespaces);
-
     const statement = node.value.block.args[0];
 
     // a table column depends implicitly on the first column (which defines the table size)
@@ -207,6 +206,42 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
         tables[table] = [node];
       } else {
         tables[table].push(node);
+      }
+    }
+  }
+
+  const nodeIsTable = (node: Node): [string, Node[]] | undefined => {
+    for (const entity of node.entities) {
+      const table = tables[entity];
+      if (table) {
+        return [entity, table];
+      }
+    }
+    return undefined;
+  };
+
+  // if some node A has a table as a dep, and A is not a property of that table, add all the table's columns as a dep
+  for (const node of nodes) {
+    if (!node.edges) continue;
+    for (const edge of node.edges) {
+      const pointsToTable = nodeIsTable(edge);
+      if (!pointsToTable) {
+        continue;
+      }
+      const [table, columns] = pointsToTable;
+      const tableOrColumnEntities: Set<string> = new Set([
+        table,
+        ...columns.flatMap((n) => Array.from(n.entities)),
+      ]);
+      if (
+        node.entities.size > 0 &&
+        Array.from(node.entities).every(
+          (nodeEnt) => !tableOrColumnEntities.has(nodeEnt)
+        )
+      ) {
+        for (const col of columns) {
+          node.edges.add(col);
+        }
       }
     }
   }
