@@ -28,6 +28,7 @@ import {
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import { useDuplicateNotebook } from './useDuplicateNotebook';
 import EditorIcon from '../EditorIcon';
+import { AvailableSwatchColor } from '@decipad/ui';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -83,6 +84,20 @@ interface UseNotebookStateAndActionsResult {
 
 const SNAPSHOT_NAME = 'Published 1';
 
+/**
+ * Small helper to split the icon (Icon-Color) into 2 variables.
+ */
+function getIconAndColor(
+  iconString: string | undefined | null
+): [Icon, AvailableSwatchColor] | [undefined, undefined] {
+  const [icon, iconColor] = (iconString?.split('-') as [
+    Icon,
+    AvailableSwatchColor
+  ]) || [undefined, undefined];
+
+  return [icon, iconColor];
+}
+
 export const useNotebookStateAndActions = ({
   notebookId,
   editor,
@@ -98,12 +113,7 @@ export const useNotebookStateAndActions = ({
     },
   });
   const notebook = getNotebookResult.data?.getPadById;
-  const [icon, iconColor] = notebook?.icon?.split('-') ?? ['Deci', 'Catskill'];
-
-  useEffect(() => {
-    console.log('Changing notebook');
-    console.log(notebook);
-  }, [notebook]);
+  const [icon, iconColor] = getIconAndColor(notebook?.icon);
 
   const [error, setError] = useState<Error | undefined>();
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
@@ -358,8 +368,8 @@ export const useNotebookStateAndActions = ({
     isReadOnly,
     isPublic,
     isPublishing,
-    icon,
-    iconColor,
+    icon: icon ?? 'Deci',
+    iconColor: iconColor ?? 'Catskill',
     hasLocalChanges,
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,
