@@ -72,9 +72,9 @@ const drawEdges = (
   // Filter out builtin functions etc.
   let edges = deps
     .flatMap((dep) => {
-      const node = allNodes.get(dep);
-      if (node) {
-        return node;
+      const depNode = allNodes.get(dep);
+      if (depNode) {
+        return depNode;
       }
 
       // If a table is derived from a function like "filter" or "lookup" then its column
@@ -166,6 +166,7 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   const tableToFirstColMap = new Map<string, Node>();
   const getDeps: GetDepsFunction = (node) => {
     const deps = dependencies(node.value.block, depNamespaces);
+
     const statement = node.value.block.args[0];
 
     // a table column depends implicitly on the first column (which defines the table size)
@@ -188,6 +189,12 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
         }
       }
     }
+    // console.log(
+    //   'depedencies for ',
+    //   node.entities,
+    //   prettyPrintProgramBlock(node.value),
+    //   deps
+    // );
     return deps;
   };
   for (const node of nodes) {
