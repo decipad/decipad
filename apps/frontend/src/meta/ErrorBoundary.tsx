@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react';
+import { captureException } from '@sentry/react';
 import {
   ErrorInfo,
   FC,
@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
 import { ErrorPage } from './ErrorPage';
+import { initSentry } from './sentry';
 
 interface ErrorBoundaryProps {
   readonly children: ReactNode;
@@ -55,7 +56,8 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
       );
 
       try {
-        Sentry.captureException(sentryError, {
+        initSentry();
+        captureException(sentryError, {
           level: errorCount > 1 ? 'fatal' : 'error',
           extra: {
             info,

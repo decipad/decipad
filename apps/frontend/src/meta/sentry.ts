@@ -30,7 +30,6 @@ export const initSentry = () => {
     return;
   }
   try {
-    sentryInitialised = true;
     Sentry.addTracingExtensions();
     Sentry.init({
       beforeSend: (event: Sentry.Event) => {
@@ -69,6 +68,7 @@ export const initSentry = () => {
       ],
       tracesSampleRate: 0.1,
     });
+    sentryInitialised = true;
   } catch (err) {
     console.error('Error initialising Sentry');
     console.error(err);
