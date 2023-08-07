@@ -113,7 +113,13 @@ export const useNotebookStateAndActions = ({
     },
   });
   const notebook = getNotebookResult.data?.getPadById;
+
+  // Icon.
+  // We need to have local state, because otherwise even updating cache,
+  // feels super slow.
   const [icon, iconColor] = getIconAndColor(notebook?.icon);
+  const [cacheIcon, setCacheIcon] = useState(icon);
+  const [cacheIconColor, setCacheIconColor] = useState(iconColor);
 
   const [error, setError] = useState<Error | undefined>();
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
@@ -209,17 +215,19 @@ export const useNotebookStateAndActions = ({
   // -------- user callbacks -------------
   const updateIcon = useCallback(
     (newIcon: Icon) => {
-      if (iconColor) {
-        const iconString = `${newIcon}-${iconColor}`;
-        if (iconString !== notebook?.icon) {
-          remoteUpdateNotebookIcon({
-            id: notebookId,
-            icon: iconString,
-          }).catch((err) => {
-            toast(`Error updating icon: ${(err as Error).message}`, 'error');
-          });
-          event({ type: 'action', action: 'notebook icon changed' });
-        }
+      if (!iconColor) return;
+
+      setCacheIcon(newIcon);
+
+      const iconString = `${newIcon}-${iconColor}`;
+      if (iconString !== notebook?.icon) {
+        remoteUpdateNotebookIcon({
+          id: notebookId,
+          icon: iconString,
+        }).catch((err) => {
+          toast(`Error updating icon: ${(err as Error).message}`, 'error');
+        });
+        event({ type: 'action', action: 'notebook icon changed' });
       }
     },
     [
@@ -234,17 +242,19 @@ export const useNotebookStateAndActions = ({
 
   const updateIconColor = useCallback(
     (newIconColor: IconColor) => {
-      if (icon) {
-        const iconString = `${icon}-${newIconColor}`;
-        if (iconString !== notebook?.icon) {
-          remoteUpdateNotebookIcon({
-            id: notebookId,
-            icon: iconString,
-          }).catch((err) => {
-            toast(`Error updating icon: ${(err as Error).message}`, 'error');
-          });
-          event({ type: 'action', action: 'notebook icon color changed' });
-        }
+      if (!icon) return;
+
+      setCacheIconColor(newIconColor);
+
+      const iconString = `${icon}-${newIconColor}`;
+      if (iconString !== notebook?.icon) {
+        remoteUpdateNotebookIcon({
+          id: notebookId,
+          icon: iconString,
+        }).catch((err) => {
+          toast(`Error updating icon: ${(err as Error).message}`, 'error');
+        });
+        event({ type: 'action', action: 'notebook icon color changed' });
       }
     },
     [event, icon, notebook?.icon, notebookId, remoteUpdateNotebookIcon, toast]
@@ -369,7 +379,7 @@ export const useNotebookStateAndActions = ({
     isPublic,
     isPublishing,
     icon: icon ?? 'Deci',
-    iconColor: iconColor ?? 'Catskill',
+    iconColor: cacheIconColor,
     hasLocalChanges,
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,

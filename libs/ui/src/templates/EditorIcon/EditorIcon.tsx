@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules';
 import { cssVar, p14Regular, shortAnimationDuration } from '../../primitives';
@@ -73,6 +73,7 @@ export const EditorIcon = ({
   if (readOnly) {
     return <div css={blockStyles}>{iconElement}</div>;
   }
+
   return (
     <div css={blockStyles}>
       <IconPopover {...props} color={color} trigger={iconElement} />
