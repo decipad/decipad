@@ -1,7 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Button } from '../../atoms';
-import { cssVar, smallScreenQuery } from '../../primitives';
+import {
+  cssVar,
+  p13Medium,
+  p14Medium,
+  smallScreenQuery,
+} from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { Warning } from '../../icons';
 
@@ -91,16 +96,16 @@ const errorBlock = css({
   },
 });
 
-const textRow = css({
+const textRow = css(p13Medium, {
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'start',
   gap: '6px',
-  span: {
+  span: css(p14Medium, {
     color: cssVar('textTitle'),
     display: 'flex',
     gap: '4px',
-  },
+  }),
 
   svg: {
     width: '16px',

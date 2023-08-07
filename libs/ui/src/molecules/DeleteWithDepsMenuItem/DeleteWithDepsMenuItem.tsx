@@ -16,9 +16,6 @@ import {
   transparency,
   wiggle,
   componentCssVars,
-  offBlack,
-  componentCssVarHex,
-  grey400,
   offWhite,
 } from '../../primitives';
 
