@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules';
 import { cssVar, p14Regular, shortAnimationDuration } from '../../primitives';
