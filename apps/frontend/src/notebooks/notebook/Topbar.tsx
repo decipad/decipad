@@ -4,18 +4,19 @@ import { noop } from '@decipad/utils';
 import { PermissionType } from 'libs/ui/src/types';
 import { useSession } from 'next-auth/react';
 import { ComponentProps, FC } from 'react';
-import { BehaviorSubject } from 'rxjs';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
-  'userWorkspaces' | 'toggleSidebar'
+  | 'userWorkspaces'
+  | 'toggleSidebar'
+  | 'editor'
+  | 'hasUnpublishedChanges'
+  | 'hasLocalChanges'
+  | 'isPublishing'
+  | 'onDuplicateNotebook'
 > & {
   readonly notebook: Notebook;
-  readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
-  readonly hasUnpublishedChanges: boolean;
-  readonly isPublishing?: boolean;
-  readonly duplicateNotebook?: () => void;
   readonly removeLocalChanges?: () => void;
   readonly inviteEditorByEmail?: (
     email: string,
@@ -36,8 +37,9 @@ const Topbar: FC<TopbarProps> = ({
   notebook,
   hasLocalChanges,
   hasUnpublishedChanges,
+  editor,
   isPublishing,
-  duplicateNotebook,
+  onDuplicateNotebook,
   removeLocalChanges,
   publishNotebook = noop,
   unpublishNotebook = noop,
@@ -59,6 +61,7 @@ const Topbar: FC<TopbarProps> = ({
     <NotebookTopbar
       sidebarOpen={sidebarOpen}
       notebook={notebook}
+      editor={editor}
       userWorkspaces={userWorkspaces}
       workspace={notebook.workspace}
       // TODO: ENG-1953 backend should provide this data
@@ -83,7 +86,7 @@ const Topbar: FC<TopbarProps> = ({
       onRevertChanges={removeLocalChanges}
       hasLocalChanges={hasLocalChanges}
       hasUnpublishedChanges={hasUnpublishedChanges}
-      onDuplicateNotebook={duplicateNotebook}
+      onDuplicateNotebook={onDuplicateNotebook}
       onPublish={publishNotebook}
       onUnpublish={unpublishNotebook}
       onInvite={inviteEditorByEmail}

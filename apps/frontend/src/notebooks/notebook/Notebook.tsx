@@ -201,9 +201,10 @@ const Notebook: FC = () => {
                     userWorkspaces={userWorkspaces.data?.workspaces}
                     notebook={notebook}
                     hasLocalChanges={hasLocalChanges}
+                    editor={editor}
                     hasUnpublishedChanges={hasUnpublishedChanges}
                     isPublishing={isPublishing}
-                    duplicateNotebook={duplicate}
+                    onDuplicateNotebook={duplicate}
                     removeLocalChanges={removeLocalChanges}
                     publishNotebook={publishNotebook}
                     unpublishNotebook={unpublishNotebook}

@@ -17,13 +17,16 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
-import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../icons';
 import {
-  BetaBadge,
-  NotebookAvatar,
-  NotebookAvatars,
-  NotebookPath,
-} from '../../molecules';
+  Cards,
+  Caret,
+  CurvedArrow,
+  Deci,
+  LeftArrowShort,
+  Show,
+  SidebarOpen,
+} from '../../icons';
+import { NotebookAvatar, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import {
   cssVar,
@@ -36,6 +39,8 @@ import {
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
+import { MyEditor } from '@decipad/editor-types';
+import * as Styled from './styles';
 
 const topBarWrapperStyles = css({
   display: 'flex',
@@ -43,20 +48,6 @@ const topBarWrapperStyles = css({
   rowGap: '8px',
 
   padding: '16px 0',
-});
-
-const leftSideStyles = css({
-  flex: 1,
-
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-
-  display: 'flex',
-  alignItems: 'center',
-  gap: '6px',
-
-  maxWidth: '450px',
 });
 
 const rightSideStyles = css({
@@ -125,6 +116,7 @@ export type NotebookTopbarProps = Pick<
     hasLocalChanges?: BehaviorSubject<boolean>;
     toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     sidebarOpen: boolean;
+    editor: MyEditor | undefined;
   };
 
 export const NotebookTopbar = ({
@@ -139,6 +131,7 @@ export const NotebookTopbar = ({
   workspaceAccess,
   toggleSidebar,
   sidebarOpen,
+  editor,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -219,42 +212,54 @@ export const NotebookTopbar = ({
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
+  const canUndo = !!editor?.undoManager?.canUndo();
+  const canRedo = !!editor?.undoManager?.canRedo();
+
   return (
     <div css={topBarWrapperStyles}>
       {/* Left side */}
-      <div css={leftSideStyles}>
+      <Styled.LeftContainer>
         {workspaceAccess || isSharedNotebook ? (
-          <div css={{ width: '32px', display: 'grid' }}>
+          <Styled.IconWrap>
             <IconButton onClick={onBack}>
               <LeftArrowShort />
             </IconButton>
-          </div>
+          </Styled.IconWrap>
         ) : (
-          <span
-            css={{
-              display: 'grid',
-              height: '32px',
-              width: '32px',
-            }}
-          >
+          <Styled.IconWrap>
             <Link href="https://decipad.com">
               <Deci />
             </Link>
-          </span>
+          </Styled.IconWrap>
         )}
-        <NotebookPath
-          notebookName={isWriter ? notebook.name : 'Decipad — smart document'}
-          workspaceName={workspaceName}
-          href={!isWriter ? 'https://decipad.com' : undefined}
-        />
-        <BetaBadge />
-      </div>
+        <Styled.TitleContainer>
+          <div>
+            <NotebookPath
+              notebookName={
+                isWriter ? notebook.name : 'Decipad — smart document'
+              }
+              workspaceName={workspaceName}
+              href={!isWriter ? 'https://decipad.com' : undefined}
+            />
+            <Caret variant="down" />
+          </div>
+          <div>Draft</div>
+        </Styled.TitleContainer>
+        <Styled.ActionButtons>
+          <button type="button" onClick={editor?.undoManager?.undo}>
+            <CurvedArrow direction="left" active={canUndo} />
+          </button>
+          <button type="button" onClick={editor?.undoManager?.redo}>
+            <CurvedArrow direction="right" active={canRedo} />
+          </button>
+        </Styled.ActionButtons>
+      </Styled.LeftContainer>
 
       {/* Right side */}
       <div css={rightSideStyles}>
         {isWriter && (
           <div
-            style={{
+            css={{
               display: 'flex',
               gap: '5px',
             }}

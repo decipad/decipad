@@ -13,7 +13,7 @@ const wrapperStyles = css({
 });
 
 const workspaceNameStyles = css(p14Medium, {
-  color: cssVar('textSubdued'),
+  color: cssVar('textDefault'),
   cursor: 'default',
 });
 

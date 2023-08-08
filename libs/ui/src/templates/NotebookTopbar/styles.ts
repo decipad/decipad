@@ -1,0 +1,62 @@
+import styled from '@emotion/styled';
+import { componentCssVars, cssVar } from '../../primitives';
+
+export const IconWrap = styled.div({
+  width: '32px',
+  height: '32px',
+
+  display: 'grid',
+});
+
+export const TitleContainer = styled.div({
+  display: 'flex',
+  // To make the items overlap slightly.
+  gap: '-6px',
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  borderRadius: '6px',
+  color: cssVar('textDefault'),
+  height: '100%',
+
+  'div:nth-child(1)': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '0px 4px 0px 4px',
+    svg: {
+      width: '16px',
+      height: '16px',
+    },
+  },
+  'div:nth-child(2)': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '0px 8px',
+    gap: '4px',
+    borderRadius: '6px',
+    outline: `2px solid ${cssVar('backgroundAccent')}`,
+  },
+});
+
+export const LeftContainer = styled.div({
+  height: '32px',
+  display: 'flex',
+  gap: '8px',
+});
+
+export const ActionButtons = styled.div({
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  borderRadius: '6px',
+  display: 'flex',
+  button: {
+    padding: '8px',
+    borderRadius: '6px',
+    ':hover': {
+      backgroundColor: componentCssVars('ButtonTertiaryAltHoverBackground'),
+    },
+  },
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
+});
