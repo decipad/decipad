@@ -1,5 +1,7 @@
 import stringify from 'json-stringify-safe';
 import { DocSyncEditor } from './types';
+import { Document } from '@decipad/editor-types';
+import { getNodeString } from '@udecode/plate';
 
 const forceDownload = (fileName: string, file: Blob) => {
   // Create blob link to download
@@ -18,6 +20,9 @@ const forceDownload = (fileName: string, file: Blob) => {
   link.parentNode?.removeChild(link);
 };
 
+const getNotebookTitle = (document: Document): string =>
+  getNodeString(document?.children[0]) || 'notebook';
+
 export const download = (editor: DocSyncEditor) => {
   const doc = stringify(
     {
@@ -26,5 +31,8 @@ export const download = (editor: DocSyncEditor) => {
     null,
     '\t'
   );
-  forceDownload(`${editor.id}.json`, new Blob([doc]));
+  forceDownload(
+    `${getNotebookTitle(editor)}-${editor.id}.json`,
+    new Blob([doc])
+  );
 };
