@@ -21,7 +21,6 @@ import {
 import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { IconPopover } from '../IconPopover/IconPopover';
-import styled from '@emotion/styled';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
