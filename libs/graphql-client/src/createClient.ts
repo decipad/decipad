@@ -14,6 +14,7 @@ const defaultClientOpts = (): ClientOptions => ({
     headers: {},
   },
   requestPolicy: 'cache-first',
+  suspense: true,
   exchanges: [devtoolsExchange, cache, fetchExchange],
 });
 
