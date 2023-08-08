@@ -83,7 +83,7 @@ type AvatarProps = {
   readonly gravatarBackdrop?:
     | ComponentProps<typeof Gravatar>['default']
     | 'robohash';
-  readonly imageHash?: string;
+  readonly imageHash?: string | null;
 };
 
 const DEFAULT_WORD = 'Abacus';
@@ -157,7 +157,7 @@ export const Avatar = ({
       </div>
       <div css={{ position: 'absolute' }}>
         <Gravatar
-          md5={imageHash}
+          md5={imageHash || undefined}
           style={{ borderRadius: roundedSquare ? '8px' : '50%', zIndex: 2 }}
           default={gravatarBackdrop as any} // bug in type definitions, robohash is allowed see https://en.gravatar.com/site/implement/images/#default-image
         />

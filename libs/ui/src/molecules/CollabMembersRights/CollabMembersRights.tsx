@@ -73,7 +73,7 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
               <div css={avatarStyles}>
                 <Avatar
                   name={user.name}
-                  email={user.email || ''}
+                  imageHash={user.image}
                   useSecondLetter={false}
                 />
               </div>
