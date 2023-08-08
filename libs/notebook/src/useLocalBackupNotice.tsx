@@ -1,9 +1,40 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { useToast } from '@decipad/toast';
-import { FC, useEffect } from 'react';
+import { Button, Tooltip } from '@decipad/ui';
+import { css } from '@emotion/react';
+import { FC, useCallback, useEffect } from 'react';
 
-const HasNotSavedRemotelyInAWhileWarning: FC = () => {
-  return <span>We can't save to our servers</span>;
+const warningContainerStyles = css({
+  whiteSpace: 'nowrap',
+});
+
+interface HasNotSavedRemotelyInAWhileWarningProps {
+  onDownloadNotebook: () => void;
+}
+
+const HasNotSavedRemotelyInAWhileWarning: FC<
+  HasNotSavedRemotelyInAWhileWarningProps
+> = ({ onDownloadNotebook }) => {
+  return (
+    <div>
+      <span css={warningContainerStyles}>
+        We can't save to our servers.&nbsp;
+        <Tooltip
+          trigger={
+            <span css={css({ textDecoration: 'underline' })}>
+              What does this mean?
+            </span>
+          }
+        >
+          <p>
+            This is likely a connection issue, and should fix itself. To be
+            safe, you can download a local backup
+          </p>
+          <Button onClick={onDownloadNotebook}>Download notebook</Button>
+        </Tooltip>
+      </span>
+    </div>
+  );
 };
 
 export const useLocalBackupNotice = (
@@ -11,19 +42,25 @@ export const useLocalBackupNotice = (
   hasNotSavedRemotelyInAWhile: boolean
 ) => {
   const toast = useToast();
-  useEffect(() => {
-    console.log(
-      'useLocalBackupNotice',
-      !!editor && hasNotSavedRemotelyInAWhile
-    );
-    if (!!editor && hasNotSavedRemotelyInAWhile) {
-      toast(<HasNotSavedRemotelyInAWhileWarning />, 'soft-warning', {
-        id: `${editor.id}-useLocalBackupNotice`,
-        autoDismiss: false,
-        onDismiss: (id) => {
-          console.log('DISMISS', id);
-        },
-      });
+
+  const onDownloadNotebook = useCallback(() => {
+    if (editor) {
+      editor.download();
     }
-  }, [editor, hasNotSavedRemotelyInAWhile, toast]);
+  }, [editor]);
+
+  useEffect(() => {
+    if (!!editor && hasNotSavedRemotelyInAWhile) {
+      toast(
+        <HasNotSavedRemotelyInAWhileWarning
+          onDownloadNotebook={onDownloadNotebook}
+        />,
+        'soft-warning',
+        {
+          id: `${editor.id}-useLocalBackupNotice`,
+          autoDismiss: false,
+        }
+      );
+    }
+  }, [editor, hasNotSavedRemotelyInAWhile, toast, onDownloadNotebook]);
 };

@@ -13,13 +13,12 @@ import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 
 const LOAD_TIMEOUT_MS = 5000;
-const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 1000; // 5 minutes
+const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 
 const initialState = (): Omit<
   NotebookState,
   'initEditor' | 'destroy' | 'setInitialFocusDone' | 'computer'
 > => {
-  console.log('new initial state');
   let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
     new Promise<DocSyncEditor>((r) => {
@@ -125,7 +124,6 @@ export const createNotebookStore = (onDestroy: () => void) =>
       // Populates the `hasNotSavedRemotelyInAWhile` flag if enough time has passed
       // since the last time the notebook was saved remotely.
       const notSavedTimeoutReached = () => {
-        console.log('NOT SAVED IN A WHILE');
         set({ hasNotSavedRemotelyInAWhile: true });
         scheduleNotSavedTimeout();
       };
@@ -140,10 +138,10 @@ export const createNotebookStore = (onDestroy: () => void) =>
       scheduleNotSavedTimeout();
       docSyncEditor.onSaved((source) => {
         if (source === 'remote') {
-          // if (get().hasNotSavedRemotelyInAWhile) {
-          //   set({ hasNotSavedRemotelyInAWhile: false });
-          // }
-          // scheduleNotSavedTimeout();
+          if (get().hasNotSavedRemotelyInAWhile) {
+            set({ hasNotSavedRemotelyInAWhile: false });
+          }
+          scheduleNotSavedTimeout();
         }
       });
 

@@ -97,7 +97,6 @@ const baseStyles = css(p14Regular, {
   // HACK: So the toast is above the help button and undo component.
   marginRight: '8px',
   marginBottom: '64px',
-  maxWidth: '350px',
   gap: '6px',
 });
 
