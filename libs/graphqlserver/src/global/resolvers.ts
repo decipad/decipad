@@ -59,11 +59,7 @@ export default {
     async image(user: UserRecord): Promise<string | undefined> {
       const { email } = user;
 
-      if (email) {
-        return md5(email, { encoding: 'binary' });
-      }
-
-      return;
+      return email ? md5(email, { encoding: 'binary' }) : undefined;
     },
     async name(
       user: UserRecord,
@@ -84,11 +80,10 @@ export default {
       context: GraphqlContext
     ): Promise<string | undefined> {
       const { email } = user;
-      if (email && PERMITTED_TYPES.includes(context.padPermissionType || '')) {
-        return email;
-      }
 
-      return;
+      return email && PERMITTED_TYPES.includes(context.padPermissionType || '')
+        ? email
+        : undefined;
     },
     async emailValidatedAt(user: UserRecord): Promise<Date | undefined> {
       const data = await tables();
