@@ -1,9 +1,8 @@
 import { Result } from '..';
 import { IdentifiedError, IdentifiedResult } from '../types';
 
-const errorMessage = (message?: string): string => {
+const errorMessage = (message?: IdentifiedError['errorKind']): string => {
   switch (message) {
-    case 'No solutions':
     case 'parse-error':
       return 'Syntax error';
     case 'dependency-cycle':
