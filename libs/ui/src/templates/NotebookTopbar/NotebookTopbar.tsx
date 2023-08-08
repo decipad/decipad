@@ -246,10 +246,10 @@ export const NotebookTopbar = ({
           <div>Draft</div>
         </Styled.TitleContainer>
         <Styled.ActionButtons>
-          <button type="button" onClick={editor?.undoManager?.undo}>
+          <button type="button" onClick={() => editor?.undoManager?.undo()}>
             <CurvedArrow direction="left" active={canUndo} />
           </button>
-          <button type="button" onClick={editor?.undoManager?.redo}>
+          <button type="button" onClick={() => editor?.undoManager?.redo()}>
             <CurvedArrow direction="right" active={canRedo} />
           </button>
         </Styled.ActionButtons>
