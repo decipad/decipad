@@ -40,7 +40,7 @@ const tableCaptionInnerStyles = css({
 });
 
 const tableVarStyles = css(codeBlock.structuredVariableStyles, {
-  padding: '4px 8px',
+  padding: '3px 8px',
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -84,7 +84,6 @@ const placeholderStyles = css(codeBlock.structuredVariableStyles, {
     opacity: placeholderOpacity,
   },
   lineHeight: '24px',
-  paddingTop: '2px',
 });
 
 const wrapperStyle = css({ display: 'flex', textAlign: 'center' });
