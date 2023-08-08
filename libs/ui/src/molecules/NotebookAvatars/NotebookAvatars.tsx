@@ -102,6 +102,7 @@ export const NotebookAvatars = ({
       )}
       {firstThree?.map((avatar, index) => {
         const email = avatar.user.email || avatar.user.name;
+        const image = avatar.user.image;
         const cursorColor = backgroundColorFor[email] || null;
         return isWriter ? (
           <Tooltip
@@ -113,9 +114,9 @@ export const NotebookAvatars = ({
                 <Avatar
                   name={avatar.user.name}
                   cursorColor={cursorColor}
-                  email={email}
                   onClick={avatar.onClick}
                   useSecondLetter={false}
+                  imageHash={image}
                 />
               </div>
             }
@@ -129,8 +130,8 @@ export const NotebookAvatars = ({
           <div key={index} css={avatarStyles}>
             <Avatar
               name={avatar.user.name}
-              email={email}
               useSecondLetter={false}
+              imageHash={image}
             />
           </div>
         );

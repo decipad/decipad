@@ -7,7 +7,7 @@ export interface NotebookAvatar {
     id: string;
     name: string;
     email?: string | null;
-    image?: string | null;
+    image?: string;
     username?: string | null;
     onboarded?: boolean | null;
     emailValidatedAt?: Date | null;

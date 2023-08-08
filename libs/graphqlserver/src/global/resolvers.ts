@@ -5,6 +5,9 @@ import {
   UserRecord,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
+import md5 from 'md5';
+
+const PERMITTED_TYPES = ['WRITE', 'ADMIN'];
 
 export default {
   Query: {
@@ -51,6 +54,41 @@ export default {
       const [userKey] = userKeys;
       const username = userKey.id.split(':')[1];
       return username;
+    },
+    // This represents the email hash to be used by gravatar component
+    async image(user: UserRecord): Promise<string | undefined> {
+      const { email } = user;
+
+      if (email) {
+        return md5(email, { encoding: 'binary' });
+      }
+
+      return;
+    },
+    async name(
+      user: UserRecord,
+      _: unknown,
+      context: GraphqlContext
+    ): Promise<string | undefined> {
+      const { name } = user;
+
+      if (PERMITTED_TYPES.includes(context.padPermissionType || '')) {
+        return name;
+      }
+
+      return 'Anonymous';
+    },
+    async email(
+      user: UserRecord,
+      _: unknown,
+      context: GraphqlContext
+    ): Promise<string | undefined> {
+      const { email } = user;
+      if (email && PERMITTED_TYPES.includes(context.padPermissionType || '')) {
+        return email;
+      }
+
+      return;
     },
     async emailValidatedAt(user: UserRecord): Promise<Date | undefined> {
       const data = await tables();
