@@ -207,7 +207,6 @@ export const CodeLineV2: PlateComponent = ({
             syntaxError={syntaxError}
             onDragStartInlineResult={handleDragStartInlineResult}
             onDragStartCell={handleDragStartCell}
-            onClickedResult={isReadOnly ? undefined : onClickedResult}
             variableNameChild={varNameElem}
             codeChild={childrenArray[1]}
             unitPicker={unitPicker}
