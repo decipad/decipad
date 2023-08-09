@@ -32,18 +32,20 @@ test.describe('Auto complete menu', () => {
     await expect(sqlConnections).toBeVisible();
   });
 
-  test('Clicking code secrets shows the code secrets UI', async () => {
+  test('Clicking code secrets shows the code secrets UI, and allows user to add.', async () => {
     const apiSecrets = page.locator('text="API Secrets"');
     await apiSecrets.click();
 
-    // The textbox the user should type in.
-    await page.getByTestId('input-secret-name').waitFor();
-    await page.getByTestId('input-secret-value').waitFor();
-
     const secretName = page.locator('[data-testid="input-secret-name"]');
     const secretValue = page.locator('[data-testid="input-secret-value"]');
+    const addSecret = page.locator('[data-testid="add-secret-button"]');
 
     await secretName.type('MySecret');
     await secretValue.type('123');
+    await addSecret.click();
+
+    const newSecret = page.locator('test="MySecret"');
+
+    await expect(newSecret).toBeVisible();
   });
 });
