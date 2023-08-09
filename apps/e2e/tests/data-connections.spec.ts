@@ -57,4 +57,39 @@ test.describe('Auto complete menu', () => {
 
     await expect(secretName).toHaveCount(0);
   });
+
+  test('Can view SQL Connections', async () => {
+    const sqlConnectionButton = page.locator('text="SQL Connections"');
+    await sqlConnectionButton.click();
+
+    const addConnButton = page.locator('text="Add a New Connection"');
+
+    await expect(addConnButton).toBeVisible();
+  });
+
+  test('Can add SQL Connection', async () => {
+    const addConnButton = page.locator('text="Add a New Connection"');
+    await addConnButton.click();
+
+    // Clicking on the label for an input should focus input.
+    // It's a good test to make sure we're following best practices.
+    const sqlConnName = page.locator('text="Connection Name"');
+    await sqlConnName.click();
+    await sqlConnName.type('MyConnection');
+
+    const sqlConnUrl = page.locator(
+      'text="SQL URL (Containing credentials, port and database host)"'
+    );
+    await sqlConnUrl.click();
+    await sqlConnUrl.type('MyUrl');
+
+    const submitConn = page.getByTestId('add-conn-button');
+    await expect(submitConn).toBeVisible();
+
+    await submitConn.click();
+
+    const successToast = page.locator('text="Successfully added connection"');
+
+    await expect(successToast).toBeVisible();
+  });
 });
