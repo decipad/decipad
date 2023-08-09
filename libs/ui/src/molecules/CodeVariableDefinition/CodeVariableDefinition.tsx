@@ -230,7 +230,11 @@ export const CodeVariableDefinition = ({
       >
         {Icon && <Icon />}
       </span>
-      <span>{children}</span>
+      <span css={alignTextStyles}>{children}</span>
     </span>
   );
 };
+
+const alignTextStyles = css({
+  paddingTop: '2px',
+});

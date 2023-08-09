@@ -78,6 +78,7 @@ const buttonRowStyles = css({
 const placeholderStyles = css(codeBlock.structuredVariableStyles, {
   cursor: 'text',
   display: 'flex',
+  paddingTop: '2px',
   '&::before': {
     ...display,
     ...p14Regular,
