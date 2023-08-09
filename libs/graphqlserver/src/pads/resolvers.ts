@@ -157,10 +157,10 @@ const resolvers = {
         context
       );
       if (permissionType == null && parent.isPublic) {
-        context.permissionType = 'READ';
+        context.readingModePermission = true;
         return 'READ';
       }
-      context.permissionType = permissionType;
+      context.readingModePermission = false;
       return permissionType;
     },
 

@@ -7,8 +7,6 @@ import {
 import tables from '@decipad/tables';
 import md5 from 'md5';
 
-const PERMITTED_TYPES = ['WRITE', 'ADMIN'];
-
 export default {
   Query: {
     me(_: unknown, __: unknown, context: GraphqlContext): User | undefined {
@@ -68,7 +66,7 @@ export default {
     ): Promise<string | undefined> {
       const { name } = user;
 
-      if (PERMITTED_TYPES.includes(context.permissionType || '')) {
+      if (!context.readingModePermission) {
         return name;
       }
 
@@ -81,9 +79,7 @@ export default {
     ): Promise<string | undefined> {
       const { email } = user;
 
-      return email && PERMITTED_TYPES.includes(context.permissionType || '')
-        ? email
-        : undefined;
+      return email && !context.readingModePermission ? email : undefined;
     },
     async emailValidatedAt(user: UserRecord): Promise<Date | undefined> {
       const data = await tables();

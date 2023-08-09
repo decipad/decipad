@@ -698,7 +698,7 @@ export type GraphqlContext = {
   connectionId?: ID;
   snapshotName?: string;
   event: APIGatewayProxyEventV2;
-  permissionType?: PermissionType;
+  readingModePermission?: boolean;
 };
 
 export type GraphqlObjectType = TableRecord | ExternalDataSource; // add others here
