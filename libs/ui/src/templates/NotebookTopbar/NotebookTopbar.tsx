@@ -26,12 +26,12 @@ import {
 } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import {
+  componentCssVars,
   cssVar,
   p13Bold,
   p13Medium,
   smallScreenQuery,
   tinyPhone,
-  componentCssVars,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
@@ -207,7 +207,7 @@ export const NotebookTopbar = ({
 
   const invitedUsers: NotebookAvatar[] = uniqBy(
     [...(usersWithAccess || [])],
-    (access) => access.user.id
+    (access) => access.user?.id
   );
 
   const manageTeamURL = workspace

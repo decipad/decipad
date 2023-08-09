@@ -53,12 +53,16 @@ export const CollabMemberOrTeam: FC<CollabMemberOrTeamProps> = (props) => {
       disabled = false,
     } = props;
     const { user, permission, isTeamMember } = info;
-    const { name, id, email } = user;
+    const { name, id, email } = user || {};
 
     return (
       <div css={collaboratorStyles} key={id}>
         <div css={avatarStyles}>
-          <Avatar name={name} email={email || ''} useSecondLetter={false} />
+          <Avatar
+            name={name || ''}
+            email={email || ''}
+            useSecondLetter={false}
+          />
         </div>
         {email === name ? (
           <div css={userDetailsStyles}>
@@ -82,8 +86,10 @@ export const CollabMemberOrTeam: FC<CollabMemberOrTeamProps> = (props) => {
         <CollabAccessDropdown
           disable={isTeamMember || disabled}
           currentPermission={permission}
-          onRemove={() => onRemoveCollaborator(user.id)}
-          onChange={(newPerm) => onChangePermission(user.id, newPerm)}
+          onRemove={() => (user?.id ? onRemoveCollaborator(user.id) : noop)}
+          onChange={(newPerm) =>
+            user?.id ? onChangePermission(user.id, newPerm) : noop
+          }
         />
       </div>
     );
