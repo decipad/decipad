@@ -7,6 +7,10 @@ import {
 import tables from '@decipad/tables';
 import md5 from 'md5';
 
+const maskName = (name: string): string => {
+  return name.slice(0, 2);
+};
+
 export default {
   Query: {
     me(_: unknown, __: unknown, context: GraphqlContext): User | undefined {
@@ -70,7 +74,7 @@ export default {
         return name;
       }
 
-      return 'Anonymous';
+      return maskName(name);
     },
     async email(
       user: UserRecord,
