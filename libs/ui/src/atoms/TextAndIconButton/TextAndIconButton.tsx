@@ -144,6 +144,7 @@ const wrapperStyles = {
 const styles = (size: 'fit' | 'normal', variantHover: boolean) =>
   css([
     {
+      height: '100%',
       borderRadius: '6px',
       border: `1px solid ${cssVar('borderDefault')}`,
       backgroundColor: cssVar('backgroundSubdued'),
