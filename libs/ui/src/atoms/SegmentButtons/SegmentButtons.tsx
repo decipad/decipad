@@ -136,7 +136,7 @@ const FigureButton = styled.figure<{
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
-  padding: props.padding === 'default' ? '6px' : '4px',
+  padding: props.padding === 'default' ? '5px' : '4px',
 
   transition: 'background 0.1s ease-in-out',
 
