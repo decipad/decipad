@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { CreateSectionMutation } from '@decipad/graphql-client';
 import { useActiveElement, useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
@@ -52,14 +51,16 @@ const workspaceNavContainerStyles = css({
   gap: '2px',
 });
 
-const itemTextStyles = css({ padding: '8px 0' });
+const itemTextStyles = css({
+  padding: '8px 0',
+});
 const hrStyles = css({
   padding: '12px 0',
   textOverflow: 'ellipsis',
   transform: 'translateX(-15px)',
   width: 'calc(100% + 30px)',
   hr: {
-    boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
+    boxShadow: `0 0 0 0.5px ${cssVar('borderSubdued')}`,
   },
 });
 export interface Section {
@@ -88,7 +89,6 @@ interface WorkspaceNavigationProps {
     isPremium?: boolean | null;
   };
   readonly showFeedback?: () => void;
-  readonly enableAccountFooter?: boolean;
   readonly enableSettingsAndMembers?: boolean;
 }
 
@@ -114,7 +114,6 @@ export const WorkspaceNavigation = ({
   onDeleteSection,
   onCreateSection,
   onUpdateSection,
-  enableAccountFooter = false,
   enableSettingsAndMembers = false,
   showFeedback,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
@@ -148,12 +147,10 @@ export const WorkspaceNavigation = ({
   const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
 
-  const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
   const { customerPortalLink, paymentLink } = useStripeLinks(activeWorkspace);
 
   return (
     <nav css={workspaceNavContainerStyles}>
-      {/* TODO: cleanup NO_WORKSPACE_SWITCHER flag */}
       {enableSettingsAndMembers && (
         <>
           <NavigationList key={'workspace-nav-SM'}>
@@ -197,7 +194,7 @@ export const WorkspaceNavigation = ({
             </NavigationItem>
           </NavigationList>
 
-          {isFlagEnabled('SECRETS_IN_JS') && (
+          {
             <NavigationList key={'workspace-nav-DC'}>
               <NavigationItem
                 key={'folder-0'}
@@ -208,7 +205,7 @@ export const WorkspaceNavigation = ({
                 <span css={itemTextStyles}>Data Connections</span>
               </NavigationItem>
             </NavigationList>
-          )}
+          }
 
           <NavDivider />
         </>
@@ -221,7 +218,10 @@ export const WorkspaceNavigation = ({
           isActive={isHomePage}
           icon={<Home />}
         >
-          <span css={itemTextStyles} data-testid="my-notebooks-button">
+          <span
+            css={[itemTextStyles, isHomePage && { color: cssVar('textTitle') }]}
+            data-testid="my-notebooks-button"
+          >
             My Notebooks
           </span>
         </NavigationItem>
@@ -332,10 +332,10 @@ export const WorkspaceNavigation = ({
                     wrapperStyles={css({
                       'div[aria-label="lefty"]': { paddingLeft: 16 },
                       'button div': {
-                        color: cssVar('weakerTextColor'),
+                        color: cssVar('textDisabled'),
                       },
                       'button div span svg path': {
-                        stroke: cssVar('weakerTextColor'),
+                        stroke: cssVar('textDisabled'),
                       },
                     })}
                     iconStyles={css({ width: 12, height: 12 })}
@@ -347,7 +347,6 @@ export const WorkspaceNavigation = ({
                     </span>
                   </NavigationItem>
                 </NavigationList>
-
                 {openMenu && (
                   <CreateOrEditSectionModal
                     onClose={() => setOpenMenu(!openMenu)}
@@ -391,7 +390,14 @@ export const WorkspaceNavigation = ({
           href={activeWorkspaceRoute.archived({}).$}
           isActive={isArchivePage}
         >
-          <span css={itemTextStyles}>Archived</span>
+          <span
+            css={[
+              itemTextStyles,
+              isArchivePage && { color: cssVar('textTitle') },
+            ]}
+          >
+            Archived
+          </span>
         </NavigationItem>
       </NavigationList>
 
@@ -399,23 +405,28 @@ export const WorkspaceNavigation = ({
 
       <NavDivider />
 
-      {isSharedSectionEnabled && (
-        <NavigationList key={'workspace-nav-S'}>
-          <NavigationItem
-            key={'folder-0'}
-            href={activeWorkspaceRoute.shared({}).$}
-            isActive={isSharedPage}
-            icon={<Users />}
+      <NavigationList key={'workspace-nav-S'}>
+        <NavigationItem
+          key={'folder-0'}
+          href={activeWorkspaceRoute.shared({}).$}
+          isActive={isSharedPage}
+          icon={<Users />}
+        >
+          <span
+            css={[
+              itemTextStyles,
+              isSharedPage && { color: cssVar('textTitle') },
+            ]}
           >
-            <span css={itemTextStyles}>Shared with me</span>
-          </NavigationItem>
-        </NavigationList>
-      )}
+            Shared with me
+          </span>
+        </NavigationItem>
+      </NavigationList>
 
       <div key="div-empty-grid-spaces" role="presentation" />
       <NavigationList key={'navigation-footer-0'}>
         <NavigationItem
-          href={docs({}).page({ name: 'gallery' }).$}
+          href={'http://www.decipad.com/templates'}
           key={'navfoot-docs-0'}
           icon={<Sparkles />}
         >
@@ -451,14 +462,8 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
-
-      {/* TODO: cleanup NO_WORKSPACE_SWITCHER flag */}
-      {enableAccountFooter && (
-        <>
-          <NavDivider />
-          <WorkspaceAccount />
-        </>
-      )}
+      <NavDivider />
+      <WorkspaceAccount />
 
       {openRenameMenu && (
         <div key="div-section-modal" role="presentation">

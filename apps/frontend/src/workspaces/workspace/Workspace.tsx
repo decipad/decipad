@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useCreateNotebookMutation,
   useCreateSectionMutation,
@@ -19,12 +18,16 @@ import {
   useUserQuery,
 } from '@decipad/graphql-client';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
-import { docs, notebooks, useRouteParams, workspaces } from '@decipad/routing';
+import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
+  CreateWorkspaceModal,
   Dashboard,
   DashboardSidebar,
   DashboardSidebarPlaceholder,
+  EditMembersModal,
+  EditUserModal,
+  EditWorkspaceModal,
   LoadingLogo,
   NotebookList,
   NotebookListItem,
@@ -32,9 +35,7 @@ import {
   PaymentSubscriptionStatusModal,
   TColorKeys,
   TColorStatus,
-  TopbarPlaceholder,
 } from '@decipad/ui';
-import { timeout } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
 import sortBy from 'lodash.sortby';
 import { signOut, useSession } from 'next-auth/react';
@@ -45,7 +46,6 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useState,
 } from 'react';
 import {
   Outlet,
@@ -57,45 +57,14 @@ import {
 } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
-import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
+import { filterPads, makeIcons } from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
+import EditDataConnectionsModal from './EditDataConnectionsModal';
 
-const loadTopbar = () =>
-  import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
-const Topbar = lazy(loadTopbar);
 const loadWorkspaceHero = () =>
   import(/* webpackChunkName: "workspace-hero" */ './WorkspaceHero');
 const WorkspaceHero = lazy(loadWorkspaceHero);
-const loadCreateWorkspaceModal = () =>
-  import(
-    /* webpackChunkName: "create-workspace-modal" */ './CreateWorkspaceModal'
-  );
-const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
-const loadEditMembersModal = () =>
-  import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
-const EditMembersModal = lazy(loadEditMembersModal);
-const loadEditDataConnectionsModal = () =>
-  import(
-    /* webpackChunkName: "edit-secrets-modal" */ './EditDataConnectionsModal'
-  );
-const EditDataConnectionsModal = lazy(loadEditDataConnectionsModal);
-const loadEditWorkspaceModal = () =>
-  import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
-const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
-const loadEditUserModal = () =>
-  import(/* webpackChunkName: "edit-user-modal" */ './EditUserModal');
-const EditUserModal = lazy(loadEditUserModal);
 
-const preloadModals = () => {
-  timeout(3000)
-    .then(loadCreateWorkspaceModal)
-    .then(loadEditMembersModal)
-    .then(loadEditWorkspaceModal)
-    .then(loadEditUserModal);
-};
-
-// prefetch
-loadTopbar().then(preloadModals);
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
 };
@@ -199,13 +168,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     signOut({ redirect: false }).then(() => {
       window.location.pathname = '/';
     });
-  }, []);
-  const [ctaDismissed, setCtaDismissed] = useState(
-    () => global.localStorage.getItem(workspaceCtaDismissKey) === '1'
-  );
-  const onCTADismiss = useCallback(() => {
-    global.localStorage.setItem(workspaceCtaDismissKey, '1');
-    setCtaDismissed(true);
   }, []);
 
   const { data: workspaceData, fetching: isFetching } = result;
@@ -311,8 +273,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [currentWorkspace?.workspaceSubscription?.paymentStatus]
   );
 
-  const showBigAssTopbar = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES');
-
   if (fetching) {
     return <LoadingLogo />;
   }
@@ -325,7 +285,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     const args = {
       workspaceId,
       sectionId,
-      name: 'My notebook',
+      name: 'Welcome to Decipad!',
     };
 
     const createdNotebookData = await createNotebook(args);
@@ -374,16 +334,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
               toast('Failed to remove section.', 'error');
             });
         }}
-        onPointerEnter={() =>
-          loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
-        }
       />
-    </Frame>
-  );
-
-  const topBarWrapper = showBigAssTopbar ? null : (
-    <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
-      <Topbar onCreateNotebook={handleCreateNotebook} />
     </Frame>
   );
 
@@ -393,7 +344,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       title={null}
       suspenseFallback={<NotebookListPlaceholder />}
     >
-      {showBigAssTopbar && (
+      {
         <WorkspaceHero
           name={currentWorkspace.name}
           isPremium={!!currentWorkspace.isPremium}
@@ -401,7 +352,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           onCreateNotebook={handleCreateNotebook}
           membersHref={currentWorkspaceRoute.members({}).$}
         />
-      )}
+      }
       <NotebookList
         Heading="h1"
         notebooks={showNotebooks}
@@ -484,8 +435,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             toast('Failed to move notebook to all notebooks.', 'error');
           })
         }
-        onCTADismiss={onCTADismiss}
-        showCTA={!ctaDismissed && !showBigAssTopbar}
+        showCTA={false}
       />
     </Frame>
   );
@@ -499,7 +449,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             <LazyRoute title={currentWorkspace.name}>
               <Dashboard
                 sidebar={sidebarWrapper}
-                topbar={topBarWrapper}
+                topbar={null}
                 notebookList={notebookListWrapper}
               />
               <Outlet />
@@ -606,7 +556,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         <LazyRoute>
           <PaymentSubscriptionStatusModal
             paymentSubscriptionStatus={paymentStatus || ''}
-            templatesHref={docs({}).page({ name: 'gallery' }).$}
+            templatesHref={'https://www.decipad.com/templates'}
           />
         </LazyRoute>
       )}

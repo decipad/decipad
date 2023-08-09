@@ -1,18 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import {
-  grey200,
-  normalOpacity,
-  OpaqueColor,
-  setCssVar,
-  transparency,
-  cssVar,
-} from '../../primitives';
-import { baseSwatches } from '../../utils';
+import { cssVar, grey200 } from '../../primitives';
 
 const buttonStyles = css({
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   width: '24px',
   height: '24px',
   borderRadius: '4px',
@@ -35,24 +26,30 @@ const iconSize = css({
 type IconButtonProps = {
   readonly onClick?: () => void;
   readonly children: ReactNode;
-  readonly color?: OpaqueColor;
+  readonly isDefaultBackground: boolean;
+  readonly color?: string;
 };
 
 export const NotebookIconButton: FC<IconButtonProps> = ({
   children,
   onClick,
-  color = baseSwatches.Catskill,
+  isDefaultBackground,
+  color,
 }) => {
   return (
     <div
       css={[
         buttonStyles,
-        css({
-          backgroundColor: transparency(color, normalOpacity).rgba,
+        {
+          backgroundColor: isDefaultBackground
+            ? cssVar('backgroundSubdued')
+            : color ?? cssVar('themeBackgroundSubdued'),
           ':hover, :focus': {
-            backgroundColor: color.rgb,
+            backgroundColor: isDefaultBackground
+              ? cssVar('backgroundHeavy')
+              : color ?? cssVar('themeBackgroundHeavy'),
           },
-        }),
+        },
       ]}
       onClick={onClick}
     >

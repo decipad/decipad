@@ -11,7 +11,7 @@ import { distance } from 'fastest-levenshtein';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-test('sync many', (ctx) => {
+test('ssr many', (ctx) => {
   let pad: Pad;
   let userAuth: AuthReturnValue;
 
@@ -94,6 +94,8 @@ test('sync many', (ctx) => {
       console.error(
         `The distance from the snapshot in __fixtures__/ssr-lambda.spec.snap.html is too big: ${distanceRatio}. Please update the fixture or change this thresold.`
       );
+      // eslint-disable-next-line no-console
+      console.log('current doc is:\n', doc);
     }
     expect(distanceRatio).toBeLessThanOrEqual(maxDifferenceRatio);
   });

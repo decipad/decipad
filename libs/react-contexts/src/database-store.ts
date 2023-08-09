@@ -1,12 +1,11 @@
 /* eslint-disable no-param-reassign */
 import { Result, mapResultType } from '@decipad/computer';
-import { codePlaceholder } from '@decipad/config';
+import { codePlaceholder } from '@decipad/frontend-config';
 import {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
 import { generateVarName } from '@decipad/utils';
-import { ClientActions } from '@decipad/client-events';
 import { create } from 'zustand';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
@@ -146,7 +145,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       connectionType: undefined,
       createIntegration: false,
       varName: generateVarName(true),
-      // resultPreview: undefined,
+      resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],
     }));
@@ -235,10 +234,3 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
     set(() => NewState);
   },
 }));
-
-// Abort store state on notebook exit.
-ClientActions.subscribe((event) => {
-  if (event === 'notebook-to-workspace') {
-    useConnectionStore.getState().abort();
-  }
-});

@@ -16,6 +16,7 @@ import {
   p13Medium,
   p14Medium,
   red500,
+  componentCssVars,
 } from '../../primitives';
 import { PermissionType } from '../../types';
 
@@ -122,32 +123,35 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
         <div css={tableHeadStyles}>Access level</div>
         <div css={tableHeadStyles}>Status</div>
 
-        {workspaceMembers.map((member) => (
-          <React.Fragment key={member.user.id}>
-            <div css={columnAvatarStyles}>
-              <CollabMember key={member.user.id} avatar={member} />
-            </div>
+        {workspaceMembers.map(
+          (member) =>
+            member.user && (
+              <React.Fragment key={member.user.id}>
+                <div css={columnAvatarStyles}>
+                  <CollabMember key={member.user.id} avatar={member} />
+                </div>
 
-            <div css={columnPermissionStyles}>
-              <CollabMembershipDropdown
-                disabled={currentUserId === member.user.id}
-                currentPermission={member.permission}
-                onChange={handleChangePermission(member.user.email)}
-              />
-            </div>
+                <div css={columnPermissionStyles}>
+                  <CollabMembershipDropdown
+                    disabled={currentUserId === member.user.id}
+                    currentPermission={member.permission}
+                    onChange={handleChangePermission(member.user.email)}
+                  />
+                </div>
 
-            <div css={columnInviteStatusStyles}>
-              {member.user.emailValidatedAt == null && (
-                <span css={pendingInviteStyles}>invite pending</span>
-              )}
-              {currentUserId !== member.user.id && (
-                <WorkspaceMemberOptions
-                  onRevoke={handleRevoke(member.user.id)}
-                />
-              )}
-            </div>
-          </React.Fragment>
-        ))}
+                <div css={columnInviteStatusStyles}>
+                  {member.user.emailValidatedAt == null && (
+                    <span css={pendingInviteStyles}>invite pending</span>
+                  )}
+                  {currentUserId !== member.user.id && (
+                    <WorkspaceMemberOptions
+                      onRevoke={handleRevoke(member.user.id)}
+                    />
+                  )}
+                </div>
+              </React.Fragment>
+            )
+        )}
       </div>
     </div>
   );
@@ -175,21 +179,19 @@ const WorkspaceMemberOptions: React.FC<{ onRevoke(): void }> = ({
   </MenuList>
 );
 
-const pricingWrapper = css({
-  ...p12Regular,
-  backgroundColor: cssVar('highlightColor'),
+const pricingWrapper = css(p12Regular, {
+  backgroundColor: cssVar('backgroundDefault'),
   padding: '12px 16px',
   marginBottom: '8px',
   borderRadius: '8px',
-  color: cssVar('strongTextColor'),
+  color: cssVar('textHeavy'),
 });
 
 const pricingLink = css({
-  color: cssVar('linkLighterColor'),
+  color: componentCssVars('LinkLighterColor'),
 });
 
-const inputLabelStyles = css({
-  ...p12Medium,
+const inputLabelStyles = css(p12Medium, {
   marginBottom: '8px',
 });
 
@@ -223,7 +225,7 @@ const membersTableStyles = css({
 
 const pendingInviteStyles = css(p12Medium, {
   borderRadius: '6px',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   padding: '4px 8px',
   display: 'inline-block',
   whiteSpace: 'nowrap',
@@ -236,7 +238,7 @@ const threeDotsButtonStyles = css(p12Medium, {
   display: 'inline-block',
   marginLeft: '8px',
   ':hover': {
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: cssVar('backgroundDefault'),
   },
 });
 
@@ -289,11 +291,11 @@ const invitationButtonContentStyles = css({
 });
 
 const tableHeadStyles = css(p13Medium, {
-  color: cssVar('weakerTextColor'),
+  color: cssVar('textDisabled'),
 });
 
 const sendInvitationButtonStyles = css({
   maxWidth: 'fit-content',
 });
 
-const revokeInviteButtonStyles = css({ ...p14Medium, color: red500.rgb });
+const revokeInviteButtonStyles = css(p14Medium, { color: red500.rgb });

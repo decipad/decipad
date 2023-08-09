@@ -5,7 +5,11 @@ import { OpaqueColor } from './color';
 
 type ColorId = Exclude<
   keyof typeof import('./color'),
-  'color' | 'transparency' | 'hexToOpaqueColor' | 'opaqueColorToHex'
+  | 'color'
+  | 'transparency'
+  | 'hexToOpaqueColor'
+  | 'opaqueColorToHex'
+  | 'transparencyHex'
 >;
 
 const wrapperStyle = {
@@ -104,6 +108,7 @@ const colorNames: Record<ColorId, string> = {
   blue800: 'Blue 800',
   blue900: 'Blue 900',
 
+  dark50: 'Dark 50',
   dark100: 'Dark 100',
   dark200: 'Dark 200',
   dark300: 'Dark 300',
@@ -111,6 +116,7 @@ const colorNames: Record<ColorId, string> = {
   dark500: 'Dark 500',
   dark600: 'Dark 600',
   dark700: 'Dark 700',
+  dark800: 'Dark 800',
 
   normalOpacity: 'Normal Opacity',
   weakOpacity: 'Weak Opacity',
@@ -118,6 +124,8 @@ const colorNames: Record<ColorId, string> = {
   boldOpacity: 'Bold Opacity',
   smallShadow: 'SmallShadow',
   mediumShadow: 'MediumShadow',
+  blackWhiteBlack: 'BlackWhiteBlack',
+  fullTransparent: 'Transparent',
 };
 export default {
   title: 'Primitives / Color',

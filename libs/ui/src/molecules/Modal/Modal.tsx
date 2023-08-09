@@ -11,7 +11,6 @@ import {
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 const pageCoverStyles = css({
-  zIndex: 666,
   position: 'fixed',
   width: '100%',
   height: '100%',
@@ -89,8 +88,8 @@ export const modalDialogStyles = css(
     justifySelf: 'center',
     alignSelf: 'center',
     padding: '24px',
-    backgroundColor: cssVar('backgroundColor'),
-    border: `1px solid ${cssVar('borderColor')}`,
+    backgroundColor: cssVar('backgroundMain'),
+    border: `1px solid ${cssVar('borderSubdued')}`,
     maxHeight: '75vh',
     minWidth: smallestMobile.portrait.width,
     maxWidth: '100vw',

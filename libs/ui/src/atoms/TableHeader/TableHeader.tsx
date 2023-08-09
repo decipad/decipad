@@ -105,7 +105,6 @@ const DropSourceAndTarget = forwardRef<
       css={[
         {
           pointerEvents: !draggingOver ? 'all' : 'none', // IMPORTANT!
-          borderRadius: '6px',
           cursor: 'grab',
           'span:first-of-type': {
             display: 'block',
@@ -373,7 +372,7 @@ const thStyles = (
     backgroundColor: color
       ? transparency(baseSwatches[color as AvailableSwatchColor], strongOpacity)
           .rgba
-      : cssVar('strongHighlightColor'),
+      : cssVar('backgroundHeavy'),
     // Keep hover effect when hovered, focused or the dropdown menu is opened.
     '&:hover, &:focus-within, &[data-highlight="true"]': {
       backgroundColor:
@@ -403,7 +402,7 @@ const iconTypeStyles = {
 
 const childrenWrapperStyles = css({
   overflow: 'hidden',
-  borderRadius: '6px',
+  borderRadius: '3px',
   mixBlendMode: 'luminosity',
 });
 

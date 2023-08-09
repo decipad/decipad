@@ -16,12 +16,7 @@ test.describe('Calculation Blocks v2', () => {
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = page.context();
-    await setUp(
-      { page, context },
-      {
-        featureFlags: { CODE_LINE_NAME_SEPARATED: true },
-      }
-    );
+    await setUp({ page, context });
     await waitForEditorToLoad(page);
   });
 
@@ -45,6 +40,8 @@ test.describe('Calculation Blocks v2', () => {
     ).toContain('Name');
 
     await page.getByTestId('codeline-varname').nth(1).click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
     await keyPress(page, 'End');
     await keyPress(page, 'Backspace');
 

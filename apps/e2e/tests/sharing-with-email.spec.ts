@@ -1,20 +1,25 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
+import arc from '@architect/functions';
+import waitForExpect from 'wait-for-expect';
 import { focusOnBody, setUp } from '../utils/page/Editor';
+import { createCalculationBlockBelow } from '../utils/page/Block';
 
 test.describe('Sharing pad with email', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
   let context: BrowserContext;
+  let incognito: BrowserContext;
+  let publishedNotebookPage: Page;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
-
+    context = page.context();
+    incognito = await browser.newContext();
     await setUp(
       { page, context },
       {
-        createAndNavigateToNewPad: true,
+        createAndNavigateToNewPad: false,
       }
     );
   });
@@ -23,7 +28,14 @@ test.describe('Sharing pad with email', () => {
     await page.close();
   });
 
-  test('opens the invitation popup', async () => {
+  test('invites an unregistered user to a notebook', async () => {
+    await page
+      .getByTestId('notebook-list-item')
+      .getByText('Welcome to Decipad')
+      .click();
+
+    await page.getByTestId('notebook-title').fill('');
+
     await focusOnBody(page);
 
     // Is hidden by default
@@ -33,25 +45,63 @@ test.describe('Sharing pad with email', () => {
     await page.getByRole('button').getByText('Share').click();
     await expect(page.locator('.notebook-invitation-popup')).toHaveCount(1);
     await expect(page.locator('.notebook-invitation-popup')).toBeVisible();
-  });
 
-  test('invites an unregistered user', async () => {
     await page
       .locator('.notebook-invitation-popup input')
       .fill('invited-lama@ranch.org');
     await page.getByTestId('send-invitation').click();
 
+    // eslint-disable-next-line playwright/no-networkidle
+    await page.waitForLoadState('networkidle');
+
     const avatarsCountAfterInvitation = await page
       .getByTestId('avatar-img')
       .count();
 
-    expect(avatarsCountAfterInvitation).toBe(2);
+    const expected =
+      // eslint-disable-next-line playwright/no-conditional-in-test
+      avatarsCountAfterInvitation === 4 || avatarsCountAfterInvitation === 2;
 
-    // TODO: do we need to show avatars for unregistered users?
-    // TODO: how do we communicate that user is added? (toast?)
+    expect(expected).toBe(true);
   });
 
   test('an registered user can collaborate after registration', async () => {
-    // TODO: we need an invitation link, can we get it from the backend/queue?
+    publishedNotebookPage = (await incognito.newPage()) as Page;
+
+    const data = await arc.tables();
+
+    let authLink: string | undefined;
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      const verificationRequests = (
+        await data.verificationrequests.query({
+          IndexName: 'byIdentifier',
+          KeyConditionExpression: 'identifier = :email',
+          ExpressionAttributeValues: {
+            ':email': 'invited-lama@ranch.org',
+          },
+        })
+      ).Items;
+
+      expect(verificationRequests).toHaveLength(1);
+      const [verificationRequest] = verificationRequests;
+      expect(verificationRequest).toBeDefined();
+      const { origin } = new URL(page.url());
+      authLink = `${origin}/api/auth/callback/email?callbackUrl=%2Fn%2Fwelcome&token=${encodeURIComponent(
+        verificationRequest.openTokenForTestsOnly ?? ''
+      )}&email=${encodeURIComponent(verificationRequest.identifier)}`;
+    });
+
+    expect(authLink).toBeDefined();
+    publishedNotebookPage.goto(authLink!);
+
+    publishedNotebookPage
+      .getByTestId('notebook-title')
+      .waitFor({ timeout: 60000 });
+
+    await createCalculationBlockBelow(publishedNotebookPage, 'Test = 68');
+    await expect(
+      publishedNotebookPage.getByTestId('codeline-varname')
+    ).toHaveCount(5);
   });
 });

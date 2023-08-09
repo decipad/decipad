@@ -23,6 +23,7 @@ export const Loading = (
   props: Partial<SVGProps<SVGSVGElement>> = {}
 ): ReturnType<FC> => (
   <svg
+    data-testid="loading"
     version="1.1"
     xmlns="http://www.w3.org/2000/svg"
     xmlnsXlink="http://www.w3.org/1999/xlink"
@@ -34,7 +35,7 @@ export const Loading = (
   >
     <title data-testid="loading-animation">Loading</title>
     <circle
-      fill={cssVar('currentTextColor')}
+      fill={cssVar('iconColorHeavy')}
       stroke="none"
       cx="4"
       cy="8"
@@ -42,7 +43,7 @@ export const Loading = (
       css={{ animation: `${dotKeyframes} linear 1s 0.1s infinite` }}
     />
     <circle
-      fill={cssVar('currentTextColor')}
+      fill={cssVar('iconColorHeavy')}
       stroke="none"
       cx="8"
       cy="8"
@@ -50,7 +51,7 @@ export const Loading = (
       css={{ animation: `${dotKeyframes} linear 1s 0.2s infinite` }}
     />
     <circle
-      fill={cssVar('currentTextColor')}
+      fill={cssVar('iconColorHeavy')}
       stroke="none"
       cx="12"
       cy="8"

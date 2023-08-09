@@ -31,8 +31,8 @@ const dropDownItemStyles = css({
 
 const labelStyle = css(p13Medium, {
   borderRadius: '6px',
-  border: `1px solid ${cssVar('borderColor')}`,
-  backgroundColor: cssVar('tintedBackgroundColor'),
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  backgroundColor: cssVar('backgroundSubdued'),
   padding: '4px 8px',
 });
 
@@ -95,7 +95,7 @@ export const CollabMembershipDropdown: FC<CollabAccessDropdownProps> = ({
 
       {onRemove && (
         <MenuItem onSelect={onRemove}>
-          <p css={{ ...p14Medium, color: red500.rgb }}>Remove</p>
+          <p css={[p14Medium, { color: red500.rgb }]}>Remove</p>
         </MenuItem>
       )}
     </MenuList>

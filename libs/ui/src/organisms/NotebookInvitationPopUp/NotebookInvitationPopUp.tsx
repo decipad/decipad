@@ -1,13 +1,15 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { FC, useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
 import { Check, Loading } from '../../icons';
 import { NotebookAvatar } from '../../molecules';
 import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
-import { cssVar, p13Regular, p14Medium, setCssVar } from '../../primitives';
+import { p13Regular, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 
 /**
@@ -35,9 +37,7 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
 /**
  * The styles for the description of the pop up.
  */
-const descriptionStyles = css(p13Regular, {
-  ...setCssVar('currentTextColor', cssVar('weakerTextColor')),
-});
+const descriptionStyles = css(p13Regular, {});
 
 const invitationButtonContentStyles = css({
   height: '20px',
@@ -88,6 +88,9 @@ interface NotebookSharingPopUpProps {
     id: string;
     name: string;
     snapshots?: { createdAt?: string }[];
+    workspace?: {
+      id: string;
+    };
   };
   readonly isAdmin: boolean;
   readonly usersWithAccess?: NotebookAvatar[] | null;
@@ -114,14 +117,17 @@ export const NotebookInvitationPopUp = ({
   onInvite = () => Promise.resolve(),
   onRemove = () => Promise.resolve(),
   onChange = () => Promise.resolve(),
+  notebook,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const { data: session } = useSession();
   const [email, setEmail] = useState('');
   const [loading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [permission, setPermission] = useState<PermissionType>('WRITE');
+  const navigate = useNavigate();
 
   const isInvalidEmail = !email.includes('@') || email === session?.user?.email;
+  const workspaceId = notebook.workspace?.id;
 
   const handleAddCollaborator = useCallback(() => {
     if (loading) return;
@@ -194,12 +200,28 @@ export const NotebookInvitationPopUp = ({
         </div>
 
         {hasPaywall ? (
-          <Button size="extraSlim" type={'primary'} href="/">
+          <Button
+            size="extraSlim"
+            type={'primary'}
+            onClick={() => {
+              if (workspaceId) {
+                navigate(
+                  workspaces({})
+                    .workspace({
+                      workspaceId,
+                    })
+                    .members({}).$,
+                  { replace: true }
+                );
+              }
+            }}
+          >
             Upgrade to Pro to invite more people
           </Button>
         ) : (
           <Button
             size="extraSlim"
+            type="tertiaryAlt"
             onClick={handleAddCollaborator}
             disabled={disabled}
             testId="send-invitation"

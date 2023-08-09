@@ -6,6 +6,7 @@ import {
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { ApolloServerErrorCode } from '@apollo/server/errors';
+import { track } from '@decipad/backend-analytics';
 import { isSameMonth, addMonths } from 'date-fns';
 import { GraphQLError } from 'graphql';
 
@@ -68,6 +69,13 @@ export const incrementQueryCount = async (
   const { queryCount, query_reset_date } = executedQuery;
 
   if (queryCount >= maxCreditsPerPlan) {
+    await track({
+      event: 'Query execution limit exceeded',
+      properties: {
+        workspaceId,
+        isPremium: !!workspace.isPremium,
+      },
+    });
     throw new GraphQLError(
       `Query execution limit of ${maxCreditsPerPlan}/month exceeded.`,
       {
@@ -79,15 +87,15 @@ export const incrementQueryCount = async (
   } else {
     const currentDate = timestamp();
     // eslint-disable-next-line camelcase
-    const isCurrentDateNextMonth = query_reset_date
+    const shouldResetDate = query_reset_date
       ? isSameMonth(currentDate, addMonths(query_reset_date, 1))
-      : false;
+      : true;
 
     let newQueryResetDate;
     let newQueryCount;
 
     // eslint-disable-next-line camelcase
-    if (isCurrentDateNextMonth) {
+    if (shouldResetDate) {
       newQueryCount = 1;
       newQueryResetDate = currentDate;
     } else {

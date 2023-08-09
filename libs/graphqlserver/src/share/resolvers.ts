@@ -17,7 +17,7 @@ import {
 import tables, { paginate } from '@decipad/tables';
 import { create as createResourcePermission } from '@decipad/services/permissions';
 import { create as createUser } from '@decipad/services/users';
-import { auth as authConfig, app as appConfig } from '@decipad/config';
+import { auth as authConfig, app as appConfig } from '@decipad/backend-config';
 import { timestamp } from '@decipad/backend-utils';
 import { requireUser, isAuthenticatedAndAuthorized } from '../authorization';
 
@@ -226,7 +226,7 @@ const resolvers = {
       const emailKeyId = `email:${email}`;
       const emailKey = await data.userkeys.get({ id: emailKeyId });
       if (emailKey) {
-        resolvers.Mutation.shareWithUser(
+        await resolvers.Mutation.shareWithUser(
           _,
           {
             resource,

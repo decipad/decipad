@@ -12,7 +12,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1-node16
+        uses: aws-actions/configure-aws-credentials@v2
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -23,7 +23,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: 16
+          node-version: 18
           cache: yarn
 
       - name: Install
@@ -97,3 +97,18 @@ jobs:
 
           yarn deploy:prod
           scripts/push-sam.sh
+
+  notify:
+    name: Discord Notification
+    runs-on: ubuntu-latest
+    needs: # make sure the notification is sent AFTER the jobs you want included have completed
+      - deploy
+    steps:
+      - name: Notify
+        uses: nobrayner/discord-webhook@v1
+        with:
+          title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} Deploy Prod"
+          github-token: ${{ secrets.github_token }}
+          avatar-url: "https://singlecolorimage.com/get/${{ needs.deploy.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
+          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          include-details: false

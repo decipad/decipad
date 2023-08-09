@@ -4,7 +4,6 @@ import {
   code,
   cssVar,
   mobileQuery,
-  setCssVar,
   smallScreenQuery,
   wiggle,
 } from '../../primitives';
@@ -13,7 +12,7 @@ import { codeBlock } from '../../styles';
 const { lineHeight } = codeBlock;
 
 export const highlightedLineStyles = {
-  borderColor: cssVar('borderHighlightColor'),
+  borderColor: cssVar('borderDefault'),
 };
 
 export const codeLineStyles = css({
@@ -40,14 +39,15 @@ export const inlineStyles = css({
 
 export const variableNameContainerStyles = css({
   gridArea: 'varname',
-  display: 'inline-flex',
+  display: 'flex',
+  alignItems: 'center',
   padding: '4px 6px 4px 0',
   flexShrink: '0',
 });
 
 export const codeContainerStyles = css(code, {
   gridArea: 'code',
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+
   lineHeight,
   display: 'block',
   flexGrow: 1,

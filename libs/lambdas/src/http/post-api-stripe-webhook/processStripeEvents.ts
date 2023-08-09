@@ -2,6 +2,7 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Stripe } from 'stripe';
 import Boom from '@hapi/boom';
+import { track } from '@decipad/backend-analytics';
 import { tables } from 'libs/tables/src/tables';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
@@ -52,6 +53,20 @@ export const processSessionComplete = async (event: Stripe.Event) => {
     email: customer_details?.email || '',
   });
 
+  await data.workspaces.put({
+    ...workspace,
+    isPremium: payment_status === 'paid',
+  });
+
+  await track({
+    event: 'Stripe subscription created',
+    properties: {
+      id: subscriptionId,
+      workspaceId: workspace.id,
+      billingEmail: customer_details?.email || '',
+    },
+  });
+
   return {
     statusCode: 200,
     body: `webhook succeeded: ${client_reference_id}`,
@@ -85,6 +100,15 @@ export const processSubscriptionDeleted = async (event: Stripe.Event) => {
       ...workspace,
       isPremium: false,
     });
+
+    await track({
+      event: 'Stripe subscription immediately cancelled',
+      properties: {
+        id,
+        workspaceId: wsSubscription.workspace_id,
+        billingEmail: wsSubscription.email,
+      },
+    });
   }
 
   return {
@@ -94,7 +118,8 @@ export const processSubscriptionDeleted = async (event: Stripe.Event) => {
 };
 
 export const processSubscriptionUpdated = async (event: Stripe.Event) => {
-  const { id, status } = event.data.object as Stripe.Subscription;
+  const { id, status, cancel_at_period_end } = event.data
+    .object as Stripe.Subscription;
   const data = await tables();
   let isPremium = false;
 
@@ -119,6 +144,18 @@ export const processSubscriptionUpdated = async (event: Stripe.Event) => {
   if (VALID_SUBSCRIPTION_STATES.includes(status)) {
     isPremium = true;
   }
+
+  if (cancel_at_period_end) {
+    await track({
+      event: 'Stripe subscription to be cancelled at period end',
+      properties: {
+        id: wsSubscription.workspace_id,
+        workspaceId: workspace.id,
+        billingEmail: wsSubscription.email,
+      },
+    });
+  }
+
   await data.workspaces.put({
     ...workspace,
     isPremium,

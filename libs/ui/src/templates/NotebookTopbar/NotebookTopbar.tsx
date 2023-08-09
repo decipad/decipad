@@ -1,8 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { ClientActions, ClientEventsContext } from '@decipad/client-events';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { ClientEventsContext } from '@decipad/client-events';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
-import { docs, workspaces } from '@decipad/routing';
+import { workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -32,6 +31,7 @@ import {
   p13Medium,
   smallScreenQuery,
   tinyPhone,
+  componentCssVars,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
@@ -72,12 +72,14 @@ const hideForSmallScreenStyles = css({
 });
 
 const linksStyles = css({
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  color: componentCssVars('ButtonTertiaryAltDefaultText'),
   display: 'flex',
   gap: '12px',
   height: '32px',
-  backgroundColor: cssVar('strongerHighlightColor'),
   ':hover': {
-    filter: 'brightness(95%)',
+    backgroundColor: componentCssVars('ButtonTertiaryAltHoverBackground'),
+    color: componentCssVars('ButtonTertiaryAltHoverText'),
   },
   borderRadius: 6,
   justifyContent: 'center',
@@ -98,7 +100,7 @@ const VerticalDivider = () => (
       {
         width: '1px',
         height: '100%',
-        backgroundColor: cssVar('strongerHighlightColor'),
+        backgroundColor: cssVar('borderSubdued'),
       },
       hideForSmallScreenStyles,
     ]}
@@ -130,13 +132,11 @@ export const NotebookTopbar = ({
   workspace,
   notebook,
   onDuplicateNotebook = noop,
-  onRevertChanges = noop,
   usersWithAccess,
   usersFromTeam,
   permission,
   isSharedNotebook,
   workspaceAccess,
-  hasLocalChanges: hasLocalChanges$,
   toggleSidebar,
   sidebarOpen,
 
@@ -189,7 +189,6 @@ export const NotebookTopbar = ({
             .shared({}).$
         : null;
 
-    ClientActions.next('notebook-to-workspace');
     if (redirectToWorkspace) {
       navigate(redirectToWorkspace);
     } else if (redirectToShared) {
@@ -212,16 +211,13 @@ export const NotebookTopbar = ({
       })),
       ...(usersWithAccess || []),
     ],
-    (access) => access.user.id
+    (access) => access.user?.id
   );
 
   const oneAdminUser = allUsers.filter((u) => u.permission === 'ADMIN')[0];
 
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
-  const hasPaywall =
-    isFlagEnabled('WORKSPACE_PREMIUM_FEATURES') &&
-    !canInvite &&
-    !isPremiumWorkspace;
+  const hasPaywall = !canInvite && !isPremiumWorkspace;
 
   return (
     <div css={topBarWrapperStyles}>
@@ -237,8 +233,8 @@ export const NotebookTopbar = ({
           <span
             css={{
               display: 'grid',
-              height: '16px',
-              width: '16px',
+              height: '32px',
+              width: '32px',
             }}
           >
             <Link href="https://decipad.com">
@@ -266,7 +262,7 @@ export const NotebookTopbar = ({
             <div css={[linksStyles, hideForSmallScreenStyles]}>
               <em css={topbarButtonStyles}>
                 <Anchor
-                  href={docs({}).page({ name: 'gallery' }).$}
+                  href={'http://www.decipad.com/templates'}
                   // Analytics
                   onClick={onGalleryClick}
                 >
@@ -276,6 +272,7 @@ export const NotebookTopbar = ({
                       gridTemplateColumns: '1fr auto',
                       gap: '8px',
                       alignItems: 'center',
+                      color: cssVar('textHeavy'),
                     }}
                   >
                     <span css={iconStyles}>
@@ -286,18 +283,31 @@ export const NotebookTopbar = ({
                 </Anchor>
               </em>
             </div>
-            <SegmentButtons
-              variant="topbar"
-              buttons={[
-                {
-                  children: <SidebarOpen />,
-                  onClick: toggleSidebar || noop,
-                  selected: sidebarOpen,
-                  tooltip: 'Open the sidebar',
-                  testId: 'top-bar-sidebar',
+
+            <div
+              css={{
+                [smallScreenQuery]: {
+                  visibility: 'hidden',
                 },
-              ]}
-            />
+              }}
+            >
+              <SegmentButtons
+                variant="darker"
+                buttons={[
+                  {
+                    children: (
+                      <div css={{ width: '20px', height: '20px' }}>
+                        <SidebarOpen />
+                      </div>
+                    ),
+                    onClick: toggleSidebar || noop,
+                    selected: sidebarOpen,
+                    tooltip: 'Open the sidebar',
+                    testId: 'top-bar-sidebar',
+                  },
+                ]}
+              />
+            </div>
           </div>
         )}
         {isWriter && <VerticalDivider />}
@@ -305,7 +315,7 @@ export const NotebookTopbar = ({
           isWriter && !isServerSideRendering() ? null : (
             <div
               css={css(p13Medium, {
-                color: cssVar('weakTextColor'),
+                color: cssVar('textSubdued'),
                 display: 'flex',
               })}
             >
@@ -328,7 +338,7 @@ export const NotebookTopbar = ({
                 }
               >
                 {`Ask ${
-                  oneAdminUser && oneAdminUser.user.name
+                  oneAdminUser && oneAdminUser.user?.name
                     ? oneAdminUser.user.name
                     : 'an admin'
                 } to change this`}
@@ -341,7 +351,7 @@ export const NotebookTopbar = ({
         ) : (
           <p
             css={css(p13Medium, {
-              color: cssVar('weakTextColor'),
+              color: cssVar('textSubdued'),
               [tinyPhone]: {
                 display: 'none',
               },
