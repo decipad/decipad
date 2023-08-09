@@ -223,7 +223,7 @@ export const NotebookTopbar = ({
         isTeamMember: true,
       })),
     ],
-    (access) => access.user.id
+    (access) => access.user?.id
   );
 
   const oneAdminUser = invitedUsers.find((u) => u.permission === 'ADMIN');
@@ -308,7 +308,11 @@ export const NotebookTopbar = ({
                 variant="darker"
                 buttons={[
                   {
-                    children: <SidebarOpen />,
+                    children: (
+                      <div css={{ width: '20px', height: '20px' }}>
+                        <SidebarOpen />
+                      </div>
+                    ),
                     onClick: toggleSidebar || noop,
                     selected: sidebarOpen,
                     tooltip: 'Open the sidebar',
@@ -347,7 +351,7 @@ export const NotebookTopbar = ({
                 }
               >
                 {`Ask ${
-                  oneAdminUser && oneAdminUser.user.name
+                  oneAdminUser && oneAdminUser.user?.name
                     ? oneAdminUser.user.name
                     : 'an admin'
                 } to change this`}

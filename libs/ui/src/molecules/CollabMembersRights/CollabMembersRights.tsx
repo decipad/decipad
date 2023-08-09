@@ -49,7 +49,7 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   const activeUsers: NotebookAvatar[] = [];
 
   usersWithAccess.forEach((info) => {
-    if (info.user.emailValidatedAt == null) {
+    if (info.user?.emailValidatedAt == null) {
       invitedUsers.push(info);
     } else {
       activeUsers.push(info);
@@ -57,11 +57,11 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   });
 
   const sortedUsersWithAccess = activeUsers.sort((a, b) => {
-    return a.user.name.localeCompare(b.user.name);
+    return a.user && b.user ? a.user.name.localeCompare(b.user.name) : 0;
   });
 
   const sortedInvitedUsers = invitedUsers.sort((a, b) => {
-    return a.user.name.localeCompare(b.user.name);
+    return a.user && b.user ? a.user.name.localeCompare(b.user.name) : 0;
   });
 
   return (
@@ -73,15 +73,17 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
           </div>
 
           <div css={groupStyles}>
-            {sortedInvitedUsers.map((info) => (
-              <CollabMemberOrTeam
-                key={info.user.id}
-                info={info}
-                disabled={disabled}
-                onRemoveCollaborator={onRemoveCollaborator}
-                onChangePermission={onChangePermission}
-              />
-            ))}
+            {sortedInvitedUsers.map((info) =>
+              info.user ? (
+                <CollabMemberOrTeam
+                  key={info.user.id}
+                  info={info}
+                  disabled={disabled}
+                  onRemoveCollaborator={onRemoveCollaborator}
+                  onChangePermission={onChangePermission}
+                />
+              ) : null
+            )}
           </div>
         </>
       )}
@@ -93,15 +95,17 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
           </div>
 
           <div css={[groupStyles]}>
-            {sortedUsersWithAccess.map((info) => (
-              <CollabMemberOrTeam
-                key={info.user.id}
-                info={info}
-                disabled={disabled}
-                onRemoveCollaborator={onRemoveCollaborator}
-                onChangePermission={onChangePermission}
-              />
-            ))}
+            {sortedUsersWithAccess.map((info) =>
+              info.user ? (
+                <CollabMemberOrTeam
+                  key={info.user.id}
+                  info={info}
+                  disabled={disabled}
+                  onRemoveCollaborator={onRemoveCollaborator}
+                  onChangePermission={onChangePermission}
+                />
+              ) : null
+            )}
 
             {teamName &&
               teamUsers &&

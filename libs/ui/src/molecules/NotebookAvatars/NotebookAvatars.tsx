@@ -109,6 +109,9 @@ export const NotebookAvatars = ({
   return (
     <div data-testid="notebook-avatars" css={avatarsWrapperStyles}>
       {firstThree?.map((avatar, index) => {
+        if (!avatar.user) {
+          return null;
+        }
         const email = avatar.user.email || avatar.user.name;
         const cursorColor = backgroundColorFor[email] || null;
         return isWriter ? (
