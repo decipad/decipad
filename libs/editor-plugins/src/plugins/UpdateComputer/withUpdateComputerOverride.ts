@@ -128,7 +128,7 @@ export const withUpdateComputerOverride =
         op.type === 'set_node' &&
         'id' in op.newProperties &&
         'id' in op.properties &&
-        op.newProperties !== op.properties &&
+        op.newProperties.id !== op.properties.id &&
         op.path.length > 0
       ) {
         const oldId = op.properties.id as string;
