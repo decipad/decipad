@@ -124,6 +124,20 @@ export const withUpdateComputerOverride =
             }
           }
         }
+      } else if (
+        op.type === 'set_node' &&
+        'id' in op.newProperties &&
+        'id' in op.properties &&
+        op.path.length > 0
+      ) {
+        const oldId = op.properties.id as string;
+        const rootBlock = getNode(editor, op.path);
+        if (isElement(rootBlock)) {
+          dirtyBlocksSet.set(op.properties.id as string, {
+            ...rootBlock,
+            id: oldId,
+          });
+        }
       }
       if (op.type === 'remove_node') {
         apply(op);
