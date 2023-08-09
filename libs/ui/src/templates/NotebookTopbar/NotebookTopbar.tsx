@@ -26,12 +26,12 @@ import {
 } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import {
+  componentCssVars,
   cssVar,
   p13Bold,
   p13Medium,
   smallScreenQuery,
   tinyPhone,
-  componentCssVars,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
@@ -125,6 +125,7 @@ export type NotebookTopbarProps = Pick<
     hasLocalChanges?: BehaviorSubject<boolean>;
     toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     sidebarOpen: boolean;
+    duplicating?: boolean;
   };
 
 export const NotebookTopbar = ({
@@ -139,6 +140,7 @@ export const NotebookTopbar = ({
   workspaceAccess,
   toggleSidebar,
   sidebarOpen,
+  duplicating = false,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -164,9 +166,6 @@ export const NotebookTopbar = ({
   }, [clientEvent]);
 
   const navigate = useNavigate();
-
-  const searchParams = new URLSearchParams(window.location.search);
-  const isEmbed = searchParams.get('embed') === 'true';
 
   const workspaceName = isSharedNotebook
     ? 'Shared with me'
@@ -206,20 +205,33 @@ export const NotebookTopbar = ({
     usersFromTeam
   );
 
-  const allUsers: NotebookAvatar[] = uniqBy(
+  const invitedUsers: NotebookAvatar[] = uniqBy(
+    [...(usersWithAccess || [])],
+    (access) => access.user?.id
+  );
+
+  const manageTeamURL = workspace
+    ? workspaces({})
+        .workspace({
+          workspaceId: workspace.id,
+        })
+        .members({}).$
+    : workspaces({}).$;
+
+  const teamUsers: NotebookAvatar[] = uniqBy(
     [
       ...(usersFromTeam || []).map((user) => ({
         ...user,
         isTeamMember: true,
       })),
-      ...(usersWithAccess || []),
     ],
-    (access) => access.user.id
+    (access) => access.user?.id
   );
 
-  const oneAdminUser = allUsers.filter((u) => u.permission === 'ADMIN')[0];
+  const oneAdminUser = invitedUsers.find((u) => u.permission === 'ADMIN');
 
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
+  const teamName = workspace?.name;
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
   return (
@@ -246,14 +258,9 @@ export const NotebookTopbar = ({
           </span>
         )}
         <NotebookPath
-          notebookName={
-            isWriter
-              ? notebook.name
-              : `Decipad — ${isEmbed ? notebook.name : 'smart document'}`
-          }
+          notebookName={isWriter ? notebook.name : 'Decipad — smart document'}
           workspaceName={workspaceName}
           href={!isWriter ? 'https://decipad.com' : undefined}
-          target="_blank"
         />
         <BetaBadge />
       </div>
@@ -319,90 +326,94 @@ export const NotebookTopbar = ({
           </div>
         )}
         {isWriter && <VerticalDivider />}
-        {!isEmbed && (
-          <>
-            {sessionStatus === 'authenticated' ? (
-              isWriter && !isServerSideRendering() ? null : (
-                <div
-                  css={css(p13Medium, {
-                    color: cssVar('textSubdued'),
-                    display: 'flex',
-                  })}
-                >
-                  <Tooltip
-                    side="bottom"
-                    hoverOnly
-                    trigger={
-                      <span
-                        css={{
-                          cursor: 'pointer',
-                          width: 16,
-                          height: 16,
-                          ':hover': {
-                            ...closeButtonStyles,
-                          },
-                        }}
-                      >
-                        <Show />
-                      </span>
-                    }
+        {sessionStatus === 'authenticated' ? (
+          isWriter && !isServerSideRendering() ? null : (
+            <div
+              css={css(p13Medium, {
+                color: cssVar('textSubdued'),
+                display: 'flex',
+              })}
+            >
+              <Tooltip
+                side="bottom"
+                hoverOnly
+                trigger={
+                  <span
+                    css={{
+                      cursor: 'pointer',
+                      width: 16,
+                      height: 16,
+                      ':hover': {
+                        ...closeButtonStyles,
+                      },
+                    }}
                   >
-                    {`Ask ${
-                      oneAdminUser && oneAdminUser.user.name
-                        ? oneAdminUser.user.name
-                        : 'an admin'
-                    } to change this`}
-                  </Tooltip>
-                  <span css={css({ [tinyPhone]: { display: 'none' } })}>
-                    You are in reading mode
+                    <Show />
                   </span>
-                </div>
-              )
-            ) : (
-              <p
-                css={css(p13Medium, {
-                  color: cssVar('textSubdued'),
-                  [tinyPhone]: {
-                    display: 'none',
-                  },
-                })}
+                }
               >
-                Authors behind this notebook
-              </p>
-            )}
-            <NotebookAvatars
-              allowInvitation={isAdmin}
-              isWriter={!!isWriter}
-              allUsers={allUsers}
-              notebook={notebook}
-              {...sharingProps}
-            />
-          </>
+                {`Ask ${
+                  oneAdminUser && oneAdminUser.user?.name
+                    ? oneAdminUser.user.name
+                    : 'an admin'
+                } to change this`}
+              </Tooltip>
+              <span css={css({ [tinyPhone]: { display: 'none' } })}>
+                You are in reading mode
+              </span>
+            </div>
+          )
+        ) : (
+          <p
+            css={css(p13Medium, {
+              color: cssVar('textSubdued'),
+              [tinyPhone]: {
+                display: 'none',
+              },
+            })}
+          >
+            Authors behind this notebook
+          </p>
         )}
-        {sessionStatus === 'authenticated' && !isEmbed ? (
+        <NotebookAvatars
+          allowInvitation={isAdmin}
+          isWriter={!!isWriter}
+          invitedUsers={invitedUsers}
+          teamUsers={teamUsers}
+          teamName={teamName}
+          notebook={notebook}
+          {...sharingProps}
+        />
+
+        {sessionStatus === 'authenticated' ? (
           (isAdmin || isWriter) && !isServerSideRendering() ? (
             <NotebookPublishingPopUp
               notebook={notebook}
-              {...sharingProps}
               hasPaywall={hasPaywall}
-              allUsers={allUsers}
+              invitedUsers={invitedUsers}
+              teamUsers={teamUsers}
+              manageTeamURL={manageTeamURL}
+              teamName={teamName}
               isAdmin={isAdmin}
               {...sharingProps}
             />
           ) : (
-            <Button type="primaryBrand" onClick={onDuplicateNotebook}>
-              Duplicate notebook
+            <Button
+              disabled={duplicating}
+              type="primaryBrand"
+              onClick={onDuplicateNotebook}
+            >
+              {duplicating ? 'Duplicating...' : 'Duplicate notebook'}
             </Button>
           )
         ) : (
           <Button
-            href={isEmbed ? '?' : '/'}
-            sameTab={false}
+            href="/"
             // Analytics
             type={'primaryBrand'}
             onClick={onTryDecipadClick}
           >
-            {isEmbed ? 'Try Notebook' : 'Try Decipad'}
+            Try Decipad
           </Button>
         )}
       </div>
