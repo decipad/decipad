@@ -103,20 +103,35 @@ export type NotebookTopbarProps = Pick<
   'usersWithAccess' | 'usersFromTeam'
 > &
   ComponentProps<typeof NotebookPublishingPopUp> & {
-    permission?: PermissionType | null;
-    userWorkspaces?: Array<{ id: string; name: string }>;
-    workspace?: { id: string; name: string; isPremium?: boolean | null } | null;
-    workspaceAccess?: PermissionType | null;
-    isSharedNotebook?: boolean;
-    onDuplicateNotebook?: () => void;
-    onRevertChanges?: () => void;
-    onRemove?: (userId: string) => Promise<void>;
-    onInvite?: (email: string, permission: PermissionType) => Promise<void>;
-    onChange?: (userId: string, permission: PermissionType) => Promise<void>;
-    hasLocalChanges?: BehaviorSubject<boolean>;
-    toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
-    sidebarOpen: boolean;
-    editor: MyEditor | undefined;
+    readonly permission?: PermissionType | null;
+    readonly userWorkspaces?: Array<{ id: string; name: string }>;
+    readonly workspace?: {
+      id: string;
+      name: string;
+      isPremium?: boolean | null;
+    } | null;
+    readonly workspaceAccess?: PermissionType | null;
+    readonly isSharedNotebook?: boolean;
+    readonly onDuplicateNotebook?: () => void;
+    readonly onRevertChanges?: () => void;
+    readonly onRemove?: (userId: string) => Promise<void>;
+    readonly onInvite?: (
+      email: string,
+      permission: PermissionType
+    ) => Promise<void>;
+    readonly onChange?: (
+      userId: string,
+      permission: PermissionType
+    ) => Promise<void>;
+    readonly hasLocalChanges?: BehaviorSubject<boolean>;
+    readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
+    readonly sidebarOpen: boolean;
+
+    // Undo buttons
+    readonly canUndo: boolean;
+    readonly canRedo: boolean;
+    readonly onUndo: () => void;
+    readonly onRedo: () => void;
   };
 
 export const NotebookTopbar = ({
@@ -131,7 +146,11 @@ export const NotebookTopbar = ({
   workspaceAccess,
   toggleSidebar,
   sidebarOpen,
-  editor,
+
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -212,9 +231,6 @@ export const NotebookTopbar = ({
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
-  const canUndo = !!editor?.undoManager?.canUndo();
-  const canRedo = !!editor?.undoManager?.canRedo();
-
   return (
     <div css={topBarWrapperStyles}>
       {/* Left side */}
@@ -246,10 +262,10 @@ export const NotebookTopbar = ({
           <div>Draft</div>
         </Styled.TitleContainer>
         <Styled.ActionButtons>
-          <button type="button" onClick={() => editor?.undoManager?.undo()}>
+          <button type="button" onClick={onUndo} disabled={!canUndo}>
             <CurvedArrow direction="left" active={canUndo} />
           </button>
-          <button type="button" onClick={() => editor?.undoManager?.redo()}>
+          <button type="button" onClick={onRedo} disabled={!canRedo}>
             <CurvedArrow direction="right" active={canRedo} />
           </button>
         </Styled.ActionButtons>

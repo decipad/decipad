@@ -3,14 +3,15 @@ import { NotebookTopbar } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { PermissionType } from 'libs/ui/src/types';
 import { useSession } from 'next-auth/react';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useEffect, useState } from 'react';
 import { Notebook } from './hooks/useNotebookStateAndActions';
+import { MyEditor } from '@decipad/editor-types';
+import { useEditorUndoState } from './hooks/useEditorUndoState';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
   | 'userWorkspaces'
   | 'toggleSidebar'
-  | 'editor'
   | 'hasUnpublishedChanges'
   | 'hasLocalChanges'
   | 'isPublishing'
@@ -30,6 +31,7 @@ type TopbarProps = Pick<
   readonly publishNotebook?: () => void;
   readonly unpublishNotebook?: () => void;
   readonly sidebarOpen: boolean;
+  readonly editor: MyEditor | undefined;
 };
 
 const Topbar: FC<TopbarProps> = ({
@@ -53,6 +55,8 @@ const Topbar: FC<TopbarProps> = ({
   const { data: session } = useSession();
   const { everyone: usersFromTeam } = useWorkspaceMembers(workspaceId);
 
+  const [canUndo, canRedo] = useEditorUndoState(editor);
+
   if (!notebook) {
     return null;
   }
@@ -61,7 +65,6 @@ const Topbar: FC<TopbarProps> = ({
     <NotebookTopbar
       sidebarOpen={sidebarOpen}
       notebook={notebook}
-      editor={editor}
       userWorkspaces={userWorkspaces}
       workspace={notebook.workspace}
       // TODO: ENG-1953 backend should provide this data
@@ -93,6 +96,10 @@ const Topbar: FC<TopbarProps> = ({
       onRemove={removeEditorById}
       onChange={changeEditorAccess}
       toggleSidebar={toggleSidebar}
+      canRedo={canRedo}
+      canUndo={canUndo}
+      onRedo={() => editor?.undoManager?.redo() || noop}
+      onUndo={() => editor?.undoManager?.undo() || noop}
     />
   );
 };

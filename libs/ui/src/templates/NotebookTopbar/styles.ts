@@ -51,7 +51,7 @@ export const ActionButtons = styled.div({
   button: {
     padding: '8px',
     borderRadius: '6px',
-    ':hover': {
+    ':not(:disabled):hover': {
       backgroundColor: componentCssVars('ButtonTertiaryAltHoverBackground'),
     },
   },
