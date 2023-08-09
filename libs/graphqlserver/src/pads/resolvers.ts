@@ -160,7 +160,7 @@ const resolvers = {
         context.readingModePermission = true;
         return 'READ';
       }
-      context.readingModePermission = false;
+      context.readingModePermission = permissionType === 'READ';
       return permissionType;
     },
 
