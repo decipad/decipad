@@ -68,7 +68,7 @@ export default {
     ): Promise<string | undefined> {
       const { name } = user;
 
-      if (PERMITTED_TYPES.includes(context.padPermissionType || '')) {
+      if (PERMITTED_TYPES.includes(context.permissionType || '')) {
         return name;
       }
 
@@ -81,7 +81,7 @@ export default {
     ): Promise<string | undefined> {
       const { email } = user;
 
-      return email && PERMITTED_TYPES.includes(context.padPermissionType || '')
+      return email && PERMITTED_TYPES.includes(context.permissionType || '')
         ? email
         : undefined;
     },

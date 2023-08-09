@@ -99,6 +99,8 @@ export const resource = <TData extends ConcreteRecord>(
       if (!permissionType) {
         throw new ForbiddenError('Forbidden');
       }
+      context.permissionType = permissionType;
+
       return {
         user,
         permissionType,
