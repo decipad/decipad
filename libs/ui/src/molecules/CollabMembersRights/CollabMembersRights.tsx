@@ -88,7 +88,8 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
         </>
       )}
 
-      {sortedUsersWithAccess.length > 0 && (
+      {(sortedUsersWithAccess.length > 0 ||
+        (teamName && teamUsers && teamUsers.length > 1)) && (
         <>
           <div css={titleAndToggleStyles}>
             <p css={css(p14Medium)}>Collaborators</p>
