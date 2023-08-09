@@ -183,7 +183,6 @@ export const NotebookInvitationPopUp = ({
         <div css={titleAndToggleStyles}>
           <p css={css(p14Medium)}>Invite others to this notebook</p>
         </div>
-        <p css={descriptionStyles}>Invited users will receive an email.</p>
       </div>
 
       <div css={invitationFormStyles}>
