@@ -59,6 +59,7 @@ interface UseNotebookStateAndActionsResult {
   connectionParams?: NotebookConnectionParams;
   initialState?: string;
   hasUnpublishedChanges: boolean;
+  notebookStatus: string;
 
   duplicate: () => Promise<void>;
   removeLocalChanges: () => Promise<void>;
@@ -113,6 +114,8 @@ export const useNotebookStateAndActions = ({
     },
   });
   const notebook = getNotebookResult.data?.getPadById;
+
+  const notebookStatus = notebook?.status || 'Draft';
 
   // Icon.
   // We need to have local state, because otherwise even updating cache,
@@ -385,6 +388,7 @@ export const useNotebookStateAndActions = ({
     connectionParams: notebook?.padConnectionParams,
     initialState: notebook?.initialState ?? undefined,
     hasUnpublishedChanges: !!hasUnpublishedChanges,
+    notebookStatus,
     duplicate,
     removeLocalChanges,
     setNotebookPublic,

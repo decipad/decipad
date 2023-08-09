@@ -16,8 +16,9 @@ export const TitleContainer = styled.div({
   borderRadius: '6px',
   color: cssVar('textDefault'),
   height: '100%',
+  textTransform: 'capitalize',
 
-  'div:nth-child(1)': {
+  'div:nth-of-type(1)': {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -27,7 +28,7 @@ export const TitleContainer = styled.div({
       height: '16px',
     },
   },
-  'div:nth-child(2)': {
+  'div:nth-of-type(2)': {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

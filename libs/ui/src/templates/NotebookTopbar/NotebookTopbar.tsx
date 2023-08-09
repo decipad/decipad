@@ -125,6 +125,7 @@ export type NotebookTopbarProps = Pick<
     readonly hasLocalChanges?: BehaviorSubject<boolean>;
     readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     readonly sidebarOpen: boolean;
+    readonly notebookStatus: string;
 
     // Undo buttons
     readonly canUndo: boolean;
@@ -145,6 +146,7 @@ export const NotebookTopbar = ({
   workspaceAccess,
   toggleSidebar,
   sidebarOpen,
+  notebookStatus,
 
   canUndo,
   canRedo,
@@ -258,7 +260,7 @@ export const NotebookTopbar = ({
             />
             <Caret variant="down" />
           </div>
-          <div>Draft</div>
+          <div>{notebookStatus}</div>
         </Styled.TitleContainer>
         <Styled.ActionButtons>
           <button type="button" onClick={onUndo} disabled={!canUndo}>

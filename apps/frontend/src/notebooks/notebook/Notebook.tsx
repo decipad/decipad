@@ -64,6 +64,7 @@ const Notebook: FC = () => {
     isPublishing,
     icon,
     iconColor,
+    notebookStatus,
     updateIcon,
     updateIconColor,
     duplicate,
@@ -213,6 +214,7 @@ const Notebook: FC = () => {
                     changeEditorAccess={changeEditorAccess}
                     toggleSidebar={toggleSidebar}
                     sidebarOpen={sidebarOpen}
+                    notebookStatus={notebookStatus}
                   />
                 </Frame>
               }
