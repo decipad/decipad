@@ -45,82 +45,40 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
     return null;
   }
 
-  const invitedUsers: NotebookAvatar[] = [];
-  const activeUsers: NotebookAvatar[] = [];
-
-  usersWithAccess.forEach((info) => {
-    if (info.user?.emailValidatedAt == null) {
-      invitedUsers.push(info);
-    } else {
-      activeUsers.push(info);
-    }
-  });
-
-  const sortedUsersWithAccess = activeUsers.sort((a, b) => {
+  const sortedUsersWithAccess = usersWithAccess.sort((a, b) => {
     return a.user && b.user ? a.user.name.localeCompare(b.user.name) : 0;
   });
 
-  const sortedInvitedUsers = invitedUsers.sort((a, b) => {
-    return a.user && b.user ? a.user.name.localeCompare(b.user.name) : 0;
-  });
-
-  return (
+  return sortedUsersWithAccess.length > 0 ||
+    (teamName && teamUsers && teamUsers.length > 1) ? (
     <>
-      {sortedInvitedUsers.length > 0 && (
-        <>
-          <div css={titleAndToggleStyles}>
-            <p css={css(p14Medium)}>Pending</p>
-          </div>
+      <div css={titleAndToggleStyles}>
+        <p css={css(p14Medium)}>Collaborators</p>
+      </div>
+      <div css={[groupStyles]}>
+        {sortedUsersWithAccess.map((info) =>
+          info.user ? (
+            <CollabMemberOrTeam
+              key={info.user.id}
+              info={info}
+              disabled={disabled}
+              onRemoveCollaborator={onRemoveCollaborator}
+              onChangePermission={onChangePermission}
+            />
+          ) : null
+        )}
 
-          <div css={groupStyles}>
-            {sortedInvitedUsers.map((info) =>
-              info.user ? (
-                <CollabMemberOrTeam
-                  key={info.user.id}
-                  info={info}
-                  disabled={disabled}
-                  onRemoveCollaborator={onRemoveCollaborator}
-                  onChangePermission={onChangePermission}
-                />
-              ) : null
-            )}
-          </div>
-        </>
-      )}
-
-      {(sortedUsersWithAccess.length > 0 ||
-        (teamName && teamUsers && teamUsers.length > 1)) && (
-        <>
-          <div css={titleAndToggleStyles}>
-            <p css={css(p14Medium)}>Collaborators</p>
-          </div>
-
-          <div css={[groupStyles]}>
-            {sortedUsersWithAccess.map((info) =>
-              info.user ? (
-                <CollabMemberOrTeam
-                  key={info.user.id}
-                  info={info}
-                  disabled={disabled}
-                  onRemoveCollaborator={onRemoveCollaborator}
-                  onChangePermission={onChangePermission}
-                />
-              ) : null
-            )}
-
-            {teamName &&
-              teamUsers &&
-              teamUsers.length > 1 && ( // dont show unless theres at least two people
-                <CollabMemberOrTeam
-                  teamName={teamName}
-                  disabled={disabled}
-                  teamMembers={teamUsers.length}
-                  manageTeamURL={manageTeamURL}
-                />
-              )}
-          </div>
-        </>
-      )}
+        {teamName &&
+          teamUsers &&
+          teamUsers.length > 1 && ( // dont show unless theres at least two people
+            <CollabMemberOrTeam
+              teamName={teamName}
+              disabled={disabled}
+              teamMembers={teamUsers.length}
+              manageTeamURL={manageTeamURL}
+            />
+          )}
+      </div>
     </>
-  );
+  ) : null;
 };
