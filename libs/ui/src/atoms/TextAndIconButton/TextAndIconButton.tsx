@@ -174,7 +174,7 @@ const buttonTextStyles = (notSelectedLook: boolean) =>
       color: cssVar('textDefault'),
       whiteSpace: 'nowrap',
       // Top padding here to align text with icon.
-      padding: '2px 4px 0 4px',
+      padding: '1px 4px 0 4px',
     },
     notSelectedLook && {
       ':hover': {

@@ -236,5 +236,5 @@ export const CodeVariableDefinition = ({
 };
 
 const alignTextStyles = css({
-  paddingTop: '2px',
+  paddingTop: '1px',
 });
