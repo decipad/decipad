@@ -286,33 +286,8 @@ describe('withUpdateComputerOverride', () => {
     expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`
       Object {
         "id3": Object {
-          "epoch": 2n,
+          "epoch": 1n,
           "id": "id3",
-          "result": Object {
-            "type": Object {
-              "errorCause": Object {
-                "duplicatedName": "_A",
-                "errType": "duplicated-name",
-              },
-              "errorLocation": undefined,
-              "kind": "type-error",
-            },
-            "value": Symbol(unknown),
-          },
-          "type": "computer-result",
-          "usedNames": Array [],
-          "visibleVariables": Object {
-            "global": Set {
-              "exprRef_id3_new",
-              "exprRef_id3",
-              "_A",
-            },
-            "local": Set {},
-          },
-        },
-        "id3-new": Object {
-          "epoch": 2n,
-          "id": "id3-new",
           "result": Object {
             "type": Object {
               "kind": "number",
@@ -329,9 +304,33 @@ describe('withUpdateComputerOverride', () => {
           "usedNames": Array [],
           "visibleVariables": Object {
             "global": Set {
-              "exprRef_id3_new",
               "exprRef_id3",
               "_A",
+            },
+            "local": Set {},
+          },
+        },
+        "id3-new": Object {
+          "epoch": 2n,
+          "id": "id3-new",
+          "result": Object {
+            "type": Object {
+              "errorCause": Object {
+                "duplicatedName": "_A",
+                "errType": "duplicated-name",
+              },
+              "errorLocation": undefined,
+              "kind": "type-error",
+            },
+            "value": Symbol(unknown),
+          },
+          "type": "computer-result",
+          "usedNames": Array [],
+          "visibleVariables": Object {
+            "global": Set {
+              "exprRef_id3",
+              "_A",
+              "exprRef_id3_new",
             },
             "local": Set {},
           },
