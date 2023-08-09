@@ -44,8 +44,17 @@ test.describe('Auto complete menu', () => {
     await secretValue.type('123');
     await addSecret.click();
 
-    const newSecret = page.locator('test="MySecret"');
+    const newSecret = page.locator('text="MySecret"');
 
     await expect(newSecret).toBeVisible();
+  });
+
+  test('Can delete code secrets', async () => {
+    const deleteSecret = page.locator('[data-testid="delete-secret"]');
+    await deleteSecret.click();
+
+    const secretName = page.locator('text="MySecret"');
+
+    await expect(secretName).toHaveCount(0);
   });
 });
