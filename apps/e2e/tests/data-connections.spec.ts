@@ -1,0 +1,49 @@
+import { BrowserContext, Page, expect, test } from '@playwright/test';
+import { setUp } from '../utils/page/Workspace';
+
+test.describe('Auto complete menu', () => {
+  test.describe.configure({ mode: 'serial' });
+  let page: Page;
+  let context: BrowserContext;
+
+  test.beforeAll(async ({ browser }) => {
+    page = await browser.newPage();
+    context = page.context();
+    await setUp({ page, context });
+  });
+
+  test.afterAll(async () => {
+    await page.close();
+  });
+
+  test('Can see data connections button', async () => {
+    const dataConnections = page.locator('text="Data Connections"');
+    await expect(dataConnections).toBeVisible();
+  });
+
+  test('Can click data connections and view modal', async () => {
+    const dataConnections = page.locator('text="Data Connections"');
+    await dataConnections.click();
+
+    const apiSecrets = page.locator('text="API Secrets"');
+    const sqlConnections = page.locator('text="SQL Connections"');
+
+    await expect(apiSecrets).toBeVisible();
+    await expect(sqlConnections).toBeVisible();
+  });
+
+  test('Clicking code secrets shows the code secrets UI', async () => {
+    const apiSecrets = page.locator('text="API Secrets"');
+    await apiSecrets.click();
+
+    // The textbox the user should type in.
+    await page.getByTestId('input-secret-name').waitFor();
+    await page.getByTestId('input-secret-value').waitFor();
+
+    const secretName = page.locator('[data-testid="input-secret-name"]');
+    const secretValue = page.locator('[data-testid="input-secret-value"]');
+
+    await secretName.type('MySecret');
+    await secretValue.type('123');
+  });
+});
