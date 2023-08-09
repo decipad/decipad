@@ -39,7 +39,6 @@ import {
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
-import { MyEditor } from '@decipad/editor-types';
 import * as Styled from './styles';
 
 const topBarWrapperStyles = css({

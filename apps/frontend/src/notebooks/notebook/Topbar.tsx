@@ -3,7 +3,7 @@ import { NotebookTopbar } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { PermissionType } from 'libs/ui/src/types';
 import { useSession } from 'next-auth/react';
-import { ComponentProps, FC, useEffect, useState } from 'react';
+import { ComponentProps, FC } from 'react';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 import { MyEditor } from '@decipad/editor-types';
 import { useEditorUndoState } from './hooks/useEditorUndoState';
