@@ -125,6 +125,7 @@ export type NotebookTopbarProps = Pick<
     hasLocalChanges?: BehaviorSubject<boolean>;
     toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     sidebarOpen: boolean;
+    duplicating?: boolean;
   };
 
 export const NotebookTopbar = ({
@@ -139,6 +140,7 @@ export const NotebookTopbar = ({
   workspaceAccess,
   toggleSidebar,
   sidebarOpen,
+  duplicating = false,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -211,7 +213,7 @@ export const NotebookTopbar = ({
       })),
       ...(usersWithAccess || []),
     ],
-    (access) => access.user.id
+    (access) => access.user?.id
   );
 
   const oneAdminUser = allUsers.filter((u) => u.permission === 'ADMIN')[0];
@@ -338,7 +340,7 @@ export const NotebookTopbar = ({
                 }
               >
                 {`Ask ${
-                  oneAdminUser && oneAdminUser.user.name
+                  oneAdminUser && oneAdminUser.user?.name
                     ? oneAdminUser.user.name
                     : 'an admin'
                 } to change this`}
@@ -379,8 +381,12 @@ export const NotebookTopbar = ({
               {...sharingProps}
             />
           ) : (
-            <Button type="primaryBrand" onClick={onDuplicateNotebook}>
-              Duplicate notebook
+            <Button
+              disabled={duplicating}
+              type="primaryBrand"
+              onClick={onDuplicateNotebook}
+            >
+              {duplicating ? 'Duplicating...' : 'Duplicate notebook'}
             </Button>
           )
         ) : (
