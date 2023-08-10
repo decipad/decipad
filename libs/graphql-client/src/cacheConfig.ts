@@ -13,6 +13,7 @@ import {
   Workspace,
 } from './generated';
 import * as schema from './schema.generated.json';
+import { OptimisticResolvers } from './cache/optimistic';
 
 const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
   cache.updateQuery<GetWorkspacesQuery>(
@@ -71,37 +72,7 @@ export const graphCacheConfig: GraphCacheConfig = {
       },
     },
   },
-  optimistic: {
-    updatePad(vars, cache) {
-      const pad = cache.readQuery<GetNotebookByIdQuery>({
-        query: GetNotebookByIdDocument,
-        variables: {
-          id: vars.id,
-        },
-      });
-
-      const snapshots = cache.resolve(
-        { __typename: 'Pad', id: vars.id },
-        'snapshots'
-      ) as Pad['snapshots'] | null;
-
-      const updatePadReturn: WithTypename<Pad> = {
-        __typename: 'Pad',
-        ...pad?.getPadById,
-        ...vars.pad,
-        snapshots: [],
-        attachments: [],
-        access: {},
-        id: vars.id as string,
-        name: pad?.getPadById?.name as string,
-        padConnectionParams: {} as any,
-        tags: [],
-        workspace: undefined,
-      };
-
-      return updatePadReturn;
-    },
-  },
+  optimistic: OptimisticResolvers,
   updates: {
     Mutation: {
       createWorkspace: (result, _args, cache) => {
