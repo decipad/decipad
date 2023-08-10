@@ -26,43 +26,15 @@ export const OptimisticResolvers: OptimisticTypes = {
       },
     });
 
-    const snapshots = cache.resolve(
-      { __typename: 'Pad', id: vars.id },
-      'snapshots'
-    ) as Pad['snapshots'] | null;
-
-    const padConnectionParams = cache.resolve(
-      { __typename: 'Pad', id: vars.id },
-      'padConnectionParams'
-    ) as Pad['padConnectionParams'] | null;
-
-    const tags = cache.resolve({ __typename: 'Pad', id: vars.id }, 'tags') as
-      | Pad['tags']
-      | null;
-
-    const workspace = cache.resolve(
-      { __typename: 'Pad', id: vars.id },
-      'workspace'
-    ) as Pad['workspace'] | null;
-
-    const name = pad?.getPadById?.name || '';
-
+    /** We have to cheat a little. The genereated types say we must return a `Pad`.
+     * But in reality, `updatePad` returns a fragment, so need need to completely
+     * fullful the type.
+     */
     const updatePadReturn: WithTypename<Pad> = {
       __typename: 'Pad',
-      id: vars.id as string,
       ...pad?.getPadById,
       ...vars.pad,
-      name,
-      snapshots: snapshots ?? [],
-      attachments: [],
-      access: {},
-      padConnectionParams: padConnectionParams || {
-        token: '',
-        url: '',
-      },
-      tags: tags ?? [],
-      workspace,
-    };
+    } as WithTypename<Pad>;
 
     return updatePadReturn;
   },
