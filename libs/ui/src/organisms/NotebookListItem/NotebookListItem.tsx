@@ -11,7 +11,6 @@ import * as icons from '../../icons';
 import { FilterBubbles, MenuList, NotebookIcon } from '../../molecules';
 import {
   cssVar,
-  mobileQuery,
   p12Medium,
   p14Medium,
   shortAnimationDuration,
@@ -419,18 +418,15 @@ const nameStyles = css(p14Medium, {
   '@supports not (overflow-x: clip)': {
     overflowX: 'hidden',
   },
-  textOverflow: 'ellipsis',
 
   color: cssVar('textTitle'),
 
   maxWidth: '100%',
 
-  [mobileQuery]: {
-    overflow: 'hidden',
-    whiteSpace: 'normal',
-    wordWrap: 'break-word',
-    textOverflow: 'ellipsis',
-  },
+  overflow: 'hidden',
+  whiteSpace: 'normal',
+  wordWrap: 'break-word',
+  textOverflow: 'ellipsis',
 });
 
 const notebookListInlineTags = css({
