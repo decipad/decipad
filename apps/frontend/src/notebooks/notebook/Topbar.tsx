@@ -95,7 +95,6 @@ const Topbar: FC<TopbarProps> = ({
       hasLocalChanges={hasLocalChanges}
       hasUnpublishedChanges={hasUnpublishedChanges}
       onDuplicateNotebook={onDuplicateNotebook}
-      onDuplicateNotebook={duplicateNotebook}
       duplicating={duplicating}
       onPublish={publishNotebook}
       onUnpublish={unpublishNotebook}
