@@ -61,6 +61,15 @@ export const graphCacheConfig: GraphCacheConfig = {
     WorkspaceAccess() {
       return null;
     },
+    PadConnectionParams(data) {
+      return data.token || null;
+    },
+    PagedResult(data) {
+      if (data.count && data.cursor && data.hasNextPage) {
+        return `${data.count}-${data.cursor}-${data.hasNextPage}`;
+      }
+      return null;
+    },
   },
   resolvers: {
     PadSnapshot: {
