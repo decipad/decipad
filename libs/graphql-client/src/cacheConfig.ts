@@ -79,14 +79,26 @@ export const graphCacheConfig: GraphCacheConfig = {
           id: vars.id,
         },
       });
-      console.log('Optimistic');
+
+      const snapshots = cache.resolve(
+        { __typename: 'Pad', id: vars.id },
+        'snapshots'
+      ) as Pad['snapshots'] | null;
 
       const updatePadReturn: WithTypename<Pad> = {
+        __typename: 'Pad',
         ...pad?.getPadById,
         ...vars.pad,
+        snapshots: [],
+        attachments: [],
+        access: {},
+        id: vars.id as string,
+        name: pad?.getPadById?.name as string,
+        padConnectionParams: {} as any,
+        tags: [],
+        workspace: undefined,
       };
 
-      console.log(updatePadReturn);
       return updatePadReturn;
     },
   },
@@ -117,7 +129,6 @@ export const graphCacheConfig: GraphCacheConfig = {
         addNotebookToItsWorkspace(cache, result.importPad as Pad);
       },
       updatePad: (_result, args, cache) => {
-        console.log('Updating pad mutation?');
         if (args.pad.icon) {
           cache.updateQuery<GetNotebookByIdQuery>(
             {
@@ -127,7 +138,6 @@ export const graphCacheConfig: GraphCacheConfig = {
               },
             },
             (data) => {
-              console.log(data);
               if (!data?.getPadById) return data;
 
               data.getPadById.icon = args.pad.icon;
