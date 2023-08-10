@@ -10,7 +10,7 @@ export const isValidMessage = (m: Uint8Array | string): boolean => {
     // if this is a JSON message with an error prop it means there was a server-side problem
     // let's ignore it
     const json = JSON.parse(s);
-    return !('message' in json) || typeof json.message === 'string';
+    return !('message' in json);
   } catch (err) {
     // not JSON, so we're good
     return true;
