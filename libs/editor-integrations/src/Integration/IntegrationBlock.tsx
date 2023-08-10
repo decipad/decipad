@@ -45,7 +45,6 @@ import {
 import { Subject } from 'rxjs';
 import { CodeIntegration } from './CodeIntegration';
 import { SQLIntegration } from './SQLIntegration';
-import styled from '@emotion/styled';
 
 function getIntegrationComponent(
   id: string,
