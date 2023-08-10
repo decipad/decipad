@@ -119,8 +119,6 @@ export const useNotebookStateAndActions = ({
   // We need to have local state, because otherwise even updating cache,
   // feels super slow.
   const [icon, iconColor] = getIconAndColor(notebook?.icon);
-  const [cacheIcon, setCacheIcon] = useState(icon);
-  const [cacheIconColor, setCacheIconColor] = useState(iconColor);
 
   const [error, setError] = useState<Error | undefined>();
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
@@ -219,8 +217,6 @@ export const useNotebookStateAndActions = ({
     (newIcon: Icon) => {
       if (!iconColor) return;
 
-      setCacheIcon(newIcon);
-
       const iconString = `${newIcon}-${iconColor}`;
       if (iconString !== notebook?.icon) {
         remoteUpdateNotebookIcon({
@@ -245,8 +241,6 @@ export const useNotebookStateAndActions = ({
   const updateIconColor = useCallback(
     (newIconColor: IconColor) => {
       if (!icon) return;
-
-      setCacheIconColor(newIconColor);
 
       const iconString = `${icon}-${newIconColor}`;
       if (iconString !== notebook?.icon) {
@@ -380,8 +374,8 @@ export const useNotebookStateAndActions = ({
     isReadOnly,
     isPublic,
     isPublishing,
-    icon: cacheIcon,
-    iconColor: cacheIconColor,
+    icon,
+    iconColor,
     hasLocalChanges,
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,

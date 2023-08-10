@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import { Cache } from '@urql/exchange-graphcache';
+import { Cache, WithTypename } from '@urql/exchange-graphcache';
 import {
   GetNotebookByIdDocument,
   GetNotebookByIdQuery,
@@ -54,6 +54,9 @@ export const graphCacheConfig: GraphCacheConfig = {
     UserAccess() {
       return null;
     },
+    RoleAccess() {
+      return null;
+    },
     WorkspaceAccess() {
       return null;
     },
@@ -66,6 +69,25 @@ export const graphCacheConfig: GraphCacheConfig = {
           new Date(parent.createdAt).getTime() * 1000
         ).toISOString();
       },
+    },
+  },
+  optimistic: {
+    updatePad(vars, cache) {
+      const pad = cache.readQuery<GetNotebookByIdQuery>({
+        query: GetNotebookByIdDocument,
+        variables: {
+          id: vars.id,
+        },
+      });
+      console.log('Optimistic');
+
+      const updatePadReturn: WithTypename<Pad> = {
+        ...pad?.getPadById,
+        ...vars.pad,
+      };
+
+      console.log(updatePadReturn);
+      return updatePadReturn;
     },
   },
   updates: {
@@ -95,6 +117,7 @@ export const graphCacheConfig: GraphCacheConfig = {
         addNotebookToItsWorkspace(cache, result.importPad as Pad);
       },
       updatePad: (_result, args, cache) => {
+        console.log('Updating pad mutation?');
         if (args.pad.icon) {
           cache.updateQuery<GetNotebookByIdQuery>(
             {
@@ -104,6 +127,7 @@ export const graphCacheConfig: GraphCacheConfig = {
               },
             },
             (data) => {
+              console.log(data);
               if (!data?.getPadById) return data;
 
               data.getPadById.icon = args.pad.icon;

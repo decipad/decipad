@@ -98,9 +98,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
 
   const toast = useToast();
 
-  const [result, refetch] = useGetWorkspacesQuery({
-    requestPolicy: 'cache-first',
-  });
+  const [result, refetch] = useGetWorkspacesQuery();
 
   const createNotebook = useMutationResultHandler(
     useCreateNotebookMutation()[1],
