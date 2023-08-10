@@ -24,11 +24,14 @@ import {
   useUnsharePadWithUserMutation,
   useUpdatePadPermissionMutation,
   PermissionType,
+  useUpdateNotebookStatusMutation,
 } from '@decipad/graphql-client';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import { useDuplicateNotebook } from './useDuplicateNotebook';
+import { useMutationResultHandler } from '../../../utils/useMutationResultHandler';
 import EditorIcon from '../EditorIcon';
-import { AvailableSwatchColor } from '@decipad/ui';
+import { AvailableSwatchColor, TColorKeys, TColorStatus } from '@decipad/ui';
+import stringify from 'json-stringify-safe';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -59,7 +62,7 @@ interface UseNotebookStateAndActionsResult {
   connectionParams?: NotebookConnectionParams;
   initialState?: string;
   hasUnpublishedChanges: boolean;
-  notebookStatus: string;
+  notebookStatus: TColorStatus;
 
   duplicate: () => Promise<void>;
   duplicating: boolean;
@@ -82,6 +85,7 @@ interface UseNotebookStateAndActionsResult {
     file: File
   ) => Promise<undefined | [URL, FormData, string]>;
   onAttached: (handle: string) => Promise<undefined | { url: URL }>;
+  onChangeStatus: (id: string, status: TColorStatus) => void;
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -116,7 +120,7 @@ export const useNotebookStateAndActions = ({
   });
   const notebook = getNotebookResult.data?.getPadById;
 
-  const notebookStatus = notebook?.status || 'Draft';
+  const notebookStatus = (notebook?.status as TColorStatus) || 'Draft';
 
   // Icon.
   // We need to have local state, because otherwise even updating cache,
@@ -192,6 +196,38 @@ export const useNotebookStateAndActions = ({
       };
     },
     [attachFileToNotebook]
+  );
+
+  // ------- Notebook Status -------
+
+  const changeNotebookStatus = useMutationResultHandler(
+    useUpdateNotebookStatusMutation()[1]
+  );
+
+  const onChangeStatus = useCallback<
+    UseNotebookStateAndActionsResult['onChangeStatus']
+  >(
+    (id, st) => {
+      if (TColorKeys.includes(st)) {
+        changeNotebookStatus({
+          id,
+          status: st,
+        }).catch((err) => {
+          console.error('Failed to change status. Error:', err);
+          toast('Failed to change notebook status', 'error');
+        });
+      } else {
+        console.error(
+          `Bad status. Error: ${st} is not valid ${stringify(
+            TColorKeys,
+            null,
+            2
+          )}`
+        );
+        toast('Failed to change notebook status', 'error');
+      }
+    },
+    [changeNotebookStatus, toast]
   );
 
   // ------- analytics -------
@@ -405,5 +441,6 @@ export const useNotebookStateAndActions = ({
     removeEditorById,
     getAttachmentForm,
     onAttached,
+    onChangeStatus,
   };
 };

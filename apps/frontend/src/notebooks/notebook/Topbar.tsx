@@ -16,7 +16,8 @@ type TopbarProps = Pick<
   | 'hasLocalChanges'
   | 'isPublishing'
   | 'onDuplicateNotebook'
-  | 'notebookStatus'
+  | 'status'
+  | 'onChangeStatus'
 > & {
   readonly notebook: Notebook;
   readonly removeLocalChanges?: () => void;
@@ -52,7 +53,8 @@ const Topbar: FC<TopbarProps> = ({
   removeEditorById = () => Promise.resolve(),
   toggleSidebar,
   sidebarOpen,
-  notebookStatus,
+  status,
+  onChangeStatus,
   duplicating,
 }) => {
   const workspaceId = notebook?.workspace?.id || '';
@@ -102,7 +104,8 @@ const Topbar: FC<TopbarProps> = ({
       onRemove={removeEditorById}
       onChange={changeEditorAccess}
       toggleSidebar={toggleSidebar}
-      notebookStatus={notebookStatus}
+      status={status}
+      onChangeStatus={onChangeStatus}
       canRedo={canRedo}
       canUndo={canUndo}
       onRedo={() => editor?.undoManager?.redo() || noop}

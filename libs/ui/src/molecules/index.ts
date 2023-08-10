@@ -57,6 +57,7 @@ export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/Noteb
 export { NotebookPath } from './NotebookPath/NotebookPath';
 export { NotebookState } from './NotebookState/NotebookState';
 export { NotebookStatus } from './NotebookStatus/NotebookStatus';
+export { NotebookStatusDropdown } from './NotebookStatus/NotebookStatusDropdown';
 export { OrderedList } from './OrderedList/OrderedList';
 export { PlaygroundTopBar } from './PlaygroundTopBar/PlaygroundTopBar';
 export { PositiveIntegerInput } from './PositiveIntegerInput/PositiveIntegerInput';

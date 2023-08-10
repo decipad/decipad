@@ -77,6 +77,7 @@ const Notebook: FC = () => {
     changeEditorAccess,
     getAttachmentForm,
     onAttached,
+    onChangeStatus,
   } = useNotebookStateAndActions({
     notebookId,
     editor,
@@ -215,7 +216,11 @@ const Notebook: FC = () => {
                     changeEditorAccess={changeEditorAccess}
                     toggleSidebar={toggleSidebar}
                     sidebarOpen={sidebarOpen}
-                    notebookStatus={notebookStatus}
+                    status={notebookStatus}
+                    onChangeStatus={(status) => {
+                      if (!editor?.id) return;
+                      onChangeStatus(editor.id, status);
+                    }}
                     duplicating={duplicating}
                   />
                 </Frame>

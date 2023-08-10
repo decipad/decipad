@@ -26,7 +26,13 @@ import {
   Show,
   SidebarOpen,
 } from '../../icons';
-import { NotebookAvatar, NotebookAvatars, NotebookPath } from '../../molecules';
+import {
+  NotebookAvatar,
+  NotebookAvatars,
+  NotebookPath,
+  NotebookStatus,
+  NotebookStatusDropdown,
+} from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import {
   componentCssVars,
@@ -101,6 +107,10 @@ export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookAvatars>,
   'usersWithAccess' | 'usersFromTeam'
 > &
+  Pick<
+    ComponentProps<typeof NotebookStatusDropdown>,
+    'status' | 'onChangeStatus'
+  > &
   ComponentProps<typeof NotebookPublishingPopUp> & {
     readonly permission?: PermissionType | null;
     readonly userWorkspaces?: Array<{ id: string; name: string }>;
@@ -125,7 +135,6 @@ export type NotebookTopbarProps = Pick<
     readonly hasLocalChanges?: BehaviorSubject<boolean>;
     readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     readonly sidebarOpen: boolean;
-    readonly notebookStatus: string;
     duplicating?: boolean;
 
     // Undo buttons
@@ -147,13 +156,16 @@ export const NotebookTopbar = ({
   workspaceAccess,
   toggleSidebar,
   sidebarOpen,
-  notebookStatus,
   duplicating = false,
 
   canUndo,
   canRedo,
   onUndo,
   onRedo,
+
+  // Status dropdown
+  status,
+  onChangeStatus,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -275,7 +287,11 @@ export const NotebookTopbar = ({
             />
             <Caret variant="down" />
           </div>
-          <div>{notebookStatus}</div>
+          <NotebookStatusDropdown
+            status={status}
+            trigger={<div>{status ?? 'Draft'}</div>}
+            onChangeStatus={onChangeStatus}
+          />
         </Styled.TitleContainer>
         <Styled.ActionButtons>
           <button type="button" onClick={onUndo} disabled={!canUndo}>
