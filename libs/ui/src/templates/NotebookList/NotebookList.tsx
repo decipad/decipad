@@ -187,7 +187,7 @@ export const NotebookList = ({
                         onMoveToWorkspace(id, workspaceId)
                       }
                       onUnarchive={() => onUnarchive(id)}
-                      page={page}
+                      pageType={page?.type}
                       onExport={notebook.onExport}
                       onExportBackups={notebook.onExportBackups}
                       onChangeStatus={(st: TColorStatus) => {

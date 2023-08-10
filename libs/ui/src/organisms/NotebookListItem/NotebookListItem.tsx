@@ -4,27 +4,23 @@ import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
-import { FC, useEffect, useState } from 'react';
+import { ComponentProps, FC, useEffect } from 'react';
 import { XYCoord, useDrag as useCustomDrag, useDragLayer } from 'react-dnd';
-import { ColorStatusCircle, MenuItem, TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 import * as icons from '../../icons';
-import { FilterBubbles, MenuList, NotebookIcon } from '../../molecules';
+import { MenuList, NotebookIcon, NotebookStatus } from '../../molecules';
 import {
   cssVar,
   p12Medium,
   p14Medium,
   shortAnimationDuration,
-  tabletScreenQuery,
 } from '../../primitives';
 import { notebookList } from '../../styles';
 import { mainIconButtonStyles } from '../../styles/buttons';
 import {
   Anchor,
-  AvailableColorStatus,
   AvailableSwatchColor,
-  ColorStatusNames,
   DNDItemTypes,
-  TColorStatus,
   UserIconKey,
   getEmptyImage,
   swatchesThemed,
@@ -119,13 +115,14 @@ function CustomDragLayer() {
   );
 }
 
-type NotebookListItemProps = {
+type NotebookListItemProps = Pick<
+  ComponentProps<typeof NotebookStatus>,
+  'onChangeStatus' | 'section' | 'isPublic' | 'status' | 'pageType'
+> & {
   readonly id: string;
   readonly name: string;
   readonly creationDate?: Date;
   readonly page?: PageInfo;
-  readonly isPublic?: boolean;
-  readonly section?: Section;
   readonly actionsOpen?: boolean;
   readonly onExport?: () => void;
   readonly onExportBackups?: () => void;
@@ -133,12 +130,10 @@ type NotebookListItemProps = {
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
   readonly onMoveToSection?: (padId: string, sectionId: string) => void;
-  readonly onChangeStatus?: (status: TColorStatus) => void;
   readonly onMoveToWorkspace?: (workspaceId: string) => void;
   readonly onUnarchive?: () => void;
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
-  readonly status: TColorStatus;
   readonly otherWorkspaces?: { id: string; name: string }[];
 };
 
@@ -168,12 +163,10 @@ export const NotebookListItem = ({
   onChangeStatus = noop,
   icon = 'Deci',
   iconColor = 'Catskill',
-  page,
+  pageType,
   otherWorkspaces,
 }: NotebookListItemProps): ReturnType<FC> => {
   const href = notebooks({}).notebook({ notebook: { id, name } }).$;
-  const [feStatus, setFeStatus] = useState<TColorStatus>(status);
-  const [statusOpen, setStatusOpen] = useState(false);
   const [{ isDragging }, drag, preview] = useCustomDrag(
     () => ({
       type: DNDItemTypes.ICON,
@@ -200,9 +193,9 @@ export const NotebookListItem = ({
     });
   }, [preview]);
 
-  const canArchive = page?.type !== 'shared';
+  const canArchive = pageType !== 'shared';
   const canMoveToWorkspace =
-    page?.type !== 'shared' &&
+    pageType !== 'shared' &&
     otherWorkspaces != null &&
     otherWorkspaces.length > 0;
 
@@ -224,58 +217,13 @@ export const NotebookListItem = ({
           >
             {name || 'My notebook'}
           </strong>
-          <div css={notebookListTagsStyles}>
-            <span css={notebookListInlineTags}>
-              <MenuList
-                root
-                dropdown
-                align="end"
-                side="bottom"
-                sideOffset={10}
-                open={statusOpen}
-                onChangeOpen={setStatusOpen}
-                trigger={
-                  <div>
-                    <FilterBubbles
-                      description={ColorStatusNames[feStatus]}
-                      iconStyles={css({ transform: 'translateY(1px)' })}
-                      icon={<ColorStatusCircle name={feStatus} />}
-                    />
-                  </div>
-                }
-              >
-                {AvailableColorStatus.map((label) => (
-                  <MenuItem
-                    key={label}
-                    icon={<ColorStatusCircle name={label} />}
-                    onSelect={() => {
-                      onChangeStatus(label as TColorStatus);
-                      setFeStatus(label);
-                      setStatusOpen(!statusOpen);
-                    }}
-                    selected={feStatus === label}
-                  >
-                    <span>{ColorStatusNames[label]}</span>
-                  </MenuItem>
-                ))}
-              </MenuList>
-
-              {isPublic ? (
-                <FilterBubbles description="Published" icon={<icons.Globe />} />
-              ) : null}
-
-              {section?.name ? (
-                <FilterBubbles
-                  description={section.name}
-                  icon={<icons.Folder />}
-                />
-              ) : null}
-
-              {page?.type === 'archived' ? (
-                <FilterBubbles description="Archive" icon={<icons.Archive />} />
-              ) : null}
-            </span>
-          </div>
+          <NotebookStatus
+            status={status}
+            isPublic={Boolean(isPublic)}
+            onChangeStatus={onChangeStatus}
+            section={section}
+            pageType={pageType}
+          />
           <div css={[menuActionsStyles]}>
             <MenuList
               root
@@ -349,7 +297,7 @@ export const NotebookListItem = ({
               >
                 Version History
               </MenuItem>
-              {page?.type === 'archived' ? (
+              {pageType === 'archived' ? (
                 <MenuItem
                   icon={<icons.FolderOpen />}
                   onSelect={() => {
@@ -363,7 +311,7 @@ export const NotebookListItem = ({
               {canArchive && (
                 <MenuItem
                   icon={
-                    page?.type === 'archived' ? (
+                    pageType === 'archived' ? (
                       <icons.Trash />
                     ) : (
                       <icons.Archive />
@@ -374,7 +322,7 @@ export const NotebookListItem = ({
                     toggleActionsOpen();
                   }}
                 >
-                  {page?.type === 'archived' ? 'Delete' : 'Archive'}
+                  {pageType === 'archived' ? 'Delete' : 'Archive'}
                 </MenuItem>
               )}
 
@@ -427,20 +375,6 @@ const nameStyles = css(p14Medium, {
 });
 
 const noNameNameStyles = css({});
-
-const notebookListInlineTags = css({
-  display: 'flex',
-  gap: 8,
-});
-
-const notebookListTagsStyles = css({
-  gridArea: 'tags',
-  display: 'grid',
-  paddingLeft: 36,
-  [tabletScreenQuery]: {
-    display: 'none',
-  },
-});
 
 const menuActionsStyles = css({
   gridArea: 'actions',
