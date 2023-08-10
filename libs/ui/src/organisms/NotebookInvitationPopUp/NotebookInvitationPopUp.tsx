@@ -9,7 +9,7 @@ import { Check, Loading } from '../../icons';
 import { NotebookAvatar } from '../../molecules';
 import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
-import { p13Regular, p14Medium } from '../../primitives';
+import { p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 
 /**
