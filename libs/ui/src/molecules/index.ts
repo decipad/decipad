@@ -55,7 +55,6 @@ export { NotebookIcon } from './NotebookIcon/NotebookIcon';
 export { NotebookListHeader } from './NotebookListHeader/NotebookListHeader';
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
 export { NotebookPath } from './NotebookPath/NotebookPath';
-export { NotebookState } from './NotebookState/NotebookState';
 export { NotebookStatus } from './NotebookStatus/NotebookStatus';
 export { NotebookStatusDropdown } from './NotebookStatus/NotebookStatusDropdown';
 export { OrderedList } from './OrderedList/OrderedList';
