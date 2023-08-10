@@ -11,6 +11,7 @@ import * as icons from '../../icons';
 import { FilterBubbles, MenuList, NotebookIcon } from '../../molecules';
 import {
   cssVar,
+  mobileQuery,
   p12Medium,
   p14Medium,
   shortAnimationDuration,
@@ -218,10 +219,7 @@ export const NotebookListItem = ({
         <Anchor href={href} css={anchorStyles}>
           <NotebookIcon color={iconColor} icon={icon} />
 
-          <strong
-            data-testid="list-notebook-title"
-            css={[nameStyles, name || noNameNameStyles]}
-          >
+          <strong data-testid="list-notebook-title" css={nameStyles}>
             {name || 'My notebook'}
           </strong>
           <div css={notebookListTagsStyles}>
@@ -424,9 +422,16 @@ const nameStyles = css(p14Medium, {
   textOverflow: 'ellipsis',
 
   color: cssVar('textTitle'),
-});
 
-const noNameNameStyles = css({});
+  maxWidth: '100%',
+
+  [mobileQuery]: {
+    overflow: 'hidden',
+    whiteSpace: 'normal',
+    wordWrap: 'break-word',
+    textOverflow: 'ellipsis',
+  },
+});
 
 const notebookListInlineTags = css({
   display: 'flex',
