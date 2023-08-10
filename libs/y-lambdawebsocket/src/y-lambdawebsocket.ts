@@ -11,6 +11,7 @@ import tables from '@decipad/tables';
 import { fnQueue } from '@decipad/fnqueue';
 import { noop } from '@decipad/utils';
 import { Subscription } from 'rxjs';
+import pSeries from 'p-series';
 import { MessageSender, sender } from './send';
 
 interface Options {
@@ -161,12 +162,10 @@ const broadcastMessage = async (
     })
   ).Items;
 
-  await Promise.all(
+  await pSeries(
     conns
       .filter((conn) => conn.id !== from)
-      .map((conn) => {
-        return trySend(conn.id, message);
-      })
+      .map((conn) => () => trySend(conn.id, message))
   );
 };
 
