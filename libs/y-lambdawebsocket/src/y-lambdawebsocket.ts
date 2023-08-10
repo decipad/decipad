@@ -169,13 +169,15 @@ const broadcastMessage = async (
   );
 };
 
-const isSeriousError = (err: Error) => {
-  const isGone =
-    (err as ErrorWithCode)?.code?.includes('Gone') ||
-    (err as Error).message.includes('Gone') ||
-    err.name.includes('Gone');
-  return !isGone;
-};
+const nonSeriousErrors = ['Gone', 'LimitExceeded'];
+
+const isSeriousError = (err: Error) =>
+  nonSeriousErrors.some(
+    (errMessage) =>
+      (err as ErrorWithCode)?.code?.includes(errMessage) ||
+      (err as Error).message.includes(errMessage) ||
+      err.name.includes(errMessage)
+  );
 
 export const trySend = async (
   connId: string,
