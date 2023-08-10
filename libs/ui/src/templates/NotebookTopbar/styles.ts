@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { componentCssVars, cssVar } from '../../primitives';
+import { componentCssVars, cssVar, p13Medium } from '../../primitives';
 
 export const IconWrap = styled.div({
   width: '32px',
@@ -60,4 +60,8 @@ export const ActionButtons = styled.div({
     width: '16px',
     height: '16px',
   },
+});
+
+export const Status = styled.div(p13Medium, {
+  cursor: 'pointer',
 });

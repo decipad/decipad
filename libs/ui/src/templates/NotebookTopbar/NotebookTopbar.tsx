@@ -30,7 +30,6 @@ import {
   NotebookAvatar,
   NotebookAvatars,
   NotebookPath,
-  NotebookStatus,
   NotebookStatusDropdown,
 } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
@@ -289,7 +288,7 @@ export const NotebookTopbar = ({
           </div>
           <NotebookStatusDropdown
             status={status}
-            trigger={<div>{status ?? 'Draft'}</div>}
+            trigger={<Styled.Status>{status ?? 'Draft'}</Styled.Status>}
             onChangeStatus={onChangeStatus}
           />
         </Styled.TitleContainer>

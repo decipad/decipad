@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, p14Medium, smallScreenQuery } from '../../primitives';
+import { cssVar, p13Medium, smallScreenQuery } from '../../primitives';
 
 const wrapperStyles = css({
   textOverflow: 'ellipsis',
@@ -12,12 +12,12 @@ const wrapperStyles = css({
   },
 });
 
-const workspaceNameStyles = css(p14Medium, {
+const workspaceNameStyles = css(p13Medium, {
   color: cssVar('textDefault'),
   cursor: 'default',
 });
 
-const notebookNameStyles = css(p14Medium, {
+const notebookNameStyles = css(p13Medium, {
   color: cssVar('textDefault'),
   cursor: 'default',
 });
