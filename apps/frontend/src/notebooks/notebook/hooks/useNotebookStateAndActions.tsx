@@ -62,6 +62,7 @@ interface UseNotebookStateAndActionsResult {
   notebookStatus: string;
 
   duplicate: () => Promise<void>;
+  duplicating: boolean;
   removeLocalChanges: () => Promise<void>;
   updateIcon: (icon: Icon) => void;
   updateIconColor: (icon: IconColor) => void;
@@ -137,10 +138,11 @@ export const useNotebookStateAndActions = ({
   );
 
   // ------- remote api -------
-  const [remoteDuplicateNotebook] = useDuplicateNotebook({
-    id: notebookId,
-    editor,
-  });
+  const [remoteDuplicateNotebook, remoteDuplicatingNotebook] =
+    useDuplicateNotebook({
+      id: notebookId,
+      editor,
+    });
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
   const [, shareNotebookWithEmail] = useSharePadWithEmailMutation();
@@ -390,6 +392,7 @@ export const useNotebookStateAndActions = ({
     hasUnpublishedChanges: !!hasUnpublishedChanges,
     notebookStatus,
     duplicate,
+    duplicating: remoteDuplicatingNotebook,
     removeLocalChanges,
     setNotebookPublic,
     updateIcon,

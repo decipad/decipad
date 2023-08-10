@@ -29,12 +29,12 @@ import {
 import { NotebookAvatar, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import {
+  componentCssVars,
   cssVar,
   p13Bold,
   p13Medium,
   smallScreenQuery,
   tinyPhone,
-  componentCssVars,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
@@ -126,6 +126,7 @@ export type NotebookTopbarProps = Pick<
     readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     readonly sidebarOpen: boolean;
     readonly notebookStatus: string;
+    duplicating?: boolean;
 
     // Undo buttons
     readonly canUndo: boolean;
@@ -147,6 +148,7 @@ export const NotebookTopbar = ({
   toggleSidebar,
   sidebarOpen,
   notebookStatus,
+  duplicating = false,
 
   canUndo,
   canRedo,
@@ -216,20 +218,33 @@ export const NotebookTopbar = ({
     usersFromTeam
   );
 
-  const allUsers: NotebookAvatar[] = uniqBy(
+  const invitedUsers: NotebookAvatar[] = uniqBy(
+    [...(usersWithAccess || [])],
+    (access) => access.user?.id
+  );
+
+  const manageTeamURL = workspace
+    ? workspaces({})
+        .workspace({
+          workspaceId: workspace.id,
+        })
+        .members({}).$
+    : workspaces({}).$;
+
+  const teamUsers: NotebookAvatar[] = uniqBy(
     [
       ...(usersFromTeam || []).map((user) => ({
         ...user,
         isTeamMember: true,
       })),
-      ...(usersWithAccess || []),
     ],
-    (access) => access.user.id
+    (access) => access.user?.id
   );
 
-  const oneAdminUser = allUsers.filter((u) => u.permission === 'ADMIN')[0];
+  const oneAdminUser = invitedUsers.find((u) => u.permission === 'ADMIN');
 
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
+  const teamName = workspace?.name;
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
   return (
@@ -360,7 +375,7 @@ export const NotebookTopbar = ({
                 }
               >
                 {`Ask ${
-                  oneAdminUser && oneAdminUser.user.name
+                  oneAdminUser && oneAdminUser.user?.name
                     ? oneAdminUser.user.name
                     : 'an admin'
                 } to change this`}
@@ -385,7 +400,9 @@ export const NotebookTopbar = ({
         <NotebookAvatars
           allowInvitation={isAdmin}
           isWriter={!!isWriter}
-          allUsers={allUsers}
+          invitedUsers={invitedUsers}
+          teamUsers={teamUsers}
+          teamName={teamName}
           notebook={notebook}
           {...sharingProps}
         />
@@ -394,15 +411,21 @@ export const NotebookTopbar = ({
           (isAdmin || isWriter) && !isServerSideRendering() ? (
             <NotebookPublishingPopUp
               notebook={notebook}
-              {...sharingProps}
               hasPaywall={hasPaywall}
-              allUsers={allUsers}
+              invitedUsers={invitedUsers}
+              teamUsers={teamUsers}
+              manageTeamURL={manageTeamURL}
+              teamName={teamName}
               isAdmin={isAdmin}
               {...sharingProps}
             />
           ) : (
-            <Button type="primaryBrand" onClick={onDuplicateNotebook}>
-              Duplicate notebook
+            <Button
+              disabled={duplicating}
+              type="primaryBrand"
+              onClick={onDuplicateNotebook}
+            >
+              {duplicating ? 'Duplicating...' : 'Duplicate notebook'}
             </Button>
           )
         ) : (

@@ -33,6 +33,7 @@ type TopbarProps = Pick<
   readonly unpublishNotebook?: () => void;
   readonly sidebarOpen: boolean;
   readonly editor: MyEditor | undefined;
+  readonly duplicating: boolean;
 };
 
 const Topbar: FC<TopbarProps> = ({
@@ -52,6 +53,7 @@ const Topbar: FC<TopbarProps> = ({
   toggleSidebar,
   sidebarOpen,
   notebookStatus,
+  duplicating,
 }) => {
   const workspaceId = notebook?.workspace?.id || '';
   const { data: session } = useSession();
@@ -85,13 +87,16 @@ const Topbar: FC<TopbarProps> = ({
       // TODO: ENG-1953 backend should provide this data
       isSharedNotebook={notebook?.access?.users?.some(
         (permission) =>
-          session?.user?.id === permission.user.id &&
+          session?.user &&
+          session.user.id === permission.user?.id &&
           permission.permission !== 'ADMIN'
       )}
       onRevertChanges={removeLocalChanges}
       hasLocalChanges={hasLocalChanges}
       hasUnpublishedChanges={hasUnpublishedChanges}
       onDuplicateNotebook={onDuplicateNotebook}
+      onDuplicateNotebook={duplicateNotebook}
+      duplicating={duplicating}
       onPublish={publishNotebook}
       onUnpublish={unpublishNotebook}
       onInvite={inviteEditorByEmail}

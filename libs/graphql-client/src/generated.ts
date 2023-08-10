@@ -854,7 +854,7 @@ export type UserAccess = {
   __typename?: 'UserAccess';
   canComment: Scalars['Boolean']['output'];
   permission: PermissionType;
-  user: User;
+  user?: Maybe<User>;
 };
 
 export type UserInput = {
@@ -2533,4 +2533,3 @@ export type GraphCacheConfig = {
   optimistic?: GraphCacheOptimisticUpdaters,
   resolvers?: GraphCacheResolvers,
   storage?: GraphCacheStorageAdapter
-};

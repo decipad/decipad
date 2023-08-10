@@ -68,6 +68,7 @@ const Notebook: FC = () => {
     updateIcon,
     updateIconColor,
     duplicate,
+    duplicating,
     removeLocalChanges,
     publishNotebook,
     unpublishNotebook,
@@ -215,6 +216,7 @@ const Notebook: FC = () => {
                     toggleSidebar={toggleSidebar}
                     sidebarOpen={sidebarOpen}
                     notebookStatus={notebookStatus}
+                    duplicating={duplicating}
                   />
                 </Frame>
               }
