@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import { Cache, WithTypename } from '@urql/exchange-graphcache';
+import { Cache } from '@urql/exchange-graphcache';
 import {
   GetNotebookByIdDocument,
   GetNotebookByIdQuery,
