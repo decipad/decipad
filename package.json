@@ -130,6 +130,7 @@
     "@react-email/text": "^0.0.2",
     "@segment/analytics-next": "1.53.0",
     "@sentry/browser": "7.62.0",
+    "@sentry/integrations": "^7.63.0",
     "@sentry/react": "7.62.0",
     "@sentry/serverless": "7.62.0",
     "@sentry/tracing": "7.62.0",
