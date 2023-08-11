@@ -27,8 +27,7 @@ import { getTypeIcon } from '../../utils';
 import { cssVar } from '../../primitives';
 
 const varStyles = css(codeBlock.structuredVariableStyles, {
-  height: Height.Bubble,
-  padding: '4px 8px',
+  padding: '2px 8px',
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -236,5 +235,5 @@ export const CodeVariableDefinition = ({
 };
 
 const alignTextStyles = css({
-  paddingTop: '1px',
+  // Add padding top here to center text.
 });
