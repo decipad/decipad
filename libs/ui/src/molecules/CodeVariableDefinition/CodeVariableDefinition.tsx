@@ -21,7 +21,7 @@ import {
 } from 'react';
 import { Location } from 'slate';
 import { Formula, Number } from '../../icons';
-import { Height, codeBlock } from '../../styles';
+import { codeBlock } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { getTypeIcon } from '../../utils';
 import { cssVar } from '../../primitives';
