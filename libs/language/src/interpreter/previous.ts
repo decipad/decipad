@@ -1,7 +1,10 @@
 // Accumulate values into a list by consuming an async iterable.
 
+import { getDefined } from '@decipad/utils';
+import { Expression } from '../parser/ast-types';
 import { ColumnLikeValue, Value } from '../value';
 import { Realm } from './Realm';
+import { evaluate } from './evaluate';
 
 export const CURRENT_COLUMN_SYMBOL = Symbol('current column');
 
@@ -38,4 +41,19 @@ export const mapWithPrevious = async (
   realm.previousRow = savedPreviousRow;
 
   return ret;
+};
+
+export const usingPrevious = async (
+  realm: Realm,
+  expression: Expression
+): Promise<Value> => {
+  const previousRow = getDefined(realm.previousRow, 'no previous row');
+  return realm.stack.withPush(async () => {
+    for (const [columnName, columnValue] of previousRow) {
+      if (typeof columnName === 'string') {
+        realm.stack.set(columnName, columnValue);
+      }
+    }
+    return evaluate(realm, expression);
+  });
 };
