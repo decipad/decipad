@@ -122,7 +122,7 @@ async function internalEvaluate(
         }
         const previousExpression: Expression = funcArgs[1];
 
-        return usingPrevious(realm, previousExpression);
+        return usingPrevious(realm, previousExpression, evaluate);
       } else if (realm.functions.has(funcName)) {
         const args = await pSeries(
           funcArgs.map((arg) => async () => evaluate(realm, arg))
