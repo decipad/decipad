@@ -69,15 +69,22 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
           return session;
         }
         const [user] = users;
-        const hmac = createHmac('sha256', thirdParty().intercom.secretId || '');
-        hmac.update(user.email!);
 
         if (session.user) {
           Object.assign(
             session.user,
-            { intercomUserHash: hmac.digest('hex') },
             pick(user, 'id', 'email', 'name', 'image', 'description')
           );
+
+          const intercomSecret = thirdParty().intercom.secretId;
+
+          if (intercomSecret) {
+            const hmac = createHmac('sha256', intercomSecret);
+            hmac.update(user.email || user.id);
+            Object.assign(session.user, {
+              intercomUserHash: hmac.digest('hex'),
+            });
+          }
         }
 
         const userKeys = (
