@@ -80,7 +80,7 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
 
           if (intercomSecret) {
             const hmac = createHmac('sha256', intercomSecret);
-            hmac.update(user.email || user.id);
+            hmac.update(user.email || user.name);
             Object.assign(session.user, {
               intercomUserHash: hmac.digest('hex'),
             });
