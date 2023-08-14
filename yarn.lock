@@ -3949,10 +3949,10 @@
     enabled "2.0.x"
     kuler "^2.0.0"
 
-"@decipad/safejs@^1.0.0":
-  version "1.0.0"
-  resolved "https://registry.yarnpkg.com/@decipad/safejs/-/safejs-1.0.0.tgz#a18d060aad32718f432caf940fb057f5c2895458"
-  integrity sha512-CTRnppD2vEczYktAX0O8rM4Q23GRWT1Hk5QuhtP/OYH/fv6/8lOQxEyF8UV/EkBhWLtqTYfAZI/7ImMMSd5Zkw==
+"@decipad/safejs@^1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@decipad/safejs/-/safejs-1.0.1.tgz#886e1d16058bf93310dde8e71da6534d9a9267b7"
+  integrity sha512-oUurdEfEKGa0h8QHFFB2/S9+L+LJqvzSlRADIdlzGr/AIPnhPxxA1VtafaN3WpYdht5G8u96eOaIzxD/LKkUww==
 
 "@dependents/detective-less@^3.0.1":
   version "3.0.2"

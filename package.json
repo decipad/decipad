@@ -95,7 +95,7 @@
     "@chakra-ui/css-reset": "2.2.0",
     "@codemirror/lang-javascript": "^6.1.8",
     "@codemirror/lang-sql": "^6.5.2",
-    "@decipad/safejs": "^1.0.0",
+    "@decipad/safejs": "^1.0.1",
     "@docusaurus/core": "2.4.1",
     "@docusaurus/plugin-client-redirects": "^2.4.1",
     "@docusaurus/preset-classic": "2.4.1",
