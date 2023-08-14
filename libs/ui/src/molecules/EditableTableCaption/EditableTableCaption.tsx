@@ -78,8 +78,6 @@ const buttonRowStyles = css({
 const placeholderStyles = css({
   cursor: 'text',
   display: 'flex',
-  // Add back to shift text down
-  // paddingTop: '1px',
   '&::before': {
     ...display,
     ...p14Regular,
