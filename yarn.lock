@@ -3949,11 +3949,6 @@
     enabled "2.0.x"
     kuler "^2.0.0"
 
-"@decipad_org/safejs@^0.7.1":
-  version "0.7.1"
-  resolved "https://registry.yarnpkg.com/@decipad_org/safejs/-/safejs-0.7.1.tgz#7b923842fb11fa7060754b2e6fd68cb78d813ae8"
-  integrity sha512-/Hynf3FB2nP+qJOksvl42Nl6qHt+QXhE0MlZP4uQXzznXuewGHidbn2GZ1Mzejb3Cikq+Ox2oeJtmFEGp4Po+g==
-
 "@dependents/detective-less@^3.0.1":
   version "3.0.2"
   resolved "https://registry.yarnpkg.com/@dependents/detective-less/-/detective-less-3.0.2.tgz#c6e46997010fe03a5dc98351a7e99a46d34f5832"
