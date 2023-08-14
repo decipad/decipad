@@ -9,7 +9,7 @@ import { Invisible, SegmentButtons, Spinner } from '../../atoms';
 import { Move, Transpose } from '../../icons';
 import { VariableNameSelector } from '../../molecules';
 import { p14Regular, smallScreenQuery } from '../../primitives';
-import { editorLayout, scrollbars } from '../../styles';
+import { Height, editorLayout, scrollbars } from '../../styles';
 import {
   AvailableSwatchColor,
   TableStyleContext,
@@ -30,6 +30,7 @@ const dataViewControlsStyles = css({
 });
 
 const buttonRowStyles = css({
+  height: Height.ActionButtons,
   display: 'flex',
   flexDirection: 'row',
   gap: '4px',
@@ -143,7 +144,7 @@ export const DataView: FC<DataViewProps> = ({
         <div
           css={[dataViewControlsStyles, !readOnly && { marginBottom: '8px' }]}
         >
-          <div css={css({ display: 'none' })}>{caption}</div>
+          <div css={{ display: 'none' }}>{caption}</div>
           {!readOnly && (
             <VariableNameSelector
               label=""
@@ -157,6 +158,9 @@ export const DataView: FC<DataViewProps> = ({
               {isFlagEnabled('ROTATED_DATA_VIEW') &&
                 isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
                   <SegmentButtons
+                    border
+                    variant="default"
+                    iconSize="table"
                     buttons={[
                       {
                         children: <Transpose />,

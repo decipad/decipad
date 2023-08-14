@@ -99,7 +99,13 @@ export const MagicNumber = ({
       data-testid="magic-number"
     >
       <span
-        title={result ? result.value?.toString() : 'Loading'}
+        title={
+          result?.value != null
+            ? typeof result.value !== 'symbol' && !Array.isArray(result.value)
+              ? result.value?.toString()
+              : 'result'
+            : 'Loading'
+        }
         contentEditable={false}
       >
         <IntrospectMagicNumber
