@@ -73,7 +73,15 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
         if (session.user) {
           Object.assign(
             session.user,
-            pick(user, 'id', 'email', 'name', 'image', 'description')
+            pick(
+              user,
+              'id',
+              'email',
+              'name',
+              'image',
+              'description',
+              'onboarded'
+            )
           );
 
           const intercomSecret = thirdParty().intercom.secretId;

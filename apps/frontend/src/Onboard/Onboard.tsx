@@ -2,7 +2,6 @@ import { ClientEventsContext } from '@decipad/client-events';
 import {
   useSetUsernameMutation,
   useUpdateUserMutation,
-  useUserQuery,
 } from '@decipad/graphql-client';
 import { onboard } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
@@ -29,9 +28,6 @@ export const Onboard = () => {
   const navigate = useNavigate();
   const session = useSession();
   const toast = useToast();
-
-  const [userResult] = useUserQuery();
-
   const updateUser = useUpdateUserMutation()[1];
   const updateUsername = useSetUsernameMutation()[1];
 
@@ -41,7 +37,7 @@ export const Onboard = () => {
   // only when navigating to the next step.
   const [name, setName] = useState(() => {
     const userEmail = session.data?.user?.email;
-    const fullName = userResult.data?.self?.name;
+    const fullName = session.data?.user?.name;
     const hasValidName = fullName && fullName !== userEmail;
 
     return hasValidName ? fullName : '';
@@ -50,7 +46,7 @@ export const Onboard = () => {
   const [username, setUsername] = useState(session?.data?.user?.username ?? '');
 
   const [description, setDescription] = useState(
-    userResult.data?.self?.description ?? ''
+    session.data?.user?.description ?? ''
   );
 
   // Browser navigation between steps.

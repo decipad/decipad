@@ -1,15 +1,18 @@
 import { isServerSideRendering } from '@decipad/support';
+import { DefaultSession } from 'next-auth';
 import { useSession } from 'next-auth/react';
-import { useUserQuery } from '@decipad/graphql-client';
+
+interface CustomerUser extends DefaultSession {
+  onboarded?: boolean | null;
+}
 
 export const useRequiresOnboarding = () => {
   const session = useSession();
-  const [userResult] = useUserQuery();
+  const user = session.data?.user as CustomerUser | undefined;
   return (
     !isServerSideRendering() &&
     session.status === 'authenticated' &&
-    userResult.data != null &&
-    userResult.data.self != null &&
-    !userResult.data.self.onboarded
+    user &&
+    !user.onboarded
   );
 };
