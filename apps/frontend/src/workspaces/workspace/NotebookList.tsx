@@ -1,9 +1,11 @@
 import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { WorkspaceNotebookFragment } from '@decipad/graphql-client';
 import {
+  DashboardDialogCTA,
   DragAndDropImportNotebook,
   NotebookListItem,
   cssVar,
+  dashboard,
   notebookList,
   smallScreenQuery,
   useSearchBarStore,
@@ -13,7 +15,7 @@ import { useNotebookMetaActions } from '@decipad/react-contexts';
 import { useParams } from 'react-router-dom';
 import searchQuery from 'search-query-parser';
 import Fuse from 'fuse.js';
-import { Info } from 'libs/ui/src/icons';
+import { Generic, Info } from 'libs/ui/src/icons';
 
 type NotebookListProps = Pick<
   ComponentProps<typeof UINotebookList>,
@@ -260,7 +262,15 @@ export const UINotebookList: FC<UINotebookListProps> = ({
             )}
             <ol className="notebookList">{children}</ol>
           </>
-        ) : null}
+        ) : (
+          <DashboardCTAWrapper>
+            <DashboardDialogCTA
+              icon={<Generic />}
+              primaryText="No documents to list"
+              secondaryText="When you create a document they will show up here"
+            />
+          </DashboardCTAWrapper>
+        )}
       </NotebookListWrapper>
     </DragAndDropImportNotebook>
   </NotebookWrapper>
@@ -288,4 +298,14 @@ const NoSearchWarning = styled.div({
   justifyContent: 'center',
   alignItems: 'center',
   gap: '8px',
+});
+
+const DashboardCTAWrapper = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  flexWrap: 'nowrap',
+  alignContent: 'space-around',
+  justifyContent: 'space-around',
+  alignItems: 'center',
+  height: `calc(100%-${dashboard.CTAHeight})`,
 });
