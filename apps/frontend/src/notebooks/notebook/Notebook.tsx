@@ -32,6 +32,7 @@ import Topbar from './Topbar';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useExternalDataSources } from './hooks/useExternalDataSources';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
+import { NotebookMetaActionsProvider } from '../../workspaces/workspace/providers';
 
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -144,93 +145,95 @@ const Notebook: FC = () => {
   }
 
   return (
-    <DeciEditorContextProvider value={docsync}>
-      <ComputerContextProvider computer={computer}>
-        <EditorStylesContext.Provider value={styles}>
-          <GlobalThemeStyles color={iconColor} />
-          <Frame
-            Heading="h1"
-            title={notebook?.name ?? ''}
-            suspenseFallback={<LoadingLogo />}
-          >
-            <NotebookPage
-              sidebarOpen={sidebarOpen}
-              icon={icon}
-              iconColor={iconColor}
-              onUpdateIcon={updateIcon}
-              onUpdateIconColor={updateIconColor}
-              notebook={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<EditorPlaceholder />}
-                >
-                  <Editor
-                    notebookMetaLoaded={notebook != null}
-                    notebookTitle={notebook?.name ?? ''}
-                    onNotebookTitleChange={onNotebookTitleChange}
-                    notebookId={notebookId}
-                    workspaceId={workspaceId}
-                    readOnly={isReadOnly}
-                    secret={secret}
-                    connectionParams={connectionParams}
-                    initialState={initialState}
-                    onEditor={setEditor}
-                    onDocsync={setDocsync}
-                    onComputer={setComputer}
-                    getAttachmentForm={getAttachmentForm}
-                    onAttached={onAttached}
-                    useExternalDataSources={useExternalDataSources}
-                  />
-                </Frame>
-              }
-              sidebar={
-                isReadOnly ? null : (
-                  <EditorSidebar
-                    sidebarTab={sidebarTab}
-                    setSidebarTab={setSidebarTab}
-                    sidebarOpen={sidebarOpen}
-                    setSidebarOpen={setSidebarOpen}
-                  />
-                )
-              }
-              topbar={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<TopbarPlaceholder />}
-                >
-                  <Topbar
-                    userWorkspaces={userWorkspaces.data?.workspaces}
-                    notebook={notebook}
-                    hasLocalChanges={hasLocalChanges}
-                    editor={editor}
-                    hasUnpublishedChanges={hasUnpublishedChanges}
-                    isPublishing={isPublishing}
-                    onDuplicateNotebook={duplicate}
-                    removeLocalChanges={removeLocalChanges}
-                    publishNotebook={publishNotebook}
-                    unpublishNotebook={unpublishNotebook}
-                    inviteEditorByEmail={inviteEditorByEmail}
-                    removeEditorById={removeEditorById}
-                    changeEditorAccess={changeEditorAccess}
-                    toggleSidebar={toggleSidebar}
-                    sidebarOpen={sidebarOpen}
-                    status={notebookStatus}
-                    isReadOnly={isReadOnly}
-                    onChangeStatus={(status) => {
-                      if (!editor?.id) return;
-                      onChangeStatus(editor.id, status);
-                    }}
-                    duplicating={duplicating}
-                  />
-                </Frame>
-              }
-            />
-          </Frame>
-        </EditorStylesContext.Provider>
-      </ComputerContextProvider>
-    </DeciEditorContextProvider>
+    <NotebookMetaActionsProvider workspaceId={workspaceId || ''}>
+      <DeciEditorContextProvider value={docsync}>
+        <ComputerContextProvider computer={computer}>
+          <EditorStylesContext.Provider value={styles}>
+            <GlobalThemeStyles color={iconColor} />
+            <Frame
+              Heading="h1"
+              title={notebook?.name ?? ''}
+              suspenseFallback={<LoadingLogo />}
+            >
+              <NotebookPage
+                sidebarOpen={sidebarOpen}
+                icon={icon}
+                iconColor={iconColor}
+                onUpdateIcon={updateIcon}
+                onUpdateIconColor={updateIconColor}
+                notebook={
+                  <Frame
+                    Heading="h1"
+                    title={null}
+                    suspenseFallback={<EditorPlaceholder />}
+                  >
+                    <Editor
+                      notebookMetaLoaded={notebook != null}
+                      notebookTitle={notebook?.name ?? ''}
+                      onNotebookTitleChange={onNotebookTitleChange}
+                      notebookId={notebookId}
+                      workspaceId={workspaceId}
+                      readOnly={isReadOnly}
+                      secret={secret}
+                      connectionParams={connectionParams}
+                      initialState={initialState}
+                      onEditor={setEditor}
+                      onDocsync={setDocsync}
+                      onComputer={setComputer}
+                      getAttachmentForm={getAttachmentForm}
+                      onAttached={onAttached}
+                      useExternalDataSources={useExternalDataSources}
+                    />
+                  </Frame>
+                }
+                sidebar={
+                  isReadOnly ? null : (
+                    <EditorSidebar
+                      sidebarTab={sidebarTab}
+                      setSidebarTab={setSidebarTab}
+                      sidebarOpen={sidebarOpen}
+                      setSidebarOpen={setSidebarOpen}
+                    />
+                  )
+                }
+                topbar={
+                  <Frame
+                    Heading="h1"
+                    title={null}
+                    suspenseFallback={<TopbarPlaceholder />}
+                  >
+                    <Topbar
+                      userWorkspaces={userWorkspaces.data?.workspaces}
+                      notebook={notebook}
+                      hasLocalChanges={hasLocalChanges}
+                      editor={editor}
+                      hasUnpublishedChanges={hasUnpublishedChanges}
+                      isPublishing={isPublishing}
+                      onDuplicateNotebook={duplicate}
+                      removeLocalChanges={removeLocalChanges}
+                      publishNotebook={publishNotebook}
+                      unpublishNotebook={unpublishNotebook}
+                      inviteEditorByEmail={inviteEditorByEmail}
+                      removeEditorById={removeEditorById}
+                      changeEditorAccess={changeEditorAccess}
+                      toggleSidebar={toggleSidebar}
+                      sidebarOpen={sidebarOpen}
+                      status={notebookStatus}
+                      isReadOnly={isReadOnly}
+                      onChangeStatus={(status) => {
+                        if (!editor?.id) return;
+                        onChangeStatus(editor.id, status);
+                      }}
+                      duplicating={duplicating}
+                    />
+                  </Frame>
+                }
+              />
+            </Frame>
+          </EditorStylesContext.Provider>
+        </ComputerContextProvider>
+      </DeciEditorContextProvider>
+    </NotebookMetaActionsProvider>
   );
 };
 

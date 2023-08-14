@@ -19,7 +19,7 @@ import {
 
 interface NotebookMetaActionsProps {
   readonly workspaceId: string;
-  readonly isInArchive: boolean;
+  readonly isInArchive?: boolean;
   readonly children: ReactNode;
 }
 
@@ -28,7 +28,7 @@ interface NotebookMetaActionsProps {
  */
 export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
   workspaceId,
-  isInArchive,
+  isInArchive = false,
   children,
 }) => {
   const deleteNotebook = useMutationResultHandler(

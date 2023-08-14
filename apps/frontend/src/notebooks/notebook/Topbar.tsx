@@ -7,7 +7,7 @@ import { ComponentProps, FC } from 'react';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 import { MyEditor } from '@decipad/editor-types';
 import { useEditorUndoState } from './hooks/useEditorUndoState';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useNotebookMetaActions } from '@decipad/react-contexts';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
@@ -63,6 +63,7 @@ const Topbar: FC<TopbarProps> = ({
   const workspaceId = notebook?.workspace?.id || '';
   const { data: session } = useSession();
   const { everyone: usersFromTeam } = useWorkspaceMembers(workspaceId);
+  const actions = useNotebookMetaActions();
 
   const [canUndo, canRedo] = useEditorUndoState(editor);
 
@@ -108,7 +109,7 @@ const Topbar: FC<TopbarProps> = ({
       onChange={changeEditorAccess}
       toggleSidebar={toggleSidebar}
       status={status}
-      onChangeStatus={onChangeStatus}
+      onChangeStatus={(s) => actions.onChangeStatus(notebook.id, s)}
       isReadOnly={isReadOnly}
       canRedo={canRedo}
       canUndo={canUndo}
