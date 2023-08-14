@@ -72,6 +72,7 @@ export const NotebookList: FC<NotebookListProps> = ({
         <li key={n.id}>
           <NotebookListItem
             id={n.id}
+            pageType={pageType}
             status={(n.status as ListItemType['status']) ?? 'draft'}
             isPublic={Boolean(n.isPublic)}
             name={n.name}
