@@ -7,7 +7,7 @@ import {
 } from '../../utils';
 import { ColorStatusCircle, MenuItem } from '../../atoms';
 
-interface NotebookStatusDropdownProps {
+export interface NotebookStatusDropdownProps {
   readonly status: TColorStatus;
   readonly trigger: ReactNode;
 

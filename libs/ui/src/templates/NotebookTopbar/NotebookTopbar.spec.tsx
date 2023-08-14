@@ -24,6 +24,13 @@ const props: ComponentProps<typeof NotebookTopbar> = {
     },
   ],
   sidebarOpen: true,
+  status: 'draft',
+  onChangeStatus: () => {},
+  isReadOnly: false,
+  canRedo: true,
+  canUndo: true,
+  onUndo: () => {},
+  onRedo: () => {},
 };
 
 interface WithProvidersProps {

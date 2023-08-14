@@ -1,5 +1,4 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { FC, ReactNode } from 'react';
