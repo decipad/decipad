@@ -77,6 +77,14 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
   );
 };
 
+const resultToSmallString = (result?: Result.Result): string => {
+  return result?.value != null
+    ? typeof result.value !== 'symbol' && !Array.isArray(result.value)
+      ? result.value?.toString()
+      : 'result'
+    : 'Loading';
+};
+
 export const MagicNumber = ({
   tempId,
   result,
@@ -98,16 +106,7 @@ export const MagicNumber = ({
       id={tempId}
       data-testid="magic-number"
     >
-      <span
-        title={
-          result?.value != null
-            ? typeof result.value !== 'symbol' && !Array.isArray(result.value)
-              ? result.value?.toString()
-              : 'result'
-            : 'Loading'
-        }
-        contentEditable={false}
-      >
+      <span title={resultToSmallString(result)} contentEditable={false}>
         <IntrospectMagicNumber
           isReference={isReference}
           expression={expression}
@@ -119,7 +118,7 @@ export const MagicNumber = ({
                 highlightStyles(isReference, readOnly),
                 { color: cssVar('themeTextSubdued') },
               ]}
-              data-testid={`code-result:${String(result.value)}`}
+              data-testid={`code-result:${resultToSmallString(result)}`}
             >
               <CodeResult
                 tooltip={false}
