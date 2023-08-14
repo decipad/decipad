@@ -47,7 +47,9 @@ export const NotebookList: FC<NotebookListProps> = ({
   const [isSearchEmpty, notebookList] = getEmptyAndNotebooks(
     searchedNotebooks,
     filteredNotebooks,
-    search
+    search,
+    status,
+    visibility
   );
 
   return (
@@ -85,13 +87,22 @@ export const NotebookList: FC<NotebookListProps> = ({
 function getEmptyAndNotebooks(
   searchedNotebooks: Array<WorkspaceNotebookFragment>,
   filteredNotebooks: Array<WorkspaceNotebookFragment>,
-  search: string
+  search: string,
+  status: string[],
+  visibility: string
 ): [boolean, Array<WorkspaceNotebookFragment>] {
-  const isSearchEmpty =
-    search.trim().length > 0 && searchedNotebooks.length === 0;
+  // Search bar completely empty.
+  const nothingToSearch =
+    search.trim().length === 0 &&
+    status.length === 0 &&
+    visibility.trim().length === 0;
 
+  // If we have something to search, and we get 0.
+  const isSearchEmpty = !nothingToSearch && searchedNotebooks.length === 0;
+
+  // If our search is empty, ot we found no results.
   const notebooks =
-    search.trim().length === 0 || searchedNotebooks.length === 0
+    nothingToSearch || searchedNotebooks.length === 0
       ? filteredNotebooks
       : searchedNotebooks;
 

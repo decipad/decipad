@@ -27,19 +27,21 @@ export function useSearchResults(
     [notebooks]
   );
 
-  const searchResults = useMemo(() => {
-    const [include, exclude] = parseSearchInput(search);
-    const params = [
-      ...acceptableStatus(status),
-      ...acceptableVisibility(visibility),
-    ].flat();
-    const query = buildFuseQuery({
-      include,
-      exclude: exclude || [],
-      params: params.filter((a) => a !== undefined),
-    });
-    return fuse.search(query).map((n) => n.item);
-  }, [search, status, visibility, fuse]);
+  // Since this changes very often whilst searching.
+  // Memoizing makes the app slower.
 
-  return searchResults;
+  const [include, exclude] = parseSearchInput(search);
+
+  const params = [
+    ...acceptableStatus(status),
+    ...acceptableVisibility(visibility),
+  ].flat();
+
+  const query = buildFuseQuery({
+    include,
+    exclude: exclude || [],
+    params: params.filter((a) => a !== undefined),
+  });
+
+  return fuse.search(query).map((n) => n.item);
 }
