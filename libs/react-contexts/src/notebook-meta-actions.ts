@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-interface NotebookMetaActionsType {
+export interface NotebookMetaActionsType {
   readonly onDeleteNotebook: (notebookId: string) => void;
   readonly onDownloadNotebook: (notebookId: string) => void;
   readonly onDownloadNotebookHistory: (notebookId: string) => void;
