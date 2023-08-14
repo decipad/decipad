@@ -4,7 +4,14 @@ import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
-import { ComponentProps, FC, useEffect, useState } from 'react';
+import {
+  ComponentProps,
+  FC,
+  memo,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { XYCoord, useDrag as useCustomDrag, useDragLayer } from 'react-dnd';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import * as icons from '../../icons';
@@ -26,6 +33,7 @@ import {
   swatchesThemed,
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
+import { NotebookStatusProps } from '../../molecules/NotebookStatus/NotebookStatus';
 
 type PageInfo = {
   type: 'archived' | 'shared' | 'section' | 'workspace';
@@ -117,7 +125,7 @@ function CustomDragLayer() {
 
 type NotebookListItemProps = Pick<
   ComponentProps<typeof NotebookStatus>,
-  'onChangeStatus' | 'section' | 'isPublic' | 'status' | 'pageType'
+  'section' | 'isPublic' | 'status' | 'pageType'
 > & {
   readonly id: string;
   readonly name: string;
@@ -130,6 +138,10 @@ type NotebookListItemProps = Pick<
   readonly onMoveToSection: (padId: string, sectionId: string) => void;
   readonly onMoveToWorkspace?: (workspaceId: string) => void;
   readonly onUnarchive: (notebookId: string) => void;
+  readonly onChangeStatus: (
+    notebookId: string,
+    status: NotebookStatusProps['status']
+  ) => void;
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
   readonly otherWorkspaces?: { id: string; name: string }[];
@@ -142,188 +154,199 @@ interface DropResult {
   color: AvailableSwatchColor;
 }
 
-export const NotebookListItem = ({
-  id,
-  name,
-  status,
-  creationDate,
-  isPublic,
-  section,
-  onDuplicate,
-  onMoveToWorkspace = noop,
-  onMoveToSection,
-  onDelete,
-  onExport,
-  onExportBackups,
-  onUnarchive,
-  onChangeStatus = noop,
-  icon = 'Deci',
-  iconColor = 'Catskill',
-  pageType,
-  otherWorkspaces,
-}: NotebookListItemProps): ReturnType<FC> => {
-  const href = notebooks({}).notebook({ notebook: { id, name } }).$;
-  const [{ isDragging }, drag, preview] = useCustomDrag(
-    () => ({
-      type: DNDItemTypes.ICON,
-      item: { id, title: name, icon, color: iconColor },
-      end: (item, monitor) => {
-        const dropResult = monitor.getDropResult<DropResult>();
-        if (item && dropResult) {
-          onMoveToSection(item.id, dropResult.id);
-        }
-      },
-      collect: (monitor) => ({
-        isDragging: !!monitor.isDragging(),
-        handlerId: monitor.getHandlerId(),
+export const NotebookListItem: FC<NotebookListItemProps> = memo(
+  function NotebookListItem({
+    id,
+    name,
+    status,
+    creationDate,
+    isPublic,
+    section,
+    onDuplicate,
+    onMoveToWorkspace = noop,
+    onMoveToSection,
+    onDelete,
+    onExport,
+    onExportBackups,
+    onUnarchive,
+    onChangeStatus = noop,
+    icon = 'Deci',
+    iconColor = 'Catskill',
+    pageType,
+    otherWorkspaces,
+  }) {
+    const href = notebooks({}).notebook({ notebook: { id, name } }).$;
+    const [{ isDragging }, drag, preview] = useCustomDrag(
+      () => ({
+        type: DNDItemTypes.ICON,
+        item: { id, title: name, icon, color: iconColor },
+        end: (item, monitor) => {
+          const dropResult = monitor.getDropResult<DropResult>();
+          if (item && dropResult) {
+            onMoveToSection(item.id, dropResult.id);
+          }
+        },
+        collect: (monitor) => ({
+          isDragging: !!monitor.isDragging(),
+          handlerId: monitor.getHandlerId(),
+        }),
       }),
-    }),
-    [id, name, icon, iconColor, onMoveToSection]
-  );
+      [id, name, icon, iconColor, onMoveToSection]
+    );
 
-  useEffect(() => {
-    const img = getEmptyImage();
-    img.setAttribute('hidden', 'true');
-    preview(getEmptyImage(), {
-      captureDraggingState: true,
-    });
-  }, [preview]);
+    useEffect(() => {
+      const img = getEmptyImage();
+      img.setAttribute('hidden', 'true');
+      preview(getEmptyImage(), {
+        captureDraggingState: true,
+      });
+    }, [preview]);
 
-  const canArchive = pageType !== 'shared';
-  const canMoveToWorkspace =
-    pageType !== 'shared' &&
-    otherWorkspaces != null &&
-    otherWorkspaces.length > 0;
+    const canArchive = pageType !== 'shared';
+    const canMoveToWorkspace =
+      pageType !== 'shared' &&
+      otherWorkspaces != null &&
+      otherWorkspaces.length > 0;
 
-  const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
 
-  return (
-    <>
-      {isDragging ? <CustomDragLayer /> : null}
-      <div
-        ref={drag}
-        className="dragitem"
-        css={[wrapperStyles, isDragging && notebookIconGrabbingStyles]}
-        data-testid="notebook-list-item"
-      >
-        <Anchor href={href} css={anchorStyles}>
-          <NotebookIcon color={iconColor} icon={icon} />
+    const changeStatus = useCallback<
+      ComponentProps<typeof NotebookStatus>['onChangeStatus']
+    >(
+      (s) => {
+        onChangeStatus(id, s);
+      },
+      [id, onChangeStatus]
+    );
 
-          <strong data-testid="list-notebook-title" css={nameStyles}>
-            {name || 'My notebook'}
-          </strong>
-          <NotebookStatus
-            status={status}
-            isPublic={Boolean(isPublic)}
-            onChangeStatus={onChangeStatus}
-            section={section}
-            pageType={pageType}
-          />
-          <div css={[menuActionsStyles]}>
-            <MenuList
-              root
-              dropdown
-              align="end"
-              side="bottom"
-              sideOffset={10}
-              open={isOpen}
-              onChangeOpen={setIsOpen}
-              trigger={
-                <div css={mainIconWrapper}>
-                  <icons.Ellipsis />
-                </div>
-              }
-            >
-              <MenuItem
-                icon={<icons.Copy />}
-                onSelect={() => {
-                  onDuplicate(id);
-                  setIsOpen(false);
-                }}
+    return (
+      <>
+        {isDragging ? <CustomDragLayer /> : null}
+        <div
+          ref={drag}
+          className="dragitem"
+          css={[wrapperStyles, isDragging && notebookIconGrabbingStyles]}
+          data-testid="notebook-list-item"
+        >
+          <Anchor href={href} css={anchorStyles}>
+            <NotebookIcon color={iconColor} icon={icon} />
+
+            <strong data-testid="list-notebook-title" css={nameStyles}>
+              {name || 'My notebook'}
+            </strong>
+            <NotebookStatus
+              status={status}
+              isPublic={Boolean(isPublic)}
+              onChangeStatus={changeStatus}
+              section={section}
+              pageType={pageType}
+            />
+            <div css={[menuActionsStyles]}>
+              <MenuList
+                root
+                dropdown
+                align="end"
+                side="bottom"
+                sideOffset={10}
+                open={isOpen}
+                onChangeOpen={setIsOpen}
+                trigger={
+                  <div css={mainIconWrapper}>
+                    <icons.Ellipsis />
+                  </div>
+                }
               >
-                <div css={{ minWidth: '132px' }}>Duplicate</div>
-              </MenuItem>
-              {canMoveToWorkspace ? (
-                <MenuList
-                  itemTrigger={
-                    <TriggerMenuItem icon={<icons.Switch />}>
-                      <div css={{ minWidth: '132px' }}>Move to workspace</div>
-                    </TriggerMenuItem>
-                  }
-                >
-                  {otherWorkspaces?.map((workspace) => (
-                    <MenuItem
-                      key={workspace.id}
-                      icon={<icons.AddToWorkspace />}
-                      onSelect={() => onMoveToWorkspace(workspace.id)}
-                    >
-                      {workspace.name}
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              ) : null}
-              <MenuItem
-                icon={<icons.Download />}
-                onSelect={() => {
-                  onExport(id);
-                  setIsOpen(false);
-                }}
-              >
-                Download
-              </MenuItem>
-              <MenuItem
-                icon={<icons.GitBranch />}
-                onSelect={() => {
-                  onExportBackups(id);
-                  setIsOpen(false);
-                }}
-              >
-                Version History
-              </MenuItem>
-              {pageType === 'archived' ? (
                 <MenuItem
-                  icon={<icons.FolderOpen />}
+                  icon={<icons.Copy />}
                   onSelect={() => {
-                    onUnarchive(id);
+                    onDuplicate(id);
                     setIsOpen(false);
                   }}
                 >
-                  Put back
+                  <div css={{ minWidth: '132px' }}>Duplicate</div>
                 </MenuItem>
-              ) : null}
-              {canArchive && (
+                {canMoveToWorkspace ? (
+                  <MenuList
+                    itemTrigger={
+                      <TriggerMenuItem icon={<icons.Switch />}>
+                        <div css={{ minWidth: '132px' }}>Move to workspace</div>
+                      </TriggerMenuItem>
+                    }
+                  >
+                    {otherWorkspaces?.map((workspace) => (
+                      <MenuItem
+                        key={workspace.id}
+                        icon={<icons.AddToWorkspace />}
+                        onSelect={() => onMoveToWorkspace(workspace.id)}
+                      >
+                        {workspace.name}
+                      </MenuItem>
+                    ))}
+                  </MenuList>
+                ) : null}
                 <MenuItem
-                  icon={
-                    pageType === 'archived' ? (
-                      <icons.Trash />
-                    ) : (
-                      <icons.Archive />
-                    )
-                  }
+                  icon={<icons.Download />}
                   onSelect={() => {
-                    onDelete(id);
+                    onExport(id);
                     setIsOpen(false);
                   }}
                 >
-                  {pageType === 'archived' ? 'Delete' : 'Archive'}
+                  Download
                 </MenuItem>
-              )}
+                <MenuItem
+                  icon={<icons.GitBranch />}
+                  onSelect={() => {
+                    onExportBackups(id);
+                    setIsOpen(false);
+                  }}
+                >
+                  Version History
+                </MenuItem>
+                {pageType === 'archived' ? (
+                  <MenuItem
+                    icon={<icons.FolderOpen />}
+                    onSelect={() => {
+                      onUnarchive(id);
+                      setIsOpen(false);
+                    }}
+                  >
+                    Put back
+                  </MenuItem>
+                ) : null}
+                {canArchive && (
+                  <MenuItem
+                    icon={
+                      pageType === 'archived' ? (
+                        <icons.Trash />
+                      ) : (
+                        <icons.Archive />
+                      )
+                    }
+                    onSelect={() => {
+                      onDelete(id);
+                      setIsOpen(false);
+                    }}
+                  >
+                    {pageType === 'archived' ? 'Delete' : 'Archive'}
+                  </MenuItem>
+                )}
 
-              {creationDate && (
-                <li css={creationDateStyles}>
-                  <span css={calendarIconStyles}>
-                    <icons.Calendar />
-                  </span>
-                  <span> Created: {format(creationDate, 'd MMM Y')}</span>
-                </li>
-              )}
-            </MenuList>
-          </div>
-        </Anchor>
-      </div>
-    </>
-  );
-};
+                {creationDate && (
+                  <li css={creationDateStyles}>
+                    <span css={calendarIconStyles}>
+                      <icons.Calendar />
+                    </span>
+                    <span> Created: {format(creationDate, 'd MMM Y')}</span>
+                  </li>
+                )}
+              </MenuList>
+            </div>
+          </Anchor>
+        </div>
+      </>
+    );
+  }
+);
 
 const { gridStyles } = notebookList;
 

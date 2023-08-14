@@ -64,12 +64,15 @@ export function buildFuseQuery({
   const textPart: Fuse.Expression = {
     $or: [{ name: include.join(' ') }],
   };
-  const paramPart: Fuse.Expression[] = params ? [...params] : [];
+  const paramPart: Fuse.Expression[] = params ?? [];
   const excludePart: Fuse.Expression[] = exclude.map((e) => {
     return { name: `!${e}` };
   });
   const fullQuery = {
-    $and: [textPart, ...paramPart, ...excludePart],
+    $and: [...paramPart, ...excludePart],
   };
+  if (include.length > 0) {
+    fullQuery.$and.push(textPart);
+  }
   return fullQuery as Fuse.Expression;
 }

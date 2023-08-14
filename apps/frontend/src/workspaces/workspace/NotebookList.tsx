@@ -66,7 +66,7 @@ export const NotebookList: FC<NotebookListProps> = ({
             iconColor={
               (n.icon?.split('-')[1] as ListItemType['iconColor']) || 'Catskill'
             }
-            onChangeStatus={(s) => actions.onChangeStatus(n.id, s)}
+            onChangeStatus={actions.onChangeStatus}
             onDelete={actions.onDeleteNotebook}
             onExport={actions.onDownloadNotebook}
             onExportBackups={actions.onDownloadNotebookHistory}
