@@ -8,7 +8,7 @@ import { tabletScreenQuery } from '../../primitives';
 import { Section } from '../../organisms/WorkspaceNavigation/WorkspaceNavigation';
 import { NotebookStatusDropdown } from './NotebookStatusDropdown';
 
-type NotebookStatusProps = Pick<
+export type NotebookStatusProps = Pick<
   ComponentProps<typeof NotebookStatusDropdown>,
   'status' | 'onChangeStatus'
 > & {

@@ -283,7 +283,7 @@ export const NotebookTopbar = ({
         <Styled.LeftContainer>
           {workspaceAccess || isSharedNotebook ? (
             <Styled.IconWrap>
-              <IconButton onClick={onBack} roundedSquare>
+              <IconButton onClick={onBack}>
                 <LeftArrowShort />
               </IconButton>
             </Styled.IconWrap>
@@ -300,6 +300,7 @@ export const NotebookTopbar = ({
                 notebookName={notebook.name}
                 workspaceName={workspaceName}
               />
+              <Caret variant="down" />
             </div>
             <NotebookStatusDropdown
               status={status}

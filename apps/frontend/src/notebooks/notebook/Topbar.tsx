@@ -57,7 +57,6 @@ const Topbar: FC<TopbarProps> = ({
   toggleSidebar,
   sidebarOpen,
   status,
-  onChangeStatus,
   duplicating,
 }) => {
   const workspaceId = notebook?.workspace?.id || '';

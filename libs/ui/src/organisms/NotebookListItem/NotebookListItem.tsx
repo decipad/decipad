@@ -123,13 +123,13 @@ type NotebookListItemProps = Pick<
   readonly name: string;
   readonly creationDate?: Date;
   readonly page?: PageInfo;
-  readonly onExport?: () => void;
-  readonly onExportBackups?: () => void;
-  readonly onDuplicate?: () => void;
-  readonly onDelete?: () => void;
-  readonly onMoveToSection?: (padId: string, sectionId: string) => void;
+  readonly onExport: (notebookId: string) => void;
+  readonly onExportBackups: (notebookId: string) => void;
+  readonly onDuplicate: (notebookId: string) => void;
+  readonly onDelete: (notebookId: string) => void;
+  readonly onMoveToSection: (padId: string, sectionId: string) => void;
   readonly onMoveToWorkspace?: (workspaceId: string) => void;
-  readonly onUnarchive?: () => void;
+  readonly onUnarchive: (notebookId: string) => void;
   readonly icon: UserIconKey;
   readonly iconColor: AvailableSwatchColor;
   readonly otherWorkspaces?: { id: string; name: string }[];
@@ -149,13 +149,13 @@ export const NotebookListItem = ({
   creationDate,
   isPublic,
   section,
-  onDuplicate = noop,
+  onDuplicate,
   onMoveToWorkspace = noop,
-  onMoveToSection = noop,
-  onDelete = noop,
-  onExport = noop,
-  onExportBackups = noop,
-  onUnarchive = noop,
+  onMoveToSection,
+  onDelete,
+  onExport,
+  onExportBackups,
+  onUnarchive,
   onChangeStatus = noop,
   icon = 'Deci',
   iconColor = 'Catskill',
@@ -229,27 +229,15 @@ export const NotebookListItem = ({
               open={isOpen}
               onChangeOpen={setIsOpen}
               trigger={
-                <div css={[mainIconButtonStyles, { borderRadius: '6px' }]}>
-                  <span
-                    css={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      minWidth: '16px',
-                      minHeight: '16px',
-                      maxWidth: '32px',
-                      maxHeight: '32px',
-                      padding: '20%',
-                    }}
-                  >
-                    <icons.Ellipsis />
-                  </span>
+                <div css={mainIconWrapper}>
+                  <icons.Ellipsis />
                 </div>
               }
             >
               <MenuItem
                 icon={<icons.Copy />}
                 onSelect={() => {
-                  onDuplicate();
+                  onDuplicate(id);
                   setIsOpen(false);
                 }}
               >
@@ -277,7 +265,7 @@ export const NotebookListItem = ({
               <MenuItem
                 icon={<icons.Download />}
                 onSelect={() => {
-                  onExport();
+                  onExport(id);
                   setIsOpen(false);
                 }}
               >
@@ -286,7 +274,7 @@ export const NotebookListItem = ({
               <MenuItem
                 icon={<icons.GitBranch />}
                 onSelect={() => {
-                  onExportBackups();
+                  onExportBackups(id);
                   setIsOpen(false);
                 }}
               >
@@ -296,7 +284,7 @@ export const NotebookListItem = ({
                 <MenuItem
                   icon={<icons.FolderOpen />}
                   onSelect={() => {
-                    onUnarchive();
+                    onUnarchive(id);
                     setIsOpen(false);
                   }}
                 >
@@ -313,7 +301,7 @@ export const NotebookListItem = ({
                     )
                   }
                   onSelect={() => {
-                    onDelete();
+                    onDelete(id);
                     setIsOpen(false);
                   }}
                 >
@@ -409,6 +397,19 @@ const creationDateStyles = css(p12Medium, {
 
 const notebookIconGrabbingStyles = css({
   cursor: 'grabbing',
+});
+
+const mainIconWrapper = css(mainIconButtonStyles, {
+  borderRadius: '6px',
+  display: 'flex',
+  flexDirection: 'column',
+  padding: '20%',
+  svg: {
+    minWidth: '16px',
+    minHeight: '16px',
+    maxWidth: '32px',
+    maxHeight: '32px',
+  },
 });
 
 function getDragLayerStyles(

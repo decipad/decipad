@@ -40,7 +40,7 @@ import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
-import { NotebookList as FrontendNotebookList } from './NotebookList';
+import { NotebookList } from './NotebookList';
 import { NotebookMetaActionsProvider } from './providers';
 
 type WorkspaceProps = {
@@ -256,7 +256,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                         onCreateNotebook={handleCreateNotebook}
                         membersHref={currentWorkspaceRoute.members({}).$}
                       />
-                      <FrontendNotebookList
+                      <NotebookList
                         pageType={pageInfo.type}
                         notebooks={currentWorkspace.pads.items}
                         sharedNotebooks={workspaceData.padsSharedWithMe.items}

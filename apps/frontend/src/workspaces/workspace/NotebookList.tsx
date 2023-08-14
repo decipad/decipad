@@ -65,12 +65,12 @@ export const NotebookList: FC<NotebookListProps> = ({
               (n.icon?.split('-')[1] as ListItemType['iconColor']) || 'Catskill'
             }
             onChangeStatus={(s) => actions.onChangeStatus(n.id, s)}
-            onDelete={() => actions.onDeleteNotebook(n.id)}
-            onExport={() => actions.onDownloadNotebook(n.id)}
-            onExportBackups={() => actions.onDownloadNotebookHistory(n.id)}
+            onDelete={actions.onDeleteNotebook}
+            onExport={actions.onDownloadNotebook}
+            onExportBackups={actions.onDownloadNotebookHistory}
             onMoveToSection={actions.onMoveToSection}
-            onUnarchive={() => actions.onUnarchiveNotebook(n.id)}
-            onDuplicate={() => actions.onDuplicateNotebook(n.id)}
+            onUnarchive={actions.onUnarchiveNotebook}
+            onDuplicate={actions.onDuplicateNotebook}
           />
         </li>
       ))}
