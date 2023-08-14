@@ -7,6 +7,8 @@ const wrapperStyles = css({
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   overflow: 'hidden',
+  display: 'flex',
+  alignItems: 'center',
   [smallScreenQuery]: {
     display: 'none',
   },

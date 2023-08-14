@@ -217,6 +217,7 @@ const Notebook: FC = () => {
                     toggleSidebar={toggleSidebar}
                     sidebarOpen={sidebarOpen}
                     status={notebookStatus}
+                    isReadOnly={isReadOnly}
                     onChangeStatus={(status) => {
                       if (!editor?.id) return;
                       onChangeStatus(editor.id, status);

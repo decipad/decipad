@@ -134,6 +134,7 @@ export type NotebookTopbarProps = Pick<
     readonly hasLocalChanges?: BehaviorSubject<boolean>;
     readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     readonly sidebarOpen: boolean;
+    readonly isReadOnly: boolean;
     duplicating?: boolean;
 
     // Undo buttons
@@ -156,6 +157,7 @@ export const NotebookTopbar = ({
   toggleSidebar,
   sidebarOpen,
   duplicating = false,
+  isReadOnly,
 
   canUndo,
   canRedo,
@@ -258,49 +260,65 @@ export const NotebookTopbar = ({
   const teamName = workspace?.name;
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
+  const readModeTopbar = (
+    <Styled.LeftContainer>
+      <Styled.IconWrap>
+        <Link href="https://decipad.com">
+          <Deci />
+        </Link>
+      </Styled.IconWrap>
+
+      <NotebookPath
+        notebookName={'Decipad — smart document'}
+        workspaceName={workspaceName}
+        href="https://decipad.com"
+      />
+    </Styled.LeftContainer>
+  );
+
   return (
     <div css={topBarWrapperStyles}>
       {/* Left side */}
-      <Styled.LeftContainer>
-        {workspaceAccess || isSharedNotebook ? (
-          <Styled.IconWrap>
-            <IconButton onClick={onBack}>
-              <LeftArrowShort />
-            </IconButton>
-          </Styled.IconWrap>
-        ) : (
-          <Styled.IconWrap>
-            <Link href="https://decipad.com">
-              <Deci />
-            </Link>
-          </Styled.IconWrap>
-        )}
-        <Styled.TitleContainer>
-          <div>
-            <NotebookPath
-              notebookName={
-                isWriter ? notebook.name : 'Decipad — smart document'
-              }
-              workspaceName={workspaceName}
-              href={!isWriter ? 'https://decipad.com' : undefined}
+      {!isReadOnly ? (
+        <Styled.LeftContainer>
+          {workspaceAccess || isSharedNotebook ? (
+            <Styled.IconWrap>
+              <IconButton onClick={onBack} roundedSquare>
+                <LeftArrowShort />
+              </IconButton>
+            </Styled.IconWrap>
+          ) : (
+            <Styled.IconWrap>
+              <Link href="https://decipad.com">
+                <Deci />
+              </Link>
+            </Styled.IconWrap>
+          )}
+          <Styled.TitleContainer>
+            <div>
+              <NotebookPath
+                notebookName={notebook.name}
+                workspaceName={workspaceName}
+              />
+            </div>
+            <NotebookStatusDropdown
+              status={status}
+              trigger={<Styled.Status>{status ?? 'Draft'}</Styled.Status>}
+              onChangeStatus={onChangeStatus}
             />
-            <Caret variant="down" />
-          </div>
-          <NotebookStatusDropdown
-            status={status}
-            trigger={<Styled.Status>{status ?? 'Draft'}</Styled.Status>}
-            onChangeStatus={onChangeStatus}
-          />
-        </Styled.TitleContainer>
-        <Styled.ActionButtons>
-          <button type="button" onClick={onUndo} disabled={!canUndo}>
-            <CurvedArrow direction="left" active={canUndo} />
-          </button>
-          <button type="button" onClick={onRedo} disabled={!canRedo}>
-            <CurvedArrow direction="right" active={canRedo} />
-          </button>
-        </Styled.ActionButtons>
-      </Styled.LeftContainer>
+          </Styled.TitleContainer>
+          <Styled.ActionButtons>
+            <button type="button" onClick={onUndo} disabled={!canUndo}>
+              <CurvedArrow direction="left" active={canUndo} />
+            </button>
+            <button type="button" onClick={onRedo} disabled={!canRedo}>
+              <CurvedArrow direction="right" active={canRedo} />
+            </button>
+          </Styled.ActionButtons>
+        </Styled.LeftContainer>
+      ) : (
+        readModeTopbar
+      )}
 
       {/* Right side */}
       <div css={rightSideStyles}>

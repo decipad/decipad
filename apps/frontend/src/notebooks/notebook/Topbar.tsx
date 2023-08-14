@@ -7,6 +7,7 @@ import { ComponentProps, FC } from 'react';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 import { MyEditor } from '@decipad/editor-types';
 import { useEditorUndoState } from './hooks/useEditorUndoState';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
@@ -18,6 +19,7 @@ type TopbarProps = Pick<
   | 'onDuplicateNotebook'
   | 'status'
   | 'onChangeStatus'
+  | 'isReadOnly'
 > & {
   readonly notebook: Notebook;
   readonly removeLocalChanges?: () => void;
@@ -44,6 +46,7 @@ const Topbar: FC<TopbarProps> = ({
   hasUnpublishedChanges,
   editor,
   isPublishing,
+  isReadOnly,
   onDuplicateNotebook,
   removeLocalChanges,
   publishNotebook = noop,
@@ -106,6 +109,7 @@ const Topbar: FC<TopbarProps> = ({
       toggleSidebar={toggleSidebar}
       status={status}
       onChangeStatus={onChangeStatus}
+      isReadOnly={isReadOnly}
       canRedo={canRedo}
       canUndo={canUndo}
       onRedo={() => editor?.undoManager?.redo() || noop}
