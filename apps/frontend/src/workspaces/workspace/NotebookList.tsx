@@ -70,6 +70,7 @@ export const NotebookList: FC<NotebookListProps> = ({
             onExportBackups={() => actions.onDownloadNotebookHistory(n.id)}
             onMoveToSection={actions.onMoveToSection}
             onUnarchive={() => actions.onUnarchiveNotebook(n.id)}
+            onDuplicate={() => actions.onDuplicateNotebook(n.id)}
           />
         </li>
       ))}

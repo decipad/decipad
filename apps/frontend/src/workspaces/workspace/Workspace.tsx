@@ -241,6 +241,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           element={
             <LazyRoute title={currentWorkspace.name}>
               <NotebookMetaActionsProvider
+                workspaceId={currentWorkspace.id}
                 isInArchive={pageInfo.type === 'archived'}
               >
                 <Dashboard

@@ -10,6 +10,7 @@ import {
 } from '../../../utils';
 import {
   useDeleteNotebookMutation,
+  useDuplicateNotebookMutation,
   useUnarchiveNotebookMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
@@ -17,6 +18,7 @@ import {
 } from '@decipad/graphql-client';
 
 interface NotebookMetaActionsProps {
+  readonly workspaceId: string;
   readonly isInArchive: boolean;
   readonly children: ReactNode;
 }
@@ -25,6 +27,7 @@ interface NotebookMetaActionsProps {
  * Provides access to all required meta data mutations on a notebook.
  */
 export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
+  workspaceId,
   isInArchive,
   children,
 }) => {
@@ -47,6 +50,10 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
   const unarchiveNotebook = useMutationResultHandler(
     useUnarchiveNotebookMutation()[1],
     'Unable to move notebook back'
+  );
+  const duplicateNotebook = useMutationResultHandler(
+    useDuplicateNotebookMutation()[1],
+    'Unable to duplicate notebook'
   );
 
   const contextValue = useMemo<NotebookMetaActionsType>(
@@ -73,14 +80,22 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
           status,
         });
       },
+      onDuplicateNotebook(id) {
+        duplicateNotebook({
+          id,
+          targetWorkspace: workspaceId,
+        });
+      },
     }),
     [
       changeNotebookStatus,
       deleteNotebook,
+      duplicateNotebook,
       finalDeleteNotebook,
       isInArchive,
       movePadToSection,
       unarchiveNotebook,
+      workspaceId,
     ]
   );
 

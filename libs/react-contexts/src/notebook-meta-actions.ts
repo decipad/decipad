@@ -7,6 +7,7 @@ export interface NotebookMetaActionsType {
   readonly onMoveToSection: (notebookId: string, sectionId: string) => void;
   readonly onUnarchiveNotebook: (notebookId: string) => void;
   readonly onChangeStatus: (notebookId: string, status: string) => void;
+  readonly onDuplicateNotebook: (notebookId: string) => void;
 }
 
 export const NotebookMetaActions = createContext<
