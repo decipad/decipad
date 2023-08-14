@@ -17,7 +17,10 @@ import {
   useUpdateSectionMutation,
   useUserQuery,
 } from '@decipad/graphql-client';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import {
+  NotebookMetaActions,
+  useCurrentWorkspaceStore,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -35,18 +38,12 @@ import {
   PaymentSubscriptionStatusModal,
   TColorKeys,
   TColorStatus,
+  WorkspaceHero,
 } from '@decipad/ui';
 import stringify from 'json-stringify-safe';
 import sortBy from 'lodash.sortby';
 import { signOut, useSession } from 'next-auth/react';
-import {
-  ComponentProps,
-  FC,
-  lazy,
-  useCallback,
-  useEffect,
-  useMemo,
-} from 'react';
+import { ComponentProps, FC, useCallback, useEffect, useMemo } from 'react';
 import {
   Outlet,
   Route,
@@ -57,13 +54,15 @@ import {
 } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
-import { filterPads, makeIcons } from '../../utils';
+import {
+  exportNotebook,
+  exportNotebookBackups,
+  filterPads,
+  makeIcons,
+} from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
-
-const loadWorkspaceHero = () =>
-  import(/* webpackChunkName: "workspace-hero" */ './WorkspaceHero');
-const WorkspaceHero = lazy(loadWorkspaceHero);
+import { NotebookList as FrontendNotebookList } from './NotebookList';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
@@ -354,10 +353,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         />
       }
       <NotebookList
-        Heading="h1"
         notebooks={showNotebooks}
         page={pageInfo}
-        isLoading={fetching}
         mainWorkspaceRoute={!maybeWorkspaceFolder}
         onCreateNotebook={handleCreateNotebook}
         otherWorkspaces={allWorkspaces.filter(
@@ -447,12 +444,63 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           path="/"
           element={
             <LazyRoute title={currentWorkspace.name}>
-              <Dashboard
-                sidebar={sidebarWrapper}
-                topbar={null}
-                notebookList={notebookListWrapper}
-              />
-              <Outlet />
+              <NotebookMetaActions.Provider
+                value={{
+                  onDeleteNotebook(id) {
+                    const fn =
+                      pageInfo.type === 'archived'
+                        ? finalDeleteNotebook
+                        : deleteNotebook;
+                    fn({ id });
+                  },
+                  onDownloadNotebook(notebookId) {
+                    exportNotebook(notebookId)();
+                  },
+                  onDownloadNotebookHistory(notebookId) {
+                    exportNotebookBackups(notebookId)();
+                  },
+                  onMoveToSection(notebookId, secId) {
+                    movePadToSection({ notebookId, sectionId: secId });
+                  },
+                  onUnarchiveNotebook(id) {
+                    unarchiveNotebook({ id });
+                  },
+                  onChangeStatus(id, status) {
+                    changeNotebookStatus({
+                      id,
+                      status,
+                    });
+                  },
+                }}
+              >
+                <Dashboard
+                  sidebar={sidebarWrapper}
+                  topbar={null}
+                  notebookList={
+                    <>
+                      <WorkspaceHero
+                        name={currentWorkspace.name}
+                        isPremium={!!currentWorkspace.isPremium}
+                        membersCount={currentWorkspace.membersCount}
+                        onCreateNotebook={handleCreateNotebook}
+                        membersHref={currentWorkspaceRoute.members({}).$}
+                      />
+                      <FrontendNotebookList
+                        pageType={pageInfo.type}
+                        notebooks={currentWorkspace.pads.items}
+                        sharedNotebooks={workspaceData.padsSharedWithMe.items}
+                        onImport={(source) =>
+                          importNotebook({
+                            workspaceId: currentWorkspace.id,
+                            source,
+                          })
+                        }
+                      />
+                    </>
+                  }
+                />
+                <Outlet />
+              </NotebookMetaActions.Provider>
             </LazyRoute>
           }
         >

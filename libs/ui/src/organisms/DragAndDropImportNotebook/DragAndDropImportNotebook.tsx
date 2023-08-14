@@ -66,13 +66,13 @@ const dndAreaStyles = css({
 });
 
 interface DragAndDropImportNotebookProps {
+  readonly onImport: (source: string) => void;
   readonly enabled?: boolean;
-  readonly onImport?: (source: string) => void;
   readonly children?: ReactNode;
 }
 
 export const DragAndDropImportNotebook = ({
-  onImport = noop,
+  onImport,
   enabled = true,
   children,
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {

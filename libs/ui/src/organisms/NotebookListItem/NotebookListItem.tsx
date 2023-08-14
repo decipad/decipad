@@ -4,7 +4,7 @@ import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
-import { ComponentProps, FC, useEffect } from 'react';
+import { ComponentProps, FC, useEffect, useState } from 'react';
 import { XYCoord, useDrag as useCustomDrag, useDragLayer } from 'react-dnd';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import * as icons from '../../icons';
@@ -123,10 +123,8 @@ type NotebookListItemProps = Pick<
   readonly name: string;
   readonly creationDate?: Date;
   readonly page?: PageInfo;
-  readonly actionsOpen?: boolean;
   readonly onExport?: () => void;
   readonly onExportBackups?: () => void;
-  readonly toggleActionsOpen?: () => void;
   readonly onDuplicate?: () => void;
   readonly onDelete?: () => void;
   readonly onMoveToSection?: (padId: string, sectionId: string) => void;
@@ -151,8 +149,6 @@ export const NotebookListItem = ({
   creationDate,
   isPublic,
   section,
-  actionsOpen = false,
-  toggleActionsOpen = noop,
   onDuplicate = noop,
   onMoveToWorkspace = noop,
   onMoveToSection = noop,
@@ -199,6 +195,8 @@ export const NotebookListItem = ({
     otherWorkspaces != null &&
     otherWorkspaces.length > 0;
 
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
     <>
       {isDragging ? <CustomDragLayer /> : null}
@@ -228,8 +226,8 @@ export const NotebookListItem = ({
               align="end"
               side="bottom"
               sideOffset={10}
-              open={actionsOpen}
-              onChangeOpen={toggleActionsOpen}
+              open={isOpen}
+              onChangeOpen={setIsOpen}
               trigger={
                 <div css={[mainIconButtonStyles, { borderRadius: '6px' }]}>
                   <span
@@ -252,7 +250,7 @@ export const NotebookListItem = ({
                 icon={<icons.Copy />}
                 onSelect={() => {
                   onDuplicate();
-                  toggleActionsOpen();
+                  setIsOpen(false);
                 }}
               >
                 <div css={{ minWidth: '132px' }}>Duplicate</div>
@@ -280,7 +278,7 @@ export const NotebookListItem = ({
                 icon={<icons.Download />}
                 onSelect={() => {
                   onExport();
-                  toggleActionsOpen();
+                  setIsOpen(false);
                 }}
               >
                 Download
@@ -289,7 +287,7 @@ export const NotebookListItem = ({
                 icon={<icons.GitBranch />}
                 onSelect={() => {
                   onExportBackups();
-                  toggleActionsOpen();
+                  setIsOpen(false);
                 }}
               >
                 Version History
@@ -299,7 +297,7 @@ export const NotebookListItem = ({
                   icon={<icons.FolderOpen />}
                   onSelect={() => {
                     onUnarchive();
-                    toggleActionsOpen();
+                    setIsOpen(false);
                   }}
                 >
                   Put back
@@ -316,7 +314,7 @@ export const NotebookListItem = ({
                   }
                   onSelect={() => {
                     onDelete();
-                    toggleActionsOpen();
+                    setIsOpen(false);
                   }}
                 >
                   {pageType === 'archived' ? 'Delete' : 'Archive'}

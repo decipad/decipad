@@ -64,10 +64,7 @@ type NotebookListProps = {
   readonly onCTADismiss?: () => void;
   readonly onCreateNotebook?: () => void;
   readonly otherWorkspaces?: { id: string; name: string }[];
-  readonly onPointerEnter?: () => void;
-  readonly Heading: 'h1';
   readonly mainWorkspaceRoute?: boolean;
-  readonly isLoading?: boolean;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
   Pick<ComponentProps<typeof NotebookListItem>, 'page'>;
 
@@ -87,7 +84,6 @@ export const NotebookList = ({
 
   onCreateNotebook = noop,
   otherWorkspaces = [],
-  onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
   const { search, status, visibility } = useSearchBarStore();
   const fuse = useMemo(() => new Fuse(notebooks, fuseOptions), [notebooks]);
@@ -127,7 +123,7 @@ export const NotebookList = ({
 
   const [openActionsId, setOpenActionsId] = useState<string>();
   return (
-    <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
+    <div css={notebookListWrapperStyles}>
       <DragAndDropImportNotebook
         enabled={mainWorkspaceRoute}
         onImport={onImport}
@@ -174,19 +170,18 @@ export const NotebookList = ({
                   >
                     <NotebookListItem
                       {...notebook}
+                      // DONE
                       id={id}
                       onMoveToSection={onMoveToSection}
-                      actionsOpen={openActionsId === id}
-                      toggleActionsOpen={() =>
-                        setOpenActionsId(openActionsId === id ? undefined : id)
-                      }
                       otherWorkspaces={otherWorkspaces}
                       onDuplicate={() => onDuplicate(id)}
                       onDelete={() => onDelete(id)}
+                      // not done
                       onMoveToWorkspace={(workspaceId) =>
                         onMoveToWorkspace(id, workspaceId)
                       }
                       onUnarchive={() => onUnarchive(id)}
+                      // not done
                       pageType={page?.type}
                       onExport={notebook.onExport}
                       onExportBackups={notebook.onExportBackups}
