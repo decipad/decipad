@@ -118,7 +118,6 @@ export type NotebookTopbarProps = Pick<
     } | null;
     readonly workspaceAccess?: PermissionType | null;
     readonly isSharedNotebook?: boolean;
-    readonly onDuplicateNotebook?: () => void;
     readonly onRevertChanges?: () => void;
     readonly onRemove?: (userId: string) => Promise<void>;
     readonly onInvite?: (
@@ -150,7 +149,6 @@ export const NotebookTopbar = ({
   userWorkspaces,
   workspace,
   notebook,
-  onDuplicateNotebook = noop,
   usersWithAccess,
   usersFromTeam,
   permission,
@@ -488,7 +486,7 @@ export const NotebookTopbar = ({
             <Button
               disabled={duplicating}
               type="primaryBrand"
-              onClick={onDuplicateNotebook}
+              onClick={() => onDuplicate(notebookId)}
             >
               {duplicating ? 'Duplicating...' : 'Duplicate notebook'}
             </Button>

@@ -210,7 +210,6 @@ const Notebook: FC = () => {
                       editor={editor}
                       hasUnpublishedChanges={hasUnpublishedChanges}
                       isPublishing={isPublishing}
-                      onDuplicateNotebook={duplicate}
                       removeLocalChanges={removeLocalChanges}
                       publishNotebook={publishNotebook}
                       unpublishNotebook={unpublishNotebook}
@@ -221,9 +220,9 @@ const Notebook: FC = () => {
                       sidebarOpen={sidebarOpen}
                       status={notebookStatus}
                       isReadOnly={isReadOnly}
-                      onChangeStatus={(status) => {
+                      onChangeStatus={(id, status) => {
                         if (!editor?.id) return;
-                        onChangeStatus(editor.id, status);
+                        onChangeStatus(id, status);
                       }}
                       duplicating={duplicating}
                       creationDate={createdAt}

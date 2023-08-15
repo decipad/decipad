@@ -16,7 +16,6 @@ type TopbarProps = Pick<
   | 'hasUnpublishedChanges'
   | 'hasLocalChanges'
   | 'isPublishing'
-  | 'onDuplicateNotebook'
   | 'status'
   | 'onChangeStatus'
   | 'isReadOnly'
@@ -49,7 +48,6 @@ const Topbar: FC<TopbarProps> = ({
   isPublishing,
   isReadOnly,
   creationDate,
-  onDuplicateNotebook,
   removeLocalChanges,
   publishNotebook = noop,
   unpublishNotebook = noop,
@@ -101,7 +99,6 @@ const Topbar: FC<TopbarProps> = ({
       onRevertChanges={removeLocalChanges}
       hasLocalChanges={hasLocalChanges}
       hasUnpublishedChanges={hasUnpublishedChanges}
-      onDuplicateNotebook={onDuplicateNotebook}
       duplicating={duplicating}
       onPublish={publishNotebook}
       onUnpublish={unpublishNotebook}
