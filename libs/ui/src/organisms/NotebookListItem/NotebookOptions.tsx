@@ -14,7 +14,6 @@ import {
 import { MenuItem } from '../../atoms';
 import { cssVar, p12Medium, shortAnimationDuration } from '../../primitives';
 import { MenuList } from '../../molecules';
-import { mainIconButtonStyles } from '../../styles/buttons';
 
 export interface NotebookOptionsProps {
   readonly notebookId: string;
