@@ -1,4 +1,3 @@
-import { parse as parseCSV } from 'csv-parse';
 import { Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
 import { pivot } from './utils/pivot';
@@ -18,6 +17,12 @@ export const importFromCsv = (
   options: ImportOptions
 ): Promise<Result.Result<'table'>> => {
   return new Promise((resolve, reject) => {
+    // FIX THIS
+    // CSV PARSE DEPENDS ON BUFFER.FROM which is not natively supported.
+    // Good idea to find csv parser that doesnt do that.
+    reject();
+    return;
+
     const data: string[][] = [];
     const parser = parseCSV({
       cast: true,

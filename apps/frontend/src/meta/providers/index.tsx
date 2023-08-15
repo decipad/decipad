@@ -9,10 +9,7 @@ import { AnalyticsProvider } from './AnalyticsProvider';
 import { IntercomProvider } from './IntercomProvider';
 import { UpdatesHandler } from './UpdatesHandler';
 
-const backendForDND = () =>
-  'window' in globalThis && 'ontouchstart' in window
-    ? TouchBackend
-    : HTML5Backend;
+const backendForDND = () => (window.ontouchstart ? TouchBackend : HTML5Backend);
 
 export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
   return (

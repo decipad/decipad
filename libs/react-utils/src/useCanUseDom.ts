@@ -1,10 +1,10 @@
 /* eslint-disable no-underscore-dangle */
 import { useMemo } from 'react';
 
-type GlobalWithSSR = typeof global & {
+type GlobalWithSSR = typeof window & {
   __DECI_IS_SSR__?: boolean;
 };
 
 export const useCanUseDom = () => {
-  return useMemo(() => !(global as GlobalWithSSR).__DECI_IS_SSR__, []);
+  return useMemo(() => !(window as GlobalWithSSR).__DECI_IS_SSR__, []);
 };

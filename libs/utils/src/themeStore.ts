@@ -4,21 +4,16 @@ import { THEME_PREFERENCE_LOCAL_STORAGE_KEY } from './storage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
-const getItem =
-  'localStorage' in global
-    ? global.localStorage.getItem.bind(global.localStorage)
-    : (_key: string) => false;
-
 const isSystemThemeDark = (): boolean => {
-  if (!('matchMedia' in global)) {
+  if (!('matchMedia' in window)) {
     return false;
   }
 
-  return matchMedia('(prefers-color-scheme: dark)').matches;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
 const defaultTheme = (): boolean => {
-  const themePreference = getItem(
+  const themePreference = localStorage.getItem(
     THEME_PREFERENCE_LOCAL_STORAGE_KEY
   ) as ThemePreference;
 

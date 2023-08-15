@@ -24,15 +24,10 @@ export type Flags = Partial<Record<Flag, boolean>>;
 
 export const FEATURE_FLAGS_KEY = 'deciFeatureFlags';
 
-const getItem =
-  'localStorage' in global
-    ? global.localStorage.getItem.bind(global.localStorage)
-    : (_key: string) => false;
-
 export const getLocalStorageOverrides = (): Flags => {
   try {
-    const rawFlags = getItem(FEATURE_FLAGS_KEY);
-    if (rawFlags == null || rawFlags === false) {
+    const rawFlags = localStorage.getItem(FEATURE_FLAGS_KEY);
+    if (rawFlags == null || rawFlags === 'false') {
       return {};
     }
     if (typeof rawFlags !== 'string') {
@@ -47,8 +42,7 @@ export const getLocalStorageOverrides = (): Flags => {
 
 export const getQueryStringOverrides = (): Flags => {
   const flags: Flags = {};
-  const location = 'location' in globalThis ? globalThis.location : undefined;
-  const search = location?.search ?? '';
+  const search = window.location?.search ?? '';
   const params = new URLSearchParams(search);
 
   for (const key of availableFlags) {
@@ -87,8 +81,8 @@ export const isFlagEnabled = (flag: Flag): boolean =>
   (inJest || inE2E ? testOverrides[flag] : undefined) ??
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
   (!inE2E &&
-    'location' in globalThis &&
-    /localhost|.*dev.decipad.com/.test(globalThis.location.hostname));
+    'location' in window &&
+    /localhost|.*dev.decipad.com/.test(window.location.hostname));
 
 export const getOverrides = (): Flags => overrides;
 

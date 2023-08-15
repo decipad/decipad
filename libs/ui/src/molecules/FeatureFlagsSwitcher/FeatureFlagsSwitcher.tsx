@@ -6,17 +6,11 @@ import {
   isFlagEnabled,
 } from '@decipad/feature-flags';
 import { useWindowListener } from '@decipad/react-utils';
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import stringify from 'json-stringify-safe';
 import { useState } from 'react';
 import { Button } from '../../atoms';
 import { cssVar, h2, smallShadow } from '../../primitives';
-
-const setItem =
-  'localStorage' in global
-    ? global.localStorage.setItem.bind(global.localStorage)
-    : noop;
 
 const styles = css({
   position: 'absolute',
@@ -86,7 +80,7 @@ export const FeatureFlagsSwitcher = () => {
       <Button
         type="primary"
         onClick={() => {
-          setItem(FEATURE_FLAGS_KEY, stringify(flags));
+          localStorage.setItem(FEATURE_FLAGS_KEY, stringify(flags));
           setFlags({});
           window.location.reload();
         }}

@@ -56,7 +56,7 @@ interface WithDeci {
   deci: Deci;
 }
 
-(global as unknown as WithDeci).deci = {
+(window as unknown as WithDeci).deci = {
   showStats,
 };
 

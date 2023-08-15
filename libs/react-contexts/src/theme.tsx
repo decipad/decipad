@@ -1,20 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import {
-  THEME_PREFERENCE_LOCAL_STORAGE_KEY,
-  noop,
-  themeStore,
-} from '@decipad/utils';
+import { THEME_PREFERENCE_LOCAL_STORAGE_KEY, themeStore } from '@decipad/utils';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
-
-const getItem =
-  'localStorage' in global
-    ? global.localStorage.getItem.bind(global.localStorage)
-    : (_key: string) => false;
-const setItem =
-  'localStorage' in global
-    ? global.localStorage.setItem.bind(global.localStorage)
-    : noop;
 
 const isSystemThemeDark = (): boolean => {
   if (!('matchMedia' in global)) {
@@ -25,7 +12,7 @@ const isSystemThemeDark = (): boolean => {
 };
 
 const defaultTheme = (): boolean => {
-  const themePreference = getItem(
+  const themePreference = localStorage.getItem(
     THEME_PREFERENCE_LOCAL_STORAGE_KEY
   ) as ThemePreference;
 
@@ -43,8 +30,9 @@ export const useThemeFromStore = (): [
   const { theme, setTheme } = themeStore((st) => st);
   const preference = useMemo(
     () =>
-      (getItem(THEME_PREFERENCE_LOCAL_STORAGE_KEY) as ThemePreference) ||
-      'system',
+      (localStorage.getItem(
+        THEME_PREFERENCE_LOCAL_STORAGE_KEY
+      ) as ThemePreference) || 'system',
     []
   );
 
@@ -68,7 +56,7 @@ export const useThemeFromStore = (): [
         } else {
           setTheme(newPreference === 'dark');
         }
-        setItem(THEME_PREFERENCE_LOCAL_STORAGE_KEY, newPreference);
+        localStorage.setItem(THEME_PREFERENCE_LOCAL_STORAGE_KEY, newPreference);
       },
       [setTheme]
     ),

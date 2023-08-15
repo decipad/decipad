@@ -14,8 +14,8 @@ import { app } from '@decipad/backend-config';
 
 dns.setDefaultResultOrder('ipv4first');
 
-type GlobalWithSSR = typeof global & { __DECI_IS_SSR__?: boolean };
-(global as GlobalWithSSR).__DECI_IS_SSR__ = true;
+type GlobalWithSSR = typeof window & { __DECI_IS_SSR__?: boolean };
+(window as GlobalWithSSR).__DECI_IS_SSR__ = true;
 
 export const handler: Handler = handle(async (req) => {
   const notebookId = (req.pathParameters ?? {}).notebookid;
