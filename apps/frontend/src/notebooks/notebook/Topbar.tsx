@@ -36,7 +36,6 @@ type TopbarProps = Pick<
   readonly unpublishNotebook?: () => void;
   readonly sidebarOpen: boolean;
   readonly editor: MyEditor | undefined;
-  readonly duplicating: boolean;
 };
 
 const Topbar: FC<TopbarProps> = ({
@@ -57,7 +56,6 @@ const Topbar: FC<TopbarProps> = ({
   toggleSidebar,
   sidebarOpen,
   status,
-  duplicating,
 }) => {
   const workspaceId = notebook?.workspace?.id || '';
   const { data: session } = useSession();
@@ -99,7 +97,6 @@ const Topbar: FC<TopbarProps> = ({
       onRevertChanges={removeLocalChanges}
       hasLocalChanges={hasLocalChanges}
       hasUnpublishedChanges={hasUnpublishedChanges}
-      duplicating={duplicating}
       onPublish={publishNotebook}
       onUnpublish={unpublishNotebook}
       onInvite={inviteEditorByEmail}

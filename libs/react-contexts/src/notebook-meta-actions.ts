@@ -10,7 +10,7 @@ export interface NotebookMetaActionsType {
   readonly onDuplicateNotebook: (
     notebookId: string,
     navigateToNotebook?: true
-  ) => void;
+  ) => Promise<boolean>;
 }
 
 export const NotebookMetaActions = createContext<

@@ -18,6 +18,7 @@ import {
 } from '@decipad/graphql-client';
 import { useNavigate } from 'react-router-dom';
 import { notebooks } from '@decipad/routing';
+import { useToast } from '@decipad/toast';
 
 interface NotebookMetaActionsProps {
   readonly workspaceId: string;
@@ -34,6 +35,7 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
   children,
 }) => {
   const nav = useNavigate();
+  const toast = useToast();
 
   const deleteNotebook = useMutationResultHandler(
     useUpdateNotebookArchiveMutation()[1],
@@ -55,10 +57,7 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
     useUnarchiveNotebookMutation()[1],
     'Unable to move notebook back'
   );
-  const duplicateNotebook = useMutationResultHandler(
-    useDuplicateNotebookMutation()[1],
-    'Unable to duplicate notebook'
-  );
+  const duplicateNotebook = useDuplicateNotebookMutation()[1];
 
   const contextValue = useMemo<NotebookMetaActionsType>(
     () => ({
@@ -84,17 +83,22 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
           status,
         });
       },
-      onDuplicateNotebook(id, navigateToNotebook) {
-        duplicateNotebook({
+      async onDuplicateNotebook(id, navigateToNotebook) {
+        const res = await duplicateNotebook({
           id,
           targetWorkspace: workspaceId,
-        }).then((newNotebook) => {
-          if (navigateToNotebook && newNotebook) {
-            nav(
-              notebooks({}).notebook({ notebook: newNotebook.duplicatePad }).$
-            );
-          }
         });
+
+        if (res.error || !res.data?.duplicatePad) {
+          toast('Unable to duplicate notebook.', 'error');
+          return false;
+        }
+
+        if (navigateToNotebook && res.data?.duplicatePad) {
+          nav(notebooks({}).notebook({ notebook: res.data.duplicatePad }).$);
+        }
+
+        return true;
       },
     }),
     [
@@ -105,6 +109,7 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
       isInArchive,
       movePadToSection,
       nav,
+      toast,
       unarchiveNotebook,
       workspaceId,
     ]

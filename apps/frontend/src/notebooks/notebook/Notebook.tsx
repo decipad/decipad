@@ -69,8 +69,6 @@ const Notebook: FC = () => {
     createdAt,
     updateIcon,
     updateIconColor,
-    duplicate,
-    duplicating,
     removeLocalChanges,
     publishNotebook,
     unpublishNotebook,
@@ -226,7 +224,6 @@ const Notebook: FC = () => {
                         if (!editor?.id) return;
                         onChangeStatus(id, status);
                       }}
-                      duplicating={duplicating}
                       creationDate={createdAt}
                     />
                   </Frame>

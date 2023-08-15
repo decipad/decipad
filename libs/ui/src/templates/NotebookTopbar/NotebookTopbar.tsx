@@ -13,6 +13,7 @@ import {
   MouseEventHandler,
   useCallback,
   useContext,
+  useState,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
@@ -120,7 +121,10 @@ export type NotebookTopbarProps = Pick<
     readonly isSharedNotebook?: boolean;
     readonly onRevertChanges?: () => void;
     readonly onRemove?: (userId: string) => Promise<void>;
-    readonly onDuplicate: (notebookId: string, navToNotebook?: true) => void;
+    readonly onDuplicate: (
+      notebookId: string,
+      navToNotebook?: true
+    ) => Promise<boolean>;
     readonly onInvite?: (
       email: string,
       permission: PermissionType
@@ -137,7 +141,6 @@ export type NotebookTopbarProps = Pick<
     readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     readonly sidebarOpen: boolean;
     readonly isReadOnly: boolean;
-    readonly duplicating?: boolean;
 
     // Undo buttons
     readonly canUndo: boolean;
@@ -157,7 +160,6 @@ export const NotebookTopbar = ({
   workspaceAccess,
   toggleSidebar,
   sidebarOpen,
-  duplicating = false,
   isReadOnly,
 
   canUndo,
@@ -285,12 +287,19 @@ export const NotebookTopbar = ({
     </Styled.LeftContainer>
   );
 
+  const [isDuplicating, setIsDuplicating] = useState(false);
+
   const changeStatus = useCallback(
     (s: NotebookTopbarProps['status']) => {
       onChangeStatus(notebookId, s);
     },
     [notebookId, onChangeStatus]
   );
+
+  const duplicateNotebook = useCallback(() => {
+    setIsDuplicating(true);
+    onDuplicate(notebookId, true).finally(() => setIsDuplicating(false));
+  }, [notebookId, onDuplicate]);
 
   return (
     <div css={topBarWrapperStyles}>
@@ -485,11 +494,11 @@ export const NotebookTopbar = ({
             />
           ) : (
             <Button
-              disabled={duplicating}
+              disabled={isDuplicating}
               type="primaryBrand"
-              onClick={() => onDuplicate(notebookId, true)}
+              onClick={duplicateNotebook}
             >
-              {duplicating ? 'Duplicating...' : 'Duplicate notebook'}
+              {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
             </Button>
           )
         ) : (
