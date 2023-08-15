@@ -107,9 +107,9 @@ function CustomDragLayer() {
 
 export type NotebookListItemProps = Pick<
   ComponentProps<typeof NotebookStatus>,
-  'section' | 'isPublic' | 'status' | 'pageType'
+  'section' | 'isPublic' | 'status'
 > &
-  ComponentProps<typeof NotebookOptions> & {
+  Omit<ComponentProps<typeof NotebookOptions>, 'trigger'> & {
     readonly id: string;
     readonly name: string;
     readonly onMoveToSection: (padId: string, sectionId: string) => void;
@@ -141,6 +141,7 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     status,
     creationDate,
     isPublic,
+    isArchived,
     section,
     onDuplicate,
     onMoveToSection,
@@ -151,7 +152,6 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     onChangeStatus = noop,
     icon = 'Deci',
     iconColor = 'Catskill',
-    pageType,
   }) {
     const href = notebooks({}).notebook({ notebook: { id, name } }).$;
     const [{ isDragging }, drag, preview] = useCustomDrag(
@@ -209,7 +209,7 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               isPublic={Boolean(isPublic)}
               onChangeStatus={changeStatus}
               section={section}
-              pageType={pageType}
+              isArchived={isArchived}
             />
             <NotebookOptions
               trigger={
@@ -219,7 +219,7 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               }
               notebookId={id}
               creationDate={creationDate}
-              pageType={pageType ?? 'workspace'}
+              isArchived={isArchived}
               onDuplicate={onDuplicate}
               onExport={onExport}
               onExportBackups={onExportBackups}

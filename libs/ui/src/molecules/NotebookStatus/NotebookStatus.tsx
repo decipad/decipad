@@ -13,15 +13,15 @@ export type NotebookStatusProps = Pick<
   'status' | 'onChangeStatus'
 > & {
   readonly isPublic: boolean;
+  readonly isArchived: boolean;
   readonly section?: Section;
-  readonly pageType?: 'archived' | 'shared' | 'section' | 'workspace';
 };
 
 export const NotebookStatus: FC<NotebookStatusProps> = ({
   status,
   isPublic,
   section,
-  pageType,
+  isArchived,
   onChangeStatus,
 }) => (
   <div css={notebookListTagsStyles}>
@@ -48,9 +48,7 @@ export const NotebookStatus: FC<NotebookStatusProps> = ({
         <FilterBubbles description={section.name} icon={<Folder />} />
       ) : null}
 
-      {pageType === 'archived' ? (
-        <FilterBubbles description="Archive" icon={<Archive />} />
-      ) : null}
+      {isArchived && <FilterBubbles description="Archive" icon={<Archive />} />}
     </span>
   </div>
 );

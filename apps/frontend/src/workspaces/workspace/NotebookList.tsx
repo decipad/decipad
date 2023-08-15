@@ -6,16 +6,16 @@ import {
   useSearchBarStore,
 } from '@decipad/ui';
 import { useNotebookMetaActions } from '@decipad/react-contexts';
-import { useFilteredNotebooks, useSearchResults } from './hooks';
+import { PageTypes, useFilteredNotebooks, useSearchResults } from './hooks';
 
 type NotebookListProps = Pick<
   ComponentProps<typeof UINotebookList>,
   'onImport'
-> &
-  Pick<ListItemType, 'pageType'> & {
-    readonly notebooks: Array<WorkspaceNotebookFragment>;
-    readonly sharedNotebooks: Array<WorkspaceNotebookFragment>;
-  };
+> & {
+  readonly pageType: PageTypes;
+  readonly notebooks: Array<WorkspaceNotebookFragment>;
+  readonly sharedNotebooks: Array<WorkspaceNotebookFragment>;
+};
 
 type ListItemType = ComponentProps<typeof NotebookListItem>;
 
@@ -58,7 +58,7 @@ export const NotebookList: FC<NotebookListProps> = ({
         <li key={n.id}>
           <NotebookListItem
             id={n.id}
-            pageType={pageType}
+            isArchived={pageType === 'archived'}
             status={(n.status as ListItemType['status']) ?? 'draft'}
             isPublic={Boolean(n.isPublic)}
             name={n.name}
@@ -73,6 +73,7 @@ export const NotebookList: FC<NotebookListProps> = ({
             onMoveToSection={actions.onMoveToSection}
             onUnarchive={actions.onUnarchiveNotebook}
             onDuplicate={actions.onDuplicateNotebook}
+            notebookId={n.id}
           />
         </li>
       ))}

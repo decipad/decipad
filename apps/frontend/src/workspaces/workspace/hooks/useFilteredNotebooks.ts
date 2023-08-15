@@ -1,13 +1,14 @@
-import { ComponentProps, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { WorkspaceNotebookFragment } from '@decipad/graphql-client';
-import { NotebookListItem } from '@decipad/ui';
+
+export type PageTypes = 'workspace' | 'archived' | 'shared' | 'section';
 
 /**
  * Handles the filtering of notebooks.
  */
 export function useFilteredNotebooks(
-  pageType: ComponentProps<typeof NotebookListItem>['pageType'],
+  pageType: PageTypes,
   notebooks: Array<WorkspaceNotebookFragment>,
   sharedNotebooks: Array<WorkspaceNotebookFragment>
 ): Array<WorkspaceNotebookFragment> {

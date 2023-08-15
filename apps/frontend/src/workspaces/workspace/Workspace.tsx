@@ -150,18 +150,13 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     });
   }, [currentWorkspace, setCurrentWorkspaceInfo]);
 
-  const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
+  const pageInfo: ComponentProps<typeof NotebookListItem>['pageType'] =
     useMemo(() => {
-      const sections = currentWorkspace?.sections || [];
+      if (isArchivePage) return 'archived';
+      if (isSharedPage) return 'shared';
 
-      if (isArchivePage) return { type: 'archived', sections };
-      if (isSharedPage) return { type: 'shared', sections };
-
-      return {
-        type: sectionId ? 'section' : 'workspace',
-        sections,
-      };
-    }, [isArchivePage, isSharedPage, sectionId, currentWorkspace]);
+      return sectionId ? 'section' : 'workspace';
+    }, [isArchivePage, isSharedPage, sectionId]);
 
   const paymentStatus = useMemo(
     () => currentWorkspace?.workspaceSubscription?.paymentStatus,
@@ -242,7 +237,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             <LazyRoute title={currentWorkspace.name}>
               <NotebookMetaActionsProvider
                 workspaceId={currentWorkspace.id}
-                isInArchive={pageInfo.type === 'archived'}
+                isInArchive={pageInfo === 'archived'}
               >
                 <Dashboard
                   sidebar={sidebarWrapper}
@@ -257,7 +252,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                         membersHref={currentWorkspaceRoute.members({}).$}
                       />
                       <NotebookList
-                        pageType={pageInfo.type}
+                        pageType={pageInfo}
                         notebooks={currentWorkspace.pads.items}
                         sharedNotebooks={workspaceData.padsSharedWithMe.items}
                         onImport={(source) =>
