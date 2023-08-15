@@ -111,7 +111,7 @@ export type NotebookTopbarProps = Pick<
     'status' | 'onChangeStatus'
   > &
   ComponentProps<typeof NotebookPublishingPopUp> &
-  ComponentProps<typeof NotebookOptions> & {
+  Omit<ComponentProps<typeof NotebookOptions>, 'trigger' | 'pageType'> & {
     readonly permission?: PermissionType | null;
     readonly userWorkspaces?: Array<{ id: string; name: string }>;
     readonly workspace?: {
@@ -165,6 +165,7 @@ export const NotebookTopbar = ({
   onUndo,
   onRedo,
 
+  notebookId,
   onDelete,
   onUnarchive,
   onExportBackups,
@@ -303,8 +304,8 @@ export const NotebookTopbar = ({
           )}
           <Styled.TitleContainer>
             <NotebookOptions
-              notebookId={''}
-              pageType={'archived'}
+              notebookId={notebookId}
+              pageType="workspace"
               trigger={
                 <div>
                   <NotebookPath
@@ -314,17 +315,17 @@ export const NotebookTopbar = ({
                   <Caret variant="down" />
                 </div>
               }
+              notebookStatus={
+                <NotebookStatusDropdown
+                  status={status}
+                  onChangeStatus={onChangeStatus}
+                />
+              }
               onDelete={onDelete}
               onUnarchive={onUnarchive}
               onExportBackups={onExportBackups}
               onExport={onExport}
               onDuplicate={onDuplicate}
-            />
-
-            <NotebookStatusDropdown
-              status={status}
-              trigger={<Styled.Status>{status ?? 'Draft'}</Styled.Status>}
-              onChangeStatus={onChangeStatus}
             />
           </Styled.TitleContainer>
           <Styled.ActionButtons>

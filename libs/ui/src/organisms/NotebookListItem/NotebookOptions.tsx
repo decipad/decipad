@@ -5,9 +5,9 @@ import format from 'date-fns/format';
 import {
   Archive,
   Calendar,
+  CheckboxSelected,
   Copy,
   Download,
-  Ellipsis,
   FolderOpen,
   GitBranch,
   Trash,
@@ -20,13 +20,18 @@ import { mainIconButtonStyles } from '../../styles/buttons';
 interface NotebookOptionsProps {
   readonly notebookId: string;
   readonly pageType: 'archived' | 'shared' | 'section' | 'workspace';
-  readonly creationDate?: Date;
   readonly trigger: ReactNode;
   readonly onDuplicate: (notebookId: string) => void;
   readonly onExport: (notebookId: string) => void;
   readonly onExportBackups: (notebookId: string) => void;
   readonly onUnarchive: (notebookId: string) => void;
   readonly onDelete: (notebookId: string) => void;
+
+  /* Optionals */
+  readonly creationDate?: Date;
+  // Show the 'draft', 'review', picker. Currently used
+  // inside the notebook.
+  readonly notebookStatus?: ReactNode;
 }
 
 export const NotebookOptions: FC<NotebookOptionsProps> = ({
@@ -39,6 +44,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   pageType,
   notebookId: id,
   creationDate,
+  notebookStatus,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -63,6 +69,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         >
           <MinDiv>Duplicate</MinDiv>
         </MenuItem>
+        {notebookStatus && notebookStatus}
         {/*
           canMoveToWorkspace false ? (
             <MenuList
