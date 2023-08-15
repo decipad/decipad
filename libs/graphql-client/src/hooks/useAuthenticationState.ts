@@ -29,8 +29,6 @@ export const useAuthenticationState = () => {
   const userImage = userSession?.user?.image;
   const userOnboarded = userSession?.user?.onboarded;
 
-  console.log('>>>>>> userSession: ', userSession);
-
   const signOutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
     // Because after any refresh it persists.

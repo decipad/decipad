@@ -82,8 +82,6 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
             pick(user, 'id', 'email', 'name', 'onboarded', 'description')
           );
 
-          console.log('>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>    user: ', user);
-
           const intercomSecret = thirdParty().intercom.secretId;
 
           if (intercomSecret) {
@@ -115,8 +113,6 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
           }
         }
       }
-
-      console.log('>>>>>>>>>>>>>>>>>>>>> session.user: ', session.user);
 
       return session;
     },
