@@ -3,7 +3,6 @@ import { useThemeFromStore } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import format from 'date-fns/format';
 import {
   ComponentProps,
   FC,
@@ -13,9 +12,8 @@ import {
   useState,
 } from 'react';
 import { XYCoord, useDrag as useCustomDrag, useDragLayer } from 'react-dnd';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
 import * as icons from '../../icons';
-import { MenuList, NotebookIcon, NotebookStatus } from '../../molecules';
+import { NotebookIcon, NotebookStatus } from '../../molecules';
 import {
   cssVar,
   p12Medium,
@@ -34,6 +32,7 @@ import {
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 import { NotebookStatusProps } from '../../molecules/NotebookStatus/NotebookStatus';
+import { NotebookOptions } from './NotebookOptions';
 
 type PageInfo = {
   type: 'archived' | 'shared' | 'section' | 'workspace';
@@ -126,26 +125,20 @@ function CustomDragLayer() {
 type NotebookListItemProps = Pick<
   ComponentProps<typeof NotebookStatus>,
   'section' | 'isPublic' | 'status' | 'pageType'
-> & {
-  readonly id: string;
-  readonly name: string;
-  readonly creationDate?: Date;
-  readonly page?: PageInfo;
-  readonly onExport: (notebookId: string) => void;
-  readonly onExportBackups: (notebookId: string) => void;
-  readonly onDuplicate: (notebookId: string) => void;
-  readonly onDelete: (notebookId: string) => void;
-  readonly onMoveToSection: (padId: string, sectionId: string) => void;
-  readonly onMoveToWorkspace?: (workspaceId: string) => void;
-  readonly onUnarchive: (notebookId: string) => void;
-  readonly onChangeStatus: (
-    notebookId: string,
-    status: NotebookStatusProps['status']
-  ) => void;
-  readonly icon: UserIconKey;
-  readonly iconColor: AvailableSwatchColor;
-  readonly otherWorkspaces?: { id: string; name: string }[];
-};
+> &
+  ComponentProps<typeof NotebookOptions> & {
+    readonly id: string;
+    readonly name: string;
+    readonly onMoveToSection: (padId: string, sectionId: string) => void;
+    readonly onMoveToWorkspace?: (workspaceId: string) => void;
+    readonly onChangeStatus: (
+      notebookId: string,
+      status: NotebookStatusProps['status']
+    ) => void;
+    readonly icon: UserIconKey;
+    readonly iconColor: AvailableSwatchColor;
+    readonly otherWorkspaces?: { id: string; name: string }[];
+  };
 
 interface DropResult {
   id: string;
@@ -154,6 +147,10 @@ interface DropResult {
   color: AvailableSwatchColor;
 }
 
+/**
+ * Component needs to re-render a few times when searching for notebooks.
+ * Memo prevents most re-renders, and cascades.
+ */
 export const NotebookListItem: FC<NotebookListItemProps> = memo(
   function NotebookListItem({
     id,
@@ -163,7 +160,6 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     isPublic,
     section,
     onDuplicate,
-    onMoveToWorkspace = noop,
     onMoveToSection,
     onDelete,
     onExport,
@@ -173,7 +169,6 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     icon = 'Deci',
     iconColor = 'Catskill',
     pageType,
-    otherWorkspaces,
   }) {
     const href = notebooks({}).notebook({ notebook: { id, name } }).$;
     const [{ isDragging }, drag, preview] = useCustomDrag(
@@ -201,14 +196,6 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
         captureDraggingState: true,
       });
     }, [preview]);
-
-    const canArchive = pageType !== 'shared';
-    const canMoveToWorkspace =
-      pageType !== 'shared' &&
-      otherWorkspaces != null &&
-      otherWorkspaces.length > 0;
-
-    const [isOpen, setIsOpen] = useState(false);
 
     const changeStatus = useCallback<
       ComponentProps<typeof NotebookStatus>['onChangeStatus']
@@ -241,106 +228,16 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               section={section}
               pageType={pageType}
             />
-            <div css={[menuActionsStyles]}>
-              <MenuList
-                root
-                dropdown
-                align="end"
-                side="bottom"
-                sideOffset={10}
-                open={isOpen}
-                onChangeOpen={setIsOpen}
-                trigger={
-                  <div css={mainIconWrapper}>
-                    <icons.Ellipsis />
-                  </div>
-                }
-              >
-                <MenuItem
-                  icon={<icons.Copy />}
-                  onSelect={() => {
-                    onDuplicate(id);
-                    setIsOpen(false);
-                  }}
-                >
-                  <div css={{ minWidth: '132px' }}>Duplicate</div>
-                </MenuItem>
-                {canMoveToWorkspace ? (
-                  <MenuList
-                    itemTrigger={
-                      <TriggerMenuItem icon={<icons.Switch />}>
-                        <div css={{ minWidth: '132px' }}>Move to workspace</div>
-                      </TriggerMenuItem>
-                    }
-                  >
-                    {otherWorkspaces?.map((workspace) => (
-                      <MenuItem
-                        key={workspace.id}
-                        icon={<icons.AddToWorkspace />}
-                        onSelect={() => onMoveToWorkspace(workspace.id)}
-                      >
-                        {workspace.name}
-                      </MenuItem>
-                    ))}
-                  </MenuList>
-                ) : null}
-                <MenuItem
-                  icon={<icons.Download />}
-                  onSelect={() => {
-                    onExport(id);
-                    setIsOpen(false);
-                  }}
-                >
-                  Download
-                </MenuItem>
-                <MenuItem
-                  icon={<icons.GitBranch />}
-                  onSelect={() => {
-                    onExportBackups(id);
-                    setIsOpen(false);
-                  }}
-                >
-                  Version History
-                </MenuItem>
-                {pageType === 'archived' ? (
-                  <MenuItem
-                    icon={<icons.FolderOpen />}
-                    onSelect={() => {
-                      onUnarchive(id);
-                      setIsOpen(false);
-                    }}
-                  >
-                    Put back
-                  </MenuItem>
-                ) : null}
-                {canArchive && (
-                  <MenuItem
-                    icon={
-                      pageType === 'archived' ? (
-                        <icons.Trash />
-                      ) : (
-                        <icons.Archive />
-                      )
-                    }
-                    onSelect={() => {
-                      onDelete(id);
-                      setIsOpen(false);
-                    }}
-                  >
-                    {pageType === 'archived' ? 'Delete' : 'Archive'}
-                  </MenuItem>
-                )}
-
-                {creationDate && (
-                  <li css={creationDateStyles}>
-                    <span css={calendarIconStyles}>
-                      <icons.Calendar />
-                    </span>
-                    <span> Created: {format(creationDate, 'd MMM Y')}</span>
-                  </li>
-                )}
-              </MenuList>
-            </div>
+            <NotebookOptions
+              notebookId={id}
+              creationDate={creationDate}
+              pageType={pageType ?? 'workspace'}
+              onDuplicate={onDuplicate}
+              onExport={onExport}
+              onExportBackups={onExportBackups}
+              onUnarchive={onUnarchive}
+              onDelete={onDelete}
+            />
           </Anchor>
         </div>
       </>
@@ -386,53 +283,8 @@ const nameStyles = css(p14Medium, {
   textOverflow: 'ellipsis',
 });
 
-const menuActionsStyles = css({
-  gridArea: 'actions',
-
-  display: 'grid',
-  gridTemplateRows: '28px',
-
-  transition: `opacity ${shortAnimationDuration} ease-out`,
-
-  position: 'relative',
-  opacity: 1,
-});
-
-const calendarIconStyles = css({
-  display: 'inline-block',
-  width: '16px',
-  height: '13px',
-  opacity: 0.5,
-});
-
-const creationDateStyles = css(p12Medium, {
-  paddingTop: '8px',
-  lineHeight: '20px',
-  backgroundColor: cssVar('backgroundDefault'),
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  color: cssVar('textSubdued'),
-  margin: '-7px',
-  borderRadius: '0 0 8px 8px',
-  padding: '4px 8px',
-  listStyle: 'none',
-  marginTop: '4px',
-});
-
 const notebookIconGrabbingStyles = css({
   cursor: 'grabbing',
-});
-
-const mainIconWrapper = css(mainIconButtonStyles, {
-  borderRadius: '6px',
-  display: 'flex',
-  flexDirection: 'column',
-  padding: '20%',
-  svg: {
-    minWidth: '16px',
-    minHeight: '16px',
-    maxWidth: '32px',
-    maxHeight: '32px',
-  },
 });
 
 function getDragLayerStyles(

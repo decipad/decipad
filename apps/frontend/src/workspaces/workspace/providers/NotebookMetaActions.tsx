@@ -62,14 +62,14 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
         const fn = isInArchive ? finalDeleteNotebook : deleteNotebook;
         fn({ id });
       },
-      onDownloadNotebook(notebookId) {
-        exportNotebook(notebookId)();
+      onDownloadNotebook(id) {
+        exportNotebook(id)();
       },
-      onDownloadNotebookHistory(notebookId) {
-        exportNotebookBackups(notebookId)();
+      onDownloadNotebookHistory(id) {
+        exportNotebookBackups(id)();
       },
-      onMoveToSection(notebookId, secId) {
-        movePadToSection({ notebookId, sectionId: secId });
+      onMoveToSection(id, secId) {
+        movePadToSection({ notebookId: id, sectionId: secId });
       },
       onUnarchiveNotebook(id) {
         unarchiveNotebook({ id });
