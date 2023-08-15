@@ -105,7 +105,7 @@ function CustomDragLayer() {
   );
 }
 
-type NotebookListItemProps = Pick<
+export type NotebookListItemProps = Pick<
   ComponentProps<typeof NotebookStatus>,
   'section' | 'isPublic' | 'status' | 'pageType'
 > &

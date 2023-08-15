@@ -23,6 +23,9 @@ const props: ComponentProps<typeof NotebookListItem> = {
   onUnarchive: noop,
   onExportBackups: noop,
   onMoveToWorkspace: noop,
+  notebookId: '123',
+  pageType: 'workspace',
+  trigger: <div>trigger</div>,
 };
 
 const WithContexts: FC<PropsWithChildren> = ({ children }) => (

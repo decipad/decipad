@@ -24,6 +24,12 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   canRedo: true,
   onUndo: noop,
   onRedo: noop,
+  notebookId: '',
+  onDuplicate: noop as any,
+  onExport: noop,
+  onExportBackups: noop,
+  onUnarchive: noop,
+  onDelete: noop,
 };
 export default {
   title: 'Templates / Notebook / Top Bar / Topbar',

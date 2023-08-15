@@ -16,7 +16,7 @@ import { cssVar, p12Medium, shortAnimationDuration } from '../../primitives';
 import { MenuList } from '../../molecules';
 import { mainIconButtonStyles } from '../../styles/buttons';
 
-interface NotebookOptionsProps {
+export interface NotebookOptionsProps {
   readonly notebookId: string;
   readonly pageType: 'archived' | 'shared' | 'section' | 'workspace';
   readonly trigger: ReactNode;
@@ -180,19 +180,6 @@ const creationDateStyles = css(p12Medium, {
   padding: '4px 8px',
   listStyle: 'none',
   marginTop: '4px',
-});
-
-const mainIconWrapper = css(mainIconButtonStyles, {
-  borderRadius: '6px',
-  display: 'flex',
-  flexDirection: 'column',
-  padding: '20%',
-  svg: {
-    minWidth: '16px',
-    minHeight: '16px',
-    maxWidth: '32px',
-    maxHeight: '32px',
-  },
 });
 
 const MinDiv = styled.div({
