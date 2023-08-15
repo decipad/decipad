@@ -110,7 +110,7 @@ const Topbar: FC<TopbarProps> = ({
       onChange={changeEditorAccess}
       toggleSidebar={toggleSidebar}
       status={status}
-      onChangeStatus={(s) => actions.onChangeStatus(notebook.id, s)}
+      onChangeStatus={actions.onChangeStatus}
       isReadOnly={isReadOnly}
       canRedo={canRedo}
       canUndo={canUndo}

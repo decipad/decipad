@@ -106,10 +106,7 @@ export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookAvatars>,
   'usersWithAccess' | 'usersFromTeam'
 > &
-  Pick<
-    ComponentProps<typeof NotebookStatusDropdown>,
-    'status' | 'onChangeStatus'
-  > &
+  Pick<ComponentProps<typeof NotebookStatusDropdown>, 'status'> &
   ComponentProps<typeof NotebookPublishingPopUp> &
   Omit<ComponentProps<typeof NotebookOptions>, 'trigger' | 'pageType'> & {
     readonly permission?: PermissionType | null;
@@ -132,6 +129,10 @@ export type NotebookTopbarProps = Pick<
       userId: string,
       permission: PermissionType
     ) => Promise<void>;
+    readonly onChangeStatus: (
+      notebookId: string,
+      status: ComponentProps<typeof NotebookStatusDropdown>['status']
+    ) => void;
     readonly hasLocalChanges?: BehaviorSubject<boolean>;
     readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     readonly sidebarOpen: boolean;
@@ -285,6 +286,13 @@ export const NotebookTopbar = ({
     </Styled.LeftContainer>
   );
 
+  const changeStatus = useCallback(
+    (s: NotebookTopbarProps['status']) => {
+      onChangeStatus(notebookId, s);
+    },
+    [notebookId, onChangeStatus]
+  );
+
   return (
     <div css={topBarWrapperStyles}>
       {/* Left side */}
@@ -319,7 +327,7 @@ export const NotebookTopbar = ({
               notebookStatus={
                 <NotebookStatusDropdown
                   status={status}
-                  onChangeStatus={onChangeStatus}
+                  onChangeStatus={changeStatus}
                 />
               }
               onDelete={onDelete}
