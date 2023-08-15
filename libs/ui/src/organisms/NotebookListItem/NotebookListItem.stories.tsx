@@ -23,6 +23,7 @@ const args: ComponentProps<typeof NotebookListItem> = {
   notebookId: '123',
   pageType: 'workspace',
   trigger: <div>trigger</div>,
+  isArchived: false,
 };
 
 export default {

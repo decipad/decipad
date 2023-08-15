@@ -34,6 +34,7 @@ type TopbarProps = Pick<
   readonly publishNotebook?: () => void;
   readonly unpublishNotebook?: () => void;
   readonly sidebarOpen: boolean;
+  readonly isArchived: boolean;
   readonly editor: MyEditor | undefined;
 };
 
@@ -53,6 +54,7 @@ const Topbar: FC<TopbarProps> = ({
   changeEditorAccess = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
   toggleSidebar,
+  isArchived,
   sidebarOpen,
   status,
 }) => {
@@ -105,6 +107,7 @@ const Topbar: FC<TopbarProps> = ({
       status={status}
       onChangeStatus={actions.onChangeStatus}
       isReadOnly={isReadOnly}
+      isArchived={isArchived}
       canRedo={canRedo}
       canUndo={canUndo}
       onRedo={() => editor?.undoManager?.redo() || noop}

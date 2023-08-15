@@ -29,6 +29,7 @@ fragment EditorNotebook on Pad {
   status
   isPublic
   createdAt
+  archived
   access {
     users {
       user {

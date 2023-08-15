@@ -41,6 +41,7 @@ const Editor = lazy(loadEditor);
 const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
+
   const [sidebarTab, setSidebarTab] = useState<SelectedTab>('block');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const toggleSidebar = useCallback(() => {
@@ -145,6 +146,7 @@ const Notebook: FC = () => {
   return (
     <NotebookMetaActionsProvider
       workspaceId={workspaceId || userWorkspaces.data?.workspaces[0].id || ''}
+      isInArchive={Boolean(notebook?.archived)}
     >
       <DeciEditorContextProvider value={docsync}>
         <ComputerContextProvider computer={computer}>
@@ -219,6 +221,7 @@ const Notebook: FC = () => {
                       sidebarOpen={sidebarOpen}
                       status={notebookStatus}
                       isReadOnly={isReadOnly}
+                      isArchived={Boolean(notebook?.archived)}
                       creationDate={createdAt}
                     />
                   </Frame>

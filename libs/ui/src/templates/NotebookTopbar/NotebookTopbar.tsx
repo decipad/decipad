@@ -141,6 +141,7 @@ export type NotebookTopbarProps = Pick<
     readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     readonly sidebarOpen: boolean;
     readonly isReadOnly: boolean;
+    readonly isArchived: boolean;
 
     // Undo buttons
     readonly canUndo: boolean;
@@ -169,6 +170,7 @@ export const NotebookTopbar = ({
 
   notebookId,
   creationDate,
+  isArchived,
   onDelete,
   onUnarchive,
   onExportBackups,
@@ -322,7 +324,7 @@ export const NotebookTopbar = ({
           <Styled.TitleContainer>
             <NotebookOptions
               notebookId={notebookId}
-              pageType="workspace"
+              isArchived={isArchived}
               trigger={
                 <div>
                   <NotebookPath

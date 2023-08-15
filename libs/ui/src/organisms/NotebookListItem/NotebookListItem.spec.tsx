@@ -26,6 +26,7 @@ const props: ComponentProps<typeof NotebookListItem> = {
   notebookId: '123',
   pageType: 'workspace',
   trigger: <div>trigger</div>,
+  isArchived: false,
 };
 
 const WithContexts: FC<PropsWithChildren> = ({ children }) => (

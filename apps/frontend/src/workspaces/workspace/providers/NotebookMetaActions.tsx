@@ -1,4 +1,5 @@
-import { FC, ReactNode, useMemo } from 'react';
+/* eslint-disable prefer-destructuring */
+import { FC, ReactNode, useEffect, useMemo } from 'react';
 import {
   NotebookMetaActions,
   NotebookMetaActionsType,
@@ -17,7 +18,7 @@ import {
   useUpdateSectionAddNotebookMutation,
 } from '@decipad/graphql-client';
 import { useNavigate } from 'react-router-dom';
-import { notebooks } from '@decipad/routing';
+import { notebooks, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 
 interface NotebookMetaActionsProps {
@@ -61,9 +62,29 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
 
   const contextValue = useMemo<NotebookMetaActionsType>(
     () => ({
-      onDeleteNotebook(id) {
+      onDeleteNotebook(id, showToast) {
         const fn = isInArchive ? finalDeleteNotebook : deleteNotebook;
-        fn({ id });
+
+        // REFACTOR: Into helper function
+        const pathname = window.location.pathname;
+        if (
+          isInArchive &&
+          pathname.length > 3 &&
+          pathname.slice(0, 3) === '/n/'
+        ) {
+          nav(workspaces({}).workspace({ workspaceId }).$);
+        }
+
+        fn({ id }).then(() => {
+          if (!showToast) return;
+
+          if (isInArchive) {
+            toast('Successfully deleted notebook.', 'info');
+            // We are in the notebook.
+          } else {
+            toast('Successfully archived notebook.', 'info');
+          }
+        });
       },
       onDownloadNotebook(id) {
         exportNotebook(id)();
@@ -74,8 +95,12 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
       onMoveToSection(id, secId) {
         movePadToSection({ notebookId: id, sectionId: secId });
       },
-      onUnarchiveNotebook(id) {
-        unarchiveNotebook({ id });
+      onUnarchiveNotebook(id, showToast) {
+        unarchiveNotebook({ id }).then(() => {
+          if (showToast) {
+            toast('Sucessfully unarchived notebook', 'info');
+          }
+        });
       },
       onChangeStatus(id, status) {
         changeNotebookStatus({

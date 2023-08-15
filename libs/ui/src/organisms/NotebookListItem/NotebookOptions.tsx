@@ -14,16 +14,17 @@ import {
 import { MenuItem } from '../../atoms';
 import { cssVar, p12Medium, shortAnimationDuration } from '../../primitives';
 import { MenuList } from '../../molecules';
+import { NotebookMetaActionsType } from '@decipad/react-contexts';
 
 export interface NotebookOptionsProps {
   readonly notebookId: string;
-  readonly pageType: 'archived' | 'shared' | 'section' | 'workspace';
+  readonly isArchived: boolean;
   readonly trigger: ReactNode;
-  readonly onDuplicate: (notebookId: string) => void;
-  readonly onExport: (notebookId: string) => void;
-  readonly onExportBackups: (notebookId: string) => void;
-  readonly onUnarchive: (notebookId: string) => void;
-  readonly onDelete: (notebookId: string) => void;
+  readonly onDuplicate: NotebookMetaActionsType['onDuplicateNotebook'];
+  readonly onExport: NotebookMetaActionsType['onDownloadNotebook'];
+  readonly onExportBackups: NotebookMetaActionsType['onDownloadNotebookHistory'];
+  readonly onUnarchive: NotebookMetaActionsType['onUnarchiveNotebook'];
+  readonly onDelete: NotebookMetaActionsType['onDeleteNotebook'];
 
   /* Optionals */
   readonly creationDate?: Date;
@@ -41,7 +42,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   onUnarchive,
   onDelete,
   trigger,
-  pageType,
+  isArchived,
   notebookId: id,
 
   creationDate,
@@ -115,7 +116,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         >
           Version History
         </MenuItem>
-        {pageType === 'archived' && (
+        {isArchived && (
           <MenuItem
             icon={<FolderOpen />}
             onSelect={() => {
@@ -127,13 +128,13 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
           </MenuItem>
         )}
         <MenuItem
-          icon={pageType === 'archived' ? <Trash /> : <Archive />}
+          icon={isArchived ? <Trash /> : <Archive />}
           onSelect={() => {
-            onDelete(id);
+            onDelete(id, true);
             setIsOpen(false);
           }}
         >
-          {pageType === 'archived' ? 'Delete' : 'Archive'}
+          {isArchived ? 'Delete' : 'Archive'}
         </MenuItem>
 
         {creationDate && (
