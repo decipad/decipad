@@ -1,6 +1,6 @@
 import { Configuration, OpenAIApi, ChatCompletionFunctions } from 'openai';
 import Boom from '@hapi/boom';
-import { thirdParty } from '@decipad/config';
+import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import handle from '../handle';
 import { createMessages } from './createMessages';
@@ -106,7 +106,7 @@ export const handler = handle(async (event) => {
     throw Boom.badData('Request body has wrong format');
   }
   const completion = await openai.createChatCompletion({
-    model: 'gpt-3.5-turbo-0613',
+    model: 'gpt-3.5-turbo',
     messages: createMessages(requestBody.document, requestBody.prompt),
     functions,
     temperature: 0.1,
