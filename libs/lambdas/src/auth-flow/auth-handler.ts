@@ -12,6 +12,7 @@ import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
 import { signInEmail } from './email';
 import { Email } from './providers';
+import md5 from 'md5';
 
 const {
   // providers: { github: githubConfig }, // uncommment this when enabling Github logins
@@ -73,16 +74,15 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
         if (session.user) {
           Object.assign(
             session.user,
-            pick(
-              user,
-              'id',
-              'email',
-              'name',
-              'image',
-              'description',
-              'onboarded'
-            )
+            {
+              image: user.email
+                ? md5(user.email, { encoding: 'binary' })
+                : undefined,
+            },
+            pick(user, 'id', 'email', 'name', 'onboarded', 'description')
           );
+
+          console.log('>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>    user: ', user);
 
           const intercomSecret = thirdParty().intercom.secretId;
 
@@ -115,6 +115,9 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
           }
         }
       }
+
+      console.log('>>>>>>>>>>>>>>>>>>>>> session.user: ', session.user);
+
       return session;
     },
   };
