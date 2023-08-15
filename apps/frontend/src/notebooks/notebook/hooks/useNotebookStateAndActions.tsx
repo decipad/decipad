@@ -24,13 +24,10 @@ import {
   useUnsharePadWithUserMutation,
   useUpdatePadPermissionMutation,
   PermissionType,
-  useUpdateNotebookStatusMutation,
 } from '@decipad/graphql-client';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
-import { useMutationResultHandler } from '../../../utils/useMutationResultHandler';
 import EditorIcon from '../EditorIcon';
-import { AvailableSwatchColor, TColorKeys, TColorStatus } from '@decipad/ui';
-import stringify from 'json-stringify-safe';
+import { AvailableSwatchColor, TColorStatus } from '@decipad/ui';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -83,7 +80,6 @@ interface UseNotebookStateAndActionsResult {
     file: File
   ) => Promise<undefined | [URL, FormData, string]>;
   onAttached: (handle: string) => Promise<undefined | { url: URL }>;
-  onChangeStatus: (id: string, status: TColorStatus) => void;
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -189,38 +185,6 @@ export const useNotebookStateAndActions = ({
       };
     },
     [attachFileToNotebook]
-  );
-
-  // ------- Notebook Status -------
-
-  const changeNotebookStatus = useMutationResultHandler(
-    useUpdateNotebookStatusMutation()[1]
-  );
-
-  const onChangeStatus = useCallback<
-    UseNotebookStateAndActionsResult['onChangeStatus']
-  >(
-    (id, st) => {
-      if (TColorKeys.includes(st)) {
-        changeNotebookStatus({
-          id,
-          status: st,
-        }).catch((err) => {
-          console.error('Failed to change status. Error:', err);
-          toast('Failed to change notebook status', 'error');
-        });
-      } else {
-        console.error(
-          `Bad status. Error: ${st} is not valid ${stringify(
-            TColorKeys,
-            null,
-            2
-          )}`
-        );
-        toast('Failed to change notebook status', 'error');
-      }
-    },
-    [changeNotebookStatus, toast]
   );
 
   // ------- analytics -------
@@ -427,6 +391,5 @@ export const useNotebookStateAndActions = ({
     removeEditorById,
     getAttachmentForm,
     onAttached,
-    onChangeStatus,
   };
 };

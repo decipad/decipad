@@ -17,7 +17,6 @@ type TopbarProps = Pick<
   | 'hasLocalChanges'
   | 'isPublishing'
   | 'status'
-  | 'onChangeStatus'
   | 'isReadOnly'
   | 'creationDate'
 > & {

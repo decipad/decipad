@@ -77,7 +77,6 @@ const Notebook: FC = () => {
     changeEditorAccess,
     getAttachmentForm,
     onAttached,
-    onChangeStatus,
   } = useNotebookStateAndActions({
     notebookId,
     editor,
@@ -220,10 +219,6 @@ const Notebook: FC = () => {
                       sidebarOpen={sidebarOpen}
                       status={notebookStatus}
                       isReadOnly={isReadOnly}
-                      onChangeStatus={(id, status) => {
-                        if (!editor?.id) return;
-                        onChangeStatus(id, status);
-                      }}
                       creationDate={createdAt}
                     />
                   </Frame>
