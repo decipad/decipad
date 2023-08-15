@@ -327,6 +327,7 @@ export const NotebookTopbar = ({
               onExport={onExport}
               onDuplicate={onDuplicate}
             />
+            <Styled.Status>{status}</Styled.Status>
           </Styled.TitleContainer>
           <Styled.ActionButtons>
             <button type="button" onClick={onUndo} disabled={!canUndo}>
