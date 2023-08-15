@@ -27,7 +27,6 @@ import {
   useUpdateNotebookStatusMutation,
 } from '@decipad/graphql-client';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
-import { useDuplicateNotebook } from './useDuplicateNotebook';
 import { useMutationResultHandler } from '../../../utils/useMutationResultHandler';
 import EditorIcon from '../EditorIcon';
 import { AvailableSwatchColor, TColorKeys, TColorStatus } from '@decipad/ui';
@@ -65,8 +64,6 @@ interface UseNotebookStateAndActionsResult {
   notebookStatus: TColorStatus;
   createdAt: Date;
 
-  duplicate: () => Promise<void>;
-  duplicating: boolean;
   removeLocalChanges: () => Promise<void>;
   updateIcon: (icon: Icon) => void;
   updateIconColor: (icon: IconColor) => void;
@@ -143,11 +140,6 @@ export const useNotebookStateAndActions = ({
   );
 
   // ------- remote api -------
-  const [remoteDuplicateNotebook, remoteDuplicatingNotebook] =
-    useDuplicateNotebook({
-      id: notebookId,
-      editor,
-    });
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
   const [, shareNotebookWithEmail] = useSharePadWithEmailMutation();
@@ -235,11 +227,6 @@ export const useNotebookStateAndActions = ({
   const event = useContext(ClientEventsContext);
 
   // ------- actions -------
-  const duplicate = useCallback(async () => {
-    await remoteDuplicateNotebook();
-    event({ type: 'action', action: 'notebook duplicated' });
-  }, [remoteDuplicateNotebook, event]);
-
   const removeLocalChanges = useCallback(async () => {
     await docsync?.removeLocalChanges();
     await event({ type: 'action', action: 'notebook local changes removed' });
@@ -428,8 +415,6 @@ export const useNotebookStateAndActions = ({
     initialState: notebook?.initialState ?? undefined,
     hasUnpublishedChanges: !!hasUnpublishedChanges,
     notebookStatus,
-    duplicate,
-    duplicating: remoteDuplicatingNotebook,
     removeLocalChanges,
     setNotebookPublic,
     updateIcon,
