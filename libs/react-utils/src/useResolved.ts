@@ -8,11 +8,11 @@ export const useResolved = <T>(p?: PromiseOrType<T>): T | undefined => {
   const initialResult = isPromise(p) ? undefined : p;
   const [result, setResult] = useState<T | undefined>(initialResult);
   const lastResult = useRef<T | undefined>(initialResult);
-  const lastResultP = useRef<PromiseOrType<T> | undefined>(p);
+  const lastResultP = useRef<PromiseOrType<T> | undefined>();
 
   const setResultSafe = useCallback(
     (r: T) => {
-      if (lastP.current === p && !dequal(lastResult, r)) {
+      if (lastP.current === p && !dequal(lastResult.current, r)) {
         lastResult.current = r;
         lastResultP.current = p;
         setResult(r);
