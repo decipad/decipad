@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { FC, useState } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import format from 'date-fns/format';
 import {
   Archive,
@@ -21,6 +21,7 @@ interface NotebookOptionsProps {
   readonly notebookId: string;
   readonly pageType: 'archived' | 'shared' | 'section' | 'workspace';
   readonly creationDate?: Date;
+  readonly trigger: ReactNode;
   readonly onDuplicate: (notebookId: string) => void;
   readonly onExport: (notebookId: string) => void;
   readonly onExportBackups: (notebookId: string) => void;
@@ -34,6 +35,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   onExportBackups,
   onUnarchive,
   onDelete,
+  trigger,
   pageType,
   notebookId: id,
   creationDate,
@@ -50,11 +52,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         sideOffset={10}
         open={isOpen}
         onChangeOpen={setIsOpen}
-        trigger={
-          <div css={mainIconWrapper}>
-            <Ellipsis />
-          </div>
-        }
+        trigger={trigger}
       >
         <MenuItem
           icon={<Copy />}

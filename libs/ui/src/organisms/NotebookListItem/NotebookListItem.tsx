@@ -33,6 +33,7 @@ import {
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 import { NotebookStatusProps } from '../../molecules/NotebookStatus/NotebookStatus';
 import { NotebookOptions } from './NotebookOptions';
+import { Ellipsis } from '../../icons';
 
 type PageInfo = {
   type: 'archived' | 'shared' | 'section' | 'workspace';
@@ -229,6 +230,11 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               pageType={pageType}
             />
             <NotebookOptions
+              trigger={
+                <div css={mainIconWrapper}>
+                  <Ellipsis />
+                </div>
+              }
               notebookId={id}
               creationDate={creationDate}
               pageType={pageType ?? 'workspace'}
@@ -285,6 +291,19 @@ const nameStyles = css(p14Medium, {
 
 const notebookIconGrabbingStyles = css({
   cursor: 'grabbing',
+});
+
+const mainIconWrapper = css(mainIconButtonStyles, {
+  borderRadius: '6px',
+  display: 'flex',
+  flexDirection: 'column',
+  padding: '20%',
+  svg: {
+    minWidth: '16px',
+    minHeight: '16px',
+    maxWidth: '32px',
+    maxHeight: '32px',
+  },
 });
 
 function getDragLayerStyles(

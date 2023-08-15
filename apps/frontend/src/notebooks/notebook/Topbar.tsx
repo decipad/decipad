@@ -114,6 +114,14 @@ const Topbar: FC<TopbarProps> = ({
       canUndo={canUndo}
       onRedo={() => editor?.undoManager?.redo() || noop}
       onUndo={() => editor?.undoManager?.undo() || noop}
+      notebookId={notebook.id}
+      pageType={'workspace'}
+      trigger={undefined}
+      onDuplicate={actions.onDuplicateNotebook}
+      onExport={actions.onDownloadNotebook}
+      onExportBackups={actions.onDownloadNotebookHistory}
+      onUnarchive={actions.onUnarchiveNotebook}
+      onDelete={actions.onDeleteNotebook}
     />
   );
 };

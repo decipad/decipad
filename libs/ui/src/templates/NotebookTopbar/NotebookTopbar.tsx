@@ -32,7 +32,7 @@ import {
   NotebookPath,
   NotebookStatusDropdown,
 } from '../../molecules';
-import { NotebookPublishingPopUp } from '../../organisms';
+import { NotebookOptions, NotebookPublishingPopUp } from '../../organisms';
 import {
   componentCssVars,
   cssVar,
@@ -110,7 +110,8 @@ export type NotebookTopbarProps = Pick<
     ComponentProps<typeof NotebookStatusDropdown>,
     'status' | 'onChangeStatus'
   > &
-  ComponentProps<typeof NotebookPublishingPopUp> & {
+  ComponentProps<typeof NotebookPublishingPopUp> &
+  ComponentProps<typeof NotebookOptions> & {
     readonly permission?: PermissionType | null;
     readonly userWorkspaces?: Array<{ id: string; name: string }>;
     readonly workspace?: {
@@ -163,6 +164,12 @@ export const NotebookTopbar = ({
   canRedo,
   onUndo,
   onRedo,
+
+  onDelete,
+  onUnarchive,
+  onExportBackups,
+  onExport,
+  onDuplicate,
 
   // Status dropdown
   status,
@@ -295,13 +302,25 @@ export const NotebookTopbar = ({
             </Styled.IconWrap>
           )}
           <Styled.TitleContainer>
-            <div>
-              <NotebookPath
-                notebookName={notebook.name}
-                workspaceName={workspaceName}
-              />
-              <Caret variant="down" />
-            </div>
+            <NotebookOptions
+              notebookId={''}
+              pageType={'archived'}
+              trigger={
+                <div>
+                  <NotebookPath
+                    notebookName={notebook.name}
+                    workspaceName={workspaceName}
+                  />
+                  <Caret variant="down" />
+                </div>
+              }
+              onDelete={onDelete}
+              onUnarchive={onUnarchive}
+              onExportBackups={onExportBackups}
+              onExport={onExport}
+              onDuplicate={onDuplicate}
+            />
+
             <NotebookStatusDropdown
               status={status}
               trigger={<Styled.Status>{status ?? 'Draft'}</Styled.Status>}
