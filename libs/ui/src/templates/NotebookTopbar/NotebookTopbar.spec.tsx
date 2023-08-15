@@ -35,6 +35,7 @@ const props: ComponentProps<typeof NotebookTopbar> = {
   onUndo: () => {},
   onRedo: () => {},
   onDuplicate: noop as any,
+  isArchived: false,
   onExport: noop,
   onExportBackups: noop,
   onUnarchive: noop,

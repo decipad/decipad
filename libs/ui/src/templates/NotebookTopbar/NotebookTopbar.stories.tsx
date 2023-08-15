@@ -19,6 +19,7 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   sidebarOpen: true,
   status: 'draft',
   onChangeStatus: noop,
+  isArchived: false,
   isReadOnly: false,
   canUndo: true,
   canRedo: true,
