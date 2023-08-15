@@ -120,6 +120,7 @@ export type NotebookTopbarProps = Pick<
     readonly isSharedNotebook?: boolean;
     readonly onRevertChanges?: () => void;
     readonly onRemove?: (userId: string) => Promise<void>;
+    readonly onDuplicate: (notebookId: string, navToNotebook?: true) => void;
     readonly onInvite?: (
       email: string,
       permission: PermissionType
@@ -486,7 +487,7 @@ export const NotebookTopbar = ({
             <Button
               disabled={duplicating}
               type="primaryBrand"
-              onClick={() => onDuplicate(notebookId)}
+              onClick={() => onDuplicate(notebookId, true)}
             >
               {duplicating ? 'Duplicating...' : 'Duplicate notebook'}
             </Button>

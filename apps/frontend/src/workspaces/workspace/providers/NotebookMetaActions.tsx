@@ -16,6 +16,8 @@ import {
   useUpdateNotebookStatusMutation,
   useUpdateSectionAddNotebookMutation,
 } from '@decipad/graphql-client';
+import { useNavigate } from 'react-router-dom';
+import { notebooks } from '@decipad/routing';
 
 interface NotebookMetaActionsProps {
   readonly workspaceId: string;
@@ -31,6 +33,8 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
   isInArchive = false,
   children,
 }) => {
+  const nav = useNavigate();
+
   const deleteNotebook = useMutationResultHandler(
     useUpdateNotebookArchiveMutation()[1],
     'Failed to remove notebook'
@@ -80,10 +84,16 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
           status,
         });
       },
-      onDuplicateNotebook(id) {
+      onDuplicateNotebook(id, navigateToNotebook) {
         duplicateNotebook({
           id,
           targetWorkspace: workspaceId,
+        }).then((newNotebook) => {
+          if (navigateToNotebook && newNotebook) {
+            nav(
+              notebooks({}).notebook({ notebook: newNotebook.duplicatePad }).$
+            );
+          }
         });
       },
     }),
@@ -94,6 +104,7 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
       finalDeleteNotebook,
       isInArchive,
       movePadToSection,
+      nav,
       unarchiveNotebook,
       workspaceId,
     ]

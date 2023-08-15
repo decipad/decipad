@@ -146,7 +146,9 @@ const Notebook: FC = () => {
   }
 
   return (
-    <NotebookMetaActionsProvider workspaceId={workspaceId || ''}>
+    <NotebookMetaActionsProvider
+      workspaceId={workspaceId || userWorkspaces.data?.workspaces[0].id || ''}
+    >
       <DeciEditorContextProvider value={docsync}>
         <ComputerContextProvider computer={computer}>
           <EditorStylesContext.Provider value={styles}>
