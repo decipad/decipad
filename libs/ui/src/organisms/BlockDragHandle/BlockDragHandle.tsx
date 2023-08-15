@@ -32,6 +32,7 @@ import { componentCssVars, cssVar, p12Medium } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { useToast } from '@decipad/toast';
 
 const gridStyles = once(() =>
   css({
@@ -169,6 +170,7 @@ export const BlockDragHandle = ({
   ) : null;
 
   const state = useEditorState<MyValue>();
+  const toast = useToast();
 
   const handleFunctionCall = (
     call: ChatCompletionRequestMessageFunctionCall,
@@ -243,9 +245,14 @@ export const BlockDragHandle = ({
         },
         body: JSON.stringify({ document, prompt }),
       });
+      if (res.status !== 200) {
+        console.error(res);
+        throw new Error('Responded with error.');
+      }
       const completionResponse =
         (await res.json()) as CreateChatCompletionResponse;
 
+      console.log('compeltionResponse', completionResponse);
       const { message } = completionResponse.choices[0];
       if (!message) {
         throw new Error('No message in response.');
@@ -260,6 +267,7 @@ export const BlockDragHandle = ({
         console.log('result', result);
       }
     } catch (e) {
+      toast('Something went wrong with your AI request.', 'error');
       console.error(e);
     }
   };
