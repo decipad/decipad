@@ -20,6 +20,7 @@ type TopbarProps = Pick<
   | 'status'
   | 'onChangeStatus'
   | 'isReadOnly'
+  | 'creationDate'
 > & {
   readonly notebook: Notebook;
   readonly removeLocalChanges?: () => void;
@@ -47,6 +48,7 @@ const Topbar: FC<TopbarProps> = ({
   editor,
   isPublishing,
   isReadOnly,
+  creationDate,
   onDuplicateNotebook,
   removeLocalChanges,
   publishNotebook = noop,
@@ -120,6 +122,7 @@ const Topbar: FC<TopbarProps> = ({
       onExportBackups={actions.onDownloadNotebookHistory}
       onUnarchive={actions.onUnarchiveNotebook}
       onDelete={actions.onDeleteNotebook}
+      creationDate={creationDate}
     />
   );
 };

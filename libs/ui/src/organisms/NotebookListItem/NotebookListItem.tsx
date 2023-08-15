@@ -3,23 +3,11 @@ import { useThemeFromStore } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import {
-  ComponentProps,
-  FC,
-  memo,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { ComponentProps, FC, memo, useCallback, useEffect } from 'react';
 import { XYCoord, useDrag as useCustomDrag, useDragLayer } from 'react-dnd';
 import * as icons from '../../icons';
 import { NotebookIcon, NotebookStatus } from '../../molecules';
-import {
-  cssVar,
-  p12Medium,
-  p14Medium,
-  shortAnimationDuration,
-} from '../../primitives';
+import { cssVar, p14Medium, shortAnimationDuration } from '../../primitives';
 import { notebookList } from '../../styles';
 import { mainIconButtonStyles } from '../../styles/buttons';
 import {
@@ -30,15 +18,9 @@ import {
   getEmptyImage,
   swatchesThemed,
 } from '../../utils';
-import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 import { NotebookStatusProps } from '../../molecules/NotebookStatus/NotebookStatus';
 import { NotebookOptions } from './NotebookOptions';
 import { Ellipsis } from '../../icons';
-
-type PageInfo = {
-  type: 'archived' | 'shared' | 'section' | 'workspace';
-  sections: Section[];
-};
 
 function CustomDragLayer() {
   const {
@@ -243,6 +225,7 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               onExportBackups={onExportBackups}
               onUnarchive={onUnarchive}
               onDelete={onDelete}
+              allowDuplicate
             />
           </Anchor>
         </div>

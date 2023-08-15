@@ -66,6 +66,7 @@ const Notebook: FC = () => {
     icon,
     iconColor,
     notebookStatus,
+    createdAt,
     updateIcon,
     updateIconColor,
     duplicate,
@@ -225,6 +226,7 @@ const Notebook: FC = () => {
                         onChangeStatus(editor.id, status);
                       }}
                       duplicating={duplicating}
+                      creationDate={createdAt}
                     />
                   </Frame>
                 }

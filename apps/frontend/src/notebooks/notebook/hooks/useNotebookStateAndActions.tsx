@@ -63,6 +63,7 @@ interface UseNotebookStateAndActionsResult {
   initialState?: string;
   hasUnpublishedChanges: boolean;
   notebookStatus: TColorStatus;
+  createdAt: Date;
 
   duplicate: () => Promise<void>;
   duplicating: boolean;
@@ -433,7 +434,7 @@ export const useNotebookStateAndActions = ({
     setNotebookPublic,
     updateIcon,
     updateIconColor,
-
+    createdAt: new Date(notebook?.createdAt),
     publishNotebook,
     unpublishNotebook,
     changeEditorAccess,

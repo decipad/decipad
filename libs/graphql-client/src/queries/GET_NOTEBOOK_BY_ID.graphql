@@ -28,6 +28,7 @@ fragment EditorNotebook on Pad {
   icon
   status
   isPublic
+  createdAt
   access {
     users {
       user {

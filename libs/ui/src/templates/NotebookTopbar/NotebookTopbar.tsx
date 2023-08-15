@@ -136,7 +136,7 @@ export type NotebookTopbarProps = Pick<
     readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
     readonly sidebarOpen: boolean;
     readonly isReadOnly: boolean;
-    duplicating?: boolean;
+    readonly duplicating?: boolean;
 
     // Undo buttons
     readonly canUndo: boolean;
@@ -166,6 +166,7 @@ export const NotebookTopbar = ({
   onRedo,
 
   notebookId,
+  creationDate,
   onDelete,
   onUnarchive,
   onExportBackups,
@@ -326,6 +327,7 @@ export const NotebookTopbar = ({
               onExportBackups={onExportBackups}
               onExport={onExport}
               onDuplicate={onDuplicate}
+              creationDate={creationDate}
             />
             <Styled.Status>{status}</Styled.Status>
           </Styled.TitleContainer>

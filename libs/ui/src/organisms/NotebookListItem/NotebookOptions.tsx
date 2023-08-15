@@ -5,7 +5,6 @@ import format from 'date-fns/format';
 import {
   Archive,
   Calendar,
-  CheckboxSelected,
   Copy,
   Download,
   FolderOpen,
@@ -32,6 +31,8 @@ interface NotebookOptionsProps {
   // Show the 'draft', 'review', picker. Currently used
   // inside the notebook.
   readonly notebookStatus?: ReactNode;
+  // Allow the duplicate option.
+  readonly allowDuplicate?: boolean;
 }
 
 export const NotebookOptions: FC<NotebookOptionsProps> = ({
@@ -43,8 +44,10 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   trigger,
   pageType,
   notebookId: id,
+
   creationDate,
   notebookStatus,
+  allowDuplicate = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -60,17 +63,19 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         onChangeOpen={setIsOpen}
         trigger={trigger}
       >
-        <MenuItem
-          icon={<Copy />}
-          onSelect={() => {
-            onDuplicate(id);
-            setIsOpen(false);
-          }}
-        >
-          <MinDiv>Duplicate</MinDiv>
-        </MenuItem>
+        {allowDuplicate && (
+          <MenuItem
+            icon={<Copy />}
+            onSelect={() => {
+              onDuplicate(id);
+              setIsOpen(false);
+            }}
+          >
+            <MinDiv>Duplicate</MinDiv>
+          </MenuItem>
+        )}
         {notebookStatus && notebookStatus}
-        {/*
+        {/* Option to add back later.
           canMoveToWorkspace false ? (
             <MenuList
               itemTrigger={
