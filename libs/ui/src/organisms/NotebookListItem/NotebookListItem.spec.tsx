@@ -17,7 +17,7 @@ const props: ComponentProps<typeof NotebookListItem> = {
   isPublic: false,
   onDelete: noop,
   onMoveToSection: noop,
-  onDuplicate: noop,
+  onDuplicate: noop as any,
   onChangeStatus: noop,
   onExport: noop,
   onUnarchive: noop,

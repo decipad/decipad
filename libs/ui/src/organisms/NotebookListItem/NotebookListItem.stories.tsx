@@ -14,7 +14,7 @@ const args: ComponentProps<typeof NotebookListItem> = {
   id: '123',
   onDelete: noop,
   onMoveToSection: noop,
-  onDuplicate: noop,
+  onDuplicate: noop as any,
   onChangeStatus: noop,
   onExport: noop,
   onUnarchive: noop,
