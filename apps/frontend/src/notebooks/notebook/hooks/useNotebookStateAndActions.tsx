@@ -28,6 +28,7 @@ import {
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import EditorIcon from '../EditorIcon';
 import { AvailableSwatchColor, TColorStatus } from '@decipad/ui';
+import { getIconAndColor } from 'apps/frontend/src/utils';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -83,20 +84,6 @@ interface UseNotebookStateAndActionsResult {
 }
 
 const SNAPSHOT_NAME = 'Published 1';
-
-/**
- * Small helper to split the icon (Icon-Color) into 2 variables.
- */
-function getIconAndColor(
-  iconString: string | undefined | null
-): [Icon, AvailableSwatchColor] {
-  const [icon, iconColor] = (iconString?.split('-') as [
-    Icon,
-    AvailableSwatchColor
-  ]) || ['Deci', 'Catskill'];
-
-  return [icon, iconColor];
-}
 
 export const useNotebookStateAndActions = ({
   notebookId,

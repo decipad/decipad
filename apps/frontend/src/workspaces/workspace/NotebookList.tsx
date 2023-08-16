@@ -7,6 +7,7 @@ import {
 } from '@decipad/ui';
 import { useNotebookMetaActions } from '@decipad/react-contexts';
 import { PageTypes, useFilteredNotebooks, useSearchResults } from './hooks';
+import { getIconAndColor } from '../../utils';
 
 type NotebookListProps = Pick<
   ComponentProps<typeof UINotebookList>,
@@ -54,29 +55,30 @@ export const NotebookList: FC<NotebookListProps> = ({
 
   return (
     <UINotebookList onImport={onImport} isSearchEmpty={isSearchEmpty}>
-      {notebookList.map((n) => (
-        <li key={n.id}>
-          <NotebookListItem
-            id={n.id}
-            isArchived={pageType === 'archived'}
-            status={(n.status as ListItemType['status']) ?? 'draft'}
-            isPublic={Boolean(n.isPublic)}
-            name={n.name}
-            icon={(n.icon?.split('-')[0] as ListItemType['icon']) || 'Deci'}
-            iconColor={
-              (n.icon?.split('-')[1] as ListItemType['iconColor']) || 'Catskill'
-            }
-            onChangeStatus={actions.onChangeStatus}
-            onDelete={actions.onDeleteNotebook}
-            onExport={actions.onDownloadNotebook}
-            onExportBackups={actions.onDownloadNotebookHistory}
-            onMoveToSection={actions.onMoveToSection}
-            onUnarchive={actions.onUnarchiveNotebook}
-            onDuplicate={actions.onDuplicateNotebook}
-            notebookId={n.id}
-          />
-        </li>
-      ))}
+      {notebookList.map((n) => {
+        const [icon, iconColor] = getIconAndColor(n.icon);
+        return (
+          <li key={n.id}>
+            <NotebookListItem
+              id={n.id}
+              isArchived={pageType === 'archived'}
+              status={(n.status as ListItemType['status']) ?? 'draft'}
+              isPublic={Boolean(n.isPublic)}
+              name={n.name}
+              icon={icon}
+              iconColor={iconColor}
+              onChangeStatus={actions.onChangeStatus}
+              onDelete={actions.onDeleteNotebook}
+              onExport={actions.onDownloadNotebook}
+              onExportBackups={actions.onDownloadNotebookHistory}
+              onMoveToSection={actions.onMoveToSection}
+              onUnarchive={actions.onUnarchiveNotebook}
+              onDuplicate={actions.onDuplicateNotebook}
+              notebookId={n.id}
+            />
+          </li>
+        );
+      })}
     </UINotebookList>
   );
 };
