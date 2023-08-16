@@ -48,15 +48,14 @@ export const EditUserModal: React.FC = () => {
 
       if (name !== data.name) {
         isSuccessful = isSuccessful && (await setName(data.name));
-        await update();
       }
 
       if (username !== data.username) {
         isSuccessful = isSuccessful && (await setUsername(data.username));
-        await update();
       }
 
       if (isSuccessful) {
+        await update();
         closeModal();
       }
     },
