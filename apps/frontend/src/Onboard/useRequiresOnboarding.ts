@@ -1,14 +1,10 @@
 import { isServerSideRendering } from '@decipad/support';
-import { DefaultSession } from 'next-auth';
+import { User } from '@decipad/interfaces';
 import { useSession } from 'next-auth/react';
-
-interface CustomerUser extends DefaultSession {
-  onboarded?: boolean | null;
-}
 
 export const useRequiresOnboarding = () => {
   const session = useSession();
-  const user = session.data?.user as CustomerUser | undefined;
+  const user = session.data?.user as User | undefined;
   return (
     !isServerSideRendering() &&
     session.status === 'authenticated' &&

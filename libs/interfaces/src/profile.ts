@@ -6,4 +6,5 @@ export interface User {
   email?: string;
   image?: string;
   intercomUserHash?: string;
+  onboarded?: boolean;
 }
