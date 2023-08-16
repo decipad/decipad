@@ -31,6 +31,8 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   onExportBackups: noop,
   onUnarchive: noop,
   onDelete: noop,
+  isNewNotebook: true,
+  onClearAll: noop,
 };
 export default {
   title: 'Templates / Notebook / Top Bar / Topbar',

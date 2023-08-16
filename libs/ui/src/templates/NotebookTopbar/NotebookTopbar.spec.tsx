@@ -40,6 +40,8 @@ const props: ComponentProps<typeof NotebookTopbar> = {
   onExportBackups: noop,
   onUnarchive: noop,
   onDelete: noop,
+  isNewNotebook: true,
+  onClearAll: noop,
 };
 
 interface WithProvidersProps {
