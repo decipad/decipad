@@ -221,7 +221,6 @@ const Notebook: FC = () => {
                       sidebarOpen={sidebarOpen}
                       status={notebookStatus}
                       isReadOnly={isReadOnly}
-                      isArchived={Boolean(notebook?.archived)}
                       creationDate={createdAt}
                     />
                   </Frame>

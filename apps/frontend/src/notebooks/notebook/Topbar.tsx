@@ -54,7 +54,6 @@ const Topbar: FC<TopbarProps> = ({
   changeEditorAccess = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
   toggleSidebar,
-  isArchived,
   sidebarOpen,
   status,
 }) => {
@@ -107,7 +106,7 @@ const Topbar: FC<TopbarProps> = ({
       status={status}
       onChangeStatus={actions.onChangeStatus}
       isReadOnly={isReadOnly}
-      isArchived={isArchived}
+      isArchived={Boolean(notebook.archived)}
       canRedo={canRedo}
       canUndo={canUndo}
       onRedo={() => editor?.undoManager?.redo() || noop}
