@@ -26,7 +26,7 @@ import { useRequiresOnboarding } from './useRequiresOnboarding';
 
 export const Onboard = () => {
   const navigate = useNavigate();
-  const session = useSession();
+  const { data: session, update } = useSession();
   const toast = useToast();
   const updateUser = useUpdateUserMutation()[1];
   const updateUsername = useSetUsernameMutation()[1];
@@ -36,17 +36,17 @@ export const Onboard = () => {
   // Keep retrieved values as local state so they can be edited and submitted
   // only when navigating to the next step.
   const [name, setName] = useState(() => {
-    const userEmail = session.data?.user?.email;
-    const fullName = session.data?.user?.name;
+    const userEmail = session?.user?.email;
+    const fullName = session?.user?.name;
     const hasValidName = fullName && fullName !== userEmail;
 
     return hasValidName ? fullName : '';
   });
 
-  const [username, setUsername] = useState(session?.data?.user?.username ?? '');
+  const [username, setUsername] = useState(session?.user?.username ?? '');
 
   const [description, setDescription] = useState(
-    session.data?.user?.description ?? ''
+    session?.user?.description ?? ''
   );
 
   // Browser navigation between steps.
@@ -132,6 +132,7 @@ export const Onboard = () => {
                         'error'
                       );
                     } else {
+                      update({ name, description, username });
                       next();
                     }
                   })
@@ -149,7 +150,7 @@ export const Onboard = () => {
         element={
           <LazyRoute>
             <AccountSetupFlow3
-              email={session.data?.user?.email}
+              email={session?.user?.email}
               name={name}
               username={username}
               description={description}

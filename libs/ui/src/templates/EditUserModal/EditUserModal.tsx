@@ -16,6 +16,7 @@ import {
   serializeAccountSettingsForm,
 } from '../../molecules/AccountSettingsForm/AccountSettingsForm';
 import { Link } from '../../atoms/Link/Link';
+import { useSession } from 'next-auth/react';
 
 export const useEditUserModalStore = create<{
   isOpened: boolean;
@@ -28,6 +29,7 @@ export const useEditUserModalStore = create<{
 }));
 
 export const EditUserModal: React.FC = () => {
+  const { update } = useSession();
   const isOpened = useEditUserModalStore((state) => state.isOpened);
   const closeModal = useEditUserModalStore((state) => state.close);
 
@@ -46,17 +48,19 @@ export const EditUserModal: React.FC = () => {
 
       if (name !== data.name) {
         isSuccessful = isSuccessful && (await setName(data.name));
+        await update();
       }
 
       if (username !== data.username) {
         isSuccessful = isSuccessful && (await setUsername(data.username));
+        await update();
       }
 
       if (isSuccessful) {
         closeModal();
       }
     },
-    [name, username, setUsername, setName, closeModal]
+    [name, username, setUsername, setName, closeModal, update]
   );
 
   if (!isOpened) {
