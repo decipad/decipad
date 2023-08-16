@@ -51,6 +51,7 @@ const Notebook: FC = () => {
   const {
     notebook: { id: notebookId },
     secret,
+    scenario,
   } = useRouteParams(notebooks({}).notebook);
 
   const {
@@ -128,6 +129,8 @@ const Notebook: FC = () => {
 
   const [computer, setComputer] = useState<Computer>(new Computer());
 
+  const selectedSnapshot = notebook?.snapshots.find((n) => n.id === scenario);
+
   if (error) {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -172,7 +175,7 @@ const Notebook: FC = () => {
                     readOnly={isReadOnly}
                     secret={secret}
                     connectionParams={connectionParams}
-                    initialState={initialState}
+                    initialState={selectedSnapshot?.data ?? initialState}
                     onEditor={setEditor}
                     onDocsync={setDocsync}
                     onComputer={setComputer}

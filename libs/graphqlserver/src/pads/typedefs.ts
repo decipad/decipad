@@ -57,6 +57,7 @@ export default gql`
   }
 
   type PadSnapshot {
+    id: ID!
     snapshotName: String!
     createdAt: DateTime
     updatedAt: DateTime

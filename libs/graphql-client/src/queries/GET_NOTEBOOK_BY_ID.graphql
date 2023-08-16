@@ -1,4 +1,5 @@
 fragment NotebookSnapshot on PadSnapshot {
+  id
   snapshotName
   createdAt
   updatedAt

@@ -1,5 +1,9 @@
 import { nanoid } from 'nanoid';
-import { GraphqlContext, ID } from '@decipad/backendtypes';
+import {
+  DocSyncSnapshotRecord,
+  GraphqlContext,
+  ID,
+} from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { snapshot, storeSnapshotDataAsFile } from '@decipad/services/notebooks';
 import { timestamp } from '@decipad/backend-utils';
@@ -37,6 +41,17 @@ export const createOrUpdateSnapshot = async (
 
   const snapshotData = await snapshot(notebookId);
 
+  const newSnapshot: DocSyncSnapshotRecord = {
+    docsync_id: notebookId,
+    snapshotName,
+    updatedAt: timestamp(),
+    createdAt: timestamp(),
+    id: nanoid(),
+    version: snapshotData.version,
+    data: snapshotData.data.toString('base64'),
+  };
+
+  /*
   if (!existingSnapshot) {
     existingSnapshot = {
       id: nanoid(),
@@ -59,8 +74,9 @@ export const createOrUpdateSnapshot = async (
   } else {
     existingSnapshot.data = snapshotData.data.toString('base64');
   }
+  */
 
-  await data.docsyncsnapshots.put(existingSnapshot);
+  await data.docsyncsnapshots.put(newSnapshot);
 
   const pad = await data.pads.get({ id: notebookId });
 
