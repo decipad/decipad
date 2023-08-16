@@ -34,7 +34,6 @@ type TopbarProps = Pick<
   readonly publishNotebook?: () => void;
   readonly unpublishNotebook?: () => void;
   readonly sidebarOpen: boolean;
-  readonly isArchived: boolean;
   readonly editor: MyEditor | undefined;
 };
 
