@@ -66,6 +66,7 @@ const Notebook: FC = () => {
     isPublishing,
     icon,
     iconColor,
+    isNew,
     notebookStatus,
     createdAt,
     updateIcon,
@@ -208,6 +209,7 @@ const Notebook: FC = () => {
                       userWorkspaces={userWorkspaces.data?.workspaces}
                       notebook={notebook}
                       hasLocalChanges={hasLocalChanges}
+                      isNewNotebook={isNew}
                       editor={editor}
                       hasUnpublishedChanges={hasUnpublishedChanges}
                       isPublishing={isPublishing}

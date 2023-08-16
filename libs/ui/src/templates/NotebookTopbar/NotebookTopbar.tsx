@@ -142,12 +142,15 @@ export type NotebookTopbarProps = Pick<
     readonly sidebarOpen: boolean;
     readonly isReadOnly: boolean;
     readonly isArchived: boolean;
+    readonly isNewNotebook: boolean;
 
     // Undo buttons
     readonly canUndo: boolean;
     readonly canRedo: boolean;
     readonly onUndo: () => void;
     readonly onRedo: () => void;
+
+    readonly onClearAll: () => void;
   };
 
 export const NotebookTopbar = ({
@@ -162,6 +165,7 @@ export const NotebookTopbar = ({
   toggleSidebar,
   sidebarOpen,
   isReadOnly,
+  isNewNotebook,
 
   canUndo,
   canRedo,
@@ -176,6 +180,7 @@ export const NotebookTopbar = ({
   onExportBackups,
   onExport,
   onDuplicate,
+  onClearAll,
 
   // Status dropdown
   status,
@@ -290,6 +295,7 @@ export const NotebookTopbar = ({
   );
 
   const [isDuplicating, setIsDuplicating] = useState(false);
+  const [showClearAll, setShowClearAll] = useState(isNewNotebook);
 
   const changeStatus = useCallback(
     (s: NotebookTopbarProps['status']) => {
@@ -359,6 +365,17 @@ export const NotebookTopbar = ({
               <CurvedArrow direction="right" active={canRedo} />
             </button>
           </Styled.ActionButtons>
+          {showClearAll && !canUndo && (
+            <Button
+              type="primary"
+              onClick={() => {
+                setShowClearAll(false);
+                onClearAll();
+              }}
+            >
+              Clear All
+            </Button>
+          )}
         </Styled.LeftContainer>
       ) : (
         readModeTopbar

@@ -28,7 +28,10 @@ import {
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import EditorIcon from '../EditorIcon';
 import { TColorStatus } from '@decipad/ui';
-import { parseIconColorFromIdentifier } from 'apps/frontend/src/utils';
+import {
+  isNewNotebook,
+  parseIconColorFromIdentifier,
+} from 'apps/frontend/src/utils';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -61,6 +64,7 @@ interface UseNotebookStateAndActionsResult {
   hasUnpublishedChanges: boolean;
   notebookStatus: TColorStatus;
   createdAt: Date;
+  isNew: boolean;
 
   removeLocalChanges: () => Promise<void>;
   updateIcon: (icon: Icon) => void;
@@ -120,6 +124,11 @@ export const useNotebookStateAndActions = ({
   const isPublic = useMemo(
     () => (notebook ? notebook.isPublic ?? false : false),
     [notebook]
+  );
+
+  const isNew = useMemo(
+    () => isNewNotebook(notebook?.initialState || ''),
+    [notebook?.initialState]
   );
 
   // ------- remote api -------
@@ -366,6 +375,7 @@ export const useNotebookStateAndActions = ({
     initialState: notebook?.initialState ?? undefined,
     hasUnpublishedChanges: !!hasUnpublishedChanges,
     notebookStatus,
+    isNew,
     removeLocalChanges,
     setNotebookPublic,
     updateIcon,

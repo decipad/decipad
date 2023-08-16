@@ -8,6 +8,7 @@ import { Notebook } from './hooks/useNotebookStateAndActions';
 import { MyEditor } from '@decipad/editor-types';
 import { useEditorUndoState } from './hooks/useEditorUndoState';
 import { useNotebookMetaActions } from '@decipad/react-contexts';
+import { clearNotebook } from '../../utils';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
@@ -19,6 +20,7 @@ type TopbarProps = Pick<
   | 'status'
   | 'isReadOnly'
   | 'creationDate'
+  | 'isNewNotebook'
 > & {
   readonly notebook: Notebook;
   readonly removeLocalChanges?: () => void;
@@ -45,6 +47,7 @@ const Topbar: FC<TopbarProps> = ({
   editor,
   isPublishing,
   isReadOnly,
+  isNewNotebook,
   creationDate,
   removeLocalChanges,
   publishNotebook = noop,
@@ -81,6 +84,7 @@ const Topbar: FC<TopbarProps> = ({
           ? 'ADMIN'
           : undefined
       }
+      isNewNotebook={isNewNotebook}
       usersWithAccess={notebook.access.users || []}
       usersFromTeam={usersFromTeam}
       permission={notebook.myPermissionType}
@@ -117,6 +121,7 @@ const Topbar: FC<TopbarProps> = ({
       onUnarchive={actions.onUnarchiveNotebook}
       onDelete={actions.onDeleteNotebook}
       creationDate={creationDate}
+      onClearAll={() => editor && clearNotebook(editor)}
     />
   );
 };
