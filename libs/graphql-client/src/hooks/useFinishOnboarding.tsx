@@ -12,11 +12,9 @@ export const useFinishOnboarding = () => {
   const [, updateUser] = useUpdateUserMutation();
 
   const user = session.data?.user as CustomerUser | undefined;
-  // const isLoading = !user;
-  const needsOnboarding = user?.onboarded === false;
+  const needsOnboarding = user && user?.onboarded === false;
 
   useEffect(() => {
-    // if (isLoading) return;
     if (!needsOnboarding) return;
 
     updateUser({ props: { onboarded: true } });
