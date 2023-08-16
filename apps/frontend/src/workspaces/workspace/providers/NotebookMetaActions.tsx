@@ -1,5 +1,5 @@
 /* eslint-disable prefer-destructuring */
-import { FC, ReactNode, useEffect, useMemo } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 import {
   NotebookMetaActions,
   NotebookMetaActionsType,
