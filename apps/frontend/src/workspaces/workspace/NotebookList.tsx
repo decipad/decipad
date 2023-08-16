@@ -7,7 +7,7 @@ import {
 } from '@decipad/ui';
 import { useNotebookMetaActions } from '@decipad/react-contexts';
 import { PageTypes, useFilteredNotebooks, useSearchResults } from './hooks';
-import { getIconAndColor } from '../../utils';
+import { parseIconColorFromIdentifier } from '../../utils';
 
 type NotebookListProps = Pick<
   ComponentProps<typeof UINotebookList>,
@@ -56,7 +56,7 @@ export const NotebookList: FC<NotebookListProps> = ({
   return (
     <UINotebookList onImport={onImport} isSearchEmpty={isSearchEmpty}>
       {notebookList.map((n) => {
-        const [icon, iconColor] = getIconAndColor(n.icon);
+        const { icon, iconColor } = parseIconColorFromIdentifier(n?.icon);
         return (
           <li key={n.id}>
             <NotebookListItem

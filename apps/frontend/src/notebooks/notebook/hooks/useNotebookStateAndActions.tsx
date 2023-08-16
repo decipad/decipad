@@ -27,8 +27,8 @@ import {
 } from '@decipad/graphql-client';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import EditorIcon from '../EditorIcon';
-import { AvailableSwatchColor, TColorStatus } from '@decipad/ui';
-import { getIconAndColor } from 'apps/frontend/src/utils';
+import { TColorStatus } from '@decipad/ui';
+import { parseIconColorFromIdentifier } from 'apps/frontend/src/utils';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -106,7 +106,7 @@ export const useNotebookStateAndActions = ({
   // Icon.
   // We need to have local state, because otherwise even updating cache,
   // feels super slow.
-  const [icon, iconColor] = getIconAndColor(notebook?.icon);
+  const { icon, iconColor } = parseIconColorFromIdentifier(notebook?.icon);
   const [cacheIcon, setCacheIcon] = useState(icon);
   const [cacheIconColor, setCacheIconColor] = useState(iconColor);
 
