@@ -326,7 +326,7 @@ export const NotebookTopbar = ({
               notebookId={notebookId}
               isArchived={isArchived}
               trigger={
-                <div>
+                <div data-testId="notebook-actions">
                   <NotebookPath
                     notebookName={notebook.name}
                     workspaceName={workspaceName}
@@ -347,7 +347,9 @@ export const NotebookTopbar = ({
               onDuplicate={onDuplicate}
               creationDate={creationDate}
             />
-            <Styled.Status>{status}</Styled.Status>
+            <Styled.Status data-testId="notebook-status">
+              {status}
+            </Styled.Status>
           </Styled.TitleContainer>
           <Styled.ActionButtons>
             <button type="button" onClick={onUndo} disabled={!canUndo}>
