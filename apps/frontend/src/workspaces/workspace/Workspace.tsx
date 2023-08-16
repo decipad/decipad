@@ -22,12 +22,11 @@ import {
   EditUserModal,
   EditWorkspaceModal,
   LoadingLogo,
-  NotebookListItem,
   PaymentSubscriptionStatusModal,
   WorkspaceHero,
 } from '@decipad/ui';
 import { signOut, useSession } from 'next-auth/react';
-import { ComponentProps, FC, useCallback, useEffect, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo } from 'react';
 import {
   Outlet,
   Route,
@@ -150,13 +149,12 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     });
   }, [currentWorkspace, setCurrentWorkspaceInfo]);
 
-  const pageInfo: ComponentProps<typeof NotebookListItem>['pageType'] =
-    useMemo(() => {
-      if (isArchivePage) return 'archived';
-      if (isSharedPage) return 'shared';
+  const pageInfo = useMemo(() => {
+    if (isArchivePage) return 'archived';
+    if (isSharedPage) return 'shared';
 
-      return sectionId ? 'section' : 'workspace';
-    }, [isArchivePage, isSharedPage, sectionId]);
+    return sectionId ? 'section' : 'workspace';
+  }, [isArchivePage, isSharedPage, sectionId]);
 
   const paymentStatus = useMemo(
     () => currentWorkspace?.workspaceSubscription?.paymentStatus,
