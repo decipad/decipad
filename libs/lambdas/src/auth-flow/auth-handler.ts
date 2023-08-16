@@ -54,7 +54,7 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
       return token;
     },
 
-    async session({ session, token, trigger, newSession }) {
+    async session({ session, token }) {
       if (token.accessToken) {
         const data = await tables();
         const users = (
@@ -72,13 +72,6 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
         const [user] = users;
 
         if (session.user) {
-          if (trigger === 'update') {
-            session.user.name = newSession.name
-              ? newSession.name
-              : session.user.name;
-            // session.user.username = newSession.username ? newSession.username : session.user.username;
-          }
-
           Object.assign(
             session.user,
             {
