@@ -45,7 +45,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     loadedFromRemote,
     timedOutLoadingFromRemote,
     destroy,
-    isNewNotebook,
     hasNotSavedRemotelyInAWhile,
   } = useNotebookState(notebookId);
 
