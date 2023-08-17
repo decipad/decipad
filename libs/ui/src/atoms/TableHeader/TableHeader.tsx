@@ -37,6 +37,7 @@ import {
   p13Medium,
   strongOpacity,
   transparency,
+  useThemeColor,
 } from '../../primitives';
 import { table } from '../../styles';
 import { tdMinWidth } from '../../styles/table';
@@ -159,6 +160,8 @@ export const TableHeader = ({
   const { color } = useContext(TableStyleContext);
   const baseSwatches = swatchesThemed(darkTheme);
 
+  const themeColor = useThemeColor(color || 'Catskill', true);
+
   const editorTableContext = useEditorTableContext();
   const { length } = editorTableContext.cellTypes;
 
@@ -273,7 +276,14 @@ export const TableHeader = ({
       data-testid="table-header"
       css={[
         columnStyles,
-        thStyles(color as AvailableSwatchColor, darkTheme, baseSwatches),
+        // thStyles(, darkTheme, baseSwatches),
+        {
+          backgroundColor: themeColor.Background.Default,
+
+          '&:hover, &:focus-within, &[data-highlight="true"]': {
+            backgroundColor: themeColor.Background.Heavy,
+          },
+        },
         isEditable && {
           ':hover .table-icon': {
             display: 'none',
