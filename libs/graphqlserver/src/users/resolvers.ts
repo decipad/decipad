@@ -133,7 +133,11 @@ export default {
       const existingKey = await data.userkeys.get({ id: key });
 
       if (existingKey) {
-        throw new UserInputError(`Username is already in use`);
+        if (existingKey.user_id !== user.id) {
+          throw new UserInputError(`Username is already in use`);
+        } else {
+          return true;
+        }
       }
 
       await data.userkeys.put({
