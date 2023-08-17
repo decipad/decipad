@@ -146,7 +146,9 @@ const Notebook: FC = () => {
 
   return (
     <NotebookMetaActionsProvider
-      workspaceId={workspaceId || userWorkspaces.data?.workspaces[0].id || ''}
+      workspaceId={
+        workspaceId || userWorkspaces.data?.workspaces?.[0]?.id || ''
+      }
       isInArchive={Boolean(notebook?.archived)}
     >
       <DeciEditorContextProvider value={docsync}>

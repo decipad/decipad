@@ -42,6 +42,8 @@ const props: ComponentProps<typeof NotebookTopbar> = {
   onDelete: noop,
   isNewNotebook: true,
   onClearAll: noop,
+  onMoveWorkspace: noop,
+  workspaces: [],
 };
 
 interface WithProvidersProps {

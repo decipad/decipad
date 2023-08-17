@@ -22,7 +22,8 @@ const props: ComponentProps<typeof NotebookListItem> = {
   onExport: noop,
   onUnarchive: noop,
   onExportBackups: noop,
-  onMoveToWorkspace: noop,
+  onMoveWorkspace: noop,
+  workspaces: [],
   notebookId: '123',
   isArchived: false,
 };

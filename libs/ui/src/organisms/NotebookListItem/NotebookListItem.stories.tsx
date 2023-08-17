@@ -19,9 +19,10 @@ const args: ComponentProps<typeof NotebookListItem> = {
   onExport: noop,
   onUnarchive: noop,
   onExportBackups: noop,
-  onMoveToWorkspace: noop,
+  onMoveWorkspace: noop,
   notebookId: '123',
   isArchived: false,
+  workspaces: [],
 };
 
 export default {
