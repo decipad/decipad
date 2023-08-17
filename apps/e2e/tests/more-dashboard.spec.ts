@@ -47,14 +47,14 @@ test.describe('Workspace flows', () => {
   });
 
   test('Update username in the account settings modal', async ({ page }) => {
-    const currentDate = new Date();
+    const currentDate = Date.now();
     await page.getByTestId('account-settings-button').click();
-    await page.getByTestId('user-username').fill(`joedoe+${currentDate}`);
+    await page.getByTestId('user-username').fill(`joedoe${currentDate}`);
     await page.getByTestId('btn-create-modal').click();
     await page.getByTestId('account-settings-button').click();
 
     await expect(page.getByTestId('user-username')).toHaveValue(
-      `joedoe+${currentDate}`
+      `@joedoe${currentDate}`
     );
   });
 
