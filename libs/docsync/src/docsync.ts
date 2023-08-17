@@ -27,6 +27,8 @@ interface DocSyncConnectionParams {
 export interface DocSyncOptions {
   editor: MyEditor;
   readOnly?: boolean;
+  // To show an older version of the notebook
+  snapshotId?: string;
   authSecret?: string;
   WebSocketPolyfill?: typeof WebSocket;
   onError?: (event: Error | Event) => void;
@@ -61,6 +63,7 @@ export function createDocSyncEditor(
     editor,
     readOnly = false,
     authSecret,
+    snapshotId,
     onError,
     ws = true,
     connect = ws,
@@ -74,7 +77,7 @@ export function createDocSyncEditor(
   (editor as PlateEditor).children = [];
   const doc = new YDoc();
   const store = supports('indexeddb')
-    ? new IndexeddbPersistence(docId, doc, { readOnly })
+    ? new IndexeddbPersistence(docId, doc, { readOnly, snapshotId })
     : undefined;
   const initialTokenTime = Date.now();
 

@@ -13,6 +13,7 @@ export interface NotebookProps {
   workspaceId?: string;
   notebookMetaLoaded: boolean;
   notebookTitle: string;
+  snapshotId?: string;
   onNotebookTitleChange: (newValue: string) => void;
   readOnly: boolean;
   secret?: string;

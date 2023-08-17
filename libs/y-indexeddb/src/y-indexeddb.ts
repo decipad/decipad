@@ -131,6 +131,7 @@ interface DocumentVersion {
 
 interface IndexeddbPersistenceOptions {
   readOnly?: boolean;
+  snapshotId?: string;
 }
 
 export class IndexeddbPersistence extends Observable<string> {
@@ -155,11 +156,17 @@ export class IndexeddbPersistence extends Observable<string> {
   constructor(
     name: string,
     doc: Y.Doc,
-    { readOnly = false }: IndexeddbPersistenceOptions = {}
+    { readOnly = false, snapshotId }: IndexeddbPersistenceOptions = {}
   ) {
     super();
     this.doc = doc;
-    this.name = readOnly ? `${name}:readonly` : name;
+
+    // HERE: Change name for different versions.
+    this.name = snapshotId
+      ? `${name}:${snapshotId}`
+      : readOnly
+      ? `${name}:readonly`
+      : name;
     this._db = idb.openDB(this.name, (db) =>
       idb.createStores(db, [['updates', { autoIncrement: true }]])
     );

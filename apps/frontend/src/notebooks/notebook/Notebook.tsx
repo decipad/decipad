@@ -172,6 +172,7 @@ const Notebook: FC = () => {
                     onNotebookTitleChange={onNotebookTitleChange}
                     notebookId={notebookId}
                     workspaceId={workspaceId}
+                    snapshotId={scenario}
                     readOnly={isReadOnly}
                     secret={secret}
                     connectionParams={connectionParams}

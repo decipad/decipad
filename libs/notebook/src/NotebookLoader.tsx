@@ -27,6 +27,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   notebookTitle,
   onNotebookTitleChange,
   readOnly,
+  snapshotId,
   secret,
   connectionParams,
   initialState,
@@ -67,6 +68,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onEditor]);
 
+  console.log(snapshotId);
+
   const init = useCallback(() => {
     if (notebookMetaLoaded && plugins) {
       initEditor(
@@ -78,6 +81,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
             authSecret: secret,
             connectionParams,
             initialState,
+            snapshotId,
             protocolVersion: 2,
           },
         },
@@ -94,6 +98,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     readOnly,
     secret,
     session,
+    snapshotId,
   ]);
 
   // notebook initialization: client-side rendering
