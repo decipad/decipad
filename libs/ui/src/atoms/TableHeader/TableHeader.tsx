@@ -14,6 +14,7 @@ import {
   forwardRef,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -106,21 +107,6 @@ const DropSourceAndTarget = forwardRef<
         {
           pointerEvents: !draggingOver ? 'all' : 'none', // IMPORTANT!
           cursor: 'grab',
-          'span:first-of-type': {
-            display: 'block',
-          },
-          'span:last-of-type': {
-            display: 'none',
-          },
-          ':hover, :active, :focus': {
-            background: dragHandleHighlight,
-            'span:first-of-type': {
-              display: 'none',
-            },
-            'span:last-of-type': {
-              display: 'block',
-            },
-          },
         },
       ]}
       ref={ref}
@@ -130,8 +116,8 @@ const DropSourceAndTarget = forwardRef<
         toggleOpen();
       }}
     >
-      <span>{icon}</span>
-      <span>
+      <span aria-roledescription="table-header-icon">{icon}</span>
+      <span aria-roledescription="table-header-icon-handle">
         <DragHandle />
       </span>
     </div>
@@ -384,7 +370,24 @@ const thStyles = (
       `inset 0px -2px 0px ${baseSwatches[color as AvailableSwatchColor].rgb}`,
   });
 
-const columnStyles = css(p13Medium, {
+const showDragHandleStyles = css({
+  '[aria-roledescription="table-header-icon"]': {
+    display: 'block',
+  },
+  '[aria-roledescription="table-header-icon-handle"]': {
+    display: 'none',
+  },
+  ':hover, :active, :focus': {
+    '[aria-roledescription="table-header-icon"]': {
+      display: 'none',
+    },
+    '[aria-roledescription="table-header-icon-handle"]': {
+      display: 'block',
+    },
+  },
+});
+
+const columnStyles = css(p13Medium, showDragHandleStyles, {
   minHeight: table.thMinHeight,
   padding: `${table.tdVerticalPadding}px ${table.tdHorizontalPadding}px`,
 });
