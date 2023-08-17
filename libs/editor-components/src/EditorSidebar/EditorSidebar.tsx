@@ -4,6 +4,7 @@ import { onDragStartSmartRef } from '@decipad/editor-utils';
 import {
   useComputer,
   useDeciEditorContextProvider,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import {
   SlashCommandsMenu,
@@ -33,8 +34,10 @@ type EditorSidebarControls = Pick<
   'sidebarTab' | 'setSidebarTab' | 'sidebarOpen' | 'setSidebarOpen'
 >;
 
-export function EditorSidebar(props: EditorSidebarControls) {
+export function EditorSidebar() {
   const editor = useDeciEditorContextProvider();
+  const notebookMetaData = useNotebookMetaData();
+
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
     [editor]
@@ -95,10 +98,10 @@ export function EditorSidebar(props: EditorSidebarControls) {
   return (
     <ErrorBoundary fallback={<></>}>
       <UIEditorSidebar
-        {...props}
         items={filteredItems}
         search={search}
         setSearch={setSearch}
+        {...notebookMetaData}
       >
         <UINumberCatalog
           items={filteredItems}

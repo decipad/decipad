@@ -14,6 +14,7 @@ import {
   EditorStylesContext,
   EditorStylesContextValue,
   useCurrentWorkspaceStore,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
@@ -24,7 +25,6 @@ import {
   TopbarPlaceholder,
   GlobalThemeStyles,
 } from '@decipad/ui';
-import { SelectedTab } from 'libs/ui/src/organisms/EditorSidebar/types';
 import { FC, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage, Frame, RequireSession } from '../../meta';
@@ -42,11 +42,9 @@ const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
 
-  const [sidebarTab, setSidebarTab] = useState<SelectedTab>('block');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const toggleSidebar = useCallback(() => {
-    setSidebarOpen(!sidebarOpen);
-  }, [setSidebarOpen, sidebarOpen]);
+  const { sidebarOpen } = useNotebookMetaData((s) => ({
+    sidebarOpen: s.sidebarOpen,
+  }));
 
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
@@ -191,16 +189,7 @@ const Notebook: FC = () => {
                     />
                   </Frame>
                 }
-                sidebar={
-                  isReadOnly ? null : (
-                    <EditorSidebar
-                      sidebarTab={sidebarTab}
-                      setSidebarTab={setSidebarTab}
-                      sidebarOpen={sidebarOpen}
-                      setSidebarOpen={setSidebarOpen}
-                    />
-                  )
-                }
+                sidebar={!isReadOnly && <EditorSidebar />}
                 topbar={
                   <Frame
                     Heading="h1"
@@ -221,8 +210,6 @@ const Notebook: FC = () => {
                       inviteEditorByEmail={inviteEditorByEmail}
                       removeEditorById={removeEditorById}
                       changeEditorAccess={changeEditorAccess}
-                      toggleSidebar={toggleSidebar}
-                      sidebarOpen={sidebarOpen}
                       status={notebookStatus}
                       isReadOnly={isReadOnly}
                       creationDate={createdAt}
