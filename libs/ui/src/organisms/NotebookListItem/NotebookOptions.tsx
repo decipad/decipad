@@ -148,7 +148,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             <span css={calendarIconStyles}>
               <Calendar />
             </span>
-            {/*<span> Created: {format(creationDate, 'd MMM Y')}</span>*/}
+            <span> Created: {format(creationDate, 'd MMM Y')}</span>
           </li>
         )}
       </MenuList>

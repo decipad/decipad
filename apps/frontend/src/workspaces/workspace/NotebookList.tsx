@@ -69,7 +69,7 @@ export const NotebookList: FC<NotebookListProps> = ({
               isArchived={pageType === 'archived'}
               status={(n.status as ListItemType['status']) ?? 'draft'}
               isPublic={Boolean(n.isPublic)}
-              creationDate={n.createdAt}
+              creationDate={n.createdAt && new Date(n.createdAt)}
               name={n.name}
               icon={icon}
               iconColor={iconColor}
