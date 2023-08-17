@@ -145,10 +145,9 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
 
         {creationDate && (
           <li css={creationDateStyles}>
-            <span css={calendarIconStyles}>
-              <Calendar />
-            </span>
-            <span> Created: {format(creationDate, 'd MMM Y')}</span>
+            <Dates>
+              <span> Created: {format(creationDate, 'd MMM Y')}</span>
+            </Dates>
           </li>
         )}
       </MenuList>
@@ -168,11 +167,9 @@ const menuActionsStyles = css({
   opacity: 1,
 });
 
-const calendarIconStyles = css({
-  display: 'inline-block',
-  width: '16px',
-  height: '13px',
-  opacity: 0.5,
+const Dates = styled.span({
+  display: 'flex',
+  flexDirection: 'column',
 });
 
 const creationDateStyles = css(p12Medium, {

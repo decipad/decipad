@@ -173,6 +173,7 @@ export const NotebookTopbar = ({
 
   notebookId,
   creationDate,
+  lastEditedDate,
   isArchived,
   onDelete,
   onUnarchive,
@@ -210,12 +211,6 @@ export const NotebookTopbar = ({
   }, [clientEvent]);
 
   const navigate = useNavigate();
-
-  const workspaceName = isSharedNotebook
-    ? 'Shared with me'
-    : isWriter && workspace
-    ? workspace?.name
-    : undefined;
 
   const onBack = useCallback(() => {
     const redirectToWorkspace =
@@ -288,7 +283,6 @@ export const NotebookTopbar = ({
 
       <NotebookPath
         notebookName={'Decipad — smart document'}
-        workspaceName={workspaceName}
         href="https://decipad.com"
       />
     </Styled.LeftContainer>
