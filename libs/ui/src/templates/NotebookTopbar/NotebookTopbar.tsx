@@ -334,10 +334,7 @@ export const NotebookTopbar = ({
               workspaces={userWorkspaces}
               trigger={
                 <div data-testId="notebook-actions">
-                  <NotebookPath
-                    notebookName={notebook.name}
-                    workspaceName={workspaceName}
-                  />
+                  <NotebookPath notebookName={notebook.name} />
                   <Caret variant="down" />
                 </div>
               }
