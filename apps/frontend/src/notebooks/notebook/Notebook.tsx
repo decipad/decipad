@@ -206,7 +206,7 @@ const Notebook: FC = () => {
                     suspenseFallback={<TopbarPlaceholder />}
                   >
                     <Topbar
-                      userWorkspaces={userWorkspaces.data?.workspaces}
+                      workspaces={userWorkspaces.data?.workspaces ?? []}
                       notebook={notebook}
                       hasLocalChanges={hasLocalChanges}
                       isNewNotebook={isNew}

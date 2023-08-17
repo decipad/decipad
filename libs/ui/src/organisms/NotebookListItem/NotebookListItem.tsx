@@ -113,14 +113,12 @@ export type NotebookListItemProps = Pick<
     readonly id: string;
     readonly name: string;
     readonly onMoveToSection: (padId: string, sectionId: string) => void;
-    readonly onMoveToWorkspace?: (workspaceId: string) => void;
     readonly onChangeStatus: (
       notebookId: string,
       status: NotebookStatusProps['status']
     ) => void;
     readonly icon: UserIconKey;
     readonly iconColor: AvailableSwatchColor;
-    readonly otherWorkspaces?: { id: string; name: string }[];
   };
 
 interface DropResult {
@@ -143,12 +141,14 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     isPublic,
     isArchived,
     section,
+    workspaces,
     onDuplicate,
     onMoveToSection,
     onDelete,
     onExport,
     onExportBackups,
     onUnarchive,
+    onMoveWorkspace,
     onChangeStatus = noop,
     icon = 'Deci',
     iconColor = 'Catskill',
@@ -217,9 +217,11 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
                   <Ellipsis />
                 </div>
               }
+              workspaces={workspaces}
               notebookId={id}
               creationDate={creationDate}
               isArchived={isArchived}
+              onMoveWorkspace={onMoveWorkspace}
               onDuplicate={onDuplicate}
               onExport={onExport}
               onExportBackups={onExportBackups}

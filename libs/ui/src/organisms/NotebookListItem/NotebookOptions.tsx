@@ -3,28 +3,33 @@ import styled from '@emotion/styled';
 import { FC, ReactNode, useState } from 'react';
 import format from 'date-fns/format';
 import {
+  AddToWorkspace,
   Archive,
   Calendar,
   Copy,
   Download,
   FolderOpen,
   GitBranch,
+  Switch,
   Trash,
 } from '../../icons';
-import { MenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { cssVar, p12Medium, shortAnimationDuration } from '../../primitives';
 import { MenuList } from '../../molecules';
 import { NotebookMetaActionsType } from '@decipad/react-contexts';
+import { WorkspaceSwitcherWorkspaceFragment } from '@decipad/graphql-client';
 
 export interface NotebookOptionsProps {
   readonly notebookId: string;
   readonly isArchived: boolean;
   readonly trigger: ReactNode;
+  readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
   readonly onDuplicate: NotebookMetaActionsType['onDuplicateNotebook'];
   readonly onExport: NotebookMetaActionsType['onDownloadNotebook'];
   readonly onExportBackups: NotebookMetaActionsType['onDownloadNotebookHistory'];
   readonly onUnarchive: NotebookMetaActionsType['onUnarchiveNotebook'];
   readonly onDelete: NotebookMetaActionsType['onDeleteNotebook'];
+  readonly onMoveWorkspace: NotebookMetaActionsType['onMoveToWorkspace'];
 
   /* Optionals */
   readonly creationDate?: Date;
@@ -41,8 +46,10 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   onExportBackups,
   onUnarchive,
   onDelete,
+  onMoveWorkspace,
   trigger,
   isArchived,
+  workspaces,
   notebookId: id,
 
   creationDate,
@@ -75,29 +82,28 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
           </MenuItem>
         )}
         {notebookStatus && notebookStatus}
-        {/* Option to add back later.
-          canMoveToWorkspace false ? (
-            <MenuList
-              itemTrigger={
-                <TriggerMenuItem icon={<Switch />}>
-                  <MinDiv>Move to workspace</MinDiv>
-                </TriggerMenuItem>
-              }
-            >
-              {
-                otherWorkspaces? [].map((workspace) => (
-                  <MenuItem
-                    // key={workspace.id}
-                    icon={<AddToWorkspace />}
-                    // onSelect={() => onMoveToWorkspace(workspace.id)}
-                  >
-                    // {workspace.name}
-                  </MenuItem>
-                ))
-              }
-            </MenuList>
-          ) : null
-        */}
+        {workspaces.length > 1 && (
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem icon={<Switch />}>
+                <MinDiv>Move to workspace</MinDiv>
+              </TriggerMenuItem>
+            }
+          >
+            {workspaces.map((workspace) => (
+              <MenuItem
+                key={workspace.id}
+                icon={<AddToWorkspace />}
+                onSelect={() => {
+                  onMoveWorkspace(id, workspace.id);
+                  setIsOpen(false);
+                }}
+              >
+                {workspace.name}
+              </MenuItem>
+            ))}
+          </MenuList>
+        )}
         <MenuItem
           icon={<Download />}
           onSelect={() => {
@@ -142,7 +148,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             <span css={calendarIconStyles}>
               <Calendar />
             </span>
-            <span> Created: {format(creationDate, 'd MMM Y')}</span>
+            {/*<span> Created: {format(creationDate, 'd MMM Y')}</span>*/}
           </li>
         )}
       </MenuList>

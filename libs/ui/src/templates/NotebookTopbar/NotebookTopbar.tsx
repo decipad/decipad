@@ -111,7 +111,6 @@ export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookPublishingPopUp> &
   Omit<ComponentProps<typeof NotebookOptions>, 'trigger' | 'pageType'> & {
     readonly permission?: PermissionType | null;
-    readonly userWorkspaces?: Array<{ id: string; name: string }>;
     readonly workspace?: {
       id: string;
       name: string;
@@ -154,7 +153,6 @@ export type NotebookTopbarProps = Pick<
   };
 
 export const NotebookTopbar = ({
-  userWorkspaces,
   workspace,
   notebook,
   usersWithAccess,
@@ -166,6 +164,7 @@ export const NotebookTopbar = ({
   sidebarOpen,
   isReadOnly,
   isNewNotebook,
+  workspaces: userWorkspaces,
 
   canUndo,
   canRedo,
@@ -181,6 +180,7 @@ export const NotebookTopbar = ({
   onExport,
   onDuplicate,
   onClearAll,
+  onMoveWorkspace,
 
   // Status dropdown
   status,
@@ -331,6 +331,7 @@ export const NotebookTopbar = ({
             <NotebookOptions
               notebookId={notebookId}
               isArchived={isArchived}
+              workspaces={userWorkspaces}
               trigger={
                 <div data-testId="notebook-actions">
                   <NotebookPath
@@ -351,6 +352,7 @@ export const NotebookTopbar = ({
               onExportBackups={onExportBackups}
               onExport={onExport}
               onDuplicate={onDuplicate}
+              onMoveWorkspace={onMoveWorkspace}
               creationDate={creationDate}
             />
             <Styled.Status data-testId="notebook-status">

@@ -1,5 +1,8 @@
 import { ComponentProps, FC } from 'react';
-import { WorkspaceNotebookFragment } from '@decipad/graphql-client';
+import {
+  WorkspaceNotebookFragment,
+  WorkspaceSwitcherWorkspaceFragment,
+} from '@decipad/graphql-client';
 import {
   NotebookListItem,
   UINotebookList,
@@ -16,6 +19,7 @@ type NotebookListProps = Pick<
   readonly pageType: PageTypes;
   readonly notebooks: Array<WorkspaceNotebookFragment>;
   readonly sharedNotebooks: Array<WorkspaceNotebookFragment>;
+  readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
 };
 
 type ListItemType = ComponentProps<typeof NotebookListItem>;
@@ -28,6 +32,7 @@ export const NotebookList: FC<NotebookListProps> = ({
   notebooks,
   sharedNotebooks,
   pageType,
+  workspaces,
   onImport,
 }) => {
   const actions = useNotebookMetaActions();
@@ -64,14 +69,17 @@ export const NotebookList: FC<NotebookListProps> = ({
               isArchived={pageType === 'archived'}
               status={(n.status as ListItemType['status']) ?? 'draft'}
               isPublic={Boolean(n.isPublic)}
+              creationDate={n.createdAt}
               name={n.name}
               icon={icon}
               iconColor={iconColor}
+              workspaces={workspaces}
               onChangeStatus={actions.onChangeStatus}
               onDelete={actions.onDeleteNotebook}
               onExport={actions.onDownloadNotebook}
               onExportBackups={actions.onDownloadNotebookHistory}
               onMoveToSection={actions.onMoveToSection}
+              onMoveWorkspace={actions.onMoveToWorkspace}
               onUnarchive={actions.onUnarchiveNotebook}
               onDuplicate={actions.onDuplicateNotebook}
               notebookId={n.id}

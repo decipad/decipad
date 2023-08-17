@@ -12,7 +12,7 @@ import { clearNotebook } from '../../utils';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
-  | 'userWorkspaces'
+  | 'workspaces'
   | 'toggleSidebar'
   | 'hasUnpublishedChanges'
   | 'hasLocalChanges'
@@ -40,7 +40,7 @@ type TopbarProps = Pick<
 };
 
 const Topbar: FC<TopbarProps> = ({
-  userWorkspaces,
+  workspaces,
   notebook,
   hasLocalChanges,
   hasUnpublishedChanges,
@@ -74,11 +74,11 @@ const Topbar: FC<TopbarProps> = ({
     <NotebookTopbar
       sidebarOpen={sidebarOpen}
       notebook={notebook}
-      userWorkspaces={userWorkspaces}
       workspace={notebook.workspace}
+      workspaces={workspaces}
       // TODO: ENG-1953 backend should provide this data
       workspaceAccess={
-        userWorkspaces?.some(
+        workspaces?.some(
           (userWorkspace) => userWorkspace.id === notebook.workspace?.id
         )
           ? 'ADMIN'
@@ -115,6 +115,7 @@ const Topbar: FC<TopbarProps> = ({
       onRedo={() => editor?.undoManager?.redo() || noop}
       onUndo={() => editor?.undoManager?.undo() || noop}
       notebookId={notebook.id}
+      onMoveWorkspace={actions.onMoveToWorkspace}
       onDuplicate={actions.onDuplicateNotebook}
       onExport={actions.onDownloadNotebook}
       onExportBackups={actions.onDownloadNotebookHistory}

@@ -12,6 +12,7 @@ import {
 import {
   useDeleteNotebookMutation,
   useDuplicateNotebookMutation,
+  useMoveNotebookMutation,
   useUnarchiveNotebookMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
@@ -58,6 +59,10 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
     useUnarchiveNotebookMutation()[1],
     'Unable to move notebook back'
   );
+  const moveNotebook = useMutationResultHandler(
+    useMoveNotebookMutation()[1],
+    'Unable to move notebook to workspace'
+  );
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
 
   const contextValue = useMemo<NotebookMetaActionsType>(
@@ -94,6 +99,9 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
       },
       onMoveToSection(id, secId) {
         movePadToSection({ notebookId: id, sectionId: secId });
+      },
+      onMoveToWorkspace(id, targetWorkspaceId) {
+        moveNotebook({ id, workspaceId: targetWorkspaceId });
       },
       onUnarchiveNotebook(id, showToast) {
         unarchiveNotebook({ id }).then(() => {
@@ -132,6 +140,7 @@ export const NotebookMetaActionsProvider: FC<NotebookMetaActionsProps> = ({
       duplicateNotebook,
       finalDeleteNotebook,
       isInArchive,
+      moveNotebook,
       movePadToSection,
       nav,
       toast,

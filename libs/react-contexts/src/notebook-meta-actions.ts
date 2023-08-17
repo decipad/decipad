@@ -8,6 +8,8 @@ export interface NotebookMetaActionsType {
   readonly onDownloadNotebookHistory: (notebookId: string) => void;
 
   readonly onMoveToSection: (notebookId: string, sectionId: string) => void;
+  readonly onMoveToWorkspace: (notebookId: string, workspaceId: string) => void;
+
   readonly onChangeStatus: (notebookId: string, status: string) => void;
 
   readonly onDuplicateNotebook: (

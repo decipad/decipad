@@ -253,6 +253,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                         pageType={pageInfo}
                         notebooks={currentWorkspace.pads.items}
                         sharedNotebooks={workspaceData.padsSharedWithMe.items}
+                        workspaces={allWorkspaces}
                         onImport={(source) =>
                           importNotebook({
                             workspaceId: currentWorkspace.id,
