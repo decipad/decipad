@@ -258,9 +258,8 @@ export const TableHeader = ({
       data-testid="table-header"
       css={[
         columnStyles,
-        // thStyles(, darkTheme, baseSwatches),
         {
-          backgroundColor: themeColor.Background.Default,
+          backgroundColor: themeColor.Background.Subdued,
           minWidth: tdMinWidth,
           boxShadow:
             color && `inset 0px -2px 0px ${themeColor.Background.Default}`,
