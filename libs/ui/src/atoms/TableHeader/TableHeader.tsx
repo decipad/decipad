@@ -14,7 +14,6 @@ import {
   forwardRef,
   useCallback,
   useContext,
-  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -35,7 +34,6 @@ import {
 } from '../../icons';
 import {
   cssVar,
-  dragHandleHighlight,
   p13Medium,
   strongOpacity,
   transparency,
