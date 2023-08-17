@@ -1,10 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
-import {
-  useEditorTableContext,
-  useThemeFromStore,
-} from '@decipad/react-contexts';
+import { useEditorTableContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
@@ -156,9 +153,7 @@ export const TableHeader = ({
   }, [open]);
 
   const Icon = getTypeIcon(type);
-  const [darkTheme] = useThemeFromStore();
   const { color } = useContext(TableStyleContext);
-  const baseSwatches = swatchesThemed(darkTheme);
 
   const themeColor = useThemeColor(color || 'Catskill', true);
 
@@ -279,6 +274,9 @@ export const TableHeader = ({
         // thStyles(, darkTheme, baseSwatches),
         {
           backgroundColor: themeColor.Background.Default,
+          minWidth: tdMinWidth,
+          boxShadow:
+            color && `inset 0px -2px 0px ${themeColor.Background.Default}`,
 
           '&:hover, &:focus-within, &[data-highlight="true"]': {
             backgroundColor: themeColor.Background.Heavy,
@@ -356,27 +354,6 @@ const resizeStyles = css(absoluteRightAdjustment, {
   width: '1px',
   cursor: 'col-resize',
 });
-
-const thStyles = (
-  color: AvailableSwatchColor,
-  darkMode: boolean,
-  baseSwatches: Swatch
-) =>
-  css({
-    backgroundColor: color
-      ? transparency(baseSwatches[color as AvailableSwatchColor], strongOpacity)
-          .rgba
-      : cssVar('backgroundHeavy'),
-    // Keep hover effect when hovered, focused or the dropdown menu is opened.
-    '&:hover, &:focus-within, &[data-highlight="true"]': {
-      backgroundColor:
-        color && swatchesThemed(darkMode)[color as AvailableSwatchColor].rgb,
-    },
-    minWidth: tdMinWidth,
-    boxShadow:
-      color &&
-      `inset 0px -2px 0px ${baseSwatches[color as AvailableSwatchColor].rgb}`,
-  });
 
 const showDragHandleStyles = css({
   '[aria-roledescription="table-header-icon"]': {
