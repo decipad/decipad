@@ -173,7 +173,6 @@ export const NotebookTopbar = ({
 
   notebookId,
   creationDate,
-  lastEditedDate,
   isArchived,
   onDelete,
   onUnarchive,
