@@ -5,7 +5,6 @@ import format from 'date-fns/format';
 import {
   AddToWorkspace,
   Archive,
-  Calendar,
   Copy,
   Download,
   FolderOpen,
