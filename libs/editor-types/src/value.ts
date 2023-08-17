@@ -43,6 +43,7 @@ import {
   ELEMENT_DATA_VIEW,
   ELEMENT_DRAW,
   ELEMENT_IMPORT,
+  ELEMENT_JS_CODE_BLOCK,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
   ELEMENT_LIVE_QUERY,
@@ -131,23 +132,32 @@ export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
 }
 
 // Code
+export interface JSCodeBlockElement extends BaseElement {
+  type: typeof ELEMENT_JS_CODE_BLOCK;
+  children: [PlainText];
+}
+
 export interface CodeLineElement extends BaseElement {
   type: typeof ELEMENT_CODE_LINE;
   children: Array<PlainText | SmartRefElement>;
 }
+
 export interface CodeLineV2Element extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2;
   showResult?: boolean;
   children: [StructuredVarnameElement, CodeLineV2ElementCode];
 }
+
 export interface StructuredVarnameElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_VARNAME;
   children: [PlainText];
 }
+
 export interface CodeLineV2ElementCode extends BaseElement {
   type: typeof ELEMENT_CODE_LINE_V2_CODE;
   children: Array<PlainText | SmartRefElement>;
 }
+
 export interface DeprecatedCodeBlockElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_CODE_BLOCK;
   children: Array<CodeLineElement>;
@@ -302,6 +312,7 @@ export type MyValue = [
     | CalloutElement
     | CodeLineElement
     | CodeLineV2Element
+    | JSCodeBlockElement
     | StructuredInputElement
     | DividerElement
     | ImageElement
