@@ -29,23 +29,10 @@ import {
   Text,
   Warning,
 } from '../../icons';
-import {
-  cssVar,
-  p13Medium,
-  strongOpacity,
-  transparency,
-  useThemeColor,
-} from '../../primitives';
+import { p13Medium, useThemeColor } from '../../primitives';
 import { table } from '../../styles';
 import { tdMinWidth } from '../../styles/table';
-import {
-  AvailableSwatchColor,
-  Swatch,
-  TableStyleContext,
-  getStringType,
-  getTypeIcon,
-  swatchesThemed,
-} from '../../utils';
+import { TableStyleContext, getStringType, getTypeIcon } from '../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import DropdownMenu from '../DropdownMenu/DropdownMenu';
 import { Tooltip } from '../Tooltip/Tooltip';
