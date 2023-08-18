@@ -220,18 +220,11 @@ export const TableHeader = ({
     document.body.addEventListener('mouseup', onMouseUp, { once: true });
   };
 
-  console.log('queryCount: ', queryCount);
-  console.log('quotaLimit: ', quotaLimit);
-  console.log(
-    '!!quotaLimit && !!queryCount && queryCount >= quotaLimit: ',
-    !!quotaLimit && !!queryCount && queryCount >= quotaLimit
-  );
   const columOptionItems = [
     {
       label: 'Populate column',
       onClick: onPopulateColumn,
       icon: <Sparkles />,
-      badgeText: 'New',
       isNew: true,
       disabled: !!quotaLimit && !!queryCount && queryCount >= quotaLimit,
     },

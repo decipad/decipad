@@ -39,7 +39,7 @@ import {
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { useToast } from '@decipad/toast';
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Path } from 'slate';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { getColumnName } from '../utils';
@@ -513,7 +513,6 @@ export const useTableActions = (
 
       const result = await updateQueryExecutionCount();
       const newExecutedQueryData = result.data?.incrementQueryCount;
-      console.log('result: ', result);
       if (newExecutedQueryData) {
         fetchRd(body);
         setCurrentWorkspaceInfo({
@@ -523,7 +522,15 @@ export const useTableActions = (
         });
       }
     },
-    [editor, path, fetchRd, toast]
+    [
+      path,
+      editor,
+      updateQueryExecutionCount,
+      toast,
+      fetchRd,
+      setCurrentWorkspaceInfo,
+      workspaceInfo,
+    ]
   );
 
   const onMoveColumn = useCallback(

@@ -4,7 +4,7 @@ import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Badge } from '@decipad/ui';
 import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import { menu } from '../../styles';
-import { componentCssVars } from '../../primitives';
+import { componentCssVars, cssVar } from '../../primitives';
 
 const iconWrapperStyles = css({
   display: 'grid',
@@ -20,6 +20,12 @@ const childrenWrapperStyles = css({
 const newBadgeStyles = css({
   background: componentCssVars('AiBubbleBackgroundColor'),
   color: componentCssVars('AiTextColor'),
+  marginLeft: 8,
+});
+
+const newBadgeStylesDisabled = css({
+  background: cssVar('backgroundSubdued'),
+  color: cssVar('textDisabled'),
   marginLeft: 8,
 });
 
@@ -71,7 +77,7 @@ export const MenuItem: FC<MenuItemProps> = ({
     <RadixDropdownMenu.Item
       css={[
         disabled ? menu.itemDisabledStyles : menu.itemStyles,
-        isNew && newCss,
+        isNew ? (disabled ? menu.itemDisabledStyles : newCss) : menu.itemStyles,
       ]}
       onSelect={onSelectItem}
       data-selected={selected}
@@ -91,7 +97,11 @@ export const MenuItem: FC<MenuItemProps> = ({
         ]}
       >
         {children}
-        {isNew && <Badge styles={newBadgeStyles}>New</Badge>}
+        {isNew && (
+          <Badge styles={disabled ? newBadgeStylesDisabled : newBadgeStyles}>
+            New
+          </Badge>
+        )}
       </span>
     </RadixDropdownMenu.Item>
   );

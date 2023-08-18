@@ -51,6 +51,7 @@ const DropdownMenu = ({
             icon={item.icon}
             onSelect={item.onClick}
             isNew={item.isNew}
+            disabled={!!item.disabled}
           >
             {item.label}
           </MenuItem>
