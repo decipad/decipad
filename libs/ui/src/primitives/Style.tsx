@@ -266,7 +266,7 @@ export const ThemeColors: ThemeColorsType = {
         Default: red700.hex,
       },
       Background: {
-        Subdued: red100.hex,
+        Subdued: red50.hex,
         Default: red100.hex,
         Heavy: red100.hex,
       },
