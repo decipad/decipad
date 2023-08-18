@@ -69,9 +69,6 @@ export const Editor = (props: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const searchParams = new URLSearchParams(window.location.search);
-  const isEmbed = searchParams.get('embed') === 'true';
-
   const containerRef = useRef<HTMLDivElement>(null);
   const changeSubject = useContext(EditorChangeContext);
   const onChange = useDebouncedCallback(
@@ -131,12 +128,6 @@ export const Editor = (props: EditorProps) => {
                   <InsidePlate {...props} containerRef={containerRef} />
                   <UploadFile />
                   <Integrations workspaceId={workspaceId} />
-                  {!isEmbed && (
-                    <NotebookState
-                      isSavedRemotely={isSavedRemotely}
-                      isNewNotebook={!!isNewNotebook}
-                    />
-                  )}
                 </Plate>
               </TeleportEditor>
             </BlockLengthSynchronizationProvider>

@@ -102,6 +102,7 @@ interface NotebookPageProps {
   readonly topbar?: ReactNode;
   readonly sidebar?: ReactNode;
   readonly sidebarOpen: boolean;
+  readonly isEmbed?: bolean;
 
   // Icon stuff
   readonly icon: ComponentProps<typeof EditorIcon>['icon'] | undefined;
@@ -122,15 +123,13 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   sidebarOpen,
 
   icon = 'Deci',
+  isEmbed = false,
   iconColor,
   onUpdateIcon,
   onUpdateIconColor,
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
-
-  const searchParams = new URLSearchParams(window.location.search);
-  const isEmbed = searchParams.get('embed') === 'true';
 
   useEffect(() => {
     const handleHashChange = () => {
