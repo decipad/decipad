@@ -17,6 +17,7 @@ import {
   useContext,
   useRef,
   useState,
+  useMemo,
 } from 'react';
 import {
   ConnectDragPreview,
@@ -53,6 +54,7 @@ import {
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import DropdownMenu from '../DropdownMenu/DropdownMenu';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { UpgradePlanWarningTooltip } from '../UpgradePlanWarning/UpgradePlanWarningTooltip';
 
 interface DropSourceAndTargetProps {
   readonly draggingOver: boolean;
@@ -167,12 +169,17 @@ export const TableHeader = ({
   const tempWidth = useRef<number | undefined>(undefined);
   const [open, onChangeOpen] = useState(false);
   const {
-    workspaceInfo: { queryCount, quotaLimit },
+    workspaceInfo: { queryCount, quotaLimit, id },
+    isQuotaLimitBeingReached,
   } = useCurrentWorkspaceStore();
 
   const toggleOpen = useCallback(() => {
     onChangeOpen(!open);
   }, [open]);
+
+  const shouldDisableAI = useMemo(() => {
+    return !!quotaLimit && !!queryCount && queryCount >= quotaLimit;
+  }, [quotaLimit, queryCount]);
 
   const Icon = getTypeIcon(type);
   const [darkTheme] = useThemeFromStore();
@@ -224,13 +231,19 @@ export const TableHeader = ({
     {
       label: 'Populate column',
       onClick: onPopulateColumn,
-      icon: (
-        <Sparkles
-          disabled={!!quotaLimit && !!queryCount && queryCount >= quotaLimit}
-        />
-      ),
+      icon: <Sparkles disabled={shouldDisableAI} />,
       isNew: true,
-      disabled: !!quotaLimit && !!queryCount && queryCount >= quotaLimit,
+      disabled: shouldDisableAI,
+      tooltipContent: isQuotaLimitBeingReached ? (
+        <UpgradePlanWarningTooltip
+          workspaceId={id}
+          quotaLimit={quotaLimit}
+          maxQueryExecution={shouldDisableAI}
+          showQueryQuotaLimit={isQuotaLimitBeingReached}
+          featureCustomText="Unlock this feature"
+          showUpgradeProButton={false}
+        ></UpgradePlanWarningTooltip>
+      ) : null,
     },
     {
       label: 'Add column left',
