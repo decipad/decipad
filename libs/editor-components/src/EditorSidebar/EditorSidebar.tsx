@@ -7,6 +7,7 @@ import {
 } from '@decipad/react-contexts';
 import {
   Button,
+  InputField,
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
@@ -19,7 +20,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { execute } from '../utils/slashCommands';
@@ -30,7 +30,7 @@ import { toVar } from './toVar';
 import { CatalogItems } from './types';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
-import { notebooks, useRouteParams } from '@decipad/routing';
+import { notebooks } from '@decipad/routing';
 
 const catalogDebounceTimeMs = 1_000;
 
@@ -59,8 +59,6 @@ export function EditorSidebar({
   const computer = useComputer();
 
   const clientEvent = useContext(ClientEventsContext);
-
-  const { scenario } = useRouteParams(notebooks({}).notebook);
 
   const catalog = useMemo(() => editor && catalogItems(editor), [editor]);
   const items = computer.getNamesDefined$.useWithSelectorDebounced(
@@ -130,7 +128,6 @@ export function EditorSidebar({
         <UIScenarios
           scenarios={scenarios}
           notebookId={notebookId}
-          scenarioId={scenario}
           onCreateScenario={onCreateScenario}
         />
       </UIEditorSidebar>
@@ -141,76 +138,83 @@ export function EditorSidebar({
 interface UIScenariosProps {
   readonly scenarios: Array<NotebookSnapshotFragment>;
   readonly notebookId: string;
-  readonly scenarioId: string | undefined;
   readonly onCreateScenario: (name: string) => void;
 }
 
 const UIScenarios: FC<UIScenariosProps> = ({
   notebookId,
-  scenarioId,
   scenarios,
   onCreateScenario,
 }) => {
-  const scenarioNameRef = useRef<HTMLInputElement>(null);
+  const [scenarioName, setScenarioName] = useState('');
 
   return (
     <ScenarioList>
       <div>
-        Ayo, create a new snapshot
-        <input type="text" ref={scenarioNameRef} />
-        <Button
-          type="primary"
-          onClick={() => onCreateScenario(scenarioNameRef.current?.value ?? '')}
-        >
+        Create new scenarios.
+        <label>Scenario Name</label>
+        <InputField
+          value={scenarioName}
+          onChange={setScenarioName}
+          size="small"
+        />
+        <Button type="primary" onClick={() => onCreateScenario(scenarioName)}>
           Create
         </Button>
       </div>
-      {scenarioId && (
-        <Button
-          onClick={() =>
-            onCreateScenario(
-              scenarios.find((s) => s.id === scenarioId)?.snapshotName || ''
-            )
-          }
-        >
-          Update Scenario
-        </Button>
-      )}
-      {scenarios.map((s) => (
-        <div key={s.id}>
-          {s.snapshotName}
-          <div>
-            <Button
-              type="primary"
-              onClick={() => {
-                navigator.clipboard.writeText(
-                  new URL(
-                    notebooks({}).notebook({
-                      notebook: {
-                        id: notebookId,
-                        name: undefined,
-                      },
-                      scenario: s.id,
-                    }).$,
-                    window.location.origin
-                  ).toString()
-                );
-              }}
-            >
-              Copy
-            </Button>
-          </div>
-        </div>
-      ))}
+      <ul>
+        {scenarios.map((s) => (
+          <li key={s.id}>
+            {s.snapshotName}
+            <div>
+              <Button
+                type="primary"
+                onClick={() => {
+                  navigator.clipboard.writeText(
+                    new URL(
+                      notebooks({}).notebook({
+                        notebook: {
+                          id: notebookId,
+                          name: undefined,
+                        },
+                        scenario: s.id,
+                      }).$,
+                      window.location.origin
+                    ).toString()
+                  );
+                }}
+              >
+                Copy
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
     </ScenarioList>
   );
 };
 
 const ScenarioList = styled.div({
+  width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  gap: '4px',
-  div: {
+  gap: '16px',
+
+  ul: {
     display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+  },
+
+  li: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  'div:first-of-type': {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
   },
 });
