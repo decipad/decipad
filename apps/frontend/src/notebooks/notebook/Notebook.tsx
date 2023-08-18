@@ -184,7 +184,11 @@ const Notebook: FC = () => {
                       readOnly={isReadOnly}
                       secret={secret}
                       connectionParams={connectionParams}
-                      initialState={initialState}
+                      initialState={
+                        scenario && selectedSnapshot?.data
+                          ? selectedSnapshot?.data
+                          : initialState
+                      }
                       onEditor={setEditor}
                       onDocsync={setDocsync}
                       onComputer={setComputer}
@@ -201,6 +205,8 @@ const Notebook: FC = () => {
                       setSidebarTab={setSidebarTab}
                       sidebarOpen={sidebarOpen}
                       setSidebarOpen={setSidebarOpen}
+                      scenarios={notebook?.snapshots ?? []}
+                      notebookId={notebook?.id || ''}
                     />
                   )
                 }

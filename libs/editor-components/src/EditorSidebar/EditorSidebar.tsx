@@ -28,17 +28,21 @@ import { toVar } from './toVar';
 import { CatalogItems } from './types';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
+import { notebooks } from '@decipad/routing';
 
 const catalogDebounceTimeMs = 1_000;
 
 type EditorSidebarControls = Pick<
   ComponentProps<typeof UIEditorSidebar>,
   'sidebarTab' | 'setSidebarTab' | 'sidebarOpen' | 'setSidebarOpen'
-> & {
-  readonly scenarios: Array<NotebookSnapshotFragment>;
-};
+> &
+  Pick<ComponentProps<typeof UIScenarios>, 'notebookId' | 'scenarios'>;
 
-export function EditorSidebar({ scenarios, ...props }: EditorSidebarControls) {
+export function EditorSidebar({
+  scenarios,
+  notebookId,
+  ...props
+}: EditorSidebarControls) {
   const editor = useDeciEditorContextProvider();
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
@@ -115,7 +119,7 @@ export function EditorSidebar({ scenarios, ...props }: EditorSidebarControls) {
           onExecute={myOnExec}
           search={search}
         />
-        <UIScenarios scenarios={scenarios} />
+        <UIScenarios scenarios={scenarios} notebookId={notebookId} />
       </UIEditorSidebar>
     </ErrorBoundary>
   );
@@ -123,16 +127,43 @@ export function EditorSidebar({ scenarios, ...props }: EditorSidebarControls) {
 
 interface UIScenariosProps {
   readonly scenarios: Array<NotebookSnapshotFragment>;
+  readonly notebookId: string;
 }
+/*
+*new URL(
+        notebooks({}).notebook({ notebook }).$,
+        window.location.origin
+      ).toString()
+ */
 
-const UIScenarios: FC<UIScenariosProps> = ({ scenarios }) => (
+const UIScenarios: FC<UIScenariosProps> = ({ notebookId, scenarios }) => (
   <ScenarioList>
     {scenarios.map((s) => (
-      <div key={s.id}>{s.snapshotName}</div>
+      <div
+        key={s.id}
+        onClick={() =>
+          navigator.clipboard.writeText(
+            new URL(
+              notebooks({}).notebook({
+                notebook: {
+                  id: notebookId,
+                  name: undefined,
+                },
+                scenario: s.id,
+              }).$,
+              window.location.origin
+            ).toString()
+          )
+        }
+      >
+        {new Date(s.createdAt).toISOString()}
+      </div>
     ))}
   </ScenarioList>
 );
 
 const ScenarioList = styled.div({
   display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
 });
