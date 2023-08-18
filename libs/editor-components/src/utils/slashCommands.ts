@@ -5,6 +5,7 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
+  ELEMENT_JS_CODE_BLOCK,
   FileType,
   MyEditor,
 } from '@decipad/editor-types';
@@ -159,6 +160,9 @@ export const execute = ({
       case 'upload-csv':
         setFileType('data' as FileType);
         setDialogOpen(true);
+        break;
+      case 'js-code-block':
+        insertBlockOfTypeBelow(editor, path, ELEMENT_JS_CODE_BLOCK);
         break;
     }
 

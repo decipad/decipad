@@ -61,6 +61,7 @@ import {
   createDeduplicateElementIdsPlugin,
   createMigrateStructuredInputs,
   createLiveDataSetPlugin,
+  createJSCodeBlockPlugin,
 } from '@decipad/editor-plugins';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -129,6 +130,8 @@ export const plugins = ({
         notebookTitle,
         onNotebookTitleChange,
       }),
+
+      createJSCodeBlockPlugin(),
 
       // Layout blocks
       createLayoutColumnsPlugin(),

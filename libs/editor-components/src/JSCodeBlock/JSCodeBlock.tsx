@@ -5,6 +5,7 @@ import {
 } from '@decipad/editor-utils';
 import { ELEMENT_JS_CODE_BLOCK, PlateComponent } from '@decipad/editor-types';
 import { DraggableBlock } from '../block-management';
+import { CodeEditor } from '@decipad/ui';
 
 export const JSCodeBlock: PlateComponent = ({
   attributes,
@@ -26,8 +27,9 @@ export const JSCodeBlock: PlateComponent = ({
       // hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >
       <div>
-        JS code
-        <div>{children}</div>
+        <hr />
+        {children}
+        <hr />
       </div>
     </DraggableBlock>
   );

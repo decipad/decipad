@@ -127,6 +127,21 @@ const dataItems = (paint: boolean) => {
       enabled: true,
       extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
     },
+    {
+      command: 'js-code-block',
+      title: 'JS Code Block',
+      description: 'Create calculations in JavaScript',
+      icon: paintIcon(<Calculations />, color),
+      enabled: true,
+      extraSearchTerms: [
+        'javascript',
+        'js',
+        'decipad',
+        'calculation',
+        'language',
+        'formula',
+      ],
+    },
   ];
 };
 

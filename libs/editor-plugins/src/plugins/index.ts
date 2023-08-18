@@ -17,6 +17,7 @@ export * from './EditorApplyErrorReporter';
 export * from './EventInterception';
 export * from './ExitBreakPlugin';
 export * from './Import';
+export * from './JSCodeBlock';
 export * from './LayoutColumns';
 export * from './Link';
 export * from './LiveConnection';

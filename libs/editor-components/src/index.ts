@@ -9,6 +9,7 @@ export * from './EditorSidebar';
 export * from './ElementChange';
 export * from './Import/Import';
 export * from './InteractiveParagraph';
+export * from './JSCodeBlock';
 export * from './Media/Image';
 export * from './Media/MediaEmbed';
 export * from './TeleportEditor';
