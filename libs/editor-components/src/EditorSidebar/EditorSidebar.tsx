@@ -6,8 +6,7 @@ import {
   useDeciEditorContextProvider,
 } from '@decipad/react-contexts';
 import {
-  Button,
-  InputField,
+  Scenarios,
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
@@ -15,7 +14,6 @@ import {
 import { ErrorBoundary } from '@sentry/react';
 import {
   ComponentProps,
-  FC,
   useCallback,
   useContext,
   useEffect,
@@ -28,9 +26,6 @@ import { catalogItems } from './catalogItems';
 import { selectCatalogNames } from './selectCatalogNames';
 import { toVar } from './toVar';
 import { CatalogItems } from './types';
-import { NotebookSnapshotFragment } from '@decipad/graphql-client';
-import styled from '@emotion/styled';
-import { notebooks } from '@decipad/routing';
 
 const catalogDebounceTimeMs = 1_000;
 
@@ -39,7 +34,7 @@ type EditorSidebarControls = Pick<
   'sidebarTab' | 'setSidebarTab' | 'sidebarOpen' | 'setSidebarOpen'
 > &
   Pick<
-    ComponentProps<typeof UIScenarios>,
+    ComponentProps<typeof Scenarios>,
     'notebookId' | 'scenarios' | 'onCreateScenario'
   >;
 
@@ -125,7 +120,7 @@ export function EditorSidebar({
           onExecute={myOnExec}
           search={search}
         />
-        <UIScenarios
+        <Scenarios
           scenarios={scenarios}
           notebookId={notebookId}
           onCreateScenario={onCreateScenario}
@@ -134,87 +129,3 @@ export function EditorSidebar({
     </ErrorBoundary>
   );
 }
-
-interface UIScenariosProps {
-  readonly scenarios: Array<NotebookSnapshotFragment>;
-  readonly notebookId: string;
-  readonly onCreateScenario: (name: string) => void;
-}
-
-const UIScenarios: FC<UIScenariosProps> = ({
-  notebookId,
-  scenarios,
-  onCreateScenario,
-}) => {
-  const [scenarioName, setScenarioName] = useState('');
-
-  return (
-    <ScenarioList>
-      <div>
-        Create new scenarios.
-        <label>Scenario Name</label>
-        <InputField
-          value={scenarioName}
-          onChange={setScenarioName}
-          size="small"
-        />
-        <Button type="primary" onClick={() => onCreateScenario(scenarioName)}>
-          Create
-        </Button>
-      </div>
-      <ul>
-        {scenarios.map((s) => (
-          <li key={s.id}>
-            {s.snapshotName}
-            <div>
-              <Button
-                type="primary"
-                onClick={() => {
-                  navigator.clipboard.writeText(
-                    new URL(
-                      notebooks({}).notebook({
-                        notebook: {
-                          id: notebookId,
-                          name: undefined,
-                        },
-                        scenario: s.id,
-                      }).$,
-                      window.location.origin
-                    ).toString()
-                  );
-                }}
-              >
-                Copy
-              </Button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </ScenarioList>
-  );
-};
-
-const ScenarioList = styled.div({
-  width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '16px',
-
-  ul: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
-  },
-
-  li: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-
-  'div:first-of-type': {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-  },
-});

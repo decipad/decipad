@@ -39,6 +39,7 @@ export { NumberCatalog } from './NumberCatalog/NumberCatalog';
 export { PaginationControl } from './PaginationControl/PaginationControl';
 export { RangeResult } from './RangeResult/RangeResult';
 export { RowResult } from './RowResult/RowResult';
+export { Scenarios } from './Scenarios/Scenarios';
 export { Select } from './Select/Select';
 export { SmartColumnCell } from './SmartColumnCell/SmartColumnCell';
 export { SmartRow } from './SmartRow/SmartRow';
