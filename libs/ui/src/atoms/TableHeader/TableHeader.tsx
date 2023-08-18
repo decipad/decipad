@@ -224,26 +224,30 @@ export const TableHeader = ({
     {
       label: 'Populate column',
       onClick: onPopulateColumn,
-      icon: <Sparkles />,
+      icon: (
+        <Sparkles
+          disabled={!!quotaLimit && !!queryCount && queryCount >= quotaLimit}
+        />
+      ),
       isNew: true,
       disabled: !!quotaLimit && !!queryCount && queryCount >= quotaLimit,
     },
     {
       label: 'Add column left',
       onClick: onAddColLeft,
-      icon: <AlignArrowLeft />,
+      icon: <AlignArrowLeft disabled={isFirst} />,
       disabled: isFirst,
     },
     {
       label: 'Add column right',
       onClick: onAddColRight,
-      icon: <AlignArrowRight />,
+      icon: <AlignArrowRight disabled={isFirst} />,
       disabled: isFirst,
     },
     {
       label: 'Remove column',
       onClick: onRemoveColumn,
-      icon: <Delete />,
+      icon: <Delete disabled={length === 1} />,
       disabled: length === 1,
     },
   ];

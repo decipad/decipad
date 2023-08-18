@@ -77,7 +77,7 @@ export const MenuItem: FC<MenuItemProps> = ({
     <RadixDropdownMenu.Item
       css={[
         disabled ? menu.itemDisabledStyles : menu.itemStyles,
-        isNew ? (disabled ? menu.itemDisabledStyles : newCss) : menu.itemStyles,
+        isNew && !disabled && newCss,
       ]}
       onSelect={onSelectItem}
       data-selected={selected}
