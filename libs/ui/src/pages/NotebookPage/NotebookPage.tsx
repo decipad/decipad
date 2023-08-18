@@ -102,7 +102,7 @@ interface NotebookPageProps {
   readonly topbar?: ReactNode;
   readonly sidebar?: ReactNode;
   readonly sidebarOpen: boolean;
-  readonly isEmbed?: bolean;
+  readonly isEmbed?: boolean;
 
   // Icon stuff
   readonly icon: ComponentProps<typeof EditorIcon>['icon'] | undefined;

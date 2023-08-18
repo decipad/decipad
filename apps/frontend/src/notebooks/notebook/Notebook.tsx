@@ -53,6 +53,7 @@ const Notebook: FC = () => {
   const {
     notebook: { id: notebookId },
     secret,
+    embed = false,
   } = useRouteParams(notebooks({}).notebook);
 
   const {
@@ -166,6 +167,7 @@ const Notebook: FC = () => {
                 iconColor={iconColor}
                 onUpdateIcon={updateIcon}
                 onUpdateIconColor={updateIconColor}
+                isEmbed={embed}
                 notebook={
                   <Frame
                     Heading="h1"
