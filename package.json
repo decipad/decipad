@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "decipad",
-  "version": "2.9.35-beta",
+  "version": "2.9.36-beta",
   "license": "UNLICENSED",
   "workspaces": [
     "apps/backend",
@@ -10,7 +10,7 @@
     "libs/ui"
   ],
   "engines": {
-    "node": ">=v18.16.1"
+    "node": ">=v18.16.0"
   },
   "scripts": {
     "start": "yarn serve:all",
@@ -357,7 +357,7 @@
     "@nx/workspace": "16.7.0",
     "@percy/cli": "^1.26.0",
     "@percy/playwright": "^1.0.4",
-    "@sentry/webpack-plugin": "^2.6.0",
+    "@sentry/webpack-plugin": "^2.7.0",
     "@storybook/addon-a11y": "7.3.0",
     "@storybook/addon-mdx-gfm": "7.3.0",
     "@storybook/core": "6.5.16",
