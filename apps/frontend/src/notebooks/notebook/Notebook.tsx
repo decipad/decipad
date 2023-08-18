@@ -194,7 +194,7 @@ const Notebook: FC = () => {
                   </Frame>
                 }
                 sidebar={
-                  isReadOnly ? null : (
+                  isReadOnly || embed ? null : (
                     <EditorSidebar
                       sidebarTab={sidebarTab}
                       setSidebarTab={setSidebarTab}
