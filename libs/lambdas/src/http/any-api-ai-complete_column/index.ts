@@ -1,14 +1,13 @@
-import { Configuration, OpenAIApi } from 'openai';
+import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
 import { thirdParty } from '@decipad/backend-config';
 import zip from 'lodash.zip';
 import handle from '../handle';
+import { captureException } from '@decipad/backend-trace';
 
-const configuration = new Configuration({
+const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
-
-const openai = new OpenAIApi(configuration);
 
 const createUserMessageContent = (table: string, columnName: string) => {
   return `\`\`\`
@@ -92,7 +91,7 @@ export const handler = handle(async (event) => {
 
   const userMessageContent = createUserMessageContent(tableString, columnName);
 
-  const completion = await openai.createChatCompletion({
+  const completion = await openai.chat.completions.create({
     model: 'gpt-3.5-turbo-0613',
     messages: [
       {
@@ -131,7 +130,7 @@ export const handler = handle(async (event) => {
     presence_penalty: 0,
   });
 
-  const { message } = completion.data.choices[0];
+  const { message } = completion.choices[0];
   if (!message || !message.function_call) {
     throw new Error('ChatGPT call failed.');
   }
@@ -140,22 +139,28 @@ export const handler = handle(async (event) => {
   try {
     parsedArgs = JSON.parse(argString as string);
   } catch (e) {
-    throw new Error(
+    const err = new Error(
       `Badly formed ChatGPT response to submit_completion (not parseable JSON): \n\n${argString}`
     );
+
+    captureException(err);
+    throw err;
   }
 
   if (
     !parsedArgs.suggestions ||
     !parsedArgs.suggestions.every((s) => typeof s === 'string')
   ) {
-    throw new Error(
+    const err = new Error(
       `Badly formed ChatGPT response to submit_completion: \n\n${JSON.stringify(
         parsedArgs,
         null,
         2
       )}`
     );
+
+    captureException(err);
+    throw err;
   }
 
   type Row = {
@@ -166,7 +171,7 @@ export const handler = handle(async (event) => {
   type StrictPair = [string, Row];
 
   // We're being very permissive here. If the lengths of the suggestion and table arrays aren't
-  // we naively match as many as we can and discard the rest.
+  // the same we naively match as many as we can and discard the rest.
   const indexedSuggestions = zip(parsedArgs.suggestions, requestBody.table)
     .filter((pair: Pair): pair is StrictPair => !pair.includes(undefined))
     .map(([suggestion, row]) => {

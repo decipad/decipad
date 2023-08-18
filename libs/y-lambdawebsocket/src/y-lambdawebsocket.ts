@@ -12,6 +12,7 @@ import { fnQueue } from '@decipad/fnqueue';
 import { noop } from '@decipad/utils';
 import { Subscription } from 'rxjs';
 import pSeries from 'p-series';
+import { captureException } from '@decipad/backend-trace';
 import { MessageSender, sender } from './send';
 
 interface Options {
@@ -172,7 +173,7 @@ const broadcastMessage = async (
 const nonSeriousErrors = ['Gone', 'LimitExceeded'];
 
 const isSeriousError = (err: Error) =>
-  nonSeriousErrors.some(
+  !nonSeriousErrors.some(
     (errMessage) =>
       (err as ErrorWithCode)?.code?.includes(errMessage) ||
       (err as Error).message.includes(errMessage) ||
@@ -187,7 +188,7 @@ export const trySend = async (
     await ws.send({ id: connId, payload });
   } catch (err) {
     if (err instanceof Error && isSeriousError(err)) {
-      throw err;
+      await captureException(err);
     }
   }
 };

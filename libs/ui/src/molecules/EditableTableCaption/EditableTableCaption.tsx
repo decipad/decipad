@@ -12,7 +12,7 @@ import {
   placeholderOpacity,
   getThemeColor,
 } from '../../primitives';
-import { codeBlock } from '../../styles';
+import { Height, codeBlock } from '../../styles';
 import {
   hideOnPrint,
   slimBlockWidth,
@@ -39,7 +39,8 @@ const tableCaptionInnerStyles = css({
 });
 
 const tableVarStyles = css(codeBlock.structuredVariableStyles, {
-  padding: '3px 8px',
+  height: '100%',
+  padding: '0px 8px',
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -60,19 +61,21 @@ const tableTitleWrapperStyles = css({
 });
 
 const tableIconSizeStyles = css({
+  flexShrink: 0,
   display: 'grid',
   width: 16,
   height: 16,
 });
 
 const buttonRowStyles = css({
+  height: Height.ActionButtons,
   display: 'flex',
   flexDirection: 'row',
   gap: '6px',
   alignItems: 'center',
 });
 
-const placeholderStyles = css(codeBlock.structuredVariableStyles, {
+const placeholderStyles = css({
   cursor: 'text',
   display: 'flex',
   '&::before': {
@@ -85,9 +88,11 @@ const placeholderStyles = css(codeBlock.structuredVariableStyles, {
   lineHeight: '24px',
 });
 
-const wrapperStyle = css({ display: 'flex', textAlign: 'center' });
-
-const editableTableCaptionStyles = css(codeBlock.structuredVariableStyles);
+const wrapperStyle = css({
+  display: 'flex',
+  textAlign: 'center',
+  height: '100%',
+});
 
 const toggleFormulaStyles = (
   hideFormulas: boolean,
@@ -184,7 +189,6 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             aria-roledescription="table name"
             css={[
               placeholderStyles,
-              editableTableCaptionStyles,
               {
                 color: color
                   ? getThemeColor(color).Text.Default
@@ -198,7 +202,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             {caption}
           </div>
         </div>
-        <div css={css(buttonRowStyles, hideOnPrint)} contentEditable={false}>
+        <div css={[buttonRowStyles, hideOnPrint]} contentEditable={false}>
           {hideAddDataViewButton || readOnly ? null : (
             <TextAndIconButton
               text="Pivot view"
