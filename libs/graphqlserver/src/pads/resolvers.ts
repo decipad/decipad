@@ -11,6 +11,7 @@ import {
   User,
   WorkspaceRecord,
   PagedResult,
+  PadSnapshot,
 } from '@decipad/backendtypes';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
@@ -143,6 +144,12 @@ const resolvers = {
           filter: stringify({ workspace_id: workspaceId }),
         });
       },
+    },
+  },
+
+  PadSnapshot: {
+    async data(parent: PadSnapshot) {
+      return parent.data;
     },
   },
 
