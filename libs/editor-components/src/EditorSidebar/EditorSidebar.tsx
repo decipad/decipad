@@ -6,6 +6,7 @@ import {
   useDeciEditorContextProvider,
 } from '@decipad/react-contexts';
 import {
+  Button,
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
@@ -18,6 +19,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { execute } from '../utils/slashCommands';
@@ -28,7 +30,7 @@ import { toVar } from './toVar';
 import { CatalogItems } from './types';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import styled from '@emotion/styled';
-import { notebooks } from '@decipad/routing';
+import { notebooks, useRouteParams } from '@decipad/routing';
 
 const catalogDebounceTimeMs = 1_000;
 
@@ -36,11 +38,15 @@ type EditorSidebarControls = Pick<
   ComponentProps<typeof UIEditorSidebar>,
   'sidebarTab' | 'setSidebarTab' | 'sidebarOpen' | 'setSidebarOpen'
 > &
-  Pick<ComponentProps<typeof UIScenarios>, 'notebookId' | 'scenarios'>;
+  Pick<
+    ComponentProps<typeof UIScenarios>,
+    'notebookId' | 'scenarios' | 'onCreateScenario'
+  >;
 
 export function EditorSidebar({
   scenarios,
   notebookId,
+  onCreateScenario,
   ...props
 }: EditorSidebarControls) {
   const editor = useDeciEditorContextProvider();
@@ -53,6 +59,8 @@ export function EditorSidebar({
   const computer = useComputer();
 
   const clientEvent = useContext(ClientEventsContext);
+
+  const { scenario } = useRouteParams(notebooks({}).notebook);
 
   const catalog = useMemo(() => editor && catalogItems(editor), [editor]);
   const items = computer.getNamesDefined$.useWithSelectorDebounced(
@@ -119,7 +127,12 @@ export function EditorSidebar({
           onExecute={myOnExec}
           search={search}
         />
-        <UIScenarios scenarios={scenarios} notebookId={notebookId} />
+        <UIScenarios
+          scenarios={scenarios}
+          notebookId={notebookId}
+          scenarioId={scenario}
+          onCreateScenario={onCreateScenario}
+        />
       </UIEditorSidebar>
     </ErrorBoundary>
   );
@@ -128,42 +141,76 @@ export function EditorSidebar({
 interface UIScenariosProps {
   readonly scenarios: Array<NotebookSnapshotFragment>;
   readonly notebookId: string;
+  readonly scenarioId: string | undefined;
+  readonly onCreateScenario: (name: string) => void;
 }
-/*
-*new URL(
-        notebooks({}).notebook({ notebook }).$,
-        window.location.origin
-      ).toString()
- */
 
-const UIScenarios: FC<UIScenariosProps> = ({ notebookId, scenarios }) => (
-  <ScenarioList>
-    {scenarios.map((s) => (
-      <div
-        key={s.id}
-        onClick={() =>
-          navigator.clipboard.writeText(
-            new URL(
-              notebooks({}).notebook({
-                notebook: {
-                  id: notebookId,
-                  name: undefined,
-                },
-                scenario: s.id,
-              }).$,
-              window.location.origin
-            ).toString()
-          )
-        }
-      >
-        {new Date(s.createdAt).toISOString()}
+const UIScenarios: FC<UIScenariosProps> = ({
+  notebookId,
+  scenarioId,
+  scenarios,
+  onCreateScenario,
+}) => {
+  const scenarioNameRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <ScenarioList>
+      <div>
+        Ayo, create a new snapshot
+        <input type="text" ref={scenarioNameRef} />
+        <Button
+          type="primary"
+          onClick={() => onCreateScenario(scenarioNameRef.current?.value ?? '')}
+        >
+          Create
+        </Button>
       </div>
-    ))}
-  </ScenarioList>
-);
+      {scenarioId && (
+        <Button
+          onClick={() =>
+            onCreateScenario(
+              scenarios.find((s) => s.id === scenarioId)?.snapshotName || ''
+            )
+          }
+        >
+          Update Scenario
+        </Button>
+      )}
+      {scenarios.map((s) => (
+        <div key={s.id}>
+          {s.snapshotName}
+          <div>
+            <Button
+              type="primary"
+              onClick={() => {
+                navigator.clipboard.writeText(
+                  new URL(
+                    notebooks({}).notebook({
+                      notebook: {
+                        id: notebookId,
+                        name: undefined,
+                      },
+                      scenario: s.id,
+                    }).$,
+                    window.location.origin
+                  ).toString()
+                );
+              }}
+            >
+              Copy
+            </Button>
+          </div>
+        </div>
+      ))}
+    </ScenarioList>
+  );
+};
 
 const ScenarioList = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: '4px',
+  div: {
+    display: 'flex',
+  },
 });

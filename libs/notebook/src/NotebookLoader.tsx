@@ -67,8 +67,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onEditor]);
 
-  console.log(snapshotId);
-
   const init = useCallback(() => {
     if (notebookMetaLoaded && plugins) {
       initEditor(

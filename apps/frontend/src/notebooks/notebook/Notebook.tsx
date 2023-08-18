@@ -3,6 +3,7 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
+  useCreateOrUpdateNotebookSnapshotMutation,
   useFinishOnboarding,
   useGetWorkspacesIDsQuery,
   useRenameNotebookMutation,
@@ -89,6 +90,8 @@ const Notebook: FC = () => {
   const [userWorkspaces] = useGetWorkspacesIDsQuery();
 
   const [, renameNotebook] = useRenameNotebookMutation();
+
+  const [, createSnapshot] = useCreateOrUpdateNotebookSnapshotMutation();
 
   const workspace = notebook?.workspace;
   const workspaceId = workspace?.id;
@@ -189,6 +192,7 @@ const Notebook: FC = () => {
                           ? selectedSnapshot?.data
                           : initialState
                       }
+                      snapshotId={scenario}
                       onEditor={setEditor}
                       onDocsync={setDocsync}
                       onComputer={setComputer}
@@ -199,7 +203,7 @@ const Notebook: FC = () => {
                   </Frame>
                 }
                 sidebar={
-                  isReadOnly ? null : (
+                  !isReadOnly && (
                     <EditorSidebar
                       sidebarTab={sidebarTab}
                       setSidebarTab={setSidebarTab}
@@ -207,6 +211,12 @@ const Notebook: FC = () => {
                       setSidebarOpen={setSidebarOpen}
                       scenarios={notebook?.snapshots ?? []}
                       notebookId={notebook?.id || ''}
+                      onCreateScenario={(name) => {
+                        createSnapshot({
+                          notebookId: notebook?.id ?? '',
+                          snapshotName: name,
+                        });
+                      }}
                     />
                   )
                 }

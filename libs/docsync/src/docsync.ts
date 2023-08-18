@@ -103,7 +103,11 @@ export function createDocSyncEditor(
   let awareness: Awareness | undefined;
 
   const startWebsocket =
-    ws && supports('websockets') && (!readOnly || initialState == null);
+    ws &&
+    supports('websockets') &&
+    (!readOnly || initialState == null) &&
+    !snapshotId;
+
   if (startWebsocket) {
     wsp = createWebsocketProvider(doc, {
       WebSocketPolyfill,
