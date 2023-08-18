@@ -8,6 +8,9 @@ import { applyUpdate, Doc } from 'yjs';
 export function isNewNotebook(initialState: string): boolean {
   const x = new Doc();
   const update = Buffer.from(initialState, 'base64');
-  applyUpdate(x, update);
-  return x.getArray().length === 0;
+  if (update.length > 0) {
+    applyUpdate(x, update);
+    return x.getArray().length === 0;
+  }
+  return false;
 }
