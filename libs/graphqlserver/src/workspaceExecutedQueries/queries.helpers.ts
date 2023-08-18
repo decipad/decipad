@@ -11,7 +11,7 @@ import { isSameMonth, addMonths } from 'date-fns';
 import { GraphQLError } from 'graphql';
 
 export const MAX_CREDITS_EXEC_COUNT = {
-  free: 10,
+  free: 50,
   pro: 500,
 };
 
