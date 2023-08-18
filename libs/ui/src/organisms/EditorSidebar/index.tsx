@@ -14,19 +14,24 @@ import {
 } from './styles';
 import { EditorSidebarProps, SelectedTab } from './types';
 
-const availableTabs: SelectedTab[] = ['block', 'variable'];
+const availableTabs: SelectedTab[] = ['block', 'variable', 'scenarios'];
 
 const getMetaForTab = (tab: SelectedTab) => {
   switch (tab) {
     case 'variable':
       return {
         tooltip: 'Re-use data and variables',
-        children: <SidebarIcon description={'Data'} icon={<AreaChart />} />,
+        children: <SidebarIcon description="Data" icon={<AreaChart />} />,
       };
     case 'block':
       return {
         tooltip: 'Insert new blocks',
-        children: <SidebarIcon description={'Insert'} icon={<Plus />} />,
+        children: <SidebarIcon description="Insert" icon={<Plus />} />,
+      };
+    case 'scenarios':
+      return {
+        tooltip: 'Scenarios',
+        children: <SidebarIcon description="Scenarios" icon={<Plus />} />,
       };
     default:
       return {
@@ -44,7 +49,11 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   setSidebarTab,
   sidebarOpen,
 }) => {
-  const [variable, block] = Children.toArray(children);
+  if (Children.count(children) !== 3) {
+    throw new Error('Should recieve three children exactly');
+  }
+
+  const [variable, block, scenarios] = Children.toArray(children);
 
   return (
     <div css={sidebarColumnStyles}>
@@ -116,6 +125,8 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             variable
           ) : sidebarTab === 'block' ? (
             block
+          ) : sidebarTab === 'scenarios' ? (
+            scenarios
           ) : (
             <></>
           )}

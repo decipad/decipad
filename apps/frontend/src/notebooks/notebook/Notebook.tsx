@@ -193,6 +193,7 @@ const Notebook: FC = () => {
                     setSidebarTab={setSidebarTab}
                     sidebarOpen={sidebarOpen}
                     setSidebarOpen={setSidebarOpen}
+                    scenarios={notebook?.snapshots ?? []}
                   />
                 )
               }

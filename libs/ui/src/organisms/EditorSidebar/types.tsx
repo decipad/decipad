@@ -12,4 +12,4 @@ export interface EditorSidebarProps {
   readonly setSidebarOpen: any;
 }
 
-export type SelectedTab = 'variable' | 'block';
+export type SelectedTab = 'variable' | 'block' | 'scenarios';

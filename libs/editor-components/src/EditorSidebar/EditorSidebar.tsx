@@ -13,6 +13,7 @@ import {
 import { ErrorBoundary } from '@sentry/react';
 import {
   ComponentProps,
+  FC,
   useCallback,
   useContext,
   useEffect,
@@ -25,15 +26,19 @@ import { catalogItems } from './catalogItems';
 import { selectCatalogNames } from './selectCatalogNames';
 import { toVar } from './toVar';
 import { CatalogItems } from './types';
+import { NotebookSnapshotFragment } from '@decipad/graphql-client';
+import styled from '@emotion/styled';
 
 const catalogDebounceTimeMs = 1_000;
 
 type EditorSidebarControls = Pick<
   ComponentProps<typeof UIEditorSidebar>,
   'sidebarTab' | 'setSidebarTab' | 'sidebarOpen' | 'setSidebarOpen'
->;
+> & {
+  readonly scenarios: Array<NotebookSnapshotFragment>;
+};
 
-export function EditorSidebar(props: EditorSidebarControls) {
+export function EditorSidebar({ scenarios, ...props }: EditorSidebarControls) {
   const editor = useDeciEditorContextProvider();
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
@@ -110,7 +115,24 @@ export function EditorSidebar(props: EditorSidebarControls) {
           onExecute={myOnExec}
           search={search}
         />
+        <UIScenarios scenarios={scenarios} />
       </UIEditorSidebar>
     </ErrorBoundary>
   );
 }
+
+interface UIScenariosProps {
+  readonly scenarios: Array<NotebookSnapshotFragment>;
+}
+
+const UIScenarios: FC<UIScenariosProps> = ({ scenarios }) => (
+  <ScenarioList>
+    {scenarios.map((s) => (
+      <div key={s.id}>{s.snapshotName}</div>
+    ))}
+  </ScenarioList>
+);
+
+const ScenarioList = styled.div({
+  display: 'flex',
+});
