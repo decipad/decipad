@@ -29,4 +29,4 @@ const retry = <P = {}>(
   });
 };
 
-export const lazyLoad = (fn: Loader) => lazy(() => retry(fn));
+export const lazyLoad = <P = {}>(fn: Loader<P>) => lazy(() => retry(fn));
