@@ -14,7 +14,6 @@ import {
   EditorStylesContext,
   EditorStylesContextValue,
   useCurrentWorkspaceStore,
-  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
