@@ -39,10 +39,7 @@ test.describe('Tests Custom Units', () => {
 
   test('creates structured input with custom unit', async () => {
     await createCodeLineV2Below(page, 'Custom', '1');
-    await page
-      .getByTestId('codeline-code')
-      .getByTestId('unit-picker-button')
-      .click();
+    await page.getByTestId('unit-picker-button').click();
     await page.getByPlaceholder('Add custom unit').click();
     await page.keyboard.type('apples');
     await keyPress(page, 'Enter');
