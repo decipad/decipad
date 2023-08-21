@@ -14,6 +14,8 @@ const { urlBase } = appConfig();
 
 const sendEmailValidationLink = false;
 
+const validKeyTypes = ['email', 'github', 'username'];
+
 async function sendEmailValidationEmail(
   event: TableRecordChanges<UserKeyRecord>
 ) {
@@ -94,9 +96,42 @@ async function removeFromAllowList(event: TableRecordChanges<UserKeyRecord>) {
   }
 }
 
+async function removeDuplicatedUserkeys(
+  event: TableRecordChanges<UserKeyRecord>
+) {
+  if (event.action !== 'put') {
+    return;
+  }
+
+  const { args } = event;
+  const keyType = args.id.split(':')[0];
+
+  if (!validKeyTypes.includes(keyType) || args.id.split(':').length < 2) {
+    return;
+  }
+  const data = await tables();
+
+  const userKeys = (
+    await data.userkeys.query({
+      IndexName: 'byUserId',
+      KeyConditionExpression: 'user_id = :user_id',
+      ExpressionAttributeValues: {
+        ':user_id': args.user_id,
+      },
+    })
+  ).Items.filter(
+    (key) => key.id.startsWith(`${keyType}:`) && key.id !== args.id
+  );
+
+  userKeys.forEach((ukr: UserKeyRecord) => {
+    data.userkeys.delete(ukr);
+  });
+}
+
 async function userKeyChangesHandler(event: TableRecordChanges<UserKeyRecord>) {
   const { table } = event;
   assert.strictEqual(table, 'userkeys');
   await sendEmailValidationEmail(event);
   await removeFromAllowList(event);
+  await removeDuplicatedUserkeys(event);
 }
