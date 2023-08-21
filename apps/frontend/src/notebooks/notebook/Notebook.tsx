@@ -42,10 +42,6 @@ const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
 
-  const { sidebarOpen } = useNotebookMetaData((s) => ({
-    sidebarOpen: s.sidebarOpen,
-  }));
-
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
   const {
@@ -159,7 +155,6 @@ const Notebook: FC = () => {
               suspenseFallback={<LoadingLogo />}
             >
               <NotebookPage
-                sidebarOpen={sidebarOpen}
                 icon={icon}
                 iconColor={iconColor}
                 onUpdateIcon={updateIcon}
