@@ -159,8 +159,7 @@ export function validateResult(
   try {
     return validate(type, value);
   } catch (e) {
-    console.error(`Error validating result of type ${type.kind}`, value);
-    // reportError(type, value, e as Error);
+    reportError(type, value, e as Error);
   }
   return undefined;
 }
