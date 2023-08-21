@@ -26,10 +26,6 @@ export const findColumnByCell = (
     return null;
   }
 
-  const colHeaderElements = Array.from(
-    getNodeChildren<TableHeaderElement>(editor, firstRowPath)
-  ).map(([r]) => r);
-
   const colIdx = children
     .map(([tableChild, rowPath]) => {
       if (!isElement(tableChild)) {
@@ -41,6 +37,10 @@ export const findColumnByCell = (
     .find((e) => e != null && e >= 0);
 
   if (colIdx == null) return null;
+
+  const colHeaderElements = Array.from(
+    getNodeChildren<TableHeaderElement>(editor, firstRowPath)
+  ).map(([r]) => r);
 
   return colHeaderElements[colIdx];
 };
