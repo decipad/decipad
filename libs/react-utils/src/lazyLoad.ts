@@ -16,11 +16,11 @@ const retry = <P = {}>(
     fn()
       .then(resolve)
       .catch((error: Error) => {
+        if (retriesLeft === 0) {
+          reject(error);
+          return;
+        }
         setTimeout(() => {
-          if (retriesLeft === 0) {
-            reject(error);
-            return;
-          }
           // Passing on "reject" is the important part
           retry(fn, retriesLeft - 1, interval).then(resolve, reject);
         }, interval);
