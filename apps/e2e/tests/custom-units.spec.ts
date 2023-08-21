@@ -34,7 +34,7 @@ test.describe('Tests Custom Units', () => {
     await addColumnUnit(page, 1, 'bananas');
   });
 
-  test('fills table and checks for custum units', async () => {
+  test('fills table and checks for custom units', async () => {
     // second column
     await writeInTable(page, '1', 1, 1);
     await writeInTable(page, '2', 2, 1);
