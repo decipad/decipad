@@ -25,16 +25,10 @@ test.describe('Tests Custom Units', () => {
     await page.close();
   });
 
-  test('creates table', async () => {
+  test('creates table with units', async () => {
     await focusOnBody(page);
     await createTable(page);
-  });
-
-  test('updates second column units', async () => {
     await addColumnUnit(page, 1, 'bananas');
-  });
-
-  test('fills table and checks for custom units', async () => {
     // second column
     await writeInTable(page, '1', 1, 1);
     await writeInTable(page, '2', 2, 1);
