@@ -12,14 +12,7 @@ import {
   NumberCatalog as UINumberCatalog,
 } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import {
-  ComponentProps,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { execute } from '../utils/slashCommands';
 import { useOnDragEnd } from '../utils/useDnd';
 import { catalogItems } from './catalogItems';
@@ -28,11 +21,6 @@ import { toVar } from './toVar';
 import { CatalogItems } from './types';
 
 const catalogDebounceTimeMs = 1_000;
-
-type EditorSidebarControls = Pick<
-  ComponentProps<typeof UIEditorSidebar>,
-  'sidebarTab' | 'setSidebarTab' | 'sidebarOpen' | 'setSidebarOpen'
->;
 
 export function EditorSidebar() {
   const editor = useDeciEditorContextProvider();
