@@ -41,7 +41,15 @@ test.describe('Tests Custom Units', () => {
     await createCodeLineV2Below(page, 'Custom', '1');
     await page.getByTestId('unit-picker-button').click();
     await page.getByPlaceholder('Add custom unit').click();
+
+    // ensure the button is disabled if the user doesn't enter any unit
+    await expect(page.getByTestId('advanced_unit_button')).toBeDisabled();
+
     await page.keyboard.type('apples');
+
+    // ensure the button is disabled if the user doesn't enter any unit
+    await expect(page.getByTestId('advanced_unit_button')).toBeEnabled();
+
     await keyPress(page, 'Enter');
     await expect(page.getByText('apples')).toBeVisible();
   });

@@ -31,6 +31,10 @@ const inputStyles = css(p13Medium, {
 });
 
 const buttonStyles = css(p12Medium, {
+  ':disabled': {
+    color: cssVar('textDisabled'),
+    cursor: 'not-allowed',
+  },
   ':hover, :focus': {
     background: cssVar('backgroundHeavy'),
   },
@@ -38,9 +42,6 @@ const buttonStyles = css(p12Medium, {
   borderRadius: '6px',
   margin: '2px',
   padding: '4px 8px',
-  width: 'max-content',
-  position: 'absolute',
-  right: '8px',
 });
 
 interface ASTUnitMenuItemProps {
@@ -91,15 +92,15 @@ export const ASTUnitMenuItem = ({
           }}
           placeholder={placeholder}
         />
-        {unit != null && (
-          <button
-            data-testid="advanced_unit_button"
-            css={buttonStyles}
-            onClick={() => onSelect(unit)}
-          >
-            Add new
-          </button>
-        )}
+
+        <button
+          data-testid="advanced_unit_button"
+          css={buttonStyles}
+          disabled={!unit}
+          onClick={() => onSelect(unit)}
+        >
+          Add new
+        </button>
       </div>
     </MenuItem>
   );
