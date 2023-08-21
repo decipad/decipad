@@ -8,10 +8,9 @@ import * as Popover from '@radix-ui/react-popover';
 import { format } from 'date-fns';
 import { FC, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { Button, Dot, Toggle, Tooltip } from '../../atoms';
-import { Link, World } from '../../icons';
-import { NotebookAvatar } from '../../molecules';
+import { Button, Dot, MenuItem, Toggle, Tooltip } from '../../atoms';
+import { Caret, Code, Copy, Link, World } from '../../icons';
+import { MenuList, NotebookAvatar } from '../../molecules';
 import {
   cssVar,
   p13Regular,
@@ -87,7 +86,7 @@ const clipboardWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: '6px',
+  gap: '2px',
   whiteSpace: 'nowrap',
 });
 
@@ -98,7 +97,7 @@ const copyButtonStyles = css(p13Regular, {
   display: 'flex',
   alignItems: 'center',
   backgroundColor: cssVar('backgroundDefault'),
-  padding: '6px 12px',
+  padding: '6px 8px',
   borderRadius: '6px',
 });
 
@@ -125,6 +124,19 @@ const padLinkTextStyles = css(
     overflow: 'hidden',
   }
 );
+
+const copyMenuTriggerStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  svg: { width: 16, height: 16 },
+});
+
+const copyMenuItemStyles = css({
+  display: 'flex',
+  gap: 4,
+
+  svg: { width: 16, height: 16 },
+});
 
 interface NotebookSharingPopUpProps {
   readonly hasPaywall?: boolean;
@@ -174,8 +186,7 @@ export const NotebookPublishingPopUp = ({
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
-  const [copiedPublicEmbedStatusVisible, setCopiedPublicEmbedStatusVisible] =
-    useState(false);
+  const [copyDropdown, setCopyDropdwn] = useState(false);
 
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const clientEvent = useContext(ClientEventsContext);
@@ -188,6 +199,8 @@ export const NotebookPublishingPopUp = ({
         notebooks({}).notebook({ notebook }).$,
         window.location.origin
       ).toString();
+
+  const embedLink = `${link}&embed=true`;
 
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
@@ -264,104 +277,78 @@ export const NotebookPublishingPopUp = ({
         )}
 
         {isPublished && (
-          <>
-            <div css={groupStyles}>
-              <div css={clipboardWrapperStyles}>
-                <Tooltip
-                  variant="small"
-                  open={copiedPublicStatusVisible}
-                  usePortal={false}
-                  trigger={
-                    <div>
-                      <CopyToClipboard
-                        text={link}
-                        onCopy={() => {
-                          setCopiedPublicStatusVisible(true);
-                          setTimeout(() => {
-                            setCopiedPublicStatusVisible(false);
-                            setShareMenuOpen(false);
-                          }, 1000);
-                          // Analytics
-                          clientEvent({
-                            type: 'action',
-                            action: 'notebook share link copied',
-                          });
-                        }}
-                      >
-                        <button
-                          css={copyButtonStyles}
-                          aria-roledescription="copy url to clipboard"
-                          data-testid="copy-published-link"
-                        >
-                          <span css={copyButtonIconStyles}>
-                            <Link />
-                          </span>
-                          Copy
-                        </button>
-                      </CopyToClipboard>
-                    </div>
-                  }
-                >
-                  <p>Copied!</p>
-                </Tooltip>
-                <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
-              </div>
-            </div>
-
-            {isFlagEnabled('NOTION_CONNECTIONS') && (
-              <>
-                <p css={descriptionStyles}>
-                  {isPublished
-                    ? 'Anyone with this link can embed your notebook.'
-                    : ''}
-                </p>
-                <div css={groupStyles}>
-                  <div css={clipboardWrapperStyles}>
-                    <Tooltip
-                      variant="small"
-                      open={copiedPublicEmbedStatusVisible}
-                      usePortal={false}
-                      trigger={
-                        <div>
-                          <CopyToClipboard
-                            text={`${link}?embed=true`}
-                            onCopy={() => {
-                              setCopiedPublicEmbedStatusVisible(true);
-                              setTimeout(() => {
-                                setCopiedPublicEmbedStatusVisible(false);
-                                setShareMenuOpen(false);
-                              }, 1000);
-                              // Analytics
-                              clientEvent({
-                                type: 'action',
-                                action: 'notebook share link copied',
-                              });
-                            }}
-                          >
-                            <button
-                              css={copyButtonStyles}
-                              aria-roledescription="copy url to clipboard"
-                              data-testid="copy-published-embed-link"
-                            >
-                              <span css={copyButtonIconStyles}>
-                                <Link />
-                              </span>
-                              Copy
-                            </button>
-                          </CopyToClipboard>
-                        </div>
-                      }
+          <div css={groupStyles}>
+            <div css={clipboardWrapperStyles}>
+              <Tooltip
+                variant="small"
+                open={copiedPublicStatusVisible}
+                usePortal={false}
+                trigger={
+                  <div>
+                    <CopyToClipboard
+                      text={link}
+                      onCopy={() => {
+                        setCopiedPublicStatusVisible(true);
+                        setTimeout(() => {
+                          setCopiedPublicStatusVisible(false);
+                          setShareMenuOpen(false);
+                        }, 1000);
+                        // Analytics
+                        clientEvent({
+                          type: 'action',
+                          action: 'notebook share link copied',
+                        });
+                      }}
                     >
-                      <p>Copied!</p>
-                    </Tooltip>
-                    <p css={padLinkTextStyles}>
-                      {link.replace(/https?:\/\//, '')}
-                    </p>
+                      <button
+                        css={copyButtonStyles}
+                        aria-roledescription="copy url to clipboard"
+                        data-testid="copy-published-link"
+                      >
+                        <span css={copyButtonIconStyles}>
+                          <Link />
+                        </span>
+                        Copy
+                      </button>
+                    </CopyToClipboard>
                   </div>
-                </div>
-              </>
-            )}
-          </>
+                }
+              >
+                <p>Copied!</p>
+              </Tooltip>
+              <MenuList
+                root
+                dropdown
+                portal={false}
+                open={copyDropdown}
+                onChangeOpen={setCopyDropdwn}
+                trigger={
+                  <div css={copyMenuTriggerStyles}>
+                    <Caret variant="down" />
+                  </div>
+                }
+              >
+                <MenuItem>
+                  <CopyToClipboard text={link}>
+                    <div css={copyMenuItemStyles}>
+                      <Copy />
+                      Copy invitation link
+                    </div>
+                  </CopyToClipboard>
+                </MenuItem>
+                <MenuItem>
+                  <CopyToClipboard text={embedLink}>
+                    <div css={copyMenuItemStyles}>
+                      <Code />
+                      Copy embed link
+                    </div>
+                  </CopyToClipboard>
+                </MenuItem>
+              </MenuList>
+
+              <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
+            </div>
+          </div>
         )}
         {isAdmin && hasUnpublishedChanges && (
           <div css={groupStyles}>
@@ -396,7 +383,11 @@ export const NotebookPublishingPopUp = ({
     <Popover.Root
       defaultOpen
       open={shareMenuOpen}
-      onOpenChange={setShareMenuOpen}
+      onOpenChange={(v) => {
+        if (!copyDropdown) {
+          setShareMenuOpen(v);
+        }
+      }}
     >
       <Popover.Trigger asChild>
         {isPublished && hasUnpublishedChanges ? (
