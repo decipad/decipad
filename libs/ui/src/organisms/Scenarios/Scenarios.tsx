@@ -21,7 +21,7 @@ export const Scenarios: FC<ScenariosProps> = ({
 
   return (
     <ScenarioList>
-      <div>
+      <ScenarioCreate>
         Create new scenarios.
         <label>Scenario Name</label>
         <InputField
@@ -32,31 +32,36 @@ export const Scenarios: FC<ScenariosProps> = ({
         <Button type="primary" onClick={() => onCreateScenario(scenarioName)}>
           Create
         </Button>
-      </div>
+      </ScenarioCreate>
       <ul>
         {scenarios.map((s) => (
           <li key={s.id}>
-            {s.snapshotName}
+            <span
+              onClick={() => {
+                navigator.clipboard.writeText(
+                  new URL(
+                    notebooks({}).notebook({
+                      notebook: {
+                        id: notebookId,
+                        name: undefined,
+                      },
+                      scenario: s.id,
+                    }).$,
+                    window.location.origin
+                  ).toString()
+                );
+              }}
+            >
+              {s.snapshotName}
+            </span>
             <div>
               <Button
                 type="primary"
                 onClick={() => {
-                  navigator.clipboard.writeText(
-                    new URL(
-                      notebooks({}).notebook({
-                        notebook: {
-                          id: notebookId,
-                          name: undefined,
-                        },
-                        scenario: s.id,
-                      }).$,
-                      window.location.origin
-                    ).toString()
-                  );
                   nav(`?scenario=${s.id}`);
                 }}
               >
-                Copy
+                Use
               </Button>
             </div>
           </li>
@@ -86,7 +91,15 @@ const ScenarioList = styled.div({
 
   'div:first-of-type': {
     display: 'flex',
-    flexDirection: 'column',
     gap: '4px',
   },
+
+  span: {
+    cursor: 'pointer',
+  },
+});
+
+const ScenarioCreate = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
 });
