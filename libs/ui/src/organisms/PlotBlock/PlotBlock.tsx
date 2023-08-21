@@ -3,7 +3,6 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useMemo } from 'react';
 import { CellInput } from '../../atoms';
-import { ErrorBlock } from '../ErrorBlock/ErrorBlock';
 import { captionStyles, captionTextareaStyles } from '../MediaEmbed/styles';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
