@@ -4,6 +4,7 @@ import { onDragStartSmartRef } from '@decipad/editor-utils';
 import {
   useComputer,
   useDeciEditorContextProvider,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import {
   Scenarios,
@@ -30,21 +31,18 @@ import { CatalogItems } from './types';
 const catalogDebounceTimeMs = 1_000;
 
 type EditorSidebarControls = Pick<
-  ComponentProps<typeof UIEditorSidebar>,
-  'sidebarTab' | 'setSidebarTab' | 'sidebarOpen' | 'setSidebarOpen'
-> &
-  Pick<
-    ComponentProps<typeof Scenarios>,
-    'notebookId' | 'scenarios' | 'onCreateScenario'
-  >;
+  ComponentProps<typeof Scenarios>,
+  'notebookId' | 'scenarios' | 'onCreateScenario'
+>;
 
 export function EditorSidebar({
   scenarios,
   notebookId,
   onCreateScenario,
-  ...props
 }: EditorSidebarControls) {
   const editor = useDeciEditorContextProvider();
+  const notebookMetaData = useNotebookMetaData();
+
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
     [editor]
@@ -105,10 +103,10 @@ export function EditorSidebar({
   return (
     <ErrorBoundary fallback={<></>}>
       <UIEditorSidebar
-        {...props}
         items={filteredItems}
         search={search}
         setSearch={setSearch}
+        {...notebookMetaData}
       >
         <UINumberCatalog
           items={filteredItems}
