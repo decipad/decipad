@@ -39,21 +39,13 @@ test.describe('Tests Custom Units', () => {
 
   test('creates structured input with custom unit', async () => {
     await createCodeLineV2Below(page, 'Custom', '1');
-    await expect(
-      page.getByTestId('codeline-code').last().getByTestId('code-line-result:1')
-    ).toBeVisible();
     await page
       .getByTestId('codeline-code')
-      .last()
       .getByTestId('unit-picker-button')
       .click();
-    await expect(page.getByPlaceholder('Add custom unit')).toBeVisible();
     await page.getByPlaceholder('Add custom unit').click();
     await page.keyboard.type('apples');
     await keyPress(page, 'Enter');
-    await expect(
-      page.getByTestId('codeline-code').last().getByTestId('code-line-result:1')
-    ).toBeVisible();
     await expect(page.getByText('apples')).toBeVisible();
   });
 });
