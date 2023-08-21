@@ -34,7 +34,7 @@ test.describe('Tests Custom Units', () => {
     await addColumnUnit(page, 1, 'bananas');
   });
 
-  test('fills table ands checks for custum units', async () => {
+  test('fills table and checks for custum units', async () => {
     // second column
     await writeInTable(page, '1', 1, 1);
     await writeInTable(page, '2', 2, 1);
@@ -43,7 +43,7 @@ test.describe('Tests Custom Units', () => {
     expect(await locator.count()).toBe(3);
   });
 
-  test('Created Structured Input with Custom unit', async () => {
+  test('creates structured input with custom unit', async () => {
     await createCodeLineV2Below(page, 'Custom', '1');
     await expect(
       page.getByTestId('codeline-code').last().getByTestId('code-line-result:1')
