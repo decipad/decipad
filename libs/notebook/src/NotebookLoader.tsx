@@ -1,4 +1,4 @@
-import { FC, Suspense, useCallback, useEffect, useMemo } from 'react';
+import { FC, Suspense, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { lastValueFrom } from 'rxjs';
 import {
@@ -38,6 +38,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 }) => {
   const { data: session } = useSession();
 
+  const test = useRef<string | undefined>(undefined);
+
   const {
     notebookLoadedPromise,
     initEditor,
@@ -47,7 +49,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     timedOutLoadingFromRemote,
     destroy,
     hasNotSavedRemotelyInAWhile,
-  } = useNotebookState(notebookId);
+  } = useNotebookState(notebookId, snapshotId !== test.current);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
   const interactions = useEditorUserInteractionsContext();
@@ -68,7 +70,9 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   }, [editor, onEditor]);
 
   const init = useCallback(() => {
-    if (notebookMetaLoaded && plugins) {
+    if (plugins && (notebookMetaLoaded || test.current !== snapshotId)) {
+      test.current = snapshotId;
+      console.log('re-initing');
       initEditor(
         notebookId,
         {

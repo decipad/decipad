@@ -15,9 +15,12 @@ setErrorReporter((err) => {
 
 const notebooks = new Map<string, StoreApi<NotebookState>>();
 
-const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
+const getNotebookStore = (
+  notebookId: string,
+  rebuild: boolean
+): StoreApi<NotebookState> => {
   let store = notebooks.get(notebookId);
-  if (!store) {
+  if (!store || rebuild) {
     const onDestroy = () => {
       setTimeout(() => {
         if (store?.getState().destroyed) {
@@ -33,5 +36,5 @@ const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
   return store;
 };
 
-export const useNotebookState = (notebookId: string) =>
-  useStore(getNotebookStore(notebookId));
+export const useNotebookState = (notebookId: string, rebuild: boolean) =>
+  useStore(getNotebookStore(notebookId, rebuild));
