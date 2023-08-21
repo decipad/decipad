@@ -18,7 +18,6 @@ const retry = <P = {}>(
       .catch((error: Error) => {
         setTimeout(() => {
           if (retriesLeft === 0) {
-            // reject('maximum retries exceeded');
             reject(error);
             return;
           }
