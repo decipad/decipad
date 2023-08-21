@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
 
 export interface NotebookMetaActionsType {
@@ -46,14 +47,21 @@ export interface NotebookMetaDataType {
   readonly setSidebarTab: (tab: SelectedTab) => void;
 }
 
-export const useNotebookMetaData = create<NotebookMetaDataType>((set) => ({
-  sidebarOpen: true,
-  toggleSidebar() {
-    set(({ sidebarOpen }) => ({ sidebarOpen: !sidebarOpen }));
-  },
+export const useNotebookMetaData = create<NotebookMetaDataType>()(
+  persist(
+    (set) => ({
+      sidebarOpen: true,
+      toggleSidebar() {
+        set(({ sidebarOpen }) => ({ sidebarOpen: !sidebarOpen }));
+      },
 
-  sidebarTab: 'block',
-  setSidebarTab(sidebarTab) {
-    set(() => ({ sidebarTab }));
-  },
-}));
+      sidebarTab: 'block',
+      setSidebarTab(sidebarTab) {
+        set(() => ({ sidebarTab }));
+      },
+    }),
+    {
+      name: 'notebook-ui-meta',
+    }
+  )
+);
