@@ -104,10 +104,7 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
         ).Items.filter((key) => key.id.startsWith('username:'));
 
         if (userKeys.length) {
-          // the user_id in data.userkeys is not unique
-          const userKey = userKeys.sort(
-            (uk1, uk2) => (uk2.createdAt || 0) - (uk1.createdAt || 0)
-          )[0];
+          const [userKey] = userKeys;
           const username = userKey.id.split(':')[1];
           if (username && session.user) {
             Object.assign(session.user, {
