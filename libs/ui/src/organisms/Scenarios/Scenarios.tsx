@@ -3,6 +3,7 @@ import { notebooks } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { Button, InputField } from '../../atoms';
+import { useNavigate } from 'react-router-dom';
 
 interface ScenariosProps {
   readonly scenarios: Array<NotebookSnapshotFragment>;
@@ -16,6 +17,7 @@ export const Scenarios: FC<ScenariosProps> = ({
   onCreateScenario,
 }) => {
   const [scenarioName, setScenarioName] = useState('');
+  const nav = useNavigate();
 
   return (
     <ScenarioList>
@@ -51,6 +53,7 @@ export const Scenarios: FC<ScenariosProps> = ({
                       window.location.origin
                     ).toString()
                   );
+                  nav(`?scenario=${s.id}`);
                 }}
               >
                 Copy
