@@ -39,6 +39,7 @@ const newCss = css({
 const contentStyles = css({
   display: 'flex',
   columnGap: 'inherit',
+  width: '100%',
 });
 
 export type MenuItemProps = {

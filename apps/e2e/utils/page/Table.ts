@@ -1,5 +1,5 @@
 /* eslint-disable playwright/no-force-option */
-import { Page } from '@playwright/test';
+import { Page, expect } from '@playwright/test';
 import { Timeouts } from '../src';
 import { keyPress } from './Editor';
 
@@ -196,6 +196,19 @@ export async function removeColumn(
 ) {
   await openColMenu(page, col, tableName);
   await page.getByText('Remove column').click();
+}
+
+export async function addColumnUnit(
+  page: Page,
+  col: number,
+  unit: string,
+  tableName?: string
+) {
+  await openColTypeMenu(page, col, tableName);
+  await expect(page.getByPlaceholder('add custom unit')).toBeVisible();
+  await page.getByPlaceholder('add custom unit').click();
+  await page.keyboard.type(unit);
+  await keyPress(page, 'Enter');
 }
 
 export async function addColRight(page: Page, col: number, tableName?: string) {
