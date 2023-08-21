@@ -205,7 +205,6 @@ export async function addColumnUnit(
   tableName?: string
 ) {
   await openColTypeMenu(page, col, tableName);
-  await expect(page.getByPlaceholder('add custom unit')).toBeVisible();
   await page.getByPlaceholder('add custom unit').click();
   await page.keyboard.type(unit);
   await keyPress(page, 'Enter');
