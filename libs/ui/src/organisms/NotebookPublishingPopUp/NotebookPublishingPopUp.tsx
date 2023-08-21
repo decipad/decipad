@@ -189,7 +189,7 @@ export const NotebookPublishingPopUp = ({
         window.location.origin
       ).toString();
 
-  const embedLink = `${link}&embed=true`;
+  const embedLink = `${link}?embed=true`;
 
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
