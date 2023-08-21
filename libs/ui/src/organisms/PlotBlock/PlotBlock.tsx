@@ -76,7 +76,7 @@ export const PlotBlock = ({
         )}
       </div>
 
-      {!plotParams.sourceVarName && (
+      {(!plotParams.sourceVarName || !result) && (
         <div css={emptyChartStyles}>
           {hasOptions ? (
             <span>Please select a table to base this chart on.</span>
