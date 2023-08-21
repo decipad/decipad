@@ -72,58 +72,47 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
 });
 
 /**
- * The styles for the description of the pop up.
- */
-const descriptionStyles = css(p13Regular, {});
-
-/**
  * The styles for the parent div that wraps the copy button and the text box.
  */
 const clipboardWrapperStyles = css({
+  height: '32px',
   border: '1px solid',
   borderColor: cssVar('backgroundDefault'),
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: '2px',
   whiteSpace: 'nowrap',
 });
 
-/**
- * The copy button styles.
- */
 const copyButtonStyles = css(p13Regular, {
+  height: '100%',
+  backgroundColor: cssVar('backgroundDefault'),
+  borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
-  backgroundColor: cssVar('backgroundDefault'),
-  padding: '6px 8px',
-  borderRadius: '6px',
-});
-
-/**
- * The link icon rendered inside the copy button styles.
- */
-const copyButtonIconStyles = css({
-  width: '18px',
-  height: '18px',
-  marginRight: '3px',
-  '> svg > path': { stroke: cssVar('textDefault') },
+  padding: '0px 4px',
+  button: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    svg: {
+      width: '16px',
+      height: '16px',
+    },
+  },
 });
 
 /**
  * The link text box on the right side of the copy button styles.
  */
-const padLinkTextStyles = css(
-  p13Regular,
+const padLinkTextStyles = css(p13Regular, {
+  userSelect: 'all',
 
-  {
-    userSelect: 'all',
-
-    width: '100%',
-    overflow: 'hidden',
-  }
-);
+  width: '100%',
+  overflow: 'hidden',
+  padding: '0px 2px',
+});
 
 const copyMenuTriggerStyles = css({
   display: 'flex',
@@ -279,72 +268,71 @@ export const NotebookPublishingPopUp = ({
         {isPublished && (
           <div css={groupStyles}>
             <div css={clipboardWrapperStyles}>
-              <Tooltip
-                variant="small"
-                open={copiedPublicStatusVisible}
-                usePortal={false}
-                trigger={
-                  <div>
-                    <CopyToClipboard
-                      text={link}
-                      onCopy={() => {
-                        setCopiedPublicStatusVisible(true);
-                        setTimeout(() => {
-                          setCopiedPublicStatusVisible(false);
-                          setShareMenuOpen(false);
-                        }, 1000);
-                        // Analytics
-                        clientEvent({
-                          type: 'action',
-                          action: 'notebook share link copied',
-                        });
-                      }}
-                    >
-                      <button
-                        css={copyButtonStyles}
-                        aria-roledescription="copy url to clipboard"
-                        data-testid="copy-published-link"
+              <div css={copyButtonStyles}>
+                <Tooltip
+                  variant="small"
+                  open={copiedPublicStatusVisible}
+                  usePortal={false}
+                  trigger={
+                    <div>
+                      <CopyToClipboard
+                        text={link}
+                        onCopy={() => {
+                          setCopiedPublicStatusVisible(true);
+                          setTimeout(() => {
+                            setCopiedPublicStatusVisible(false);
+                            setShareMenuOpen(false);
+                          }, 1000);
+                          // Analytics
+                          clientEvent({
+                            type: 'action',
+                            action: 'notebook share link copied',
+                          });
+                        }}
                       >
-                        <span css={copyButtonIconStyles}>
+                        <button
+                          aria-roledescription="copy url to clipboard"
+                          data-testid="copy-published-link"
+                        >
                           <Link />
-                        </span>
-                        Copy
-                      </button>
+                          Copy
+                        </button>
+                      </CopyToClipboard>
+                    </div>
+                  }
+                >
+                  <p>Copied!</p>
+                </Tooltip>
+                <MenuList
+                  root
+                  dropdown
+                  portal={false}
+                  open={copyDropdown}
+                  onChangeOpen={setCopyDropdwn}
+                  trigger={
+                    <div css={copyMenuTriggerStyles}>
+                      <Caret variant="down" />
+                    </div>
+                  }
+                >
+                  <MenuItem>
+                    <CopyToClipboard text={link}>
+                      <div css={copyMenuItemStyles}>
+                        <Copy />
+                        Copy invitation link
+                      </div>
                     </CopyToClipboard>
-                  </div>
-                }
-              >
-                <p>Copied!</p>
-              </Tooltip>
-              <MenuList
-                root
-                dropdown
-                portal={false}
-                open={copyDropdown}
-                onChangeOpen={setCopyDropdwn}
-                trigger={
-                  <div css={copyMenuTriggerStyles}>
-                    <Caret variant="down" />
-                  </div>
-                }
-              >
-                <MenuItem>
-                  <CopyToClipboard text={link}>
-                    <div css={copyMenuItemStyles}>
-                      <Copy />
-                      Copy invitation link
-                    </div>
-                  </CopyToClipboard>
-                </MenuItem>
-                <MenuItem>
-                  <CopyToClipboard text={embedLink}>
-                    <div css={copyMenuItemStyles}>
-                      <Code />
-                      Copy embed link
-                    </div>
-                  </CopyToClipboard>
-                </MenuItem>
-              </MenuList>
+                  </MenuItem>
+                  <MenuItem>
+                    <CopyToClipboard text={embedLink}>
+                      <div css={copyMenuItemStyles}>
+                        <Code />
+                        Copy embed link
+                      </div>
+                    </CopyToClipboard>
+                  </MenuItem>
+                </MenuList>
+              </div>
 
               <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
             </div>
@@ -353,7 +341,7 @@ export const NotebookPublishingPopUp = ({
         {isAdmin && hasUnpublishedChanges && (
           <div css={groupStyles}>
             {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
-              <p css={descriptionStyles} data-testid="version-date">
+              <p css={p13Regular} data-testid="version-date">
                 Previous version from{' '}
                 {format(
                   new Date(
