@@ -1,5 +1,5 @@
 /* eslint-disable playwright/no-force-option */
-import { Page, expect } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { Timeouts } from '../src';
 import { keyPress } from './Editor';
 
