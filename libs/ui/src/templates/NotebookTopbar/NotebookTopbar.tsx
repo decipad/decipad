@@ -46,6 +46,7 @@ import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 import * as Styled from './styles';
+import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 
 const topBarWrapperStyles = css({
   display: 'flex',
@@ -150,6 +151,9 @@ export type NotebookTopbarProps = Pick<
     readonly onRedo: () => void;
 
     readonly onClearAll: () => void;
+
+    readonly scenario: NotebookSnapshotFragment | undefined;
+    readonly onExitScenario: () => void;
   };
 
 // eslint-disable-next-line complexity
@@ -186,6 +190,9 @@ export const NotebookTopbar = ({
   // Status dropdown
   status,
   onChangeStatus,
+
+  scenario,
+  onExitScenario,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -368,6 +375,14 @@ export const NotebookTopbar = ({
             >
               Clear All
             </Button>
+          )}
+          {scenario && (
+            <div css={{ display: 'flex' }}>
+              Scenario: {scenario.snapshotName}
+              <Button type="primaryBrand" onClick={onExitScenario}>
+                Go Back
+              </Button>
+            </div>
           )}
         </Styled.LeftContainer>
       ) : (

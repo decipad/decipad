@@ -12,6 +12,8 @@ import {
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { clearNotebook } from '../../utils';
+import { useNavigate } from 'react-router-dom';
+import { notebooks } from '@decipad/routing';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
@@ -23,6 +25,7 @@ type TopbarProps = Pick<
   | 'isReadOnly'
   | 'creationDate'
   | 'isNewNotebook'
+  | 'scenario'
 > & {
   readonly notebook: Notebook;
   readonly removeLocalChanges?: () => void;
@@ -56,11 +59,14 @@ const Topbar: FC<TopbarProps> = ({
   inviteEditorByEmail = () => Promise.resolve(),
   changeEditorAccess = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
+  scenario,
   status,
 }) => {
   const workspaceId = notebook?.workspace?.id || '';
   const { data: session } = useSession();
   const { everyone: usersFromTeam } = useWorkspaceMembers(workspaceId);
+
+  const nav = useNavigate();
 
   const actions = useNotebookMetaActions();
   const sidebarData = useNotebookMetaData((state) => ({
@@ -126,6 +132,17 @@ const Topbar: FC<TopbarProps> = ({
       onDelete={actions.onDeleteNotebook}
       creationDate={creationDate}
       onClearAll={() => editor && clearNotebook(editor)}
+      scenario={scenario}
+      onExitScenario={() => {
+        nav(
+          notebooks({}).notebook({
+            notebook: {
+              id: notebook.id,
+              name: '',
+            },
+          }).$
+        );
+      }}
     />
   );
 };

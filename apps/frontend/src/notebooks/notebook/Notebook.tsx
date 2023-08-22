@@ -232,6 +232,7 @@ const Notebook: FC = () => {
                       status={notebookStatus}
                       isReadOnly={isReadOnly}
                       creationDate={createdAt}
+                      scenario={selectedSnapshot}
                     />
                   </Frame>
                 }
