@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "decipad",
-  "version": "2.9.36-beta",
+  "version": "2.9.39-beta",
   "license": "UNLICENSED",
   "workspaces": [
     "apps/backend",
