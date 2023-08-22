@@ -201,7 +201,9 @@ export const VariableEditor = ({
             {isMenuVariant(variant) && (
               <div contentEditable={false} css={iconWrapperStyles(variant)}>
                 <VariableEditorMenu
-                  {...(menuProps as ComponentProps<typeof VariableEditorMenu>)}
+                  {...({ ...menuProps, variant } as ComponentProps<
+                    typeof VariableEditorMenu
+                  >)}
                   trigger={
                     <button
                       css={[
