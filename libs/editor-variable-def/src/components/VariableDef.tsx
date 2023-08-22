@@ -190,8 +190,6 @@ export const VariableDef: PlateComponent = ({
       >
         <VariableEditor
           variant={element.variant}
-          onDelete={onDelete}
-          onCopy={onCopy}
           onChangeMax={onChangeMax}
           onChangeMin={onChangeMin}
           onChangeStep={onChangeStep}

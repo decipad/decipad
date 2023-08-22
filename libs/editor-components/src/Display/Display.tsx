@@ -179,12 +179,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         getAxis={getAxis}
         onDrop={onDrop}
       >
-        <VariableEditor
-          variant="display"
-          readOnly={readOnly}
-          element={element}
-          onDelete={onDelete}
-        >
+        <VariableEditor variant="display" readOnly={readOnly} element={element}>
           <DropdownMenu
             open={openMenu}
             setOpen={!readOnly ? setOpenMenu : noop}
