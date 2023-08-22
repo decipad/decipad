@@ -5,13 +5,15 @@ const AutoplayLoopVideo = ({ src, playbackSpeed }) => {
   const videoRef = useRef(null);
   const containerRef = useRef(null);
   const [isZoomed, setIsZoomed] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true); // New state for play/pause
+  const [isPlaying, setIsPlaying] = useState(true);
 
   useEffect(() => {
     const videoElement = videoRef.current;
     videoElement.autoplay = true;
     videoElement.loop = true;
     videoElement.playbackRate = playbackSpeed || 1;
+
+    videoElement.play();
 
     const handleVideoClick = () => {
       setIsZoomed(!isZoomed);
