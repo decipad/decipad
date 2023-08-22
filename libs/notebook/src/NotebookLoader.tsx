@@ -37,8 +37,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   useExternalDataSources,
 }) => {
   const { data: session } = useSession();
-
-  const test = useRef<string | undefined>(undefined);
+  const previousSnapshotId = useRef<string | undefined>(undefined);
 
   const {
     notebookLoadedPromise,
@@ -49,7 +48,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     timedOutLoadingFromRemote,
     destroy,
     hasNotSavedRemotelyInAWhile,
-  } = useNotebookState(notebookId, snapshotId !== test.current);
+  } = useNotebookState(notebookId, snapshotId !== previousSnapshotId.current);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
   const interactions = useEditorUserInteractionsContext();
@@ -69,10 +68,13 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onEditor]);
 
+  // Re-init if snapshot ID changes.
   const init = useCallback(() => {
-    if (plugins && (notebookMetaLoaded || test.current !== snapshotId)) {
-      test.current = snapshotId;
-      console.log('re-initing');
+    if (
+      plugins &&
+      (notebookMetaLoaded || previousSnapshotId.current !== snapshotId)
+    ) {
+      previousSnapshotId.current = snapshotId;
       initEditor(
         notebookId,
         {
