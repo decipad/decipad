@@ -14,8 +14,6 @@ const { urlBase } = appConfig();
 
 const sendEmailValidationLink = false;
 
-const validKeyTypes = ['email', 'github', 'username'];
-
 async function sendEmailValidationEmail(
   event: TableRecordChanges<UserKeyRecord>
 ) {
@@ -106,7 +104,7 @@ async function removeDuplicatedUserkeys(
   const { args } = event;
   const keyType = args.id.split(':')[0];
 
-  if (!validKeyTypes.includes(keyType) || args.id.split(':').length < 2) {
+  if (!keyType) {
     return;
   }
   const data = await tables();
