@@ -66,6 +66,7 @@ export const execute = ({
   const { setDialogOpen, setFileType } = useFileUploadStore.getState();
   const { setNotionDialogOpen } = useLinkNotionStore.getState();
 
+  // eslint-disable-next-line complexity
   withoutNormalizing(editor, () => {
     setSelection(editor, null as unknown as Range);
     switch (command) {

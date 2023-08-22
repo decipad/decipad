@@ -59,7 +59,7 @@ export const EditorIcon = ({
         iconWrapperStyles,
         {
           backgroundColor: isDefaultColor
-            ? cssVar('backgroundSubdued')
+            ? cssVar('backgroundDefault')
             : cssVar('themeBackgroundSubdued'),
           cursor: readOnly ? 'default' : 'pointer',
         },
@@ -73,6 +73,7 @@ export const EditorIcon = ({
   if (readOnly) {
     return <div css={blockStyles}>{iconElement}</div>;
   }
+
   return (
     <div css={blockStyles}>
       <IconPopover {...props} color={color} trigger={iconElement} />

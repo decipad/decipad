@@ -9,7 +9,7 @@ import {
 import { PlotElement } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import DeciNumber from '@decipad/number';
-import { componentCssVarHex, componentCssVars, cssVarHex } from '@decipad/ui';
+import { componentCssVarHex, cssVarHex } from '@decipad/ui';
 import { ResultMaterializedTable } from 'libs/language/src/interpreter/interpreter-types';
 import {
   AllowedPlotValue,
@@ -55,7 +55,7 @@ const markTypeToFill = (
     case 'bar':
     case 'area':
     case 'point':
-      return componentCssVars('ChartBlueColor');
+      return componentCssVarHex('ChartBlueColor');
     case 'circle':
     case 'square':
       return 'white';
@@ -139,6 +139,7 @@ export function encodingFor(
   return spec;
 }
 
+// eslint-disable-next-line complexity
 export function specFromType(
   computer: Computer,
   type: undefined | SerializedType,
@@ -238,6 +239,7 @@ export function specFromType(
       scheme: displayProps.colorScheme,
     };
   }
+
   if (encoding.y && encoding.y.axis) {
     encoding.y.axis.labelAngle = 0;
     encoding.y.axis.tickColor = cssVarHex('textDefault');
@@ -248,7 +250,7 @@ export function specFromType(
   if (encoding.x && encoding.x.axis) {
     encoding.x.axis.domainColor = cssVarHex('textDefault');
     encoding.x.axis.tickColor = cssVarHex('textSubdued');
-    encoding.x.axis.labelColor = cssVarHex('backgroundDefault');
+    encoding.x.axis.labelColor = cssVarHex('textHeavy');
     encoding.x.axis.labelAngle = 0;
     encoding.x.axis.labelFontWeight = 700;
     encoding.x.axis.grid = false;

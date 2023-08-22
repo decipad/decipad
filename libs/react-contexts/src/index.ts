@@ -21,3 +21,4 @@ export * from './file-upload-store';
 export * from './results';
 export * from './theme';
 export * from './link-notion-store';
+export * from './notebook-meta-actions';

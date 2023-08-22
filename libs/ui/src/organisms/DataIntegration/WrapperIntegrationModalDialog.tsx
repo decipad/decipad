@@ -66,6 +66,7 @@ interface WrapperIntegrationModalDialogProps {
 
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
+  // eslint-disable-next-line complexity
 > = ({
   title,
   onContinue: onConnect,
@@ -296,7 +297,7 @@ export const WrapperIntegrationModalDialog: FC<
             onClick={execSource}
             disabled={runButtonDisabled}
           >
-            <Play />
+            <Play variant="black" />
           </TextAndIconButton>
         </div>
       )}

@@ -35,6 +35,7 @@ type IconButtonProps = {
   readonly notSelectedLook?: boolean;
 };
 
+// eslint-disable-next-line complexity
 export const TextAndIconButton = ({
   children,
   text = '',
@@ -144,6 +145,7 @@ const wrapperStyles = {
 const styles = (size: 'fit' | 'normal', variantHover: boolean) =>
   css([
     {
+      height: '100%',
       borderRadius: '6px',
       border: `1px solid ${cssVar('borderDefault')}`,
       backgroundColor: cssVar('backgroundSubdued'),
@@ -172,7 +174,8 @@ const buttonTextStyles = (notSelectedLook: boolean) =>
     {
       color: cssVar('textDefault'),
       whiteSpace: 'nowrap',
-      padding: '0 4px',
+      // Top padding here to align text with icon.
+      padding: '1px 4px 0 4px',
     },
     notSelectedLook && {
       ':hover': {
@@ -244,9 +247,6 @@ const greyBackgroundStyles = (disabled: boolean) =>
 
 const brandBackgroundStyles = (disabled: boolean) =>
   css(p13Medium, {
-    color: componentCssVars(
-      disabled ? 'ButtonPrimaryDisabledText' : 'ButtonPrimaryDefaultText'
-    ),
     backgroundColor: componentCssVars(
       disabled
         ? 'ButtonPrimaryDisabledBackground'
@@ -259,6 +259,12 @@ const brandBackgroundStyles = (disabled: boolean) =>
         disabled
           ? 'ButtonPrimaryDisabledBackground'
           : 'ButtonPrimaryHoverBackground'
+      ),
+    },
+
+    span: {
+      color: componentCssVars(
+        disabled ? 'ButtonPrimaryDisabledText' : 'ButtonPrimaryDefaultText'
       ),
     },
   });

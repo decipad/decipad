@@ -35,6 +35,8 @@ import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
 
+const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
+
 const workspaces = resource('workspace');
 
 const resolvers = {
@@ -46,6 +48,7 @@ const resolvers = {
     ) {
       // So we can set `initialState` to be the last published snapshot.
       context.snapshotName = params.snapshotName;
+
       return padResource.getById(_, params, context);
     },
 
@@ -156,8 +159,10 @@ const resolvers = {
         context
       );
       if (permissionType == null && parent.isPublic) {
+        context.readingModePermission = true;
         return 'READ';
       }
+      context.readingModePermission = permissionType === 'READ';
       return permissionType;
     },
 
@@ -220,6 +225,9 @@ const resolvers = {
           ? 'Published 1'
           : context.snapshotName;
       const initialState = await getNotebookInitialState(pad.id, snapshotName);
+      if (initialState.length >= MAX_INITIAL_STATE_PAYLOAD_SIZE) {
+        return null;
+      }
       return Buffer.from(initialState).toString('base64');
     },
 

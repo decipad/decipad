@@ -81,7 +81,7 @@ import {
   yellow900,
 } from './color';
 import { AvailableSwatchColor } from '../utils';
-import { setCssVar } from './var';
+import { cssVar, setCssVar } from './var';
 
 type ColorPalette = {
   Text: {
@@ -153,12 +153,31 @@ export function getThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
  *
  * If you cannot use a hook, then you can use the @see `getThemeColor` function instead.
  */
-export function useThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
+export function useThemeColor(
+  swatchColor: AvailableSwatchColor,
+  defaultAsGrey?: true
+): ColorPalette {
   const isDarkMode = themeStore((s) => s.theme);
   const theme = translateOldThemeColor(swatchColor);
 
+  if (swatchColor === 'Catskill' && defaultAsGrey) {
+    return ThemeColorGrey;
+  }
+
   return ThemeColors[theme][isDarkMode ? 'Dark' : 'Light'];
 }
+
+const ThemeColorGrey: ThemeColorsType['Teal']['Light'] = {
+  Text: {
+    Subdued: cssVar('textSubdued'),
+    Default: cssVar('textDefault'),
+  },
+  Background: {
+    Subdued: cssVar('backgroundSubdued'),
+    Default: cssVar('backgroundDefault'),
+    Heavy: cssVar('backgroundHeavy'),
+  },
+};
 
 /**
  * Global object containing the different themes in our app.
@@ -545,7 +564,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       StatusIndicatorErrorBackground: red100.hex,
 
       SecretsWarningBackground: yellow200.hex,
-      ChartBlueColor: blue400.hex,
+      ChartBlueColor: blue200.hex,
 
       ToggleOffBackgroundColor: grey300.hex,
       ToggleOnBackgroundColor: grey600.hex,
@@ -636,7 +655,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       StatusIndicatorErrorBackground: red300.hex,
 
       SecretsWarningBackground: yellow700.hex,
-      ChartBlueColor: blue600.hex,
+      ChartBlueColor: blue400.hex,
 
       ToggleOffBackgroundColor: dark500.hex,
       ToggleOnBackgroundColor: dark300.hex,
@@ -719,5 +738,6 @@ export function componentCssVars(
 export function componentCssVarHex<V extends keyof ComponentCssVariables>(
   name: V
 ) {
-  return ComponentColors.Light[name];
+  const theme = themeStore.getState().theme ? 'Dark' : 'Light';
+  return ComponentColors[theme][name];
 }

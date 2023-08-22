@@ -27,6 +27,7 @@ import { Computer } from '../computer';
  - Infer this statement
  - Evaluate the statement if it's not a type error
  */
+// eslint-disable-next-line complexity
 const internalComputeStatement = async (
   program: ComputerProgram,
   blockId: string,
@@ -92,9 +93,12 @@ const internalComputeStatement = async (
     }
   }
 
-  const data = await value?.getData();
+  let data = await value?.getData();
   if (data) {
-    validateResult(valueType, data);
+    const newData = validateResult(valueType, data);
+    if (newData != null) {
+      data = newData;
+    }
   }
 
   const variableName =

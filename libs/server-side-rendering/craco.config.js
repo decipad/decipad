@@ -65,10 +65,18 @@ const configureWebpack = (_config) => {
     ...config.resolve.alias,
     'react-datepicker/dist/react-datepicker.css': false,
     '@excalidraw/excalidraw': false,
-    '@decipad_org/safejs': false,
+    '@decipad/safejs': false,
   };
 
   config.plugins = config.plugins.filter(shouldIncludePlugin);
+
+  if (process.env.DECI_APP_URL_BASE) {
+    config.plugins.push(
+      new EnvironmentPlugin({
+        DECI_APP_URL_BASE: process.env.DECI_APP_URL_BASE,
+      })
+    );
+  }
 
   // config.mode = 'development';
   // config.optimization = {};

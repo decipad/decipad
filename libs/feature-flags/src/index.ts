@@ -16,6 +16,8 @@ export const availableFlags = [
   'SILLY_NAMES',
   // Notion Connections in-notebook
   'NOTION_CONNECTIONS',
+  // Count the number of times TableCell renders
+  'COUNT_TABLE_CELL_RENDERS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
