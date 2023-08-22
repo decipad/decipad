@@ -13,8 +13,6 @@ const AutoplayLoopVideo = ({ src, playbackSpeed }) => {
     videoElement.loop = true;
     videoElement.playbackRate = playbackSpeed || 1;
 
-    videoElement.play();
-
     const handleVideoClick = () => {
       setIsZoomed(!isZoomed);
     };
