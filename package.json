@@ -111,7 +111,6 @@
     "@hapi/boom": "10.0.0",
     "@mixer/postmessage-rpc": "1.1.4",
     "@notionhq/client": "^2.2.9",
-    "@playwright/test": "^1.36.0",
     "@playwright/test": "^1.37.0",
     "@radix-ui/react-dialog": "^1.0.3",
     "@radix-ui/react-dropdown-menu": "2.0.1",
