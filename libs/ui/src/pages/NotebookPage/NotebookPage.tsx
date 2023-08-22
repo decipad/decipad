@@ -18,17 +18,17 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
-const layoutAppContainerHeightStyles = (isEmbed: boolean) =>
-  !isE2E && { height: isEmbed ? 'fit-content' : '100vh' };
+const layoutAppContainerStyles = css(
+  {
+    width: '100%',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  !isE2E && { height: '100vh' }
+);
 
-const layoutAppContainerStyles = css({
-  width: '100%',
-  overflow: 'hidden',
-  display: 'flex',
-  flexDirection: 'column',
-});
-
-const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
+const layoutEditorAndSidebarContainerStyles = css(
   {
     order: 2,
 
@@ -42,8 +42,8 @@ const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
       paddingBottom: 65,
     },
   },
-  !isE2E && { height: isEmbed ? 'fit-content' : '100vh' },
-];
+  !isE2E && { height: '100vh' }
+);
 
 const layoutHeaderContainerStyles = css({
   width: '100%',
@@ -52,30 +52,27 @@ const layoutHeaderContainerStyles = css({
   backgroundColor: cssVar('backgroundAccent'),
 });
 
-const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
+const layoutNotebookFixedHeightContainerStyles = css(
   {
     borderRadius: 16,
     backgroundColor: cssVar('backgroundMain'),
   },
-  !isE2E && { height: isEmbed ? 'fit-content' : 'calc(100vh - 75px)' },
-];
+  !isE2E && { height: 'calc(100vh - 75px)' }
+);
 
-const layoutNotebookSpacingStyles = (isEmbed: boolean) =>
-  isEmbed
-    ? { paddingTop: 32, paddingBottom: 32 }
-    : { paddingTop: 64, paddingBottom: '200px' };
-
-const layoutNotebookScrollerStyles = css([
+const layoutNotebookScrollerStyles = css(
   {
     overflowX: 'hidden',
     width: '100%',
+    paddingBottom: '200px',
+    paddingTop: 64,
   },
   !isE2E && { height: '100%' },
-  deciOverflowYStyles,
-]);
+  deciOverflowYStyles
+);
 
 const layoutArticleWrapperStyles = css({
-  margin: '0 24px 24px 24px',
+  margin: '0 24px',
   width: '100%',
   [smallScreenQuery]: {
     backgroundColor: cssVar('backgroundMain'),
@@ -93,7 +90,7 @@ const layoutAsideStyles = css(
     minWidth: 0,
     transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
   },
-  layoutNotebookFixedHeightContainerStyles(false),
+  layoutNotebookFixedHeightContainerStyles,
   isE2E && { height: 'unset' },
   { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
 );
@@ -131,9 +128,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
   const scrollToRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
-
-  const searchParams = new URLSearchParams(window.location.search);
-  const isEmbed = searchParams.get('embed') === 'true';
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -183,17 +177,12 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   const { onDragEnd, onDragOver } = useDraggingScroll(overflowingDiv);
 
   return (
-    <div
-      css={[layoutAppContainerStyles, layoutAppContainerHeightStyles(isEmbed)]}
-    >
-      <main
-        css={layoutEditorAndSidebarContainerStyles(isEmbed)}
-        ref={scrollToRef}
-      >
+    <div css={layoutAppContainerStyles}>
+      <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
         <div css={layoutArticleWrapperStyles}>
           <article
             ref={articleRef}
-            css={layoutNotebookFixedHeightContainerStyles(isEmbed)}
+            css={layoutNotebookFixedHeightContainerStyles}
             onDragEnd={onDragEnd}
             onDragOver={onDragOver}
           >
