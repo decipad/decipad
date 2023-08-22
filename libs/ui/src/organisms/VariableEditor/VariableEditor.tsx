@@ -70,6 +70,7 @@ const headerWrapperStyles = css({
 const iconWrapperStyles = ({ variant }: Variant) =>
   css({
     display: 'grid',
+    alignItems: 'center',
     height: '20px',
     width: '20px',
     flexShrink: 0,
