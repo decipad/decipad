@@ -50,7 +50,7 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
         }}
       >
         <div onClick={() => setOpen(!open)} css={dropdownPill}>
-          {dropdownResult && (
+          {dropdownResult && dropdownResult.type.kind !== 'pending' && (
             <CodeResult
               {...dropdownResult}
               variant="inline"
