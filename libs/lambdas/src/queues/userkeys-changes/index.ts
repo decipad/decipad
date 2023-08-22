@@ -119,13 +119,15 @@ async function removeDuplicatedUserkeys(
         ':user_id': args.user_id,
       },
     })
-  ).Items.filter(
-    (key) => key.id.startsWith(`${keyType}:`) && key.id !== args.id
-  );
+  ).Items.reduce((acc: Array<{ id: string }>, key: UserKeyRecord) => {
+    if (key.id.startsWith(`${keyType}:`) && key.id !== args.id) {
+      acc.push({ id: key.id });
+    }
 
-  userKeys.forEach((ukr: UserKeyRecord) => {
-    data.userkeys.delete(ukr);
-  });
+    return acc;
+  }, []);
+
+  data.userkeys.batchDelete(userKeys);
 }
 
 async function userKeyChangesHandler(event: TableRecordChanges<UserKeyRecord>) {
