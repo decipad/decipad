@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ComponentProps, ReactNode, useEffect, useRef, useState } from 'react';
 import {
   cssVar,
   cssVarName,
@@ -12,6 +12,8 @@ import {
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { useDraggingScroll } from '../../hooks';
+import { EditorIcon } from '../../templates';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
@@ -33,7 +35,7 @@ const layoutEditorAndSidebarContainerStyles = css(
     width: '100%',
     display: 'flex',
     justifyContent: 'flex-end',
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: cssVar('backgroundAccent'),
 
     [smallScreenQuery]: {
       paddingTop: 0,
@@ -47,13 +49,13 @@ const layoutHeaderContainerStyles = css({
   width: '100%',
   position: 'sticky',
   padding: '0 32px',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundAccent'),
 });
 
 const layoutNotebookFixedHeightContainerStyles = css(
   {
     borderRadius: 16,
-    backgroundColor: cssVar('backgroundColor'),
+    backgroundColor: cssVar('backgroundMain'),
   },
   !isE2E && { height: 'calc(100vh - 75px)' }
 );
@@ -73,7 +75,7 @@ const layoutArticleWrapperStyles = css({
   margin: '0 24px',
   width: '100%',
   [smallScreenQuery]: {
-    backgroundColor: cssVar('backgroundColor'),
+    backgroundColor: cssVar('backgroundMain'),
     margin: 0,
     padding: '0 24px',
     borderRadius: 16,
@@ -94,20 +96,36 @@ const layoutAsideStyles = css(
 );
 
 interface NotebookPageProps {
-  readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
   readonly topbar?: ReactNode;
   readonly sidebar?: ReactNode;
-  readonly sidebarOpen: boolean;
+
+  // Icon stuff
+  readonly icon: ComponentProps<typeof EditorIcon>['icon'] | undefined;
+  readonly iconColor: ComponentProps<typeof EditorIcon>['color'];
+
+  readonly onUpdateIcon: (
+    icon: ComponentProps<typeof EditorIcon>['icon']
+  ) => void;
+  readonly onUpdateIconColor: (
+    color: ComponentProps<typeof EditorIcon>['color']
+  ) => void;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
-  notebookIcon,
   notebook,
   sidebar,
-  sidebarOpen,
+
+  icon = 'Deci',
+  iconColor,
+  onUpdateIcon,
+  onUpdateIconColor,
 }) => {
+  const { sidebarOpen } = useNotebookMetaData((s) => ({
+    sidebarOpen: s.sidebarOpen,
+  }));
+
   const scrollToRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
 
@@ -115,7 +133,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     const handleHashChange = () => {
       const { hash } = window.location;
       if (hash && scrollToRef.current) {
-        const targetElement = document.querySelector(hash);
+        const elementId = hash.replace('#', '');
+        // React element IDs do not follow the standard CSS selector naming rules, so we can't simply use querySelector(#<something>)
+        const targetElement = document.querySelector(`[id="${elementId}"]`);
         if (targetElement) {
           targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
           window.history.pushState(null, '', ' ');
@@ -167,10 +187,15 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
             onDragOver={onDragOver}
           >
             <div
-              css={css(layoutNotebookScrollerStyles, editorWidth)}
+              css={[layoutNotebookScrollerStyles, editorWidth]}
               ref={overflowingDiv}
             >
-              {notebookIcon}
+              <EditorIcon
+                icon={icon}
+                color={iconColor}
+                onChangeColor={onUpdateIconColor}
+                onChangeIcon={onUpdateIcon}
+              />
               {notebook}
             </div>
           </article>
@@ -189,7 +214,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
                 },
                 [tabletScreenQuery]: {
                   position: 'fixed',
-                  border: `solid 1px ${cssVar('aiPanelBorderColor')}`,
+                  border: `solid 1px ${cssVar('borderDefault')}`,
                   boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
                   zIndex: 9,
                 },

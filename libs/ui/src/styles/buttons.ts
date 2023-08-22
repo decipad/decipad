@@ -1,21 +1,12 @@
 import { css } from '@emotion/react';
-import {
-  black,
-  cssVar,
-  hexToOpaqueColor,
-  transparency,
-  weakOpacity,
-} from '../primitives';
+import { cssVar } from '../primitives';
 
 export const mainIconButtonStyles = css({
   display: 'inline-block',
   borderRadius: '100vmax',
 
   ':hover, :focus': {
-    backgroundColor: transparency(
-      hexToOpaqueColor(cssVar('strongerHighlightColor')) || black,
-      weakOpacity
-    ).rgba,
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });
 
@@ -29,6 +20,6 @@ export const closeButtonStyles = css({
   display: 'grid',
   borderRadius: 4,
   ':hover': {
-    backgroundColor: cssVar('strongHighlightColor'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });

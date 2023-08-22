@@ -1,5 +1,6 @@
-import { AWSLambda as SentryAWSLambda } from '@sentry/serverless';
+import { AWSLambda as SentryAWSLambda, Integrations } from '@sentry/serverless';
 import '@sentry/tracing';
+import { ExtraErrorData } from '@sentry/integrations';
 import { Boom, boomify } from '@hapi/boom';
 import { monitor as monitorConfig } from '@decipad/backend-config';
 import meta from '@decipad/meta';
@@ -16,10 +17,11 @@ const {
 
 const sentryInitOptions: SentryOptions = {
   dsn: sentryDSN,
-  tracesSampleRate: 0.01,
+  tracesSampleRate: 0.03,
   environment: process.env.SENTRY_ENVIRONMENT,
   release: meta().version,
   enableTracing: true,
+  integrations: [new Integrations.Apollo(), new ExtraErrorData()],
 };
 
 let sentryInitialized = false;
@@ -28,7 +30,7 @@ export const initTrace = (options: TraceOptions = {}): boolean => {
   if (!sentryDSN) {
     return false;
   }
-  if (sentryDSN && !sentryInitialized) {
+  if (!sentryInitialized) {
     SentryAWSLambda.init({ ...sentryInitOptions, ...options });
     sentryInitialized = true;
   }

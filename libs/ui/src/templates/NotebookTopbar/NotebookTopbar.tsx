@@ -13,19 +13,30 @@ import {
   MouseEventHandler,
   useCallback,
   useContext,
+  useState,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
-import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../icons';
+import {
+  Cards,
+  Caret,
+  CurvedArrow,
+  Deci,
+  LeftArrowShort,
+  Show,
+  SidebarOpen,
+} from '../../icons';
 import {
   BetaBadge,
   NotebookAvatar,
   NotebookAvatars,
   NotebookPath,
+  NotebookStatusDropdown,
 } from '../../molecules';
-import { NotebookPublishingPopUp } from '../../organisms';
+import { NotebookOptions, NotebookPublishingPopUp } from '../../organisms';
 import {
+  componentCssVars,
   cssVar,
   p13Bold,
   p13Medium,
@@ -35,6 +46,7 @@ import {
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
+import * as Styled from './styles';
 
 const topBarWrapperStyles = css({
   display: 'flex',
@@ -42,20 +54,6 @@ const topBarWrapperStyles = css({
   rowGap: '8px',
 
   padding: '16px 0',
-});
-
-const leftSideStyles = css({
-  flex: 1,
-
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-
-  display: 'flex',
-  alignItems: 'center',
-  gap: '6px',
-
-  maxWidth: '450px',
 });
 
 const rightSideStyles = css({
@@ -71,12 +69,14 @@ const hideForSmallScreenStyles = css({
 });
 
 const linksStyles = css({
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  color: componentCssVars('ButtonTertiaryAltDefaultText'),
   display: 'flex',
   gap: '12px',
   height: '32px',
-  backgroundColor: cssVar('strongerHighlightColor'),
   ':hover': {
-    filter: 'brightness(95%)',
+    backgroundColor: componentCssVars('ButtonTertiaryAltHoverBackground'),
+    color: componentCssVars('ButtonTertiaryAltHoverText'),
   },
   borderRadius: 6,
   justifyContent: 'center',
@@ -97,7 +97,7 @@ const VerticalDivider = () => (
       {
         width: '1px',
         height: '100%',
-        backgroundColor: cssVar('strongerHighlightColor'),
+        backgroundColor: cssVar('borderSubdued'),
       },
       hideForSmallScreenStyles,
     ]}
@@ -108,36 +108,85 @@ export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookAvatars>,
   'usersWithAccess' | 'usersFromTeam'
 > &
-  ComponentProps<typeof NotebookPublishingPopUp> & {
-    permission?: PermissionType | null;
-    userWorkspaces?: Array<{ id: string; name: string }>;
-    workspace?: { id: string; name: string; isPremium?: boolean | null } | null;
-    workspaceAccess?: PermissionType | null;
-    isSharedNotebook?: boolean;
-    onDuplicateNotebook?: () => void;
-    onRevertChanges?: () => void;
-    onRemove?: (userId: string) => Promise<void>;
-    onInvite?: (email: string, permission: PermissionType) => Promise<void>;
-    onChange?: (userId: string, permission: PermissionType) => Promise<void>;
-    hasLocalChanges?: BehaviorSubject<boolean>;
-    toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
-    sidebarOpen: boolean;
+  Pick<ComponentProps<typeof NotebookStatusDropdown>, 'status'> &
+  ComponentProps<typeof NotebookPublishingPopUp> &
+  Omit<ComponentProps<typeof NotebookOptions>, 'trigger' | 'pageType'> & {
+    readonly permission?: PermissionType | null;
+    readonly workspace?: {
+      id: string;
+      name: string;
+      isPremium?: boolean | null;
+    } | null;
+    readonly workspaceAccess?: PermissionType | null;
+    readonly isSharedNotebook?: boolean;
+    readonly onRevertChanges?: () => void;
+    readonly onRemove?: (userId: string) => Promise<void>;
+    readonly onDuplicate: (
+      notebookId: string,
+      navToNotebook?: true
+    ) => Promise<boolean>;
+    readonly onInvite?: (
+      email: string,
+      permission: PermissionType
+    ) => Promise<void>;
+    readonly onChange?: (
+      userId: string,
+      permission: PermissionType
+    ) => Promise<void>;
+    readonly onChangeStatus: (
+      notebookId: string,
+      status: ComponentProps<typeof NotebookStatusDropdown>['status']
+    ) => void;
+    readonly hasLocalChanges?: BehaviorSubject<boolean>;
+    readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
+    readonly sidebarOpen: boolean;
+    readonly isReadOnly: boolean;
+    readonly isArchived: boolean;
+    readonly isNewNotebook: boolean;
+
+    // Undo buttons
+    readonly canUndo: boolean;
+    readonly canRedo: boolean;
+    readonly onUndo: () => void;
+    readonly onRedo: () => void;
+
+    readonly onClearAll: () => void;
   };
 
+// eslint-disable-next-line complexity
 export const NotebookTopbar = ({
-  userWorkspaces,
   workspace,
   notebook,
-  onDuplicateNotebook = noop,
-  onRevertChanges = noop,
   usersWithAccess,
   usersFromTeam,
   permission,
   isSharedNotebook,
   workspaceAccess,
-  hasLocalChanges: hasLocalChanges$,
   toggleSidebar,
   sidebarOpen,
+  isReadOnly,
+  isNewNotebook,
+  workspaces: userWorkspaces,
+
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
+
+  notebookId,
+  creationDate,
+  isArchived,
+  onDelete,
+  onUnarchive,
+  onExportBackups,
+  onExport,
+  onDuplicate,
+  onClearAll,
+  onMoveWorkspace,
+
+  // Status dropdown
+  status,
+  onChangeStatus,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -163,12 +212,6 @@ export const NotebookTopbar = ({
   }, [clientEvent]);
 
   const navigate = useNavigate();
-
-  const workspaceName = isSharedNotebook
-    ? 'Shared with me'
-    : isWriter && workspace
-    ? workspace?.name
-    : undefined;
 
   const onBack = useCallback(() => {
     const redirectToWorkspace =
@@ -202,58 +245,147 @@ export const NotebookTopbar = ({
     usersFromTeam
   );
 
-  const allUsers: NotebookAvatar[] = uniqBy(
+  const invitedUsers: NotebookAvatar[] = uniqBy(
+    [...(usersWithAccess || [])],
+    (access) => access.user?.id
+  );
+
+  const manageTeamURL = workspace
+    ? workspaces({})
+        .workspace({
+          workspaceId: workspace.id,
+        })
+        .members({}).$
+    : workspaces({}).$;
+
+  const teamUsers: NotebookAvatar[] = uniqBy(
     [
       ...(usersFromTeam || []).map((user) => ({
         ...user,
         isTeamMember: true,
       })),
-      ...(usersWithAccess || []),
     ],
-    (access) => access.user.id
+    (access) => access.user?.id
   );
 
-  const oneAdminUser = allUsers.filter((u) => u.permission === 'ADMIN')[0];
+  const oneAdminUser = invitedUsers.find((u) => u.permission === 'ADMIN');
 
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
+  const teamName = workspace?.name;
   const hasPaywall = !canInvite && !isPremiumWorkspace;
+
+  const readModeTopbar = (
+    <Styled.LeftContainer>
+      <Styled.IconWrap>
+        <Link href="https://decipad.com">
+          <Deci />
+        </Link>
+      </Styled.IconWrap>
+
+      <NotebookPath
+        notebookName={'Decipad — smart document'}
+        href="https://decipad.com"
+      />
+      <Styled.BetaWrapper>
+        <BetaBadge />
+      </Styled.BetaWrapper>
+    </Styled.LeftContainer>
+  );
+
+  const [isDuplicating, setIsDuplicating] = useState(false);
+  const [showClearAll, setShowClearAll] = useState(isNewNotebook);
+
+  const changeStatus = useCallback(
+    (s: NotebookTopbarProps['status']) => {
+      onChangeStatus(notebookId, s);
+    },
+    [notebookId, onChangeStatus]
+  );
+
+  const duplicateNotebook = useCallback(() => {
+    setIsDuplicating(true);
+    onDuplicate(notebookId, true).finally(() => setIsDuplicating(false));
+  }, [notebookId, onDuplicate]);
 
   return (
     <div css={topBarWrapperStyles}>
       {/* Left side */}
-      <div css={leftSideStyles}>
-        {workspaceAccess || isSharedNotebook ? (
-          <div css={{ width: '32px', display: 'grid' }}>
-            <IconButton onClick={onBack}>
-              <LeftArrowShort />
-            </IconButton>
-          </div>
-        ) : (
-          <span
-            css={{
-              display: 'grid',
-              height: '32px',
-              width: '32px',
-            }}
-          >
-            <Link href="https://decipad.com">
-              <Deci />
-            </Link>
-          </span>
-        )}
-        <NotebookPath
-          notebookName={isWriter ? notebook.name : 'Decipad — smart document'}
-          workspaceName={workspaceName}
-          href={!isWriter ? 'https://decipad.com' : undefined}
-        />
-        <BetaBadge />
-      </div>
+      {!isReadOnly ? (
+        <Styled.LeftContainer>
+          {workspaceAccess || isSharedNotebook ? (
+            <Styled.IconWrap>
+              <IconButton onClick={onBack}>
+                <LeftArrowShort />
+              </IconButton>
+            </Styled.IconWrap>
+          ) : (
+            <Styled.IconWrap>
+              <Link href="https://decipad.com">
+                <Deci />
+              </Link>
+            </Styled.IconWrap>
+          )}
+          <Styled.TitleContainer>
+            <NotebookOptions
+              notebookId={notebookId}
+              isArchived={isArchived}
+              workspaces={userWorkspaces}
+              trigger={
+                <div data-testId="notebook-actions">
+                  <NotebookPath notebookName={notebook.name} />
+                  <Caret variant="down" />
+                </div>
+              }
+              notebookStatus={
+                <NotebookStatusDropdown
+                  status={status}
+                  onChangeStatus={changeStatus}
+                />
+              }
+              onDelete={onDelete}
+              onUnarchive={onUnarchive}
+              onExportBackups={onExportBackups}
+              onExport={onExport}
+              onDuplicate={onDuplicate}
+              onMoveWorkspace={onMoveWorkspace}
+              creationDate={creationDate}
+            />
+            <Styled.Status data-testId="notebook-status">
+              {status}
+            </Styled.Status>
+          </Styled.TitleContainer>
+          <Styled.ActionButtons>
+            <button type="button" onClick={onUndo} disabled={!canUndo}>
+              <CurvedArrow direction="left" active={canUndo} />
+            </button>
+            <button type="button" onClick={onRedo} disabled={!canRedo}>
+              <CurvedArrow direction="right" active={canRedo} />
+            </button>
+          </Styled.ActionButtons>
+          <Styled.BetaWrapper>
+            <BetaBadge />
+          </Styled.BetaWrapper>
+          {showClearAll && !canUndo && (
+            <Button
+              type="primary"
+              onClick={() => {
+                setShowClearAll(false);
+                onClearAll();
+              }}
+            >
+              Clear All
+            </Button>
+          )}
+        </Styled.LeftContainer>
+      ) : (
+        readModeTopbar
+      )}
 
       {/* Right side */}
       <div css={rightSideStyles}>
         {isWriter && (
           <div
-            style={{
+            css={{
               display: 'flex',
               gap: '5px',
             }}
@@ -271,6 +403,7 @@ export const NotebookTopbar = ({
                       gridTemplateColumns: '1fr auto',
                       gap: '8px',
                       alignItems: 'center',
+                      color: cssVar('textHeavy'),
                     }}
                   >
                     <span css={iconStyles}>
@@ -281,18 +414,31 @@ export const NotebookTopbar = ({
                 </Anchor>
               </em>
             </div>
-            <SegmentButtons
-              variant="topbar"
-              buttons={[
-                {
-                  children: <SidebarOpen />,
-                  onClick: toggleSidebar || noop,
-                  selected: sidebarOpen,
-                  tooltip: 'Open the sidebar',
-                  testId: 'top-bar-sidebar',
+
+            <div
+              css={{
+                [smallScreenQuery]: {
+                  visibility: 'hidden',
                 },
-              ]}
-            />
+              }}
+            >
+              <SegmentButtons
+                variant="darker"
+                buttons={[
+                  {
+                    children: (
+                      <div css={{ width: '20px', height: '20px' }}>
+                        <SidebarOpen />
+                      </div>
+                    ),
+                    onClick: toggleSidebar || noop,
+                    selected: sidebarOpen,
+                    tooltip: 'Open the sidebar',
+                    testId: 'top-bar-sidebar',
+                  },
+                ]}
+              />
+            </div>
           </div>
         )}
         {isWriter && <VerticalDivider />}
@@ -300,7 +446,7 @@ export const NotebookTopbar = ({
           isWriter && !isServerSideRendering() ? null : (
             <div
               css={css(p13Medium, {
-                color: cssVar('weakTextColor'),
+                color: cssVar('textSubdued'),
                 display: 'flex',
               })}
             >
@@ -323,7 +469,7 @@ export const NotebookTopbar = ({
                 }
               >
                 {`Ask ${
-                  oneAdminUser && oneAdminUser.user.name
+                  oneAdminUser && oneAdminUser.user?.name
                     ? oneAdminUser.user.name
                     : 'an admin'
                 } to change this`}
@@ -336,7 +482,7 @@ export const NotebookTopbar = ({
         ) : (
           <p
             css={css(p13Medium, {
-              color: cssVar('weakTextColor'),
+              color: cssVar('textSubdued'),
               [tinyPhone]: {
                 display: 'none',
               },
@@ -348,7 +494,9 @@ export const NotebookTopbar = ({
         <NotebookAvatars
           allowInvitation={isAdmin}
           isWriter={!!isWriter}
-          allUsers={allUsers}
+          invitedUsers={invitedUsers}
+          teamUsers={teamUsers}
+          teamName={teamName}
           notebook={notebook}
           {...sharingProps}
         />
@@ -357,15 +505,21 @@ export const NotebookTopbar = ({
           (isAdmin || isWriter) && !isServerSideRendering() ? (
             <NotebookPublishingPopUp
               notebook={notebook}
-              {...sharingProps}
               hasPaywall={hasPaywall}
-              allUsers={allUsers}
+              invitedUsers={invitedUsers}
+              teamUsers={teamUsers}
+              manageTeamURL={manageTeamURL}
+              teamName={teamName}
               isAdmin={isAdmin}
               {...sharingProps}
             />
           ) : (
-            <Button type="primaryBrand" onClick={onDuplicateNotebook}>
-              Duplicate notebook
+            <Button
+              disabled={isDuplicating}
+              type="primaryBrand"
+              onClick={duplicateNotebook}
+            >
+              {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
             </Button>
           )
         ) : (

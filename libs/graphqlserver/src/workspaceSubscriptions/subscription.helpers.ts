@@ -11,7 +11,7 @@ import { track } from '@decipad/backend-analytics';
 
 const stripeConfig = thirdParty().stripe;
 const stripe = new Stripe(stripeConfig.secretKey, {
-  apiVersion: '2022-11-15',
+  apiVersion: '2023-08-16',
 });
 
 const workspacesResource = resource('workspace');
@@ -95,8 +95,8 @@ export const cancelSubscriptionFromWorkspaceId = async (workspaceId: ID) => {
     throw new Error('Stripe Subscription does not exist');
   }
 
-  track({
-    event: 'Stripe subscription cancelled',
+  await track({
+    event: 'Stripe subscription deleted',
     properties: {
       id: subscription.id,
       workspaceId: subscription.workspace_id,

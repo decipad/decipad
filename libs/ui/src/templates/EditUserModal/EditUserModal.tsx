@@ -7,7 +7,7 @@ import {
 } from '@decipad/graphql-client';
 import { useCallback } from 'react';
 import { ClosableModal } from '../../organisms';
-import { cssVar, p13Regular } from '../../primitives';
+import { componentCssVars, p13Regular } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 import { Button } from '../../atoms';
 import { ColorThemeSwitch } from '../../molecules';
@@ -16,6 +16,7 @@ import {
   serializeAccountSettingsForm,
 } from '../../molecules/AccountSettingsForm/AccountSettingsForm';
 import { Link } from '../../atoms/Link/Link';
+import { useSession } from 'next-auth/react';
 
 export const useEditUserModalStore = create<{
   isOpened: boolean;
@@ -28,6 +29,7 @@ export const useEditUserModalStore = create<{
 }));
 
 export const EditUserModal: React.FC = () => {
+  const { update } = useSession();
   const isOpened = useEditUserModalStore((state) => state.isOpened);
   const closeModal = useEditUserModalStore((state) => state.close);
 
@@ -53,10 +55,11 @@ export const EditUserModal: React.FC = () => {
       }
 
       if (isSuccessful) {
+        await update();
         closeModal();
       }
     },
-    [name, username, setUsername, setName, closeModal]
+    [name, username, setUsername, setName, closeModal, update]
   );
 
   if (!isOpened) {
@@ -78,7 +81,7 @@ export const EditUserModal: React.FC = () => {
             Please upload and manage your avatar at{' '}
             <a
               css={{
-                color: cssVar('droplineColor'),
+                color: componentCssVars('DroplineColor'),
                 textDecoration: 'underline',
               }}
               href="https://gravatar.com"
@@ -108,7 +111,7 @@ export const EditUserModal: React.FC = () => {
           >
             Save changes
           </Button>
-          <Button type="secondary" onClick={closeModal}>
+          <Button type="tertiaryAlt" onClick={closeModal}>
             Cancel
           </Button>
 

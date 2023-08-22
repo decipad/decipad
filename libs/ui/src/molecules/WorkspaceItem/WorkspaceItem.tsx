@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
 import { Avatar, NavigationItem } from '../../atoms';
 import { Check } from '../../icons';
-import { cssVar, p12Regular, p14Medium, setCssVar } from '../../primitives';
+import { cssVar, p12Regular, p14Medium } from '../../primitives';
 
 const maxWidth = '256px';
 const pencilSize = '24px';
@@ -48,6 +48,7 @@ const checkmarkStyles = css({
 export interface WorkspaceItemProps {
   readonly id: string;
   readonly name: string;
+  readonly imageHash?: string;
   readonly isActive?: boolean;
   readonly membersCount?: number;
   readonly onWorkspaceNavigate?: (id: string) => void;
@@ -56,6 +57,7 @@ export interface WorkspaceItemProps {
 export const WorkspaceItem = ({
   id,
   name,
+  imageHash,
   isActive,
   membersCount,
   onWorkspaceNavigate = noop,
@@ -69,7 +71,9 @@ export const WorkspaceItem = ({
     <NavigationItem
       href={workspacePath.$}
       onLinkClick={handleNavigate}
-      icon={<Avatar name={name} email={name} useSecondLetter={false} />}
+      icon={
+        <Avatar name={name} imageHash={imageHash} useSecondLetter={false} />
+      }
       iconStyles={avatarStyles}
     >
       <div css={gridStyles}>
@@ -77,7 +81,7 @@ export const WorkspaceItem = ({
           <strong
             css={css(
               p14Medium,
-              setCssVar('currentTextColor', cssVar('strongTextColor')),
+
               {
                 textAlign: 'left',
                 whiteSpace: 'nowrap',
@@ -91,10 +95,12 @@ export const WorkspaceItem = ({
           <span
             css={css(p12Regular, {
               textAlign: 'left',
-              color: cssVar('weakTextColor'),
+              color: cssVar('textSubdued'),
             })}
           >
-            {membersCount} member{membersCount === 1 ? '' : 's'}
+            {membersCount === 1
+              ? 'Private workspace'
+              : `${membersCount} members`}
           </span>
         </span>
 

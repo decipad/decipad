@@ -6,10 +6,11 @@ export default gql`
     description: String
     hideChecklist: Boolean
     onboarded: Boolean
+    image: String
   }
 
   type UserAccess {
-    user: User!
+    user: User
     permission: PermissionType!
     canComment: Boolean!
   }

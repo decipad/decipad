@@ -1,6 +1,6 @@
 import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
+import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 
 /* Basic */
 
@@ -263,12 +263,16 @@ export type TableRecordChanges<T extends TableRecord> = (
 export interface UserRecord extends TableRecordBase {
   name: string;
   last_login?: number;
+  // image hash
   image?: string | null;
   email?: string | null;
   secret?: string;
   first_login?: number;
   hideChecklist?: boolean;
   completeChecklist?: boolean;
+  onboarded?: boolean;
+  description?: string;
+  id: string;
 }
 
 export interface UserKeyRecord extends TableRecordBase {
@@ -576,7 +580,7 @@ export interface EnhancedDataTables {
 }
 
 export interface DataTables extends EnhancedDataTables {
-  _doc: DocumentClient;
+  _doc: DynamoDBDocument;
   tags: DataTable<TagRecord>;
   usertaggedresources: DataTable<UserTaggedResourceRecord>;
   usertags: DataTable<UserTagRecord>;
@@ -697,6 +701,7 @@ export type GraphqlContext = {
   connectionId?: ID;
   snapshotName?: string;
   event: APIGatewayProxyEventV2;
+  readingModePermission?: boolean;
 };
 
 export type GraphqlObjectType = TableRecord | ExternalDataSource; // add others here

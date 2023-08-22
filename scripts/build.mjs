@@ -46,6 +46,7 @@ const envVarNames = [
   'STRIPE_WEBHOOK_SECRET',
   'REACT_APP_STRIPE_PAYMENT_LINK',
   'REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK',
+  'DEBUG',
 ];
 
 function getEnvVar(name) {
@@ -86,11 +87,12 @@ async function esBuildOptions(env) {
       'libs/lambdas/src/queues/*/index.ts',
       'libs/lambdas/src/ws/*/index.ts',
     ]),
-    target: 'node16',
+    target: 'node18',
     platform: 'node',
     format: 'cjs',
     external: [
       'aws-sdk',
+      '@aws-sdk/*',
       'sharp',
       'canvas',
       'jsdom',

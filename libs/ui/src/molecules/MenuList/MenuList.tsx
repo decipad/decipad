@@ -19,9 +19,9 @@ const defaultStyles = css({
 
   gap: '2px',
   padding: '6px',
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('backgroundMain'),
   boxShadow: `0px 1px 2px ${shadow1}, 0px 2px 12px ${shadow2}`,
-  border: `1px solid ${cssVar('borderColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '8px',
 });
 
@@ -34,7 +34,7 @@ const alwaysTopContentStyles = css({
   position: 'absolute',
 });
 
-interface RootMenuListProps {
+export interface RootMenuListProps {
   readonly root: true;
   readonly trigger?: undefined;
   readonly dropdown?: false;
@@ -42,7 +42,7 @@ interface RootMenuListProps {
   readonly itemTrigger?: undefined;
 }
 
-interface DropdownRootMenuListProps {
+export interface DropdownRootMenuListProps {
   readonly root: true;
   readonly trigger: ReactNode;
   readonly dropdown: true;
@@ -50,7 +50,7 @@ interface DropdownRootMenuListProps {
   readonly itemTrigger?: undefined;
 }
 
-interface MenuItemMenuListProps {
+export interface MenuItemMenuListProps {
   readonly root?: undefined;
   readonly trigger?: undefined;
   readonly dropdown?: undefined;

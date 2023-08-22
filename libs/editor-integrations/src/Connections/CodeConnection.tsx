@@ -9,7 +9,7 @@ import {
   useConnectionStore,
   useCurrentWorkspaceStore,
 } from '@decipad/react-contexts';
-import type { ErrorMessageType, WorkerMessageType } from '@decipad_org/safejs';
+import type { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
 import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import {
   Button,
@@ -17,8 +17,8 @@ import {
   InputField,
   Spinner,
   TextareaField,
+  componentCssVars,
   cssVar,
-  setCssVar,
 } from '@decipad/ui';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
@@ -37,12 +37,11 @@ const fieldsetStyles = css({
 });
 
 const fetchButtonStyles = css({
-  backgroundColor: cssVar('aiSendButtonStrokeColor'),
+  backgroundColor: componentCssVars('AiSendButtonStrokeColor'),
   whiteSpace: 'nowrap',
   gridGap: 8,
   '&:disabled': {
-    backgroundColor: cssVar('aiInsertButtonBgColor'),
-    ...setCssVar('normalTextColor', cssVar('buttonPrimaryDisabledText')),
+    backgroundColor: cssVar('backgroundDefault'),
   },
 });
 const textAreaStyles = css({
@@ -203,9 +202,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount, id } = workspaceInfo;
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
-  const [maxQueryExecution, setMaxQueryExecution] = useState(
-    !!quotaLimit && !!queryCount && quotaLimit <= queryCount
-  );
+  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
   const updateQueryExecutionCount = useCallback(async () => {
     return updateQueryExecCount({
       id: id || '',

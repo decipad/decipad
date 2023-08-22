@@ -20,38 +20,27 @@ import { isServerSideRendering } from '@decipad/support';
 import {
   EditorPlaceholder,
   LoadingLogo,
-  NotebookIconPlaceholder,
   NotebookPage,
   TopbarPlaceholder,
   GlobalThemeStyles,
 } from '@decipad/ui';
-import { SelectedTab } from 'libs/ui/src/organisms/EditorSidebar/types';
-import { FC, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage, Frame, RequireSession } from '../../meta';
 import Topbar from './Topbar';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useExternalDataSources } from './hooks/useExternalDataSources';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
+import { NotebookMetaActionsProvider } from '../../workspaces/workspace/providers';
+import { lazyLoad } from '@decipad/react-utils';
 
-const loadEditorIcon = () =>
-  import(/* webpackChunkName: "notebook-editor-icon" */ './EditorIcon');
-const EditorIcon = lazy(loadEditorIcon);
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
-const Editor = lazy(loadEditor);
-
-// prefetch
-loadEditorIcon().then(loadEditor);
+const Editor = lazyLoad(loadEditor);
 
 const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [sidebarTab, setSidebarTab] = useState<SelectedTab>('block');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const toggleSidebar = useCallback(() => {
-    setSidebarOpen(!sidebarOpen);
-  }, [setSidebarOpen, sidebarOpen]);
 
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
@@ -71,9 +60,11 @@ const Notebook: FC = () => {
     isPublishing,
     icon,
     iconColor,
+    isNew,
+    notebookStatus,
+    createdAt,
     updateIcon,
     updateIconColor,
-    duplicate,
     removeLocalChanges,
     publishNotebook,
     unpublishNotebook,
@@ -148,96 +139,84 @@ const Notebook: FC = () => {
   }
 
   return (
-    <DeciEditorContextProvider value={docsync}>
-      <ComputerContextProvider computer={computer}>
-        <EditorStylesContext.Provider value={styles}>
-          <GlobalThemeStyles color={iconColor} />
-          <Frame
-            Heading="h1"
-            title={notebook?.name ?? ''}
-            suspenseFallback={<LoadingLogo />}
-          >
-            <NotebookPage
-              sidebarOpen={sidebarOpen}
-              notebook={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<EditorPlaceholder />}
-                >
-                  <Editor
-                    notebookMetaLoaded={notebook != null}
-                    notebookTitle={notebook?.name ?? ''}
-                    onNotebookTitleChange={onNotebookTitleChange}
-                    notebookId={notebookId}
-                    workspaceId={workspaceId}
-                    readOnly={isReadOnly}
-                    secret={secret}
-                    connectionParams={connectionParams}
-                    initialState={initialState}
-                    onEditor={setEditor}
-                    onDocsync={setDocsync}
-                    onComputer={setComputer}
-                    getAttachmentForm={getAttachmentForm}
-                    onAttached={onAttached}
-                    useExternalDataSources={useExternalDataSources}
-                  />
-                </Frame>
-              }
-              sidebar={
-                isReadOnly ? null : (
-                  <EditorSidebar
-                    sidebarTab={sidebarTab}
-                    setSidebarTab={setSidebarTab}
-                    sidebarOpen={sidebarOpen}
-                    setSidebarOpen={setSidebarOpen}
-                  />
-                )
-              }
-              notebookIcon={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<NotebookIconPlaceholder />}
-                >
-                  <EditorIcon
-                    color={iconColor}
-                    icon={icon ?? 'Deci'}
-                    onChangeIcon={updateIcon}
-                    onChangeColor={updateIconColor}
-                    readOnly={isReadOnly}
-                  />
-                </Frame>
-              }
-              topbar={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<TopbarPlaceholder />}
-                >
-                  <Topbar
-                    userWorkspaces={userWorkspaces.data?.workspaces}
-                    notebook={notebook}
-                    hasLocalChanges={hasLocalChanges}
-                    hasUnpublishedChanges={hasUnpublishedChanges}
-                    isPublishing={isPublishing}
-                    duplicateNotebook={duplicate}
-                    removeLocalChanges={removeLocalChanges}
-                    publishNotebook={publishNotebook}
-                    unpublishNotebook={unpublishNotebook}
-                    inviteEditorByEmail={inviteEditorByEmail}
-                    removeEditorById={removeEditorById}
-                    changeEditorAccess={changeEditorAccess}
-                    toggleSidebar={toggleSidebar}
-                    sidebarOpen={sidebarOpen}
-                  />
-                </Frame>
-              }
-            />
-          </Frame>
-        </EditorStylesContext.Provider>
-      </ComputerContextProvider>
-    </DeciEditorContextProvider>
+    <NotebookMetaActionsProvider
+      workspaceId={
+        workspaceId || userWorkspaces.data?.workspaces?.[0]?.id || ''
+      }
+      isInArchive={Boolean(notebook?.archived)}
+    >
+      <DeciEditorContextProvider value={docsync}>
+        <ComputerContextProvider computer={computer}>
+          <EditorStylesContext.Provider value={styles}>
+            <GlobalThemeStyles color={iconColor} />
+            <Frame
+              Heading="h1"
+              title={notebook?.name ?? ''}
+              suspenseFallback={<LoadingLogo />}
+            >
+              <NotebookPage
+                icon={icon}
+                iconColor={iconColor}
+                onUpdateIcon={updateIcon}
+                onUpdateIconColor={updateIconColor}
+                notebook={
+                  <Frame
+                    Heading="h1"
+                    title={null}
+                    suspenseFallback={<EditorPlaceholder />}
+                  >
+                    <Editor
+                      notebookMetaLoaded={notebook != null}
+                      notebookTitle={notebook?.name ?? ''}
+                      onNotebookTitleChange={onNotebookTitleChange}
+                      notebookId={notebookId}
+                      workspaceId={workspaceId}
+                      readOnly={isReadOnly}
+                      secret={secret}
+                      connectionParams={connectionParams}
+                      initialState={initialState}
+                      onEditor={setEditor}
+                      onDocsync={setDocsync}
+                      onComputer={setComputer}
+                      getAttachmentForm={getAttachmentForm}
+                      onAttached={onAttached}
+                      useExternalDataSources={useExternalDataSources}
+                    />
+                  </Frame>
+                }
+                sidebar={!isReadOnly && <EditorSidebar />}
+                topbar={
+                  <Frame
+                    Heading="h1"
+                    title={null}
+                    suspenseFallback={<TopbarPlaceholder />}
+                  >
+                    <Topbar
+                      workspaces={userWorkspaces.data?.workspaces ?? []}
+                      notebook={notebook}
+                      hasLocalChanges={hasLocalChanges}
+                      isNewNotebook={isNew}
+                      editor={editor}
+                      hasUnpublishedChanges={hasUnpublishedChanges}
+                      isPublishing={isPublishing}
+                      removeLocalChanges={removeLocalChanges}
+                      publishNotebook={publishNotebook}
+                      unpublishNotebook={unpublishNotebook}
+                      inviteEditorByEmail={inviteEditorByEmail}
+                      removeEditorById={removeEditorById}
+                      changeEditorAccess={changeEditorAccess}
+                      status={notebookStatus}
+                      isReadOnly={isReadOnly}
+                      creationDate={createdAt}
+                    />
+                  </Frame>
+                }
+              />
+            </Frame>
+          </EditorStylesContext.Provider>
+        </ComputerContextProvider>
+      </DeciEditorContextProvider>
+    </NotebookMetaActionsProvider>
   );
 };
 
