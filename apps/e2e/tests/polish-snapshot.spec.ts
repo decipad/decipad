@@ -47,7 +47,7 @@ test.describe('Use case: building a candle business', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay + Timeouts.computerDelay);
 
-    await page.getByTestId('unit-picker-button').first().click();
+    await page.getByTestId('unit-picker-button').click();
 
     await snapshot(page as Page, 'Notebook: Polish check');
   });
