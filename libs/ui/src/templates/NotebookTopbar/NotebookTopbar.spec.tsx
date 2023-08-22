@@ -6,8 +6,6 @@ import { ComponentProps, FC, ReactNode } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BrowserRouter } from 'react-router-dom';
-import { QueryParamProvider } from 'use-query-params';
-import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
 import { NotebookTopbar } from './NotebookTopbar';
 
 const noop = () => Promise.resolve();
@@ -64,11 +62,7 @@ const WithProviders: FC<WithProvidersProps> = ({ children, noSession }) => (
       }
     >
       <DndProvider backend={HTML5Backend}>
-        <BrowserRouter>
-          <QueryParamProvider adapter={ReactRouter6Adapter}>
-            {children}
-          </QueryParamProvider>
-        </BrowserRouter>
+        <BrowserRouter>{children}</BrowserRouter>
       </DndProvider>
     </SessionProvider>
   </ClientEventsContext.Provider>

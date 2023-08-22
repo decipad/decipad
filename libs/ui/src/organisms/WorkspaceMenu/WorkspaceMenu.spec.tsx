@@ -3,9 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { ComponentProps, FC, PropsWithChildren } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { QueryParamProvider } from 'use-query-params';
 import { BrowserRouter } from 'react-router-dom';
-import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
 import { WorkspaceMenu } from './WorkspaceMenu';
 
 const props: ComponentProps<typeof WorkspaceMenu> = {
@@ -21,11 +19,7 @@ const props: ComponentProps<typeof WorkspaceMenu> = {
 
 const WithContexts: FC<PropsWithChildren> = ({ children }) => (
   <DndProvider backend={HTML5Backend}>
-    <BrowserRouter>
-      <QueryParamProvider adapter={ReactRouter6Adapter}>
-        {children}
-      </QueryParamProvider>
-    </BrowserRouter>
+    <BrowserRouter>{children}</BrowserRouter>
   </DndProvider>
 );
 
