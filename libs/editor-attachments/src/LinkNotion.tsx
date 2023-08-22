@@ -36,7 +36,7 @@ export const LinkNotion: FC = () => {
 
       getDefined(query, 'expected response data');
 
-      const filteredNotionQuery = filterNotionQuery(query.data!.getNotion);
+      const filteredNotionQuery = filterNotionQuery(query.data?.getNotion);
 
       const notionIntegration: IntegrationTypes.NotionBlockIntegration = {
         type: 'notion',

@@ -72,9 +72,8 @@ const getValue = (object: {
 
 export function filterNotionQuery(
   source: string | undefined
-): Array<Array<NotionResponse>> {
-  if (source === '' || typeof source === 'undefined')
-    throw new Error('No response found');
+): Array<Array<NotionResponse>> | null {
+  if (source === '' || typeof source === 'undefined') return null;
 
   // unsupported types: multi_select, rollup, relation, people, files and media, unique_id
   const pageTable = new Array<Array<NotionResponse>>();

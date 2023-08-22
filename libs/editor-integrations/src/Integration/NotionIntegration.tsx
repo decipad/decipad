@@ -21,11 +21,11 @@ export const NotionIntegration = function CodeIntegration({
   const observable = useIntegrationContext();
 
   useEffect(() => {
-    const notionResult = importFromUnknownJson(
-      importFromNotion(JSON.parse(blockOptions.latestResult)),
-      {}
-    );
-    pushResultToComputer(computer, id, varName, notionResult);
+    const res = JSON.parse(blockOptions.latestResult);
+    if (res) {
+      const notionResult = importFromUnknownJson(importFromNotion(res), {});
+      pushResultToComputer(computer, id, varName, notionResult);
+    }
   }, [computer, blockOptions.latestResult, id, varName]);
 
   useEffect(() => {
@@ -38,11 +38,14 @@ export const NotionIntegration = function CodeIntegration({
     const sub = observable?.subscribe((action) => {
       switch (action) {
         case 'refresh':
-          const notionResult = importFromUnknownJson(
-            importFromNotion(JSON.parse(blockOptions.latestResult)),
-            {}
-          );
-          pushResultToComputer(computer, id, varName, notionResult);
+          const res = JSON.parse(blockOptions.latestResult);
+          if (res) {
+            const notionResult = importFromUnknownJson(
+              importFromNotion(res),
+              {}
+            );
+            pushResultToComputer(computer, id, varName, notionResult);
+          }
           break;
       }
     });
