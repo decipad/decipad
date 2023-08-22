@@ -3,7 +3,7 @@ import { CellValueType } from '@decipad/editor-types';
 import { SerializedType, tokenRules } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { ComponentProps, ReactNode, useCallback } from 'react';
-import { MenuItem, MenuSeparator, TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Calendar,
   Number as NumberIcon,
