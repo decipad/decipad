@@ -125,7 +125,7 @@ async function removeDuplicatedUserkeys(
     return acc;
   }, []);
 
-  data.userkeys.batchDelete(userKeys);
+  await data.userkeys.batchDelete(userKeys);
 }
 
 async function userKeyChangesHandler(event: TableRecordChanges<UserKeyRecord>) {
