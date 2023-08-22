@@ -9,7 +9,7 @@ export const chunkify = (
   let currentChunkSize = 0;
   for (const entry of entries) {
     const size = entry.content.length;
-    if (currentChunkSize < maxSize && size + currentChunkSize > maxSize) {
+    if (size + currentChunkSize > maxSize && currentChunk.length > 0) {
       currentChunk = [];
       chunks.push(currentChunk);
       currentChunkSize = 0;
