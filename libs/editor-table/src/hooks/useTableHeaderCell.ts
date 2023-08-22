@@ -14,7 +14,6 @@ import { useMemo } from 'react';
 import { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
-import { useDebounce } from 'use-debounce';
 import {
   useCellType,
   useColumnDropDirection,
@@ -78,55 +77,30 @@ export const useTableHeaderCell = (
     [computer]
   );
 
-  const dropDownNames = useTableHeaderCellDropdownNames(element, path);
+  const dropDownNames = useTableHeaderCellDropdownNames();
   const inferredType = useCellType(element);
 
   const { width } = element;
   const setWidth = usePathMutatorCallback(editor, path, 'width', 'TableHeader');
 
-  return useDebounce(
-    useMemo(
-      () => ({
-        readOnly,
-        focused,
-        onChangeColumnType,
-        onAddColumnHere,
-        onRemoveColumn,
-        onPopulateColumn,
-        dragSource,
-        isDragging,
-        isOver,
-        dropTarget,
-        dropDirection: sanitizeColumnDropDirection(dropDirection),
-        parseUnit,
-        columnIndex,
-        path,
-        inferredType,
-        dropDownNames,
-        width,
-        setWidth,
-      }),
-      [
-        columnIndex,
-        dragSource,
-        dropDirection,
-        dropDownNames,
-        dropTarget,
-        focused,
-        inferredType,
-        isDragging,
-        isOver,
-        onChangeColumnType,
-        onAddColumnHere,
-        onRemoveColumn,
-        onPopulateColumn,
-        parseUnit,
-        path,
-        readOnly,
-        width,
-        setWidth,
-      ]
-    ),
-    100
-  )[0];
+  return {
+    readOnly,
+    focused,
+    onChangeColumnType,
+    onAddColumnHere,
+    onRemoveColumn,
+    onPopulateColumn,
+    dragSource,
+    isDragging,
+    isOver,
+    dropTarget,
+    dropDirection: sanitizeColumnDropDirection(dropDirection),
+    parseUnit,
+    columnIndex,
+    path,
+    inferredType,
+    dropDownNames,
+    width,
+    setWidth,
+  };
 };

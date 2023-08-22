@@ -14,14 +14,20 @@ type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
   Extract<MyElement, { type: T }>
 >;
 
+export type ElementObserverCallback<T extends ElementKind> = (
+  value: SpecificObserver<T> | 'on-mount'
+) => void;
+
 /**
  * React hook to observer change in a type of element, or a specific element.
  * Life cycle fully managed, so no need to unsubscribe.
  *
+ * This hook will fire once, with an 'on-mount' event.
+ *
  * Note: For better performance, use `useCallback` on the callback
  */
 export function useElementObserver<T extends ElementKind>(
-  callback: (value: SpecificObserver<T>) => void,
+  callback: ElementObserverCallback<T>,
   editor: MyEditor,
   elementType: T,
   elementId?: string
@@ -29,6 +35,8 @@ export function useElementObserver<T extends ElementKind>(
   useEffect(() => {
     const observer = ElementObserverFactory(editor, elementType, elementId);
     if (!observer) return;
+
+    callback('on-mount');
 
     const observer$ = observer.subscribe(callback);
 

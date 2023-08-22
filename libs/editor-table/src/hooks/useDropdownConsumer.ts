@@ -3,12 +3,17 @@ import {
   ELEMENT_VARIABLE_DEF,
   CellValueType,
   useTEditorRef,
+  VariableDropdownElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useResolved } from '@decipad/react-utils';
 import { DropdownOption } from '../types';
+import {
+  ElementObserverCallback,
+  useElementObserver,
+} from '@decipad/editor-components';
 
 interface UseDropDownConsumerProps {
   varName: string;
@@ -27,6 +32,35 @@ export const useDropdownConsumer = ({
   const computer = useComputer();
   const editor = useTEditorRef();
 
+  const [dropdownOptions, setDropdownOptions] = useState<Array<DropdownOption>>(
+    []
+  );
+
+  const dropdownObserver = useCallback<
+    ElementObserverCallback<typeof ELEMENT_VARIABLE_DEF>
+  >(() => {
+    if (cellType?.kind !== 'dropdown') return;
+
+    const d = editor.children.find(
+      (n): n is VariableDropdownElement =>
+        n.type === ELEMENT_VARIABLE_DEF &&
+        n.variant === 'dropdown' &&
+        n.id === cellType.id
+    );
+    if (!d) return;
+
+    setDropdownOptions(
+      d.children[1].options.map((o) => ({ ...o, focused: false }))
+    );
+  }, [cellType, editor.children]);
+
+  useElementObserver(
+    dropdownObserver,
+    editor,
+    ELEMENT_VARIABLE_DEF,
+    cellType?.kind === 'dropdown' ? cellType.id : undefined
+  );
+
   const dropdownResult = computer.getVarResult$.use(varName)?.result;
   const materializedDropdownResult = useResolved(
     useMemo(
@@ -35,28 +69,9 @@ export const useDropdownConsumer = ({
       [dropdownResult]
     )
   );
-  const dropdownOptions: DropdownOption[] = useMemo(() => {
-    if (!cellType || cellType.kind !== 'dropdown') return [];
 
-    const dropdown = editor.children.find((child) => child.id === cellType.id);
-    if (!dropdown) {
-      return [];
-    }
-    assertElementType(dropdown, ELEMENT_VARIABLE_DEF);
-    if (dropdown.variant !== 'dropdown') return [];
-    const { options } = dropdown.children[1];
-
-    return options.map((o) => ({
-      ...o,
-      focused: varName === getExprRef(o.id),
-    }));
-  }, [cellType, editor.children, varName]);
-
-  return useMemo(
-    () => ({
-      dropdownResult: materializedDropdownResult,
-      dropdownOptions,
-    }),
-    [dropdownOptions, materializedDropdownResult]
-  );
+  return {
+    dropdownResult: materializedDropdownResult,
+    dropdownOptions,
+  };
 };

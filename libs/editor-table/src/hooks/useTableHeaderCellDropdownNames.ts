@@ -1,65 +1,49 @@
 import {
-  TableHeaderElement,
   ELEMENT_VARIABLE_DEF,
   useTEditorRef,
+  VariableDropdownElement,
+  ColumnMenuDropdown,
 } from '@decipad/editor-types';
-import { useCallback, useEffect } from 'react';
-import { useEditorChange, usePathMutatorCallback } from '@decipad/editor-hooks';
-import { assertElementType } from '@decipad/editor-utils';
-import type { Path } from 'slate';
+import { useCallback, useState } from 'react';
+import {
+  ElementObserverCallback,
+  useElementObserver,
+} from '@decipad/editor-components';
+import { getNodeString } from '@udecode/plate';
 
-export const useTableHeaderCellDropdownNames = (
-  element: TableHeaderElement,
-  path?: Path
-) => {
+/**
+ * Hook to handle categories within a table
+ */
+export const useTableHeaderCellDropdownNames = () => {
   const editor = useTEditorRef();
 
-  const dropDownNames = useEditorChange(
-    useCallback(() => {
-      return editor.children
-        .filter(
-          (c) => c.type === ELEMENT_VARIABLE_DEF && c.variant === 'dropdown'
-        )
-        .map((d) => {
-          assertElementType(d, ELEMENT_VARIABLE_DEF);
-          return {
-            id: d.id,
-            value: d.children[0].children[0].text,
-            type:
-              d.coerceToType?.kind === 'string'
-                ? ('string' as const)
-                : ('number' as const),
-          };
-        });
-    }, [editor.children])
-  );
+  const [editorDropdowns, setEditorDropdowns] = useState<
+    Array<ColumnMenuDropdown>
+  >([]);
 
-  const mutateDropdownType = usePathMutatorCallback(
-    editor,
-    path,
-    'cellType',
-    'useTableHeaderCellDropdownNames'
-  );
-  useEffect(() => {
-    if (element.cellType.kind === 'dropdown') {
-      const selectedDropdown = dropDownNames.find((d) => {
-        if (element.cellType.kind === 'dropdown') {
-          return element.cellType.id === d.id;
-        }
-        return undefined;
-      });
-      if (
-        selectedDropdown?.type !== element.cellType.type &&
-        selectedDropdown
-      ) {
-        mutateDropdownType({
-          kind: 'dropdown',
-          id: selectedDropdown.id,
-          type: selectedDropdown.type,
-        });
+  const observerCallback = useCallback<
+    ElementObserverCallback<typeof ELEMENT_VARIABLE_DEF>
+  >(
+    (event) => {
+      if (event === 'on-mount' || event.opType === 'insert_node') {
+        setEditorDropdowns(
+          editor.children
+            .filter(
+              (n): n is VariableDropdownElement =>
+                n.type === ELEMENT_VARIABLE_DEF && n.variant === 'dropdown'
+            )
+            .map((n) => ({
+              id: n.id,
+              value: getNodeString(n.children[0]),
+              type: n.coerceToType?.kind === 'number' ? 'number' : 'string',
+            }))
+        );
       }
-    }
-  }, [dropDownNames, element.cellType, mutateDropdownType]);
+    },
+    [editor.children]
+  );
 
-  return dropDownNames;
+  useElementObserver(observerCallback, editor, ELEMENT_VARIABLE_DEF);
+
+  return editorDropdowns;
 };

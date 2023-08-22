@@ -93,6 +93,10 @@ export interface TableHeaderElement extends BaseElement {
   autoCreated?: boolean;
   aggregation?: string;
   width?: number;
+
+  // Locally defined category
+  category?: Array<string>;
+
   children: [Text];
 }
 
