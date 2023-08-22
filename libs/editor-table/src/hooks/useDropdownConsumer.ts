@@ -1,11 +1,10 @@
-import { Result, getExprRef, materializeResult } from '@decipad/computer';
+import { Result, materializeResult } from '@decipad/computer';
 import {
   ELEMENT_VARIABLE_DEF,
   CellValueType,
   useTEditorRef,
   VariableDropdownElement,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useCallback, useMemo, useState } from 'react';
 import { useResolved } from '@decipad/react-utils';
