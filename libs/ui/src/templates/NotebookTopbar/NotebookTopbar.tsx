@@ -442,53 +442,31 @@ export const NotebookTopbar = ({
           </div>
         )}
         {isWriter && <VerticalDivider />}
-        {!isEmbed && (
-          <>
-            {sessionStatus === 'authenticated' ? (
-              isWriter && !isServerSideRendering() ? null : (
-                <div
-                  css={css(p13Medium, {
-                    color: cssVar('textSubdued'),
-                    display: 'flex',
-                  })}
-                >
-                  <Tooltip
-                    side="bottom"
-                    hoverOnly
-                    trigger={
-                      <span
-                        css={{
-                          cursor: 'pointer',
-                          width: 16,
-                          height: 16,
-                          ':hover': {
-                            ...closeButtonStyles,
-                          },
-                        }}
-                      >
-                        <Show />
-                      </span>
-                    }
+        {sessionStatus === 'authenticated' ? (
+          isWriter && !isServerSideRendering() ? null : (
+            <div
+              css={css(p13Medium, {
+                color: cssVar('textSubdued'),
+                display: 'flex',
+              })}
+            >
+              <Tooltip
+                side="bottom"
+                hoverOnly
+                trigger={
+                  <span
+                    css={{
+                      cursor: 'pointer',
+                      width: 16,
+                      height: 16,
+                      ':hover': {
+                        ...closeButtonStyles,
+                      },
+                    }}
                   >
-                    {`Ask ${
-                      oneAdminUser && oneAdminUser.user.name
-                        ? oneAdminUser.user.name
-                        : 'an admin'
-                    } to change this`}
-                  </Tooltip>
-                  <span css={css({ [tinyPhone]: { display: 'none' } })}>
-                    You are in reading mode
+                    <Show />
                   </span>
-                </div>
-              )
-            ) : (
-              <p
-                css={css(p13Medium, {
-                  color: cssVar('textSubdued'),
-                  [tinyPhone]: {
-                    display: 'none',
-                  },
-                })}
+                }
               >
                 {`Ask ${
                   oneAdminUser && oneAdminUser.user?.name
@@ -546,13 +524,12 @@ export const NotebookTopbar = ({
           )
         ) : (
           <Button
-            href={isEmbed ? '?' : '/'}
-            sameTab={false}
+            href="/"
             // Analytics
             type={'primaryBrand'}
             onClick={onTryDecipadClick}
           >
-            {isEmbed ? 'Try Notebook' : 'Try Decipad'}
+            Try Decipad
           </Button>
         )}
       </div>
