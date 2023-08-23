@@ -37,7 +37,7 @@ export const useIntegrationScreenFactory = (): ReactNode => {
       ),
       map: (
         <ResultPreview
-          result={store.resultPreview}
+          result={store.rawResult != null ? store.resultPreview : undefined}
           name={store.varName || ''}
           setName={store.setVarName}
           setTypeMapping={store.setResultTypeMapping}

@@ -320,7 +320,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
         });
       }
     },
-    [onExecute, setLatestResult, setResultPreview, typeMapping]
+    [onExecute, setLatestResult, setRawResult, setResultPreview, typeMapping]
   );
 
   const errorStream = useCallback(

@@ -1,4 +1,4 @@
-import { Result, isColumn } from '@decipad/computer';
+import { Result, SerializedTypes, isColumn } from '@decipad/computer';
 import { ColIndex, TableCellType } from '@decipad/editor-types';
 import { N } from '@decipad/number';
 import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
@@ -153,11 +153,10 @@ const internalImportFromUnknownJson = (
     tof === 'bigint' ||
     (tof === 'string' && cohersion?.kind === 'number')
   ) {
+    const type: SerializedTypes.Number =
+      cohersion?.kind === 'number' ? cohersion : { kind: 'number' };
     return {
-      type: {
-        kind: 'number',
-        unit: null,
-      },
+      type,
       value: N(json as number | bigint | string),
     };
   }
