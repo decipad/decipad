@@ -13,6 +13,7 @@ import {
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { EditorIcon } from '../../templates';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
@@ -101,7 +102,6 @@ interface NotebookPageProps {
   readonly notebook: ReactNode;
   readonly topbar?: ReactNode;
   readonly sidebar?: ReactNode;
-  readonly sidebarOpen: boolean;
   readonly isEmbed?: boolean;
 
   // Icon stuff
@@ -120,7 +120,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
   notebook,
   sidebar,
-  sidebarOpen,
 
   icon = 'Deci',
   isEmbed = false,
@@ -128,6 +127,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   onUpdateIcon,
   onUpdateIconColor,
 }) => {
+  const { sidebarOpen } = useNotebookMetaData((s) => ({
+    sidebarOpen: s.sidebarOpen,
+  }));
+
   const scrollToRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
 

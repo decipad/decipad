@@ -27,6 +27,11 @@ import { ValueGeneratorFunction } from '../value/types';
 // eslint-disable-next-line complexity
 export const resultToValue = async (result: Result.Result): Promise<Value> => {
   const { type, value } = result;
+
+  if (typeof value === 'symbol') {
+    return UnknownValue;
+  }
+
   switch (type.kind) {
     case 'type-error':
     case 'pending':
@@ -106,7 +111,12 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
         return UnknownValue;
       }
       if (typeof dateValue !== 'bigint') {
-        dateValue = BigInt(dateValue);
+        try {
+          dateValue = BigInt(dateValue);
+        } catch (err) {
+          console.error(`Error converting "${dateValue}" to BigInt`);
+          throw err;
+        }
       }
       return DateValue.fromDateAndSpecificity(
         dateValue,
