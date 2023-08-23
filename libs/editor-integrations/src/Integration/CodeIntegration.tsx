@@ -10,7 +10,7 @@ import type { ResultMessageType } from '@decipad/safejs';
 import { useCallback, useEffect } from 'react';
 import { useIntegrationContext } from '.';
 import { useWorker } from '../hooks';
-import { maybeResultFromWorker } from '../utils';
+import { importFromJSONAndCoercions } from '@decipad/import';
 
 interface CodeIntegrationProps {
   id: string;
@@ -37,7 +37,7 @@ export const CodeIntegration = function CodeIntegration({
   const codeStore = useCodeConnectionStore();
 
   useEffect(() => {
-    const result = maybeResultFromWorker(
+    const result = importFromJSONAndCoercions(
       blockOptions.latestResult,
       typeMappings
     );
@@ -55,7 +55,7 @@ export const CodeIntegration = function CodeIntegration({
   const worker = useWorker(
     useCallback(
       (msg: ResultMessageType) => {
-        const result = maybeResultFromWorker(msg.result, typeMappings);
+        const result = importFromJSONAndCoercions(msg.result, typeMappings);
         if (result) {
           pushResultToComputer(computer, id, varName, result);
         }
@@ -78,7 +78,7 @@ export const CodeIntegration = function CodeIntegration({
           store.setStage('connect');
           store.setExistingIntegration(id);
 
-          const res = maybeResultFromWorker(
+          const res = importFromJSONAndCoercions(
             blockOptions.latestResult,
             store.resultTypeMapping
           );

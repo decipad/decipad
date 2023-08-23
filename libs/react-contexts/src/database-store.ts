@@ -1,4 +1,5 @@
 /* eslint-disable no-param-reassign */
+import { create } from 'zustand';
 import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/frontend-config';
 import {
@@ -6,8 +7,7 @@ import {
   SimpleTableCellType,
 } from '@decipad/editor-types';
 import { generateVarName } from '@decipad/utils';
-import { create } from 'zustand';
-import { maybeResultFromWorker } from 'libs/editor-integrations/src/utils/maybeResultFromWorker';
+import { importFromJSONAndCoercions } from '@decipad/import';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];
@@ -97,7 +97,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     set({ resultTypeMapping: clonedTypeMappings });
 
     if (rawResult) {
-      const res = maybeResultFromWorker(rawResult, clonedTypeMappings);
+      const res = importFromJSONAndCoercions(rawResult, clonedTypeMappings);
       set({ resultPreview: res });
     }
   },

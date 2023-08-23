@@ -1,5 +1,9 @@
 import { safeNumberForPrecision } from '@decipad/computer';
-import { importFromUnknownJson, tableFlip } from '@decipad/import';
+import {
+  columnTypeCoercionsToRec,
+  importFromUnknownJson,
+  tableFlip,
+} from '@decipad/import';
 import DeciNumber from '@decipad/number';
 import {
   ExecutionContext,
@@ -28,7 +32,6 @@ import {
 } from 'libs/editor-components/src/AIPanel/hooks';
 import { useWorker } from '../hooks';
 import { ConnectionProps } from './types';
-import { columnTypeCoercionsToRec } from '../utils/columnTypeCoersionsToRec';
 
 const fieldsetStyles = css({
   display: 'grid',

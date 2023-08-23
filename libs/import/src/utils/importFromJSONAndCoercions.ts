@@ -1,12 +1,13 @@
 import { Result } from '@decipad/computer';
 import { TableCellType } from '@decipad/editor-types';
-import { importFromUnknownJson, tableFlip } from '@decipad/import';
 import { columnTypeCoercionsToRec } from './columnTypeCoersionsToRec';
+import { tableFlip } from './tableFlip';
+import { importFromUnknownJson } from '../importFromUnknownJson';
 
-export function maybeResultFromWorker(
+export const importFromJSONAndCoercions = (
   msg: string,
   columnTypeCoercions: Array<TableCellType | undefined>
-): Result.Result | undefined {
+): Result.Result | undefined => {
   try {
     let parsedMsg: unknown = JSON.parse(msg);
     if (parsedMsg == null) {
@@ -28,4 +29,4 @@ export function maybeResultFromWorker(
   } catch (e) {
     return undefined;
   }
-}
+};

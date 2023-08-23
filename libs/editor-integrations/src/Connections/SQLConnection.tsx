@@ -5,10 +5,12 @@ import {
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
-import { importFromUnknownJson } from '@decipad/import';
+import {
+  columnTypeCoercionsToRec,
+  importFromUnknownJson,
+} from '@decipad/import';
 import { ConnectionProps } from './types';
 import { fetchQuery } from '../utils';
-import { columnTypeCoercionsToRec } from '../utils/columnTypeCoersionsToRec';
 
 export const SQLConnection: FC<ConnectionProps> = ({
   setResultPreview,

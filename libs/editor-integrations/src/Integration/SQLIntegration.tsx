@@ -7,7 +7,8 @@ import {
 } from '@decipad/react-contexts';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { useIntegrationContext } from '.';
-import { maybeResultFromWorker, fetchQuery } from '../utils';
+import { importFromJSONAndCoercions } from '@decipad/import';
+import { fetchQuery } from '../utils';
 
 interface SQLIntegrationProps {
   id: string;
@@ -29,7 +30,7 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
   const sqlStore = useSQLConnectionStore();
 
   useEffect(() => {
-    const result = maybeResultFromWorker(
+    const result = importFromJSONAndCoercions(
       blockOptions.latestResult,
       typeMappings
     );
@@ -52,7 +53,7 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
           fetchQuery(blockOptions.externalDataUrl, blockOptions.query).then(
             (res) => {
               if (res?.type === 'success') {
-                const result = maybeResultFromWorker(
+                const result = importFromJSONAndCoercions(
                   JSON.stringify(res.data),
                   typeMappings
                 );
@@ -70,7 +71,7 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
           store.setStage('connect');
           store.setExistingIntegration(id);
 
-          const res = maybeResultFromWorker(
+          const res = importFromJSONAndCoercions(
             blockOptions.latestResult,
             typeMappings
           );
