@@ -14,6 +14,7 @@ import {
 import { clearNotebook } from '../../utils';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
@@ -72,7 +73,8 @@ const Topbar: FC<TopbarProps> = ({
 
   const [canUndo, canRedo] = useEditorUndoState(editor);
 
-  const { embed = false } = useRouteParams(notebooks({}).notebook);
+  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
+  const embed = isFlagEnabled('EMBED') && _embed;
 
   if (!notebook) {
     return null;

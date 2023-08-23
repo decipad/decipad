@@ -33,6 +33,7 @@ import { useExternalDataSources } from './hooks/useExternalDataSources';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 import { NotebookMetaActionsProvider } from '../../workspaces/workspace/providers';
 import { lazyLoad } from '@decipad/react-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -47,8 +48,10 @@ const Notebook: FC = () => {
   const {
     notebook: { id: notebookId },
     secret,
-    embed = false,
+    embed: _embed,
   } = useRouteParams(notebooks({}).notebook);
+
+  const embed = isFlagEnabled('EMBED') && _embed;
 
   const {
     error,

@@ -20,8 +20,6 @@ const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
 const layoutAppContainerHeightStyles = (isEmbed: boolean) =>
   !isE2E && {
-    height: false ? 'fit-content' : '100vh',
-
     border: isEmbed ? `1px solid ${cssVar('borderDefault')}` : 0,
   };
 
@@ -97,7 +95,11 @@ const layoutArticleWrapperStyles = (isEmbed: boolean) =>
       backgroundColor: cssVar('backgroundMain'),
       margin: 0,
       padding: '0 24px',
-      borderRadius: 16,
+      ...(isEmbed
+        ? { borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }
+        : {
+            borderRadius: 16,
+          }),
     },
   });
 
