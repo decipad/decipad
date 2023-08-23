@@ -28,6 +28,7 @@ import {
 } from 'libs/editor-components/src/AIPanel/hooks';
 import { useWorker } from '../hooks';
 import { ConnectionProps } from './types';
+import { columnTypeCoercionsToRec } from '../utils/columnTypeCoersionsToRec';
 
 const fieldsetStyles = css({
   display: 'grid',
@@ -189,7 +190,10 @@ const AiPanel = ({
   );
 };
 
-export const CodeConnection: FC<ConnectionProps> = (props) => {
+export const CodeConnection: FC<ConnectionProps> = ({
+  setResultPreview,
+  typeMapping,
+}) => {
   const { stage } = useConnectionStore();
   const { setCode, setLatestResult, code, showAi, toggleShowAi } =
     useCodeConnectionStore();
@@ -197,7 +201,6 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   const [log, setLog] = useState<TExecution<boolean>[]>(
     [] as TExecution<boolean>[]
   );
-  const { setResultPreview } = props;
   const computer = useComputer();
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount, id } = workspaceInfo;
@@ -299,7 +302,9 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
           jsonMsg = tableFlip(jsonMsg);
         }
 
-        const res = importFromUnknownJson(jsonMsg, {});
+        const res = importFromUnknownJson(jsonMsg, {
+          columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
+        });
         setResultPreview(res);
 
         onExecute({ status: 'success', ok: true });
@@ -312,7 +317,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
         });
       }
     },
-    [onExecute, setLatestResult, setResultPreview]
+    [onExecute, setLatestResult, setResultPreview, typeMapping]
   );
 
   const errorStream = useCallback(

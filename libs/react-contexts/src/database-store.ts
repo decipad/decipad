@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import { Result, mapResultType } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/frontend-config';
 import {
   ImportElementSource,
@@ -31,7 +31,6 @@ export interface IntegrationStore {
   // Index is the index of the column (or if not a column, then defaults to 0)
   setResultTypeMapping: (index: number, type: SimpleTableCellType) => void;
   setAllTypeMapping: (v: Array<SimpleTableCellType | undefined>) => void;
-  applyTypeMapping: () => void;
 
   /** Method to move to the next stage (This changes depending on the type of integration) */
   next: () => void;
@@ -83,24 +82,15 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   resultTypeMapping: [],
   setResultTypeMapping(index, type) {
-    const { resultTypeMapping, applyTypeMapping } = get();
+    const { resultTypeMapping } = get();
 
     const clonedTypeMappings = [...resultTypeMapping];
     clonedTypeMappings[index] = type;
 
     set({ resultTypeMapping: clonedTypeMappings });
-    applyTypeMapping();
   },
   setAllTypeMapping(types) {
     set({ resultTypeMapping: types });
-  },
-
-  applyTypeMapping() {
-    const { resultPreview, resultTypeMapping } = get();
-    if (!resultPreview) return;
-
-    const mappedType = mapResultType(resultPreview, resultTypeMapping);
-    set({ resultPreview: mappedType });
   },
 
   next() {

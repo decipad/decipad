@@ -16,6 +16,7 @@ export const useIntegrationScreenFactory = (): ReactNode => {
   const store = useConnectionStore((state) => ({
     connectionType: state.connectionType,
     resultPreview: state.resultPreview,
+    resultTypeMapping: state.resultTypeMapping,
     varName: state.varName,
     stage: state.stage,
     setVarName: state.setVarName,
@@ -29,6 +30,7 @@ export const useIntegrationScreenFactory = (): ReactNode => {
       connect: (
         <Connection
           type={store.connectionType}
+          typeMapping={store.resultTypeMapping}
           setResultPreview={store.setResultPreview}
         />
       ),
