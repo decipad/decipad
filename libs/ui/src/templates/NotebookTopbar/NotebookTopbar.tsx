@@ -21,6 +21,7 @@ import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
 import {
   Cards,
   Caret,
+  CircularArrow,
   CurvedArrow,
   Deci,
   LeftArrowShort,
@@ -167,7 +168,7 @@ export const NotebookTopbar = ({
   workspaceAccess,
   toggleSidebar,
   sidebarOpen,
-  isReadOnly,
+  isReadOnly: _isReadOnly,
   isNewNotebook,
   workspaces: userWorkspaces,
 
@@ -175,6 +176,7 @@ export const NotebookTopbar = ({
   canRedo,
   onUndo,
   onRedo,
+  onRevertChanges,
 
   notebookId,
   creationDate,
@@ -199,7 +201,7 @@ export const NotebookTopbar = ({
   const isWriter =
     permission === 'ADMIN' || permission === 'WRITE' || workspaceAccess;
 
-  isReadOnly = isReadOnly || isEmbed;
+  const isReadOnly = _isReadOnly || isEmbed;
 
   const clientEvent = useContext(ClientEventsContext);
   const onGalleryClick = useCallback(
@@ -297,12 +299,20 @@ export const NotebookTopbar = ({
 
   const undoButtons = (
     <Styled.ActionButtons>
-      <button type="button" onClick={onUndo} disabled={!canUndo}>
-        <CurvedArrow direction="left" active={canUndo} />
-      </button>
-      <button type="button" onClick={onRedo} disabled={!canRedo}>
-        <CurvedArrow direction="right" active={canRedo} />
-      </button>
+      <div>
+        <button type="button" onClick={onUndo} disabled={!canUndo}>
+          <CurvedArrow direction="left" active={canUndo} />
+        </button>
+        <button type="button" onClick={onRedo} disabled={!canRedo}>
+          <CurvedArrow direction="right" active={canRedo} />
+        </button>
+      </div>
+      {isEmbed && (
+        <button type="button" onClick={onRevertChanges}>
+          <CircularArrow />
+          Clear Changes
+        </button>
+      )}
     </Styled.ActionButtons>
   );
 
