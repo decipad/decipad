@@ -73,10 +73,16 @@ const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
   !isE2E && { height: isEmbed ? 'calc(100vh - 50px)' : 'calc(100vh - 75px)' },
 ];
 
-const layoutNotebookSpacingStyles = (isEmbed: boolean) =>
+const layoutNotebookSpacingStyles = (isEmbed: boolean) => [
+  {
+    [smallScreenQuery]: {
+      padding: '0 24px',
+    },
+  },
   isEmbed
     ? { paddingTop: 32, paddingBottom: 32 }
-    : { paddingTop: 64, paddingBottom: '200px' };
+    : { paddingTop: 64, paddingBottom: '200px' },
+];
 
 const layoutNotebookScrollerStyles = css([
   {
@@ -94,7 +100,6 @@ const layoutArticleWrapperStyles = (isEmbed: boolean) =>
     [smallScreenQuery]: {
       backgroundColor: cssVar('backgroundMain'),
       margin: 0,
-      padding: '0 24px',
       ...(isEmbed
         ? { borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }
         : {

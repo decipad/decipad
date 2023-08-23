@@ -51,7 +51,7 @@ export const LeftContainer = styled.div({
   gap: '8px',
 });
 
-export const ActionButtons = styled.div(p12Bold, {
+export const ActionButtons = styled.div({
   display: 'flex',
   height: '100%',
   gap: '8px',
@@ -72,6 +72,7 @@ export const ActionButtons = styled.div(p12Bold, {
   'button:last-of-type': {
     display: 'flex',
     alignItems: 'center',
+    gap: '4px',
   },
   svg: {
     width: '16px',

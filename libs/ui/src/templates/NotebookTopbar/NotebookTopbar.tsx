@@ -38,8 +38,10 @@ import { NotebookOptions, NotebookPublishingPopUp } from '../../organisms';
 import {
   componentCssVars,
   cssVar,
+  p12Bold,
   p13Bold,
   p13Medium,
+  p14Bold,
   smallScreenQuery,
   tinyPhone,
 } from '../../primitives';
@@ -310,7 +312,7 @@ export const NotebookTopbar = ({
       {isEmbed && (
         <button type="button" onClick={onRevertChanges}>
           <CircularArrow />
-          Clear Changes
+          <span css={p12Bold}>Clear Changes</span>
         </button>
       )}
     </Styled.ActionButtons>
