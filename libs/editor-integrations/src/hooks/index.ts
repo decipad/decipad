@@ -1,4 +1,3 @@
 export * from './useCreateIntegration';
 export * from './useEditorElements';
-export * from './useWorker';
 export * from './useIntegrationScreenFactory';

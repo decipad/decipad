@@ -26,8 +26,8 @@ import {
   RemoteData,
   useRdFetch,
 } from 'libs/editor-components/src/AIPanel/hooks';
-import { useWorker } from '../hooks';
 import { ConnectionProps } from './types';
+import { useWorker } from '@decipad/editor-hooks';
 
 const fieldsetStyles = css({
   display: 'grid',

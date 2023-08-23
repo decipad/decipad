@@ -8,9 +8,9 @@ import {
 } from '@decipad/react-contexts';
 import type { ResultMessageType } from '@decipad/safejs';
 import { mapResultType } from '@decipad/computer';
+import { useWorker } from '@decipad/editor-hooks';
 import { useCallback, useEffect } from 'react';
 import { useIntegrationContext } from '.';
-import { useWorker } from '../hooks';
 import { MaybeResultFromWorker } from '../utils';
 
 interface CodeIntegrationProps {

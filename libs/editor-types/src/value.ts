@@ -341,6 +341,7 @@ export type AnyElement =
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode
+  | JSCodeBlockElement
   | StructuredVarnameElement
   | DataViewCaptionElement
   | DataViewNameElement;
