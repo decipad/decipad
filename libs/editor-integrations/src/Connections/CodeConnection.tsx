@@ -194,9 +194,11 @@ export const CodeConnection: FC<ConnectionProps> = ({
   setResultPreview,
   typeMapping,
 }) => {
-  const { stage } = useConnectionStore();
+  const { stage, setRawResult } = useConnectionStore();
+
   const { setCode, setLatestResult, code, showAi, toggleShowAi } =
     useCodeConnectionStore();
+
   const { onExecute, info } = useContext(ExecutionContext);
   const [log, setLog] = useState<TExecution<boolean>[]>(
     [] as TExecution<boolean>[]
@@ -284,6 +286,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
         return;
       }
 
+      setRawResult(msg.result);
       setLatestResult(msg.result);
       try {
         let jsonMsg = JSON.parse(msg.result);

@@ -7,6 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { generateVarName } from '@decipad/utils';
 import { create } from 'zustand';
+import { maybeResultFromWorker } from 'libs/editor-integrations/src/utils/maybeResultFromWorker';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];
@@ -23,6 +24,9 @@ export interface IntegrationStore {
 
   varName: string | undefined;
   setVarName: (v: string) => void;
+
+  rawResult?: string;
+  setRawResult: (rawResult: string | undefined) => void;
 
   resultPreview?: Result.Result;
   setResultPreview: (v: Result.Result | undefined) => void;
@@ -77,17 +81,25 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   varName: generateVarName(true),
   setVarName: (v) => set(() => ({ varName: v })),
 
+  rawResult: undefined,
+  setRawResult: (rawResult) => set(() => ({ rawResult })),
+
   resultPreview: undefined,
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
 
   resultTypeMapping: [],
   setResultTypeMapping(index, type) {
-    const { resultTypeMapping } = get();
+    const { resultTypeMapping, rawResult } = get();
 
     const clonedTypeMappings = [...resultTypeMapping];
     clonedTypeMappings[index] = type;
 
     set({ resultTypeMapping: clonedTypeMappings });
+
+    if (rawResult) {
+      const res = maybeResultFromWorker(rawResult, clonedTypeMappings);
+      set({ resultPreview: res });
+    }
   },
   setAllTypeMapping(types) {
     set({ resultTypeMapping: types });

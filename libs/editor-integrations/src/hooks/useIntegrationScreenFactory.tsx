@@ -17,6 +17,7 @@ export const useIntegrationScreenFactory = (): ReactNode => {
     connectionType: state.connectionType,
     resultPreview: state.resultPreview,
     resultTypeMapping: state.resultTypeMapping,
+    rawResult: state.rawResult,
     varName: state.varName,
     stage: state.stage,
     setVarName: state.setVarName,
