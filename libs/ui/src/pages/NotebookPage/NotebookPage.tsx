@@ -39,7 +39,7 @@ const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
 
     [smallScreenQuery]: {
       paddingTop: 0,
-      paddingBottom: 65,
+      paddingBottom: isEmbed ? 0 : 65,
     },
   },
   !isE2E && { height: isEmbed ? 'fit-content' : '100vh' },

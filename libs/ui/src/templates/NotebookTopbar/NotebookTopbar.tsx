@@ -66,7 +66,7 @@ const rightSideStyles = css({
 
 const hideForSmallScreenStyles = css({
   [smallScreenQuery]: {
-    display: 'none',
+    // display: 'none',
   },
 });
 
@@ -406,7 +406,7 @@ export const NotebookTopbar = ({
                 gap: '5px',
               }}
             >
-              <div css={[linksStyles, hideForSmallScreenStyles]}>
+              <div css={[linksStyles, !isEmbed && hideForSmallScreenStyles]}>
                 <em css={topbarButtonStyles}>
                   <Anchor
                     href={'http://www.decipad.com/templates'}
