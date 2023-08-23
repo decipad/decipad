@@ -54,6 +54,7 @@ export const LeftContainer = styled.div({
 export const ActionButtons = styled.div(p12Bold, {
   display: 'flex',
   height: '100%',
+  gap: '8px',
   div: {
     backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
     borderRadius: '6px',
@@ -69,8 +70,6 @@ export const ActionButtons = styled.div(p12Bold, {
     },
   },
   'button:last-of-type': {
-    marginLeft: '2px',
-    marginRight: '2px',
     display: 'flex',
     alignItems: 'center',
   },
@@ -79,8 +78,6 @@ export const ActionButtons = styled.div(p12Bold, {
     height: '16px',
   },
 });
-
-export const UndoRedoButtons = styled.div({});
 
 export const Status = styled.div(p13Medium, {
   cursor: 'pointer',

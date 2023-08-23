@@ -53,7 +53,7 @@ const layoutHeaderContainerStyles = (isEmbed: boolean) =>
     width: '100%',
     position: 'sticky',
     order: isEmbed ? 2 : 1,
-    padding: '0 32px',
+    padding: isEmbed ? '0 8px' : '0 32px',
     backgroundColor: cssVar('backgroundAccent'),
     display: 'flex',
     alignItems: 'center',
