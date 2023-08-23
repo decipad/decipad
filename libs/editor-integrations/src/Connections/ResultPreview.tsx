@@ -83,25 +83,6 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   const shouldDisplayPreview = !foundError && result;
   const isVariableResult = result && result.type.kind !== 'materialized-table';
 
-  useEffect(() => {
-    const type = result?.type;
-    if (
-      type &&
-      type.kind !== 'column' &&
-      type.kind !== 'materialized-column' &&
-      type.kind !== 'table' &&
-      type.kind !== 'materialized-table' &&
-      type.kind !== 'row' &&
-      type.kind !== 'range' &&
-      type.kind !== 'pending' &&
-      type.kind !== 'nothing' &&
-      type.kind !== 'function' &&
-      type.kind !== 'type-error'
-    ) {
-      onChangeType(type);
-    }
-  }, [onChangeType, result]);
-
   return (
     <div css={resultPreviewWrapperStyles(!!isVariableResult)}>
       {shouldDisplayPreview && (
