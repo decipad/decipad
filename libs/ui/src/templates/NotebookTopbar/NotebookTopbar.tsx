@@ -47,13 +47,15 @@ import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 import * as Styled from './styles';
 
-const topBarWrapperStyles = css({
-  display: 'flex',
-  justifyContent: 'space-between',
-  rowGap: '8px',
+const topBarWrapperStyles = (isEmbed: boolean) =>
+  css({
+    display: 'flex',
+    justifyContent: 'space-between',
+    rowGap: '8px',
+    width: '100%',
 
-  padding: '16px 0',
-});
+    padding: isEmbed ? '0' : '16px 0',
+  });
 
 const rightSideStyles = css({
   display: 'flex',
@@ -150,6 +152,8 @@ export type NotebookTopbarProps = Pick<
     readonly onRedo: () => void;
 
     readonly onClearAll: () => void;
+
+    readonly isEmbed: boolean;
   };
 
 // eslint-disable-next-line complexity
@@ -186,6 +190,7 @@ export const NotebookTopbar = ({
   // Status dropdown
   status,
   onChangeStatus,
+  isEmbed,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -193,6 +198,8 @@ export const NotebookTopbar = ({
   const isAdmin = permission === 'ADMIN';
   const isWriter =
     permission === 'ADMIN' || permission === 'WRITE' || workspaceAccess;
+
+  isReadOnly = isReadOnly || isEmbed;
 
   const clientEvent = useContext(ClientEventsContext);
   const onGalleryClick = useCallback(
@@ -304,7 +311,7 @@ export const NotebookTopbar = ({
   }, [notebookId, onDuplicate]);
 
   return (
-    <div css={topBarWrapperStyles}>
+    <div css={topBarWrapperStyles(isEmbed)}>
       {/* Left side */}
       {!isReadOnly ? (
         <Styled.LeftContainer>

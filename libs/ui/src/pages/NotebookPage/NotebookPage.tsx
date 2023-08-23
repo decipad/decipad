@@ -19,7 +19,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
 const layoutAppContainerHeightStyles = (isEmbed: boolean) =>
-  !isE2E && { height: isEmbed ? 'fit-content' : '100vh' };
+  !isE2E && { height: false ? 'fit-content' : '100vh' };
 
 const layoutAppContainerStyles = css({
   width: '100%',
@@ -30,7 +30,7 @@ const layoutAppContainerStyles = css({
 
 const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
   {
-    order: 2,
+    order: isEmbed ? 1 : 2,
 
     width: '100%',
     display: 'flex',
@@ -45,19 +45,24 @@ const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
   !isE2E && { height: isEmbed ? 'fit-content' : '100vh' },
 ];
 
-const layoutHeaderContainerStyles = css({
-  width: '100%',
-  position: 'sticky',
-  padding: '0 32px',
-  backgroundColor: cssVar('backgroundAccent'),
-});
+const layoutHeaderContainerStyles = (isEmbed: boolean) =>
+  css({
+    height: '100%',
+    width: '100%',
+    position: 'sticky',
+    order: isEmbed ? 2 : 1,
+    padding: '0 32px',
+    backgroundColor: cssVar('backgroundAccent'),
+    display: 'flex',
+    alignItems: 'center',
+  });
 
 const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
   {
     borderRadius: 16,
     backgroundColor: cssVar('backgroundMain'),
   },
-  !isE2E && { height: isEmbed ? 'fit-content' : 'calc(100vh - 75px)' },
+  !isE2E && { height: isEmbed ? 'calc(100vh - 50px)' : 'calc(100vh - 75px)' },
 ];
 
 const layoutNotebookSpacingStyles = (isEmbed: boolean) =>
@@ -74,16 +79,17 @@ const layoutNotebookScrollerStyles = css([
   deciOverflowYStyles,
 ]);
 
-const layoutArticleWrapperStyles = css({
-  margin: '0 24px 24px 24px',
-  width: '100%',
-  [smallScreenQuery]: {
-    backgroundColor: cssVar('backgroundMain'),
-    margin: 0,
-    padding: '0 24px',
-    borderRadius: 16,
-  },
-});
+const layoutArticleWrapperStyles = (isEmbed: boolean) =>
+  css({
+    margin: isEmbed ? '0' : '0 24px 24px 24px',
+    width: '100%',
+    [smallScreenQuery]: {
+      backgroundColor: cssVar('backgroundMain'),
+      margin: 0,
+      padding: '0 24px',
+      borderRadius: 16,
+    },
+  });
 
 const layoutAsideStyles = css(
   {
@@ -189,7 +195,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         css={layoutEditorAndSidebarContainerStyles(isEmbed)}
         ref={scrollToRef}
       >
-        <div css={layoutArticleWrapperStyles}>
+        <div css={layoutArticleWrapperStyles(isEmbed)}>
           <article
             ref={articleRef}
             css={layoutNotebookFixedHeightContainerStyles(isEmbed)}
@@ -241,7 +247,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           </aside>
         )}
       </main>
-      {topbar && <header css={layoutHeaderContainerStyles}>{topbar}</header>}
+      {topbar && (
+        <header css={layoutHeaderContainerStyles(isEmbed)}>{topbar}</header>
+      )}
     </div>
   );
 };
