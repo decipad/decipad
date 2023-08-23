@@ -28,14 +28,18 @@ interface NotebookPathProps {
   notebookName: string;
   href?: string;
   target?: string;
+  concatName?: true;
 }
 
 export const NotebookPath = ({
   notebookName: _notebookName,
   href,
   target,
+  concatName,
 }: NotebookPathProps): ReturnType<FC> => {
-  const notebookName = getNotebookName(_notebookName);
+  const notebookName = concatName
+    ? getNotebookName(_notebookName)
+    : _notebookName;
 
   return (
     <div css={wrapperStyles}>
