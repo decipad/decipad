@@ -6,7 +6,6 @@ import {
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import {
   createPlateEditor,
   createPlugins,
