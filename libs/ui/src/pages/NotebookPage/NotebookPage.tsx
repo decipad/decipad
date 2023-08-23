@@ -19,7 +19,11 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
 const layoutAppContainerHeightStyles = (isEmbed: boolean) =>
-  !isE2E && { height: false ? 'fit-content' : '100vh' };
+  !isE2E && {
+    height: false ? 'fit-content' : '100vh',
+
+    border: isEmbed ? `1px solid ${cssVar('borderDefault')}` : 0,
+  };
 
 const layoutAppContainerStyles = css({
   width: '100%',
