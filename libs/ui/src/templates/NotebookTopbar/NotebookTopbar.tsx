@@ -295,6 +295,17 @@ export const NotebookTopbar = ({
     </Styled.LeftContainer>
   );
 
+  const undoButtons = (
+    <Styled.ActionButtons>
+      <button type="button" onClick={onUndo} disabled={!canUndo}>
+        <CurvedArrow direction="left" active={canUndo} />
+      </button>
+      <button type="button" onClick={onRedo} disabled={!canRedo}>
+        <CurvedArrow direction="right" active={canRedo} />
+      </button>
+    </Styled.ActionButtons>
+  );
+
   const [isDuplicating, setIsDuplicating] = useState(false);
   const [showClearAll, setShowClearAll] = useState(isNewNotebook);
 
@@ -357,14 +368,7 @@ export const NotebookTopbar = ({
               {status}
             </Styled.Status>
           </Styled.TitleContainer>
-          <Styled.ActionButtons>
-            <button type="button" onClick={onUndo} disabled={!canUndo}>
-              <CurvedArrow direction="left" active={canUndo} />
-            </button>
-            <button type="button" onClick={onRedo} disabled={!canRedo}>
-              <CurvedArrow direction="right" active={canRedo} />
-            </button>
-          </Styled.ActionButtons>
+          {!(isReadOnly || isEmbed) && undoButtons}
           {showClearAll && !canUndo && (
             <Button
               type="primary"
@@ -380,159 +384,162 @@ export const NotebookTopbar = ({
       ) : (
         readModeTopbar
       )}
-
       {/* Right side */}
-      <div css={rightSideStyles}>
-        {isWriter && (
-          <div
-            css={{
-              display: 'flex',
-              gap: '5px',
-            }}
-          >
-            <div css={[linksStyles, hideForSmallScreenStyles]}>
-              <em css={topbarButtonStyles}>
-                <Anchor
-                  href={'http://www.decipad.com/templates'}
-                  // Analytics
-                  onClick={onGalleryClick}
-                >
-                  <span
-                    css={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr auto',
-                      gap: '8px',
-                      alignItems: 'center',
-                      color: cssVar('textHeavy'),
-                    }}
-                  >
-                    <span css={iconStyles}>
-                      <Cards />
-                    </span>
-                    Templates
-                  </span>
-                </Anchor>
-              </em>
-            </div>
-
+      {isEmbed ? (
+        undoButtons
+      ) : (
+        <div css={rightSideStyles}>
+          {isWriter && (
             <div
               css={{
-                [smallScreenQuery]: {
-                  visibility: 'hidden',
-                },
+                display: 'flex',
+                gap: '5px',
               }}
             >
-              <SegmentButtons
-                variant="darker"
-                buttons={[
-                  {
-                    children: (
-                      <div css={{ width: '20px', height: '20px' }}>
-                        <SidebarOpen />
-                      </div>
-                    ),
-                    onClick: toggleSidebar || noop,
-                    selected: sidebarOpen,
-                    tooltip: 'Open the sidebar',
-                    testId: 'top-bar-sidebar',
+              <div css={[linksStyles, hideForSmallScreenStyles]}>
+                <em css={topbarButtonStyles}>
+                  <Anchor
+                    href={'http://www.decipad.com/templates'}
+                    // Analytics
+                    onClick={onGalleryClick}
+                  >
+                    <span
+                      css={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr auto',
+                        gap: '8px',
+                        alignItems: 'center',
+                        color: cssVar('textHeavy'),
+                      }}
+                    >
+                      <span css={iconStyles}>
+                        <Cards />
+                      </span>
+                      Templates
+                    </span>
+                  </Anchor>
+                </em>
+              </div>
+
+              <div
+                css={{
+                  [smallScreenQuery]: {
+                    visibility: 'hidden',
                   },
-                ]}
-              />
+                }}
+              >
+                <SegmentButtons
+                  variant="darker"
+                  buttons={[
+                    {
+                      children: (
+                        <div css={{ width: '20px', height: '20px' }}>
+                          <SidebarOpen />
+                        </div>
+                      ),
+                      onClick: toggleSidebar || noop,
+                      selected: sidebarOpen,
+                      tooltip: 'Open the sidebar',
+                      testId: 'top-bar-sidebar',
+                    },
+                  ]}
+                />
+              </div>
             </div>
-          </div>
-        )}
-        {isWriter && <VerticalDivider />}
-        {sessionStatus === 'authenticated' ? (
-          isWriter && !isServerSideRendering() ? null : (
-            <div
+          )}
+          {isWriter && <VerticalDivider />}
+          {sessionStatus === 'authenticated' ? (
+            isWriter && !isServerSideRendering() ? null : (
+              <div
+                css={css(p13Medium, {
+                  color: cssVar('textSubdued'),
+                  display: 'flex',
+                })}
+              >
+                <Tooltip
+                  side="bottom"
+                  hoverOnly
+                  trigger={
+                    <span
+                      css={{
+                        cursor: 'pointer',
+                        width: 16,
+                        height: 16,
+                        ':hover': {
+                          ...closeButtonStyles,
+                        },
+                      }}
+                    >
+                      <Show />
+                    </span>
+                  }
+                >
+                  {`Ask ${
+                    oneAdminUser && oneAdminUser.user?.name
+                      ? oneAdminUser.user.name
+                      : 'an admin'
+                  } to change this`}
+                </Tooltip>
+                <span css={css({ [tinyPhone]: { display: 'none' } })}>
+                  You are in reading mode
+                </span>
+              </div>
+            )
+          ) : (
+            <p
               css={css(p13Medium, {
                 color: cssVar('textSubdued'),
-                display: 'flex',
+                [tinyPhone]: {
+                  display: 'none',
+                },
               })}
             >
-              <Tooltip
-                side="bottom"
-                hoverOnly
-                trigger={
-                  <span
-                    css={{
-                      cursor: 'pointer',
-                      width: 16,
-                      height: 16,
-                      ':hover': {
-                        ...closeButtonStyles,
-                      },
-                    }}
-                  >
-                    <Show />
-                  </span>
-                }
-              >
-                {`Ask ${
-                  oneAdminUser && oneAdminUser.user?.name
-                    ? oneAdminUser.user.name
-                    : 'an admin'
-                } to change this`}
-              </Tooltip>
-              <span css={css({ [tinyPhone]: { display: 'none' } })}>
-                You are in reading mode
-              </span>
-            </div>
-          )
-        ) : (
-          <p
-            css={css(p13Medium, {
-              color: cssVar('textSubdued'),
-              [tinyPhone]: {
-                display: 'none',
-              },
-            })}
-          >
-            Authors behind this notebook
-          </p>
-        )}
-        <NotebookAvatars
-          allowInvitation={isAdmin}
-          isWriter={!!isWriter}
-          invitedUsers={invitedUsers}
-          teamUsers={teamUsers}
-          teamName={teamName}
-          notebook={notebook}
-          {...sharingProps}
-        />
+              Authors behind this notebook
+            </p>
+          )}
+          <NotebookAvatars
+            allowInvitation={isAdmin}
+            isWriter={!!isWriter}
+            invitedUsers={invitedUsers}
+            teamUsers={teamUsers}
+            teamName={teamName}
+            notebook={notebook}
+            {...sharingProps}
+          />
 
-        {sessionStatus === 'authenticated' ? (
-          (isAdmin || isWriter) && !isServerSideRendering() ? (
-            <NotebookPublishingPopUp
-              notebook={notebook}
-              hasPaywall={hasPaywall}
-              invitedUsers={invitedUsers}
-              teamUsers={teamUsers}
-              manageTeamURL={manageTeamURL}
-              teamName={teamName}
-              isAdmin={isAdmin}
-              {...sharingProps}
-            />
+          {sessionStatus === 'authenticated' ? (
+            (isAdmin || isWriter) && !isServerSideRendering() ? (
+              <NotebookPublishingPopUp
+                notebook={notebook}
+                hasPaywall={hasPaywall}
+                invitedUsers={invitedUsers}
+                teamUsers={teamUsers}
+                manageTeamURL={manageTeamURL}
+                teamName={teamName}
+                isAdmin={isAdmin}
+                {...sharingProps}
+              />
+            ) : (
+              <Button
+                disabled={isDuplicating}
+                type="primaryBrand"
+                onClick={duplicateNotebook}
+              >
+                {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
+              </Button>
+            )
           ) : (
             <Button
-              disabled={isDuplicating}
-              type="primaryBrand"
-              onClick={duplicateNotebook}
+              href="/"
+              // Analytics
+              type={'primaryBrand'}
+              onClick={onTryDecipadClick}
             >
-              {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
+              Try Decipad
             </Button>
-          )
-        ) : (
-          <Button
-            href="/"
-            // Analytics
-            type={'primaryBrand'}
-            onClick={onTryDecipadClick}
-          >
-            Try Decipad
-          </Button>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
