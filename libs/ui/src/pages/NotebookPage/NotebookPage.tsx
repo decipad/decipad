@@ -63,9 +63,15 @@ const layoutHeaderContainerStyles = (isEmbed: boolean) =>
 
 const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
   {
-    borderRadius: 16,
     backgroundColor: cssVar('backgroundMain'),
   },
+  css(
+    isEmbed
+      ? { borderBottomLeftRadius: 16, borderBottomRightRadius: 16 }
+      : {
+          borderRadius: 16,
+        }
+  ),
   !isE2E && { height: isEmbed ? 'calc(100vh - 50px)' : 'calc(100vh - 75px)' },
 ];
 
