@@ -21,7 +21,11 @@ export const EditorTitle: FC<EditorTitleProps> = ({
 }) => (
   <div css={wrapperStyles}>
     <div>
-      <h1 role="textbox" aria-placeholder={placeholder}>
+      <h1
+        role="textbox"
+        aria-placeholder={placeholder}
+        data-testid="editor-title"
+      >
         {children}
       </h1>
     </div>
