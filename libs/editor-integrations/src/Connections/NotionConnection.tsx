@@ -4,7 +4,6 @@ import {
   ExecutionContext,
   useNotionConnectionStore,
 } from '@decipad/react-contexts';
-import { InputField } from '@decipad/ui';
 import { useNotionQuery } from '../hooks';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
@@ -14,6 +13,7 @@ import {
   importFromNotion,
   importFromUnknownJson,
 } from '@decipad/import';
+import { NotionConnection as UINotionConnection } from '@decipad/ui';
 
 export const NotionConnection: FC<ConnectionProps> = ({
   setResultPreview,
@@ -82,22 +82,13 @@ export const NotionConnection: FC<ConnectionProps> = ({
       setNotionUrl={(NotionDatabaseUrl) =>
         notionStore.Set({ NotionDatabaseUrl })
       }
+      status={
+        info.status === 'error'
+          ? info.err.toString()
+          : info.status === 'success'
+          ? 'Successfully imported!'
+          : undefined
+      }
     />
-  );
-};
-
-interface NotionConnectionProps {
-  readonly notionUrl: string;
-  readonly setNotionUrl: (notionUrl: string) => void;
-}
-
-const UINotionConnection: FC<NotionConnectionProps> = ({
-  notionUrl,
-  setNotionUrl,
-}) => {
-  return (
-    <div>
-      <InputField value={notionUrl} onChange={setNotionUrl} />
-    </div>
   );
 };
