@@ -25,6 +25,7 @@ const layoutAppContainerHeightStyles = (isEmbed: boolean) =>
 
 const layoutAppContainerStyles = css({
   width: '100%',
+  height: '100vh',
   overflow: 'hidden',
   display: 'flex',
   flexDirection: 'column',
@@ -44,7 +45,7 @@ const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
       paddingBottom: isEmbed ? 0 : 65,
     },
   },
-  !isE2E && { height: isEmbed ? 'fit-content' : '100vh' },
+  !isE2E && { height: isEmbed ? 'fit-content' : '100%' },
 ];
 
 const layoutHeaderContainerStyles = (isEmbed: boolean) =>
