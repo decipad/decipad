@@ -7,3 +7,5 @@ export * from './importFromUnknownJson';
 export * from './importFromNotion';
 
 export * from './utils/tableFlip';
+export * from './utils/importFromJSONAndCoercions';
+export * from './utils/columnTypeCoersionsToRec';
