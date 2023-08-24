@@ -138,6 +138,10 @@ export function translateOldThemeColor(
   }
 }
 
+function isEmbed(): boolean {
+  return window.location.search.includes('embed=true');
+}
+
 /**
  * Returns the color palette, with the correct dark or light mode.
  */
@@ -145,11 +149,9 @@ export function getThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
   const theme = translateOldThemeColor(swatchColor);
   const { theme: isDarkMode } = themeStore.getState();
 
-  return ThemeColors[
-    theme === 'Teal' && window.location.search.includes('embed=true')
-      ? 'Grey'
-      : theme
-  ][isDarkMode ? 'Dark' : 'Light'];
+  return ThemeColors[theme === 'Teal' && isEmbed() ? 'Grey' : theme][
+    isDarkMode ? 'Dark' : 'Light'
+  ];
 }
 
 /**
@@ -166,10 +168,7 @@ export function useThemeColor(
   const theme =
     swatchColor === 'Grey' ? 'Grey' : translateOldThemeColor(swatchColor);
 
-  if (
-    swatchColor === 'Catskill' &&
-    (defaultAsGrey || window.location.search.includes('embed=true'))
-  ) {
+  if (swatchColor === 'Catskill' && (defaultAsGrey || isEmbed())) {
     return ThemeColorGrey;
   }
 
