@@ -77,7 +77,7 @@ const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
 const layoutNotebookSpacingStyles = (isEmbed: boolean) => [
   {
     [smallScreenQuery]: {
-      padding: '0 24px',
+      padding: '12px 24px',
     },
   },
   isEmbed
