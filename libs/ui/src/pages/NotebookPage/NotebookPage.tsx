@@ -49,7 +49,7 @@ const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
 
 const layoutHeaderContainerStyles = (isEmbed: boolean) =>
   css({
-    height: '100%',
+    height: '76px',
     width: '100%',
     position: 'sticky',
     order: isEmbed ? 2 : 1,
@@ -62,6 +62,7 @@ const layoutHeaderContainerStyles = (isEmbed: boolean) =>
 const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
   {
     backgroundColor: cssVar('backgroundMain'),
+    height: '100%',
   },
   css(
     isEmbed
@@ -70,7 +71,6 @@ const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
           borderRadius: 16,
         }
   ),
-  !isE2E && { height: isEmbed ? 'calc(100vh - 50px)' : 'calc(100vh - 100px)' },
 ];
 
 const layoutNotebookSpacingStyles = (isEmbed: boolean) => [
