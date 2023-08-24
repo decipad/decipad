@@ -19,6 +19,7 @@ import {
   smallShadow,
 } from '../../primitives';
 import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -303,35 +304,37 @@ export const NotebookPublishingPopUp = ({
                 >
                   <p>Copied!</p>
                 </Tooltip>
-                <MenuList
-                  root
-                  dropdown
-                  portal={false}
-                  open={copyDropdown}
-                  onChangeOpen={setCopyDropdwn}
-                  trigger={
-                    <div css={copyMenuTriggerStyles}>
-                      <Caret variant="down" />
-                    </div>
-                  }
-                >
-                  <MenuItem>
-                    <CopyToClipboard text={link}>
-                      <div css={copyMenuItemStyles}>
-                        <Copy />
-                        Copy invitation link
+                {isFlagEnabled('EMBED') && (
+                  <MenuList
+                    root
+                    dropdown
+                    portal={false}
+                    open={copyDropdown}
+                    onChangeOpen={setCopyDropdwn}
+                    trigger={
+                      <div css={copyMenuTriggerStyles}>
+                        <Caret variant="down" />
                       </div>
-                    </CopyToClipboard>
-                  </MenuItem>
-                  <MenuItem>
-                    <CopyToClipboard text={embedLink}>
-                      <div css={copyMenuItemStyles}>
-                        <Code />
-                        Copy embed link
-                      </div>
-                    </CopyToClipboard>
-                  </MenuItem>
-                </MenuList>
+                    }
+                  >
+                    <MenuItem>
+                      <CopyToClipboard text={link}>
+                        <div css={copyMenuItemStyles}>
+                          <Copy />
+                          Copy invitation link
+                        </div>
+                      </CopyToClipboard>
+                    </MenuItem>
+                    <MenuItem>
+                      <CopyToClipboard text={embedLink}>
+                        <div css={copyMenuItemStyles}>
+                          <Code />
+                          Copy embed link
+                        </div>
+                      </CopyToClipboard>
+                    </MenuItem>
+                  </MenuList>
+                )}
               </div>
 
               <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
