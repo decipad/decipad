@@ -1,4 +1,4 @@
-import { ZERO } from '@decipad/number';
+import { N } from '@decipad/number';
 import type { BuiltinSpec } from '../interfaces';
 import {
   Scalar,
@@ -9,6 +9,7 @@ import {
   isColumnLike,
 } from '../../value';
 import { coherceToFraction } from '../../utils/coherceToFraction';
+import { getDefined } from '@decipad/utils';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -17,11 +18,20 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [2],
     isReducer: true,
     fnValues: async ([nums]) => {
-      let acc = ZERO;
+      let accN = 0n;
+      let accD = 0n;
+      let accS = 1n;
       for await (const v of getColumnLike(nums).values()) {
-        acc = acc.add(coherceToFraction(coherceToFraction(await v.getData())));
+        const f = coherceToFraction(await v.getData());
+        if (f.infinite) {
+          return Scalar.fromValue(f);
+        }
+        accN += getDefined(f.n);
+        accD += getDefined(f.d);
+        accS *= getDefined(f.s);
       }
-      return Scalar.fromValue(acc);
+      const result = N(accN).div(N(accD)).mul(N(accS));
+      return Scalar.fromValue(result);
     },
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',
@@ -47,7 +57,9 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
       if (!isColumnLike(bools)) {
         throw new Error('Expected second argument to be a column of booleans');
       }
-      let acc = ZERO;
+      let accN = 0n;
+      let accD = 0n;
+      let accS = 1n;
       const boolsIt = bools.values();
       for await (const n of numbers.values()) {
         const b = await boolsIt.next();
@@ -57,10 +69,17 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
           );
         }
         if (await b.value.getData()) {
-          acc = acc.add(coherceToFraction(await n.getData()));
+          const f = coherceToFraction(await n.getData());
+          if (f.infinite) {
+            return Scalar.fromValue(f);
+          }
+          accN += getDefined(f.n);
+          accD += getDefined(f.d);
+          accS *= getDefined(f.s);
         }
       }
-      return fromJS(acc, defaultValue('number'));
+      const result = N(accN).div(N(accD)).mul(N(accS));
+      return fromJS(result, defaultValue('number'));
     },
     functionSignature: 'column<number:R>, column<boolean> -> R',
     explanation: 'Adds all the elements of a column that match condition.',
