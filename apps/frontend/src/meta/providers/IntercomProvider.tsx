@@ -18,6 +18,7 @@ export const IntercomProvider: FC<{ readonly children: ReactNode }> = ({
       }}
       shouldInitialize={session.status === 'authenticated'}
       initializeDelay={2000}
+      apiBase={process.env.REACT_APP_INTERCOM_API_BASE}
     >
       {children}
     </Provider>
