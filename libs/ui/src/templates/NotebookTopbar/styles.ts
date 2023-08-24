@@ -1,11 +1,5 @@
 import styled from '@emotion/styled';
-import {
-  componentCssVars,
-  cssVar,
-  p12Bold,
-  p13Bold,
-  p13Medium,
-} from '../../primitives';
+import { componentCssVars, cssVar, p13Medium } from '../../primitives';
 
 export const IconWrap = styled.div({
   width: '32px',

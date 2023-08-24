@@ -41,7 +41,6 @@ import {
   p12Bold,
   p13Bold,
   p13Medium,
-  p14Bold,
   smallScreenQuery,
   tinyPhone,
 } from '../../primitives';
