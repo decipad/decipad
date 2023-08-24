@@ -1,6 +1,5 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode, useMemo } from 'react';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   AreaChartSlash,
   BarChartSlash,
@@ -19,7 +18,6 @@ import {
   Input,
   Integrations,
   LineChartSlash,
-  LinkNotion,
   PieChartSlash,
   Result,
   ScatterPlotSlash,
@@ -148,14 +146,6 @@ const integrationsGroups = (paint: boolean) => ({
       icon: paintIcon(<CSV />, paint ? 'Daffodil' : undefined),
       enabled: true,
       extraSearchTerms: ['upload', 'csv', 'data', 'excel'],
-    },
-    {
-      command: 'upload-notion-db',
-      title: 'Notion Database',
-      description: 'Link a Notion database',
-      icon: paintIcon(<LinkNotion />, paint ? 'Daffodil' : undefined),
-      enabled: isFlagEnabled('NOTION_CONNECTIONS'),
-      extraSearchTerms: ['notion', 'database'],
     },
   ],
 });

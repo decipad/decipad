@@ -18,7 +18,6 @@ import {
 import {
   useConnectionStore,
   useFileUploadStore,
-  useLinkNotionStore,
 } from '@decipad/react-contexts';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText, removeNodes, withoutNormalizing } from '@udecode/plate';
@@ -64,7 +63,6 @@ export const execute = ({
 }: ExecuteProps): void => {
   const { changeOpen } = useConnectionStore.getState();
   const { setDialogOpen, setFileType } = useFileUploadStore.getState();
-  const { setNotionDialogOpen } = useLinkNotionStore.getState();
 
   // eslint-disable-next-line complexity
   withoutNormalizing(editor, () => {
@@ -162,9 +160,6 @@ export const execute = ({
       case 'upload-csv':
         setFileType('data' as FileType);
         setDialogOpen(true);
-        break;
-      case 'upload-notion-db':
-        setNotionDialogOpen(true);
         break;
     }
 
