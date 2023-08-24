@@ -69,7 +69,7 @@ const rightSideStyles = css({
 
 const hideForSmallScreenStyles = css({
   [smallScreenQuery]: {
-    // display: 'none',
+    display: 'none',
   },
 });
 
