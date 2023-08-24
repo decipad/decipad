@@ -6,6 +6,7 @@ export interface CssVariables {
 
   // Style modifications
   readonly textDisabled: Property.Color;
+  readonly textPlaceholder: Property.Color;
   readonly textSubdued: Property.Color;
   readonly textDefault: Property.Color;
   readonly textHeavy: Property.Color;

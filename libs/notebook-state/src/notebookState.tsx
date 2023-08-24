@@ -17,7 +17,7 @@ const notebooks = new Map<string, StoreApi<NotebookState>>();
 
 const getNotebookStore = (
   notebookId: string,
-  rebuild: boolean
+  rebuild?: boolean
 ): StoreApi<NotebookState> => {
   let store = notebooks.get(notebookId);
   if (!store || rebuild) {
@@ -36,5 +36,5 @@ const getNotebookStore = (
   return store;
 };
 
-export const useNotebookState = (notebookId: string, rebuild: boolean) =>
+export const useNotebookState = (notebookId: string, rebuild?: boolean) =>
   useStore(getNotebookStore(notebookId, rebuild));

@@ -152,8 +152,8 @@ export type NotebookTopbarProps = Pick<
 
     readonly onClearAll: () => void;
 
-    readonly scenario: NotebookSnapshotFragment | undefined;
-    readonly onExitScenario: () => void;
+    // readonly scenario?: NotebookSnapshotFragment;
+    // readonly onExitScenario?: () => void;
   };
 
 // eslint-disable-next-line complexity
@@ -191,8 +191,8 @@ export const NotebookTopbar = ({
   status,
   onChangeStatus,
 
-  scenario,
-  onExitScenario,
+  // scenario,
+  // onExitScenario,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -376,14 +376,14 @@ export const NotebookTopbar = ({
               Clear All
             </Button>
           )}
-          {scenario && (
+          {/* {scenario && onExitScenario && (
             <div css={{ display: 'flex' }}>
               Scenario: {scenario.snapshotName}
               <Button type="primaryBrand" onClick={onExitScenario}>
                 Go Back
               </Button>
             </div>
-          )}
+          )} */}
         </Styled.LeftContainer>
       ) : (
         readModeTopbar

@@ -30,6 +30,7 @@ export const theme: CssVariables = {
   theme: 'light',
 
   textDisabled: grey400.hex,
+  textPlaceholder: grey400.hex,
   textSubdued: grey500.hex,
   textDefault: grey600.hex,
   textHeavy: grey700.hex,

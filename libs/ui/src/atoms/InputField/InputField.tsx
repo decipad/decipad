@@ -38,6 +38,11 @@ const inputStylesSmall = css(inputStyles, p13Medium, {
   backgroundColor: cssVar('backgroundMain'),
 });
 
+const inputStylesSmallFullWidth = css(inputStylesSmall, {
+  width: '100%',
+  height: '36px',
+});
+
 const labelStyles = css([{ gridArea: 'label' }, inputLabel]);
 const errorStyles = css([
   inputLabel,
@@ -66,7 +71,7 @@ export type InputFieldProps = {
   readonly required?: boolean;
   readonly autoFocus?: boolean;
   readonly disabled?: boolean;
-  readonly size?: 'small' | 'regular' | 'full';
+  readonly size?: 'small' | 'regular' | 'full' | 'smallfull';
 
   readonly testId?: string;
   readonly label?: string;
@@ -122,11 +127,12 @@ export const InputField = ({
       css={[
         {
           '::placeholder': {
-            color: cssVar('textDefault'),
+            color: cssVar('textPlaceholder'),
           },
         },
         size === 'small' ? inputStylesSmall : inputStyles,
         size === 'full' && fullWidth,
+        size === 'smallfull' && inputStylesSmallFullWidth,
         type !== 'search'
           ? {
               border: `1px solid ${cssVar('borderSubdued')}`,

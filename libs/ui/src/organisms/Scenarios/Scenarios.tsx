@@ -4,6 +4,7 @@ import styled from '@emotion/styled';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { Button, InputField } from '../../atoms';
 import { useNavigate } from 'react-router-dom';
+import { Plus } from '../../icons';
 
 interface ScenariosProps {
   readonly scenarios: Array<NotebookSnapshotFragment>;
@@ -21,18 +22,20 @@ export const Scenarios: FC<ScenariosProps> = ({
 
   return (
     <ScenarioList>
-      <ScenarioCreate>
-        Create new scenarios.
-        <label>Scenario Name</label>
+      <div>
         <InputField
           value={scenarioName}
           onChange={setScenarioName}
-          size="small"
+          size="smallfull"
+          placeholder="Scenario name"
         />
-        <Button type="primary" onClick={() => onCreateScenario(scenarioName)}>
-          Create
+        <Button type="minimal" onClick={() => onCreateScenario(scenarioName)}>
+          <TextWithIcon>
+            <Plus variant="black" />
+            <span>New Notebook</span>
+          </TextWithIcon>
         </Button>
-      </ScenarioCreate>
+      </div>
       <ul>
         {scenarios.map((s) => (
           <li key={s.id}>
@@ -71,11 +74,26 @@ export const Scenarios: FC<ScenariosProps> = ({
   );
 };
 
+const TextWithIcon = styled.div({
+  whiteSpace: 'nowrap',
+
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '4px',
+  lineHeight: 'normal',
+
+  svg: {
+    height: '1.231em',
+    width: '1.231em',
+  },
+});
+
 const ScenarioList = styled.div({
   width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '16px',
+  // display: 'flex',
+  // flexDirection: 'column',
+  // gap: '16px',
 
   ul: {
     display: 'flex',
@@ -89,17 +107,12 @@ const ScenarioList = styled.div({
     justifyContent: 'space-between',
   },
 
-  'div:first-of-type': {
-    display: 'flex',
-    gap: '4px',
-  },
+  // 'div:first-of-type': {
+  //   display: 'flex',
+  //   gap: '4px',
+  // },
 
   span: {
     cursor: 'pointer',
   },
-});
-
-const ScenarioCreate = styled.div({
-  display: 'flex',
-  flexDirection: 'column',
 });

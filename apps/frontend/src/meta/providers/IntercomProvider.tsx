@@ -18,6 +18,7 @@ export const IntercomProvider: FC<{ readonly children: ReactNode }> = ({
       }}
       shouldInitialize={session.status === 'authenticated'}
       initializeDelay={2000}
+      apiBase="lolinhos"
     >
       {children}
     </Provider>
