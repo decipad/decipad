@@ -47,7 +47,6 @@ import { Subject } from 'rxjs';
 import { CodeIntegration } from './CodeIntegration';
 import { SQLIntegration } from './SQLIntegration';
 import { NotionIntegration } from './NotionIntegration';
-import styled from '@emotion/styled';
 
 function getIntegrationComponent(
   id: string,
