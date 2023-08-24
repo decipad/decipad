@@ -92,7 +92,7 @@ const copyButtonStyles = css(p13Regular, {
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
-  padding: '0px 4px',
+  padding: '0px 8px',
   button: {
     display: 'flex',
     alignItems: 'center',
@@ -294,6 +294,7 @@ export const NotebookPublishingPopUp = ({
                         <button
                           aria-roledescription="copy url to clipboard"
                           data-testid="copy-published-link"
+                          css={{ paddingLeft: '2px', paddingRight: '2px' }}
                         >
                           <Link />
                           Copy
