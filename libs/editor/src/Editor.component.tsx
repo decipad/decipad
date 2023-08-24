@@ -1,4 +1,4 @@
-import { UploadFile, LinkNotion } from '@decipad/editor-attachments';
+import { UploadFile } from '@decipad/editor-attachments';
 import {
   BlockLengthSynchronizationProvider,
   TeleportEditor,
@@ -82,9 +82,6 @@ export const Editor = (props: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const searchParams = new URLSearchParams(window.location.search);
-  const isEmbed = searchParams.get('embed') === 'true';
-
   const containerRef = useRef<HTMLDivElement>(null);
   const changeSubject = useContext(EditorChangeContext);
   const onChange = useDebouncedCallback(
@@ -143,7 +140,6 @@ export const Editor = (props: EditorProps) => {
                 >
                   <InsidePlate {...props} containerRef={containerRef} />
                   <UploadFile />
-                  <LinkNotion />
                   <Integrations workspaceId={workspaceId} />
                 </Plate>
               </TeleportEditor>
