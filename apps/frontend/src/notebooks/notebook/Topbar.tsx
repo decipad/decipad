@@ -132,7 +132,7 @@ const Topbar: FC<TopbarProps> = ({
       onDelete={actions.onDeleteNotebook}
       creationDate={creationDate}
       onClearAll={() => editor && clearNotebook(editor)}
-      isEmbed={embed}
+      isEmbed={Boolean(embed)}
     />
   );
 };
