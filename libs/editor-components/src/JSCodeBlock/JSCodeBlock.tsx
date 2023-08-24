@@ -5,26 +5,68 @@ import { DraggableBlock } from '../block-management';
 import { useWorker } from '@decipad/editor-hooks';
 import { useCallback, useEffect, useState } from 'react';
 import { ResultMessageType } from '@decipad/safejs';
-import { parser } from '@lezer/javascript';
 import { useComputer } from '@decipad/react-contexts';
 import DeciNumber from '@decipad/number';
 import { Result } from '@decipad/language';
+import { DeciNumberString } from './DeciNumberString';
+import { compileJS } from './compileJS';
+type Result =
+  | { kind: 'uncalled' }
+  | { kind: 'success'; value: string }
+  | { kind: 'error'; error: string };
+
+const parseResult = (result: Result) => {
+  switch (result.kind) {
+    case 'error': {
+      return result.error;
+    }
+    case 'uncalled': {
+      return ':/';
+    }
+    case 'success': {
+      try {
+        const parsed = JSON.parse(result.value);
+        if (
+          Object.hasOwn(parsed, '__IS_DECINUMBER__') &&
+          parsed.__IS_DECINUMBER__ === true
+        ) {
+          const deciNumber = new DeciNumber({
+            n: parsed.n,
+            d: parsed.d,
+            s: parsed.s,
+            infinite: parsed.infinite,
+          });
+          return deciNumber.toString();
+        } else {
+          return result.value;
+        }
+      } catch (e) {
+        return result.value;
+      }
+    }
+  }
+};
+
+type VariablesMap = Map<string, Result.Result>;
 
 const createPreamble = (vars: VariablesMap) => {
   let lines: string[] = [];
-  console.log('creaing', vars);
+  console.log('creating', vars);
 
   for (const [name, { type, value }] of vars) {
     console.log(name, value);
     if (value instanceof DeciNumber) {
-      lines.push(`const ${name} = ${value.toString()};`);
+      const n = value.n !== undefined ? `${value.n}n` : undefined;
+      const d = value.d !== undefined ? `${value.d}` : undefined;
+      const s = value.s !== undefined ? `${value.s}n` : undefined;
+      lines.push(
+        `const ${name} = new DeciNumber({ infinite: ${value.infinite}, n: ${n}, d: ${d}n, s: ${s}});`
+      );
     }
   }
 
   return lines.join('\n');
 };
-
-type VariablesMap = Map<string, Result.Result>;
 
 export const JSCodeBlock: PlateComponent = ({
   attributes,
@@ -32,11 +74,7 @@ export const JSCodeBlock: PlateComponent = ({
   element,
 }) => {
   assertElementType(element, ELEMENT_JS_CODE_BLOCK);
-  const [result, setResult] = useState<
-    | { kind: 'uncalled' }
-    | { kind: 'success'; value: string }
-    | { kind: 'error'; error: string }
-  >({ kind: 'uncalled' });
+  const [result, setResult] = useState<Result>({ kind: 'uncalled' });
   const computer = useComputer();
   const definedNames = computer.getNamesDefined();
   const [variables, setVariables] = useState<VariablesMap>(new Map());
@@ -68,36 +106,11 @@ export const JSCodeBlock: PlateComponent = ({
 
   useEffect(() => {
     let code = getCodeLineSource(element);
-    console.log('code', code);
-    const ast = parser.parse(code);
-    const cursor = ast.cursor();
 
-    // Advance from script to first statement
-    cursor.next();
-    // Advance cursor to last top-level statement
-    do {} while (cursor.nextSibling());
-
-    switch (cursor.name) {
-      case 'ExpressionStatement': {
-        code =
-          code.substring(0, cursor.from) +
-          'return ' +
-          code.substring(cursor.from);
-        break;
-      }
-      case 'VariableDeclaration': {
-        // Advance down tree one level to let/const declaration
-        cursor.next();
-        // advance to variable name
-        cursor.nextSibling();
-
-        const varName = code.substring(cursor.from, cursor.to);
-        code = `${code}; return ${varName}`;
-        break;
-      }
-    }
-
-    worker?.execute(`${createPreamble(variables)}\n\n${code}`);
+    const variableString = createPreamble(variables);
+    worker?.execute(
+      `${DeciNumberString}\n\n${variableString}\n\n${compileJS(code)}`
+    );
   }, [children, variables]);
 
   return (
@@ -116,11 +129,7 @@ export const JSCodeBlock: PlateComponent = ({
           contentEditable={false}
           style={{ color: result.kind === 'error' ? 'red' : 'inherit' }}
         >
-          {result.kind === 'error'
-            ? result.error
-            : result.kind === 'success'
-            ? result.value
-            : ':/'}
+          {parseResult(result)}
         </div>
       </div>
     </DraggableBlock>
