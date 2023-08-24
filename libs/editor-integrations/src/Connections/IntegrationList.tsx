@@ -36,6 +36,16 @@ export const IntegrationList: ComponentProps<
     enabled: true,
   },
   {
+    icon: <img alt="Notion" src={OtherSql} />,
+    title: 'Notion',
+    description: 'Connect your notion databases to decipad.',
+    onClick: () => {
+      store.setConnectionType('notion');
+      store.setStage('connect');
+    },
+    enabled: true,
+  },
+  {
     icon: <img alt="Google Sheet" src={GoogleSheet} />,
     title: 'Google sheet',
     description: 'Import, collaborate, and analyze Google Sheets data.',

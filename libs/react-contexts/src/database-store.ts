@@ -168,6 +168,8 @@ interface ConnectionStore {
   timeOfLastRun: string | null;
 }
 
+// ------ CODE ------
+
 interface CodeConnectionStore extends ConnectionStore {
   code: string;
   setCode: (newCode: string) => void;
@@ -203,6 +205,8 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
     set(({ showAi }) => ({ showAi: b === undefined ? !showAi : b })),
 }));
 
+// ------ SQL ------
+
 interface SQLConnectionStore extends ConnectionStore {
   ExternalDataId: string | undefined;
   ExternalDataName: string | undefined;
@@ -236,3 +240,34 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
     set(() => NewState);
   },
 }));
+
+// ------ NOTION ------
+
+interface NotionConnectionStore extends ConnectionStore {
+  NotionDatabaseUrl: string | undefined;
+
+  Reset: () => void;
+  Set: (NewState: Partial<NotionConnectionStore>) => void;
+}
+
+export const useNotionConnectionStore = create<NotionConnectionStore>(
+  (set) => ({
+    /* Generic Connection Fields */
+    latestResult: '',
+    timeOfLastRun: null,
+
+    /* Notion Specific Fields */
+    NotionDatabaseUrl: undefined,
+    Reset() {
+      set(() => ({
+        NotionDatabaseUrl: undefined,
+        latestResult: '',
+        timeOfLastRun: null,
+      }));
+    },
+
+    Set(NewState) {
+      set(() => NewState);
+    },
+  })
+);
