@@ -25,7 +25,6 @@ const layoutAppContainerHeightStyles = (isEmbed: boolean) =>
 
 const layoutAppContainerStyles = css({
   width: '100%',
-  height: '100vh',
   overflow: 'hidden',
   display: 'flex',
   flexDirection: 'column',
@@ -71,7 +70,7 @@ const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
           borderRadius: 16,
         }
   ),
-  !isE2E && { height: isEmbed ? 'calc(100vh - 50px)' : 'calc(100vh - 75px)' },
+  !isE2E && { height: isEmbed ? 'calc(100vh - 50px)' : 'calc(100vh - 100px)' },
 ];
 
 const layoutNotebookSpacingStyles = (isEmbed: boolean) => [
