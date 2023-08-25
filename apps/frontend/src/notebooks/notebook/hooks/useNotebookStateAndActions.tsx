@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { BehaviorSubject } from 'rxjs';
@@ -26,6 +27,7 @@ import {
   PermissionType,
   WorkspaceSwitcherWorkspaceFragment,
   UserAccess,
+  EditorNotebookFragment,
 } from '@decipad/graphql-client';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import EditorIcon from '../EditorIcon';
@@ -104,14 +106,24 @@ export const useNotebookStateAndActions = ({
   // ------- state -------
   const [error, setError] = useState<Error | undefined>();
 
+  // Really ugly solution.
+  // When the data gets stale, `getPadById` becomes null.
+  // So we need some fallback.
+  const lastKnownValue = useRef<EditorNotebookFragment>(null);
   const [getNotebookResult] = useGetNotebookByIdQuery({
     variables: {
       id: notebookId,
     },
   });
+  useEffect(() => {
+    if (getNotebookResult.data?.getPadById) {
+      // @ts-ignore
+      lastKnownValue.current = getNotebookResult.data.getPadById;
+    }
+  }, [getNotebookResult]);
 
   const workspaces = getNotebookResult.data?.workspaces;
-  const notebook = getNotebookResult.data?.getPadById;
+  const notebook = getNotebookResult.data?.getPadById || lastKnownValue.current;
 
   /* Workspace Members */
   const workspaceAccess = getNotebookResult.data?.getPadById?.workspace?.access;
