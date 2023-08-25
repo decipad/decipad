@@ -57,12 +57,6 @@ fragment EditorNotebook on Pad {
   }
 }
 
-fragment WorkspaceSwitcherWorkspace on Workspace {
-  id
-  name
-  myPermissionType
-}
-
 query GetNotebookById($id: ID!, $snapshotName: String) {
   getPadById(id: $id, snapshotName: $snapshotName) {
     ...EditorNotebook
