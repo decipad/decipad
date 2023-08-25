@@ -4,7 +4,6 @@ import { EditorSidebar } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
   useFinishOnboarding,
-  useGetWorkspacesIDsQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
@@ -67,6 +66,7 @@ const Notebook: FC = () => {
     isNew,
     notebookStatus,
     createdAt,
+    userWorkspaces,
     updateIcon,
     updateIconColor,
     removeLocalChanges,
@@ -82,8 +82,6 @@ const Notebook: FC = () => {
     editor,
     docsync,
   });
-
-  const [userWorkspaces] = useGetWorkspacesIDsQuery();
 
   const [, renameNotebook] = useRenameNotebookMutation();
 
@@ -144,9 +142,7 @@ const Notebook: FC = () => {
 
   return (
     <NotebookMetaActionsProvider
-      workspaceId={
-        workspaceId || userWorkspaces.data?.workspaces?.[0]?.id || ''
-      }
+      workspaceId={workspaceId || userWorkspaces?.[0]?.id || ''}
       isInArchive={Boolean(notebook?.archived)}
     >
       <DeciEditorContextProvider value={docsync}>
@@ -197,7 +193,7 @@ const Notebook: FC = () => {
                     suspenseFallback={<TopbarPlaceholder />}
                   >
                     <Topbar
-                      workspaces={userWorkspaces.data?.workspaces ?? []}
+                      workspaces={userWorkspaces}
                       notebook={notebook}
                       hasLocalChanges={hasLocalChanges}
                       isNewNotebook={isNew}
