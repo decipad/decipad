@@ -11,10 +11,14 @@ import { deciOverflowYStyles } from '../../styles/scrollbars';
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
+interface IsEmbed {
+  isEmbed: boolean;
+}
+
 /**
  * Used to wrap everything inside the app.
  */
-export const AppWrapper = styled.div({
+export const AppWrapper = styled.div<IsEmbed>((props) => ({
   width: '100%',
   overflow: 'hidden',
   display: 'flex',
@@ -33,16 +37,22 @@ export const AppWrapper = styled.div({
     backgroundColor: cssVar('backgroundAccent'),
     display: 'flex',
     alignItems: 'center',
+
+    /* Embed conditional styles */
+    ...(props.isEmbed && {
+      order: 2,
+    }),
   },
-});
+}));
 
 /**
  * Used to wrap the editor + sidebar
  */
-export const MainWrapper = styled.main({
+export const MainWrapper = styled.main<IsEmbed>((props) => ({
   // min-height: 0 is very important
   // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
   minHeight: '0px',
+  height: '100%',
   width: '100%',
   display: 'flex',
   justifyContent: 'flex-end',
@@ -52,16 +62,28 @@ export const MainWrapper = styled.main({
   [smallScreenQuery]: {
     // paddingBottom: isEmbed ? 0 : 65,
   },
-  // !isE2E && { height: isEmbed ? 'fit-content' : '100%' },
-});
 
-export const ArticleWrapper = styled.article({
+  /* Embed conditional styles */
+  ...(props.isEmbed && {
+    order: 1,
+    paddingBottom: '0px',
+  }),
+
+  // !isE2E && { height: isEmbed ? 'fit-content' : '100%' },
+}));
+
+export const ArticleWrapper = styled.article<IsEmbed>((props) => ({
   backgroundColor: cssVar('backgroundMain'),
   height: '100%',
   margin: '0px 24px',
   width: '100%',
   borderRadius: '16px',
-});
+
+  /* Embed conditional styles */
+  ...(props.isEmbed && {
+    margin: '0px',
+  }),
+}));
 
 export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   paddingTop: '64px',

@@ -205,11 +205,12 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   const { onDragEnd, onDragOver } = useDraggingScroll(overflowingDiv);
 
   return (
-    <S.AppWrapper>
+    <S.AppWrapper isEmbed={isEmbed}>
       {topbar && <header>{topbar}</header>}
 
-      <S.MainWrapper>
+      <S.MainWrapper isEmbed={isEmbed}>
         <S.ArticleWrapper
+          isEmbed={isEmbed}
           ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
