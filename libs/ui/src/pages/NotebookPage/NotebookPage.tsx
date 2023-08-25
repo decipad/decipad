@@ -14,6 +14,7 @@ import {
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { EditorIcon } from '../../templates';
 import { useNotebookMetaData } from '@decipad/react-contexts';
+import * as S from './styles';
 
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
@@ -64,6 +65,8 @@ const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
   {
     backgroundColor: cssVar('backgroundMain'),
     height: '100%',
+    margin: '0px 24px',
+    width: '100%',
   },
   css(
     isEmbed
@@ -179,15 +182,11 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     };
   }, []);
 
-  const [editorWidth, setEditorWidth] = useState(
-    setCssVar('editorWidth', '100vw')
-  );
   useEffect(() => {
     // const refWidth = articleRef.current?.offsetWidth;
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const refWidth = entry.contentRect.width;
-        setEditorWidth(setCssVar('editorWidth', `${refWidth.toString()}px`));
         const root = document.documentElement;
         root.style.setProperty(cssVarName('editorWidth'), `${refWidth}px`);
       }
@@ -206,69 +205,32 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   const { onDragEnd, onDragOver } = useDraggingScroll(overflowingDiv);
 
   return (
-    <div
-      css={[layoutAppContainerStyles, layoutAppContainerHeightStyles(isEmbed)]}
-    >
-      {topbar && (
-        <header css={layoutHeaderContainerStyles(isEmbed)}>{topbar}</header>
-      )}
+    <S.AppWrapper>
+      {topbar && <header>{topbar}</header>}
 
-      <main
-        css={layoutEditorAndSidebarContainerStyles(isEmbed)}
-        ref={scrollToRef}
-      >
-        <div css={layoutArticleWrapperStyles(isEmbed)}>
-          <article
-            ref={articleRef}
-            css={layoutNotebookFixedHeightContainerStyles(isEmbed)}
-            onDragEnd={onDragEnd}
-            onDragOver={onDragOver}
-          >
-            <div
-              css={[
-                layoutNotebookSpacingStyles(isEmbed),
-                layoutNotebookScrollerStyles,
-                editorWidth,
-              ]}
-              ref={overflowingDiv}
-            >
-              {!isEmbed && (
-                <EditorIcon
-                  icon={icon}
-                  color={iconColor}
-                  onChangeColor={onUpdateIconColor}
-                  onChangeIcon={onUpdateIcon}
-                />
-              )}
-              {notebook}
-            </div>
-          </article>
-        </div>
+      <S.MainWrapper>
+        <S.ArticleWrapper
+          ref={articleRef}
+          onDragEnd={onDragEnd}
+          onDragOver={onDragOver}
+        >
+          <S.NotebookSpacingWrapper ref={overflowingDiv}>
+            {!isEmbed && (
+              <EditorIcon
+                icon={icon}
+                color={iconColor}
+                onChangeColor={onUpdateIconColor}
+                onChangeIcon={onUpdateIcon}
+              />
+            )}
+            {notebook}
+          </S.NotebookSpacingWrapper>
+        </S.ArticleWrapper>
 
         {sidebar && (
-          <aside
-            css={[
-              layoutAsideStyles,
-              sidebarOpen && {
-                minWidth: 300,
-              },
-              {
-                [smallScreenQuery]: {
-                  display: 'none',
-                },
-                [tabletScreenQuery]: {
-                  position: 'fixed',
-                  border: `solid 1px ${cssVar('borderDefault')}`,
-                  boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
-                  zIndex: 9,
-                },
-              },
-            ]}
-          >
-            {sidebar}
-          </aside>
+          <S.AsideWrapper isOpen={sidebarOpen}>{sidebar}</S.AsideWrapper>
         )}
-      </main>
-    </div>
+      </S.MainWrapper>
+    </S.AppWrapper>
   );
 };
