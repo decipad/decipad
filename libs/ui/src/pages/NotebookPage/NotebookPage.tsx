@@ -1,6 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { ComponentProps, ReactNode, useEffect, useRef } from 'react';
-import { useDraggingScroll, useSetCssVarWidth } from '../../hooks';
+import { ComponentProps, ReactNode } from 'react';
+import {
+  useDraggingScroll,
+  useScrollToHash,
+  useSetCssVarWidth,
+} from '../../hooks';
 import { EditorIcon } from '../../templates';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
@@ -37,41 +41,19 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   const { sidebarOpen } = useNotebookMetaData((s) => ({
     sidebarOpen: s.sidebarOpen,
   }));
-
-  const scrollToRef = useRef<HTMLDivElement>(null);
-  const articleRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleHashChange = () => {
-      const { hash } = window.location;
-      if (hash && scrollToRef.current) {
-        const elementId = hash.replace('#', '');
-        // React element IDs do not follow the standard CSS selector naming rules, so we can't simply use querySelector(#<something>)
-        const targetElement = document.querySelector(`[id="${elementId}"]`);
-        if (targetElement) {
-          targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          window.history.pushState(null, '', ' ');
-        }
-      }
-    };
-
-    window.addEventListener('hashchange', handleHashChange);
-
-    return () => {
-      window.removeEventListener('hashchange', handleHashChange);
-    };
-  }, []);
-
-  const overflowingDiv = useRef<HTMLDivElement>(null);
-  const { onDragEnd, onDragOver } = useDraggingScroll(overflowingDiv);
-
-  useSetCssVarWidth(articleRef, 'editorWidth');
+  const scrollToRef = useScrollToHash();
+  const {
+    ref: overflowingDiv,
+    onDragEnd,
+    onDragOver,
+  } = useDraggingScroll<HTMLDivElement>();
+  const articleRef = useSetCssVarWidth('editorWidth');
 
   return (
     <S.AppWrapper isEmbed={isEmbed}>
       {topbar && <header>{topbar}</header>}
 
-      <S.MainWrapper isEmbed={isEmbed}>
+      <S.MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
         <S.ArticleWrapper
           isEmbed={isEmbed}
           ref={articleRef}
