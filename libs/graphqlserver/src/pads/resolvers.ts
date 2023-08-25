@@ -34,7 +34,6 @@ import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
-//import { workspaceResource } from '../workspaces/workspaceResource';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
