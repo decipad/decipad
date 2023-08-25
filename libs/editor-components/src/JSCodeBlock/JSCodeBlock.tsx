@@ -15,6 +15,8 @@ type Result =
   | { kind: 'success'; value: string }
   | { kind: 'error'; error: string };
 
+window.DeciNumber = DeciNumber;
+
 const parseResult = (result: Result) => {
   switch (result.kind) {
     case 'error': {

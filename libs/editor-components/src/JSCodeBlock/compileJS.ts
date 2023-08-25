@@ -1,8 +1,19 @@
 import { TreeCursor } from '@lezer/common';
 import { parser } from '@lezer/javascript';
+import { pipe } from 'ramda';
 
 const getCursorContent = (code: string, cursor: TreeCursor) => {
   return code.substring(cursor.from, cursor.to);
+};
+
+const replaceCursorContent = (
+  code: string,
+  snippet: string,
+  cursor: TreeCursor
+) => {
+  return `${code.substring(0, cursor.from)}${snippet}${code.substring(
+    cursor.to
+  )}`;
 };
 
 const insertBefore = (code: string, snippet: string, cursor: TreeCursor) => {
@@ -35,11 +46,24 @@ export const transformArithmetic = (code: string): string => {
 
     cursor.parent();
     const fnCall = `__arithmetic_operation__(${lhs}, "${op}", ${rhs})`;
-    const newCode = `${code.substring(0, cursor.from)}${fnCall}${code.substring(
-      cursor.to
-    )}`;
+    const newCode = replaceCursorContent(code, fnCall, cursor);
 
     return transformArithmetic(newCode);
+  } while (cursor.next());
+
+  return code;
+};
+
+export const replaceNumericLiterals = (code: string): string => {
+  const ast = parser.parse(code);
+  const cursor = ast.cursor();
+
+  do {
+    if (cursor.name !== 'Number') continue;
+
+    const fnCall = `new DeciNumber("${getCursorContent(code, cursor)}")`;
+    const newCode = replaceCursorContent(code, fnCall, cursor);
+    return replaceNumericLiterals(newCode);
   } while (cursor.next());
 
   return code;
@@ -56,10 +80,7 @@ export const addReturn = (code: string) => {
 
   switch (cursor.name) {
     case 'ExpressionStatement': {
-      code =
-        code.substring(0, cursor.from) +
-        'return ' +
-        code.substring(cursor.from);
+      code = insertBefore(code, 'return ', cursor);
       break;
     }
     case 'VariableDeclaration': {
@@ -78,7 +99,10 @@ export const addReturn = (code: string) => {
 };
 
 export const compileJS = (code: string) => {
+  // return pipe(transformArithmetic, replaceNumericLiterals, addReturn)(code);
   const withArithemtic = transformArithmetic(code);
-  const withReturn = addReturn(withArithemtic);
+  const withLiterals = replaceNumericLiterals(withArithemtic);
+  const withReturn = addReturn(withLiterals);
+  console.log(withReturn);
   return withReturn;
 };

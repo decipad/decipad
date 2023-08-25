@@ -1286,6 +1286,33 @@ const __arithmetic_operation__ = (a, operator, b) => {
         return a ** b;
       }
     }
+    case "%": {
+      if (a instanceof DeciNumber) {
+        return a.mod(b);
+      } else if (b instanceof DeciNumber) {
+        return new DeciNumber(a).mod(b);
+      } else {
+        return a % b;
+      }
+    }
   }
 }
+
+Math = ((JSMath) => {
+  return  {
+    pow(lhs, rhs) {
+      return new DeciNumber(lhs).pow(rhs);
+    },
+    ceil(x) {
+      return new DeciNumber(x).ceil();
+    },
+    floor(x) {
+      return new DeciNumber(x).floor();
+    },
+    round(x) {
+      return new DeciNumber(x).round();
+    },
+    ...JSMath
+  };
+})(Math)
 `;
