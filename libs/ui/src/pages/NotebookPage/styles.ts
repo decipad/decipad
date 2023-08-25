@@ -24,11 +24,15 @@ export const AppWrapper = styled.div<IsEmbed>((props) => ({
   display: 'flex',
   flexDirection: 'column',
   height: '100vh',
-  /*
-  ...(isE2E && isEmbed && {
-    border: `1px solid ${cssVar('borderDefault')}`,
-  })
-  */
+  ...(!isE2E &&
+    props.isEmbed && {
+      border: `1px solid ${cssVar('borderDefault')}`,
+    }),
+
+  /* E2E */
+  ...(isE2E && {
+    height: 'unset',
+  }),
 
   'header:first-of-type': {
     height: '76px',
