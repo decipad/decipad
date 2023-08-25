@@ -5,6 +5,7 @@ import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { Button, InputField } from '../../atoms';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from '../../icons';
+import { css } from '@emotion/react';
 
 interface ScenariosProps {
   readonly scenarios: Array<NotebookSnapshotFragment>;
@@ -29,10 +30,14 @@ export const Scenarios: FC<ScenariosProps> = ({
           size="smallfull"
           placeholder="Scenario name"
         />
-        <Button type="minimal" onClick={() => onCreateScenario(scenarioName)}>
+        <Button
+          type="minimal"
+          onClick={() => onCreateScenario(scenarioName)}
+          styles={buttonWrapper}
+        >
           <TextWithIcon>
             <Plus variant="black" />
-            <span>New Notebook</span>
+            <span>Save scenario</span>
           </TextWithIcon>
         </Button>
       </div>
@@ -91,9 +96,6 @@ const TextWithIcon = styled.div({
 
 const ScenarioList = styled.div({
   width: '100%',
-  // display: 'flex',
-  // flexDirection: 'column',
-  // gap: '16px',
 
   ul: {
     display: 'flex',
@@ -106,13 +108,10 @@ const ScenarioList = styled.div({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+});
 
-  // 'div:first-of-type': {
-  //   display: 'flex',
-  //   gap: '4px',
-  // },
-
-  span: {
-    cursor: 'pointer',
-  },
+const buttonWrapper = css({
+  marginTop: '10px',
+  paddingLeft: '0'
+  paddingRight: '0'
 });

@@ -158,6 +158,7 @@ const resolvers = {
         params,
         context
       );
+      console.log('myPermissionType: ', myPermissionType);
       if (permissionType == null && parent.isPublic) {
         context.readingModePermission = true;
         return 'READ';
