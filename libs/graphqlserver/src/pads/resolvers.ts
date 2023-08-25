@@ -34,6 +34,7 @@ import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
+import { workspaceResource } from '../workspaces/workspaceResource';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -153,15 +154,38 @@ const resolvers = {
       params: unknown,
       context: GraphqlContext
     ) => {
+      if (!context.user && parent.isPublic) {
+        context.readingModePermission = true;
+        return 'READ';
+      }
+
       const permissionType = await padResource.myPermissionType(
         parent,
         params,
         context
       );
-      if (permissionType == null && parent.isPublic) {
-        context.readingModePermission = true;
-        return 'READ';
+
+      /** permissionType can be null if:
+       *  no user
+       *  the current user was not invited to the notebook
+       *  the current user was not invited to the notebook but it is a member of the workspace belonging to the same workspace as the current notebook
+       */
+      if (permissionType == null) {
+        const wsPermissionType = await workspaceResource.myPermissionType(
+          { id: parent.workspace_id, name: '' },
+          params,
+          context
+        );
+
+        if (!wsPermissionType && parent.isPublic) {
+          context.readingModePermission = true;
+          return 'READ';
+        }
+
+        context.readingModePermission = wsPermissionType !== 'READ';
+        return wsPermissionType;
       }
+
       context.readingModePermission = permissionType === 'READ';
       return permissionType;
     },
