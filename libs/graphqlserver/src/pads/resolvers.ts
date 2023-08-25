@@ -34,7 +34,7 @@ import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
-import { workspaceResource } from '../workspaces/workspaceResource';
+//import { workspaceResource } from '../workspaces/workspaceResource';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -171,13 +171,16 @@ const resolvers = {
        *  the current user was not invited to the notebook but it is a member of the workspace belonging to the same workspace as the current notebook
        */
       if (permissionType == null) {
-        const wsPermissionType = await workspaceResource.myPermissionType(
-          { id: parent.workspace_id, name: '' },
-          params,
-          context
+        const wsPermissionType = await isAuthorized(
+          `/workspaces/${parent.workspace_id}`,
+          context,
+          'WRITE'
         );
 
-        if (!wsPermissionType && parent.isPublic) {
+        if (
+          (!wsPermissionType || wsPermissionType === 'READ') &&
+          parent.isPublic
+        ) {
           context.readingModePermission = true;
           return 'READ';
         }
