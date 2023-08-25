@@ -25,6 +25,7 @@ import {
   useUpdatePadPermissionMutation,
   PermissionType,
   WorkspaceSwitcherWorkspaceFragment,
+  UserAccess,
 } from '@decipad/graphql-client';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import EditorIcon from '../EditorIcon';
@@ -67,6 +68,7 @@ interface UseNotebookStateAndActionsResult {
   createdAt: Date;
   isNew: boolean;
   userWorkspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
+  workspaceMembers: Array<UserAccess>;
 
   removeLocalChanges: () => Promise<void>;
   updateIcon: (icon: Icon) => void;
@@ -110,6 +112,28 @@ export const useNotebookStateAndActions = ({
 
   const workspaces = getNotebookResult.data?.workspaces;
   const notebook = getNotebookResult.data?.getPadById;
+
+  /* Workspace Members */
+  const workspaceAccess = getNotebookResult.data?.getPadById?.workspace?.access;
+  const roles = workspaceAccess?.roles ?? [];
+  const users = workspaceAccess?.users ?? [];
+  const workspaceMembers: UserAccess[] = [
+    ...users.map(
+      (user): UserAccess => ({
+        ...user,
+        canComment: true,
+      })
+    ),
+    ...roles.flatMap((rec) =>
+      rec.role.users.map(
+        (user): UserAccess => ({
+          user,
+          permission: rec.permission,
+          canComment: true,
+        })
+      )
+    ),
+  ];
 
   const notebookStatus = (notebook?.status as TColorStatus) || 'Draft';
 
@@ -385,6 +409,7 @@ export const useNotebookStateAndActions = ({
     notebookStatus,
     isNew,
     userWorkspaces: workspaces ?? [],
+    workspaceMembers: workspaceMembers ?? [],
     removeLocalChanges,
     setNotebookPublic,
     updateIcon,

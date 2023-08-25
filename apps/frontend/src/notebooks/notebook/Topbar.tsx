@@ -1,4 +1,3 @@
-import { useWorkspaceMembers } from '@decipad/graphql-client';
 import { NotebookTopbar } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { PermissionType } from 'libs/ui/src/types';
@@ -25,6 +24,7 @@ type TopbarProps = Pick<
   | 'status'
   | 'isReadOnly'
   | 'creationDate'
+  | 'usersFromTeam'
   | 'isNewNotebook'
 > & {
   readonly notebook: Notebook;
@@ -53,6 +53,7 @@ const Topbar: FC<TopbarProps> = ({
   isReadOnly,
   isNewNotebook,
   creationDate,
+  usersFromTeam,
   removeLocalChanges,
   publishNotebook = noop,
   unpublishNotebook = noop,
@@ -61,9 +62,7 @@ const Topbar: FC<TopbarProps> = ({
   removeEditorById = () => Promise.resolve(),
   status,
 }) => {
-  const workspaceId = notebook?.workspace?.id || '';
   const { data: session } = useSession();
-  const { everyone: usersFromTeam } = useWorkspaceMembers(workspaceId);
 
   const actions = useNotebookMetaActions();
   const sidebarData = useNotebookMetaData((state) => ({

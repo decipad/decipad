@@ -67,6 +67,7 @@ const Notebook: FC = () => {
     notebookStatus,
     createdAt,
     userWorkspaces,
+    workspaceMembers,
     updateIcon,
     updateIconColor,
     removeLocalChanges,
@@ -200,6 +201,7 @@ const Notebook: FC = () => {
                       editor={editor}
                       hasUnpublishedChanges={hasUnpublishedChanges}
                       isPublishing={isPublishing}
+                      usersFromTeam={workspaceMembers}
                       removeLocalChanges={removeLocalChanges}
                       publishNotebook={publishNotebook}
                       unpublishNotebook={unpublishNotebook}
