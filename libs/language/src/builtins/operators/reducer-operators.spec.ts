@@ -10,14 +10,15 @@ setupDeciNumberSnapshotSerializer();
 const sumif = parseFunctor(getDefined(operators.sumif.functionSignature));
 
 describe('reducer operators', () => {
-  it.only('sum: sums all numbers on a list', async () => {
-    expect(await operators.total.fnValues?.([fromJS([2, 1.3, 2.7, 3.1])]))
-      .toMatchInlineSnapshot(`
+  it('sum: sums all numbers on a list', async () => {
+    expect(
+      await operators.total.fnValues?.([fromJS([2, 1.3, 2.75, 0, 3.1, 5])])
+    ).toMatchInlineSnapshot(`
       NumberValue {
         "value": DeciNumber {
-          "d": 10n,
+          "d": 20n,
           "infinite": false,
-          "n": 91n,
+          "n": 283n,
           "s": 1n,
         },
       }
