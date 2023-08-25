@@ -28,16 +28,19 @@ const layoutAppContainerStyles = css({
   overflow: 'hidden',
   display: 'flex',
   flexDirection: 'column',
+  height: '100vh',
 });
 
 const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
   {
-    order: isEmbed ? 1 : 2,
-
+    // Very important
+    // See: https://stackoverflow.com/questions/30861247/flexbox-children-does-not-respect-height-of-parent-with-flex-direction-column
+    minHeight: '0px',
     width: '100%',
     display: 'flex',
     justifyContent: 'flex-end',
     backgroundColor: cssVar('backgroundAccent'),
+    paddingBottom: '12px',
 
     [smallScreenQuery]: {
       paddingTop: 0,
@@ -51,8 +54,6 @@ const layoutHeaderContainerStyles = (isEmbed: boolean) =>
   css({
     height: '76px',
     width: '100%',
-    position: 'sticky',
-    order: isEmbed ? 2 : 1,
     padding: isEmbed ? '0 8px' : '0 32px',
     backgroundColor: cssVar('backgroundAccent'),
     display: 'flex',
@@ -95,7 +96,7 @@ const layoutNotebookScrollerStyles = css([
 
 const layoutArticleWrapperStyles = (isEmbed: boolean) =>
   css({
-    margin: isEmbed ? '0' : '0 24px 24px 24px',
+    margin: isEmbed ? '0' : '0px 24px',
     width: '100%',
     [smallScreenQuery]: {
       backgroundColor: cssVar('backgroundMain'),
@@ -208,6 +209,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     <div
       css={[layoutAppContainerStyles, layoutAppContainerHeightStyles(isEmbed)]}
     >
+      {topbar && (
+        <header css={layoutHeaderContainerStyles(isEmbed)}>{topbar}</header>
+      )}
+
       <main
         css={layoutEditorAndSidebarContainerStyles(isEmbed)}
         ref={scrollToRef}
@@ -264,9 +269,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           </aside>
         )}
       </main>
-      {topbar && (
-        <header css={layoutHeaderContainerStyles(isEmbed)}>{topbar}</header>
-      )}
     </div>
   );
 };
