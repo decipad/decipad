@@ -5,10 +5,8 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { notebooks } from '@decipad/routing';
 import { EditorBlock, EditorTitle, isEmbed } from '@decipad/ui';
 import { isElementEmpty } from '@udecode/plate';
-import { useRouteParams } from 'typesafe-routes/react-router';
 
 // TODO Title should probably not be a part of the editor in the first place
 
