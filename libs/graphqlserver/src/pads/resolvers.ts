@@ -184,7 +184,7 @@ const resolvers = {
           return 'READ';
         }
 
-        context.readingModePermission = wsPermissionType !== 'READ';
+        context.readingModePermission = wsPermissionType === 'READ';
         return wsPermissionType;
       }
 
