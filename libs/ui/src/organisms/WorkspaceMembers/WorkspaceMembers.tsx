@@ -123,15 +123,18 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
         <div css={tableHeadStyles}>Access level</div>
         <div css={tableHeadStyles}>Status</div>
 
-        {workspaceMembers.map(
-          (member) =>
+        {workspaceMembers.map((member) => {
+          const inviteStatusStyles = columnInviteStatusStyles(
+            !!member.user?.emailValidatedAt
+          );
+          return (
             member.user && (
               <React.Fragment key={member.user.id}>
                 <div css={columnAvatarStyles}>
                   <CollabMember key={member.user.id} avatar={member} />
                 </div>
 
-                <div css={columnStyles}>
+                <div css={columnPermissionStyles}>
                   <CollabMembershipDropdown
                     disabled={currentUserId === member.user.id}
                     currentPermission={member.permission}
@@ -139,7 +142,7 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
                   />
                 </div>
 
-                <div css={columnStyles}>
+                <div css={inviteStatusStyles}>
                   {member.user.emailValidatedAt == null && (
                     <span css={pendingInviteStyles}>invite pending</span>
                   )}
@@ -151,7 +154,8 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
                 </div>
               </React.Fragment>
             )
-        )}
+          );
+        })}
       </div>
     </div>
   );
@@ -206,9 +210,15 @@ const columnAvatarStyles = css({
   gap: '8px',
 });
 
-const columnStyles = css({
+const columnPermissionStyles = css({
   alignSelf: 'center',
 });
+
+const columnInviteStatusStyles = (alignEnd: boolean) =>
+  css({
+    alignSelf: 'center',
+    justifySelf: alignEnd ? 'flex-end' : 'flex-start',
+  });
 
 const membersTableStyles = css({
   margin: '16px 0',
