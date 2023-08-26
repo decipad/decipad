@@ -131,7 +131,7 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
                   <CollabMember key={member.user.id} avatar={member} />
                 </div>
 
-                <div css={columnPermissionStyles}>
+                <div css={columnStyles}>
                   <CollabMembershipDropdown
                     disabled={currentUserId === member.user.id}
                     currentPermission={member.permission}
@@ -139,7 +139,7 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
                   />
                 </div>
 
-                <div css={columnInviteStatusStyles}>
+                <div css={columnStyles}>
                   {member.user.emailValidatedAt == null && (
                     <span css={pendingInviteStyles}>invite pending</span>
                   )}
@@ -206,13 +206,8 @@ const columnAvatarStyles = css({
   gap: '8px',
 });
 
-const columnPermissionStyles = css({
+const columnStyles = css({
   alignSelf: 'center',
-});
-
-const columnInviteStatusStyles = css({
-  alignSelf: 'center',
-  justifySelf: 'flex-end',
 });
 
 const membersTableStyles = css({
