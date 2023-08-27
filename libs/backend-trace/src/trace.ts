@@ -80,7 +80,7 @@ export const trace = <
     return handleErrors(handle);
   }
   return (event, context, callback) => {
-    if (event.headers['x-transaction-id']) {
+    if (event?.headers['x-transaction-id']) {
       configureScope((scope) => {
         scope.setTag('transaction_id', event.headers['x-transaction-id']);
       });
