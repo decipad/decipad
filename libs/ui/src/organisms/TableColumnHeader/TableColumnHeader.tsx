@@ -6,12 +6,14 @@ import {
   ElementType,
   FC,
   PropsWithChildren,
+  useMemo,
   useState,
 } from 'react';
 import { TableColumnMenu } from '..';
 import { TableHeader } from '../../atoms';
-import { Caret } from '../../icons';
+import { Caret, Settings } from '../../icons';
 import { getStringType } from '../../utils';
+import { TableIndexColumnMenu } from '../TableIndexColumnMenu/TableIndexColumnMenu';
 
 const rightSlotStyles = css({
   // opacity is being set to 1 on hover by the parent
@@ -81,6 +83,63 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
   ...props
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
+
+  const menu = useMemo(
+    () =>
+      !readOnly &&
+      (isFirst ? (
+        <TableIndexColumnMenu
+          trigger={
+            <button
+              data-testid="table-column-menu-button"
+              className="table-caret"
+              css={rightSlotStyles}
+            >
+              <Settings />
+            </button>
+          }
+          open={isMenuOpen}
+          onChangeOpen={setMenuOpen}
+          onChangeColumnType={onChangeColumnType}
+          parseUnit={parseUnit}
+          isFirst={isFirst}
+          type={type}
+          isForImportedColumn={isForImportedColumn}
+          dropdownNames={dropdownNames}
+        />
+      ) : (
+        <TableColumnMenu
+          trigger={
+            <button
+              data-testid="table-column-menu-button"
+              className="table-caret"
+              css={rightSlotStyles}
+            >
+              <Caret variant="down" />
+            </button>
+          }
+          open={isMenuOpen}
+          onChangeOpen={setMenuOpen}
+          onChangeColumnType={onChangeColumnType}
+          parseUnit={parseUnit}
+          isFirst={isFirst}
+          type={type}
+          isForImportedColumn={isForImportedColumn}
+          dropdownNames={dropdownNames}
+        />
+      )),
+    [
+      dropdownNames,
+      isFirst,
+      isForImportedColumn,
+      isMenuOpen,
+      onChangeColumnType,
+      parseUnit,
+      readOnly,
+      type,
+    ]
+  );
+
   return (
     <TableHeader
       {...props}
@@ -94,29 +153,7 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
       readOnly={readOnly}
       isFirst={isFirst}
       isLiveResult={isLiveResult}
-      menu={
-        !readOnly && (
-          <TableColumnMenu
-            trigger={
-              <button
-                data-testid="table-column-menu-button"
-                className="table-caret"
-                css={rightSlotStyles}
-              >
-                <Caret variant="down" />
-              </button>
-            }
-            open={isMenuOpen}
-            onChangeOpen={setMenuOpen}
-            onChangeColumnType={onChangeColumnType}
-            parseUnit={parseUnit}
-            isFirst={isFirst}
-            type={type}
-            isForImportedColumn={isForImportedColumn}
-            dropdownNames={dropdownNames}
-          />
-        )
-      }
+      menu={menu}
       highlight={isMenuOpen}
       type={type}
       error={error}
