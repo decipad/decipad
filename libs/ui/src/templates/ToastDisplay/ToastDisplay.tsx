@@ -1,11 +1,5 @@
 import { ToastContext, ToastType } from '@decipad/toast';
-import {
-  ComponentType,
-  useEffect,
-  useState,
-  useCallback,
-  ReactNode,
-} from 'react';
+import { ComponentType, useState, useCallback, ReactNode } from 'react';
 import * as ReactToastNotifications from 'react-toast-notifications';
 import { Toast } from '../../atoms';
 import { toastTransitionDelay } from '../../primitives';
