@@ -3,7 +3,7 @@ import { configureScope } from '@sentry/browser';
 
 const TRANSACTION_ID_HEADER_NAME = 'x-transaction-id';
 
-const urlFronString = (href: string) => {
+const urlFromString = (href: string) => {
   const base =
     'window' in global && 'location' in window
       ? window.location.origin
@@ -12,11 +12,11 @@ const urlFronString = (href: string) => {
 };
 
 export const fetch: typeof global.fetch = (
-  _urlOrReq: string | URL | Request,
+  input: string | URL | Request,
   init: RequestInit = {}
 ) => {
   const urlOrReq: URL | Request =
-    typeof _urlOrReq === 'string' ? urlFronString(_urlOrReq) : _urlOrReq;
+    typeof input === 'string' ? urlFromString(input) : input;
 
   const { headers = [] } = init;
   const hHeaders = new Headers(headers);
@@ -28,5 +28,8 @@ export const fetch: typeof global.fetch = (
     });
   }
 
-  return global.fetch(urlOrReq, init);
+  const finalInput: string | Request =
+    urlOrReq instanceof URL ? urlOrReq.toString() : urlOrReq;
+
+  return global.fetch(finalInput, init);
 };
