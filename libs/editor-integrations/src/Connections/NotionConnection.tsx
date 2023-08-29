@@ -44,7 +44,7 @@ export const NotionConnection: FC<ConnectionProps> = ({
         }
 
         const filteredNotion = filterNotionQuery(res.data.getNotion);
-        if (filterNotionQuery == null) {
+        if (!filteredNotion) {
           onExecute({
             status: 'error',
             err: 'Notion response was bad',
@@ -54,12 +54,9 @@ export const NotionConnection: FC<ConnectionProps> = ({
 
         setRawResult(JSON.stringify(filteredNotion));
 
-        const result = importFromUnknownJson(
-          importFromNotion(filteredNotion!),
-          {
-            columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
-          }
-        );
+        const result = importFromUnknownJson(importFromNotion(filteredNotion), {
+          columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
+        });
 
         notionStore.Set({ latestResult: JSON.stringify(filteredNotion!) });
         setResultPreview(result);

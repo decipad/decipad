@@ -7,7 +7,7 @@ import {
   SimpleTableCellType,
 } from '@decipad/editor-types';
 import { generateVarName } from '@decipad/utils';
-import { importFromJSONAndCoercions } from '@decipad/import';
+import { importFromJSONAndCoercions, importFromNotion } from '@decipad/import';
 
 const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
 export type Stage = typeof IntegrationSteps[number];
@@ -89,15 +89,19 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   resultTypeMapping: [],
   setResultTypeMapping(index, type) {
-    const { resultTypeMapping, rawResult } = get();
+    const { resultTypeMapping, rawResult, connectionType } = get();
 
     const clonedTypeMappings = [...resultTypeMapping];
     clonedTypeMappings[index] = type;
 
     set({ resultTypeMapping: clonedTypeMappings });
 
-    if (rawResult) {
-      const res = importFromJSONAndCoercions(rawResult, clonedTypeMappings);
+    if (rawResult && connectionType) {
+      const processedResult = getProcessedResult(rawResult, connectionType);
+      const res = importFromJSONAndCoercions(
+        processedResult,
+        clonedTypeMappings
+      );
       set({ resultPreview: res });
     }
   },
@@ -271,3 +275,15 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
     },
   })
 );
+
+function getProcessedResult(
+  rawResult: string,
+  type: ImportElementSource
+): string {
+  switch (type) {
+    case 'notion':
+      return JSON.stringify(importFromNotion(JSON.parse(rawResult)));
+    default:
+      return rawResult;
+  }
+}
