@@ -7,7 +7,7 @@ import {
 import {
   importFromUnknownJson,
   importFromNotion,
-  importFromJSONAndCoercions,
+  columnTypeCoercionsToRec,
 } from '@decipad/import';
 import { useEffect } from 'react';
 import { useIntegrationContext } from '.';
@@ -37,10 +37,12 @@ export const NotionIntegration = function CodeIntegration({
   useEffect(() => {
     const res = JSON.parse(blockOptions.latestResult);
     if (res) {
-      const notionResult = importFromUnknownJson(importFromNotion(res), {});
+      const notionResult = importFromUnknownJson(importFromNotion(res), {
+        columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+      });
       pushResultToComputer(computer, id, varName, notionResult);
     }
-  }, [computer, blockOptions.latestResult, id, varName]);
+  }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
   useEffect(() => {
     return () => {
@@ -65,7 +67,9 @@ export const NotionIntegration = function CodeIntegration({
 
               const notionResult = importFromUnknownJson(
                 importFromNotion(res),
-                {}
+                {
+                  columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+                }
               );
               pushResultToComputer(computer, id, varName, notionResult);
             });
@@ -80,14 +84,18 @@ export const NotionIntegration = function CodeIntegration({
           store.setStage('connect');
           store.setExistingIntegration(id);
 
-          const res = importFromJSONAndCoercions(
-            blockOptions.latestResult,
-            typeMappings
+          const notionResult = importFromUnknownJson(
+            importFromNotion(JSON.parse(blockOptions.latestResult)),
+            {
+              columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
+            }
           );
-          if (res) {
-            store.setResultPreview(res);
+
+          if (notionResult) {
+            store.setResultPreview(notionResult);
           }
 
+          store.setRawResult(blockOptions.latestResult);
           store.setAllTypeMapping(typeMappings);
           store.setVarName(varName);
           store.changeOpen(true);

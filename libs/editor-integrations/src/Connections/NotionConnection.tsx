@@ -20,15 +20,15 @@ export const NotionConnection: FC<ConnectionProps> = ({
   setRawResult,
   typeMapping,
 }) => {
-  const notionStore = useNotionConnectionStore();
+  const { NotionDatabaseUrl, Set } = useNotionConnectionStore((s) => ({
+    NotionDatabaseUrl: s.NotionDatabaseUrl ?? '',
+    Set: s.Set,
+  }));
 
   const { notebook } = useRouteParams(notebooks({}).notebook);
   const { onExecute, info } = useContext(ExecutionContext);
 
-  const execute = useNotionQuery(
-    notebook.id,
-    notionStore.NotionDatabaseUrl ?? ''
-  );
+  const execute = useNotionQuery(notebook.id, NotionDatabaseUrl);
 
   const runCode = useCallback(async () => {
     const res = await execute();
@@ -55,17 +55,10 @@ export const NotionConnection: FC<ConnectionProps> = ({
       columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
     });
 
-    notionStore.Set({ latestResult: JSON.stringify(filteredNotion!) });
+    Set({ latestResult: JSON.stringify(filteredNotion) });
     setResultPreview(result);
     onExecute({ status: 'success', ok: true });
-  }, [
-    execute,
-    notionStore,
-    onExecute,
-    setRawResult,
-    setResultPreview,
-    typeMapping,
-  ]);
+  }, [Set, execute, onExecute, setRawResult, setResultPreview, typeMapping]);
 
   useEffect(() => {
     if (info.status === 'run') {
@@ -76,10 +69,8 @@ export const NotionConnection: FC<ConnectionProps> = ({
 
   return (
     <UINotionConnection
-      notionUrl={notionStore.NotionDatabaseUrl ?? ''}
-      setNotionUrl={(NotionDatabaseUrl) =>
-        notionStore.Set({ NotionDatabaseUrl })
-      }
+      notionUrl={NotionDatabaseUrl}
+      setNotionUrl={(n) => Set({ NotionDatabaseUrl: n })}
       status={
         info.status === 'error'
           ? info.err.toString()
