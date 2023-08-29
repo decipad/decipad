@@ -276,6 +276,10 @@ export const useNotionConnectionStore = create<NotionConnectionStore>(
   })
 );
 
+/**
+ * Small helper function to do any pre processing of the raw result.
+ * Should deprecate this.
+ */
 function getProcessedResult(
   rawResult: string,
   type: ImportElementSource
