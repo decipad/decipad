@@ -340,61 +340,7 @@ export const NotebookPublishingPopUp = ({
 
               <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
             </div>
-
-            {isFlagEnabled('NOTION_CONNECTIONS') && (
-              <>
-                <p css={descriptionStyles}>
-                  {isPublished
-                    ? 'Anyone with this link can embed your notebook.'
-                    : ''}
-                </p>
-                <div css={groupStyles}>
-                  <div css={clipboardWrapperStyles}>
-                    <Tooltip
-                      variant="small"
-                      open={copiedPublicEmbedStatusVisible}
-                      usePortal={false}
-                      trigger={
-                        <div>
-                          <CopyToClipboard
-                            text={`${link}?embed=true`}
-                            onCopy={() => {
-                              setCopiedPublicEmbedStatusVisible(true);
-                              setTimeout(() => {
-                                setCopiedPublicEmbedStatusVisible(false);
-                                setShareMenuOpen(false);
-                              }, 1000);
-                              // Analytics
-                              clientEvent({
-                                type: 'action',
-                                action: 'notebook share link copied',
-                              });
-                            }}
-                          >
-                            <button
-                              css={copyButtonStyles}
-                              aria-roledescription="copy url to clipboard"
-                              data-testid="copy-published-embed-link"
-                            >
-                              <span css={copyButtonIconStyles}>
-                                <Link />
-                              </span>
-                              Copy
-                            </button>
-                          </CopyToClipboard>
-                        </div>
-                      }
-                    >
-                      <p>Copied!</p>
-                    </Tooltip>
-                    <p css={padLinkTextStyles}>
-                      {link.replace(/https?:\/\//, '')}
-                    </p>
-                  </div>
-                </div>
-              </>
-            )}
-          </>
+          </div>
         )}
         {isAdmin && hasUnpublishedChanges && (
           <div css={groupStyles}>
