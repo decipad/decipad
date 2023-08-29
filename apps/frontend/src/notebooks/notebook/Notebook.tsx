@@ -26,7 +26,6 @@ import { Subject } from 'rxjs';
 import { ErrorPage, Frame, RequireSession } from '../../meta';
 import Topbar from './Topbar';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
-import { useExternalDataSources } from './hooks/useExternalDataSources';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 import { NotebookMetaActionsProvider } from '../../workspaces/workspace/providers';
 import { lazyLoad } from '@decipad/react-utils';
@@ -177,7 +176,6 @@ const Notebook: FC = () => {
                       onComputer={setComputer}
                       getAttachmentForm={getAttachmentForm}
                       onAttached={onAttached}
-                      useExternalDataSources={useExternalDataSources}
                     />
                   </Frame>
                 }
