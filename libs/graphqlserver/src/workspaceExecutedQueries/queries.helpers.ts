@@ -3,17 +3,13 @@ import { timestamp } from '@decipad/backend-utils';
 import {
   GraphqlContext,
   WorkspaceExecutedQueryRecord,
+  MAX_CREDITS_EXEC_COUNT,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { ApolloServerErrorCode } from '@apollo/server/errors';
 import { track } from '@decipad/backend-analytics';
 import { isSameMonth, addMonths } from 'date-fns';
 import { GraphQLError } from 'graphql';
-
-export const MAX_CREDITS_EXEC_COUNT = {
-  free: 50,
-  pro: 500,
-};
 
 const workspacesResource = resource('workspace');
 

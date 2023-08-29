@@ -4,12 +4,9 @@ import { Stripe } from 'stripe';
 import Boom from '@hapi/boom';
 import { track } from '@decipad/backend-analytics';
 import { tables } from 'libs/tables/src/tables';
+import { MAX_CREDITS_EXEC_COUNT } from '@decipad/backendtypes';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
-const MAX_CREDITS_EXEC_COUNT = {
-  free: 50,
-  pro: 500,
-};
 
 const updateQueryExecutionTable = async (
   workspaceId: string,
