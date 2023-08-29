@@ -33,6 +33,8 @@ import {
   isNewNotebook,
   parseIconColorFromIdentifier,
 } from 'apps/frontend/src/utils';
+import { useExternalDataSources } from './useExternalDataSources';
+import { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -67,6 +69,7 @@ interface UseNotebookStateAndActionsResult {
   createdAt: Date;
   isNew: boolean;
   workspaceMembers: Array<UserAccess>;
+  externalData: ExternalDataSourcesContextValue;
 
   removeLocalChanges: () => Promise<void>;
   updateIcon: (icon: Icon) => void;
@@ -102,9 +105,6 @@ export const useNotebookStateAndActions = ({
   // ------- state -------
   const [error, setError] = useState<Error | undefined>();
 
-  // Really ugly solution.
-  // When the data gets stale, `getPadById` becomes null.
-  // So we need some fallback.
   const [getNotebookResult] = useGetNotebookByIdQuery({
     variables: {
       id: notebookId,
@@ -133,6 +133,8 @@ export const useNotebookStateAndActions = ({
       )
     ),
   ];
+
+  const externalData = useExternalDataSources(notebookId);
 
   const notebookStatus = (notebook?.status as TColorStatus) || 'Draft';
 
@@ -406,6 +408,7 @@ export const useNotebookStateAndActions = ({
     initialState: notebook?.initialState ?? undefined,
     hasUnpublishedChanges: !!hasUnpublishedChanges,
     notebookStatus,
+    externalData,
     isNew,
     workspaceMembers: workspaceMembers ?? [],
     removeLocalChanges,
