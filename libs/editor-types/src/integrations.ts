@@ -41,3 +41,10 @@ export interface IntegrationBlock extends BaseElement {
 
   integrationType: IntegrationTypes;
 }
+
+export type ConcreteIntegrationBlock<T extends IntegrationTypes['type']> = {
+  id: string;
+  varName: string;
+  typeMappings: IntegrationBlock['typeMappings'];
+  blockOptions: Extract<IntegrationTypes, { type: T }>;
+};

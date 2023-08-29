@@ -78,6 +78,7 @@ function getIntegrationComponent(
         <NotionIntegration
           id={id}
           varName={varName}
+          typeMappings={typeMappings}
           blockOptions={blockOptions}
         />
       );

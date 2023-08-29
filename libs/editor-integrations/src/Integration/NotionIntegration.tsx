@@ -1,10 +1,16 @@
-/* eslint-disable no-param-reassign */
-import { IntegrationTypes } from '@decipad/editor-types';
 import { pushResultToComputer } from '@decipad/live-connect';
-import { useComputer } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useConnectionStore,
+  useNotionConnectionStore,
+} from '@decipad/react-contexts';
+import {
+  importFromUnknownJson,
+  importFromNotion,
+  importFromJSONAndCoercions,
+} from '@decipad/import';
 import { useEffect } from 'react';
 import { useIntegrationContext } from '.';
-import { importFromUnknownJson, importFromNotion } from '../../../import/src';
 import {
   GetNotionDocument,
   GetNotionQuery,
@@ -14,18 +20,14 @@ import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { useClient } from 'urql';
 import { filterNotionQuery } from '../utils';
-
-interface NotionIntegrationProps {
-  id: string;
-  varName: string;
-  blockOptions: IntegrationTypes.NotionBlockIntegration;
-}
+import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 
 export const NotionIntegration = function CodeIntegration({
   blockOptions,
+  typeMappings,
   id,
   varName,
-}: NotionIntegrationProps): null {
+}: ConcreteIntegrationBlock<'notion'>): null {
   const computer = useComputer();
   const observable = useIntegrationContext();
 
@@ -69,6 +71,33 @@ export const NotionIntegration = function CodeIntegration({
             });
 
           break;
+        case 'show-source': {
+          const store = useConnectionStore.getState();
+          const notionStore = useNotionConnectionStore.getState();
+
+          store.abort();
+          store.setConnectionType('notion');
+          store.setStage('connect');
+          store.setExistingIntegration(id);
+
+          const res = importFromJSONAndCoercions(
+            blockOptions.latestResult,
+            typeMappings
+          );
+          if (res) {
+            store.setResultPreview(res);
+          }
+
+          store.setAllTypeMapping(typeMappings);
+          store.setVarName(varName);
+          store.changeOpen(true);
+
+          notionStore.Set({
+            latestResult: blockOptions.latestResult,
+            timeOfLastRun: blockOptions.timeOfLastRun,
+            NotionDatabaseUrl: blockOptions.notionUrl,
+          });
+        }
       }
     });
     return () => {
@@ -83,6 +112,8 @@ export const NotionIntegration = function CodeIntegration({
     client,
     blockOptions.notionUrl,
     notebook.id,
+    blockOptions.timeOfLastRun,
+    typeMappings,
   ]);
 
   return null;
