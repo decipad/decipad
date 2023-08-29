@@ -18,9 +18,7 @@ import { notebooks, useRouteParams } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import {
   EditorPlaceholder,
-  LoadingLogo,
   NotebookPage,
-  TopbarPlaceholder,
   GlobalThemeStyles,
 } from '@decipad/ui';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
@@ -66,7 +64,6 @@ const Notebook: FC = () => {
     isNew,
     notebookStatus,
     createdAt,
-    userWorkspaces,
     workspaceMembers,
     updateIcon,
     updateIconColor,
@@ -143,79 +140,66 @@ const Notebook: FC = () => {
 
   return (
     <NotebookMetaActionsProvider
-      workspaceId={workspaceId || userWorkspaces?.[0]?.id || ''}
+      workspaceId={workspaceId || ''}
       isInArchive={Boolean(notebook?.archived)}
     >
       <DeciEditorContextProvider value={docsync}>
         <ComputerContextProvider computer={computer}>
           <EditorStylesContext.Provider value={styles}>
             <GlobalThemeStyles color={iconColor} />
-            <Frame
-              Heading="h1"
-              title={notebook?.name ?? ''}
-              suspenseFallback={<LoadingLogo />}
-            >
-              <NotebookPage
-                icon={icon}
-                iconColor={iconColor}
-                onUpdateIcon={updateIcon}
-                onUpdateIconColor={updateIconColor}
-                isEmbed={embed}
-                notebook={
-                  <Frame
-                    Heading="h1"
-                    title={null}
-                    suspenseFallback={<EditorPlaceholder />}
-                  >
-                    <Editor
-                      notebookMetaLoaded={notebook != null}
-                      notebookTitle={notebook?.name ?? ''}
-                      onNotebookTitleChange={onNotebookTitleChange}
-                      notebookId={notebookId}
-                      workspaceId={workspaceId}
-                      readOnly={isReadOnly}
-                      secret={secret}
-                      connectionParams={connectionParams}
-                      initialState={initialState}
-                      onEditor={setEditor}
-                      onDocsync={setDocsync}
-                      onComputer={setComputer}
-                      getAttachmentForm={getAttachmentForm}
-                      onAttached={onAttached}
-                      useExternalDataSources={useExternalDataSources}
-                    />
-                  </Frame>
-                }
-                sidebar={!isReadOnly && !embed && <EditorSidebar />}
-                topbar={
-                  <Frame
-                    Heading="h1"
-                    title={null}
-                    suspenseFallback={<TopbarPlaceholder />}
-                  >
-                    <Topbar
-                      workspaces={userWorkspaces}
-                      notebook={notebook}
-                      hasLocalChanges={hasLocalChanges}
-                      isNewNotebook={isNew}
-                      editor={editor}
-                      hasUnpublishedChanges={hasUnpublishedChanges}
-                      isPublishing={isPublishing}
-                      usersFromTeam={workspaceMembers}
-                      removeLocalChanges={removeLocalChanges}
-                      publishNotebook={publishNotebook}
-                      unpublishNotebook={unpublishNotebook}
-                      inviteEditorByEmail={inviteEditorByEmail}
-                      removeEditorById={removeEditorById}
-                      changeEditorAccess={changeEditorAccess}
-                      status={notebookStatus}
-                      isReadOnly={isReadOnly}
-                      creationDate={createdAt}
-                    />
-                  </Frame>
-                }
-              />
-            </Frame>
+            <NotebookPage
+              icon={icon}
+              iconColor={iconColor}
+              onUpdateIcon={updateIcon}
+              onUpdateIconColor={updateIconColor}
+              isEmbed={embed}
+              notebook={
+                <Frame
+                  Heading="h1"
+                  title={null}
+                  suspenseFallback={<EditorPlaceholder />}
+                >
+                  <Editor
+                    notebookMetaLoaded={notebook != null}
+                    notebookTitle={notebook?.name ?? ''}
+                    onNotebookTitleChange={onNotebookTitleChange}
+                    notebookId={notebookId}
+                    workspaceId={workspaceId}
+                    readOnly={isReadOnly}
+                    secret={secret}
+                    connectionParams={connectionParams}
+                    initialState={initialState}
+                    onEditor={setEditor}
+                    onDocsync={setDocsync}
+                    onComputer={setComputer}
+                    getAttachmentForm={getAttachmentForm}
+                    onAttached={onAttached}
+                    useExternalDataSources={useExternalDataSources}
+                  />
+                </Frame>
+              }
+              sidebar={!isReadOnly && !embed && <EditorSidebar />}
+              topbar={
+                <Topbar
+                  notebook={notebook}
+                  hasLocalChanges={hasLocalChanges}
+                  isNewNotebook={isNew}
+                  editor={editor}
+                  hasUnpublishedChanges={hasUnpublishedChanges}
+                  isPublishing={isPublishing}
+                  usersFromTeam={workspaceMembers}
+                  removeLocalChanges={removeLocalChanges}
+                  publishNotebook={publishNotebook}
+                  unpublishNotebook={unpublishNotebook}
+                  inviteEditorByEmail={inviteEditorByEmail}
+                  removeEditorById={removeEditorById}
+                  changeEditorAccess={changeEditorAccess}
+                  status={notebookStatus}
+                  isReadOnly={isReadOnly}
+                  creationDate={createdAt}
+                />
+              }
+            />
           </EditorStylesContext.Provider>
         </ComputerContextProvider>
       </DeciEditorContextProvider>

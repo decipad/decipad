@@ -61,7 +61,4 @@ query GetNotebookById($id: ID!, $snapshotName: String) {
   getPadById(id: $id, snapshotName: $snapshotName) {
     ...EditorNotebook
   }
-  workspaces {
-    ...WorkspaceSwitcherWorkspace
-  }
 }
