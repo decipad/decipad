@@ -7,7 +7,6 @@ import {
 import { useNotionQuery } from '../hooks';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
-import { filterNotionQuery } from '../utils';
 import {
   columnTypeCoercionsToRec,
   importFromNotion,
@@ -40,22 +39,16 @@ export const NotionConnection: FC<ConnectionProps> = ({
       return;
     }
 
-    const filteredNotion = filterNotionQuery(res.data.getNotion);
-    if (!filteredNotion) {
-      onExecute({
-        status: 'error',
-        err: 'Notion response was bad',
-      });
-      return;
-    }
+    setRawResult(JSON.stringify(res.data.getNotion));
 
-    setRawResult(JSON.stringify(filteredNotion));
+    const result = importFromUnknownJson(
+      importFromNotion(JSON.parse(res.data.getNotion)),
+      {
+        columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
+      }
+    );
 
-    const result = importFromUnknownJson(importFromNotion(filteredNotion), {
-      columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
-    });
-
-    Set({ latestResult: JSON.stringify(filteredNotion) });
+    Set({ latestResult: res.data.getNotion });
     setResultPreview(result);
     onExecute({ status: 'success', ok: true });
   }, [Set, execute, onExecute, setRawResult, setResultPreview, typeMapping]);

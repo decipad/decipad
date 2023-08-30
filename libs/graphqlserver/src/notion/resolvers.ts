@@ -16,7 +16,7 @@ const resolvers = {
       _: unknown,
       { url, notebookId }: { url: string; notebookId: string },
       context: GraphqlContext
-    ): Promise<QueryDatabaseResponse> {
+    ): Promise<string> {
       await notebooks.expectAuthorizedForGraphql({
         context,
         recordId: notebookId,
@@ -28,11 +28,11 @@ const resolvers = {
       const databaseId = url.split('/').at(-1)?.split('?').at(0);
 
       try {
-        const queryData = await notion.databases.query({
+        const queryData: QueryDatabaseResponse = await notion.databases.query({
           database_id: `${databaseId}`,
         });
 
-        return queryData;
+        return JSON.stringify(queryData);
       } catch (err: unknown) {
         if (isNotionClientError(err)) {
           switch (err.code) {

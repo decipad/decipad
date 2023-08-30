@@ -1,4 +1,4 @@
-interface NotionResponse {
+export interface NotionResponse {
   type: string;
   column_name: string;
   value: string;
