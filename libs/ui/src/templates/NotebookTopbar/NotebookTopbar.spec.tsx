@@ -13,7 +13,16 @@ import { NotebookTopbar } from './NotebookTopbar';
 const noop = () => Promise.resolve();
 
 const props: ComponentProps<typeof NotebookTopbar> = {
-  notebook: { id: 'nbid', name: 'My first notebook' },
+  notebook: {
+    id: 'id',
+    name: 'Notebook',
+    access: {},
+    padConnectionParams: {
+      url: 'url',
+      token: 'token',
+    },
+    snapshots: [],
+  },
   workspace: {
     id: 'wsid',
     name: "John's Workspace",

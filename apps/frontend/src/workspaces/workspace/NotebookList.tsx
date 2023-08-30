@@ -8,9 +8,9 @@ import {
   UINotebookList,
   useSearchBarStore,
 } from '@decipad/ui';
-import { useNotebookMetaActions } from '@decipad/react-contexts';
 import { PageTypes, useFilteredNotebooks, useSearchResults } from './hooks';
 import { parseIconColorFromIdentifier } from '../../utils';
+import { useNotebookMetaActions } from '../../hooks';
 
 type NotebookListProps = Pick<
   ComponentProps<typeof UINotebookList>,

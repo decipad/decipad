@@ -11,6 +11,7 @@ import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/Colla
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
 import { p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
+import { EditorNotebookFragment } from '@decipad/graphql-client';
 
 /**
  * The styles for the content rendered without the need for the toggle to be activated. This is also the parent of the toggle component.
@@ -79,14 +80,7 @@ const LoadingDots = () => (
 
 interface NotebookSharingPopUpProps {
   readonly hasPaywall?: boolean;
-  readonly notebook: {
-    id: string;
-    name: string;
-    snapshots?: { createdAt?: string }[];
-    workspace?: {
-      id: string;
-    };
-  };
+  readonly notebook: EditorNotebookFragment;
   readonly isAdmin: boolean;
   readonly usersWithAccess?: NotebookAvatar[] | null;
   readonly teamUsers?: NotebookAvatar[] | null;

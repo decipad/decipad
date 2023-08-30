@@ -6,15 +6,15 @@ import { noop } from '@decipad/utils';
 const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   workspace: { id: 'wsid', name: "John's Workspace" },
   notebook: {
-    id: 'nbid',
-    name: 'My first notebook',
-  },
-  usersWithAccess: [
-    {
-      user: { id: '1', name: 'John Doe', email: 'foo@nar.com' },
-      permission: 'ADMIN',
+    id: 'id',
+    name: 'Notebook',
+    access: {},
+    padConnectionParams: {
+      url: 'url',
+      token: 'token',
     },
-  ],
+    snapshots: [],
+  },
   permission: 'ADMIN',
   sidebarOpen: true,
   status: 'draft',

@@ -44,8 +44,8 @@ export type Notebook = GetNotebookByIdQuery['getPadById'];
 
 interface useNotebookStateAndActionsProps {
   readonly notebookId: string;
-  readonly editor?: MyEditor;
-  readonly docsync?: DocSyncEditor;
+  readonly editor: MyEditor | undefined;
+  readonly docsync: DocSyncEditor | undefined;
 }
 
 interface NotebookConnectionParams {

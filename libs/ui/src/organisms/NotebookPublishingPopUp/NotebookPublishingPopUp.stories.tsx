@@ -1,11 +1,19 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { NotebookPublishingPopUp } from './NotebookPublishingPopUp';
+import {
+  NotebookPublishingPopUp,
+  NotebookSharingPopUpProps,
+} from './NotebookPublishingPopUp';
 
-const args = {
+const args: NotebookSharingPopUpProps = {
   notebook: {
-    id: 'nbid',
-    name: 'My notebook',
-    snapshots: [{ createdAt: '1970-01-20T07:09:01.191Z' }],
+    id: 'id',
+    name: 'Notebook',
+    access: {},
+    padConnectionParams: {
+      url: 'url',
+      token: 'token',
+    },
+    snapshots: [],
   },
   hasUnpublishedChanges: false,
   isPublished: false,

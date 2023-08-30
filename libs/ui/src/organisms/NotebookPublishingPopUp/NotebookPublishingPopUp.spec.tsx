@@ -18,7 +18,16 @@ describe('NotebookPublishingPopUp organism', () => {
   });
   it('should render the notebook popup with no changes to publish and the published toggle on', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebook: { id: 'nbid', name: 'My first notebook' },
+      notebook: {
+        id: 'id',
+        name: 'Notebook',
+        access: {},
+        padConnectionParams: {
+          url: 'url',
+          token: 'token',
+        },
+        snapshots: [],
+      },
       hasUnpublishedChanges: false,
       isPublished: true,
       isPublishing: false,
@@ -46,15 +55,14 @@ describe('NotebookPublishingPopUp organism', () => {
   it('should render the notebook popup with changes to publish and the published toggle on', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebook: {
-        id: 'nbid',
-        name: 'My first notebook',
-        snapshots: [
-          {
-            createdAt: '2022-12-17T03:24:00',
-            updatedAt: '2022-12-17T03:34:00',
-            snapshotName: 'Published 1',
-          },
-        ],
+        id: 'id',
+        name: 'Notebook',
+        access: {},
+        padConnectionParams: {
+          url: 'url',
+          token: 'token',
+        },
+        snapshots: [],
       },
       hasUnpublishedChanges: true,
       isPublished: true,
@@ -83,14 +91,14 @@ describe('NotebookPublishingPopUp organism', () => {
   it('should render the notebook popup with changes to publish and the published toggle on but with created date', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebook: {
-        id: 'nbid',
-        name: 'My first notebook',
-        snapshots: [
-          {
-            createdAt: '2022-12-17T03:24:00',
-            snapshotName: 'Published 1',
-          },
-        ],
+        id: 'id',
+        name: 'Notebook',
+        access: {},
+        padConnectionParams: {
+          url: 'url',
+          token: 'token',
+        },
+        snapshots: [],
       },
       isAdmin: true,
       hasUnpublishedChanges: true,
@@ -117,15 +125,16 @@ describe('NotebookPublishingPopUp organism', () => {
   it('should render the notebook popup with changes to publish and the published toggle on with updated date', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebook: {
-        id: 'nbid',
-        name: 'My first notebook',
-        snapshots: [
-          {
-            updatedAt: '2022-12-17T03:24:00',
-            snapshotName: 'Published 1',
-          },
-        ],
+        id: 'id',
+        name: 'Notebook',
+        access: {},
+        padConnectionParams: {
+          url: 'url',
+          token: 'token',
+        },
+        snapshots: [],
       },
+
       hasUnpublishedChanges: true,
       isPublished: true,
       isAdmin: true,
@@ -151,14 +160,16 @@ describe('NotebookPublishingPopUp organism', () => {
   it('should render the notebook popup with changes to publish and the published toggle but without any date', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebook: {
-        id: 'nbid',
-        name: 'My first notebook',
-        snapshots: [
-          {
-            snapshotName: 'Published 1',
-          },
-        ],
+        id: 'id',
+        name: 'Notebook',
+        access: {},
+        padConnectionParams: {
+          url: 'url',
+          token: 'token',
+        },
+        snapshots: [],
       },
+
       hasUnpublishedChanges: true,
       isPublished: true,
       isPublishing: false,
@@ -184,9 +195,16 @@ describe('NotebookPublishingPopUp organism', () => {
   it('should render the notebook popup with changes to publish and the published toggle off', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebook: {
-        id: 'nbid',
-        name: 'My first notebook',
+        id: 'id',
+        name: 'Notebook',
+        access: {},
+        padConnectionParams: {
+          url: 'url',
+          token: 'token',
+        },
+        snapshots: [],
       },
+
       hasUnpublishedChanges: true,
       isPublished: false,
       isPublishing: false,
@@ -213,9 +231,16 @@ describe('NotebookPublishingPopUp organism', () => {
   it('should render the proper notebook popup when it is being published', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebook: {
-        id: 'nbid',
-        name: 'My first notebook',
+        id: 'id',
+        name: 'Notebook',
+        access: {},
+        padConnectionParams: {
+          url: 'url',
+          token: 'token',
+        },
+        snapshots: [],
       },
+
       hasUnpublishedChanges: true,
       isPublished: true,
       isAdmin: true,

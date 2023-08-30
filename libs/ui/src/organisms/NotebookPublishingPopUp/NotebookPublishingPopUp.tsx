@@ -20,6 +20,7 @@ import {
 } from '../../primitives';
 import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { EditorNotebookFragment } from '@decipad/graphql-client';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -128,22 +129,14 @@ const copyMenuItemStyles = css({
   svg: { width: 16, height: 16 },
 });
 
-interface NotebookSharingPopUpProps {
+export interface NotebookSharingPopUpProps {
   readonly hasPaywall?: boolean;
   readonly invitedUsers?: NotebookAvatar[] | null;
   readonly teamUsers?: NotebookAvatar[] | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
   readonly isAdmin?: boolean;
-  readonly notebook: {
-    id: string;
-    name: string;
-    snapshots?: {
-      createdAt?: string;
-      updatedAt?: string;
-      snapshotName?: string;
-    }[];
-  };
+  readonly notebook: EditorNotebookFragment;
   readonly hasUnpublishedChanges?: boolean;
   readonly isPublished?: boolean;
   readonly isPublishing?: boolean;
