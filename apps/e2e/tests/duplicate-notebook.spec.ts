@@ -65,7 +65,7 @@ test.describe('Simple does publish work test', () => {
     expect(clipboardText).toContain('Welcome-to-Decipad');
   });
 
-  test('[another registered user] navigates to published notebook link', async ({
+  test('[another registered user] duplicates notebook and adds text', async ({
     browser,
   }) => {
     randomUser = await browser.newContext();
