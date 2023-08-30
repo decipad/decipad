@@ -1,5 +1,6 @@
 import { resource } from '@decipad/backend-resources';
-import { Client } from '@notionhq/client';
+import { Client, ClientErrorCode, isNotionClientError } from '@notionhq/client';
+import { QueryDatabaseResponse } from '@notionhq/client/build/src/api-endpoints';
 import { GraphqlContext } from '../../../backendtypes/src';
 import { thirdParty } from '../../../backend-config/src';
 
@@ -15,7 +16,7 @@ const resolvers = {
       _: unknown,
       { url, notebookId }: { url: string; notebookId: string },
       context: GraphqlContext
-    ): Promise<string> {
+    ): Promise<QueryDatabaseResponse> {
       await notebooks.expectAuthorizedForGraphql({
         context,
         recordId: notebookId,
@@ -30,9 +31,21 @@ const resolvers = {
         const queryData = await notion.databases.query({
           database_id: `${databaseId}`,
         });
-        return JSON.stringify(queryData.results);
-      } catch (err) {
-        throw new Error(`Could not find notion DB with this ID: ${databaseId}`);
+
+        return queryData;
+      } catch (err: unknown) {
+        if (isNotionClientError(err)) {
+          switch (err.code) {
+            case ClientErrorCode.ResponseError:
+              throw new Error(
+                `An error happened with your response: ${err.body}`
+              );
+            case ClientErrorCode.RequestTimeout:
+              throw new Error('Request timed out, try again in a few minutes.');
+          }
+        }
+
+        throw new Error('An error has occured');
       }
     },
   },
