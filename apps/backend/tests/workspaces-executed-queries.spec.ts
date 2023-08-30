@@ -34,7 +34,7 @@ test('Executed queries', (ctx) => {
       await client.mutate({
         mutation: ctx.gql`
           mutation {
-            incrementQueryCount(${workspace.id}) {
+            incrementQueryCount(id: ${workspace.id}) {
               queryCount
               quotaLimit
             }
@@ -53,7 +53,7 @@ test('Executed queries', (ctx) => {
       await client.mutate({
         mutation: ctx.gql`
           mutation {
-            incrementQueryCount(${workspace.id}) {
+            incrementQueryCount(id: ${workspace.id}) {
               queryCount
               quotaLimit
             }
