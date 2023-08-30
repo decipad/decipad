@@ -43,8 +43,8 @@ test('Executed queries', (ctx) => {
       })
     ).data.incrementQueryCount;
 
-    expect(workspaceQueryCount.queryCount).toBe(0);
-    expect(workspaceQueryCount.quotaLimit).toBe(50);
+    expect(workspaceQueryCount.queryCount).toBe('0');
+    expect(workspaceQueryCount.quotaLimit).toBe('50');
   });
 
   it('can increment the query count for an existing record', async () => {
@@ -62,7 +62,7 @@ test('Executed queries', (ctx) => {
       })
     ).data.incrementQueryCount;
 
-    expect(workspaceQueryCount.queryCount).toBe(1);
-    expect(workspaceQueryCount.quotaLimit).toBe(50);
+    expect(workspaceQueryCount.queryCount).toBe('1');
+    expect(workspaceQueryCount.quotaLimit).toBe('50');
   });
 });
