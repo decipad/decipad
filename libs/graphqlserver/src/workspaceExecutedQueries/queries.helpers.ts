@@ -8,7 +8,6 @@ import {
 import tables from '@decipad/tables';
 import { ApolloServerErrorCode } from '@apollo/server/errors';
 import { track } from '@decipad/backend-analytics';
-import { isSameMonth, addMonths } from 'date-fns';
 import { GraphQLError } from 'graphql';
 
 const workspacesResource = resource('workspace');
