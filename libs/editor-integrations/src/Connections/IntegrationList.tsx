@@ -8,6 +8,7 @@ import {
   WebApi,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const store = useConnectionStore.getState();
 export const IntegrationList: ComponentProps<
@@ -43,7 +44,7 @@ export const IntegrationList: ComponentProps<
       store.setConnectionType('notion');
       store.setStage('connect');
     },
-    enabled: true,
+    enabled: isFlagEnabled('NOTION_CONNECTIONS'),
   },
   {
     icon: <img alt="Google Sheet" src={GoogleSheet} />,
