@@ -42,9 +42,6 @@ const Notebook: FC = () => {
 
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
-  const searchParams = new URLSearchParams(window.location.search);
-  const isEmbed = searchParams.get('embed') === 'true';
-
   const {
     notebook: { id: notebookId },
     secret,
