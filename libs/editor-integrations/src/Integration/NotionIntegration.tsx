@@ -19,7 +19,6 @@ import {
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { useClient } from 'urql';
-import { filterNotionQuery } from '../utils';
 import { ConcreteIntegrationBlock } from 'libs/editor-types/src/integrations';
 
 export const NotionIntegration = function CodeIntegration({
@@ -59,14 +58,11 @@ export const NotionIntegration = function CodeIntegration({
               url: blockOptions.notionUrl,
               notebookId: notebook.id,
             })
-            .then((_res) => {
-              if (!_res.data?.getNotion) return;
-
-              const res = filterNotionQuery(_res.data.getNotion);
-              if (!res) return;
+            .then((res) => {
+              if (!res.data?.getNotion) return;
 
               const notionResult = importFromUnknownJson(
-                importFromNotion(res),
+                importFromNotion(JSON.parse(res.data.getNotion)),
                 {
                   columnTypeCoercions: columnTypeCoercionsToRec(typeMappings),
                 }
