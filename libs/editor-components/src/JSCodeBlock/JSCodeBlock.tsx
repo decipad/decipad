@@ -10,6 +10,7 @@ import DeciNumber from '@decipad/number';
 import { Result } from '@decipad/language';
 import { DeciNumberString } from './DeciNumberString';
 import { compileJS } from './compileJS';
+import { VariablesMap, variableMapToJsString } from './compileDeci';
 type Result =
   | { kind: 'uncalled' }
   | { kind: 'success'; value: string }
@@ -47,27 +48,6 @@ const parseResult = (result: Result) => {
       }
     }
   }
-};
-
-type VariablesMap = Map<string, Result.Result>;
-
-const createPreamble = (vars: VariablesMap) => {
-  let lines: string[] = [];
-  console.log('creating', vars);
-
-  for (const [name, { type, value }] of vars) {
-    console.log(name, value);
-    if (value instanceof DeciNumber) {
-      const n = value.n !== undefined ? `${value.n}n` : undefined;
-      const d = value.d !== undefined ? `${value.d}` : undefined;
-      const s = value.s !== undefined ? `${value.s}n` : undefined;
-      lines.push(
-        `const ${name} = new DeciNumber({ infinite: ${value.infinite}, n: ${n}, d: ${d}n, s: ${s}});`
-      );
-    }
-  }
-
-  return lines.join('\n');
 };
 
 export const JSCodeBlock: PlateComponent = ({
@@ -109,10 +89,12 @@ export const JSCodeBlock: PlateComponent = ({
   useEffect(() => {
     let code = getCodeLineSource(element);
 
-    const variableString = createPreamble(variables);
-    worker?.execute(
-      `${DeciNumberString}\n\n${variableString}\n\n${compileJS(code)}`
-    );
+    variableMapToJsString(variables).then((variableString) => {
+      console.log('variablestring', variableString);
+      worker?.execute(
+        `${DeciNumberString}\n\n${variableString}\n\n${compileJS(code)}`
+      );
+    });
   }, [children, variables]);
 
   return (
