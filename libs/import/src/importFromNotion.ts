@@ -67,8 +67,21 @@ function getValue(
       return object.created_by.id;
     case 'last_edited_time':
       return object.last_edited_time;
+    case 'unique_id':
+      return `${object.unique_id.prefix ?? ''}${object.unique_id.number ?? ''}`;
+    case 'files':
+      return '';
+    case 'people':
+      return '';
+    case 'rollup':
+      return '';
+    case 'relation':
+      return '';
+    case 'multi_select':
+      return '';
+    case 'last_edited_by':
+      return '';
   }
-  throw new Error('Unknown or Unsupported Notion type');
 }
 
 function filterNotionQuery(
