@@ -102,7 +102,7 @@ export const Anchor: React.FC<AnchorProps> = ({
     internal &&
     matchRoutes(SERVER_SIDE_ROUTE_OBJECTS, resolved) == null;
 
-  if (hasRouter && resolved && sameApp && sameTab) {
+  if (hasRouter && resolved && sameApp) {
     const children = (
       <span
         className={className}
