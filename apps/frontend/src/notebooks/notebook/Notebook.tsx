@@ -4,6 +4,7 @@ import { EditorSidebar } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
   useFinishOnboarding,
+  useGetWorkspacesIDsQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
@@ -83,6 +84,7 @@ const Notebook: FC = () => {
   });
 
   const [, renameNotebook] = useRenameNotebookMutation();
+  const [userWorkspaces] = useGetWorkspacesIDsQuery();
 
   const workspace = notebook?.workspace;
   const workspaceId = workspace?.id;
@@ -141,7 +143,9 @@ const Notebook: FC = () => {
 
   return (
     <NotebookMetaActionsProvider
-      workspaceId={workspaceId || ''}
+      workspaceId={
+        workspaceId || userWorkspaces.data?.workspaces?.[0]?.id || ''
+      }
       isInArchive={Boolean(notebook?.archived)}
     >
       <ExternalDataSourcesProvider externalData={externalData}>
