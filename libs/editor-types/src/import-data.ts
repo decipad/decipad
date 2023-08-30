@@ -1,4 +1,4 @@
-export type FileType = 'image' | 'media' | 'data' | 'notion-data';
+export type FileType = 'image' | 'media' | 'data';
 
 export const MAX_UPLOAD_FILE_SIZE = {
   // JPEG, JPG, GIF, PNG
