@@ -34,7 +34,6 @@ interface NotebookPathProps {
 export const NotebookPath = ({
   notebookName: _notebookName,
   href,
-  target,
   concatName,
 }: NotebookPathProps): ReturnType<FC> => {
   const notebookName = concatName
