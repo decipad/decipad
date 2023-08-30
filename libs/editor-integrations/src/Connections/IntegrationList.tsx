@@ -37,16 +37,20 @@ export const IntegrationList: ComponentProps<
     },
     enabled: true,
   },
-  {
-    icon: <icons.Notion />,
-    title: 'Notion',
-    description: 'Connect your notion databases to decipad.',
-    onClick: () => {
-      store.setConnectionType('notion');
-      store.setStage('connect');
-    },
-    enabled: isFlagEnabled('NOTION_CONNECTIONS'),
-  },
+  ...(!isFlagEnabled('NOTION_CONNECTIONS')
+    ? []
+    : [
+        {
+          icon: <icons.Notion />,
+          title: 'Notion',
+          description: 'Connect your notion databases to decipad.',
+          onClick: () => {
+            store.setConnectionType('notion');
+            store.setStage('connect');
+          },
+          enabled: isFlagEnabled('NOTION_CONNECTIONS'),
+        },
+      ]),
   {
     icon: <img alt="Google Sheet" src={GoogleSheet} />,
     title: 'Google sheet',
