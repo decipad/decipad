@@ -66,7 +66,6 @@ export const duplicatePad = async (
       }
 
       workspaceRecords.push(ws);
-      console.log('WORKSPACE', ws);
     }
     workspaceId = workspaceRecords.sort(byAsc('name'))[0].id;
   }
