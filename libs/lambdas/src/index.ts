@@ -1,1 +1,1 @@
-export * as queryCount from './scheduled/reset-querycount';
+export { handler as queryCountHandler } from './scheduled/reset-querycount';

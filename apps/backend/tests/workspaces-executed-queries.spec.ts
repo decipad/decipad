@@ -93,10 +93,7 @@ test('Executed queries', (ctx) => {
     };
     const client = ctx.graphql.withAuth(await ctx.auth());
 
-    await queryCountHandler(mockedEvent, context, () => {
-      // eslint-disable-next-line no-console
-      console.log('callback');
-    });
+    await queryCountHandler(mockedEvent, context, noop);
 
     const { workspaces } = (
       await client.query({
