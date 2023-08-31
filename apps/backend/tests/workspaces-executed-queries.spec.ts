@@ -5,7 +5,7 @@
 
 import { Workspace } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-import { queryCount } from '@decipad/lambdas';
+import { queryCountHandler } from '@decipad/lambdas';
 import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 import { noop } from '@decipad/utils';
 
@@ -93,7 +93,7 @@ test('Executed queries', (ctx) => {
     };
     const client = ctx.graphql.withAuth(await ctx.auth());
 
-    await queryCount.handler(mockedEvent, context, () => {
+    await queryCountHandler(mockedEvent, context, () => {
       // eslint-disable-next-line no-console
       console.log('callback');
     });
@@ -203,6 +203,6 @@ test('Executed queries', (ctx) => {
     const { workspaceExecutedQuery } = workspaces[0];
 
     expect(workspaceExecutedQuery.queryCount).toBe(0);
-    expect(workspaceExecutedQuery.queryLimit).toBe(50);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(50);
   });
 });
