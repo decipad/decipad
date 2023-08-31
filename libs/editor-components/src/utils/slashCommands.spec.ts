@@ -10,7 +10,7 @@ import {
   ElementKind,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import { createCodeBlockPlugin } from '@udecode/plate';
+import { createCodeBlockPlugin } from '@udecode/plate-common';
 import { SlashCommand, execute } from './slashCommands';
 
 const expectedTypes = {

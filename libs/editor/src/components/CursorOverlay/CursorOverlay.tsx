@@ -3,7 +3,7 @@ import {
   CursorData,
   CursorOverlayProps,
   CursorOverlay as PlateCursorOverlay,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 
 // TODO: styling once plate decouples SC
 export const CursorOverlay = (props: CursorOverlayProps<CursorData>) => {

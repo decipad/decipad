@@ -1,4 +1,4 @@
-import { getNode, isText, TTextOperation } from '@udecode/plate';
+import { getNode, isText, TTextOperation } from '@udecode/plate-common';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { YjsEditor } from '@decipad/slate-yjs';

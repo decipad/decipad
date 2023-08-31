@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { MyEditor } from '@decipad/editor-types';
-import { setNodes, getChildren, TDescendant } from '@udecode/plate';
+import { setNodes, getChildren, TDescendant } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { pluginStore } from '@decipad/editor-utils';
 import { Node, NodeEntry } from 'slate';

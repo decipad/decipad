@@ -1,7 +1,7 @@
 import stringify from 'json-stringify-safe';
 import { DocSyncEditor } from './types';
 import { Document } from '@decipad/editor-types';
-import { getNodeString } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate-common';
 
 const forceDownload = (fileName: string, file: Blob) => {
   // Create blob link to download

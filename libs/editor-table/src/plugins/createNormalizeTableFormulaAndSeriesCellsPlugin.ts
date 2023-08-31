@@ -4,7 +4,7 @@ import {
   insertText,
   isElement,
   TNodeEntry,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import {
   createNormalizerPlugin,
   NormalizerReturnValue,

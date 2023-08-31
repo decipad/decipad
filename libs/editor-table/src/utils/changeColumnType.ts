@@ -22,7 +22,7 @@ import {
   insertText,
   setNodes,
   withoutNormalizing,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 import { focusCursorOnPath } from '../plugins/createCursorFocusPlugin';

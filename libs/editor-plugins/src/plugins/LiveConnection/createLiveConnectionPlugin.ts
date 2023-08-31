@@ -15,7 +15,7 @@ import {
   assertElementType,
   normalizeIdentifierElement,
 } from '@decipad/editor-utils';
-import { getChildren, insertNodes, removeNodes } from '@udecode/plate';
+import { getChildren, insertNodes, removeNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import {
   createNormalizerPlugin,

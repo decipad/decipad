@@ -3,7 +3,12 @@ import {
   CodeLineElement,
   MyEditor,
 } from '@decipad/editor-types';
-import { getChildren, getNode, getNodeString, select } from '@udecode/plate';
+import {
+  getChildren,
+  getNode,
+  getNodeString,
+  select,
+} from '@udecode/plate-common';
 import { Path, Point, Selection } from 'slate';
 import { cloneSelection } from './utils';
 

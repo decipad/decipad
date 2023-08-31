@@ -29,7 +29,7 @@ import {
   getEndPoint,
   getNodeString,
   toDOMNode,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { useCallback, useContext, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';

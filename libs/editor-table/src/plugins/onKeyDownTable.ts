@@ -7,7 +7,7 @@ import {
   findNode,
   moveSelection,
   onKeyDownTable as onKeyDownTablePlate,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';
 

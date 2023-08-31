@@ -10,7 +10,7 @@ import {
   PlateEditor,
   PlateProps,
   select,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { SessionProvider } from 'next-auth/react';

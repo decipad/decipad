@@ -1,5 +1,5 @@
 import { identifierRegExpGlobal } from '@decipad/computer';
-import { getNodeString, insertText, TNodeEntry } from '@udecode/plate';
+import { getNodeString, insertText, TNodeEntry } from '@udecode/plate-common';
 import { MyEditor } from '@decipad/editor-types';
 import { Path } from 'slate';
 

@@ -1,7 +1,7 @@
 import { MyPlatePlugin } from '@decipad/editor-types';
 import { setSelectionNext, getNodeEntrySafe } from '@decipad/editor-utils';
 import { noop } from '@decipad/utils';
-import { ELEMENT_H1, getNodeString, hasNode } from '@udecode/plate';
+import { ELEMENT_H1, getNodeString, hasNode } from '@udecode/plate-common';
 import debounce from 'lodash.debounce';
 import { createEventInterceptorPluginFactory } from '../../pluginFactories';
 

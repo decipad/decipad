@@ -4,7 +4,7 @@ import {
   someNode,
   triggerFloatingLink,
   unwrapLink,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { ComponentProps, FC, MouseEvent, useCallback } from 'react';
 import { ELEMENT_LINK, useTEditorRef } from '@decipad/editor-types';
 import { FloatingButton, useEventNoEffect } from '@decipad/ui';

@@ -4,7 +4,7 @@ import {
   ELEMENT_H3,
   findNode,
   getParentNode,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { NodeEntry } from 'slate';
 
 const searchNodeTypes = new Set([ELEMENT_H2, ELEMENT_H3]);

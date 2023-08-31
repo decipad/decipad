@@ -9,7 +9,7 @@ import {
   MyNodeEntry,
   DeprecatedTableInputElement,
 } from '@decipad/editor-types';
-import { deleteText, isElement, TNodeEntry } from '@udecode/plate';
+import { deleteText, isElement, TNodeEntry } from '@udecode/plate-common';
 import { insertNodes } from '@decipad/editor-utils';
 import { Computer } from '@decipad/computer';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';

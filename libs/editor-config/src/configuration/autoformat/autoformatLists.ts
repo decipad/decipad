@@ -4,7 +4,7 @@ import {
   ELEMENT_UL,
   MyAutoformatRule,
 } from '@decipad/editor-types';
-import { toggleList } from '@udecode/plate';
+import { toggleList } from '@udecode/plate-common';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
 export const autoformatLists: MyAutoformatRule[] = [

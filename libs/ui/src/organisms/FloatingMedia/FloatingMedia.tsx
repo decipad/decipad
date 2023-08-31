@@ -4,7 +4,7 @@ import {
   LinkIcon,
   useElement,
   useFloatingMediaSelectors,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { css } from '@emotion/react';
 import {
   floatingButtonCss,

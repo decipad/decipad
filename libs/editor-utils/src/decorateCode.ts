@@ -1,4 +1,4 @@
-import { TRange, getNodeString, getPointAfter } from '@udecode/plate';
+import { TRange, getNodeString, getPointAfter } from '@udecode/plate-common';
 import {
   MyDecorate,
   MyElementEntry,

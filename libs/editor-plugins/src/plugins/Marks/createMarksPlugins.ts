@@ -11,7 +11,7 @@ import {
   createStrikethroughPlugin,
   createUnderlinePlugin,
   WithRequired,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { createMagicNumberPlugin } from '../MagicNumber';
 import { createInlineNumberPlugin } from '../MagicNumber/createInlineNumberPlugin';
 import { createSpoilerPlugin } from './createSpoilerPlugin';

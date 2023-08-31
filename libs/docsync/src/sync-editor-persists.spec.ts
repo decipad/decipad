@@ -1,7 +1,7 @@
 import { createTPlateEditor } from '@decipad/editor-types';
 import { disable } from '@decipad/feature-flags';
 import { getDefined } from '@decipad/utils';
-import { TElement } from '@udecode/plate';
+import { TElement } from '@udecode/plate-common';
 import waitForExpect from 'wait-for-expect';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 

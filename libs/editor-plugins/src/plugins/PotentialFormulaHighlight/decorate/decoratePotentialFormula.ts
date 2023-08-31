@@ -10,7 +10,7 @@ import {
   filterDecorate,
   memoizeDecorate,
 } from '@decipad/editor-utils';
-import { isText } from '@udecode/plate';
+import { isText } from '@udecode/plate-common';
 import { findPotentialFormulas } from './findPotentialFormulas';
 import { PotentialFormulaDecoration } from './interface';
 

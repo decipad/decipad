@@ -6,7 +6,7 @@ import {
   Value,
   WithPlatePlugin,
   ExitBreakPlugin,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import isHotkey from 'is-hotkey';
 import { exitBreak } from './exitBreak';
 

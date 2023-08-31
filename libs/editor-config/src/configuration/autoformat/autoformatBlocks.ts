@@ -7,7 +7,7 @@ import {
   ELEMENT_HR,
   MyAutoformatRule,
 } from '@decipad/editor-types';
-import { deleteText } from '@udecode/plate';
+import { deleteText } from '@udecode/plate-common';
 import {
   insertStructuredCodeLineBelowOrReplace,
   insertDividerBelow,

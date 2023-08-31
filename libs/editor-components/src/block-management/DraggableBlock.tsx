@@ -45,7 +45,7 @@ import {
   insertText,
   removeNodes,
   select,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import copyToClipboard from 'copy-to-clipboard';
 import { nanoid } from 'nanoid';
 import {

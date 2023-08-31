@@ -1,4 +1,4 @@
-import { createListPlugin, select, TEditor } from '@udecode/plate';
+import { createListPlugin, select, TEditor } from '@udecode/plate-common';
 import {
   createTAutoformatPlugin,
   createTPlateEditor,

@@ -1,4 +1,4 @@
-import { createPlateEditor, PlateEditor } from '@udecode/plate';
+import { createPlateEditor, PlateEditor } from '@udecode/plate-common';
 import {
   ELEMENT_COLUMNS,
   ELEMENT_VARIABLE_DEF,

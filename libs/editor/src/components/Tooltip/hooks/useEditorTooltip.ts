@@ -3,7 +3,7 @@ import {
   allowsTextStyling,
   getPathContainingSelection,
 } from '@decipad/editor-utils';
-import { useFloatingToolbar } from '@udecode/plate';
+import { useFloatingToolbar } from '@udecode/plate-common';
 
 export const useEditorTooltip = () => {
   const editor = useTPlateEditorRef();

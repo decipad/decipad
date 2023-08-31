@@ -1,7 +1,7 @@
 import { MyEditor } from '@decipad/editor-types';
 import { BaseRange, Selection } from 'slate';
 // eslint-disable-next-line no-restricted-imports
-import { setSelection as plateSetSelection } from '@udecode/plate';
+import { setSelection as plateSetSelection } from '@udecode/plate-common';
 import { hasPoint } from './hasPoint';
 
 const isValidSelection = (

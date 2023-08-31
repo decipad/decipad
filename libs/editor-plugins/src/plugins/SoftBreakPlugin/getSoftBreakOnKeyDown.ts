@@ -1,4 +1,8 @@
-import { getBlockAbove, queryNode, QueryNodeOptions } from '@udecode/plate';
+import {
+  getBlockAbove,
+  queryNode,
+  QueryNodeOptions,
+} from '@udecode/plate-common';
 import isHotkey from 'is-hotkey';
 import {
   BlockElement,

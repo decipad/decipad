@@ -4,7 +4,7 @@ import {
   PlateEditor,
   TMediaEmbedElement,
   Value,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { ELEMENT_MEDIA_EMBED } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { insertNodes } from '@decipad/editor-utils';

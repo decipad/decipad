@@ -1,5 +1,5 @@
 import { Location } from 'slate';
-import { createTEditor, select } from '@udecode/plate';
+import { createTEditor, select } from '@udecode/plate-common';
 import { MyEditor } from '@decipad/editor-types';
 import {
   getCodeBlockOffsets,

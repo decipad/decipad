@@ -11,7 +11,7 @@ import {
   createPlugins,
   select,
   TEditor,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { autoformatImages } from './autoformatImages';
 
 describe('autoformatting images from markdown', () => {

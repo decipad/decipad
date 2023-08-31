@@ -12,7 +12,7 @@ import {
   moveSelection,
   select,
   isElement,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { getAboveNodeSafe, isElementOfType } from '@decipad/editor-utils';
 import { Range } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';

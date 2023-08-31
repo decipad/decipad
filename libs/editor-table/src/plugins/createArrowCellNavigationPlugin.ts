@@ -11,7 +11,7 @@ import {
   getEndPoint,
   hasNode,
   moveSelectionFromCell,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { Path } from 'slate';
 
 const nextUpOrDown = (

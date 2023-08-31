@@ -11,7 +11,7 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { assertElementType, insertNodes } from '@decipad/editor-utils';
-import { hasNode, deleteText } from '@udecode/plate';
+import { hasNode, deleteText } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 
 export const normalizeTableFormula =

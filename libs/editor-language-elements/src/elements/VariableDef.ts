@@ -4,7 +4,7 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import { AST, Computer, Program, getExprRef } from '@decipad/computer';
-import { getNodeString } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate-common';
 import { assertElementType } from '@decipad/editor-utils';
 import { inferType } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';

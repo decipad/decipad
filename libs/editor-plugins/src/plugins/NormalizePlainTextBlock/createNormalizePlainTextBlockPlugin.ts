@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { ELEMENT_H1, MyEditor, MyNodeEntry } from '@decipad/editor-types';
-import { getNodeChildren, isElement } from '@udecode/plate';
+import { getNodeChildren, isElement } from '@udecode/plate-common';
 import {
   NormalizerReturnValue,
   createNormalizerPluginFactory,

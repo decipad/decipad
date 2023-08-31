@@ -1,7 +1,7 @@
 import { ELEMENT_LINK, PlateComponent } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { Link as UILink } from '@decipad/ui';
-import { useLink } from '@udecode/plate';
+import { useLink } from '@udecode/plate-common';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 export const Link: PlateComponent = (props) => {

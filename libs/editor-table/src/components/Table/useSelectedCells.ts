@@ -1,5 +1,5 @@
 import { useSelected } from 'slate-react';
-import { getTableGridAbove, useEditorRef } from '@udecode/plate';
+import { getTableGridAbove, useEditorRef } from '@udecode/plate-common';
 import { useEffect } from 'react';
 import { dequal } from '@decipad/utils';
 import { useTableStore } from '../../contexts/tableStore';

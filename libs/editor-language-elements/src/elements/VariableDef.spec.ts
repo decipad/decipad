@@ -9,7 +9,7 @@ import {
 } from '@decipad/editor-types';
 import { astNode } from '@decipad/editor-utils';
 import { N } from '@decipad/number';
-import { createPlateEditor } from '@udecode/plate';
+import { createPlateEditor } from '@udecode/plate-common';
 import { VariableDef } from './VariableDef';
 
 describe('VariableDef expression element', () => {

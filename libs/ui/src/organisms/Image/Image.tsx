@@ -9,7 +9,7 @@ import {
   Image as PlateImage,
   Resizable,
   mediaFloatingOptions,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { componentCssVars, cssVar } from '../../primitives';

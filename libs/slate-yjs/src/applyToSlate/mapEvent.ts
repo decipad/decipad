@@ -1,4 +1,4 @@
-import { getNode, TNodeOperation } from '@udecode/plate';
+import { getNode, TNodeOperation } from '@udecode/plate-common';
 import * as Y from 'yjs';
 import { YjsEditor } from '@decipad/slate-yjs';
 import { SyncElement } from '../model';

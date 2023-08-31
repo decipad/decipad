@@ -18,7 +18,7 @@ import {
   withInsertFragmentTable,
   withInsertTextTable,
   withSelectionTable,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { createTableCaption } from '../utils/createTableCaption';
 
 const createEmptyTableHeaderCell = () => ({

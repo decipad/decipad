@@ -5,7 +5,7 @@ import {
   TOperation,
   withoutNormalizing,
   withoutSavingHistory,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { applyYjsEvents } from '../applyToSlate';

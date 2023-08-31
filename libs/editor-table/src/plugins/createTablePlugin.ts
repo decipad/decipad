@@ -11,7 +11,7 @@ import {
   MyValue,
 } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
-import { TablePlugin } from '@udecode/plate';
+import { TablePlugin } from '@udecode/plate-common';
 import {
   Table,
   TableCaption,

@@ -1,5 +1,4 @@
 import {
-  AutoformatRule,
   Decorate,
   DecorateEntry,
   DOMHandler,
@@ -15,9 +14,10 @@ import {
   PluginOptions,
   SerializeHtml,
   WithOverride,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { MyEditor } from './nodes';
 import { MyValue } from './value';
+import { AutoformatRule } from '@udecode/plate-autoformat';
 
 /**
  * Plate types

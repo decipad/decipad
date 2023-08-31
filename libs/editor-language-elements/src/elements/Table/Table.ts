@@ -1,4 +1,4 @@
-import { getNodeString } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate-common';
 import { MyElement, ELEMENT_TABLE, MyEditor } from '@decipad/editor-types';
 import {
   Computer,

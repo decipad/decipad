@@ -20,7 +20,11 @@ import {
   useFileUploadStore,
 } from '@decipad/react-contexts';
 import { SlashCommandsMenu } from '@decipad/ui';
-import { deleteText, removeNodes, withoutNormalizing } from '@udecode/plate';
+import {
+  deleteText,
+  removeNodes,
+  withoutNormalizing,
+} from '@udecode/plate-common';
 import { ComponentProps } from 'react';
 import { Location, Path, Range } from 'slate';
 import { insertDataViewBelow } from './data-view';

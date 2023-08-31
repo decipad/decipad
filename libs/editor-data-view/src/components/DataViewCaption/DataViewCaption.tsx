@@ -14,7 +14,7 @@ import {
   getNodeChild,
   getNodeString,
   isElement,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { useCallback } from 'react';
 
 export const DataViewCaption: PlateComponent = ({

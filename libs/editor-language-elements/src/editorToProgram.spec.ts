@@ -24,7 +24,7 @@ import {
   ELEMENT_STRUCTURED_IN_CHILD,
 } from '@decipad/editor-types';
 import { Computer, prettyPrintAST, Program } from '@decipad/computer';
-import { createPlateEditor } from '@udecode/plate';
+import { createPlateEditor } from '@udecode/plate-common';
 import { getOnly } from '@decipad/utils';
 import { editorToProgram } from './editorToProgram';
 

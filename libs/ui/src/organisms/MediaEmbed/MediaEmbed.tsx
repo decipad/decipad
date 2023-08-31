@@ -8,7 +8,7 @@ import {
   mediaFloatingOptions,
   Resizable,
   useMediaStore,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import type {
   MediaEmbedElement,

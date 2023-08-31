@@ -5,7 +5,7 @@ import {
   normalizeEditor,
   PlatePlugin,
   TEditor,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { Computer } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import fixtureDoc from '../__fixtures__/001_doc.json';

@@ -23,7 +23,7 @@ import {
   getNodeString,
   nanoid,
   TNodeEntry,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { BaseEditor, Range, Transforms } from 'slate';
 import {
   NormalizerReturnValue,

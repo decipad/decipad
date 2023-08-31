@@ -1,10 +1,10 @@
-import { TExcalidrawProps } from '@udecode/plate-ui-excalidraw';
+import { TExcalidrawProps } from '@udecode/plate-excalidraw';
 import { Mutable } from 'utility-types';
 import type { BaseElement } from './value';
 import type {
+  ELEMENT_DIAMOND,
   ELEMENT_DRAW,
   ELEMENT_DRAW_IMAGE,
-  ELEMENT_DIAMOND,
   ELEMENT_ELLIPSE,
   ELEMENT_FREEDRAW,
   ELEMENT_LINE,

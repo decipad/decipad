@@ -9,7 +9,7 @@ import {
   autoformatPunctuation,
   someNode,
   TEditor,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { autoformatBlocks } from './autoformatBlocks';
 import { autoformatImages } from './autoformatImages';
 import { autoformatLinks } from './autoformatLinks';

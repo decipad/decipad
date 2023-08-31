@@ -7,7 +7,7 @@ import {
   plateButtonCss,
   ShortTextIcon,
   useFloatingLinkSelectors,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { cssVar } from '../../primitives';
 
 const IconWrapper = styled.div`

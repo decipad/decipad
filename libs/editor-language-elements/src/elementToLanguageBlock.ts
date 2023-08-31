@@ -1,6 +1,6 @@
 import { MyEditor, MyElement } from '@decipad/editor-types';
 import type { Computer, Program } from '@decipad/computer';
-import { isElement } from '@udecode/plate';
+import { isElement } from '@udecode/plate-common';
 
 import * as interactiveLanguageElements from './elements';
 import type { InteractiveLanguageElement } from './types';

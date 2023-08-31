@@ -1,5 +1,5 @@
 import { Unit } from '@decipad/language';
-import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
+import { TElement } from '@udecode/plate-common';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   DEPRECATED_ELEMENT_TABLE_INPUT,
@@ -75,6 +75,7 @@ import {
   TableRowElement,
   TableVariableNameElement,
 } from './table';
+import { TImageElement, TMediaEmbedElement } from '@udecode/plate-media';
 
 export type { DrawElement, DrawElementDescendant, DrawElements };
 

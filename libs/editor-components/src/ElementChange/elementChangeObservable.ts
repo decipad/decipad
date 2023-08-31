@@ -5,7 +5,12 @@ import {
   MyPlatePlugin,
   EditorObserverMessage,
 } from '@decipad/editor-types';
-import { getNode, getNodeAncestors, isEditor, isElement } from '@udecode/plate';
+import {
+  getNode,
+  getNodeAncestors,
+  isEditor,
+  isElement,
+} from '@udecode/plate-common';
 import { useEffect } from 'react';
 import { Observable, Subject, filter, finalize } from 'rxjs';
 import { onSubscribe } from '@decipad/utils';

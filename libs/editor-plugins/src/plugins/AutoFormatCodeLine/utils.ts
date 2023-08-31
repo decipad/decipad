@@ -1,5 +1,5 @@
 import { MyEditor } from '@decipad/editor-types';
-import { getEditorString } from '@udecode/plate';
+import { getEditorString } from '@udecode/plate-common';
 import { BasePoint } from 'slate';
 
 export const getTextBeforeCursor = (editor: MyEditor, cursor: BasePoint) =>

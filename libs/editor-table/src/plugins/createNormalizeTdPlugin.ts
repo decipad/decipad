@@ -3,7 +3,7 @@ import {
   createNormalizerPluginFactory,
 } from '@decipad/editor-plugins';
 import { ELEMENT_TD, MyEditor, MyNodeEntry } from '@decipad/editor-types';
-import { getChildren } from '@udecode/plate';
+import { getChildren } from '@udecode/plate-common';
 import { normalizeExcessProperties } from 'libs/editor-plugins/src/utils/normalize';
 
 export const createNormalizeTdPlugin = () =>

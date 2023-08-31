@@ -5,7 +5,7 @@ import {
   ComputerContextProvider,
 } from '@decipad/react-contexts';
 import { render } from '@testing-library/react';
-import { Plate } from '@udecode/plate';
+import { Plate } from '@udecode/plate-common';
 import { createRef } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';

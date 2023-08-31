@@ -1,4 +1,4 @@
-import { TEditor } from '@udecode/plate';
+import { TEditor } from '@udecode/plate-common';
 import invariant from 'tiny-invariant';
 import { Awareness } from 'y-protocols/awareness';
 import debounce from 'lodash.debounce';

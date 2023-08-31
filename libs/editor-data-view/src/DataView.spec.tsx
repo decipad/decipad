@@ -19,7 +19,7 @@ import {
   Plate,
   PlateEditor,
   createPlateEditor,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import getPort from 'get-port';
 import { Server, createServer } from 'http';
 import path from 'path';

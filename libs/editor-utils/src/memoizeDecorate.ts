@@ -1,7 +1,7 @@
 import stringify from 'json-stringify-safe';
 import { MyDecorate, MyNodeEntry } from '@decipad/editor-types';
 import { Range } from 'slate';
-import { getRange } from '@udecode/plate';
+import { getRange } from '@udecode/plate-common';
 
 interface CacheEntry {
   /** The same object might deserve a second annotate call */

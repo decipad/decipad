@@ -1,6 +1,6 @@
 import { CodeLineElement } from '@decipad/editor-types';
 import { Path, Selection } from 'slate';
-import { getNodeString } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate-common';
 
 export function getCodeLineText(node: CodeLineElement): string {
   return getNodeString(node);

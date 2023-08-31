@@ -8,7 +8,7 @@ import {
   removeNodes,
   TElement,
   useEditorRef,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { css } from '@emotion/react';
 import { plateButtonCss } from '../../styles/floating';
 

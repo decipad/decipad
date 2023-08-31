@@ -1,5 +1,10 @@
 import stringify from 'json-stringify-safe';
-import { getNode, isText, TDescendant, TNodeOperation } from '@udecode/plate';
+import {
+  getNode,
+  isText,
+  TDescendant,
+  TNodeOperation,
+} from '@udecode/plate-common';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
 import { MyElement } from '@decipad/editor-types';

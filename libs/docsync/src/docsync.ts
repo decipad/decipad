@@ -11,7 +11,7 @@ import {
 } from '@decipad/y-websocket';
 import { MyEditor } from '@decipad/editor-types';
 import { supports } from '@decipad/support';
-import { PlateEditor } from '@udecode/plate';
+import { PlateEditor } from '@udecode/plate-common';
 import { docSyncEditor } from './docSyncEditor';
 import { ensureInitialDocument } from './utils/ensureInitialDocument';
 import { setupUndo } from './setupUndo';

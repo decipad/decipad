@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import { MyEditor, MyElement, MyNode, MyText } from '@decipad/editor-types';
-import { TOperation, withoutNormalizing } from '@udecode/plate';
+import { TOperation, withoutNormalizing } from '@udecode/plate-common';
 import { timeout } from '@decipad/utils';
 import { randomChar } from './random-char';
 

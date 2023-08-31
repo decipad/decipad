@@ -1,5 +1,5 @@
 import { MyEditor } from '@decipad/editor-types';
-import { isElement, isText, TDescendant } from '@udecode/plate';
+import { isElement, isText, TDescendant } from '@udecode/plate-common';
 
 export const normalizeInsertNodeText = (
   editor: MyEditor,

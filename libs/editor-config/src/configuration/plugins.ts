@@ -84,7 +84,7 @@ import {
   createPlugins,
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
 import { createDndPlugin } from '@udecode/plate-dnd';

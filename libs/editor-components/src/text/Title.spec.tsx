@@ -12,7 +12,7 @@ import {
   deleteText,
   insertText,
   select,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { Title } from './Title';
 
 let plateProps: PlateProps;

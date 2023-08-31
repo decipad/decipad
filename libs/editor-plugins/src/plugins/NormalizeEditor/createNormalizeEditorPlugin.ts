@@ -16,7 +16,7 @@ import {
   isText,
   unwrapNodes,
   wrapNodes,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import {
   NormalizerReturnValue,

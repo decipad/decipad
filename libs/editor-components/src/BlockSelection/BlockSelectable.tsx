@@ -1,5 +1,5 @@
 import { cssVar } from '@decipad/ui';
-import { TElement } from '@udecode/plate';
+import { TElement } from '@udecode/plate-common';
 import { BlockSelectable as _BlockSelectable } from '@udecode/plate-selection';
 import { ReactNode } from 'react';
 

@@ -6,7 +6,11 @@ import {
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { createPlugins, normalizeEditor, PlateEditor } from '@udecode/plate';
+import {
+  createPlugins,
+  normalizeEditor,
+  PlateEditor,
+} from '@udecode/plate-common';
 import {
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,

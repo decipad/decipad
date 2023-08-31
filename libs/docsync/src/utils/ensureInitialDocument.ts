@@ -1,5 +1,5 @@
 import { MyEditor } from '@decipad/editor-types';
-import { insertNodes, withoutNormalizing } from '@udecode/plate';
+import { insertNodes, withoutNormalizing } from '@udecode/plate-common';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { createDefaultNotebook } from '@decipad/editor-utils';
 import InitialNotebook from '../initial-notebook';

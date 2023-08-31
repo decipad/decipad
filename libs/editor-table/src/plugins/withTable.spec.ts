@@ -3,7 +3,7 @@ import {
   createPlateEditor,
   PlatePlugin,
   TEditor,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { Computer } from '@decipad/computer';
 import {

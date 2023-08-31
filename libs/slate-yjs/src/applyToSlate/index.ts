@@ -4,7 +4,7 @@ import {
   setSelection,
   TOperation,
   withoutNormalizing,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import * as Y from 'yjs';
 import { YjsEditor } from '@decipad/slate-yjs';
 import { captureException } from '@sentry/browser';

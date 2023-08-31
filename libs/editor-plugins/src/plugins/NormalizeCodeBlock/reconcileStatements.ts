@@ -5,7 +5,7 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
-import { getNode, insertText, mergeNodes } from '@udecode/plate';
+import { getNode, insertText, mergeNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';

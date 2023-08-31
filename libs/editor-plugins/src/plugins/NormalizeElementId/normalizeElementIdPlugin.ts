@@ -1,4 +1,4 @@
-import { isElement, setNodes } from '@udecode/plate';
+import { isElement, setNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { MyEditor, MyElement, MyNodeEntry } from '@decipad/editor-types';
 import { NormalizerReturnValue } from '../../pluginFactories';

@@ -22,7 +22,7 @@ import {
   moveNodes,
   removeNodes,
   setNodes,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { setSelection } from '@decipad/editor-utils';
 import {
   ElementObserverFactory,

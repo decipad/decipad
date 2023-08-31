@@ -11,7 +11,7 @@ import {
   MyValue,
   TableElement,
 } from '@decipad/editor-types';
-import { ELEMENT_CODE_LINE, ELEMENT_TABLE } from '@udecode/plate';
+import { ELEMENT_CODE_LINE, ELEMENT_TABLE } from '@udecode/plate-common';
 import { createCodeLine, convertCodeSmartRefs } from '@decipad/editor-utils';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { timeout } from '@decipad/utils';

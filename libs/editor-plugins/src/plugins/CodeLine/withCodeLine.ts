@@ -11,7 +11,7 @@ import {
   isVoid,
   moveSelection,
   someNode,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { normalizeInsertNodeText } from './normalizeInsertNodeText';
 import { applyCodeLineSelection } from './applyCodeLineSelection';
 

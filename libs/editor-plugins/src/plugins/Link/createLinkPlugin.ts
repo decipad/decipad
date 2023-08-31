@@ -1,4 +1,4 @@
-import { createLinkPlugin as _createLinkPlugin } from '@udecode/plate';
+import { createLinkPlugin as _createLinkPlugin } from '@udecode/plate-common';
 import { FloatingLink } from '@decipad/ui';
 
 export const createLinkPlugin = () =>

@@ -1,6 +1,4 @@
 import {
-  AutoformatPlugin,
-  createAutoformatPlugin,
   createPlateEditor,
   CreatePlateEditorOptions,
   createPluginFactory,
@@ -12,10 +10,14 @@ import {
   usePlateEditorRef,
   usePlateEditorState,
   usePlateSelectors,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { MyValue } from './value';
 import { MyEditor } from './nodes';
 import { MyOverrideByKey, MyPlatePlugin } from './plate';
+import {
+  AutoformatPlugin,
+  createAutoformatPlugin,
+} from '@udecode/plate-autoformat';
 
 /**
  * Plate store, Slate context

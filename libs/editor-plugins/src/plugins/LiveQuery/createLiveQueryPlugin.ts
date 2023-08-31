@@ -9,7 +9,12 @@ import {
   assertElementType,
   normalizeIdentifierElement,
 } from '@decipad/editor-utils';
-import { removeNodes, getChildren, insertNodes, nanoid } from '@udecode/plate';
+import {
+  removeNodes,
+  getChildren,
+  insertNodes,
+  nanoid,
+} from '@udecode/plate-common';
 import { lazyElementComponent } from '../../utils/lazyElement';
 import { LiveQueryVarName } from './components/LiveQueryVarName';
 import { LiveQueryQuery } from './components/LiveQueryQuery';

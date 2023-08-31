@@ -2,7 +2,7 @@ import { AnyElement, createTPluginFactory } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 import { captureException } from '@sentry/browser';
-import { findNode, isElement, nanoid, setNodes } from '@udecode/plate';
+import { findNode, isElement, nanoid, setNodes } from '@udecode/plate-common';
 import { Element } from 'slate';
 
 const key = 'DEDUPLICATE_ELEMENT_IDS_PLUGIN';

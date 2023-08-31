@@ -11,7 +11,7 @@ import {
 import { useResolved } from '@decipad/react-utils';
 import { SelectItems, icons } from '@decipad/ui';
 import { dequal } from '@decipad/utils';
-import { getNodeString, insertText, nanoid } from '@udecode/plate';
+import { getNodeString, insertText, nanoid } from '@udecode/plate-common';
 import uniqBy from 'lodash.uniqby';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { combineLatestWith, concat, distinctUntilChanged, map, of } from 'rxjs';

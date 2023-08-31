@@ -13,7 +13,7 @@ import {
 import { assertElementType, getNodeEntrySafe } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
-import { isFirstChild } from '@udecode/plate';
+import { isFirstChild } from '@udecode/plate-common';
 import { DRAG_ITEM_DATAVIEW_COLUMN } from 'libs/editor-table/src/contexts/TableDndContext';
 import { useDragColumn } from 'libs/editor-table/src/hooks/useDragColumn';
 import { useCallback, useMemo, useRef } from 'react';

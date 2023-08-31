@@ -8,7 +8,11 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_SMART_REF,
 } from '@decipad/editor-types';
-import { createPlugins, normalizeEditor, PlateEditor } from '@udecode/plate';
+import {
+  createPlugins,
+  normalizeEditor,
+  PlateEditor,
+} from '@udecode/plate-common';
 import {
   createNormalizeCodeLineV2Plugin,
   createNormalizeCodeLineCodePlugin,

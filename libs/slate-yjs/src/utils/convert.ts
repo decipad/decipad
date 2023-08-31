@@ -8,7 +8,7 @@ import {
 } from '@decipad/editor-types';
 import { Path } from 'slate';
 import * as Y from 'yjs';
-import { isElement, isText } from '@udecode/plate';
+import { isElement, isText } from '@udecode/plate-common';
 import { supportBigIntToJSON } from '@decipad/utils';
 import { SharedType, SyncElement } from '../model';
 

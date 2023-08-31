@@ -6,7 +6,7 @@ import {
 import { isElementOfType, insertNodes } from '@decipad/editor-utils';
 import { Computer } from '@decipad/computer';
 import { nanoid } from 'nanoid';
-import { getNodeChildren, removeNodes, setNodes } from '@udecode/plate';
+import { getNodeChildren, removeNodes, setNodes } from '@udecode/plate-common';
 import { normalizeCodeChildren } from '../NormalizeCodeLine/createNormalizeCodeLinePlugin';
 import {
   NormalizerReturnValue,

@@ -11,7 +11,7 @@ import {
   TableElement,
 } from '@decipad/editor-types';
 import { N } from '@decipad/number';
-import { createPlateEditor } from '@udecode/plate';
+import { createPlateEditor } from '@udecode/plate-common';
 import { getDefined } from '@decipad/utils';
 import { Table } from './Table';
 

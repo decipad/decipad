@@ -1,5 +1,5 @@
 import { createTPlateEditor } from '@decipad/editor-types';
-import { createLinkPlugin, select } from '@udecode/plate';
+import { createLinkPlugin, select } from '@udecode/plate-common';
 import { isCursorAtBlockEdge } from './isCursorAtBlockEdge';
 
 const lastChar = 'text'.length;

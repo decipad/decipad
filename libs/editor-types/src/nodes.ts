@@ -11,7 +11,7 @@ import {
   PlateEditor,
   TOperation,
   TReactEditor,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { RefObject } from 'react';
 import { UndoManager } from 'yjs';
 import { Observable, Subject } from 'rxjs';
