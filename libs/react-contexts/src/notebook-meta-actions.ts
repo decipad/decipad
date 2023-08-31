@@ -1,4 +1,3 @@
-import { createContext, useContext } from 'react';
 import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
 
@@ -19,24 +18,6 @@ export interface NotebookMetaActionsType {
     navigateToNotebook?: true
   ) => Promise<boolean>;
 }
-
-export const NotebookMetaActions = createContext<
-  NotebookMetaActionsType | undefined
->(undefined);
-
-/**
- * Use Notebook Meta Actions to change meta data about a notebook.
- * This includes its section, download actions, archive etc...
- *
- * This should be available both withtin the workspace and notebook.
- */
-export const useNotebookMetaActions = () => {
-  const data = useContext(NotebookMetaActions);
-  if (!data) {
-    throw new Error('Used `useNotebookMetaActions` outside a provider');
-  }
-  return data;
-};
 
 export type SelectedTab = 'variable' | 'block';
 

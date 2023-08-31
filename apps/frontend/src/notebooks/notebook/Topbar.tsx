@@ -6,16 +6,14 @@ import { ComponentProps, FC } from 'react';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 import { MyEditor } from '@decipad/editor-types';
 import { useEditorUndoState } from './hooks/useEditorUndoState';
-import {
-  useNotebookMetaActions,
-  useNotebookMetaData,
-} from '@decipad/react-contexts';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 import { clearNotebook } from '../../utils';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useGetWorkspacesQuery } from '@decipad/graphql-client';
 import { Frame } from '../../meta';
+import { useNotebookMetaActions } from '../../hooks';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,

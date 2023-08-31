@@ -11,7 +11,6 @@ import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/Colla
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
 import { p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
-import { EditorNotebookFragment } from '@decipad/graphql-client';
 
 /**
  * The styles for the content rendered without the need for the toggle to be activated. This is also the parent of the toggle component.
@@ -80,7 +79,7 @@ const LoadingDots = () => (
 
 interface NotebookSharingPopUpProps {
   readonly hasPaywall?: boolean;
-  readonly notebook: EditorNotebookFragment;
+  readonly workspaceId: string;
   readonly isAdmin: boolean;
   readonly usersWithAccess?: NotebookAvatar[] | null;
   readonly teamUsers?: NotebookAvatar[] | null;
@@ -109,10 +108,10 @@ export const NotebookInvitationPopUp = ({
   teamUsers,
   manageTeamURL,
   isAdmin,
+  workspaceId,
   onInvite = () => Promise.resolve(),
   onRemove = () => Promise.resolve(),
   onChange = () => Promise.resolve(),
-  notebook,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const { data: session } = useSession();
   const [email, setEmail] = useState('');
@@ -122,7 +121,6 @@ export const NotebookInvitationPopUp = ({
   const navigate = useNavigate();
 
   const isInvalidEmail = !email.includes('@') || email === session?.user?.email;
-  const workspaceId = notebook.workspace?.id;
 
   const handleAddCollaborator = useCallback(() => {
     if (loading) return;

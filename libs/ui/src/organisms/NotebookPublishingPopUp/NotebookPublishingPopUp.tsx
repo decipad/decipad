@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
-import { notebooks } from '@decipad/routing';
+import { notebooks, useRouteParams } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -20,7 +20,7 @@ import {
 } from '../../primitives';
 import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { EditorNotebookFragment } from '@decipad/graphql-client';
+import { NotebookMetaDataFragment } from '@decipad/graphql-client';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -130,16 +130,17 @@ const copyMenuItemStyles = css({
 });
 
 export interface NotebookSharingPopUpProps {
+  readonly snapshots: NotebookMetaDataFragment['snapshots'];
   readonly hasPaywall?: boolean;
   readonly invitedUsers?: NotebookAvatar[] | null;
   readonly teamUsers?: NotebookAvatar[] | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
   readonly isAdmin?: boolean;
-  readonly notebook: EditorNotebookFragment;
   readonly hasUnpublishedChanges?: boolean;
   readonly isPublished?: boolean;
   readonly isPublishing?: boolean;
+  readonly workspaceId: string;
   readonly onPublish?: () => void;
   readonly onRestore?: () => void;
   readonly onUnpublish?: () => void;
@@ -153,7 +154,7 @@ const SNAPSHOT_NAME = 'Published 1';
  * @returns The notebook sharing pop up.
  */
 export const NotebookPublishingPopUp = ({
-  notebook,
+  snapshots,
   hasUnpublishedChanges = false,
   isPublished = false,
   isPublishing = false,
@@ -163,6 +164,7 @@ export const NotebookPublishingPopUp = ({
   teamName,
   teamUsers,
   manageTeamURL,
+  workspaceId,
   isAdmin = false,
   onUnpublish = noop,
   ...sharingProps
@@ -176,6 +178,7 @@ export const NotebookPublishingPopUp = ({
 
   const [toggleState, setToggleState] = useState(isPublished);
 
+  const { notebook } = useRouteParams(notebooks({}).notebook);
   const link = isServerSideRendering()
     ? ''
     : new URL(
@@ -197,7 +200,7 @@ export const NotebookPublishingPopUp = ({
     setShareMenuOpen(!shareMenuOpen);
   }, [shareMenuOpen]);
 
-  const currentSnapshot = notebook.snapshots?.find(
+  const currentSnapshot = snapshots.find(
     (ss) => ss.snapshotName === SNAPSHOT_NAME
   );
 
@@ -206,7 +209,7 @@ export const NotebookPublishingPopUp = ({
       <div css={innerPopUpStyles}>
         <div css={groupStyles} className="notebook-invitation-popup">
           <NotebookInvitationPopUp
-            notebook={notebook}
+            workspaceId={workspaceId}
             hasPaywall={hasPaywall}
             usersWithAccess={invitedUsers}
             teamUsers={teamUsers}

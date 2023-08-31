@@ -4,6 +4,7 @@ import { EditorSidebar } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
   useFinishOnboarding,
+  useGetNotebookMetaQuery,
   useGetWorkspacesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
@@ -47,6 +48,7 @@ import { clearNotebook } from '../../utils';
 import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookMetaActions } from '../../hooks';
+import { useExternalEditorChange } from '@decipad/editor-hooks';
 
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -72,14 +74,12 @@ const Notebook: FC = () => {
     initialState,
     connectionParams,
     hasLocalChanges,
-    hasUnpublishedChanges,
     isReadOnly,
     isPublishing,
     iconColor,
     isNew,
     notebookStatus,
     createdAt,
-    workspaceMembers,
     externalData,
     removeLocalChanges,
     publishNotebook,
@@ -191,9 +191,7 @@ const Notebook: FC = () => {
                   hasLocalChanges={hasLocalChanges}
                   isNewNotebook={isNew}
                   editor={editor}
-                  hasUnpublishedChanges={hasUnpublishedChanges}
                   isPublishing={isPublishing}
-                  usersFromTeam={workspaceMembers}
                   removeLocalChanges={removeLocalChanges}
                   publishNotebook={publishNotebook}
                   unpublishNotebook={unpublishNotebook}
@@ -336,6 +334,9 @@ const NewEditor: FC<{
   );
 };
 
+const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
+const SNAPSHOT_NAME = 'Published 1';
+
 /**
  * Entire Topbar Wrapper.
  *
@@ -346,11 +347,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
   const actions = useNotebookMetaActions();
-  const notebookThings = useNotebookStateAndActions({
-    notebookId,
-    editor,
-    docsync,
-  });
 
   const sidebarData = useNotebookMetaData((state) => ({
     sidebarOpen: state.sidebarOpen,
@@ -358,21 +354,51 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   }));
 
   const [canUndo, canRedo] = useEditorUndoState(editor);
+
+  const [test, setTest] = useState(false);
+
+  const [meta] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+    pause: test,
+  });
+
+  useEffect(() => {
+    if (!test && meta.data?.getPadById) {
+      setTest(true);
+    }
+  }, [meta.data?.getPadById, test]);
+
   const [workspaces] = useGetWorkspacesQuery();
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(isFlagEnabled('EMBED') && _embed);
 
-  if (!notebookThings.notebook) {
+  const isPublic = meta.data?.getPadById?.isPublic;
+  const snapshot = meta.data?.getPadById?.snapshots.find(
+    (s) => s.snapshotName === SNAPSHOT_NAME
+  );
+
+  const hasUnpublishedChanges = useExternalEditorChange(
+    editor,
+    useCallback(() => {
+      return (
+        isPublic && !(snapshot?.version && docsync?.equals(snapshot?.version))
+      );
+    }, [docsync, isPublic, snapshot?.version]),
+    {
+      debounceTimeMs: DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS,
+    }
+  );
+
+  if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
 
   return (
     <NotebookTopbar
-      status={notebookThings.notebookStatus}
-      notebook={notebookThings.notebook}
+      hasUnpublishedChanges={Boolean(hasUnpublishedChanges)}
+      notebookMeta={meta.data.getPadById}
       notebookId={notebookId}
-      isArchived={Boolean(notebookThings.notebook?.archived)}
       workspaces={workspaces.data?.workspaces ?? []}
       onDuplicate={actions.onDuplicateNotebook}
       onExport={actions.onDownloadNotebook}
@@ -382,8 +408,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       onMoveWorkspace={actions.onMoveToWorkspace}
       onChangeStatus={actions.onChangeStatus}
       sidebarOpen={sidebarData.sidebarOpen}
-      isReadOnly={notebookThings.isReadOnly}
-      isNewNotebook={notebookThings.isNew}
+      isNewNotebook={false}
       canUndo={canUndo}
       canRedo={canRedo}
       isEmbed={isEmbed}

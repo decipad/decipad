@@ -3,9 +3,8 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
-import { noop } from '@decipad/utils';
+import { getDefined, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import uniqBy from 'lodash.uniqby';
 import { useSession } from 'next-auth/react';
 import {
   ComponentProps,
@@ -29,7 +28,6 @@ import {
   SidebarOpen,
 } from '../../icons';
 import {
-  NotebookAvatar,
   NotebookAvatars,
   NotebookPath,
   NotebookStatusDropdown,
@@ -48,6 +46,7 @@ import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 import * as Styled from './styles';
+import { NotebookMetaDataFragment } from '@decipad/graphql-client';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css({
@@ -158,15 +157,17 @@ export type NotebookTopbarProps = Pick<
     readonly onClearAll: () => void;
 
     readonly isEmbed: boolean;
+
+    readonly notebookMeta: NotebookMetaDataFragment;
   };
 
 // eslint-disable-next-line complexity
 export const NotebookTopbar = ({
-  workspace,
+  workspace: _workspace,
   notebook,
-  usersWithAccess,
-  usersFromTeam,
-  permission,
+  usersWithAccess: _usersWithAccess,
+  usersFromTeam: _usersFromTeam,
+  permission: _permission,
   isSharedNotebook,
   workspaceAccess,
   toggleSidebar,
@@ -183,7 +184,7 @@ export const NotebookTopbar = ({
 
   notebookId,
   creationDate,
-  isArchived,
+  isArchived: _isArchived,
   onDelete,
   onUnarchive,
   onExportBackups,
@@ -193,18 +194,32 @@ export const NotebookTopbar = ({
   onMoveWorkspace,
 
   // Status dropdown
-  status,
+  status: _status,
   onChangeStatus,
   isEmbed,
 
+  notebookMeta,
+
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
+  // --------------------------------------------------
+
+  const workspace = getDefined(notebookMeta.workspace);
+  const usersWithAccess = notebookMeta.access.users ?? [];
+  const usersFromTeam = workspace.access?.users ?? [];
+  const permission = getDefined(notebookMeta.myPermissionType);
+  const status = notebookMeta.status ?? 'Draft';
+  const isArchived = Boolean(notebookMeta.archived);
+  const isReadOnly = notebookMeta.myPermissionType === 'READ';
+  const notebookName = notebookMeta.name;
+  const snapshots = notebookMeta.snapshots;
+
+  // --------------------------------------------------
+
   const { status: sessionStatus } = useSession();
   const isAdmin = permission === 'ADMIN';
   const isWriter =
     permission === 'ADMIN' || permission === 'WRITE' || workspaceAccess;
-
-  const isReadOnly = _isReadOnly || isEmbed;
 
   const clientEvent = useContext(ClientEventsContext);
   const onGalleryClick = useCallback(
@@ -256,11 +271,6 @@ export const NotebookTopbar = ({
     usersFromTeam
   );
 
-  const invitedUsers: NotebookAvatar[] = uniqBy(
-    [...(usersWithAccess || [])],
-    (access) => access.user?.id
-  );
-
   const manageTeamURL = workspace
     ? workspaces({})
         .workspace({
@@ -269,20 +279,10 @@ export const NotebookTopbar = ({
         .members({}).$
     : workspaces({}).$;
 
-  const teamUsers: NotebookAvatar[] = uniqBy(
-    [
-      ...(usersFromTeam || []).map((user) => ({
-        ...user,
-        isTeamMember: true,
-      })),
-    ],
-    (access) => access.user?.id
-  );
+  const oneAdminUser = usersWithAccess.find((u) => u.permission === 'ADMIN');
 
-  const oneAdminUser = invitedUsers.find((u) => u.permission === 'ADMIN');
-
-  const isPremiumWorkspace = Boolean(workspace?.isPremium);
-  const teamName = workspace?.name;
+  const isPremiumWorkspace = workspace.isPremium;
+  const teamName = workspace.name;
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
   const readModeTopbar = (
@@ -368,7 +368,7 @@ export const NotebookTopbar = ({
                 workspaces={userWorkspaces}
                 trigger={
                   <div data-testId="notebook-actions">
-                    <NotebookPath concatName notebookName={notebook.name} />
+                    <NotebookPath concatName notebookName={notebookName} />
                     <Caret variant="down" />
                   </div>
                 }
@@ -520,25 +520,21 @@ export const NotebookTopbar = ({
               </p>
             )}
             <NotebookAvatars
-              allowInvitation={isAdmin}
               isWriter={!!isWriter}
-              invitedUsers={invitedUsers}
-              teamUsers={teamUsers}
-              teamName={teamName}
-              notebook={notebook}
-              {...sharingProps}
+              invitedUsers={usersWithAccess}
             />
 
             {sessionStatus === 'authenticated' ? (
               (isAdmin || isWriter) && !isServerSideRendering() ? (
                 <NotebookPublishingPopUp
-                  notebook={notebook}
+                  workspaceId={workspace.id}
                   hasPaywall={hasPaywall}
-                  invitedUsers={invitedUsers}
-                  teamUsers={teamUsers}
+                  invitedUsers={usersWithAccess}
+                  teamUsers={usersFromTeam}
                   manageTeamURL={manageTeamURL}
                   teamName={teamName}
                   isAdmin={isAdmin}
+                  snapshots={snapshots}
                   {...sharingProps}
                 />
               ) : (
