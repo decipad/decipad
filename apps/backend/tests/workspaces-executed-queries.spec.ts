@@ -48,7 +48,7 @@ test('Executed queries', (ctx) => {
     expect(workspaceQueryCount.quotaLimit).toBe(50);
   });
 
-  it('can rest the query count when the scheduled job is executed', async () => {
+  it('can reset the query count when the scheduled job is executed', async () => {
     const mockedEvent: APIGatewayProxyEventV2 = {
       version: '2.0',
       routeKey: 'GET /endpoint',
