@@ -14,12 +14,17 @@ module.exports = {
         alwaysTryTypes: true,
       },
     },
+    tailwindcss: {
+      callees: ['cn', 'cva'],
+      config: '../../tailwind.config.js',
+    },
   },
   extends: [
     'eslint:recommended',
     'eslint-config-airbnb-base',
     'plugin:jest/recommended',
     'plugin:playwright/jest-playwright',
+    'plugin:tailwindcss/recommended',
     'eslint-config-prettier',
     'plugin:prettier/recommended',
   ],

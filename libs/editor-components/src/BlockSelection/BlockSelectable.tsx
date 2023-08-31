@@ -11,7 +11,9 @@ export const BlockSelectable = ({
   children: ReactNode;
 }) =>
   _BlockSelectable({
-    element,
+    options: {
+      element,
+      selectedColor: cssVar('backgroundHeavy'),
+    },
     children,
-    selectedColor: cssVar('backgroundHeavy'),
   });

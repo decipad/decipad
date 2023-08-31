@@ -1,6 +1,7 @@
 import { Computer } from '@decipad/computer';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
+  ELEMENT_TD,
   ELEMENT_TH,
   MyEditor,
   TableCaptionElement,
@@ -16,7 +17,6 @@ import {
 } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import {
-  ELEMENT_TD,
   getNode,
   hasNode,
   insertText,

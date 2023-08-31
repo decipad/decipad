@@ -3,15 +3,39 @@ import {
   allowsTextStyling,
   getPathContainingSelection,
 } from '@decipad/editor-utils';
-import { useFloatingToolbar } from '@udecode/plate-common';
+import {
+  flip,
+  offset,
+  useFloatingToolbar,
+  useFloatingToolbarState,
+} from '@udecode/plate-floating';
 
 export const useEditorTooltip = () => {
   const editor = useTPlateEditorRef();
-  const floatingToolbar = useFloatingToolbar();
+
+  const floatingToolbarState = useFloatingToolbarState({
+    floatingOptions: {
+      placement: 'top',
+      middleware: [
+        offset(12),
+        flip({
+          padding: 12,
+          fallbackPlacements: [
+            'top-start',
+            'top-end',
+            'bottom-start',
+            'bottom-end',
+          ],
+        }),
+      ],
+    },
+  });
+
+  const floatingToolbar = useFloatingToolbar(floatingToolbarState);
 
   if (editor) {
     if (!allowsTextStyling(editor, getPathContainingSelection(editor))) {
-      floatingToolbar.open = false;
+      floatingToolbar.hidden = true;
     }
   }
   return floatingToolbar;

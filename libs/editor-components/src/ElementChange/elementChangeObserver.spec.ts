@@ -1,23 +1,23 @@
 import {
   CodeLineV2Element,
+  createTPlateEditor,
   DropdownElement,
+  EditorObserverMessage,
   ELEMENT_CAPTION,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DROPDOWN,
   ELEMENT_H1,
+  ELEMENT_H2,
+  ELEMENT_PARAGRAPH,
   ELEMENT_SMART_REF,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_VARIABLE_DEF,
-  EditorObserverMessage,
   ParagraphElement,
   SmartRefElement,
   VariableDropdownElement,
-  createTPlateEditor,
 } from '@decipad/editor-types';
 import {
-  ELEMENT_H2,
-  ELEMENT_PARAGRAPH,
   insertNodes,
   moveNodes,
   removeNodes,
@@ -25,8 +25,8 @@ import {
 } from '@udecode/plate-common';
 import { setSelection } from '@decipad/editor-utils';
 import {
-  ElementObserverFactory,
   elementChangeFunction,
+  ElementObserverFactory,
 } from './elementChangeObservable';
 
 describe('observes changes in specific elements', () => {

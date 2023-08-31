@@ -9,8 +9,8 @@ import { assertElementType } from '@decipad/editor-utils';
 import { useEditorStylesContext } from '@decipad/react-contexts';
 import {
   AvailableSwatchColor,
-  DataViewMenu,
   DataView as UIDataView,
+  DataViewMenu,
   UserIconKey,
   VoidBlock,
 } from '@decipad/ui';
@@ -88,6 +88,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
           'data-slate-void': true,
           ref: undefined,
         }}
+        className=""
         overridePath={[...path, 1, index]}
       />
     ));

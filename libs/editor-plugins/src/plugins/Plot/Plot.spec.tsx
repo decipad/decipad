@@ -1,8 +1,8 @@
 import { ELEMENT_PLOT, PlotElement } from '@decipad/editor-types';
 import { NotebookResults, SerializedType } from '@decipad/computer';
 import {
-  TestResultsProvider,
   ComputerContextProvider,
+  TestResultsProvider,
 } from '@decipad/react-contexts';
 import { render } from '@testing-library/react';
 import { Plate } from '@udecode/plate-common';
@@ -88,6 +88,7 @@ const PlotWithProviders = ({
                 'data-slate-node': 'element',
                 ref: createRef(),
               }}
+              className=""
               element={element}
             />
           </Plate>

@@ -8,6 +8,7 @@ export * from './hooks';
 export * from './molecules';
 export * from './organisms';
 export * from './pages';
+export * from './plate-ui';
 export * from './primitives';
 export * from './templates';
 export * from './utils';

@@ -6,8 +6,8 @@ import { fetch } from '@decipad/fetch';
 import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import {
-  TWebSocketProvider,
   createWebsocketProvider,
+  TWebSocketProvider,
 } from '@decipad/y-websocket';
 import { MyEditor } from '@decipad/editor-types';
 import { supports } from '@decipad/support';
@@ -71,7 +71,7 @@ export function createDocSyncEditor(
   }: DocSyncOptions,
   getSession: () => Session | undefined = () => undefined
 ) {
-  (editor as PlateEditor).children = [];
+  (editor as unknown as PlateEditor).children = [];
   const doc = new YDoc();
   const store = supports('indexeddb')
     ? new IndexeddbPersistence(docId, doc, { readOnly })

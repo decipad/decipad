@@ -1,5 +1,6 @@
 import { cva } from 'class-variance-authority';
 import type { LucideIcon } from 'lucide-react';
+import { Link2, Text, Trash } from 'lucide-react';
 
 export type Icon = LucideIcon;
 
@@ -120,7 +121,7 @@ export const Icons = {
   // column: RectangleVertical,
   // comment: MessageSquare,
   // commentAdd: MessageSquarePlus,
-  // delete: Trash,
+  delete: Trash,
   // dragHandle: GripVertical,
   // editing: Edit2,
   // emoji: Smile,
@@ -136,7 +137,7 @@ export const Icons = {
   // italic: Italic,
   // kbd: Keyboard,
   // lineHeight: WrapText,
-  // link: Link2,
+  link: Link2,
   // minus: Minus,
   // more: MoreHorizontal,
   // ol: ListOrdered,
@@ -150,7 +151,7 @@ export const Icons = {
   // subscript: Subscript,
   // superscript: Superscript,
   // table: Table,
-  // text: Text,
+  text: Text,
   // trash: Trash,
   // ul: List,
   // underline: Underline,

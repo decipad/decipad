@@ -20,7 +20,7 @@ describe('Placeholders', () => {
   it('should hide if there are content', () => {
     render(
       <TestProvider>
-        <CodeLine element={dumbElement} attributes={attributes}>
+        <CodeLine element={dumbElement} attributes={attributes} className="">
           Some text inside
         </CodeLine>
       </TestProvider>

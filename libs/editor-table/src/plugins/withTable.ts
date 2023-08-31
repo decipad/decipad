@@ -10,16 +10,15 @@ import {
   MyWithOverride,
   TableHeaderRowElement,
 } from '@decipad/editor-types';
+import { isElement, someNode } from '@udecode/plate-common';
+import { createTableCaption } from '../utils/createTableCaption';
 import {
-  isElement,
-  someNode,
   withDeleteTable,
   withGetFragmentTable,
   withInsertFragmentTable,
   withInsertTextTable,
   withSelectionTable,
-} from '@udecode/plate-common';
-import { createTableCaption } from '../utils/createTableCaption';
+} from '@udecode/plate-table';
 
 const createEmptyTableHeaderCell = () => ({
   type: ELEMENT_TH,

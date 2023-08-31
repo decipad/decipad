@@ -10,11 +10,11 @@ import {
 } from '@decipad/editor-utils';
 import { useNodePath } from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { Image as UIImage } from '@decipad/ui';
+import { ImageElement as UIImage } from '@decipad/ui';
 import { DraggableBlock } from '../block-management/index';
 import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
 
-export const Image: PlateComponent = (props) => {
+export const Image: PlateComponent<{ className: string }> = (props) => {
   const { element } = props;
   assertElementType(element, ELEMENT_IMAGE);
   const readOnly = useIsEditorReadOnly();
@@ -32,7 +32,6 @@ export const Image: PlateComponent = (props) => {
       getAxis={getAxis}
       onDrop={onDrop}
       readOnly={readOnly}
-      pluginKey={ELEMENT_IMAGE}
       {...props}
     />
   );

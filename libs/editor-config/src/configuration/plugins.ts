@@ -12,6 +12,7 @@ import {
   createCodeLinePlugin,
   createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
+  createDeduplicateElementIdsPlugin,
   createDisplayPlugin,
   createDividerPlugin,
   createDndSmartRefPlugin,
@@ -25,9 +26,11 @@ import {
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createLiveConnectionPlugin,
+  createLiveDataSetPlugin,
   createLiveQueryPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
+  createMigrateStructuredInputs,
   createNavigationPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
@@ -58,9 +61,6 @@ import {
   createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
-  createDeduplicateElementIdsPlugin,
-  createMigrateStructuredInputs,
-  createLiveDataSetPlugin,
 } from '@decipad/editor-plugins';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -75,16 +75,7 @@ import {
 } from '@decipad/editor-types';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import type { UserInteraction } from '@decipad/react-contexts';
-import {
-  createBlockquotePlugin,
-  createDeserializeDocxPlugin,
-  createHeadingPlugin,
-  createListPlugin,
-  createParagraphPlugin,
-  createPlugins,
-  createResetNodePlugin,
-  createSelectOnBackspacePlugin,
-} from '@udecode/plate-common';
+import { createPlugins } from '@udecode/plate-common';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
 import { createDndPlugin } from '@udecode/plate-dnd';
@@ -92,6 +83,13 @@ import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
+import { createParagraphPlugin } from '@udecode/plate-paragraph';
+import { createBlockquotePlugin } from '@udecode/plate-block-quote';
+import { createListPlugin } from '@udecode/plate-list';
+import { createHeadingPlugin } from '@udecode/plate-heading';
+import { createResetNodePlugin } from '@udecode/plate-reset-node';
+import { createSelectOnBackspacePlugin } from '@udecode/plate-select';
+import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
 
 interface PluginOptions {
   computer: Computer;

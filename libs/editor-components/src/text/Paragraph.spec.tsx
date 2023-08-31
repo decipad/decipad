@@ -1,7 +1,7 @@
 import { ELEMENT_H1, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { act, render, waitFor } from '@testing-library/react';
+import { createParagraphPlugin } from '@udecode/plate-paragraph';
 import {
-  createParagraphPlugin,
   createPlateEditor,
   createPlugins,
   deleteText,

@@ -3,11 +3,10 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useMemo } from 'react';
 import { CellInput } from '../../atoms';
-import { captionStyles, captionTextareaStyles } from '../MediaEmbed/styles';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 import { initializeVega } from './initializeVega';
-import { cssVar } from '../../primitives';
+import { cssVar, p14Regular } from '../../primitives';
 
 const plotTitleStyles = css({
   position: 'absolute',
@@ -91,8 +90,8 @@ export const PlotBlock = ({
 
       <div
         css={[
-          captionStyles,
-          { input: captionTextareaStyles },
+          { cursor: 'text' },
+          { input: p14Regular },
           { input: { fontVariantNumeric: 'unset' } },
         ]}
       >

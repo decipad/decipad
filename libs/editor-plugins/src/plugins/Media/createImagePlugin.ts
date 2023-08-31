@@ -1,4 +1,4 @@
-import { createImagePlugin as _createImagePlugin } from '@udecode/plate-common';
+import { createImagePlugin as _createImagePlugin } from '@udecode/plate-media';
 
 export const createImagePlugin = () =>
   _createImagePlugin({
