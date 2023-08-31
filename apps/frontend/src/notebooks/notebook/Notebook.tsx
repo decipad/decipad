@@ -355,18 +355,9 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   const [canUndo, canRedo] = useEditorUndoState(editor);
 
-  const [test, setTest] = useState(false);
-
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
-    pause: test,
   });
-
-  useEffect(() => {
-    if (!test && meta.data?.getPadById) {
-      setTest(true);
-    }
-  }, [meta.data?.getPadById, test]);
 
   const [workspaces] = useGetWorkspacesQuery();
 
