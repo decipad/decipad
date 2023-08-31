@@ -3,7 +3,7 @@ import { MAX_CREDITS_EXEC_COUNT } from '@decipad/backendtypes';
 import tables, { allScanPages } from '@decipad/tables';
 import handle from '../../http/handle';
 
-export async function resetQueryCount() {
+async function resetQueryCount() {
   const data = await tables();
 
   for await (const execQuery of allScanPages(data.workspacexecutedqueries)) {
