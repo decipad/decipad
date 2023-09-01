@@ -2,9 +2,11 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  useCreateOrUpdateNotebookSnapshotMutation,
   useDeleteNotebookMutation,
   useDuplicateNotebookMutation,
   useMoveNotebookMutation,
+  useSetNotebookPublicMutation,
   useUnarchiveNotebookMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
@@ -18,6 +20,8 @@ import {
   useMutationResultHandler,
 } from '../utils';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+
+const SNAPSHOT_NAME = 'Published 1';
 
 export function useNotebookMetaActions(): NotebookMetaActionsReturn {
   const nav = useNavigate();
@@ -47,6 +51,15 @@ export function useNotebookMetaActions(): NotebookMetaActionsReturn {
     useMoveNotebookMutation()[1],
     'Unable to move notebook to workspace'
   );
+  const createOrUpdateSnapshot = useMutationResultHandler(
+    useCreateOrUpdateNotebookSnapshotMutation()[1],
+    'Unable to publish notebook'
+  );
+  const remoteUpdateNotebookIsPublic = useMutationResultHandler(
+    useSetNotebookPublicMutation()[1],
+    'Unable to change public status of notebook'
+  );
+
   const duplicateNotebook = useDuplicateNotebookMutation()[1];
 
   const onDeleteNotebook = useCallback<
@@ -159,6 +172,25 @@ export function useNotebookMetaActions(): NotebookMetaActionsReturn {
     [duplicateNotebook, nav, toast]
   );
 
+  const onPublishNotebook = useCallback<
+    NotebookMetaActionsReturn['onPublishNotebook']
+  >(
+    async (notebookId) => {
+      await createOrUpdateSnapshot({ notebookId, snapshotName: SNAPSHOT_NAME });
+      await remoteUpdateNotebookIsPublic({ id: notebookId, isPublic: true });
+    },
+    [createOrUpdateSnapshot, remoteUpdateNotebookIsPublic]
+  );
+
+  const onUnpublishNotebook = useCallback<
+    NotebookMetaActionsReturn['onUnpublishNotebook']
+  >(
+    async (notebookId) => {
+      await remoteUpdateNotebookIsPublic({ id: notebookId, isPublic: false });
+    },
+    [remoteUpdateNotebookIsPublic]
+  );
+
   return {
     onDeleteNotebook,
     onUnarchiveNotebook,
@@ -168,5 +200,7 @@ export function useNotebookMetaActions(): NotebookMetaActionsReturn {
     onMoveToWorkspace,
     onChangeStatus,
     onDuplicateNotebook,
+    onPublishNotebook,
+    onUnpublishNotebook,
   };
 }

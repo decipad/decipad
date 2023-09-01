@@ -359,6 +359,17 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     variables: { id: notebookId },
   });
 
+  useEffect(() => {
+    switch (meta.data?.getPadById?.myPermissionType) {
+      case 'READ':
+      case undefined: {
+        if (sidebarData.sidebarOpen) {
+          sidebarData.toggleSidebar();
+        }
+      }
+    }
+  }, [meta.data?.getPadById?.myPermissionType, sidebarData]);
+
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(isFlagEnabled('EMBED') && _embed);
 
@@ -397,18 +408,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       onRedo={() => editor?.undoManager?.redo() || noop}
       onUndo={() => editor?.undoManager?.undo() || noop}
       onClearAll={() => editor && clearNotebook(editor)}
-      onDuplicate={function (
-        notebookId: string,
-        navToNotebook?: true | undefined
-      ): Promise<boolean> {
-        throw new Error('Function not implemented.');
-      }}
-      onChangeStatus={function (
-        notebookId: string,
-        status: 'draft' | 'review' | 'approval' | 'done'
-      ): void {
-        throw new Error('Function not implemented.');
-      }}
+      snapshots={[]}
+      workspaceId={''}
       isReadOnly={false}
       isArchived={false}
     />
@@ -416,7 +417,13 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 };
 
 const NewSidebar: FC = () => {
-  return <EditorSidebar />;
+  const [isSidebarOpen] = useNotebookMetaData((state) => [state.sidebarOpen]);
+
+  if (isSidebarOpen) {
+    return <EditorSidebar />;
+  }
+
+  return null;
 };
 
 const EditorProvider = createContext<MyEditor | undefined>(undefined);

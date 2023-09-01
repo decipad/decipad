@@ -8,7 +8,6 @@ import { getDefined, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import {
-  ComponentProps,
   FC,
   MouseEventHandler,
   useCallback,
@@ -113,9 +112,7 @@ const VerticalDivider = () => (
   />
 );
 
-export type NotebookTopbarProps = ComponentProps<
-  typeof NotebookPublishingPopUp
-> & {
+export type NotebookTopbarProps = {
   readonly isSharedNotebook?: boolean;
   readonly onRevertChanges?: () => void;
   readonly onRemove?: (userId: string) => Promise<void>;
@@ -127,10 +124,6 @@ export type NotebookTopbarProps = ComponentProps<
     userId: string,
     permission: PermissionType
   ) => Promise<void>;
-  readonly onChangeStatus: (
-    notebookId: string,
-    status: ComponentProps<typeof NotebookStatusDropdown>['status']
-  ) => void;
   readonly hasLocalChanges?: BehaviorSubject<boolean>;
   readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
   readonly sidebarOpen: boolean;
@@ -170,21 +163,20 @@ export const NotebookTopbar = ({
   onClearAll,
 
   // Status dropdown
-  onChangeStatus,
   isEmbed,
 
   notebookMeta,
   notebookMetaActions,
   userWorkspaces,
-
-  ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
 
+  console.log(notebookMeta);
+
   const notebookId = getDefined(notebookMeta.id);
-  const workspace = getDefined(notebookMeta.workspace);
+  const workspace = notebookMeta.workspace;
   const usersWithAccess = notebookMeta.access.users ?? [];
-  const usersFromTeam = workspace.access?.users ?? [];
+  const usersFromTeam = workspace?.access?.users ?? [];
   const permission = getDefined(notebookMeta.myPermissionType);
   const status = (notebookMeta.status ?? 'Draft') as TColorStatus;
   const isArchived = Boolean(notebookMeta.archived);
@@ -192,7 +184,8 @@ export const NotebookTopbar = ({
   const notebookName = notebookMeta.name;
   const snapshots = notebookMeta.snapshots;
   const workspaceAccess = notebookMeta.workspace?.myPermissionType;
-  const creationDate = notebookMeta.createdAt;
+  const creationDate = new Date(notebookMeta.createdAt);
+  const isPublished = Boolean(notebookMeta.isPublic);
 
   // --------------------------------------------------
 
@@ -261,8 +254,8 @@ export const NotebookTopbar = ({
 
   const oneAdminUser = usersWithAccess.find((u) => u.permission === 'ADMIN');
 
-  const isPremiumWorkspace = workspace.isPremium;
-  const teamName = workspace.name;
+  const isPremiumWorkspace = Boolean(workspace?.isPremium);
+  const teamName = workspace?.name ?? '';
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
   const readModeTopbar = (
@@ -304,9 +297,9 @@ export const NotebookTopbar = ({
 
   const changeStatus = useCallback(
     (s: TColorStatus) => {
-      onChangeStatus(notebookId, s);
+      notebookMetaActions.onChangeStatus(notebookId, s);
     },
-    [notebookId, onChangeStatus]
+    [notebookId, notebookMetaActions]
   );
 
   const duplicateNotebook = useCallback(() => {
@@ -509,7 +502,7 @@ export const NotebookTopbar = ({
             {sessionStatus === 'authenticated' ? (
               (isAdmin || isWriter) && !isServerSideRendering() ? (
                 <NotebookPublishingPopUp
-                  workspaceId={workspace.id}
+                  workspaceId={workspace?.id ?? ''}
                   hasPaywall={hasPaywall}
                   invitedUsers={usersWithAccess}
                   teamUsers={usersFromTeam}
@@ -517,7 +510,10 @@ export const NotebookTopbar = ({
                   teamName={teamName}
                   isAdmin={isAdmin}
                   snapshots={snapshots}
-                  {...sharingProps}
+                  notebookId={notebookId}
+                  isPublished={isPublished}
+                  onPublish={notebookMetaActions.onPublishNotebook}
+                  onUnpublish={notebookMetaActions.onUnpublishNotebook}
                 />
               ) : (
                 <Button

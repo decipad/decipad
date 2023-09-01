@@ -14,4 +14,7 @@ export interface NotebookMetaActionsReturn {
     notebookId: string,
     navigateToNotebook?: true
   ) => Promise<boolean>;
+
+  onPublishNotebook: (notebookId: string) => Promise<void>;
+  onUnpublishNotebook: (notebookId: string) => Promise<void>;
 }

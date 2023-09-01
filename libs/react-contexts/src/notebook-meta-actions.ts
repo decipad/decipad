@@ -30,17 +30,19 @@ export interface NotebookMetaDataType {
 
 export const useNotebookMetaData = create<NotebookMetaDataType>()(
   persist(
-    (set) => ({
-      sidebarOpen: true,
-      toggleSidebar() {
-        set(({ sidebarOpen }) => ({ sidebarOpen: !sidebarOpen }));
-      },
+    (set) => {
+      return {
+        sidebarOpen: false,
+        toggleSidebar() {
+          set(({ sidebarOpen }) => ({ sidebarOpen: !sidebarOpen }));
+        },
 
-      sidebarTab: 'block',
-      setSidebarTab(sidebarTab) {
-        set(() => ({ sidebarTab }));
-      },
-    }),
+        sidebarTab: 'block',
+        setSidebarTab(sidebarTab) {
+          set(() => ({ sidebarTab }));
+        },
+      };
+    },
     {
       name: 'notebook-ui-meta',
     }

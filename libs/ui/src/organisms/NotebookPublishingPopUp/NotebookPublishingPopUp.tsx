@@ -2,7 +2,6 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { format } from 'date-fns';
@@ -21,6 +20,7 @@ import {
 import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookMetaDataFragment } from '@decipad/graphql-client';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -141,9 +141,11 @@ export interface NotebookSharingPopUpProps {
   readonly isPublished?: boolean;
   readonly isPublishing?: boolean;
   readonly workspaceId: string;
-  readonly onPublish?: () => void;
   readonly onRestore?: () => void;
-  readonly onUnpublish?: () => void;
+
+  readonly notebookId: string;
+  readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
+  readonly onUnpublish: NotebookMetaActionsReturn['onUnpublishNotebook'];
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -157,8 +159,6 @@ export const NotebookPublishingPopUp = ({
   snapshots,
   hasUnpublishedChanges = false,
   isPublished = false,
-  isPublishing = false,
-  onPublish = noop,
   hasPaywall,
   invitedUsers,
   teamName,
@@ -166,7 +166,10 @@ export const NotebookPublishingPopUp = ({
   manageTeamURL,
   workspaceId,
   isAdmin = false,
-  onUnpublish = noop,
+
+  notebookId,
+  onPublish,
+  onUnpublish,
   ...sharingProps
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
@@ -177,6 +180,7 @@ export const NotebookPublishingPopUp = ({
   const clientEvent = useContext(ClientEventsContext);
 
   const [toggleState, setToggleState] = useState(isPublished);
+  const [isPublishing, setIsPublishing] = useState(false);
 
   const { notebook } = useRouteParams(notebooks({}).notebook);
   const link = isServerSideRendering()
@@ -191,9 +195,14 @@ export const NotebookPublishingPopUp = ({
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
       setToggleState(newIsPublished);
-      newIsPublished ? onPublish() : onUnpublish();
+      setIsPublishing(true);
+      if (newIsPublished) {
+        onPublish(notebookId).then(() => setIsPublishing(false));
+      } else {
+        onUnpublish(notebookId).then(() => setIsPublishing(false));
+      }
     },
-    [onPublish, onUnpublish]
+    [notebookId, onPublish, onUnpublish]
   );
 
   const toggleMenuOpen = useCallback(() => {
@@ -354,7 +363,7 @@ export const NotebookPublishingPopUp = ({
             <div css={horizontalGroupStyles}>
               <Button
                 type="primaryBrand"
-                onClick={onPublish}
+                onClick={() => onPublish(notebookId)}
                 disabled={isPublishing}
                 testId="publish-changes"
               >
