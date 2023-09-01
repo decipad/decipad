@@ -37,6 +37,7 @@ export type BaseQuantity =
   | 'temperature'
   | 'second'
   | 'month'
+  | 'year'
   | 'substance'
   | 'electric current'
   | 'electric charge'

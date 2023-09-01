@@ -2,6 +2,8 @@ import DeciNumber, { N } from '@decipad/number';
 
 const dayInSeconds = 86400;
 const monthInSeconds = N(dayInSeconds * 30);
+const yearInMonths = N(12);
+const yearInSeconds = N(31536000);
 
 /**
  * Convert between base quantities that are almost equivalent
@@ -9,9 +11,15 @@ const monthInSeconds = N(dayInSeconds * 30);
 export const impreciseConversions: ImpreciseConversions = {
   month: {
     second: monthInSeconds,
+    year: yearInMonths.inverse(),
   },
   second: {
-    month: N(1).div(monthInSeconds),
+    month: monthInSeconds.inverse(),
+    year: yearInSeconds.inverse(),
+  },
+  year: {
+    month: yearInMonths,
+    second: yearInSeconds,
   },
 };
 
