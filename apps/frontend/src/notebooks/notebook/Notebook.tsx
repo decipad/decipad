@@ -411,15 +411,11 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     [meta.data?.getPadById?.initialState]
   );
 
-  if (!meta.data?.getPadById) {
-    return <TopbarPlaceholder />;
-  }
-
   return (
     <NotebookTopbar
       hasUnpublishedChanges={Boolean(hasUnpublishedChanges)}
-      notebookMeta={meta.data.getPadById}
-      userWorkspaces={meta.data.workspaces ?? []}
+      notebookMeta={meta.data?.getPadById}
+      userWorkspaces={meta.data?.workspaces ?? []}
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
       isNewNotebook={isNewNotebook}

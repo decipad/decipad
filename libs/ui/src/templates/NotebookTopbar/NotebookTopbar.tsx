@@ -4,7 +4,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
-import { getDefined, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { FC, useCallback, useContext, useState } from 'react';
@@ -136,7 +136,10 @@ export type NotebookTopbarProps = {
 
   readonly isEmbed: boolean;
 
-  readonly notebookMeta: NotebookMetaDataFragment;
+  // Important that this can be undefined
+  // Because when you re-fetch the query, its going to be
+  readonly notebookMeta: NotebookMetaDataFragment | null | undefined;
+
   readonly notebookMetaActions: NotebookMetaActionsReturn;
   readonly notebookAccessActions: NotebookAccessActionsReturn;
 
@@ -171,19 +174,21 @@ export const NotebookTopbar = ({
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
 
-  const notebookId = getDefined(notebookMeta.id);
-  const workspace = notebookMeta.workspace;
-  const usersWithAccess = notebookMeta.access.users ?? [];
+  const notebookId = notebookMeta?.id ?? '';
+  const workspace = notebookMeta?.workspace;
+  const usersWithAccess = notebookMeta?.access.users ?? [];
   const usersFromTeam = workspace?.access?.users ?? [];
-  const permission = getDefined(notebookMeta.myPermissionType);
-  const status = (notebookMeta.status ?? 'Draft') as TColorStatus;
-  const isArchived = Boolean(notebookMeta.archived);
-  const isReadOnly = notebookMeta.myPermissionType === 'READ';
-  const notebookName = notebookMeta.name;
-  const snapshots = notebookMeta.snapshots;
-  const workspaceAccess = notebookMeta.workspace?.myPermissionType;
-  const creationDate = new Date(notebookMeta.createdAt);
-  const isPublished = Boolean(notebookMeta.isPublic);
+  const permission = notebookMeta?.myPermissionType ?? 'READ';
+  const status = (notebookMeta?.status ?? 'Draft') as TColorStatus;
+  const isArchived = Boolean(notebookMeta?.archived);
+  const isReadOnly = notebookMeta?.myPermissionType === 'READ';
+  const notebookName = notebookMeta?.name ?? 'My Notebook';
+  const snapshots = notebookMeta?.snapshots ?? [];
+  const workspaceAccess = notebookMeta?.workspace?.myPermissionType ?? 'READ';
+  const creationDate = notebookMeta?.createdAt
+    ? new Date(notebookMeta.createdAt)
+    : new Date();
+  const isPublished = Boolean(notebookMeta?.isPublic);
 
   // --------------------------------------------------
 

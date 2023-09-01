@@ -32,7 +32,7 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
   persist(
     (set) => {
       return {
-        sidebarOpen: false,
+        sidebarOpen: true,
         toggleSidebar() {
           set(({ sidebarOpen }) => ({ sidebarOpen: !sidebarOpen }));
         },

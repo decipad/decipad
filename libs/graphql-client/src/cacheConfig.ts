@@ -57,6 +57,9 @@ export const graphCacheConfig: GraphCacheConfig = {
     RoleAccess(data) {
       return data.role?.id ?? null;
     },
+    PadSnapshot(data) {
+      return data.snapshotName ?? null;
+    },
     // BIG WARNING - No cache key available for these...
     PagedResult() {
       return null;
@@ -151,39 +154,6 @@ export const graphCacheConfig: GraphCacheConfig = {
           cache,
           result.addSectionToWorkspace as Section,
           args.workspaceId as string
-        );
-      },
-      createOrUpdateSnapshot: (_result, args, cache) => {
-        const PUBLISHED_NAME = 'Published 1';
-        cache.updateQuery<GetNotebookMetaQuery>(
-          {
-            query: GetNotebookMetaDocument,
-            variables: {
-              id: args.notebookId,
-            },
-          },
-          (data) => {
-            if (!data?.getPadById) {
-              throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
-            }
-
-            const snapshot = data.getPadById.snapshots.find(
-              (s) => s.snapshotName === PUBLISHED_NAME
-            );
-
-            // First time user publishes notebook.
-            if (!snapshot) {
-              data.getPadById.snapshots.push({
-                snapshotName: PUBLISHED_NAME,
-                createdAt: new Date().getTime(),
-                updatedAt: new Date().getTime(),
-              });
-              return data;
-            }
-
-            snapshot.updatedAt = new Date().getTime();
-            return data;
-          }
         );
       },
       updateSectionInWorkspace: (_result, args, cache) => {
