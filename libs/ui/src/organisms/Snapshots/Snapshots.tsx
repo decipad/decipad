@@ -1,11 +1,12 @@
-import { FC, useState } from 'react';
 import { notebooks } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
-import { Button, InputField } from '../../atoms';
-import { useNavigate } from 'react-router-dom';
-import { Plus } from '../../icons';
 import { css } from '@emotion/react';
+import { FC, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, InputField } from '../../atoms';
+import { Plus } from '../../icons';
+import { cssVar } from '../../primitives';
 
 interface SnapshotsProps {
   readonly snapshots: Array<NotebookSnapshotFragment>;
@@ -33,10 +34,11 @@ export const Snapshots: FC<SnapshotsProps> = ({
         <Button
           type="minimal"
           onClick={() => onCreateSnapshot(snapshotName)}
-          styles={buttonWrapper}
+          styles={buttonWrapper(!snapshotName)}
+          disabled={!snapshotName}
         >
           <TextWithIcon>
-            <Plus variant="black" />
+            <Plus disabled={!snapshotName} variant="black" />
             <span>Save snapshot</span>
           </TextWithIcon>
         </Button>
@@ -81,7 +83,6 @@ export const Snapshots: FC<SnapshotsProps> = ({
 
 const TextWithIcon = styled.div({
   whiteSpace: 'nowrap',
-
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -110,8 +111,10 @@ const SnapshotList = styled.div({
   },
 });
 
-const buttonWrapper = css({
-  marginTop: '10px',
-  paddingLeft: '0',
-  paddingRight: '0',
-});
+const buttonWrapper = (disabled: boolean) =>
+  css({
+    marginTop: '10px',
+    paddingLeft: '0',
+    paddingRight: '0',
+    color: disabled ? cssVar('textDisabled') : 'inherit',
+  });

@@ -2,7 +2,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Children, FC } from 'react';
 import { InputField, SegmentButtons, SidebarIcon } from '../../atoms';
-import { AreaChart, Formula, Plus, Search } from '../../icons';
+import { AreaChart, Formula, Plus, Search, Snapshot } from '../../icons';
 import { shortAnimationDuration } from '../../primitives';
 import {
   sidebarColumnStyles,
@@ -31,7 +31,7 @@ const getMetaForTab = (tab: SelectedTab) => {
     case 'snapshots':
       return {
         tooltip: 'Snapshots',
-        children: <SidebarIcon description="Snapshots" icon={<Plus />} />,
+        children: <SidebarIcon description="Snapshots" icon={<Snapshot />} />,
       };
     default:
       return {

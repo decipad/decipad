@@ -187,6 +187,7 @@ export { SidebarOpen } from './SidebarOpen';
 export { Sketch } from './Sketch/Sketch';
 export { Slash } from './Slash/Slash';
 export { Slider } from './Slider/Slider';
+export { Snapshot } from './Snapshot/Snapshot';
 export { SolarPanel } from './SolarPanel';
 export { Spades } from './Spades';
 export { Sparkles } from './Sparkles/Sparkles';
