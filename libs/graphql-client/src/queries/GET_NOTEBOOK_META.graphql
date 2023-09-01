@@ -16,6 +16,7 @@ fragment NotebookMetaData on Pad {
   myPermissionType
   isPublic
   createdAt
+  initialState
   workspace {
     id
     name

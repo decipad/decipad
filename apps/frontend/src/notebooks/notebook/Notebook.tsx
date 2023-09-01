@@ -43,7 +43,7 @@ import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 import { lazyLoad } from '@decipad/react-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { ExternalDataSourcesProvider } from './providers';
-import { clearNotebook } from '../../utils';
+import { clearNotebook, isNewNotebook as _isNewNotebook } from '../../utils';
 import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
@@ -392,6 +392,15 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     }
   );
 
+  const isNewNotebook = useMemo(
+    () =>
+      Boolean(
+        meta.data?.getPadById?.initialState != null &&
+          _isNewNotebook(meta.data.getPadById.initialState || '')
+      ),
+    [meta.data?.getPadById?.initialState]
+  );
+
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
@@ -403,7 +412,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       userWorkspaces={meta.data.workspaces ?? []}
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
-      isNewNotebook={false}
+      isNewNotebook={isNewNotebook}
       canUndo={canUndo}
       canRedo={canRedo}
       isEmbed={isEmbed}
