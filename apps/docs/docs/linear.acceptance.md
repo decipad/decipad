@@ -304,3 +304,11 @@ DatezA == DatezFoo
 1 banana / 2 peach
 ==> 0.5 bananas per peach
 ```
+
+
+## validate year
+
+```deci live
+year in days
+==> 365 days
+```
