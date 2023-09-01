@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-param-reassign */
 import { Cache } from '@urql/exchange-graphcache';
 import {
   GetNotebookByIdDocument,
   GetNotebookByIdQuery,
+  GetNotebookMetaDocument,
+  GetNotebookMetaQuery,
   GetWorkspacesDocument,
   GetWorkspacesQuery,
   GraphCacheConfig,
@@ -120,7 +123,22 @@ export const graphCacheConfig: GraphCacheConfig = {
         cache.invalidate({ __typename: 'Pad', id: args.id });
       },
       setPadPublic: (_result, args, cache) => {
-        cache.invalidate({ __typename: 'Pad', id: args.id });
+        cache.updateQuery<GetNotebookMetaQuery>(
+          {
+            query: GetNotebookMetaDocument,
+            variables: {
+              id: args.id,
+            },
+          },
+          (data) => {
+            if (!data?.getPadById) {
+              throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
+            }
+
+            data.getPadById.isPublic = args.isPublic;
+            return data;
+          }
+        );
       },
       removePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });
@@ -135,8 +153,8 @@ export const graphCacheConfig: GraphCacheConfig = {
           args.workspaceId as string
         );
       },
-      createOrUpdateSnapshot: (_result, args, cache) => {
-        cache.invalidate({ __typename: 'Pad', id: args.notebookId });
+      createOrUpdateSnapshot: (_result, _args, _cache) => {
+        // cache.invalidate({ __typename: 'Pad', id: args.notebookId });
       },
       updateSectionInWorkspace: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Section', id: args.sectionId });

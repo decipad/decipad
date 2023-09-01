@@ -186,6 +186,7 @@ export const NotebookTopbar = ({
   const workspaceAccess = notebookMeta.workspace?.myPermissionType;
   const creationDate = new Date(notebookMeta.createdAt);
   const isPublished = Boolean(notebookMeta.isPublic);
+  console.log(isPublished);
 
   // --------------------------------------------------
 

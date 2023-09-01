@@ -139,7 +139,6 @@ export interface NotebookSharingPopUpProps {
   readonly isAdmin?: boolean;
   readonly hasUnpublishedChanges?: boolean;
   readonly isPublished?: boolean;
-  readonly isPublishing?: boolean;
   readonly workspaceId: string;
   readonly onRestore?: () => void;
 
@@ -251,13 +250,7 @@ export const NotebookPublishingPopUp = ({
                   <span css={{ display: 'grid', width: 16, height: 16 }}>
                     <World />
                   </span>
-                  <p css={css(p14Medium)}>
-                    {isPublishing
-                      ? 'Creating link...'
-                      : isPublished
-                      ? 'Anyone with link can view'
-                      : 'Anyone with link can view'}
-                  </p>
+                  <p css={css(p14Medium)}>Anyone with link can view</p>
                 </span>
 
                 <Toggle

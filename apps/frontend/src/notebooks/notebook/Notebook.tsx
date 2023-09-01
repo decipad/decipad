@@ -5,7 +5,6 @@ import { MyEditor } from '@decipad/editor-types';
 import {
   useFinishOnboarding,
   useGetNotebookMetaQuery,
-  useGetWorkspacesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
@@ -359,6 +358,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     variables: { id: notebookId },
   });
 
+  // REFACTOR
+  // Disable sidebar in readmode.
   useEffect(() => {
     switch (meta.data?.getPadById?.myPermissionType) {
       case 'READ':
