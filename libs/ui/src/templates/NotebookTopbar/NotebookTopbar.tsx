@@ -7,15 +7,8 @@ import { isServerSideRendering } from '@decipad/support';
 import { getDefined, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
-import {
-  FC,
-  MouseEventHandler,
-  useCallback,
-  useContext,
-  useState,
-} from 'react';
+import { FC, useCallback, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
 import {
   Cards,
@@ -50,7 +43,10 @@ import {
   NotebookMetaDataFragment,
   NotebookWorkspacesDataFragment,
 } from '@decipad/graphql-client';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import {
+  NotebookAccessActionsReturn,
+  NotebookMetaActionsReturn,
+} from '@decipad/interfaces';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css({
@@ -124,8 +120,6 @@ export type NotebookTopbarProps = {
     userId: string,
     permission: PermissionType
   ) => Promise<void>;
-  readonly isReadOnly: boolean;
-  readonly isArchived: boolean;
   readonly isNewNotebook: boolean;
 
   // Sidebar
@@ -144,6 +138,8 @@ export type NotebookTopbarProps = {
 
   readonly notebookMeta: NotebookMetaDataFragment;
   readonly notebookMetaActions: NotebookMetaActionsReturn;
+  readonly notebookAccessActions: NotebookAccessActionsReturn;
+
   readonly userWorkspaces: Array<NotebookWorkspacesDataFragment>;
 
   readonly hasUnpublishedChanges: boolean;
@@ -163,7 +159,6 @@ export const NotebookTopbar = ({
   onRedo,
   onRevertChanges,
 
-  isArchived: _isArchived,
   onClearAll,
 
   // Status dropdown
@@ -171,6 +166,7 @@ export const NotebookTopbar = ({
 
   notebookMeta,
   notebookMetaActions,
+  notebookAccessActions,
   userWorkspaces,
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
@@ -517,6 +513,9 @@ export const NotebookTopbar = ({
                   hasUnpublishedChanges={hasUnpublishedChanges}
                   onPublish={notebookMetaActions.onPublishNotebook}
                   onUnpublish={notebookMetaActions.onUnpublishNotebook}
+                  onInvite={notebookAccessActions.onInviteByEmail}
+                  onChange={notebookAccessActions.onChangeAccess}
+                  onRemove={notebookAccessActions.onRemoveAccess}
                 />
               ) : (
                 <Button

@@ -11,6 +11,7 @@ import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/Colla
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
 import { p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
+import { NotebookAccessActionsReturn } from '@decipad/interfaces';
 
 /**
  * The styles for the content rendered without the need for the toggle to be activated. This is also the parent of the toggle component.
@@ -85,15 +86,11 @@ interface NotebookSharingPopUpProps {
   readonly teamUsers?: NotebookAvatar[] | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
-  readonly onRemove?: (userId: string) => Promise<void>;
-  readonly onInvite?: (
-    email: string,
-    permission: PermissionType
-  ) => Promise<void>;
-  readonly onChange?: (
-    userId: string,
-    permission: PermissionType
-  ) => Promise<void>;
+
+  readonly notebookId: string;
+  readonly onRemove: NotebookAccessActionsReturn['onRemoveAccess'];
+  readonly onInvite: NotebookAccessActionsReturn['onInviteByEmail'];
+  readonly onChange: NotebookAccessActionsReturn['onChangeAccess'];
 }
 
 /**
@@ -109,6 +106,7 @@ export const NotebookInvitationPopUp = ({
   manageTeamURL,
   isAdmin,
   workspaceId,
+  notebookId,
   onInvite = () => Promise.resolve(),
   onRemove = () => Promise.resolve(),
   onChange = () => Promise.resolve(),
@@ -129,37 +127,29 @@ export const NotebookInvitationPopUp = ({
 
     setIsLoading(true);
     setEmail('');
-    onInvite(email, permission).finally(() => {
+    onInvite(notebookId, email, permission).finally(() => {
       setIsLoading(false);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 4000);
     });
-  }, [
-    email,
-    loading,
-    permission,
-    onInvite,
-    isInvalidEmail,
-    setIsLoading,
-    setSuccess,
-  ]);
+  }, [loading, email, isInvalidEmail, onInvite, notebookId, permission]);
 
   const handleRemoveCollaborator = useCallback(
     (userId: string) => {
       if (loading) return;
       setIsLoading(true);
-      onRemove(userId).finally(() => setIsLoading(false));
+      onRemove(notebookId, userId).finally(() => setIsLoading(false));
     },
-    [loading, onRemove, setIsLoading]
+    [loading, notebookId, onRemove]
   );
 
   const handleChangePermission = useCallback(
     (userId: string, perm: PermissionType) => {
       if (loading) return;
       setIsLoading(true);
-      onChange(userId, perm).finally(() => setIsLoading(false));
+      onChange(notebookId, userId, perm).finally(() => setIsLoading(false));
     },
-    [loading, onChange, setIsLoading]
+    [loading, notebookId, onChange]
   );
 
   const disabled = hasPaywall || !isAdmin;

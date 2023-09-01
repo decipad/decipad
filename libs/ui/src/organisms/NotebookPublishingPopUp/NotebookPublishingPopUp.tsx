@@ -5,7 +5,7 @@ import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { format } from 'date-fns';
-import { FC, useCallback, useContext, useState } from 'react';
+import { ComponentProps, FC, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Dot, MenuItem, Toggle, Tooltip } from '../../atoms';
 import { Caret, Code, Copy, Link, World } from '../../icons';
@@ -129,7 +129,10 @@ const copyMenuItemStyles = css({
   svg: { width: 16, height: 16 },
 });
 
-export interface NotebookSharingPopUpProps {
+export type NotebookSharingPopUpProps = Pick<
+  ComponentProps<typeof NotebookInvitationPopUp>,
+  'onInvite' | 'onRemove' | 'onChange'
+> & {
   readonly snapshots: NotebookMetaDataFragment['snapshots'];
   readonly hasPaywall?: boolean;
   readonly invitedUsers?: NotebookAvatar[] | null;
@@ -146,7 +149,7 @@ export interface NotebookSharingPopUpProps {
 
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
   readonly onUnpublish: NotebookMetaActionsReturn['onUnpublishNotebook'];
-}
+};
 
 const SNAPSHOT_NAME = 'Published 1';
 
@@ -170,6 +173,11 @@ export const NotebookPublishingPopUp = ({
   notebookId,
   onPublish,
   onUnpublish,
+
+  onInvite,
+  onRemove,
+  onChange,
+
   ...sharingProps
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
@@ -218,6 +226,7 @@ export const NotebookPublishingPopUp = ({
       <div css={innerPopUpStyles}>
         <div css={groupStyles} className="notebook-invitation-popup">
           <NotebookInvitationPopUp
+            notebookId={notebookId}
             workspaceId={workspaceId}
             hasPaywall={hasPaywall}
             usersWithAccess={invitedUsers}
@@ -225,6 +234,9 @@ export const NotebookPublishingPopUp = ({
             teamName={teamName}
             manageTeamURL={manageTeamURL}
             isAdmin={isAdmin}
+            onInvite={onInvite}
+            onRemove={onRemove}
+            onChange={onChange}
             {...sharingProps}
           />
         </div>
@@ -341,7 +353,7 @@ export const NotebookPublishingPopUp = ({
             </div>
           </div>
         )}
-        {isAdmin && hasUnpublishedChanges && (
+        {isAdmin && isPublished && hasUnpublishedChanges && (
           <div css={groupStyles}>
             {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
               <p css={p13Regular} data-testid="version-date">

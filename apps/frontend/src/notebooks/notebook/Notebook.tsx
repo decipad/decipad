@@ -46,7 +46,7 @@ import { ExternalDataSourcesProvider } from './providers';
 import { clearNotebook } from '../../utils';
 import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
-import { useNotebookMetaActions } from '../../hooks';
+import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 
 export const loadEditor = () =>
@@ -346,6 +346,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
   const actions = useNotebookMetaActions();
+  const accessActions = useNotebookAccessActions();
 
   const sidebarData = useNotebookMetaData((state) => ({
     sidebarOpen: state.sidebarOpen,
@@ -401,6 +402,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       notebookMeta={meta.data.getPadById}
       userWorkspaces={meta.data.workspaces ?? []}
       notebookMetaActions={actions}
+      notebookAccessActions={accessActions}
       isNewNotebook={false}
       canUndo={canUndo}
       canRedo={canRedo}
@@ -410,10 +412,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       onClearAll={() => editor && clearNotebook(editor)}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
-      snapshots={[]}
-      workspaceId={''}
-      isReadOnly={false}
-      isArchived={false}
     />
   );
 };

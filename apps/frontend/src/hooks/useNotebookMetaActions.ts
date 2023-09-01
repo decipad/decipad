@@ -23,6 +23,11 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 
 const SNAPSHOT_NAME = 'Published 1';
 
+/**
+ * Hook that provides actions to edit meta information about the notebook.
+ *
+ * This includes: Status, Publishing, Archive, Section, Workspace etc...
+ */
 export function useNotebookMetaActions(): NotebookMetaActionsReturn {
   const nav = useNavigate();
   const toast = useToast();
