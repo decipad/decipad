@@ -2,12 +2,18 @@ import { notebooks } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { FC, useCallback, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
 import { Plus, Reset } from '../../icons';
 import { cssVar } from '../../primitives';
+import { SnapshotBlock } from './SnapshotBlock';
+import { useSafeState } from '@decipad/react-utils';
 
+interface CSSSnapShotsButtons {
+  disabled: boolean;
+  alignEnd: boolean;
+}
 interface SnapshotsProps {
   readonly snapshots: Array<NotebookSnapshotFragment>;
   readonly notebookId: string;
@@ -21,10 +27,16 @@ export const Snapshots: FC<SnapshotsProps> = ({
   onCreateSnapshot,
   onExitSnapshot,
 }) => {
+  const [searchParams] = useSearchParams();
+  const selectedSnapshotFromURL = searchParams.get('snapshot') || '';
+
   const [snapshotName, setSnapshotName] = useState('');
+  const [selectedSnapshot, setSelectedSnapshot] = useSafeState(
+    selectedSnapshotFromURL
+  );
   const nav = useNavigate();
 
-  const onClickSnapshot = () => {
+  const onClickSaveSnapshot = () => {
     setSnapshotName('');
     onCreateSnapshot(snapshotName);
   };
@@ -45,7 +57,7 @@ export const Snapshots: FC<SnapshotsProps> = ({
         <div css={buttonsWrapper}>
           <Button
             type="minimal"
-            onClick={onClickSnapshot}
+            onClick={onClickSaveSnapshot}
             styles={buttonWrapper({ disabled: !snapshotName, alignEnd: false })}
             disabled={!snapshotName}
           >
@@ -68,36 +80,17 @@ export const Snapshots: FC<SnapshotsProps> = ({
       </div>
       <ul>
         {snapshots.map((s) => (
-          <li key={s.id}>
-            <span
-              onClick={() => {
-                navigator.clipboard.writeText(
-                  new URL(
-                    notebooks({}).notebook({
-                      notebook: {
-                        id: notebookId,
-                        name: undefined,
-                      },
-                      snapshot: s.id,
-                    }).$,
-                    window.location.origin
-                  ).toString()
-                );
-              }}
-            >
-              {s.snapshotName}
-            </span>
-            <div>
-              <Button
-                type="primary"
-                onClick={() => {
-                  nav(`?snapshot=${s.id}`);
-                }}
-              >
-                Use
-              </Button>
-            </div>
-          </li>
+          <SnapshotBlock
+            isSelected={selectedSnapshot === s.id}
+            snapshotId={s.id}
+            snapshotName={s.snapshotName}
+            onClickSnapshotButton={(isSelected) => {
+              if (isSelected) {
+                setSelectedSnapshot(s.id);
+                nav(`?snapshot=${s.id}`);
+              }
+            }}
+          />
         ))}
       </ul>
     </SnapshotList>
@@ -133,7 +126,7 @@ const SnapshotList = styled.div({
   },
 });
 
-const buttonWrapper = ({ disabled, alignEnd }) =>
+const buttonWrapper = ({ disabled, alignEnd }: CSSSnapShotsButtons) =>
   css({
     marginTop: '10px',
     paddingLeft: '0',
