@@ -1,9 +1,13 @@
+diff --git a/node_modules/fraction.js/.bigfraction.js.swp b/node_modules/fraction.js/.bigfraction.js.swp
+new file mode 100644
+index 0000000..1034341
+Binary files /dev/null and b/node_modules/fraction.js/.bigfraction.js.swp differ
 diff --git a/node_modules/fraction.js/bigfraction.d.ts b/node_modules/fraction.js/bigfraction.d.ts
 new file mode 100644
-index 0000000..020409d
+index 0000000..76638ca
 --- /dev/null
 +++ b/node_modules/fraction.js/bigfraction.d.ts
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,61 @@
 +declare module 'Fraction';
 +
 +export interface NumeratorDenominator {
@@ -19,7 +23,7 @@ index 0000000..020409d
 +  (fraction: NumeratorDenominator): Fraction;
 +};
 +
-+export default class Fraction {
++class Fraction {
 +  constructor (fraction: Fraction);
 +  constructor (num: number | string | BigInt);
 +  constructor (numerator: number | BigInt, denominator: number | BigInt);
@@ -62,6 +66,9 @@ index 0000000..020409d
 +  toContinued(): number[];
 +  clone(): Fraction;
 +}
++
++export default Fraction;
++export { Fraction };
 diff --git a/node_modules/fraction.js/bigfraction.js b/node_modules/fraction.js/bigfraction.js
 index 038ca05..f86bd62 100644
 --- a/node_modules/fraction.js/bigfraction.js
@@ -144,11 +151,17 @@ index 038ca05..f86bd62 100644
  
      /**
 diff --git a/node_modules/fraction.js/package.json b/node_modules/fraction.js/package.json
-index eb0c662..bd43086 100644
+index eb0c662..999c68f 100644
 --- a/node_modules/fraction.js/package.json
 +++ b/node_modules/fraction.js/package.json
-@@ -23,12 +23,12 @@
-   "main": "fraction.js",
+@@ -19,16 +19,16 @@
+     "email": "robert@raw.org",
+     "url": "https://raw.org/"
+   },
+-  "type": "module",
+-  "main": "fraction.js",
++  "type": "commonjs",
++  "main": "bigfraction.js",
    "exports": {
      ".": {
 -      "import": "./fraction.js",
