@@ -24,6 +24,7 @@ import {
   GlobalThemeStyles,
   TopbarPlaceholder,
   NotebookTopbar,
+  EditorIcon,
 } from '@decipad/ui';
 import {
   FC,
@@ -314,22 +315,31 @@ const NewEditor: FC<{
   );
 
   return (
-    <Editor
-      secret={undefined}
-      notebookId={notebookId}
-      onNotebookTitleChange={onNotebookTitleChange}
-      onEditor={setEditor}
-      onDocsync={setDocsync}
-      onComputer={setComputer}
-      notebookMetaLoaded={actions.notebook != null}
-      notebookTitle={actions.notebook?.name ?? ''}
-      workspaceId={actions.notebook?.workspace?.id ?? ''}
-      readOnly={actions.isReadOnly}
-      connectionParams={actions.connectionParams}
-      initialState={actions.initialState}
-      getAttachmentForm={actions.getAttachmentForm}
-      onAttached={actions.onAttached}
-    />
+    <>
+      <GlobalThemeStyles color={actions.iconColor} />
+      <EditorIcon
+        icon={actions.icon ?? 'Deci'}
+        color={actions.iconColor}
+        onChangeIcon={actions.updateIcon}
+        onChangeColor={actions.updateIconColor}
+      />
+      <Editor
+        secret={undefined}
+        notebookId={notebookId}
+        onNotebookTitleChange={onNotebookTitleChange}
+        onEditor={setEditor}
+        onDocsync={setDocsync}
+        onComputer={setComputer}
+        notebookMetaLoaded={actions.notebook != null}
+        notebookTitle={actions.notebook?.name ?? ''}
+        workspaceId={actions.notebook?.workspace?.id ?? ''}
+        readOnly={actions.isReadOnly}
+        connectionParams={actions.connectionParams}
+        initialState={actions.initialState}
+        getAttachmentForm={actions.getAttachmentForm}
+        onAttached={actions.onAttached}
+      />
+    </>
   );
 };
 
