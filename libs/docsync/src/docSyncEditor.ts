@@ -140,6 +140,7 @@ export function docSyncEditor<E extends MyEditor>(
     isDocSyncEnabled: true,
     isLoadedLocally: false,
     isLoadedRemotely: false,
+    doc,
     markVersion: (version: string) =>
       store?.markVersion(version) || Promise.resolve(),
     sameVersion: (version: string) =>

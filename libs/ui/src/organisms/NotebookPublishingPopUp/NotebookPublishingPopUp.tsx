@@ -137,12 +137,13 @@ export interface NotebookSharingPopUpProps {
   readonly manageTeamURL?: string;
   readonly teamName?: string;
   readonly isAdmin?: boolean;
-  readonly hasUnpublishedChanges?: boolean;
-  readonly isPublished?: boolean;
-  readonly workspaceId: string;
   readonly onRestore?: () => void;
 
   readonly notebookId: string;
+  readonly isPublished: boolean;
+  readonly hasUnpublishedChanges: boolean;
+  readonly workspaceId: string;
+
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
   readonly onUnpublish: NotebookMetaActionsReturn['onUnpublishNotebook'];
 }
@@ -157,7 +158,6 @@ const SNAPSHOT_NAME = 'Published 1';
 export const NotebookPublishingPopUp = ({
   snapshots,
   hasUnpublishedChanges = false,
-  isPublished = false,
   hasPaywall,
   invitedUsers,
   teamName,
@@ -166,6 +166,7 @@ export const NotebookPublishingPopUp = ({
   workspaceId,
   isAdmin = false,
 
+  isPublished,
   notebookId,
   onPublish,
   onUnpublish,

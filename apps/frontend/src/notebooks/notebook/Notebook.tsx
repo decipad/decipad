@@ -383,7 +383,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     editor,
     useCallback(() => {
       return (
-        isPublic && !(snapshot?.version && docsync?.equals(snapshot?.version))
+        isPublic && !(snapshot?.version && docsync?.equals(snapshot.version))
       );
     }, [docsync, isPublic, snapshot?.version]),
     {
@@ -401,7 +401,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       notebookMeta={meta.data.getPadById}
       userWorkspaces={meta.data.workspaces ?? []}
       notebookMetaActions={actions}
-      sidebarOpen={sidebarData.sidebarOpen}
       isNewNotebook={false}
       canUndo={canUndo}
       canRedo={canRedo}
@@ -409,6 +408,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       onRedo={() => editor?.undoManager?.redo() || noop}
       onUndo={() => editor?.undoManager?.undo() || noop}
       onClearAll={() => editor && clearNotebook(editor)}
+      sidebarOpen={sidebarData.sidebarOpen}
+      toggleSidebar={sidebarData.toggleSidebar}
       snapshots={[]}
       workspaceId={''}
       isReadOnly={false}

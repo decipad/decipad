@@ -176,7 +176,10 @@ export function useNotebookMetaActions(): NotebookMetaActionsReturn {
     NotebookMetaActionsReturn['onPublishNotebook']
   >(
     async (notebookId) => {
-      await createOrUpdateSnapshot({ notebookId, snapshotName: SNAPSHOT_NAME });
+      await createOrUpdateSnapshot({
+        notebookId,
+        snapshotName: SNAPSHOT_NAME,
+      });
       await remoteUpdateNotebookIsPublic({ id: notebookId, isPublic: true });
     },
     [createOrUpdateSnapshot, remoteUpdateNotebookIsPublic]

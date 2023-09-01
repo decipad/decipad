@@ -124,12 +124,13 @@ export type NotebookTopbarProps = {
     userId: string,
     permission: PermissionType
   ) => Promise<void>;
-  readonly hasLocalChanges?: BehaviorSubject<boolean>;
-  readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
-  readonly sidebarOpen: boolean;
   readonly isReadOnly: boolean;
   readonly isArchived: boolean;
   readonly isNewNotebook: boolean;
+
+  // Sidebar
+  readonly sidebarOpen: boolean;
+  readonly toggleSidebar: () => void;
 
   // Undo buttons
   readonly canUndo: boolean;
@@ -144,6 +145,8 @@ export type NotebookTopbarProps = {
   readonly notebookMeta: NotebookMetaDataFragment;
   readonly notebookMetaActions: NotebookMetaActionsReturn;
   readonly userWorkspaces: Array<NotebookWorkspacesDataFragment>;
+
+  readonly hasUnpublishedChanges: boolean;
 };
 
 // eslint-disable-next-line complexity
@@ -152,6 +155,7 @@ export const NotebookTopbar = ({
   toggleSidebar,
   sidebarOpen,
   isNewNotebook,
+  hasUnpublishedChanges,
 
   canUndo,
   canRedo,
@@ -171,8 +175,6 @@ export const NotebookTopbar = ({
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
 
-  console.log(notebookMeta);
-
   const notebookId = getDefined(notebookMeta.id);
   const workspace = notebookMeta.workspace;
   const usersWithAccess = notebookMeta.access.users ?? [];
@@ -186,7 +188,6 @@ export const NotebookTopbar = ({
   const workspaceAccess = notebookMeta.workspace?.myPermissionType;
   const creationDate = new Date(notebookMeta.createdAt);
   const isPublished = Boolean(notebookMeta.isPublic);
-  console.log(isPublished);
 
   // --------------------------------------------------
 
@@ -513,6 +514,7 @@ export const NotebookTopbar = ({
                   snapshots={snapshots}
                   notebookId={notebookId}
                   isPublished={isPublished}
+                  hasUnpublishedChanges={hasUnpublishedChanges}
                   onPublish={notebookMetaActions.onPublishNotebook}
                   onUnpublish={notebookMetaActions.onUnpublishNotebook}
                 />
