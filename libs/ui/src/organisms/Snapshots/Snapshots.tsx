@@ -45,6 +45,8 @@ export const Snapshots: FC<SnapshotsProps> = ({
     onExitSnapshot();
   };
 
+  console.log('snapshots: ', snapshots);
+
   return (
     <SnapshotList>
       <div>
@@ -117,12 +119,6 @@ const SnapshotList = styled.div({
     display: 'flex',
     flexDirection: 'column',
     gap: '8px',
-  },
-
-  li: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
   },
 });
 
