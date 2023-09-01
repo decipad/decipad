@@ -154,7 +154,6 @@ export const graphCacheConfig: GraphCacheConfig = {
         );
       },
       createOrUpdateSnapshot: (_result, args, cache) => {
-        // cache.invalidate({ __typename: 'Pad', id: args.notebookId });
         const PUBLISHED_NAME = 'Published 1';
         cache.updateQuery<GetNotebookMetaQuery>(
           {
@@ -179,7 +178,10 @@ export const graphCacheConfig: GraphCacheConfig = {
                 createdAt: new Date().getTime(),
                 updatedAt: new Date().getTime(),
               });
+              return data;
             }
+
+            snapshot.updatedAt = new Date().getTime();
             return data;
           }
         );
