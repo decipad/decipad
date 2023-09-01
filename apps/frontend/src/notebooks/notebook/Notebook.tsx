@@ -359,8 +359,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     variables: { id: notebookId },
   });
 
-  const [workspaces] = useGetWorkspacesQuery();
-
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(isFlagEnabled('EMBED') && _embed);
 
@@ -389,15 +387,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     <NotebookTopbar
       hasUnpublishedChanges={Boolean(hasUnpublishedChanges)}
       notebookMeta={meta.data.getPadById}
-      notebookId={notebookId}
-      workspaces={workspaces.data?.workspaces ?? []}
-      onDuplicate={actions.onDuplicateNotebook}
-      onExport={actions.onDownloadNotebook}
-      onExportBackups={actions.onDownloadNotebookHistory}
-      onUnarchive={actions.onUnarchiveNotebook}
-      onDelete={actions.onDeleteNotebook}
-      onMoveWorkspace={actions.onMoveToWorkspace}
-      onChangeStatus={actions.onChangeStatus}
+      userWorkspaces={meta.data.workspaces ?? []}
+      notebookMetaActions={actions}
       sidebarOpen={sidebarData.sidebarOpen}
       isNewNotebook={false}
       canUndo={canUndo}
@@ -406,6 +397,20 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       onRedo={() => editor?.undoManager?.redo() || noop}
       onUndo={() => editor?.undoManager?.undo() || noop}
       onClearAll={() => editor && clearNotebook(editor)}
+      onDuplicate={function (
+        notebookId: string,
+        navToNotebook?: true | undefined
+      ): Promise<boolean> {
+        throw new Error('Function not implemented.');
+      }}
+      onChangeStatus={function (
+        notebookId: string,
+        status: 'draft' | 'review' | 'approval' | 'done'
+      ): void {
+        throw new Error('Function not implemented.');
+      }}
+      isReadOnly={false}
+      isArchived={false}
     />
   );
 };

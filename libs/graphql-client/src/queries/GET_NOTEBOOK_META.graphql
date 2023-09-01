@@ -15,6 +15,7 @@ fragment NotebookMetaData on Pad {
   status
   myPermissionType
   isPublic
+  createdAt
   workspace {
     id
     name
@@ -42,8 +43,16 @@ fragment NotebookMetaData on Pad {
   }
 }
 
+fragment NotebookWorkspacesData on Workspace {
+  id
+  name
+}
+
 query GetNotebookMeta($id: ID!) {
   getPadById(id: $id) {
     ...NotebookMetaData
+  }
+  workspaces {
+    ...NotebookWorkspacesData
   }
 }

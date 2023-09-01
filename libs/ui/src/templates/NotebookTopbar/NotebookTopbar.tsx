@@ -45,9 +45,13 @@ import {
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
-import { Anchor } from '../../utils';
+import { Anchor, TColorStatus } from '../../utils';
 import * as Styled from './styles';
-import { NotebookMetaDataFragment } from '@decipad/graphql-client';
+import {
+  NotebookMetaDataFragment,
+  NotebookWorkspacesDataFragment,
+} from '@decipad/graphql-client';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css({
@@ -109,58 +113,45 @@ const VerticalDivider = () => (
   />
 );
 
-export type NotebookTopbarProps = Pick<
-  ComponentProps<typeof NotebookAvatars>,
-  'usersWithAccess' | 'usersFromTeam'
-> &
-  Pick<ComponentProps<typeof NotebookStatusDropdown>, 'status'> &
-  ComponentProps<typeof NotebookPublishingPopUp> &
-  Omit<ComponentProps<typeof NotebookOptions>, 'trigger' | 'pageType'> & {
-    readonly permission?: PermissionType | null;
-    readonly workspace?: {
-      id: string;
-      name: string;
-      isPremium?: boolean | null;
-    } | null;
-    readonly workspaceAccess?: PermissionType | null;
-    readonly isSharedNotebook?: boolean;
-    readonly onRevertChanges?: () => void;
-    readonly onRemove?: (userId: string) => Promise<void>;
-    readonly onDuplicate: (
-      notebookId: string,
-      navToNotebook?: true
-    ) => Promise<boolean>;
-    readonly onInvite?: (
-      email: string,
-      permission: PermissionType
-    ) => Promise<void>;
-    readonly onChange?: (
-      userId: string,
-      permission: PermissionType
-    ) => Promise<void>;
-    readonly onChangeStatus: (
-      notebookId: string,
-      status: ComponentProps<typeof NotebookStatusDropdown>['status']
-    ) => void;
-    readonly hasLocalChanges?: BehaviorSubject<boolean>;
-    readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
-    readonly sidebarOpen: boolean;
-    readonly isReadOnly: boolean;
-    readonly isArchived: boolean;
-    readonly isNewNotebook: boolean;
+export type NotebookTopbarProps = ComponentProps<
+  typeof NotebookPublishingPopUp
+> & {
+  readonly isSharedNotebook?: boolean;
+  readonly onRevertChanges?: () => void;
+  readonly onRemove?: (userId: string) => Promise<void>;
+  readonly onInvite?: (
+    email: string,
+    permission: PermissionType
+  ) => Promise<void>;
+  readonly onChange?: (
+    userId: string,
+    permission: PermissionType
+  ) => Promise<void>;
+  readonly onChangeStatus: (
+    notebookId: string,
+    status: ComponentProps<typeof NotebookStatusDropdown>['status']
+  ) => void;
+  readonly hasLocalChanges?: BehaviorSubject<boolean>;
+  readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
+  readonly sidebarOpen: boolean;
+  readonly isReadOnly: boolean;
+  readonly isArchived: boolean;
+  readonly isNewNotebook: boolean;
 
-    // Undo buttons
-    readonly canUndo: boolean;
-    readonly canRedo: boolean;
-    readonly onUndo: () => void;
-    readonly onRedo: () => void;
+  // Undo buttons
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly onUndo: () => void;
+  readonly onRedo: () => void;
 
-    readonly onClearAll: () => void;
+  readonly onClearAll: () => void;
 
-    readonly isEmbed: boolean;
+  readonly isEmbed: boolean;
 
-    readonly notebookMeta: NotebookMetaDataFragment;
-  };
+  readonly notebookMeta: NotebookMetaDataFragment;
+  readonly notebookMetaActions: NotebookMetaActionsReturn;
+  readonly userWorkspaces: Array<NotebookWorkspacesDataFragment>;
+};
 
 // eslint-disable-next-line complexity
 export const NotebookTopbar = ({
@@ -168,7 +159,6 @@ export const NotebookTopbar = ({
   toggleSidebar,
   sidebarOpen,
   isNewNotebook,
-  workspaces: userWorkspaces,
 
   canUndo,
   canRedo,
@@ -176,38 +166,33 @@ export const NotebookTopbar = ({
   onRedo,
   onRevertChanges,
 
-  notebookId,
-  creationDate,
   isArchived: _isArchived,
-  onDelete,
-  onUnarchive,
-  onExportBackups,
-  onExport,
-  onDuplicate,
   onClearAll,
-  onMoveWorkspace,
 
   // Status dropdown
-  status: _status,
   onChangeStatus,
   isEmbed,
 
   notebookMeta,
+  notebookMetaActions,
+  userWorkspaces,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
 
+  const notebookId = getDefined(notebookMeta.id);
   const workspace = getDefined(notebookMeta.workspace);
   const usersWithAccess = notebookMeta.access.users ?? [];
   const usersFromTeam = workspace.access?.users ?? [];
   const permission = getDefined(notebookMeta.myPermissionType);
-  const status = notebookMeta.status ?? 'Draft';
+  const status = (notebookMeta.status ?? 'Draft') as TColorStatus;
   const isArchived = Boolean(notebookMeta.archived);
   const isReadOnly = notebookMeta.myPermissionType === 'READ';
   const notebookName = notebookMeta.name;
   const snapshots = notebookMeta.snapshots;
   const workspaceAccess = notebookMeta.workspace?.myPermissionType;
+  const creationDate = notebookMeta.createdAt;
 
   // --------------------------------------------------
 
@@ -318,7 +303,7 @@ export const NotebookTopbar = ({
   const [showClearAll, setShowClearAll] = useState(isNewNotebook);
 
   const changeStatus = useCallback(
-    (s: NotebookTopbarProps['status']) => {
+    (s: TColorStatus) => {
       onChangeStatus(notebookId, s);
     },
     [notebookId, onChangeStatus]
@@ -326,8 +311,10 @@ export const NotebookTopbar = ({
 
   const duplicateNotebook = useCallback(() => {
     setIsDuplicating(true);
-    onDuplicate(notebookId, true).finally(() => setIsDuplicating(false));
-  }, [notebookId, onDuplicate]);
+    notebookMetaActions
+      .onDuplicateNotebook(notebookId, true)
+      .finally(() => setIsDuplicating(false));
+  }, [notebookId, notebookMetaActions]);
 
   return (
     <div css={topBarWrapperStyles(isEmbed)}>
@@ -373,12 +360,12 @@ export const NotebookTopbar = ({
                     onChangeStatus={changeStatus}
                   />
                 }
-                onDelete={onDelete}
-                onUnarchive={onUnarchive}
-                onExportBackups={onExportBackups}
-                onExport={onExport}
-                onDuplicate={onDuplicate}
-                onMoveWorkspace={onMoveWorkspace}
+                onDelete={notebookMetaActions.onDeleteNotebook}
+                onUnarchive={notebookMetaActions.onUnarchiveNotebook}
+                onExportBackups={notebookMetaActions.onDownloadNotebookHistory}
+                onExport={notebookMetaActions.onDownloadNotebook}
+                onMoveWorkspace={notebookMetaActions.onMoveToWorkspace}
+                onDuplicate={notebookMetaActions.onDuplicateNotebook}
                 creationDate={creationDate}
               />
               <Styled.Status data-testId="notebook-status">
