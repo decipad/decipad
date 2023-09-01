@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
@@ -164,12 +165,8 @@ export type NotebookTopbarProps = Pick<
 // eslint-disable-next-line complexity
 export const NotebookTopbar = ({
   workspace: _workspace,
-  notebook,
-  usersWithAccess: _usersWithAccess,
-  usersFromTeam: _usersFromTeam,
-  permission: _permission,
   isSharedNotebook,
-  workspaceAccess,
+  workspaceAccess: _workspaceAccess,
   toggleSidebar,
   sidebarOpen,
   isReadOnly: _isReadOnly,
@@ -213,6 +210,8 @@ export const NotebookTopbar = ({
   const isReadOnly = notebookMeta.myPermissionType === 'READ';
   const notebookName = notebookMeta.name;
   const snapshots = notebookMeta.snapshots;
+  // const workspaceAccess = notebookMeta.access
+  const workspaceAccess = undefined;
 
   // --------------------------------------------------
 

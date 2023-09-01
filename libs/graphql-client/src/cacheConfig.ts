@@ -45,29 +45,21 @@ const addSectionToItsWorkspace = (
 export const graphCacheConfig: GraphCacheConfig = {
   schema: schema as GraphCacheConfig['schema'],
   keys: {
-    PagedPadResult() {
-      return null;
-    },
-    PadAccess() {
-      return null;
-    },
-    UserAccess() {
-      return null;
-    },
-    WorkspaceAccess() {
-      return null;
-    },
-    PagedResult() {
-      return null;
-    },
-    RoleAccess() {
-      return null;
+    UserAccess(data) {
+      return data.user?.id ?? null;
     },
     PadConnectionParams(data) {
       return data.url ?? null;
     },
-    PadSnapshot(data) {
-      return data.createdAt ?? null;
+    RoleAccess(data) {
+      return data.role?.id ?? null;
+    },
+    // BIG WARNING - No cache key available for these...
+    PagedResult() {
+      return null;
+    },
+    PagedPadResult() {
+      return null;
     },
   },
   resolvers: {

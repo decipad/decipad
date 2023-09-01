@@ -10,6 +10,7 @@ fragment UserAccessMeta on UserAccess {
 }
 
 fragment NotebookMetaData on Pad {
+  id
   name
   status
   myPermissionType
@@ -19,6 +20,7 @@ fragment NotebookMetaData on Pad {
     name
     isPremium
     access {
+      id
       users {
         ...UserAccessMeta
       }
@@ -32,6 +34,7 @@ fragment NotebookMetaData on Pad {
   }
   archived
   access {
+    id
     users {
       ...UserAccessMeta
     }
