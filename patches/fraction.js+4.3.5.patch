@@ -143,3 +143,24 @@ index 038ca05..f86bd62 100644
      },
  
      /**
+diff --git a/node_modules/fraction.js/package.json b/node_modules/fraction.js/package.json
+index eb0c662..bd43086 100644
+--- a/node_modules/fraction.js/package.json
++++ b/node_modules/fraction.js/package.json
+@@ -23,12 +23,12 @@
+   "main": "fraction.js",
+   "exports": {
+     ".": {
+-      "import": "./fraction.js",
+-      "require": "./fraction.cjs",
+-      "types": "./fraction.d.ts"
++      "import": "./bigfraction.js",
++      "require": "./bigfraction.js",
++      "types": "./bigfraction.d.ts"
+     }
+   },
+-  "types": "./fraction.d.ts",
++  "types": "./bigfraction.d.ts",
+   "private": false,
+   "readmeFilename": "README.md",
+   "directories": {
