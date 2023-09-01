@@ -1,7 +1,9 @@
 import { Result } from '@decipad/computer';
-import { ImportElementSource } from '@decipad/editor-types';
+import { ImportElementSource, TableCellType } from '@decipad/editor-types';
 
 export interface ConnectionProps {
   type?: ImportElementSource;
+  typeMapping: Array<TableCellType | undefined>;
   setResultPreview: (res: Result.Result | undefined) => void;
+  setRawResult: (res: string) => void;
 }

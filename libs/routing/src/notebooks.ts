@@ -1,13 +1,14 @@
-import { route, stringParser } from 'typesafe-routes';
+import { booleanParser, route, stringParser } from 'typesafe-routes';
 import { descriptiveIdParser } from './shared/descriptive-id';
 import { SECRET_URL_PARAM } from './shared/secret';
 
 const notebook = route(
-  `/:notebook&:${SECRET_URL_PARAM}?&:scenario?`,
+  `/:notebook&:${SECRET_URL_PARAM}?&:embed?&:scenario?`,
   {
     notebook: descriptiveIdParser,
     [SECRET_URL_PARAM]: stringParser,
     scenario: stringParser,
+    embed: booleanParser,
   },
   {}
 );

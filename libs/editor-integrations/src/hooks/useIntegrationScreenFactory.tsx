@@ -16,11 +16,14 @@ export const useIntegrationScreenFactory = (): ReactNode => {
   const store = useConnectionStore((state) => ({
     connectionType: state.connectionType,
     resultPreview: state.resultPreview,
+    resultTypeMapping: state.resultTypeMapping,
+    rawResult: state.rawResult,
     varName: state.varName,
     stage: state.stage,
     setVarName: state.setVarName,
     setResultPreview: state.setResultPreview,
     setResultTypeMapping: state.setResultTypeMapping,
+    setRawResult: state.setRawResult,
   }));
 
   const componentMap: Record<IntegrationStore['stage'], ReactNode> = useMemo(
@@ -29,12 +32,14 @@ export const useIntegrationScreenFactory = (): ReactNode => {
       connect: (
         <Connection
           type={store.connectionType}
+          typeMapping={store.resultTypeMapping}
           setResultPreview={store.setResultPreview}
+          setRawResult={store.setRawResult}
         />
       ),
       map: (
         <ResultPreview
-          result={store.resultPreview}
+          result={store.rawResult != null ? store.resultPreview : undefined}
           name={store.varName || ''}
           setName={store.setVarName}
           setTypeMapping={store.setResultTypeMapping}
