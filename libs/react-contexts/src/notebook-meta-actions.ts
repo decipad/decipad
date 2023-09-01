@@ -1,5 +1,6 @@
 import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
+import { Subject } from 'rxjs';
 
 export interface NotebookMetaActionsType {
   readonly onDeleteNotebook: (notebookId: string, showToast?: true) => void;
@@ -26,6 +27,9 @@ export interface NotebookMetaDataType {
   readonly toggleSidebar: () => void;
   readonly sidebarTab: SelectedTab;
   readonly setSidebarTab: (tab: SelectedTab) => void;
+
+  // More technical stuff
+  readonly hasPublished: Subject<undefined>;
 }
 
 export const useNotebookMetaData = create<NotebookMetaDataType>()(
@@ -41,10 +45,19 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
         setSidebarTab(sidebarTab) {
           set(() => ({ sidebarTab }));
         },
+
+        hasPublished: new Subject(),
       };
     },
     {
       name: 'notebook-ui-meta',
+      partialize(state) {
+        return Object.fromEntries(
+          Object.entries(state).filter(
+            ([key]) => !['hasPublished'].includes(key)
+          )
+        );
+      },
     }
   )
 );

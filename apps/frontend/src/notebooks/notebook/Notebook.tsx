@@ -361,6 +361,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const sidebarData = useNotebookMetaData((state) => ({
     sidebarOpen: state.sidebarOpen,
     toggleSidebar: state.toggleSidebar,
+    hasPublished: state.hasPublished,
   }));
 
   const [canUndo, canRedo] = useEditorUndoState(editor);
@@ -390,13 +391,22 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     (s) => s.snapshotName === SNAPSHOT_NAME
   );
 
+  const [snapshotVersion, setSnapshotVersion] = useState(snapshot?.version);
+
+  useEffect(() => {
+    const sub = sidebarData.hasPublished.subscribe(() => {
+      setSnapshotVersion(docsync?.getVersionChecksum());
+    });
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [docsync, sidebarData.hasPublished]);
+
   const hasUnpublishedChanges = useExternalEditorChange(
     editor,
     useCallback(() => {
-      return (
-        isPublic && !(snapshot?.version && docsync?.equals(snapshot.version))
-      );
-    }, [docsync, isPublic, snapshot?.version]),
+      return isPublic && !(snapshotVersion && docsync?.equals(snapshotVersion));
+    }, [docsync, isPublic, snapshotVersion]),
     {
       debounceTimeMs: DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS,
     }

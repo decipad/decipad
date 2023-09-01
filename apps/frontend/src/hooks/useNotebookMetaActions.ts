@@ -20,6 +20,7 @@ import {
   useMutationResultHandler,
 } from '../utils';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { useNotebookMetaData } from '@decipad/react-contexts';
 
 const SNAPSHOT_NAME = 'Published 1';
 
@@ -31,6 +32,7 @@ const SNAPSHOT_NAME = 'Published 1';
 export function useNotebookMetaActions(): NotebookMetaActionsReturn {
   const nav = useNavigate();
   const toast = useToast();
+  const [hasPublished] = useNotebookMetaData((s) => [s.hasPublished]);
 
   const deleteNotebook = useMutationResultHandler(
     useUpdateNotebookArchiveMutation()[1],
@@ -181,13 +183,16 @@ export function useNotebookMetaActions(): NotebookMetaActionsReturn {
     NotebookMetaActionsReturn['onPublishNotebook']
   >(
     async (notebookId) => {
+      // Let other parts of the UI know that we have published a new version
+      hasPublished.next(undefined);
+
       await createOrUpdateSnapshot({
         notebookId,
         snapshotName: SNAPSHOT_NAME,
       });
       await remoteUpdateNotebookIsPublic({ id: notebookId, isPublic: true });
     },
-    [createOrUpdateSnapshot, remoteUpdateNotebookIsPublic]
+    [createOrUpdateSnapshot, hasPublished, remoteUpdateNotebookIsPublic]
   );
 
   const onUnpublishNotebook = useCallback<

@@ -143,8 +143,8 @@ export const graphCacheConfig: GraphCacheConfig = {
           }
         );
       },
-      createOrUpdateSnapshot(_result, args, cache) {
-        cache.invalidate({ __typename: 'Pad', id: args.notebookId });
+      createOrUpdateSnapshot() {
+        // cache.invalidate({ __typename: 'Pad', id: args.notebookId });
       },
       removePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });

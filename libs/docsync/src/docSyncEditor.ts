@@ -140,7 +140,6 @@ export function docSyncEditor<E extends MyEditor>(
     isDocSyncEnabled: true,
     isLoadedLocally: false,
     isLoadedRemotely: false,
-    doc,
     markVersion: (version: string) =>
       store?.markVersion(version) || Promise.resolve(),
     sameVersion: (version: string) =>
@@ -153,6 +152,9 @@ export function docSyncEditor<E extends MyEditor>(
     },
     get destroyed() {
       return destroyed;
+    },
+    getVersionChecksum() {
+      return md5(canonicalize(toSlateDoc(doc.getArray())));
     },
     download() {
       download(useEditor as DocSyncEditor);
