@@ -63,7 +63,7 @@ index 0000000..020409d
 +  clone(): Fraction;
 +}
 diff --git a/node_modules/fraction.js/bigfraction.js b/node_modules/fraction.js/bigfraction.js
-index 2e504d7..f5fbca0 100644
+index 038ca05..f86bd62 100644
 --- a/node_modules/fraction.js/bigfraction.js
 +++ b/node_modules/fraction.js/bigfraction.js
 @@ -353,21 +353,51 @@
