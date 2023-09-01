@@ -197,8 +197,8 @@ export const NotebookTopbar = ({
   onChangeStatus,
   isEmbed,
 
-  scenario,
-  onExitScenario,
+  // snapshot,
+  // onExitSnapshot,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {

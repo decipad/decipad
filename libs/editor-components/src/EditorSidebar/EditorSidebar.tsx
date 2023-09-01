@@ -7,7 +7,7 @@ import {
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import {
-  Scenarios,
+  Snapshots,
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
@@ -31,14 +31,14 @@ import { CatalogItems } from './types';
 const catalogDebounceTimeMs = 1_000;
 
 type EditorSidebarControls = Pick<
-  ComponentProps<typeof Scenarios>,
-  'notebookId' | 'scenarios' | 'onCreateScenario'
+  ComponentProps<typeof Snapshots>,
+  'notebookId' | 'snapshots' | 'onCreateSnapshot'
 >;
 
 export function EditorSidebar({
-  scenarios,
+  snapshots,
   notebookId,
-  onCreateScenario,
+  onCreateSnapshot,
 }: EditorSidebarControls) {
   const editor = useDeciEditorContextProvider();
   const notebookMetaData = useNotebookMetaData();
@@ -118,10 +118,10 @@ export function EditorSidebar({
           onExecute={myOnExec}
           search={search}
         />
-        <Scenarios
-          scenarios={scenarios}
+        <Snapshots
+          snapshots={snapshots}
           notebookId={notebookId}
-          onCreateScenario={onCreateScenario}
+          onCreateSnapshot={onCreateSnapshot}
         />
       </UIEditorSidebar>
     </ErrorBoundary>

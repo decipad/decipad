@@ -7,42 +7,42 @@ import { useNavigate } from 'react-router-dom';
 import { Plus } from '../../icons';
 import { css } from '@emotion/react';
 
-interface ScenariosProps {
-  readonly scenarios: Array<NotebookSnapshotFragment>;
+interface SnapshotsProps {
+  readonly snapshots: Array<NotebookSnapshotFragment>;
   readonly notebookId: string;
-  readonly onCreateScenario: (name: string) => void;
+  readonly onCreateSnapshot: (name: string) => void;
 }
 
-export const Scenarios: FC<ScenariosProps> = ({
+export const Snapshots: FC<SnapshotsProps> = ({
   notebookId,
-  scenarios,
-  onCreateScenario,
+  snapshots,
+  onCreateSnapshot,
 }) => {
-  const [scenarioName, setScenarioName] = useState('');
+  const [snapshotName, setSnapshotName] = useState('');
   const nav = useNavigate();
 
   return (
-    <ScenarioList>
+    <SnapshotList>
       <div>
         <InputField
-          value={scenarioName}
-          onChange={setScenarioName}
+          value={snapshotName}
+          onChange={setSnapshotName}
           size="smallfull"
-          placeholder="Scenario name"
+          placeholder="Snapshot name"
         />
         <Button
           type="minimal"
-          onClick={() => onCreateScenario(scenarioName)}
+          onClick={() => onCreateSnapshot(snapshotName)}
           styles={buttonWrapper}
         >
           <TextWithIcon>
             <Plus variant="black" />
-            <span>Save scenario</span>
+            <span>Save snapshot</span>
           </TextWithIcon>
         </Button>
       </div>
       <ul>
-        {scenarios.map((s) => (
+        {snapshots.map((s) => (
           <li key={s.id}>
             <span
               onClick={() => {
@@ -53,7 +53,7 @@ export const Scenarios: FC<ScenariosProps> = ({
                         id: notebookId,
                         name: undefined,
                       },
-                      scenario: s.id,
+                      snapshot: s.id,
                     }).$,
                     window.location.origin
                   ).toString()
@@ -66,7 +66,7 @@ export const Scenarios: FC<ScenariosProps> = ({
               <Button
                 type="primary"
                 onClick={() => {
-                  nav(`?scenario=${s.id}`);
+                  nav(`?snapshot=${s.id}`);
                 }}
               >
                 Use
@@ -75,7 +75,7 @@ export const Scenarios: FC<ScenariosProps> = ({
           </li>
         ))}
       </ul>
-    </ScenarioList>
+    </SnapshotList>
   );
 };
 
@@ -94,7 +94,7 @@ const TextWithIcon = styled.div({
   },
 });
 
-const ScenarioList = styled.div({
+const SnapshotList = styled.div({
   width: '100%',
 
   ul: {
@@ -112,6 +112,6 @@ const ScenarioList = styled.div({
 
 const buttonWrapper = css({
   marginTop: '10px',
-  paddingLeft: '0'
-  paddingRight: '0'
+  paddingLeft: '0',
+  paddingRight: '0',
 });

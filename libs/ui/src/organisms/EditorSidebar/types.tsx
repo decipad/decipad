@@ -11,4 +11,4 @@ export interface EditorSidebarProps {
   readonly sidebarOpen: boolean;
 }
 
-export type SelectedTab = 'variable' | 'block' | 'scenarios';
+export type SelectedTab = 'variable' | 'block' | 'snapshots';

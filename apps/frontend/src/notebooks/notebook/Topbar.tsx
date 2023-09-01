@@ -28,7 +28,7 @@ type TopbarProps = Pick<
   | 'creationDate'
   | 'usersFromTeam'
   | 'isNewNotebook'
-  | 'scenario'
+  | 'snapshot'
 > & {
   readonly notebook: Notebook;
   readonly removeLocalChanges?: () => void;
@@ -62,7 +62,7 @@ const Topbar: FC<TopbarProps> = ({
   inviteEditorByEmail = () => Promise.resolve(),
   changeEditorAccess = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
-  scenario,
+  snapshot,
   status,
 }) => {
   const { data: session } = useSession();
@@ -139,8 +139,8 @@ const Topbar: FC<TopbarProps> = ({
         creationDate={creationDate}
         onClearAll={() => editor && clearNotebook(editor)}
         isEmbed={Boolean(embed)}
-        scenario={scenario}
-        onExitScenario={() => {
+        snapshot={snapshot}
+        onExitSnapshot={() => {
           nav(
             notebooks({}).notebook({
               notebook: {

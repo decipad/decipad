@@ -46,7 +46,7 @@ const Notebook: FC = () => {
   const {
     notebook: { id: notebookId },
     secret,
-    scenario,
+    snapshot,
     embed: _embed,
   } = useRouteParams(notebooks({}).notebook);
 
@@ -130,7 +130,7 @@ const Notebook: FC = () => {
 
   const [computer, setComputer] = useState<Computer>(new Computer());
 
-  const selectedSnapshot = notebook?.snapshots.find((n) => n.id === scenario);
+  const selectedSnapshot = notebook?.snapshots.find((n) => n.id === snapshot);
 
   if (error) {
     if (/no such/i.test(error?.message))
@@ -177,11 +177,11 @@ const Notebook: FC = () => {
                       secret={secret}
                       connectionParams={connectionParams}
                       initialState={
-                        scenario && selectedSnapshot?.data
+                        snapshot && selectedSnapshot?.data
                           ? selectedSnapshot?.data
                           : initialState
                       }
-                      snapshotId={scenario}
+                      snapshotId={snapshot}
                       onEditor={setEditor}
                       onDocsync={setDocsync}
                       onComputer={setComputer}
@@ -194,9 +194,9 @@ const Notebook: FC = () => {
                   !isReadOnly &&
                   !embed && (
                     <EditorSidebar
-                      scenarios={notebook?.snapshots ?? []}
+                      snapshots={notebook?.snapshots ?? []}
                       notebookId={notebook?.id || ''}
-                      onCreateScenario={(name) => {
+                      onCreateSnapshot={(name) => {
                         createSnapshot({
                           notebookId: notebook?.id ?? '',
                           snapshotName: name,
@@ -223,7 +223,7 @@ const Notebook: FC = () => {
                     status={notebookStatus}
                     isReadOnly={isReadOnly}
                     creationDate={createdAt}
-                    scenario={selectedSnapshot}
+                    snapshot={selectedSnapshot}
                   />
                 }
               />
