@@ -93,6 +93,7 @@ export enum ExternalProvider {
   Mariadb = 'mariadb',
   Mssql = 'mssql',
   Mysql = 'mysql',
+  Notion = 'notion',
   Oracledb = 'oracledb',
   Postgresql = 'postgresql',
   Redshift = 'redshift'
@@ -603,6 +604,7 @@ export type Query = {
   getExternalDataSource: ExternalDataSource;
   getExternalDataSources: PagedResult;
   getExternalDataSourcesWorkspace: PagedResult;
+  getNotion: Scalars['String']['output'];
   getPadById?: Maybe<Pad>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
@@ -633,6 +635,12 @@ export type QueryGetExternalDataSourcesArgs = {
 export type QueryGetExternalDataSourcesWorkspaceArgs = {
   page: PageInput;
   workspaceId: Scalars['ID']['input'];
+};
+
+
+export type QueryGetNotionArgs = {
+  notebookId: Scalars['ID']['input'];
+  url: Scalars['String']['input'];
 };
 
 
@@ -1285,6 +1293,14 @@ export type GetNotebookMetaQueryVariables = Exact<{
 
 
 export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, access?: { __typename?: 'WorkspaceAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } } | null };
+
+export type GetNotionQueryVariables = Exact<{
+  url: Scalars['String']['input'];
+  notebookId: Scalars['ID']['input'];
+}>;
+
+
+export type GetNotionQuery = { __typename?: 'Query', getNotion: string };
 
 export type UserQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2083,16 +2099,14 @@ export const GetNotebookByIdDocument = gql`
 export function useGetNotebookByIdQuery(options: Omit<Urql.UseQueryArgs<GetNotebookByIdQueryVariables>, 'query'>) {
   return Urql.useQuery<GetNotebookByIdQuery, GetNotebookByIdQueryVariables>({ query: GetNotebookByIdDocument, ...options });
 };
-export const GetNotebookMetaDocument = gql`
-    query GetNotebookMeta($id: ID!) {
-  getPadById(id: $id) {
-    ...NotebookMetaData
-  }
+export const GetNotionDocument = gql`
+    query GetNotion($url: String!, $notebookId: ID!) {
+  getNotion(url: $url, notebookId: $notebookId)
 }
-    ${NotebookMetaDataFragmentDoc}`;
+    `;
 
-export function useGetNotebookMetaQuery(options: Omit<Urql.UseQueryArgs<GetNotebookMetaQueryVariables>, 'query'>) {
-  return Urql.useQuery<GetNotebookMetaQuery, GetNotebookMetaQueryVariables>({ query: GetNotebookMetaDocument, ...options });
+export function useGetNotionQuery(options: Omit<Urql.UseQueryArgs<GetNotionQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetNotionQuery, GetNotionQueryVariables>({ query: GetNotionDocument, ...options });
 };
 export const UserDocument = gql`
     query User {
@@ -2210,6 +2224,7 @@ export type GraphCacheResolvers = {
     getExternalDataSource?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourceArgs, WithTypename<ExternalDataSource> | string>,
     getExternalDataSources?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesArgs, WithTypename<PagedResult> | string>,
     getExternalDataSourcesWorkspace?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesWorkspaceArgs, WithTypename<PagedResult> | string>,
+    getNotion?: GraphCacheResolver<WithTypename<Query>, QueryGetNotionArgs, Scalars['String'] | string>,
     getPadById?: GraphCacheResolver<WithTypename<Query>, QueryGetPadByIdArgs, WithTypename<Pad> | string>,
     getWorkspaceById?: GraphCacheResolver<WithTypename<Query>, QueryGetWorkspaceByIdArgs, WithTypename<Workspace> | string>,
     getWorkspaceSecrets?: GraphCacheResolver<WithTypename<Query>, QueryGetWorkspaceSecretsArgs, Array<WithTypename<Secret> | string>>,
@@ -2592,4 +2607,3 @@ export type GraphCacheConfig = {
   optimistic?: GraphCacheOptimisticUpdaters,
   resolvers?: GraphCacheResolvers,
   storage?: GraphCacheStorageAdapter
-};
