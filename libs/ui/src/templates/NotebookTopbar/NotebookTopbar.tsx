@@ -164,12 +164,9 @@ export type NotebookTopbarProps = Pick<
 
 // eslint-disable-next-line complexity
 export const NotebookTopbar = ({
-  workspace: _workspace,
   isSharedNotebook,
-  workspaceAccess: _workspaceAccess,
   toggleSidebar,
   sidebarOpen,
-  isReadOnly: _isReadOnly,
   isNewNotebook,
   workspaces: userWorkspaces,
 
@@ -210,8 +207,7 @@ export const NotebookTopbar = ({
   const isReadOnly = notebookMeta.myPermissionType === 'READ';
   const notebookName = notebookMeta.name;
   const snapshots = notebookMeta.snapshots;
-  // const workspaceAccess = notebookMeta.access
-  const workspaceAccess = undefined;
+  const workspaceAccess = notebookMeta.workspace?.myPermissionType;
 
   // --------------------------------------------------
 
