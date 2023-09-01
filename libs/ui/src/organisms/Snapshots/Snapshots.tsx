@@ -5,22 +5,33 @@ import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
-import { Plus } from '../../icons';
+import { Plus, Reset } from '../../icons';
 import { cssVar } from '../../primitives';
 
 interface SnapshotsProps {
   readonly snapshots: Array<NotebookSnapshotFragment>;
   readonly notebookId: string;
   readonly onCreateSnapshot: (name: string) => void;
+  readonly onExitSnapshot: () => void;
 }
 
 export const Snapshots: FC<SnapshotsProps> = ({
   notebookId,
   snapshots,
   onCreateSnapshot,
+  onExitSnapshot,
 }) => {
   const [snapshotName, setSnapshotName] = useState('');
   const nav = useNavigate();
+
+  const onClickSnapshot = () => {
+    setSnapshotName('');
+    onCreateSnapshot(snapshotName);
+  };
+
+  const onClickResetSnapshot = () => {
+    onExitSnapshot();
+  };
 
   return (
     <SnapshotList>
@@ -31,17 +42,29 @@ export const Snapshots: FC<SnapshotsProps> = ({
           size="smallfull"
           placeholder="Snapshot name"
         />
-        <Button
-          type="minimal"
-          onClick={() => onCreateSnapshot(snapshotName)}
-          styles={buttonWrapper(!snapshotName)}
-          disabled={!snapshotName}
-        >
-          <TextWithIcon>
-            <Plus disabled={!snapshotName} variant="black" />
-            <span>Save snapshot</span>
-          </TextWithIcon>
-        </Button>
+        <div css={buttonsWrapper}>
+          <Button
+            type="minimal"
+            onClick={onClickSnapshot}
+            styles={buttonWrapper({ disabled: !snapshotName, alignEnd: false })}
+            disabled={!snapshotName}
+          >
+            <TextWithIcon>
+              <Plus disabled={!snapshotName} variant="black" />
+              <span>Save snapshot</span>
+            </TextWithIcon>
+          </Button>
+          <Button
+            type="minimal"
+            onClick={onClickResetSnapshot}
+            styles={buttonWrapper({ disabled: false, alignEnd: true })}
+          >
+            <TextWithIcon>
+              <Reset />
+              <span>Reset to original</span>
+            </TextWithIcon>
+          </Button>
+        </div>
       </div>
       <ul>
         {snapshots.map((s) => (
@@ -84,7 +107,6 @@ export const Snapshots: FC<SnapshotsProps> = ({
 const TextWithIcon = styled.div({
   whiteSpace: 'nowrap',
   display: 'flex',
-  alignItems: 'center',
   justifyContent: 'center',
   gap: '4px',
   lineHeight: 'normal',
@@ -111,10 +133,15 @@ const SnapshotList = styled.div({
   },
 });
 
-const buttonWrapper = (disabled: boolean) =>
+const buttonWrapper = ({ disabled, alignEnd }) =>
   css({
     marginTop: '10px',
     paddingLeft: '0',
-    paddingRight: '0',
+    paddingRight: '4px',
     color: disabled ? cssVar('textDisabled') : 'inherit',
+    justifyContent: alignEnd ? 'flex-end' : 'center',
   });
+
+const buttonsWrapper = css({
+  display: 'flex',
+});

@@ -197,9 +197,6 @@ export const NotebookTopbar = ({
   onChangeStatus,
   isEmbed,
 
-  // snapshot,
-  // onExitSnapshot,
-
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();

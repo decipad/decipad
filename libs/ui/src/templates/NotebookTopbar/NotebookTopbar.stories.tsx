@@ -35,7 +35,6 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   onClearAll: noop,
   onMoveWorkspace: noop,
   workspaces: [],
-  onExitSnapshot: noop,
   isEmbed: false,
 };
 export default {

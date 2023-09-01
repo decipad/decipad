@@ -23,6 +23,7 @@ import {
   GlobalThemeStyles,
 } from '@decipad/ui';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Subject } from 'rxjs';
 import { ErrorPage, Frame, RequireSession } from '../../meta';
 import Topbar from './Topbar';
@@ -83,6 +84,7 @@ const Notebook: FC = () => {
     editor,
     docsync,
   });
+  const nav = useNavigate();
 
   const [, renameNotebook] = useRenameNotebookMutation();
 
@@ -201,6 +203,16 @@ const Notebook: FC = () => {
                           notebookId: notebook?.id ?? '',
                           snapshotName: name,
                         });
+                      }}
+                      onExitSnapshot={() => {
+                        nav(
+                          notebooks({}).notebook({
+                            notebook: {
+                              id: notebook?.id,
+                              name: '',
+                            },
+                          }).$
+                        );
                       }}
                     />
                   )

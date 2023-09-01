@@ -167,6 +167,7 @@ export { QuestionMark } from './QuestionMark/QuestionMark';
 export { Quote } from './Quote/Quote';
 export { Receipt } from './Receipt';
 export { Refresh } from './Refresh/Refresh';
+export { Reset } from './Reset/Reset';
 export { Result } from './Result/Result';
 export { RightArrow } from './RightArrow/RightArrow';
 export { Rocket } from './Rocket/Rocket';

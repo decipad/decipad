@@ -18,7 +18,7 @@ export const Snapshot = (): ReturnType<React.FC> => {
         stroke={cssVar('iconColorHeavy')}
         strokeWidth="1.2"
         strokeLinecap="round"
-        stroke-linejoin="round"
+        strokeLinejoin="round"
       />
       <path
         d="M8.91406 5.87172C8.91406 4.838 9.75206 4 10.7858 4H14.9972C16.0309 4 16.8689 4.838 16.8689 5.87172V13.8266C16.8689 14.8603 16.0309 15.6983 14.9972 15.6983H10.7858C9.75206 15.6983 8.91406 14.8603 8.91406 13.8266V5.87172Z"

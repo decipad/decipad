@@ -11,7 +11,6 @@ import { notebooks } from '@decipad/routing';
 import { PermissionType } from 'libs/ui/src/types';
 import { useSession } from 'next-auth/react';
 import { ComponentProps, FC } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 import { useEditorUndoState } from './hooks/useEditorUndoState';
@@ -62,12 +61,9 @@ const Topbar: FC<TopbarProps> = ({
   inviteEditorByEmail = () => Promise.resolve(),
   changeEditorAccess = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
-  snapshot,
   status,
 }) => {
   const { data: session } = useSession();
-
-  const nav = useNavigate();
 
   const actions = useNotebookMetaActions();
   const sidebarData = useNotebookMetaData((state) => ({
@@ -139,17 +135,6 @@ const Topbar: FC<TopbarProps> = ({
         creationDate={creationDate}
         onClearAll={() => editor && clearNotebook(editor)}
         isEmbed={Boolean(embed)}
-        snapshot={snapshot}
-        onExitSnapshot={() => {
-          nav(
-            notebooks({}).notebook({
-              notebook: {
-                id: notebook.id,
-                name: '',
-              },
-            }).$
-          );
-        }}
       />
     </Frame>
   );
