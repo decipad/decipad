@@ -7,7 +7,13 @@ import { applyUpdate, Doc, mergeUpdates } from 'yjs';
 
 export const snapshot = async (
   notebookId: string
-): Promise<{ data: Buffer; version: string; value: Document }> => {
+): Promise<{
+  data: Buffer;
+  version: string;
+  value: Document;
+  description?: string;
+  colour?: string;
+}> => {
   const data = await tables();
 
   const updates: Buffer[] = [];

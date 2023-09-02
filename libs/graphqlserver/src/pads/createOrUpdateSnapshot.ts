@@ -13,7 +13,17 @@ const notebooks = resource('notebook');
 
 export const createOrUpdateSnapshot = async (
   _: unknown,
-  { notebookId, snapshotName }: { notebookId: ID; snapshotName: string },
+  {
+    notebookId,
+    snapshotName,
+    description,
+    colour,
+  }: {
+    notebookId: ID;
+    snapshotName: string;
+    description: string;
+    colour: string;
+  },
   context: GraphqlContext
 ): Promise<boolean> => {
   await notebooks.expectAuthorizedForGraphql({
@@ -45,11 +55,14 @@ export const createOrUpdateSnapshot = async (
       docsync_id: notebookId,
       snapshotName,
       version: snapshotData.version,
+      description,
+      colour,
     };
   } else {
     delete existingSnapshot.data;
     existingSnapshot.version = snapshotData.version;
     existingSnapshot.updatedAt = timestamp();
+    existingSnapshot.description = description;
   }
 
   if (snapshotData.data.length > MAX_DATA_SIZE_BYTES) {

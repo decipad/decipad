@@ -32,12 +32,11 @@ const catalogDebounceTimeMs = 1_000;
 
 type EditorSidebarControls = Pick<
   ComponentProps<typeof Snapshots>,
-  'notebookId' | 'snapshots' | 'onCreateSnapshot' | 'onExitSnapshot'
+  'snapshots' | 'onCreateSnapshot' | 'onExitSnapshot'
 >;
 
 export function EditorSidebar({
   snapshots,
-  notebookId,
   onCreateSnapshot,
   onExitSnapshot,
 }: EditorSidebarControls) {
@@ -121,7 +120,6 @@ export function EditorSidebar({
         />
         <Snapshots
           snapshots={snapshots}
-          notebookId={notebookId}
           onCreateSnapshot={onCreateSnapshot}
           onExitSnapshot={onExitSnapshot}
         />

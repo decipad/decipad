@@ -127,6 +127,8 @@ export type PadSnapshot = {
   updatedAt?: number | Date;
   data?: string;
   version?: string;
+  description?: string;
+  colour?: string;
 };
 
 export type PadInput = {
@@ -666,6 +668,8 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   updatedAt: number;
   version: string;
   isBackup?: boolean;
+  colour?: string;
+  description?: string;
 }
 
 export type AllowListRecord = TableRecordBase;

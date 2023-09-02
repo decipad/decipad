@@ -1,27 +1,36 @@
+import { NotebookSnapshotFragment } from '@decipad/graphql-client';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { FC } from 'react';
+import { FC, useState } from 'react';
+import { InputField } from '../../atoms';
 import { Toggle } from '../../atoms/Toggle/Toggle';
 import { Delete, Link } from '../../icons';
 import { cssVar, p13Medium, p14Regular } from '../../primitives';
 
 interface SnapshotBlockProps {
-  readonly snapshotName: string;
-  readonly snapshotId: string;
+  readonly snapshot: NotebookSnapshotFragment;
   readonly onClickSnapshotButton: (isSelected: boolean) => void;
   readonly isSelected?: boolean;
+  readonly updateSnapshotDescription?: (
+    name: string,
+    description?: string
+  ) => void;
 }
 
 export const SnapshotBlock: FC<SnapshotBlockProps> = ({
-  snapshotName,
-  snapshotId,
+  snapshot,
   onClickSnapshotButton,
   isSelected = false,
+  updateSnapshotDescription = noop,
 }) => {
+  const [snapshotDescription, setSnapshotDescription] = useState(
+    snapshot.description || ''
+  );
   return (
-    <li key={snapshotId} css={snapshotBlockStyles}>
+    <li css={snapshotBlockStyles}>
       <div css={snapshotBlock}>
-        <span css={snapshotBlockTitle}>{snapshotName}</span>
+        <span css={snapshotBlockTitle}>{snapshot.snapshotName}</span>
         <div>
           <Toggle
             active={isSelected}
@@ -29,6 +38,20 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
             ariaRoleDescription="select snapshot"
           />
         </div>
+      </div>
+      <div css={snapshotBlockDescriptionStyles}>
+        <InputField
+          value={snapshotDescription}
+          onChange={setSnapshotDescription}
+          size="full"
+          placeholder="Description (optional)"
+          onBlur={() =>
+            updateSnapshotDescription(
+              snapshot.snapshotName,
+              snapshotDescription
+            )
+          }
+        />
       </div>
       <div css={snapshotBlockButtons}>
         <TextWithIcon>
@@ -42,6 +65,11 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
     </li>
   );
 };
+
+const snapshotBlockDescriptionStyles = css({
+  marginTop: '16px',
+  marginBottom: '16px',
+});
 
 const snapshotBlockDeleteStyles = css({
   svg: {

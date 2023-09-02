@@ -1,6 +1,13 @@
 mutation CreateOrUpdateNotebookSnapshot(
   $notebookId: ID!
   $snapshotName: String!
+  $description: String
+  $colour: String
 ) {
-  createOrUpdateSnapshot(notebookId: $notebookId, snapshotName: $snapshotName)
+  createOrUpdateSnapshot(
+    notebookId: $notebookId
+    snapshotName: $snapshotName
+    description: $description
+    colour: $colour
+  )
 }

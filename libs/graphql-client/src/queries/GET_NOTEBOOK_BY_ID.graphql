@@ -5,6 +5,8 @@ fragment NotebookSnapshot on PadSnapshot {
   updatedAt
   data
   version
+  description
+  colour
 }
 
 fragment Collaborator on User {

@@ -85,6 +85,7 @@ export type InputFieldProps = {
   readonly tabIndex?: number;
   readonly onChange?: (newValue: string) => void;
   readonly onEnter?: () => void;
+  readonly onBlur?: () => void;
 };
 
 export const InputField = ({
@@ -107,6 +108,7 @@ export const InputField = ({
   tabIndex,
   onChange = noop,
   onEnter = noop,
+  onBlur = noop,
 }: InputFieldProps): ReturnType<FC> => {
   const id = `input-${useId()}`;
   const labelEl = label && (
@@ -154,6 +156,7 @@ export const InputField = ({
           onEnter();
         }
       }}
+      onBlur={onBlur}
     />
   );
 

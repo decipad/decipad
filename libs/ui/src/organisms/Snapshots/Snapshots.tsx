@@ -2,7 +2,7 @@ import { notebooks } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
-import { FC, useCallback, useState } from 'react';
+import { FC, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
 import { Plus, Reset } from '../../icons';
@@ -16,13 +16,15 @@ interface CSSSnapShotsButtons {
 }
 interface SnapshotsProps {
   readonly snapshots: Array<NotebookSnapshotFragment>;
-  readonly notebookId: string;
-  readonly onCreateSnapshot: (name: string) => void;
+  readonly onCreateSnapshot: (snapshotData: {
+    snapshotName: string;
+    description?: string;
+    colour?: string;
+  }) => void;
   readonly onExitSnapshot: () => void;
 }
 
 export const Snapshots: FC<SnapshotsProps> = ({
-  notebookId,
   snapshots,
   onCreateSnapshot,
   onExitSnapshot,
@@ -38,14 +40,16 @@ export const Snapshots: FC<SnapshotsProps> = ({
 
   const onClickSaveSnapshot = () => {
     setSnapshotName('');
-    onCreateSnapshot(snapshotName);
+    onCreateSnapshot({ snapshotName });
+  };
+
+  const onSaveSnapshotDescription = (name: string, description?: string) => {
+    onCreateSnapshot({ snapshotName: name, description });
   };
 
   const onClickResetSnapshot = () => {
     onExitSnapshot();
   };
-
-  console.log('snapshots: ', snapshots);
 
   return (
     <SnapshotList>
@@ -83,15 +87,16 @@ export const Snapshots: FC<SnapshotsProps> = ({
       <ul>
         {snapshots.map((s) => (
           <SnapshotBlock
+            key={s.id}
             isSelected={selectedSnapshot === s.id}
-            snapshotId={s.id}
-            snapshotName={s.snapshotName}
+            snapshot={s}
             onClickSnapshotButton={(isSelected) => {
               if (isSelected) {
                 setSelectedSnapshot(s.id);
                 nav(`?snapshot=${s.id}`);
               }
             }}
+            updateSnapshotDescription={onSaveSnapshotDescription}
           />
         ))}
       </ul>

@@ -44,8 +44,14 @@ export const needsBackup = async (
   );
 };
 
-const backup = async (snapshotName: string, notebookId: string) => {
-  const { data, version } = await snapshot(notebookId);
+const backup = async ({
+  snapshotName,
+  notebookId,
+}: {
+  snapshotName: string;
+  notebookId: string;
+}) => {
+  const { data, version, colour, description } = await snapshot(notebookId);
 
   const newSnapshot: DocSyncSnapshotRecord = {
     id: nanoid(),
@@ -55,6 +61,8 @@ const backup = async (snapshotName: string, notebookId: string) => {
     docsync_id: notebookId,
     snapshotName,
     version,
+    description,
+    colour,
   };
 
   if (data.length > MAX_DATA_SIZE_BYTES) {
@@ -74,5 +82,5 @@ export const maybeBackup = async (notebookId: string) => {
   if (!(await needsBackup(epoque, notebookId))) {
     return;
   }
-  await backup(epoque, notebookId);
+  await backup({ snapshotName: epoque, notebookId });
 };
