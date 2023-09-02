@@ -27,7 +27,6 @@ export { InlineRowResult } from './InlineRowResult/InlineRowResult';
 export { LiveConnectionParams } from './LiveConnectionParams/LiveConnectionParams';
 export { LiveDataSetParams } from './LiveDataSetParams/LiveDataSetParams';
 export { LoginBox } from './LoginBox/LoginBox';
-export { MediaEmbedElement } from '../plate-ui/media-embed-element';
 export { MobileSidebar } from './MobileSidebar/MobileSidebar';
 export { NotebookInvitationPopUp } from './NotebookInvitationPopUp/NotebookInvitationPopUp';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
