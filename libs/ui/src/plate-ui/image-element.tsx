@@ -115,8 +115,7 @@ export const ImageElement: ImageComponent = ({
 
               <ImagePrimitive
                 className={cn(
-                  'block w-full max-w-full cursor-pointer object-cover px-0 rounded-sm',
-                  isSelected && 'ring-2 ring-ring ring-offset-2'
+                  'block w-full max-w-full cursor-pointer object-cover px-0 rounded-sm'
                 )}
                 onError={(e) => {
                   const event = e as unknown as {

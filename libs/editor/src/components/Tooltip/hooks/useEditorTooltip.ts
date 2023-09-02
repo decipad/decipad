@@ -8,27 +8,30 @@ import {
   offset,
   useFloatingToolbar,
   useFloatingToolbarState,
+  UseVirtualFloatingOptions,
 } from '@udecode/plate-floating';
+
+const floatingOptions: UseVirtualFloatingOptions = {
+  placement: 'top',
+  middleware: [
+    offset(12),
+    flip({
+      padding: 12,
+      fallbackPlacements: [
+        'top-start',
+        'top-end',
+        'bottom-start',
+        'bottom-end',
+      ],
+    }),
+  ],
+};
 
 export const useEditorTooltip = () => {
   const editor = useTPlateEditorRef();
 
   const floatingToolbarState = useFloatingToolbarState({
-    floatingOptions: {
-      placement: 'top',
-      middleware: [
-        offset(12),
-        flip({
-          padding: 12,
-          fallbackPlacements: [
-            'top-start',
-            'top-end',
-            'bottom-start',
-            'bottom-end',
-          ],
-        }),
-      ],
-    },
+    floatingOptions,
   });
 
   const floatingToolbar = useFloatingToolbar(floatingToolbarState);

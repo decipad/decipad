@@ -14,7 +14,6 @@ export const Link: PlateComponent = (props) => {
   return (
     <UILink
       {...linkProps}
-      {...props}
       color="default"
       onClick={(e) => !readOnly && e.preventDefault()}
     >

@@ -51,7 +51,7 @@ const ResizeHandle = React.forwardRef<
 ));
 ResizeHandle.displayName = 'ResizeHandle';
 
-const resizableVariants = cva('', {
+const resizableVariants = cva('h-auto! p-2 rounded-[8px]', {
   variants: {
     align: {
       left: 'mr-auto',

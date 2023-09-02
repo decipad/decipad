@@ -87,7 +87,7 @@ export const LinkFloatingToolbar = () => {
   );
 
   const editContent = !editState.isEditing ? (
-    <div className="flex items-center w-auto gap-1 px-2 py-1">
+    <div className="flex items-center w-auto gap-1 px-2 py-1 h-9">
       <button
         type="button"
         className={buttonVariants({ variant: 'ghost', size: 'sm' })}
@@ -124,7 +124,7 @@ export const LinkFloatingToolbar = () => {
   return (
     <>
       <div
-        className={cn(popoverVariants(), 'w-auto p-0]')}
+        className={cn(popoverVariants(), 'w-auto p-0')}
         ref={insertRef}
         {...insertProps}
       >

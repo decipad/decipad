@@ -14,20 +14,14 @@ export const createBlockSelectionPlugin = (): MyPlatePlugin =>
             placement: 'left',
             size: '50vw',
           }}
-          style={{
-            top: -104,
-            zIndex: 1,
-          }}
+          className="top-[-104px] z-1"
         />
         <BlockStartArea
           state={{
             placement: 'right',
             size: '50vw',
           }}
-          style={{
-            top: -104,
-            zIndex: 1,
-          }}
+          className="top-[-104px] z-1"
         />
         {children}
       </BlockSelectionArea>

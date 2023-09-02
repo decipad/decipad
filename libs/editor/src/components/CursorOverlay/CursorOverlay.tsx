@@ -1,9 +1,6 @@
 import { cursorStore } from '@decipad/react-contexts';
-import {
-  CursorData,
-  CursorOverlay as CursorOverlayPrimitive,
-  CursorOverlayProps,
-} from '@udecode/plate-cursor';
+import { CursorOverlay as CursorOverlayPrimitive } from '@decipad/ui';
+import { CursorData, CursorOverlayProps } from '@udecode/plate-cursor';
 
 export const CursorOverlay = (props: CursorOverlayProps<CursorData>) => {
   const cursors = cursorStore.use.cursors();
