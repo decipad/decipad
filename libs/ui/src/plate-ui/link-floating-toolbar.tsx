@@ -1,6 +1,4 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css } from '@emotion/react';
-import styled from '@emotion/styled';
 import {
   FloatingLinkUrlInput,
   LinkOpenButton,
@@ -14,9 +12,12 @@ import {
   offset,
   UseVirtualFloatingOptions,
 } from '@udecode/plate-floating';
-import { cssVar } from '../primitives/index';
-import { plateButtonCss } from '../styles/floating';
 import { Icons } from './icons';
+import { cn } from '../utils';
+import { inputVariants } from './input';
+import { buttonVariants } from './button';
+import { popoverVariants } from './popover';
+import { Separator } from './separator';
 
 const floatingOptions: UseVirtualFloatingOptions = {
   placement: 'bottom-start',
@@ -28,105 +29,6 @@ const floatingOptions: UseVirtualFloatingOptions = {
     }),
   ],
 };
-
-const IconWrapper = styled.div`
-  display: flex;
-  padding-left: 8px;
-  padding-right: 8px;
-  align-items: center;
-  color: ${cssVar('textDisabled')};
-`;
-
-const InputWrapper = styled.div`
-  display: flex;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  align-items: center;
-`;
-
-const inputCss = css`
-  padding: 0;
-  background-color: transparent;
-  font-size: 14px;
-  margin-right: 8px;
-  flex-grow: 1;
-  height: 32px;
-  border-style: none;
-  line-height: 20px;
-
-  :focus {
-    outline: none;
-  }
-`;
-
-export const floatingLinkRootCss = css`
-  background: ${cssVar('backgroundMain')};
-  border: 1px solid ${cssVar('borderDefault')};
-  z-index: 20 !important;
-  border-radius: 6px;
-`;
-
-const VerticalDivider = () => (
-  <div
-    css={css`
-      margin-left: 0.5rem;
-      margin-right: 0.5rem;
-      background-color: ${cssVar('backgroundHeavy')};
-      width: 1px;
-      height: 1.25rem;
-    `}
-  />
-);
-
-const buttonCss = css`
-  display: inline-flex;
-  position: relative;
-  padding: 4px 10px;
-  text-align: center;
-  justify-content: center;
-  align-items: center;
-  max-width: 100%;
-  font-weight: 500;
-  border-width: 0;
-  cursor: pointer;
-  background-color: ${cssVar('backgroundMain')};
-
-  :hover {
-    background-color: ${cssVar('backgroundSubdued')};
-  }
-  :active {
-    background-color: ${cssVar('backgroundSubdued')};
-  }
-
-  font-family: inherit;
-  font-size: 14px;
-  border-radius: 3px;
-
-  color: inherit;
-
-  :active {
-    color: inherit;
-  }
-
-  :visited {
-    color: inherit;
-  }
-`;
-
-const iconButtonCss = [
-  plateButtonCss,
-  css`
-    padding: 4px;
-    background-color: ${cssVar('backgroundMain')};
-
-    :hover {
-      background-color: ${cssVar('backgroundSubdued')};
-    }
-    :active {
-      background-color: ${cssVar('backgroundSubdued')};
-    }
-  `,
-];
 
 export const LinkFloatingToolbar = () => {
   const insertState = useFloatingLinkInsertState({
@@ -157,64 +59,63 @@ export const LinkFloatingToolbar = () => {
   if (hidden) return null;
 
   const input = (
-    <div
-      css={css`
-        display: flex;
-        flex-direction: column;
-        width: 330px;
-      `}
-    >
-      <InputWrapper>
-        <IconWrapper>
+    <div className="flex w-[330px] flex-col">
+      <div className="flex items-center px-2">
+        <div className="flex items-center text-disabled-foreground">
           <Icons.link width={18} />
-        </IconWrapper>
+        </div>
 
-        <FloatingLinkUrlInput css={inputCss} placeholder="Paste link" />
-      </InputWrapper>
+        <FloatingLinkUrlInput
+          className={inputVariants({ variant: 'ghost', h: 'sm' })}
+          placeholder="Paste link"
+        />
+      </div>
 
-      <div
-        css={css`
-          background-color: ${cssVar('backgroundHeavy')};
-          height: 1px;
-        `}
-      />
+      <div className="bg-heavy h-px" />
 
-      <InputWrapper>
-        <IconWrapper>
+      <div className="flex items-center px-2">
+        <div className="flex items-center text-disabled-foreground">
           <Icons.text width={18} />
-        </IconWrapper>
+        </div>
         <input
-          css={inputCss}
+          className={inputVariants({ variant: 'ghost', h: 'sm' })}
           placeholder="Text to display"
           {...textInputProps}
         />
-      </InputWrapper>
+      </div>
     </div>
   );
 
   const editContent = !editState.isEditing ? (
-    <div
-      css={css`
-        display: flex;
-        padding: 4px 8px;
-        flex-direction: row;
-        align-items: center;
-        width: auto;
-      `}
-    >
-      <button type="button" css={buttonCss} {...editButtonProps}>
+    <div className="flex items-center w-auto gap-1 px-2 py-1">
+      <button
+        type="button"
+        className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+        {...editButtonProps}
+      >
         Edit
       </button>
 
-      <VerticalDivider />
+      <Separator orientation="vertical" className="h-5" />
 
-      <button type="button" css={iconButtonCss} {...unlinkButtonProps}>
+      <button
+        type="button"
+        className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+        {...unlinkButtonProps}
+      >
         Unlink
       </button>
 
-      <VerticalDivider />
+      <Separator orientation="vertical" className="h-5" />
 
-      <LinkOpenButton css={iconButtonCss}>Open</LinkOpenButton>
+      <LinkOpenButton
+        className={buttonVariants({
+          variant: 'ghost',
+          size: 'sm',
+        })}
+      >
+        Open
+      </LinkOpenButton>
     </div>
   ) : (
     input
@@ -222,17 +123,16 @@ export const LinkFloatingToolbar = () => {
 
   return (
     <>
-      <div css={floatingLinkRootCss} ref={insertRef} {...insertProps}>
+      <div
+        className={cn(popoverVariants(), 'w-auto p-0]')}
+        ref={insertRef}
+        {...insertProps}
+      >
         {input}
       </div>
 
       <div
-        css={[
-          floatingLinkRootCss,
-          css`
-            width: auto;
-          `,
-        ]}
+        className={cn(popoverVariants(), 'w-auto p-0')}
         ref={editRef}
         {...editProps}
       >

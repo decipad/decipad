@@ -46,6 +46,9 @@ module.exports = {
       { devDependencies: [...testFiles, '**/*.config.{js,jsx,ts,tsx}'] },
     ],
 
+    'tailwindcss/classnames-order': 'off',
+    'tailwindcss/no-custom-classname': 'off',
+
     'max-classes-per-file': 'off',
     'lines-between-class-members': 'off',
     'class-methods-use-this': 'off',

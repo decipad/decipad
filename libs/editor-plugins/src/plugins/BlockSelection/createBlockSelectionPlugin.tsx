@@ -10,7 +10,7 @@ export const createBlockSelectionPlugin = (): MyPlatePlugin =>
     renderAboveEditable: ({ children }) => (
       <BlockSelectionArea getBoundaries={() => ['html']}>
         <BlockStartArea
-          options={{
+          state={{
             placement: 'left',
             size: '50vw',
           }}
@@ -20,7 +20,7 @@ export const createBlockSelectionPlugin = (): MyPlatePlugin =>
           }}
         />
         <BlockStartArea
-          options={{
+          state={{
             placement: 'right',
             size: '50vw',
           }}

@@ -404,7 +404,9 @@ export const NotebookPublishingPopUp = ({
           </Button>
         )}
       </Popover.Trigger>
-      <Popover.Content sideOffset={15}>{popoverDiv}</Popover.Content>
+      <Popover.Portal>
+        <Popover.Content sideOffset={15}>{popoverDiv}</Popover.Content>
+      </Popover.Portal>
     </Popover.Root>
   );
 };

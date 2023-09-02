@@ -90,6 +90,7 @@ import { createHeadingPlugin } from '@udecode/plate-heading';
 import { createResetNodePlugin } from '@udecode/plate-reset-node';
 import { createSelectOnBackspacePlugin } from '@udecode/plate-select';
 import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
+import { createCaptionPlugin } from '@udecode/plate-caption';
 
 interface PluginOptions {
   computer: Computer;
@@ -179,6 +180,9 @@ export const plugins = ({
       createLinkPlugin(),
       createImagePlugin(),
       createMediaEmbedPlugin(),
+      createCaptionPlugin({
+        options: { pluginKeys: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED] },
+      }),
       createTAutoformatPlugin({
         options: { rules: autoformatRules(computer) },
       }),

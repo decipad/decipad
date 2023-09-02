@@ -5,7 +5,7 @@
     "config": "tailwind.config.js",
     "css": "libs/ui/src/styles/globals.css",
     "baseColor": "slate",
-    "cssVariables": false
+    "cssVariables": true
   },
   "aliases": {
     "components": "libs/ui/src",

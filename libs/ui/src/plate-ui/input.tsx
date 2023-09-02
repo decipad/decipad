@@ -4,13 +4,12 @@ import { cva, VariantProps } from 'class-variance-authority';
 import { cn } from 'libs/ui/src/utils';
 
 export const inputVariants = cva(
-  'flex w-full rounded-md bg-transparent text-sm file:border-0 file:bg-white file:text-sm file:font-medium placeholder:text-slate-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:file:bg-slate-950 dark:placeholder:text-slate-400',
+  'file:bg-background placeholder:text-muted-foreground flex w-full rounded-md bg-transparent text-sm file:border-0 file:text-sm file:font-medium focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
   {
     variants: {
       variant: {
-        default:
-          'border border-slate-200 ring-offset-white focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 dark:border-slate-800 dark:ring-offset-slate-950 dark:focus-visible:ring-slate-800',
-        ghost: 'border-none focus-visible:ring-transparent',
+        default: '',
+        ghost: '',
       },
       h: {
         sm: 'h-9 px-3 py-2',

@@ -4,8 +4,18 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /*backgroundMain */
+    --background: 255 255 255;
+
+    /* textDefault */
+    --foreground: 77 86 100;
+
+    --subdued: 250 252 255;
+    --heavy: 236 240 246;
+    --disabled-foreground: 170 177 189;
+    --border: 229 233 240;
+
+    /* Defaults */
 
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
@@ -16,7 +26,6 @@
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
 
-    --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
 
     --primary: 222.2 47.4% 11.2%;
@@ -37,8 +46,18 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /*backgroundMain */
+    --background: 27 26 40;
+
+    /* textDefault */
+    --foreground: 198 197 221;
+
+    --subdued: 41 40 58;
+    --heavy: 41 40 58;
+    --disabled-foreground: 242 241 248;
+    --border: 106 104 133;
+
+    /* Defaults */
 
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -49,7 +68,6 @@
     --card: 222.2 84% 4.9%;
     --card-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
 
     --primary: 210 40% 98%;
@@ -69,10 +87,4 @@
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
 }

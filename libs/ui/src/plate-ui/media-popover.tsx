@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-pascal-case */
 /* eslint decipad/css-prop-named-variable: 0 */
 import {
   isCollapsed,
@@ -9,12 +8,12 @@ import {
 import { useReadOnly, useSelected } from 'slate-react';
 import React, { useEffect } from 'react';
 import {
+  FloatingMedia as FloatingMediaPrimitive,
   floatingMediaActions,
   useFloatingMediaSelectors,
 } from '@udecode/plate-media';
 import { Popover, PopoverAnchor, PopoverContent } from './popover';
 import { Icons } from './icons';
-import { FloatingMedia as FloatingMediaPrimitive } from '@udecode/plate-media/dist/media/FloatingMedia/FloatingMedia';
 import { inputVariants } from './input';
 import { Button, buttonVariants } from './button';
 import { Separator } from './separator';
@@ -49,13 +48,13 @@ export const MediaPopover = ({ pluginKey, children }: MediaPopoverProps) => {
       <PopoverAnchor>{children}</PopoverAnchor>
 
       <PopoverContent
-        className="w-auto p-1"
+        className="w-auto px-1 py-0"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         {isEditing ? (
           <div className="flex w-[330px] flex-col">
             <div className="flex items-center">
-              <div className="flex items-center pl-3 text-slate-500 dark:text-slate-400">
+              <div className="flex items-center pl-2 text-muted-foreground">
                 <Icons.link className="w-[18px]" />
               </div>
 
@@ -76,7 +75,7 @@ export const MediaPopover = ({ pluginKey, children }: MediaPopoverProps) => {
               Edit link
             </FloatingMediaPrimitive.EditButton>
 
-            <Separator orientation="vertical" className="my-1" />
+            <Separator orientation="vertical" className="h-5" />
 
             <Button variant="ghost" size="sms" {...buttonProps}>
               <Icons.delete className="h-4 w-4" />
