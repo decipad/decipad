@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, MutableRefObject, KeyboardEvent } from 'react';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
@@ -17,6 +17,15 @@ import { isCellAlignRight } from '../../utils/isCellAlignRight';
 import { TableCellDropColumnEffect } from './TableCellDropColumnEffect';
 import { TableCellFormulaTableData } from './TableCellFormulaTableData';
 import { RefPipe } from '@decipad/react-utils';
+import { css } from '@emotion/react';
+import { tdBaseStyles } from '../../../../ui/src/styles/table';
+import { table } from '../../../../ui/src/styles';
+import { componentCssVars, p12Medium } from '../../../../ui/src/primitives';
+import { tableRowCounter } from '../../../../ui/src/utils';
+import {findNodePath, getNodeString, replaceNodeChildren, useIsCellSelected} from '@udecode/plate';
+import {useSelected} from 'slate-react';
+import {setNodes} from 'slate';
+import {replace} from 'lodash';
 
 declare global {
   interface Window {
@@ -24,112 +33,314 @@ declare global {
   }
 }
 
+const editableStyles = css({
+  paddingLeft: '12px',
+  paddingRight: '12px',
+});
+
+const lineNumberWidth = '22px';
+
+const tdPlaceholderStyles = css({
+  // Show line numbers on the first cell of each row.
+  position: 'relative',
+  minWidth: '0',
+
+  '&:first-of-type': {
+    paddingLeft: table.firstTdPaddingLeft,
+  },
+
+  '&:first-of-type::before': {
+    ...p12Medium,
+    backgroundColor: 'transparent',
+
+    counterIncrement: tableRowCounter,
+    content: `counter(${tableRowCounter})`,
+
+    position: 'absolute',
+    right: `calc(100% - ${lineNumberWidth})`,
+    top: '50%',
+    transform: 'translateY(-50%)',
+    fontVariantNumeric: 'tabular-nums',
+    userSelect: 'none',
+  },
+});
+
+const selectedStyles = css({
+  backgroundColor: componentCssVars('TableSelectionBackgroundColor'),
+});
+
+const focusedStyles = css({
+  boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
+});
+
 const shouldCountRenders = isFlagEnabled('COUNT_TABLE_CELL_RENDERS');
 
 if (shouldCountRenders) {
   window.tableCellRenderCount = 0;
 }
 
+let startTime: number | null = null;
+
+interface TextEditorProps {
+  initialValue: string;
+  valueRef: MutableRefObject<string>;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+const TextEditor = ({
+  initialValue,
+  valueRef,
+  onConfirm,
+  onCancel,
+}: TextEditorProps) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [value, setValue] = useState(initialValue);
+
+  // Auto-focus
+  useEffect(() => {
+    setTimeout(() => {
+      inputRef.current!.select();
+    }, 0);
+  }, []);
+
+  // Keep `valueRef` up-to-date
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    switch (event.key) {
+      case 'Enter':
+        onConfirm();
+        break;
+      case 'Escape':
+        valueRef.current = initialValue;
+        onCancel();
+        break;
+    }
+  };
+
+  return (
+    <input
+      css={{
+        width: '100%',
+      }}
+      ref={inputRef}
+      type="text"
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      onKeyDown={handleKeyDown}
+      // onBlur={onConfirm}
+    />
+  );
+};
+
 export const TableCell: PlateComponent = ({
   attributes,
   children,
   element,
+  editor,
 }) => {
   if (shouldCountRenders) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useEffect(() => {
+      if (startTime === null) {
+        startTime = performance.now();
+        console.log('start', startTime);
+      }
       window.tableCellRenderCount += 1;
+      if (window.tableCellRenderCount === 24048) {
+        const endTime = performance.now();
+        console.log('end', endTime);
+        console.log('diff', endTime - startTime!);
+      }
     });
   }
 
-  const [tableDataElementPipe] = useState(
-    () => new RefPipe<HTMLTableCellElement | null>()
-  );
+  const selected = useIsCellSelected(element!) ?? false;
+  const focused = useSelected();
+  const [editing, setEditing] = useState(false);
 
-  if (
-    !isElementOfType(element, ELEMENT_TH) &&
-    !isElementOfType(element, ELEMENT_TD)
-  ) {
-    throw new Error(
-      `TableCell is meant to render table cells, not ${element?.type}`
+  const cellText = getNodeString(element!);
+  const editingCellTextRef = useRef(cellText);
+
+  const setCellText = (text: string) => {
+    replaceNodeChildren(
+      editor,
+      {
+        at: findNodePath(editor, element!)!,
+        nodes: { text },
+        removeOptions: {
+          voids: true,
+        },
+      }
     );
-  }
+  };
 
-  const {
-    selected,
-    editable,
-    disabled,
-    selectedCells,
-    focused,
-    unit,
-    cellType,
-    nodeText,
-    onChangeValue,
-    collapsed,
-    showParseError,
-    parseErrorMessage,
-    dropdownOptions,
-    dropdownResult,
-    width,
-  } = useTableCell(element);
+  const startEditing = () => {
+    editingCellTextRef.current = cellText;
+    setEditing(true);
+  };
 
-  const editor = useTEditorRef();
-  const dropDirection = useColumnDropDirection(editor, element);
-  const isDragging = dndStore.use.isDragging();
+  const cancelEdit = () => {
+    setEditing(false);
+  };
 
-  if (cellType?.kind === 'table-formula') {
-    // IMPORTANT NOTE: do not remove the children elements from rendering.
-    // Even though they're one element with an empty text property, their absence triggers
-    // an uncaught exception in slate-react.
-    // Also, be careful with the element structure:
-    // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
-    return (
-      <TableCellFormulaTableData
-        element={element}
-        attributes={attributes}
-        selected={selected}
-        dropDirection={sanitizeColumnDropDirection(dropDirection)}
-      >
-        {children}
-      </TableCellFormulaTableData>
-    );
-  }
+  const confirmEdit = () => {
+    setCellText(editingCellTextRef.current);
+    setEditing(false);
+  };
+
+  useEffect(() => {
+    if (!focused && editing) {
+      confirmEdit();
+    }
+  }, [focused]);
 
   return (
-    <>
-      {isDragging && (
-        <TableCellDropColumnEffect
-          element={element}
-          dropTargetPipe={tableDataElementPipe}
-        />
-      )}
+    <td
+      {...attributes}
+      css={[
+        /*isUserContent && */editableStyles,
+        tdBaseStyles,
+        /*showPlaceholder && */tdPlaceholderStyles,
+        // disabled && tdDisabledStyles,
+        selected && selectedStyles,
+        focused && focusedStyles,
+        // alignRight && alignRightStyles,
+        // draggable && draggableStyles,
+        // !isEditable && nonContentEditableStyles,
+        // {
+        //   table: {
+        //     height: '100%',
+        //     // fixme: there's an issue we can't set height to 100%
+        //     // because it's a table inside a td
+        //     ...innerTablesNoTopBorderStyles,
+        //     ...innerTablesNoBottomBorderStyles,
+        //   },
+        // },
+      ]}
+      // TODO: Need a keyboard solution
+      onDoubleClick={() => {
+        if (focused) {
+          startEditing();
+        }
+      }}
+    >
+      <span contentEditable={false}>
+        {editing ? (
+          <TextEditor
+            initialValue={cellText}
+            valueRef={editingCellTextRef}
+            onConfirm={confirmEdit}
+            onCancel={cancelEdit}
+          />
+        ) : (
+          <span
+            css={{
+              '::selection': {
+                backgroundColor: 'transparent',
+              },
+            }}
+          >
+            {cellText}
+          </span>
+        )}
+      </span>
 
-      <TableData
-        ref={tableDataElementPipe.toRef()}
-        isEditable={editable}
-        disabled={disabled}
-        width={width}
-        isUserContent
-        as="td"
-        attributes={attributes}
-        selected={selected}
-        focused={selectedCells && selectedCells.length > 1 ? false : focused}
-        collapsed={collapsed}
-        unit={unit}
-        type={cellType}
-        value={nodeText}
-        onChangeValue={onChangeValue}
-        alignRight={isCellAlignRight(cellType)}
-        parseError={showParseError ? parseErrorMessage : undefined}
-        dropDirection={sanitizeColumnDropDirection(dropDirection)}
-        dropdownOptions={{
-          dropdownOptions,
-          dropdownResult,
-        }}
-        element={element}
-      >
-        {children}
-      </TableData>
-    </>
+      <span css={{ caretColor: 'transparent' }}>{children}</span>
+    </td>
   );
+
+  // const [tableDataElementPipe] = useState(
+  //   () => new RefPipe<HTMLTableCellElement | null>()
+  // );
+
+  // if (
+  //   !isElementOfType(element, ELEMENT_TH) &&
+  //   !isElementOfType(element, ELEMENT_TD)
+  // ) {
+  //   throw new Error(
+  //     `TableCell is meant to render table cells, not ${element?.type}`
+  //   );
+  // }
+
+  // const {
+  //   selected,
+  //   editable,
+  //   disabled,
+  //   selectedCells,
+  //   focused,
+  //   unit,
+  //   cellType,
+  //   nodeText,
+  //   onChangeValue,
+  //   collapsed,
+  //   showParseError,
+  //   parseErrorMessage,
+  //   dropdownOptions,
+  //   dropdownResult,
+  //   width,
+  // } = useTableCell(element);
+
+  // const editor = useTEditorRef();
+  // const dropDirection = useColumnDropDirection(editor, element);
+  // const isDragging = dndStore.use.isDragging();
+
+  // if (cellType?.kind === 'table-formula') {
+  //   // IMPORTANT NOTE: do not remove the children elements from rendering.
+  //   // Even though they're one element with an empty text property, their absence triggers
+  //   // an uncaught exception in slate-react.
+  //   // Also, be careful with the element structure:
+  //   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
+  //   return (
+  //     <TableCellFormulaTableData
+  //       element={element}
+  //       attributes={attributes}
+  //       selected={selected}
+  //       dropDirection={sanitizeColumnDropDirection(dropDirection)}
+  //     >
+  //       {children}
+  //     </TableCellFormulaTableData>
+  //   );
+  // }
+
+  // return (
+  //   <>
+  //     {isDragging && (
+  //       <TableCellDropColumnEffect
+  //         element={element}
+  //         dropTargetPipe={tableDataElementPipe}
+  //       />
+  //     )}
+
+  //     <TableData
+  //       ref={tableDataElementPipe.toRef()}
+  //       isEditable={editable}
+  //       disabled={disabled}
+  //       width={width}
+  //       isUserContent
+  //       as="td"
+  //       attributes={attributes}
+  //       selected={selected}
+  //       focused={selectedCells && selectedCells.length > 1 ? false : focused}
+  //       collapsed={collapsed}
+  //       unit={unit}
+  //       type={cellType}
+  //       value={nodeText}
+  //       onChangeValue={onChangeValue}
+  //       alignRight={isCellAlignRight(cellType)}
+  //       parseError={showParseError ? parseErrorMessage : undefined}
+  //       dropDirection={sanitizeColumnDropDirection(dropDirection)}
+  //       dropdownOptions={{
+  //         dropdownOptions,
+  //         dropdownResult,
+  //       }}
+  //       element={element}
+  //     >
+  //       {children}
+  //     </TableData>
+  //   </>
+  // );
 };

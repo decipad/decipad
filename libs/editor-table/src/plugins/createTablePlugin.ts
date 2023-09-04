@@ -97,6 +97,7 @@ export const createTablePlugin = (
     {
       key: ELEMENT_TD,
       isElement: true,
+      isVoid: true,
       component: TableCell,
       deserializeHtml: {
         attributeNames: ['rowspan', 'colspan'],
