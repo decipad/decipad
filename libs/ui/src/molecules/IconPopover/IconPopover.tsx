@@ -72,7 +72,7 @@ export const IconPopover = ({
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content css={contentWrapper}>
+        <Popover.Content style={{ zIndex: '100' }} css={contentWrapper}>
           <div css={contentHeaderWrapper}>
             <h2 css={contentHeaderText}>Pick a style</h2>
             <Popover.Close css={closeButtonStyles}>

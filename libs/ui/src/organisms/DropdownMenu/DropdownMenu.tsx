@@ -179,7 +179,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
         {children}
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content>
+        <Popover.Content style={{ zIndex: '100' }}>
           <div css={styles}>
             <div css={mainStyles}>
               {Object.entries(splitGroups).map(([key, items]) => (
