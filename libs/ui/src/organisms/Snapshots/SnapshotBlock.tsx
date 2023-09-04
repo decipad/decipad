@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -6,7 +7,7 @@ import { FC, useState } from 'react';
 import { InputField } from '../../atoms';
 import { Toggle } from '../../atoms/Toggle/Toggle';
 import { Delete, Link } from '../../icons';
-import { cssVar, p13Medium, p14Regular } from '../../primitives';
+import { cssVar, p13Medium, p14Medium } from '../../primitives';
 
 interface SnapshotBlockProps {
   readonly snapshot: NotebookSnapshotFragment;
@@ -27,10 +28,13 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
   const [snapshotDescription, setSnapshotDescription] = useState(
     snapshot.description || ''
   );
+  const snapshotTitleColour = snapshot.colour || '';
   return (
     <li css={snapshotBlockStyles}>
       <div css={snapshotBlock}>
-        <span css={snapshotBlockTitle}>{snapshot.snapshotName}</span>
+        <span css={snapshotBlockTitle(snapshotTitleColour)}>
+          {snapshot.snapshotName}
+        </span>
         <div>
           <Toggle
             active={isSelected}
@@ -94,11 +98,13 @@ const snapshotBlockStyles = css({
   padding: '16px',
 });
 
-const snapshotBlockTitle = css(p14Regular, {
-  backgroundColor: cssVar('backgroundHeavy'),
-  padding: '8px 6px',
-  borderRadius: '6px',
-});
+const snapshotBlockTitle = (colour: string) =>
+  css(p14Medium, {
+    backgroundColor: cssVar('backgroundHeavy'),
+    padding: '8px 6px',
+    borderRadius: '6px',
+    color: colour || cssVar('textHeavy'),
+  });
 
 const snapshotBlockButtons = css({
   borderRadius: '0 0 12px 12px',

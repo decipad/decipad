@@ -1,4 +1,3 @@
-import { notebooks } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
@@ -9,6 +8,7 @@ import { Plus, Reset } from '../../icons';
 import { cssVar } from '../../primitives';
 import { SnapshotBlock } from './SnapshotBlock';
 import { useSafeState } from '@decipad/react-utils';
+import { SnapshotColourPicker } from './SnapshotColourPicker';
 
 interface CSSSnapShotsButtons {
   disabled: boolean;
@@ -54,12 +54,15 @@ export const Snapshots: FC<SnapshotsProps> = ({
   return (
     <SnapshotList>
       <div>
-        <InputField
-          value={snapshotName}
-          onChange={setSnapshotName}
-          size="smallfull"
-          placeholder="Snapshot name"
-        />
+        <div css={snapshotNameWrapperStyles}>
+          <InputField
+            value={snapshotName}
+            onChange={setSnapshotName}
+            size="smallfull"
+            placeholder="Snapshot name"
+          />
+          <SnapshotColourPicker onSelectSnapshotColour={() => {}} />
+        </div>
         <div css={buttonsWrapper}>
           <Button
             type="minimal"
@@ -104,6 +107,10 @@ export const Snapshots: FC<SnapshotsProps> = ({
   );
 };
 
+const snapshotNameWrapperStyles = css({
+  position: 'relative',
+});
+
 const TextWithIcon = styled.div({
   whiteSpace: 'nowrap',
   display: 'flex',
@@ -121,6 +128,7 @@ const SnapshotList = styled.div({
   width: '100%',
 
   ul: {
+    paddingTop: '16px',
     display: 'flex',
     flexDirection: 'column',
     gap: '8px',

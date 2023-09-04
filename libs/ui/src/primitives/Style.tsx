@@ -503,6 +503,16 @@ export interface ComponentCssVariables {
 
   ToggleOffBackgroundColor: string;
   ToggleOnBackgroundColor: string;
+
+  // ---------- Snapshot name colour set -------
+  SnapshotColourGrey: string;
+  SnapshotColourGreen: string;
+  SnapshotColourBlue: string;
+  SnapshotColourTeal: string;
+  SnapshotColourRed: string;
+  SnapshotColourPurple: string;
+  SnapshotColourOrange: string;
+  SnapshotColourYellow: string;
 }
 
 /**
@@ -601,6 +611,15 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       ToggleOffBackgroundColor: grey300.hex,
       ToggleOnBackgroundColor: grey600.hex,
+
+      SnapshotColourGrey: grey600.hex,
+      SnapshotColourGreen: brand700.hex,
+      SnapshotColourBlue: blue600.hex,
+      SnapshotColourTeal: teal600.hex,
+      SnapshotColourRed: red600.hex,
+      SnapshotColourPurple: purple600.hex,
+      SnapshotColourOrange: orange600.hex,
+      SnapshotColourYellow: yellow700.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -692,6 +711,15 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       ToggleOffBackgroundColor: dark500.hex,
       ToggleOnBackgroundColor: dark300.hex,
+
+      SnapshotColourGrey: grey200.hex,
+      SnapshotColourGreen: brand200.hex,
+      SnapshotColourBlue: blue200.hex,
+      SnapshotColourTeal: teal200.hex,
+      SnapshotColourRed: red200.hex,
+      SnapshotColourPurple: purple200.hex,
+      SnapshotColourOrange: orange200.hex,
+      SnapshotColourYellow: yellow200.hex,
     },
   } as const;
 
