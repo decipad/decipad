@@ -21,13 +21,20 @@ function areQuantityUnitsCompatible(
 ): boolean {
   if (a.unit === b.unit && a.exp.equals(b.exp)) {
     return true;
-  } else if (tolerateImprecision && a.exp.equals(b.exp)) {
-    const baseA = getBaseQuantity(a);
-    const baseB = getBaseQuantity(b);
-    return getImpreciseConversionFactor(baseA, baseB) != null;
   } else {
-    return false;
+    const knownUnitA = getUnitByName(a.unit);
+    const knownUnitB = getUnitByName(b.unit);
+    if (knownUnitB && knownUnitA?.canConvertTo?.(knownUnitB.baseQuantity)) {
+      return true;
+    }
+    if (tolerateImprecision && a.exp.equals(b.exp)) {
+      const baseA = getBaseQuantity(a);
+      const baseB = getBaseQuantity(b);
+      const impreciseConvFactor = getImpreciseConversionFactor(baseA, baseB);
+      return impreciseConvFactor != null;
+    }
   }
+  return false;
 }
 
 function areQuantityUnitsReversible(
@@ -132,6 +139,8 @@ export function convertBetweenUnits(
   if (tolerateImprecision && !areUnitsConvertible(from, to)) {
     // It's not convertible precisely, let's go imprecise
     n = impreciselyConvertBetweenUnits(n, from, to);
+  } else {
+    n = maybePreciselyConvertBetweenKnownUnits(n, from, to);
   }
 
   const [expandedUnits, expandedN] = toExpandedBaseQuantity(n, from);
@@ -147,6 +156,39 @@ export function convertBetweenUnits(
   }
 
   return revertedN;
+}
+
+function maybePreciselyConvertBetweenKnownUnits(
+  _n: DeciNumber,
+  _from: Unit[],
+  _to: Unit[]
+): DeciNumber {
+  let n = _n;
+  const from = getDefined(normalizeUnits(_from), 'could not normalize units');
+  const to = getDefined(normalizeUnits(_to), 'could not normalize units');
+  console.log('maybePreciselyConvertBetweenKnownUnits', from, to);
+  for (const fromU of from) {
+    for (const toU of to) {
+      const basicCompat = areQuantityUnitsCompatible(fromU, toU);
+      if (basicCompat) {
+        continue;
+      }
+
+      const fromBase = getUnitByName(fromU.unit);
+      const toBase = getUnitByName(toU.unit);
+
+      const conversion =
+        fromBase &&
+        toBase?.baseQuantity &&
+        fromBase.convertTo?.(toBase.baseQuantity, n)?.pow(toU.exp);
+      if (!conversion) {
+        continue;
+      }
+      n = n.mul(conversion);
+    }
+  }
+
+  return n;
 }
 
 // eslint-disable-next-line complexity

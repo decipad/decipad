@@ -1,10 +1,14 @@
 import DeciNumber, { ONE } from '@decipad/number';
 import { produce, getDefined, identity } from '@decipad/utils';
-import { UnitOfMeasure, getUnitByName } from '../known-units';
+import { UnitOfMeasure, getUnitByName, isBaseQuantity } from '../known-units';
 import { normalizeUnits, Unit } from '../../type';
 import { BaseQuantityExpansion, expansions } from './expansions';
 import { baseUnitForBaseQuantity } from '../base-units';
-import { Converter, ExpandUnitResult } from '.';
+import {
+  Converter,
+  ExpandUnitResult,
+  ExpandUnitResultWithNullableUnits,
+} from '.';
 import { normalizeUnitNames } from '../../type/units';
 
 export type NonScalarExpansion = (u: Unit) => [Unit, Converter];
@@ -101,7 +105,7 @@ function expandUnitArgs(
   _units: Unit[],
   nonScalarExpansion: NonScalarExpansion = nonScalarExpansionFromBaseQuantity,
   scale: ScaleConverter = identity
-): [Unit[] | null, Converter] {
+): ExpandUnitResultWithNullableUnits {
   let units = _units;
   let converter: Converter = identity;
   let beforeCount = units.length;
@@ -126,16 +130,65 @@ function expandUnitArgs(
   return [units, converter];
 }
 
+function convertCompatibleUnitArgs([
+  units,
+  _converter,
+]: ExpandUnitResult): ExpandUnitResultWithNullableUnits {
+  let converter = _converter;
+  const convertedUnits = units.map((sourceUnit) => {
+    const knownSourceUnit = getUnitByName(sourceUnit.unit);
+    if (knownSourceUnit) {
+      for (const targetUnit of units) {
+        if (
+          targetUnit === sourceUnit ||
+          !targetUnit.exp.equals(sourceUnit.exp)
+        ) {
+          continue;
+        }
+
+        const { unit: targetUnitName } = targetUnit;
+        if (
+          isBaseQuantity(targetUnitName) &&
+          knownSourceUnit.canConvertTo?.(targetUnitName) &&
+          knownSourceUnit.convertTo != null
+        ) {
+          const targetUnit = getDefined(getUnitByName(targetUnitName));
+          const previousConverter = converter;
+          converter = (n) =>
+            knownSourceUnit.convertTo(targetUnitName, previousConverter(n));
+          return produce(sourceUnit, (sourceUnit) => {
+            sourceUnit.unit = targetUnit.unit;
+          });
+        }
+      }
+    }
+    return sourceUnit;
+  });
+  return [convertedUnits, converter];
+}
+
+function expandAndConvertUnitArgs(
+  units: Unit[],
+  nonScalarExpansion: NonScalarExpansion = nonScalarExpansionFromBaseQuantity,
+  scale: ScaleConverter = identity
+): ExpandUnitResultWithNullableUnits {
+  const expanded = expandUnitArgs(units, nonScalarExpansion, scale);
+  if (expanded[0]) {
+    return convertCompatibleUnitArgs(expanded as ExpandUnitResult);
+  }
+  return expanded;
+}
+
 export function expandUnits(
   units?: Unit[] | null,
   nonScalarExpansion: NonScalarExpansion = nonScalarExpansionFromBaseQuantity,
   scale: ScaleConverter = identity
-): [Unit[] | null, Converter] {
+): ExpandUnitResultWithNullableUnits {
   if (!units?.length) {
     return [null, identity];
   }
 
-  const [unitArgs, converter] = expandUnitArgs(
+  const [unitArgs, converter] = expandAndConvertUnitArgs(
     normalizeUnitNames(units),
     nonScalarExpansion,
     scale

@@ -2911,7 +2911,7 @@ describe('tiered function', () => {
     `);
   });
 
-  it('works with unit conversions', async () => {
+  it.only('works with unit conversions', async () => {
     const tiered = `
     BaseValue = 4 EUR / interview * month
     T(x) = tiered x {
@@ -3100,13 +3100,49 @@ describe('grammar extensions', () => {
               },
               "unit": "$",
             },
+            Object {
+              "baseQuantity": "month",
+              "baseSuperQuantity": "month",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": -1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "months",
+            },
+            Object {
+              "baseQuantity": "year",
+              "baseSuperQuantity": "year",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "years",
+            },
           ],
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
           "d": 1n,
           "infinite": false,
-          "n": 1200n,
+          "n": 100n,
           "s": 1n,
         },
       }

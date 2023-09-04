@@ -76,6 +76,13 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'month',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    canConvertTo: (unit) => unit === 'year',
+    convertTo: (unit, n) => {
+      if (unit !== 'year') {
+        throw new Error(`cannot convert month to ${unit}`);
+      }
+      return n.div(N(12));
+    },
   },
   {
     name: 'year',
@@ -83,6 +90,13 @@ export const units: UnitOfMeasure[] = [
     baseQuantity: 'year',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
+    canConvertTo: (unit) => unit === 'month',
+    convertTo: (unit, n) => {
+      if (unit !== 'month') {
+        throw new Error(`cannot convert year to ${unit}`);
+      }
+      return n.mul(N(12));
+    },
   },
   {
     name: 'decade',
