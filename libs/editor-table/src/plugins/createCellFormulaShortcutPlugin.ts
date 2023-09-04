@@ -16,6 +16,7 @@ const TRIGGER_KEY = '=';
 export const createCellFormulaShortcutPlugin = createOnKeyDownPluginFactory({
   name: 'ARROW_CELL_FORMULA_SHORTCUT_PLUGIN',
   plugin: (editor: MyEditor) => (event) => {
+    return false;
     if (event.key !== TRIGGER_KEY) return false;
     const entry = getBlockAbove<BlockElement>(editor);
     if (!entry) return false;

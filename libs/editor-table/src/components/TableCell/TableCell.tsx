@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useState, useEffect, useRef, MutableRefObject, KeyboardEvent } from 'react';
+import { useState, useEffect, useRef, MutableRefObject, KeyboardEvent, useCallback } from 'react';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
@@ -10,7 +10,7 @@ import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { TableData } from '@decipad/ui';
 import { dndStore } from '@udecode/plate-dnd';
-import { useColumnDropDirection } from '../../hooks';
+import { useCellType, useColumnDropDirection } from '../../hooks';
 import { useTableCell } from '../../hooks/useTableCell';
 import { sanitizeColumnDropDirection } from '../../utils';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
@@ -26,6 +26,8 @@ import {findNodePath, getNodeString, replaceNodeChildren, useIsCellSelected} fro
 import {useSelected} from 'slate-react';
 import {setNodes} from 'slate';
 import {replace} from 'lodash';
+import {changeColumnType} from '../../utils/changeColumnType';
+import {last} from '@decipad/utils';
 
 declare global {
   interface Window {
@@ -81,19 +83,21 @@ if (shouldCountRenders) {
 
 let startTime: number | null = null;
 
-interface TextEditorProps {
+interface CellTextEditorProps {
   initialValue: string;
   valueRef: MutableRefObject<string>;
   onConfirm: () => void;
   onCancel: () => void;
+  onConvertToFormula: () => void;
 }
 
-const TextEditor = ({
+const CellTextEditor = ({
   initialValue,
   valueRef,
   onConfirm,
   onCancel,
-}: TextEditorProps) => {
+  onConvertToFormula,
+}: CellTextEditorProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(initialValue);
 
@@ -111,6 +115,12 @@ const TextEditor = ({
 
   const handleKeyDown = (event: KeyboardEvent) => {
     switch (event.key) {
+      // Must convert to formula inside keydown handler to auto-focus formula
+      case '=':
+        if (value.length === 0) {
+          onConvertToFormula();
+        }
+        break;
       case 'Enter':
         onConfirm();
         break;
@@ -162,10 +172,13 @@ export const TableCell: PlateComponent = ({
   const focused = useSelected();
   const [editing, setEditing] = useState(false);
 
+  const cellType = useCellType(element);
+  const { kind = 'anything' } = cellType ?? {};
+
   const cellText = getNodeString(element!);
   const editingCellTextRef = useRef(cellText);
 
-  const setCellText = (text: string) => {
+  const setCellText = useCallback((text: string) => {
     replaceNodeChildren(
       editor,
       {
@@ -176,27 +189,37 @@ export const TableCell: PlateComponent = ({
         },
       }
     );
-  };
+  }, [editor, element]);
 
-  const startEditing = () => {
+  const startEditing = useCallback(() => {
     editingCellTextRef.current = cellText;
     setEditing(true);
-  };
+  }, [cellText]);
 
-  const cancelEdit = () => {
+  const cancelEdit = useCallback(() => {
     setEditing(false);
-  };
+  }, []);
 
-  const confirmEdit = () => {
+  const confirmEdit = useCallback(() => {
     setCellText(editingCellTextRef.current);
     setEditing(false);
-  };
+  }, [setCellText]);
 
+  // Stop editing when focus is lost
   useEffect(() => {
     if (!focused && editing) {
       confirmEdit();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused]);
+
+  const convertToFormula = useCallback(() => {
+    const path = findNodePath(editor, element!)!;
+    const tablePath = path.slice(0, 1);
+    const columnIndex = last(path)!;
+    changeColumnType(editor, tablePath, { kind: 'table-formula' }, columnIndex);
+    cancelEdit();
+  }, [editor, element, cancelEdit]);
 
   return (
     <td
@@ -229,12 +252,22 @@ export const TableCell: PlateComponent = ({
       }}
     >
       <span contentEditable={false}>
-        {editing ? (
-          <TextEditor
+        {kind === 'boolean' ? (
+          <input
+            type="checkbox"
+            checked={cellText === 'true'}
+            onChange={(e) => {
+              setCellText(e.target.checked ? 'true' : 'false');
+            }}
+          />
+        ) : (
+        editing ? (
+          <CellTextEditor
             initialValue={cellText}
             valueRef={editingCellTextRef}
             onConfirm={confirmEdit}
             onCancel={cancelEdit}
+            onConvertToFormula={convertToFormula}
           />
         ) : (
           <span
@@ -246,7 +279,7 @@ export const TableCell: PlateComponent = ({
           >
             {cellText}
           </span>
-        )}
+        ))}
       </span>
 
       <span css={{ caretColor: 'transparent' }}>{children}</span>
