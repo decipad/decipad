@@ -55,6 +55,7 @@ export const SnapshotColourPicker: React.FC<SnapshotColourPickerProps> = ({
                   selected={false}
                   colourHex={hexColour}
                   onClick={noop}
+                  key={colour}
                 />
               );
             })}
