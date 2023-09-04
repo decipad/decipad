@@ -1,14 +1,15 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useState, useEffect, useRef, MutableRefObject, KeyboardEvent, useCallback } from 'react';
+import { useState, useEffect, useRef, MutableRefObject, KeyboardEvent, useCallback, forwardRef, useImperativeHandle, ComponentType } from 'react';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
   PlateComponent,
+  TableCellElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { TableData } from '@decipad/ui';
+import { CodeResult, TableData } from '@decipad/ui';
 import { dndStore } from '@udecode/plate-dnd';
 import { useCellType, useColumnDropDirection } from '../../hooks';
 import { useTableCell } from '../../hooks/useTableCell';
@@ -28,6 +29,8 @@ import {setNodes} from 'slate';
 import {replace} from 'lodash';
 import {changeColumnType} from '../../utils/changeColumnType';
 import {last} from '@decipad/utils';
+import {useTableColumnFormulaResultForCell} from '@decipad/editor-hooks';
+import {SerializedType} from '@decipad/language';
 
 declare global {
   interface Window {
@@ -83,7 +86,7 @@ if (shouldCountRenders) {
 
 let startTime: number | null = null;
 
-interface CellTextEditorProps {
+interface CellTextEditingProps {
   initialValue: string;
   valueRef: MutableRefObject<string>;
   onConfirm: () => void;
@@ -91,13 +94,13 @@ interface CellTextEditorProps {
   onConvertToFormula: () => void;
 }
 
-const CellTextEditor = ({
+const CellTextEditing = ({
   initialValue,
   valueRef,
   onConfirm,
   onCancel,
   onConvertToFormula,
-}: CellTextEditorProps) => {
+}: CellTextEditingProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(initialValue);
 
@@ -146,43 +149,49 @@ const CellTextEditor = ({
   );
 };
 
-export const TableCell: PlateComponent = ({
-  attributes,
-  children,
-  element,
-  editor,
-}) => {
-  if (shouldCountRenders) {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    useEffect(() => {
-      if (startTime === null) {
-        startTime = performance.now();
-        console.log('start', startTime);
-      }
-      window.tableCellRenderCount += 1;
-      if (window.tableCellRenderCount === 24048) {
-        const endTime = performance.now();
-        console.log('end', endTime);
-        console.log('diff', endTime - startTime!);
-      }
-    });
-  }
+interface CellTextReadOnlyProps {
+  cellText: string;
+}
 
-  const selected = useIsCellSelected(element!) ?? false;
+const CellTextReadOnly = ({
+  cellText,
+}: CellTextReadOnlyProps) => {
+  return (
+    <div
+      css={{
+        '::selection': {
+          backgroundColor: 'transparent',
+        },
+      }}
+    >
+      {cellText || <>&nbsp;</>}
+    </div>
+  );
+};
+
+interface ModalCellTextEditorProps {
+  element: TableCellElement;
+}
+
+interface ModalCellTextEditorRef {
+  startEditing: () => void;
+}
+
+const ModalCellTextEditor = forwardRef<
+  ModalCellTextEditorRef,
+  ModalCellTextEditorProps
+>(({ element }, ref) => {
+  const editor = useTEditorRef();
   const focused = useSelected();
   const [editing, setEditing] = useState(false);
-
-  const cellType = useCellType(element);
-  const { kind = 'anything' } = cellType ?? {};
-
-  const cellText = getNodeString(element!);
+  const cellText = getNodeString(element);
   const editingCellTextRef = useRef(cellText);
 
   const setCellText = useCallback((text: string) => {
     replaceNodeChildren(
       editor,
       {
-        at: findNodePath(editor, element!)!,
+        at: findNodePath(editor, element)!,
         nodes: { text },
         removeOptions: {
           voids: true,
@@ -205,6 +214,14 @@ export const TableCell: PlateComponent = ({
     setEditing(false);
   }, [setCellText]);
 
+  const convertToFormula = useCallback(() => {
+    const path = findNodePath(editor, element)!;
+    const tablePath = path.slice(0, 1);
+    const columnIndex = last(path)!;
+    changeColumnType(editor, tablePath, { kind: 'table-formula' }, columnIndex);
+    cancelEdit();
+  }, [editor, element, cancelEdit]);
+
   // Stop editing when focus is lost
   useEffect(() => {
     if (!focused && editing) {
@@ -213,13 +230,76 @@ export const TableCell: PlateComponent = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused]);
 
-  const convertToFormula = useCallback(() => {
-    const path = findNodePath(editor, element!)!;
-    const tablePath = path.slice(0, 1);
-    const columnIndex = last(path)!;
-    changeColumnType(editor, tablePath, { kind: 'table-formula' }, columnIndex);
-    cancelEdit();
-  }, [editor, element, cancelEdit]);
+  useImperativeHandle(ref, () => ({ startEditing }));
+
+  return editing ? (
+    <CellTextEditing
+      initialValue={cellText}
+      valueRef={editingCellTextRef}
+      onConfirm={confirmEdit}
+      onCancel={cancelEdit}
+      onConvertToFormula={convertToFormula}
+    />
+  ) : (
+    <CellTextReadOnly
+      cellText={cellText}
+    />
+  );
+});
+
+interface SpecialCellProps {
+  element: TableCellElement;
+}
+
+const FormulaCell = ({
+  element,
+}: SpecialCellProps) => {
+  // Causes re-renders even when the result is the same
+  const formulaResult = useTableColumnFormulaResultForCell(element);
+
+  return formulaResult && (
+    <CodeResult
+      parentType={{ kind: 'table' } as SerializedType}
+      {...formulaResult}
+      element={element}
+    />
+  );
+};
+
+export const TableCell: PlateComponent = ({
+  attributes,
+  children,
+  element,
+}) => {
+  if (
+    !isElementOfType(element, ELEMENT_TH) &&
+    !isElementOfType(element, ELEMENT_TD)
+  ) {
+    throw new Error(
+      `TableCell is meant to render table cells, not ${element?.type}`
+    );
+  }
+
+  if (shouldCountRenders) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useEffect(() => {
+      if (startTime === null) {
+        startTime = performance.now();
+        console.log('start', startTime);
+      }
+      window.tableCellRenderCount += 1;
+      if (window.tableCellRenderCount === 24048) {
+        const endTime = performance.now();
+        console.log('end', endTime);
+        console.log('diff', endTime - startTime!);
+      }
+    });
+  }
+
+  const selected = useIsCellSelected(element) ?? false;
+  const focused = useSelected();
+  const cellType = useCellType(element);
+  const modalCellTextEditorRef = useRef<ModalCellTextEditorRef>(null);
 
   return (
     <td
@@ -244,42 +324,19 @@ export const TableCell: PlateComponent = ({
         //   },
         // },
       ]}
-      // TODO: Need a keyboard solution
       onDoubleClick={() => {
-        if (focused) {
-          startEditing();
-        }
+        modalCellTextEditorRef.current?.startEditing();
       }}
     >
       <span contentEditable={false}>
-        {kind === 'boolean' ? (
-          <input
-            type="checkbox"
-            checked={cellText === 'true'}
-            onChange={(e) => {
-              setCellText(e.target.checked ? 'true' : 'false');
-            }}
-          />
+        {cellType?.kind === 'table-formula' ? (
+          <FormulaCell element={element} />
         ) : (
-        editing ? (
-          <CellTextEditor
-            initialValue={cellText}
-            valueRef={editingCellTextRef}
-            onConfirm={confirmEdit}
-            onCancel={cancelEdit}
-            onConvertToFormula={convertToFormula}
+          <ModalCellTextEditor
+            ref={modalCellTextEditorRef}
+            element={element as TableCellElement}
           />
-        ) : (
-          <span
-            css={{
-              '::selection': {
-                backgroundColor: 'transparent',
-              },
-            }}
-          >
-            {cellText}
-          </span>
-        ))}
+        )}
       </span>
 
       <span css={{ caretColor: 'transparent' }}>{children}</span>
@@ -289,15 +346,6 @@ export const TableCell: PlateComponent = ({
   // const [tableDataElementPipe] = useState(
   //   () => new RefPipe<HTMLTableCellElement | null>()
   // );
-
-  // if (
-  //   !isElementOfType(element, ELEMENT_TH) &&
-  //   !isElementOfType(element, ELEMENT_TD)
-  // ) {
-  //   throw new Error(
-  //     `TableCell is meant to render table cells, not ${element?.type}`
-  //   );
-  // }
 
   // const {
   //   selected,
