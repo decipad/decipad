@@ -7,10 +7,10 @@ import { SnapshotIndividualColour } from './SnapshotIndividualColour';
 
 interface SnapshotColourPickerProps {
   onSelectSnapshotColour: (colorHex: string) => void;
-  // onOpenSpnashotColorMenu: (open: boolean) => void;
+  selectedColour: string;
 }
 
-const snapshotColours = {
+const snapshotColours: { [key: string]: string } = {
   grey: componentCssVars('SnapshotColourGrey'),
   green: componentCssVars('SnapshotColourGreen'),
   blue: componentCssVars('SnapshotColourBlue'),
@@ -23,18 +23,21 @@ const snapshotColours = {
 
 export const SnapshotColourPicker: React.FC<SnapshotColourPickerProps> = ({
   onSelectSnapshotColour,
+  selectedColour,
 }) => {
-  const [selectedColor, setSelectedColour] = useState(snapshotColours.grey);
   const [openColourMenu, setOpenColourMenu] = useState(false);
 
-  const onSelectedColour = () => {};
+  const onClickSnapshotColour = (hexColour: string) => {
+    onSelectSnapshotColour(hexColour);
+    setOpenColourMenu(false);
+  };
 
   return (
     <>
       <div css={colourMenuStyles}>
         <SnapshotIndividualColour
           selected={false}
-          colourHex={selectedColor}
+          colourHex={selectedColour}
           onClick={noop}
         />
         <div
@@ -52,9 +55,9 @@ export const SnapshotColourPicker: React.FC<SnapshotColourPickerProps> = ({
               const hexColour: string = snapshotColours[colour];
               return (
                 <SnapshotIndividualColour
-                  selected={false}
+                  selected={selectedColour === hexColour}
                   colourHex={hexColour}
-                  onClick={noop}
+                  onClick={() => onClickSnapshotColour(hexColour)}
                   key={colour}
                 />
               );

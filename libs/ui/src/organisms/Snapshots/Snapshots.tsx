@@ -5,7 +5,7 @@ import { FC, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
 import { Plus, Reset } from '../../icons';
-import { cssVar } from '../../primitives';
+import { componentCssVars, cssVar } from '../../primitives';
 import { SnapshotBlock } from './SnapshotBlock';
 import { useSafeState } from '@decipad/react-utils';
 import { SnapshotColourPicker } from './SnapshotColourPicker';
@@ -33,6 +33,9 @@ export const Snapshots: FC<SnapshotsProps> = ({
   const selectedSnapshotFromURL = searchParams.get('snapshot') || '';
 
   const [snapshotName, setSnapshotName] = useState('');
+  const [snapshotColour, setSnapshotColour] = useState(
+    componentCssVars('SnapshotColourGrey')
+  );
   const [selectedSnapshot, setSelectedSnapshot] = useSafeState(
     selectedSnapshotFromURL
   );
@@ -40,11 +43,15 @@ export const Snapshots: FC<SnapshotsProps> = ({
 
   const onClickSaveSnapshot = () => {
     setSnapshotName('');
-    onCreateSnapshot({ snapshotName });
+    onCreateSnapshot({ snapshotName, colour: snapshotColour });
   };
 
   const onSaveSnapshotDescription = (name: string, description?: string) => {
     onCreateSnapshot({ snapshotName: name, description });
+  };
+
+  const onSaveSnapshotColour = (colour: string) => {
+    setSnapshotColour(colour);
   };
 
   const onClickResetSnapshot = () => {
@@ -61,7 +68,10 @@ export const Snapshots: FC<SnapshotsProps> = ({
             size="smallfull"
             placeholder="Snapshot name"
           />
-          <SnapshotColourPicker onSelectSnapshotColour={() => {}} />
+          <SnapshotColourPicker
+            onSelectSnapshotColour={onSaveSnapshotColour}
+            selectedColour={snapshotColour}
+          />
         </div>
         <div css={buttonsWrapper}>
           <Button
@@ -107,9 +117,10 @@ export const Snapshots: FC<SnapshotsProps> = ({
   );
 };
 
-const snapshotNameWrapperStyles = css({
-  position: 'relative',
-});
+const snapshotNameWrapperStyles = () =>
+  css({
+    position: 'relative',
+  });
 
 const TextWithIcon = styled.div({
   whiteSpace: 'nowrap',

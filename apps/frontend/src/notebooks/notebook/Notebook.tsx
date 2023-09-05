@@ -197,11 +197,16 @@ const Notebook: FC = () => {
                   !embed && (
                     <EditorSidebar
                       snapshots={notebook?.snapshots ?? []}
-                      onCreateSnapshot={({ snapshotName, description }) => {
+                      onCreateSnapshot={({
+                        snapshotName,
+                        description,
+                        colour,
+                      }) => {
                         createSnapshot({
                           notebookId: notebook?.id ?? '',
                           snapshotName,
                           description,
+                          colour,
                         });
                       }}
                       onExitSnapshot={() => {
