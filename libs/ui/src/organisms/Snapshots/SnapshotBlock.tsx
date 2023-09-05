@@ -18,6 +18,7 @@ interface SnapshotBlockProps {
     name: string,
     description?: string
   ) => void;
+  readonly deleteSnapshot: (snapshotId: string) => void;
 }
 
 export const SnapshotBlock: FC<SnapshotBlockProps> = ({
@@ -25,6 +26,7 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
   onClickSnapshotButton,
   isSelected = false,
   updateSnapshotDescription = noop,
+  deleteSnapshot = noop,
 }) => {
   const [snapshotDescription, setSnapshotDescription] = useState(
     snapshot.description || ''
@@ -69,7 +71,10 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
           <Link />
           <span css={snapshotBlockCopyLinkStyles}>Copy link</span>
         </TextWithIcon>
-        <button css={snapshotBlockDeleteStyles}>
+        <button
+          css={snapshotBlockDeleteStyles}
+          onClick={() => deleteSnapshot(snapshot.id)}
+        >
           <Delete />
         </button>
       </div>

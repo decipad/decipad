@@ -134,6 +134,7 @@ export type Mutation = {
   createSecret: Secret;
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
+  deleteSnapshot?: Maybe<Scalars['Boolean']['output']>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   fulfilGoal: Scalars['Boolean']['output'];
@@ -246,6 +247,12 @@ export type MutationCreateUserViaMagicLinkArgs = {
 
 export type MutationCreateWorkspaceArgs = {
   workspace: WorkspaceInput;
+};
+
+
+export type MutationDeleteSnapshotArgs = {
+  notebookId: Scalars['ID']['input'];
+  snapshotId: Scalars['ID']['input'];
 };
 
 
@@ -1024,6 +1031,14 @@ export type DeleteNotebookMutationVariables = Exact<{
 
 export type DeleteNotebookMutation = { __typename?: 'Mutation', removePad?: boolean | null };
 
+export type DeleteNotebookSnapshotMutationVariables = Exact<{
+  snapshotId: Scalars['ID']['input'];
+  notebookId: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteNotebookSnapshotMutation = { __typename?: 'Mutation', deleteSnapshot?: boolean | null };
+
 export type DeleteSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   sectionId: Scalars['ID']['input'];
@@ -1645,6 +1660,15 @@ export const DeleteNotebookDocument = gql`
 
 export function useDeleteNotebookMutation() {
   return Urql.useMutation<DeleteNotebookMutation, DeleteNotebookMutationVariables>(DeleteNotebookDocument);
+};
+export const DeleteNotebookSnapshotDocument = gql`
+    mutation DeleteNotebookSnapshot($snapshotId: ID!, $notebookId: ID!) {
+  deleteSnapshot(snapshotId: $snapshotId, notebookId: $notebookId)
+}
+    `;
+
+export function useDeleteNotebookSnapshotMutation() {
+  return Urql.useMutation<DeleteNotebookSnapshotMutation, DeleteNotebookSnapshotMutationVariables>(DeleteNotebookSnapshotDocument);
 };
 export const DeleteSectionDocument = gql`
     mutation DeleteSection($workspaceId: ID!, $sectionId: ID!) {
@@ -2463,6 +2487,7 @@ export type GraphCacheOptimisticUpdaters = {
   createSecret?: GraphCacheOptimisticMutationResolver<MutationCreateSecretArgs, WithTypename<Secret>>,
   createUserViaMagicLink?: GraphCacheOptimisticMutationResolver<MutationCreateUserViaMagicLinkArgs, WithTypename<User>>,
   createWorkspace?: GraphCacheOptimisticMutationResolver<MutationCreateWorkspaceArgs, WithTypename<Workspace>>,
+  deleteSnapshot?: GraphCacheOptimisticMutationResolver<MutationDeleteSnapshotArgs, Maybe<Scalars['Boolean']>>,
   doNothing?: GraphCacheOptimisticMutationResolver<Record<string, never>, Maybe<Scalars['Boolean']>>,
   duplicatePad?: GraphCacheOptimisticMutationResolver<MutationDuplicatePadArgs, WithTypename<Pad>>,
   fulfilGoal?: GraphCacheOptimisticMutationResolver<MutationFulfilGoalArgs, Scalars['Boolean']>,
@@ -2522,6 +2547,7 @@ export type GraphCacheUpdaters = {
     createSecret?: GraphCacheUpdateResolver<{ createSecret: WithTypename<Secret> }, MutationCreateSecretArgs>,
     createUserViaMagicLink?: GraphCacheUpdateResolver<{ createUserViaMagicLink: WithTypename<User> }, MutationCreateUserViaMagicLinkArgs>,
     createWorkspace?: GraphCacheUpdateResolver<{ createWorkspace: WithTypename<Workspace> }, MutationCreateWorkspaceArgs>,
+    deleteSnapshot?: GraphCacheUpdateResolver<{ deleteSnapshot: Maybe<Scalars['Boolean']> }, MutationDeleteSnapshotArgs>,
     doNothing?: GraphCacheUpdateResolver<{ doNothing: Maybe<Scalars['Boolean']> }, Record<string, never>>,
     duplicatePad?: GraphCacheUpdateResolver<{ duplicatePad: WithTypename<Pad> }, MutationDuplicatePadArgs>,
     fulfilGoal?: GraphCacheUpdateResolver<{ fulfilGoal: Scalars['Boolean'] }, MutationFulfilGoalArgs>,

@@ -32,13 +32,14 @@ const catalogDebounceTimeMs = 1_000;
 
 type EditorSidebarControls = Pick<
   ComponentProps<typeof Snapshots>,
-  'snapshots' | 'onCreateSnapshot' | 'onExitSnapshot'
+  'snapshots' | 'onCreateSnapshot' | 'onExitSnapshot' | 'onDeleteSnapshot'
 >;
 
 export function EditorSidebar({
   snapshots,
   onCreateSnapshot,
   onExitSnapshot,
+  onDeleteSnapshot,
 }: EditorSidebarControls) {
   const editor = useDeciEditorContextProvider();
   const notebookMetaData = useNotebookMetaData();
@@ -122,6 +123,7 @@ export function EditorSidebar({
           snapshots={snapshots}
           onCreateSnapshot={onCreateSnapshot}
           onExitSnapshot={onExitSnapshot}
+          onDeleteSnapshot={onDeleteSnapshot}
         />
       </UIEditorSidebar>
     </ErrorBoundary>

@@ -1,0 +1,3 @@
+mutation DeleteNotebookSnapshot($snapshotId: ID!, $notebookId: ID!) {
+  deleteSnapshot(snapshotId: $snapshotId, notebookId: $notebookId)
+}

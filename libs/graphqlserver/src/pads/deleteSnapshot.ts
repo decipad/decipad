@@ -1,6 +1,7 @@
 import { resource } from '@decipad/backend-resources';
 import { GraphqlContext, ID } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
+import Boom from '@hapi/boom';
 
 const notebooks = resource('notebook');
 
@@ -15,60 +16,27 @@ export const deleteSnapshot = async (
   },
   context: GraphqlContext
 ): Promise<boolean> => {
+  const data = await tables();
+
+  const notebook = await data.pads.get({ id: notebookId });
+
+  if (!notebook) {
+    throw Boom.notFound();
+  }
+
   await notebooks.expectAuthorizedForGraphql({
     context,
     recordId: notebookId,
     minimumPermissionType: 'WRITE',
   });
 
-  const data = await tables();
-  let [existingSnapshot] = (
-    await data.docsyncsnapshots.query({
-      IndexName: 'byDocsyncId',
-      KeyConditionExpression: 'docsync_id = :docsync_id',
-      FilterExpression: 'snapshotName = :name ',
-      ExpressionAttributeValues: {
-        ':docsync_id': notebookId,
-        ':name': snapshotName,
-      },
-    })
-  ).Items;
+  const snapshot = await data.docsyncsnapshots.get({ id: snapshotId });
 
-  const snapshotData = await snapshot(notebookId);
-
-  if (!existingSnapshot) {
-    existingSnapshot = {
-      id: nanoid(),
-      createdAt: timestamp(),
-      updatedAt: timestamp(),
-      docsync_id: notebookId,
-      snapshotName,
-      version: snapshotData.version,
-      description,
-      colour,
-    };
-  } else {
-    delete existingSnapshot.data;
-    existingSnapshot.version = snapshotData.version;
-    existingSnapshot.updatedAt = timestamp();
-    existingSnapshot.description = description;
-  }
-
-  if (snapshotData.data.length > MAX_DATA_SIZE_BYTES) {
-    const path = snapshotFilePath(notebookId, snapshotName);
-    await storeSnapshotDataAsFile(path, snapshotData.data);
-    existingSnapshot.data_file_path = path;
-  } else {
-    existingSnapshot.data = snapshotData.data.toString('base64');
-  }
-
-  await data.docsyncsnapshots.put(existingSnapshot);
-
-  const pad = await data.pads.get({ id: notebookId });
-
-  if (!pad) {
+  if (!snapshot) {
     throw Boom.notFound();
   }
+
+  await data.docsyncsnapshots.delete({ id: snapshotId });
 
   return true;
 };

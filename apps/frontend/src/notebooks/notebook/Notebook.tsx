@@ -4,6 +4,7 @@ import { EditorSidebar } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
   useCreateOrUpdateNotebookSnapshotMutation,
+  useDeleteNotebookSnapshotMutation,
   useFinishOnboarding,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
@@ -89,6 +90,8 @@ const Notebook: FC = () => {
   const [, renameNotebook] = useRenameNotebookMutation();
 
   const [, createSnapshot] = useCreateOrUpdateNotebookSnapshotMutation();
+
+  const [, deleteSnapshot] = useDeleteNotebookSnapshotMutation();
 
   const workspace = notebook?.workspace;
   const workspaceId = workspace?.id;
@@ -218,6 +221,12 @@ const Notebook: FC = () => {
                             },
                           }).$
                         );
+                      }}
+                      onDeleteSnapshot={(snapshotId: string) => {
+                        deleteSnapshot({
+                          snapshotId,
+                          notebookId: notebook?.id || '',
+                        });
                       }}
                     />
                   )

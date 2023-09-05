@@ -22,12 +22,14 @@ interface SnapshotsProps {
     colour?: string;
   }) => void;
   readonly onExitSnapshot: () => void;
+  readonly onDeleteSnapshot: (snapshotId: string) => void;
 }
 
 export const Snapshots: FC<SnapshotsProps> = ({
   snapshots,
   onCreateSnapshot,
   onExitSnapshot,
+  onDeleteSnapshot,
 }) => {
   const [searchParams] = useSearchParams();
   const selectedSnapshotFromURL = searchParams.get('snapshot') || '';
@@ -110,6 +112,7 @@ export const Snapshots: FC<SnapshotsProps> = ({
               }
             }}
             updateSnapshotDescription={onSaveSnapshotDescription}
+            deleteSnapshot={onDeleteSnapshot}
           />
         ))}
       </ul>
