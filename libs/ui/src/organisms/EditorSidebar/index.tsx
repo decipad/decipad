@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { Children, FC } from 'react';
 import { InputField, SegmentButtons, SidebarIcon } from '../../atoms';
 import { AreaChart, Formula, Plus, Search, Snapshot } from '../../icons';
@@ -14,7 +15,11 @@ import {
 } from './styles';
 import { EditorSidebarProps, SelectedTab } from './types';
 
-const availableTabs: SelectedTab[] = ['block', 'variable', 'snapshots'];
+const availableTabs: SelectedTab[] = ['block', 'variable'];
+
+if (isFlagEnabled('SNAPSHOTS_SIDE_BAR')) {
+  availableTabs.push('snapshots');
+}
 
 const getMetaForTab = (tab: SelectedTab) => {
   switch (tab) {

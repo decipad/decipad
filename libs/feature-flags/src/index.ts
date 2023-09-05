@@ -20,6 +20,8 @@ export const availableFlags = [
   'COUNT_TABLE_CELL_RENDERS',
   // Embed mode 'embed=true',
   'EMBED',
+  // Manage snapshots in side bar: create, edit description and delete
+  'SNAPSHOTS_SIDE_BAR',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

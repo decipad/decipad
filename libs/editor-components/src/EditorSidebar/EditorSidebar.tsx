@@ -1,6 +1,7 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { AutocompleteName } from '@decipad/computer';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useComputer,
   useDeciEditorContextProvider,
@@ -119,12 +120,14 @@ export function EditorSidebar({
           onExecute={myOnExec}
           search={search}
         />
-        <Snapshots
-          snapshots={snapshots}
-          onCreateSnapshot={onCreateSnapshot}
-          onExitSnapshot={onExitSnapshot}
-          onDeleteSnapshot={onDeleteSnapshot}
-        />
+        {isFlagEnabled('SNAPSHOTS_SIDE_BAR') && (
+          <Snapshots
+            snapshots={snapshots}
+            onCreateSnapshot={onCreateSnapshot}
+            onExitSnapshot={onExitSnapshot}
+            onDeleteSnapshot={onDeleteSnapshot}
+          />
+        )}
       </UIEditorSidebar>
     </ErrorBoundary>
   );
