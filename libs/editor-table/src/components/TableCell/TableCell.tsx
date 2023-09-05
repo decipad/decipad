@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { useState, useEffect, useRef, MutableRefObject, KeyboardEvent, useCallback, forwardRef, useImperativeHandle, ComponentType, useMemo } from 'react';
 import {
+  CellValueType,
   ELEMENT_TD,
   ELEMENT_TH,
   PlateComponent,
@@ -152,14 +153,20 @@ const CellTextEditing = ({
 
 interface CellTextReadOnlyProps {
   value: string;
+  cellType?: CellValueType,
 }
 
 const CellTextReadOnly = ({
   value,
+  cellType,
 }: CellTextReadOnlyProps) => {
+  const textAlign = cellType?.kind === 'number' ? 'right' : 'left';
+
   return (
     <div
       css={{
+        textAlign,
+        // Prevent visible selection when interacting with pointer
         '::selection': {
           backgroundColor: 'transparent',
         },
@@ -172,6 +179,7 @@ const CellTextReadOnly = ({
 
 interface CellProps {
   element: TableCellElement | TableHeaderElement;
+  cellType?: CellValueType,
   value: string;
   onChange: (value: string) => void;
 }
@@ -185,6 +193,7 @@ const ModalTextCell = forwardRef<
   CellProps
 >(({
   element,
+  cellType,
   value,
   onChange,
 }, ref) => {
@@ -236,6 +245,7 @@ const ModalTextCell = forwardRef<
   ) : (
     <CellTextReadOnly
       value={value}
+      cellType={cellType}
     />
   );
 });
@@ -331,6 +341,7 @@ export const TableCell: PlateComponent = ({
   const cellComponent = useMemo(() => {
     const props: CellProps = {
       element,
+      cellType,
       value,
       onChange: setValue,
     };
@@ -343,6 +354,7 @@ export const TableCell: PlateComponent = ({
     return <ModalTextCell ref={modalTextCellRef} {...props} />;
   }, [
     element,
+    cellType,
     value,
     setValue,
     kind,
