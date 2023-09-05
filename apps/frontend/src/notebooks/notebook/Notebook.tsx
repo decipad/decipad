@@ -240,7 +240,6 @@ const Notebook: FC = () => {
                     status={notebookStatus}
                     isReadOnly={isReadOnly}
                     creationDate={createdAt}
-                    snapshot={selectedSnapshot}
                   />
                 }
               />
