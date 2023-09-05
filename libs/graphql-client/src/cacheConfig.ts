@@ -146,6 +146,9 @@ export const graphCacheConfig: GraphCacheConfig = {
       createOrUpdateSnapshot: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.notebookId });
       },
+      deleteSnapshot: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Pad', id: args.notebookId });
+      },
       updateSectionInWorkspace: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Section', id: args.sectionId });
       },

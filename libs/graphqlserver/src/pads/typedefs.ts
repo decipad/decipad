@@ -124,7 +124,7 @@ export default gql`
       colour: String
     ): Boolean!
 
-    deleteSnapshot(snapshotId: ID!, notebookId: ID!): Boolean
+    deleteSnapshot(snapshotId: ID!, notebookId: ID!): Boolean!
   }
 
   extend type Subscription {

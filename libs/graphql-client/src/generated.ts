@@ -134,7 +134,7 @@ export type Mutation = {
   createSecret: Secret;
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
-  deleteSnapshot?: Maybe<Scalars['Boolean']['output']>;
+  deleteSnapshot: Scalars['Boolean']['output'];
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   fulfilGoal: Scalars['Boolean']['output'];
@@ -1037,7 +1037,7 @@ export type DeleteNotebookSnapshotMutationVariables = Exact<{
 }>;
 
 
-export type DeleteNotebookSnapshotMutation = { __typename?: 'Mutation', deleteSnapshot?: boolean | null };
+export type DeleteNotebookSnapshotMutation = { __typename?: 'Mutation', deleteSnapshot: boolean };
 
 export type DeleteSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -2487,7 +2487,7 @@ export type GraphCacheOptimisticUpdaters = {
   createSecret?: GraphCacheOptimisticMutationResolver<MutationCreateSecretArgs, WithTypename<Secret>>,
   createUserViaMagicLink?: GraphCacheOptimisticMutationResolver<MutationCreateUserViaMagicLinkArgs, WithTypename<User>>,
   createWorkspace?: GraphCacheOptimisticMutationResolver<MutationCreateWorkspaceArgs, WithTypename<Workspace>>,
-  deleteSnapshot?: GraphCacheOptimisticMutationResolver<MutationDeleteSnapshotArgs, Maybe<Scalars['Boolean']>>,
+  deleteSnapshot?: GraphCacheOptimisticMutationResolver<MutationDeleteSnapshotArgs, Scalars['Boolean']>,
   doNothing?: GraphCacheOptimisticMutationResolver<Record<string, never>, Maybe<Scalars['Boolean']>>,
   duplicatePad?: GraphCacheOptimisticMutationResolver<MutationDuplicatePadArgs, WithTypename<Pad>>,
   fulfilGoal?: GraphCacheOptimisticMutationResolver<MutationFulfilGoalArgs, Scalars['Boolean']>,
@@ -2547,7 +2547,7 @@ export type GraphCacheUpdaters = {
     createSecret?: GraphCacheUpdateResolver<{ createSecret: WithTypename<Secret> }, MutationCreateSecretArgs>,
     createUserViaMagicLink?: GraphCacheUpdateResolver<{ createUserViaMagicLink: WithTypename<User> }, MutationCreateUserViaMagicLinkArgs>,
     createWorkspace?: GraphCacheUpdateResolver<{ createWorkspace: WithTypename<Workspace> }, MutationCreateWorkspaceArgs>,
-    deleteSnapshot?: GraphCacheUpdateResolver<{ deleteSnapshot: Maybe<Scalars['Boolean']> }, MutationDeleteSnapshotArgs>,
+    deleteSnapshot?: GraphCacheUpdateResolver<{ deleteSnapshot: Scalars['Boolean'] }, MutationDeleteSnapshotArgs>,
     doNothing?: GraphCacheUpdateResolver<{ doNothing: Maybe<Scalars['Boolean']> }, Record<string, never>>,
     duplicatePad?: GraphCacheUpdateResolver<{ duplicatePad: WithTypename<Pad> }, MutationDuplicatePadArgs>,
     fulfilGoal?: GraphCacheUpdateResolver<{ fulfilGoal: Scalars['Boolean'] }, MutationFulfilGoalArgs>,
