@@ -16,7 +16,7 @@ export const SnapshotIndividualColour: React.FC<
     <div css={colourStyles(colourHex)} onClick={onClick}>
       {selected && (
         <div css={checkWrapper}>
-          <Check variant={cssVar('iconColorDefault')} />
+          <Check stroke={cssVar('iconColorDefault')} />
         </div>
       )}
     </div>
