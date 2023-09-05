@@ -133,8 +133,8 @@ const TextWithIcon = styled.div({
   lineHeight: 'normal',
 
   svg: {
-    height: '1.231em',
-    width: '1.231em',
+    height: '16px',
+    width: '16px',
   },
 });
 

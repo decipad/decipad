@@ -2,13 +2,7 @@ import { cssVar } from '../../primitives';
 
 export const Reset = (): ReturnType<React.FC> => {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
+    <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path
         d="M7.42106 13.3001H4.86245C4.05498 13.3001 3.40039 12.6456 3.40039 11.8381V4.16226C3.40039 3.35478 4.05498 2.7002 4.86245 2.7002H9.4314L12.5383 5.80708V7.4519"
         stroke={cssVar('iconColorHeavy')}
