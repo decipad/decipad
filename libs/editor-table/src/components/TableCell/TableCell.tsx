@@ -1,15 +1,16 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useState, useEffect, useRef, MutableRefObject, KeyboardEvent, useCallback, forwardRef, useImperativeHandle, ComponentType } from 'react';
+import { useState, useEffect, useRef, MutableRefObject, KeyboardEvent, useCallback, forwardRef, useImperativeHandle, ComponentType, useMemo } from 'react';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
   PlateComponent,
   TableCellElement,
+  TableHeaderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { CodeResult, TableData } from '@decipad/ui';
+import { CodeResult, TableData, Toggle } from '@decipad/ui';
 import { dndStore } from '@udecode/plate-dnd';
 import { useCellType, useColumnDropDirection } from '../../hooks';
 import { useTableCell } from '../../hooks/useTableCell';
@@ -169,36 +170,28 @@ const CellTextReadOnly = ({
   );
 };
 
-interface ModalCellTextEditorProps {
-  element: TableCellElement;
+interface CellProps {
+  element: TableCellElement | TableHeaderElement;
+  value: string;
+  onChange: (value: string) => void;
 }
 
-interface ModalCellTextEditorRef {
+interface ModalTextCellRef {
   startEditing: () => void;
 }
 
-const ModalCellTextEditor = forwardRef<
-  ModalCellTextEditorRef,
-  ModalCellTextEditorProps
->(({ element }, ref) => {
+const ModalTextCell = forwardRef<
+  ModalTextCellRef,
+  CellProps
+>(({
+  element,
+  value,
+  onChange,
+}, ref) => {
   const editor = useTEditorRef();
   const focused = useSelected();
   const [editing, setEditing] = useState(false);
-  const value = getNodeString(element);
   const editingValueRef = useRef(value);
-
-  const setCellText = useCallback((text: string) => {
-    replaceNodeChildren(
-      editor,
-      {
-        at: findNodePath(editor, element)!,
-        nodes: { text },
-        removeOptions: {
-          voids: true,
-        },
-      }
-    );
-  }, [editor, element]);
 
   const startEditing = useCallback(() => {
     editingValueRef.current = value;
@@ -210,9 +203,9 @@ const ModalCellTextEditor = forwardRef<
   }, []);
 
   const confirmEdit = useCallback(() => {
-    setCellText(editingValueRef.current);
+    onChange(editingValueRef.current);
     setEditing(false);
-  }, [setCellText]);
+  }, [onChange]);
 
   const convertToFormula = useCallback(() => {
     const path = findNodePath(editor, element)!;
@@ -247,24 +240,40 @@ const ModalCellTextEditor = forwardRef<
   );
 });
 
-interface SpecialCellProps {
-  element: TableCellElement;
-
-}
-
 const FormulaCell = ({
   element,
-}: SpecialCellProps) => {
+}: CellProps) => {
   // Causes re-renders even when the result is the same
   const formulaResult = useTableColumnFormulaResultForCell(element);
 
-  return formulaResult && (
+  if (!formulaResult) return null;
+
+  return (
     <CodeResult
       parentType={{ kind: 'table' } as SerializedType}
       {...formulaResult}
       element={element}
     />
   );
+};
+
+const BooleanCell = ({
+  value,
+  onChange
+}: CellProps) => {
+  return (
+    <Toggle
+      active={value === 'true'}
+      onChange={(newValue) => onChange(newValue ? 'true' : 'false')}
+      parentType="table"
+    />
+  );
+};
+
+// Cell components that don't require a special ref
+const simpleCellComponents: Record<string, ComponentType<CellProps> | undefined> = {
+  'table-formula': FormulaCell,
+  'boolean': BooleanCell,
 };
 
 export const TableCell: PlateComponent = ({
@@ -297,10 +306,48 @@ export const TableCell: PlateComponent = ({
     });
   }
 
+  const editor = useTEditorRef();
   const selected = useIsCellSelected(element) ?? false;
   const focused = useSelected();
   const cellType = useCellType(element);
-  const modalCellTextEditorRef = useRef<ModalCellTextEditorRef>(null);
+  const kind = cellType?.kind;
+  const modalTextCellRef = useRef<ModalTextCellRef>(null);
+
+  const value = getNodeString(element);
+
+  const setValue = useCallback((newValue: string) => {
+    replaceNodeChildren(
+      editor,
+      {
+        at: findNodePath(editor, element)!,
+        nodes: { text: newValue },
+        removeOptions: {
+          voids: true,
+        },
+      }
+    );
+  }, [editor, element]);
+
+  const cellComponent = useMemo(() => {
+    const props: CellProps = {
+      element,
+      value,
+      onChange: setValue,
+    };
+
+    if (kind && kind in simpleCellComponents) {
+      const Component = simpleCellComponents[kind]!;
+      return <Component {...props} />
+    }
+
+    return <ModalTextCell ref={modalTextCellRef} {...props} />;
+  }, [
+    element,
+    value,
+    setValue,
+    kind,
+    modalTextCellRef,
+  ]);
 
   return (
     <td
@@ -326,18 +373,11 @@ export const TableCell: PlateComponent = ({
         // },
       ]}
       onDoubleClick={() => {
-        modalCellTextEditorRef.current?.startEditing();
+        modalTextCellRef.current?.startEditing();
       }}
     >
       <span contentEditable={false}>
-        {cellType?.kind === 'table-formula' ? (
-          <FormulaCell element={element} />
-        ) : (
-          <ModalCellTextEditor
-            ref={modalCellTextEditorRef}
-            element={element as TableCellElement}
-          />
-        )}
+        {cellComponent}
       </span>
 
       <span css={{ caretColor: 'transparent' }}>{children}</span>
