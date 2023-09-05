@@ -88,7 +88,7 @@ let startTime: number | null = null;
 
 interface CellTextEditingProps {
   initialValue: string;
-  valueRef: MutableRefObject<string>;
+  onChange: (value: string) => void;
   onConfirm: () => void;
   onCancel: () => void;
   onConvertToFormula: () => void;
@@ -96,13 +96,18 @@ interface CellTextEditingProps {
 
 const CellTextEditing = ({
   initialValue,
-  valueRef,
+  onChange,
   onConfirm,
   onCancel,
   onConvertToFormula,
 }: CellTextEditingProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState(initialValue);
+  const [value, rawSetValue] = useState(initialValue);
+
+  const setValue = (newValue: string) => {
+    rawSetValue(newValue);
+    onChange(newValue);
+  };
 
   // Auto-focus
   useEffect(() => {
@@ -110,11 +115,6 @@ const CellTextEditing = ({
       inputRef.current!.select();
     }, 0);
   }, []);
-
-  // Keep `valueRef` up-to-date
-  useEffect(() => {
-    valueRef.current = value;
-  }, [value]);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     switch (event.key) {
@@ -128,7 +128,7 @@ const CellTextEditing = ({
         onConfirm();
         break;
       case 'Escape':
-        valueRef.current = initialValue;
+        setValue(initialValue);
         onCancel();
         break;
     }
@@ -150,11 +150,11 @@ const CellTextEditing = ({
 };
 
 interface CellTextReadOnlyProps {
-  cellText: string;
+  value: string;
 }
 
 const CellTextReadOnly = ({
-  cellText,
+  value,
 }: CellTextReadOnlyProps) => {
   return (
     <div
@@ -164,7 +164,7 @@ const CellTextReadOnly = ({
         },
       }}
     >
-      {cellText || <>&nbsp;</>}
+      {value || <>&nbsp;</>}
     </div>
   );
 };
@@ -184,8 +184,8 @@ const ModalCellTextEditor = forwardRef<
   const editor = useTEditorRef();
   const focused = useSelected();
   const [editing, setEditing] = useState(false);
-  const cellText = getNodeString(element);
-  const editingCellTextRef = useRef(cellText);
+  const value = getNodeString(element);
+  const editingValueRef = useRef(value);
 
   const setCellText = useCallback((text: string) => {
     replaceNodeChildren(
@@ -201,16 +201,16 @@ const ModalCellTextEditor = forwardRef<
   }, [editor, element]);
 
   const startEditing = useCallback(() => {
-    editingCellTextRef.current = cellText;
+    editingValueRef.current = value;
     setEditing(true);
-  }, [cellText]);
+  }, [value]);
 
   const cancelEdit = useCallback(() => {
     setEditing(false);
   }, []);
 
   const confirmEdit = useCallback(() => {
-    setCellText(editingCellTextRef.current);
+    setCellText(editingValueRef.current);
     setEditing(false);
   }, [setCellText]);
 
@@ -234,21 +234,22 @@ const ModalCellTextEditor = forwardRef<
 
   return editing ? (
     <CellTextEditing
-      initialValue={cellText}
-      valueRef={editingCellTextRef}
+      initialValue={value}
+      onChange={(value) => editingValueRef.current = value}
       onConfirm={confirmEdit}
       onCancel={cancelEdit}
       onConvertToFormula={convertToFormula}
     />
   ) : (
     <CellTextReadOnly
-      cellText={cellText}
+      value={value}
     />
   );
 });
 
 interface SpecialCellProps {
   element: TableCellElement;
+
 }
 
 const FormulaCell = ({
