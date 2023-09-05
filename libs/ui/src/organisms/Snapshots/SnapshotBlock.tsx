@@ -4,6 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { FC, useState } from 'react';
+import copyToClipboard from 'copy-to-clipboard';
 import { InputField } from '../../atoms';
 import { Toggle } from '../../atoms/Toggle/Toggle';
 import { Delete, Link } from '../../icons';
@@ -29,6 +30,12 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
     snapshot.description || ''
   );
   const snapshotTitleColour = snapshot.colour || '';
+
+  const copyLinktoClipboard = (snapshotId: string) => {
+    const url = `${window.origin}${window.location.pathname}?snapshot=${snapshotId}`;
+    copyToClipboard(url);
+  };
+
   return (
     <li css={snapshotBlockStyles}>
       <div css={snapshotBlock}>
@@ -58,7 +65,7 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
         />
       </div>
       <div css={snapshotBlockButtons}>
-        <TextWithIcon>
+        <TextWithIcon onClick={() => copyLinktoClipboard(snapshot.id)}>
           <Link />
           <span css={snapshotBlockCopyLinkStyles}>Copy link</span>
         </TextWithIcon>
@@ -126,4 +133,5 @@ const TextWithIcon = styled.div({
     height: '16px',
     width: '16px',
   },
+  cursor: 'pointer',
 });

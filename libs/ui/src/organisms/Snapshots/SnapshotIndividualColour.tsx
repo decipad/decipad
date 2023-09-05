@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Check } from '../../icons/Check/Check';
-import { cssVar } from '../../primitives';
+import { componentCssVars } from '../../primitives';
 
 interface SnapshotIndividualColourProps {
   colourHex: string;
@@ -16,7 +16,7 @@ export const SnapshotIndividualColour: React.FC<
     <div css={colourStyles(colourHex)} onClick={onClick}>
       {selected && (
         <div css={checkWrapper}>
-          <Check stroke={cssVar('iconColorDefault')} />
+          <Check stroke={componentCssVars('SnpashotColourCheckmarkIcon')} />
         </div>
       )}
     </div>

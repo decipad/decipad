@@ -27,7 +27,6 @@ type TopbarProps = Pick<
   | 'creationDate'
   | 'usersFromTeam'
   | 'isNewNotebook'
-  | 'snapshot'
 > & {
   readonly notebook: Notebook;
   readonly removeLocalChanges?: () => void;

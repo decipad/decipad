@@ -513,6 +513,7 @@ export interface ComponentCssVariables {
   SnapshotColourPurple: string;
   SnapshotColourOrange: string;
   SnapshotColourYellow: string;
+  SnpashotColourCheckmarkIcon: string;
 }
 
 /**
@@ -620,6 +621,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       SnapshotColourPurple: purple600.hex,
       SnapshotColourOrange: orange600.hex,
       SnapshotColourYellow: yellow700.hex,
+      SnpashotColourCheckmarkIcon: offWhite.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -720,6 +722,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       SnapshotColourPurple: purple200.hex,
       SnapshotColourOrange: orange200.hex,
       SnapshotColourYellow: yellow200.hex,
+      SnpashotColourCheckmarkIcon: offBlack.hex,
     },
   } as const;
 
