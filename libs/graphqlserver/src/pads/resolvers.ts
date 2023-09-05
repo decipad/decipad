@@ -29,6 +29,7 @@ import {
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
 import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
+import { deleteSnapshot } from './deleteSnapshot';
 import { duplicatePad } from './duplicatePad';
 import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
@@ -117,6 +118,7 @@ const resolvers = {
     duplicatePad,
     setPadPublic,
     createOrUpdateSnapshot,
+    deleteSnapshot,
     movePad,
     importPad: async (
       parent: unknown,
