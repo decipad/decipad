@@ -153,6 +153,19 @@ export const MenuList: FC<MenuListProps> = ({
     throw new Error('Non-root MenuList must be nested in another MenuList');
   }
 
+  const hideOnAnotherMenuTrigger = (e: Event) => {
+    const target = e.target as HTMLElement;
+    const menuContainer = triggerRef.current?.parentElement;
+    if (
+      menuContainer &&
+      menuContainer.contains(target) &&
+      !menuContainer.isEqualNode(target)
+    ) {
+      return;
+    }
+    e.preventDefault();
+  };
+
   const {
     DropdownMenuTriggerElement,
     DropdownMenuTopElement,
@@ -189,13 +202,7 @@ export const MenuList: FC<MenuListProps> = ({
             <DropdownMenuContentElement
               css={css([defaultStyles, styles])}
               align={align}
-              onFocusOutside={(e) => {
-                if (e.target instanceof Node) {
-                  if (triggerRef.current?.contains(e.target)) {
-                    e.preventDefault();
-                  }
-                }
-              }}
+              onFocusOutside={hideOnAnotherMenuTrigger}
               onClick={(e) => e.preventDefault()}
               side={side}
               sideOffset={sideOffset}
