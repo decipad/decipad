@@ -3,18 +3,18 @@ import {
   NotebookPublishingPopUp,
   NotebookSharingPopUpProps,
 } from './NotebookPublishingPopUp';
+import { noop } from '@decipad/utils';
 
 const args: NotebookSharingPopUpProps = {
-  notebook: {
-    id: 'id',
-    name: 'Notebook',
-    access: {},
-    padConnectionParams: {
-      url: 'url',
-      token: 'token',
-    },
-    snapshots: [],
-  },
+  snapshots: [],
+  workspaceId: 'workspace id',
+  notebookId: 'notebook id',
+  onChange: noop as any,
+  onInvite: noop as any,
+  onRemove: noop as any,
+  onPublish: noop as any,
+  onRestore: noop as any,
+  onUnpublish: noop as any,
   hasUnpublishedChanges: false,
   isPublished: false,
 };
