@@ -27,16 +27,19 @@ const getMetaForTab = (tab: SelectedTab) => {
       return {
         tooltip: 'Re-use data and variables',
         children: <SidebarIcon description="Data" icon={<AreaChart />} />,
+        searchTextbox: 'Search for variables...',
       };
     case 'block':
       return {
         tooltip: 'Insert new blocks',
         children: <SidebarIcon description="Insert" icon={<Plus />} />,
+        searchTextbox: 'Search for blocks...',
       };
     case 'snapshots':
       return {
         tooltip: 'Snapshots',
         children: <SidebarIcon description="Snapshots" icon={<Snapshot />} />,
+        showSearchBlock: null,
       };
     default:
       return {
@@ -55,10 +58,11 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   sidebarOpen,
 }) => {
   if (Children.count(children) !== 3) {
-    throw new Error('Should recieve three children exactly');
+    throw new Error('Should receive three children exactly');
   }
 
   const [variable, block, snapshots] = Children.toArray(children);
+  const searchTextBox = getMetaForTab(sidebarTab).searchTextbox;
 
   return (
     <div css={sidebarColumnStyles}>
@@ -93,26 +97,24 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             })}
           />
         </div>
-        <div css={sidebarPaddingStyles}>
-          <div css={sidebarSearchBoxStyles}>
-            <div css={sidebarSearchIconStyles}>
-              <Search />
+        {searchTextBox && (
+          <div css={sidebarPaddingStyles}>
+            <div css={sidebarSearchBoxStyles}>
+              <div css={sidebarSearchIconStyles}>
+                <Search />
+              </div>
+              <InputField
+                value={search}
+                onChange={(newValue) => {
+                  setSearch(newValue.toLocaleLowerCase());
+                }}
+                size="small"
+                placeholder={searchTextBox}
+              ></InputField>
             </div>
-            <InputField
-              value={search}
-              onChange={(newValue) => {
-                setSearch(newValue.toLocaleLowerCase());
-              }}
-              size="small"
-              placeholder={
-                sidebarTab === 'variable'
-                  ? 'Search for variables...'
-                  : 'Search for blocks...'
-              }
-            ></InputField>
+            <div css={sidebarEllipsisStyles}></div>
           </div>
-          <div css={sidebarEllipsisStyles}></div>
-        </div>
+        )}
         <div
           css={[
             sidebarPaddingStyles,
