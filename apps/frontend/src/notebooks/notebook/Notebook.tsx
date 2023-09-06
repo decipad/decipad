@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
@@ -251,16 +252,28 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     variables: { id: notebookId },
   });
 
-  // REFACTOR
-  // Disable sidebar in readmode.
+  /**
+   * Edge case. We default to a closed sidebar,
+   * so that in read mode we don't get any jumps on the sidebar.
+   *
+   * This is only a problem IF its the users first time writing on the platform
+   * Where we must toggle their sidebar open by default
+   */
   useEffect(() => {
     switch (meta.data?.getPadById?.myPermissionType) {
-      case 'READ':
-      case undefined: {
-        if (sidebarData.sidebarOpen) {
+      case 'ADMIN':
+      case 'WRITE': {
+        const name = useNotebookMetaData.persist.getOptions().name;
+        if (!name) return;
+        const hasStorage = localStorage.getItem(name) != null;
+        if (!hasStorage) {
           sidebarData.toggleSidebar();
         }
       }
+    }
+
+    if (!useNotebookMetaData.persist.hasHydrated()) {
+      useNotebookMetaData.persist.rehydrate();
     }
   }, [meta.data?.getPadById?.myPermissionType, sidebarData]);
 

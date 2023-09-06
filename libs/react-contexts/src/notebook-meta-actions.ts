@@ -23,6 +23,9 @@ export interface NotebookMetaActionsType {
 export type SelectedTab = 'variable' | 'block';
 
 export interface NotebookMetaDataType {
+  readonly loaded: boolean;
+  readonly onLoad: () => void;
+
   readonly sidebarOpen: boolean;
   readonly toggleSidebar: () => void;
   readonly sidebarTab: SelectedTab;
@@ -36,7 +39,7 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
   persist(
     (set) => {
       return {
-        sidebarOpen: true,
+        sidebarOpen: false,
         toggleSidebar() {
           set(({ sidebarOpen }) => ({ sidebarOpen: !sidebarOpen }));
         },
@@ -58,6 +61,7 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
           )
         );
       },
+      skipHydration: true,
     }
   )
 );
