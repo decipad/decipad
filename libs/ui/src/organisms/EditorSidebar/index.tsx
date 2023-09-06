@@ -108,7 +108,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
                 onChange={(newValue) => {
                   setSearch(newValue.toLocaleLowerCase());
                 }}
-                size="small"
+                size="smallfull"
                 placeholder={searchTextBox}
               ></InputField>
             </div>
