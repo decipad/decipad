@@ -1,11 +1,5 @@
 import { css } from '@emotion/react';
-import {
-  cssVar,
-  p13Medium,
-  p13Regular,
-  p14Medium,
-  p14Regular,
-} from '../../primitives';
+import { cssVar, p13Regular, p14Medium, p14Regular } from '../../primitives';
 import { Link } from '../../icons';
 import { Tooltip } from '../../atoms';
 import CopyToClipboard from 'react-copy-to-clipboard';
@@ -36,7 +30,7 @@ const titleStyles = css({
 const clipboardWrapperStyles = css({
   height: '32px',
   border: '1px solid',
-  borderColor: cssVar('backgroundDefault'),
+  borderColor: cssVar('backgroundHeavy'),
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -46,8 +40,8 @@ const clipboardWrapperStyles = css({
 
 const copyButtonStyles = css(p13Regular, {
   height: '100%',
-  backgroundColor: cssVar('backgroundDefault'),
-  borderRadius: '6px',
+  backgroundColor: cssVar('backgroundHeavy'),
+  borderRadius: '4px',
   display: 'flex',
   alignItems: 'center',
   padding: '0px 8px 0px 4px',
@@ -67,10 +61,16 @@ const copyButtonStyles = css(p13Regular, {
  */
 const padLinkTextStyles = css(p13Regular, {
   userSelect: 'all',
-
   width: '100%',
   overflow: 'hidden',
   padding: '0px 6px',
+});
+
+const copyInnerButtonStyles = css(p13Regular, {
+  fontWeight: 700,
+
+  color: cssVar('textHeavy'),
+  padding: '0px 2px',
 });
 
 /* eslint decipad/css-prop-named-variable: 0 */
@@ -137,12 +137,10 @@ export const NotebookEmbedTab = ({
                       <button
                         aria-roledescription="copy url to clipboard"
                         data-testid="copy-published-link"
-                        css={{ paddingLeft: '2px', paddingRight: '2px' }}
+                        css={copyInnerButtonStyles}
                       >
                         <Link />
-                        <span css={css(p13Medium, { paddingTop: '1px' })}>
-                          Copy
-                        </span>
+                        <span css={{ paddingTop: '1px' }}>Copy</span>
                       </button>
                     </CopyToClipboard>
                   </div>
