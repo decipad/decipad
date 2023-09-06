@@ -3,7 +3,7 @@ import { cssVar, p13Regular, p14Medium, p14Regular } from '../../primitives';
 import { Link } from '../../icons';
 import { Button, Toggle, Tooltip } from '../../atoms';
 import CopyToClipboard from 'react-copy-to-clipboard';
-import { useContext, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { format } from 'date-fns';
 
@@ -96,7 +96,6 @@ interface NotebookPublishTabProps {
   readonly isAdmin: boolean;
   readonly isPublishing: boolean;
   readonly isPublished: boolean;
-  readonly toggleState: boolean;
   readonly hasUnpublishedChanges: boolean;
   readonly link: string;
   readonly currentSnapshot:
@@ -106,26 +105,35 @@ interface NotebookPublishTabProps {
         snapshotName?: string;
       }
     | undefined;
-  readonly onPublishToggle: (newIsPublished: boolean) => void;
   readonly setShareMenuOpen: (open: boolean) => void;
   readonly onPublish: () => void;
+  readonly onUnpublish: () => void;
 }
 
 export const NotebookPublishTab = ({
   isAdmin,
   isPublishing,
   isPublished,
-  toggleState,
   hasUnpublishedChanges,
-  onPublishToggle,
   currentSnapshot,
   link,
   setShareMenuOpen,
   onPublish,
+  onUnpublish,
 }: NotebookPublishTabProps) => {
   const clientEvent = useContext(ClientEventsContext);
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
+
+  const [toggleState, setToggleState] = useState(isPublished);
+
+  const onPublishToggle = useCallback(
+    (newIsPublished: boolean) => {
+      setToggleState(newIsPublished);
+      newIsPublished ? onPublish() : onUnpublish();
+    },
+    [onPublish, onUnpublish]
+  );
   return (
     <div css={innerPopUpStyles}>
       {isAdmin && (

@@ -12,6 +12,7 @@ type TabButtonProps = {
   readonly disabled?: boolean;
   readonly onClick?: () => void;
   readonly isSelected?: boolean;
+  readonly testId?: string;
 };
 
 // eslint-disable-next-line complexity
@@ -21,6 +22,7 @@ export const TabButton = ({
   onClick,
   isSelected = false,
   disabled = false,
+  testId = '',
 }: TabButtonProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(disabled ? noop : onClick);
 
@@ -40,11 +42,15 @@ export const TabButton = ({
   return (
     <div css={wrapperStyles} contentEditable={false}>
       {onClick ? (
-        <button css={buttonStyles} onClick={onButtonClick}>
+        <button data-testid={testId} css={buttonStyles} onClick={onButtonClick}>
           {textElement}
         </button>
       ) : (
-        <Anchor href={disabled ? '' : href} css={buttonStyles}>
+        <Anchor
+          data-testid={testId}
+          href={disabled ? '' : href}
+          css={buttonStyles}
+        >
           {textElement}
         </Anchor>
       )}

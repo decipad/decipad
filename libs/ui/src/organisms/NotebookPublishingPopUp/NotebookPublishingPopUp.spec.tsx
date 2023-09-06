@@ -4,16 +4,8 @@ import fetch from 'jest-fetch-mock';
 import { ComponentProps } from 'react';
 import { NotebookPublishingPopUp } from './NotebookPublishingPopUp';
 
-jest.mock('../NotebookCollaborateTab/NotebookCollaborateTab', () => ({
-  NotebookCollaborateTab: () => null,
-}));
-
-jest.mock('../NotebookEmbedTab/NotebookEmbedTab', () => ({
-  NotebookEmbedTab: () => null,
-}));
-
-jest.mock('../NotebookPublishTab/NotebookPublishTab', () => ({
-  NotebookPublishTab: () => null,
+jest.mock('../NotebookInvitationPopUp/NotebookInvitationPopUp', () => ({
+  NotebookInvitationPopUp: () => null,
 }));
 
 describe('NotebookPublishingPopUp organism', () => {

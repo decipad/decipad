@@ -169,67 +169,73 @@ export const NotebookCollaborateTab = ({
     <div css={innerPopUpStyles}>
       <div css={titleStyles}>
         <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
-          Invite people to collaborate
+          {isAdmin
+            ? 'Invite people to collaborate'
+            : 'Invitees of this notebook'}
         </p>
         <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-          Invited users will receive an email to the provided email address
+          {isAdmin
+            ? 'Invited users will receive an email to the provided email address'
+            : 'Request access to have more sharing options'}
         </p>
       </div>
 
-      <div css={invitationFormStyles}>
-        <div css={inputContainerStyles}>
-          <InputField
-            placeholder="Enter email address"
-            value={email}
-            onChange={setEmail}
-            onEnter={handleAddCollaborator}
-            disabled={disabled}
-          />
-
-          <span css={inputAccessPickerStyles}>
-            <CollabAccessDropdown
-              isInvitationPicker
-              currentPermission={permission}
-              onChange={setPermission}
+      {isAdmin && (
+        <div css={invitationFormStyles}>
+          <div css={inputContainerStyles}>
+            <InputField
+              placeholder="Enter email address"
+              value={email}
+              onChange={setEmail}
+              onEnter={handleAddCollaborator}
+              disabled={disabled}
             />
-          </span>
-        </div>
 
-        {hasPaywall ? (
-          <Button
-            size="extraSlim"
-            type={'primary'}
-            onClick={() => {
-              if (workspaceId) {
-                navigate(
-                  workspaces({})
-                    .workspace({
-                      workspaceId,
-                    })
-                    .members({}).$,
-                  { replace: true }
-                );
-              }
-            }}
-          >
-            Upgrade to Pro to invite more people
-          </Button>
-        ) : (
-          <Button
-            size="extraSlim"
-            type="tertiaryAlt"
-            onClick={handleAddCollaborator}
-            disabled={disabled}
-            testId="send-invitation"
-          >
-            <div css={invitationButtonContentStyles}>
-              {success && <CheckMark />}
-              {loading && <LoadingDots />}
-              Send invite
-            </div>
-          </Button>
-        )}
-      </div>
+            <span css={inputAccessPickerStyles}>
+              <CollabAccessDropdown
+                isInvitationPicker
+                currentPermission={permission}
+                onChange={setPermission}
+              />
+            </span>
+          </div>
+
+          {hasPaywall ? (
+            <Button
+              size="extraSlim"
+              type={'primary'}
+              onClick={() => {
+                if (workspaceId) {
+                  navigate(
+                    workspaces({})
+                      .workspace({
+                        workspaceId,
+                      })
+                      .members({}).$,
+                    { replace: true }
+                  );
+                }
+              }}
+            >
+              Upgrade to Pro to invite more people
+            </Button>
+          ) : (
+            <Button
+              size="extraSlim"
+              type="tertiaryAlt"
+              onClick={handleAddCollaborator}
+              disabled={disabled}
+              testId="send-invitation"
+            >
+              <div css={invitationButtonContentStyles}>
+                {success && <CheckMark />}
+                {loading && <LoadingDots />}
+                Send invite
+              </div>
+            </Button>
+          )}
+        </div>
+      )}
 
       <CollabMembersRights
         usersWithAccess={usersWithAccess}

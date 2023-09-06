@@ -104,8 +104,6 @@ export const NotebookPublishingPopUp = ({
 
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
 
-  const [toggleState, setToggleState] = useState(isPublished);
-
   const link = isServerSideRendering()
     ? ''
     : new URL(
@@ -114,14 +112,6 @@ export const NotebookPublishingPopUp = ({
       ).toString();
 
   const embedLink = `${link}?embed=true`;
-
-  const onPublishToggle = useCallback(
-    (newIsPublished: boolean) => {
-      setToggleState(newIsPublished);
-      newIsPublished ? onPublish() : onUnpublish();
-    },
-    [onPublish, onUnpublish]
-  );
 
   const toggleMenuOpen = useCallback(() => {
     setShareMenuOpen(!shareMenuOpen);
@@ -134,33 +124,38 @@ export const NotebookPublishingPopUp = ({
   const popoverDiv = (
     <div css={popUpStyles}>
       <div css={innerPopUpStyles}>
-        <Tabs variant fullWidth useGrid>
-          <TabButton
-            text="Collaborate"
-            isSelected={selectedTab === 'Collaborate'}
-            onClick={() => {
-              selectTab('Collaborate');
-            }}
-          />
-          <TabButton
-            text="Publish"
-            isSelected={selectedTab === 'Publish'}
-            onClick={() => {
-              selectTab('Publish');
-            }}
-          />
-          {isFlagEnabled('EMBED') && (
+        {isAdmin && (
+          <Tabs variant fullWidth useGrid>
             <TabButton
-              text="Embed"
-              isSelected={selectedTab === 'Embed'}
+              text="Collaborate"
+              isSelected={selectedTab === 'Collaborate'}
               onClick={() => {
-                selectTab('Embed');
+                selectTab('Collaborate');
               }}
+              testId="collaborate-tab"
             />
-          )}
-        </Tabs>
+            <TabButton
+              text="Publish"
+              isSelected={selectedTab === 'Publish'}
+              onClick={() => {
+                selectTab('Publish');
+              }}
+              testId="publish-tab"
+            />
+            {isFlagEnabled('EMBED') && (
+              <TabButton
+                text="Embed"
+                isSelected={selectedTab === 'Embed'}
+                onClick={() => {
+                  selectTab('Embed');
+                }}
+                testId="embed-tab"
+              />
+            )}
+          </Tabs>
+        )}
 
-        {selectedTab === 'Collaborate' && (
+        {isAdmin && selectedTab === 'Collaborate' && (
           <div css={groupStyles} className="notebook-collaborate-tab">
             <NotebookCollaborateTab
               notebook={notebook}
@@ -174,23 +169,22 @@ export const NotebookPublishingPopUp = ({
             />
           </div>
         )}
-        {selectedTab === 'Publish' && (
+        {isAdmin && selectedTab === 'Publish' && (
           <div css={groupStyles} className="notebook-publish-tab">
             <NotebookPublishTab
               isAdmin={isAdmin}
               isPublishing={isPublishing}
               isPublished={isPublished}
-              toggleState={toggleState}
               link={link}
-              onPublishToggle={onPublishToggle}
               hasUnpublishedChanges={hasUnpublishedChanges}
               currentSnapshot={currentSnapshot}
               onPublish={onPublish}
+              onUnpublish={onUnpublish}
               setShareMenuOpen={setShareMenuOpen}
             />
           </div>
         )}
-        {selectedTab === 'Embed' && isFlagEnabled('EMBED') && (
+        {isAdmin && selectedTab === 'Embed' && isFlagEnabled('EMBED') && (
           <div css={groupStyles} className="notebook-embed-tab">
             <NotebookEmbedTab
               isAdmin={isAdmin}
@@ -199,6 +193,35 @@ export const NotebookPublishingPopUp = ({
               setShareMenuOpen={setShareMenuOpen}
             />
           </div>
+        )}
+        {!isAdmin && (
+          <>
+            <div css={groupStyles} className="notebook-not-admin-tab">
+              <NotebookCollaborateTab
+                notebook={notebook}
+                hasPaywall={hasPaywall}
+                usersWithAccess={invitedUsers}
+                teamUsers={teamUsers}
+                teamName={teamName}
+                manageTeamURL={manageTeamURL}
+                isAdmin={isAdmin}
+                {...sharingProps}
+              />
+            </div>
+            <div css={groupStyles} className="notebook-not-admin-tab">
+              <NotebookPublishTab
+                isAdmin={isAdmin}
+                isPublishing={isPublishing}
+                isPublished={isPublished}
+                link={link}
+                hasUnpublishedChanges={hasUnpublishedChanges}
+                currentSnapshot={currentSnapshot}
+                onPublish={onPublish}
+                onUnpublish={onUnpublish}
+                setShareMenuOpen={setShareMenuOpen}
+              />
+            </div>
+          </>
         )}
       </div>
     </div>
