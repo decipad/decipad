@@ -504,6 +504,7 @@ export const NotebookTopbar = ({
             {sessionStatus === 'authenticated' ? (
               (isAdmin || isWriter) && !isServerSideRendering() ? (
                 <NotebookPublishingPopUp
+                  notebookName={notebookName}
                   workspaceId={workspace?.id ?? ''}
                   hasPaywall={hasPaywall}
                   invitedUsers={usersWithAccess}

@@ -9,6 +9,7 @@ const args: NotebookSharingPopUpProps = {
   snapshots: [],
   workspaceId: 'workspace id',
   notebookId: 'notebook id',
+  notebookName: 'notebookName',
   onChange: noop as any,
   onInvite: noop as any,
   onRemove: noop as any,

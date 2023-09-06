@@ -146,6 +146,7 @@ export type NotebookSharingPopUpProps = Pick<
   readonly onRestore?: () => void;
 
   readonly notebookId: string;
+  readonly notebookName: string;
   readonly isPublished: boolean;
   readonly hasUnpublishedChanges: boolean;
   readonly workspaceId: string;
@@ -171,6 +172,7 @@ export const NotebookPublishingPopUp = ({
   manageTeamURL,
   workspaceId,
   isAdmin = false,
+  notebookName,
 
   isPublished,
   notebookId,
@@ -196,7 +198,9 @@ export const NotebookPublishingPopUp = ({
   const link = isServerSideRendering()
     ? ''
     : new URL(
-        notebooks({}).notebook({ notebook: { id: notebookId, name: '' } }).$,
+        notebooks({}).notebook({
+          notebook: { id: notebookId, name: notebookName },
+        }).$,
         window.location.origin
       ).toString();
 

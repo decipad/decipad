@@ -19,6 +19,7 @@ describe('NotebookPublishingPopUp organism', () => {
   it('should render the notebook popup with no changes to publish and the published toggle on', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebookId: 'notebookid',
+      notebookName: 'notebookName',
       workspaceId: 'workspaceid',
       snapshots: [
         {
@@ -55,6 +56,7 @@ describe('NotebookPublishingPopUp organism', () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebookId: 'notebookid',
       workspaceId: 'workspaceid',
+      notebookName: 'notebookName',
       snapshots: [
         {
           snapshotName: 'Published 1',
@@ -92,6 +94,7 @@ describe('NotebookPublishingPopUp organism', () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebookId: 'notebookid',
       workspaceId: 'workspaceid',
+      notebookName: 'notebookName',
       snapshots: [
         {
           snapshotName: 'Published 1',
@@ -126,6 +129,7 @@ describe('NotebookPublishingPopUp organism', () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebookId: 'notebookid',
       workspaceId: 'workspaceid',
+      notebookName: 'notebookName',
       snapshots: [
         {
           snapshotName: 'Published 1',
@@ -160,6 +164,8 @@ describe('NotebookPublishingPopUp organism', () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebookId: 'notebookid',
       workspaceId: 'workspaceid',
+
+      notebookName: 'notebookName',
       snapshots: [
         {
           snapshotName: 'Published 1',
@@ -193,6 +199,7 @@ describe('NotebookPublishingPopUp organism', () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebookId: 'notebookid',
       workspaceId: 'workspaceid',
+      notebookName: 'notebookName',
       snapshots: [
         {
           snapshotName: 'Published 1',
@@ -227,6 +234,7 @@ describe('NotebookPublishingPopUp organism', () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
       notebookId: 'notebookid',
       workspaceId: 'workspaceid',
+      notebookName: 'notebookName',
       snapshots: [
         {
           snapshotName: 'Published 1',
