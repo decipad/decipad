@@ -6,9 +6,7 @@
 import { Workspace } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { queryCountHandler } from '@decipad/lambdas';
-import { APIGatewayProxyEventV2, Context, ScheduledEvent } from 'aws-lambda';
-import { noop } from '@decipad/utils';
-
+import { ScheduledEvent } from 'aws-lambda';
 test('Executed queries', (ctx) => {
   const { test: it } = ctx;
   let workspace: Workspace;
