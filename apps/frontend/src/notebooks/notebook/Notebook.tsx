@@ -31,6 +31,7 @@ import { NotebookMetaActionsProvider } from '../../workspaces/workspace/provider
 import { lazyLoad } from '@decipad/react-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { ExternalDataSourcesProvider } from './providers';
+import { Helmet } from 'react-helmet';
 
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -158,7 +159,7 @@ const Notebook: FC = () => {
                 notebook={
                   <Frame
                     Heading="h1"
-                    title={null}
+                    title={notebook?.name || ''}
                     suspenseFallback={<EditorPlaceholder />}
                   >
                     <Editor
