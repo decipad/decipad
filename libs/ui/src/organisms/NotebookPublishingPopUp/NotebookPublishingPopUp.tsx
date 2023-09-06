@@ -190,11 +190,10 @@ export const NotebookPublishingPopUp = ({
   const [toggleState, setToggleState] = useState(isPublished);
   const [isPublishing, setIsPublishing] = useState(false);
 
-  const { notebook } = useRouteParams(notebooks({}).notebook);
   const link = isServerSideRendering()
     ? ''
     : new URL(
-        notebooks({}).notebook({ notebook }).$,
+        notebooks({}).notebook({ notebook: { id: notebookId, name: '' } }).$,
         window.location.origin
       ).toString();
 

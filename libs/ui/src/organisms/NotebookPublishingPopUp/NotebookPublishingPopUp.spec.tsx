@@ -18,23 +18,22 @@ describe('NotebookPublishingPopUp organism', () => {
   });
   it('should render the notebook popup with no changes to publish and the published toggle on', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebook: {
-        id: 'id',
-        name: 'Notebook',
-        access: {},
-        padConnectionParams: {
-          url: 'url',
-          token: 'token',
+      notebookId: 'notebookid',
+      workspaceId: 'workspaceid',
+      snapshots: [
+        {
+          snapshotName: 'Published 1',
         },
-        snapshots: [],
-      },
+      ],
+      onChange: noop as any,
+      onInvite: noop as any,
+      onRemove: noop as any,
       hasUnpublishedChanges: false,
       isPublished: true,
-      isPublishing: false,
       isAdmin: true,
-      onPublish: () => noop,
+      onPublish: () => noop as any,
       onRestore: () => noop,
-      onUnpublish: () => noop,
+      onUnpublish: () => noop as any,
     };
 
     const { getByRole, queryByTestId } = render(
@@ -43,7 +42,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(() => {
+    act(() => {
       publishButton?.click();
     });
 
@@ -54,23 +53,24 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the notebook popup with changes to publish and the published toggle on', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebook: {
-        id: 'id',
-        name: 'Notebook',
-        access: {},
-        padConnectionParams: {
-          url: 'url',
-          token: 'token',
+      notebookId: 'notebookid',
+      workspaceId: 'workspaceid',
+      snapshots: [
+        {
+          snapshotName: 'Published 1',
+          updatedAt: new Date().getTime(),
         },
-        snapshots: [],
-      },
+      ],
+      onChange: noop as any,
+      onInvite: noop as any,
+      onRemove: noop as any,
+
       hasUnpublishedChanges: true,
       isPublished: true,
       isAdmin: true,
-      isPublishing: false,
-      onPublish: () => noop,
+      onPublish: () => noop as any,
       onRestore: () => noop,
-      onUnpublish: () => noop,
+      onUnpublish: () => noop as any,
     };
 
     const { getByRole, queryByTestId } = render(
@@ -79,7 +79,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(() => {
+    act(() => {
       publishButton?.click();
     });
 
@@ -90,23 +90,23 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the notebook popup with changes to publish and the published toggle on but with created date', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebook: {
-        id: 'id',
-        name: 'Notebook',
-        access: {},
-        padConnectionParams: {
-          url: 'url',
-          token: 'token',
+      notebookId: 'notebookid',
+      workspaceId: 'workspaceid',
+      snapshots: [
+        {
+          snapshotName: 'Published 1',
+          createdAt: new Date().getTime(),
         },
-        snapshots: [],
-      },
+      ],
+      onChange: noop as any,
+      onInvite: noop as any,
+      onRemove: noop as any,
       isAdmin: true,
       hasUnpublishedChanges: true,
       isPublished: true,
-      isPublishing: false,
-      onPublish: () => noop,
+      onPublish: () => noop as any,
       onRestore: () => noop,
-      onUnpublish: () => noop,
+      onUnpublish: () => noop as any,
     };
 
     const { queryByTestId } = render(
@@ -115,7 +115,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(() => {
+    act(() => {
       publishButton?.click();
     });
 
@@ -124,24 +124,23 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the notebook popup with changes to publish and the published toggle on with updated date', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebook: {
-        id: 'id',
-        name: 'Notebook',
-        access: {},
-        padConnectionParams: {
-          url: 'url',
-          token: 'token',
+      notebookId: 'notebookid',
+      workspaceId: 'workspaceid',
+      snapshots: [
+        {
+          snapshotName: 'Published 1',
+          updatedAt: new Date().getTime(),
         },
-        snapshots: [],
-      },
-
+      ],
+      onChange: noop as any,
+      onInvite: noop as any,
+      onRemove: noop as any,
       hasUnpublishedChanges: true,
       isPublished: true,
       isAdmin: true,
-      isPublishing: false,
-      onPublish: () => noop,
+      onPublish: () => noop as any,
       onRestore: () => noop,
-      onUnpublish: () => noop,
+      onUnpublish: () => noop as any,
     };
 
     const { queryByTestId } = render(
@@ -150,7 +149,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(() => {
+    act(() => {
       publishButton?.click();
     });
 
@@ -159,24 +158,22 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the notebook popup with changes to publish and the published toggle but without any date', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebook: {
-        id: 'id',
-        name: 'Notebook',
-        access: {},
-        padConnectionParams: {
-          url: 'url',
-          token: 'token',
+      notebookId: 'notebookid',
+      workspaceId: 'workspaceid',
+      snapshots: [
+        {
+          snapshotName: 'Published 1',
         },
-        snapshots: [],
-      },
-
+      ],
+      onChange: noop as any,
+      onInvite: noop as any,
+      onRemove: noop as any,
       hasUnpublishedChanges: true,
       isPublished: true,
-      isPublishing: false,
       isAdmin: true,
-      onPublish: () => noop,
+      onPublish: () => noop as any,
       onRestore: () => noop,
-      onUnpublish: () => noop,
+      onUnpublish: () => noop as any,
     };
 
     const { queryByTestId } = render(
@@ -185,7 +182,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(() => {
+    act(() => {
       publishButton?.click();
     });
 
@@ -194,24 +191,22 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the notebook popup with changes to publish and the published toggle off', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebook: {
-        id: 'id',
-        name: 'Notebook',
-        access: {},
-        padConnectionParams: {
-          url: 'url',
-          token: 'token',
+      notebookId: 'notebookid',
+      workspaceId: 'workspaceid',
+      snapshots: [
+        {
+          snapshotName: 'Published 1',
         },
-        snapshots: [],
-      },
-
+      ],
+      onChange: noop as any,
+      onInvite: noop as any,
+      onRemove: noop as any,
       hasUnpublishedChanges: true,
       isPublished: false,
-      isPublishing: false,
       isAdmin: true,
-      onPublish: () => noop,
+      onPublish: () => noop as any,
       onRestore: () => noop,
-      onUnpublish: () => noop,
+      onUnpublish: () => noop as any,
     };
 
     const { getByRole, queryByTestId } = render(
@@ -220,7 +215,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(() => {
+    act(() => {
       publishButton?.click();
     });
 
@@ -230,24 +225,22 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the proper notebook popup when it is being published', async () => {
     const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebook: {
-        id: 'id',
-        name: 'Notebook',
-        access: {},
-        padConnectionParams: {
-          url: 'url',
-          token: 'token',
+      notebookId: 'notebookid',
+      workspaceId: 'workspaceid',
+      snapshots: [
+        {
+          snapshotName: 'Published 1',
         },
-        snapshots: [],
-      },
-
+      ],
+      onChange: noop as any,
+      onInvite: noop as any,
+      onRemove: noop as any,
       hasUnpublishedChanges: true,
       isPublished: true,
       isAdmin: true,
-      isPublishing: true,
-      onPublish: () => noop,
+      onPublish: () => noop as any,
       onRestore: () => noop,
-      onUnpublish: () => noop,
+      onUnpublish: () => noop as any,
     };
 
     const { getByRole, queryByTestId } = render(
@@ -256,7 +249,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(() => {
+    act(() => {
       publishButton?.click();
     });
 
