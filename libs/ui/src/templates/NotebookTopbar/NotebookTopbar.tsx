@@ -369,7 +369,7 @@ export const NotebookTopbar = ({
               </Styled.Status>
             </Styled.TitleContainer>
             {!(isReadOnly || isEmbed) && undoButtons}
-            {showClearAll && !canUndo && (
+            {showClearAll && (
               <Button
                 type="primary"
                 onClick={() => {
