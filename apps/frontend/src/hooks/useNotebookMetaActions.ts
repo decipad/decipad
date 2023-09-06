@@ -127,9 +127,10 @@ export function useNotebookMetaActions(
     NotebookMetaActionsReturn['onMoveToWorkspace']
   >(
     (notebookId, workspaceId) => {
+      toast('Successfully moved notebook!', 'info');
       moveNotebook({ id: notebookId, workspaceId });
     },
-    [moveNotebook]
+    [moveNotebook, toast]
   );
 
   const onUnarchiveNotebook = useCallback<
