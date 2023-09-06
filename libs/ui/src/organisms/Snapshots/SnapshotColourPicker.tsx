@@ -34,16 +34,16 @@ export const SnapshotColourPicker: React.FC<SnapshotColourPickerProps> = ({
 
   return (
     <>
-      <div css={colourMenuStyles}>
+      <div
+        css={colourMenuStyles}
+        onClick={() => setOpenColourMenu(!openColourMenu)}
+      >
         <SnapshotIndividualColour
           selected={false}
           colourHex={selectedColour}
           onClick={noop}
         />
-        <div
-          onClick={() => setOpenColourMenu(!openColourMenu)}
-          css={caretWrapperStyles}
-        >
+        <div css={caretWrapperStyles}>
           <Caret variant={openColourMenu ? 'up' : 'down'} color="normal" />
         </div>
       </div>
