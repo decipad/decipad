@@ -29,7 +29,9 @@ const SNAPSHOT_NAME = 'Published 1';
  *
  * This includes: Status, Publishing, Archive, Section, Workspace etc...
  */
-export function useNotebookMetaActions(): NotebookMetaActionsReturn {
+export function useNotebookMetaActions(
+  isInArchive?: boolean
+): NotebookMetaActionsReturn {
   const nav = useNavigate();
   const toast = useToast();
   const [hasPublished] = useNotebookMetaData((s) => [s.hasPublished]);
@@ -74,7 +76,6 @@ export function useNotebookMetaActions(): NotebookMetaActionsReturn {
   >(
     (notebookId, showToast) => {
       // TODO: What to do with this.
-      const isInArchive = false;
       const fn = isInArchive ? finalDeleteNotebook : deleteNotebook;
 
       // REFACTOR: Into helper function
@@ -98,7 +99,7 @@ export function useNotebookMetaActions(): NotebookMetaActionsReturn {
         }
       });
     },
-    [deleteNotebook, finalDeleteNotebook, nav, toast]
+    [deleteNotebook, finalDeleteNotebook, isInArchive, nav, toast]
   );
 
   const onDownloadNotebook = useCallback<

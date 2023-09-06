@@ -35,7 +35,7 @@ export const NotebookList: FC<NotebookListProps> = ({
   workspaces,
   onImport,
 }) => {
-  const actions = useNotebookMetaActions();
+  const actions = useNotebookMetaActions(pageType === 'archived');
   const { search, status, visibility } = useSearchBarStore();
   const filteredNotebooks = useFilteredNotebooks(
     pageType,
