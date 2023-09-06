@@ -194,8 +194,7 @@ export const NotebookTopbar = ({
 
   const { status: sessionStatus } = useSession();
   const isAdmin = permission === 'ADMIN';
-  const isWriter =
-    permission === 'ADMIN' || permission === 'WRITE' || workspaceAccess;
+  const isWriter = permission === 'ADMIN' || permission === 'WRITE';
 
   const clientEvent = useContext(ClientEventsContext);
   const onGalleryClick = useCallback(
