@@ -1,9 +1,10 @@
-import { Handler } from '@decipad/backendtypes';
-import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import { ScheduledEvent } from 'aws-lambda';
 import { debug } from '../debug';
 
-export default (handler: Handler) => {
-  return async (event: APIGatewayProxyEventV2) => {
+type ScheduledHandler = (event: ScheduledEvent) => Promise<void>;
+
+export default (handler: ScheduledHandler) => {
+  return async (event: ScheduledEvent) => {
     debug('event: ', JSON.stringify(event));
     await handler(event);
     return { statusCode: 200 };
