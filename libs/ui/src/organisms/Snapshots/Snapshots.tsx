@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
 import { Plus, Reset } from '../../icons';
@@ -90,7 +90,11 @@ export const Snapshots: FC<SnapshotsProps> = ({
           <Button
             type="minimal"
             onClick={onClickResetSnapshot}
-            styles={buttonWrapper({ disabled: false, alignEnd: true })}
+            styles={buttonWrapper({
+              disabled: snapshots.length === 0 || selectedSnapshot === '',
+              alignEnd: true,
+            })}
+            disabled={snapshots.length === 0 || selectedSnapshot === ''}
           >
             <TextWithIcon>
               <Reset />
