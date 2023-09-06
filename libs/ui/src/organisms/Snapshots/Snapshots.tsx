@@ -109,6 +109,9 @@ export const Snapshots: FC<SnapshotsProps> = ({
               if (isSelected) {
                 setSelectedSnapshot(s.id);
                 nav(`?snapshot=${s.id}`);
+              } else {
+                setSelectedSnapshot('');
+                onClickResetSnapshot();
               }
             }}
             updateSnapshotDescription={onSaveSnapshotDescription}

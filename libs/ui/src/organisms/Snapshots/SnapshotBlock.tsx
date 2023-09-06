@@ -8,7 +8,7 @@ import copyToClipboard from 'copy-to-clipboard';
 import { InputField } from '../../atoms';
 import { Toggle } from '../../atoms/Toggle/Toggle';
 import { Delete, Link } from '../../icons';
-import { cssVar, p13Medium, p14Medium } from '../../primitives';
+import { cssVar, p14Medium, p13Medium } from '../../primitives';
 
 interface SnapshotBlockProps {
   readonly snapshot: NotebookSnapshotFragment;
@@ -44,7 +44,7 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
         <span css={snapshotBlockTitle(snapshotTitleColour)}>
           {snapshot.snapshotName}
         </span>
-        <div>
+        <div css={toggleWrapper}>
           <Toggle
             active={isSelected}
             onChange={onClickSnapshotButton}
@@ -82,6 +82,20 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
   );
 };
 
+const toggleWrapper = css({
+  button: {
+    height: '18px',
+    width: '34px',
+    span: {
+      height: '14px',
+      width: '14px',
+    },
+    '[aria-checked=true]': {
+      left: 'calc(100% - 15px)',
+    },
+  },
+});
+
 const snapshotBlockDescriptionStyles = css({
   marginTop: '16px',
   marginBottom: '16px',
@@ -113,7 +127,8 @@ const snapshotBlockStyles = css({
 const snapshotBlockTitle = (colour: string) =>
   css(p14Medium, {
     backgroundColor: cssVar('backgroundHeavy'),
-    padding: '8px 6px',
+    // trying to match designs in px while trying to match our mixins for font-sizes
+    padding: '0.14rem 0.375rem',
     borderRadius: '6px',
     color: colour || cssVar('textHeavy'),
   });
