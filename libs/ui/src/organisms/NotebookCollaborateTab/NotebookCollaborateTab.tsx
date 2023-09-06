@@ -9,7 +9,7 @@ import { Check, Loading } from '../../icons';
 import { NotebookAvatar } from '../../molecules';
 import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
-import { p14Medium } from '../../primitives';
+import { cssVar, p14Medium, p14Regular } from '../../primitives';
 import { PermissionType } from '../../types';
 
 /**
@@ -28,10 +28,9 @@ const groupStyles = css({
   gap: '8px',
 });
 
-const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
-
-const titleAndToggleStyles = css(horizontalGroupStyles, {
-  justifyContent: 'space-between',
+const titleStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
 });
 
 const invitationButtonContentStyles = css({
@@ -77,7 +76,7 @@ const LoadingDots = () => (
   <Loading width="24px" style={{ marginRight: '6px' }} />
 );
 
-interface NotebookSharingPopUpProps {
+interface NotebookCollaborateTabProps {
   readonly hasPaywall?: boolean;
   readonly notebook: {
     id: string;
@@ -108,7 +107,7 @@ interface NotebookSharingPopUpProps {
  * @param link The notebook link to be rendered in the text box and copied to the clipboard on button click.
  * @returns The notebook sharing pop up.
  */
-export const NotebookInvitationPopUp = ({
+export const NotebookCollaborateTab = ({
   hasPaywall,
   usersWithAccess,
   teamName,
@@ -119,7 +118,7 @@ export const NotebookInvitationPopUp = ({
   onRemove = () => Promise.resolve(),
   onChange = () => Promise.resolve(),
   notebook,
-}: NotebookSharingPopUpProps): ReturnType<FC> => {
+}: NotebookCollaborateTabProps): ReturnType<FC> => {
   const { data: session } = useSession();
   const [email, setEmail] = useState('');
   const [loading, setIsLoading] = useState(false);
@@ -174,10 +173,13 @@ export const NotebookInvitationPopUp = ({
 
   return (
     <div css={innerPopUpStyles}>
-      <div css={groupStyles}>
-        <div css={titleAndToggleStyles}>
-          <p css={css(p14Medium)}>Invite others to this notebook</p>
-        </div>
+      <div css={titleStyles}>
+        <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
+          Invite people to collaborate
+        </p>
+        <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
+          Invited users will receive an email to the provided email address
+        </p>
       </div>
 
       <div css={invitationFormStyles}>
