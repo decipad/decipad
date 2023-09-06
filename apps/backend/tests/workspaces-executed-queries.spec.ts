@@ -7,6 +7,7 @@ import { Workspace } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { queryCountHandler } from '@decipad/lambdas';
 import { ScheduledEvent } from 'aws-lambda';
+
 test('Executed queries', (ctx) => {
   const { test: it } = ctx;
   let workspace: Workspace;
