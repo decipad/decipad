@@ -91,19 +91,6 @@ const padLinkTextStyles = css(p13Regular, {
   padding: '0px 6px',
 });
 
-const copyMenuTriggerStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  svg: { width: 16, height: 16 },
-});
-
-const copyMenuItemStyles = css({
-  display: 'flex',
-  gap: 4,
-
-  svg: { width: 16, height: 16 },
-});
-
 /* eslint decipad/css-prop-named-variable: 0 */
 interface NotebookPublishTabProps {
   readonly isAdmin: boolean;
@@ -112,7 +99,6 @@ interface NotebookPublishTabProps {
   readonly toggleState: boolean;
   readonly hasUnpublishedChanges: boolean;
   readonly link: string;
-  readonly embedLink: string;
   readonly currentSnapshot:
     | {
         createdAt?: string;
@@ -121,8 +107,6 @@ interface NotebookPublishTabProps {
       }
     | undefined;
   readonly onPublishToggle: (newIsPublished: boolean) => void;
-  readonly copyDropdown: boolean;
-  readonly setCopyDropdown: (open: boolean) => void;
   readonly setShareMenuOpen: (open: boolean) => void;
   readonly onPublish: () => void;
 }
@@ -136,9 +120,6 @@ export const NotebookPublishTab = ({
   onPublishToggle,
   currentSnapshot,
   link,
-  embedLink,
-  copyDropdown,
-  setCopyDropdown,
   setShareMenuOpen,
   onPublish,
 }: NotebookPublishTabProps) => {

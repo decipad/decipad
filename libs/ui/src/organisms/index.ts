@@ -33,6 +33,7 @@ export { MediaEmbed } from './MediaEmbed/MediaEmbed';
 export { MobileSidebar } from './MobileSidebar/MobileSidebar';
 export { NotebookCollaborateTab } from './NotebookCollaborateTab/NotebookCollaborateTab';
 export { NotebookPublishTab } from './NotebookPublishTab/NotebookPublishTab';
+export { NotebookEmbedTab } from './NotebookEmbedTab/NotebookEmbedTab';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookOptions } from './NotebookListItem/NotebookOptions';
 export { NotebookPublishingPopUp } from './NotebookPublishingPopUp/NotebookPublishingPopUp';

@@ -25,8 +25,6 @@ const groupStyles = css({
   gap: '8px',
 });
 
-const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
-
 export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   usersWithAccess,
   teamName,

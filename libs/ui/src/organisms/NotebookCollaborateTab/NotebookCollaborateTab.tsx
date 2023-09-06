@@ -22,12 +22,6 @@ const innerPopUpStyles = css({
   gap: '16px',
 });
 
-const groupStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-});
-
 const titleStyles = css({
   display: 'flex',
   flexDirection: 'column',
