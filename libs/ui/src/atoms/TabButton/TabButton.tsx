@@ -88,6 +88,7 @@ const buttonTextStyles = (isSelected: boolean) =>
     {
       color: cssVar('textSubdued'),
       whiteSpace: 'nowrap',
+      paddingTop: '1px',
       ':hover': {
         color: cssVar('textHeavy'),
       },

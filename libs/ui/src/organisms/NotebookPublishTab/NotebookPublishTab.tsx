@@ -143,7 +143,7 @@ export const NotebookPublishTab = ({
               css={[
                 titleAndToggleStyles,
                 toggleState && {
-                  'button span': { left: `calc(100% - 15px) !important` },
+                  'button span': { left: `calc(100% - 16px) !important` },
                 },
               ]}
             >
