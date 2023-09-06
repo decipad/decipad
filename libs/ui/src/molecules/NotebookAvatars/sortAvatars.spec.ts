@@ -69,10 +69,12 @@ describe('sortAvatars', () => {
     expect(sortedAvatars).toEqual([
       {
         permission: 'ADMIN',
+        canComment: true,
         user: { email: 'bob.john@example.com', id: '456', name: 'Bob John' },
       },
       {
         permission: 'WRITE',
+        canComment: true,
         user: {
           email: 'alice.smith@example.com',
           id: '345',
@@ -81,6 +83,7 @@ describe('sortAvatars', () => {
       },
       {
         permission: 'WRITE',
+        canComment: true,
         user: {
           email: 'mary.smith@example.com',
           id: '345',
@@ -89,6 +92,7 @@ describe('sortAvatars', () => {
       },
       {
         permission: 'WRITE',
+        canComment: true,
         user: {
           email: 'zane.smith@example.com',
           id: '345',
@@ -97,6 +101,7 @@ describe('sortAvatars', () => {
       },
       {
         permission: 'READ',
+        canComment: true,
         user: { email: 'john.doe@example.com', id: '123', name: 'John Doe' },
       },
     ]);
