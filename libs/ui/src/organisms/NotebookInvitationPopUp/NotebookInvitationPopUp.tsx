@@ -6,12 +6,12 @@ import { FC, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
 import { Check, Loading } from '../../icons';
-import { NotebookAvatar } from '../../molecules';
 import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
 import { p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 import { NotebookAccessActionsReturn } from '@decipad/interfaces';
+import { UserAccessMetaFragment } from '@decipad/graphql-client';
 
 /**
  * The styles for the content rendered without the need for the toggle to be activated. This is also the parent of the toggle component.
@@ -82,8 +82,8 @@ interface NotebookSharingPopUpProps {
   readonly hasPaywall?: boolean;
   readonly workspaceId: string;
   readonly isAdmin: boolean;
-  readonly usersWithAccess?: NotebookAvatar[] | null;
-  readonly teamUsers?: NotebookAvatar[] | null;
+  readonly usersWithAccess?: UserAccessMetaFragment[] | null;
+  readonly teamUsers?: UserAccessMetaFragment[] | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
 

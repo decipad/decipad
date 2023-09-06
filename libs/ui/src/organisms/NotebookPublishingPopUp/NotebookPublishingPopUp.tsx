@@ -9,7 +9,7 @@ import { ComponentProps, FC, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Dot, MenuItem, Toggle, Tooltip } from '../../atoms';
 import { Caret, Code, Copy, Link, World } from '../../icons';
-import { MenuList, NotebookAvatar } from '../../molecules';
+import { MenuList } from '../../molecules';
 import {
   cssVar,
   p13Regular,
@@ -19,7 +19,10 @@ import {
 } from '../../primitives';
 import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { NotebookMetaDataFragment } from '@decipad/graphql-client';
+import {
+  NotebookMetaDataFragment,
+  UserAccessMetaFragment,
+} from '@decipad/graphql-client';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 
 /**
@@ -135,8 +138,8 @@ export type NotebookSharingPopUpProps = Pick<
 > & {
   readonly snapshots: NotebookMetaDataFragment['snapshots'];
   readonly hasPaywall?: boolean;
-  readonly invitedUsers?: NotebookAvatar[] | null;
-  readonly teamUsers?: NotebookAvatar[] | null;
+  readonly invitedUsers?: UserAccessMetaFragment[] | null;
+  readonly teamUsers?: UserAccessMetaFragment[] | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
   readonly isAdmin?: boolean;
