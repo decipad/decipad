@@ -3,6 +3,7 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
+  EditorNotebookFragment,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
   useRenameNotebookMutation,
@@ -147,38 +148,10 @@ const NewEditor: FC<{
     }
   }, [actions.error, setError]);
 
-  const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
-  useEffect(() => {
-    setCurrentWorkspaceInfo({
-      id: actions.notebook?.workspace?.id,
-      isPremium: Boolean(actions.notebook?.workspace?.isPremium),
-      quotaLimit:
-        actions.notebook?.workspace?.workspaceExecutedQuery?.quotaLimit,
-      queryCount:
-        actions.notebook?.workspace?.workspaceExecutedQuery?.queryCount,
-    });
-  }, [actions.notebook?.workspace, setCurrentWorkspaceInfo]);
+  useSetWorkspaceQuota(actions.notebook?.workspace);
 
-  // TODO: Refactor out of here.
-  const [, renameNotebook] = useRenameNotebookMutation();
-  const onNotebookTitleChange = useCallback(
-    (newName: string) => {
-      if (!isServerSideRendering()) {
-        const nameTrimmed = newName.trim();
-        renameNotebook({
-          id: notebookId,
-          name: nameTrimmed,
-        });
-        window.history.replaceState(
-          {},
-          nameTrimmed,
-          notebooks({}).notebook({
-            notebook: { id: notebookId, name: nameTrimmed },
-          }).$
-        );
-      }
-    },
-    [notebookId, renameNotebook]
+  const onNotebookTitleChange = useNotebookTitleChange(
+    actions.notebook?.id ?? 'New Notebook'
   );
 
   return (
@@ -209,6 +182,45 @@ const NewEditor: FC<{
     </>
   );
 };
+
+function useSetWorkspaceQuota(workspace: EditorNotebookFragment['workspace']) {
+  const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+  useEffect(() => {
+    if (!workspace) return;
+
+    setCurrentWorkspaceInfo({
+      id: workspace?.id,
+      isPremium: Boolean(workspace?.isPremium),
+      quotaLimit: workspace?.workspaceExecutedQuery?.quotaLimit,
+      queryCount: workspace?.workspaceExecutedQuery?.queryCount,
+    });
+  }, [workspace, setCurrentWorkspaceInfo]);
+}
+
+function useNotebookTitleChange(notebookId: string) {
+  const [, renameNotebook] = useRenameNotebookMutation();
+  const onNotebookTitleChange = useCallback(
+    (newName: string) => {
+      if (!isServerSideRendering()) {
+        const nameTrimmed = newName.trim();
+        renameNotebook({
+          id: notebookId,
+          name: nameTrimmed,
+        });
+        window.history.replaceState(
+          {},
+          nameTrimmed,
+          notebooks({}).notebook({
+            notebook: { id: notebookId, name: nameTrimmed },
+          }).$
+        );
+      }
+    },
+    [notebookId, renameNotebook]
+  );
+
+  return onNotebookTitleChange;
+}
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 const SNAPSHOT_NAME = 'Published 1';
