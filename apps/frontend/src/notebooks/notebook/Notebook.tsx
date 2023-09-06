@@ -46,6 +46,7 @@ import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
+import { Helmet } from 'react-helmet';
 
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -157,6 +158,7 @@ const NewEditor: FC<{
   return (
     <>
       <GlobalThemeStyles color={actions.iconColor} />
+      <Helmet title={`${actions.notebook?.name} | Decipad`}></Helmet>
       <EditorIcon
         icon={actions.icon ?? 'Deci'}
         color={actions.iconColor}
