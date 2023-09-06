@@ -1,54 +1,62 @@
-import { NotebookAvatar } from './NotebookAvatars.types';
+import {
+  PermissionType,
+  UserAccessMetaFragment,
+} from '@decipad/graphql-client';
 import { sortAvatars } from './sortAvatars';
 
 describe('sortAvatars', () => {
   it('should sort avatars correctly', () => {
-    const avatar1: NotebookAvatar = {
+    const avatar1: UserAccessMetaFragment = {
       user: {
         id: '123',
         name: 'John Doe',
         email: 'john.doe@example.com',
       },
-      permission: 'READ',
+      permission: PermissionType.Read,
+      canComment: true,
     };
 
-    const avatar2: NotebookAvatar = {
+    const avatar2: UserAccessMetaFragment = {
       user: {
         id: '345',
         name: 'Alice Smith',
         email: 'alice.smith@example.com',
       },
-      permission: 'WRITE',
+      permission: PermissionType.Write,
+      canComment: true,
     };
 
-    const avatar3: NotebookAvatar = {
+    const avatar3: UserAccessMetaFragment = {
       user: {
         id: '456',
         name: 'Bob John',
         email: 'bob.john@example.com',
       },
-      permission: 'ADMIN',
+      permission: PermissionType.Admin,
+      canComment: true,
     };
 
-    const avatar4: NotebookAvatar = {
+    const avatar4: UserAccessMetaFragment = {
       user: {
         id: '345',
         name: 'Zane Smith',
         email: 'zane.smith@example.com',
       },
-      permission: 'WRITE',
+      permission: PermissionType.Write,
+      canComment: true,
     };
 
-    const avatar5: NotebookAvatar = {
+    const avatar5: UserAccessMetaFragment = {
       user: {
         id: '345',
         name: 'Mary Smith',
         email: 'mary.smith@example.com',
       },
-      permission: 'WRITE',
+      permission: PermissionType.Write,
+      canComment: true,
     };
 
-    const avatars: NotebookAvatar[] = [
+    const avatars: UserAccessMetaFragment[] = [
       avatar1,
       avatar2,
       avatar3,
