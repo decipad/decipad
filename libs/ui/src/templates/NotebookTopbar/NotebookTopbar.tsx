@@ -295,7 +295,7 @@ export const NotebookTopbar = ({
   );
 
   const [isDuplicating, setIsDuplicating] = useState(false);
-  const [showClearAll, setShowClearAll] = useState(isNewNotebook);
+  const [showClearAll, setShowClearAll] = useState(true);
 
   const changeStatus = useCallback(
     (s: TColorStatus) => {
@@ -368,7 +368,7 @@ export const NotebookTopbar = ({
               </Styled.Status>
             </Styled.TitleContainer>
             {!(isReadOnly || isEmbed) && undoButtons}
-            {showClearAll && (
+            {isNewNotebook && showClearAll && (
               <Button
                 type="primary"
                 onClick={() => {
