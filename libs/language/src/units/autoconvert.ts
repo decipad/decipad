@@ -46,7 +46,7 @@ const crossBaseConvert = async (
       if (sourceUnits == null) {
         return value;
       }
-      const convertedValue = value;
+      let convertedValue = value;
       for (const sourceUnit of sourceUnits) {
         const knownSourceUnit = getUnitByName(sourceUnit.unit);
         if (!knownSourceUnit) {
@@ -56,7 +56,7 @@ const crossBaseConvert = async (
         for (const [otherType] of typeAndValues) {
           const { unit: otherUnits } = otherType;
           if (otherUnits == null || otherUnits === sourceUnits) {
-            return value;
+            break;
           }
           for (const otherUnit of otherUnits) {
             const knownTargetUnit = getUnitByName(otherUnit.unit);
@@ -64,10 +64,8 @@ const crossBaseConvert = async (
               break;
             }
             if (knownSourceUnit.canConvertTo?.(knownTargetUnit.baseQuantity)) {
-              console.log(
-                `can convert ${knownSourceUnit.name} to ${knownTargetUnit.baseQuantity}`
-              );
-              return automapValues(
+              // eslint-disable-next-line no-await-in-loop
+              convertedValue = await automapValues(
                 realm.inferContext,
                 [sourceType],
                 [convertedValue],
@@ -78,10 +76,6 @@ const crossBaseConvert = async (
                       getInstanceof(value, NumberValue).value
                     )
                   )
-              );
-            } else {
-              console.log(
-                `CANNOT convert ${knownSourceUnit} to ${knownTargetUnit.baseQuantity}`
               );
             }
           }
@@ -115,16 +109,11 @@ export async function autoconvertArguments(
   values: Value[],
   types: Type[]
 ): Promise<Value[]> {
-  console.log(
-    'autoconvertArguments',
-    values,
-    types.map((t) => t.unit)
-  );
   const autoConverted = await Promise.all(
     zip(values, types).map(async ([value, type]) =>
       autoconvertArgument(realm, value, type)
     )
   );
 
-  return crossBaseConvert(realm, autoConverted);
+  return crossBaseConvert(realm, autoConverted.reverse());
 }
