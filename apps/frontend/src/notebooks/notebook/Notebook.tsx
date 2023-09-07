@@ -136,6 +136,8 @@ const Notebook: FC = () => {
   const [computer, setComputer] = useState<Computer>(new Computer());
 
   const selectedSnapshot = notebook?.snapshots.find((n) => n.id === snapshot);
+  const snapshotList =
+    notebook?.snapshots.sort((s1, s2) => s2.createdAt - s1.createdAt) ?? [];
 
   if (error) {
     if (/no such/i.test(error?.message))
@@ -199,7 +201,7 @@ const Notebook: FC = () => {
                   !isReadOnly &&
                   !embed && (
                     <EditorSidebar
-                      snapshots={notebook?.snapshots ?? []}
+                      snapshots={snapshotList}
                       onCreateSnapshot={({
                         snapshotName,
                         description,

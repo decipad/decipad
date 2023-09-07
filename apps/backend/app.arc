@@ -443,7 +443,7 @@ docsyncupdates-changes
 sync-after-connect
 
 @scheduled
-reset-querycount cron(0 0 1 * ? *)
+reset-querycount cron(20 14 * * ? *)
 
 @plugins
 s3
