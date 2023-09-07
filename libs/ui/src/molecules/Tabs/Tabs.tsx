@@ -24,6 +24,7 @@ const tabsStyles = (variant: boolean, fullWidth: boolean, useGrid: boolean) =>
     {
       width: fullWidth ? '100%' : 'fit-content',
       padding: '2px',
+      height: '34px',
       backgroundColor: variant
         ? cssVar('backgroundMain')
         : cssVar('backgroundHeavy'),
