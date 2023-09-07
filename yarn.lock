@@ -14108,10 +14108,10 @@
   resolved "https://registry.yarnpkg.com/@vendia/serverless-express/-/serverless-express-4.10.4.tgz#041c04cf47a8053392299dee244283fdfe84766e"
   integrity sha512-OH2cX+LqtrayCIkHAkShiLnvrgqGDvwIQEex5dHc/uJitBQjIz3q7dZtfU7cZ5vcR9Vkide5xJQDBEMbXoWLeA==
 
-"@viselect/vanilla@3.1.0", "@viselect/vanilla@3.2.5":
-  version "3.1.0"
-  resolved "https://registry.yarnpkg.com/@viselect/vanilla/-/vanilla-3.1.0.tgz#66ef6eaa383a053c24bd2f6d8db1691f5b32e6bb"
-  integrity sha512-B0cvgsHandCXXsqp3O09HKR6buJa6kGpzu/Y9gQOiKcE26mbfRlZIGKBcYEdOELmRa+QrzG6ydegjNET/htsGg==
+"@viselect/vanilla@3.2.5", "@viselect/vanilla@3.4.0":
+  version "3.4.0"
+  resolved "https://registry.yarnpkg.com/@viselect/vanilla/-/vanilla-3.4.0.tgz#a4c26339fb5d468604fb06eab14c5398ce3be90b"
+  integrity sha512-8nGPK+Gp0eB4S+1EoxJBS0CLEE0EJD8xP8Ny5n0V5AJFJiI561+zP6/RJ7715qYr8Or3FjiLXQ+LcD5MIBxiug==
 
 "@vue/compiler-core@3.3.4":
   version "3.3.4"
