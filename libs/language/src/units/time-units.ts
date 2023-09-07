@@ -92,7 +92,6 @@ export const units: UnitOfMeasure[] = [
     fromBaseQuantity: identity,
     canConvertTo: (unit) => unit === 'month',
     convertTo: (unit, n) => {
-      console.log(`year: convert to ${unit}`);
       if (unit !== 'month') {
         throw new Error(`cannot convert year to ${unit}`);
       }

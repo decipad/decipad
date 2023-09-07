@@ -60,7 +60,11 @@ const crossBaseConvert = async (
           }
           for (const otherUnit of otherUnits) {
             const knownTargetUnit = getUnitByName(otherUnit.unit);
-            if (!knownTargetUnit) {
+            if (
+              !knownTargetUnit ||
+              knownSourceUnit.name === knownTargetUnit.name ||
+              knownSourceUnit.name === knownTargetUnit.baseQuantity
+            ) {
               break;
             }
             if (knownSourceUnit.canConvertTo?.(knownTargetUnit.baseQuantity)) {
@@ -115,5 +119,5 @@ export async function autoconvertArguments(
     )
   );
 
-  return crossBaseConvert(realm, autoConverted.reverse());
+  return (await crossBaseConvert(realm, autoConverted.reverse())).reverse();
 }

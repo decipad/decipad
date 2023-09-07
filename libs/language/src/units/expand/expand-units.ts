@@ -148,7 +148,6 @@ function convertCompatibleUnitArgs(
         }
 
         const targetUnitName = normalizeUnitNameString(targetUnit.unit);
-        console.log('target unit name', targetUnitName);
         if (
           isBaseQuantity(targetUnitName) &&
           knownSourceUnit.canConvertTo?.(targetUnitName) &&

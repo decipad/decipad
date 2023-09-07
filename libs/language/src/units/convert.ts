@@ -30,8 +30,7 @@ function areQuantityUnitsCompatible(
     if (tolerateImprecision && a.exp.equals(b.exp)) {
       const baseA = getBaseQuantity(a);
       const baseB = getBaseQuantity(b);
-      const impreciseConvFactor = getImpreciseConversionFactor(baseA, baseB);
-      return impreciseConvFactor != null;
+      return getImpreciseConversionFactor(baseA, baseB) != null;
     }
   }
   return false;
@@ -177,6 +176,10 @@ function maybePreciselyConvertBetweenKnownUnits(
 
       const fromBase = getUnitByName(fromU.unit);
       const toBase = getUnitByName(toU.unit);
+
+      if (fromBase?.name === toBase?.name) {
+        continue;
+      }
 
       const conversion =
         fromBase &&

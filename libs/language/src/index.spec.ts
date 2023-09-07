@@ -2611,9 +2611,9 @@ describe('percentages', () => {
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 50n,
+          "d": 100n,
           "infinite": false,
-          "n": 103n,
+          "n": 9n,
           "s": 1n,
         },
       }
@@ -2690,10 +2690,10 @@ describe('percentages', () => {
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 1n,
+          "d": 10n,
           "infinite": false,
-          "n": 90n,
-          "s": 1n,
+          "n": 99n,
+          "s": -1n,
         },
       }
     `);
@@ -2911,7 +2911,7 @@ describe('tiered function', () => {
     `);
   });
 
-  it.only('works with unit conversions', async () => {
+  it('works with unit conversions', async () => {
     const tiered = `
     BaseValue = 4 EUR / interview * month
     T(x) = tiered x {
@@ -2971,9 +2971,9 @@ describe('tiered function', () => {
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 1n,
+          "d": 120n,
           "infinite": false,
-          "n": 104n,
+          "n": 1n,
           "s": 1n,
         },
       }
@@ -3100,49 +3100,13 @@ describe('grammar extensions', () => {
               },
               "unit": "$",
             },
-            Object {
-              "baseQuantity": "month",
-              "baseSuperQuantity": "month",
-              "exp": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": -1n,
-              },
-              "known": true,
-              "multiplier": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
-              "unit": "months",
-            },
-            Object {
-              "baseQuantity": "year",
-              "baseSuperQuantity": "year",
-              "exp": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
-              "known": true,
-              "multiplier": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
-              "unit": "years",
-            },
           ],
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 1n,
+          "d": 1200n,
           "infinite": false,
-          "n": 100n,
+          "n": 1n,
           "s": 1n,
         },
       }
@@ -3289,19 +3253,19 @@ describe('first in column formula', () => {
             DeciNumber {
               "d": 1n,
               "infinite": false,
-              "n": 11n,
+              "n": 10n,
               "s": 1n,
             },
             DeciNumber {
               "d": 1n,
               "infinite": false,
-              "n": 12n,
+              "n": 10n,
               "s": 1n,
             },
             DeciNumber {
               "d": 1n,
               "infinite": false,
-              "n": 13n,
+              "n": 10n,
               "s": 1n,
             },
           ],

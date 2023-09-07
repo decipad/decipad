@@ -25,7 +25,6 @@ import * as TimeUnits from './time-units';
 import { doNotPluralize, normalizeUnitName } from './utils';
 import * as VoltageUnits from './voltage-units';
 import * as VolumeUnits from './volume-units';
-import { getDefined } from '@decipad/utils';
 
 const baseQuantities = [
   'length',
@@ -261,8 +260,8 @@ export function areUnitsCompatible(
     return true;
   }
 
-  const baseUnit = getDefined(unitsByName.get(unitA.baseQuantity));
-  if (baseUnit.canConvertTo?.(unitB.baseQuantity)) {
+  const baseUnit = getUnitByName(unitA.baseQuantity);
+  if (baseUnit?.canConvertTo?.(unitB.baseQuantity)) {
     return true;
   }
   return false;
