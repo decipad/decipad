@@ -20,7 +20,7 @@ Here are the steps to embed a notebook on Notion:
 
 1. Click the `Share` button at the top of your notebook to open the sharing menu.
 2. In the `Publish` tab from the sharing menu, enable `Anyone with the link can view`. To hide blocks from embeds, use the options menu that appears when you hover over blocks and select `Hide from reader`.
-2. Go to the `Embed` tab from the sharing menu, and click `Copy` to get the embed link.
+2. Go to the `Embed` tab on the sharing menu, and click `Copy` to get the embed link.
 3. Paste the link in `Notion` and select `Create embed`.
 4. Don't forget to republish your notebook when you make updates to ensure they show up in your embed.
 
