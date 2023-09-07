@@ -135,7 +135,6 @@ function convertCompatibleUnitArgs(
   units: Unit[],
   _converter: Converter = identity
 ): ExpandUnitResult {
-  console.log('convertCompatibleUnitArgs', units);
   let converter = _converter;
   const convertedUnits = units.map((sourceUnit) => {
     const knownSourceUnit = getUnitByName(sourceUnit.unit);

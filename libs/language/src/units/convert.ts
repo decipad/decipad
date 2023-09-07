@@ -25,10 +25,8 @@ function areQuantityUnitsCompatible(
     const knownUnitA = getUnitByName(a.unit);
     const knownUnitB = getUnitByName(b.unit);
     if (knownUnitB && knownUnitA?.canConvertTo?.(knownUnitB.baseQuantity)) {
-      console.log('YES canConvertTo');
       return true;
     }
-    console.log('no canConvertTo');
     if (tolerateImprecision && a.exp.equals(b.exp)) {
       const baseA = getBaseQuantity(a);
       const baseB = getBaseQuantity(b);
