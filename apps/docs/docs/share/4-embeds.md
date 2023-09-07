@@ -14,17 +14,18 @@ Add data insights or calculations to any webpage with Decipad embeds.
 
 ## Embedding Decipad on Notion
 
-Decipad lets you embed any public notebooks, making it easy for you to add calculators or share insights on Notion.
+Decipad lets you add custom calculators or share data insights on Notion.
 
-Here's how to embed a notebook on Notion:
+Here are the steps to embed a notebook on Notion:
 
 1. Click the `Share` button at the top of your notebook.
-2. Go to the `Publish` tab under the `Share` button and enable `Anyone with the link can view`. You can hide blocks from embeds using the options menu that appears when you hover blocks and clicking `Hide from reader`.
-2. Go to the `Embed` tab under the `Share` button and click `Copy` to get the embed link.
-3. Paste the link in Notion and choose `Create embed`.
-4. If you make updates to your notebook, remember to republish them for the changes to appear in your embed.
+2. In the `Publish` tab under the `Share` button, enable `Anyone with the link can view`. To hide blocks from embeds, use the options menu that appears when you hover over blocks and select `Hide from reader`.
+2. Go to the `Embed` tab under the `Share` button, and click `Copy` to get the embed link.
+3. Paste the link in Notion and select `Create embed`.
+4. Don't forget to republish your notebook when you make updates to ensure they show up in your embed.
 
-**Example**: Take a look at this [meal planning Notion template](https://decipad.notion.site/Meal-Planning-3f81e9e5b734449ea82f406a7021388d?pvs=4) with a cups-to-grams calculator created using Decipad.
+**Example**: Check out this [meal planning Notion template](https://decipad.notion.site/Meal-Planning-3f81e9e5b734449ea82f406a7021388d?pvs=4) with a cups-to-grams calculator created using Decipad.
+
 
 ## Embedding Decipad on Any Webpage
 
