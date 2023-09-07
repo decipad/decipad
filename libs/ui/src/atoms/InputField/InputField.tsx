@@ -67,6 +67,7 @@ type FieldType =
   | 'date';
 export type InputFieldProps = {
   readonly type?: FieldType;
+  readonly noBorder?: boolean;
   readonly required?: boolean;
   readonly autoFocus?: boolean;
   readonly disabled?: boolean;
@@ -90,6 +91,7 @@ export type InputFieldProps = {
 
 export const InputField = ({
   type = 'text',
+  noBorder = false,
   required = false,
   autoFocus = false,
   disabled = false,
@@ -134,7 +136,7 @@ export const InputField = ({
         size === 'small' ? inputStylesSmall : inputStyles,
         size === 'full' && fullWidth,
         size === 'smallfull' && inputStylesSmallFullWidth,
-        type !== 'search'
+        type !== 'search' && !noBorder
           ? {
               border: `1px solid ${cssVar('borderSubdued')}`,
               borderRadius: '6px',

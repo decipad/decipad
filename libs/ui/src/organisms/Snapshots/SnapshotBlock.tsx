@@ -56,7 +56,8 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
         <InputField
           value={snapshotDescription}
           onChange={setSnapshotDescription}
-          size="full"
+          size="smallfull"
+          noBorder={true}
           placeholder="Description (optional)"
           onBlur={() =>
             updateSnapshotDescription(
