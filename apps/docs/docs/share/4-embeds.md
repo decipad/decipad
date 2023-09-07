@@ -12,7 +12,7 @@ Add data insights or calculations to any webpage with Decipad embeds.
 
 <br/>
 
-## Embedding Decipad on Notion
+## Embed Decipad Notebooks on Notion
 
 Decipad lets you add custom calculators or share data insights on Notion.
 
@@ -27,6 +27,6 @@ Here are the steps to embed a notebook on Notion:
 **Example**: Check out this [meal planning Notion template](https://decipad.notion.site/Meal-Planning-3f81e9e5b734449ea82f406a7021388d?pvs=4) with a cups-to-grams calculator created using Decipad.
 
 
-## Embedding Decipad on Any Webpage
+## Embed Decipad Notebooks on Any Webpage
 
 Currently, Decipad can only be embedded on Notion domains. If you want to embed Decipad in a different tool or domain, please contact us at support@decipad.com or use the support chat accessible via the Help Button at the bottom of your notebook.
