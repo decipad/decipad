@@ -130,7 +130,7 @@ export const NotebookEmbedTab = ({
                         // Analytics
                         clientEvent({
                           type: 'action',
-                          action: 'notebook share link copied',
+                          action: 'notebook embed link copied',
                         });
                       }}
                     >
