@@ -102,6 +102,16 @@ export const NotebookPublishingPopUp = ({
     setSelectedTab(tab);
   };
 
+  const onToggleShareMenu = useCallback(
+    (open: boolean) => {
+      if (open) {
+        setSelectedTab(hasUnpublishedChanges ? 'Publish' : 'Collaborate');
+      }
+      setShareMenuOpen(open);
+    },
+    [hasUnpublishedChanges]
+  );
+
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
 
   const link = isServerSideRendering()
@@ -231,7 +241,7 @@ export const NotebookPublishingPopUp = ({
     <Popover.Root
       defaultOpen
       open={shareMenuOpen}
-      onOpenChange={setShareMenuOpen}
+      onOpenChange={onToggleShareMenu}
     >
       <Popover.Trigger asChild>
         {isPublished && hasUnpublishedChanges ? (

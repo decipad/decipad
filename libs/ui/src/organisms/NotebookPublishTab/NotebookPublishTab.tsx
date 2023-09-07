@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { cssVar, p13Regular, p14Medium, p14Regular } from '../../primitives';
 import { Link } from '../../icons';
-import { Button, Toggle, Tooltip } from '../../atoms';
+import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { useCallback, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
@@ -190,7 +190,16 @@ export const NotebookPublishTab = ({
               disabled={isPublishing}
               testId="publish-changes"
             >
-              {isPublishing ? 'Sharing...' : 'Share with new changes'}
+              {isPublishing ? (
+                <span>Sharing...</span>
+              ) : (
+                <span
+                  css={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  Share with new changes
+                  <Dot variant position="relative" />
+                </span>
+              )}
             </Button>
           </div>
         </div>

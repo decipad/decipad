@@ -14,6 +14,7 @@ const styles = (
   color: OpaqueColor,
   size: number,
   variant: boolean,
+  position: 'absolute' | 'relative',
   square: boolean,
   transform: boolean,
   strokeColor?: OpaqueColor
@@ -21,16 +22,15 @@ const styles = (
   const stroke = strokeColor
     ? strokeColor.hex
     : variant
-    ? transparency(black, 0.3).rgba
+    ? transparency(black, 0.2).rgba
     : cssVar('backgroundMain');
   const strokeWidth = variant ? '1.11px' : '2px';
   return css({
-    position: 'absolute',
-    display: 'contents',
+    position,
+    display: position === 'absolute' ? 'contents' : 'inline-flex',
 
     '::before': {
-      position: 'absolute',
-
+      position,
       border: `${strokeWidth} solid ${stroke}`,
       transform: transform ? 'translate(2px, -2.5px) rotate(10deg)' : 'none',
       borderRadius: square ? '4px' : '50%',
@@ -48,6 +48,7 @@ const styles = (
 
 type DotProps = {
   readonly children?: ReactNode;
+  readonly position?: 'absolute' | 'relative';
   readonly top?: number;
   readonly left?: number;
   readonly right?: number;
@@ -62,6 +63,7 @@ type DotProps = {
 };
 
 export const Dot = ({
+  position = 'absolute',
   top,
   left,
   right,
@@ -78,7 +80,7 @@ export const Dot = ({
   const elem = (
     <span
       css={[
-        styles(color, size, variant, square, false, strokeColor),
+        styles(color, size, variant, position, square, false, strokeColor),
         !visible && css({ '::before': { opacity: 0 } }),
         css({ '::before': { top, left, right, bottom } }),
       ]}
@@ -94,7 +96,7 @@ export const Dot = ({
     >
       <span
         css={[
-          styles(color, size, variant, square, true),
+          styles(color, size, variant, position, square, true),
           !visible && css({ '::before': { opacity: 0 } }),
           css({ '::before': { top, left, right, bottom } }),
         ]}
