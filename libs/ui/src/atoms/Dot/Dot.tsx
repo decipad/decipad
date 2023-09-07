@@ -14,13 +14,18 @@ const styles = (
   color: OpaqueColor,
   size: number,
   variant: boolean,
+  noBorder: boolean,
   position: 'absolute' | 'relative',
   square: boolean,
   transform: boolean,
   strokeColor?: OpaqueColor
 ) => {
+  // we should go through these status dots and refactor for consistency
+  // currently it has too many props and is not clear what they do
   const stroke = strokeColor
     ? strokeColor.hex
+    : noBorder
+    ? 'transparent'
     : variant
     ? transparency(black, 0.2).rgba
     : cssVar('backgroundMain');
@@ -55,6 +60,7 @@ type DotProps = {
   readonly bottom?: number;
   readonly size?: number;
   readonly variant?: boolean;
+  readonly noBorder?: boolean;
   readonly square?: boolean;
   readonly visible?: boolean;
   readonly drunkMode?: boolean;
@@ -70,6 +76,7 @@ export const Dot = ({
   bottom,
   size = 10,
   variant = false,
+  noBorder = false,
   color = orange500,
   visible = true,
   square = false,
@@ -80,7 +87,16 @@ export const Dot = ({
   const elem = (
     <span
       css={[
-        styles(color, size, variant, position, square, false, strokeColor),
+        styles(
+          color,
+          size,
+          variant,
+          noBorder,
+          position,
+          square,
+          false,
+          strokeColor
+        ),
         !visible && css({ '::before': { opacity: 0 } }),
         css({ '::before': { top, left, right, bottom } }),
       ]}
@@ -96,7 +112,7 @@ export const Dot = ({
     >
       <span
         css={[
-          styles(color, size, variant, position, square, true),
+          styles(color, size, variant, noBorder, position, square, true),
           !visible && css({ '::before': { opacity: 0 } }),
           css({ '::before': { top, left, right, bottom } }),
         ]}

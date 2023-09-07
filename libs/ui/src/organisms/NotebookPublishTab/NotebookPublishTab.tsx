@@ -194,10 +194,10 @@ export const NotebookPublishTab = ({
                 <span>Sharing...</span>
               ) : (
                 <span
-                  css={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                  css={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}
                 >
+                  <Dot noBorder size={4} position="relative" />
                   Share with new changes
-                  <Dot variant position="relative" />
                 </span>
               )}
             </Button>

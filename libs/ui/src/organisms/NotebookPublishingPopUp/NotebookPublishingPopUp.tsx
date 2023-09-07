@@ -250,11 +250,10 @@ export const NotebookPublishingPopUp = ({
             onClick={toggleMenuOpen}
             testId="publish-button"
           >
-            <div css={{ position: 'relative' }}>
-              <Dot top={-13} right={-20}>
-                Share
-              </Dot>
-            </div>
+            <span css={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+              <Dot size={4} noBorder position="relative" />
+              Share
+            </span>
           </Button>
         ) : (
           <Button
