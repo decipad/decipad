@@ -18,10 +18,10 @@ Decipad lets you add custom calculators or share data insights on Notion.
 
 Here are the steps to embed a notebook on Notion:
 
-1. Click the `Share` button at the top of your notebook.
-2. In the `Publish` tab under the `Share` button, enable `Anyone with the link can view`. To hide blocks from embeds, use the options menu that appears when you hover over blocks and select `Hide from reader`.
-2. Go to the `Embed` tab under the `Share` button, and click `Copy` to get the embed link.
-3. Paste the link in Notion and select `Create embed`.
+1. Click the `Share` button at the top of your notebook to open the sharing menu.
+2. In the `Publish` tab from the sharing menu, enable `Anyone with the link can view`. To hide blocks from embeds, use the options menu that appears when you hover over blocks and select `Hide from reader`.
+2. Go to the `Embed` tab from the sharing menu, and click `Copy` to get the embed link.
+3. Paste the link in `Notion` and select `Create embed`.
 4. Don't forget to republish your notebook when you make updates to ensure they show up in your embed.
 
 **Example**: Check out this [meal planning Notion template](https://decipad.notion.site/Meal-Planning-3f81e9e5b734449ea82f406a7021388d?pvs=4) with a cups-to-grams calculator created using Decipad.
