@@ -33,6 +33,7 @@ import {changeColumnType} from '../../utils/changeColumnType';
 import {last} from '@decipad/utils';
 import {useTableColumnFormulaResultForCell} from '@decipad/editor-hooks';
 import {SerializedType} from '@decipad/language';
+import {useComputer} from '@decipad/react-contexts';
 
 declare global {
   interface Window {
@@ -160,7 +161,27 @@ const CellTextReadOnly = ({
   value,
   cellType,
 }: CellTextReadOnlyProps) => {
+  const computer = useComputer();
   const textAlign = cellType?.kind === 'number' ? 'right' : 'left';
+
+  const unit: string | undefined = useMemo(() => {
+    if (
+      cellType?.kind === 'number'
+      && cellType.unit
+      && value
+      && !Number.isNaN(Number(value))
+    ) {
+      return computer.formatUnit(cellType.unit);
+    }
+
+    if (cellType?.kind === 'constant') {
+      return cellType.constant.name;
+    }
+
+    return undefined;
+  }, [cellType, value, computer]);
+
+  const valueWithUnit = unit ? `${value} ${unit}` : value;
 
   return (
     <div
@@ -172,7 +193,7 @@ const CellTextReadOnly = ({
         },
       }}
     >
-      {value || <>&nbsp;</>}
+      {valueWithUnit || <>&nbsp;</>}
     </div>
   );
 };
