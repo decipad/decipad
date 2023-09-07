@@ -84,7 +84,7 @@ export const Snapshots: FC<SnapshotsProps> = ({
           >
             <TextWithIcon>
               <Plus disabled={!snapshotName} variant="black" />
-              <span>Save snapshot</span>
+              <span>Add snapshot</span>
             </TextWithIcon>
           </Button>
           <Button
@@ -100,7 +100,7 @@ export const Snapshots: FC<SnapshotsProps> = ({
               <Reset
                 disabled={snapshots.length === 0 || selectedSnapshot === ''}
               />
-              <span>Reset to original</span>
+              <span>Reset to latest</span>
             </TextWithIcon>
           </Button>
         </div>
