@@ -7,7 +7,11 @@ import { createStore } from 'zustand';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
-import { createTPlateEditor } from '@decipad/editor-types';
+import {
+  createTabbedEditor,
+  createTPlateEditor,
+  MyEditor,
+} from '@decipad/editor-types';
 import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
@@ -71,9 +75,17 @@ export const createNotebookStore = (onDestroy: () => void) =>
         }
       }
 
+      /*
       const editor = createTPlateEditor({
         id: notebookId,
         plugins,
+        disableCorePlugins: { history: true },
+      });
+      */
+
+      const editor = createTabbedEditor({
+        id: notebookId,
+        plugins: [], // computer, createTab.,
         disableCorePlugins: { history: true },
       });
 

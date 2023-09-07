@@ -17,7 +17,7 @@ import { UndoManager } from 'yjs';
 import { Observable, Subject } from 'rxjs';
 import { EventInterceptor } from './event-interception';
 import { MyValue } from './value';
-import { ElementKind } from '.';
+import { ElementKind, TabEditorValue } from '.';
 
 /**
  * Node
@@ -40,10 +40,7 @@ export interface EditorObserverMessage<T extends MyElement = MyElement> {
   element: T;
 }
 
-export type MyEditor = PlateEditor<MyValue> & {
-  isDragging?: boolean;
-  interceptEvent?: EventInterceptor;
-  previewRef?: RefObject<HTMLDivElement>;
+export interface ObserverElements {
   elementObserverPool?: Map<
     ElementKind,
     { observer: Observable<EditorObserverMessage>; subsribers: number }
@@ -53,7 +50,16 @@ export type MyEditor = PlateEditor<MyValue> & {
     { observer: Observable<EditorObserverMessage>; subsribers: number }
   >;
   changeObserver$?: Subject<EditorObserverMessage>;
-} & UndoEditor;
+}
+
+export type TabEditor = PlateEditor<TabEditorValue>;
+
+export type MyEditor = PlateEditor<MyValue> & {
+  isDragging?: boolean;
+  interceptEvent?: EventInterceptor;
+  previewRef?: RefObject<HTMLDivElement>;
+} & ObserverElements &
+  UndoEditor;
 export type MyReactEditor = TReactEditor<MyValue>;
 
 /**

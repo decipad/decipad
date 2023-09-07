@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { Editor } from '@decipad/editor';
+import { Editor, TabEditorComponent } from '@decipad/editor';
 import { DocSyncEditor } from '@decipad/docsync';
 import { InitialSelection } from './InitialSelection';
 
@@ -20,6 +20,16 @@ export const SuspendedNotebook: FC<SuspendedNotebookProps> = ({
   editor,
   readOnly,
 }) => {
+  return (
+    <TabEditorComponent
+      editor={editor}
+      computer={undefined}
+      readOnly={false}
+      notebookTitle={''}
+      onNotebookTitleChange={() => {}}
+      interactions={undefined}
+    />
+  );
   return (
     <Editor
       notebookId={notebookId}

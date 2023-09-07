@@ -42,6 +42,7 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_VIEW,
   ELEMENT_DRAW,
+  ELEMENT_EDITOR,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
@@ -288,6 +289,20 @@ export type BlockElement =
   | DrawElementDescendant;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
+
+// ======================================= TABS =======================================
+
+/**
+ * Component that will take on its own editor.
+ */
+export interface MainEditor extends BaseElement {
+  type: typeof ELEMENT_EDITOR;
+  children: MyValue;
+}
+
+export type TabEditorValue = [H1Element, MainEditor, ...Array<MainEditor>];
+
+// ===================================== END TABS =====================================
 
 export type MyValue = [
   H1Element,

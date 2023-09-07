@@ -13,8 +13,8 @@ import {
   usePlateEditorState,
   usePlateSelectors,
 } from '@udecode/plate';
-import { MyValue } from './value';
-import { MyEditor } from './nodes';
+import { MyValue, TabEditorValue } from './value';
+import { MyEditor, TabEditor } from './nodes';
 import { MyOverrideByKey, MyPlatePlugin } from './plate';
 
 /**
@@ -34,6 +34,10 @@ export const useTPlateSelectors = (id?: string) =>
 /**
  * Utils
  */
+
+export const createTabbedEditor = (
+  options: CreatePlateEditorOptions<TabEditorValue, TabEditor> = {}
+) => createPlateEditor<TabEditorValue, TabEditor>(options);
 
 export const createTPlateEditor = (
   options: CreatePlateEditorOptions<MyValue, MyEditor> = {}

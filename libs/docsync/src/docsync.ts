@@ -9,7 +9,7 @@ import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import { MyEditor } from '@decipad/editor-types';
+import { MyEditor, TabEditor } from '@decipad/editor-types';
 import { supports } from '@decipad/support';
 import { PlateEditor } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
@@ -25,7 +25,8 @@ interface DocSyncConnectionParams {
 }
 
 export interface DocSyncOptions {
-  editor: MyEditor;
+  // editor: MyEditor;
+  editor: TabEditor;
   readOnly?: boolean;
   authSecret?: string;
   WebSocketPolyfill?: typeof WebSocket;
@@ -118,7 +119,7 @@ export function createDocSyncEditor(
 
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
-  const yjsEditor = withYjs(editor as MyEditor, shared);
+  const yjsEditor = withYjs(editor as TabEditor, shared);
 
   yjsEditor.synchronizeValue();
 
@@ -188,7 +189,8 @@ export function createDocSyncEditor(
       !loadedRemotely &&
       (!ws || source === 'remote')
     ) {
-      ensureInitialDocument(editor);
+      // ensureInitialDocument(editor);
+      // TODO: FIX
     }
     if (source === 'remote') {
       syncEditor.isLoadedRemotely = true;
