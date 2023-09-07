@@ -34,7 +34,7 @@ const defaultStyles = css({
 });
 
 const triggerStyles = css({
-  display: 'grid',
+  display: 'contents',
   height: '100%',
   width: '100%',
 });
