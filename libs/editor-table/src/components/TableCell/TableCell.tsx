@@ -19,7 +19,7 @@ import { sanitizeColumnDropDirection } from '../../utils';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
 import { TableCellDropColumnEffect } from './TableCellDropColumnEffect';
 import { TableCellFormulaTableData } from './TableCellFormulaTableData';
-import { RefPipe } from '@decipad/react-utils';
+import { RefPipe, useCanUseDom, useOverridableState } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { tdBaseStyles } from '../../../../ui/src/styles/table';
 import { table } from '../../../../ui/src/styles';
@@ -34,6 +34,9 @@ import {last} from '@decipad/utils';
 import {useTableColumnFormulaResultForCell} from '@decipad/editor-hooks';
 import {SerializedType} from '@decipad/language';
 import {useComputer} from '@decipad/react-contexts';
+import DatePicker from 'react-datepicker';
+import {dateFormatForGranularity} from 'libs/ui/src/utils/dateFormatForGranularity';
+import {format, parse} from 'date-fns';
 
 declare global {
   interface Window {
@@ -89,33 +92,59 @@ if (shouldCountRenders) {
 
 let startTime: number | null = null;
 
+// -- CELL PLUGIN SYSTEM --
+
+type CellPlugin = {
+  query: (cellType?: CellValueType) => boolean;
+  customCell?: ComponentType<CellProps>;
+  renderAboveTextEditor?: (
+    children: JSX.Element,
+    cellTextEditingProps: CellTextEditingProps,
+  ) => JSX.Element;
+};
+
+interface CellProps {
+  element: TableCellElement | TableHeaderElement;
+  cellType?: CellValueType,
+  plugins: CellPlugin[];
+  value: string;
+  onChange: (value: string) => void;
+}
+
 interface CellTextEditingProps {
-  initialValue: string;
+  cellProps: CellProps;
+  value: string;
   onChange: (value: string) => void;
   onConfirm: () => void;
   onCancel: () => void;
   onConvertToFormula: () => void;
 }
 
-const CellTextEditing = ({
-  initialValue,
-  onChange,
-  onConfirm,
-  onCancel,
-  onConvertToFormula,
-}: CellTextEditingProps) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [value, rawSetValue] = useState(initialValue);
+// -- CELL PLUGIN UTILS --
 
-  const setValue = (newValue: string) => {
-    rawSetValue(newValue);
-    onChange(newValue);
-  };
+const matchCellKind = (kind?: string) => (cellType?: CellValueType) => cellType?.kind === kind;
+
+// -- DEFAULT CELL --
+
+const CellTextEditing = (props: CellTextEditingProps) => {
+  const {
+    cellProps: {
+      value: initialValue,
+      plugins,
+    },
+    value,
+    onChange,
+    onConfirm,
+    onCancel,
+    onConvertToFormula,
+  } = props;
+
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Auto-focus
   useEffect(() => {
     setTimeout(() => {
-      inputRef.current!.select();
+      inputRef.current?.select();
     }, 0);
   }, []);
 
@@ -131,13 +160,21 @@ const CellTextEditing = ({
         onConfirm();
         break;
       case 'Escape':
-        setValue(initialValue);
+        onChange(initialValue);
         onCancel();
         break;
     }
   };
 
-  return (
+  const renderAboveTextEditor = (initialChildren: JSX.Element): JSX.Element =>
+    plugins.reduce(
+      (children, plugin) => plugin.renderAboveTextEditor
+        ? plugin.renderAboveTextEditor(children, props)
+        : children,
+      initialChildren,
+    );
+
+  return renderAboveTextEditor(
     <input
       css={{
         width: '100%',
@@ -145,22 +182,17 @@ const CellTextEditing = ({
       ref={inputRef}
       type="text"
       value={value}
-      onChange={(e) => setValue(e.target.value)}
+      onChange={(e) => onChange(e.target.value)}
       onKeyDown={handleKeyDown}
       // onBlur={onConfirm}
     />
   );
 };
 
-interface CellTextReadOnlyProps {
-  value: string;
-  cellType?: CellValueType,
-}
-
 const CellTextReadOnly = ({
   value,
   cellType,
-}: CellTextReadOnlyProps) => {
+}: CellProps) => {
   const computer = useComputer();
   const textAlign = cellType?.kind === 'number' ? 'right' : 'left';
 
@@ -198,13 +230,6 @@ const CellTextReadOnly = ({
   );
 };
 
-interface CellProps {
-  element: TableCellElement | TableHeaderElement;
-  cellType?: CellValueType,
-  value: string;
-  onChange: (value: string) => void;
-}
-
 interface ModalTextCellRef {
   startEditing: () => void;
 }
@@ -212,30 +237,32 @@ interface ModalTextCellRef {
 const ModalTextCell = forwardRef<
   ModalTextCellRef,
   CellProps
->(({
-  element,
-  cellType,
-  value,
-  onChange,
-}, ref) => {
+>((cellProps, ref) => {
+  const {
+    element,
+    value: initialValue,
+    onChange,
+  } = cellProps;
+
   const editor = useTEditorRef();
   const focused = useSelected();
+
   const [editing, setEditing] = useState(false);
-  const editingValueRef = useRef(value);
+  const [value, _setValue] = useOverridableState(initialValue);
+  const valueRef = useRef(value);
 
-  const startEditing = useCallback(() => {
-    editingValueRef.current = value;
-    setEditing(true);
-  }, [value]);
-
-  const cancelEdit = useCallback(() => {
-    setEditing(false);
+  const setValue = useCallback((newValue: string) => {
+    valueRef.current = newValue;
+    _setValue(newValue);
   }, []);
 
+  const startEditing = useCallback(() => setEditing(true), []);
+  const cancelEdit = useCallback(() => setEditing(false), []);
+
   const confirmEdit = useCallback(() => {
-    onChange(editingValueRef.current);
+    onChange(valueRef.current);
     setEditing(false);
-  }, [onChange]);
+  }, []);
 
   const convertToFormula = useCallback(() => {
     const path = findNodePath(editor, element)!;
@@ -257,19 +284,19 @@ const ModalTextCell = forwardRef<
 
   return editing ? (
     <CellTextEditing
-      initialValue={value}
-      onChange={(value) => editingValueRef.current = value}
+      value={value}
+      cellProps={cellProps}
+      onChange={setValue}
       onConfirm={confirmEdit}
       onCancel={cancelEdit}
       onConvertToFormula={convertToFormula}
     />
   ) : (
-    <CellTextReadOnly
-      value={value}
-      cellType={cellType}
-    />
+    <CellTextReadOnly {...cellProps} />
   );
 });
+
+// -- FORMULA CELL --
 
 const FormulaCell = ({
   element,
@@ -288,6 +315,8 @@ const FormulaCell = ({
   );
 };
 
+// -- BOOLEAN CELL --
+
 const BooleanCell = ({
   value,
   onChange
@@ -301,11 +330,112 @@ const BooleanCell = ({
   );
 };
 
-// Cell components that don't require a special ref
-const simpleCellComponents: Record<string, ComponentType<CellProps> | undefined> = {
-  'table-formula': FormulaCell,
-  'boolean': BooleanCell,
+// -- DATE CELL WRAPPER --
+
+const DatePickerWrapper = ({
+  cellProps: {
+    value,
+    cellType,
+  },
+  children,
+  onChange,
+  onConfirm,
+}: CellTextEditingProps & {
+  children: JSX.Element;
+}) => {
+  // Should always be true, but TypeScript doesn't know that
+  const isDate = cellType?.kind === 'date';
+
+  const dateFormat = useMemo(() => dateFormatForGranularity(cellType), [cellType]);
+
+  const dateValue = useMemo(() => {
+    if (dateFormat) {
+      const d = parse(value, dateFormat, new Date());
+      return d != null && !Number.isNaN(d.valueOf()) ? d : undefined;
+    }
+    return undefined;
+  }, [dateFormat, value]);
+
+  const setDateValue = useCallback(
+    (newDateValue: Date | null) => {
+      if (newDateValue != null && dateFormat) {
+        onChange(format(newDateValue, dateFormat));
+
+        // Close the cell editor when a date is selected
+        onConfirm();
+      }
+    },
+    [dateFormat, onChange, onConfirm],
+  );
+
+  const showTimeSelect = isDate && [
+    'hour',
+    'minute',
+    'second',
+    'millisecond',
+  ].includes(cellType.date);
+
+  const showMonthYearPicker = isDate && cellType.date === 'month';
+  const showYearPicker = isDate && cellType.date === 'year';
+
+  const portalId = useCanUseDom() ? 'date-picker-portal' : undefined;
+
+  /**
+   * Putting the children in customInput causes onChange to be called whenever
+   * the input is changed to a valid date. The empty fragment and maxHeight
+   * remove DatePicker's default input without breaking its ARIA live region.
+   */
+  return (
+    <>
+      <div css={{ maxHeight: 0 }}>
+        <DatePicker
+          open
+          dateFormat={dateFormat || 'yyyy-MM-dd'}
+          selected={dateValue}
+          onChange={setDateValue}
+          customInput={<></>}
+          showTimeSelect={showTimeSelect}
+          showMonthYearPicker={showMonthYearPicker}
+          showYearPicker={showYearPicker}
+          portalId={portalId}
+          todayButton="Today"
+          timeClassName={() => 'deci-datepicker-selectable'}
+        />
+      </div>
+
+      {children}
+    </>
+  );
 };
+
+// -- CELL PLUGINS --
+
+const formulaPlugin: CellPlugin = {
+  query: matchCellKind('table-formula'),
+  customCell: FormulaCell,
+};
+
+const booleanPlugin: CellPlugin = {
+  query: matchCellKind('boolean'),
+  customCell: BooleanCell,
+};
+
+const datePlugin: CellPlugin = {
+  query: matchCellKind('date'),
+  renderAboveTextEditor: (children, cellProps) => (
+    <DatePickerWrapper {...cellProps}>
+      {children}
+    </DatePickerWrapper>
+  ),
+};
+
+const cellPlugins: CellPlugin[] = [
+  formulaPlugin,
+  booleanPlugin,
+  datePlugin,
+];
+
+// -- TABLE CELL COMPONENT --
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -341,7 +471,6 @@ export const TableCell: PlateComponent = ({
   const selected = useIsCellSelected(element) ?? false;
   const focused = useSelected();
   const cellType = useCellType(element);
-  const kind = cellType?.kind;
   const modalTextCellRef = useRef<ModalTextCellRef>(null);
 
   const value = getNodeString(element);
@@ -359,26 +488,35 @@ export const TableCell: PlateComponent = ({
     );
   }, [editor, element]);
 
+  const activePlugins = useMemo(() => {
+    return cellPlugins.filter(({ query }) => query(cellType));
+  }, [cellType]);
+
+  const CustomCell = useMemo(() =>
+    activePlugins.find(({ customCell }) => customCell)?.customCell
+  , [activePlugins, cellType]);
+
   const cellComponent = useMemo(() => {
     const props: CellProps = {
       element,
       cellType,
+      plugins: activePlugins,
       value,
       onChange: setValue,
     };
 
-    if (kind && kind in simpleCellComponents) {
-      const Component = simpleCellComponents[kind]!;
-      return <Component {...props} />
+    if (CustomCell) {
+      return <CustomCell {...props} />;
     }
 
     return <ModalTextCell ref={modalTextCellRef} {...props} />;
   }, [
     element,
     cellType,
+    activePlugins,
     value,
     setValue,
-    kind,
+    CustomCell,
     modalTextCellRef,
   ]);
 
