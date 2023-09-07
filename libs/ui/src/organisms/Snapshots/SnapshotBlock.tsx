@@ -135,9 +135,9 @@ const snapshotBlockTitle = (colour: string) =>
   });
 
 const snapshotBlockButtons = css({
-  borderRadius: '0 0 12px 12px',
+  borderRadius: '0 0 10px 10px',
   margin: '16px -16px -16px -16px',
-  backgroundColor: cssVar('borderSubdued'),
+  backgroundColor: cssVar('backgroundDefault'),
   padding: '8px 16px',
   display: 'flex',
   alignItems: 'center',

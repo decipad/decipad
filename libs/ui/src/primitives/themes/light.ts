@@ -42,7 +42,7 @@ export const theme: CssVariables = {
   backgroundDefault: grey100.hex,
   backgroundHeavy: grey200.hex,
 
-  borderSubdued: grey200.hex,
+  borderSubdued: grey100.hex,
   borderDefault: grey300.hex,
 
   iconBackground: grey200.hex,

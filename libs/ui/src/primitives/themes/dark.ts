@@ -41,7 +41,7 @@ export const theme: CssVariables = {
   backgroundDefault: dark600.hex,
   backgroundHeavy: dark600.hex,
 
-  borderSubdued: dark500.hex,
+  borderSubdued: dark600.hex,
   borderDefault: dark500.hex,
 
   iconBackground: dark600.hex,
