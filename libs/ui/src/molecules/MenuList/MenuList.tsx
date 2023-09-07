@@ -7,6 +7,7 @@ import {
   FC,
   ReactElement,
   ReactNode,
+  useCallback,
   useContext,
   useRef,
 } from 'react';
@@ -153,7 +154,7 @@ export const MenuList: FC<MenuListProps> = ({
     throw new Error('Non-root MenuList must be nested in another MenuList');
   }
 
-  const hideOnAnotherMenuTrigger = (e: Event) => {
+  const hideOnAnotherMenuTrigger = useCallback((e: Event) => {
     const target = e.target as HTMLElement;
     const menuContainer = triggerRef.current?.parentElement;
     if (
@@ -164,7 +165,7 @@ export const MenuList: FC<MenuListProps> = ({
       return;
     }
     e.preventDefault();
-  };
+  }, []);
 
   const {
     DropdownMenuTriggerElement,
