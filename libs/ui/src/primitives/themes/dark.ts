@@ -2,7 +2,6 @@ import {
   brand600,
   brand700,
   brand800,
-  dark100,
   dark200,
   dark300,
   dark400,
@@ -11,6 +10,7 @@ import {
   dark700,
   dark800,
   offBlack,
+  offWhite,
   red600,
   red700,
   red800,
@@ -28,7 +28,7 @@ import { CssVariables } from '../CssVariables';
 export const theme: CssVariables = {
   theme: 'dark',
 
-  textDisabled: dark100.hex,
+  textDisabled: dark500.hex,
   textPlaceholder: dark500.hex,
   textSubdued: dark200.hex,
   textDefault: dark300.hex,
@@ -50,6 +50,7 @@ export const theme: CssVariables = {
   iconColorDefault: dark500.hex,
   iconColorSemiHeavy: dark300.hex,
   iconColorHeavy: dark400.hex,
+  iconColourBlackVariant: offWhite.hex,
 
   themeTextSubdued: teal500.hex,
   themeTextDefault: teal200.hex,

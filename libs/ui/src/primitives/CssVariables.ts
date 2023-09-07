@@ -27,6 +27,7 @@ export interface CssVariables {
   readonly iconColorDefault: Property.Color;
   readonly iconColorSemiHeavy: Property.Color;
   readonly iconColorHeavy: Property.Color;
+  readonly iconColourBlackVariant: Property.Color;
 
   readonly themeTextSubdued: Property.Color;
   readonly themeTextDefault: Property.Color;

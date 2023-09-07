@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { cssVar, offBlack } from '../../primitives';
+import { cssVar } from '../../primitives';
 
 interface PlusProps {
   readonly variant?: 'black';
@@ -16,7 +16,7 @@ export const Plus: FC<PlusProps> = ({ variant, disabled = false }) => {
           disabled
             ? cssVar('iconColorDefault')
             : variant
-            ? offBlack.hex
+            ? cssVar('iconColourBlackVariant')
             : cssVar('iconColorHeavy')
         }
         strokeWidth="1.5"
@@ -28,7 +28,7 @@ export const Plus: FC<PlusProps> = ({ variant, disabled = false }) => {
           disabled
             ? cssVar('iconColorDefault')
             : variant
-            ? offBlack.hex
+            ? cssVar('iconColourBlackVariant')
             : cssVar('iconColorHeavy')
         }
         strokeWidth="1.5"

@@ -51,6 +51,7 @@ export const theme: CssVariables = {
   iconColorDefault: grey400.hex,
   iconColorSemiHeavy: grey500.hex,
   iconColorHeavy: grey600.hex,
+  iconColourBlackVariant: offBlack.hex,
 
   themeTextSubdued: teal600.hex,
   themeTextDefault: teal800.hex,
