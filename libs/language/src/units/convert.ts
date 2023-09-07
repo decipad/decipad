@@ -25,8 +25,10 @@ function areQuantityUnitsCompatible(
     const knownUnitA = getUnitByName(a.unit);
     const knownUnitB = getUnitByName(b.unit);
     if (knownUnitB && knownUnitA?.canConvertTo?.(knownUnitB.baseQuantity)) {
+      console.log('YES canConvertTo');
       return true;
     }
+    console.log('no canConvertTo');
     if (tolerateImprecision && a.exp.equals(b.exp)) {
       const baseA = getBaseQuantity(a);
       const baseB = getBaseQuantity(b);
@@ -38,8 +40,8 @@ function areQuantityUnitsCompatible(
 }
 
 function areQuantityUnitsReversible(
-  a: Unit[] | null,
-  b: Unit[] | null
+  a: Unit[] | null | undefined,
+  b: Unit[] | null | undefined
 ): boolean {
   if (!a || !b) {
     return false;
@@ -56,7 +58,9 @@ function areQuantityUnitsReversible(
   );
 }
 
-function baseQuantityUnits(units: Unit[] | null): Unit[] | null {
+function baseQuantityUnits(
+  units: Unit[] | null | undefined
+): Unit[] | null | undefined {
   if (!units?.length) {
     return units;
   }
@@ -112,7 +116,7 @@ export function areUnitsConvertible(
 export function toExpandedBaseQuantity(
   n: DeciNumber,
   sourceUnits: Unit[]
-): [Unit[] | null, DeciNumber] {
+): [Unit[] | null | undefined, DeciNumber] {
   const [expandedUnits, convert] = expandUnits(sourceUnits);
   return [expandedUnits, convert(n)];
 }
@@ -166,11 +170,10 @@ function maybePreciselyConvertBetweenKnownUnits(
   let n = _n;
   const from = getDefined(normalizeUnits(_from), 'could not normalize units');
   const to = getDefined(normalizeUnits(_to), 'could not normalize units');
-  console.log('maybePreciselyConvertBetweenKnownUnits', from, to);
   for (const fromU of from) {
     for (const toU of to) {
       const basicCompat = areQuantityUnitsCompatible(fromU, toU);
-      if (basicCompat) {
+      if (!basicCompat) {
         continue;
       }
 
@@ -181,6 +184,7 @@ function maybePreciselyConvertBetweenKnownUnits(
         fromBase &&
         toBase?.baseQuantity &&
         fromBase.convertTo?.(toBase.baseQuantity, n)?.pow(toU.exp);
+
       if (!conversion) {
         continue;
       }

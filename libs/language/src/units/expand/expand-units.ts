@@ -9,7 +9,7 @@ import {
   ExpandUnitResult,
   ExpandUnitResultWithNullableUnits,
 } from '.';
-import { normalizeUnitNames } from '../../type/units';
+import { normalizeUnitNameString, normalizeUnitNames } from '../../type/units';
 
 export type NonScalarExpansion = (u: Unit) => [Unit, Converter];
 export type ScaleConverter = (convert: Converter) => Converter;
@@ -104,10 +104,11 @@ export function expandUnit(
 function expandUnitArgs(
   _units: Unit[],
   nonScalarExpansion: NonScalarExpansion = nonScalarExpansionFromBaseQuantity,
-  scale: ScaleConverter = identity
+  scale: ScaleConverter = identity,
+  _converter: Converter = identity
 ): ExpandUnitResultWithNullableUnits {
   let units = _units;
-  let converter: Converter = identity;
+  let converter = _converter;
   let beforeCount = units.length;
   // eslint-disable-next-line no-constant-condition
   while (true) {
@@ -130,10 +131,11 @@ function expandUnitArgs(
   return [units, converter];
 }
 
-function convertCompatibleUnitArgs([
-  units,
-  _converter,
-]: ExpandUnitResult): ExpandUnitResultWithNullableUnits {
+function convertCompatibleUnitArgs(
+  units: Unit[],
+  _converter: Converter = identity
+): ExpandUnitResult {
+  console.log('convertCompatibleUnitArgs', units);
   let converter = _converter;
   const convertedUnits = units.map((sourceUnit) => {
     const knownSourceUnit = getUnitByName(sourceUnit.unit);
@@ -146,7 +148,8 @@ function convertCompatibleUnitArgs([
           continue;
         }
 
-        const { unit: targetUnitName } = targetUnit;
+        const targetUnitName = normalizeUnitNameString(targetUnit.unit);
+        console.log('target unit name', targetUnitName);
         if (
           isBaseQuantity(targetUnitName) &&
           knownSourceUnit.canConvertTo?.(targetUnitName) &&
@@ -154,11 +157,16 @@ function convertCompatibleUnitArgs([
         ) {
           const targetUnit = getDefined(getUnitByName(targetUnitName));
           const previousConverter = converter;
-          converter = (n) =>
-            knownSourceUnit.convertTo(targetUnitName, previousConverter(n));
-          return produce(sourceUnit, (sourceUnit) => {
-            sourceUnit.unit = targetUnit.unit;
-          });
+          const { convertTo } = knownSourceUnit;
+          if (convertTo != null) {
+            console.log(
+              `will apply converter to convert from ${knownSourceUnit.name} to ${targetUnitName}`
+            );
+            converter = (n) => convertTo(targetUnitName, previousConverter(n));
+            return produce(sourceUnit, (sourceUnit) => {
+              sourceUnit.unit = targetUnit.name;
+            });
+          }
         }
       }
     }
@@ -168,15 +176,12 @@ function convertCompatibleUnitArgs([
 }
 
 function expandAndConvertUnitArgs(
-  units: Unit[],
+  _units: Unit[],
   nonScalarExpansion: NonScalarExpansion = nonScalarExpansionFromBaseQuantity,
   scale: ScaleConverter = identity
 ): ExpandUnitResultWithNullableUnits {
-  const expanded = expandUnitArgs(units, nonScalarExpansion, scale);
-  if (expanded[0]) {
-    return convertCompatibleUnitArgs(expanded as ExpandUnitResult);
-  }
-  return expanded;
+  const [units, converter] = convertCompatibleUnitArgs(_units);
+  return expandUnitArgs(units, nonScalarExpansion, scale, converter);
 }
 
 export function expandUnits(
