@@ -140,7 +140,6 @@ function applyRemoteYjsEvents(
   events: Y.YEvent<any>[]
 ): void {
   try {
-    console.log('apply remote yjs events', events);
     if (isHistoryEditor(_editor)) {
       withoutSavingHistory(_editor, () => {
         yjsApply(_editor, events);
@@ -169,6 +168,7 @@ export function withYjs<T extends TEditor>(
   sharedType.observeDeep(observer);
 
   // TODO: Fix types.
+  // also move this out!
   editor.SubEditorChanges.subscribe(
     ([tab, ops]: [number, Array<TOperation>]) => {
       // Copy so we dont affect other things.
