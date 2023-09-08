@@ -194,14 +194,6 @@ function maybePreciselyConvertBetweenKnownUnits(
     }
   }
 
-  // console.log(
-  //   `maybePreciselyConvertBetweenKnownUnits converted`,
-  //   from,
-  //   _n.toString(),
-  //   to,
-  //   n.toString()
-  // );
-
   return n;
 }
 
