@@ -16,9 +16,11 @@ export function fromTimeUnitToTimeBase(
   unit: Unit[],
   n: DeciNumber
 ): [DeciNumber, boolean] {
+  const [firstUnit] = unit;
   const unitLargerThanDay =
-    unit[0].baseQuantity === 'month' ||
-    normalizeUnitName(unit[0].unit) === 'week';
+    firstUnit.baseQuantity === 'month' ||
+    firstUnit.baseQuantity === 'year' ||
+    normalizeUnitName(firstUnit.unit) === 'week';
   if (unitLargerThanDay) {
     return [n, false];
   }
