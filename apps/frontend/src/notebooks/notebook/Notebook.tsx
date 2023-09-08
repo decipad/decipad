@@ -315,6 +315,10 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     [meta.data?.getPadById?.initialState]
   );
 
+  if (!meta.data?.getPadById) {
+    return <TopbarPlaceholder />;
+  }
+
   return (
     <NotebookTopbar
       hasUnpublishedChanges={Boolean(hasUnpublishedChanges)}

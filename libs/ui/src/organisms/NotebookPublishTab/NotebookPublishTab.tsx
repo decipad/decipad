@@ -96,7 +96,6 @@ const padLinkTextStyles = css(p13Regular, {
 interface NotebookPublishTabProps {
   readonly notebookId: string;
   readonly isAdmin: boolean;
-  readonly isPublishing: boolean;
   readonly isPublished: boolean;
   readonly hasUnpublishedChanges: boolean;
   readonly link: string;
@@ -115,7 +114,6 @@ interface NotebookPublishTabProps {
 export const NotebookPublishTab = ({
   notebookId,
   isAdmin,
-  isPublishing,
   isPublished,
   hasUnpublishedChanges,
   currentSnapshot,
@@ -129,11 +127,17 @@ export const NotebookPublishTab = ({
     useState(false);
 
   const [toggleState, setToggleState] = useState(isPublished);
+  const [isPublishing, setIsPublishing] = useState(false);
 
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
       setToggleState(newIsPublished);
-      newIsPublished ? onPublish(notebookId) : onUnpublish(notebookId);
+      setIsPublishing(true);
+      if (newIsPublished) {
+        onPublish(notebookId).then(() => setIsPublishing(false));
+        return;
+      }
+      onUnpublish(notebookId).then(() => setIsPublishing(false));
     },
     [notebookId, onPublish, onUnpublish]
   );

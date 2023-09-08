@@ -4,7 +4,7 @@ import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import * as Popover from '@radix-ui/react-popover';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useContext, useState } from 'react';
+import { ComponentProps, FC, useCallback, useState } from 'react';
 import { Button, Dot, TabButton } from '../../atoms';
 import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -17,7 +17,6 @@ import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollab
 import { Tabs } from '../../molecules/Tabs/Tabs';
 import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
-import { ClientEventsContext } from '@decipad/client-events';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -125,8 +124,7 @@ export const NotebookPublishingPopUp = ({
 
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
 
-  const [toggleState, setToggleState] = useState(isPublished);
-  const [isPublishing, setIsPublishing] = useState(false);
+  const [isPublishing] = useState(false);
 
   const link = isServerSideRendering()
     ? ''
@@ -138,19 +136,6 @@ export const NotebookPublishingPopUp = ({
       ).toString();
 
   const embedLink = `${link}?embed=true`;
-
-  const onPublishToggle = useCallback(
-    (newIsPublished: boolean) => {
-      setToggleState(newIsPublished);
-      setIsPublishing(true);
-      if (newIsPublished) {
-        onPublish(notebookId).then(() => setIsPublishing(false));
-      } else {
-        onUnpublish(notebookId).then(() => setIsPublishing(false));
-      }
-    },
-    [notebookId, onPublish, onUnpublish]
-  );
 
   const toggleMenuOpen = useCallback(() => {
     setShareMenuOpen(!shareMenuOpen);
@@ -214,8 +199,8 @@ export const NotebookPublishingPopUp = ({
         {isAdmin && selectedTab === 'Publish' && (
           <div css={groupStyles} className="notebook-publish-tab">
             <NotebookPublishTab
+              notebookId={notebookId}
               isAdmin={isAdmin}
-              isPublishing={isPublishing}
               isPublished={isPublished}
               link={link}
               hasUnpublishedChanges={hasUnpublishedChanges}
@@ -240,18 +225,22 @@ export const NotebookPublishingPopUp = ({
           <>
             <div css={groupStyles} className="notebook-not-admin-tab">
               <NotebookCollaborateTab
-                notebook={notebook}
+                notebookId={notebookId}
+                workspaceId={workspaceId}
                 hasPaywall={hasPaywall}
                 usersWithAccess={invitedUsers}
                 teamUsers={teamUsers}
                 teamName={teamName}
                 manageTeamURL={manageTeamURL}
                 isAdmin={isAdmin}
-                {...sharingProps}
+                onRemove={onRemove}
+                onInvite={onInvite}
+                onChange={onChange}
               />
             </div>
             <div css={groupStyles} className="notebook-not-admin-tab">
               <NotebookPublishTab
+                notebookId={notebookId}
                 isAdmin={isAdmin}
                 isPublishing={isPublishing}
                 isPublished={isPublished}
