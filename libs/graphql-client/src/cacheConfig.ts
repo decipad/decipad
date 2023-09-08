@@ -63,12 +63,11 @@ export const graphCacheConfig: GraphCacheConfig = {
     PadSnapshot(data) {
       return data.snapshotName ?? null;
     },
-    // BIG WARNING - No cache key available for these...
-    PagedResult() {
-      return null;
+    PagedResult(data) {
+      return data.count?.toString() ?? null;
     },
-    PagedPadResult() {
-      return null;
+    PagedPadResult(data) {
+      return data.count?.toString() ?? null;
     },
   },
   resolvers: {
