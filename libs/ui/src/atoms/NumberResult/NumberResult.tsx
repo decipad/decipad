@@ -10,13 +10,18 @@ import { Tooltip } from '../Tooltip/Tooltip';
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
   value,
+  precision,
   tooltip = true,
   variant = 'block',
 }) => {
   const computer = useComputer();
 
   const formatted = computer.formatNumber(type, N(value));
+
+  const financialString = formatted.asStringFinancial;
+
   const preciseString = formatted.asStringPrecise;
+
   const unitPart = formatted.partsOf.find(
     (part) => part.type === 'unit'
   )?.value;
@@ -24,7 +29,21 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     (part) => part.type === 'currency'
   )?.value;
 
-  const fullResult = <span>{formatted.asString}</span>;
+  const pickResult = (p: string) => {
+    switch (p) {
+      case 'financial':
+        return `${currencyPart || ''}${financialString} ${unitPart || ''}`;
+      case 'precise':
+        return `${currencyPart || ''}${preciseString} ${unitPart || ''}`;
+      case 'smart':
+        return formatted.asString;
+      default:
+        return formatted.asString;
+    }
+  };
+
+  const fullResult = precision ? pickResult(precision) : formatted.asString;
+
   const trigger = (
     <span
       data-testid={`number-result:${formatted.asString}`}

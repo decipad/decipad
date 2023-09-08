@@ -61,6 +61,7 @@ export type DeciNumberRep = {
   value: number;
   asString: string;
   asStringPrecise: string;
+  asStringFinancial: string;
   partsOf: DeciNumberPart[];
 };
 
@@ -217,7 +218,27 @@ const formatToParts = (
     );
   }
 
-  return { isPrecise, partsOf: mapParts(partsOf), value, asStringPrecise };
+  let asStringFinancial;
+  if (Math.abs(useSafeN) > Number.MAX_SAFE_INTEGER) {
+    asStringFinancial = partsToString(formatEdgeCaseNumber(n, 2));
+  } else {
+    const fmt = new Intl.NumberFormat(locale, {
+      notation: 'compact',
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2,
+    });
+    asStringFinancial = partsToString(
+      beautifyExponents(fmt.formatToParts(useSafeN))
+    );
+  }
+
+  return {
+    isPrecise,
+    partsOf: mapParts(partsOf),
+    value,
+    asStringPrecise,
+    asStringFinancial,
+  };
 };
 
 function formatCurrency(locale: string, unit: Unit[], fraction: DeciNumber) {

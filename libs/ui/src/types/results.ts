@@ -18,6 +18,7 @@ export interface CodeResultProps<T extends SerializedTypeKind>
   ) => (e: DragEvent<HTMLDivElement>) => void;
   readonly onDragEnd?: (e: DragEvent<HTMLDivElement>) => void;
   readonly tooltip?: boolean;
+  readonly precision?: string;
   readonly isLiveResult?: boolean;
   readonly isNotEditable?: boolean;
   readonly firstTableRowControls?: ReactNode;

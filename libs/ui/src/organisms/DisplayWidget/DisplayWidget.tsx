@@ -9,7 +9,6 @@ import {
   Tooltip,
   UserIconKey,
 } from '@decipad/ui';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { Caret } from '../../icons';
 import * as icons from '../../icons';
@@ -70,6 +69,7 @@ interface DisplayWidgetDropdownProps {
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
+  readonly precision?: string;
   readonly result?: string;
   readonly readOnly: boolean;
   readonly children: ReactNode;
@@ -82,6 +82,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   openMenu,
   onChangeOpen,
   lineResult,
+  precision = 'smart',
   result = 'Result',
   readOnly,
   children,
@@ -105,21 +106,16 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   return (
     <>
       <div css={wrapperStyles}>
-        {useIsEditorReadOnly() ? (
-          <span css={iconWrapperStyles}>
-            <Icon />
-          </span>
-        ) : (
-          <IconPopover
-            color={'Malibu'}
-            trigger={
-              <div css={iconWrapperStyles}>
-                <Icon />
-              </div>
-            }
-            onChangeIcon={saveIcon}
-          />
-        )}
+        <IconPopover
+          color={'Malibu'}
+          trigger={
+            <div css={iconWrapperStyles}>
+              <Icon />
+            </div>
+          }
+          onChangeIcon={saveIcon}
+        />
+
         <div css={textWrapperStyles}>
           <Tooltip trigger={fullVarName}>{result}</Tooltip>
         </div>
@@ -133,7 +129,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         <span css={[p24Medium, { color: cssVar('textHeavy') }]}>
           {lineResult?.result?.type.kind !== 'type-error' &&
           lineResult?.result ? (
-            <CodeResult {...lineResult.result} />
+            <CodeResult {...lineResult.result} precision={precision} />
           ) : (
             '0'
           )}

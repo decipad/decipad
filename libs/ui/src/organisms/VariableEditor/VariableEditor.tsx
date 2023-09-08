@@ -166,6 +166,7 @@ export const VariableEditor = ({
 
   const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
   const selected = useSelected();
+
   return (
     <div
       aria-roledescription="column-content"
@@ -245,5 +246,5 @@ export const VariableEditor = ({
  * Does this variant have a menu (...), on the top right?
  */
 function isMenuVariant(variant: Variant): boolean {
-  return !(variant === 'date' || variant === 'toggle' || variant === 'display');
+  return !(variant === 'date' || variant === 'toggle');
 }

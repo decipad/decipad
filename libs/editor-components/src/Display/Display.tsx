@@ -51,6 +51,21 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const path = useNodePath(element);
 
   const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
+  const setPrecisionMutator = usePathMutatorCallback(
+    editor,
+    path,
+    'precision',
+    'Display'
+  );
+
+  const changePrecision = useCallback(
+    (newPrecision: string) => {
+      // setPrecision(newPrecision);
+      setPrecisionMutator(newPrecision);
+    },
+    [setPrecisionMutator]
+  );
+
   const changeBlockId = usePathMutatorCallback(
     editor,
     path,
@@ -114,6 +129,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         item: r.sourceCode,
         blockId: r.blockId,
         group: 'Calculations',
+        precision: 'smart',
         icon: <Number />,
       })),
     ],
@@ -172,7 +188,12 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         getAxis={getAxis}
         onDrop={onDrop}
       >
-        <VariableEditor variant="display" readOnly={readOnly} element={element}>
+        <VariableEditor
+          onChangePrecision={changePrecision}
+          variant="display"
+          readOnly={readOnly}
+          element={element}
+        >
           <DropdownMenu
             open={openMenu}
             setOpen={!readOnly ? setOpenMenu : noop}
@@ -183,6 +204,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             <DisplayWidget
               openMenu={openMenu}
               onChangeOpen={setOpenMenu}
+              precision={element.precision as string}
               lineResult={res}
               result={element.varName}
               readOnly={readOnly}

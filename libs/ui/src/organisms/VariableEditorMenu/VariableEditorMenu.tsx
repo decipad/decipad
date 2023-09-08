@@ -6,6 +6,8 @@ import { ComponentProps, ReactNode, useCallback } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Calendar,
+  DollarCircle,
+  Move,
   Number as NumberIcon,
   Shapes,
   TableSmall,
@@ -28,6 +30,7 @@ type VariableEditorMenuProps = {
       readonly onChangeMax?: never;
       readonly onChangeMin?: never;
       readonly onChangeStep?: never;
+      readonly onChangePrecision?: never;
       readonly max?: never;
       readonly min?: never;
       readonly step?: never;
@@ -37,6 +40,7 @@ type VariableEditorMenuProps = {
       readonly onChangeMax?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeMin?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeStep?: ComponentProps<typeof InputMenuItem>['onChange'];
+      readonly onChangePrecision?: never;
       readonly max?: string;
       readonly min?: string;
       readonly step?: string;
@@ -46,6 +50,9 @@ type VariableEditorMenuProps = {
       readonly onChangeMax?: never;
       readonly onChangeMin?: never;
       readonly onChangeStep?: never;
+      readonly onChangePrecision?: ComponentProps<
+        typeof InputMenuItem
+      >['onChange'];
       readonly max?: never;
       readonly min?: never;
       readonly step?: never;
@@ -57,6 +64,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   onChangeMax,
   onChangeMin,
   onChangeStep,
+  onChangePrecision,
   type,
   onChangeType = noop,
   max,
@@ -193,6 +201,48 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             </MenuItem>
           </MenuList>
         )
+      )}
+      {variant === 'display' && (
+        <MenuList
+          itemTrigger={
+            <TriggerMenuItem icon={<Shapes />}>
+              <div css={{ minWidth: '132px' }}>Number Format</div>
+            </TriggerMenuItem>
+          }
+        >
+          <MenuItem
+            icon={<Move />}
+            onSelect={() =>
+              typeof onChangePrecision === 'function' &&
+              onChangePrecision('smart')
+            }
+            selected={
+              type?.kind === 'number' && type.unit == null && !smartSelection
+            }
+          >
+            Smart
+          </MenuItem>
+          <MenuItem
+            icon={<Move />}
+            onSelect={() =>
+              typeof onChangePrecision === 'function' &&
+              onChangePrecision('precise')
+            }
+            selected={type?.kind === 'string' && !smartSelection}
+          >
+            Precise
+          </MenuItem>
+          <MenuItem
+            icon={<DollarCircle />}
+            onSelect={() =>
+              typeof onChangePrecision === 'function' &&
+              onChangePrecision('financial')
+            }
+            selected={type?.kind === 'string' && !smartSelection}
+          >
+            Financial
+          </MenuItem>
+        </MenuList>
       )}
     </MenuList>
   );
