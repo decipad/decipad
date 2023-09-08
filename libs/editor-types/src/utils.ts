@@ -16,6 +16,7 @@ import {
 import { MyValue, TabEditorValue } from './value';
 import { MyEditor, TabEditor } from './nodes';
 import { MyOverrideByKey, MyPlatePlugin } from './plate';
+import { Subject } from 'rxjs';
 
 /**
  * Plate store, Slate context
@@ -37,7 +38,12 @@ export const useTPlateSelectors = (id?: string) =>
 
 export const createTabbedEditor = (
   options: CreatePlateEditorOptions<TabEditorValue, TabEditor> = {}
-) => createPlateEditor<TabEditorValue, TabEditor>(options);
+) => {
+  const editor = createPlateEditor<TabEditorValue, TabEditor>(options);
+  // To help with types, no reason to have optional type.
+  editor.SubEditorChanges = new Subject();
+  return editor;
+};
 
 export const createTPlateEditor = (
   options: CreatePlateEditorOptions<MyValue, MyEditor> = {}

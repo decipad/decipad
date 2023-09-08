@@ -15,6 +15,7 @@ import { PlateEditor } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 import { asLocalEditor } from './asLocalEditor';
+import { ensureInitialDocument } from './utils/ensureInitialDocument';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -118,7 +119,7 @@ export function createDocSyncEditor(
 
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
-  const yjsEditor = withYjs(editor as TabEditor, shared);
+  const yjsEditor = withYjs<TabEditor>(editor as TabEditor, shared);
 
   yjsEditor.synchronizeValue();
 
@@ -188,8 +189,7 @@ export function createDocSyncEditor(
       !loadedRemotely &&
       (!ws || source === 'remote')
     ) {
-      // ensureInitialDocument(editor);
-      // TODO: FIX
+      ensureInitialDocument(editor);
     }
     if (source === 'remote') {
       syncEditor.isLoadedRemotely = true;

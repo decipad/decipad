@@ -52,7 +52,11 @@ export interface ObserverElements {
   changeObserver$?: Subject<EditorObserverMessage>;
 }
 
-export type TabEditor = PlateEditor<TabEditorValue> & UndoEditor;
+export type TabEditor = PlateEditor<TabEditorValue> &
+  UndoEditor & {
+    // Tuple containing: [TabNumber, slate operation].
+    SubEditorChanges: Subject<[number, TOperation]>;
+  };
 
 export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;

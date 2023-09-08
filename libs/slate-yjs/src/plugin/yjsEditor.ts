@@ -166,9 +166,22 @@ export function withYjs<T extends TEditor>(
   const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
   sharedType.observeDeep(observer);
 
+  //TODO: Fix types.
+  editor.SubEditorChanges.subscribe(([tab, op]: [number, TOperation]) => {
+    // Copy so we dont affect other things.
+    const copy = { ...op };
+    if (copy.path) {
+      copy.path = [tab, ...copy.path];
+      console.log(tab, copy);
+      trackLocalOperations(e, copy);
+    }
+  });
+
   const { apply, onChange, destroy = noop } = e;
 
   e.apply = (op: TOperation) => {
+    console.log('being applyied');
+    console.log(op);
     trackLocalOperations(e, op);
 
     apply(op);

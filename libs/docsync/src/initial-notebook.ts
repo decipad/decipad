@@ -1,4 +1,5 @@
 import { getExprRef } from '@decipad/computer';
+import { ELEMENT_EDITOR } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 
 const profitId = nanoid();
@@ -6,6 +7,8 @@ const profitId = nanoid();
 export const title = 'Welcome to Decipad!';
 
 export default {
+  id: '5ZAKkX2AIKRabc09IdghY',
+  type: ELEMENT_EDITOR,
   children: [
     {
       children: [{ text: title }],

@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 import {
   MyEditor,
   MyPlatePlugin,
@@ -27,21 +28,29 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   const plugins = useSubeditorPlugins();
 
+  // TODO: Re-add title (initial-notebook)
   const subEditors: Array<MyEditor> = useMemo(
     () =>
-      editor.children.slice(1).map((_t, i) =>
-        createTPlateEditor({
+      editor.children.slice(0).map((_t, i) => {
+        const subEditor = createTPlateEditor({
           id: `${editor.id}-${i}`,
           plugins,
           disableCorePlugins: { history: true },
-        })
-      ),
-    [editor.children, editor.id, plugins]
+        });
+
+        const apply = subEditor.apply;
+
+        subEditor.apply = (event) => {
+          editor.SubEditorChanges.next([i, event]);
+          apply(event);
+        };
+
+        return subEditor;
+      }),
+    [editor.SubEditorChanges, editor.children, editor.id, plugins]
   );
 
   const activeTabEditor = subEditors.at(tab) ?? subEditors.at(0);
-
-  console.log(editor);
 
   if (!activeTabEditor) {
     console.error('big fuck up');
