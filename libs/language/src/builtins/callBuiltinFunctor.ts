@@ -75,11 +75,11 @@ const internalCallBuiltinFunctor = async (
     op.argCardinalities
   );
 
-  console.log(
-    `builtin functor ${opName} result units:`,
-    resultTypes.unit,
-    resultTypes.cellType?.unit
-  );
+  // console.log(
+  //   `builtin functor ${opName} result units:`,
+  //   resultTypes.unit,
+  //   resultTypes.cellType?.unit
+  // );
   return resultTypes;
 };
 

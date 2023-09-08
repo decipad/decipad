@@ -1,4 +1,4 @@
-import { getDefined, produce } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { getUnitByName, type Realm, type Type } from '..';
 import { NumberValue, Value } from '../value';
 import { expandUnits, contractUnits } from './expand';
@@ -16,7 +16,7 @@ async function autoconvertArgument(
   const typeLowestDims = await type.reducedToLowest();
   const { unit: typeLowestDimsUnit } = typeLowestDims;
   if (typeLowestDimsUnit) {
-    const [expandedUnit, expander] = expandUnits(typeLowestDimsUnit);
+    const [, expander] = expandUnits(typeLowestDimsUnit);
     const expandedValues = await automapValues(
       realm.inferContext,
       [type],
@@ -28,9 +28,6 @@ async function autoconvertArgument(
         return value;
       }
     );
-    type = produce(type, () => {
-      type.unit = expandedUnit ?? null;
-    });
     return [type, expandedValues];
   }
   return [type, value];

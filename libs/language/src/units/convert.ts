@@ -1,4 +1,4 @@
-import DeciNumber from '@decipad/number';
+import DeciNumber, { ONE } from '@decipad/number';
 import { produce, getDefined } from '@decipad/utils';
 import { getUnitByName } from './known-units';
 import { expandUnits, contractUnits } from './expand';
@@ -184,14 +184,23 @@ function maybePreciselyConvertBetweenKnownUnits(
       const conversion =
         fromBase &&
         toBase?.baseQuantity &&
-        fromBase.convertTo?.(toBase.baseQuantity, n)?.pow(toU.exp);
+        fromBase.convertTo &&
+        n.mul(fromBase.convertTo(toBase.baseQuantity, ONE).pow(toU.exp));
 
       if (!conversion) {
         continue;
       }
-      n = n.mul(conversion);
+      n = conversion;
     }
   }
+
+  // console.log(
+  //   `maybePreciselyConvertBetweenKnownUnits converted`,
+  //   from,
+  //   _n.toString(),
+  //   to,
+  //   n.toString()
+  // );
 
   return n;
 }
