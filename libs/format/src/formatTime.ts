@@ -9,8 +9,9 @@ import {
 import pluralize from 'pluralize';
 import type { IntermediateDeciNumber } from './formatNumber';
 import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
+import { once } from '@decipad/utils';
 
-const ms = [parseUnit('millisecond')] as Unit[];
+const ms = once(() => [parseUnit('millisecond')] as Unit[]);
 
 export function fromTimeUnitToTimeBase(
   unit: Unit[],
@@ -24,8 +25,8 @@ export function fromTimeUnitToTimeBase(
   if (unitLargerThanDay) {
     return [n, false];
   }
-  if (areUnitsConvertible(unit, ms)) {
-    return [convertBetweenUnits(n, unit, ms), true];
+  if (areUnitsConvertible(unit, ms())) {
+    return [convertBetweenUnits(n, unit, ms()), true];
   }
   throw new Error('Invalid conversion to non time unit');
 }
