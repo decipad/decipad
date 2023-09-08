@@ -3,9 +3,11 @@ import { NotebookSnapshotFragment } from '@decipad/graphql-client';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { FC, useState } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
+import { FC, useContext, useState } from 'react';
+import CopyToClipboard from 'react-copy-to-clipboard';
 import copyToClipboard from 'copy-to-clipboard';
-import { InputField } from '../../atoms';
+import { InputField, Tooltip } from '../../atoms';
 import { Toggle } from '../../atoms/Toggle/Toggle';
 import { Delete, Link } from '../../icons';
 import { cssVar, p14Medium, p13Medium } from '../../primitives';
@@ -37,6 +39,9 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
     const url = `${window.origin}${window.location.pathname}?snapshot=${snapshotId}`;
     copyToClipboard(url);
   };
+  const clientEvent = useContext(ClientEventsContext);
+  const [copiedSnapshotLinkVisible, setCopiedSnapshotLinkVisible] =
+    useState(false);
 
   return (
     <li css={snapshotBlockStyles}>
@@ -68,10 +73,39 @@ export const SnapshotBlock: FC<SnapshotBlockProps> = ({
         />
       </div>
       <div css={snapshotBlockButtons}>
-        <TextWithIcon onClick={() => copyLinktoClipboard(snapshot.id)}>
-          <Link />
-          <span css={snapshotBlockCopyLinkStyles}>Copy link</span>
-        </TextWithIcon>
+        <Tooltip
+          variant="small"
+          open={copiedSnapshotLinkVisible}
+          usePortal={false}
+          trigger={
+            <div>
+              <CopyToClipboard
+                text="Copy link"
+                onCopy={() => {
+                  setCopiedSnapshotLinkVisible(true);
+                  setTimeout(() => {
+                    setCopiedSnapshotLinkVisible(false);
+                    copyLinktoClipboard(snapshot.id);
+                  }, 1000);
+                  clientEvent({
+                    type: 'action',
+                    action: 'notebook snapshot link copied',
+                  });
+                }}
+              >
+                <TextWithIcon
+                  aria-roledescription="copy url to clipboard"
+                  data-testid="copy-snapshot-link"
+                >
+                  <Link />
+                  <span css={snapshotBlockCopyLinkStyles}>Copy link</span>
+                </TextWithIcon>
+              </CopyToClipboard>
+            </div>
+          }
+        >
+          <p>Copied!</p>
+        </Tooltip>
         <button
           css={snapshotBlockDeleteStyles}
           onClick={() => deleteSnapshot(snapshot.id)}

@@ -23,6 +23,7 @@ type Action =
       };
     }
   | { action: 'clear all'; props?: undefined }
+  | { action: 'notebook snapshot link copied' }
   // Visitor
   | { action: 'try decipad'; props?: undefined }
   // Editor actions
