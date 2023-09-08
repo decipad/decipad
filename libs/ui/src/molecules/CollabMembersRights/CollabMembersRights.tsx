@@ -2,14 +2,13 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { NotebookAvatar } from '..';
-import { p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 import { CollabMemberOrTeam } from './CollabMemberOrTeam';
+import { UserAccessMetaFragment } from '@decipad/graphql-client';
 
 type CollabMembersRightsProps = {
-  readonly usersWithAccess?: NotebookAvatar[] | null;
-  readonly teamUsers?: NotebookAvatar[] | null;
+  readonly usersWithAccess?: UserAccessMetaFragment[] | null;
+  readonly teamUsers?: UserAccessMetaFragment[] | null;
   readonly teamName?: string;
   readonly manageTeamURL?: string;
   readonly onRemoveCollaborator?: (userId: string) => void;
@@ -24,12 +23,6 @@ const groupStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
-});
-
-const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
-
-const titleAndToggleStyles = css(horizontalGroupStyles, {
-  justifyContent: 'space-between',
 });
 
 export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
@@ -52,9 +45,6 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   return sortedUsersWithAccess.length > 0 ||
     (teamName && teamUsers && teamUsers.length > 1) ? (
     <>
-      <div css={titleAndToggleStyles}>
-        <p css={css(p14Medium)}>Collaborators</p>
-      </div>
       <div css={[groupStyles]}>
         {sortedUsersWithAccess.map((info) =>
           info.user ? (
