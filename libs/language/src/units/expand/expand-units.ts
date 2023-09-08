@@ -153,16 +153,23 @@ function convertCompatibleUnitArgs(
           knownSourceUnit.canConvertTo?.(targetUnitName) &&
           knownSourceUnit.convertTo != null
         ) {
-          const targetUnit = getDefined(getUnitByName(targetUnitName));
+          const targetUnitOfMeasure = getDefined(getUnitByName(targetUnitName));
           const previousConverter = converter;
           const { convertTo } = knownSourceUnit;
           if (convertTo != null) {
             console.log(
               `will apply converter to convert from ${knownSourceUnit.name} to ${targetUnitName}`
             );
-            converter = (n) => convertTo(targetUnitName, previousConverter(n));
+            converter = (n) => {
+              console.log(sourceUnit.unit, sourceUnit.exp.toString());
+              const previousValue = previousConverter(n);
+              console.log('previousValue', previousValue);
+              return previousValue.mul(
+                convertTo(targetUnitName, ONE).pow(sourceUnit.exp)
+              );
+            };
             return produce(sourceUnit, (sourceUnit) => {
-              sourceUnit.unit = targetUnit.name;
+              sourceUnit.unit = targetUnitOfMeasure.name;
             });
           }
         }

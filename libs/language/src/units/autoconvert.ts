@@ -1,10 +1,11 @@
 import { getDefined } from '@decipad/utils';
-import { getUnitByName, type Realm, type Type } from '..';
+import { getUnitByName, Unit, type Realm, type Type } from '..';
 import { NumberValue, Value } from '../value';
 import { expandUnits, contractUnits } from './expand';
 import { getInstanceof, zip } from '../utils';
 import { automapValues } from '../dimtools';
 import pSeries from 'p-series';
+import { ONE } from '@decipad/number';
 
 type TypeAndValue = [Type, Value];
 
@@ -37,6 +38,7 @@ const crossBaseConvert = async (
   realm: Realm,
   typeAndValues: Array<TypeAndValue>
 ): Promise<Value[]> => {
+  const consumedUnits = new Set<Unit>();
   return pSeries(
     typeAndValues.map(([sourceType, value]) => async () => {
       const { unit: sourceUnits } = sourceType;
@@ -45,39 +47,51 @@ const crossBaseConvert = async (
       }
       let convertedValue = value;
       for (const sourceUnit of sourceUnits) {
+        if (consumedUnits.has(sourceUnit)) {
+          continue;
+        }
         const knownSourceUnit = getUnitByName(sourceUnit.unit);
         if (!knownSourceUnit) {
-          break;
+          continue;
         }
 
         for (const [otherType] of typeAndValues) {
           const { unit: otherUnits } = otherType;
           if (otherUnits == null || otherUnits === sourceUnits) {
-            break;
+            continue;
           }
           for (const otherUnit of otherUnits) {
+            if (consumedUnits.has(otherUnit)) {
+              continue;
+            }
             const knownTargetUnit = getUnitByName(otherUnit.unit);
             if (
               !knownTargetUnit ||
               knownSourceUnit.name === knownTargetUnit.name ||
               knownSourceUnit.name === knownTargetUnit.baseQuantity
             ) {
-              break;
+              continue;
             }
             if (knownSourceUnit.canConvertTo?.(knownTargetUnit.baseQuantity)) {
+              consumedUnits.add(otherUnit);
+              consumedUnits.add(sourceUnit);
               // eslint-disable-next-line no-await-in-loop
               convertedValue = await automapValues(
                 realm.inferContext,
                 [sourceType],
                 [convertedValue],
-                ([value]) =>
-                  NumberValue.fromValue(
-                    getDefined(knownSourceUnit.convertTo)(
-                      knownTargetUnit.baseQuantity,
-                      getInstanceof(value, NumberValue).value
-                    )
-                  )
+                ([value]) => {
+                  const previousValue = getInstanceof(value, NumberValue).value;
+                  const convert = getDefined(knownSourceUnit.convertTo);
+                  const convFactor = convert(
+                    knownTargetUnit.baseQuantity,
+                    ONE
+                  ).pow(sourceUnit.exp);
+                  const newValue = previousValue.mul(convFactor);
+                  return NumberValue.fromValue(newValue);
+                }
               );
+              break;
             }
           }
         }
@@ -116,5 +130,5 @@ export async function autoconvertArguments(
     )
   );
 
-  return (await crossBaseConvert(realm, autoConverted.reverse())).reverse();
+  return crossBaseConvert(realm, autoConverted);
 }

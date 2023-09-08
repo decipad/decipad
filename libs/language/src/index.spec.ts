@@ -2309,6 +2309,13 @@ describe('unit conversion', () => {
       type: t.number(U('liters')),
     });
   });
+
+  it('autoconverts units in different bases correctly', async () => {
+    expect(await runCode(`$60K per year - $100 per month`)).toMatchObject({
+      value: N(4900),
+      type: t.number(U([u('$'), u('months', { exp: N(-1) })])),
+    });
+  });
 });
 
 describe('user-defined units', () => {
@@ -2975,7 +2982,7 @@ describe('tiered function', () => {
         "value": DeciNumber {
           "d": 1n,
           "infinite": false,
-          "n": 1248n,
+          "n": 104n,
           "s": 1n,
         },
       }
@@ -3106,9 +3113,9 @@ describe('grammar extensions', () => {
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 3n,
+          "d": 1n,
           "infinite": false,
-          "n": 25n,
+          "n": 1200n,
           "s": 1n,
         },
       }
