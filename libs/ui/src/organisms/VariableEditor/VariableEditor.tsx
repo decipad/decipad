@@ -171,10 +171,7 @@ export const VariableEditor = ({
     <div
       aria-roledescription="column-content"
       className={'block-table'}
-      css={wrapperStyles(
-        variant,
-        variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
-      )}
+      css={wrapperStyles(variant, baseSwatches[color].rgb)}
       data-testid="widget-editor"
     >
       <div css={widgetWrapperStyles}>

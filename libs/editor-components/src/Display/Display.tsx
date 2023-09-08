@@ -24,12 +24,11 @@ import {
 import {
   DisplayWidget,
   VariableEditor,
-  DropdownMenu,
   SelectItems,
   UserIconKey,
+  AvailableSwatchColor,
 } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { noop } from '@decipad/utils';
 import { Number } from 'libs/ui/src/icons';
 
 const displayDebounceNamesDefinedMs = 500;
@@ -51,19 +50,12 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const path = useNodePath(element);
 
   const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
-  const setPrecisionMutator = usePathMutatorCallback(
+  const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
+  const changePrecision = usePathMutatorCallback(
     editor,
     path,
     'precision',
     'Display'
-  );
-
-  const changePrecision = useCallback(
-    (newPrecision: string) => {
-      // setPrecision(newPrecision);
-      setPrecisionMutator(newPrecision);
-    },
-    [setPrecisionMutator]
   );
 
   const changeBlockId = usePathMutatorCallback(
@@ -192,28 +184,25 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           onChangePrecision={changePrecision}
           variant="display"
           readOnly={readOnly}
+          color={element.color as AvailableSwatchColor}
           element={element}
         >
-          <DropdownMenu
-            open={openMenu}
-            setOpen={!readOnly ? setOpenMenu : noop}
+          <DisplayWidget
+            openMenu={openMenu}
+            onChangeOpen={setOpenMenu}
             onExecute={onExecute}
-            groups={allResults}
-            isReadOnly={readOnly}
+            allResults={allResults}
+            precision={element.precision as string}
+            lineResult={res}
+            result={element.varName}
+            readOnly={readOnly}
+            color={element.color as AvailableSwatchColor}
+            icon={element.icon as UserIconKey}
+            saveIcon={saveIcon}
+            saveColor={saveColor}
           >
-            <DisplayWidget
-              openMenu={openMenu}
-              onChangeOpen={setOpenMenu}
-              precision={element.precision as string}
-              lineResult={res}
-              result={element.varName}
-              readOnly={readOnly}
-              icon={element.icon as UserIconKey}
-              saveIcon={saveIcon}
-            >
-              {children}
-            </DisplayWidget>
-          </DropdownMenu>
+            {children}
+          </DisplayWidget>
         </VariableEditor>
       </DraggableBlock>
     </div>

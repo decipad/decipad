@@ -9,6 +9,8 @@ import {
   IconPopover,
   Tooltip,
   UserIconKey,
+  DropdownMenu,
+  SelectItems,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { Caret } from '../../icons';
@@ -32,6 +34,7 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     height: '100%',
     display: 'flex',
     justifyContent: 'space-between',
+
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
     marginTop: '4px',
@@ -77,6 +80,9 @@ interface DisplayWidgetDropdownProps {
   readonly icon?: UserIconKey;
   readonly color?: AvailableSwatchColor;
   readonly saveIcon?: (newIcon: UserIconKey) => void;
+  readonly saveColor?: (newColor: AvailableSwatchColor) => void;
+  readonly onExecute?: (option: SelectItems) => void;
+  readonly allResults: SelectItems[];
 }
 
 export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
@@ -87,8 +93,12 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   result = 'Result',
   readOnly,
   children,
+  color = 'Malibu',
   icon = 'Paperclip',
   saveIcon = noop,
+  saveColor = noop,
+  onExecute = noop,
+  allResults,
 }) => {
   const Icon = icons[icon];
 
@@ -104,9 +114,6 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
     </p>
   );
 
-  const isIt = useIsEditorReadOnly();
-  console.log(isIt);
-
   return (
     <>
       <div css={wrapperStyles}>
@@ -116,13 +123,14 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           </span>
         ) : (
           <IconPopover
-            color={'Malibu'}
+            color={color}
             trigger={
               <div css={iconWrapperStyles}>
                 <Icon />
               </div>
             }
             onChangeIcon={saveIcon}
+            onChangeColor={saveColor}
           />
         )}
 
@@ -131,25 +139,33 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         </div>
       </div>
       {children}
-      <div
-        css={triggerStyles(readOnly, openMenu)}
-        onClick={() => !readOnly && onChangeOpen(!openMenu)}
-        data-testid="result-widget"
+      <DropdownMenu
+        open={openMenu}
+        setOpen={!readOnly ? onChangeOpen : noop}
+        onExecute={onExecute}
+        groups={allResults}
+        isReadOnly={readOnly}
       >
-        <span css={[p24Medium, { color: cssVar('textHeavy') }]}>
-          {lineResult?.result?.type.kind !== 'type-error' &&
-          lineResult?.result ? (
-            <CodeResult {...lineResult.result} precision={precision} />
-          ) : (
-            '0'
+        <div
+          css={triggerStyles(readOnly, openMenu)}
+          onClick={() => !readOnly && onChangeOpen(!openMenu)}
+          data-testid="result-widget"
+        >
+          <span css={[p24Medium, { color: cssVar('textHeavy') }]}>
+            {lineResult?.result?.type.kind !== 'type-error' &&
+            lineResult?.result ? (
+              <CodeResult {...lineResult.result} precision={precision} />
+            ) : (
+              '0'
+            )}
+          </span>
+          {!readOnly && (
+            <div css={{ width: 20, height: 20 }}>
+              <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
+            </div>
           )}
-        </span>
-        {!readOnly && (
-          <div css={{ width: 20, height: 20 }}>
-            <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
-          </div>
-        )}
-      </div>
+        </div>
+      </DropdownMenu>
     </>
   );
 };
