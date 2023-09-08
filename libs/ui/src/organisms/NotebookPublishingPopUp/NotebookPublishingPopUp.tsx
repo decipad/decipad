@@ -12,7 +12,7 @@ import {
   NotebookMetaDataFragment,
   UserAccessMetaFragment,
 } from '@decipad/graphql-client';
-import { NotebookMetaActionsReturn, PermissionType } from '@decipad/interfaces';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
 import { Tabs } from '../../molecules/Tabs/Tabs';
 import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
@@ -103,8 +103,6 @@ export const NotebookPublishingPopUp = ({
   onInvite,
   onRemove,
   onChange,
-
-  ...sharingProps
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [selectedTab, setSelectedTab] = useState<TabStates>('Collaborate');
 
@@ -123,8 +121,6 @@ export const NotebookPublishingPopUp = ({
   );
 
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
-
-  const [isPublishing] = useState(false);
 
   const link = isServerSideRendering()
     ? ''
@@ -242,7 +238,6 @@ export const NotebookPublishingPopUp = ({
               <NotebookPublishTab
                 notebookId={notebookId}
                 isAdmin={isAdmin}
-                isPublishing={isPublishing}
                 isPublished={isPublished}
                 link={link}
                 hasUnpublishedChanges={hasUnpublishedChanges}
