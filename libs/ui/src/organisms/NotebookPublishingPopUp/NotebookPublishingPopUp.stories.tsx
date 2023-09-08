@@ -1,21 +1,12 @@
 import { Meta, StoryFn } from '@storybook/react';
-import {
-  NotebookPublishingPopUp,
-  NotebookSharingPopUpProps,
-} from './NotebookPublishingPopUp';
-import { noop } from '@decipad/utils';
+import { NotebookPublishingPopUp } from './NotebookPublishingPopUp';
 
-const args: NotebookSharingPopUpProps = {
-  snapshots: [],
-  workspaceId: 'workspace id',
-  notebookId: 'notebook id',
-  notebookName: 'notebookName',
-  onChange: noop as any,
-  onInvite: noop as any,
-  onRemove: noop as any,
-  onPublish: noop as any,
-  onRestore: noop as any,
-  onUnpublish: noop as any,
+const args = {
+  notebook: {
+    id: 'nbid',
+    name: 'My notebook',
+    snapshots: [{ createdAt: '1970-01-20T07:09:01.191Z' }],
+  },
   hasUnpublishedChanges: false,
   isPublished: false,
 };

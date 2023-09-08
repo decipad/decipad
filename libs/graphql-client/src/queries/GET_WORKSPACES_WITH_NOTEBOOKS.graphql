@@ -25,7 +25,6 @@ fragment WorkspaceSection on Section {
 
 fragment WorkspaceMembers on Workspace {
   access {
-    id
     users {
       permission
       user {

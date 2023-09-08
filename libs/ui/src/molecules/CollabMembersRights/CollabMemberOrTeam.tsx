@@ -3,14 +3,13 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import md5 from 'md5';
 import { FC } from 'react';
-import { CollabAccessDropdown } from '..';
+import { CollabAccessDropdown, NotebookAvatar } from '..';
 import { Avatar, TextAndIconButton } from '../../atoms';
 import { ellipsis, p12Medium, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
-import { UserAccessMetaFragment } from '@decipad/graphql-client';
 
 type CollabMemberUserProps = {
-  readonly info: UserAccessMetaFragment;
+  readonly info: NotebookAvatar;
   readonly onRemoveCollaborator?: (userId: string) => void;
   readonly onChangePermission?: (
     userId: string,
@@ -54,7 +53,7 @@ export const CollabMemberOrTeam: FC<CollabMemberOrTeamProps> = (props) => {
       onChangePermission = noop,
       disabled = false,
     } = props;
-    const { user, permission } = info;
+    const { user, permission, isTeamMember } = info;
     const { name, id, email, image } = user || {};
 
     return (
@@ -82,7 +81,7 @@ export const CollabMemberOrTeam: FC<CollabMemberOrTeamProps> = (props) => {
         {/* Define isTeamMember and permission based on your logic */}
         {/* Replace 'isTeamMember' and 'permission' with actual variables */}
         <CollabAccessDropdown
-          disable={disabled}
+          disable={isTeamMember || disabled}
           currentPermission={permission}
           onRemove={() => (user?.id ? onRemoveCollaborator(user.id) : noop)}
           onChange={(newPerm) =>

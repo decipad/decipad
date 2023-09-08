@@ -2,20 +2,17 @@
 
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
-import * as Popover from '@radix-ui/react-popover';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useState } from 'react';
+import * as Popover from '@radix-ui/react-popover';
+import { FC, useCallback, useState } from 'react';
 import { Button, Dot, TabButton } from '../../atoms';
+import { NotebookAvatar } from '../../molecules';
 import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import {
-  NotebookMetaDataFragment,
-  UserAccessMetaFragment,
-} from '@decipad/graphql-client';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
 import { Tabs } from '../../molecules/Tabs/Tabs';
 import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
 
 /**
@@ -51,28 +48,29 @@ const groupStyles = css({
   gap: '8px',
 });
 
-export type NotebookSharingPopUpProps = Pick<
-  ComponentProps<typeof NotebookCollaborateTab>,
-  'onInvite' | 'onRemove' | 'onChange'
-> & {
-  readonly snapshots: NotebookMetaDataFragment['snapshots'];
+interface NotebookSharingPopUpProps {
   readonly hasPaywall?: boolean;
-  readonly invitedUsers?: UserAccessMetaFragment[] | null;
-  readonly teamUsers?: UserAccessMetaFragment[] | null;
+  readonly invitedUsers?: NotebookAvatar[] | null;
+  readonly teamUsers?: NotebookAvatar[] | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
   readonly isAdmin?: boolean;
+  readonly notebook: {
+    id: string;
+    name: string;
+    snapshots?: {
+      createdAt?: string;
+      updatedAt?: string;
+      snapshotName?: string;
+    }[];
+  };
+  readonly hasUnpublishedChanges?: boolean;
+  readonly isPublished?: boolean;
+  readonly isPublishing?: boolean;
+  readonly onPublish?: () => void;
   readonly onRestore?: () => void;
-
-  readonly notebookId: string;
-  readonly notebookName: string;
-  readonly isPublished: boolean;
-  readonly hasUnpublishedChanges: boolean;
-  readonly workspaceId: string;
-
-  readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
-  readonly onUnpublish: NotebookMetaActionsReturn['onUnpublishNotebook'];
-};
+  readonly onUnpublish?: () => void;
+}
 
 type TabStates = 'Collaborate' | 'Publish' | 'Embed';
 
@@ -84,25 +82,19 @@ const SNAPSHOT_NAME = 'Published 1';
  * @returns The notebook sharing pop up.
  */
 export const NotebookPublishingPopUp = ({
-  snapshots,
+  notebook,
   hasUnpublishedChanges = false,
+  isPublished = false,
+  isPublishing = false,
+  onPublish = noop,
   hasPaywall,
   invitedUsers,
   teamName,
   teamUsers,
   manageTeamURL,
-  workspaceId,
   isAdmin = false,
-  notebookName,
-
-  isPublished,
-  notebookId,
-  onPublish,
-  onUnpublish,
-
-  onInvite,
-  onRemove,
-  onChange,
+  onUnpublish = noop,
+  ...sharingProps
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [selectedTab, setSelectedTab] = useState<TabStates>('Collaborate');
 
@@ -125,9 +117,7 @@ export const NotebookPublishingPopUp = ({
   const link = isServerSideRendering()
     ? ''
     : new URL(
-        notebooks({}).notebook({
-          notebook: { id: notebookId, name: notebookName },
-        }).$,
+        notebooks({}).notebook({ notebook }).$,
         window.location.origin
       ).toString();
 
@@ -137,7 +127,7 @@ export const NotebookPublishingPopUp = ({
     setShareMenuOpen(!shareMenuOpen);
   }, [shareMenuOpen]);
 
-  const currentSnapshot = snapshots.find(
+  const currentSnapshot = notebook.snapshots?.find(
     (ss) => ss.snapshotName === SNAPSHOT_NAME
   );
 
@@ -178,25 +168,22 @@ export const NotebookPublishingPopUp = ({
         {isAdmin && selectedTab === 'Collaborate' && (
           <div css={groupStyles} className="notebook-collaborate-tab">
             <NotebookCollaborateTab
+              notebook={notebook}
               hasPaywall={hasPaywall}
               usersWithAccess={invitedUsers}
               teamUsers={teamUsers}
               teamName={teamName}
               manageTeamURL={manageTeamURL}
               isAdmin={isAdmin}
-              workspaceId={workspaceId}
-              notebookId={notebookId}
-              onRemove={onRemove}
-              onInvite={onInvite}
-              onChange={onChange}
+              {...sharingProps}
             />
           </div>
         )}
         {isAdmin && selectedTab === 'Publish' && (
           <div css={groupStyles} className="notebook-publish-tab">
             <NotebookPublishTab
-              notebookId={notebookId}
               isAdmin={isAdmin}
+              isPublishing={isPublishing}
               isPublished={isPublished}
               link={link}
               hasUnpublishedChanges={hasUnpublishedChanges}
@@ -221,23 +208,20 @@ export const NotebookPublishingPopUp = ({
           <>
             <div css={groupStyles} className="notebook-not-admin-tab">
               <NotebookCollaborateTab
-                notebookId={notebookId}
-                workspaceId={workspaceId}
+                notebook={notebook}
                 hasPaywall={hasPaywall}
                 usersWithAccess={invitedUsers}
                 teamUsers={teamUsers}
                 teamName={teamName}
                 manageTeamURL={manageTeamURL}
                 isAdmin={isAdmin}
-                onRemove={onRemove}
-                onInvite={onInvite}
-                onChange={onChange}
+                {...sharingProps}
               />
             </div>
             <div css={groupStyles} className="notebook-not-admin-tab">
               <NotebookPublishTab
-                notebookId={notebookId}
                 isAdmin={isAdmin}
+                isPublishing={isPublishing}
                 isPublished={isPublished}
                 link={link}
                 hasUnpublishedChanges={hasUnpublishedChanges}

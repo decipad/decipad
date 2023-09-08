@@ -1,62 +1,54 @@
-import {
-  PermissionType,
-  UserAccessMetaFragment,
-} from '@decipad/graphql-client';
+import { NotebookAvatar } from './NotebookAvatars.types';
 import { sortAvatars } from './sortAvatars';
 
 describe('sortAvatars', () => {
   it('should sort avatars correctly', () => {
-    const avatar1: UserAccessMetaFragment = {
+    const avatar1: NotebookAvatar = {
       user: {
         id: '123',
         name: 'John Doe',
         email: 'john.doe@example.com',
       },
-      permission: PermissionType.Read,
-      canComment: true,
+      permission: 'READ',
     };
 
-    const avatar2: UserAccessMetaFragment = {
+    const avatar2: NotebookAvatar = {
       user: {
         id: '345',
         name: 'Alice Smith',
         email: 'alice.smith@example.com',
       },
-      permission: PermissionType.Write,
-      canComment: true,
+      permission: 'WRITE',
     };
 
-    const avatar3: UserAccessMetaFragment = {
+    const avatar3: NotebookAvatar = {
       user: {
         id: '456',
         name: 'Bob John',
         email: 'bob.john@example.com',
       },
-      permission: PermissionType.Admin,
-      canComment: true,
+      permission: 'ADMIN',
     };
 
-    const avatar4: UserAccessMetaFragment = {
+    const avatar4: NotebookAvatar = {
       user: {
         id: '345',
         name: 'Zane Smith',
         email: 'zane.smith@example.com',
       },
-      permission: PermissionType.Write,
-      canComment: true,
+      permission: 'WRITE',
     };
 
-    const avatar5: UserAccessMetaFragment = {
+    const avatar5: NotebookAvatar = {
       user: {
         id: '345',
         name: 'Mary Smith',
         email: 'mary.smith@example.com',
       },
-      permission: PermissionType.Write,
-      canComment: true,
+      permission: 'WRITE',
     };
 
-    const avatars: UserAccessMetaFragment[] = [
+    const avatars: NotebookAvatar[] = [
       avatar1,
       avatar2,
       avatar3,
@@ -69,12 +61,10 @@ describe('sortAvatars', () => {
     expect(sortedAvatars).toEqual([
       {
         permission: 'ADMIN',
-        canComment: true,
         user: { email: 'bob.john@example.com', id: '456', name: 'Bob John' },
       },
       {
         permission: 'WRITE',
-        canComment: true,
         user: {
           email: 'alice.smith@example.com',
           id: '345',
@@ -83,7 +73,6 @@ describe('sortAvatars', () => {
       },
       {
         permission: 'WRITE',
-        canComment: true,
         user: {
           email: 'mary.smith@example.com',
           id: '345',
@@ -92,7 +81,6 @@ describe('sortAvatars', () => {
       },
       {
         permission: 'WRITE',
-        canComment: true,
         user: {
           email: 'zane.smith@example.com',
           id: '345',
@@ -101,7 +89,6 @@ describe('sortAvatars', () => {
       },
       {
         permission: 'READ',
-        canComment: true,
         user: { email: 'john.doe@example.com', id: '123', name: 'John Doe' },
       },
     ]);
