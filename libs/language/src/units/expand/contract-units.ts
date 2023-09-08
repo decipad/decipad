@@ -26,19 +26,11 @@ export function contractUnits(
   if (!units?.length) {
     return [null, identity];
   }
-  console.log(
-    'contractUnits',
-    units.map((u) => u.unit)
-  );
   const [contractedUnits, converter] = expandUnits(
     units,
     nonScalarInversion,
     scalarInversion
   );
 
-  console.log(
-    'contractedUnits',
-    contractedUnits?.map((u) => u.unit)
-  );
   return [contractedUnits ?? units, converter];
 }
