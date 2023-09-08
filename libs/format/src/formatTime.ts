@@ -10,6 +10,8 @@ import pluralize from 'pluralize';
 import type { IntermediateDeciNumber } from './formatNumber';
 import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
 
+type IntermediateDeciTime = Omit<IntermediateDeciNumber, 'asStringFinancial'>;
+
 const ms = [parseUnit('millisecond')] as Unit[];
 
 export function fromTimeUnitToTimeBase(
@@ -37,8 +39,8 @@ export function formatTime(
     loc: string,
     un: Unit[],
     nu: DeciNumber
-  ) => IntermediateDeciNumber
-): IntermediateDeciNumber {
+  ) => IntermediateDeciTime
+): IntermediateDeciTime {
   const [inMsTF, simplify] = fromTimeUnitToTimeBase(units, n);
   const value = inMsTF.valueOf();
 

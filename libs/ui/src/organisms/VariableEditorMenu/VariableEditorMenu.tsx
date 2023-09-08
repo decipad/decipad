@@ -15,6 +15,7 @@ import {
 } from '../../icons';
 import { InputMenuItem, MenuList } from '../../molecules';
 import { getDateType, getNumberType, getStringType } from '../../utils';
+import { MagnifyingGlass } from '../../icons/MagnifyingGlass/MagnifyingGlass';
 
 type VariableEditorMenuProps = {
   readonly type?: CellValueType;
@@ -220,17 +221,17 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
               type?.kind === 'number' && type.unit == null && !smartSelection
             }
           >
-            Smart
+            <div css={{ minWidth: '132px' }}>Smart</div>
           </MenuItem>
           <MenuItem
-            icon={<Move />}
+            icon={<MagnifyingGlass />}
             onSelect={() =>
               typeof onChangePrecision === 'function' &&
               onChangePrecision('precise')
             }
             selected={type?.kind === 'string' && !smartSelection}
           >
-            Precise
+            <div css={{ minWidth: '132px' }}>Precise</div>
           </MenuItem>
           <MenuItem
             icon={<DollarCircle />}
@@ -240,7 +241,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             }
             selected={type?.kind === 'string' && !smartSelection}
           >
-            Financial
+            <div css={{ minWidth: '132px' }}>Financial</div>
           </MenuItem>
         </MenuList>
       )}
