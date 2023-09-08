@@ -163,33 +163,53 @@ const resolvers = {
         params,
         context
       );
+      const wsPermissionType = await isAuthorized(
+        `/workspaces/${parent.workspace_id}`,
+        context,
+        'WRITE'
+      );
 
-      /** permissionType can be null if:
-       *  no user
-       *  the current user was not invited to the notebook
-       *  the current user was not invited to the notebook but it is a member of the workspace belonging to the same workspace as the current notebook
-       */
-      if (permissionType == null) {
-        const wsPermissionType = await isAuthorized(
-          `/workspaces/${parent.workspace_id}`,
-          context,
-          'WRITE'
-        );
+      switch (permissionType) {
+        /** permissionType can be null if:
+         *  no user
+         *  the current user was not invited to the notebook
+         *  the current user was not invited to the notebook but it is a member of the workspace belonging to the same workspace as the current notebook
+         */
+        case undefined:
+        case null: {
+          if (
+            (!wsPermissionType || wsPermissionType === 'READ') &&
+            parent.isPublic
+          ) {
+            context.readingModePermission = true;
+            return 'READ';
+          }
 
-        if (
-          (!wsPermissionType || wsPermissionType === 'READ') &&
-          parent.isPublic
-        ) {
-          context.readingModePermission = true;
-          return 'READ';
+          context.readingModePermission = wsPermissionType === 'READ';
+          return wsPermissionType;
         }
-
-        context.readingModePermission = wsPermissionType === 'READ';
-        return wsPermissionType;
+        /** If the user is invited to the notebook and to the workspace we need to calculate the highest priority between notebook and workspace
+         */
+        case 'WRITE': {
+          context.readingModePermission = false;
+          if (wsPermissionType === 'ADMIN') {
+            return 'ADMIN';
+          }
+          return permissionType;
+        }
+        case 'READ': {
+          if (['ADMIN', 'WRITE'].includes(wsPermissionType ?? '')) {
+            context.readingModePermission = false;
+            return wsPermissionType;
+          }
+          context.readingModePermission = true;
+          return permissionType;
+        }
+        default: {
+          context.readingModePermission = false;
+          return permissionType;
+        }
       }
-
-      context.readingModePermission = permissionType === 'READ';
-      return permissionType;
     },
 
     async workspace(
