@@ -1,20 +1,17 @@
-import { Computer } from '@decipad/computer';
-import { useEditorPlugins } from '@decipad/editor-config';
-import { MyEditor, TabEditor, createTPlateEditor } from '@decipad/editor-types';
-import { UserInteraction } from '@decipad/react-contexts';
+import {
+  MyEditor,
+  MyPlatePlugin,
+  TabEditor,
+  createTPlateEditor,
+} from '@decipad/editor-types';
 import { notebooks } from '@decipad/routing';
-import { FC, useMemo } from 'react';
-import { Subject } from 'rxjs';
+import { FC, useMemo, createContext, useContext } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { Editor } from './Editor.component';
 
 interface TabEditorComponentProps {
   editor: TabEditor;
-  computer: Computer;
   readOnly: boolean;
-  notebookTitle: string;
-  onNotebookTitleChange: (title: string) => void;
-  interactions: Subject<UserInteraction>;
 }
 
 /**
@@ -24,22 +21,11 @@ interface TabEditorComponentProps {
 
 export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   editor,
-  computer,
   readOnly,
-  notebookTitle,
-  onNotebookTitleChange,
-  interactions,
 }) => {
   const { tab } = useRouteParams(notebooks({}).notebook);
 
-  const plugins = useEditorPlugins({
-    notebookId: editor.id,
-    computer,
-    readOnly,
-    notebookTitle,
-    onNotebookTitleChange,
-    interactions,
-  });
+  const plugins = useSubeditorPlugins();
 
   const subEditors: Array<MyEditor> = useMemo(
     () =>
@@ -55,6 +41,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   const activeTabEditor = subEditors.at(tab) ?? subEditors.at(0);
 
+  console.log(editor);
+
   if (!activeTabEditor) {
     console.error('big fuck up');
     return null;
@@ -69,3 +57,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     />
   );
 };
+
+export const SubEditorPluginsContext = createContext<
+  Array<MyPlatePlugin> | undefined
+>(undefined);
+
+const useSubeditorPlugins = () => useContext(SubEditorPluginsContext);

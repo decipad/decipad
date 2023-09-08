@@ -9,11 +9,10 @@ import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import { MyEditor, TabEditor } from '@decipad/editor-types';
+import { TabEditor } from '@decipad/editor-types';
 import { supports } from '@decipad/support';
 import { PlateEditor } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
-import { ensureInitialDocument } from './utils/ensureInitialDocument';
 import { setupUndo } from './setupUndo';
 import { asLocalEditor } from './asLocalEditor';
 

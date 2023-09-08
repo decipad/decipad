@@ -13,6 +13,7 @@ import { useNotebookWarning } from './useNotebookWarning';
 import { SuspendedNotebook } from './SuspendedNotebook';
 import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
+import { SubEditorPluginsContext } from '@decipad/editor';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -154,18 +155,20 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     return (
       <ComputerContextProvider computer={computer}>
         <Suspense fallback={<EditorPlaceholder />}>
-          <div
-            data-editorloaded={loaded}
-            data-hydrated={!isServerSideRendering() && loaded}
-          >
-            <SuspendedNotebook
-              notebookId={notebookId}
-              workspaceId={workspaceId}
-              loaded={loaded}
-              editor={readOrSuspendEditor}
-              readOnly={readOnly}
-            />
-          </div>
+          <SubEditorPluginsContext.Provider value={plugins}>
+            <div
+              data-editorloaded={loaded}
+              data-hydrated={!isServerSideRendering() && loaded}
+            >
+              <SuspendedNotebook
+                notebookId={notebookId}
+                workspaceId={workspaceId}
+                loaded={loaded}
+                editor={readOrSuspendEditor}
+                readOnly={readOnly}
+              />
+            </div>
+          </SubEditorPluginsContext.Provider>
         </Suspense>
       </ComputerContextProvider>
     );

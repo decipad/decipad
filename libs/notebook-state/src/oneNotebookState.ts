@@ -7,11 +7,7 @@ import { createStore } from 'zustand';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
-import {
-  createTabbedEditor,
-  createTPlateEditor,
-  MyEditor,
-} from '@decipad/editor-types';
+import { createTabbedEditor } from '@decipad/editor-types';
 import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';

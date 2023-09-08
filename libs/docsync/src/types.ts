@@ -1,4 +1,4 @@
-import { MyEditor } from '@decipad/editor-types';
+import { TabEditor } from '@decipad/editor-types';
 import { CursorEditor, YjsEditor } from '@decipad/slate-yjs';
 import { BehaviorSubject } from 'rxjs';
 import { Array as YArray, Text as YText, Map as YMap } from 'yjs';
@@ -16,7 +16,7 @@ export type OnSavedCallback = (source: SyncSource) => void;
 export type OnConnectedCallback = () => void;
 export type OnDisconnectedCallback = () => void;
 
-export type DocSyncEditor = MyEditor &
+export type DocSyncEditor = TabEditor &
   YjsEditor &
   CursorEditor & {
     isReadOnly?: boolean;
