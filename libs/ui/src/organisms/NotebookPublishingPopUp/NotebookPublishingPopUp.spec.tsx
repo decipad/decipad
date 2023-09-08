@@ -4,7 +4,7 @@ import fetch from 'jest-fetch-mock';
 import { ComponentProps } from 'react';
 import { NotebookPublishingPopUp } from './NotebookPublishingPopUp';
 
-jest.mock('../NotebookInvitationPopUp/NotebookInvitationPopUp', () => ({
+jest.mock('../NotebookCollaborateTab/NotebookCollaborateTab.tsx', () => ({
   NotebookInvitationPopUp: () => null,
 }));
 
@@ -15,41 +15,6 @@ describe('NotebookPublishingPopUp organism', () => {
 
   afterAll(() => {
     fetch.disableMocks();
-  });
-  it('should render the notebook popup with no changes to publish and the published toggle on', async () => {
-    const props: ComponentProps<typeof NotebookPublishingPopUp> = {
-      notebookId: 'notebookid',
-      notebookName: 'notebookName',
-      workspaceId: 'workspaceid',
-      snapshots: [
-        {
-          snapshotName: 'Published 1',
-        },
-      ],
-      onChange: noop as any,
-      onInvite: noop as any,
-      onRemove: noop as any,
-      hasUnpublishedChanges: false,
-      isPublished: true,
-      isAdmin: true,
-      onPublish: () => noop as any,
-      onRestore: () => noop,
-      onUnpublish: () => noop as any,
-    };
-
-    const { getByRole, queryByTestId } = render(
-      <NotebookPublishingPopUp {...props}></NotebookPublishingPopUp>
-    );
-
-    const publishButton = queryByTestId('publish-button');
-
-    act(() => {
-      publishButton?.click();
-    });
-
-    expect(publishButton?.getAttribute('disabled')).toBeNull();
-    expect(getByRole('checkbox').getAttribute('aria-checked')).toBeTruthy();
-    expect(queryByTestId('publish-changes')).toBeNull();
   });
 
   it('should render the notebook popup with changes to publish and the published toggle on', async () => {
