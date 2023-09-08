@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable prefer-destructuring */
 import {
   MyEditor,
@@ -6,9 +7,11 @@ import {
   createTPlateEditor,
 } from '@decipad/editor-types';
 import { notebooks } from '@decipad/routing';
-import { FC, useMemo, createContext, useContext } from 'react';
+import { FC, useMemo, createContext, useContext, useEffect } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { Editor } from './Editor.component';
+import { TOperation } from '@udecode/plate';
+import cloneDeep from 'lodash.clonedeep';
 
 interface TabEditorComponentProps {
   editor: TabEditor;
@@ -31,24 +34,79 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   // TODO: Re-add title (initial-notebook)
   const subEditors: Array<MyEditor> = useMemo(
     () =>
-      editor.children.slice(0).map((_t, i) => {
+      editor.children.slice(0).map((t, i) => {
         const subEditor = createTPlateEditor({
           id: `${editor.id}-${i}`,
           plugins,
           disableCorePlugins: { history: true },
         });
+        subEditor.children = t.children;
 
         const apply = subEditor.apply;
+        const onChange = subEditor.onChange;
 
+        let pendingOperations: Array<TOperation> = [];
+
+        // Collect changes, then onChange -> Emit.
         subEditor.apply = (event) => {
-          editor.SubEditorChanges.next([i, event]);
+          pendingOperations.push(event);
           apply(event);
+        };
+
+        subEditor.onChange = (op) => {
+          const operations = pendingOperations;
+          pendingOperations = [];
+          editor.SubEditorChanges.next([i, operations]);
+          onChange(op);
         };
 
         return subEditor;
       }),
     [editor.SubEditorChanges, editor.children, editor.id, plugins]
   );
+
+  useEffect(() => {
+    const apply = editor.apply;
+    editor.apply = (op) => {
+      if (op.path?.length > 1) {
+        console.log(op);
+        editor.ParentChanges.next([op.path[0], [op]]);
+      }
+      apply(op);
+    };
+
+    return () => {
+      editor.apply = apply;
+    };
+  }, [editor]);
+
+  useEffect(() => {
+    const sub = editor.ParentChanges.subscribe(([t, ops]) => {
+      console.log(t, ops);
+      const myTab = subEditors.at(t);
+      if (!myTab) {
+        console.error('another big fuck up');
+        return;
+      }
+
+      const copyOp = cloneDeep(ops);
+      for (const op of copyOp) {
+        if (op.path) {
+          op.path = op.path.slice(1);
+        }
+
+        if (op.newPath) {
+          op.newPath = op.newPath.slice(1);
+        }
+
+        myTab.apply(op);
+      }
+    });
+
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [editor.ParentChanges, subEditors]);
 
   const activeTabEditor = subEditors.at(tab) ?? subEditors.at(0);
 

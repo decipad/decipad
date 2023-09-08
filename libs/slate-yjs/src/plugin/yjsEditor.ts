@@ -12,6 +12,7 @@ import { applyYjsEvents } from '../applyToSlate';
 import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
 import { toSlateDoc } from '../utils';
+import cloneDeep from 'lodash.clonedeep';
 
 const IS_REMOTE: WeakSet<TEditor> = new WeakSet();
 const LOCAL_OPERATIONS: WeakMap<TEditor, Set<TOperation>> = new WeakMap();
@@ -139,6 +140,7 @@ function applyRemoteYjsEvents(
   events: Y.YEvent<any>[]
 ): void {
   try {
+    console.log('apply remote yjs events', events);
     if (isHistoryEditor(_editor)) {
       withoutSavingHistory(_editor, () => {
         yjsApply(_editor, events);
@@ -166,22 +168,30 @@ export function withYjs<T extends TEditor>(
   const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
   sharedType.observeDeep(observer);
 
-  //TODO: Fix types.
-  editor.SubEditorChanges.subscribe(([tab, op]: [number, TOperation]) => {
-    // Copy so we dont affect other things.
-    const copy = { ...op };
-    if (copy.path) {
-      copy.path = [tab, ...copy.path];
-      console.log(tab, copy);
-      trackLocalOperations(e, copy);
+  // TODO: Fix types.
+  editor.SubEditorChanges.subscribe(
+    ([tab, ops]: [number, Array<TOperation>]) => {
+      // Copy so we dont affect other things.
+
+      const copyOps = cloneDeep(ops);
+      for (const o of copyOps) {
+        if (o.path) {
+          o.path = [tab, ...o.path];
+        }
+        if (o.newPath) {
+          o.newPath = [tab, ...o.newPath];
+        }
+
+        trackLocalOperations(e, o);
+      }
+
+      applyLocalOperations(e);
     }
-  });
+  );
 
   const { apply, onChange, destroy = noop } = e;
 
   e.apply = (op: TOperation) => {
-    console.log('being applyied');
-    console.log(op);
     trackLocalOperations(e, op);
 
     apply(op);

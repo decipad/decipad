@@ -42,6 +42,7 @@ export const createTabbedEditor = (
   const editor = createPlateEditor<TabEditorValue, TabEditor>(options);
   // To help with types, no reason to have optional type.
   editor.SubEditorChanges = new Subject();
+  editor.ParentChanges = new Subject();
   return editor;
 };
 

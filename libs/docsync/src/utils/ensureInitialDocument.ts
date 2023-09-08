@@ -1,10 +1,10 @@
-import { MyEditor } from '@decipad/editor-types';
+import { MyEditor, TabEditor } from '@decipad/editor-types';
 import { insertNodes, withoutNormalizing } from '@udecode/plate';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { createDefaultNotebook } from '@decipad/editor-utils';
 import InitialNotebook from '../initial-notebook';
 
-export function ensureInitialDocument(editor: MyEditor): void {
+export function ensureInitialDocument(editor: TabEditor): void {
   const { children, withoutCapturingUndo } = editor;
 
   function createInitNotebook() {
@@ -26,7 +26,8 @@ export function ensureInitialDocument(editor: MyEditor): void {
     }
   }
 
-  if (children.length > 1) {
+  // for now. because we dont yet include title on main editor.
+  if (children.length >= 1) {
     return;
   }
 
@@ -39,8 +40,8 @@ export function ensureInitialDocument(editor: MyEditor): void {
   }
 }
 
-function createPopulatedNotebook(editor: MyEditor) {
+function createPopulatedNotebook(editor: TabEditor) {
   withoutNormalizing(editor, () => {
-    insertNodes(editor, InitialNotebook as any, { at: [0] });
+    insertNodes(editor, InitialNotebook, { at: [0] });
   });
 }

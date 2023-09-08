@@ -55,7 +55,8 @@ export interface ObserverElements {
 export type TabEditor = PlateEditor<TabEditorValue> &
   UndoEditor & {
     // Tuple containing: [TabNumber, slate operation].
-    SubEditorChanges: Subject<[number, TOperation]>;
+    SubEditorChanges: Subject<[number, Array<TOperation>]>;
+    ParentChanges: Subject<[number, Array<TOperation>]>;
   };
 
 export type MyEditor = PlateEditor<MyValue> & {
