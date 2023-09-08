@@ -2,6 +2,7 @@
 import type { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import type { IdentifiedError, IdentifiedResult } from '@decipad/computer';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import {
   CodeResult,
   AvailableSwatchColor,
@@ -103,18 +104,27 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
     </p>
   );
 
+  const isIt = useIsEditorReadOnly();
+  console.log(isIt);
+
   return (
     <>
       <div css={wrapperStyles}>
-        <IconPopover
-          color={'Malibu'}
-          trigger={
-            <div css={iconWrapperStyles}>
-              <Icon />
-            </div>
-          }
-          onChangeIcon={saveIcon}
-        />
+        {useIsEditorReadOnly() ? (
+          <span css={iconWrapperStyles}>
+            <Icon />
+          </span>
+        ) : (
+          <IconPopover
+            color={'Malibu'}
+            trigger={
+              <div css={iconWrapperStyles}>
+                <Icon />
+              </div>
+            }
+            onChangeIcon={saveIcon}
+          />
+        )}
 
         <div css={textWrapperStyles}>
           <Tooltip trigger={fullVarName}>{result}</Tooltip>

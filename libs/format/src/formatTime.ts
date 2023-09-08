@@ -7,10 +7,9 @@ import {
   Unit,
 } from '@decipad/language';
 import pluralize from 'pluralize';
-import type { IntermediateDeciNumber } from './formatNumber';
-import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
 
-type IntermediateDeciTime = Omit<IntermediateDeciNumber, 'asStringFinancial'>;
+import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
+import { IntermediateDeciNumber } from './formatNumber';
 
 const ms = [parseUnit('millisecond')] as Unit[];
 
@@ -39,8 +38,8 @@ export function formatTime(
     loc: string,
     un: Unit[],
     nu: DeciNumber
-  ) => IntermediateDeciTime
-): IntermediateDeciTime {
+  ) => IntermediateDeciNumber
+): IntermediateDeciNumber {
   const [inMsTF, simplify] = fromTimeUnitToTimeBase(units, n);
   const value = inMsTF.valueOf();
 
@@ -55,6 +54,7 @@ export function formatTime(
   }
   return {
     asStringPrecise,
+    asStringFinancial: '',
     isPrecise: true,
     partsOf: getPrettyPartsOfTime(
       value,
