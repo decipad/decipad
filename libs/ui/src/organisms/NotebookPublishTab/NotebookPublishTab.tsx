@@ -6,6 +6,7 @@ import CopyToClipboard from 'react-copy-to-clipboard';
 import { useCallback, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { format } from 'date-fns';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 
 const innerPopUpStyles = css({
   display: 'flex',
@@ -93,6 +94,7 @@ const padLinkTextStyles = css(p13Regular, {
 
 /* eslint decipad/css-prop-named-variable: 0 */
 interface NotebookPublishTabProps {
+  readonly notebookId: string;
   readonly isAdmin: boolean;
   readonly isPublishing: boolean;
   readonly isPublished: boolean;
@@ -106,11 +108,12 @@ interface NotebookPublishTabProps {
       }
     | undefined;
   readonly setShareMenuOpen: (open: boolean) => void;
-  readonly onPublish: () => void;
-  readonly onUnpublish: () => void;
+  readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
+  readonly onUnpublish: NotebookMetaActionsReturn['onUnpublishNotebook'];
 }
 
 export const NotebookPublishTab = ({
+  notebookId,
   isAdmin,
   isPublishing,
   isPublished,
@@ -130,9 +133,9 @@ export const NotebookPublishTab = ({
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
       setToggleState(newIsPublished);
-      newIsPublished ? onPublish() : onUnpublish();
+      newIsPublished ? onPublish(notebookId) : onUnpublish(notebookId);
     },
-    [onPublish, onUnpublish]
+    [notebookId, onPublish, onUnpublish]
   );
   return (
     <div css={innerPopUpStyles}>
@@ -186,7 +189,7 @@ export const NotebookPublishTab = ({
           <div css={horizontalGroupStyles}>
             <Button
               type="secondary"
-              onClick={onPublish}
+              onClick={() => onPublish(notebookId)}
               disabled={isPublishing}
               testId="publish-changes"
             >

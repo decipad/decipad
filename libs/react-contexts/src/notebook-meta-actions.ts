@@ -1,6 +1,7 @@
 import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
 import { Subject } from 'rxjs';
+import { isE2E } from '@decipad/utils';
 
 export interface NotebookMetaActionsType {
   readonly onDeleteNotebook: (notebookId: string, showToast?: true) => void;
@@ -36,7 +37,7 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
   persist(
     (set) => {
       return {
-        sidebarOpen: false,
+        sidebarOpen: isE2E(),
         toggleSidebar() {
           set(({ sidebarOpen }) => ({ sidebarOpen: !sidebarOpen }));
         },
