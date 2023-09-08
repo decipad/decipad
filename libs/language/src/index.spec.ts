@@ -2611,9 +2611,9 @@ describe('percentages', () => {
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 100n,
+          "d": 50n,
           "infinite": false,
-          "n": 9n,
+          "n": 103n,
           "s": 1n,
         },
       }
@@ -2690,10 +2690,10 @@ describe('percentages', () => {
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 10n,
+          "d": 1n,
           "infinite": false,
-          "n": 99n,
-          "s": -1n,
+          "n": 90n,
+          "s": 1n,
         },
       }
     `);
@@ -2971,9 +2971,9 @@ describe('tiered function', () => {
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 120n,
+          "d": 1n,
           "infinite": false,
-          "n": 1n,
+          "n": 96n,
           "s": 1n,
         },
       }
@@ -3104,9 +3104,9 @@ describe('grammar extensions', () => {
           Symbol(immer-draftable): true,
         },
         "value": DeciNumber {
-          "d": 1200n,
+          "d": 3n,
           "infinite": false,
-          "n": 1n,
+          "n": 25n,
           "s": 1n,
         },
       }
@@ -3253,19 +3253,19 @@ describe('first in column formula', () => {
             DeciNumber {
               "d": 1n,
               "infinite": false,
-              "n": 10n,
+              "n": 11n,
               "s": 1n,
             },
             DeciNumber {
               "d": 1n,
               "infinite": false,
-              "n": 10n,
+              "n": 12n,
               "s": 1n,
             },
             DeciNumber {
               "d": 1n,
               "infinite": false,
-              "n": 10n,
+              "n": 13n,
               "s": 1n,
             },
           ],
