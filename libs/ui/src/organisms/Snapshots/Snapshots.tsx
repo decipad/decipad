@@ -132,6 +132,10 @@ export const Snapshots: FC<SnapshotsProps> = ({
 const snapshotNameWrapperStyles = () =>
   css({
     position: 'relative',
+
+    input: {
+      paddingRight: '45px',
+    },
   });
 
 const TextWithIcon = styled.div({
