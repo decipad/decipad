@@ -1,14 +1,15 @@
-import { Result, materializeResult } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import {
   ELEMENT_VARIABLE_DEF,
   CellValueType,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
+
 import { useMemo } from 'react';
-import { useResolved } from '@decipad/react-utils';
+
 import { DropdownOption } from '../types';
+import { useMaterializedDropdownResult } from './useMaterializedDropdownResult';
 
 interface UseDropDownConsumerProps {
   blockId: string | undefined;
@@ -24,20 +25,10 @@ export const useDropdownConsumer = ({
   blockId,
   cellType,
 }: UseDropDownConsumerProps): UseDropDownConsumerResults => {
-  const computer = useComputer();
   const editor = useTEditorRef();
 
-  const dropdownResult = computer.getBlockIdResult$.use(blockId)?.result;
+  const materializedDropdownResult = useMaterializedDropdownResult(blockId);
 
-  const materializedDropdownResult = useResolved(
-    useMemo(
-      () =>
-        dropdownResult != null && dropdownResult.type.kind !== 'pending'
-          ? materializeResult(dropdownResult)
-          : undefined,
-      [dropdownResult]
-    )
-  );
   const dropdownOptions: DropdownOption[] = useMemo(() => {
     if (!cellType || cellType.kind !== 'dropdown') return [];
 
