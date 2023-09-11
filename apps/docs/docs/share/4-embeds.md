@@ -7,7 +7,7 @@ sidebar_class_name: new
 Add data insights or calculations to any webpage with Decipad embeds.
 
  <div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
-   <iframe src="https://www.loom.com/embed/a683bd84ce614ca8a681cf00a9e36ffe?sid=f801c70f-c88d-47e8-9ede-2c079cfa284e?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
+   <iframe src="https://www.loom.com/embed/a24d7196e9f2443bbaa1788a5ee4546e?sid=aa1855d9-f4a8-4a91-80f9-37b9634b0a2d?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
  </div>
 
 <br/>
