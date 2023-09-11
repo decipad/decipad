@@ -143,7 +143,6 @@ export const graphCacheConfig: GraphCacheConfig = {
             return data;
           }
         );
-        // cache.invalidate({ __typename: 'Pad', id: args.id });
       },
       setPadPublic: (_result, args, cache) => {
         cache.updateQuery<GetNotebookMetaQuery>(
