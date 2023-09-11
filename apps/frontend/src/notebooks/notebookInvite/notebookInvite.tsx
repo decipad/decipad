@@ -22,7 +22,7 @@ const NotebookInvite: FC = () => {
   const isLoaded = !getNotebookResult.fetching;
   const accessLevel = getNotebookResult.data?.getPadById?.myPermissionType;
   const forbiddenError = getNotebookResult.error?.graphQLErrors.find(
-    (e) => e.extensions?.code === 'FORBIDDEN'
+    (e) => e.extensions?.code === 'FORBIDDEN' || e.message === 'Forbidden'
   );
 
   const shouldRedirect = accessLevel != null && forbiddenError == null;
