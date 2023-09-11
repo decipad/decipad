@@ -13,7 +13,7 @@ export const useMaterializedDropdownResult = (blockId: string | undefined) => {
   const materializedDropdownResult = useResolved(
     useMemo(
       () => (hasResult ? materializeResult(dropdownResult) : undefined),
-      [dropdownResult]
+      [dropdownResult, hasResult]
     )
   );
 

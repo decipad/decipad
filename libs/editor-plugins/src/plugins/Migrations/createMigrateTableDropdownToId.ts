@@ -35,14 +35,14 @@ export const createMigrateTableDropdownToId = createNormalizerPluginFactory({
 
         const indexesToChange: [number, string][] = [];
 
-        for (let i = 2; i < table.children.length; i++) {
+        for (let i = 2; i < table.children.length; i += 1) {
           const cell = table.children[i].children[
             columnIndex
           ] as TableCellElement;
 
           assertElementType(cell, ELEMENT_TD);
 
-          const text = cell.children[0].text;
+          const { text } = cell.children[0];
 
           if (text.includes('exprRef_')) {
             indexesToChange.push([i, text]);
