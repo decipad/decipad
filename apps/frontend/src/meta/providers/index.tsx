@@ -18,8 +18,6 @@ const backendForDND = () =>
 export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
   const session = useSession();
 
-  console.log('sessiont.stauts: ', session.status === 'authenticated');
-
   return (
     <ToastDisplay>
       <UpdatesHandler>
