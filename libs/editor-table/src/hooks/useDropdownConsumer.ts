@@ -1,4 +1,4 @@
-import { Result, getExprRef, materializeResult } from '@decipad/computer';
+import { Result, materializeResult } from '@decipad/computer';
 import {
   ELEMENT_VARIABLE_DEF,
   CellValueType,
@@ -11,7 +11,7 @@ import { useResolved } from '@decipad/react-utils';
 import { DropdownOption } from '../types';
 
 interface UseDropDownConsumerProps {
-  varName: string;
+  blockId: string | undefined;
   cellType: CellValueType | undefined;
 }
 
@@ -21,17 +21,20 @@ interface UseDropDownConsumerResults {
 }
 
 export const useDropdownConsumer = ({
-  varName,
+  blockId,
   cellType,
 }: UseDropDownConsumerProps): UseDropDownConsumerResults => {
   const computer = useComputer();
   const editor = useTEditorRef();
 
-  const dropdownResult = computer.getVarResult$.use(varName)?.result;
+  const dropdownResult = computer.getBlockIdResult$.use(blockId)?.result;
+
   const materializedDropdownResult = useResolved(
     useMemo(
       () =>
-        dropdownResult != null ? materializeResult(dropdownResult) : undefined,
+        dropdownResult != null && dropdownResult.type.kind !== 'pending'
+          ? materializeResult(dropdownResult)
+          : undefined,
       [dropdownResult]
     )
   );
@@ -48,9 +51,9 @@ export const useDropdownConsumer = ({
 
     return options.map((o) => ({
       ...o,
-      focused: varName === getExprRef(o.id),
+      focused: blockId === o.id,
     }));
-  }, [cellType, editor.children, varName]);
+  }, [cellType, editor.children, blockId]);
 
   return useMemo(
     () => ({

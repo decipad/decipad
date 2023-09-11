@@ -45,7 +45,7 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
         onExecute={(i) => {
           const id = dropdownOptions?.find((v) => v.value === i.item);
           if (!id) return;
-          onChangeValue(getExprRef(id.id));
+          onChangeValue(id.id);
           setOpen(false);
         }}
       >
