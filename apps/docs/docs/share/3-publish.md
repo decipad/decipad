@@ -1,7 +1,9 @@
 
 # Publish Notebooks
 
-![Publish](https://user-images.githubusercontent.com/12210180/198083883-9ce40254-d19d-4176-b93d-fa6b4e2565c0.gif)
+import AutoplayLoopVideo from '@site/src/components/AutoplayLoopVideo/AutoplayLoopVideo';
+
+<AutoplayLoopVideo src="https://decipad-docs.s3.eu-west-2.amazonaws.com/videos/publishvideo.mov" playbackSpeed={2} />
 
 ## Make Your Notebooks Public
 
@@ -14,6 +16,8 @@
 ## Hide Blocks from Readers
 
 When you publish your notebook, you can choose to hide specific blocks from readers. This allows you to control the visibility of certain content.
+
+<AutoplayLoopVideo src="https://decipad-docs.s3.eu-west-2.amazonaws.com/videos/hidereader.mov" playbackSpeed={2} />
 
 #### Here's how you can hide a block from a reader:
 
