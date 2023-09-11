@@ -122,10 +122,10 @@ const withNormalizerOverride = (
 
     const nextNormalizer: typeof normalizeNode = (entry) => {
       const [node, path] = entry;
+      if (!hasNode(editor, path)) {
+        return;
+      }
       if (isElement(node)) {
-        if (!hasNode(editor, path)) {
-          return;
-        }
         const existentNode = getNode(editor, path);
         if (
           !existentNode ||
