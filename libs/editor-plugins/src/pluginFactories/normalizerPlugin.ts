@@ -106,7 +106,7 @@ const withNormalizerOverride = (
     const myEditor = getMyEditor(editor);
 
     const { normalizeNode } = myEditor;
-    const newNormalize = plugin && plugin(editor);
+    const newNormalize = plugin?.(editor);
 
     const removeUnacceptableElementProperties =
       withRemoveUnacceptableElementProperties(
@@ -123,6 +123,9 @@ const withNormalizerOverride = (
     const nextNormalizer: typeof normalizeNode = (entry) => {
       const [node, path] = entry;
       if (isElement(node)) {
+        if (!hasNode(editor, path)) {
+          return;
+        }
         const existentNode = getNode(editor, path);
         if (
           !existentNode ||
