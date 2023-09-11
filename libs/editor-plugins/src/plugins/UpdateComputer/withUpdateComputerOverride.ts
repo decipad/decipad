@@ -2,7 +2,7 @@ import { MyElement, MyEditor } from '@decipad/editor-types';
 import { Computer, ProgramBlock } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
-import { findNode, getNode, isElement } from '@udecode/plate';
+import { TOperation, findNode, getNode, isElement } from '@udecode/plate';
 import { editorStatsStore } from '@decipad/react-contexts';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
@@ -21,7 +21,7 @@ export const withUpdateComputerOverride =
     }: WithUpdateComputerOverrideOptions = {}
   ) =>
   (editor: MyEditor) => {
-    const { onChange, apply } = editor;
+    const { onChange } = editor;
 
     const blockProcessor = new BlockProcessor(
       editor,
@@ -30,65 +30,7 @@ export const withUpdateComputerOverride =
     );
 
     // eslint-disable-next-line no-param-reassign
-    editor.apply = (op) => {
-      if (op.type !== 'remove_node') {
-        apply(op);
-      }
-      for (const path of affectedPaths(op)) {
-        const node = getNode(editor, path);
-        if (isElement(node)) {
-          blockProcessor.DirtyBlocksSet.set(node.id, node);
-        }
-      }
-      if (op.type === 'remove_node') {
-        const { node } = op;
-        if (isElement(node)) {
-          blockProcessor.RemoveNode((node as MyElement).id);
-          if (op.path.length > 1) {
-            const rootBlockEntry = findNode(editor, {
-              at: op.path.slice(0, 1),
-            });
-            if (rootBlockEntry) {
-              const [rootBlock] = rootBlockEntry;
-              if (isElement(rootBlock)) {
-                blockProcessor.DirtyBlocksSet.set(rootBlock.id, rootBlock);
-              }
-            }
-          }
-        }
-      } else if (
-        op.type === 'set_node' &&
-        'id' in op.newProperties &&
-        'id' in op.properties &&
-        op.newProperties.id !== op.properties.id &&
-        op.path.length > 0
-      ) {
-        {
-          const oldId = op.properties.id as string;
-          const oldEntry = findNode(editor, { match: { id: oldId } });
-          if (oldEntry) {
-            const [oldNode] = oldEntry;
-            if (isElement(oldNode)) {
-              blockProcessor.DirtyBlocksSet.set(oldNode.id, oldNode);
-            }
-          }
-        }
-
-        {
-          const newId = op.newProperties.id as string;
-          const newEntry = findNode(editor, { match: { id: newId } });
-          if (newEntry) {
-            const [newNode] = newEntry;
-            if (isElement(newNode)) {
-              blockProcessor.DirtyBlocksSet.set(newNode.id, newNode);
-            }
-          }
-        }
-      }
-      if (op.type === 'remove_node') {
-        apply(op);
-      }
-    };
+    editor.apply = blockProcessor.EditorOverride;
 
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
@@ -109,7 +51,7 @@ export const withUpdateComputerOverride =
     return editor;
   };
 
-class BlockProcessor {
+export class BlockProcessor {
   private Editor: MyEditor;
   private Computer: Computer;
 
@@ -212,6 +154,68 @@ class BlockProcessor {
           this.RemoveNode(nodeId);
         }
       }
+    }
+  }
+
+  public EditorOverride(op: TOperation) {
+    if (op.type !== 'remove_node') {
+      this.Editor.apply(op);
+    }
+
+    for (const path of affectedPaths(op)) {
+      const node = getNode(this.Editor, path);
+      if (isElement(node)) {
+        this.DirtyBlocksSet.set(node.id, node);
+      }
+    }
+
+    if (op.type === 'remove_node') {
+      const { node } = op;
+      if (isElement(node)) {
+        this.RemoveNode((node as MyElement).id);
+        if (op.path.length > 1) {
+          const rootBlockEntry = findNode(this.Editor, {
+            at: op.path.slice(0, 1),
+          });
+          if (rootBlockEntry) {
+            const [rootBlock] = rootBlockEntry;
+            if (isElement(rootBlock)) {
+              this.DirtyBlocksSet.set(rootBlock.id, rootBlock);
+            }
+          }
+        }
+      }
+    } else if (
+      op.type === 'set_node' &&
+      'id' in op.newProperties &&
+      'id' in op.properties &&
+      op.newProperties.id !== op.properties.id &&
+      op.path.length > 0
+    ) {
+      {
+        const oldId = op.properties.id as string;
+        const oldEntry = findNode(this.Editor, { match: { id: oldId } });
+        if (oldEntry) {
+          const [oldNode] = oldEntry;
+          if (isElement(oldNode)) {
+            this.DirtyBlocksSet.set(oldNode.id, oldNode);
+          }
+        }
+      }
+
+      {
+        const newId = op.newProperties.id as string;
+        const newEntry = findNode(this.Editor, { match: { id: newId } });
+        if (newEntry) {
+          const [newNode] = newEntry;
+          if (isElement(newNode)) {
+            this.DirtyBlocksSet.set(newNode.id, newNode);
+          }
+        }
+      }
+    }
+    if (op.type === 'remove_node') {
+      this.Editor.apply(op);
     }
   }
 }
