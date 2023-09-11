@@ -69,7 +69,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     const apply = editor.apply;
     editor.apply = (op) => {
       if (op.path?.length > 1) {
-        console.log(op);
         editor.ParentChanges.next([op.path[0], [op]]);
       }
       apply(op);
@@ -82,7 +81,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   useEffect(() => {
     const sub = editor.ParentChanges.subscribe(([t, ops]) => {
-      console.log(t, ops);
       const myTab = subEditors.at(t);
       if (!myTab) {
         console.error('another big fuck up');

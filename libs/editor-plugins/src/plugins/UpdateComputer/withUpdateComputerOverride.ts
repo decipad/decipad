@@ -23,79 +23,11 @@ export const withUpdateComputerOverride =
   (editor: MyEditor) => {
     const { onChange, apply } = editor;
 
-    const programCache = new Map<string, ProgramBlock>();
-    let dirtyBlocksSet = new Map<string, MyElement>();
-
-    const removeDirtyBlocks = () => {
-      for (const el of dirtyBlocksSet.values()) {
-        programCache.delete(el.id);
-      }
-      for (const [id, block] of programCache.entries()) {
-        if (
-          block.isArtificial &&
-          block.artificiallyDerivedFrom != null &&
-          dirtyBlocksSet.has(block.artificiallyDerivedFrom)
-        ) {
-          programCache.delete(id);
-        }
-      }
-    };
-
-    const compute = async () => {
-      removeDirtyBlocks();
-      const dirty = dirtyBlocksSet;
-      dirtyBlocksSet = new Map();
-      // eslint-disable-next-line no-param-reassign
-      const programUpdates = await editorToProgram(
-        editor,
-        dirty.values(),
-        computer
-      );
-      for (const update of programUpdates) {
-        programCache.set(update.id, update);
-      }
-      computer.pushCompute({ program: Array.from(programCache.values()) });
-    };
-
-    let computing: Promise<void> | undefined;
-    let next: (() => void) | undefined;
-
-    const pushCompute = () => {
-      if (computing) {
-        next = pushCompute;
-      } else {
-        computing = compute().finally(() => {
-          computing = undefined;
-          if (next) {
-            const n = next;
-            next = undefined;
-            n();
-          }
-        });
-      }
-    };
-
-    const maybeCompute = debounce(pushCompute, debounceEditorChangesMs);
-
-    for (const block of editor.children) {
-      dirtyBlocksSet.set(block.id, block);
-    }
-
-    const removeNode = (id: string) => {
-      for (const blockId of allBlockIds(editor, id)) {
-        programCache.delete(blockId);
-        dirtyBlocksSet.delete(blockId);
-        for (const [nodeId, block] of programCache.entries()) {
-          if (
-            block.type === 'identified-block' &&
-            block.isArtificial &&
-            block.artificiallyDerivedFrom === blockId
-          ) {
-            removeNode(nodeId);
-          }
-        }
-      }
-    };
+    const blockProcessor = new BlockProcessor(
+      editor,
+      computer,
+      debounceEditorChangesMs
+    );
 
     // eslint-disable-next-line no-param-reassign
     editor.apply = (op) => {
@@ -105,13 +37,13 @@ export const withUpdateComputerOverride =
       for (const path of affectedPaths(op)) {
         const node = getNode(editor, path);
         if (isElement(node)) {
-          dirtyBlocksSet.set(node.id, node);
+          blockProcessor.DirtyBlocksSet.set(node.id, node);
         }
       }
       if (op.type === 'remove_node') {
         const { node } = op;
         if (isElement(node)) {
-          removeNode((node as MyElement).id);
+          blockProcessor.RemoveNode((node as MyElement).id);
           if (op.path.length > 1) {
             const rootBlockEntry = findNode(editor, {
               at: op.path.slice(0, 1),
@@ -119,7 +51,7 @@ export const withUpdateComputerOverride =
             if (rootBlockEntry) {
               const [rootBlock] = rootBlockEntry;
               if (isElement(rootBlock)) {
-                dirtyBlocksSet.set(rootBlock.id, rootBlock);
+                blockProcessor.DirtyBlocksSet.set(rootBlock.id, rootBlock);
               }
             }
           }
@@ -137,7 +69,7 @@ export const withUpdateComputerOverride =
           if (oldEntry) {
             const [oldNode] = oldEntry;
             if (isElement(oldNode)) {
-              dirtyBlocksSet.set(oldNode.id, oldNode);
+              blockProcessor.DirtyBlocksSet.set(oldNode.id, oldNode);
             }
           }
         }
@@ -148,7 +80,7 @@ export const withUpdateComputerOverride =
           if (newEntry) {
             const [newNode] = newEntry;
             if (isElement(newNode)) {
-              dirtyBlocksSet.set(newNode.id, newNode);
+              blockProcessor.DirtyBlocksSet.set(newNode.id, newNode);
             }
           }
         }
@@ -160,7 +92,7 @@ export const withUpdateComputerOverride =
 
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
-      maybeCompute();
+      blockProcessor.MaybeCompute();
       onChange();
     };
 
@@ -172,7 +104,114 @@ export const withUpdateComputerOverride =
       editorStatsStore.getState().pushComputerExpressionResultStat(newStats);
     });
 
-    maybeCompute();
+    blockProcessor.MaybeCompute();
 
     return editor;
   };
+
+class BlockProcessor {
+  private Editor: MyEditor;
+  private Computer: Computer;
+
+  private ProgramCache: Map<string, ProgramBlock>;
+  public DirtyBlocksSet: Map<string, MyElement>;
+
+  private Computing: Promise<void> | undefined;
+  private Next: (() => void) | undefined;
+
+  public MaybeCompute: () => void;
+
+  constructor(
+    editor: MyEditor,
+    computer: Computer,
+    debounceEditorChangesMs: number
+  ) {
+    this.Editor = editor;
+    this.Computer = computer;
+
+    this.ProgramCache = new Map();
+    this.DirtyBlocksSet = new Map();
+
+    this.Computing = undefined;
+    this.Next = undefined;
+
+    this.MaybeCompute = debounce(this.PushCompute, debounceEditorChangesMs);
+
+    for (const block of editor.children) {
+      this.DirtyBlocksSet.set(block.id, block);
+    }
+  }
+
+  private async Compute() {
+    this.RemoveDirtyBlocks();
+
+    const programUpdates = await editorToProgram(
+      this.Editor,
+      this.DirtyBlocksSet.values(),
+      this.Computer
+    );
+
+    for (const update of programUpdates) {
+      this.ProgramCache.set(update.id, update);
+    }
+
+    this.Computer.pushCompute({
+      program: Array.from(this.ProgramCache.values()),
+    });
+    this.DirtyBlocksSet = new Map();
+  }
+
+  /**
+   * If `PushCompute` is called whilst the computer is still computing.
+   * we have to wait until it is finished.
+   *
+   * We use the variable `this.Next` to keep track of the callback that needs
+   * to be executed in this case.
+   */
+  private PushCompute() {
+    if (this.Computing != null) {
+      this.Next = this.PushCompute;
+      return;
+    }
+
+    this.Computing = this.Compute().finally(() => {
+      this.Computing = undefined;
+      if (!this.Next) return;
+
+      const n = this.Next;
+      this.Next = undefined;
+      n();
+    });
+  }
+
+  private RemoveDirtyBlocks() {
+    for (const el of this.DirtyBlocksSet.values()) {
+      this.ProgramCache.delete(el.id);
+    }
+    for (const [id, block] of this.ProgramCache.entries()) {
+      if (
+        block.isArtificial &&
+        block.artificiallyDerivedFrom != null &&
+        this.DirtyBlocksSet.has(block.artificiallyDerivedFrom)
+      ) {
+        this.ProgramCache.delete(id);
+      }
+    }
+  }
+
+  public RemoveNode(id: string) {
+    for (const blockId of allBlockIds(this.Editor, id)) {
+      this.ProgramCache.delete(blockId);
+      this.DirtyBlocksSet.delete(blockId);
+      for (const [nodeId, block] of this.ProgramCache.entries()) {
+        if (
+          block.type === 'identified-block' &&
+          block.isArtificial &&
+          block.artificiallyDerivedFrom === blockId
+        ) {
+          this.RemoveNode(nodeId);
+        }
+      }
+    }
+  }
+}
