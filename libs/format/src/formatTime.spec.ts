@@ -137,6 +137,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '1 second',
+        asStringFinancial: '1.00 second',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -151,6 +152,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '0.001 seconds',
+        asStringFinancial: '0.00 seconds',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -165,6 +167,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '0 milliseconds',
+        asStringFinancial: '0.00 milliseconds',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '0' },
@@ -179,6 +182,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '0 seconds',
+        asStringFinancial: '0.00 seconds',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '0' },
@@ -193,6 +197,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '1 millisecond',
+        asStringFinancial: '1.00 millisecond',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -207,6 +212,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '60 seconds',
+        asStringFinancial: '60.00 seconds',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -221,6 +227,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '90 seconds',
+        asStringFinancial: '90.00 seconds',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -238,6 +245,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '1.5 hours',
+        asStringFinancial: '1.50 hours',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -255,6 +263,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '1.9 days',
+        asStringFinancial: '1.90 days',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -275,6 +284,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '14 days',
+        asStringFinancial: '14.00 days',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '14' },
@@ -289,6 +299,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '2 weeks',
+        asStringFinancial: '2.00 weeks',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '2' },
@@ -303,6 +314,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '1.5 months',
+        asStringFinancial: '1.50 months',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -325,6 +337,7 @@ describe('formatTime', () => {
       );
       expect(res).toEqual({
         asStringPrecise: '2 seconds',
+        asStringFinancial: '2.00 seconds',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '0' },
@@ -340,6 +353,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '0.000001 seconds',
+        asStringFinancial: '0.00 seconds',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
@@ -360,6 +374,7 @@ describe('formatTime', () => {
       );
       expect(res).toEqual({
         asStringPrecise: '12 months',
+        asStringFinancial: '12.00 months',
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '12' },
