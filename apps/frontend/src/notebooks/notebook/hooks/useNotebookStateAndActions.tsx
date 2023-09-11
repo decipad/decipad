@@ -25,13 +25,14 @@ import {
   useUpdatePadPermissionMutation,
   PermissionType,
 } from '@decipad/graphql-client';
-import { useExternalEditorChange } from '@decipad/editor-hooks';
 import EditorIcon from '../EditorIcon';
 import { TColorStatus } from '@decipad/ui';
 import {
   isNewNotebook,
   parseIconColorFromIdentifier,
 } from 'apps/frontend/src/utils';
+import { useExternalDataSources } from './useExternalDataSources';
+import { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -41,8 +42,8 @@ export type Notebook = GetNotebookByIdQuery['getPadById'];
 
 interface useNotebookStateAndActionsProps {
   readonly notebookId: string;
-  readonly editor?: MyEditor;
-  readonly docsync?: DocSyncEditor;
+  readonly editor: MyEditor | undefined;
+  readonly docsync: DocSyncEditor | undefined;
 }
 
 interface NotebookConnectionParams {
@@ -61,10 +62,10 @@ interface UseNotebookStateAndActionsResult {
   isSavedRemotely: BehaviorSubject<boolean> | undefined;
   connectionParams?: NotebookConnectionParams;
   initialState?: string;
-  hasUnpublishedChanges: boolean;
   notebookStatus: TColorStatus;
   createdAt: Date;
   isNew: boolean;
+  externalData: ExternalDataSourcesContextValue;
 
   removeLocalChanges: () => Promise<void>;
   updateIcon: (icon: Icon) => void;
@@ -91,19 +92,22 @@ const SNAPSHOT_NAME = 'Published 1';
 
 export const useNotebookStateAndActions = ({
   notebookId,
-  editor,
   docsync,
 }: useNotebookStateAndActionsProps): UseNotebookStateAndActionsResult => {
   // ------- internal hooks -------
   const toast = useToast();
 
   // ------- state -------
+  const [error, setError] = useState<Error | undefined>();
+
   const [getNotebookResult] = useGetNotebookByIdQuery({
     variables: {
       id: notebookId,
     },
   });
   const notebook = getNotebookResult.data?.getPadById;
+
+  const externalData = useExternalDataSources(notebookId);
 
   const notebookStatus = (notebook?.status as TColorStatus) || 'Draft';
 
@@ -114,7 +118,6 @@ export const useNotebookStateAndActions = ({
   const [cacheIcon, setCacheIcon] = useState(icon);
   const [cacheIconColor, setCacheIconColor] = useState(iconColor);
 
-  const [error, setError] = useState<Error | undefined>();
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
   const isReadOnly = useMemo(
@@ -127,8 +130,8 @@ export const useNotebookStateAndActions = ({
   );
 
   const isNew = useMemo(
-    () => isNewNotebook(notebook?.initialState || ''),
-    [notebook?.initialState]
+    () => notebook != null && isNewNotebook(notebook?.initialState || ''),
+    [notebook]
   );
 
   // ------- remote api -------
@@ -251,22 +254,6 @@ export const useNotebookStateAndActions = ({
 
   // -------- publishing -------------
 
-  const snapshot = notebook?.snapshots.find(
-    (s) => s.snapshotName === SNAPSHOT_NAME
-  );
-
-  const hasUnpublishedChanges = useExternalEditorChange(
-    editor,
-    useCallback(() => {
-      return (
-        isPublic && !(snapshot?.version && docsync?.equals(snapshot?.version))
-      );
-    }, [docsync, isPublic, snapshot?.version]),
-    {
-      debounceTimeMs: DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS,
-    }
-  );
-
   const setNotebookPublic = useCallback(
     async (newIsPublic: boolean) => {
       await remoteUpdateNotebookIsPublic({
@@ -362,7 +349,10 @@ export const useNotebookStateAndActions = ({
   );
 
   return {
-    error,
+    error:
+      error ??
+      getNotebookResult.error?.graphQLErrors?.[0] ??
+      getNotebookResult.error,
     notebook,
     isReadOnly,
     isPublic,
@@ -373,8 +363,8 @@ export const useNotebookStateAndActions = ({
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,
     initialState: notebook?.initialState ?? undefined,
-    hasUnpublishedChanges: !!hasUnpublishedChanges,
     notebookStatus,
+    externalData,
     isNew,
     removeLocalChanges,
     setNotebookPublic,

@@ -4,6 +4,7 @@ import { getDefined } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
 import debounce from 'lodash.debounce';
 import { FC, PropsWithChildren, useCallback, useEffect } from 'react';
+import { chunkify } from './chunkify';
 
 type Fn = (...args: unknown[]) => unknown;
 type CreateLogsFn = (
@@ -19,7 +20,7 @@ const entrySize = (current: number, next: LogEntry): number =>
   current + (next.content?.length ?? 0);
 
 const DEBOUNCE_PUSH_TO_REMOTE_MS = 5_000;
-const MAX_PAYLOAD_SIZE = 50_000;
+const MAX_PAYLOAD_SIZE = 40_000;
 
 let entries: ResourceLogEntries[] = [];
 let pushing = false;
@@ -75,14 +76,16 @@ const pushConsoleCall = (
   args: unknown[],
   createLogs: CreateLogsFn
 ) => {
-  const newEntries = args
+  const pendingEntries = args
     .map((arg) => ({
       content: stringify(arg),
       createdAt: new Date(),
       source: method,
     }))
     .filter((entry) => entry.content);
-  entries.push({ resource, entries: newEntries });
+  for (const chunk of chunkify(pendingEntries, MAX_PAYLOAD_SIZE)) {
+    entries.push({ resource, entries: chunk });
+  }
   pushToRemote(createLogs);
 };
 

@@ -1,14 +1,13 @@
 /* eslint decipad/css-prop-named-variable: 2 */
-import { useWorkspaceMembersState } from '@decipad/graphql-client';
+import {
+  UserAccessMetaFragment,
+  useWorkspaceMembersState,
+} from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, CollabMember, InputField, MenuItem } from '../../atoms';
 import { Check, Ellipsis, Loading } from '../../icons';
-import {
-  CollabMembershipDropdown,
-  MenuList,
-  NotebookAvatar,
-} from '../../molecules';
+import { CollabMembershipDropdown, MenuList } from '../../molecules';
 import {
   cssVar,
   p12Medium,
@@ -22,7 +21,7 @@ import { PermissionType } from '../../types';
 
 export type WorkspaceMembersProps = {
   workspaceId: string;
-  workspaceMembers: NotebookAvatar[];
+  workspaceMembers: UserAccessMetaFragment[];
   currentUserId?: string;
 };
 
@@ -123,8 +122,9 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
         <div css={tableHeadStyles}>Access level</div>
         <div css={tableHeadStyles}>Status</div>
 
-        {workspaceMembers.map(
-          (member) =>
+        {workspaceMembers.map((member) => {
+          const inviteStatusStyles = columnInviteStatusStyles(true);
+          return (
             member.user && (
               <React.Fragment key={member.user.id}>
                 <div css={columnAvatarStyles}>
@@ -139,8 +139,8 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
                   />
                 </div>
 
-                <div css={columnInviteStatusStyles}>
-                  {member.user.emailValidatedAt == null && (
+                <div css={inviteStatusStyles}>
+                  {currentUserId !== member.user.id && (
                     <span css={pendingInviteStyles}>invite pending</span>
                   )}
                   {currentUserId !== member.user.id && (
@@ -151,7 +151,8 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
                 </div>
               </React.Fragment>
             )
-        )}
+          );
+        })}
       </div>
     </div>
   );
@@ -210,10 +211,11 @@ const columnPermissionStyles = css({
   alignSelf: 'center',
 });
 
-const columnInviteStatusStyles = css({
-  alignSelf: 'center',
-  justifySelf: 'flex-end',
-});
+const columnInviteStatusStyles = (alignEnd: boolean) =>
+  css({
+    alignSelf: 'center',
+    justifySelf: alignEnd ? 'flex-end' : 'flex-start',
+  });
 
 const membersTableStyles = css({
   margin: '16px 0',

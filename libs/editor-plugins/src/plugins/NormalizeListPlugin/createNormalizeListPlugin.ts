@@ -31,6 +31,7 @@ import { normalizeExcessProperties } from '../../utils/normalize';
 
 const normalizeList =
   (editor: MyEditor) =>
+  // eslint-disable-next-line complexity
   (entry: MyNodeEntry): NormalizerReturnValue => {
     const [node, path] = entry;
 
@@ -86,11 +87,13 @@ const normalizeList =
         return () =>
           insertNodes(
             editor,
-            {
-              id: nanoid(),
-              type: ELEMENT_LIC,
-              children: [{ text: '' }],
-            },
+            [
+              {
+                id: nanoid(),
+                type: ELEMENT_LIC,
+                children: [{ text: '' }],
+              },
+            ],
             { at: [...path, 0] }
           );
       }

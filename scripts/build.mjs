@@ -46,6 +46,7 @@ const envVarNames = [
   'STRIPE_WEBHOOK_SECRET',
   'REACT_APP_STRIPE_PAYMENT_LINK',
   'REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK',
+  'NOTION_TOKEN',
   'DEBUG',
 ];
 
@@ -86,6 +87,7 @@ async function esBuildOptions(env) {
       'libs/lambdas/src/http/*/index.js',
       'libs/lambdas/src/queues/*/index.ts',
       'libs/lambdas/src/ws/*/index.ts',
+      'libs/lambdas/src/scheduled/*/index.ts',
     ]),
     target: 'node18',
     platform: 'node',

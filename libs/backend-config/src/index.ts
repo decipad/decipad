@@ -16,6 +16,7 @@ function valueOrDefault(
   return value;
 }
 
+// eslint-disable-next-line complexity
 function env(name: SupportedEnvKey): string {
   // we make a big dumb switch here so that esbuild can replace the process.env.* lookups with the actual values:
   switch (name) {
@@ -110,6 +111,8 @@ function env(name: SupportedEnvKey): string {
         name,
         process.env.REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK
       );
+    case 'NOTION_TOKEN':
+      return valueOrDefault(name, process.env.NOTION_TOKEN);
   }
 }
 
@@ -237,6 +240,9 @@ export function thirdParty() {
     defaultTokenExpirationSeconds: Number(
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')
     ),
+    notion: {
+      apiKey: env('NOTION_TOKEN'),
+    },
   };
 }
 
