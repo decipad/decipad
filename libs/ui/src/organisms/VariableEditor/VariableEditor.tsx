@@ -15,7 +15,6 @@ import { Ellipsis, Virus } from '../../icons';
 import { CellEditor } from '../../molecules';
 import {
   cssVar,
-  grey300,
   grey700,
   offBlack,
   smallestDesktop,
@@ -33,11 +32,11 @@ type Variant = Pick<
   'variant'
 >['variant'];
 
-const wrapperStyles = (variant: Variant, color: string) => {
+const wrapperStyles = (color: string) => {
   const bgColor = cssVar('backgroundMain');
-  const targetColor = variant === 'display' ? grey300.rgb : color;
+
   const finalColor = cssVar('borderSubdued');
-  const gradient = `linear-gradient(${bgColor}, ${bgColor}), linear-gradient(to right, ${targetColor} 0%, ${finalColor} 18.71%)`;
+  const gradient = `linear-gradient(${bgColor}, ${bgColor}), linear-gradient(to right, ${color} 0%, ${finalColor} 18.71%)`;
   return css({
     // Because `borderImage` with a linear gradient and `borderRadius` cannot
     // work together, we mimic a border by setting a linear gradient in the
@@ -173,11 +172,13 @@ export const VariableEditor = ({
   const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
   const selected = useSelected();
 
+  const resultType = lineResult?.result?.type;
+
   return (
     <div
       aria-roledescription="column-content"
       className={'block-table'}
-      css={wrapperStyles(variant, baseSwatches[color].rgb)}
+      css={wrapperStyles(baseSwatches[color].rgb)}
       data-testid="widget-editor"
     >
       <div css={widgetWrapperStyles}>
@@ -202,7 +203,8 @@ export const VariableEditor = ({
                 <Icon />
               </span>
             )}
-            {isMenuVariant(variant) && (
+            {(isMenuVariant(variant) ||
+              isDisplayWithMenu(variant, resultType)) && (
               <div contentEditable={false} css={iconWrapperStyles(variant)}>
                 <VariableEditorMenu
                   {...({ ...menuProps, variant } as ComponentProps<
@@ -250,5 +252,16 @@ export const VariableEditor = ({
  * Does this variant have a menu (...), on the top right?
  */
 function isMenuVariant(variant: Variant): boolean {
-  return !(variant === 'date' || variant === 'toggle');
+  return !(variant === 'date' || variant === 'toggle' || variant === 'display');
+}
+
+function isDisplayWithMenu(
+  variant: Variant,
+  type: SerializedType | undefined
+): boolean {
+  return (
+    variant === 'display' &&
+    type?.kind === 'number' &&
+    type.numberFormat !== 'percentage'
+  );
 }
