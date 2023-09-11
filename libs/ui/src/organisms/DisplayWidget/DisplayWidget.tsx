@@ -16,6 +16,7 @@ import { noop } from '@decipad/utils';
 import { Caret } from '../../icons';
 import * as icons from '../../icons';
 import { cssVar, p14Regular, p24Medium } from '../../primitives';
+import { ResultPrecision } from '../../types';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -73,7 +74,7 @@ interface DisplayWidgetDropdownProps {
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
-  readonly precision?: string;
+  readonly precision?: ResultPrecision;
   readonly result?: string;
   readonly readOnly: boolean;
   readonly children: ReactNode;

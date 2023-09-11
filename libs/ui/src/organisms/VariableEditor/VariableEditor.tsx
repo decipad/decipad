@@ -1,5 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { SerializedType } from '@decipad/computer';
+import {
+  IdentifiedError,
+  IdentifiedResult,
+  SerializedType,
+} from '@decipad/computer';
 import { AnyElement } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
@@ -141,6 +145,7 @@ interface VariableEditorProps
   type?: SerializedType;
   onChangeType?: (type: SerializedType | 'smart-selection' | undefined) => void;
   value?: string;
+  lineResult?: IdentifiedResult | IdentifiedError;
   onChangeValue?: (
     value: string | undefined // only booleans for now
   ) => void;
@@ -155,6 +160,7 @@ export const VariableEditor = ({
   type,
   onChangeType = noop,
   value,
+  lineResult,
   onChangeValue = noop,
   element,
   variant,
@@ -212,6 +218,7 @@ export const VariableEditor = ({
                       <Ellipsis />
                     </button>
                   }
+                  lineResult={lineResult}
                   type={type}
                   onChangeType={onChangeType}
                 />

@@ -30,6 +30,7 @@ import {
 } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Number } from 'libs/ui/src/icons';
+import { ResultPrecision } from 'libs/ui/src/types';
 
 const displayDebounceNamesDefinedMs = 500;
 
@@ -51,6 +52,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
   const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
+
   const changePrecision = usePathMutatorCallback(
     editor,
     path,
@@ -186,13 +188,14 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           readOnly={readOnly}
           color={element.color as AvailableSwatchColor}
           element={element}
+          lineResult={res}
         >
           <DisplayWidget
             openMenu={openMenu}
             onChangeOpen={setOpenMenu}
             onExecute={onExecute}
             allResults={allResults}
-            precision={element.precision as string}
+            precision={element.precision as ResultPrecision}
             lineResult={res}
             result={element.varName}
             readOnly={readOnly}

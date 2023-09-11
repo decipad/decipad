@@ -1,16 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { N } from '@decipad/number';
 import { useComputer } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
 import { FC } from 'react';
 import { characterLimitStyles } from '../../styles/results';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { usePrecisionResultString } from '@decipad/ui';
 
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
   value,
-  precision,
+  precision = 'smart',
   tooltip = true,
   variant = 'block',
 }) => {
@@ -18,31 +18,10 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   const formatted = computer.formatNumber(type, N(value));
 
-  const financialString = formatted.asStringFinancial;
-
-  const preciseString = formatted.asStringPrecise;
-
-  const unitPart = formatted.partsOf.find(
-    (part) => part.type === 'unit'
-  )?.value;
-  const currencyPart = formatted.partsOf.find(
-    (part) => part.type === 'currency'
-  )?.value;
-
-  const pickResult = (p: string) => {
-    switch (p) {
-      case 'financial':
-        return `${currencyPart || ''}${financialString} ${unitPart || ''}`;
-      case 'precise':
-        return `${currencyPart || ''}${preciseString} ${unitPart || ''}`;
-      case 'smart':
-        return formatted.asString;
-      default:
-        return formatted.asString;
-    }
-  };
-
-  const fullResult = precision ? pickResult(precision) : formatted.asString;
+  const [resultString, preciseString] = usePrecisionResultString(
+    formatted,
+    precision
+  );
 
   const trigger = (
     <span
@@ -55,7 +34,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
         ]
       }
     >
-      {fullResult}
+      {resultString}
     </span>
   );
 
@@ -65,20 +44,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   return (
     <Tooltip trigger={trigger} stopClickPropagation>
-      {unitPart ? (
-        <>
-          <p>
-            {currencyPart}
-            {preciseString}
-          </p>
-          <p css={css({ fontStyle: 'italic' })}>{unitPart}</p>
-        </>
-      ) : (
-        <p>
-          {currencyPart}
-          {preciseString}
-        </p>
-      )}
+      {preciseString}
     </Tooltip>
   );
 };

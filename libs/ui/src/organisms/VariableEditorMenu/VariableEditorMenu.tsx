@@ -16,6 +16,9 @@ import {
 import { InputMenuItem, MenuList } from '../../molecules';
 import { getDateType, getNumberType, getStringType } from '../../utils';
 import { MagnifyingGlass } from '../../icons/MagnifyingGlass/MagnifyingGlass';
+import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
+import { CodeResult } from '@decipad/ui';
+import { css } from '@emotion/react';
 
 type VariableEditorMenuProps = {
   readonly type?: CellValueType;
@@ -24,6 +27,7 @@ type VariableEditorMenuProps = {
   ) => void;
   readonly trigger: ReactNode;
   readonly smartSelection?: boolean;
+  readonly lineResult?: IdentifiedResult | IdentifiedError;
 } & (
   | {
       // By marking this variant as optional, when not provided it will be assumed as the default.
@@ -60,6 +64,11 @@ type VariableEditorMenuProps = {
     }
 );
 
+const multiLineItemStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+});
+
 // eslint-disable-next-line complexity
 export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   onChangeMax,
@@ -67,6 +76,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   onChangeStep,
   onChangePrecision,
   type,
+  lineResult,
   onChangeType = noop,
   max,
   min,
@@ -221,7 +231,14 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
               type?.kind === 'number' && type.unit == null && !smartSelection
             }
           >
-            <div css={{ minWidth: '132px' }}>Smart</div>
+            <div css={multiLineItemStyles}>
+              <span css={{ marginTop: -1 }}>Smart</span>
+              {lineResult?.result && (
+                <span css={{ fontStyle: 'italic' }}>
+                  <CodeResult {...lineResult.result} precision="smart" />
+                </span>
+              )}
+            </div>
           </MenuItem>
           <MenuItem
             icon={<MagnifyingGlass />}
@@ -231,7 +248,16 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             }
             selected={type?.kind === 'string' && !smartSelection}
           >
-            <div css={{ minWidth: '132px' }}>Precise</div>
+            <div css={{ minWidth: '132px' }}>
+              <div css={multiLineItemStyles}>
+                <span css={{ marginTop: -1 }}>Precise</span>
+                {lineResult?.result && (
+                  <span css={{ fontStyle: 'italic' }}>
+                    <CodeResult {...lineResult.result} precision="precise" />
+                  </span>
+                )}
+              </div>
+            </div>
           </MenuItem>
           <MenuItem
             icon={<DollarCircle />}
@@ -241,7 +267,16 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             }
             selected={type?.kind === 'string' && !smartSelection}
           >
-            <div css={{ minWidth: '132px' }}>Financial</div>
+            <div css={{ minWidth: '132px' }}>
+              <div css={multiLineItemStyles}>
+                <span css={{ marginTop: -1 }}>Financial</span>
+                {lineResult?.result && (
+                  <span css={{ fontStyle: 'italic' }}>
+                    <CodeResult {...lineResult.result} precision="financial" />
+                  </span>
+                )}
+              </div>
+            </div>
           </MenuItem>
         </MenuList>
       )}

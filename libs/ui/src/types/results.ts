@@ -8,6 +8,8 @@ export interface DragCellData {
   cellValue: string;
 }
 
+export type ResultPrecision = 'smart' | 'precise' | 'financial';
+
 export interface CodeResultProps<T extends SerializedTypeKind>
   extends Result.Result<T> {
   readonly parentType?: SerializedType;
@@ -18,7 +20,7 @@ export interface CodeResultProps<T extends SerializedTypeKind>
   ) => (e: DragEvent<HTMLDivElement>) => void;
   readonly onDragEnd?: (e: DragEvent<HTMLDivElement>) => void;
   readonly tooltip?: boolean;
-  readonly precision?: string;
+  readonly precision?: ResultPrecision;
   readonly isLiveResult?: boolean;
   readonly isNotEditable?: boolean;
   readonly firstTableRowControls?: ReactNode;
