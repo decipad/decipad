@@ -9,7 +9,8 @@ import {
 import pluralize from 'pluralize';
 
 import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
-import { IntermediateDeciNumber } from './formatNumber';
+import type { IntermediateDeciNumber } from './formatNumber';
+
 import { once } from '@decipad/utils';
 
 const ms = once(() => [parseUnit('millisecond')] as Unit[]);
