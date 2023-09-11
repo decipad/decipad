@@ -46,6 +46,17 @@ it('Replaces all expression ref with block ids', () => {
                 },
               ],
             },
+            {
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'anything',
+              },
+              children: [
+                {
+                  text: 'Column 2',
+                },
+              ],
+            },
           ],
         },
         {
@@ -59,11 +70,27 @@ it('Replaces all expression ref with block ids', () => {
                 },
               ],
             },
+            {
+              type: ELEMENT_TD,
+              children: [
+                {
+                  text: 'text',
+                },
+              ],
+            },
           ],
         },
         {
           type: ELEMENT_TR,
           children: [
+            {
+              type: ELEMENT_TD,
+              children: [
+                {
+                  text: '',
+                },
+              ],
+            },
             {
               type: ELEMENT_TD,
               children: [
@@ -108,6 +135,17 @@ it('Replaces all expression ref with block ids', () => {
                 ],
                 "type": "th",
               },
+              Object {
+                "cellType": Object {
+                  "kind": "anything",
+                },
+                "children": Array [
+                  Object {
+                    "text": "Column 2",
+                  },
+                ],
+                "type": "th",
+              },
             ],
             "type": "tr",
           },
@@ -121,11 +159,27 @@ it('Replaces all expression ref with block ids', () => {
                 ],
                 "type": "td",
               },
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "text",
+                  },
+                ],
+                "type": "td",
+              },
             ],
             "type": "tr",
           },
           Object {
             "children": Array [
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "",
+                  },
+                ],
+                "type": "td",
+              },
               Object {
                 "children": Array [
                   Object {
