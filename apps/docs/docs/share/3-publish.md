@@ -6,10 +6,10 @@
 ## Make Your Notebooks Public
 
 1.  Open the notebook you want to publish.
-2.  Click on the `Publish` button located in the top right-hand corner of the screen.
-3.  To make the notebook public, toggle the `Publish Notebook` switch to the `on` position. This will generate a link that you can share with anyone who wants to access the notebook.
-4.  To publish any new changes to an already published notebook, click the `Publish New Changes` button.
-5.  To make the notebook private again, toggle the `Publish Notebook` switch to the `off` position.
+2.  Click on the `Share` button located in the top right-hand corner of the screen and select `Publish`.
+3.  To make the notebook public, toggle the `Publish Online` switch to the `on` position. This will generate a link that you can share with anyone who wants to access the notebook.
+4.  To publish any new changes to an already published notebook, click the `Share with new changes` button.
+5.  To make the notebook private again, toggle the `Publish Online` switch to the `off` position.
 
 ## Hide Blocks from Readers
 
