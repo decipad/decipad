@@ -32,11 +32,7 @@ const NotebookInvite: FC = () => {
       return true;
     }
     const message = e.message.toLowerCase();
-    return (
-      message.includes('forbidden') ||
-      message.includes('forbidden') ||
-      message.includes('could not find')
-    );
+    return message.includes('forbidden') || message.includes('could not find');
   };
 
   const isLoaded = !getNotebookResult.fetching;
