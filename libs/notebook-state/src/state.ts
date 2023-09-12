@@ -1,6 +1,7 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
 import { MyPlatePlugin } from '@decipad/editor-types';
+import { BlockProcessor } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 import { Session } from 'next-auth';
 
 interface InitNotebookStateOptions {
@@ -15,6 +16,7 @@ export type EnhancedPromise<T> = typeof Promise & {
 export interface NotebookState {
   notebookLoadedPromise: EnhancedPromise<DocSyncEditor>;
   resolveNotebookLoadedPromise: () => (e: DocSyncEditor) => void;
+  blockProcessor: BlockProcessor | undefined;
   notebookId?: string | undefined;
   syncClientState: 'idle' | 'created';
   editor?: DocSyncEditor | undefined;

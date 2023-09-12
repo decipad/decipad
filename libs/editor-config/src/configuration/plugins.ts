@@ -202,7 +202,7 @@ export const plugins = ({
       // language
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
-      createUpdateComputerPlugin(computer),
+      // createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
       createPotentialFormulaHighlightPlugin(readOnly),
 

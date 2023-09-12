@@ -1,10 +1,10 @@
 import { Computer, Program } from '@decipad/computer';
-import { MyEditor, MyElement } from '@decipad/editor-types';
+import { MainEditor, MyElement } from '@decipad/editor-types';
 import { PromiseOrType } from '@decipad/utils';
 
 export type InteractiveLanguageElement = {
   getParsedBlockFromElement?: (
-    editor: MyEditor,
+    editor: MainEditor,
     computer: Computer,
     element: MyElement
   ) => PromiseOrType<Program>;

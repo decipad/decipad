@@ -5,7 +5,7 @@ import {
 } from '@decipad/docsync';
 import { createStore } from 'zustand';
 import { captureException } from '@sentry/browser';
-import { Subject, take } from 'rxjs';
+import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
 import { createTabbedEditor } from '@decipad/editor-types';
 import { isServerSideRendering } from '@decipad/support';
@@ -31,6 +31,7 @@ const initialState = (): Omit<
       };
     }) as unknown as EnhancedPromise<DocSyncEditor>;
   return {
+    blockProcessor: undefined,
     syncClientState: 'idle',
     editor: undefined,
     loadedFromLocal: false,
@@ -79,14 +80,10 @@ export const createNotebookStore = (onDestroy: () => void) =>
       });
 
       if (!computer) {
-        throw new Error('where is my computer!');
+        throw new Error('Where is my computer');
       }
 
-      const test = new editor.SubEditorChanges.subscribe(
-        ([tab, operations]) => {
-          if (!computer) return;
-        }
-      );
+      const blockProcessor = new BlockProcessor(editor, computer, 500);
 
       const newNotebook =
         docsync.initialState != null && isNewNotebook(docsync.initialState);
@@ -100,6 +97,19 @@ export const createNotebookStore = (onDestroy: () => void) =>
         },
         getSession
       );
+
+      docSyncEditor.SubEditorChanges.subscribe(([_tab, ops]) => {
+        for (const op of ops) {
+          blockProcessor.EditorOverride(op);
+        }
+      });
+
+      const { onChange } = docSyncEditor;
+
+      docSyncEditor.onChange = () => {
+        blockProcessor.MaybeCompute();
+        onChange();
+      };
 
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
@@ -167,6 +177,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
         hasLocalChanges: false,
         destroyed: false,
         isNewNotebook: newNotebook,
+        blockProcessor,
       });
     },
     setInitialFocusDone: () => {

@@ -1,7 +1,7 @@
-import { MyEditor } from '@decipad/editor-types';
+import { TabEditor } from '@decipad/editor-types';
 import { findNode, isElement } from '@udecode/plate';
 
-function* children(editor: MyEditor, blockId: string): Iterable<string> {
+function* children(editor: TabEditor, blockId: string): Iterable<string> {
   const entry = findNode(editor, { at: [], match: { id: blockId } });
   if (entry) {
     const [node] = entry;
@@ -19,7 +19,7 @@ function* children(editor: MyEditor, blockId: string): Iterable<string> {
 }
 
 export function* allBlockIds(
-  editor: MyEditor,
+  editor: TabEditor,
   blockId: string
 ): Iterable<string> {
   for (const id of children(editor, blockId)) {

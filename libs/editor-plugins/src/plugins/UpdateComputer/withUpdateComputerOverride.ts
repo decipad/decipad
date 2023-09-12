@@ -1,5 +1,12 @@
-import { MyElement, MyEditor } from '@decipad/editor-types';
-import { Computer, ProgramBlock } from '@decipad/computer';
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-underscore-dangle */
+import {
+  MyElement,
+  MyEditor,
+  TabEditor,
+  MainEditor,
+} from '@decipad/editor-types';
+import { Computer, Program, ProgramBlock } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
 import { TOperation, findNode, getNode, isElement } from '@udecode/plate';
@@ -23,15 +30,6 @@ export const withUpdateComputerOverride =
   (editor: MyEditor) => {
     const { onChange } = editor;
 
-    const blockProcessor = new BlockProcessor(
-      editor,
-      computer,
-      debounceEditorChangesMs
-    );
-
-    // eslint-disable-next-line no-param-reassign
-    editor.apply = blockProcessor.EditorOverride;
-
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
       blockProcessor.MaybeCompute();
@@ -52,7 +50,7 @@ export const withUpdateComputerOverride =
   };
 
 export class BlockProcessor {
-  private Editor: MyEditor;
+  private Editor: TabEditor;
   private Computer: Computer;
 
   private ProgramCache: Map<string, ProgramBlock>;
@@ -64,7 +62,7 @@ export class BlockProcessor {
   public MaybeCompute: () => void;
 
   constructor(
-    editor: MyEditor,
+    editor: TabEditor,
     computer: Computer,
     debounceEditorChangesMs: number
   ) {
@@ -79,24 +77,37 @@ export class BlockProcessor {
 
     this.MaybeCompute = debounce(this.PushCompute, debounceEditorChangesMs);
 
-    for (const block of editor.children) {
-      this.DirtyBlocksSet.set(block.id, block);
+    // TODO - CHANGE SLICE TO BE 1 WHEN WE DO HAVE A TITLE.
+    // EVEN EBTTER, MAKE EDITOR A CLASS AND ADD IT AS A METHOD.
+    for (const _tab of editor.children.slice(0)) {
+      const tab = _tab as MainEditor;
+      for (const block of tab.children) {
+        this.DirtyBlocksSet.set(block.id, block);
+      }
     }
   }
 
   private async Compute() {
     this.RemoveDirtyBlocks();
+    console.log('BRUH I HAVE TO BE HERE');
 
-    const programUpdates = await editorToProgram(
-      this.Editor,
-      this.DirtyBlocksSet.values(),
-      this.Computer
-    );
+    const wholeProgram: Program = [];
 
-    for (const update of programUpdates) {
+    for (const _tab of this.Editor.children.slice(0)) {
+      const tab = _tab as MainEditor;
+      const programUpdates = await editorToProgram(
+        tab,
+        this.DirtyBlocksSet.values(),
+        this.Computer
+      );
+      wholeProgram.concat(programUpdates);
+    }
+
+    for (const update of wholeProgram) {
       this.ProgramCache.set(update.id, update);
     }
 
+    console.log(this.ProgramCache.values());
     this.Computer.pushCompute({
       program: Array.from(this.ProgramCache.values()),
     });
@@ -158,14 +169,10 @@ export class BlockProcessor {
   }
 
   public EditorOverride(op: TOperation) {
-    if (op.type !== 'remove_node') {
-      this.Editor.apply(op);
-    }
-
     for (const path of affectedPaths(op)) {
       const node = getNode(this.Editor, path);
       if (isElement(node)) {
-        this.DirtyBlocksSet.set(node.id, node);
+        this.DirtyBlocksSet.set(node.id, node as MyElement);
       }
     }
 
@@ -180,7 +187,7 @@ export class BlockProcessor {
           if (rootBlockEntry) {
             const [rootBlock] = rootBlockEntry;
             if (isElement(rootBlock)) {
-              this.DirtyBlocksSet.set(rootBlock.id, rootBlock);
+              this.DirtyBlocksSet.set(rootBlock.id, rootBlock as MyElement);
             }
           }
         }
@@ -198,7 +205,7 @@ export class BlockProcessor {
         if (oldEntry) {
           const [oldNode] = oldEntry;
           if (isElement(oldNode)) {
-            this.DirtyBlocksSet.set(oldNode.id, oldNode);
+            this.DirtyBlocksSet.set(oldNode.id, oldNode as MyElement);
           }
         }
       }
@@ -209,13 +216,10 @@ export class BlockProcessor {
         if (newEntry) {
           const [newNode] = newEntry;
           if (isElement(newNode)) {
-            this.DirtyBlocksSet.set(newNode.id, newNode);
+            this.DirtyBlocksSet.set(newNode.id, newNode as MyElement);
           }
         }
       }
-    }
-    if (op.type === 'remove_node') {
-      this.Editor.apply(op);
     }
   }
 }
