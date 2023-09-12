@@ -5,11 +5,14 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-
-import { useMemo } from 'react';
-
+import { useCallback, useState } from 'react';
 import { DropdownOption } from '../types';
 import { useMaterializedDropdownResult } from './useMaterializedDropdownResult';
+import {
+  CallbackObserver,
+  useElementObserver,
+} from '@decipad/editor-components';
+import { findNode } from '@udecode/plate';
 
 interface UseDropDownConsumerProps {
   blockId: string | undefined;
@@ -29,28 +32,30 @@ export const useDropdownConsumer = ({
 
   const materializedDropdownResult = useMaterializedDropdownResult(blockId);
 
-  const dropdownOptions: DropdownOption[] = useMemo(() => {
-    if (!cellType || cellType.kind !== 'dropdown') return [];
-
-    const dropdown = editor.children.find((child) => child.id === cellType.id);
-    if (!dropdown) {
-      return [];
-    }
-    assertElementType(dropdown, ELEMENT_VARIABLE_DEF);
-    if (dropdown.variant !== 'dropdown') return [];
-    const { options } = dropdown.children[1];
-
-    return options.map((o) => ({
-      ...o,
-      focused: blockId === o.id,
-    }));
-  }, [cellType, editor.children, blockId]);
-
-  return useMemo(
-    () => ({
-      dropdownResult: materializedDropdownResult,
-      dropdownOptions,
-    }),
-    [dropdownOptions, materializedDropdownResult]
+  const [dropdownOptions, setDropdownOptions] = useState<Array<DropdownOption>>(
+    []
   );
+
+  const mycallback = useCallback<
+    CallbackObserver<typeof ELEMENT_VARIABLE_DEF>
+  >(() => {
+    if (cellType?.kind !== 'dropdown') return;
+    const dropdown = findNode(editor, {
+      match: { id: cellType.id },
+    });
+    if (!dropdown) return;
+    const node = dropdown[0];
+
+    assertElementType(node, ELEMENT_VARIABLE_DEF);
+    if (node.variant !== 'dropdown') return;
+
+    setDropdownOptions([...node.children[1].options]);
+  }, [cellType, editor]);
+
+  useElementObserver(mycallback, editor, ELEMENT_VARIABLE_DEF);
+
+  return {
+    dropdownResult: materializedDropdownResult,
+    dropdownOptions,
+  };
 };
