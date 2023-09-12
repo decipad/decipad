@@ -654,6 +654,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       LinkDefaultHoverColor: blue700.hex,
       LinkDangerColor: red500.hex,
       LinkDangerHoverColor: red700.hex,
+      LinkPlainColor: dark100.hex,
+      LinkPlainHoverColor: dark400.hex,
 
       AiTextColor: teal500.hex,
       AiBubbleBackgroundColor: teal800.hex,
