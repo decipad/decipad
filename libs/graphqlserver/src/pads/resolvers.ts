@@ -156,30 +156,29 @@ const resolvers = {
       params: unknown,
       context: GraphqlContext
     ) => {
-      if (!context.user && parent.isPublic) {
-        context.readingModePermission = true;
-        return 'READ';
-      }
-
-      const permissionType = await padResource.myPermissionType(
+      const notebookPermission = await padResource.myPermissionType(
         parent,
         params,
         context
       );
-      const wsPermissionType = await isAuthorized(
+      const workspacePermission = await isAuthorized(
         getDefined(notebook.parentResourceUriFromRecord)(parent),
         context,
         'WRITE'
       );
 
-      const maxPermissionType = maximumPermissionIn(
-        [permissionType, wsPermissionType].filter(
+      const maxPermission = maximumPermissionIn(
+        [notebookPermission, workspacePermission].filter(
           Boolean
         ) as Array<PermissionType>
       );
 
-      context.readingModePermission = maxPermissionType === 'READ';
-      return maxPermissionType;
+      // allow the user to have read permission if the notebook is public
+      const effectivePermission =
+        maxPermission ?? (parent.isPublic ? 'READ' : undefined);
+
+      context.readingModePermission = effectivePermission === 'READ';
+      return effectivePermission;
     },
 
     async workspace(
