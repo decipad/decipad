@@ -203,8 +203,7 @@ export const VariableEditor = ({
                 <Icon />
               </span>
             )}
-            {(isMenuVariant(variant) ||
-              isDisplayWithMenu(variant, resultType)) && (
+            {isMenuVariant(variant) && (
               <div contentEditable={false} css={iconWrapperStyles(variant)}>
                 <VariableEditorMenu
                   {...({ ...menuProps, variant } as ComponentProps<
@@ -221,7 +220,7 @@ export const VariableEditor = ({
                     </button>
                   }
                   lineResult={lineResult}
-                  type={type}
+                  type={variant !== 'display' ? type : resultType}
                   onChangeType={onChangeType}
                 />
               </div>
@@ -252,16 +251,5 @@ export const VariableEditor = ({
  * Does this variant have a menu (...), on the top right?
  */
 function isMenuVariant(variant: Variant): boolean {
-  return !(variant === 'date' || variant === 'toggle' || variant === 'display');
-}
-
-function isDisplayWithMenu(
-  variant: Variant,
-  type: SerializedType | undefined
-): boolean {
-  return (
-    variant === 'display' &&
-    type?.kind === 'number' &&
-    type.numberFormat !== 'percentage'
-  );
+  return !(variant === 'date' || variant === 'toggle');
 }

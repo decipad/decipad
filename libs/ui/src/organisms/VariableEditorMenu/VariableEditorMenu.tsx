@@ -64,6 +64,8 @@ type VariableEditorMenuProps = {
     }
 );
 
+type Variant = Pick<VariableEditorMenuProps, 'variant'>['variant'];
+
 const multiLineItemStyles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -216,7 +218,10 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
       {variant === 'display' && (
         <MenuList
           itemTrigger={
-            <TriggerMenuItem icon={<Shapes />}>
+            <TriggerMenuItem
+              disabled={!isDisplayFormattingEnabled(variant, type)}
+              icon={<Shapes />}
+            >
               <div css={{ minWidth: '132px' }}>Number Format</div>
             </TriggerMenuItem>
           }
@@ -283,3 +288,14 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
     </MenuList>
   );
 };
+
+function isDisplayFormattingEnabled(
+  variant: Variant,
+  type: CellValueType | undefined
+): boolean {
+  return (
+    variant === 'display' &&
+    type?.kind === 'number' &&
+    type.numberFormat !== 'percentage'
+  );
+}
