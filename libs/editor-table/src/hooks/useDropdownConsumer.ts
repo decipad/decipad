@@ -36,7 +36,7 @@ export const useDropdownConsumer = ({
     []
   );
 
-  const mycallback = useCallback<
+  const dropdownObserverCallback = useCallback<
     CallbackObserver<typeof ELEMENT_VARIABLE_DEF>
   >(() => {
     if (cellType?.kind !== 'dropdown') return;
@@ -52,7 +52,7 @@ export const useDropdownConsumer = ({
     setDropdownOptions([...node.children[1].options]);
   }, [cellType, editor]);
 
-  useElementObserver(mycallback, editor, ELEMENT_VARIABLE_DEF);
+  useElementObserver(dropdownObserverCallback, editor, ELEMENT_VARIABLE_DEF);
 
   return {
     dropdownResult: materializedDropdownResult,
