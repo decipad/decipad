@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Children, FC } from 'react';
-import { InputField, SegmentButtons, SidebarIcon } from '../../atoms';
+import { InputField, SidebarIcon, TabButton, Tooltip } from '../../atoms';
 import { AreaChart, Formula, Plus, Search } from '../../icons';
 import { shortAnimationDuration } from '../../primitives';
 import {
@@ -13,6 +13,7 @@ import {
   sidebarWrapperStyles,
 } from './styles';
 import { EditorSidebarProps, SelectedTab } from './types';
+import { Tabs } from '../../molecules/Tabs/Tabs';
 
 const availableTabs: SelectedTab[] = ['block', 'variable'];
 
@@ -60,7 +61,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
         ]}
       >
         <div css={[sidebarPaddingStyles, { paddingTop: 0 }]}>
-          <SegmentButtons
+          {/* <SegmentButtons
             hideDivider
             variant="transparent"
             buttons={availableTabs.map((tab) => {
@@ -77,7 +78,31 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
                 selected: sidebarTab === tab,
               };
             })}
-          />
+          /> */}
+          <Tabs fullWidth useGrid variant>
+            {availableTabs.map((tab) => {
+              const { tooltip, children: buttonChildren } = getMetaForTab(tab);
+              const trigger = (
+                <TabButton
+                  testId={`sidebar-tab-${tab}-button`}
+                  onClick={() => setSidebarTab(tab)}
+                  key={tab}
+                  isSelected={sidebarTab === tab}
+                >
+                  {buttonChildren}
+                </TabButton>
+              );
+              return (
+                <Tooltip
+                  side="bottom"
+                  key={`sidebar-tab-tooltip-${tab}`}
+                  trigger={trigger}
+                >
+                  {tooltip}
+                </Tooltip>
+              );
+            })}
+          </Tabs>
         </div>
         <div css={sidebarPaddingStyles}>
           <div css={sidebarSearchBoxStyles}>

@@ -8,6 +8,22 @@ import {
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { regularBorder } from '../Table/Table';
 
+export const sidebarTabsStyles = css({
+  width: '100%',
+  display: 'grid',
+  gridAutoColumns: 'minmax(0, 1fr)',
+  gap: 8,
+});
+
+export const sidebarTabButtonStyles = (isSelected: boolean) =>
+  css({
+    gridRow: 1,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: '4px',
+  });
+
 export const sidebarWrapperStyles = css(
   {
     overflowX: 'hidden',
