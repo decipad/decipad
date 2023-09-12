@@ -159,21 +159,41 @@ const resolvers = {
         return 'READ';
       }
 
-      const permissionType =
-        (await padResource.myPermissionType(parent, params, context)) ?? 'READ';
-      const wsPermissionType =
-        (await isAuthorized(
-          `/workspaces/${parent.workspace_id}`,
-          context,
-          'WRITE'
-        )) ?? 'READ';
+      const permissionType = await padResource.myPermissionType(
+        parent,
+        params,
+        context
+      );
+      const wsPermissionType = await isAuthorized(
+        `/workspaces/${parent.workspace_id}`,
+        context,
+        'WRITE'
+      );
+
+      if (permissionType == null) {
+        if (
+          (!wsPermissionType || wsPermissionType === 'READ') &&
+          parent.isPublic
+        ) {
+          context.readingModePermission = true;
+          return 'READ';
+        }
+
+        context.readingModePermission = wsPermissionType === 'READ';
+        return wsPermissionType;
+      }
+
+      if (!wsPermissionType) {
+        context.readingModePermission = permissionType === 'READ';
+        return permissionType;
+      }
 
       const maxPermissionType = maximumPermissionIn([
         permissionType,
         wsPermissionType,
       ]);
-      context.readingModePermission = maxPermissionType === 'READ';
 
+      context.readingModePermission = maxPermissionType === 'READ';
       return maxPermissionType;
     },
 
