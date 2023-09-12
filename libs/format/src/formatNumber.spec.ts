@@ -455,10 +455,10 @@ describe('formatNumber', () => {
         expect(formatNumber(locale, unit, value)).toMatchInlineSnapshot(`
           Object {
             "asString": "≈0 kilometers",
+            "asStringPrecise": "0.001",
             "formatOptions": Object {
               "asStringFinancial": "0.00",
             },
-            "asStringPrecise": "0.001",
             "isPrecise": false,
             "partsOf": Array [
               Object {
@@ -575,7 +575,7 @@ describe('formatNumber', () => {
         expect(deciNum).toEqual({
           asString: '6 µs 666 ns',
           asStringPrecise: '0.000006666666666666667 seconds',
-          formatOptions: { asStringFinancial: '0.00 seconds' },
+          formatOptions: {},
           isPrecise: true,
           partsOf: [
             { type: 'integer', value: '6' },
@@ -1041,7 +1041,9 @@ describe('formatNumber', () => {
           isPrecise: false,
           asString: '≈$0',
           asStringPrecise: '0.001',
-          asStringFinancial: '0.00',
+          formatOptions: {
+            asStringFinancial: '0.00',
+          },
           value: 0.001,
           partsOf: [
             { type: 'roughly', value: '≈' },

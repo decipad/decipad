@@ -46,6 +46,12 @@ const OTHER_LONG_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   minimumFractionDigits: 0,
   notation: 'standard',
 };
+const FINANCIAL_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 2,
+  notation: 'compact',
+  compactDisplay: 'long',
+};
 
 export type DeciNumberPart = (
   | Intl.NumberFormatPart
@@ -226,11 +232,7 @@ const formatToParts = (
   if (Math.abs(useSafeN) > Number.MAX_SAFE_INTEGER) {
     asStringFinancial = partsToString(formatEdgeCaseNumber(n, 2));
   } else {
-    const fmt = new Intl.NumberFormat(locale, {
-      notation: 'compact',
-      maximumFractionDigits: 2,
-      minimumFractionDigits: 2,
-    });
+    const fmt = new Intl.NumberFormat(locale, FINANCIAL_NUMBER_OPTIONS);
     asStringFinancial = partsToString(
       beautifyExponents(fmt.formatToParts(useSafeN))
     );

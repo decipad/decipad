@@ -53,6 +53,7 @@ export function formatTime(
   if (!simplify || value === 0) {
     return {
       ...formatAnyUnit(locale, units, n),
+      formatOptions: {},
       asStringPrecise,
     };
   }

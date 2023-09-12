@@ -137,6 +137,7 @@ describe('formatTime', () => {
       const res = formatTime('en-US', unit, value, {}, formatAnyUnit);
       expect(res).toEqual({
         asStringPrecise: '1 second',
+        formatOptions: {},
         isPrecise: true,
         partsOf: [
           { type: 'integer', value: '1' },
