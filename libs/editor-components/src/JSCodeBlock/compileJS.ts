@@ -1,6 +1,5 @@
 import { TreeCursor } from '@lezer/common';
 import { parser } from '@lezer/javascript';
-import { pipe } from 'ramda';
 
 const getCursorContent = (code: string, cursor: TreeCursor) => {
   return code.substring(cursor.from, cursor.to);
@@ -99,10 +98,8 @@ export const addReturn = (code: string) => {
 };
 
 export const compileJS = (code: string) => {
-  // return pipe(transformArithmetic, replaceNumericLiterals, addReturn)(code);
   const withArithemtic = transformArithmetic(code);
   const withLiterals = replaceNumericLiterals(withArithemtic);
   const withReturn = addReturn(withLiterals);
-  console.log(withReturn);
   return withReturn;
 };

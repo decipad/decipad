@@ -78,9 +78,11 @@ export const JSCodeBlock: PlateComponent = ({
   const { id: lineId } = element;
   const worker = useWorker(
     useCallback((msg: ResultMessageType) => {
+      console.log('LOGS:', msg.logs);
       setResult({ kind: 'success', value: msg.result });
     }, []),
     useCallback((e) => {
+      console.log('========Error message========');
       console.error(e);
       setResult({ kind: 'error', error: e.result.message });
     }, [])
@@ -90,10 +92,10 @@ export const JSCodeBlock: PlateComponent = ({
     let code = getCodeLineSource(element);
 
     variableMapToJsString(variables).then((variableString) => {
-      console.log('variablestring', variableString);
-      worker?.execute(
-        `${DeciNumberString}\n\n${variableString}\n\n${compileJS(code)}`
-      );
+      const str = `${DeciNumberString}\n\n${variableString}\n\n${compileJS(
+        code
+      )}`;
+      worker?.execute(str);
     });
   }, [children, variables]);
 
