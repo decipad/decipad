@@ -36,6 +36,7 @@ import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
 import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-permission';
+import { notebook } from 'libs/backend-resources/src/resources';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -94,15 +95,15 @@ const resolvers = {
       const workspaceResource = `/workspaces/${opts.workspaceId}`;
       await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
-      const notebook = opts.pad;
+      const { pad } = opts;
 
       if (opts.sectionId) {
-        notebook.section_id = opts.sectionId;
+        pad.section_id = opts.sectionId;
       }
 
       return padResource.create(
         _,
-        { workspaceId: opts.workspaceId, pad: notebook },
+        { workspaceId: opts.workspaceId, pad },
         context
       );
     },
@@ -166,7 +167,7 @@ const resolvers = {
         context
       );
       const wsPermissionType = await isAuthorized(
-        `/workspaces/${parent.workspace_id}`,
+        getDefined(notebook.parentResourceUriFromRecord)(parent),
         context,
         'WRITE'
       );
@@ -186,7 +187,9 @@ const resolvers = {
       _: unknown,
       context: GraphqlContext
     ): Promise<WorkspaceRecord | undefined> {
-      const workspaceResource = `/workspaces/${pad.workspace_id}`;
+      const workspaceResource = getDefined(
+        notebook.parentResourceUriFromRecord
+      )(pad);
       if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
         return undefined;
       }
