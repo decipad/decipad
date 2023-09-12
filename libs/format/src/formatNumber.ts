@@ -50,7 +50,6 @@ const FINANCIAL_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   maximumFractionDigits: 2,
   minimumFractionDigits: 2,
   notation: 'compact',
-  compactDisplay: 'long',
 };
 
 export type DeciNumberPart = (
