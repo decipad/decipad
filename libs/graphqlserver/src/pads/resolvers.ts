@@ -11,6 +11,7 @@ import {
   User,
   WorkspaceRecord,
   PagedResult,
+  PermissionType,
 } from '@decipad/backendtypes';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
@@ -170,28 +171,11 @@ const resolvers = {
         'WRITE'
       );
 
-      if (permissionType == null) {
-        if (
-          (!wsPermissionType || wsPermissionType === 'READ') &&
-          parent.isPublic
-        ) {
-          context.readingModePermission = true;
-          return 'READ';
-        }
-
-        context.readingModePermission = wsPermissionType === 'READ';
-        return wsPermissionType;
-      }
-
-      if (!wsPermissionType) {
-        context.readingModePermission = permissionType === 'READ';
-        return permissionType;
-      }
-
-      const maxPermissionType = maximumPermissionIn([
-        permissionType,
-        wsPermissionType,
-      ]);
+      const maxPermissionType = maximumPermissionIn(
+        [permissionType, wsPermissionType].filter(
+          Boolean
+        ) as Array<PermissionType>
+      );
 
       context.readingModePermission = maxPermissionType === 'READ';
       return maxPermissionType;
