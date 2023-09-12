@@ -16,7 +16,10 @@ export const usePrecisionResultString = (
     [value]
   );
   const financialString = useMemo(
-    () => `${currency}${value.asStringFinancial} ${unit}`,
+    () =>
+      `${currency}${
+        value.formatOptions.asStringFinancial || value.asString
+      } ${unit}`,
     [value, currency, unit]
   );
   const preciseString = useMemo(

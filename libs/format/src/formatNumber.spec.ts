@@ -62,7 +62,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1000, 999));
         expect(asString).toEqual('≈1');
         expect(partsOf).toEqual([
@@ -80,7 +80,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(10, 9));
         expect(partsOf).toEqual([
           { type: 'roughly', value: '≈' },
@@ -100,7 +100,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1337));
         expect(asString).toEqual('1,337');
         expect(isPrecise).toBe(true);
@@ -140,7 +140,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1, 3));
         expect(asString).toEqual('≈0.33');
         expect(partsOf).toEqual([
@@ -160,7 +160,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1n, 27932716234532345672234567n));
         expect(asString).toEqual('≈0.00');
         expect(partsOf).toEqual([
@@ -180,7 +180,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1000, 56));
         expect(partsOf).toEqual([
           { type: 'roughly', value: '≈' },
@@ -225,7 +225,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1000001));
         expect(partsOf).toEqual([
           { type: 'roughly', value: '≈' },
@@ -245,11 +245,11 @@ describe('formatNumber', () => {
       });
 
       it('1,000,567 = 1 million [1000567]', () => {
-        const { asString, asStringPrecise, asStringFinancial } = formatNumber(
-          locale,
-          null,
-          F(1000567)
-        );
+        const {
+          asString,
+          asStringPrecise,
+          formatOptions: { asStringFinancial },
+        } = formatNumber(locale, null, F(1000567));
         expect(asString).toEqual('≈1 million');
         expect(asStringPrecise).toEqual('1,000,567');
         expect(asStringFinancial).toBe('1.00M');
@@ -282,7 +282,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1000000001));
         expect(partsOf).toEqual([
           { type: 'roughly', value: '≈' },
@@ -316,7 +316,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1000000000001n));
         expect(isPrecise).toBe(false);
         expect(asStringPrecise).toBe('1.000000000001×10¹²');
@@ -336,7 +336,7 @@ describe('formatNumber', () => {
           partsOf,
           asString,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(locale, null, F(1000000000000001n));
         expect(isPrecise).toBe(false);
         expect(asStringPrecise).toBe('1.000000000000001×10¹⁵');
@@ -375,12 +375,16 @@ describe('formatNumber', () => {
       });
 
       it('-1/100,000,000,000,000,000,000,000,000,000,000,000 = 0 [-0.000000000000000]', () => {
-        const { asString, partsOf, asStringPrecise, asStringFinancial } =
-          formatNumber(
-            locale,
-            null,
-            F(-1, 100000000000000000000000000000000000n)
-          );
+        const {
+          asString,
+          partsOf,
+          asStringPrecise,
+          formatOptions: { asStringFinancial },
+        } = formatNumber(
+          locale,
+          null,
+          F(-1, 100000000000000000000000000000000000n)
+        );
         expect(partsOf).toEqual([
           { type: 'roughly', value: '≈' },
           { type: 'integer', value: '-0.00' },
@@ -396,7 +400,7 @@ describe('formatNumber', () => {
           asString,
           partsOf,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(
           locale,
           null,
@@ -420,7 +424,7 @@ describe('formatNumber', () => {
           asString,
           partsOf,
           asStringPrecise,
-          asStringFinancial,
+          formatOptions: { asStringFinancial },
         } = formatNumber(
           locale,
           null,
@@ -451,7 +455,9 @@ describe('formatNumber', () => {
         expect(formatNumber(locale, unit, value)).toMatchInlineSnapshot(`
           Object {
             "asString": "≈0 kilometers",
-            "asStringFinancial": "0.00",
+            "formatOptions": Object {
+              "asStringFinancial": "0.00",
+            },
             "asStringPrecise": "0.001",
             "isPrecise": false,
             "partsOf": Array [
@@ -569,7 +575,7 @@ describe('formatNumber', () => {
         expect(deciNum).toEqual({
           asString: '6 µs 666 ns',
           asStringPrecise: '0.000006666666666666667 seconds',
-          asStringFinancial: '0.00 seconds',
+          formatOptions: { asStringFinancial: '0.00 seconds' },
           isPrecise: true,
           partsOf: [
             { type: 'integer', value: '6' },
@@ -646,8 +652,12 @@ describe('formatNumber', () => {
       });
 
       it('$1 * meter = $1 meter', () => {
-        const { partsOf, asString, asStringPrecise, asStringFinancial } =
-          formatNumber(locale, [parseUnit('usd'), parseUnit('meter')], F(1));
+        const {
+          partsOf,
+          asString,
+          asStringPrecise,
+          formatOptions: { asStringFinancial },
+        } = formatNumber(locale, [parseUnit('usd'), parseUnit('meter')], F(1));
         expect(partsOf).toEqual([
           { type: 'currency', value: '$' },
           { type: 'integer', value: '1' },
@@ -663,12 +673,16 @@ describe('formatNumber', () => {
       });
 
       it('$1 / meter = $1 per meter', () => {
-        const { partsOf, asString, asStringPrecise, asStringFinancial } =
-          formatNumber(
-            locale,
-            [parseUnit('usd'), u('meter', { exp: N(-1) })],
-            F(1)
-          );
+        const {
+          partsOf,
+          asString,
+          asStringPrecise,
+          formatOptions: { asStringFinancial },
+        } = formatNumber(
+          locale,
+          [parseUnit('usd'), u('meter', { exp: N(-1) })],
+          F(1)
+        );
         expect(asString).toEqual('$1 per meter');
         expect(asStringPrecise).toEqual('1');
         expect(asStringFinancial).toEqual('1.00');
@@ -956,8 +970,12 @@ describe('formatNumber', () => {
 
       it('100,000,000 / 13 Euros = €7.69M [7692307.692307692307692]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(100000000, 13), 'eur');
-        const { partsOf, asString, asStringPrecise, asStringFinancial } =
-          formatNumber(locale, unit, nr);
+        const {
+          partsOf,
+          asString,
+          asStringPrecise,
+          formatOptions: { asStringFinancial },
+        } = formatNumber(locale, unit, nr);
         expect(partsOf).toEqual([
           { type: 'roughly', value: '≈' },
           { type: 'currency', value: '€' },
@@ -973,8 +991,12 @@ describe('formatNumber', () => {
 
       it('1,404,000 $ = $1.4M [1404000]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(1404000), 'usd');
-        const { partsOf, asString, asStringPrecise, asStringFinancial } =
-          formatNumber(locale, unit, nr);
+        const {
+          partsOf,
+          asString,
+          asStringPrecise,
+          formatOptions: { asStringFinancial },
+        } = formatNumber(locale, unit, nr);
         expect(partsOf).toEqual([
           { type: 'roughly', value: '≈' },
           { type: 'currency', value: '$' },
@@ -990,8 +1012,12 @@ describe('formatNumber', () => {
 
       it('1,000 gbp in 56 parts = £17.86 each [17.857142857142857]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(1000, 56), 'gbp');
-        const { partsOf, asString, asStringPrecise, asStringFinancial } =
-          formatNumber(locale, unit, nr);
+        const {
+          partsOf,
+          asString,
+          asStringPrecise,
+          formatOptions: { asStringFinancial },
+        } = formatNumber(locale, unit, nr);
         expect(partsOf).toEqual([
           { type: 'roughly', value: '≈' },
           { type: 'currency', value: '£' },
@@ -1006,11 +1032,11 @@ describe('formatNumber', () => {
 
       it('$0.001 = $0 [0.001]', () => {
         const [nr, unit] = makeFractionUnitTuple(F(1, 1000), 'usd');
-        const { asString, asStringPrecise, asStringFinancial } = formatNumber(
-          locale,
-          unit,
-          nr
-        );
+        const {
+          asString,
+          asStringPrecise,
+          formatOptions: { asStringFinancial },
+        } = formatNumber(locale, unit, nr);
         expect(formatNumber(locale, unit, nr)).toEqual({
           isPrecise: false,
           asString: '≈$0',

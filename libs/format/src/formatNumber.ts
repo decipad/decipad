@@ -56,12 +56,16 @@ export type DeciNumberPart = (
   partsOf?: UnitPart[];
 };
 
+export type DeciNumberFormatOptions = {
+  asStringFinancial?: string;
+};
+
 export type DeciNumberRep = {
   isPrecise: boolean;
   value: number;
   asString: string;
   asStringPrecise: string;
-  asStringFinancial: string;
+  formatOptions: DeciNumberFormatOptions;
   partsOf: DeciNumberPart[];
 };
 
@@ -232,12 +236,16 @@ const formatToParts = (
     );
   }
 
+  const formatOptions: DeciNumberFormatOptions = {
+    asStringFinancial,
+  };
+
   return {
     isPrecise,
     partsOf: mapParts(partsOf),
     value,
     asStringPrecise,
-    asStringFinancial,
+    formatOptions,
   };
 };
 

@@ -49,18 +49,16 @@ export function formatTime(
 
   const unitStr = pluralize(units[0].unit, n.valueOf());
   const asStringPrecise = `${n.valueOf()} ${unitStr}`;
-  const asStringFinancial = `${n.valueOf().toFixed(2)} ${unitStr}`;
 
   if (!simplify || value === 0) {
     return {
       ...formatAnyUnit(locale, units, n),
       asStringPrecise,
-      asStringFinancial,
     };
   }
   return {
     asStringPrecise,
-    asStringFinancial,
+    formatOptions: {},
     isPrecise: true,
     partsOf: getPrettyPartsOfTime(
       value,
