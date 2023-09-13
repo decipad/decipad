@@ -111,7 +111,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         !lineResult?.result && { color: cssVar('textDisabled') },
       ]}
     >
-      Result: {result}
+      {result}
     </p>
   );
 
