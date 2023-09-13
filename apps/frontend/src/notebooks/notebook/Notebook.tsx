@@ -269,6 +269,12 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
         if (!hasStorage) {
           sidebarData.toggleSidebar();
         }
+        break;
+      }
+      default: {
+        if (sidebarData.sidebarOpen) {
+          sidebarData.toggleSidebar();
+        }
       }
     }
 
