@@ -10,7 +10,7 @@ import { usePrecisionResultString } from '@decipad/ui';
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
   value,
-  precision = 'smart',
+  precision = 'automatic',
   tooltip = true,
   variant = 'block',
 }) => {

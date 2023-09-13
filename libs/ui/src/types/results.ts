@@ -8,7 +8,7 @@ export interface DragCellData {
   cellValue: string;
 }
 
-export type ResultPrecision = 'smart' | 'precise' | 'financial';
+export type ResultPrecision = 'automatic' | 'precise' | 'financial';
 
 export interface CodeResultProps<T extends SerializedTypeKind>
   extends Result.Result<T> {

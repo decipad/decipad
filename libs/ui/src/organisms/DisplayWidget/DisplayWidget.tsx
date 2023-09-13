@@ -90,7 +90,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   openMenu,
   onChangeOpen,
   lineResult,
-  precision = 'smart',
+  precision = 'automatic',
   result = 'Result',
   readOnly,
   children,
@@ -111,7 +111,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         !lineResult?.result && { color: cssVar('textDisabled') },
       ]}
     >
-      {result}
+      Result: {result}
     </p>
   );
 

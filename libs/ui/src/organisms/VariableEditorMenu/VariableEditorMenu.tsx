@@ -235,15 +235,15 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             icon={<Move />}
             onSelect={() =>
               typeof onChangePrecision === 'function' &&
-              onChangePrecision('smart')
+              onChangePrecision('automatic')
             }
-            selected={precision === 'smart'}
+            selected={precision === 'automatic'}
           >
             <div css={multiLineItemStyles}>
-              <span css={{ marginTop: -1 }}>Smart</span>
+              <span css={{ marginTop: -1 }}>Automatic</span>
               {lineResult?.result && (
                 <span css={{ fontStyle: 'italic' }}>
-                  <CodeResult {...lineResult.result} precision="smart" />
+                  <CodeResult {...lineResult.result} precision="automatic" />
                 </span>
               )}
             </div>
