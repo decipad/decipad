@@ -193,7 +193,8 @@ export const NotebookPublishTab = ({
           )}
           <div css={horizontalGroupStyles}>
             <Button
-              type="secondary"
+              size="extraSlim"
+              type="tertiaryAlt"
               onClick={() => onPublish(notebookId)}
               disabled={isPublishing}
               testId="publish-changes"
