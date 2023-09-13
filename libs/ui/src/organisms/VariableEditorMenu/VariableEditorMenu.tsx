@@ -19,6 +19,7 @@ import { MagnifyingGlass } from '../../icons/MagnifyingGlass/MagnifyingGlass';
 import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
 import { CodeResult } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { ResultPrecision } from '../../types';
 
 type VariableEditorMenuProps = {
   readonly type?: CellValueType;
@@ -39,6 +40,7 @@ type VariableEditorMenuProps = {
       readonly max?: never;
       readonly min?: never;
       readonly step?: never;
+      readonly precision?: never;
     }
   | {
       readonly variant?: 'slider';
@@ -49,6 +51,7 @@ type VariableEditorMenuProps = {
       readonly max?: string;
       readonly min?: string;
       readonly step?: string;
+      readonly precision?: never;
     }
   | {
       readonly variant?: 'display';
@@ -61,6 +64,7 @@ type VariableEditorMenuProps = {
       readonly max?: never;
       readonly min?: never;
       readonly step?: never;
+      readonly precision?: ResultPrecision;
     }
 );
 
@@ -85,6 +89,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   step,
   trigger,
   variant = 'expression',
+  precision,
   smartSelection = false,
 }) => {
   const onSmartSelection = useCallback(() => {
@@ -232,9 +237,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
               typeof onChangePrecision === 'function' &&
               onChangePrecision('smart')
             }
-            selected={
-              type?.kind === 'number' && type.unit == null && !smartSelection
-            }
+            selected={precision === 'smart'}
           >
             <div css={multiLineItemStyles}>
               <span css={{ marginTop: -1 }}>Smart</span>
@@ -251,7 +254,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
               typeof onChangePrecision === 'function' &&
               onChangePrecision('precise')
             }
-            selected={type?.kind === 'string' && !smartSelection}
+            selected={precision === 'precise'}
           >
             <div css={{ minWidth: '132px' }}>
               <div css={multiLineItemStyles}>
@@ -270,7 +273,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
               typeof onChangePrecision === 'function' &&
               onChangePrecision('financial')
             }
-            selected={type?.kind === 'string' && !smartSelection}
+            selected={precision === 'financial'}
           >
             <div css={{ minWidth: '132px' }}>
               <div css={multiLineItemStyles}>

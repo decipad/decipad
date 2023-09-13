@@ -189,6 +189,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           color={element.color as AvailableSwatchColor}
           element={element}
           lineResult={res}
+          precision={element.precision as ResultPrecision}
         >
           <DisplayWidget
             openMenu={openMenu}
