@@ -27,10 +27,7 @@ export const NumberCatalog = ({
     item: NumberCatalogItemType
   ): ReactNode {
     switch (item.type) {
-      case 'h2':
-        return <NumberCatalogHeading key={item.blockId} {...item} />;
-
-      case 'h3':
+      case 'h2' || 'h3':
         return <NumberCatalogHeading key={item.blockId} {...item} />;
       case 'var':
         return (
@@ -42,6 +39,8 @@ export const NumberCatalog = ({
             onDragEnd={onDragEnd}
           />
         );
+      default:
+        return null;
     }
   }
 

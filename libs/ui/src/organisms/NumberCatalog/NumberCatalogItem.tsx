@@ -2,7 +2,7 @@
 import { isTable } from '@decipad/computer';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
-import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { DragHandle } from '../../icons';
@@ -29,7 +29,6 @@ export const NumberCatalogItem = ({
     undebouncedResult,
     undebouncedResult?.result == null
   );
-  const [darkTheme] = useThemeFromStore();
 
   if (!result?.result) {
     return null;
@@ -67,7 +66,7 @@ export const NumberCatalogItem = ({
           })
         }
         onDragEnd={onDragEnd}
-        css={numberCatalogListItemStyles(darkTheme)}
+        css={numberCatalogListItemStyles}
       >
         <span data-drag-handle css={dragHandleStyles}>
           <DragHandle />
@@ -118,25 +117,24 @@ const dragHandleStyles = css({
   },
 });
 
-export const numberCatalogListItemStyles = (darkTheme: boolean) =>
-  css(p14Medium, {
-    padding: '4px 8px 4px 0px',
-    borderRadius: '6px',
-    display: 'grid',
-    gridTemplateColumns: '28px minmax(0, 1fr)',
-    alignItems: 'center',
-    cursor: 'grab',
-    minWidth: 0,
-    minHeight: 0,
-    '&:hover': {
-      backgroundColor: cssVar('backgroundDefault'),
-      'span:first-child': {
-        opacity: 1,
-      },
-
-      'span:last-child > span:last-child': {
-        mixBlendMode: 'initial',
-        color: cssVar('themeTextSubdued'),
-      },
+export const numberCatalogListItemStyles = css(p14Medium, {
+  padding: '4px 8px 4px 0px',
+  borderRadius: '6px',
+  display: 'grid',
+  gridTemplateColumns: '28px minmax(0, 1fr)',
+  alignItems: 'center',
+  cursor: 'grab',
+  minWidth: 0,
+  minHeight: 0,
+  '&:hover': {
+    backgroundColor: cssVar('backgroundDefault'),
+    'span:first-child': {
+      opacity: 1,
     },
-  });
+
+    'span:last-child > span:last-child': {
+      mixBlendMode: 'initial',
+      color: cssVar('themeTextSubdued'),
+    },
+  },
+});
