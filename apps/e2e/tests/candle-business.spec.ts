@@ -31,7 +31,7 @@ test.describe('Use case: building a candle business', () => {
   });
 
   test('loads and computes the "starting a candle business notebook"', async () => {
-    const notebookId = await importNotebook(
+    notebookId = await importNotebook(
       workspaceId,
       Buffer.from(stringify(startingACandleBusiness), 'utf-8').toString(
         'base64'
