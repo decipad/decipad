@@ -1,39 +1,26 @@
 import { css } from '@emotion/react';
-import {
-  cssVar,
-  p12Medium,
-  p14Medium,
-  shortAnimationDuration,
-} from '../../primitives';
+import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { regularBorder } from '../Table/Table';
 
-export const sidebarTabsStyles = css({
-  width: '100%',
-  display: 'grid',
-  gridAutoColumns: 'minmax(0, 1fr)',
-  gap: 8,
-});
-
-export const sidebarTabButtonStyles = (isSelected: boolean) =>
-  css({
-    gridRow: 1,
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: '4px',
-  });
+export const sidebarColumnStyles = css`
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+`;
 
 export const sidebarWrapperStyles = css(
   {
+    position: 'relative',
     overflowX: 'hidden',
-    width: 300,
-    transition: `width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
+    width: 320,
     height: '100%',
-    top: 66,
-    right: 0,
+    display: 'flex',
+    flexDirection: 'column',
     alignItems: 'center',
-    padding: 14,
+    gap: 16,
+    padding: 16,
     backgroundColor: cssVar('backgroundMain'),
   },
   deciOverflowYStyles
@@ -78,20 +65,13 @@ export const sidebarEllipsisStyles = css`
   align-items: center;
 `;
 
-export const sidebarColumnStyles = css`
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 20px;
-`;
-
 export const sidebarSearchBoxStyles = css({
   display: 'flex',
-  width: 264,
   height: 32,
   padding: '6px 12px 6px 6px',
   alignItems: 'center',
-  gap: 10,
+  width: '100%',
+  gap: 6,
   borderRadius: 6,
   border: regularBorder,
   backgroundColor: cssVar('backgroundMain'),
@@ -107,8 +87,8 @@ export const sidebarSearchBoxStyles = css({
   },
 });
 
-export const sidebarSearchIconStyles = css`
-  display: grid;
-  width: 20px;
-  height: 20px;
-`;
+export const sidebarSearchIconStyles = css({
+  width: '20px',
+  height: '20px',
+  flexShrink: 0,
+});

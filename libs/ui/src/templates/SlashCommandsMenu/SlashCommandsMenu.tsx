@@ -151,7 +151,7 @@ const integrationsGroups = (paint: boolean) => ({
 });
 
 const mostFrequentlyUsedGroup = (paint: boolean) => ({
-  title: 'Most used',
+  title: 'Recommended',
   items: [
     sliderCmd(paint ? 'Mint' : undefined),
     structuredCmd(paint ? 'Orange' : undefined),
