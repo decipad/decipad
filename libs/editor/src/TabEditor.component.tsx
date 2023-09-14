@@ -1,3 +1,4 @@
+/* eslint-disable no-plusplus */
 /* eslint-disable no-param-reassign */
 /* eslint-disable prefer-destructuring */
 import {
@@ -12,6 +13,10 @@ import { useRouteParams } from 'typesafe-routes/react-router';
 import { Editor } from './Editor.component';
 import { TOperation } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
+import {
+  JustGlobalEditors,
+  SetGlobalEditors,
+} from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 
 interface TabEditorComponentProps {
   editor: TabEditor;
@@ -64,6 +69,16 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
       }),
     [editor.SubEditorChanges, editor.children, editor.id, plugins]
   );
+
+  useEffect(() => {
+    SetGlobalEditors(subEditors);
+  }, [subEditors]);
+
+  /*
+  useEffect(() => {
+    editor.setNestedEditors(subEditors);
+  }, [editor, subEditors]);
+  */
 
   useEffect(() => {
     const apply = editor.apply;

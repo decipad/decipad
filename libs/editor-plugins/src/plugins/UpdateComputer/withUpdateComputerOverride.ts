@@ -1,3 +1,4 @@
+/* eslint-disable import/no-mutable-exports */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-underscore-dangle */
 import {
@@ -49,6 +50,11 @@ export const withUpdateComputerOverride =
     return editor;
   };
 
+let JustGlobalEditors: Array<MyEditor> = [];
+export function SetGlobalEditors(editors: Array<MyEditor>) {
+  JustGlobalEditors = editors;
+}
+
 export class BlockProcessor {
   private Editor: TabEditor;
   private Computer: Computer;
@@ -99,9 +105,8 @@ export class BlockProcessor {
         this.DirtyBlocksSet.values(),
         this.Computer
       );
-      wholeProgram.concat(programUpdates);
+      wholeProgram.push(...programUpdates);
     }
-    console.log(wholeProgram);
 
     for (const update of wholeProgram) {
       this.ProgramCache.set(update.id, update);
@@ -170,9 +175,11 @@ export class BlockProcessor {
   // FIX THIS
   // WE ARE GETTING NODE FROM BIG EDITOR NONONONONO WE SHOULD GET IT FROM CHILDREN
   public EditorOverride(op: TOperation) {
-    debugger;
     for (const path of affectedPaths(op)) {
-      const node = getNode(this.Editor, path);
+      // Tab editor, skip
+      if (path.length === 1) continue;
+
+      const node = getNode(JustGlobalEditors[path[0]], path.slice(1));
       if (isElement(node)) {
         this.DirtyBlocksSet.set(node.id, node as MyElement);
       }
