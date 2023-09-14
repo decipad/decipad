@@ -18,13 +18,19 @@ export const sidebarWrapperStyles = css(
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
-    gap: 16,
-    padding: 16,
+    padding: '16px 8px 16px 16px',
     backgroundColor: cssVar('backgroundMain'),
   },
   deciOverflowYStyles
 );
+
+export const sidebarContentStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: 16,
+  width: 288,
+});
 
 export const sidebarPaddingStyles = css`
   display: flex;
@@ -75,6 +81,7 @@ export const sidebarSearchBoxStyles = css({
   borderRadius: 6,
   border: regularBorder,
   backgroundColor: cssVar('backgroundMain'),
+  color: cssVar('textSubdued'),
   input: {
     borderRadius: 0,
     border: 0,

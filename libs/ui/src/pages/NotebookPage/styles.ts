@@ -125,6 +125,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   [tabletScreenQuery]: {
     position: 'fixed',
     border: `solid 1px ${cssVar('borderDefault')}`,
+    borderRight: 'none',
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
     zIndex: 9,
   },

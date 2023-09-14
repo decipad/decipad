@@ -29,7 +29,7 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
 
         <Button type="primaryBrand" onClick={onCreateNotebook}>
           <TextWithIcon>
-            <Plus variant="black" />
+            <Plus />
             <span>New Notebook</span>
           </TextWithIcon>
         </Button>

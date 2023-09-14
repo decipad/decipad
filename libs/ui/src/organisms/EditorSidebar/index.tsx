@@ -5,6 +5,7 @@ import { InputField, SidebarIcon } from '../../atoms';
 import { FileText, Formula, Plus, Search } from '../../icons';
 import {
   sidebarColumnStyles,
+  sidebarContentStyles,
   sidebarSearchBoxStyles,
   sidebarSearchIconStyles,
   sidebarWrapperStyles,
@@ -20,19 +21,19 @@ const getTriggerMetaForTab = (tab: SelectedTab) => {
       return {
         tooltip: 'Re-use data and variables',
         label: 'Data',
-        icon: <SidebarIcon description={'Data'} icon={<FileText />} />,
+        children: <SidebarIcon description={'Data'} icon={<FileText />} />,
       };
     case 'block':
       return {
         tooltip: 'Insert new blocks',
         label: 'Insert',
-        icon: <SidebarIcon description={'Insert'} icon={<Plus />} />,
+        children: <SidebarIcon description={'Insert'} icon={<Plus />} />,
       };
     default:
       return {
         tooltip: tab,
         label: tab,
-        icon: <SidebarIcon description={tab} icon={<Formula />} />,
+        children: <SidebarIcon description={tab} icon={<Formula />} />,
       };
   }
 };
@@ -49,59 +50,65 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   return (
     <div css={sidebarColumnStyles}>
       <TabsRoot css={[sidebarWrapperStyles]} defaultValue={sidebarTab}>
-        <TabsList>
-          {AVAILABLE_TABS.map((tab) => {
-            const { label, icon, tooltip } = getTriggerMetaForTab(tab);
-            return (
-              <TabsTrigger
-                name={tab}
-                trigger={{
-                  label,
-                  icon,
-                  tooltip,
-                  onClick: () => setSidebarTab(tab),
-                  disabled: false,
-                  selected: sidebarTab === tab,
-                }}
-              />
-            );
-          })}
-        </TabsList>
+        <div css={sidebarContentStyles}>
+          <TabsList>
+            {AVAILABLE_TABS.map((tab) => {
+              const {
+                label,
+                children: tabChildren,
+                tooltip,
+              } = getTriggerMetaForTab(tab);
+              return (
+                <TabsTrigger
+                  name={tab}
+                  trigger={{
+                    label,
+                    children: tabChildren,
+                    tooltip,
+                    onClick: () => setSidebarTab(tab),
+                    disabled: false,
+                    selected: sidebarTab === tab,
+                  }}
+                />
+              );
+            })}
+          </TabsList>
 
-        <div css={sidebarSearchBoxStyles}>
-          <div css={sidebarSearchIconStyles}>
-            <Search />
+          <div css={sidebarSearchBoxStyles}>
+            <div css={sidebarSearchIconStyles}>
+              <Search />
+            </div>
+            <InputField
+              value={search}
+              onChange={(newValue) => {
+                setSearch(newValue.toLocaleLowerCase());
+              }}
+              size="small"
+              placeholder={
+                sidebarTab === 'variable'
+                  ? 'Search for variables...'
+                  : 'Search for blocks...'
+              }
+            ></InputField>
           </div>
-          <InputField
-            value={search}
-            onChange={(newValue) => {
-              setSearch(newValue.toLocaleLowerCase());
-            }}
-            size="small"
-            placeholder={
-              sidebarTab === 'variable'
-                ? 'Search for variables...'
-                : 'Search for blocks...'
-            }
-          ></InputField>
-        </div>
 
-        <div
-          css={[
-            {
-              paddingBottom: 120,
-              width: '100%',
-            },
-            {
-              '& > div > div[role="menu"]': {
-                margin: '-8px',
-                gridTemplateColumns: '1fr',
+          <div
+            css={[
+              {
+                paddingBottom: 120,
+                width: '100%',
               },
-            },
-          ]}
-        >
-          <TabsContent name="variable">{variable}</TabsContent>
-          <TabsContent name="block">{block}</TabsContent>
+              {
+                '& > div > div[role="menu"]': {
+                  margin: '-8px',
+                  gridTemplateColumns: '1fr',
+                },
+              },
+            ]}
+          >
+            <TabsContent name="variable">{variable}</TabsContent>
+            <TabsContent name="block">{block}</TabsContent>
+          </div>
         </div>
       </TabsRoot>
     </div>

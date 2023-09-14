@@ -38,5 +38,6 @@ const sidebarIconWrapperStyles = css({
   '& svg': {
     width: '24px',
     height: '24px',
+    stroke: 'currentColor',
   },
 });

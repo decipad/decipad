@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, hoverTransitionStyles, p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 
 const tabsListStyles = css({
@@ -9,7 +9,7 @@ const tabsListStyles = css({
   padding: '2px',
   height: 'fit-content',
   backgroundColor: cssVar('backgroundMain'),
-  border: `1px solid ${cssVar('backgroundHeavy')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: 8,
   gap: 2,
   display: 'grid',
@@ -43,8 +43,7 @@ const tabsTriggerStyles = (isSelected: boolean) =>
         backgroundColor: cssVar('backgroundHeavy'),
         color: cssVar('textDefault'),
       },
-    },
-    hoverTransitionStyles(['background-color', 'color'], 100)
+    }
   );
 
 const tabsTriggerTextStyles = (isSelected: boolean) =>
@@ -54,11 +53,11 @@ const tabsTriggerTextStyles = (isSelected: boolean) =>
       whiteSpace: 'nowrap',
       paddingTop: '1px',
       ':hover': {
-        color: cssVar('textHeavy'),
+        color: cssVar('textDefault'),
       },
     },
     isSelected && {
-      color: cssVar('textHeavy'),
+      color: cssVar('textDefault'),
     },
   ]);
 
@@ -80,6 +79,7 @@ type Trigger = {
   readonly label: string;
   readonly tooltip?: string;
   readonly icon?: ReactNode;
+  readonly children?: ReactNode;
   readonly disabled?: boolean;
   readonly selected?: boolean;
   readonly onClick?: () => void;
@@ -91,7 +91,7 @@ type TabsTriggerProps = {
 };
 
 export const TabsTrigger: FC<TabsTriggerProps> = ({ name, trigger }) => {
-  const { icon, label, disabled, selected, onClick } = trigger;
+  const { children, icon, label, disabled, selected, onClick } = trigger;
   return (
     <TabsPrimitive.Trigger
       key={name}
@@ -101,7 +101,12 @@ export const TabsTrigger: FC<TabsTriggerProps> = ({ name, trigger }) => {
       onClick={onClick}
       css={tabsTriggerStyles(!!selected)}
     >
-      {icon || <span css={tabsTriggerTextStyles(!!selected)}>{label}</span>}
+      {children || (
+        <>
+          <span>{icon}</span>
+          <span css={tabsTriggerTextStyles(!!selected)}>{label}</span>
+        </>
+      )}
     </TabsPrimitive.Trigger>
   );
 };
