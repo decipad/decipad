@@ -27,7 +27,8 @@ export const NumberCatalog = ({
     item: NumberCatalogItemType
   ): ReactNode {
     switch (item.type) {
-      case 'h2' || 'h3':
+      case 'h2':
+      case 'h3':
         return <NumberCatalogHeading key={item.blockId} {...item} />;
       case 'var':
         return (
