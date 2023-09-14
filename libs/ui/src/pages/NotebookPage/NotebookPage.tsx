@@ -43,7 +43,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
         >
-          <S.NotebookSpacingWrapper ref={overflowingDiv}>
+          <S.NotebookSpacingWrapper isEmbed={isEmbed} ref={overflowingDiv}>
             {notebook}
           </S.NotebookSpacingWrapper>
         </S.ArticleWrapper>

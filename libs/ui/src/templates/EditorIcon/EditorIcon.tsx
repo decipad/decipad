@@ -6,6 +6,7 @@ import { IconPopover } from '../../molecules';
 import { cssVar, p14Regular, shortAnimationDuration } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { AvailableSwatchColor, UserIconKey } from '../../utils';
+import { isEmbed } from '@decipad/ui';
 
 const blockStyles = css({
   display: 'grid',
@@ -51,6 +52,11 @@ export const EditorIcon = ({
   const Icon = icons[icon];
 
   const isDefaultColor = color === 'Catskill';
+  const embed = isEmbed();
+
+  if (embed) {
+    return null;
+  }
 
   const iconElement = (
     <button

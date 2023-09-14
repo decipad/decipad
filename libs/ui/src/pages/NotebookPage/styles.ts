@@ -89,16 +89,19 @@ export const ArticleWrapper = styled.article<IsEmbed>((props) => ({
   }),
 }));
 
-export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
-  paddingTop: '64px',
-  paddingBottom: '200px',
-  width: '100%',
-  height: '100%',
-  overflowX: 'hidden',
-  [smallScreenQuery]: {
-    padding: '12px 24px',
-  },
-});
+export const NotebookSpacingWrapper = styled.div<IsEmbed>(
+  deciOverflowYStyles,
+  (props) => ({
+    paddingTop: props.isEmbed ? '0px' : '65px',
+    paddingBottom: '200px',
+    width: '100%',
+    height: '100%',
+    overflowX: 'hidden',
+    [smallScreenQuery]: {
+      padding: '12px 24px',
+    },
+  })
+);
 
 const SIDEBAR_WIDTH = '300px';
 
