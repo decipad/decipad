@@ -442,12 +442,16 @@ fileattachments-changes
 docsyncupdates-changes
 sync-after-connect
 
+
 @scheduled
 reset-querycount cron(0 0 1 * ? *)
+
+@search
 
 @plugins
 s3
 custom-domain
+nasa-gcn/architect-plugin-search
 
 @aws
 region eu-west-2

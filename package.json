@@ -110,6 +110,7 @@
     "@graphql-tools/schema": "10.0.0",
     "@hapi/boom": "10.0.0",
     "@mixer/postmessage-rpc": "1.1.4",
+    "@nasa-gcn/architect-plugin-search": "^1.0.0",
     "@notionhq/client": "^2.2.9",
     "@playwright/test": "^1.38.0",
     "@radix-ui/react-dialog": "^1.0.3",
