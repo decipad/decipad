@@ -33,6 +33,19 @@ Add data insights or calculations to any webpage with Decipad embeds.
   5. Open ClickUp and create a new Drashboard. <br/>
   6. Add a new ["Custom Embed"](https://help.clickup.com/hc/en-us/articles/6312198759319-Embed-cards) card and paste the Decipad embed link.
 
+* **Embed on Webflow** <br/>
+  5. Adapt this HTML code by replacing YOUR-DECIPAD-EMBED-LINK with the embed link you got from Decipad. <br/>
+    `<iframe  style="border-radius:32px" 
+  src="YOUR-DECIPAD-EMBED-LINK" width="100%" height="100%" 
+  frameBorder="0"></iframe>` <br/>
+  6. Open your Webflow project and add a ["Custom Code Embed"](https://university.webflow.com/lesson/custom-code-embed) block. <br/>
+  7. Add the adapted HTML code you just created to the ["Custom Code Embed"](https://university.webflow.com/lesson/custom-code-embed) block on Webflow. <br/>
+  8. Send an email to [support@decipad.com](mailto:support@decipad.com) to have your domain approved.
+  
 * **Embed Decipad on a Custom Domain** <br/>
-  We currently support embeds for custom domains on Notion, Monday.com and ClickUp.<br/>
+  We currently support embeds for custom domains on: Notion, Monday.com, ClickUp and Webflow.<br/>
   Please reach out to [support@decipad.com](mailto:support@decipad.com) to have your domain or website approved.
+
+## Request other apps
+
+Don’t see an app you want to embed on? Please reach out to [support@decipad.com](mailto:support@decipad.com) or use the Help Button at the bottom of your Decipad app to share your request and our team will try to accommodate.
