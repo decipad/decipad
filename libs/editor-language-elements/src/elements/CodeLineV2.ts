@@ -1,10 +1,8 @@
-import { AST, Computer, Program } from '@decipad/computer';
+import { AST, Program } from '@decipad/computer';
 import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_SMART_REF,
-  MyEditor,
-  MyElement,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -50,9 +48,9 @@ const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
 
 export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
   async (
-    editor: MyEditor,
-    computer: Computer,
-    block: MyElement
+    editor,
+    computer,
+    block
   ): Promise<{
     interpretedAs: 'code' | 'literal' | 'empty';
     programChunk: Program;

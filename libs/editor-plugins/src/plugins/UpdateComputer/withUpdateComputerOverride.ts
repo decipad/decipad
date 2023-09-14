@@ -89,7 +89,6 @@ export class BlockProcessor {
 
   private async Compute() {
     this.RemoveDirtyBlocks();
-    console.log('BRUH I HAVE TO BE HERE');
 
     const wholeProgram: Program = [];
 
@@ -102,12 +101,12 @@ export class BlockProcessor {
       );
       wholeProgram.concat(programUpdates);
     }
+    console.log(wholeProgram);
 
     for (const update of wholeProgram) {
       this.ProgramCache.set(update.id, update);
     }
 
-    console.log(this.ProgramCache.values());
     this.Computer.pushCompute({
       program: Array.from(this.ProgramCache.values()),
     });
@@ -168,7 +167,10 @@ export class BlockProcessor {
     }
   }
 
+  // FIX THIS
+  // WE ARE GETTING NODE FROM BIG EDITOR NONONONONO WE SHOULD GET IT FROM CHILDREN
   public EditorOverride(op: TOperation) {
+    debugger;
     for (const path of affectedPaths(op)) {
       const node = getNode(this.Editor, path);
       if (isElement(node)) {

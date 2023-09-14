@@ -12,6 +12,7 @@ import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { BlockProcessor } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
+import cloneDeep from 'lodash.clonedeep';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -98,18 +99,23 @@ export const createNotebookStore = (onDestroy: () => void) =>
         getSession
       );
 
-      docSyncEditor.SubEditorChanges.subscribe(([_tab, ops]) => {
+      docSyncEditor.SubEditorChanges.subscribe(([tab, ops]) => {
         for (const op of ops) {
-          blockProcessor.EditorOverride(op);
+          const myOp = cloneDeep(op);
+
+          if (myOp.path) {
+            myOp.path = [tab, ...myOp.path];
+          }
+
+          if (myOp.newPath) {
+            myOp.newPath = [tab, ...myOp.newPath];
+          }
+
+          blockProcessor.EditorOverride(myOp);
         }
-      });
 
-      const { onChange } = docSyncEditor;
-
-      docSyncEditor.onChange = () => {
         blockProcessor.MaybeCompute();
-        onChange();
-      };
+      });
 
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
