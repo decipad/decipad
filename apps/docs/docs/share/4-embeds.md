@@ -33,9 +33,6 @@ Add data insights or calculations to any webpage with Decipad embeds.
   5. Open ClickUp and create a new Drashboard. <br/>
   6. Add a new ["Custom Embed"](https://help.clickup.com/hc/en-us/articles/6312198759319-Embed-cards) card and paste the Decipad embed link.
 
-* **Other Apps** <br/>
-  If you wish to embed Decipad in other apps, reach out at support@decipad.com or use the Help Button at the bottom of your notebook.
+## Embed Decipad on a Custom Domain
 
-## Embed Decipad Notebooks Anywhere
-
-If you want to embed Decipad under your custom domain or website, please contact us at [support@decipad.com](mailto:support@decipad.com) or use the support chat accessible via the Help Button at the bottom of your notebook.
+We currently support embeds for custom domains on Notion, Monday.com and ClickUp. And, this list is constantly growing. Please reach out to [support@decipad.com](mailto:support@decipad.com) to have your domain or website approved.
