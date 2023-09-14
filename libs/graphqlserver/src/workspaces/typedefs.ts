@@ -13,7 +13,7 @@ export default gql`
 
   type Workspace {
     id: ID!
-    name: String!
+    name: String
     roles: [Role!]!
     pads(page: PageInput!): PagedPadResult!
     sections: [Section!]!

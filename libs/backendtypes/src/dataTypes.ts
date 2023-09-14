@@ -68,7 +68,7 @@ export type RoleInvitation = {
 
 export type Workspace = {
   id: ID;
-  name: string;
+  name?: string;
   isPublic?: boolean;
   isPremium?: boolean;
   roles: Role[];
@@ -343,7 +343,7 @@ export interface SectionRecord extends TableRecordBase {
 }
 
 export interface WorkspaceRecord extends TableRecordBase {
-  name: string;
+  name?: string;
   isPublic?: boolean;
   isPremium?: boolean;
 }

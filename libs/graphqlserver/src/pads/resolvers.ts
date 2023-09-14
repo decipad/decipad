@@ -34,6 +34,7 @@ import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
+import pick from 'lodash.pick';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -196,13 +197,15 @@ const resolvers = {
       pad: PadRecord,
       _: unknown,
       context: GraphqlContext
-    ): Promise<WorkspaceRecord | undefined> {
-      const workspaceResource = `/workspaces/${pad.workspace_id}`;
-      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
-        return undefined;
-      }
+    ): Promise<WorkspaceRecord | Partial<WorkspaceRecord> | undefined> {
       const data = await tables();
-      return data.workspaces.get({ id: pad.workspace_id });
+      const workspaceResource = `/workspaces/${pad.workspace_id}`;
+      const workspace = await data.workspaces.get({ id: pad.workspace_id });
+
+      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
+        return pick(workspace, 'id');
+      }
+      return workspace;
     },
 
     async section(
