@@ -47,7 +47,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   const [variable, block] = Children.toArray(children);
 
   return (
-    <div css={sidebarColumnStyles}>
+    <div css={sidebarColumnStyles} data-testId="editor-sidebar">
       <div
         css={[
           sidebarWrapperStyles,
