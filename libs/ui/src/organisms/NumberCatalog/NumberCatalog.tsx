@@ -71,7 +71,9 @@ const numberCatalogMenuStyles = css({
 });
 
 const menuBodyStyles = css({
-  borderRadius: '10px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
   minHeight: '40px',
   overflowX: 'hidden',
 });
