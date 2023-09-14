@@ -1,0 +1,24 @@
+diff --git a/node_modules/@nasa-gcn/architect-plugin-search/index.js b/node_modules/@nasa-gcn/architect-plugin-search/index.js
+index ade4b86..7a8a249 100644
+--- a/node_modules/@nasa-gcn/architect-plugin-search/index.js
++++ b/node_modules/@nasa-gcn/architect-plugin-search/index.js
+@@ -401,7 +401,8 @@ var deploy = {
+   // @ts-expect-error: The Architect plugins API has no type definitions.
+   services({ stage, arc }) {
+     if (stage !== "production") {
+-      return { node: "http://localhost:9200" };
++      var port = parseInt(process.env.DECI_SEARCH_PORT ?? '9200');
++      return { node: "http://localhost:" + port };
+     } else if (arc.search) {
+       return services2;
+     } else {
+@@ -419,7 +420,8 @@ var sandbox = {
+       }
+     }
+   }) {
+-    local = await launch({});
++    var port = parseInt(process.env.DECI_SEARCH_PORT ?? '9200');
++    local = await launch({port});
+     await populate(cwd, { node: local.url });
+   },
+   async end() {

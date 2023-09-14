@@ -68,10 +68,8 @@ export async function createSandboxEnv(
   };
 
   // configure Architect's ports
-  const [portBase, eventsPort, tablesPort, s3Port, arcPort] = await getPorts(
-    workerId,
-    5
-  );
+  const [portBase, eventsPort, tablesPort, s3Port, arcPort, searchPort] =
+    await getPorts(workerId, 6);
 
   const ports: Record<string, string> = {
     _arc: arcPort,
@@ -95,6 +93,7 @@ export async function createSandboxEnv(
     ARC_INTERNAL_PORT: arcPort,
     ARC_SANDBOX: stringify(ARC_SANDBOX),
     DECI_S3_ENDPOINT: `localhost:${s3Port}`,
+    DECI_SEARCH_PORT: searchPort,
     DECI_APP_URL_BASE: `http://localhost:${portBase}`,
     OVERRIDE_DECI_APP_URL_BASE: `http://localhost:${portBase}`,
     REACT_APP_DECI_WS_URL: `ws://localhost:${portBase}/ws`,
