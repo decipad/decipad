@@ -2,7 +2,7 @@
 sidebar_class_name: new
 ---
 
-# Embed Notebooks
+# Embed Notebooks (Beta)
 
 Add data insights or calculations to any webpage with Decipad embeds.
 
@@ -12,21 +12,30 @@ Add data insights or calculations to any webpage with Decipad embeds.
 
 <br/>
 
-## Embed Decipad Notebooks on Notion
-
-Decipad lets you add custom calculators or share data insights on Notion.
-
-Here are the steps to embed a notebook on Notion:
-
+## Embed Decipad Notebooks on other APPs
 1. Click the `Share` button at the top of your notebook to open the sharing menu.
-2. In the `Publish` tab from the sharing menu, enable `Anyone with the link can view`. To hide blocks from embeds, use the options menu that appears when you hover over blocks and select `Hide from reader`.
-2. Go to the `Embed` tab in the sharing menu, and click `Copy` to get the embed link.
-3. Paste the link in `Notion` and select `Create embed`.
+2. Select the `Publish` tab from the sharing menu and enable `Anyone with the link can view`. To hide blocks from embeds, use the option menu that appears when you hover over blocks and select `Hide from reader`.
+3. Go to the `Embed` tab in the sharing menu, and click `Copy` to get the embed link.
 4. Don't forget to republish your notebook when you make updates to ensure they show up in your embed.
 
-**Example**: Check out this [meal planning Notion template](https://decipad.notion.site/Meal-Planning-3f81e9e5b734449ea82f406a7021388d?pvs=4) with a cups-to-grams calculator created using Decipad.
 
+* **Embed on Notion** <br/>
+  5. Open Notion and add a new line to any page. <br/>
+  6. Paste the Decipad embed link and select `Create embed`.
 
-## Embed Decipad Notebooks on Any Webpage
+  Check out this [meal planning Notion template](https://decipad.notion.site/Meal-Planning-3f81e9e5b734449ea82f406a7021388d?pvs=4) with a cups-to-grams calculator created using Decipad.
 
-Currently, Decipad can only be embedded on Notion domains. If you want to embed Decipad in a different tool or domain, please contact us at support@decipad.com or use the support chat accessible via the Help Button at the bottom of your notebook.
+* **Embed on Monday.com** <br/>
+  5. Open Monday.com and create a new Doc. <br/>
+  6. Add a new ["Embed everything"](https://support.monday.com/hc/en-us/articles/360002383219-The-Embed-Everything-Widget) widget and paste the Decipad embed link.
+
+* **Embed on ClickUp** <br/>
+  5. Open ClickUp and create a new Drashboard. <br/>
+  6. Add a new ["Custom Embed"](https://help.clickup.com/hc/en-us/articles/6312198759319-Embed-cards) card and paste the Decipad embed link.
+
+* **Other Apps** <br/>
+  If you wish to embed Decipad in other apps, reach out at support@decipad.com or use the Help Button at the bottom of your notebook.
+
+## Embed Decipad Notebooks Anywhere
+
+If you want to embed Decipad under your custom domain or website, please contact us at [support@decipad.com](mailto:support@decipad.com) or use the support chat accessible via the Help Button at the bottom of your notebook.
