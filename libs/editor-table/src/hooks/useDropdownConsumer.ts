@@ -3,8 +3,8 @@ import {
   ELEMENT_VARIABLE_DEF,
   CellValueType,
   useTEditorRef,
+  VariableDropdownElement,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
 import { useCallback, useState } from 'react';
 import { DropdownOption } from '../types';
 import { useMaterializedDropdownResult } from './useMaterializedDropdownResult';
@@ -12,7 +12,6 @@ import {
   CallbackObserver,
   useElementObserver,
 } from '@decipad/editor-components';
-import { findNode } from '@udecode/plate';
 
 interface UseDropDownConsumerProps {
   blockId: string | undefined;
@@ -40,16 +39,18 @@ export const useDropdownConsumer = ({
     CallbackObserver<typeof ELEMENT_VARIABLE_DEF>
   >(() => {
     if (cellType?.kind !== 'dropdown') return;
-    const dropdown = findNode(editor, {
-      match: { id: cellType.id },
-    });
+
+    const dropdown = editor.children.find(
+      (child): child is VariableDropdownElement => {
+        return child.id === cellType.id;
+      }
+    );
+
     if (!dropdown) return;
-    const node = dropdown[0];
 
-    assertElementType(node, ELEMENT_VARIABLE_DEF);
-    if (node.variant !== 'dropdown') return;
+    if (dropdown.variant !== 'dropdown') return;
 
-    setDropdownOptions([...node.children[1].options]);
+    setDropdownOptions([...dropdown.children[1].options]);
   }, [cellType, editor]);
 
   useElementObserver(dropdownObserverCallback, editor, ELEMENT_VARIABLE_DEF);
