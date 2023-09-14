@@ -3,7 +3,12 @@ import stringify from 'json-stringify-safe';
 import startingACandleBusiness from '../__fixtures__/starting-a-candle-business.json';
 import { setUp, waitForEditorToLoad } from '../utils/page/Editor';
 import { fetchTable } from '../utils/page/ManyTables';
-import { createWorkspace, importNotebook, snapshot } from '../utils/src';
+import {
+  createWorkspace,
+  importNotebook,
+  snapshot,
+  Timeouts,
+} from '../utils/src';
 
 test.describe('Use case: building a candle business', () => {
   test.describe.configure({ mode: 'serial' });
@@ -156,7 +161,8 @@ test.describe('Use case: building a candle business', () => {
   test('load embed version of the notebook', async () => {
     await page.goto(`/n/${notebookId}?embed=true`);
 
-    await waitForEditorToLoad(page);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.redirectDelay);
     await snapshot(page, 'Embed: Start a Candle Business', {
       mobile: true,
     });
