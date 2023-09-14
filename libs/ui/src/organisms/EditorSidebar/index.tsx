@@ -100,7 +100,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
               },
               {
                 '& > div > div[role="menu"]': {
-                  margin: '-8px',
+                  margin: '-16px -8px',
                   gridTemplateColumns: '1fr',
                 },
               },

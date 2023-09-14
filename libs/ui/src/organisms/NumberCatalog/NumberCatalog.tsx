@@ -28,14 +28,10 @@ export const NumberCatalog = ({
   ): ReactNode {
     switch (item.type) {
       case 'h2':
-        return (
-          <NumberCatalogHeading key={item.blockId} {...item} headingLevel={2} />
-        );
+        return <NumberCatalogHeading key={item.blockId} {...item} />;
 
       case 'h3':
-        return (
-          <NumberCatalogHeading key={item.blockId} {...item} headingLevel={3} />
-        );
+        return <NumberCatalogHeading key={item.blockId} {...item} />;
       case 'var':
         return (
           <NumberCatalogItem
