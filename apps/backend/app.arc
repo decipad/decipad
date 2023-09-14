@@ -447,6 +447,7 @@ sync-after-connect
 reset-querycount cron(0 0 1 * ? *)
 
 @search
+availabilityZoneCount 1
 
 @plugins
 s3
