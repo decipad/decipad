@@ -448,6 +448,9 @@ reset-querycount cron(0 0 1 * ? *)
 
 @search
 availabilityZoneCount 1
+instanceCount 1
+instanceType r6g.large.search
+volumeSize 100
 
 @plugins
 s3
