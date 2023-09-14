@@ -1222,62 +1222,102 @@ const ONE = N(1);
 const TWO = N(2);
 const UNKNOWN_ASSTRING = '—';
 
+const lessThan = (a, b) => a.compare(b) < 0;
+
+const lessThanOrEqualTo = (a, b) =>
+  a.compare(b) <= 0;
+
+const greaterThan = (a, b) => lessThan(b, a);
+
+const greaterThanOrEqualTo = (a, b) =>
+  lessThanOrEqualTo(b, a);
+
 const __arithmetic_operation__ = (a, operator, b) => {
-switch(operator) {
-  case "+": {
-    if (a instanceof DeciNumber) {
-      return a.add(b);
-    } else if (b instanceof DeciNumber) {
-      return b.add(a);
-    } else {
-      return a + b;
+  switch (operator) {
+    case "+": {
+      if (a instanceof DeciNumber) {
+        return a.add(b);
+      } else if (b instanceof DeciNumber) {
+        return b.add(a);
+      } else {
+        return a + b;
+      }
+    }
+    case "-": {
+      if (a instanceof DeciNumber) {
+        return a.sub(b);
+      } else if (b instanceof DeciNumber) {
+        return new DeciNumber(a).sub(b);
+      } else {
+        return a - b;
+      }
+    }
+    case "*": {
+      if (a instanceof DeciNumber) {
+        return a.mul(b);
+      } else if (b instanceof DeciNumber) {
+        return b.mul(a);
+      } else {
+        return a * b;
+      }
+    }
+    case "/": {
+      if (a instanceof DeciNumber) {
+        return a.div(b);
+      } else if (b instanceof DeciNumber) {
+        return new DeciNumber(a).div(b);
+      } else {
+        return a / b;
+      }
+    }
+    case "**": {
+      if (a instanceof DeciNumber) {
+        return a.pow(b);
+      } else if (b instanceof DeciNumber) {
+        return new DeciNumber(a).pow(b);
+      } else {
+        return a ** b;
+      }
+    }
+    case "%": {
+      if (a instanceof DeciNumber) {
+        return a.mod(b);
+      } else if (b instanceof DeciNumber) {
+        return new DeciNumber(a).mod(b);
+      } else {
+        return a % b;
+      }
+    }
+    case "==": {
+      if (a instanceof DeciNumber) {
+        return a.equals(b);
+      } else if (a instanceof DeciNumber) {
+        return b.equals(a);
+      } else {
+        return a == b;
+      }
+    }
+    case "===": {
+      if (a instanceof DeciNumber) {
+        return a.equals(b);
+      } else if (a instanceof DeciNumber) {
+        return b.equals(a);
+      } else {
+        return a === b;
+      }
+    }
+    case "<": {
+      return lessThan(new DeciNumber(a), new DeciNumber(b));
+    }
+    case ">": {
+      return greaterThan(new DeciNumber(a), new DeciNumber(b));
+    }
+    case "<=": {
+      return lessThanOrEqualTo(new DeciNumber(a), new DeciNumber(b));
+    }
+    case ">=": {
+      return greaterThanOrEqualTo(new DeciNumber(a), new DeciNumber(b));
     }
   }
-  case "-": {
-    if (a instanceof DeciNumber) {
-      return a.sub(b);
-    } else if (b instanceof DeciNumber) {
-      return new DeciNumber(a).sub(b);
-    } else {
-      return a - b;
-    }
-  }
-  case "*": {
-    if (a instanceof DeciNumber) {
-      return a.mul(b);
-    } else if (b instanceof DeciNumber) {
-      return b.mul(a);
-    } else {
-      return a * b;
-    }
-  }
-  case "/": {
-    if (a instanceof DeciNumber) {
-      return a.div(b);
-    } else if (b instanceof DeciNumber) {
-      return new DeciNumber(a).div(b);
-    } else {
-      return a / b;
-    }
-  }
-  case "**": {
-    if (a instanceof DeciNumber) {
-      return a.pow(b);
-    } else if (b instanceof DeciNumber) {
-      return new DeciNumber(a).pow(b);
-    } else {
-      return a ** b;
-    }
-  }
-  case "%": {
-    if (a instanceof DeciNumber) {
-      return a.mod(b);
-    } else if (b instanceof DeciNumber) {
-      return new DeciNumber(a).mod(b);
-    } else {
-      return a % b;
-    }
-  }
-}
 }
 `;

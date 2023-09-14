@@ -39,10 +39,8 @@ export const valueToJsString = async (
     }
     case 'string': {
       return `"${value as Stringable}"`;
-      break;
     }
     case 'column': {
-      console.log('column', value);
       let str = '[';
       for await (const cell of (value as ResultGenerator)()) {
         oneResultToJsString(cell);
@@ -50,7 +48,6 @@ export const valueToJsString = async (
       }
 
       str = `${str}]`;
-      console.log('COLUMN', str);
       return str;
     }
     default: {
