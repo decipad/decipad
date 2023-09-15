@@ -42,6 +42,7 @@ export default gql`
     padConnectionParams: PadConnectionParams!
     initialState: String
     snapshots: [PadSnapshot!]!
+    document: String!
   }
 
   type PagedPadResult {

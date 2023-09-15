@@ -80,6 +80,7 @@ export async function createSandboxEnv(
     s3: s3Port,
   };
   const ARC_SANDBOX = {
+    version: '5.0.0', // arc needs this
     ports,
   };
 

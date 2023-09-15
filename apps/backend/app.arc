@@ -456,6 +456,7 @@ volumeSize 100
 s3
 custom-domain
 nasa-gcn/architect-plugin-search
+nasa-gcn/architect-functions-search
 
 @aws
 region eu-west-2

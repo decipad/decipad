@@ -28,12 +28,14 @@ import {
   requireUser,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
-import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
+import { createOrUpdateSnapshot } from './createOrUpdateSnapshot';
 import { duplicatePad } from './duplicatePad';
 import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
+import { Doc as YDoc, applyUpdate } from 'yjs';
+import { toSlateDoc } from '@decipad/slate-yjs';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -257,10 +259,12 @@ const resolvers = {
       return Buffer.from(initialState).toString('base64');
     },
 
-    async snapshots(pad: PadRecord) {
-      return getSnapshots({
-        notebookId: pad.id,
-      });
+    async document(pad: PadRecord) {
+      const initialState = await getNotebookInitialState(pad.id);
+      const doc = new YDoc();
+      applyUpdate(doc, initialState);
+
+      return JSON.stringify({ children: toSlateDoc(doc.getArray()) });
     },
   },
 

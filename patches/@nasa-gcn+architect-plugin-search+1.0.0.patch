@@ -1,8 +1,22 @@
 diff --git a/node_modules/@nasa-gcn/architect-plugin-search/index.js b/node_modules/@nasa-gcn/architect-plugin-search/index.js
-index ade4b86..b9ba97e 100644
+index ade4b86..3991f65 100644
 --- a/node_modules/@nasa-gcn/architect-plugin-search/index.js
 +++ b/node_modules/@nasa-gcn/architect-plugin-search/index.js
-@@ -401,7 +401,8 @@ var deploy = {
+@@ -170,6 +170,13 @@ var LocalElasticSearch = class {
+       await rimraf(tempDir);
+       throw e;
+     }
++
++    process.once('SIGTERM', () => {
++      if (child) {
++        child.kill();
++      }
++    });
++
+     return new this({ child, tempDir, port, url });
+   }
+   async stop() {
+@@ -401,7 +408,8 @@ var deploy = {
    // @ts-expect-error: The Architect plugins API has no type definitions.
    services({ stage, arc }) {
      if (stage !== "production") {
@@ -12,7 +26,7 @@ index ade4b86..b9ba97e 100644
      } else if (arc.search) {
        return services2;
      } else {
-@@ -419,10 +420,17 @@ var sandbox = {
+@@ -419,10 +427,17 @@ var sandbox = {
        }
      }
    }) {
