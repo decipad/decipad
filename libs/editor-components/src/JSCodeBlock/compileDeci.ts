@@ -13,10 +13,10 @@ type Stringable = { toString: () => string };
 
 const decinumToString = (value: DeciNumber) => {
   const v = value as DeciNumber;
-  const n = v.n !== undefined ? `${v.n}n` : undefined;
+  const n = v.n !== undefined ? `${v.n}` : undefined;
   const d = v.d !== undefined ? `${v.d}` : undefined;
-  const s = v.s !== undefined ? `${v.s}n` : undefined;
-  return `new DeciNumber({ infinite: ${v.infinite}, n: ${n}, d: ${d}n, s: ${s}})`;
+  const s = v.s !== undefined ? `${v.s}` : undefined;
+  return `new DeciNumber({ infinite: ${v.infinite}, n: ${n}n, d: ${d}n, s: ${s}n})`;
 };
 
 export const oneResultToJsString = (result: OneResult): string => {

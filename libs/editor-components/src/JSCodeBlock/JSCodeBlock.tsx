@@ -59,13 +59,13 @@ export const JSCodeBlock: PlateComponent = ({
   const [result, setResult] = useState<Result>({ kind: 'uncalled' });
   const computer = useComputer();
   const [variables, setVariables] = useState<VariablesMap>(new Map());
-  const definedNamesOutside = computer.getNamesDefined();
 
   useEffect(() => {
     const subscription = computer.results.subscribe(({ blockResults }) => {
       const v = new Map(variables);
       // const definedNames = computer.getNamesDefined();
-      definedNamesOutside.forEach((name) => {
+      const definedNames = computer.getNamesDefined();
+      definedNames.forEach((name) => {
         if (!name.blockId) return;
         const result = blockResults[name.blockId].result;
         if (!result) return;
@@ -82,8 +82,12 @@ export const JSCodeBlock: PlateComponent = ({
       console.log('LOGS:', msg.logs);
       setResult({ kind: 'success', value: msg.result });
     }, []),
-    useCallback((e) => {
-      setResult({ kind: 'error', error: e.result.message });
+    useCallback((e: any) => {
+      console.log('ERROR LOGS', e.logs);
+      setResult({
+        kind: 'error',
+        error: e.result.message,
+      });
     }, [])
   );
 
@@ -91,10 +95,9 @@ export const JSCodeBlock: PlateComponent = ({
     let code = getCodeLineSource(element);
 
     variableMapToJsString(variables).then((variableString) => {
-      console.log('variableString', variableString);
-      const str = `${DeciNumberString}\n\n${variableString}\n\n${compileJS(
-        code
-      )}`;
+      const str = `${DeciNumberString}
+${variableString};
+${compileJS(code)}`;
       worker?.execute(str);
     });
   }, [children, variables]);

@@ -873,7 +873,7 @@ const from = (n, d) => {
       isNumber(n.s) &&
       isNumber(n.n) &&
       (n.d === undefined || isNumber(n.d))) {
-      return new Fraction(BigInt(n.s) * BigInt(n.n), n.d);
+      return new Fraction(n.s.toString() * n.n.toString(), n.d.toString());
   }
   return new Fraction(n);
 };
