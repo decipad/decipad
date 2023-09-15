@@ -615,15 +615,3 @@ index 2413332..625da81 100644
      // Do we still have anything left?
      if (missing.length) {
        let plural = missing.length > 1
-diff --git a/node_modules/@architect/sandbox/src/sandbox/index.js b/node_modules/@architect/sandbox/src/sandbox/index.js
-index 1896fd8..4c45891 100644
---- a/node_modules/@architect/sandbox/src/sandbox/index.js
-+++ b/node_modules/@architect/sandbox/src/sandbox/index.js
-@@ -117,6 +117,7 @@ function _start (params, callback) {
- }
- 
- function _end (params, callback) {
-+  console.log('ENDING END END END')
-   series([
-     function (callback) {
-       let options = { method: 'end', name: 'shutdown' }
