@@ -65,6 +65,7 @@ export async function createSandboxEnv(
     // Architect uses env name testing instead of the conventional test
     NODE_ENV: 'testing' as 'test',
     DEBUG: process.env.DEBUG,
+    CI: process.env.CI,
   };
 
   // configure Architect's ports
