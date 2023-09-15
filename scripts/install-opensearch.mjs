@@ -34,7 +34,7 @@ const archs = new Map([
 ]);
 
 var name = '@nasa-gcn/architect-plugin-search';
-var { cache, temp } = envPaths(name);
+var { cache } = envPaths(name);
 
 function getFilename() {
   const os_type = os.type();
@@ -88,4 +88,7 @@ async function install() {
   return binPath;
 }
 
-install();
+// only install elasticsearch if not on CI
+if (!process.env.CI) {
+  install();
+}
