@@ -85,7 +85,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
         throw new Error('Where is my computer');
       }
 
-      const blockProcessor = new BlockProcessor(editor, computer, 500);
+      const blockProcessor = new BlockProcessor(editor, computer, 10);
 
       const newNotebook =
         docsync.initialState != null && isNewNotebook(docsync.initialState);
@@ -134,6 +134,9 @@ export const createNotebookStore = (onDestroy: () => void) =>
           const { resolveNotebookLoadedPromise } = get();
           resolveNotebookLoadedPromise()(docSyncEditor);
         }
+
+        blockProcessor.SetAllBlocksDirty();
+        blockProcessor.MaybeCompute();
       };
 
       docSyncEditor.onLoaded(onDocSyncEditorLoaded);

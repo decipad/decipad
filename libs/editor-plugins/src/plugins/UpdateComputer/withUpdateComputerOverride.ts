@@ -82,10 +82,12 @@ export class BlockProcessor {
     this.Next = undefined;
 
     this.MaybeCompute = debounce(this.PushCompute, debounceEditorChangesMs);
+  }
 
+  public SetAllBlocksDirty() {
     // TODO - CHANGE SLICE TO BE 1 WHEN WE DO HAVE A TITLE.
     // EVEN EBTTER, MAKE EDITOR A CLASS AND ADD IT AS A METHOD.
-    for (const _tab of editor.children.slice(0)) {
+    for (const _tab of this.Editor.children.slice(0)) {
       const tab = _tab as MainEditor;
       for (const block of tab.children) {
         this.DirtyBlocksSet.set(block.id, block);

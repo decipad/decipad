@@ -13,10 +13,7 @@ import { useRouteParams } from 'typesafe-routes/react-router';
 import { Editor } from './Editor.component';
 import { TOperation } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
-import {
-  JustGlobalEditors,
-  SetGlobalEditors,
-} from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
+import { SetGlobalEditors } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 
 interface TabEditorComponentProps {
   editor: TabEditor;
