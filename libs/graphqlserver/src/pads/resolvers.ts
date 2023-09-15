@@ -34,7 +34,6 @@ import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
-import pick from 'lodash.pick';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -203,7 +202,8 @@ const resolvers = {
       const workspace = await data.workspaces.get({ id: pad.workspace_id });
 
       if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
-        return pick(workspace, 'id');
+        // small hack to avoid setting the workspace as nullable and changing several files
+        return { id: pad.workspace_id, name: '' };
       }
       return workspace;
     },
