@@ -54,7 +54,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
   createStore<NotebookState>((set, get) => ({
     ...initialState(),
     computer: new Computer(),
-    initEditor: (notebookId, { docsync }, getSession) => {
+    initEditor: (notebookId, { docsync, plugins }, getSession) => {
       // verify that if we have a matching connected docsync instance
       const { editor: oldEditor, syncClientState, computer } = get();
       if (oldEditor) {
@@ -77,7 +77,8 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       const editor = createTabbedEditor({
         id: notebookId,
-        plugins: [], // computer, createTab.,
+        // Type error, probably ok
+        plugins, // computer, createTab.,
         disableCorePlugins: { history: true },
       });
 

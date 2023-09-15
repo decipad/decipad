@@ -13,12 +13,18 @@ import { useNotebookWarning } from './useNotebookWarning';
 import { SuspendedNotebook } from './SuspendedNotebook';
 import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
-import { SubEditorPluginsContext } from '@decipad/editor';
+import { SubEditorPluginsContext, createTabPlugin } from '@decipad/editor';
+import { TabEditor, TabEditorValue } from '@decipad/editor-types';
+import { createPlugins } from '@udecode/plate';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
   'getAttachmentForm' | 'onAttached'
 >;
+
+const TabEditorPlugins = createPlugins<TabEditorValue, TabEditor>([
+  createTabPlugin(),
+]);
 
 export const NotebookLoader: FC<NotebookLoaderProps> = ({
   notebookId,
@@ -66,11 +72,11 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   }, [editor, onEditor]);
 
   const init = useCallback(() => {
-    if (notebookMetaLoaded && plugins) {
+    if (notebookMetaLoaded) {
       initEditor(
         notebookId,
         {
-          plugins,
+          plugins: TabEditorPlugins,
           docsync: {
             readOnly,
             authSecret: secret,
@@ -88,7 +94,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     initialState,
     notebookId,
     notebookMetaLoaded,
-    plugins,
     readOnly,
     secret,
     session,

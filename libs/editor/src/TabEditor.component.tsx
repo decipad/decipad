@@ -2,16 +2,21 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable prefer-destructuring */
 import {
+  ELEMENT_EDITOR,
   MyEditor,
   MyPlatePlugin,
+  PlateComponent,
   TabEditor,
+  TabEditorValue,
   createTPlateEditor,
+  createTPluginFactory,
+  createTabPluginFactory,
 } from '@decipad/editor-types';
 import { notebooks } from '@decipad/routing';
 import { FC, useMemo, createContext, useContext, useEffect } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { Editor } from './Editor.component';
-import { TOperation } from '@udecode/plate';
+import { Plate, TOperation } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 import { SetGlobalEditors } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 
@@ -71,12 +76,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     SetGlobalEditors(subEditors);
   }, [subEditors]);
 
-  /*
-  useEffect(() => {
-    editor.setNestedEditors(subEditors);
-  }, [editor, subEditors]);
-  */
-
   useEffect(() => {
     const apply = editor.apply;
     editor.apply = (op) => {
@@ -109,6 +108,16 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           op.newPath = op.newPath.slice(1);
         }
 
+        if (op.type === 'set_selection') {
+          if (op.properties?.anchor?.path) {
+            op.properties.anchor.path = op.properties.anchor.path.slice(1);
+          }
+
+          if (op.properties?.focus?.path) {
+            op.properties.focus.path = op.properties.focus.path.slice(1);
+          }
+        }
+
         myTab.apply(op);
       }
     });
@@ -118,20 +127,15 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     };
   }, [editor.ParentChanges, subEditors]);
 
-  const activeTabEditor = subEditors.at(tab) ?? subEditors.at(0);
-
-  if (!activeTabEditor) {
-    console.error('big fuck up');
-    return null;
-  }
+  console.log(editor);
 
   return (
-    <Editor
-      notebookId={editor.id}
-      loaded={true}
-      readOnly={readOnly}
-      editor={activeTabEditor}
-    />
+    <SubEditorsContext.Provider value={subEditors}>
+      <Plate<TabEditorValue>
+        editor={editor}
+        disableCorePlugins={{ history: true }}
+      />
+    </SubEditorsContext.Provider>
   );
 };
 
@@ -139,4 +143,38 @@ export const SubEditorPluginsContext = createContext<
   Array<MyPlatePlugin> | undefined
 >(undefined);
 
+export const SubEditorsContext = createContext<Array<MyEditor>>([]);
+const useSubEditorsContext = () => useContext(SubEditorsContext);
+
 const useSubeditorPlugins = () => useContext(SubEditorPluginsContext);
+
+export const Tab = ({ attributes, element, children }) => {
+  console.log('rendering a tab');
+
+  const editors = useSubEditorsContext();
+  const currentEditor = editors.find((i) => i.id === element.id);
+
+  if (!currentEditor) {
+    throw new Error('Could not find editor');
+  }
+
+  // TODO: Logic to hide non used tabs.
+
+  return (
+    <div {...attributes}>
+      <Editor
+        notebookId={currentEditor.id.split('-')[0]}
+        loaded={true}
+        readOnly={false}
+        editor={currentEditor}
+      />
+      {children}
+    </div>
+  );
+};
+
+export const createTabPlugin = createTabPluginFactory({
+  key: ELEMENT_EDITOR,
+  isVoid: true,
+  component: Tab,
+});

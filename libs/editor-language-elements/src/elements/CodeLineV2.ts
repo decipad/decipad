@@ -58,7 +58,6 @@ export const parseStructuredCodeLine = async (
 
   const [vname, sourcetext] = block.children;
 
-  console.log(block);
   if (getCodeLineSource(block.children[1])?.trim()) {
     const hasAnySmartRefs = block.children[1].children.some((elm) =>
       isElementOfType(elm, ELEMENT_SMART_REF)
@@ -100,7 +99,6 @@ export const CodeLineV2: InteractiveLanguageElement = {
     assertElementType(e, ELEMENT_CODE_LINE_V2);
 
     const { programChunk } = await parseStructuredCodeLine(editor, computer, e);
-    console.log(programChunk);
 
     return programChunk;
   },

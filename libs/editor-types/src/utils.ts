@@ -53,6 +53,9 @@ export const createTPlateEditor = (
 export const createTPluginFactory = <P = PluginOptions>(
   defaultPlugin: PlatePlugin<NoInfer<P>, MyValue, MyEditor>
 ) => createPluginFactory(defaultPlugin);
+export const createTabPluginFactory = <P = PluginOptions>(
+  defaultPlugin: PlatePlugin<NoInfer<P>, TabEditorValue, TabEditor>
+) => createPluginFactory(defaultPlugin);
 
 /**
  * My plugins

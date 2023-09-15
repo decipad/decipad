@@ -1,4 +1,4 @@
-import { MyEditor, TabEditor } from '@decipad/editor-types';
+import { TabEditor } from '@decipad/editor-types';
 import { insertNodes, withoutNormalizing } from '@udecode/plate';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { createDefaultNotebook } from '@decipad/editor-utils';
