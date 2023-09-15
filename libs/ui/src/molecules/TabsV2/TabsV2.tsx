@@ -88,12 +88,18 @@ type Trigger = {
 type TabsTriggerProps = {
   readonly name: string;
   readonly trigger: Trigger;
+  readonly testId?: string;
 };
 
-export const TabsTrigger: FC<TabsTriggerProps> = ({ name, trigger }) => {
+export const TabsTrigger: FC<TabsTriggerProps> = ({
+  name,
+  trigger,
+  testId,
+}) => {
   const { children, icon, label, disabled, selected, onClick } = trigger;
   return (
     <TabsPrimitive.Trigger
+      data-testid={testId}
       key={name}
       value={name}
       disabled={disabled}
