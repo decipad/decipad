@@ -130,7 +130,6 @@ function start(env: Env, config: Config): Promise<void> {
 }
 
 function stop(): Promise<unknown> {
-  console.log('STOPPING SANDBOX');
   if (!child) {
     return Promise.resolve();
   }
