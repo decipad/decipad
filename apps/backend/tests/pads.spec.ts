@@ -319,7 +319,7 @@ test('pads', (ctx) => {
 
   it('waits for share', () => timeout(1000));
 
-  it.skip('invitee can get pad', async () => {
+  it.skip('invitee can get pad with the minimum workspace permissions', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth('test user id 2'));
 
     const pad2 = (
@@ -340,6 +340,10 @@ test('pads', (ctx) => {
     expect(pad2).toMatchObject({
       id: pad.id,
       name: 'Pad 1 renamed',
+      workspace: {
+        id: workspace.id,
+        name: '',
+      },
     });
   });
 

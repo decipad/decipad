@@ -202,7 +202,7 @@ const resolvers = {
       const workspace = await data.workspaces.get({ id: pad.workspace_id });
 
       if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
-        // small hack to avoid setting the workspace as nullable and changing several files
+        // small hack to avoid setting the name of the workspace as nullable and changing several files
         return { id: pad.workspace_id, name: '' };
       }
       return workspace;
