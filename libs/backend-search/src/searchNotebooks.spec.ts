@@ -18,10 +18,28 @@ test('searchNotebooks', async (ctx) => {
         `,
       })
     ).data.createWorkspace;
+
+    const newNotebookId = (
+      await gqlService.mutate({
+        mutation: ctx.gql`
+          mutation importPad(workspaceId: "${workspace!.id}", source: $source) {
+            id
+          }
+        `,
+      })
+    ).data?.importPad.id;
+
+    await gqlService.mutate({
+      mutation: ctx.gql`
+        mutation updatePad(id: "${newNotebookId}", pad: { isTemplate: true }) {
+          id
+        }
+      `,
+    });
   }, 60000);
 
   it('searches', async () => {
-    const results = await searchNotebooks('give me an introduction to decipad');
+    const results = await searchNotebooks('candle business');
     expect(results).toMatchInlineSnapshot();
   }, 60000);
 });

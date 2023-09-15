@@ -25,6 +25,7 @@ import { resource } from '@decipad/backend-resources';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
+  isSuperAdmin,
   requireUser,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
@@ -36,6 +37,7 @@ import { movePad } from './movePad';
 import { padResource } from './padResource';
 import { Doc as YDoc, applyUpdate } from 'yjs';
 import { toSlateDoc } from '@decipad/slate-yjs';
+import { unauthorized } from '@hapi/boom';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -106,7 +108,16 @@ const resolvers = {
         context
       );
     },
-    updatePad: padResource.update,
+    async updatePad(
+      parent: unknown,
+      opts: { id: ID; workspaceId: ID; pad: PadInput; sectionId: ID },
+      context: GraphqlContext
+    ) {
+      if (opts.pad.isTemplate && !(await isSuperAdmin(context))) {
+        throw unauthorized();
+      }
+      return padResource.update(parent, opts, context);
+    },
     removePad: padResource.remove,
     sharePadWithRole: padResource.shareWithRole,
     unsharePadWithRole: padResource.unshareWithRole,

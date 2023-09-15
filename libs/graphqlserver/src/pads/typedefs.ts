@@ -8,6 +8,7 @@ export default gql`
     archived: Boolean
     section_id: String
     tags: [String!]
+    isTemplate: Boolean
   }
 
   type SecretAccess {
@@ -43,6 +44,7 @@ export default gql`
     initialState: String
     snapshots: [PadSnapshot!]!
     document: String!
+    isTemplate: Boolean
   }
 
   type PagedPadResult {

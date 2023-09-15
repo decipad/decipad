@@ -136,6 +136,7 @@ export type PadInput = {
   status?: string;
   section_id?: string;
   archived?: boolean;
+  isTemplate?: boolean;
 };
 
 export type SectionInput = {
@@ -333,6 +334,7 @@ export interface PadRecord extends TableRecordBase {
   createdAt: number;
   section_id?: string;
   archived?: boolean;
+  isTemplate?: boolean;
 }
 
 export interface SectionRecord extends TableRecordBase {
