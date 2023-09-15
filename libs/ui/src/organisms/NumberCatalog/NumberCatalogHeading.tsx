@@ -52,14 +52,14 @@ export const NumberCatalogHeading = ({
           <span
             css={css({
               opacity: 0,
-              padding: '3px',
+              padding: '5px 4px 3px',
               height: '20px',
               width: '20px',
               display: 'inline-flex',
               color: 'black',
               svg: {
-                width: '14px',
-                height: '14px',
+                width: '12px',
+                height: '12px',
               },
             })}
           >
