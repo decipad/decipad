@@ -40,6 +40,29 @@ const parseResult = (result: Result) => {
             infinite: parsed.infinite,
           });
           return deciNumber.toString();
+        } else if (Array.isArray(parsed)) {
+          const values = parsed
+            .map((value) => {
+              if (
+                Object.hasOwn(value, '__IS_DECINUMBER__') &&
+                value.__IS_DECINUMBER__ === true
+              ) {
+                const deciNumber = new DeciNumber({
+                  n: value.n,
+                  d: value.d,
+                  s: value.s,
+                  infinite: value.infinite,
+                });
+                return deciNumber.toString();
+              } else if (typeof value === 'string') {
+                return JSON.stringify(value);
+              } else {
+                console.log('value', value);
+                return value;
+              }
+            })
+            .join(', ');
+          return `[${values}]`;
         } else {
           return result.value;
         }
@@ -98,6 +121,8 @@ export const JSCodeBlock: PlateComponent = ({
       const str = `${DeciNumberString}
 ${variableString};
 ${compileJS(code)}`;
+
+      console.log('code', str.substring(str.length - 100));
       worker?.execute(str);
     });
   }, [children, variables]);

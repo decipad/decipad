@@ -22,6 +22,8 @@ const decinumToString = (value: DeciNumber) => {
 export const oneResultToJsString = (result: OneResult): string => {
   if (result instanceof DeciNumber) {
     return decinumToString(result);
+  } else if (typeof result === 'string') {
+    return `"${result}"`;
   }
   return '';
 };
