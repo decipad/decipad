@@ -1,11 +1,15 @@
 /* eslint-disable jest/no-standalone-expect */
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { searchNotebooks } from './searchNotebooks';
+import template from './__fixtures__/candle-business.json';
+import stringify from 'json-stringify-safe';
 
 test('searchNotebooks', async (ctx) => {
   let workspace;
   beforeAll(async () => {
-    const gqlService = ctx.graphql.withAuth(await ctx.auth());
+    const gqlService = ctx.graphql.withAuth(
+      await ctx.auth('test user id superadmin 1')
+    );
     workspace = (
       await gqlService.mutate({
         mutation: ctx.gql`
@@ -19,11 +23,15 @@ test('searchNotebooks', async (ctx) => {
       })
     ).data.createWorkspace;
 
+    const source = Buffer.from(stringify(template), 'utf-8').toString('base64');
+
     const newNotebookId = (
       await gqlService.mutate({
         mutation: ctx.gql`
-          mutation importPad(workspaceId: "${workspace!.id}", source: $source) {
-            id
+          mutation {
+            importPad(workspaceId: "${workspace!.id}", source: "${source}") {
+              id
+            }
           }
         `,
       })
@@ -31,8 +39,18 @@ test('searchNotebooks', async (ctx) => {
 
     await gqlService.mutate({
       mutation: ctx.gql`
-        mutation updatePad(id: "${newNotebookId}", pad: { isTemplate: true }) {
-          id
+        mutation {
+          updatePad(id: "${newNotebookId}", pad: { isTemplate: true }) {
+            id
+          }
+        }
+      `,
+    });
+
+    await gqlService.mutate({
+      mutation: ctx.gql`
+        mutation {
+          createOrUpdateSnapshot(notebookId: "${newNotebookId}", snapshotName: "Published 1")
         }
       `,
     });

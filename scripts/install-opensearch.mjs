@@ -8,6 +8,7 @@ import { Extract as unzip } from 'unzip-stream';
 import { x as untar } from 'tar';
 import { access, mkdir } from 'fs/promises';
 import envPaths from 'env-paths';
+import { execSync } from 'child_process';
 
 async function mkdirP(path) {
   await mkdir(path, { recursive: true });
@@ -21,7 +22,7 @@ async function exists(path) {
   return true;
 }
 
-const version = '8.6.2';
+const version = '8.8.0';
 const types = new Map([
   ['Linux', ['linux', 'tar.gz']],
   ['Darwin', ['darwin', 'tar.gz']],
@@ -57,30 +58,36 @@ async function download(url) {
   return body;
 }
 
-async function install() {
+function extractPath() {
+  const { name: name2 } = getFilename();
+  return join(cache, name2);
+}
+
+function baseBinPath() {
+  return join(extractPath(), `elasticsearch-${version}`, 'bin');
+}
+
+function binExt() {
+  return os.type() === 'Windows_NT' ? '.bat' : '';
+}
+
+async function installElasticSearch() {
   const { name: name2, ext } = getFilename();
-  const extractPath = join(cache, name2);
-  const binExt = os.type() === 'Windows_NT' ? '.bat' : '';
-  const binPath = join(
-    extractPath,
-    `elasticsearch-${version}`,
-    'bin',
-    `elasticsearch${binExt}`
-  );
+  const binPath = join(baseBinPath(), `elasticsearch${binExt()}`);
   const binPathExists = await exists(binPath);
   if (!binPathExists) {
     const url = `https://artifacts.elastic.co/downloads/elasticsearch/${name2}.${ext}`;
     const stream = await download(url);
     let extract;
     if (url.endsWith('.tar.gz')) {
-      extract = untar({ cwd: extractPath });
+      extract = untar({ cwd: extractPath() });
     } else if (url.endsWith('.zip')) {
-      extract = unzip({ path: extractPath });
+      extract = unzip({ path: extractPath() });
     } else {
       throw new Error('unknown archive type');
     }
-    console.log('Extracting to', extractPath);
-    await mkdirP(extractPath);
+    console.log('Extracting to', extractPath());
+    await mkdirP(extractPath());
     await pipeline(stream, extract);
   } else {
     console.log('elasticsearch already installed in ' + binPath);
@@ -88,7 +95,15 @@ async function install() {
   return binPath;
 }
 
+async function installElasticSearchPlugins() {
+  const binPath = join(baseBinPath(), `elasticsearch-plugin${binExt()}`);
+  execSync(
+    `${binPath} install --batch https://github.com/alexklibisz/elastiknn/releases/download/8.8.0.0/elastiknn-8.8.0.0.zip`
+  );
+}
+
 // only install elasticsearch if not on CI
 if (!process.env.CI) {
-  install();
+  await installElasticSearch();
+  await installElasticSearchPlugins();
 }

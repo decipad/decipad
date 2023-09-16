@@ -5,7 +5,9 @@ import { snapshot, storeSnapshotDataAsFile } from '@decipad/services/notebooks';
 import { timestamp } from '@decipad/backend-utils';
 import Boom from '@hapi/boom';
 import { resource } from '@decipad/backend-resources';
+import { indexNotebook } from '@decipad/backend-search';
 import { snapshotFilePath } from './snapshotFilePath';
+import stringify from 'json-stringify-safe';
 
 const MAX_DATA_SIZE_BYTES = 100_000;
 
@@ -23,6 +25,12 @@ export const createOrUpdateSnapshot = async (
   });
 
   const data = await tables();
+  const pad = await data.pads.get({ id: notebookId });
+
+  if (!pad) {
+    throw Boom.notFound();
+  }
+
   let [existingSnapshot] = (
     await data.docsyncsnapshots.query({
       IndexName: 'byDocsyncId',
@@ -62,10 +70,8 @@ export const createOrUpdateSnapshot = async (
 
   await data.docsyncsnapshots.put(existingSnapshot);
 
-  const pad = await data.pads.get({ id: notebookId });
-
-  if (!pad) {
-    throw Boom.notFound();
+  if (pad.isTemplate) {
+    await indexNotebook(pad, stringify(snapshotData.value));
   }
 
   return true;

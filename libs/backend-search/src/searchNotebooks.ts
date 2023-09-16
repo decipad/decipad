@@ -6,8 +6,11 @@ import { thirdParty } from '../../backend-config/src';
 import tables from '../../tables/src';
 import type { PadRecord } from '@decipad/backendtypes';
 import { searchStore } from './searchStore';
+import { indexNames } from './config';
+import { debug } from './debug';
 
 export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
+  debug('searchNotebooks: with prompt "%s"', prompt);
   const chat = new ChatOpenAI({
     openAIApiKey: thirdParty().openai.apiKey,
     temperature: 0.9,
@@ -21,21 +24,24 @@ export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
   ]);
 
   const { content: searchTerms } = result;
+  debug('searchNotebooks: expanded prompt to "%s"', searchTerms);
 
   const embeddings = new OpenAIEmbeddings({
     openAIApiKey: thirdParty().openai.apiKey,
   });
 
-  const searchClient = await searchStore();
+  debug('searchNotebooks: embeddings "%s"', searchTerms);
 
-  console.log('search client', searchClient);
+  const searchClient = await searchStore();
 
   const vectorStore = new OpenSearchVectorStore(embeddings, {
     client: searchClient,
-    indexName: 'notebooks-templates',
+    indexName: indexNames.notebookTemplates,
   });
 
   const searchResults = await vectorStore.similaritySearch(searchTerms, 1);
+
+  debug('searchNotebooks: search results "%j"', searchResults);
 
   const notebookIds = searchResults.map(
     (searchResult) => searchResult.metadata.id
