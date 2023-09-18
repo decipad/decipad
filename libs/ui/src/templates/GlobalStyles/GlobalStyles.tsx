@@ -35,8 +35,19 @@ const DarkThemeStyles = (): ReturnType<React.FC> => {
 };
 
 const dateCellStyles = {
-  backgroundColor: cssVar('stateOkBackground'),
-  color: 'black',
+  color: cssVar('textDefault'),
+  '&:hover': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
+};
+
+const dateCellOutsideStyles = {
+  opacity: 0.5,
+};
+
+const dateCellSelectedStyles = {
+  backgroundColor: cssVar('themeBackgroundDefault'),
+  color: cssVar('themeTextDefault'),
 };
 
 const calendarHeaderStyles = {
@@ -48,7 +59,7 @@ const calendarHeaderStyles = {
 };
 
 const datePickerHeaderStyles = {
-  backgroundColor: 'white',
+  backgroundColor: cssVar('backgroundMain'),
 };
 
 const DatePickerStyles: FC = () => {
@@ -61,14 +72,31 @@ const DatePickerStyles: FC = () => {
         'div.react-datepicker': {
           padding: '8px 0',
           borderRadius: '8px',
+          background: cssVar('backgroundMain'),
           border: `1px solid ${cssVar('borderSubdued')}`,
         },
         'button.react-datepicker__navigation': {
           border: 'none',
-          padding: '22px 2px',
+          top: '10px',
           margin: '0 10px',
           color: cssVar('textDefault'),
+
+          '& > .react-datepicker__navigation-icon': {
+            '&::before': {
+              borderColor: cssVar('iconColorHeavy'),
+              height: '6px',
+              width: '6px',
+              borderWidth: '2px 2px 0 0',
+            },
+          },
+
+          '& > .react-datepicker__navigation-icon:hover': {
+            '&::before': {
+              borderColor: cssVar('iconColorDefault'),
+            },
+          },
         },
+
         'div.react-datepicker-popper[data-placement^=bottom] div.react-datepicker__triangle':
           {
             display: 'none',
@@ -93,29 +121,33 @@ const DatePickerStyles: FC = () => {
           {
             borderTopColor: cssVar('backgroundMain'),
           },
-        '.react-datepicker__year-text.react-datepicker__year-text--keyboard-selected':
-          dateCellStyles,
-        '.react-datepicker__year-text.react-datepicker__year-text--selected':
-          dateCellStyles,
-        '.react-datepicker__year-text.react-datepicker__year--keyboard-selected':
-          dateCellStyles,
-        '.react-datepicker__month-text.react-datepicker__month-text--keyboard-selected':
-          dateCellStyles,
-        '.react-datepicker__day.react-datepicker__day--selected':
-          dateCellStyles,
-        '.react-datepicker__day.react-datepicker__day--keyboard-selected':
-          dateCellStyles,
-        '.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected[aria-selected]':
-          dateCellStyles,
-        '.react-datepicker__year--container .react-datepicker__header':
+        'div.react-datepicker .react-datepicker__year-text.react-datepicker__year-text--keyboard-selected':
+          dateCellSelectedStyles,
+        'div.react-datepicker .react-datepicker__year-text.react-datepicker__year-text--selected':
+          dateCellSelectedStyles,
+        'div.react-datepicker .react-datepicker__year-text.react-datepicker__year--keyboard-selected':
+          dateCellSelectedStyles,
+        'div.react-datepicker .react-datepicker__month-text.react-datepicker__month-text--keyboard-selected':
+          dateCellSelectedStyles,
+        'div.react-datepicker .react-datepicker__day': dateCellStyles,
+        'div.react-datepicker .react-datepicker__day.react-datepicker__day--outside-month':
+          dateCellOutsideStyles,
+        'div.react-datepicker .react-datepicker__day.react-datepicker__day--selected':
+          dateCellSelectedStyles,
+        'div.react-datepicker .react-datepicker__day.react-datepicker__day--keyboard-selected':
+          dateCellSelectedStyles,
+        'div.react-datepicker .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item--selected[aria-selected]':
+          dateCellSelectedStyles,
+        'div.react-datepicker .react-datepicker__year--container .react-datepicker__header':
           datePickerHeaderStyles,
-        '.react-datepicker__month-container .react-datepicker__header':
+        'div.react-datepicker .react-datepicker__month-container .react-datepicker__header':
           datePickerHeaderStyles,
-        '.react-datepicker__time-container .react-datepicker__header':
+        'div.react-datepicker .react-datepicker__time-container .react-datepicker__header':
           datePickerHeaderStyles,
-        '.react-datepicker .react-datepicker__header': {
+        'div.react-datepicker .react-datepicker__header': {
           borderBottom: '1px solid',
           borderBottomColor: cssVar('backgroundDefault'),
+          border: 'none',
         },
         'div.react-datepicker__month-container > div.react-datepicker__header > div.react-datepicker__current-month':
           calendarHeaderStyles,
@@ -134,11 +166,6 @@ const DatePickerStyles: FC = () => {
           {
             paddingTop: '16px',
           },
-        'div.react-datepicker .react-datepicker__header': { border: 'none' },
-        '.react-datepicker__day--outside-month': {
-          color: `${cssVar('backgroundHeavy')} !important`,
-          pointerEvents: 'none',
-        },
         '.react-datepicker .react-datepicker__time-container': {
           border: `none`,
           right: '-95px',

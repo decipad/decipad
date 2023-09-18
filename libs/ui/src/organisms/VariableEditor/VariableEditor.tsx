@@ -188,29 +188,24 @@ export const VariableEditor = ({
           <>
             <div css={variableNameStyles(variant)}>{childrenArray[0]}</div>
             {variant !== 'display' && (
-              <span
-                contentEditable={false}
-                css={[
-                  iconWrapperStyles(variant),
-                  readOnly && { visibility: 'hidden' },
-                ]}
-              >
+              <span contentEditable={false} css={[iconWrapperStyles(variant)]}>
                 <Icon />
               </span>
             )}
             {isMenuVariant(variant) && (
-              <div contentEditable={false} css={iconWrapperStyles(variant)}>
+              <div
+                contentEditable={false}
+                css={[
+                  iconWrapperStyles(variant),
+                  readOnly && { display: 'none' },
+                ]}
+              >
                 <VariableEditorMenu
                   {...({ ...menuProps, variant } as ComponentProps<
                     typeof VariableEditorMenu
                   >)}
                   trigger={
-                    <button
-                      css={[
-                        buttonWrapperStyles(variant),
-                        readOnly && { visibility: 'hidden' },
-                      ]}
-                    >
+                    <button css={[buttonWrapperStyles(variant)]}>
                       <Ellipsis />
                     </button>
                   }

@@ -27,7 +27,6 @@ const unitStyles = css({
 export interface DateEditorProps {
   open: boolean;
   focused?: boolean;
-  isEditable?: boolean;
   children?: ReactNode;
   type?: CellValueType;
   value?: string;
@@ -53,7 +52,6 @@ const showTimeInputForGranularity: Partial<
 export const DateEditor: FC<DateEditorProps> = ({
   open,
   focused = false,
-  isEditable = false,
   children,
   value = '',
   unit,
@@ -117,7 +115,7 @@ export const DateEditor: FC<DateEditorProps> = ({
       className="mydateeditorwrapper"
       ref={datePickerWrapperRef}
     >
-      {isEditable && focused ? (
+      {focused ? (
         <DatePicker
           open={open && type?.kind === 'date'}
           dateFormat={dateFormat || 'yyyy-MM-dd'}

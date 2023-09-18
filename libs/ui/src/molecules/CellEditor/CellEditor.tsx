@@ -152,7 +152,6 @@ export const CellEditor: FC<CellEditorProps> = ({
       <EditorComponent
         open={opened}
         focused={focused}
-        isEditable={isEditable}
         type={type}
         value={value}
         unit={unit}
