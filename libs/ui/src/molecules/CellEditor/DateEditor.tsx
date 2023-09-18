@@ -27,6 +27,7 @@ const unitStyles = css({
 export interface DateEditorProps {
   open: boolean;
   focused?: boolean;
+  isEditable?: boolean;
   children?: ReactNode;
   type?: CellValueType;
   value?: string;
