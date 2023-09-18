@@ -252,7 +252,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   });
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
-  const isEmbed = Boolean(isFlagEnabled('EMBED') && _embed);
+  const isEmbed = Boolean(_embed);
 
   /**
    * Edge case. We default to a closed sidebar,
@@ -348,7 +348,7 @@ const NewSidebar: FC = () => {
   const [isSidebarOpen] = useNotebookMetaData((state) => [state.sidebarOpen]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
-  const isEmbed = Boolean(isFlagEnabled('EMBED') && _embed);
+  const isEmbed = Boolean(_embed);
 
   if (isSidebarOpen && !isEmbed) {
     return <EditorSidebar />;
