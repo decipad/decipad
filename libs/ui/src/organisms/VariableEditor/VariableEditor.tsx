@@ -188,7 +188,13 @@ export const VariableEditor = ({
           <>
             <div css={variableNameStyles(variant)}>{childrenArray[0]}</div>
             {variant !== 'display' && (
-              <span contentEditable={false} css={[iconWrapperStyles(variant)]}>
+              <span
+                contentEditable={false}
+                css={[
+                  iconWrapperStyles(variant),
+                  readOnly && { display: 'none' },
+                ]}
+              >
                 <Icon />
               </span>
             )}
