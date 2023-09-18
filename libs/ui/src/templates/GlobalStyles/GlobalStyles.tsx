@@ -55,6 +55,9 @@ const DatePickerStyles: FC = () => {
   return (
     <Global
       styles={{
+        'div.react-datepicker-wrapper': {
+          width: '100%',
+        },
         'div.react-datepicker': {
           padding: '8px 0',
           borderRadius: '8px',
