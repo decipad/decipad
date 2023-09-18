@@ -1,12 +1,12 @@
 import { ChatOpenAI } from 'langchain/chat_models/openai';
 import { HumanMessage, SystemMessage } from 'langchain/schema';
 import type { PadRecord } from '@decipad/backendtypes';
-import { thirdParty } from '@decipad/backend-config';
 import tables from '../../tables/src';
 import { searchStore } from './searchStore';
 import { debug } from './debug';
 import { createVectorEmbeddings } from './createVectorEmbedding';
 import { indexNames } from './config';
+import { thirdParty } from '@decipad/backend-config';
 
 const expandSearch = async (search: string): Promise<string> => {
   debug('searchNotebooks: expandSearch "%s"', search);
@@ -39,18 +39,19 @@ export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
   const searchResults = await searchClient.search({
     index: indexNames.notebookTemplates,
     body: {
+      size: 10,
       query: {
         knn: {
           embeddings_vector: {
             vector: vectorEmbeddings,
-            k: 2,
+            k: 10000,
           },
         },
       },
     },
   });
 
-  debug('searchNotebooks: search results "%j"', searchResults);
+  debug('searchNotebooks: search results "%j"', searchResults.body.hits);
 
   const notebookIds = searchResults.body.hits.hits.map(
     (hit) => hit.metadata.id

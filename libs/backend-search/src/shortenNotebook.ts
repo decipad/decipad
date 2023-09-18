@@ -12,7 +12,7 @@ export const shortenNotebook = async (content: string): Promise<string> => {
   });
   const result = await chat.predictMessages([
     new SystemMessage(
-      'You use your judgement to create a shortened version of the document given by the user.'
+      'You use your judgement to create a shortened version of the document given by the user, explaining all the steps taken.'
     ),
     new HumanMessage(content),
   ]);

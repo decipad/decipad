@@ -14,6 +14,7 @@ export const createVectorEmbeddings = async (
   content: string,
   previousAttempts = 0
 ): Promise<EmbeddingsVector> => {
+  const shortenedContent = await shortenNotebook(content);
   const embeddings = new OpenAIEmbeddings({
     openAIApiKey: thirdParty().openai.apiKey,
     modelName: 'text-embedding-ada-002',
@@ -21,16 +22,13 @@ export const createVectorEmbeddings = async (
 
   let vector;
   try {
-    vector = await embeddings.embedDocuments([content]);
+    vector = await embeddings.embedDocuments([shortenedContent]);
   } catch (err) {
     if (
       (err as ErrorWithType).type.includes('invalid_request_error') &&
       maxShorteningAttempts > previousAttempts
     ) {
-      return createVectorEmbeddings(
-        await shortenNotebook(content),
-        previousAttempts + 1
-      );
+      return createVectorEmbeddings(shortenedContent, previousAttempts + 1);
     }
     throw err;
   }

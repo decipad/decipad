@@ -22,6 +22,15 @@ export const searchStore = async (): Promise<Client> => {
               embeddings_vector: {
                 type: 'knn_vector',
                 dimension: 1536,
+                method: {
+                  name: 'hnsw',
+                  space_type: 'l2',
+                  engine: 'nmslib',
+                  parameters: {
+                    ef_construction: 128,
+                    m: 24,
+                  },
+                },
               },
             },
           },
