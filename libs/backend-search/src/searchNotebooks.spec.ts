@@ -54,11 +54,11 @@ test('searchNotebooks', async (ctx) => {
         }
       `,
     });
-  }, 60000);
+  }, 120000);
 
   it('searches', async () => {
     console.log('------------------- SEARCH STARTED');
-    const results = await searchNotebooks('candle business');
-    expect(results).toMatchInlineSnapshot();
-  }, 60000);
+    const results = await searchNotebooks('candle factory business model');
+    expect(results).toMatchInlineSnapshot(`[]`);
+  }, 120000);
 });

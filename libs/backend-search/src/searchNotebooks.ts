@@ -1,15 +1,15 @@
 import { ChatOpenAI } from 'langchain/chat_models/openai';
 import { HumanMessage, SystemMessage } from 'langchain/schema';
-import { thirdParty } from '../../backend-config/src';
-import tables from '../../tables/src';
 import type { PadRecord } from '@decipad/backendtypes';
+import { thirdParty } from '@decipad/backend-config';
+import tables from '../../tables/src';
 import { searchStore } from './searchStore';
 import { debug } from './debug';
 import { createVectorEmbeddings } from './createVectorEmbedding';
 import { indexNames } from './config';
 
-export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
-  debug('searchNotebooks: with prompt "%s"', prompt);
+const expandSearch = async (search: string): Promise<string> => {
+  debug('searchNotebooks: expandSearch "%s"', search);
   const chat = new ChatOpenAI({
     openAIApiKey: thirdParty().openai.apiKey,
     temperature: 0.2,
@@ -20,30 +20,30 @@ export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
     new SystemMessage(
       'You use your judgement to create a sensible set of paragraphs (maximum 10 short paragraphs) describing the model and calculations necessary to fulfill the user prompt.'
     ),
-    new HumanMessage(prompt),
+    new HumanMessage(search),
   ]);
 
-  const { content: searchTerms } = result;
+  return result.content;
+};
+
+export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
+  debug('searchNotebooks: with prompt "%s"', prompt);
+
+  const searchTerms = await expandSearch(prompt);
   debug('searchNotebooks: expanded prompt to "%s"', searchTerms);
 
   const vectorEmbeddings = await createVectorEmbeddings(searchTerms);
 
   const searchClient = await searchStore();
 
-  const searchResults = searchClient.search({
+  const searchResults = await searchClient.search({
     index: indexNames.notebookTemplates,
     body: {
       query: {
-        script_score: {
-          query: {
-            match_all: {},
-          },
-          script: {
-            source:
-              "l2Similarity(params.embeddings_vector, doc['embeddings_vector'])",
-            params: {
-              embeddings_vector: vectorEmbeddings,
-            },
+        knn: {
+          embeddings_vector: {
+            vector: vectorEmbeddings,
+            k: 2,
           },
         },
       },
@@ -52,8 +52,8 @@ export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
 
   debug('searchNotebooks: search results "%j"', searchResults);
 
-  const notebookIds = (await searchResults).body.map(
-    (searchResult) => searchResult.metadata.id
+  const notebookIds = searchResults.body.hits.hits.map(
+    (hit) => hit.metadata.id
   );
 
   const data = await tables();

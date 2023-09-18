@@ -8,22 +8,20 @@ let createdInitialIndexes = false;
 export const searchStore = async (): Promise<Client> => {
   const store = (await search()) as Client;
   try {
-    if (createdInitialIndexes) {
+    if (!createdInitialIndexes) {
       await store.indices.create({
         index: indexNames.notebookTemplates,
         body: {
+          settings: {
+            index: {
+              knn: true,
+            },
+          },
           mappings: {
             properties: {
               embeddings_vector: {
-                type: 'dense_vector',
-                dims: 1536,
-                similarity: 'l2_norm',
-                index: true,
-                index_options: {
-                  type: 'hnsw',
-                  m: 16,
-                  ef_construction: 100,
-                },
+                type: 'knn_vector',
+                dimension: 1536,
               },
             },
           },

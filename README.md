@@ -310,3 +310,11 @@ yarn build:backend:ssr
 ```bash
 yarn serve:all:ssr
 ```
+
+## Installing OpenSearch
+
+Install opensearch.
+
+Select the plugin version that corresponds to the opensearch version from:
+
+https://repo1.maven.org/maven2/org/opensearch/plugin/opensearch-knn

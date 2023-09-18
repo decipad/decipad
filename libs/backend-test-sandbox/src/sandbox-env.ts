@@ -1,12 +1,16 @@
+import { config as configDotEnv, parse as parseDotEnv } from 'dotenv';
 import stringify from 'json-stringify-safe';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { parse as parseDotEnv } from 'dotenv';
 import { nanoid } from 'nanoid';
 import { fromIni, fromEnv } from '@aws-sdk/credential-providers';
 import { Config } from './config';
 import baseUrl from './base-url';
 import getPorts from './get-ports';
+
+console.log('process.cwd()', process.cwd());
+
+configDotEnv();
 
 export type Env = NodeJS.ProcessEnv & Record<string, string | undefined>;
 type ISandboxEnvReturn = [Env, Config];
@@ -69,8 +73,9 @@ export async function createSandboxEnv(
   };
 
   // configure Architect's ports
-  const [portBase, eventsPort, tablesPort, s3Port, arcPort, searchPort] =
-    await getPorts(workerId, 6);
+  const newPorts = await getPorts(workerId, 6);
+  const [portBase, eventsPort, tablesPort, s3Port, arcPort] = newPorts;
+  const searchPort = process.env.SEARCH_PORT ?? newPorts[5];
 
   const ports: Record<string, string> = {
     _arc: arcPort,
