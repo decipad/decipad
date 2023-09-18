@@ -47,6 +47,7 @@ export function applyYjsEvents(
   withoutNormalizing(editor, () => {
     events.forEach((event) => {
       try {
+        // change here probs
         translateYjsEvent(editor, event).forEach(editor.apply);
       } catch (err) {
         // eslint-disable-next-line no-console

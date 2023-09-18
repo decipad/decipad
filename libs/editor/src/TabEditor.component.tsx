@@ -5,9 +5,7 @@ import {
   ELEMENT_EDITOR,
   MyEditor,
   MyPlatePlugin,
-  PlateComponent,
   TabEditor,
-  TabEditorValue,
   createTPlateEditor,
   createTPluginFactory,
   createTabPluginFactory,
@@ -16,7 +14,7 @@ import { notebooks } from '@decipad/routing';
 import { FC, useMemo, createContext, useContext, useEffect } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { Editor } from './Editor.component';
-import { Plate, TOperation } from '@udecode/plate';
+import { TOperation } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 import { SetGlobalEditors } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 
@@ -127,15 +125,15 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     };
   }, [editor.ParentChanges, subEditors]);
 
-  console.log(editor);
+  const subEditor = subEditors[0];
 
   return (
-    <SubEditorsContext.Provider value={subEditors}>
-      <Plate<TabEditorValue>
-        editor={editor}
-        disableCorePlugins={{ history: true }}
-      />
-    </SubEditorsContext.Provider>
+    <Editor
+      editor={subEditor}
+      notebookId={editor.id}
+      readOnly={readOnly}
+      loaded={true}
+    />
   );
 };
 
@@ -143,38 +141,9 @@ export const SubEditorPluginsContext = createContext<
   Array<MyPlatePlugin> | undefined
 >(undefined);
 
-export const SubEditorsContext = createContext<Array<MyEditor>>([]);
-const useSubEditorsContext = () => useContext(SubEditorsContext);
-
 const useSubeditorPlugins = () => useContext(SubEditorPluginsContext);
-
-export const Tab = ({ attributes, element, children }) => {
-  console.log('rendering a tab');
-
-  const editors = useSubEditorsContext();
-  const currentEditor = editors.find((i) => i.id === element.id);
-
-  if (!currentEditor) {
-    throw new Error('Could not find editor');
-  }
-
-  // TODO: Logic to hide non used tabs.
-
-  return (
-    <div {...attributes}>
-      <Editor
-        notebookId={currentEditor.id.split('-')[0]}
-        loaded={true}
-        readOnly={false}
-        editor={currentEditor}
-      />
-      {children}
-    </div>
-  );
-};
 
 export const createTabPlugin = createTabPluginFactory({
   key: ELEMENT_EDITOR,
   isVoid: true,
-  component: Tab,
 });
