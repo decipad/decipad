@@ -1,7 +1,6 @@
 import {
   getChildren,
   getNodeString,
-  insertText,
   isElement,
   TNodeEntry,
 } from '@udecode/plate';
@@ -25,6 +24,7 @@ import { NodeEntry } from 'slate';
 import { Computer } from '@decipad/computer';
 import { parseSeriesStart, seriesIterator } from '@decipad/parse';
 import { setSelection } from '@decipad/editor-utils';
+import { setCellText } from '../utils/setCellText';
 
 const tableIsSquare = ({
   children: [, headerRow, ...dataRows],
@@ -63,7 +63,7 @@ const normalizeFormulaColumns = (
       if (cell.type === ELEMENT_TD && getNodeString(cell).length > 0) {
         const tdPath = [...tablePath, rowIndex, cellIndex];
 
-        return () => insertText(editor, '', { at: tdPath });
+        return () => setCellText(editor, tdPath, '');
       }
     }
   }
@@ -112,13 +112,7 @@ const normalizeSeriesColumn = (
       const existingText = getNodeString(cellEl).trim();
       const expectedText = series.next().value;
       if (existingText !== expectedText) {
-        return () => {
-          const selectionBefore = editor.selection;
-          insertText(editor, expectedText, { at: cellPath });
-          if (selectionBefore && !dequal(selectionBefore, editor.selection)) {
-            setSelection(editor, selectionBefore);
-          }
-        };
+        return () => setCellText(editor, cellPath, expectedText);
       }
     }
   }

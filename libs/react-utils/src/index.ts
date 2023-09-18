@@ -11,5 +11,6 @@ export * from './useActiveElement';
 export * from './useCanUseDom';
 export * from './useEventListener';
 export * from './useLocalStorage';
+export * from './useMemoPath';
 export * from './useResolved';
 export * from './lazyLoad';

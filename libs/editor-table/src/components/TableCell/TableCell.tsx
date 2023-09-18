@@ -19,7 +19,7 @@ import { sanitizeColumnDropDirection } from '../../utils';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
 import { TableCellDropColumnEffect } from './TableCellDropColumnEffect';
 import { TableCellFormulaTableData } from './TableCellFormulaTableData';
-import { RefPipe, useCanUseDom, useOverridableState } from '@decipad/react-utils';
+import { RefPipe, useCanUseDom, useOverridableState, useMemoPath } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { tdBaseStyles } from '../../../../ui/src/styles/table';
 import { table } from '../../../../ui/src/styles';
@@ -27,7 +27,7 @@ import { componentCssVars, p12Medium } from '../../../../ui/src/primitives';
 import { tableRowCounter } from '../../../../ui/src/utils';
 import {findNodePath, getNodeString, replaceNodeChildren, useIsCellSelected} from '@udecode/plate';
 import {useSelected} from 'slate-react';
-import {setNodes} from 'slate';
+import {Path} from 'slate';
 import {replace} from 'lodash';
 import {changeColumnType} from '../../utils/changeColumnType';
 import {last} from '@decipad/utils';
@@ -37,6 +37,7 @@ import {useComputer} from '@decipad/react-contexts';
 import DatePicker from 'react-datepicker';
 import {dateFormatForGranularity} from 'libs/ui/src/utils/dateFormatForGranularity';
 import {format, parse} from 'date-fns';
+import { setCellText } from '../../utils/setCellText';
 
 declare global {
   interface Window {
@@ -97,6 +98,7 @@ let startTime: number | null = null;
 type CellPlugin = {
   query: (cellType?: CellValueType) => boolean;
   customCell?: ComponentType<CellProps>;
+  editable?: (prevEditable: boolean, props: CellProps) => boolean;
   renderAboveTextEditor?: (
     children: JSX.Element,
     cellTextEditingProps: CellTextEditingProps,
@@ -105,6 +107,7 @@ type CellPlugin = {
 
 interface CellProps {
   element: TableCellElement | TableHeaderElement;
+  path: Path,
   cellType?: CellValueType,
   plugins: CellPlugin[];
   value: string;
@@ -189,10 +192,7 @@ const CellTextEditing = (props: CellTextEditingProps) => {
   );
 };
 
-const CellTextReadOnly = ({
-  value,
-  cellType,
-}: CellProps) => {
+const CellTextReadOnly = ({ value, cellType }: CellProps) => {
   const computer = useComputer();
   const textAlign = cellType?.kind === 'number' ? 'right' : 'left';
 
@@ -239,13 +239,21 @@ const ModalTextCell = forwardRef<
   CellProps
 >((cellProps, ref) => {
   const {
-    element,
+    path,
+    plugins,
     value: initialValue,
     onChange,
   } = cellProps;
 
   const editor = useTEditorRef();
   const focused = useSelected();
+
+  const editable = useMemo(() => plugins.reduce(
+    (editable, plugin) => plugin.editable
+      ? plugin.editable(editable, cellProps)
+      : editable,
+    true,
+  ), [plugins, cellProps]);
 
   const [editing, setEditing] = useState(false);
   const [value, _setValue] = useOverridableState(initialValue);
@@ -256,7 +264,7 @@ const ModalTextCell = forwardRef<
     _setValue(newValue);
   }, []);
 
-  const startEditing = useCallback(() => setEditing(true), []);
+  const startEditing = useCallback(() => editable && setEditing(true), [editable]);
   const cancelEdit = useCallback(() => setEditing(false), []);
 
   const confirmEdit = useCallback(() => {
@@ -265,12 +273,11 @@ const ModalTextCell = forwardRef<
   }, []);
 
   const convertToFormula = useCallback(() => {
-    const path = findNodePath(editor, element)!;
     const tablePath = path.slice(0, 1);
     const columnIndex = last(path)!;
     changeColumnType(editor, tablePath, { kind: 'table-formula' }, columnIndex);
     cancelEdit();
-  }, [editor, element, cancelEdit]);
+  }, [editor, path, cancelEdit]);
 
   // Stop editing when focus is lost
   useEffect(() => {
@@ -429,10 +436,20 @@ const datePlugin: CellPlugin = {
   ),
 };
 
+const seriesPlugin: CellPlugin = {
+  query: matchCellKind('series'),
+  editable: (prevEditable, { path }) => {
+    if (!prevEditable) return false;
+    const rowIndex = path[path.length - 2];
+    return rowIndex === 2;
+  },
+};
+
 const cellPlugins: CellPlugin[] = [
   formulaPlugin,
   booleanPlugin,
   datePlugin,
+  seriesPlugin,
 ];
 
 // -- TABLE CELL COMPONENT --
@@ -473,20 +490,15 @@ export const TableCell: PlateComponent = ({
   const cellType = useCellType(element);
   const modalTextCellRef = useRef<ModalTextCellRef>(null);
 
+  const path = useMemoPath(
+    useMemo(() => findNodePath(editor, element)!, [editor, element])
+  );
+
   const value = getNodeString(element);
 
-  const setValue = useCallback((newValue: string) => {
-    replaceNodeChildren(
-      editor,
-      {
-        at: findNodePath(editor, element)!,
-        nodes: { text: newValue },
-        removeOptions: {
-          voids: true,
-        },
-      }
-    );
-  }, [editor, element]);
+  const setValue = useCallback((newValue: string) =>
+    setCellText(editor, path, newValue),
+    [editor, path]);
 
   const activePlugins = useMemo(() => {
     return cellPlugins.filter(({ query }) => query(cellType));
@@ -499,6 +511,7 @@ export const TableCell: PlateComponent = ({
   const cellComponent = useMemo(() => {
     const props: CellProps = {
       element,
+      path,
       cellType,
       plugins: activePlugins,
       value,
@@ -512,6 +525,7 @@ export const TableCell: PlateComponent = ({
     return <ModalTextCell ref={modalTextCellRef} {...props} />;
   }, [
     element,
+    path,
     cellType,
     activePlugins,
     value,
