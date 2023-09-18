@@ -64,8 +64,6 @@ const DatePickerStyles: FC = () => {
           border: `1px solid ${cssVar('borderSubdued')}`,
         },
         'button.react-datepicker__navigation': {
-          width: '4px',
-          height: '4px',
           border: 'none',
           padding: '22px 2px',
           margin: '0 10px',
