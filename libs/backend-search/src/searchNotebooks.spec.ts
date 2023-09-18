@@ -57,6 +57,7 @@ test('searchNotebooks', async (ctx) => {
   }, 60000);
 
   it('searches', async () => {
+    console.log('------------------- SEARCH STARTED');
     const results = await searchNotebooks('candle business');
     expect(results).toMatchInlineSnapshot();
   }, 60000);
