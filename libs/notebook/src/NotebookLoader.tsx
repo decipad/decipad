@@ -16,6 +16,7 @@ import { useLocalBackupNotice } from './useLocalBackupNotice';
 import { SubEditorPluginsContext, createTabPlugin } from '@decipad/editor';
 import { TabEditor, TabEditorValue } from '@decipad/editor-types';
 import { createPlugins } from '@udecode/plate';
+import { createSmartRefPlugin } from '@decipad/editor-plugins';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -24,6 +25,7 @@ type NotebookLoaderProps = Omit<
 
 const TabEditorPlugins = createPlugins<TabEditorValue, TabEditor>([
   createTabPlugin(),
+  createSmartRefPlugin(),
 ]);
 
 export const NotebookLoader: FC<NotebookLoaderProps> = ({
