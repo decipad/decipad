@@ -20,10 +20,8 @@ Add data insights or calculations to any webpage with Decipad embeds.
 
 
 #### Embed on Notion
-  * Open Notion and add a new line to any page.
-  * Paste the Decipad embed link and select `Create embed`.
-
-  Check out this [meal planning Notion template](https://decipad.notion.site/Meal-Planning-3f81e9e5b734449ea82f406a7021388d?pvs=4) with a cups-to-grams calculator created using Decipad.
+  * Paste the Decipad embed link on notion and select `Create embed`.
+  * Check out this [interactive Invoice Template](https://cord-wok-161.notion.site/Quick-Invoice-Calculator-c62577c04a2d4ed6bdcd8f13c558a98b) and [this Hourly Rate Proposal](https://www.notion.so/decipad/Hourly-Rate-Proposal-c8702370b9f041e1a3260e72e192320c). 
 
 #### Embed on Monday.com
   * Open Monday.com and create a new Doc.
@@ -51,10 +49,10 @@ Add data insights or calculations to any webpage with Decipad embeds.
   src="YOUR-DECIPAD-EMBED-LINK" width="100%" height="100%" 
   frameBorder="0"></iframe>
   ```
+  * Send an email to support@decipad.com to have your domain approved.
   
 #### Embed Decipad on a Custom Domain
-  We currently support embeds for custom domains on: Notion, Monday.com, ClickUp and Webflow.<br/>
-  Please reach out to [support@decipad.com](mailto:support@decipad.com) to have your domain or website approved.
+  * We currently support embeds for custom domains on: Notion, Monday.com, ClickUp and Webflow. Please reach out to [support@decipad.com](mailto:support@decipad.com) to have your domain or website approved.
 
 ## Request other apps
 
