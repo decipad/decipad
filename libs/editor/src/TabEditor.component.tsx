@@ -10,7 +10,14 @@ import {
   createTabPluginFactory,
 } from '@decipad/editor-types';
 import { notebooks } from '@decipad/routing';
-import { FC, useMemo, createContext, useContext, useEffect } from 'react';
+import {
+  FC,
+  useMemo,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { Editor } from './Editor.component';
 import { TOperation } from '@udecode/plate';
@@ -109,15 +116,46 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     };
   }, [editor.ParentChanges, subEditors]);
 
-  const subEditor = subEditors[0];
+  const [myTab, setMyTab] = useState(0);
+
+  const myEditorsTest = useMemo(
+    () =>
+      subEditors.map((e, i) => (
+        <Editor
+          key={i}
+          editor={e}
+          notebookId={editor.id}
+          readOnly={false}
+          loaded={true}
+        />
+      )),
+    [editor.id, subEditors]
+  );
+
+  const subEditor = myEditorsTest[myTab];
+  if (!subEditor) {
+    throw new Error('where is the sub editor? 👀');
+  }
 
   return (
-    <Editor
-      editor={subEditor}
-      notebookId={editor.id}
-      readOnly={readOnly}
-      loaded={true}
-    />
+    <>
+      {subEditor}
+      <div
+        css={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          width: '200px',
+          height: '50px',
+          backgroundColor: 'aquamarine',
+          color: 'black',
+        }}
+      >
+        {editor.children.map((t, i) => (
+          <div onClick={() => setMyTab(i)}>{t.type}</div>
+        ))}
+      </div>
+    </>
   );
 };
 
