@@ -48,31 +48,14 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   const [variable, block] = Children.toArray(children);
 
   return (
-    <div css={sidebarColumnStyles} data-testId="editor-sidebar">
-      <div
-        css={[
-          sidebarWrapperStyles,
-          !sidebarOpen
-            ? {
-                width: 0,
-                padding: 0,
-              }
-            : { transition: `width ${shortAnimationDuration} ease-in-out` },
-        ]}
-      >
-        <div css={[sidebarPaddingStyles, { paddingTop: 0 }]}>
-          <SegmentButtons
-            hideDivider
-            variant="transparent"
-            buttons={availableTabs.map((tab) => {
-              const { tooltip, children: buttonChildren } = getMetaForTab(tab);
-              return {
-                children: (
-                  <div css={{ svg: { height: '24px', width: '24px' } }}>
-                    {buttonChildren}
-                  </div>
-                ),
-                onClick: () => setSidebarTab(tab),
+    <div css={sidebarColumnStyles}>
+      <TabsRoot css={[sidebarWrapperStyles]} defaultValue={sidebarTab}>
+        <div css={sidebarContentStyles}>
+          <TabsList>
+            {AVAILABLE_TABS.map((tab) => {
+              const {
+                label,
+                children: tabChildren,
                 tooltip,
               } = getTriggerMetaForTab(tab);
               return (
