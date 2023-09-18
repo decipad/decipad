@@ -22,7 +22,7 @@ async function exists(path) {
   return true;
 }
 
-const version = '8.8.0';
+const version = '2.9.0';
 const types = new Map([
   ['Linux', ['linux', 'tar.gz']],
   ['Darwin', ['darwin', 'tar.gz']],
@@ -44,11 +44,11 @@ function getFilename() {
   const arch = archs.get(os_arch);
   if (!typeInfo || !arch) {
     throw new Error(
-      `No ElasticSearch binary is available for your OS type (${os_type}) and architecture (${os_arch}). For supported operating systems, see https://www.elastic.co/downloads/elasticsearch.`
+      `No OpenSearch binary is available for your OS type (${os_type}) and architecture (${os_arch}). For supported operating systems, see https://opensearch.org/downloads.html.`
     );
   }
   const [type, ext] = typeInfo;
-  return { name: `elasticsearch-${version}-${type}-${arch}`, ext };
+  return { name: `opensearch-${version}-${type}-${arch}`, ext };
 }
 
 async function download(url) {
@@ -64,7 +64,7 @@ function extractPath() {
 }
 
 function baseBinPath() {
-  return join(extractPath(), `elasticsearch-${version}`, 'bin');
+  return join(extractPath(), `opensearch-${version}`, 'bin');
 }
 
 function binExt() {
@@ -76,7 +76,7 @@ async function installElasticSearch() {
   const binPath = join(baseBinPath(), `elasticsearch${binExt()}`);
   const binPathExists = await exists(binPath);
   if (!binPathExists) {
-    const url = `https://artifacts.elastic.co/downloads/elasticsearch/${name2}.${ext}`;
+    const url = `https://artifacts.opensearch.org/releases/bundle/opensearch/${version}/${name2}.${ext}`;
     const stream = await download(url);
     let extract;
     if (url.endsWith('.tar.gz')) {
@@ -96,14 +96,19 @@ async function installElasticSearch() {
 }
 
 async function installElasticSearchPlugins() {
-  const binPath = join(baseBinPath(), `elasticsearch-plugin${binExt()}`);
-  execSync(
-    `${binPath} install --batch https://github.com/alexklibisz/elastiknn/releases/download/8.8.0.0/elastiknn-8.8.0.0.zip`
-  );
+  // const binPath = join(baseBinPath(), `elasticsearch-plugin${binExt()}`);
+  // execSync(
+  //   `${binPath} install --batch https://github.com/alexklibisz/elastiknn/releases/download/8.8.0.0/elastiknn-8.8.0.0.zip`
+  // );
 }
 
-// only install elasticsearch if not on CI
-if (!process.env.CI) {
+const osType = os.type();
+if (osType === 'Darwin') {
+  console.log(
+    'OpenSearch automatic install is not available yet for ' + osType
+  );
+  process.exit(0);
+} else {
   await installElasticSearch();
   await installElasticSearchPlugins();
 }
