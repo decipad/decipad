@@ -54,7 +54,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
         // Collect changes, then onChange -> Emit.
         subEditor.apply = (event) => {
-          pendingOperations.push(event);
+          if (!event.REMOTE_EVENT) {
+            pendingOperations.push(event);
+          }
           apply(event);
         };
 
@@ -70,26 +72,16 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     [editor.SubEditorChanges, editor.children, editor.id, plugins]
   );
 
+  // Hacky, setting a global reference to all sub editors
+  // To be used by the computer stuff.
   useEffect(() => {
     SetGlobalEditors(subEditors);
   }, [subEditors]);
 
-  useEffect(() => {
-    const apply = editor.apply;
-    editor.apply = (op) => {
-      if (op.path?.length > 1) {
-        editor.ParentChanges.next([op.path[0], [op]]);
-      }
-      apply(op);
-    };
-
-    return () => {
-      editor.apply = apply;
-    };
-  }, [editor]);
-
+  // Listen to changes from main editor and apply it to the sub editors.
   useEffect(() => {
     const sub = editor.ParentChanges.subscribe(([t, ops]) => {
+      console.log('PARENT | CHANGE -> Change from above!');
       const myTab = subEditors.at(t);
       if (!myTab) {
         console.error('another big fuck up');
@@ -98,6 +90,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
       const copyOp = cloneDeep(ops);
       for (const op of copyOp) {
+        if (op.type === 'set_selection') continue;
         if (op.path) {
           op.path = op.path.slice(1);
         }
@@ -106,16 +99,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           op.newPath = op.newPath.slice(1);
         }
 
-        if (op.type === 'set_selection') {
-          if (op.properties?.anchor?.path) {
-            op.properties.anchor.path = op.properties.anchor.path.slice(1);
-          }
-
-          if (op.properties?.focus?.path) {
-            op.properties.focus.path = op.properties.focus.path.slice(1);
-          }
-        }
-
+        // If an operation is being applied here, we don't then want to re-apply it in the useEffect above.
+        // Which would create an infinite bounce if 2 clients are active.
+        op.REMOTE_EVENT = true;
         myTab.apply(op);
       }
     });

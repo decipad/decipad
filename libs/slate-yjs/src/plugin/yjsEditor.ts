@@ -175,21 +175,13 @@ export function withYjs<T extends TEditor>(
 
       const copyOps = cloneDeep(ops);
       for (const o of copyOps) {
+        if (o.type === 'set_selection') continue;
+
         if (o.path) {
           o.path = [tab, ...o.path];
         }
         if (o.newPath) {
           o.newPath = [tab, ...o.newPath];
-        }
-
-        if (o.type === 'set_selection') {
-          if (o.properties?.anchor?.path) {
-            o.properties.anchor.path = [tab, ...o.properties.anchor.path];
-          }
-
-          if (o.properties?.focus?.path) {
-            o.properties.focus.path = [tab, ...o.properties.focus.path];
-          }
         }
 
         trackLocalOperations(e, o);

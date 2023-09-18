@@ -82,6 +82,14 @@ export const createNotebookStore = (onDestroy: () => void) =>
         disableCorePlugins: { history: true },
       });
 
+      const { apply } = editor;
+      editor.apply = (op) => {
+        if (op.type !== 'set_selection' && op.path.length > 1) {
+          editor.ParentChanges.next([op.path[0], [op]]);
+        }
+        apply(op);
+      };
+
       if (!computer) {
         throw new Error('Where is my computer');
       }
