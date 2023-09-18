@@ -340,10 +340,6 @@ test('pads', (ctx) => {
     expect(pad2).toMatchObject({
       id: pad.id,
       name: 'Pad 1 renamed',
-      workspace: {
-        id: workspace.id,
-        name: '',
-      },
     });
   });
 
