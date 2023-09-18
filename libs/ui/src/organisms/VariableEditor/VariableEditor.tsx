@@ -222,7 +222,6 @@ export const VariableEditor = ({
             value={value}
             onChangeValue={onChangeValue}
             focused={selected}
-            isEditable={!readOnly}
             element={element}
           >
             <div css={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
