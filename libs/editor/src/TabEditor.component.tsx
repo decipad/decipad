@@ -44,7 +44,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           plugins,
           disableCorePlugins: { history: true },
         });
-        subEditor.children = t.children;
+        subEditor.children = cloneDeep(t.children);
 
         const apply = subEditor.apply;
         const onChange = subEditor.onChange;
@@ -53,12 +53,10 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
         // Collect changes, then onChange -> Emit.
         subEditor.apply = (event) => {
-          // if (!event.REMOTE_EVENT) {
-          // pendingOperations.push(event);
-          // }
-          console.log('Applying (subEditor apply) ', event);
+          if (!event.REMOTE_EVENT) {
+            pendingOperations.push(event);
+          }
           apply(event);
-          console.log(subEditor.children);
         };
 
         subEditor.onChange = (op) => {
@@ -82,7 +80,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   // Listen to changes from main editor and apply it to the sub editors.
   useEffect(() => {
     const sub = editor.ParentChanges.subscribe(([t, ops]) => {
-      console.log('PARENT | CHANGE -> Change from above!', t, ops);
       const myTab = subEditors.at(t);
       if (!myTab) {
         console.error('another big fuck up');
@@ -100,10 +97,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           op.newPath = op.newPath.slice(1);
         }
 
-        // If an operation is being applied here, we don't then want to re-apply it in the useEffect above.
-        // Which would create an infinite bounce if 2 clients are active.
+        // If we didn't do this and you have 2 clients, then they would bounce the same change between each other.
+        // Could be solved by proper closure arrangement, having this one be inside the other.
         op.REMOTE_EVENT = true;
-        console.log('Applying (useEffect)');
         myTab.apply(op);
       }
     });
