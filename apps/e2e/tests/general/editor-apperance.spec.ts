@@ -15,7 +15,4 @@ test.describe('Editor appearance for various edge cases', () => {
 
     await expect(sidebar).toBeVisible();
   });
-  // test('Sidebar is hidden for readers that arent logged in');
-  // test('Sidebar is hidden for readers that are logged in');
-  // test('Users sidebar close/open preference persists');
 });
