@@ -306,6 +306,10 @@ pads
   workspace_id *String
   name byWorkspaceOnly
 
+pads
+  isTemplate *Boolean
+  name byIsTemplate
+
 sections
   workspace_id *String
   name byWorkspace
