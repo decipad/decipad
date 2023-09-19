@@ -46,7 +46,11 @@ export class EditorController {
     }
   }
 
-  public TranslateOp(tabIndex: number, _op: TOperation): TOperation {
+  /**
+   * Take a sub editor operation, and add tabIndex to it to create a
+   * global operation docsync can use.
+   */
+  public TranslateOpUp(tabIndex: number, _op: TOperation): TOperation {
     if (tabIndex < 0) {
       throw new Error('You should only provide index values');
     }
@@ -69,6 +73,34 @@ export class EditorController {
     }
 
     return op;
+  }
+
+  /**
+   * Take a docsync operation, and return which sub editor it should
+   * be applied to, as well as the operation translated
+   */
+  public TranslateOpDown(_op: TOperation): [number, TOperation] {
+    const op = cloneDeep(_op);
+    if (op.type === 'set_selection') {
+      const tabIndex = op.properties?.focus?.path.shift();
+      if (tabIndex == null) throw new Error('Path length cannot be 0');
+
+      op.properties?.anchor?.path.shift();
+
+      op.newProperties?.focus?.path.shift();
+      op.newProperties?.anchor?.path.shift();
+
+      return [tabIndex, op];
+    }
+
+    const tabIndex = op.path.shift();
+    if (tabIndex == null) throw new Error('Path length cannot be 0');
+
+    if (op.type === 'move_node') {
+      op.newPath.shift();
+    }
+
+    return [tabIndex, op];
   }
 
   public CreateTab() {

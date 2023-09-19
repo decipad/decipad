@@ -4,7 +4,7 @@ describe('Translating paths by adding tab index', () => {
   const controller = new EditorController('id', []);
 
   it('Translates insert_text', () => {
-    const translatedOp = controller.TranslateOp(0, {
+    const translatedOp = controller.TranslateOpUp(0, {
       type: 'insert_text',
       path: [1, 0],
       offset: 5,
@@ -20,7 +20,7 @@ describe('Translating paths by adding tab index', () => {
   });
 
   it('Translates move_node operation', () => {
-    const translatedOp = controller.TranslateOp(5, {
+    const translatedOp = controller.TranslateOpUp(5, {
       type: 'move_node',
       path: [1, 0],
       newPath: [2, 0],
@@ -34,7 +34,7 @@ describe('Translating paths by adding tab index', () => {
   });
 
   it('Translates set_selection operation', () => {
-    const translatedOp = controller.TranslateOp(2, {
+    const translatedOp = controller.TranslateOpUp(2, {
       type: 'set_selection',
       properties: {
         focus: {
@@ -84,9 +84,101 @@ describe('Translating paths by adding tab index', () => {
   });
 });
 
+describe('Translating paths into sub editor operations', () => {
+  const controller = new EditorController('id', []);
+
+  it('Translates insert_text', () => {
+    const translatedOp = controller.TranslateOpDown({
+      type: 'insert_text',
+      path: [0, 1, 0],
+      offset: 5,
+      text: 'Hello',
+    });
+
+    expect(translatedOp).toMatchObject([
+      0,
+      {
+        type: 'insert_text',
+        path: [1, 0],
+        offset: 5,
+        text: 'Hello',
+      },
+    ]);
+  });
+
+  it('Translates move_node operation', () => {
+    const translatedOp = controller.TranslateOpDown({
+      type: 'move_node',
+      path: [1, 1, 0],
+      newPath: [1, 2, 0],
+    });
+
+    expect(translatedOp).toMatchObject([
+      1,
+      {
+        type: 'move_node',
+        path: [1, 0],
+        newPath: [2, 0],
+      },
+    ]);
+  });
+
+  it('Translates set_selection operation', () => {
+    const translatedOp = controller.TranslateOpDown({
+      type: 'set_selection',
+      properties: {
+        focus: {
+          path: [6, 1, 2, 3],
+          offset: 2,
+        },
+        anchor: {
+          path: [6, 1, 2, 3],
+          offset: 2,
+        },
+      },
+      newProperties: {
+        focus: {
+          path: [6, 3, 2, 3],
+          offset: 4,
+        },
+        anchor: {
+          path: [6, 1, 2, 3],
+          offset: 2,
+        },
+      },
+    });
+
+    expect(translatedOp).toMatchObject([
+      6,
+      {
+        type: 'set_selection',
+        properties: {
+          focus: {
+            path: [1, 2, 3],
+            offset: 2,
+          },
+          anchor: {
+            path: [1, 2, 3],
+            offset: 2,
+          },
+        },
+        newProperties: {
+          focus: {
+            path: [3, 2, 3],
+            offset: 4,
+          },
+          anchor: {
+            path: [1, 2, 3],
+            offset: 2,
+          },
+        },
+      },
+    ]);
+  });
+});
+
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
-    const initialHeading = 'Tab 0';
     const controller = new EditorController('id', [
       [
         {
