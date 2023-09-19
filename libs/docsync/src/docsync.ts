@@ -9,7 +9,7 @@ import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import { TabEditor } from '@decipad/editor-types';
+import { EditorController, TabEditor } from '@decipad/editor-types';
 import { supports } from '@decipad/support';
 import { PlateEditor } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
@@ -26,7 +26,7 @@ interface DocSyncConnectionParams {
 
 export interface DocSyncOptions {
   // editor: MyEditor;
-  editor: TabEditor;
+  controller: EditorController;
   readOnly?: boolean;
   authSecret?: string;
   WebSocketPolyfill?: typeof WebSocket;
@@ -59,7 +59,7 @@ async function wsAddress(docId: string): Promise<string> {
 export function createDocSyncEditor(
   docId: string,
   {
-    editor,
+    controller,
     readOnly = false,
     authSecret,
     onError,
@@ -72,7 +72,6 @@ export function createDocSyncEditor(
   }: DocSyncOptions,
   getSession: () => Session | undefined = () => undefined
 ) {
-  (editor as PlateEditor).children = [];
   const doc = new YDoc();
   const store = supports('indexeddb')
     ? new IndexeddbPersistence(docId, doc, { readOnly })

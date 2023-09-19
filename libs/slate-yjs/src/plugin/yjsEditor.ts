@@ -13,10 +13,15 @@ import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
 import { toSlateDoc } from '../utils';
 import cloneDeep from 'lodash.clonedeep';
+import { EditorController } from '@decipad/editor-types';
 
-const IS_REMOTE: WeakSet<TEditor> = new WeakSet();
-const LOCAL_OPERATIONS: WeakMap<TEditor, Set<TOperation>> = new WeakMap();
-const SHARED_TYPES: WeakMap<TEditor, SharedType> = new WeakMap();
+const IS_REMOTE: WeakSet<EditorController> = new WeakSet();
+const LOCAL_OPERATIONS: WeakMap<
+  EditorController & YjsEditor,
+  Set<TOperation>
+> = new WeakMap();
+const SHARED_TYPES: WeakMap<EditorController & YjsEditor, SharedType> =
+  new WeakMap();
 
 export interface YjsEditor extends TEditor {
   sharedType: SharedType;
@@ -153,48 +158,19 @@ function applyRemoteYjsEvents(
   }
 }
 
-export function withYjs<T extends TEditor>(
-  editor: T,
+export function withYjs(
+  editorController: EditorController,
   sharedType: SharedType
-): T & YjsEditor {
-  const e = editor as T & YjsEditor;
+): EditorController & YjsEditor {
+  const e = editorController as EditorController & YjsEditor;
 
   e.sharedType = sharedType;
-  SHARED_TYPES.set(editor, sharedType);
-  LOCAL_OPERATIONS.set(editor, new Set());
+  SHARED_TYPES.set(editorController, sharedType);
+  LOCAL_OPERATIONS.set(editorController, new Set());
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
   sharedType.observeDeep(observer);
-
-  // TODO: Fix types.
-  // also move this out!
-  editor.SubEditorChanges.subscribe(
-    ([tab, ops]: [number, Array<TOperation>]) => {
-      // Copy so we dont affect other things.
-
-      const copyOps = cloneDeep(ops);
-      for (const o of copyOps) {
-        if (o.type === 'set_selection') continue;
-
-        if (o.path) {
-          o.path = [tab, ...o.path];
-        }
-        if (o.newPath) {
-          o.newPath = [tab, ...o.newPath];
-        }
-
-        /*
-        o.LOCAL = true;
-        e.apply(o);
-        */
-
-        trackLocalOperations(e, o);
-      }
-
-      applyLocalOperations(e);
-    }
-  );
 
   const { apply, onChange, destroy = noop } = e;
 
