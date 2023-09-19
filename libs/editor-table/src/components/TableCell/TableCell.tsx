@@ -98,8 +98,9 @@ let startTime: number | null = null;
 type CellPlugin = {
   query: (cellType?: CellValueType) => boolean;
   customCell?: ComponentType<CellProps>;
-  editable?: (prevEditable: boolean, props: CellProps) => boolean;
-  renderAboveTextEditor?: (
+  // TODO: Make useEditable apply to all cell components
+  useEditable?: (prevEditable: boolean, props: CellProps) => boolean;
+  useRenderAboveTextEditor?: (
     children: JSX.Element,
     cellTextEditingProps: CellTextEditingProps,
   ) => JSX.Element;
@@ -125,7 +126,11 @@ interface CellTextEditingProps {
 
 // -- CELL PLUGIN UTILS --
 
-const matchCellKind = (kind?: string) => (cellType?: CellValueType) => cellType?.kind === kind;
+const matchCellKind = (kind?: string) => (cellType?: CellValueType) => cellType ?
+  (
+    (cellType.kind === kind) ||
+    (('seriesType' in cellType) && cellType.seriesType === kind)
+  ) : false;
 
 // -- DEFAULT CELL --
 
@@ -169,15 +174,15 @@ const CellTextEditing = (props: CellTextEditingProps) => {
     }
   };
 
-  const renderAboveTextEditor = (initialChildren: JSX.Element): JSX.Element =>
+  const useRenderAboveTextEditor = (initialChildren: JSX.Element): JSX.Element =>
     plugins.reduce(
-      (children, plugin) => plugin.renderAboveTextEditor
-        ? plugin.renderAboveTextEditor(children, props)
+      (children, plugin) => plugin.useRenderAboveTextEditor
+        ? plugin.useRenderAboveTextEditor(children, props)
         : children,
       initialChildren,
     );
 
-  return renderAboveTextEditor(
+  return useRenderAboveTextEditor(
     <input
       css={{
         width: '100%',
@@ -194,7 +199,8 @@ const CellTextEditing = (props: CellTextEditingProps) => {
 
 const CellTextReadOnly = ({ value, cellType }: CellProps) => {
   const computer = useComputer();
-  const textAlign = cellType?.kind === 'number' ? 'right' : 'left';
+
+  const textAlign = matchCellKind('number')(cellType) ? 'right' : 'left';
 
   const unit: string | undefined = useMemo(() => {
     if (
@@ -249,8 +255,8 @@ const ModalTextCell = forwardRef<
   const focused = useSelected();
 
   const editable = useMemo(() => plugins.reduce(
-    (editable, plugin) => plugin.editable
-      ? plugin.editable(editable, cellProps)
+    (editable, plugin) => plugin.useEditable
+      ? plugin.useEditable(editable, cellProps)
       : editable,
     true,
   ), [plugins, cellProps]);
@@ -429,7 +435,7 @@ const booleanPlugin: CellPlugin = {
 
 const datePlugin: CellPlugin = {
   query: matchCellKind('date'),
-  renderAboveTextEditor: (children, cellProps) => (
+  useRenderAboveTextEditor: (children, cellProps) => (
     <DatePickerWrapper {...cellProps}>
       {children}
     </DatePickerWrapper>
@@ -438,7 +444,7 @@ const datePlugin: CellPlugin = {
 
 const seriesPlugin: CellPlugin = {
   query: matchCellKind('series'),
-  editable: (prevEditable, { path }) => {
+  useEditable: (prevEditable, { path }) => {
     if (!prevEditable) return false;
     const rowIndex = path[path.length - 2];
     return rowIndex === 2;
