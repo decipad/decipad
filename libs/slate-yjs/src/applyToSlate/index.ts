@@ -42,7 +42,7 @@ export function applyYjsEvents(
   events.forEach((event) => {
     try {
       // change here probs
-      translateYjsEvent(editor, event).forEach(editor.editorController.ApplyOp);
+      translateYjsEvent(editor, event).forEach(editor.editorController.apply);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Error applying yjs event', event, err);

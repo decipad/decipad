@@ -9,9 +9,15 @@ import {
 } from '@decipad/editor-types';
 import { TEditor, TOperation, getNode } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
-import { Subject } from 'rxjs';
 import { Path } from 'slate';
 import InitialNotebook from './InitialNotebook';
+import { nanoid } from 'nanoid';
+
+interface TabElement {
+  type: 'tab';
+  id: string;
+  children: MyValue;
+}
 
 /**
  * Editor Controller Class
@@ -26,12 +32,9 @@ import InitialNotebook from './InitialNotebook';
  * This means its shared state (but should not be changed by this class).
  */
 export class EditorController {
-  public children: Array<{ children: MyValue }>;
+  public children: Array<TabElement>;
   public SubEditors: Array<MyEditor>;
   public NotebookId: string;
-
-  public Apply: Subject<TOperation>;
-  public OnChange: Subject<undefined>;
 
   private EditorPlugins: Array<MyPlatePlugin>;
 
@@ -44,66 +47,48 @@ export class EditorController {
     this.SubEditors = [];
     this.NotebookId = id;
     this.EditorPlugins = editorPlugins;
-
-    this.Apply = new Subject();
-    this.OnChange = new Subject();
-
-    this.ApplyState(initialState);
   }
 
   /**
-   * Applies state to sub editors, if sub editors don't exist
-   * then it creates them.
+   * Creates a sub editor (using plate), and returns the plate editor,
+   * and the tab element for the root children.
    */
-  public ApplyState(state: Array<MyValue>) {
-    for (let i = 0; i < state.length; i++) {
-      let editor = this.SubEditors.at(i);
-      if (!editor) {
-        editor = createTPlateEditor({
-          id: `${this.NotebookId}-${i}`,
-          plugins: this.EditorPlugins,
-          disableCorePlugins: { history: true },
-        });
-      }
+  private CreateSubEditor(): [MyEditor, TabElement] {
+    const tabIndex = this.children.length;
 
-      // Makes sure that editor children is empty
-      editor.children = [] as unknown as MyValue;
-      editor.onChange();
+    const editor = createTPlateEditor({
+      id: `${this.NotebookId}-${tabIndex}`,
+      plugins: this.EditorPlugins,
+      disableCorePlugins: { history: true },
+    });
 
-      editor.insertNodes(state[i]);
+    const { apply, onChange } = editor;
 
-      // Define getter such that we always return the current reference to
-      // editor.children.
-      // We do this because Slate uses Immer and the reference to `editor.children`,
-      // is not predictable.
-      const childrenProxy = {
-        get children() {
-          return editor!.children;
-        },
-      };
+    editor.apply = (op) => {
+      const translatedOp = this.TranslateOpUp(tabIndex, op);
+      translatedOp.IS_LOCAL = true;
+      this.apply(translatedOp);
+      apply(op);
+    };
 
-      const { apply, onChange } = editor;
+    editor.onChange = () => {
+      this.onChange();
+      onChange();
+    };
 
-      editor.apply = (op) => {
-        const translatedOp = this.TranslateOpUp(i, op);
-        this.Apply.next(translatedOp);
-        apply(op);
-      };
+    // Define getter such that we always return the current reference to
+    // editor.children.
+    // We do this because Slate uses Immer and the reference to `editor.children`,
+    // is not predictable.
+    const child: TabElement = {
+      type: 'tab',
+      id: nanoid(),
+      get children() {
+        return editor!.children;
+      },
+    };
 
-      editor.onChange = () => {
-        this.OnChange.next(undefined);
-        onChange();
-      };
-
-      this.SubEditors.push(editor);
-      this.children.push(childrenProxy);
-    }
-  }
-
-  public ApplyOp(_op: TOperation): void {
-    const [tab, op] = this.TranslateOpDown(_op);
-
-    this.SubEditors[tab].apply(op);
+    return [editor, child];
   }
 
   /**
@@ -116,6 +101,45 @@ export class EditorController {
   public GetNode(path: Path): MyElement | null {
     return getNode<MyElement>(this as unknown as TEditor, path);
   }
+
+  // ======== Slate Editor Stubs ========
+
+  public apply(op: TOperation): void {
+    if (op.type !== 'set_selection' && op.path.length === 1) {
+      // This must be an operation on tab level.
+
+      let tabIndex = op.path[0];
+      if (tabIndex > this.children.length) {
+        tabIndex = this.children.length;
+      }
+
+      if (op.type === 'insert_node') {
+        const [editor, child] = this.CreateSubEditor();
+
+        editor.children = op.node.children;
+
+        child.type = op.node.type;
+        child.id = op.node.id;
+
+        this.SubEditors.push(editor);
+        this.children.push(child);
+      }
+
+      return;
+    }
+
+    if (op.IS_LOCAL) return;
+
+    // Remote events that need to be applied to individual editors.
+    const [tab, subOp] = this.TranslateOpDown(op);
+    this.SubEditors[tab].apply(subOp);
+  }
+
+  public onChange(): void {
+    // do nothing
+  }
+
+  // ====== End Slate Editor Stubs ======
 
   /**
    * Take a sub editor operation, and add tabIndex to it to create a
@@ -191,12 +215,25 @@ export class EditorController {
   }
 
   public EnsureInitialDoc(): void {
-    if (
-      this.SubEditors.length === 1 &&
-      this.SubEditors[0].children.length <= 1
-    ) {
-      console.log(this);
-      this.ApplyState([InitialNotebook] as Array<MyValue>);
+    if (this.SubEditors.length === 0) {
+      this.apply({
+        type: 'insert_node',
+        path: [0],
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        node: {
+          type: 'tab',
+          id: nanoid(),
+          children: [],
+        },
+      });
+
+      const editor = this.SubEditors[0];
+      if (!editor) {
+        throw Error('apply operation should have created a sub editor');
+      }
+
+      editor.children = [] as unknown as MyValue;
+      editor.insertNodes(InitialNotebook, { at: [0] });
     }
   }
 

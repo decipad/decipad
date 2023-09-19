@@ -29,9 +29,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const [myTab, setMyTab] = useState(0);
 
   const subEditor = controller.SubEditors[0];
-  console.log(subEditor);
+
   if (!subEditor) {
-    throw new Error('where is the sub editor? 👀');
+    <>Loading...</>;
   }
 
   return (

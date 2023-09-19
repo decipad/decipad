@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 import { noop } from '@decipad/utils';
 import {
   isHistoryEditor,
@@ -34,7 +35,7 @@ export const YjsEditor = {
   synchronizeValue: (e: YjsEditor): void => {
     const doc = toSlateDoc(e.sharedType);
     // TODO: Apply doc acorss tabs, this only works for 1 tab.
-    e.editorController.ApplyState([doc]);
+    // e.editorController.ApplyState([doc]);
   },
   /**
    * Returns whether the editor currently is applying remote changes.
@@ -168,19 +169,23 @@ export function withYjs(
     applyRemoteYjsEvents(yjs, events);
   sharedType.observeDeep(observer);
 
-  const applySub = editorController.Apply.subscribe((op) => {
-    trackLocalOperations(yjs, op);
-  });
+  const { apply, onChange } = editorController;
 
-  const onChangeSub = editorController.OnChange.subscribe(() => {
+  editorController.apply = (op) => {
+    trackLocalOperations(yjs, op);
+    apply.bind(editorController)(op);
+  };
+
+  editorController.onChange = () => {
     applyLocalOperations(yjs);
-  });
+    onChange.bind(editorController)();
+  };
 
   yjs.destroy = () => {
-    sharedType.unobserveDeep(observer);
+    editorController.apply = apply;
+    editorController.onChange = onChange;
 
-    applySub.unsubscribe();
-    onChangeSub.unsubscribe();
+    sharedType.unobserveDeep(observer);
   };
 
   yjs.synchronizeValue = () => {

@@ -15,7 +15,6 @@ export default function insertNode(
   doc: SharedType,
   op: TInsertNodeOperation
 ): SharedType {
-  debugger;
   const [parent, index] = getParent(doc, op.path);
 
   const children = SyncNode.getChildren(parent);
