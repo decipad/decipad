@@ -3,18 +3,20 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar, p13Medium } from '../../primitives';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { Tooltip } from '@decipad/ui';
 
-const tabsListStyles = css({
-  width: '100%',
-  padding: '2px',
-  height: 'fit-content',
-  backgroundColor: cssVar('backgroundMain'),
-  border: `1px solid ${cssVar('borderSubdued')}`,
-  borderRadius: 8,
-  gap: 2,
-  display: 'grid',
-  gridAutoColumns: 'minmax(0, 1fr)',
-});
+const tabsListStyles = (fullWidth: boolean) =>
+  css({
+    width: fullWidth ? '100%' : 'max-content',
+    padding: '2px',
+    height: 'fit-content',
+    backgroundColor: cssVar('backgroundMain'),
+    border: `1px solid ${cssVar('borderSubdued')}`,
+    borderRadius: 8,
+    gap: 2,
+    display: 'grid',
+    gridAutoColumns: 'minmax(0, 1fr)',
+  });
 
 const tabsTriggerStyles = (isSelected: boolean) =>
   css(
@@ -26,7 +28,8 @@ const tabsTriggerStyles = (isSelected: boolean) =>
       flex: 1,
       flexDirection: 'column',
       alignItems: 'center',
-      padding: '2px',
+      minHeight: '28px',
+      padding: '2px 24px',
       backgroundColor: cssVar('backgroundMain'),
       color: cssVar('textSubdued'),
 
@@ -68,11 +71,17 @@ const tabsContentStyles = css({
 export const TabsRoot = TabsPrimitive.Root;
 
 type TabsListProps = {
+  readonly fullWidth?: boolean;
   readonly children: ReactNode;
 };
 
-export const TabsList: FC<TabsListProps> = ({ children }) => (
-  <TabsPrimitive.List css={tabsListStyles}>{children}</TabsPrimitive.List>
+export const TabsList: FC<TabsListProps> = ({
+  children,
+  fullWidth = false,
+}) => (
+  <TabsPrimitive.List css={tabsListStyles(fullWidth)}>
+    {children}
+  </TabsPrimitive.List>
 );
 
 type Trigger = {
@@ -96,7 +105,8 @@ export const TabsTrigger: FC<TabsTriggerProps> = ({
   trigger,
   testId,
 }) => {
-  const { children, icon, label, disabled, selected, onClick } = trigger;
+  const { children, icon, label, disabled, selected, tooltip, onClick } =
+    trigger;
   return (
     <TabsPrimitive.Trigger
       data-testid={testId}
@@ -109,8 +119,19 @@ export const TabsTrigger: FC<TabsTriggerProps> = ({
     >
       {children || (
         <>
-          <span>{icon}</span>
-          <span css={tabsTriggerTextStyles(!!selected)}>{label}</span>
+          {icon}
+
+          {tooltip ? (
+            <Tooltip
+              trigger={
+                <span css={tabsTriggerTextStyles(!!selected)}>{label}</span>
+              }
+            >
+              {tooltip}
+            </Tooltip>
+          ) : (
+            <span css={tabsTriggerTextStyles(!!selected)}>{label}</span>
+          )}
         </>
       )}
     </TabsPrimitive.Trigger>
