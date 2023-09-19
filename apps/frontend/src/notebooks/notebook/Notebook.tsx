@@ -314,6 +314,11 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     [meta.data?.getPadById?.initialState]
   );
 
+  const isSharedNotebook = useMemo(
+    () => !meta.data?.getPadById?.workspace?.myPermissionType,
+    [meta.data?.getPadById?.workspace]
+  );
+
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
@@ -334,6 +339,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       onClearAll={() => editor && clearNotebook(editor)}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
+      isSharedNotebook={isSharedNotebook}
     />
   );
 };
