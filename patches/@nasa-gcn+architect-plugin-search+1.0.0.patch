@@ -1,5 +1,5 @@
 diff --git a/node_modules/@nasa-gcn/architect-plugin-search/index.js b/node_modules/@nasa-gcn/architect-plugin-search/index.js
-index ade4b86..9588d34 100644
+index ade4b86..1b82fd3 100644
 --- a/node_modules/@nasa-gcn/architect-plugin-search/index.js
 +++ b/node_modules/@nasa-gcn/architect-plugin-search/index.js
 @@ -32,7 +32,7 @@ async function exists(path) {
@@ -112,25 +112,17 @@ index ade4b86..9588d34 100644
      } else if (arc.search) {
        return services2;
      } else {
-@@ -419,10 +413,19 @@ var sandbox = {
+@@ -419,11 +413,10 @@ var sandbox = {
        }
      }
    }) {
 -    local = await launch({});
 -    await populate(cwd, { node: local.url });
-+    if (process.env.CI) {
-+      return;
-+    }
-+    var port = parseInt(process.env.DECI_SEARCH_PORT ?? '9200');
-+    local = await launch({port});
-+    if (local) {
-+      await populate(cwd, { node: local.url });
-+    }
++    // empty
    },
    async end() {
-+    if (process.env.CI || !local) {
-+      return;
-+    }
-     await local.stop();
+-    await local.stop();
++    // empty
    }
  };
+ export {

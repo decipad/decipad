@@ -89,7 +89,7 @@ async function installElasticSearch() {
     await mkdirP(extractPath());
     await pipeline(stream, extract);
   } else {
-    console.log('elasticsearch already installed in ' + binPath);
+    console.log('opensearch already installed in ' + binPath);
   }
   return binPath;
 }

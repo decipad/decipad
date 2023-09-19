@@ -8,8 +8,6 @@ import { Config } from './config';
 import baseUrl from './base-url';
 import getPorts from './get-ports';
 
-console.log('process.cwd()', process.cwd());
-
 configDotEnv();
 
 export type Env = NodeJS.ProcessEnv & Record<string, string | undefined>;
