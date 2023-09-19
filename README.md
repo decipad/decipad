@@ -313,8 +313,13 @@ yarn serve:all:ssr
 
 ## Installing OpenSearch
 
-Install opensearch.
+To locally test backend search, you'll have to follow these instructions to get opensearch and the appropriate plugins to run locally.
 
-Select the plugin version that corresponds to the opensearch version from:
+The installation of opensearch is automatic, except if you're running Darwin. On Darwin, you'll have to follow these instructions:
 
-https://repo1.maven.org/maven2/org/opensearch/plugin/opensearch-knn
+- Install opensearch locally using `brew install opensearch` (you'll need homebrew installed)
+- Select the plugin version that corresponds to the opensearch version from: https://repo1.maven.org/maven2/org/opensearch/plugin/opensearch-knn
+- Install JDK 20
+- Install Docker and open Docker Desktop
+- `brew install openblas`
+- Follow the instructions at https://github.com/opensearch-project/k-NN/issues/580#issuecomment-1297354992 and https://github.com/opensearch-project/k-NN/blob/main/DEVELOPER_GUIDE.md

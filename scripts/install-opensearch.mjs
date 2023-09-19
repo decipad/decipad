@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import os from 'os';
+import os from 'node:os';
 import { pipeline } from 'stream/promises';
 import { join } from 'path';
 import fetch from 'cross-fetch';
@@ -8,7 +8,6 @@ import { Extract as unzip } from 'unzip-stream';
 import { x as untar } from 'tar';
 import { access, mkdir } from 'fs/promises';
 import envPaths from 'env-paths';
-import { execSync } from 'child_process';
 
 async function mkdirP(path) {
   await mkdir(path, { recursive: true });

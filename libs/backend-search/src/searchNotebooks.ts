@@ -53,9 +53,7 @@ export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
 
   debug('searchNotebooks: search results "%j"', searchResults.body.hits);
 
-  const notebookIds = searchResults.body.hits.hits.map(
-    (hit) => hit.metadata.id
-  );
+  const notebookIds = searchResults.body.hits.hits.map((hit) => hit._id);
 
   const data = await tables();
   return data.pads.batchGet(notebookIds);

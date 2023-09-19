@@ -1,41 +1,36 @@
 import { search } from '@nasa-gcn/architect-functions-search';
-import { Client } from '@opensearch-project/opensearch/.';
-import { indexNames } from './config';
+import { Client } from '@opensearch-project/opensearch';
 import { debug } from './debug';
+import { createInitialSearchIndexes } from './createInitialSearchIndexes';
+import { once } from '@decipad/utils';
 
 let createdInitialIndexes = false;
 
+export const isLocalDev = once(() => {
+  const url = process.env.DECI_APP_URL_BASE;
+  return (
+    url == null ||
+    url.startsWith('http://localhost') ||
+    url.startsWith('http://127.0.0.1')
+  );
+});
+
+const createClient = async (): Promise<Client> => {
+  if (isLocalDev()) {
+    process.env.DECI_SEARCH_URL =
+      'https://search-opensearch-domain-localdev-shmnireftiecwmqssktzxttgji.eu-west-2.es.amazonaws.com';
+
+    process.env.DECI_SEARCH_USERNAME = 'decipaddev';
+    process.env.DECI_SEARCH_PASSWORD = 'dfsdfjd$@#$wD22x';
+  }
+  return (await search()) as Client;
+};
+
 export const searchStore = async (): Promise<Client> => {
-  const store = (await search()) as Client;
+  const client = await createClient();
   try {
     if (!createdInitialIndexes) {
-      await store.indices.create({
-        index: indexNames.notebookTemplates,
-        body: {
-          settings: {
-            index: {
-              knn: true,
-            },
-          },
-          mappings: {
-            properties: {
-              embeddings_vector: {
-                type: 'knn_vector',
-                dimension: 1536,
-                method: {
-                  name: 'hnsw',
-                  space_type: 'l2',
-                  engine: 'nmslib',
-                  parameters: {
-                    ef_construction: 128,
-                    m: 24,
-                  },
-                },
-              },
-            },
-          },
-        },
-      });
+      await createInitialSearchIndexes(client);
       createdInitialIndexes = true;
     }
   } catch (err) {
@@ -47,5 +42,5 @@ export const searchStore = async (): Promise<Client> => {
     }
   }
 
-  return store;
+  return client;
 };

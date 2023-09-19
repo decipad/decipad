@@ -57,8 +57,12 @@ test('searchNotebooks', async (ctx) => {
   }, 120000);
 
   it('searches', async () => {
-    console.log('------------------- SEARCH STARTED');
     const results = await searchNotebooks('candle factory business model');
-    expect(results).toMatchInlineSnapshot(`[]`);
+    expect(results).toMatchObject([
+      {
+        isTemplate: true,
+        name: 'Imported notebook',
+      },
+    ]);
   }, 120000);
 });
