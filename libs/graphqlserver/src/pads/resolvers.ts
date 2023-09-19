@@ -29,7 +29,7 @@ import {
   requireUser,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
-import { createOrUpdateSnapshot } from './createOrUpdateSnapshot';
+import { createOrUpdateSnapshot, getSnapshots } from './snapshots';
 import { duplicatePad } from './duplicatePad';
 import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
@@ -268,6 +268,12 @@ const resolvers = {
         return null;
       }
       return Buffer.from(initialState).toString('base64');
+    },
+
+    async snapshots(pad: PadRecord) {
+      return getSnapshots({
+        notebookId: pad.id,
+      });
     },
 
     async document(pad: PadRecord) {
