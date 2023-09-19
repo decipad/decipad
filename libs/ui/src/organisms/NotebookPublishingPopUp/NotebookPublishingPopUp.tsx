@@ -7,7 +7,6 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useState } from 'react';
 import { Button, Dot, TabButton } from '../../atoms';
 import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   NotebookMetaDataFragment,
   UserAccessMetaFragment,
@@ -106,6 +105,8 @@ export const NotebookPublishingPopUp = ({
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [selectedTab, setSelectedTab] = useState<TabStates>('Collaborate');
 
+  const [isPublishing, setIsPublishing] = useState(false);
+
   const selectTab = (tab: TabStates) => {
     setSelectedTab(tab);
   };
@@ -162,16 +163,14 @@ export const NotebookPublishingPopUp = ({
               }}
               testId="publish-tab"
             />
-            {isFlagEnabled('EMBED') && (
-              <TabButton
-                text="Embed"
-                isSelected={selectedTab === 'Embed'}
-                onClick={() => {
-                  selectTab('Embed');
-                }}
-                testId="embed-tab"
-              />
-            )}
+            <TabButton
+              text="Embed"
+              isSelected={selectedTab === 'Embed'}
+              onClick={() => {
+                selectTab('Embed');
+              }}
+              testId="embed-tab"
+            />
           </Tabs>
         )}
 
@@ -201,13 +200,15 @@ export const NotebookPublishingPopUp = ({
               link={link}
               hasUnpublishedChanges={hasUnpublishedChanges}
               currentSnapshot={currentSnapshot}
+              isPublishing={isPublishing}
+              setIsPublishing={setIsPublishing}
               onPublish={onPublish}
               onUnpublish={onUnpublish}
               setShareMenuOpen={setShareMenuOpen}
             />
           </div>
         )}
-        {isAdmin && selectedTab === 'Embed' && isFlagEnabled('EMBED') && (
+        {isAdmin && selectedTab === 'Embed' && (
           <div css={groupStyles} className="notebook-embed-tab">
             <NotebookEmbedTab
               isAdmin={isAdmin}
@@ -242,6 +243,8 @@ export const NotebookPublishingPopUp = ({
                 link={link}
                 hasUnpublishedChanges={hasUnpublishedChanges}
                 currentSnapshot={currentSnapshot}
+                isPublishing={isPublishing}
+                setIsPublishing={setIsPublishing}
                 onPublish={onPublish}
                 onUnpublish={onUnpublish}
                 setShareMenuOpen={setShareMenuOpen}
@@ -260,7 +263,7 @@ export const NotebookPublishingPopUp = ({
       onOpenChange={onToggleShareMenu}
     >
       <Popover.Trigger asChild>
-        {isPublished && hasUnpublishedChanges ? (
+        {isPublished && hasUnpublishedChanges && !isPublishing && isAdmin ? (
           <Button
             type="primaryBrand"
             onClick={toggleMenuOpen}
