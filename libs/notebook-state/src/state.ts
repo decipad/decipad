@@ -1,12 +1,12 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
-import { TabEditorPlugin } from '@decipad/editor-types';
+import { MyPlatePlugin } from '@decipad/editor-types';
 import { BlockProcessor } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 import { Session } from 'next-auth';
 
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor'>;
-  plugins: TabEditorPlugin[];
+  plugins: MyPlatePlugin[];
 }
 
 export type EnhancedPromise<T> = typeof Promise & {

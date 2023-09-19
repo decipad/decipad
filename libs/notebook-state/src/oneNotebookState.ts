@@ -8,7 +8,7 @@ import { createStore } from 'zustand';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
-import { createTabbedEditor } from '@decipad/editor-types';
+import { createTabbedEditor, EditorController } from '@decipad/editor-types';
 import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
@@ -75,10 +75,12 @@ export const createNotebookStore = (onDestroy: () => void) =>
         }
       }
 
+      const controller = new EditorController(notebookId, [], plugins);
+
       const editor = createTabbedEditor({
         id: notebookId,
         // Type error, probably ok
-        plugins, // computer, createTab.,
+        plugins: [], // computer, createTab.,
         disableCorePlugins: { history: true },
       });
 

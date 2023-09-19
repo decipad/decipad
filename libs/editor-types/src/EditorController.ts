@@ -1,4 +1,10 @@
-import { MyEditor, MyValue, createTPlateEditor } from '@decipad/editor-types';
+/* eslint-disable no-plusplus */
+import {
+  MyEditor,
+  MyPlatePlugin,
+  MyValue,
+  createTPlateEditor,
+} from '@decipad/editor-types';
 import { TOperation } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 
@@ -17,19 +23,39 @@ import cloneDeep from 'lodash.clonedeep';
 export class EditorController {
   public children: Array<{ children: MyValue }>;
   public SubEditors: Array<MyEditor>;
+  public NotebookId: string;
 
-  constructor(id: string, initialState: Array<MyValue>) {
+  private EditorPlugins: Array<MyPlatePlugin>;
+
+  constructor(
+    id: string,
+    initialState: Array<MyValue>,
+    editorPlugins: Array<MyPlatePlugin>
+  ) {
     this.children = [];
     this.SubEditors = [];
+    this.NotebookId = id;
+    this.EditorPlugins = editorPlugins;
 
-    for (const value of initialState) {
-      const editor = createTPlateEditor({
-        id: `${id}-${this.SubEditors.length}`,
-        plugins: [],
-        disableCorePlugins: { history: true },
-      });
+    this.ApplyState(initialState);
+  }
 
-      editor.insertNodes(value);
+  /**
+   * Applies state to sub editors, if sub editors don't exist
+   * then it creates them.
+   */
+  public ApplyState(state: Array<MyValue>) {
+    for (let i = 0; i < state.length; i++) {
+      let editor = this.SubEditors.at(i);
+      if (!editor) {
+        editor = createTPlateEditor({
+          id: `${this.NotebookId}-${i}`,
+          plugins: this.EditorPlugins,
+          disableCorePlugins: { history: true },
+        });
+      }
+
+      editor.insertNodes(state[i]);
 
       // Define getter such that we always return the current reference to
       // editor.children.
@@ -37,7 +63,7 @@ export class EditorController {
       // is not predictable.
       const childrenProxy = {
         get children() {
-          return editor.children;
+          return editor!.children;
         },
       };
 
