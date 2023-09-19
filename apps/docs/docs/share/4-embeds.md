@@ -40,7 +40,7 @@ Add data insights or calculations to any webpage with Decipad embeds.
   * Add the adapted HTML code you just created to the ["Custom Code Embed"](https://university.webflow.com/lesson/custom-code-embed) block on Webflow.
   * Send an email to [support@decipad.com](mailto:support@decipad.com) to have your domain approved.
 
-#### Embed on Github Pages or replit
+#### Embed on Github Pages, replit or Vercel
   * Adapt this HTML code by replacing YOUR-DECIPAD-EMBED-LINK with the embed link you got from Decipad.
   ```
   <iframe src="YOUR-DECIPAD-EMBED-LINK" width="100%" height="100%" frameBorder="0"></iframe>
