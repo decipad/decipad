@@ -297,7 +297,7 @@ type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
  */
 export interface MainEditor extends BaseElement {
   type: typeof ELEMENT_EDITOR;
-  children: [EmptyText];
+  children: MyValue;
 }
 
 export type TabEditorValue = [H1Element, MainEditor, ...Array<MainEditor>];
