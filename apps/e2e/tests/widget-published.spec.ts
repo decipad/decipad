@@ -57,7 +57,7 @@ test.describe('date widget read mode', () => {
     expect(sharedPageLocation).toContain('Welcome-to-Decipad');
   });
 
-  test('[incognito] navigates to published notebook and updated date widget', async ({
+  test('[incognito] navigates to published notebook and updates date widget', async ({
     browser,
   }) => {
     incognito = await browser.newContext();
