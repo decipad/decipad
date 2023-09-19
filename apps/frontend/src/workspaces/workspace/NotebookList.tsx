@@ -85,7 +85,7 @@ export const NotebookList: FC<NotebookListProps> = ({
               onUnarchive={actions.onUnarchiveNotebook}
               onDuplicate={actions.onDuplicateNotebook}
               notebookId={n.id}
-              workspaceid={workspaceId}
+              workspaceId={workspaceId}
             />
           </li>
         );
