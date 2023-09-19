@@ -38,6 +38,7 @@ import DatePicker from 'react-datepicker';
 import {dateFormatForGranularity} from 'libs/ui/src/utils/dateFormatForGranularity';
 import {format, parse} from 'date-fns';
 import { setCellText } from '../../utils/setCellText';
+import { SyntaxErrorHighlight } from '../../../../ui/src/molecules';
 
 declare global {
   interface Window {
@@ -101,9 +102,13 @@ type CellPlugin = {
   // TODO: Make useEditable apply to all cell components
   useEditable?: (prevEditable: boolean, props: CellProps) => boolean;
   useRenderAboveTextEditor?: (
-    children: JSX.Element,
+    children: React.ReactNode,
     cellTextEditingProps: CellTextEditingProps,
-  ) => JSX.Element;
+  ) => React.ReactNode;
+  useRenderAboveReadOnly?: (
+    children: React.ReactNode,
+    cellProps: CellProps,
+  ) => React.ReactNode;
 };
 
 interface CellProps {
@@ -174,7 +179,7 @@ const CellTextEditing = (props: CellTextEditingProps) => {
     }
   };
 
-  const useRenderAboveTextEditor = (initialChildren: JSX.Element): JSX.Element =>
+  const useRenderAboveTextEditor = (initialChildren: React.ReactNode): React.ReactNode =>
     plugins.reduce(
       (children, plugin) => plugin.useRenderAboveTextEditor
         ? plugin.useRenderAboveTextEditor(children, props)
@@ -197,7 +202,9 @@ const CellTextEditing = (props: CellTextEditingProps) => {
   );
 };
 
-const CellTextReadOnly = ({ value, cellType }: CellProps) => {
+const CellTextReadOnly = (props: CellProps) => {
+  const { value, cellType, plugins } = props;
+
   const computer = useComputer();
 
   const textAlign = matchCellKind('number')(cellType) ? 'right' : 'left';
@@ -221,6 +228,14 @@ const CellTextReadOnly = ({ value, cellType }: CellProps) => {
 
   const valueWithUnit = unit ? `${value} ${unit}` : value;
 
+  const useRenderAboveReadOnly = (initialChildren: React.ReactNode): React.ReactNode =>
+    plugins.reduce(
+      (children, plugin) => plugin.useRenderAboveReadOnly
+        ? plugin.useRenderAboveReadOnly(children, props)
+        : children,
+      initialChildren,
+    );
+
   return (
     <div
       css={{
@@ -231,7 +246,7 @@ const CellTextReadOnly = ({ value, cellType }: CellProps) => {
         },
       }}
     >
-      {valueWithUnit || <>&nbsp;</>}
+      {useRenderAboveReadOnly(valueWithUnit || <>&nbsp;</>)}
     </div>
   );
 };
@@ -354,7 +369,7 @@ const DatePickerWrapper = ({
   onChange,
   onConfirm,
 }: CellTextEditingProps & {
-  children: JSX.Element;
+  children: React.ReactNode;
 }) => {
   // Should always be true, but TypeScript doesn't know that
   const isDate = cellType?.kind === 'date';
@@ -449,6 +464,27 @@ const seriesPlugin: CellPlugin = {
     const rowIndex = path[path.length - 2];
     return rowIndex === 2;
   },
+  useRenderAboveReadOnly: (children, { element }) => {
+    const computer = useComputer();
+
+    const parseError = computer.getBlockIdResult$.useWithSelector(
+      (elm) => elm?.error,
+      element.id
+    );
+
+    const parseErrorMessage =
+      typeof parseError === 'string' ? parseError : parseError?.message;
+
+    return (
+      <SyntaxErrorHighlight
+        variant="custom"
+        error={parseErrorMessage}
+        hideError={!parseErrorMessage}
+      >
+        {children}
+      </SyntaxErrorHighlight>
+    );
+  },
 };
 
 const cellPlugins: CellPlugin[] = [
@@ -515,6 +551,9 @@ export const TableCell: PlateComponent = ({
   , [activePlugins, cellType]);
 
   const cellComponent = useMemo(() => {
+    // Remount component when cell type changes (since hooks may change)
+    const key = `${element.id}-${cellType?.kind}`;
+
     const props: CellProps = {
       element,
       path,
@@ -525,10 +564,10 @@ export const TableCell: PlateComponent = ({
     };
 
     if (CustomCell) {
-      return <CustomCell {...props} />;
+      return <CustomCell key={key} {...props} />;
     }
 
-    return <ModalTextCell ref={modalTextCellRef} {...props} />;
+    return <ModalTextCell key={key} ref={modalTextCellRef} {...props} />;
   }, [
     element,
     path,
