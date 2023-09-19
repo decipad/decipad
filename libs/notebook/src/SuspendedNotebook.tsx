@@ -20,7 +20,12 @@ export const SuspendedNotebook: FC<SuspendedNotebookProps> = ({
   editor,
   readOnly,
 }) => {
-  return <TabEditorComponent editor={editor.read()} readOnly={false} />;
+  return (
+    <TabEditorComponent
+      editor={editor.read().editorController}
+      readOnly={false}
+    />
+  );
   return (
     <Editor
       notebookId={notebookId}

@@ -4,7 +4,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { createDefaultNotebook } from '@decipad/editor-utils';
 import InitialNotebook from '../initial-notebook';
 
-export function ensureInitialDocument(editor: TabEditor): void {
+export function ensureInitialDocument(editorController: TabEditor): void {
   const { children, withoutCapturingUndo } = editor;
 
   function createInitNotebook() {

@@ -13,20 +13,11 @@ import { useNotebookWarning } from './useNotebookWarning';
 import { SuspendedNotebook } from './SuspendedNotebook';
 import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
-import { SubEditorPluginsContext, createTabPlugin } from '@decipad/editor';
-import { TabEditor, TabEditorValue } from '@decipad/editor-types';
-import { createPlugins } from '@udecode/plate';
-import { _createSmartRefPlugin } from '@decipad/editor-plugins';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
   'getAttachmentForm' | 'onAttached'
 >;
-
-const TabEditorPlugins = createPlugins<TabEditorValue, TabEditor>([
-  createTabPlugin(),
-  _createSmartRefPlugin(),
-]);
 
 export const NotebookLoader: FC<NotebookLoaderProps> = ({
   notebookId,
@@ -69,16 +60,17 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 
   useEffect(() => {
     if (editor) {
+      return;
       onEditor(editor);
     }
   }, [editor, onEditor]);
 
   const init = useCallback(() => {
-    if (notebookMetaLoaded) {
+    if (notebookMetaLoaded && plugins) {
       initEditor(
         notebookId,
         {
-          plugins: TabEditorPlugins,
+          plugins,
           docsync: {
             readOnly,
             authSecret: secret,
@@ -96,6 +88,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     initialState,
     notebookId,
     notebookMetaLoaded,
+    plugins,
     readOnly,
     secret,
     session,
@@ -162,20 +155,18 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     return (
       <ComputerContextProvider computer={computer}>
         <Suspense fallback={<EditorPlaceholder />}>
-          <SubEditorPluginsContext.Provider value={plugins}>
-            <div
-              data-editorloaded={loaded}
-              data-hydrated={!isServerSideRendering() && loaded}
-            >
-              <SuspendedNotebook
-                notebookId={notebookId}
-                workspaceId={workspaceId}
-                loaded={loaded}
-                editor={readOrSuspendEditor}
-                readOnly={readOnly}
-              />
-            </div>
-          </SubEditorPluginsContext.Provider>
+          <div
+            data-editorloaded={loaded}
+            data-hydrated={!isServerSideRendering() && loaded}
+          >
+            <SuspendedNotebook
+              notebookId={notebookId}
+              workspaceId={workspaceId}
+              loaded={loaded}
+              editor={readOrSuspendEditor}
+              readOnly={readOnly}
+            />
+          </div>
         </Suspense>
       </ComputerContextProvider>
     );

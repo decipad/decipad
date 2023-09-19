@@ -1,12 +1,17 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import {
   MyEditor,
+  MyElement,
   MyPlatePlugin,
   MyValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import { TOperation } from '@udecode/plate';
+import { TEditor, TOperation, getNode } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
+import { Subject } from 'rxjs';
+import { Path } from 'slate';
+import InitialNotebook from './InitialNotebook';
 
 /**
  * Editor Controller Class
@@ -25,6 +30,9 @@ export class EditorController {
   public SubEditors: Array<MyEditor>;
   public NotebookId: string;
 
+  public Apply: Subject<TOperation>;
+  public OnChange: Subject<undefined>;
+
   private EditorPlugins: Array<MyPlatePlugin>;
 
   constructor(
@@ -36,6 +44,9 @@ export class EditorController {
     this.SubEditors = [];
     this.NotebookId = id;
     this.EditorPlugins = editorPlugins;
+
+    this.Apply = new Subject();
+    this.OnChange = new Subject();
 
     this.ApplyState(initialState);
   }
@@ -55,6 +66,10 @@ export class EditorController {
         });
       }
 
+      // Makes sure that editor children is empty
+      editor.children = [] as unknown as MyValue;
+      editor.onChange();
+
       editor.insertNodes(state[i]);
 
       // Define getter such that we always return the current reference to
@@ -67,9 +82,39 @@ export class EditorController {
         },
       };
 
+      const { apply, onChange } = editor;
+
+      editor.apply = (op) => {
+        const translatedOp = this.TranslateOpUp(i, op);
+        this.Apply.next(translatedOp);
+        apply(op);
+      };
+
+      editor.onChange = () => {
+        this.OnChange.next(undefined);
+        onChange();
+      };
+
       this.SubEditors.push(editor);
       this.children.push(childrenProxy);
     }
+  }
+
+  public ApplyOp(_op: TOperation): void {
+    const [tab, op] = this.TranslateOpDown(_op);
+
+    this.SubEditors[tab].apply(op);
+  }
+
+  /**
+   * Hacky. Editor Controller is not an editor itself.
+   * so we need some wrapper for plate functions.
+   *
+   * @see https://github.com/udecode/plate/blob/main/packages/slate/src/interfaces/node/getNode.ts
+   * It only requires 'children', which we do have.
+   */
+  public GetNode(path: Path): MyElement | null {
+    return getNode<MyElement>(this as unknown as TEditor, path);
   }
 
   /**
@@ -127,6 +172,32 @@ export class EditorController {
     }
 
     return [tabIndex, op];
+  }
+
+  public TranslatePathUp(tabIndex: number, _path: Path): Path {
+    const path = cloneDeep(_path);
+    path.unshift(tabIndex);
+    return path;
+  }
+
+  public TranslatePathDown(_path: Path): [number, Path] {
+    const path = cloneDeep(_path);
+    if (path.length === 0) {
+      throw new Error('Path should have at least one element');
+    }
+
+    const tab = path.shift();
+    return [tab!, path];
+  }
+
+  public EnsureInitialDoc(): void {
+    if (
+      this.SubEditors.length === 1 &&
+      this.SubEditors[0].children.length <= 1
+    ) {
+      console.log(this);
+      this.ApplyState([InitialNotebook] as Array<MyValue>);
+    }
   }
 
   public CreateTab() {

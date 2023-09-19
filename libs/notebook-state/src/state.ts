@@ -5,7 +5,7 @@ import { BlockProcessor } from 'libs/editor-plugins/src/plugins/UpdateComputer/w
 import { Session } from 'next-auth';
 
 interface InitNotebookStateOptions {
-  docsync: Omit<DocSyncOptions, 'editor'>;
+  docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
   plugins: MyPlatePlugin[];
 }
 

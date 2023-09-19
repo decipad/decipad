@@ -3,19 +3,16 @@ import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
-import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
+import { SyncElement, withYjs } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import { EditorController, TabEditor } from '@decipad/editor-types';
+import { EditorController } from '@decipad/editor-types';
 import { supports } from '@decipad/support';
-import { PlateEditor } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
-import { asLocalEditor } from './asLocalEditor';
-import { ensureInitialDocument } from './utils/ensureInitialDocument';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -118,7 +115,7 @@ export function createDocSyncEditor(
 
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
-  const yjsEditor = withYjs<TabEditor>(editor as TabEditor, shared);
+  const yjsEditor = withYjs(controller, shared);
 
   yjsEditor.synchronizeValue();
 
@@ -159,12 +156,17 @@ export function createDocSyncEditor(
     }, 0);
   }
 
-  // Cursor editor
-  const cursorEditor = withCursor(yjsEditor, awareness, getSession);
+  // TODO: Re-enable.
 
+  // Cursor editor
+  // const cursorEditor = withCursor(yjsEditor, awareness, getSession);
+  const cursorEditor = yjsEditor;
+
+  /*
   const { normalizeNode } = cursorEditor;
   cursorEditor.normalizeNode = (entry) =>
     asLocalEditor(cursorEditor, () => normalizeNode(entry));
+  */
 
   // Sync editor
   let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
@@ -188,7 +190,7 @@ export function createDocSyncEditor(
       !loadedRemotely &&
       (!ws || source === 'remote')
     ) {
-      ensureInitialDocument(editor);
+      controller.EnsureInitialDoc();
     }
     if (source === 'remote') {
       syncEditor.isLoadedRemotely = true;

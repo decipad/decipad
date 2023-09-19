@@ -1,8 +1,5 @@
-import { getExprRef } from '@decipad/computer';
 import { ELEMENT_EDITOR } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-
-const profitId = nanoid();
 
 export const title = 'Welcome to Decipad!';
 

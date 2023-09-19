@@ -1,9 +1,7 @@
 import { noop } from '@decipad/utils';
 import {
   isHistoryEditor,
-  TEditor,
   TOperation,
-  withoutNormalizing,
   withoutSavingHistory,
 } from '@udecode/plate';
 import invariant from 'tiny-invariant';
@@ -12,22 +10,18 @@ import { applyYjsEvents } from '../applyToSlate';
 import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
 import { toSlateDoc } from '../utils';
-import cloneDeep from 'lodash.clonedeep';
 import { EditorController } from '@decipad/editor-types';
 
-const IS_REMOTE: WeakSet<EditorController> = new WeakSet();
-const LOCAL_OPERATIONS: WeakMap<
-  EditorController & YjsEditor,
-  Set<TOperation>
-> = new WeakMap();
-const SHARED_TYPES: WeakMap<EditorController & YjsEditor, SharedType> =
-  new WeakMap();
-
-export interface YjsEditor extends TEditor {
+export interface YjsEditor {
+  editorController: EditorController;
   sharedType: SharedType;
   destroy: () => void;
   synchronizeValue: () => void;
 }
+
+const IS_REMOTE: WeakSet<YjsEditor> = new WeakSet();
+const LOCAL_OPERATIONS: WeakMap<YjsEditor, Set<TOperation>> = new WeakMap();
+const SHARED_TYPES: WeakMap<YjsEditor, SharedType> = new WeakMap();
 
 export type WithYjsOptions = {
   synchronizeValue?: boolean;
@@ -38,10 +32,9 @@ export const YjsEditor = {
    * Set the editor value to the content of the to the editor bound shared type.
    */
   synchronizeValue: (e: YjsEditor): void => {
-    withoutNormalizing(e, () => {
-      e.children = toSlateDoc(e.sharedType) as YjsEditor['children'];
-      e.onChange();
-    });
+    const doc = toSlateDoc(e.sharedType);
+    // TODO: Apply doc acorss tabs, this only works for 1 tab.
+    e.editorController.ApplyState([doc]);
   },
   /**
    * Returns whether the editor currently is applying remote changes.
@@ -124,20 +117,18 @@ function applyLocalOperations(editor: YjsEditor): void {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const yjsApply = (editor: YjsEditor, events: Y.YEvent<any>[]) =>
-  withoutNormalizing(editor, () =>
-    YjsEditor.asRemote(editor, () => {
-      try {
-        applyYjsEvents(
-          editor,
-          events.filter((event) => event.transaction?.origin !== slateYjsSymbol)
-        );
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('Error applying remote event', err);
-        throw err;
-      }
-    })
-  );
+  YjsEditor.asRemote(editor, () => {
+    try {
+      applyYjsEvents(
+        editor,
+        events.filter((event) => event.transaction?.origin !== slateYjsSymbol)
+      );
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('Error applying remote event', err);
+      throw err;
+    }
+  });
 
 function applyRemoteYjsEvents(
   _editor: YjsEditor,
@@ -161,41 +152,40 @@ function applyRemoteYjsEvents(
 export function withYjs(
   editorController: EditorController,
   sharedType: SharedType
-): EditorController & YjsEditor {
-  const e = editorController as EditorController & YjsEditor;
+): YjsEditor {
+  const yjs: YjsEditor = {
+    editorController,
+    sharedType,
+    destroy: noop,
+    synchronizeValue: noop,
+  };
 
-  e.sharedType = sharedType;
-  SHARED_TYPES.set(editorController, sharedType);
-  LOCAL_OPERATIONS.set(editorController, new Set());
+  SHARED_TYPES.set(yjs, sharedType);
+  LOCAL_OPERATIONS.set(yjs, new Set());
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
+  const observer = (events: Y.YEvent<any>[]) =>
+    applyRemoteYjsEvents(yjs, events);
   sharedType.observeDeep(observer);
 
-  const { apply, onChange, destroy = noop } = e;
+  const applySub = editorController.Apply.subscribe((op) => {
+    trackLocalOperations(yjs, op);
+  });
 
-  e.apply = (op: TOperation) => {
-    trackLocalOperations(e, op);
+  const onChangeSub = editorController.OnChange.subscribe(() => {
+    applyLocalOperations(yjs);
+  });
 
-    apply(op);
-  };
-
-  e.onChange = () => {
-    applyLocalOperations(e);
-
-    onChange();
-  };
-
-  e.destroy = () => {
+  yjs.destroy = () => {
     sharedType.unobserveDeep(observer);
-    e.apply = apply;
-    e.onChange = onChange;
-    destroy.call(e);
+
+    applySub.unsubscribe();
+    onChangeSub.unsubscribe();
   };
 
-  e.synchronizeValue = () => {
-    YjsEditor.synchronizeValue(e);
+  yjs.synchronizeValue = () => {
+    YjsEditor.synchronizeValue(yjs);
   };
 
-  return e;
+  return yjs;
 }

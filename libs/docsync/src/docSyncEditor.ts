@@ -6,7 +6,6 @@ import { canonicalize } from 'json-canonicalize';
 import md5 from 'md5';
 import { Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
-import { TabEditor } from '@decipad/editor-types';
 import { supportBigIntToJSON } from '@decipad/utils';
 import {
   DocSyncEditor,
@@ -19,12 +18,12 @@ import { download } from './download';
 
 supportBigIntToJSON();
 
-export function docSyncEditor<E extends TabEditor>(
-  editor: E & YjsEditor & CursorEditor,
+export function docSyncEditor(
+  editor: YjsEditor,
   doc: YDoc,
   store?: IndexeddbPersistence,
   ws?: TWebSocketProvider
-): E & DocSyncEditor {
+): DocSyncEditor {
   const events = new EventEmitter();
 
   store?.on('synced', function onStoreSynced() {

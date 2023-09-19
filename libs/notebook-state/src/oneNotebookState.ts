@@ -13,7 +13,6 @@ import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { BlockProcessor } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
-import cloneDeep from 'lodash.clonedeep';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -60,7 +59,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
       if (oldEditor) {
         if (
           syncClientState === 'created' &&
-          oldEditor.id === notebookId &&
+          oldEditor.editorController.NotebookId === notebookId &&
           oldEditor.isReadOnly === docsync.readOnly &&
           !oldEditor.destroyed
         ) {
@@ -106,29 +105,11 @@ export const createNotebookStore = (onDestroy: () => void) =>
         notebookId,
         {
           ...docsync,
-          editor,
+          controller,
           onError: captureException,
         },
         getSession
       );
-
-      docSyncEditor.SubEditorChanges.subscribe(([tab, ops]) => {
-        for (const op of ops) {
-          const myOp = cloneDeep(op);
-
-          if (myOp.path) {
-            myOp.path = [tab, ...myOp.path];
-          }
-
-          if (myOp.newPath) {
-            myOp.newPath = [tab, ...myOp.newPath];
-          }
-
-          blockProcessor.EditorOverride(myOp);
-        }
-
-        blockProcessor.MaybeCompute();
-      });
 
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
