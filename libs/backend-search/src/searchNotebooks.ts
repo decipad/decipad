@@ -7,6 +7,7 @@ import { debug } from './debug';
 import { createVectorEmbeddings } from './createVectorEmbedding';
 import { indexNames } from './config';
 import { thirdParty } from '@decipad/backend-config';
+import { SearchHit } from './types';
 
 const expandSearch = async (search: string): Promise<string> => {
   debug('searchNotebooks: expandSearch "%s"', search);
@@ -26,7 +27,10 @@ const expandSearch = async (search: string): Promise<string> => {
   return result.content;
 };
 
-export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
+export const searchNotebooks = async (
+  prompt: string,
+  { maxResults = 10, k = 2 } = {}
+): Promise<PadRecord[]> => {
   debug('searchNotebooks: with prompt "%s"', prompt);
 
   const searchTerms = await expandSearch(prompt);
@@ -35,16 +39,15 @@ export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
   const vectorEmbeddings = await createVectorEmbeddings(searchTerms);
 
   const searchClient = await searchStore();
-
   const searchResults = await searchClient.search({
     index: indexNames.notebookTemplates,
     body: {
-      size: 10,
+      size: maxResults,
       query: {
         knn: {
           embeddings_vector: {
             vector: vectorEmbeddings,
-            k: 10000,
+            k,
           },
         },
       },
@@ -53,7 +56,10 @@ export const searchNotebooks = async (prompt: string): Promise<PadRecord[]> => {
 
   debug('searchNotebooks: search results "%j"', searchResults.body.hits);
 
-  const notebookIds = searchResults.body.hits.hits.map((hit) => hit._id);
+  const notebookIds = searchResults.body.hits.hits.map(
+    // eslint-disable-next-line no-underscore-dangle
+    (hit: SearchHit) => hit._id
+  );
 
   const data = await tables();
   return data.pads.batchGet(notebookIds);
