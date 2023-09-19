@@ -73,6 +73,7 @@ export default gql`
     pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
     padsSharedWithMe(page: PageInput!): PagedPadResult!
     featuredPad: Pad
+    searchTemplates(query: String!, page: PageInput!): PagedPadResult!
   }
 
   extend type Mutation {

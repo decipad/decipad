@@ -1,10 +1,10 @@
 /* eslint-disable jest/no-standalone-expect */
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
-import { searchNotebooks } from './searchNotebooks';
+import { searchTemplates } from './searchTemplates';
 import template from './__fixtures__/candle-business.json';
 import stringify from 'json-stringify-safe';
 
-test('searchNotebooks', async (ctx) => {
+test('searchTemplates', async (ctx) => {
   let workspace;
   beforeAll(async () => {
     const gqlService = ctx.graphql.withAuth(
@@ -57,7 +57,7 @@ test('searchNotebooks', async (ctx) => {
   }, 120000);
 
   it('searches', async () => {
-    const results = await searchNotebooks('candle factory business model');
+    const results = await searchTemplates('candle factory business model');
     expect(results).toMatchObject([
       {
         isTemplate: true,

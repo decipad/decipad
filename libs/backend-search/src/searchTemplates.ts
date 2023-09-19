@@ -10,7 +10,7 @@ import { thirdParty } from '@decipad/backend-config';
 import { SearchHit } from './types';
 
 const expandSearch = async (search: string): Promise<string> => {
-  debug('searchNotebooks: expandSearch "%s"', search);
+  debug('searchTemplates: expandSearch "%s"', search);
   const chat = new ChatOpenAI({
     openAIApiKey: thirdParty().openai.apiKey,
     temperature: 0.2,
@@ -27,14 +27,14 @@ const expandSearch = async (search: string): Promise<string> => {
   return result.content;
 };
 
-export const searchNotebooks = async (
+export const searchTemplates = async (
   prompt: string,
-  { maxResults = 10, k = 2 } = {}
+  { startIndex = 0, maxResults = 10, k = 2 } = {}
 ): Promise<PadRecord[]> => {
-  debug('searchNotebooks: with prompt "%s"', prompt);
+  debug('searchTemplates: with prompt "%s"', prompt);
 
   const searchTerms = await expandSearch(prompt);
-  debug('searchNotebooks: expanded prompt to "%s"', searchTerms);
+  debug('searchTemplates: expanded prompt to "%s"', searchTerms);
 
   const vectorEmbeddings = await createVectorEmbeddings(searchTerms);
 
@@ -42,6 +42,7 @@ export const searchNotebooks = async (
   const searchResults = await searchClient.search({
     index: indexNames.notebookTemplates,
     body: {
+      from: startIndex,
       size: maxResults,
       query: {
         knn: {
@@ -54,7 +55,7 @@ export const searchNotebooks = async (
     },
   });
 
-  debug('searchNotebooks: search results "%j"', searchResults.body.hits);
+  debug('searchTemplates: search results "%j"', searchResults.body.hits);
 
   const notebookIds = searchResults.body.hits.hits.map(
     // eslint-disable-next-line no-underscore-dangle

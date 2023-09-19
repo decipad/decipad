@@ -1,4 +1,7 @@
 import stringify from 'json-stringify-safe';
+import assert from 'assert';
+import { unauthorized } from '@hapi/boom';
+import { Doc as YDoc, applyUpdate } from 'yjs';
 import {
   GraphqlContext,
   ID,
@@ -15,13 +18,14 @@ import {
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
-import assert from 'assert';
 import {
   getNotebookInitialState,
   getNotebooksSharedWith,
   getWorkspaceNotebooks,
 } from '@decipad/services/notebooks';
 import { resource } from '@decipad/backend-resources';
+import { toSlateDoc } from '@decipad/slate-yjs';
+import { searchTemplates } from '@decipad/backend-search';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
@@ -35,9 +39,6 @@ import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
-import { Doc as YDoc, applyUpdate } from 'yjs';
-import { toSlateDoc } from '@decipad/slate-yjs';
-import { unauthorized } from '@hapi/boom';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -84,6 +85,31 @@ const resolvers = {
         user: requireUser(context),
         page,
       });
+    },
+
+    async searchTemplates(
+      _: unknown,
+      { search, page }: { search: string; page: PageInput },
+      context: GraphqlContext
+    ): Promise<PagedResult<PadRecord>> {
+      await requireUser(context);
+
+      const { maxItems, cursor: cursorString = '0' } = page;
+      const cursor = parseInt(cursorString, 10);
+      const results = await searchTemplates(search, {
+        startIndex: cursor,
+        maxResults: maxItems + 1,
+      });
+
+      const userResultSize =
+        results.length > maxItems ? maxItems : results.length;
+
+      return {
+        cursor: String(cursor + results.length),
+        hasNextPage: userResultSize < results.length,
+        count: userResultSize,
+        items: results.slice(0, userResultSize),
+      };
     },
   },
 
