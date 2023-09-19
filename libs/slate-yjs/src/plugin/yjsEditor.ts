@@ -184,6 +184,11 @@ export function withYjs<T extends TEditor>(
           o.newPath = [tab, ...o.newPath];
         }
 
+        /*
+        o.LOCAL = true;
+        e.apply(o);
+        */
+
         trackLocalOperations(e, o);
       }
 

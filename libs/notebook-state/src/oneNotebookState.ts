@@ -84,6 +84,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       const { apply } = editor;
       editor.apply = (op) => {
+        if (op.LOCAL) return;
         if (op.type !== 'set_selection' && op.path.length > 1) {
           editor.ParentChanges.next([op.path[0], [op]]);
         }

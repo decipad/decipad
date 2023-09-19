@@ -17,3 +17,11 @@ export const createSmartRefPlugin = createTPluginFactory({
     migrateTableTextRefsToSmartRefs(),
   ],
 });
+
+export const _createSmartRefPlugin = createTPluginFactory({
+  key: ELEMENT_SMART_REF,
+  type: ELEMENT_SMART_REF,
+  isInline: true,
+  isVoid: true,
+  isElement: true,
+});

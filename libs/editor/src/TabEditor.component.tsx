@@ -20,7 +20,6 @@ import {
 } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { Editor } from './Editor.component';
-import { TOperation } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 import { SetGlobalEditors } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 
@@ -43,40 +42,43 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const plugins = useSubeditorPlugins();
 
   // TODO: Re-add title (initial-notebook)
-  const subEditors: Array<MyEditor> = useMemo(
-    () =>
-      editor.children.slice(0).map((t, i) => {
-        const subEditor = createTPlateEditor({
-          id: `${editor.id}-${i}`,
-          plugins,
-          disableCorePlugins: { history: true },
-        });
-        subEditor.children = cloneDeep(t.children);
+  const subEditors: Array<MyEditor> = useMemo(() => {
+    return editor.children.slice(0).map((t, i) => {
+      const subEditor = createTPlateEditor({
+        id: `${editor.id}-${i}`,
+        plugins,
+        disableCorePlugins: { history: true },
+      });
+      subEditor.children = t.children;
 
-        const apply = subEditor.apply;
-        const onChange = subEditor.onChange;
+      const apply = subEditor.apply;
+      // const onChange = subEditor.onChange;
 
-        let pendingOperations: Array<TOperation> = [];
+      // let pendingOperations: Array<TOperation> = [];
 
-        // Collect changes, then onChange -> Emit.
-        subEditor.apply = (event) => {
-          if (!event.REMOTE_EVENT) {
-            pendingOperations.push(event);
-          }
-          apply(event);
-        };
+      // Collect changes, then onChange -> Emit.
+      subEditor.apply = (event) => {
+        if (!event.REMOTE_EVENT) {
+          // pendingOperations.push(event);
+          editor.SubEditorChanges.next([i, [event]]);
+        }
+        apply(event);
+      };
 
-        subEditor.onChange = (op) => {
-          const operations = pendingOperations;
-          pendingOperations = [];
+      /*
+      subEditor.onChange = (op) => {
+        const operations = pendingOperations;
+        pendingOperations = [];
+        if (operations.length > 0) {
           editor.SubEditorChanges.next([i, operations]);
-          onChange(op);
-        };
+        }
+        onChange(op);
+      };
+      */
 
-        return subEditor;
-      }),
-    [editor.SubEditorChanges, editor.children, editor.id, plugins]
-  );
+      return subEditor;
+    });
+  }, [editor.SubEditorChanges, editor.children, editor.id, plugins]);
 
   // Hacky, setting a global reference to all sub editors
   // To be used by the computer stuff.
@@ -86,12 +88,16 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   // Listen to changes from main editor and apply it to the sub editors.
   useEffect(() => {
+    console.log('Mounting subscription');
+
     const sub = editor.ParentChanges.subscribe(([t, ops]) => {
       const myTab = subEditors.at(t);
       if (!myTab) {
         console.error('another big fuck up');
         return;
       }
+
+      console.log('Parent Changes', ops);
 
       const copyOp = cloneDeep(ops);
       for (const op of copyOp) {
@@ -152,7 +158,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         }}
       >
         {editor.children.map((t, i) => (
-          <div onClick={() => setMyTab(i)}>{t.type}</div>
+          <div key={i} onClick={() => setMyTab(i)}>
+            {t.type}
+          </div>
         ))}
       </div>
     </>
