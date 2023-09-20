@@ -1,56 +1,12 @@
-/* eslint-disable no-param-reassign */
-/* eslint-disable import/no-mutable-exports */
 /* eslint-disable no-await-in-loop */
-/* eslint-disable no-underscore-dangle */
-import {
-  MyElement,
-  MyEditor,
-  TabEditor,
-  MainEditor,
-  EditorController,
-} from '@decipad/editor-types';
+/* eslint-disable no-param-reassign */
+import { MyElement, EditorController } from '@decipad/editor-types';
 import { Computer, Program, ProgramBlock } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
-import { TOperation, findNode, getNode, isElement } from '@udecode/plate';
-import { editorStatsStore } from '@decipad/react-contexts';
+import { TOperation, findNode, isElement } from '@udecode/plate';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
-
-const DEBFAULT_DEBOUNCE_UPDATE_COMPUTER_MS = 500;
-
-export interface WithUpdateComputerOverrideOptions {
-  debounceEditorChangesMs?: number;
-}
-
-export const withUpdateComputerOverride =
-  (
-    computer: Computer,
-    {
-      debounceEditorChangesMs = DEBFAULT_DEBOUNCE_UPDATE_COMPUTER_MS,
-    }: WithUpdateComputerOverrideOptions = {}
-  ) =>
-  (editor: MyEditor) => {
-    const { onChange } = editor;
-
-    // eslint-disable-next-line no-param-reassign
-    editor.onChange = () => {
-      blockProcessor.MaybeCompute();
-      onChange();
-    };
-
-    // push statistics from computer into the notebook state
-    computer.stats.computerRequestStat$.subscribe((newStats) => {
-      editorStatsStore.getState().pushComputerRequestStat(newStats);
-    });
-    computer.stats.computerExpressionResultStat$.subscribe((newStats) => {
-      editorStatsStore.getState().pushComputerExpressionResultStat(newStats);
-    });
-
-    blockProcessor.MaybeCompute();
-
-    return editor;
-  };
 
 export class BlockProcessor {
   private Controller: EditorController;
@@ -213,8 +169,11 @@ export class BlockProcessor {
       op.path.length > 0
     ) {
       {
+        const tabIndex = op.path[0];
         const oldId = op.properties.id as string;
-        const oldEntry = findNode(this.Editor, { match: { id: oldId } });
+        const oldEntry = findNode(this.Controller.SubEditors[tabIndex], {
+          match: { id: oldId },
+        });
         if (oldEntry) {
           const [oldNode] = oldEntry;
           if (isElement(oldNode)) {
@@ -224,8 +183,11 @@ export class BlockProcessor {
       }
 
       {
+        const tabIndex = op.path[0];
         const newId = op.newProperties.id as string;
-        const newEntry = findNode(this.Editor, { match: { id: newId } });
+        const newEntry = findNode(this.Controller.SubEditors[tabIndex], {
+          match: { id: newId },
+        });
         if (newEntry) {
           const [newNode] = newEntry;
           if (isElement(newNode)) {

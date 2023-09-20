@@ -55,7 +55,6 @@ import {
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
   createTypeErrorHighlightPlugin,
-  createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
   createDeduplicateElementIdsPlugin,
@@ -202,7 +201,6 @@ export const plugins = ({
       // language
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
-      // createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
       createPotentialFormulaHighlightPlugin(readOnly),
 

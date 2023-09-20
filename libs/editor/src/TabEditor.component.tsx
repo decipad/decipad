@@ -1,20 +1,11 @@
-/* eslint-disable no-plusplus */
-/* eslint-disable no-param-reassign */
-/* eslint-disable prefer-destructuring */
-import {
-  ELEMENT_EDITOR,
-  EditorController,
-  createTabPluginFactory,
-} from '@decipad/editor-types';
-import { notebooks } from '@decipad/routing';
-import { FC, useState } from 'react';
-import { useRouteParams } from 'typesafe-routes/react-router';
+import { EditorController } from '@decipad/editor-types';
+import { ComponentProps, FC, useState } from 'react';
 import { Editor } from './Editor.component';
+import { InitialSelection } from 'libs/notebook/src/InitialSelection';
 
-interface TabEditorComponentProps {
-  editor: EditorController;
-  readOnly: boolean;
-}
+type TabEditorComponentProps = Omit<ComponentProps<typeof Editor>, 'editor'> & {
+  controller: EditorController;
+};
 
 /**
  * We should initialize all tab editors first of all.
@@ -22,10 +13,12 @@ interface TabEditorComponentProps {
  */
 
 export const TabEditorComponent: FC<TabEditorComponentProps> = ({
-  editor: controller,
+  controller,
   readOnly,
+  notebookId,
+  workspaceId,
+  loaded,
 }) => {
-  const { tab } = useRouteParams(notebooks({}).notebook);
   const [myTab, setMyTab] = useState(0);
 
   const subEditor = controller.SubEditors[myTab];
@@ -38,11 +31,18 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     <>
       <Editor
         key={subEditor.id}
-        notebookId={controller.NotebookId}
+        notebookId={notebookId}
+        workspaceId={workspaceId}
         readOnly={readOnly}
-        loaded={true}
+        loaded={loaded}
         editor={subEditor}
-      />
+      >
+        <InitialSelection
+          loaded={true}
+          editor={subEditor}
+          notebookId={controller.NotebookId}
+        />
+      </Editor>
       <div
         css={{
           position: 'fixed',
@@ -63,8 +63,3 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     </>
   );
 };
-
-export const createTabPlugin = createTabPluginFactory({
-  key: ELEMENT_EDITOR,
-  isVoid: true,
-});

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { findNode, setSelection, TOperation } from '@udecode/plate';
+import { TOperation } from '@udecode/plate';
 import * as Y from 'yjs';
 import { YjsEditor } from '@decipad/slate-yjs';
 import { captureException } from '@sentry/browser';
@@ -49,7 +49,8 @@ export function applyYjsEvents(
       captureException(err);
     }
   });
-  return;
+  // TODO: Figure this out.
+  /*
   if (selection) {
     const { anchor, focus } = selection;
     for (const point of [anchor, focus]) {
@@ -59,4 +60,5 @@ export function applyYjsEvents(
       }
     }
   }
+  */
 }

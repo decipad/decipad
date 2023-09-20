@@ -53,6 +53,5 @@ export * from './SyntaxErrorHighlight';
 export * from './KeyboardNavigation';
 export * from './TrailingParagraph';
 export * from './TypeErrorHighlight';
-export * from './UpdateComputer';
 export * from './UserEvent';
 export * from './WithDocSyncHistory';

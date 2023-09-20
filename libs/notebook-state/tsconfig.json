@@ -9,6 +9,7 @@
   "references": [
     { "path": "../docsync" },
     { "path": "../editor-types" },
+    { "path": "../editor-language-elements" },
     { "path": "../computer" }
   ]
 }

@@ -1,4 +1,3 @@
-/* eslint-disable no-underscore-dangle */
 import {
   createDocSyncEditor,
   DocSyncEditor,
@@ -12,7 +11,7 @@ import { EditorController } from '@decipad/editor-types';
 import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
-import { BlockProcessor } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
+import { BlockProcessor } from './BlockProcessor';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes

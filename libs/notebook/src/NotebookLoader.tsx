@@ -13,6 +13,7 @@ import { useNotebookWarning } from './useNotebookWarning';
 import { SuspendedNotebook } from './SuspendedNotebook';
 import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
+import { TabEditorComponent } from '@decipad/editor';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -159,11 +160,11 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
             data-editorloaded={loaded}
             data-hydrated={!isServerSideRendering() && loaded}
           >
-            <SuspendedNotebook
+            <TabEditorComponent
               notebookId={notebookId}
               workspaceId={workspaceId}
               loaded={loaded}
-              editor={readOrSuspendEditor}
+              controller={readOrSuspendEditor.read().editorController}
               readOnly={readOnly}
             />
           </div>

@@ -9,7 +9,7 @@ import {
 } from '@decipad/editor-types';
 import { TEditor, TOperation, getNode } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
-import { Path } from 'slate';
+import { BaseSelection, Path } from 'slate';
 import InitialNotebook from './InitialNotebook';
 import { nanoid } from 'nanoid';
 
@@ -98,6 +98,15 @@ export class EditorController {
    */
   public GetNode(path: Path): MyElement | null {
     return getNode<MyElement>(this as unknown as TEditor, path);
+  }
+
+  public GetSelection(): BaseSelection {
+    for (const editor of this.SubEditors) {
+      if (editor.selection != null) {
+        return editor.selection;
+      }
+    }
+    return null;
   }
 
   public apply(op: TOperation): void {

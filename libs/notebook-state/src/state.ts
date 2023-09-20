@@ -1,8 +1,8 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
 import { MyPlatePlugin } from '@decipad/editor-types';
-import { BlockProcessor } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 import { Session } from 'next-auth';
+import { BlockProcessor } from './BlockProcessor';
 
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;

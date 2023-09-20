@@ -1,8 +1,9 @@
-import { AST, Program } from '@decipad/computer';
+import { AST, Computer, Program } from '@decipad/computer';
 import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_SMART_REF,
+  MyEditor,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -47,9 +48,9 @@ const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
 );
 
 export const parseStructuredCodeLine = async (
-  editor,
-  computer,
-  block
+  editor: MyEditor,
+  computer: Computer,
+  block: CodeLineV2Element
 ): Promise<{
   interpretedAs: 'code' | 'literal' | 'empty';
   programChunk: Program;
@@ -95,11 +96,17 @@ export const parseStructuredCodeLine = async (
 
 export const CodeLineV2: InteractiveLanguageElement = {
   type: ELEMENT_CODE_LINE_V2,
-  getParsedBlockFromElement: async (editor, computer, e) => {
-    assertElementType(e, ELEMENT_CODE_LINE_V2);
+  getParsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(
+    async (editor, computer, e) => {
+      assertElementType(e, ELEMENT_CODE_LINE_V2);
 
-    const { programChunk } = await parseStructuredCodeLine(editor, computer, e);
+      const { programChunk } = await parseStructuredCodeLine(
+        editor,
+        computer,
+        e
+      );
 
-    return programChunk;
-  },
+      return programChunk;
+    }
+  ),
 };

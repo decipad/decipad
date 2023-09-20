@@ -3,7 +3,7 @@ import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
-import { SyncElement, withYjs } from '@decipad/slate-yjs';
+import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import {
   TWebSocketProvider,
@@ -156,11 +156,8 @@ export function createDocSyncEditor(
     }, 0);
   }
 
-  // TODO: Re-enable.
-
   // Cursor editor
-  // const cursorEditor = withCursor(yjsEditor, awareness, getSession);
-  const cursorEditor = yjsEditor;
+  const cursorEditor = withCursor(yjsEditor, awareness, getSession);
 
   /*
   const { normalizeNode } = cursorEditor;
