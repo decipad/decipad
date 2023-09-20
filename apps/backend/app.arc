@@ -445,6 +445,7 @@ usertaggedresources-changes
 fileattachments-changes
 docsyncupdates-changes
 sync-after-connect
+docsyncsnapshots-changes
 
 
 @scheduled
