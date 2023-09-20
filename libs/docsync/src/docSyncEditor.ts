@@ -152,6 +152,9 @@ export function docSyncEditor(
     get destroyed() {
       return destroyed;
     },
+    getVersionChecksum() {
+      return md5(canonicalize(toSlateDoc(doc.getArray())));
+    },
     download() {
       download(useEditor as DocSyncEditor);
     },
