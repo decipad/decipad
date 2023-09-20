@@ -33,6 +33,7 @@ type IconButtonProps = {
   readonly animateIcon?: boolean;
   readonly variantHover?: boolean;
   readonly notSelectedLook?: boolean;
+  readonly testId?: string;
 };
 
 // eslint-disable-next-line complexity
@@ -48,6 +49,7 @@ export const TextAndIconButton = ({
   variantHover = false,
   notSelectedLook = false,
   disabled = false,
+  testId,
 }: IconButtonProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(disabled ? noop : onClick);
   const [animated, setAnimated] = useState(false);

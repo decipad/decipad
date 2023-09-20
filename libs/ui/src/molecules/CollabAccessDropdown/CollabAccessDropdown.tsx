@@ -11,6 +11,7 @@ import { PermissionType } from '../../types';
 type CollabAccessDropdownProps = {
   isActivatedAccount?: boolean;
   isInvitationPicker?: boolean;
+  readonly testId?: string;
 
   currentPermission: PermissionType;
   disable?: boolean;
@@ -30,6 +31,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   onRemove,
   onChange,
   disable,
+  testId,
 }) => {
   const permissionLabel = HumanReadablePermission[currentPermission];
 
@@ -51,6 +53,7 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         text={permissionLabel}
         onClick={noop}
         color={isInvitationPicker ? 'transparent' : 'default'}
+        testId={testId}
       >
         {caret && <Caret variant="down" />}
       </TextAndIconButton>
