@@ -83,10 +83,10 @@ index 375f3a9..c63b918 100644
  }
  .jsondiffpatch-unchanged-showing .jsondiffpatch-arrow,
 diff --git a/node_modules/jsondiffpatch/dist/index.d.ts b/node_modules/jsondiffpatch/dist/index.d.ts
-index 58c0b89..dfbda09 100644
+index 58c0b89..0c60a29 100644
 --- a/node_modules/jsondiffpatch/dist/index.d.ts
 +++ b/node_modules/jsondiffpatch/dist/index.d.ts
-@@ -186,10 +186,23 @@ export class DiffPatcher {
+@@ -186,10 +186,24 @@ export class DiffPatcher {
  
  export const create: (options?: any) => DiffPatcher
  
@@ -95,9 +95,10 @@ index 58c0b89..dfbda09 100644
 +}
 +
 +interface JSONPatchISOFormatOp {
-+  op: 'remove' | 'replace' | 'add';
++  op: 'remove' | 'replace' | 'add' | 'move';
 +  path: string;
 +  value: unknown;
++  from: string;
 +}
 +
 +export type JSONPatchISOFormat = Array<JSONPatchISOFormatOp>

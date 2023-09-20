@@ -1,13 +1,13 @@
-import { getDefined, once } from '@decipad/utils';
+import { once } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
-import { create, formatters } from 'jsondiffpatch';
+import { JSONPatchISOFormat, create, formatters } from 'jsondiffpatch';
 import md5 from 'md5';
 
 export const diff = once(() => {
   const differ = create({
     propertyFilter: (name: string) => !name.startsWith('_'),
     objectHash: (obj: Record<string, unknown>) =>
-      obj.id ? obj.id : md5(stringify(obj)),
+      obj.id ? obj.id : md5(stringify(obj), { asString: true }),
     arrays: {
       detectMove: true,
     },
@@ -16,6 +16,11 @@ export const diff = once(() => {
     },
   });
 
-  return (left: unknown, right: unknown) =>
-    formatters.jsonpatch.format(getDefined(differ.diff(left, right)), left);
+  return (left: unknown, right: unknown): JSONPatchISOFormat => {
+    const ops = differ.diff(left, right);
+    if (ops) {
+      return formatters.jsonpatch.format(ops, left);
+    }
+    return [];
+  };
 });

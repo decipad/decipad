@@ -9,16 +9,18 @@ import {
   isNode,
   isText,
 } from '@udecode/plate';
-import { Document } from '@decipad/editor-types';
-import { diff } from './diff';
 import { JSONPatchISOFormatOp } from 'jsondiffpatch';
 import stringify from 'json-stringify-safe';
+import { Document } from '@decipad/editor-types';
+import { diff } from './diff';
+
+const isNotEmptyString = (s: string) => s.length > 0;
 
 const deltaToSlateOperation = (previous: Document) => {
-  const deltaPathToSlatePath = (path: string): TNodeEntry => {
-    const pathParts = path.split('/');
+  const deltaToSlatePath = (path: JSONPatchISOFormatOp['path']): TNodeEntry => {
+    const pathParts = path.split('/').filter(isNotEmptyString);
     const slatePath: TPath = [];
-    let current: TNode | Array<TNode> = previous.children;
+    let current: TNode | Array<TNode> | Document = previous;
     for (const pathPart of pathParts) {
       if (pathPart === 'children') {
         if (!isElement(current)) {
@@ -48,7 +50,7 @@ const deltaToSlateOperation = (previous: Document) => {
   };
 
   return (delta: JSONPatchISOFormatOp): TOperation[] => {
-    const [node, path] = deltaPathToSlatePath(delta.path);
+    const [node, path] = deltaToSlatePath(delta.path);
     switch (delta.op) {
       case 'remove': {
         if (isText(node)) {
@@ -67,22 +69,28 @@ const deltaToSlateOperation = (previous: Document) => {
         break;
       }
       case 'add': {
-        if (isText(node)) {
+        if (!isNode(delta.value)) {
+          throw new Error(`Delta value is not node: ${stringify(delta.value)}`);
+        }
+        if (isText(delta.value)) {
           return [
             {
               type: 'insert_text',
               path,
               offset: 0,
-              text: getNodeString(node),
+              text: getNodeString(delta.value),
             },
           ];
         }
-        if (isElement(node)) {
-          return [{ type: 'insert_node', path, node }];
+        if (isElement(delta.value)) {
+          return [{ type: 'insert_node', path, node: delta.value }];
         }
         break;
       }
       case 'replace': {
+        if (!isNode(delta.value)) {
+          throw new Error(`Delta value is not node: ${stringify(delta.value)}`);
+        }
         if (isText(node)) {
           return [
             {
@@ -95,7 +103,7 @@ const deltaToSlateOperation = (previous: Document) => {
               type: 'insert_text',
               path,
               offset: 0,
-              text: getNodeString(node),
+              text: getNodeString(delta.value),
             },
           ];
         }
@@ -108,9 +116,13 @@ const deltaToSlateOperation = (previous: Document) => {
           {
             type: 'insert_node',
             path,
-            node: node as TDescendant,
+            node: delta.value as TDescendant,
           },
         ];
+      }
+      case 'move': {
+        const [, fromPath] = deltaToSlatePath(delta.from);
+        return [{ type: 'move_node', path: fromPath, newPath: path }];
       }
     }
     throw new TypeError(`Invalid delta ${stringify(delta)}`);
@@ -121,9 +133,9 @@ export const suggestEditorChanges = (
   oldVersion: Document,
   newVersion: Document
 ): TOperation[] => {
-  const deltas = diff()(oldVersion, newVersion);
-  if (!deltas) {
+  const ops = diff()(oldVersion, newVersion);
+  if (!ops) {
     throw new Error('Could not create a delta from old and new version');
   }
-  return deltas.flatMap(deltaToSlateOperation(oldVersion));
+  return ops.flatMap(deltaToSlateOperation(oldVersion));
 };

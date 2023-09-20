@@ -9,6 +9,7 @@
     { "path": "../tables" },
     { "path": "../backend-config" },
     { "path": "../editor-types" },
-    { "path": "../services" }
+    { "path": "../services" },
+    { "path": "../editor-utils" }
   ]
 }
