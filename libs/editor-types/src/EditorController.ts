@@ -7,7 +7,13 @@ import {
   MyValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import { TEditor, TOperation, getNode } from '@udecode/plate';
+import {
+  FindNodeOptions,
+  TEditor,
+  TOperation,
+  findNode,
+  getNode,
+} from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 import { Path } from 'slate';
 import InitialNotebook from './InitialNotebook';
@@ -63,8 +69,8 @@ export class EditorController {
     editor.apply = (op) => {
       const translatedOp = this.TranslateOpUp(tabIndex, op);
       translatedOp.IS_LOCAL = true;
-      this.apply(translatedOp);
       apply(op);
+      this.apply(translatedOp);
     };
 
     editor.onChange = () => {
@@ -87,6 +93,8 @@ export class EditorController {
     return [editor, child];
   }
 
+  // ======== Slate Editor Stubs ========
+
   /**
    * Hacky. Editor Controller is not an editor itself.
    * so we need some wrapper for plate functions.
@@ -97,8 +105,6 @@ export class EditorController {
   public GetNode(path: Path): MyElement | null {
     return getNode<MyElement>(this as unknown as TEditor, path);
   }
-
-  // ======== Slate Editor Stubs ========
 
   public apply(op: TOperation): void {
     if (op.type !== 'set_selection' && op.path.length === 1) {
@@ -214,7 +220,6 @@ export class EditorController {
       this.apply({
         type: 'insert_node',
         path: [0],
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         node: {
           type: 'tab',
           id: nanoid(),

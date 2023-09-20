@@ -186,27 +186,19 @@ export class BlockProcessor {
       // Tab editor, skip
       if (path.length <= 1) continue;
 
-      const tab = path.shift();
-      if (tab == null) throw new Error();
-
-      const node = getNode(this.Controller.SubEditors[tab], path);
+      const node = this.Controller.GetNode(path);
       if (isElement(node)) {
         this.DirtyBlocksSet.set(node.id, node);
       }
     }
-    return;
-    // TODO. This the rest.
 
     if (op.type === 'remove_node') {
       const { node } = op;
       if (isElement(node)) {
         this.RemoveNode((node as MyElement).id);
         if (op.path.length > 1) {
-          const rootBlockEntry = findNode(this.Editor, {
-            at: op.path.slice(0, 1),
-          });
-          if (rootBlockEntry) {
-            const [rootBlock] = rootBlockEntry;
+          const rootBlock = this.Controller.GetNode(op.path.slice(0, 2));
+          if (rootBlock) {
             if (isElement(rootBlock)) {
               this.DirtyBlocksSet.set(rootBlock.id, rootBlock as MyElement);
             }
