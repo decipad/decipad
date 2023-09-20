@@ -8,6 +8,7 @@ import {
 } from '../utils/page/Editor';
 import { snapshot, createWorkspace, importNotebook } from '../utils/src';
 import notebookSource from '../__fixtures__/009-number-catalogue-test.json';
+import { openColTypeMenu } from '../utils/page/Table';
 
 test.describe('Tests the number catalog', () => {
   let page: Page;
@@ -42,6 +43,10 @@ test.describe('Tests the number catalog', () => {
     );
 
     await page.getByTestId('sidebar-Data').click();
+
+    // Opening table column menu to save on percy snapshots
+    await openColTypeMenu(page, 1, 'TableVariableName');
+
     await snapshot(page as Page, 'Notebook: Number Catalog');
   });
 });

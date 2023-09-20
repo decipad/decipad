@@ -263,93 +263,6 @@
 				{
 					"children": [
 						{
-							"text": "Column"
-						}
-					],
-					"type": "structured_varname",
-					"id": "swty7p32sJS0OhBn4ya0j"
-				},
-				{
-					"children": [
-						{
-							"text": ""
-						},
-						{
-							"children": [
-								{
-									"text": ""
-								}
-							],
-							"id": "Ja7iyVwfkUlBQRnuJpU7d",
-							"type": "smart-ref",
-							"blockId": "bveCEGy6w4DOYjx_UdapC",
-							"columnId": "jMFbp9LMhSce0Jn2WnCoq",
-							"lastSeenVariableName": "TableVariableName.Column2"
-						},
-						{
-							"text": ""
-						}
-					],
-					"type": "code_line_v2_code",
-					"id": "4RJF3V-_QzC96rhIxTplM"
-				}
-			],
-			"id": "meHV6wnOQBDOwHy5d6KFu",
-			"type": "code_line_v2"
-		},
-		{
-			"children": [
-				{
-					"children": [
-						{
-							"text": "Reference"
-						}
-					],
-					"type": "structured_varname",
-					"id": "wuwnF_2q50q97Q3aO2wUK"
-				},
-				{
-					"children": [
-						{
-							"text": ""
-						},
-						{
-							"children": [
-								{
-									"text": ""
-								}
-							],
-							"id": "T31Uu5p1hLnrW5BvL-ZmQ",
-							"type": "smart-ref",
-							"blockId": "e3GilxUNTg-9JNRUsFcio",
-							"columnId": null,
-							"lastSeenVariableName": "Variable"
-						},
-						{
-							"text": ""
-						}
-					],
-					"type": "code_line_v2_code",
-					"id": "O08o559lhl-uJOdg92PSv"
-				}
-			],
-			"id": "kfsoKZpuuU2s3H7LRk7jg",
-			"type": "code_line_v2"
-		},
-		{
-			"children": [
-				{
-					"text": "add5(Number) = Number+5"
-				}
-			],
-			"id": "eWg5_WoH3EV6GYLiAaq8B",
-			"type": "code_line"
-		},
-		{
-			"children": [
-				{
-					"children": [
-						{
 							"children": [
 								{
 									"text": "TableVariableName"
@@ -513,6 +426,93 @@
 		{
 			"children": [
 				{
+					"children": [
+						{
+							"text": "Column"
+						}
+					],
+					"type": "structured_varname",
+					"id": "swty7p32sJS0OhBn4ya0j"
+				},
+				{
+					"children": [
+						{
+							"text": ""
+						},
+						{
+							"children": [
+								{
+									"text": ""
+								}
+							],
+							"id": "Ja7iyVwfkUlBQRnuJpU7d",
+							"type": "smart-ref",
+							"blockId": "bveCEGy6w4DOYjx_UdapC",
+							"columnId": "jMFbp9LMhSce0Jn2WnCoq",
+							"lastSeenVariableName": "TableVariableName.Column2"
+						},
+						{
+							"text": ""
+						}
+					],
+					"type": "code_line_v2_code",
+					"id": "4RJF3V-_QzC96rhIxTplM"
+				}
+			],
+			"id": "meHV6wnOQBDOwHy5d6KFu",
+			"type": "code_line_v2"
+		},
+		{
+			"children": [
+				{
+					"children": [
+						{
+							"text": "Reference"
+						}
+					],
+					"type": "structured_varname",
+					"id": "wuwnF_2q50q97Q3aO2wUK"
+				},
+				{
+					"children": [
+						{
+							"text": ""
+						},
+						{
+							"children": [
+								{
+									"text": ""
+								}
+							],
+							"id": "T31Uu5p1hLnrW5BvL-ZmQ",
+							"type": "smart-ref",
+							"blockId": "e3GilxUNTg-9JNRUsFcio",
+							"columnId": null,
+							"lastSeenVariableName": "Variable"
+						},
+						{
+							"text": ""
+						}
+					],
+					"type": "code_line_v2_code",
+					"id": "O08o559lhl-uJOdg92PSv"
+				}
+			],
+			"id": "kfsoKZpuuU2s3H7LRk7jg",
+			"type": "code_line_v2"
+		},
+		{
+			"children": [
+				{
+					"text": "add5(Number) = Number+5"
+				}
+			],
+			"id": "eWg5_WoH3EV6GYLiAaq8B",
+			"type": "code_line"
+		},
+		{
+			"children": [
+				{
 					"text": "Heading1"
 				}
 			],
@@ -583,7 +583,78 @@
 				}
 			],
 			"type": "p",
+			"id": "ndbj323LkqCncb0-YFHS2"
+		},
+		{
+			"children": [
+				{
+					"text": "Saving space on percy screenshots adding embed here"
+				}
+			],
+			"type": "h2",
 			"id": "tRprsAssrXwWN-ISU3CDD"
+		},
+		{
+			"children": [
+				{
+					"text": ""
+				}
+			],
+			"id": "d9u1s3d22dSXb9lfN9uJf",
+			"type": "media_embed",
+			"url": "https://www.youtube.com/embed/HgonzbhFWLA",
+			"caption": [
+				{
+					"text": "Example video"
+				}
+			]
+		},
+		{
+			"children": [
+				{
+					"text": ""
+				}
+			],
+			"id": "OF-TJScSXtVEL3oLJUdxV",
+			"type": "media_embed",
+			"url": "https://twitter.com/decipad/status/1703795836176531718",
+			"caption": [
+				{
+					"text": "Example Tweet Embed"
+				}
+			]
+		},
+		{
+			"children": [
+				{
+					"text": ""
+				}
+			],
+			"type": "p",
+			"id": "gRnpPDL6fjo_UgXqVYonj"
+		},
+		{
+			"children": [
+				{
+					"text": ""
+				}
+			],
+			"id": "s4MJWX16m863GnRvw3hbv",
+			"type": "media_embed",
+			"caption": [
+				{
+					"text": "Loom Embed"
+				}
+			]
+		},
+		{
+			"children": [
+				{
+					"text": ""
+				}
+			],
+			"type": "p",
+			"id": "ONODhwS7Mukd6XyBdw6EH"
 		}
 	]
 }
