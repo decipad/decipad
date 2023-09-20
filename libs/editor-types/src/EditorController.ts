@@ -7,13 +7,7 @@ import {
   MyValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import {
-  FindNodeOptions,
-  TEditor,
-  TOperation,
-  findNode,
-  getNode,
-} from '@udecode/plate';
+import { TEditor, TOperation, getNode } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 import { Path } from 'slate';
 import InitialNotebook from './InitialNotebook';
@@ -227,6 +221,16 @@ export class EditorController {
         },
       });
 
+      this.apply({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: 'tab',
+          id: nanoid(),
+          children: [],
+        },
+      });
+
       const editor = this.SubEditors[0];
       if (!editor) {
         throw Error('apply operation should have created a sub editor');
@@ -234,6 +238,14 @@ export class EditorController {
 
       editor.children = [] as unknown as MyValue;
       editor.insertNodes(InitialNotebook, { at: [0] });
+
+      const editor2 = this.SubEditors[1];
+      if (!editor2) {
+        throw Error('apply operation should have created a sub editor');
+      }
+
+      editor2.children = [] as unknown as MyValue;
+      editor2.insertNodes(InitialNotebook, { at: [0] });
     }
   }
 }

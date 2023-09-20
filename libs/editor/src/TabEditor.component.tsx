@@ -28,7 +28,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const { tab } = useRouteParams(notebooks({}).notebook);
   const [myTab, setMyTab] = useState(0);
 
-  const subEditor = controller.SubEditors[0];
+  const subEditor = controller.SubEditors[myTab];
 
   if (!subEditor) {
     <>Loading...</>;
@@ -37,8 +37,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   return (
     <>
       <Editor
+        key={subEditor.id}
         notebookId={controller.NotebookId}
-        readOnly={false}
+        readOnly={readOnly}
         loaded={true}
         editor={subEditor}
       />
@@ -53,7 +54,11 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           color: 'black',
         }}
       >
-        hello
+        {controller.SubEditors.map((e, i) => (
+          <span key={e.id} onClick={() => setMyTab(i)}>
+            {e.id}
+          </span>
+        ))}
       </div>
     </>
   );
