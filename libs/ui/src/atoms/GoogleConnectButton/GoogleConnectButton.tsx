@@ -24,9 +24,24 @@ const connectButtonStyles = css({
     backgroundColor: componentCssVars('GoogleButtonHoverBackground'),
   },
 
-  '&:active': {
+  '&:active, &:focus': {
     outline: 'none',
     boxShadow: '0px 0px 0px 2px rgba(66, 133, 244, 0.3)',
+  },
+
+  '&:disabled': {
+    backgroundColor: 'rgba(0, 0, 0, 0.12)',
+    filter: 'brightness(0%)',
+    color: '#000000',
+    cursor: 'not-allowed',
+
+    '& > span': {
+      backgroundColor: 'transparent',
+    },
+
+    '&:active, &:focus': {
+      boxShadow: 'none',
+    },
   },
 });
 
