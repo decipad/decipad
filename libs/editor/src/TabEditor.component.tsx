@@ -36,6 +36,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         readOnly={readOnly}
         loaded={loaded}
         editor={subEditor}
+        tabIndex={myTab}
       >
         <InitialSelection
           loaded={true}

@@ -100,10 +100,24 @@ export class EditorController {
     return getNode<MyElement>(this as unknown as TEditor, path);
   }
 
-  public GetSelection(): BaseSelection {
-    for (const editor of this.SubEditors) {
+  /**
+   * Gives the selection of the first editor that has a selection
+   * (This only ever be one editor)
+   * It transforms the path of the selection to put it in context of the EditorController.
+   *
+   * @returns selection or null if none can be found
+   * (ie): the user is not selected on the editor.
+   */
+  public GetSelection(): BaseSelection | null {
+    for (let i = 0; i < this.SubEditors.length; i++) {
+      const editor = this.SubEditors[i];
       if (editor.selection != null) {
-        return editor.selection;
+        const selection = cloneDeep(editor.selection);
+
+        selection.focus.path = this.TranslatePathUp(i, selection.focus.path);
+        selection.anchor.path = this.TranslatePathUp(i, selection.anchor.path);
+
+        return selection;
       }
     }
     return null;

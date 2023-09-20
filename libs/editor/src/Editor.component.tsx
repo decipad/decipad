@@ -32,6 +32,7 @@ export interface EditorProps {
   readOnly: boolean;
   editor?: MyEditor;
   children?: ReactNode;
+  tabIndex: number;
 }
 
 const SCRUBBED = '[scrubbed]';
@@ -48,9 +49,11 @@ Scrubber.setScrubber((key, value) => {
 
 const InsidePlate = ({
   containerRef,
+  tabIndex,
   children,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
+  tabIndex: number;
 }) => {
   // setup undo
   useUndo();
@@ -60,7 +63,7 @@ const InsidePlate = ({
     <>
       <Tooltip />
       <ErrorBoundary fallback={<></>}>
-        <CursorOverlay containerRef={containerRef} />
+        <CursorOverlay containerRef={containerRef} tabIndex={tabIndex} />
       </ErrorBoundary>
       <ErrorBoundary fallback={<></>}>
         <RemoteAvatarOverlay containerRef={containerRef} />
