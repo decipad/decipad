@@ -2,7 +2,7 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
-import { MyEditor } from '@decipad/editor-types';
+import { EditorController, MyEditor } from '@decipad/editor-types';
 import {
   EditorNotebookFragment,
   useFinishOnboarding,
@@ -79,7 +79,9 @@ export const NewNotebook: FC = () => {
   const isEmbed = Boolean(_embed);
 
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [editor, setEditor] = useState<MyEditor | undefined>();
+  const [editorController, setEditorController] = useState<
+    EditorController | undefined
+  >();
   const [computer, setComputer] = useState<Computer>(new Computer());
   const [error, setError] = useState<Error | undefined>(undefined);
 
@@ -91,9 +93,9 @@ export const NewNotebook: FC = () => {
   }
 
   return (
-    <DeciEditorContextProvider value={docsync}>
+    <DeciEditorContextProvider value={editorController}>
       <DocsyncEditorProvider.Provider value={docsync}>
-        <EditorProvider.Provider value={editor}>
+        <EditorProvider.Provider value={editorController}>
           <ComputerContextProvider computer={computer}>
             <NotebookPage
               notebook={
@@ -101,7 +103,7 @@ export const NewNotebook: FC = () => {
                   <NewEditor
                     notebookId={notebookId}
                     setDocsync={setDocsync}
-                    setEditor={setEditor}
+                    setEditorController={setEditorController}
                     setComputer={setComputer}
                     setError={setError}
                   />
@@ -130,10 +132,16 @@ export const NewNotebook: FC = () => {
 const NewEditor: FC<{
   notebookId: string;
   setDocsync: (docsync: DocSyncEditor) => void;
-  setEditor: (editor: MyEditor) => void;
+  setEditorController: (editorController: EditorController) => void;
   setComputer: (computer: Computer) => void;
   setError: (error: Error | undefined) => void;
-}> = ({ notebookId, setDocsync, setEditor, setComputer, setError }) => {
+}> = ({
+  notebookId,
+  setDocsync,
+  setEditorController,
+  setComputer,
+  setError,
+}) => {
   const editor = useContext(EditorProvider);
   const docsync = useContext(DocsyncEditorProvider);
 
@@ -169,7 +177,7 @@ const NewEditor: FC<{
         secret={undefined}
         notebookId={notebookId}
         onNotebookTitleChange={onNotebookTitleChange}
-        onEditor={setEditor}
+        onEditorController={setEditorController}
         onDocsync={setDocsync}
         onComputer={setComputer}
         notebookMetaLoaded={actions.notebook != null}
@@ -357,7 +365,7 @@ const NewSidebar: FC = () => {
   return null;
 };
 
-const EditorProvider = createContext<MyEditor | undefined>(undefined);
+const EditorProvider = createContext<EditorController | undefined>(undefined);
 const DocsyncEditorProvider = createContext<DocSyncEditor | undefined>(
   undefined
 );

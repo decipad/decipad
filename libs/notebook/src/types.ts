@@ -1,5 +1,6 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
+import { EditorController } from '@decipad/editor-types';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -16,7 +17,7 @@ export interface NotebookProps {
   secret?: string;
   connectionParams: NotebookConnectionParams | undefined;
   initialState?: string;
-  onEditor: (editor: DocSyncEditor) => void;
+  onEditorController: (controller: EditorController) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
   onComputer: (computer: Computer) => void;
   getAttachmentForm: (

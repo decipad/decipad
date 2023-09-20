@@ -1,7 +1,7 @@
-import { MyEditor } from '@decipad/editor-types';
+import { EditorController } from '@decipad/editor-types';
 import { createContext, useContext } from 'react';
 
-export type DeciEditorContextValue = MyEditor | undefined;
+export type DeciEditorContextValue = EditorController | undefined;
 
 export const DeciEditorContext =
   createContext<DeciEditorContextValue>(undefined);

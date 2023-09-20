@@ -1,4 +1,4 @@
-import { CursorEditor, toSlateDoc, YjsEditor } from '@decipad/slate-yjs';
+import { toSlateDoc, YjsEditor } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { TWebSocketProvider } from '@decipad/y-websocket';
 import EventEmitter from 'events';

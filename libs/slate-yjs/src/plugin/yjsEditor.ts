@@ -1,3 +1,5 @@
+/* eslint-disable unused-imports/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-param-reassign */
 import { noop } from '@decipad/utils';
 import {
@@ -10,7 +12,6 @@ import * as Y from 'yjs';
 import { applyYjsEvents } from '../applyToSlate';
 import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
-import { toSlateDoc } from '../utils';
 import { EditorController } from '@decipad/editor-types';
 
 export interface YjsEditor {
@@ -32,8 +33,8 @@ export const YjsEditor = {
   /**
    * Set the editor value to the content of the to the editor bound shared type.
    */
-  synchronizeValue: (e: YjsEditor): void => {
-    const doc = toSlateDoc(e.sharedType);
+  synchronizeValue: (_e: YjsEditor): void => {
+    // const doc = toSlateDoc(e.sharedType);
     // TODO: Apply doc acorss tabs, this only works for 1 tab.
     // e.editorController.ApplyState([doc]);
   },
