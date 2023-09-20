@@ -1,11 +1,11 @@
 import Boom from '@hapi/boom';
 import { getDefined } from '@decipad/utils';
+import { parseNotebookUrl } from '@decipad/backend-utils';
 import {
   NotebookWriteApplicationCommandDataOption,
   NotebookReadApplicationCommandDataOption,
   NotebookApplicationCommandDataOption,
 } from '../command';
-import { parseNotebookUrl } from '../utils/parseNotebookUrl';
 
 async function write(
   options: NotebookWriteApplicationCommandDataOption['options']
@@ -15,10 +15,9 @@ async function write(
     'no option named url'
   );
   const user = options.find((o) => o.name === 'user');
-  const workspace = options.find((o) => o.name === 'workspace');
 
   const url = (option.value ?? '').toLowerCase();
-  const { prEnvId, workspaceId, notebookId } = parseNotebookUrl(url);
+  const { prEnvId, notebookId } = parseNotebookUrl(url);
 
   if (!user) {
     throw Boom.notAcceptable('Not implemented yet');
@@ -26,7 +25,7 @@ async function write(
 
   const userId = user;
 
-  return `${prEnvId} ${workspace || workspaceId} ${userId} ${notebookId}`;
+  return `${prEnvId} ${userId} ${notebookId}`;
 }
 
 async function read(
@@ -37,9 +36,9 @@ async function read(
     'no option named url'
   );
   const url = (option.value ?? '').toLowerCase();
-  const { prEnvId, workspaceId, notebookId } = parseNotebookUrl(url);
+  const { prEnvId, notebookId } = parseNotebookUrl(url);
 
-  return `${prEnvId} ${workspaceId} ${notebookId}`;
+  return `${prEnvId} ${notebookId}`;
 }
 
 export default function notebook(

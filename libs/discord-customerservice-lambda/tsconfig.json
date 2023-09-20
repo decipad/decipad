@@ -9,6 +9,7 @@
     { "path": "../services" },
     { "path": "../tables" },
     { "path": "../utils" },
-    { "path": "../backend-config" }
+    { "path": "../backend-config" },
+    { "path": "../backend-utils" }
   ]
 }

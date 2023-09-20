@@ -6,9 +6,9 @@ import {
   TemplatesAddApplicationCommandDataOption,
   TemplatesRemoveApplicationCommandDataOption,
 } from '../command';
-import { parseNotebookUrl } from '../utils/parseNotebookUrl';
 import { allPages } from '../../../tables/src/utils/all-pages';
 import { createNotebookUrl } from '../utils/createNotebookUrl';
+import { parseNotebookUrl } from '@decipad/backend-utils';
 
 async function add(
   options: TemplatesAddApplicationCommandDataOption['options']
