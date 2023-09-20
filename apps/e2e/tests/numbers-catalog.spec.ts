@@ -1,17 +1,31 @@
-import { BrowserContext, Page, test } from '@playwright/test';
-import { setUp, waitForEditorToLoad } from '../utils/page/Editor';
-import { openColTypeMenu } from '../utils/page/Table';
-import { snapshot } from '../utils/src';
+import stringify from 'json-stringify-safe';
+import { BrowserContext, expect, Page, test } from '@playwright/test';
+import {
+  setUp,
+  waitForEditorToLoad,
+  editorTitleLocator,
+  navigateToNotebook,
+} from '../utils/page/Editor';
+import { snapshot, createWorkspace, importNotebook } from '../utils/src';
+import notebookSource from '../__fixtures__/009-number-catalogue-test.json';
 
 test.describe('Tests the number catalog', () => {
   let page: Page;
   let context: BrowserContext;
+  let notebookId: string;
+  let workspaceId: string;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = page.context();
 
-    await setUp({ page, context }, { createAndNavigateToNewPad: false });
+    await setUp({ page, context });
+    workspaceId = await createWorkspace(page);
+    notebookId = await importNotebook(
+      workspaceId,
+      Buffer.from(stringify(notebookSource), 'utf-8').toString('base64'),
+      page
+    );
   });
 
   test.afterAll(async () => {
@@ -19,13 +33,15 @@ test.describe('Tests the number catalog', () => {
   });
 
   test('screenshots the number catalog and first article', async () => {
-    await page
-      .getByTestId('list-notebook-title')
-      .getByText('Starting')
-      .first()
-      .click();
+    await navigateToNotebook(page, notebookId);
+    // some time for the notebook to render
     await waitForEditorToLoad(page);
-    await openColTypeMenu(page, 3, 'Revenue');
+
+    await expect(page.locator(editorTitleLocator())).toHaveText(
+      'Number Catalog Test'
+    );
+
+    await page.getByTestId('sidebar-Data').click();
     await snapshot(page as Page, 'Notebook: Number Catalog');
   });
 });
