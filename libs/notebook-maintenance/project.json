@@ -1,27 +1,27 @@
 {
-  "name": "docsync-maintenance",
+  "name": "notebook-maintenance",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/docsync-maintenance/src",
+  "sourceRoot": "libs/notebook-maintenance/src",
   "projectType": "library",
   "targets": {
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/docsync-maintenance/**/*.ts"],
+        "lintFilePatterns": ["libs/notebook-maintenance/**/*.ts"],
         "maxWarnings": 0
       }
     },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "yarn tsc -b libs/docsync-maintenance"
+        "command": "yarn tsc -b libs/notebook-maintenance"
       }
     },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {
         "command": "../../node_modules/.bin/madge --circular src",
-        "cwd": "libs/docsync-maintenance"
+        "cwd": "libs/notebook-maintenance"
       }
     }
   },

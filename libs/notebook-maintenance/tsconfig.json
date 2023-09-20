@@ -8,6 +8,7 @@
     { "path": "../y-dynamodb" },
     { "path": "../tables" },
     { "path": "../services" },
-    { "path": "../backend-utils" }
+    { "path": "../backend-utils" },
+    { "path": "../backend-search" }
   ]
 }

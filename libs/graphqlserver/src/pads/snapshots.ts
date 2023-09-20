@@ -15,7 +15,11 @@ const notebooks = resource('notebook');
 
 export const createOrUpdateSnapshot = async (
   _: unknown,
-  { notebookId, snapshotName }: { notebookId: ID; snapshotName: string },
+  {
+    notebookId,
+    snapshotName,
+    forceSearchIndexUpdate,
+  }: { notebookId: ID; snapshotName: string; forceSearchIndexUpdate: boolean },
   context: GraphqlContext
 ): Promise<boolean> => {
   await notebooks.expectAuthorizedForGraphql({
@@ -70,7 +74,7 @@ export const createOrUpdateSnapshot = async (
 
   await data.docsyncsnapshots.put(existingSnapshot);
 
-  if (pad.isTemplate) {
+  if (pad.isTemplate && forceSearchIndexUpdate) {
     await indexNotebook(pad, stringify(snapshotData.value));
   }
 

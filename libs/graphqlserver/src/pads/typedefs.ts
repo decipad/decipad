@@ -119,7 +119,11 @@ export default gql`
 
     unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
 
-    createOrUpdateSnapshot(notebookId: ID!, snapshotName: String!): Boolean!
+    createOrUpdateSnapshot(
+      notebookId: ID!
+      snapshotName: String!
+      forceSearchIndexUpdate: Boolean
+    ): Boolean!
   }
 
   extend type Subscription {

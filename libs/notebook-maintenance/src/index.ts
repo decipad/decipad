@@ -1,6 +1,7 @@
 import { maybeBackup } from './backup';
 import { compact } from './compact';
 import { maybeRemoveOldBackups } from './removeOldBackups';
+import { maybeUpdateSearchIndex } from './searchIndex';
 
 const parseId = (id: string): string => {
   return id.split('/').filter(Boolean)[1];
@@ -19,6 +20,7 @@ export const notebookMaintenance = async (resourceId: string) => {
     await maybeBackup(notebookId);
     await compact(resourceId);
     await maybeRemoveOldBackups(notebookId);
+    await maybeUpdateSearchIndex(notebookId);
   } finally {
     processingNotebookIds.delete(notebookId);
   }
