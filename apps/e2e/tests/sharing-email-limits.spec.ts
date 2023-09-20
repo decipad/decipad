@@ -2,7 +2,7 @@ import { BrowserContext, Page, expect, test } from '@playwright/test';
 import { focusOnBody, setUp, waitForEditorToLoad } from '../utils/page/Editor';
 import { Timeouts } from '../utils/src';
 
-test.describe('Sharing pad with email', () => {
+test.describe('[free account] notebook invite flow', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
