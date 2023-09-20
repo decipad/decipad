@@ -46,19 +46,19 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
       <div
         css={{
           position: 'fixed',
-          bottom: 0,
-          left: 0,
-          width: '200px',
-          height: '50px',
+          bottom: 200,
+          left: 200,
+          zIndex: 9999,
           backgroundColor: 'aquamarine',
           color: 'black',
         }}
       >
         {controller.SubEditors.map((e, i) => (
-          <span key={e.id} onClick={() => setMyTab(i)}>
+          <div key={e.id} onClick={() => setMyTab(i)}>
             {e.id}
-          </span>
+          </div>
         ))}
+        <div onClick={() => controller.CreateTab()}>Create Tab</div>
       </div>
     </>
   );

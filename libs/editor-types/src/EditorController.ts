@@ -221,16 +221,6 @@ export class EditorController {
         },
       });
 
-      this.apply({
-        type: 'insert_node',
-        path: [1],
-        node: {
-          type: 'tab',
-          id: nanoid(),
-          children: [],
-        },
-      });
-
       const editor = this.SubEditors[0];
       if (!editor) {
         throw Error('apply operation should have created a sub editor');
@@ -238,14 +228,30 @@ export class EditorController {
 
       editor.children = [] as unknown as MyValue;
       editor.insertNodes(InitialNotebook, { at: [0] });
-
-      const editor2 = this.SubEditors[1];
-      if (!editor2) {
-        throw Error('apply operation should have created a sub editor');
-      }
-
-      editor2.children = [] as unknown as MyValue;
-      editor2.insertNodes(InitialNotebook, { at: [0] });
     }
+  }
+
+  public CreateTab(): void {
+    const [editor, child] = this.CreateSubEditor();
+
+    this.apply({
+      type: 'insert_node',
+      path: [this.SubEditors.length],
+      node: {
+        type: 'tab',
+        id: nanoid(),
+        children: [],
+      },
+    });
+
+    editor.children = [] as unknown as MyValue;
+    editor.insertNodes(InitialNotebook, { at: [0] });
+
+    this.SubEditors.push(editor);
+    this.children.push(child);
+  }
+
+  public RemoveTab(): void {
+    throw new Error('not implemented yet');
   }
 }
