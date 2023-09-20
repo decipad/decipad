@@ -16,8 +16,8 @@ import {
   SerializeHtml,
   WithOverride,
 } from '@udecode/plate';
-import { MyEditor, TabEditor } from './nodes';
-import { MyValue, TabEditorValue } from './value';
+import { MyEditor } from './nodes';
+import { MyValue } from './value';
 
 /**
  * Plate types
@@ -35,11 +35,6 @@ export type MyKeyboardHandler<P = PluginOptions> = KeyboardHandler<
 >;
 export type MyOnChange<P = PluginOptions> = OnChange<P, MyValue, MyEditor>;
 export type MyOverrideByKey = OverrideByKey<MyValue, MyEditor>;
-export type TabEditorPlugin<P = PluginOptions> = PlatePlugin<
-  P,
-  TabEditorValue,
-  TabEditor
->;
 export type MyPlatePlugin<P = PluginOptions> = PlatePlugin<
   P,
   MyValue,
