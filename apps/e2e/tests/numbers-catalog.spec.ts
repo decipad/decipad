@@ -42,6 +42,9 @@ test.describe('Tests the number catalog', () => {
       'Number Catalog Test'
     );
 
+    await expect(page.getByTestId('editor-sidebar')).toBeHidden();
+    await page.getByTestId('segment-button-trigger-top-bar-sidebar').click();
+    await expect(page.getByTestId('editor-sidebar')).toBeVisible();
     await page.getByTestId('sidebar-Data').click();
 
     // Opening table column menu to save on percy snapshots
