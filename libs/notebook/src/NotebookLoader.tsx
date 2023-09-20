@@ -10,7 +10,6 @@ import { useNotebookState } from '@decipad/notebook-state';
 import { isServerSideRendering } from '@decipad/support';
 import { EditorPlaceholder } from '@decipad/ui';
 import { useNotebookWarning } from './useNotebookWarning';
-import { SuspendedNotebook } from './SuspendedNotebook';
 import type { NotebookProps } from './types';
 import { useLocalBackupNotice } from './useLocalBackupNotice';
 import { TabEditorComponent } from '@decipad/editor';
@@ -61,7 +60,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 
   useEffect(() => {
     if (editor) {
-      return;
       onEditor(editor);
     }
   }, [editor, onEditor]);
