@@ -64,8 +64,6 @@ test.describe('date widget read mode', () => {
     incognitoPage = await incognito.newPage();
     await incognitoPage.goto(sharedPageLocation!);
     await waitForNotebookToLoad(incognitoPage);
-    // tries to click twice, first to edit, second to open, same in browser
-    await incognitoPage.getByTestId('widget-input').click();
     await incognitoPage.getByTestId('widget-input').click();
     await incognitoPage.locator('text=Today').click();
     await expect(incognitoPage.getByTestId('widget-input')).toContainText(
