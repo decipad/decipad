@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css } from '@emotion/react';
+import { css, Global } from '@emotion/react';
 import { FC } from 'react';
 import { Google } from '../../icons';
 import { componentCssVars } from '../../primitives';
@@ -12,7 +12,7 @@ const connectButtonStyles = css({
   height: '40px',
   border: `1px solid ${componentCssVars('GoogleButtonBorder')}`,
   backgroundColor: componentCssVars('GoogleButtonBackground'),
-  fontFamily: '"Roboto", "ABC Diatype", sans-serif',
+  fontFamily: '"Roboto", sans-serif',
   color: componentCssVars('GoogleButtonText'),
   fontSize: '14px',
   fontWeight: 500,
@@ -60,6 +60,10 @@ const connectButtonIconStyles = css({
   },
 });
 
+const googleFont = css`
+  @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap');
+`;
+
 type GoogleConnectButtonProps = {
   disabled?: boolean;
   onClick: () => void;
@@ -70,11 +74,14 @@ export const GoogleConnectButton: FC<GoogleConnectButtonProps> = ({
   onClick,
 }) => {
   return (
-    <button disabled={disabled} onClick={onClick} css={connectButtonStyles}>
-      <span css={connectButtonIconStyles}>
-        <Google />
-      </span>
-      <span css={{ marginRight: '8px' }}>Sign in with Google</span>
-    </button>
+    <>
+      <Global styles={googleFont} />
+      <button disabled={disabled} onClick={onClick} css={connectButtonStyles}>
+        <span css={connectButtonIconStyles}>
+          <Google />
+        </span>
+        <span css={{ marginRight: '8px' }}>Sign in with Google</span>
+      </button>
+    </>
   );
 };
