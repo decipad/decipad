@@ -52,6 +52,12 @@ const FINANCIAL_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   notation: 'compact',
 };
 
+const SCIENTIFIC_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
+  maximumFractionDigits: 5,
+  minimumFractionDigits: 0,
+  notation: 'scientific',
+};
+
 export type DeciNumberPart = (
   | Intl.NumberFormatPart
   | { type: 'ellipsis'; value: string }
@@ -62,7 +68,9 @@ export type DeciNumberPart = (
 };
 
 export type DeciNumberFormatOptions = {
-  asStringFinancial?: string;
+  financialString: string;
+  preciseString: string;
+  scientificString: string;
 };
 
 export type DeciNumberRep = {
@@ -186,6 +194,10 @@ const formatToParts = (
 ): IntermediateDeciNumber => {
   const [value, useSafeN] = safeNumberForPrecision(n);
 
+  const test = n.toString();
+
+  console.log('test', test);
+
   const places = args.maximumFractionDigits ?? DEFAULT_PRECISION;
   // todo: review, is this enough? @pgte
 
@@ -227,18 +239,28 @@ const formatToParts = (
     );
   }
 
-  let asStringFinancial;
-  if (Math.abs(useSafeN) > Number.MAX_SAFE_INTEGER) {
-    asStringFinancial = partsToString(formatEdgeCaseNumber(n, 2));
-  } else {
-    const fmt = new Intl.NumberFormat(locale, FINANCIAL_NUMBER_OPTIONS);
-    asStringFinancial = partsToString(
-      beautifyExponents(fmt.formatToParts(useSafeN))
-    );
-  }
+  const scientificString = partsToString(
+    beautifyExponents(
+      new Intl.NumberFormat(locale, {
+        ...SCIENTIFIC_NUMBER_OPTIONS,
+      }).formatToParts(useSafeN)
+    )
+  );
+
+  const financialString = partsToString(
+    beautifyExponents(
+      new Intl.NumberFormat(locale, {
+        ...FINANCIAL_NUMBER_OPTIONS,
+      }).formatToParts(useSafeN)
+    )
+  );
+
+  const preciseString = n.toString();
 
   const formatOptions: DeciNumberFormatOptions = {
-    asStringFinancial,
+    financialString,
+    preciseString,
+    scientificString,
   };
 
   return {
@@ -417,6 +439,8 @@ export function formatNumber(
   imprecise = false
 ): DeciNumberRep {
   const fraction = N(number);
+
+  console.log(fraction);
 
   if (numberFormat === 'percentage') {
     const mulFraction = fraction.mul(N(100));

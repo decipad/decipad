@@ -5,12 +5,12 @@ import { FC } from 'react';
 import { characterLimitStyles } from '../../styles/results';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { usePrecisionResultString } from '@decipad/ui';
+import { useFormattedResultString } from '@decipad/ui';
 
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
   value,
-  precision = 'automatic',
+  formatting = 'automatic',
   tooltip = true,
   variant = 'block',
 }) => {
@@ -18,10 +18,13 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   const formatted = computer.formatNumber(type, N(value));
 
-  const [resultString, preciseString] = usePrecisionResultString(
+  const [resultString, preciseString] = useFormattedResultString(
     formatted,
-    precision
+    formatting
   );
+
+  const displayString =
+    type.numberFormat === 'percentage' ? formatted.asString : resultString;
 
   const trigger = (
     <span
@@ -34,11 +37,11 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
         ]
       }
     >
-      {resultString}
+      {displayString}
     </span>
   );
 
-  if (!tooltip || formatted.asString === preciseString) {
+  if (!tooltip || resultString === preciseString) {
     return trigger;
   }
 

@@ -16,7 +16,7 @@ import { noop } from '@decipad/utils';
 import { Caret } from '../../icons';
 import * as icons from '../../icons';
 import { cssVar, p14Regular, p24Medium } from '../../primitives';
-import { ResultPrecision } from '../../types';
+import { ResultFormatting } from '../../types';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -74,7 +74,7 @@ interface DisplayWidgetDropdownProps {
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
-  readonly precision?: ResultPrecision;
+  readonly formatting?: ResultFormatting;
   readonly result?: string;
   readonly readOnly: boolean;
   readonly children: ReactNode;
@@ -90,7 +90,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   openMenu,
   onChangeOpen,
   lineResult,
-  precision = 'automatic',
+  formatting = 'automatic',
   result = 'Result',
   readOnly,
   children,
@@ -155,7 +155,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           <span css={[p24Medium, { color: cssVar('textHeavy') }]}>
             {lineResult?.result?.type.kind !== 'type-error' &&
             lineResult?.result ? (
-              <CodeResult {...lineResult.result} precision={precision} />
+              <CodeResult {...lineResult.result} formatting={formatting} />
             ) : (
               '0'
             )}

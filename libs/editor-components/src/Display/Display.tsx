@@ -30,7 +30,7 @@ import {
 } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Number } from 'libs/ui/src/icons';
-import { ResultPrecision } from 'libs/ui/src/types';
+import { ResultFormatting } from 'libs/ui/src/types';
 
 const displayDebounceNamesDefinedMs = 500;
 
@@ -53,10 +53,10 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
   const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
 
-  const changePrecision = usePathMutatorCallback(
+  const changeFormatting = usePathMutatorCallback(
     editor,
     path,
-    'precision',
+    'formatting',
     'Display'
   );
 
@@ -123,7 +123,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         item: r.sourceCode,
         blockId: r.blockId,
         group: 'Calculations',
-        precision: 'smart',
         icon: <Number />,
       })),
     ],
@@ -183,20 +182,20 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         onDrop={onDrop}
       >
         <VariableEditor
-          onChangePrecision={changePrecision}
+          onChangeFormatting={changeFormatting}
           variant="display"
           readOnly={readOnly}
           color={element.color as AvailableSwatchColor}
           element={element}
           lineResult={res}
-          precision={element.precision as ResultPrecision}
+          formatting={element.formatting as ResultFormatting}
         >
           <DisplayWidget
             openMenu={openMenu}
             onChangeOpen={setOpenMenu}
             onExecute={onExecute}
             allResults={allResults}
-            precision={element.precision as ResultPrecision}
+            formatting={element.formatting as ResultFormatting}
             lineResult={res}
             result={element.varName}
             readOnly={readOnly}

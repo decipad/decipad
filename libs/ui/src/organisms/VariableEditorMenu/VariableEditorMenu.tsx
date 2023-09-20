@@ -6,6 +6,7 @@ import { ComponentProps, ReactNode, useCallback } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Calendar,
+  Data,
   DollarCircle,
   Move,
   Number as NumberIcon,
@@ -19,7 +20,7 @@ import { MagnifyingGlass } from '../../icons/MagnifyingGlass/MagnifyingGlass';
 import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
 import { CodeResult } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { ResultPrecision } from '../../types';
+import { ResultFormatting } from '../../types';
 
 type VariableEditorMenuProps = {
   readonly type?: CellValueType;
@@ -36,35 +37,35 @@ type VariableEditorMenuProps = {
       readonly onChangeMax?: never;
       readonly onChangeMin?: never;
       readonly onChangeStep?: never;
-      readonly onChangePrecision?: never;
+      readonly onChangeFormatting?: never;
       readonly max?: never;
       readonly min?: never;
       readonly step?: never;
-      readonly precision?: never;
+      readonly formatting?: never;
     }
   | {
       readonly variant?: 'slider';
       readonly onChangeMax?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeMin?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeStep?: ComponentProps<typeof InputMenuItem>['onChange'];
-      readonly onChangePrecision?: never;
+      readonly onChangeFormatting?: never;
       readonly max?: string;
       readonly min?: string;
       readonly step?: string;
-      readonly precision?: never;
+      readonly formatting?: never;
     }
   | {
       readonly variant?: 'display';
       readonly onChangeMax?: never;
       readonly onChangeMin?: never;
       readonly onChangeStep?: never;
-      readonly onChangePrecision?: ComponentProps<
+      readonly onChangeFormatting?: ComponentProps<
         typeof InputMenuItem
       >['onChange'];
       readonly max?: never;
       readonly min?: never;
       readonly step?: never;
-      readonly precision?: ResultPrecision;
+      readonly formatting?: ResultFormatting;
     }
 );
 
@@ -80,7 +81,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   onChangeMax,
   onChangeMin,
   onChangeStep,
-  onChangePrecision,
+  onChangeFormatting,
   type,
   lineResult,
   onChangeType = noop,
@@ -89,7 +90,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   step,
   trigger,
   variant = 'expression',
-  precision,
+  formatting,
   smartSelection = false,
 }) => {
   const onSmartSelection = useCallback(() => {
@@ -234,34 +235,36 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           <MenuItem
             icon={<Move />}
             onSelect={() =>
-              typeof onChangePrecision === 'function' &&
-              onChangePrecision('automatic')
+              typeof onChangeFormatting === 'function' &&
+              onChangeFormatting('automatic')
             }
-            selected={precision === 'automatic'}
+            selected={formatting === 'automatic'}
           >
-            <div css={multiLineItemStyles}>
-              <span css={{ marginTop: -1 }}>Automatic</span>
-              {lineResult?.result && (
-                <span css={{ fontStyle: 'italic' }}>
-                  <CodeResult {...lineResult.result} precision="automatic" />
-                </span>
-              )}
+            <div css={{ minWidth: '144px' }}>
+              <div css={multiLineItemStyles}>
+                <span css={{ marginTop: -1 }}>Automatic</span>
+                {lineResult?.result && (
+                  <span css={{ fontStyle: 'italic' }}>
+                    <CodeResult {...lineResult.result} formatting="automatic" />
+                  </span>
+                )}
+              </div>
             </div>
           </MenuItem>
           <MenuItem
             icon={<MagnifyingGlass />}
             onSelect={() =>
-              typeof onChangePrecision === 'function' &&
-              onChangePrecision('precise')
+              typeof onChangeFormatting === 'function' &&
+              onChangeFormatting('precise')
             }
-            selected={precision === 'precise'}
+            selected={formatting === 'precise'}
           >
-            <div css={{ minWidth: '132px' }}>
+            <div css={{ minWidth: '144px' }}>
               <div css={multiLineItemStyles}>
                 <span css={{ marginTop: -1 }}>Precise</span>
                 {lineResult?.result && (
                   <span css={{ fontStyle: 'italic' }}>
-                    <CodeResult {...lineResult.result} precision="precise" />
+                    <CodeResult {...lineResult.result} formatting="precise" />
                   </span>
                 )}
               </div>
@@ -270,17 +273,39 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           <MenuItem
             icon={<DollarCircle />}
             onSelect={() =>
-              typeof onChangePrecision === 'function' &&
-              onChangePrecision('financial')
+              typeof onChangeFormatting === 'function' &&
+              onChangeFormatting('financial')
             }
-            selected={precision === 'financial'}
+            selected={formatting === 'financial'}
           >
-            <div css={{ minWidth: '132px' }}>
+            <div css={{ minWidth: '144px' }}>
               <div css={multiLineItemStyles}>
                 <span css={{ marginTop: -1 }}>Financial</span>
                 {lineResult?.result && (
                   <span css={{ fontStyle: 'italic' }}>
-                    <CodeResult {...lineResult.result} precision="financial" />
+                    <CodeResult {...lineResult.result} formatting="financial" />
+                  </span>
+                )}
+              </div>
+            </div>
+          </MenuItem>
+          <MenuItem
+            icon={<Data />}
+            onSelect={() =>
+              typeof onChangeFormatting === 'function' &&
+              onChangeFormatting('scientific')
+            }
+            selected={formatting === 'scientific'}
+          >
+            <div css={{ minWidth: '144px' }}>
+              <div css={multiLineItemStyles}>
+                <span css={{ marginTop: -1 }}>Scientific</span>
+                {lineResult?.result && (
+                  <span css={{ fontStyle: 'italic' }}>
+                    <CodeResult
+                      {...lineResult.result}
+                      formatting="scientific"
+                    />
                   </span>
                 )}
               </div>
