@@ -223,6 +223,7 @@
     "jq.node": "3.0.0",
     "json-canonicalize": "^1.0.4",
     "json-stringify-safe": "^5.0.1",
+    "jsondiffpatch": "^0.5.0",
     "jsonpath": "^1.1.1",
     "jsurl": "^0.1.5",
     "just-permutations": "2.2.0",

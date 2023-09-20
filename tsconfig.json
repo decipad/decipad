@@ -148,7 +148,10 @@
       "@decipad/y-lambdawebsocket": ["libs/y-lambdawebsocket/src/index.ts"],
       "@decipad/y-websocket": ["libs/y-websocket/src/index.ts"],
       "@decipad/lambdas": ["libs/lambdas/src/index.ts"],
-      "@decipad/backend-search": ["libs/backend-search/src/index.ts"]
+      "@decipad/backend-search": ["libs/backend-search/src/index.ts"],
+      "@decipad/backend-notebook-assistant": [
+        "libs/backend-notebook-assistant/src/index.ts"
+      ]
     }
   },
   "files": [],

@@ -41,5 +41,6 @@ module.exports = {
     '<rootDir>/libs/column',
     '<rootDir>/libs/server-side-rendering',
     '<rootDir>/libs/backend-search',
+    '<rootDir>/libs/backend-notebook-assistant',
   ],
 };

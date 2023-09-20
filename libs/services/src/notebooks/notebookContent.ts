@@ -1,8 +1,9 @@
 import tables, { allPages } from '@decipad/tables';
 import { Buffer } from 'buffer';
-import { mergeUpdates } from 'yjs';
+import { applyUpdate, mergeUpdates, Doc as YDoc } from 'yjs';
 import { getDefined } from '@decipad/utils';
 import { fetchSnapshotFromFile } from './fetchSnapshotFromFile';
+import { Document, MyValue } from '@decipad/editor-types';
 
 // When loading the editor initial state, if the snapshot is void, try to load the actual notebook.
 // For that, we also need to detect when the updates are null ([0, 0]).
@@ -66,14 +67,23 @@ const fetchSnapshot = async (
 };
 
 export const getNotebookInitialState = async (
-  padId: string,
+  notebookId: string,
   version?: string
 ): Promise<Uint8Array> => {
-  const id = `/pads/${padId}`;
+  const id = `/pads/${notebookId}`;
 
   const updates = await (version
-    ? fetchSnapshot(padId, version)
+    ? fetchSnapshot(notebookId, version)
     : fetchUpdates(id));
 
   return mergeUpdates(updates);
+};
+
+export const getNotebookContent = async (
+  notebookId: string
+): Promise<Document> => {
+  const initialState = await getNotebookInitialState(notebookId);
+  const doc = new YDoc();
+  applyUpdate(doc, initialState);
+  return { children: doc.getArray().toJSON() as MyValue };
 };
