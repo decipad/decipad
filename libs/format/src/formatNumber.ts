@@ -73,16 +73,19 @@ export type DeciNumberFormatOptions = {
   scientificString: string;
 };
 
-export type DeciNumberRep = {
+export type DeciNumberRep<T extends 'number' | 'time' = 'number'> = {
   isPrecise: boolean;
   value: number;
   asString: string;
   asStringPrecise: string;
-  formatOptions: DeciNumberFormatOptions;
+  formatOptions: T extends 'number' ? DeciNumberFormatOptions : null;
   partsOf: DeciNumberPart[];
 };
 
-export type IntermediateDeciNumber = Omit<DeciNumberRep, 'asString'>;
+export type UnionDeciNumberRep = DeciNumberRep<'number' | 'time'>;
+
+export type IntermediateDeciNumber<T extends 'number' | 'time' = 'number'> =
+  Omit<DeciNumberRep<T>, 'asString'>;
 
 function beautifyExponents(partsOf: DeciNumberPart[]): DeciNumberPart[] {
   const unclean = partsOf.reduce((acc, e) => {
@@ -193,10 +196,6 @@ const formatToParts = (
   mapParts: (num: DeciNumberPart[]) => DeciNumberPart[]
 ): IntermediateDeciNumber => {
   const [value, useSafeN] = safeNumberForPrecision(n);
-
-  const test = n.toString();
-
-  console.log('test', test);
 
   const places = args.maximumFractionDigits ?? DEFAULT_PRECISION;
   // todo: review, is this enough? @pgte
@@ -437,10 +436,8 @@ export function formatNumber(
   number: DeciNumber,
   numberFormat: AST.NumberFormat | null = undefined,
   imprecise = false
-): DeciNumberRep {
+): DeciNumberRep<'number' | 'time'> {
   const fraction = N(number);
-
-  console.log(fraction);
 
   if (numberFormat === 'percentage') {
     const mulFraction = fraction.mul(N(100));
@@ -456,7 +453,7 @@ export function formatNumber(
     };
   }
 
-  let deciNumber: IntermediateDeciNumber;
+  let deciNumber;
   if (unit) {
     const units = normalizeUnits(unit) as Unit[];
 
@@ -471,7 +468,7 @@ export function formatNumber(
         fraction,
         { verbose: true },
         formatAnyUnit
-      );
+      ) as IntermediateDeciNumber<'time'>;
     } else {
       const scaledToUnit = convertToMultiplierUnit(fraction, units);
       deciNumber = formatAnyUnit(locale, units, scaledToUnit);
