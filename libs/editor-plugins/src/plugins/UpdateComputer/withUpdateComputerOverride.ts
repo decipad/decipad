@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-underscore-dangle */
@@ -6,6 +7,7 @@ import {
   MyEditor,
   TabEditor,
   MainEditor,
+  EditorController,
 } from '@decipad/editor-types';
 import { Computer, Program, ProgramBlock } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
@@ -50,13 +52,8 @@ export const withUpdateComputerOverride =
     return editor;
   };
 
-let JustGlobalEditors: Array<MyEditor> = [];
-export function SetGlobalEditors(editors: Array<MyEditor>) {
-  JustGlobalEditors = editors;
-}
-
 export class BlockProcessor {
-  private Editor: TabEditor;
+  private Controller: EditorController;
   private Computer: Computer;
 
   private ProgramCache: Map<string, ProgramBlock>;
@@ -68,11 +65,11 @@ export class BlockProcessor {
   public MaybeCompute: () => void;
 
   constructor(
-    editor: TabEditor,
+    controller: EditorController,
     computer: Computer,
     debounceEditorChangesMs: number
   ) {
-    this.Editor = editor;
+    this.Controller = controller;
     this.Computer = computer;
 
     this.ProgramCache = new Map();
@@ -82,13 +79,22 @@ export class BlockProcessor {
     this.Next = undefined;
 
     this.MaybeCompute = debounce(this.PushCompute, debounceEditorChangesMs);
+
+    const { apply, onChange } = controller;
+
+    controller.apply = (op) => {
+      apply.bind(controller)(op);
+      this.EditorOverride(op);
+    };
+
+    controller.onChange = () => {
+      onChange.bind(controller)();
+      this.MaybeCompute();
+    };
   }
 
   public SetAllBlocksDirty() {
-    // TODO - CHANGE SLICE TO BE 1 WHEN WE DO HAVE A TITLE.
-    // EVEN EBTTER, MAKE EDITOR A CLASS AND ADD IT AS A METHOD.
-    for (const _tab of this.Editor.children.slice(0)) {
-      const tab = _tab as MainEditor;
+    for (const tab of this.Controller.children) {
       for (const block of tab.children) {
         this.DirtyBlocksSet.set(block.id, block);
       }
@@ -100,10 +106,9 @@ export class BlockProcessor {
 
     const wholeProgram: Program = [];
 
-    for (const _tab of this.Editor.children.slice(0)) {
-      const tab = _tab as MainEditor;
+    for (const editor of this.Controller.SubEditors) {
       const programUpdates = await editorToProgram(
-        tab,
+        editor,
         this.DirtyBlocksSet.values(),
         this.Computer
       );
@@ -159,33 +164,38 @@ export class BlockProcessor {
   }
 
   public RemoveNode(id: string) {
-    for (const blockId of allBlockIds(this.Editor, id)) {
-      this.ProgramCache.delete(blockId);
-      this.DirtyBlocksSet.delete(blockId);
-      for (const [nodeId, block] of this.ProgramCache.entries()) {
-        if (
-          block.type === 'identified-block' &&
-          block.isArtificial &&
-          block.artificiallyDerivedFrom === blockId
-        ) {
-          this.RemoveNode(nodeId);
+    for (const editor of this.Controller.SubEditors) {
+      for (const blockId of allBlockIds(editor, id)) {
+        this.ProgramCache.delete(blockId);
+        this.DirtyBlocksSet.delete(blockId);
+        for (const [nodeId, block] of this.ProgramCache.entries()) {
+          if (
+            block.type === 'identified-block' &&
+            block.isArtificial &&
+            block.artificiallyDerivedFrom === blockId
+          ) {
+            this.RemoveNode(nodeId);
+          }
         }
       }
     }
   }
 
-  // FIX THIS
-  // WE ARE GETTING NODE FROM BIG EDITOR NONONONONO WE SHOULD GET IT FROM CHILDREN
   public EditorOverride(op: TOperation) {
     for (const path of affectedPaths(op)) {
       // Tab editor, skip
-      if (path.length === 1) continue;
+      if (path.length <= 1) continue;
 
-      const node = getNode(JustGlobalEditors[path[0]], path.slice(1));
+      const tab = path.shift();
+      if (tab == null) throw new Error();
+
+      const node = getNode(this.Controller.SubEditors[tab], path);
       if (isElement(node)) {
-        this.DirtyBlocksSet.set(node.id, node as MyElement);
+        this.DirtyBlocksSet.set(node.id, node);
       }
     }
+    return;
+    // TODO. This the rest.
 
     if (op.type === 'remove_node') {
       const { node } = op;

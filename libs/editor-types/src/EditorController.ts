@@ -38,11 +38,7 @@ export class EditorController {
 
   private EditorPlugins: Array<MyPlatePlugin>;
 
-  constructor(
-    id: string,
-    initialState: Array<MyValue>,
-    editorPlugins: Array<MyPlatePlugin>
-  ) {
+  constructor(id: string, editorPlugins: Array<MyPlatePlugin>) {
     this.children = [];
     this.SubEditors = [];
     this.NotebookId = id;
@@ -116,10 +112,9 @@ export class EditorController {
       if (op.type === 'insert_node') {
         const [editor, child] = this.CreateSubEditor();
 
-        editor.children = op.node.children;
-
-        child.type = op.node.type;
-        child.id = op.node.id;
+        editor.children = op.node.children as MyValue;
+        child.type = op.node.type as 'tab';
+        child.id = op.node.id as string;
 
         this.SubEditors.push(editor);
         this.children.push(child);
@@ -235,13 +230,5 @@ export class EditorController {
       editor.children = [] as unknown as MyValue;
       editor.insertNodes(InitialNotebook, { at: [0] });
     }
-  }
-
-  public CreateTab() {
-    throw new Error('Not yet implemented');
-  }
-
-  public RemoveTab() {
-    throw new Error('Not yet implemented');
   }
 }

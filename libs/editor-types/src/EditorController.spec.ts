@@ -1,7 +1,7 @@
 import { EditorController } from './EditorController';
 
 describe('Translating paths by adding tab index', () => {
-  const controller = new EditorController('id', [], []);
+  const controller = new EditorController('id', []);
 
   it('Translates insert_text', () => {
     const translatedOp = controller.TranslateOpUp(0, {
@@ -85,7 +85,7 @@ describe('Translating paths by adding tab index', () => {
 });
 
 describe('Translating paths into sub editor operations', () => {
-  const controller = new EditorController('id', [], []);
+  const controller = new EditorController('id', []);
 
   it('Translates insert_text', () => {
     const translatedOp = controller.TranslateOpDown({
@@ -179,19 +179,7 @@ describe('Translating paths into sub editor operations', () => {
 
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
-    const controller = new EditorController(
-      'id',
-      [
-        [
-          {
-            type: 'h1',
-            id: '0-0',
-            children: [{ text: '' }],
-          },
-        ],
-      ],
-      []
-    );
+    const controller = new EditorController('id', []);
 
     const child = controller.children[0];
     const editor = controller.SubEditors[0];

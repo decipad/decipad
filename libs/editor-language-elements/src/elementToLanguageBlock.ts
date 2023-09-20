@@ -1,4 +1,4 @@
-import { MainEditor, MyElement } from '@decipad/editor-types';
+import { MyEditor, MyElement } from '@decipad/editor-types';
 import type { Computer, Program } from '@decipad/computer';
 import { isElement } from '@udecode/plate';
 
@@ -27,7 +27,7 @@ export const interactiveElementTypes = new Set(
  * The result of this function, called once an element changes, is fed into the computer.
  */
 export const elementToLanguageBlocks = async (
-  editor: MainEditor,
+  editor: MyEditor,
   computer: Computer,
   element: MyElement
 ): Promise<Program | null> => {

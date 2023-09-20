@@ -8,7 +8,7 @@ import { createStore } from 'zustand';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
-import { createTabbedEditor, EditorController } from '@decipad/editor-types';
+import { EditorController } from '@decipad/editor-types';
 import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
@@ -74,29 +74,12 @@ export const createNotebookStore = (onDestroy: () => void) =>
         }
       }
 
-      const controller = new EditorController(notebookId, [], plugins);
-
-      const editor = createTabbedEditor({
-        id: notebookId,
-        // Type error, probably ok
-        plugins: [], // computer, createTab.,
-        disableCorePlugins: { history: true },
-      });
-
-      const { apply } = editor;
-      editor.apply = (op) => {
-        if (op.LOCAL) return;
-        if (op.type !== 'set_selection' && op.path.length > 1) {
-          editor.ParentChanges.next([op.path[0], [op]]);
-        }
-        apply(op);
-      };
-
       if (!computer) {
         throw new Error('Where is my computer');
       }
 
-      const blockProcessor = new BlockProcessor(editor, computer, 10);
+      const controller = new EditorController(notebookId, plugins);
+      const blockProcessor = new BlockProcessor(controller, computer, 10);
 
       const newNotebook =
         docsync.initialState != null && isNewNotebook(docsync.initialState);
