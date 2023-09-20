@@ -10,6 +10,7 @@
     { "path": "../docsync" },
     { "path": "../editor-types" },
     { "path": "../editor-language-elements" },
-    { "path": "../computer" }
+    { "path": "../computer" },
+    { "path": "../react-contexts" }
   ]
 }

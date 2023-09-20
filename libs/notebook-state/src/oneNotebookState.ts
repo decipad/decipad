@@ -12,9 +12,12 @@ import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { BlockProcessor } from './BlockProcessor';
+import { CursorAwarenessSchedule } from './cursors';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+
+let interval: NodeJS.Timer | null;
 
 const initialState = (): Omit<
   NotebookState,
@@ -92,6 +95,19 @@ export const createNotebookStore = (onDestroy: () => void) =>
         },
         getSession
       );
+
+      // ==== Cursor awareness ====
+
+      if (interval != null) {
+        clearInterval(interval);
+      }
+
+      interval = setInterval(
+        () => CursorAwarenessSchedule(docSyncEditor),
+        1000
+      );
+
+      // ==== End Cursor awareness ====
 
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });

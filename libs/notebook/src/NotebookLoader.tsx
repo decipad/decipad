@@ -29,7 +29,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   secret,
   connectionParams,
   initialState,
-  onEditor,
   onDocsync,
   onComputer,
 }) => {
@@ -57,12 +56,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     onNotebookTitleChange,
     interactions,
   });
-
-  useEffect(() => {
-    if (editor) {
-      onEditor(editor);
-    }
-  }, [editor, onEditor]);
 
   const init = useCallback(() => {
     if (notebookMetaLoaded && plugins) {
