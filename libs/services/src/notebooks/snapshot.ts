@@ -42,7 +42,7 @@ export const snapshot = async (
   };
 };
 
-interface Snapshot {
+export interface Snapshot {
   name: string;
   doc: Document;
   date?: Date;
