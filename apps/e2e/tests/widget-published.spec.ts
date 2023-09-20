@@ -5,6 +5,7 @@ import {
   waitForNotebookToLoad,
 } from '../utils/page/Editor';
 import { createDateBelow } from '../utils/page/Block';
+import { Timeouts } from '../utils/src';
 
 test.describe('date widget read mode', () => {
   test.describe.configure({ mode: 'serial' });
@@ -50,6 +51,8 @@ test.describe('date widget read mode', () => {
     await page.locator('[aria-roledescription="enable publishing"]').click();
     // eslint-disable-next-line playwright/no-networkidle
     await page.waitForLoadState('networkidle');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     await page.getByTestId('copy-published-link').click();
     sharedPageLocation = (
       (await page.evaluate('navigator.clipboard.readText()')) as string
