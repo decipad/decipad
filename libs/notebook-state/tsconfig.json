@@ -11,6 +11,7 @@
     { "path": "../editor-types" },
     { "path": "../editor-language-elements" },
     { "path": "../computer" },
-    { "path": "../react-contexts" }
+    { "path": "../react-contexts" },
+    { "path": "../ui" }
   ]
 }

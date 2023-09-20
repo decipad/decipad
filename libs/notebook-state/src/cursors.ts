@@ -1,25 +1,18 @@
 import { BaseSelection } from 'slate';
 import { jsonify } from 'libs/slate-yjs/src/utils/jsonify';
 import { CursorEditor } from '@decipad/slate-yjs';
+import {
+  OpaqueColor,
+  blue400,
+  brand400,
+  orange400,
+  purple400,
+  red400,
+  teal400,
+  yellow500,
+} from '@decipad/ui';
 import debounce from 'lodash.debounce';
 import { cursorStore } from '@decipad/react-contexts';
-
-// ===== STUB =====
-//
-// Copied from UI colors.ts file.
-
-interface Color {
-  readonly red: number;
-  readonly green: number;
-  readonly blue: number;
-}
-
-export interface OpaqueColor extends Color {
-  readonly rgb: string;
-  readonly hex: string;
-}
-
-// ==== END STUB ====
 
 type CursorData = {
   key: number;
@@ -32,6 +25,20 @@ type CursorData = {
     };
   };
 };
+
+const colors = [
+  orange400,
+  red400,
+  blue400,
+  brand400,
+  purple400,
+  teal400,
+  yellow500,
+];
+
+function cursorColor(clientID: number): OpaqueColor {
+  return colors[clientID % colors.length];
+}
 
 const RETRY_INTERVAL_MS = 1000;
 const DEBOUNCE_MS = 1000;
@@ -54,13 +61,7 @@ function getCursorData(
     })
     .map(([clientID, awareness]) => {
       const { anchor, focus } = awareness;
-      const color: OpaqueColor = {
-        rgb: 'rgb(0, 0, 0)',
-        hex: '#123123',
-        red: 0,
-        green: 0,
-        blue: 0,
-      };
+      const color = cursorColor(clientID);
 
       return {
         key: clientID,
