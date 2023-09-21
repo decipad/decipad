@@ -23,7 +23,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const [myTab, setMyTab] = useState(0);
 
   const subEditor = controller.SubEditors[myTab];
-  console.log(subEditor);
 
   const tabs = useTabs(controller);
 
