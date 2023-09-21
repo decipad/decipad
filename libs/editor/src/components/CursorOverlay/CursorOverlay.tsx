@@ -27,6 +27,17 @@ export const CursorOverlay = (
               offset: c.selection.focus.offset,
             },
           },
+          data: {
+            ...c.data,
+            anchor: {
+              path: c.data.anchor.path.slice(1),
+              offset: c.data.anchor.offset,
+            },
+            focus: {
+              path: c.data.focus.path.slice(1),
+              offset: c.data.focus.offset,
+            },
+          },
         }))
     : {};
 
