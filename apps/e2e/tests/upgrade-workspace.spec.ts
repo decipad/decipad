@@ -17,7 +17,7 @@ test.describe('upgrade workspace', () => {
   test.afterAll(async () => {
     await page.close();
   });
-  test('should allow the user to type their email for login', async () => {
+  test('login to premium workspace', async () => {
     await setUp(page);
     // this test assumes @n1n.co account get their first workspace upgrade to premium automatically
     await page.locator('input').fill('test-premium-workspaces@n1n.co');
