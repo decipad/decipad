@@ -40,7 +40,7 @@ test('searchTemplates', async (ctx) => {
     await gqlService.mutate({
       mutation: ctx.gql`
         mutation {
-          updatePad(id: "${newNotebookId}", pad: { isTemplate: true }) {
+          updatePad(id: "${newNotebookId}", pad: { isTemplate: 1 }) {
             id
           }
         }
@@ -60,7 +60,7 @@ test('searchTemplates', async (ctx) => {
     const results = await searchTemplates('candle factory business model');
     expect(results).toMatchObject([
       {
-        isTemplate: true,
+        isTemplate: 1,
         name: 'Imported notebook',
       },
     ]);

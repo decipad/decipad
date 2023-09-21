@@ -28,7 +28,7 @@ async function add(
   if (notebook.isTemplate) {
     return 'Notebook is already template';
   }
-  notebook.isTemplate = true;
+  notebook.isTemplate = 1;
   await data.pads.put(notebook, 1); // always trigger maintenance
 
   return `Added template`;
@@ -52,7 +52,7 @@ async function remove(
   if (!notebook.isTemplate) {
     return 'Notebook is already not a template';
   }
-  notebook.isTemplate = false;
+  notebook.isTemplate = 0;
   await data.pads.put(notebook, 1); // always trigger maintenance
 
   return `Added template`;
@@ -65,7 +65,7 @@ async function list(): Promise<string> {
     IndexName: 'byIsTemplate',
     KeyConditionExpression: 'isTemplate = :isTemplate',
     ExpressionAttributeValues: {
-      ':isTemplate': true,
+      ':isTemplate': 1,
     },
   })) {
     if (entry) {
