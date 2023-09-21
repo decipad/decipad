@@ -41,7 +41,7 @@ export const EditDataConnectionsModal: React.FC<
             <TabsTrigger
               name="secrets"
               trigger={{
-                label: 'API secrets',
+                label: 'API Secrets',
                 onClick: () => navigate(connections.codeSecrets({}).$),
                 disabled: false,
                 selected: pathname === connections.codeSecrets({}).$,
@@ -50,7 +50,7 @@ export const EditDataConnectionsModal: React.FC<
             <TabsTrigger
               name="connections"
               trigger={{
-                label: 'SQL connections',
+                label: 'SQL Connections',
                 onClick: () => navigate(connections.sqlConnections({}).$),
                 disabled: false,
                 selected: pathname === connections.sqlConnections({}).$,

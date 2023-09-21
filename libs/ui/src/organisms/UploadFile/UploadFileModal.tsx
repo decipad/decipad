@@ -98,6 +98,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         <TabsList>
           <TabsTrigger
             name="upload"
+            testId="upload-file-tab"
             trigger={{
               label: 'Upload',
               onClick: () => setActiveTab('upload'),
@@ -107,6 +108,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           />
           <TabsTrigger
             name="embed"
+            testId="embed-file-tab"
             trigger={{
               label: 'Embed link',
               onClick: () => setActiveTab('embed'),
@@ -150,7 +152,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               type="primary"
               onClick={handleButtonClick}
             >
-              Chose file
+              Choose file
             </Button>
           </div>
         </TabsContent>
