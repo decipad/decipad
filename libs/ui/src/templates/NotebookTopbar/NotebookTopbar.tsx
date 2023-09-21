@@ -184,7 +184,7 @@ export const NotebookTopbar = ({
   const isReadOnly = notebookMeta?.myPermissionType === 'READ';
   const notebookName = notebookMeta?.name ?? 'My Notebook';
   const snapshots = notebookMeta?.snapshots ?? [];
-  const workspaceAccess = notebookMeta?.workspace?.myPermissionType ?? 'READ';
+  const workspaceAccess = notebookMeta?.workspace?.myPermissionType;
   const creationDate = notebookMeta?.createdAt
     ? new Date(notebookMeta.createdAt)
     : new Date();
@@ -305,11 +305,12 @@ export const NotebookTopbar = ({
   );
 
   const duplicateNotebook = useCallback(() => {
+    const workspaceId = isReadOnly ? '' : workspace?.id;
     setIsDuplicating(true);
     notebookMetaActions
-      .onDuplicateNotebook(notebookId, true)
+      .onDuplicateNotebook(notebookId, true, workspaceId)
       .finally(() => setIsDuplicating(false));
-  }, [notebookId, notebookMetaActions]);
+  }, [isReadOnly, notebookId, notebookMetaActions, workspace?.id]);
 
   return (
     <div css={topBarWrapperStyles(isEmbed)}>
@@ -362,6 +363,7 @@ export const NotebookTopbar = ({
                 onMoveWorkspace={notebookMetaActions.onMoveToWorkspace}
                 onDuplicate={notebookMetaActions.onDuplicateNotebook}
                 creationDate={creationDate}
+                workspaceId={workspace?.id ?? ''}
               />
               <Styled.Status data-testId="notebook-status">
                 {status}
