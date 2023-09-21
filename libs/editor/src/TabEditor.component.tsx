@@ -1,7 +1,8 @@
-import { EditorController } from '@decipad/editor-types';
+import { EditorController, useTabs } from '@decipad/editor-types';
 import { ComponentProps, FC, useState } from 'react';
 import { Editor } from './Editor.component';
 import { InitialSelection } from 'libs/notebook/src/InitialSelection';
+import { p16Bold } from '@decipad/ui';
 
 type TabEditorComponentProps = Omit<ComponentProps<typeof Editor>, 'editor'> & {
   controller: EditorController;
@@ -22,6 +23,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const [myTab, setMyTab] = useState(0);
 
   const subEditor = controller.SubEditors[myTab];
+
+  const tabs = useTabs(controller);
 
   if (!subEditor) {
     <>Loading...</>;
@@ -47,18 +50,31 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
       <div
         css={{
           position: 'fixed',
-          bottom: 200,
-          left: 200,
+          bottom: 100,
+          left: 100,
           zIndex: 9999,
-          backgroundColor: 'aquamarine',
-          color: 'black',
+          padding: '16px 48px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+          border: '2px solid #DDDDDD',
+          borderRadius: '16px',
+          cursor: 'pointer',
+          ...p16Bold,
         }}
       >
-        {controller.children.map((c, i) => (
-          <div key={c.id} onClick={() => setMyTab(i)}>
-            {c.name}
-          </div>
-        ))}
+        <div
+          css={{
+            display: 'flex',
+            gap: '16px',
+          }}
+        >
+          {tabs.map((t, i) => (
+            <div key={t.id} onClick={() => setMyTab(i)}>
+              {t.name}
+            </div>
+          ))}
+        </div>
         <div onClick={() => controller.CreateTab()}>Create Tab</div>
       </div>
     </>

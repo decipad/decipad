@@ -12,6 +12,8 @@ import cloneDeep from 'lodash.clonedeep';
 import { BaseSelection, Path } from 'slate';
 import InitialNotebook from './InitialNotebook';
 import { nanoid } from 'nanoid';
+import { useEffect, useState } from 'react';
+import { Subject } from 'rxjs';
 
 interface TabElement {
   type: 'tab';
@@ -37,13 +39,18 @@ export class EditorController {
   public SubEditors: Array<MyEditor>;
   public NotebookId: string;
 
+  public Notifier: Subject<'new-tab'>;
+
   private EditorPlugins: Array<MyPlatePlugin>;
 
   constructor(id: string, editorPlugins: Array<MyPlatePlugin>) {
     this.children = [];
+
     this.SubEditors = [];
     this.NotebookId = id;
     this.EditorPlugins = editorPlugins;
+
+    this.Notifier = new Subject();
   }
 
   /**
@@ -143,6 +150,8 @@ export class EditorController {
 
         this.SubEditors.push(editor);
         this.children.push(child);
+
+        this.Notifier.next('new-tab');
       }
 
       return;
@@ -258,23 +267,15 @@ export class EditorController {
   }
 
   public CreateTab(): void {
-    const [editor, child] = this.CreateSubEditor();
-
     this.apply({
       type: 'insert_node',
       path: [this.SubEditors.length],
       node: {
         type: 'tab',
         id: nanoid(),
-        children: [],
+        children: InitialNotebook,
       },
     });
-
-    editor.children = [] as unknown as MyValue;
-    editor.insertNodes(InitialNotebook, { at: [0] });
-
-    this.SubEditors.push(editor);
-    this.children.push(child);
   }
 
   public RemoveTab(): void {
@@ -298,4 +299,20 @@ export class EditorController {
 
     this.apply(renameMethod);
   }
+}
+
+export function useTabs(controller: EditorController): Array<TabElement> {
+  const [, setRender] = useState(0);
+
+  useEffect(() => {
+    const sub = controller.Notifier.subscribe(() => {
+      setRender((r) => r + 1);
+    });
+
+    return () => {
+      sub.unsubscribe();
+    };
+  }, []);
+
+  return controller.children;
 }
