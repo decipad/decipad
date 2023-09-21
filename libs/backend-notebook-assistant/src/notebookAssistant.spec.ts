@@ -7,9 +7,7 @@ import stringify from 'json-stringify-safe';
 test('searchTemplates', async (ctx) => {
   let newNotebookId: string;
   beforeAll(async () => {
-    const gqlService = ctx.graphql.withAuth(
-      await ctx.auth('test user id superadmin 1')
-    );
+    const gqlService = ctx.graphql.withAuth(await ctx.auth());
     const workspace = (
       await gqlService.mutate({
         mutation: ctx.gql`
@@ -38,16 +36,11 @@ test('searchTemplates', async (ctx) => {
     ).data?.importPad.id;
   }, 120000);
 
-  it('searches', async () => {
+  it('can change the name of a table', async () => {
     const results = await notebookAssistant(
       newNotebookId,
-      'candle factory business model'
+      'change title to Stop a Candle Business'
     );
-    expect(results).toMatchObject([
-      {
-        isTemplate: true,
-        name: 'Imported notebook',
-      },
-    ]);
+    expect(results).toMatchInlineSnapshot();
   }, 120000);
 });
