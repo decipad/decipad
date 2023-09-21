@@ -7,12 +7,13 @@ export const diff = once(() => {
   const differ = create({
     propertyFilter: (name: string) => !name.startsWith('_'),
     objectHash: (obj: Record<string, unknown>) =>
-      obj.id ? obj.id : md5(stringify(obj), { asString: true }),
+      'id' in obj
+        ? obj.id
+        : 'text' in obj
+        ? md5(stringify(obj), { asString: true })
+        : undefined,
     arrays: {
       detectMove: true,
-    },
-    textDiff: {
-      minLength: 5,
     },
   });
 

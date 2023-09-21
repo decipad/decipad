@@ -10,23 +10,30 @@ import {
 } from '@udecode/plate';
 import { JSONPatchISOFormatOp } from 'jsondiffpatch';
 import stringify from 'json-stringify-safe';
+import set from 'lodash.set';
 import { Document, createTPlateEditor } from '@decipad/editor-types';
 import { diff } from './diff';
-import { noop } from '@decipad/utils';
+import { getDefined, noop } from '@decipad/utils';
+import cloneDeep from 'lodash.clonedeep';
 
 const MAX_DEPTH = 10;
 
 const isNotEmptyString = (s: string) => s.length > 0;
 
+type RemainderPath = Array<string>;
+type TNodeEntryWithRemainderPath = [...TNodeEntry, RemainderPath];
+
 const deltaToSlateOperation = (
   previous: Document,
   delta: JSONPatchISOFormatOp
 ): TOperation[] => {
-  const deltaToSlatePath = (path: string): TNodeEntry => {
+  const deltaToSlatePath = (path: string): TNodeEntryWithRemainderPath => {
     const pathParts = path.split('/').filter(isNotEmptyString);
     const slatePath: TPath = [];
     let current: TNode | Array<TNode> | Document = previous;
-    for (const pathPart of pathParts) {
+    const remainder = [...pathParts];
+    while (remainder.length > 0) {
+      const pathPart = getDefined(remainder.shift());
       if (pathPart === 'children') {
         if (!isElement(current)) {
           throw new TypeError(
@@ -38,7 +45,9 @@ const deltaToSlateOperation = (
       }
       const pathIndex = parseInt(pathPart, 10);
       if (Number.isNaN(pathIndex)) {
-        throw new TypeError(`invalid path component ${pathPart}`);
+        // this path index can be a node property
+        remainder.unshift(pathPart);
+        break;
       }
       if (!Array.isArray(current)) {
         throw new TypeError();
@@ -51,88 +60,97 @@ const deltaToSlateOperation = (
         `path ends in non-node element ${stringify(current)}`
       );
     }
-    return [current, slatePath];
+    return [current, slatePath, remainder];
   };
 
-  // const getNode = (path: Path): TNode | Document => {
-  //   let current: TNode | Document = previous;
-  //   for (const pathPoint of path) {
-  //     current = current.children[pathPoint];
-  //   }
-  //   return current;
-  // };
-
-  // const getParent = (path: Path): TNodeEntry => {
-  //   const parentPath = path.slice(0, -1);
-  //   return [getNode(parentPath) as TNode, parentPath];
-  // };
-
-  const [node, path] = deltaToSlatePath(delta.path);
+  const [node, path, remainder] = deltaToSlatePath(delta.path);
+  const ops: TOperation[] = [];
   switch (delta.op) {
     case 'remove': {
-      if (isText(node)) {
-        return [];
-      }
-      if (isElement(node)) {
-        return [{ type: 'remove_node', path, node }];
+      if (isElement(node) && remainder.length === 0) {
+        ops.push({ type: 'remove_node', path, node });
+      } else if (remainder.length > 0) {
+        const [propName] = remainder;
+        ops.push({
+          type: 'set_node',
+          path,
+          node,
+          properties: { [propName]: node[propName] },
+          newProperties: { [propName]: undefined },
+        });
       }
       break;
     }
     case 'add': {
-      if (!isNode(delta.value)) {
-        throw new Error(`Delta value is not node: ${stringify(delta.value)}`);
-      }
       if (isText(delta.value)) {
-        return [
-          {
-            type: 'remove_text',
-            path,
-            offset: 0,
-            text: getNodeString(node),
-          },
-          {
-            type: 'insert_text',
-            path,
-            offset: 0,
-            text: getNodeString(delta.value),
-          },
-        ];
-      }
-      if (isElement(delta.value)) {
-        return [{ type: 'insert_node', path, node: delta.value }];
+        ops.push({
+          type: 'remove_text',
+          path,
+          offset: 0,
+          text: getNodeString(node),
+        });
+        ops.push({
+          type: 'insert_text',
+          path,
+          offset: 0,
+          text: getNodeString(delta.value),
+        });
+      } else if (isElement(delta.value) && remainder.length === 0) {
+        ops.push({ type: 'insert_node', path, node: delta.value });
+      } else if (remainder.length > 0) {
+        const [propName, ...restPropName] = remainder;
+        const propValue = cloneDeep(node[propName]);
+        const newPropValue =
+          restPropName.length > 0 &&
+          propValue != null &&
+          typeof propValue === 'object'
+            ? set(propValue, restPropName.join('.'), delta.value)
+            : delta.value;
+        ops.push({
+          type: 'set_node',
+          path,
+          node,
+          properties: { [propName]: node[propName] },
+          newProperties: { [propName]: newPropValue },
+        });
       }
       break;
     }
     case 'replace': {
-      if (!isNode(delta.value)) {
-        throw new Error(`Delta value is not node: ${stringify(delta.value)}`);
-      }
       if (isText(node)) {
-        return [
-          {
-            type: 'insert_text',
-            path,
-            offset: 0,
-            text: getNodeString(node),
-          },
-        ];
-      }
-      return [
-        {
+        ops.push({
+          type: 'insert_text',
+          path,
+          offset: 0,
+          text: getNodeString(node),
+        });
+      } else {
+        const [propName, ...restPropName] = remainder;
+        const propValue = cloneDeep(node[propName]);
+        const newPropValue =
+          restPropName.length > 0 &&
+          propValue != null &&
+          typeof propValue === 'object'
+            ? set(propValue, restPropName.join('.'), delta.value)
+            : delta.value;
+        ops.push({
           type: 'set_node',
           path,
           node,
-          properties: node,
-          newProperties: delta.value,
-        },
-      ];
+          properties: { [propName]: node[propName] },
+          newProperties: { [propName]: newPropValue },
+        });
+      }
+      break;
     }
     case 'move': {
       const [, fromPath] = deltaToSlatePath(delta.from);
-      return [{ type: 'move_node', path: fromPath, newPath: path }];
+      ops.push({ type: 'move_node', path: fromPath, newPath: path });
+      break;
     }
   }
-  throw new TypeError(`Invalid delta ${stringify(delta)}`);
+
+  return ops;
 };
 
 export const suggestEditorChanges = (
