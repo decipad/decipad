@@ -7,7 +7,7 @@ import {
   MyValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import { TEditor, TOperation, getNode } from '@udecode/plate';
+import { TDescendant, TEditor, TOperation, getNode } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 import { BaseSelection, Path } from 'slate';
 import InitialNotebook from './InitialNotebook';
@@ -42,6 +42,7 @@ export class EditorController {
   public Notifier: Subject<'new-tab'>;
 
   private EditorPlugins: Array<MyPlatePlugin>;
+  private OldNodes: Array<TDescendant>;
 
   constructor(id: string, editorPlugins: Array<MyPlatePlugin>) {
     this.children = [];
@@ -51,6 +52,7 @@ export class EditorController {
     this.EditorPlugins = editorPlugins;
 
     this.Notifier = new Subject();
+    this.OldNodes = [];
   }
 
   /**
@@ -147,8 +149,7 @@ export class EditorController {
         this.SubEditors.push(editor);
       }
 
-      const editor = this.SubEditors[0];
-      editor.insertNode(op.node);
+      this.OldNodes.push(op.node);
 
       return;
     }
@@ -324,6 +325,14 @@ export class EditorController {
     };
 
     this.apply(renameMethod);
+  }
+
+  public Loaded(): void {
+    // Part of migrating from old notebooks.
+    if (this.OldNodes.length > 0) {
+      const editor = this.SubEditors[0];
+      editor.insertNodes(this.OldNodes);
+    }
   }
 }
 
