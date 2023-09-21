@@ -307,7 +307,7 @@ pads
   name byWorkspaceOnly
 
 pads
-  isTemplate *Boolean
+  isTemplate *Number
   name byIsTemplate
 
 sections
