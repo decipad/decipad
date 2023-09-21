@@ -32,6 +32,7 @@ const deltaToSlateOperation = (
     const slatePath: TPath = [];
     let current: TNode | Array<TNode> | Document = previous;
     const remainder = [...pathParts];
+    let beforeCurrent: undefined | TNode;
     while (remainder.length > 0) {
       const pathPart = getDefined(remainder.shift());
       if (pathPart === 'children') {
@@ -40,6 +41,7 @@ const deltaToSlateOperation = (
             `tried to access children of invalid element ${stringify(current)}`
           );
         }
+        beforeCurrent = current;
         current = current.children;
         continue;
       }
@@ -55,10 +57,12 @@ const deltaToSlateOperation = (
       current = current[pathIndex];
       slatePath.push(pathIndex);
     }
+    if (!current && isNode(beforeCurrent)) {
+      // new element
+      current = beforeCurrent;
+    }
     if (!isNode(current)) {
-      throw new TypeError(
-        `path ends in non-node element ${stringify(current)}`
-      );
+      throw new Error(`current is not a node: ${stringify(current)}`);
     }
     return [current, slatePath, remainder];
   };

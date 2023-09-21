@@ -36,7 +36,7 @@ test('searchTemplates', async (ctx) => {
     ).data?.importPad.id;
   }, 120000);
 
-  it('can change the name of a table', async () => {
+  it('can change the title of a notebook', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'change the title text to say "Stop a Candle Business"'
@@ -63,5 +63,57 @@ test('searchTemplates', async (ctx) => {
         },
       ]
     `);
+  }, 120000);
+
+  it('can remove a paragraph', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'remove the last paragraph'
+    );
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "node": {
+            "children": [
+              {
+                "highlight": true,
+                "text": "It looks like I could make a profit ",
+              },
+              {
+                "text": "and some side income based on my assumptions below. Feedback welcome!",
+              },
+            ],
+            "id": "ngIq_tCJClGugubOIsRKT",
+            "type": "p",
+          },
+          "path": [
+            2,
+          ],
+          "type": "remove_node",
+        },
+      ]
+    `);
+  }, 120000);
+
+  it('can add a paragraph', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'add a paragraph asking people to follow me on Twitter'
+    );
+    expect(results).toMatchObject([
+      {
+        node: {
+          children: [
+            {
+              text: expect.stringContaining('Twitter'),
+            },
+          ],
+          id: 'new-paragraph-id',
+          type: 'p',
+        },
+        path: [3],
+        type: 'insert_node',
+      },
+    ]);
   }, 120000);
 });

@@ -15,9 +15,11 @@ export const suggestNewContentToFulfillRequest = async (
   debug('suggestNewContentToFulfillRequest', content, request);
   const model = new ChatOpenAI({
     openAIApiKey: thirdParty().openai.apiKey,
-    temperature: 0.1,
+    temperature: 0,
+    // temperature: 0.1,
+    // temperature: 0.2,
     modelName: 'gpt-3.5-turbo-16k',
-    presencePenalty: -2,
+    // presencePenalty: -2,
   });
 
   const prompt = PromptTemplate.fromTemplate(template);
