@@ -16,6 +16,7 @@ import { nanoid } from 'nanoid';
 interface TabElement {
   type: 'tab';
   id: string;
+  name: string;
   children: MyValue;
 }
 
@@ -79,6 +80,7 @@ export class EditorController {
     const child: TabElement = {
       type: 'tab',
       id: nanoid(),
+      name: 'my tab!',
       get children() {
         return editor!.children;
       },
@@ -240,8 +242,9 @@ export class EditorController {
         node: {
           type: 'tab',
           id: nanoid(),
-          children: [],
-        },
+          name: 'My tab',
+          children: [] as unknown as MyValue,
+        } satisfies TabElement,
       });
 
       const editor = this.SubEditors[0];
@@ -276,5 +279,23 @@ export class EditorController {
 
   public RemoveTab(): void {
     throw new Error('not implemented yet');
+  }
+
+  public RenameTab(index: number, name: string): void {
+    if (index < 0 || this.SubEditors.length <= index) {
+      throw new Error('This index is not valid');
+    }
+
+    const renameMethod: TOperation = {
+      type: 'set_node',
+      path: [index],
+      properties: this.children[index],
+      newProperties: {
+        ...this.children[index],
+        name,
+      },
+    };
+
+    this.apply(renameMethod);
   }
 }

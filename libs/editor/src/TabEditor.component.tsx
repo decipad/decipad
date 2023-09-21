@@ -54,9 +54,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           color: 'black',
         }}
       >
-        {controller.SubEditors.map((e, i) => (
-          <div key={e.id} onClick={() => setMyTab(i)}>
-            {e.id}
+        {controller.children.map((c, i) => (
+          <div key={c.id} onClick={() => setMyTab(i)}>
+            {c.name}
           </div>
         ))}
         <div onClick={() => controller.CreateTab()}>Create Tab</div>
