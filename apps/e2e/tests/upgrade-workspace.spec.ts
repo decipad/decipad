@@ -2,6 +2,7 @@ import { expect, test, Page } from '@playwright/test';
 import { setUp } from '../utils/page/Home';
 import waitForExpect from 'wait-for-expect';
 import arc from '@architect/functions';
+import { Timeouts } from '../utils/src';
 
 test.describe('upgrade workspace', () => {
   test.describe.configure({ mode: 'serial' });
@@ -60,11 +61,15 @@ test.describe('upgrade workspace', () => {
     page.getByTestId('invite-team-button').click();
     await expect(page.getByTestId('workspace-members-modal')).toBeVisible();
     expect(page.url()).toMatch(/\/members$/);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     page.getByTestId('closable-modal').click();
     await expect(page.getByTestId('workspace-members-modal')).toBeHidden();
     page.getByTestId('manage_members').click();
     await expect(page.getByTestId('workspace-members-modal')).toBeVisible();
     expect(page.url()).toMatch(/\/members$/);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     page.getByTestId('closable-modal').click();
     await expect(page.getByTestId('workspace-members-modal')).toBeHidden();
   });
@@ -87,10 +92,16 @@ test.describe('upgrade workspace', () => {
     await expect(page.getByTestId('workspace_upgrade_pro')).toBeVisible();
     page.getByTestId('invite-team-button').click();
     await expect(page.getByTestId('upgrade-pro-modal')).toBeVisible();
+    expect(page.url()).toMatch(/\/members$/);
     page.getByTestId('closable-modal').click();
     await expect(page.getByTestId('workspace-members-modal')).toBeHidden();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     page.getByTestId('manage_members').click();
     await expect(page.getByTestId('upgrade-pro-modal')).toBeVisible();
+    expect(page.url()).toMatch(/\/members$/);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     page.getByTestId('closable-modal').click();
     await expect(page.getByTestId('workspace-members-modal')).toBeHidden();
   });
