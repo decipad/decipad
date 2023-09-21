@@ -12,7 +12,6 @@ import { EditorPlaceholder } from '@decipad/ui';
 import { useNotebookWarning } from './useNotebookWarning';
 import { SuspendedNotebook } from './SuspendedNotebook';
 import type { NotebookProps } from './types';
-import { useLocalBackupNotice } from './useLocalBackupNotice';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -148,7 +147,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     throw lastValueFrom(computer.results);
   }
 
-  useLocalBackupNotice(editor, hasNotSavedRemotelyInAWhile);
+  // TODO: move this inside provider init
+  // useLocalBackupNotice(editor, true);
 
   if (editor) {
     return (

@@ -56,7 +56,7 @@ export const useLiveConnectionAuth = ({
       await beforeAuthenticate(source);
       window.location.replace(authUrl(source));
     } catch (err) {
-      toast((err as Error).message, 'error');
+      toast.error({ title: (err as Error).message });
     }
   }, [
     beforeAuthenticate,

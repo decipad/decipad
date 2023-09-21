@@ -3,6 +3,7 @@ import { Deci } from '../../icons';
 import { cssVar, p14Medium, p32Medium } from '../../primitives';
 import { RainbowText } from '../../styles/card';
 import { WorkspaceHeroHeader } from './WorkspaceHeroHeader.private';
+import { useToast } from '@decipad/toast';
 
 type WorkspaceHeroProps = {
   name: string;
@@ -19,6 +20,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   membersHref,
   onCreateNotebook,
 }) => {
+  const toast = useToast();
   const plan = isPremium ? (
     <span css={RainbowText}>Pro Plan</span>
   ) : (
@@ -40,6 +42,57 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
           <br />
           {name}
         </Title>
+
+        <button
+          onClick={() =>
+            toast.error({
+              title: 'This is an error toast',
+              duration: 5000,
+            })
+          }
+        >
+          Error Toast
+        </button>
+        <button
+          onClick={() =>
+            toast.success({
+              title: 'This is a success toast',
+              duration: 5000,
+            })
+          }
+        >
+          Toast Success
+        </button>
+        <button
+          onClick={() =>
+            toast.warning({
+              title: 'This is a warning toast',
+              duration: 5000,
+            })
+          }
+        >
+          Toast Warning
+        </button>
+        <button
+          onClick={() =>
+            toast.info({
+              title: 'This is an info toast',
+              duration: 5000,
+            })
+          }
+        >
+          Toast Info
+        </button>
+        <button
+          onClick={() =>
+            toast({
+              title: 'This is a default toast',
+              duration: 5000,
+            })
+          }
+        >
+          Toast Default
+        </button>
       </div>
 
       <StatusLine>

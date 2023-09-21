@@ -2,7 +2,7 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { useToast } from '@decipad/toast';
 import { Button, Tooltip } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { FC, useCallback, useEffect } from 'react';
+import { FC, useCallback, useEffect, useMemo } from 'react';
 import { useToasts } from 'react-toast-notifications';
 
 const warningContainerStyles = css({
@@ -38,9 +38,6 @@ const HasNotSavedRemotelyInAWhileWarning: FC<
   );
 };
 
-const toastId = (editor: DocSyncEditor): string =>
-  `${editor.id}-useLocalBackupNotice`;
-
 export const useLocalBackupNotice = (
   editor: DocSyncEditor | undefined,
   hasNotSavedRemotelyInAWhile: boolean
@@ -54,23 +51,26 @@ export const useLocalBackupNotice = (
     }
   }, [editor]);
 
+  const toastTitle = useMemo(
+    () => (
+      <HasNotSavedRemotelyInAWhileWarning
+        onDownloadNotebook={onDownloadNotebook}
+      />
+    ),
+    [onDownloadNotebook]
+  );
+
   useEffect(() => {
+    let toastId: string;
     if (!!editor && hasNotSavedRemotelyInAWhile) {
-      toast(
-        <HasNotSavedRemotelyInAWhileWarning
-          onDownloadNotebook={onDownloadNotebook}
-        />,
-        'soft-warning',
-        {
-          id: toastId(editor),
-          autoDismiss: false,
-        }
-      );
+      toastId = toast({
+        title: toastTitle,
+      });
     }
 
     return () => {
       if (editor) {
-        removeToast(toastId(editor));
+        removeToast(toastId);
       }
     };
   }, [
@@ -79,5 +79,6 @@ export const useLocalBackupNotice = (
     toast,
     onDownloadNotebook,
     removeToast,
+    toastTitle,
   ]);
 };
