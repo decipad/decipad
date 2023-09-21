@@ -73,19 +73,18 @@ export type DeciNumberFormatOptions = {
   scientificString: string;
 };
 
-export type DeciNumberRep<T extends 'number' | 'time' = 'number'> = {
+export type DeciNumberRep = {
   isPrecise: boolean;
   value: number;
   asString: string;
   asStringPrecise: string;
-  formatOptions: T extends 'number' ? DeciNumberFormatOptions : null;
+  formatOptions: DeciNumberFormatOptions | null;
   partsOf: DeciNumberPart[];
 };
 
-export type UnionDeciNumberRep = DeciNumberRep<'number' | 'time'>;
+export type UnionDeciNumberRep = DeciNumberRep;
 
-export type IntermediateDeciNumber<T extends 'number' | 'time' = 'number'> =
-  Omit<DeciNumberRep<T>, 'asString'>;
+export type IntermediateDeciNumber = Omit<DeciNumberRep, 'asString'>;
 
 function beautifyExponents(partsOf: DeciNumberPart[]): DeciNumberPart[] {
   const unclean = partsOf.reduce((acc, e) => {
@@ -436,7 +435,7 @@ export function formatNumber(
   number: DeciNumber,
   numberFormat: AST.NumberFormat | null = undefined,
   imprecise = false
-): DeciNumberRep<'number' | 'time'> {
+): DeciNumberRep {
   const fraction = N(number);
 
   if (numberFormat === 'percentage') {
@@ -468,7 +467,7 @@ export function formatNumber(
         fraction,
         { verbose: true },
         formatAnyUnit
-      ) as IntermediateDeciNumber<'time'>;
+      );
     } else {
       const scaledToUnit = convertToMultiplierUnit(fraction, units);
       deciNumber = formatAnyUnit(locale, units, scaledToUnit);

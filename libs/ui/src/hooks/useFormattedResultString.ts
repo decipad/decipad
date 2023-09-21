@@ -24,15 +24,15 @@ export const useFormattedResultString = (
   const { formatOptions } = value;
 
   const financialString = useMemo(
-    () => buildString(formatOptions.financialString),
+    () => (formatOptions ? buildString(formatOptions.financialString) : ''),
     [formatOptions, buildString]
   );
   const preciseString = useMemo(
-    () => buildString(formatOptions.preciseString),
+    () => (formatOptions ? buildString(formatOptions.preciseString) : ''),
     [formatOptions, buildString]
   );
   const scientificString = useMemo(
-    () => buildString(formatOptions.scientificString),
+    () => (formatOptions ? buildString(formatOptions.scientificString) : ''),
     [formatOptions, buildString]
   );
 
@@ -57,8 +57,9 @@ export const useFormattedResultString = (
   );
 
   const resultString = useMemo(
-    () => getFormattedResultString(formatting),
-    [getFormattedResultString, formatting]
+    () =>
+      formatOptions ? getFormattedResultString(formatting) : automaticString,
+    [getFormattedResultString, formatting, formatOptions, automaticString]
   );
 
   return [
