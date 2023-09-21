@@ -30,7 +30,5 @@ export const CursorOverlay = (
         }))
     : {};
 
-  console.log(cursors);
-
   return <PlateCursorOverlay {...props} cursors={cursors} />;
 };

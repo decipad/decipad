@@ -115,7 +115,7 @@ export class EditorController {
         const selection = cloneDeep(editor.selection);
 
         selection.focus.path = this.TranslatePathUp(i, selection.focus.path);
-        selection.anchor.path = this.TranslatePathUp(i, selection.anchor.path);
+        // selection.anchor.path = this.TranslatePathUp(i, selection.anchor.path);
 
         return selection;
       }
