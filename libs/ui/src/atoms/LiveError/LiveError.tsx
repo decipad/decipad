@@ -92,7 +92,7 @@ export const LiveError: FC<LiveErrorProps> = ({
       } as IconInfo);
 
   const button = isPermissionError(error) ? (
-    <GoogleConnectButton disabled={isFailedAuth} onClick={action} />
+    <GoogleConnectButton onClick={action} />
   ) : (
     <TextAndIconButton
       color={color}
