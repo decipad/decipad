@@ -152,6 +152,7 @@ export class EditorController {
         this.children.push(child);
 
         this.Notifier.next('new-tab');
+        this.onChange();
       }
 
       return;
