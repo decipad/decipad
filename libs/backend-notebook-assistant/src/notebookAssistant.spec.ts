@@ -1,7 +1,7 @@
 /* eslint-disable jest/no-standalone-expect */
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { notebookAssistant } from './notebookAssistant';
-import template from './__fixtures__/candle-business.json';
+import template from './__fixtures__/title-and-paragraphs.json';
 import stringify from 'json-stringify-safe';
 
 test('searchTemplates', async (ctx) => {
@@ -39,8 +39,29 @@ test('searchTemplates', async (ctx) => {
   it('can change the name of a table', async () => {
     const results = await notebookAssistant(
       newNotebookId,
-      'change title to Stop a Candle Business'
+      'change the title text to say "Stop a Candle Business"'
     );
-    expect(results).toMatchInlineSnapshot();
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "offset": 0,
+          "path": [
+            0,
+            0,
+          ],
+          "text": "🕯Starting a Candle Business",
+          "type": "remove_text",
+        },
+        {
+          "offset": 0,
+          "path": [
+            0,
+            0,
+          ],
+          "text": "Stop a Candle Business",
+          "type": "insert_text",
+        },
+      ]
+    `);
   }, 120000);
 });

@@ -1,28 +1,38 @@
+import { LLMChain } from 'langchain/chains';
 import { ChatOpenAI } from 'langchain/chat_models/openai';
-import { HumanMessage, SystemMessage } from 'langchain/schema';
 import { Document } from '@decipad/editor-types';
 import { thirdParty } from '../../backend-config/src';
 import { debug } from './debug';
+import stringify from 'json-stringify-safe';
+import { PromptTemplate } from 'langchain/prompts';
+import { template } from './template';
+import { schema } from './schema';
 
 export const suggestNewContentToFulfillRequest = async (
   content: Document,
   request: string
 ): Promise<Document> => {
   debug('suggestNewContentToFulfillRequest', content, request);
-  const chat = new ChatOpenAI({
+  const model = new ChatOpenAI({
     openAIApiKey: thirdParty().openai.apiKey,
-    temperature: 0.2,
+    temperature: 0.1,
     modelName: 'gpt-3.5-turbo-16k',
+    presencePenalty: -2,
   });
-  const result = await chat.predictMessages([
-    new SystemMessage(
-      'You are a helpful writing assistant that helps the user change a JSON document to fulfil their request. You use your judgement to create a new version of this document that fulfils the user request. Please output only a JSON document.'
-    ),
-    new HumanMessage(request),
-  ]);
+
+  const prompt = PromptTemplate.fromTemplate(template);
+  const chain = new LLMChain({ llm: model, prompt });
+
+  const result = await chain.call({
+    schema,
+    document: stringify(content, null, '\t'),
+    input: request,
+  });
+
+  debug('suggestNewContentToFulfillRequest: result:', result.text);
 
   try {
-    return JSON.parse(result.content);
+    return JSON.parse(result.text);
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('Error parsing chat assistant output to JSON', err);
