@@ -133,6 +133,26 @@ export class EditorController {
   }
 
   public apply(op: TOperation): void {
+    // ==== Migration ====
+    if (
+      op.type === 'insert_node' &&
+      op.path.length === 1 &&
+      op.node.type !== 'tab'
+    ) {
+      // In this state we have an old notebook.
+
+      if (this.children.length === 0) {
+        const [editor, child] = this.CreateSubEditor();
+        this.children.push(child);
+        this.SubEditors.push(editor);
+      }
+
+      const editor = this.SubEditors[0];
+      editor.insertNode(op.node);
+
+      return;
+    }
+
     if (op.type !== 'set_selection' && op.path.length === 1) {
       // This must be an operation on tab level.
 
@@ -151,6 +171,10 @@ export class EditorController {
         this.SubEditors.push(editor);
         this.children.push(child);
 
+        this.Notifier.next('new-tab');
+        this.onChange();
+      } else if (op.type === 'set_node') {
+        this.children[op.path[0]].name = op.newProperties.name;
         this.Notifier.next('new-tab');
         this.onChange();
       }
@@ -291,9 +315,10 @@ export class EditorController {
     const renameMethod: TOperation = {
       type: 'set_node',
       path: [index],
-      properties: this.children[index],
+      properties: {
+        name: this.children[index].name,
+      },
       newProperties: {
-        ...this.children[index],
         name,
       },
     };
