@@ -42,7 +42,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
         </Title>
       </div>
 
-      <StatusLine>
+      <StatusLine data-testid="workspace-plan">
         {members} • {plan}
       </StatusLine>
     </Container>

@@ -23,7 +23,7 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
         <Button href={membersHref} type="secondary">
           <TextWithIcon>
             <Users />
-            <span>Invite team</span>
+            <span data-testid="invite-team-button">Invite team</span>
           </TextWithIcon>
         </Button>
 

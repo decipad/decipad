@@ -159,7 +159,9 @@ export const WorkspaceNavigation = ({
               isActive={isSharedPage}
               icon={<Users />}
             >
-              <span css={itemTextStyles}>Manage members</span>
+              <span css={itemTextStyles} data-testid="manage_members">
+                Manage members
+              </span>
             </NavigationItem>
           </NavigationList>
 
@@ -179,7 +181,12 @@ export const WorkspaceNavigation = ({
           {customerPortalLink && (
             <NavigationList key={'workspace-nav-CP'}>
               <NavigationItem icon={<DollarCircle />} href={customerPortalLink}>
-                <span css={itemTextStyles}>Billing settings</span>
+                <span
+                  css={itemTextStyles}
+                  data-testid="workspace_billing_settings"
+                >
+                  Billing settings
+                </span>
               </NavigationItem>
             </NavigationList>
           )}

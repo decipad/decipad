@@ -52,6 +52,7 @@ export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
       {...modalProps}
       title="Workspace members"
       closeAction={closeHref}
+      testId="workspace-members-modal"
     >
       <WorkspaceMembers
         currentUserId={currentUserId}
