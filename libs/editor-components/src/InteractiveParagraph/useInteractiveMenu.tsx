@@ -112,7 +112,7 @@ export const useInteractiveMenu = (
               identifyIslands: command === 'connect-islands',
             });
           } catch (err) {
-            toast.error((err as Error).message);
+            toast((err as Error).message, 'error');
           }
         }
       }

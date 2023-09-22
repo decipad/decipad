@@ -473,7 +473,7 @@ export const useTableActions = (
         }
       }
     } catch (err) {
-      toast.error('Unable to populate column.');
+      toast('Unable to populate column.', 'error');
 
       // We want to report an error, but it's not worth crashing the block over so
       // we're calling Sentry directly.
@@ -515,7 +515,7 @@ export const useTableActions = (
       });
 
       if (unpopulated.length === 0) {
-        toast.error('No empty cells to populate');
+        toast('No empty cells to populate.', 'error');
         return;
       }
       const rearranged = unpopulated;
