@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import {
+  H1Element,
   MyEditor,
   MyElement,
   MyPlatePlugin,
@@ -54,7 +55,7 @@ export class EditorController {
   private OldNodes: Array<TDescendant>;
 
   constructor(id: string, editorPlugins: Array<MyPlatePlugin>) {
-    this.children = [];
+    this.children = [] as unknown as [TitleElement];
 
     this.SubEditors = [];
     this.NotebookId = id;
@@ -70,7 +71,7 @@ export class EditorController {
     editor.apply = (e) => {
       if (e.type !== 'set_selection') {
         e.IS_LOCAL = true;
-        this.apply(e);
+        this.apply(e as TOperation);
       }
       apply(e);
     };
@@ -192,7 +193,7 @@ export class EditorController {
       }
 
       if (op.type === 'insert_node' && op.node.type === 'title') {
-        this.children.unshift(op.node);
+        this.children.unshift(op.node as unknown as TitleElement);
         this.onChange();
       } else if (op.type === 'insert_node') {
         const [editor, child] = this.CreateSubEditor();
@@ -218,7 +219,7 @@ export class EditorController {
     if (op.IS_LOCAL) return;
 
     // Remote event to the title (no need to translate down)
-    if (op.path[0] === 0) {
+    if (op.type !== 'set_selection' && op.path[0] === 0) {
       this.TitleEditor.apply(op);
       return;
     }
@@ -316,7 +317,7 @@ export class EditorController {
           type: 'title',
           id: nanoid(),
           children: [{ text: 'Hello World' }],
-        } satisfies TabElement,
+        } satisfies TitleElement,
       });
 
       this.apply({
@@ -378,7 +379,7 @@ export class EditorController {
   public Loaded(): void {
     // Part of migrating from old notebooks.
     if (this.OldNodes.length > 0) {
-      const title = this.OldNodes[0];
+      const title = this.OldNodes[0] as H1Element;
       if (title.type === 'h1') {
         this.TitleEditor.insertNodes({
           type: 'title',
@@ -406,5 +407,5 @@ export function useTabs(controller: EditorController): Array<TabElement> {
     };
   }, []);
 
-  return controller.children.slice(1);
+  return controller.children.slice(1) as Array<TabElement>;
 }

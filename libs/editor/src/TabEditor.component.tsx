@@ -2,8 +2,7 @@ import { EditorController, useTabs } from '@decipad/editor-types';
 import { ComponentProps, FC, useState } from 'react';
 import { Editor } from './Editor.component';
 import { EditorTitle, p16Bold } from '@decipad/ui';
-import { Editable, Slate, withReact } from 'slate-react';
-import { createEditor } from 'slate';
+import { Editable, Slate } from 'slate-react';
 
 type TabEditorComponentProps = Omit<ComponentProps<typeof Editor>, 'editor'> & {
   controller: EditorController;
@@ -55,6 +54,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
                     </div>
                   );
                 }
+                throw new Error('Title editor should contian nothing else');
               }}
             />
           </Slate>
