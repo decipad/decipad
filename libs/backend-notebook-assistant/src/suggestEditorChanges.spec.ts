@@ -670,4 +670,129 @@ describe('suggestEditorChanges', () => {
       ]
     `);
   });
+
+  it('can change a paragraph', () => {
+    expect(
+      suggestEditorChanges(
+        {
+          children: [
+            {
+              children: [
+                {
+                  text: '🕯Starting a Candle Business',
+                },
+              ],
+
+              type: 'h1',
+              id: '3JTr-B84cKMnNOYnvHiFi',
+            },
+            {
+              children: [
+                {
+                  text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
+                },
+              ],
+
+              type: 'p',
+              id: '18YPGVFcBkSie3WopWDlo',
+            },
+            {
+              children: [
+                {
+                  text: 'It looks like I could make a profit ',
+                  highlight: true,
+                },
+                {
+                  text: 'and some side income based on my assumptions below. Feedback welcome!',
+                },
+              ],
+
+              type: 'p',
+              id: 'ngIq_tCJClGugubOIsRKT',
+            },
+          ],
+        },
+        {
+          children: [
+            {
+              children: [
+                {
+                  text: '🕯Starting a Candle Business',
+                },
+              ],
+
+              type: 'h1',
+              id: '3JTr-B84cKMnNOYnvHiFi',
+            },
+            {
+              children: [
+                {
+                  text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
+                },
+              ],
+
+              type: 'p',
+              id: '18YPGVFcBkSie3WopWDlo',
+            },
+            {
+              children: [
+                {
+                  text: 'Please follow me on Twitter for updates and feedback!',
+                },
+              ],
+
+              type: 'p',
+              id: 'ngIq_tCJClGugubOIsRKT',
+            },
+          ],
+        }
+      )
+    ).toMatchInlineSnapshot(`
+      [
+        {
+          "offset": 0,
+          "path": [
+            2,
+            1,
+          ],
+          "text": "and some side income based on my assumptions below. Feedback welcome!",
+          "type": "remove_text",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "highlight": true,
+                "text": "It looks like I could make a profit ",
+              },
+              {
+                "text": "and some side income based on my assumptions below. Feedback welcome!",
+              },
+            ],
+            "id": "ngIq_tCJClGugubOIsRKT",
+            "type": "p",
+          },
+          "path": [
+            2,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Please follow me on Twitter for updates and feedback!",
+              },
+            ],
+            "id": "ngIq_tCJClGugubOIsRKT",
+            "type": "p",
+          },
+          "path": [
+            2,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  });
 });

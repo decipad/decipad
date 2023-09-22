@@ -1,3 +1,4 @@
+/* eslint-disable complexity */
 import {
   TNode,
   TNodeEntry,
@@ -12,22 +13,32 @@ import { JSONPatchISOFormatOp } from 'jsondiffpatch';
 import stringify from 'json-stringify-safe';
 import set from 'lodash.set';
 import { Document, createTPlateEditor } from '@decipad/editor-types';
-import { diff } from './diff';
 import { getDefined, noop } from '@decipad/utils';
 import cloneDeep from 'lodash.clonedeep';
+import { diff } from './diff';
+import { createSubDebug } from './debug';
+
+const debug = createSubDebug('suggestEditorChanges');
 
 const MAX_DEPTH = 10;
 
 const isNotEmptyString = (s: string) => s.length > 0;
 
 type RemainderPath = Array<string>;
-type TNodeEntryWithRemainderPath = [...TNodeEntry, RemainderPath];
+type TNodeEntryWithRemainderPathAndParentNode = [
+  ...TNodeEntry,
+  RemainderPath,
+  TNodeEntry | undefined
+];
 
 const deltaToSlateOperation = (
   previous: Document,
   delta: JSONPatchISOFormatOp
 ): TOperation[] => {
-  const deltaToSlatePath = (path: string): TNodeEntryWithRemainderPath => {
+  debug('deltaToSlateOperation  delta', delta);
+  const deltaToSlatePath = (
+    path: string
+  ): TNodeEntryWithRemainderPathAndParentNode => {
     const pathParts = path.split('/').filter(isNotEmptyString);
     const slatePath: TPath = [];
     let current: TNode | Array<TNode> | Document = previous;
@@ -47,7 +58,7 @@ const deltaToSlateOperation = (
       }
       const pathIndex = parseInt(pathPart, 10);
       if (Number.isNaN(pathIndex)) {
-        // this path index can be a node property
+        // this path index is a node property
         remainder.unshift(pathPart);
         break;
       }
@@ -64,24 +75,45 @@ const deltaToSlateOperation = (
     if (!isNode(current)) {
       throw new Error(`current is not a node: ${stringify(current)}`);
     }
-    return [current, slatePath, remainder];
+    return [
+      current,
+      slatePath,
+      remainder,
+      beforeCurrent ? [beforeCurrent, slatePath.slice(0, -1)] : undefined,
+    ];
   };
 
-  const [node, path, remainder] = deltaToSlatePath(delta.path);
+  const [node, path, remainder, parent] = deltaToSlatePath(delta.path);
   const ops: TOperation[] = [];
   switch (delta.op) {
     case 'remove': {
-      if (isElement(node) && remainder.length === 0) {
-        ops.push({ type: 'remove_node', path, node });
-      } else if (remainder.length > 0) {
-        const [propName] = remainder;
+      if (isElement(node)) {
+        if (remainder.length === 0) {
+          ops.push({ type: 'remove_node', path, node });
+        } else if (remainder.length > 0) {
+          const [propName] = remainder;
+          ops.push({
+            type: 'set_node',
+            path,
+            node,
+            properties: { [propName]: node[propName] },
+            newProperties: { [propName]: undefined },
+          });
+        }
+      } else if (isText(node)) {
         ops.push({
-          type: 'set_node',
+          type: 'remove_text',
           path,
-          node,
-          properties: { [propName]: node[propName] },
-          newProperties: { [propName]: undefined },
+          offset: 0,
+          text: getNodeString(node),
         });
+
+        if (parent && isElement(parent[0]))
+          ops.push({
+            type: 'remove_node',
+            path: parent[1],
+            node: parent[0],
+          });
       }
       break;
     }
@@ -188,11 +220,19 @@ export const suggestEditorChanges = (
       if (!slateOp) {
         continue;
       }
+      debug('applying slate op', slateOp);
       editor.apply(slateOp);
       appliedOps.push(slateOp);
       applied = true;
     }
+    debug(
+      'editor.children after apply: ',
+      stringify(editor.children, null, '\t')
+    );
   }
+
+  debug('applied ops:', appliedOps);
+
   return appliedOps.concat(
     suggestEditorChanges({ children: editor.children }, newVersion, depth + 1)
   );

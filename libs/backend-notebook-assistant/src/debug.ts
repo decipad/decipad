@@ -1,3 +1,8 @@
 import createDebug from 'debug';
 
-export const debug = createDebug('@decipad/backend-notebook-assistant');
+const BASE = '@decipad/backend-notebook-assistant';
+
+export const debug = createDebug(BASE);
+
+export const createSubDebug = (suffix: string) =>
+  createDebug(`${BASE}/${suffix}`);

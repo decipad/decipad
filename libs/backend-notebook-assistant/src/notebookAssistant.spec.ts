@@ -53,13 +53,34 @@ test('searchTemplates', async (ctx) => {
           "type": "remove_text",
         },
         {
-          "offset": 0,
+          "node": {
+            "children": [
+              {
+                "text": "🕯Starting a Candle Business",
+              },
+            ],
+            "id": "3JTr-B84cKMnNOYnvHiFi",
+            "type": "h1",
+          },
           "path": [
             0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Stop a Candle Business",
+              },
+            ],
+            "id": "3JTr-B84cKMnNOYnvHiFi",
+            "type": "h1",
+          },
+          "path": [
             0,
           ],
-          "text": "Stop a Candle Business",
-          "type": "insert_text",
+          "type": "insert_node",
         },
       ]
     `);
@@ -115,5 +136,59 @@ test('searchTemplates', async (ctx) => {
         type: 'insert_node',
       },
     ]);
+  }, 120000);
+
+  it('can change a paragraph', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'change the last paragraph to ask people to follow me on Twitter'
+    );
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "offset": 0,
+          "path": [
+            2,
+            1,
+          ],
+          "text": "and some side income based on my assumptions below. Feedback welcome!",
+          "type": "remove_text",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "highlight": true,
+                "text": "It looks like I could make a profit ",
+              },
+              {
+                "text": "and some side income based on my assumptions below. Feedback welcome!",
+              },
+            ],
+            "id": "ngIq_tCJClGugubOIsRKT",
+            "type": "p",
+          },
+          "path": [
+            2,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Please follow me on Twitter for updates and feedback!",
+              },
+            ],
+            "id": "ngIq_tCJClGugubOIsRKT",
+            "type": "p",
+          },
+          "path": [
+            2,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
   }, 120000);
 });

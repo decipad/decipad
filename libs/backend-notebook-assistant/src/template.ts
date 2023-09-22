@@ -1,4 +1,4 @@
-export const template = `The following is a friendly conversation between a human and a programmer. The AI answers as a programmer.
+export const template = `The following is a friendly conversation between a human and a AI. The AI answers as a programmer.
 
 Human: 'Now consider the following TypeScript Interface for the JSON schema:
 
