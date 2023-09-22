@@ -43,7 +43,7 @@ export function formatTime(
     un: Unit[],
     nu: DeciNumber
   ) => IntermediateDeciNumber
-): IntermediateDeciNumber<'time'> {
+): IntermediateDeciNumber {
   const [inMsTF, simplify] = fromTimeUnitToTimeBase(units, n);
   const value = inMsTF.valueOf();
 

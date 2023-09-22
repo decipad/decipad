@@ -6,12 +6,12 @@ import { ComponentProps, ReactNode, useCallback } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Calendar,
-  Data,
   DollarCircle,
   Move,
   Number as NumberIcon,
   Shapes,
   TableSmall,
+  Telescope,
   Text,
 } from '../../icons';
 import { InputMenuItem, MenuList } from '../../molecules';
@@ -290,7 +290,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
             </div>
           </MenuItem>
           <MenuItem
-            icon={<Data />}
+            icon={<Telescope />}
             onSelect={() =>
               typeof onChangeFormatting === 'function' &&
               onChangeFormatting('scientific')

@@ -253,7 +253,14 @@ const formatToParts = (
     )
   );
 
-  const preciseString = n.toString();
+  const preciseString = n.toString().replace(/-?\d+/, (match) => {
+    const fmt = new Intl.NumberFormat(locale, {
+      ...DEFAULT_NUMBER_OPTIONS,
+      notation: 'standard',
+      maximumFractionDigits: 0,
+    });
+    return fmt.format(Number(match));
+  });
 
   const formatOptions: DeciNumberFormatOptions = {
     financialString,
