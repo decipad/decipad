@@ -22,6 +22,12 @@ interface TabElement {
   children: MyValue;
 }
 
+interface TitleElement {
+  type: 'title';
+  id: string;
+  children: [{ text: string }];
+}
+
 /**
  * Editor Controller Class
  *
@@ -35,7 +41,7 @@ interface TabElement {
  * This means its shared state (but should not be changed by this class).
  */
 export class EditorController {
-  public children: Array<TabElement>;
+  public children: [TitleElement, ...Array<TabElement>];
   public SubEditors: Array<MyEditor>;
   public NotebookId: string;
 
@@ -139,7 +145,8 @@ export class EditorController {
     if (
       op.type === 'insert_node' &&
       op.path.length === 1 &&
-      op.node.type !== 'tab'
+      op.node.type !== 'tab' &&
+      op.node.type !== 'title'
     ) {
       // In this state we have an old notebook.
 
@@ -162,7 +169,10 @@ export class EditorController {
         tabIndex = this.children.length;
       }
 
-      if (op.type === 'insert_node') {
+      if (op.type === 'insert_node' && op.node.type === 'title') {
+        this.children.unshift(op.node);
+        this.onChange();
+      } else if (op.type === 'insert_node') {
         const [editor, child] = this.CreateSubEditor();
 
         editor.children = op.node.children as MyValue;
@@ -274,6 +284,16 @@ export class EditorController {
       this.apply({
         type: 'insert_node',
         path: [0],
+        node: {
+          type: 'title',
+          id: nanoid(),
+          children: [{ text: 'Hello World' }],
+        } satisfies TabElement,
+      });
+
+      this.apply({
+        type: 'insert_node',
+        path: [1],
         node: {
           type: 'tab',
           id: nanoid(),
