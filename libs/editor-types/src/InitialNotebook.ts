@@ -4,11 +4,6 @@ export const title = 'Welcome to Decipad!';
 
 export default [
   {
-    children: [{ text: title }],
-    type: 'h1',
-    id: nanoid(),
-  },
-  {
     children: [
       {
         children: [

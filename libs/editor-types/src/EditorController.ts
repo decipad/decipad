@@ -369,5 +369,5 @@ export function useTabs(controller: EditorController): Array<TabElement> {
     };
   }, []);
 
-  return controller.children;
+  return controller.children.slice(1);
 }

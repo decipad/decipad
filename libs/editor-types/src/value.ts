@@ -290,7 +290,6 @@ export type BlockElement =
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
 export type MyValue = [
-  H1Element,
   ...Array<
     | H1Element
     | H2Element
