@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ToastStatus, ToastType, useToastContext } from '@decipad/toast';
-import { css } from '@emotion/react';
+import { css, keyframes } from '@emotion/react';
 import { Success, Warning } from '../../icons';
 import {
   brand100,
@@ -17,6 +17,39 @@ import {
 import { useLayoutEffect, useRef } from 'react';
 
 import * as ToastPrimitive from '@radix-ui/react-toast';
+
+const slideDown = keyframes`
+  from {
+    transform: translate3d(0, var(--y), 0);
+  }
+  to {
+    transform: translate3d(0, 144px, 0);
+  }
+`;
+const slideUp = keyframes`
+  from {
+    transform: translate3d(0, var(--y), 0);
+  }
+  to {
+    transform: translate3d(0, -144px, 0);
+  }
+`;
+const slideRight = keyframes`
+  from {
+    transform: translate3d(var(--radix-toast-swipe-end-x), var(--y), 0);
+  }
+  to {
+    transform: translate3d(100%, var(--y), 0);
+  }
+`;
+const slideLeft = keyframes`
+  from {
+    transform: translate3d(var(--radix-toast-swipe-end-x), var(--y), 0);
+  }
+  to {
+    transform: translate3d(-100%, var(--y), 0);
+  }
+`;
 
 const outerStyles = css({
   '--opacity': 0,
@@ -54,7 +87,7 @@ const outerStyles = css({
     transform: 'translate3d(var(--x), var(--y, 0), 0) scale(var(--scale))',
   },
   '&[data-state="closed"]': {
-    animation: 'slideDown 50ms ease-out',
+    animation: `${slideDown} 50ms ease-out`,
   },
   '&[data-hidden="false"]': {
     '--opacity': 1,
@@ -74,46 +107,25 @@ const outerStyles = css({
     '--x': 0,
   },
   '&[data-swipe-direction="right"][data-swipe="end"]': {
-    animation: 'slideRight 50ms ease-out',
+    animation: `${slideRight} 50ms ease-out`,
+  },
+
+  '&[data-swipe-direction="up"][data-swipe="end"]': {
+    animation: `${slideUp} 50ms ease-out`,
   },
 
   '&[data-swipe-direction="bottom"][data-swipe="end"]': {
-    animation: 'slideDown 50ms ease-out',
+    animation: `${slideDown} 50ms ease-out`,
   },
 
   '&[data-swipe-direction="left"][data-swipe="end"]': {
-    animation: 'slideLeft 50ms ease-out',
+    animation: `${slideLeft} 50ms ease-out`,
   },
 
   '&[data-hovering="true"] .inner': {
     height: 'var(--height)',
   },
 });
-
-// @keyframes slideDown {
-//   from {
-//     transform: translate3d(0, var(--y), 0);
-//   }
-//   to {
-//     transform: translate3d(0, 144px, 0);
-//   }
-// }
-// @keyframes slideRight {
-//   from {
-//     transform: translate3d(var(--radix-toast-swipe-end-x), var(--y), 0);
-//   }
-//   to {
-//     transform: translate3d(100%, var(--y), 0);
-//   }
-// }
-// @keyframes slideLeft {
-//   from {
-//     transform: translate3d(var(--radix-toast-swipe-end-x), var(--y), 0);
-//   }
-//   to {
-//     transform: translate3d(-100%, var(--y), 0);
-//   }
-// }
 
 const innerStyles = css({
   ...p14Regular,
