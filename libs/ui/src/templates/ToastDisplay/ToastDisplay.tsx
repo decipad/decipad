@@ -15,12 +15,13 @@ const viewportStyles = css({
   top: 0,
   left: '50%',
   transform: 'translateX(-50%)',
-  width: '320px',
+  minWidth: '320px',
   maxWidth: '100vw',
   margin: 0,
   listStyle: 'none',
   outline: 'none',
   transition: 'transform 150ms ease-out',
+  zIndex: 1000,
 });
 
 type ToastDisplayProps = {
@@ -168,6 +169,7 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
         error: handleDispatchError,
         warning: handleDispatchWarning,
         info: handleDispatchInfo,
+        delete: handleRemoveToast,
       }),
     [
       handleDispatch,
@@ -175,6 +177,7 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
       handleDispatchError,
       handleDispatchWarning,
       handleDispatchInfo,
+      handleRemoveToast,
     ]
   );
 

@@ -12,6 +12,7 @@ import { EditorPlaceholder } from '@decipad/ui';
 import { useNotebookWarning } from './useNotebookWarning';
 import { SuspendedNotebook } from './SuspendedNotebook';
 import type { NotebookProps } from './types';
+import { useLocalBackupNotice } from './useLocalBackupNotice';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -42,6 +43,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     loadedFromRemote,
     timedOutLoadingFromRemote,
     destroy,
+    hasNotSavedRemotelyInAWhile,
   } = useNotebookState(notebookId);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
@@ -125,6 +127,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   }, [editor, onDocsync]);
 
   useNotebookWarning({ notebookId });
+
+  useLocalBackupNotice(editor, hasNotSavedRemotelyInAWhile);
 
   const readOrSuspendEditor = useMemo(
     () => ({

@@ -3,7 +3,6 @@ import { useToast } from '@decipad/toast';
 import { Button, Tooltip } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { FC, useCallback, useEffect, useMemo } from 'react';
-import { useToasts } from 'react-toast-notifications';
 
 const warningContainerStyles = css({
   whiteSpace: 'nowrap',
@@ -43,7 +42,6 @@ export const useLocalBackupNotice = (
   hasNotSavedRemotelyInAWhile: boolean
 ) => {
   const toast = useToast();
-  const { removeToast } = useToasts();
 
   const onDownloadNotebook = useCallback(() => {
     if (editor) {
@@ -68,7 +66,7 @@ export const useLocalBackupNotice = (
 
     return () => {
       if (editor) {
-        removeToast(toastId);
+        toast.delete(toastId);
       }
     };
   }, [
@@ -76,7 +74,6 @@ export const useLocalBackupNotice = (
     hasNotSavedRemotelyInAWhile,
     toast,
     onDownloadNotebook,
-    removeToast,
     toastTitle,
   ]);
 };

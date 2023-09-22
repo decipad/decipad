@@ -27,6 +27,8 @@ const outerStyles = css({
   top: '16px',
   right: '16px',
   left: '16px',
+  minWidth: '100%',
+  width: 'fit-content',
   transitionProperty: 'transform, opacity',
   transitionDuration: '150ms',
   transitionTimingFunction: 'ease-out',

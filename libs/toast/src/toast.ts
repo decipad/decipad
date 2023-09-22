@@ -41,6 +41,7 @@ type ToastContextType = {
     content: ToastType['content'],
     options?: ToastType['options']
   ) => string;
+  delete: (id: string) => void;
 };
 
 type ToastContextImlpType = {
