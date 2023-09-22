@@ -21,7 +21,6 @@ const viewportStyles = css({
   listStyle: 'none',
   outline: 'none',
   transition: 'transform 150ms ease-out',
-  zIndex: 1000,
 });
 
 type ToastDisplayProps = {

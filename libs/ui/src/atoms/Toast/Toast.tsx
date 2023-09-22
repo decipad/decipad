@@ -23,7 +23,7 @@ const slideDown = keyframes`
     transform: translate3d(0, var(--y), 0);
   }
   to {
-    transform: translate3d(0, 144px, 0);
+    transform: translate3d(0, 64px, 0);
   }
 `;
 const slideUp = keyframes`
@@ -31,7 +31,7 @@ const slideUp = keyframes`
     transform: translate3d(0, var(--y), 0);
   }
   to {
-    transform: translate3d(0, -144px, 0);
+    transform: translate3d(0, -64px, 0);
   }
 `;
 const slideRight = keyframes`
@@ -87,7 +87,7 @@ const outerStyles = css({
     transform: 'translate3d(var(--x), var(--y, 0), 0) scale(var(--scale))',
   },
   '&[data-state="closed"]': {
-    animation: `${slideDown} 50ms ease-out`,
+    animation: `${slideUp} 50ms ease-out`,
   },
   '&[data-hidden="false"]': {
     '--opacity': 1,
