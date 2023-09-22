@@ -182,4 +182,43 @@ test('searchTemplates', async (ctx) => {
       },
     ]);
   }, 120000);
+
+  it('can add a code line', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'add a code line calculating 3 divided by 4'
+    );
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "node": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "",
+                  },
+                ],
+                "type": "structured_varname",
+              },
+              {
+                "children": [
+                  {
+                    "text": "3 / 4",
+                  },
+                ],
+                "type": "code_line_v2_code",
+              },
+            ],
+            "showResult": true,
+            "type": "code_line_v2",
+          },
+          "path": [
+            3,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  }, 120000);
 });

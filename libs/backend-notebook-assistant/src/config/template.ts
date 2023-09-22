@@ -14,6 +14,10 @@ And the initial JSON document:
 
 Response MUST be formatted in JSON, no comments.
 
+The JSON MUST respect these rules:
+
+{instructions}
+
 Respond with a new version of the this document that: {input}
 
 AI: `;

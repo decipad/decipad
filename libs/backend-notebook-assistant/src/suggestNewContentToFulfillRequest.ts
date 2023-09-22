@@ -5,14 +5,10 @@ import { thirdParty } from '../../backend-config/src';
 import { debug } from './debug';
 import stringify from 'json-stringify-safe';
 import { PromptTemplate } from 'langchain/prompts';
-import { template } from './template';
-import { schema } from './schema';
+import { once } from 'ramda';
+import { schema, template, instructions } from './config';
 
-export const suggestNewContentToFulfillRequest = async (
-  content: Document,
-  request: string
-): Promise<Document> => {
-  debug('suggestNewContentToFulfillRequest', content, request);
+const getChain = once(() => {
   const model = new ChatOpenAI({
     openAIApiKey: thirdParty().openai.apiKey,
     temperature: 0,
@@ -23,10 +19,19 @@ export const suggestNewContentToFulfillRequest = async (
   });
 
   const prompt = PromptTemplate.fromTemplate(template);
-  const chain = new LLMChain({ llm: model, prompt });
+  return new LLMChain({ llm: model, prompt });
+});
+
+export const suggestNewContentToFulfillRequest = async (
+  content: Document,
+  request: string
+): Promise<Document> => {
+  debug('suggestNewContentToFulfillRequest', content, request);
+  const chain = getChain();
 
   const result = await chain.call({
     schema,
+    instructions,
     document: stringify(content, null, '\t'),
     input: request,
   });
