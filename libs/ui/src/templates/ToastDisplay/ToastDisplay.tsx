@@ -21,6 +21,7 @@ const viewportStyles = css({
   listStyle: 'none',
   outline: 'none',
   transition: 'transform 150ms ease-out',
+  zIndex: 9999,
 });
 
 type ToastDisplayProps = {
@@ -216,6 +217,6 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
       </ToastContextImpl.Provider>
     </ToastContext.Provider>
   ) : (
-    <>children</>
+    <>{children}</>
   );
 };
