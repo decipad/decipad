@@ -123,7 +123,7 @@ describe('formatNumber', () => {
           { type: 'group', value: ',' },
           { type: 'integer', value: '337' },
         ]);
-        expect(preciseString).toBe('1337');
+        expect(preciseString).toBe('1,337');
         expect(financialString).toBe('1.34K');
         expect(scientificString).toBe('1.337×10³');
       });
@@ -261,7 +261,7 @@ describe('formatNumber', () => {
         expect(asString).toEqual('≈1 million');
         expect(isPrecise).toBe(false);
         expect(asStringPrecise).toBe('1,000,001');
-        expect(preciseString).toBe('1000001');
+        expect(preciseString).toBe('1,000,001');
         expect(financialString).toBe('1.00M');
         expect(scientificString).toBe('1×10⁶');
       });
@@ -285,7 +285,7 @@ describe('formatNumber', () => {
           formatOptions;
         expect(asString).toEqual('≈1 million');
         expect(asStringPrecise).toEqual('1,000,567');
-        expect(preciseString).toBe('1000567');
+        expect(preciseString).toBe('1,000,567');
         expect(financialString).toBe('1.00M');
         expect(scientificString).toBe('1.00057×10⁶');
         expect(formatNumber(locale, null, N(1000567))).toMatchObject({
@@ -329,7 +329,7 @@ describe('formatNumber', () => {
         expect(asString).toEqual('≈1 billion');
         expect(isPrecise).toBe(false);
         expect(asStringPrecise).toBe('1,000,000,001');
-        expect(preciseString).toBe('1000000001');
+        expect(preciseString).toBe('1,000,000,001');
         expect(financialString).toBe('1.00B');
         expect(scientificString).toBe('1×10⁹');
       });
@@ -367,7 +367,7 @@ describe('formatNumber', () => {
           { type: 'literal', value: ' ' },
           { type: 'compact', value: 'trillion' },
         ]);
-        expect(preciseString).toBe('1000000000001');
+        expect(preciseString).toBe('1,000,000,000,001');
         expect(financialString).toBe('1.00T');
         expect(scientificString).toBe('1×10¹²');
       });
@@ -391,7 +391,7 @@ describe('formatNumber', () => {
           { originalValue: 'E', type: 'exponentSeparator', value: '×10' },
           { originalValue: '15', type: 'exponentInteger', value: '¹⁵' },
         ]);
-        expect(preciseString).toBe('1000000000000001');
+        expect(preciseString).toBe('1,000,000,000,000,001');
         expect(financialString).toBe('1000.00T');
         expect(scientificString).toBe('1×10¹⁵');
       });
@@ -1055,7 +1055,7 @@ describe('formatNumber', () => {
         ]);
         expect(asString).toEqual('≈€7.69M'); // -> precise
         expect(asStringPrecise).toEqual('7,692,307.692307692');
-        expect(preciseString).toBe('7692307.(692307)');
+        expect(preciseString).toBe('7,692,307.(692307)');
         expect(financialString).toBe('7.69M');
         expect(scientificString).toBe('7.69231×10⁶');
       });
@@ -1080,7 +1080,7 @@ describe('formatNumber', () => {
         ]);
         expect(asString).toEqual('≈$1.4M');
         expect(asStringPrecise).toEqual('1,404,000');
-        expect(preciseString).toBe('1404000');
+        expect(preciseString).toBe('1,404,000');
         expect(financialString).toBe('1.40M');
         expect(scientificString).toBe('1.404×10⁶');
       });
