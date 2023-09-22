@@ -97,24 +97,43 @@ let startTime: number | null = null;
 // -- CELL PLUGIN SYSTEM --
 
 type CellPlugin = {
+  // Determine whether the plugin is active
   query: (cellType?: CellValueType) => boolean;
+
+  // Use a custom component to render the cell (defaults to modal editor)
   customCell?: ComponentType<CellProps>;
-  // TODO: Make useEditable apply to all cell components
-  useEditable?: (prevEditable: boolean, props: CellProps) => boolean;
-  useRenderAboveTextEditor?: (
-    children: React.ReactNode,
-    cellTextEditingProps: CellTextEditingProps,
-  ) => React.ReactNode;
+
+  // Should the cell be editable?
+  useEditable?: (editable: boolean, props: CellProps) => boolean;
+
+  // Transform the modal read-only value
+  useTransformValue?: (value: string, cellProps: CellProps) => string;
+
+  // Set the text-align of the modal read-only value
+  useTextAlign?: (
+    align: React.CSSProperties['textAlign'],
+    cellProps: CellProps
+  ) => React.CSSProperties['textAlign'];
+
+  // Control how the modal read-only value is rendered
   useRenderAboveReadOnly?: (
     children: React.ReactNode,
     cellProps: CellProps,
+  ) => React.ReactNode;
+
+  // Control how the modal text editor is rendered
+  useRenderAboveTextEditor?: (
+    children: React.ReactNode,
+    cellTextEditingProps: CellTextEditingProps,
   ) => React.ReactNode;
 };
 
 type PipeableCellPluginOptions = keyof CellPlugin &
     'useEditable'
-  | 'useRenderAboveTextEditor'
-  | 'useRenderAboveReadOnly';
+  | 'useTransformValue'
+  | 'useTextAlign'
+  | 'useRenderAboveReadOnly'
+  | 'useRenderAboveTextEditor';
 
 interface CellProps {
   element: TableCellElement | TableHeaderElement;
@@ -149,10 +168,10 @@ const usePipedPluginOption = <
   const [initialValue, ...restArgs] = args;
 
   return plugins.reduce((value, plugin) => {
-    const pluginOption = plugin[key] as F | undefined;
+    const pluginOption = plugin[key];
 
     if (pluginOption) {
-      return pluginOption(value, ...restArgs as [any]);
+      return (pluginOption as any)(value, ...restArgs);
     }
 
     return value;
@@ -220,32 +239,16 @@ const CellTextEditing = (props: CellTextEditingProps) => {
 };
 
 const CellTextReadOnly = (props: CellProps) => {
-  const { value, cellType, plugins } = props;
+  const { value, plugins } = props;
 
-  const computer = useComputer();
-
-  const textAlign = matchCellKind('number')(cellType) ? 'right' : 'left';
-
-  const unit: string | undefined = useMemo(() => {
-    if (
-      cellType?.kind === 'number'
-      && cellType.unit
-      && value
-      && !Number.isNaN(Number(value))
-    ) {
-      return computer.formatUnit(cellType.unit);
-    }
-
-    if (cellType?.kind === 'constant') {
-      return cellType.constant.name;
-    }
-
-    return undefined;
-  }, [cellType, value, computer]);
-
-  const valueWithUnit = unit ? `${value} ${unit}` : value;
-
+  const useTextAlign = usePipedPluginOption(plugins, 'useTextAlign');
+  const useTransformValue = usePipedPluginOption(plugins, 'useTransformValue');
   const useRenderAboveReadOnly = usePipedPluginOption(plugins, 'useRenderAboveReadOnly');
+
+  const transformedValue = useTransformValue(value, props);
+  const textAlign = useTextAlign('left', props);
+  const valueElement = transformedValue || <>&nbsp;</>;
+  const renderedValue = useRenderAboveReadOnly(valueElement, props);
 
   return (
     <div
@@ -257,7 +260,7 @@ const CellTextReadOnly = (props: CellProps) => {
         },
       }}
     >
-      {useRenderAboveReadOnly(valueWithUnit || <>&nbsp;</>, props)}
+      {renderedValue}
     </div>
   );
 };
@@ -445,6 +448,33 @@ const DatePickerWrapper = ({
 
 // -- CELL PLUGINS --
 
+const numberPlugin: CellPlugin = {
+  query: matchCellKind('number'),
+  useTextAlign: () => 'right',
+  useTransformValue: (value, { cellType }) => {
+    const computer = useComputer();
+
+    const unit: string | undefined = useMemo(() => {
+      if (
+        cellType?.kind === 'number'
+        && cellType.unit
+        && value
+        && !Number.isNaN(Number(value))
+      ) {
+        return computer.formatUnit(cellType.unit);
+      }
+
+      if (cellType?.kind === 'constant') {
+        return cellType.constant.name;
+      }
+
+      return undefined;
+    }, [cellType, value, computer]);
+
+    return unit ? `${value} ${unit}` : value;
+  },
+};
+
 const formulaPlugin: CellPlugin = {
   query: matchCellKind('table-formula'),
   customCell: FormulaCell,
@@ -495,6 +525,7 @@ const seriesPlugin: CellPlugin = {
 };
 
 const cellPlugins: CellPlugin[] = [
+  numberPlugin,
   formulaPlugin,
   booleanPlugin,
   datePlugin,
