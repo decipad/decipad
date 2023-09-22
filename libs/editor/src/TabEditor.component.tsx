@@ -3,6 +3,8 @@ import { ComponentProps, FC, useState } from 'react';
 import { Editor } from './Editor.component';
 import { InitialSelection } from 'libs/notebook/src/InitialSelection';
 import { p16Bold } from '@decipad/ui';
+import { Editable, Slate, withReact } from 'slate-react';
+import { createEditor } from 'slate';
 
 type TabEditorComponentProps = Omit<ComponentProps<typeof Editor>, 'editor'> & {
   controller: EditorController;
@@ -26,12 +28,17 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   const tabs = useTabs(controller);
 
+  const [titleEditor] = useState(withReact(createEditor()));
+
   if (!subEditor) {
     <>Loading...</>;
   }
 
   return (
     <>
+      <Slate editor={titleEditor} initialValue={[controller.children[0]]}>
+        <Editable />
+      </Slate>
       <Editor
         key={subEditor.id}
         notebookId={notebookId}
