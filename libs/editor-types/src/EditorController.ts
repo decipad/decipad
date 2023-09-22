@@ -9,11 +9,12 @@ import {
 } from '@decipad/editor-types';
 import { TDescendant, TEditor, TOperation, getNode } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
-import { BaseSelection, Path } from 'slate';
+import { BaseEditor, BaseSelection, Path, createEditor } from 'slate';
 import InitialNotebook from './InitialNotebook';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
+import { ReactEditor, withReact } from 'slate-react';
 
 interface TabElement {
   type: 'tab';
@@ -47,6 +48,8 @@ export class EditorController {
 
   public Notifier: Subject<'new-tab'>;
 
+  public TitleEditor: BaseEditor & ReactEditor;
+
   private EditorPlugins: Array<MyPlatePlugin>;
   private OldNodes: Array<TDescendant>;
 
@@ -59,6 +62,25 @@ export class EditorController {
 
     this.Notifier = new Subject();
     this.OldNodes = [];
+
+    const editor = withReact(createEditor());
+
+    const { apply, onChange } = editor;
+
+    editor.apply = (e) => {
+      if (e.type !== 'set_selection') {
+        e.IS_LOCAL = true;
+        this.apply(e);
+      }
+      apply(e);
+    };
+
+    editor.onChange = () => {
+      this.onChange();
+      onChange();
+    };
+
+    this.TitleEditor = editor;
   }
 
   /**
@@ -194,6 +216,12 @@ export class EditorController {
     }
 
     if (op.IS_LOCAL) return;
+
+    // Remote event to the title (no need to translate down)
+    if (op.path[0] === 0) {
+      this.TitleEditor.apply(op);
+      return;
+    }
 
     // Remote events that need to be applied to individual editors.
     const [tab, subOp] = this.TranslateOpDown(op);
