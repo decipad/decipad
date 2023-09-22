@@ -378,6 +378,15 @@ export class EditorController {
   public Loaded(): void {
     // Part of migrating from old notebooks.
     if (this.OldNodes.length > 0) {
+      const title = this.OldNodes[0];
+      if (title.type === 'h1') {
+        this.TitleEditor.insertNodes({
+          type: 'title',
+          id: title.id,
+          children: [{ text: title.children[0].text }],
+        });
+        this.OldNodes.shift();
+      }
       const editor = this.SubEditors[0];
       editor.insertNodes(this.OldNodes);
     }
