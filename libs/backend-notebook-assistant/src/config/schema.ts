@@ -20,16 +20,23 @@ interface BaseElement {
   id: string;
 };
 
+// Title H1
+
 interface H1Element extends BaseElement {
   type: 'h1';
   children: PlainTextChildren;
 };
+
+// Paragraph
 
 interface ParagraphElement extends BaseElement {
   id: string;
   type: 'p;
   children: InlineChildren;
 };
+
+
+// Code line element types
 
 interface StructuredVarnameElement extends BaseElement {
   type: 'structured_varname';
@@ -57,6 +64,27 @@ interface CodeLineV2Element extends BaseElement {
   showResult?: boolean;
   children: [StructuredVarnameElement, CodeLineV2ElementCode];
 }
+
+// Slider
+
+type ElementVariants = 'slider';
+
+export interface VariableBaseElement<
+  V extends ElementVariants,
+  T extends BlockElement[]
+> extends BaseElement {
+  type: 'def';
+  variant: V;
+  children: [CaptionElement, ...T];
+  coerceToType?: SerializedType;
+}
+
+export type VariableSliderElement = VariableBaseElement<
+  'slider',
+  [ExpressionElement, SliderElement]
+>;
+
+// The entire document
 
 type Document = {
   children: [
