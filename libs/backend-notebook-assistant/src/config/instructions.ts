@@ -1,4 +1,16 @@
 export const instructions = `
-On structured code lines, only fill the structured_varname text if the code line requires a variable name to be exported.
-On structured code lines, if there's no variable name, include a structured_varname with empty text.
+Minimize the changes to the given document.
+If the human asks you to do "add" a paragraph or code, add new elements to the document.
+Otherwise if the human asks you to "set" or "change" something don't add any new elements and change the existing elements.
+All new elements MUST have an id which is a string.
+Don't replace the ids of elements.
+All text must be inside text elements like \`{ text: 'text here' }\`.
+On code lines, only fill the structured_varname text if the code line requires a variable name to be exported.
+On code lines, if there's no variable name, include a structured_varname element with empty text.
+On code lines, the variable name text must be a string with only letters or "_" and no spaces.
+On code lines, the code resides in the text nodes like \`{ text: 'text here' }\` in the children of a code_line_v2_code element.
+On code lines, don't use JavaScript or any other programming language. Always use pure maths.
+Don't use the Math library. If you need any symbol (like PI), assume that symbol already exists.
+On code lines, don't insert your calculations. Instead, insert the full expression to get that result.
+Don't put any code inside the structured_varname element.
 `;

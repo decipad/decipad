@@ -2,10 +2,12 @@
 import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
 import { notebookAssistant } from '../notebookAssistant';
 import { setupTest } from './_setupTest';
+import simplest from '../__fixtures__/simplest.json';
+import { Document } from '@decipad/editor-types';
 
-test('searchTemplates', async (ctx) => {
+test('notebook assistant', async (ctx) => {
   let newNotebookId: string;
-  setupTest(ctx, ({ notebookId }) => {
+  setupTest(ctx, simplest as Document, ({ notebookId }) => {
     newNotebookId = notebookId;
   });
 
@@ -102,7 +104,7 @@ test('searchTemplates', async (ctx) => {
               text: expect.stringContaining('Twitter'),
             },
           ],
-          id: 'new-paragraph-id',
+          id: expect.any(String),
           type: 'p',
         },
         path: [3],
@@ -161,37 +163,34 @@ test('searchTemplates', async (ctx) => {
       newNotebookId,
       'add a code line calculating 3 divided by 4'
     );
-    expect(results).toMatchInlineSnapshot(`
-      [
-        {
-          "node": {
-            "children": [
-              {
-                "children": [
-                  {
-                    "text": "",
-                  },
-                ],
-                "type": "structured_varname",
-              },
-              {
-                "children": [
-                  {
-                    "text": "3 / 4",
-                  },
-                ],
-                "type": "code_line_v2_code",
-              },
-            ],
-            "showResult": true,
-            "type": "code_line_v2",
-          },
-          "path": [
-            3,
+    expect(results).toMatchObject([
+      {
+        node: {
+          children: [
+            {
+              children: [
+                {
+                  text: '',
+                },
+              ],
+              type: 'structured_varname',
+            },
+            {
+              children: [
+                {
+                  text: '3 / 4',
+                },
+              ],
+              type: 'code_line_v2_code',
+            },
           ],
-          "type": "insert_node",
+          id: expect.any(String),
+          showResult: true,
+          type: 'code_line_v2',
         },
-      ]
-    `);
+        path: [3],
+        type: 'insert_node',
+      },
+    ]);
   }, 120000);
 });
