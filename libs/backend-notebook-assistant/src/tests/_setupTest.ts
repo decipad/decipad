@@ -1,6 +1,6 @@
 import stringify from 'json-stringify-safe';
 import { TestContext } from '@decipad/backend-test-sandbox';
-import defaultDocument from '../__fixtures__/simplest.json';
+import defaultDocument from './__fixtures__/simplest.json';
 import { noop } from '@decipad/utils';
 import { Document } from '@decipad/editor-types';
 

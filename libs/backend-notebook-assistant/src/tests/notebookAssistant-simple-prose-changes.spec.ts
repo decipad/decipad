@@ -2,7 +2,7 @@
 import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
 import { notebookAssistant } from '../notebookAssistant';
 import { setupTest } from './_setupTest';
-import simplest from '../__fixtures__/simplest.json';
+import simplest from './__fixtures__/simplest.json';
 import { Document } from '@decipad/editor-types';
 
 test('notebook assistant', async (ctx) => {

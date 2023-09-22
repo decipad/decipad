@@ -3,7 +3,7 @@ import { Document } from '@decipad/editor-types';
 import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
 import { notebookAssistant } from '../notebookAssistant';
 import { setupTest } from './_setupTest';
-import simpleWithCode from '../__fixtures__/simple-with-code.json';
+import simpleWithCode from './__fixtures__/simple-with-code.json';
 
 test('notebook assistant', async (ctx) => {
   let newNotebookId: string;
