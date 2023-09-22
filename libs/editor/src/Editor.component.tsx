@@ -24,6 +24,7 @@ import { useAutoAnimate } from './hooks';
 import { useUndo } from './hooks/useUndo';
 import { useWriteLock } from './utils/useWriteLock';
 import { Scrubber } from 'slate';
+import { useNotebookState } from '@decipad/notebook-state';
 
 export interface EditorProps {
   notebookId: string;
@@ -77,7 +78,7 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const { editor, readOnly, workspaceId } = props;
+  const { editor, readOnly, workspaceId, notebookId } = props;
 
   // Cursor remote presence
   // useCursors(editor);
@@ -94,6 +95,10 @@ export const Editor = (props: EditorProps) => {
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
+
+  const { hasNotSavedRemotelyInAWhile } = useNotebookState(notebookId);
+
+  useLocalBackupNotice(editor, true);
 
   // When in read-mode, disallow any kind of drag & drop.
   useWindowListener(

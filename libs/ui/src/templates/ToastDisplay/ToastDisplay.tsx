@@ -8,7 +8,7 @@ import { ToastContext, ToastContextImpl, ToastType } from '@decipad/toast';
 import { css } from '@emotion/react';
 import { isServerSideRendering } from '@decipad/support';
 
-const ANIMATION_OUT_DURATION = 300;
+const ANIMATION_OUT_DURATION = 150;
 
 const viewportStyles = css({
   position: 'fixed',
@@ -62,19 +62,31 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
     });
   }, []);
 
-  const handleAddToast = useCallback((toast: Omit<ToastType, 'open'>) => {
-    const toastId = String(Date.now());
-    setToasts((currentToasts) => {
-      const newMap = new Map(currentToasts);
-      newMap.set(toastId, {
-        ...toast,
-        open: true,
-        duration: toast.duration || 6000,
+  const handleAddToast = useCallback(
+    (
+      toast: Omit<
+        Omit<ToastType, 'options'> & Partial<Pick<ToastType, 'options'>>,
+        'open'
+      >
+    ) => {
+      const toastId = String(Date.now());
+      setToasts((currentToasts) => {
+        const newMap = new Map(currentToasts);
+        const { options } = toast;
+        newMap.set(toastId, {
+          ...toast,
+          open: true,
+          options: {
+            duration: options?.duration ?? 6000,
+            autoDismiss: options?.autoDismiss ?? true,
+          },
+        });
+        return newMap;
       });
-      return newMap;
-    });
-    return toastId;
-  }, []);
+      return toastId;
+    },
+    []
+  );
 
   const handleRemoveToast = useCallback((key: string) => {
     setToasts((currentToasts) => {
@@ -88,32 +100,32 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
     (
       content: ToastType['content'],
       status: ToastType['status'],
-      duration?: ToastType['duration']
-    ) => handleAddToast({ status, content, duration }),
+      options?: ToastType['options'] | undefined
+    ) => handleAddToast({ status, content, options }),
     [handleAddToast]
   );
 
   const handleDispatchSuccess = useCallback(
-    (content: ToastType['content'], duration?: ToastType['duration']) =>
-      handleDispatch(content, 'success', duration),
+    (content: ToastType['content'], options?: ToastType['options']) =>
+      handleDispatch(content, 'success', options),
     [handleDispatch]
   );
 
   const handleDispatchError = useCallback(
-    (content: ToastType['content'], duration?: ToastType['duration']) =>
-      handleDispatch(content, 'error', duration),
+    (content: ToastType['content'], options?: ToastType['options']) =>
+      handleDispatch(content, 'error', options),
     [handleDispatch]
   );
 
   const handleDispatchWarning = useCallback(
-    (content: ToastType['content'], duration?: ToastType['duration']) =>
-      handleDispatch(content, 'warning', duration),
+    (content: ToastType['content'], options?: ToastType['options']) =>
+      handleDispatch(content, 'warning', options),
     [handleDispatch]
   );
 
   const handleDispatchInfo = useCallback(
-    (content: ToastType['content'], duration?: ToastType['duration']) =>
-      handleDispatch(content, 'info', duration),
+    (content: ToastType['content'], options?: ToastType['options']) =>
+      handleDispatch(content, 'info', options),
     [handleDispatch]
   );
 

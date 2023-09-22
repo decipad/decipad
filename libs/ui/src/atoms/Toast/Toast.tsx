@@ -144,10 +144,6 @@ const titleStyles = css({
   margin: 0,
 });
 
-const descriptionStyles = css({
-  margin: 0,
-});
-
 const iconStyles = css({
   width: '16px',
   height: '16px',
@@ -211,7 +207,9 @@ export const ToastItem: React.FC<ToastItemProps> = ({
 
   const { sortToasts, toastElementsMapRef } = context;
 
-  const { title, description, status } = toast;
+  const { content, status, options } = toast;
+
+  const { duration, autoDismiss } = options;
 
   const toastElementsMap = toastElementsMapRef.current;
 
@@ -225,19 +223,16 @@ export const ToastItem: React.FC<ToastItemProps> = ({
   return (
     <ToastPrimitive.Root
       ref={ref}
-      duration={toast.duration}
+      duration={autoDismiss ? duration : 1000 * 60 * 60}
       css={outerStyles}
       onOpenChange={onOpenChange}
     >
       <div css={getAppearanceType(status)} data-status={status}>
         <ToastIcon status={status} />
         <div css={contentStyles}>
-          <ToastPrimitive.Title css={titleStyles}>{title}</ToastPrimitive.Title>
-          {description && (
-            <ToastPrimitive.Description css={descriptionStyles}>
-              {description}
-            </ToastPrimitive.Description>
-          )}
+          <ToastPrimitive.Title css={titleStyles}>
+            {content}
+          </ToastPrimitive.Title>
         </div>
       </div>
     </ToastPrimitive.Root>

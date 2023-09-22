@@ -42,7 +42,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     loadedFromRemote,
     timedOutLoadingFromRemote,
     destroy,
-    hasNotSavedRemotelyInAWhile,
   } = useNotebookState(notebookId);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
@@ -146,9 +145,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   ) {
     throw lastValueFrom(computer.results);
   }
-
-  // TODO: move this inside provider init
-  // useLocalBackupNotice(editor, true);
 
   if (editor) {
     return (

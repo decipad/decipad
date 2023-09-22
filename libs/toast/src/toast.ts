@@ -7,10 +7,15 @@ export type ToastStatus =
   | 'warning'
   | 'error';
 
+export type ToastOptions = {
+  autoDismiss?: boolean;
+  duration?: number;
+};
+
 export type ToastType = {
   content: string | JSX.Element;
   status: ToastStatus;
-  duration?: number;
+  options: ToastOptions;
   open: boolean;
 };
 
@@ -18,23 +23,23 @@ type ToastContextType = {
   (
     content: ToastType['content'],
     status: ToastType['status'],
-    duration?: ToastType['duration']
+    options?: ToastType['options']
   ): string;
   success: (
     content: ToastType['content'],
-    duration?: ToastType['duration']
+    options?: ToastType['options']
   ) => string;
   error: (
     content: ToastType['content'],
-    duration?: ToastType['duration']
+    options?: ToastType['options']
   ) => string;
   warning: (
     content: ToastType['content'],
-    duration?: ToastType['duration']
+    options?: ToastType['options']
   ) => string;
   info: (
     content: ToastType['content'],
-    duration?: ToastType['duration']
+    options?: ToastType['options']
   ) => string;
 };
 
