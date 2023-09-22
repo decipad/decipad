@@ -26,6 +26,7 @@ const innerPopUpStyles = css({
 const titleStyles = css({
   display: 'flex',
   flexDirection: 'column',
+  gap: 4,
 });
 
 const invitationButtonContentStyles = css({
@@ -173,7 +174,10 @@ export const NotebookCollaborateTab = ({
               disabled={disabled}
             />
 
-            <span css={inputAccessPickerStyles}>
+            <span
+              css={inputAccessPickerStyles}
+              data-testid="select-share-permission"
+            >
               <CollabAccessDropdown
                 isInvitationPicker
                 currentPermission={permission}
@@ -186,6 +190,7 @@ export const NotebookCollaborateTab = ({
             <Button
               size="extraSlim"
               type={'primary'}
+              testId="upgrade-button"
               onClick={() => {
                 if (workspaceId) {
                   navigate(
