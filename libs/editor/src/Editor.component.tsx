@@ -33,6 +33,7 @@ export interface EditorProps {
   editor?: MyEditor;
   children?: ReactNode;
   tabIndex: number;
+  titleEditor: JSX.Element;
 }
 
 const SCRUBBED = '[scrubbed]';
@@ -128,6 +129,7 @@ export const Editor = (props: EditorProps) => {
           <EditorLayout ref={containerRef}>
             <BlockLengthSynchronizationProvider editor={editor}>
               <TeleportEditor editor={editor}>
+                {props.titleEditor}
                 <Plate<MyValue>
                   editor={editor}
                   onChange={onChange}

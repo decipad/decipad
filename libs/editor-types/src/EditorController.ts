@@ -141,7 +141,6 @@ export class EditorController {
   }
 
   public apply(op: TOperation): void {
-    debugger;
     // ==== Migration ====
     if (
       op.type === 'insert_node' &&
