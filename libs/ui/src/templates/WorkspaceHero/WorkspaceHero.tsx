@@ -43,53 +43,20 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
           {name}
         </Title>
 
-        <button
-          onClick={() =>
-            toast.error({
-              title: 'This is an error toast',
-              duration: 5000,
-            })
-          }
-        >
+        <button onClick={() => toast.error('This is an error toast', 5000)}>
           Error Toast
         </button>
-        <button
-          onClick={() =>
-            toast.success({
-              title: 'This is a success toast',
-              duration: 5000,
-            })
-          }
-        >
+        <button onClick={() => toast.success('This is a success toast', 5000)}>
           Toast Success
         </button>
-        <button
-          onClick={() =>
-            toast.warning({
-              title: 'This is a warning toast',
-              duration: 5000,
-            })
-          }
-        >
+        <button onClick={() => toast.warning('This is a warning toast', 5000)}>
           Toast Warning
         </button>
-        <button
-          onClick={() =>
-            toast.info({
-              title: 'This is an info toast',
-              duration: 5000,
-            })
-          }
-        >
+        <button onClick={() => toast.info('This is an info toast', 5000)}>
           Toast Info
         </button>
         <button
-          onClick={() =>
-            toast({
-              title: 'This is a default toast',
-              duration: 5000,
-            })
-          }
+          onClick={() => toast('This is a default toast', 'soft-warning', 5000)}
         >
           Toast Default
         </button>

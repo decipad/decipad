@@ -30,9 +30,9 @@ export const useAccountSettingsState = () => {
       const updateSuccessful = data?.updateSelf;
 
       if (updateSuccessful) {
-        toast.success({ title: `Your name changed to ${newName}` });
+        toast.success(`Your name changed to ${newName}`);
       } else {
-        toast.error({ title: 'Could not change your name' });
+        toast.error('Could not change your name');
       }
 
       return !!updateSuccessful;
@@ -50,11 +50,9 @@ export const useAccountSettingsState = () => {
 
       const updateSuccessful = data?.setUsername;
       if (updateSuccessful) {
-        toast.success({ title: `You are now ${newUsername}` });
+        toast.success(`You are now ${newUsername}`);
       } else {
-        toast.error({
-          title: `Username ${newUsername} is invalid or already taken`,
-        });
+        toast.error(`Username ${newUsername} is invalid or already taken`);
       }
 
       return !!updateSuccessful;
@@ -72,9 +70,9 @@ export const useAccountSettingsState = () => {
 
       const updateSuccessful = data?.updateSelf;
       if (updateSuccessful) {
-        toast.success({ title: 'Your bio has been updated' });
+        toast.success('Your bio has been updated');
       } else {
-        toast.error({ title: 'Could not update your bio' });
+        toast.error('Could not update your bio');
       }
 
       return !!updateSuccessful;

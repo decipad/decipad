@@ -35,7 +35,7 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
 
   const [toasts, setToasts] = useState<Map<string, ToastType>>(new Map());
 
-  const toastElementsMapRef = useRef<Map<string, HTMLOListElement>>(new Map());
+  const toastElementsMapRef = useRef<Map<string, HTMLLIElement>>(new Map());
 
   const viewportRef = useRef<HTMLOListElement>(null);
 
@@ -84,34 +84,37 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
     });
   }, []);
 
-  const handleDispatchDefault = useCallback(
-    (payload: Omit<ToastType, 'status' | 'open'>) =>
-      handleAddToast({ ...payload, status: 'soft-warning' }),
+  const handleDispatch = useCallback(
+    (
+      content: ToastType['content'],
+      status: ToastType['status'],
+      duration?: ToastType['duration']
+    ) => handleAddToast({ status, content, duration }),
     [handleAddToast]
   );
 
   const handleDispatchSuccess = useCallback(
-    (payload: Omit<ToastType, 'status' | 'open'>) =>
-      handleAddToast({ ...payload, status: 'success' }),
-    [handleAddToast]
+    (content: ToastType['content'], duration?: ToastType['duration']) =>
+      handleDispatch(content, 'success', duration),
+    [handleDispatch]
   );
 
   const handleDispatchError = useCallback(
-    (payload: Omit<ToastType, 'status' | 'open'>) =>
-      handleAddToast({ ...payload, status: 'error' }),
-    [handleAddToast]
+    (content: ToastType['content'], duration?: ToastType['duration']) =>
+      handleDispatch(content, 'error', duration),
+    [handleDispatch]
   );
 
   const handleDispatchWarning = useCallback(
-    (payload: Omit<ToastType, 'status' | 'open'>) =>
-      handleAddToast({ ...payload, status: 'warning' }),
-    [handleAddToast]
+    (content: ToastType['content'], duration?: ToastType['duration']) =>
+      handleDispatch(content, 'warning', duration),
+    [handleDispatch]
   );
 
   const handleDispatchInfo = useCallback(
-    (payload: Omit<ToastType, 'status' | 'open'>) =>
-      handleAddToast({ ...payload, status: 'info' }),
-    [handleAddToast]
+    (content: ToastType['content'], duration?: ToastType['duration']) =>
+      handleDispatch(content, 'info', duration),
+    [handleDispatch]
   );
 
   useEffect(() => {
@@ -146,34 +149,34 @@ export const ToastDisplay: React.FC<ToastDisplayProps> = ({
     return () => {};
   }, []);
 
+  const addToast = useMemo(
+    () =>
+      Object.assign(handleDispatch, {
+        success: handleDispatchSuccess,
+        error: handleDispatchError,
+        warning: handleDispatchWarning,
+        info: handleDispatchInfo,
+      }),
+    [
+      handleDispatch,
+      handleDispatchSuccess,
+      handleDispatchError,
+      handleDispatchWarning,
+      handleDispatchInfo,
+    ]
+  );
+
+  const toastStack = useMemo(
+    () => ({
+      toastElementsMapRef,
+      sortToasts,
+    }),
+    [sortToasts]
+  );
+
   return show ? (
-    <ToastContext.Provider
-      value={useMemo(
-        () =>
-          Object.assign(handleDispatchDefault, {
-            success: handleDispatchSuccess,
-            error: handleDispatchError,
-            warning: handleDispatchWarning,
-            info: handleDispatchInfo,
-          }),
-        [
-          handleDispatchDefault,
-          handleDispatchSuccess,
-          handleDispatchError,
-          handleDispatchWarning,
-          handleDispatchInfo,
-        ]
-      )}
-    >
-      <ToastContextImpl.Provider
-        value={useMemo(
-          () => ({
-            toastElementsMapRef,
-            sortToasts,
-          }),
-          [sortToasts]
-        )}
-      >
+    <ToastContext.Provider value={addToast}>
+      <ToastContextImpl.Provider value={toastStack}>
         <ToastPrimitive.Provider {...props}>
           {children}
           {Array.from(toasts).map(([key, toast]) => (

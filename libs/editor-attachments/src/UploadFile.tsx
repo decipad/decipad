@@ -131,15 +131,14 @@ export const UploadFile: FC = () => {
             attachGenericFile(fileInfo, () => noop, form, onAttached)
               .then((response) => {
                 if (!response?.url) {
-                  return toast.warning({
-                    title: 'We had a server error processing your file',
-                  });
+                  toast.warning('We had a server error processing your file');
+                  return;
                 }
                 insertByUrl(response.url, fileInfo.name);
               })
               .catch((err) => {
                 console.error(err);
-                toast.error({ title: 'There was an error inserting data' });
+                toast.warning('There was an error inserting data');
               });
           } else {
             throw new Error('This cannot happen');

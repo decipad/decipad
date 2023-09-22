@@ -22,10 +22,14 @@ export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
     <ToastDisplay>
       <UpdatesHandler>
         <QueryParamProvider adapter={ReactRouter6Adapter}>
-          <AnalyticsProvider>
-            <IntercomProvider>
+        <AnalyticsProvider>
+            {session.status === 'authenticated' ? (
+              <IntercomProvider>
+                <DndProvider backend={backendForDND()}>{children}</DndProvider>
+              </IntercomProvider>
+            ) : (
               <DndProvider backend={backendForDND()}>{children}</DndProvider>
-            </IntercomProvider>
+            )}
           </AnalyticsProvider>
         </QueryParamProvider>
       </UpdatesHandler>

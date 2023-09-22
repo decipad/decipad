@@ -63,9 +63,7 @@ export const useLocalBackupNotice = (
   useEffect(() => {
     let toastId: string;
     if (!!editor && hasNotSavedRemotelyInAWhile) {
-      toastId = toast({
-        title: toastTitle,
-      });
+      toastId = toast(toastTitle, 'soft-warning');
     }
 
     return () => {

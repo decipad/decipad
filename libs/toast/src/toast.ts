@@ -8,19 +8,34 @@ export type ToastStatus =
   | 'error';
 
 export type ToastType = {
-  title: string | JSX.Element;
-  description?: string;
+  content: string | JSX.Element;
   status: ToastStatus;
   duration?: number;
   open: boolean;
 };
 
 type ToastContextType = {
-  (toast: Omit<ToastType, 'status' | 'open'>): string;
-  success: (toast: Omit<ToastType, 'status' | 'open'>) => string;
-  error: (toast: Omit<ToastType, 'status' | 'open'>) => string;
-  warning: (toast: Omit<ToastType, 'status' | 'open'>) => string;
-  info: (toast: Omit<ToastType, 'status' | 'open'>) => string;
+  (
+    content: ToastType['content'],
+    status: ToastType['status'],
+    duration?: ToastType['duration']
+  ): string;
+  success: (
+    content: ToastType['content'],
+    duration?: ToastType['duration']
+  ) => string;
+  error: (
+    content: ToastType['content'],
+    duration?: ToastType['duration']
+  ) => string;
+  warning: (
+    content: ToastType['content'],
+    duration?: ToastType['duration']
+  ) => string;
+  info: (
+    content: ToastType['content'],
+    duration?: ToastType['duration']
+  ) => string;
 };
 
 type ToastContextImlpType = {
