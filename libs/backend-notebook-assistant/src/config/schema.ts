@@ -13,7 +13,7 @@ type PlainText = EmptyText | { text: string };
 type RichText = PlainText & Partial<Record<MarkKind, true>>;
 type Text = PlainText | RichText;
 
-type ElementKind = 'h1' | 'p' | 'code_line_v2' | 'structured_varname' | 'smart-ref' | 'code_line_v2_code'
+type ElementKind = 'h1' | 'p' | 'code_line_v2' | 'structured_varname' | 'smart-ref' | 'code_line_v2_code' | 'slider'
 
 interface BaseElement {
   type: ElementKind;
@@ -67,22 +67,14 @@ interface CodeLineV2Element extends BaseElement {
 
 // Slider
 
-type ElementVariants = 'slider';
-
-export interface VariableBaseElement<
-  V extends ElementVariants,
-  T extends BlockElement[]
-> extends BaseElement {
-  type: 'def';
-  variant: V;
-  children: [CaptionElement, ...T];
-  coerceToType?: SerializedType;
+interface SliderElement extends BaseElement {
+  type: 'slider';
+  max: string;
+  min: string;
+  step: string;
+  value: string;
+  children: [PlainText]; // variable name
 }
-
-export type VariableSliderElement = VariableBaseElement<
-  'slider',
-  [ExpressionElement, SliderElement]
->;
 
 // The entire document
 

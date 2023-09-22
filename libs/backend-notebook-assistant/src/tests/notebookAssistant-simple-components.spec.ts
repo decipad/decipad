@@ -2,19 +2,19 @@
 import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
 import { notebookAssistant } from '../notebookAssistant';
 import { setupTest } from './_setupTest';
-import simplest from './__fixtures__/simplest.json';
+import document from './__fixtures__/simple-with-ui-components.json';
 import { Document } from '@decipad/editor-types';
 
 test('notebook assistant simple UI components', async (ctx) => {
   let newNotebookId: string;
-  setupTest(ctx, simplest as Document, ({ notebookId }) => {
+  setupTest(ctx, document as Document, ({ notebookId }) => {
     newNotebookId = notebookId;
   });
 
   it('can add a slider', async () => {
     const results = await notebookAssistant(
       newNotebookId,
-      'add a slider with default value of 10, min of 0 and max of 100"'
+      'add another slider named MyNewSlider with default value of 10, min of 0 and max of 100'
     );
     expect(results).toMatchInlineSnapshot(`
       [
@@ -22,40 +22,73 @@ test('notebook assistant simple UI components', async (ctx) => {
           "node": {
             "children": [
               {
-                "children": [
-                  {
-                    "text": "Slider Caption",
-                  },
-                ],
-                "id": "sliderCaption",
-                "type": "caption",
-              },
-              {
-                "children": [
-                  {
-                    "text": "10",
-                  },
-                ],
-                "id": "sliderExpression",
-                "type": "expression",
-              },
-              {
-                "children": [
-                  {
-                    "text": "0",
-                  },
-                  {
-                    "text": "100",
-                  },
-                ],
-                "id": "sliderElement",
-                "type": "slider",
+                "text": "MyNewSlider",
               },
             ],
-            "coerceToType": null,
-            "id": "sliderId",
-            "type": "def",
-            "variant": "slider",
+            "id": "newSliderId",
+            "max": "100",
+            "min": "0",
+            "step": "1",
+            "type": "slider",
+            "value": "10",
+          },
+          "path": [
+            5,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  }, 120000);
+
+  it('can change a slider caption', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'change the slider var name to be "MySlider1"'
+    );
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "offset": 0,
+          "path": [
+            3,
+            0,
+          ],
+          "text": "nameoftheslider",
+          "type": "remove_text",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "nameoftheslider",
+              },
+            ],
+            "id": "5QfgN613rWD4vjqIFrleC",
+            "max": "10",
+            "min": "0",
+            "step": "1",
+            "type": "slider",
+            "value": "5",
+          },
+          "path": [
+            3,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "MySlider1",
+              },
+            ],
+            "id": "5QfgN613rWD4vjqIFrleC",
+            "max": "10",
+            "min": "0",
+            "step": "1",
+            "type": "slider",
+            "value": "5",
           },
           "path": [
             3,
