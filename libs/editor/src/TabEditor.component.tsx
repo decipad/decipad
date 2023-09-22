@@ -28,7 +28,26 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   const tabs = useTabs(controller);
 
-  const [titleEditor] = useState(withReact(createEditor()));
+  const [titleEditor] = useState(() => {
+    const editor = withReact(createEditor());
+
+    const { apply, onChange } = editor;
+
+    editor.apply = (e) => {
+      if (e.type !== 'set_selection') {
+        e.IS_LOCAL = true;
+        controller.apply(e);
+      }
+      apply(e);
+    };
+
+    editor.onChange = () => {
+      controller.onChange();
+      onChange();
+    };
+
+    return editor;
+  });
 
   if (!subEditor) {
     <>Loading...</>;
