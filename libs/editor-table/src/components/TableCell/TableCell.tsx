@@ -111,6 +111,11 @@ type CellPlugin = {
   ) => React.ReactNode;
 };
 
+type PipeableCellPluginOptions = keyof CellPlugin &
+    'useEditable'
+  | 'useRenderAboveTextEditor'
+  | 'useRenderAboveReadOnly';
+
 interface CellProps {
   element: TableCellElement | TableHeaderElement;
   path: Path,
@@ -136,6 +141,23 @@ const matchCellKind = (kind?: string) => (cellType?: CellValueType) => cellType 
     (cellType.kind === kind) ||
     (('seriesType' in cellType) && cellType.seriesType === kind)
   ) : false;
+
+const usePipedPluginOption = <
+  K extends PipeableCellPluginOptions,
+  F extends Exclude<CellPlugin[K], undefined>
+>(plugins: CellPlugin[], key: K): F => useMemo(() => (...args: any) => {
+  const [initialValue, ...restArgs] = args;
+
+  return plugins.reduce((value, plugin) => {
+    const pluginOption = plugin[key] as F | undefined;
+
+    if (pluginOption) {
+      return pluginOption(value, ...restArgs as [any]);
+    }
+
+    return value;
+  }, initialValue);
+}, [plugins, key]) as F;
 
 // -- DEFAULT CELL --
 
@@ -179,13 +201,7 @@ const CellTextEditing = (props: CellTextEditingProps) => {
     }
   };
 
-  const useRenderAboveTextEditor = (initialChildren: React.ReactNode): React.ReactNode =>
-    plugins.reduce(
-      (children, plugin) => plugin.useRenderAboveTextEditor
-        ? plugin.useRenderAboveTextEditor(children, props)
-        : children,
-      initialChildren,
-    );
+  const useRenderAboveTextEditor = usePipedPluginOption(plugins, 'useRenderAboveTextEditor');
 
   return useRenderAboveTextEditor(
     <input
@@ -198,7 +214,8 @@ const CellTextEditing = (props: CellTextEditingProps) => {
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={handleKeyDown}
       // onBlur={onConfirm}
-    />
+    />,
+    props,
   );
 };
 
@@ -228,13 +245,7 @@ const CellTextReadOnly = (props: CellProps) => {
 
   const valueWithUnit = unit ? `${value} ${unit}` : value;
 
-  const useRenderAboveReadOnly = (initialChildren: React.ReactNode): React.ReactNode =>
-    plugins.reduce(
-      (children, plugin) => plugin.useRenderAboveReadOnly
-        ? plugin.useRenderAboveReadOnly(children, props)
-        : children,
-      initialChildren,
-    );
+  const useRenderAboveReadOnly = usePipedPluginOption(plugins, 'useRenderAboveReadOnly');
 
   return (
     <div
@@ -246,7 +257,7 @@ const CellTextReadOnly = (props: CellProps) => {
         },
       }}
     >
-      {useRenderAboveReadOnly(valueWithUnit || <>&nbsp;</>)}
+      {useRenderAboveReadOnly(valueWithUnit || <>&nbsp;</>, props)}
     </div>
   );
 };
@@ -269,12 +280,8 @@ const ModalTextCell = forwardRef<
   const editor = useTEditorRef();
   const focused = useSelected();
 
-  const editable = useMemo(() => plugins.reduce(
-    (editable, plugin) => plugin.useEditable
-      ? plugin.useEditable(editable, cellProps)
-      : editable,
-    true,
-  ), [plugins, cellProps]);
+  const useEditable = usePipedPluginOption(plugins, 'useEditable');
+  const editable = useEditable(true, cellProps);
 
   const [editing, setEditing] = useState(false);
   const [value, _setValue] = useOverridableState(initialValue);
