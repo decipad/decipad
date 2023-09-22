@@ -1,40 +1,13 @@
 /* eslint-disable jest/no-standalone-expect */
-import { testWithSandbox as test } from '../../backend-test-sandbox/src';
-import { notebookAssistant } from './notebookAssistant';
-import template from './__fixtures__/title-and-paragraphs.json';
-import stringify from 'json-stringify-safe';
+import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
+import { notebookAssistant } from '../notebookAssistant';
+import { setupTest } from './_setupTest';
 
 test('searchTemplates', async (ctx) => {
   let newNotebookId: string;
-  beforeAll(async () => {
-    const gqlService = ctx.graphql.withAuth(await ctx.auth());
-    const workspace = (
-      await gqlService.mutate({
-        mutation: ctx.gql`
-          mutation {
-            createWorkspace(workspace: { name: "Workspace 1" }) {
-              id
-              name
-            }
-          }
-        `,
-      })
-    ).data.createWorkspace;
-
-    const source = Buffer.from(stringify(template), 'utf-8').toString('base64');
-
-    newNotebookId = (
-      await gqlService.mutate({
-        mutation: ctx.gql`
-          mutation {
-            importPad(workspaceId: "${workspace!.id}", source: "${source}") {
-              id
-            }
-          }
-        `,
-      })
-    ).data?.importPad.id;
-  }, 120000);
+  setupTest(ctx, ({ notebookId }) => {
+    newNotebookId = notebookId;
+  });
 
   it('can change the title of a notebook', async () => {
     const results = await notebookAssistant(
@@ -183,7 +156,7 @@ test('searchTemplates', async (ctx) => {
     ]);
   }, 120000);
 
-  it('can add a code line', async () => {
+  it('can add a code line to a notebook without code lines', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'add a code line calculating 3 divided by 4'
