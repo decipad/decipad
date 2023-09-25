@@ -76,12 +76,116 @@ interface SliderElement extends BaseElement {
   children: [PlainText]; // variable name
 }
 
+// Language
+
+type Number =
+  | {
+      kind: 'number';
+      unit?: Unit[] | null;
+      numberError?: 'month-day-conversion';
+      numberFormat?: null;
+    }
+  | {
+      kind: 'number';
+      numberFormat: 'percentage';
+      unit?: null;
+      numberError?: null;
+    );
+
+    type Boolean = { kind: 'boolean' };
+
+type String = { kind: 'string' };
+
+type Date = {
+  kind: 'date';
+  date: Time.Specificity;
+};
+
+type Anything = { kind: 'anything' };
+
+// Table
+
+type TableDropdownType = {
+  kind: 'dropdown';
+  id: string;
+  type: 'string' | 'number';
+};
+
+type SimpleTableCellType =
+| Number
+| String
+| Boolean
+| Date
+| Anything // default type
+;
+
+type SeriesType = 'date' | 'number';
+
+type TableCellType =
+  | SimpleTableCellType
+  | TableDropdownType
+  | { kind: 'table-formula' }
+  | { kind: 'series'; seriesType: SeriesType }
+  | { kind: 'constant'; constant: Constant };
+
+interface TableColumnFormulaElement extends BaseElement {
+  type: 'table-column-formula';
+  id: string;
+  columnId: string; // the id of the column element this formula belongs to
+  children: (PlainText | SmartRefElement)[];
+}
+
+interface TableVariableNameElement extends BaseElement {
+  type: 'table-var-name';
+  id: string;
+  children: [Text]; // table var name, CANNOT have spaces
+}
+interface TableCaptionElement extends BaseElement {
+  type: 'table-caption';
+  id: string;
+  children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
+}
+interface TableCellElement extends BaseElement {
+  type: 'td';
+  id: string;
+  children: [Text]; // defaults to empty text ({ text: '' })
+}
+
+export interface TableRowElement extends BaseElement {
+  type: 'tr';
+  id: string;
+  children: TableCellElement[];
+}
+
+export interface TableHeaderElement extends BaseElement {
+  type: 'th';
+  id: string;
+  cellType: TableCellType;
+  children: [Text];  // column name, CANNOT have spaces
+}
+
+export interface TableHeaderRowElement extends BaseElement {
+  type: 'tr';
+  id: string;
+  children: TableHeaderElement[];
+}
+
+export interface TableElement extends BaseElement {
+  type: 'table';
+  id: string;
+  children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
+  color?: string;
+  icon?: string;
+  isCollapsed?: boolean;
+  hideFormulas?: boolean;
+}
+
 // The entire document
 
 type Document = {
   children: [
     H1Element,
-    ...Array<ParagraphElement>
+    ...Array<ParagraphElement | TableElement | SliderElement | CodeLineV2Element>
   ];
 };
 `;

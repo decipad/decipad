@@ -13,4 +13,9 @@ On code lines, don't use JavaScript or any other programming language. Always us
 Don't use the Math library. If you need any symbol (like PI), assume that symbol already exists.
 On code lines, don't insert your calculations. Instead, insert the full expression to get that result.
 Don't put any code inside the structured_varname element.
+By default a table has no formula elements.
+A column on a table only has a corresponding formula element if and only if its cell type is "table-formula".
+By default, table columns are of cell type "anything".
 `;
+
+// An element of type "table-var-name" must always be inside an element of the type "
