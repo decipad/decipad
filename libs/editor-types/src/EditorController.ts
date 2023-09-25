@@ -350,7 +350,7 @@ export class EditorController {
   public CreateTab(): void {
     this.apply({
       type: 'insert_node',
-      path: [this.SubEditors.length],
+      path: [this.children.length],
       node: {
         type: 'tab',
         id: nanoid(),
