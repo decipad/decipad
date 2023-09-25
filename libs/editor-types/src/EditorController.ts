@@ -8,7 +8,13 @@ import {
   MyValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import { TDescendant, TEditor, TOperation, getNode } from '@udecode/plate';
+import {
+  ELEMENT_PARAGRAPH,
+  TDescendant,
+  TEditor,
+  TOperation,
+  getNode,
+} from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 import { BaseEditor, BaseSelection, Path, createEditor } from 'slate';
 import InitialNotebook from './InitialNotebook';
@@ -348,7 +354,13 @@ export class EditorController {
       node: {
         type: 'tab',
         id: nanoid(),
-        children: InitialNotebook,
+        children: [
+          {
+            type: ELEMENT_PARAGRAPH,
+            id: nanoid(),
+            children: [{ text: '' }],
+          },
+        ],
       },
     });
   }
