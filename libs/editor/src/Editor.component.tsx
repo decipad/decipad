@@ -129,7 +129,6 @@ export const Editor = (props: EditorProps) => {
           <EditorLayout ref={containerRef}>
             <BlockLengthSynchronizationProvider editor={editor}>
               <TeleportEditor editor={editor}>
-                {props.titleEditor}
                 <Plate<MyValue>
                   editor={editor}
                   onChange={onChange}
@@ -146,6 +145,7 @@ export const Editor = (props: EditorProps) => {
                   <InsidePlate {...props} containerRef={containerRef} />
                   <UploadFile />
                   <Integrations workspaceId={workspaceId} />
+                  {props.titleEditor}
                 </Plate>
               </TeleportEditor>
             </BlockLengthSynchronizationProvider>
