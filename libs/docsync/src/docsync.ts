@@ -5,11 +5,11 @@ import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
 import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
+import { EditorController } from '@decipad/editor';
 import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import { EditorController } from '@decipad/editor-types';
 import { supports } from '@decipad/support';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
@@ -159,12 +159,6 @@ export function createDocSyncEditor(
 
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, awareness, getSession);
-
-  /*
-  const { normalizeNode } = cursorEditor;
-  cursorEditor.normalizeNode = (entry) =>
-    asLocalEditor(cursorEditor, () => normalizeNode(entry));
-  */
 
   // Sync editor
   let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);

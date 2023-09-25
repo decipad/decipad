@@ -124,9 +124,6 @@ export const createNotebookStore = (onDestroy: () => void) =>
           const { resolveNotebookLoadedPromise } = get();
           resolveNotebookLoadedPromise()(docSyncEditor);
         }
-
-        blockProcessor.SetAllBlocksDirty();
-        blockProcessor.MaybeCompute();
       };
 
       docSyncEditor.onLoaded(onDocSyncEditorLoaded);

@@ -1,12 +1,14 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
-import { MyElement, EditorController } from '@decipad/editor-types';
+import { MyElement } from '@decipad/editor-types';
 import { Computer, Program, ProgramBlock } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
 import { TOperation, findNode, isElement } from '@udecode/plate';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
+import { EditorController, TabElement } from './EditorController';
 
 export class BlockProcessor {
   private Controller: EditorController;
@@ -36,7 +38,7 @@ export class BlockProcessor {
 
     this.MaybeCompute = debounce(this.PushCompute, debounceEditorChangesMs);
 
-    const { apply, onChange } = controller;
+    const { apply, onChange, Loaded } = controller;
 
     controller.apply = (op) => {
       apply.bind(controller)(op);
@@ -47,10 +49,16 @@ export class BlockProcessor {
       onChange.bind(controller)();
       this.MaybeCompute();
     };
+
+    controller.Loaded = () => {
+      Loaded.bind(controller)();
+      this.SetAllBlocksDirty();
+    };
   }
 
   public SetAllBlocksDirty() {
-    for (const tab of this.Controller.children) {
+    for (const _tab of this.Controller.children.slice(1)) {
+      const tab = _tab as TabElement;
       for (const block of tab.children) {
         this.DirtyBlocksSet.set(block.id, block);
       }

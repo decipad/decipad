@@ -24,14 +24,14 @@ import { ReactEditor, withReact } from 'slate-react';
 import InitialNotebook from './InitialNotebook';
 
 // TODO: Move these into editor types.
-interface TabElement {
+export interface TabElement {
   type: 'tab';
   id: string;
   name: string;
   children: MyValue;
 }
 
-interface TitleElement {
+export interface TitleElement {
   type: 'title';
   id: string;
   children: [{ text: string }];
@@ -394,6 +394,7 @@ export class EditorController {
   }
 
   public Loaded(): void {
+    console.log('Loading editor controller');
     // Part of migrating from old notebooks.
     if (this.OldNodes.length > 0) {
       const title = this.OldNodes[0] as H1Element;

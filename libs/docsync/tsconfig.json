@@ -36,6 +36,9 @@
       "path": "../support"
     },
     {
+      "path": "../editor"
+    },
+    {
       "path": "../editor-utils"
     },
     {

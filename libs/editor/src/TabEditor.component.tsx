@@ -1,4 +1,4 @@
-import { EditorController, useTabs } from '@decipad/editor-types';
+import { EditorController, useTabs } from './EditorController';
 import { ComponentProps, FC, useState } from 'react';
 import { Editor } from './Editor.component';
 import { EditorTitle, p16Bold } from '@decipad/ui';
