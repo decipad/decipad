@@ -1,8 +1,10 @@
-import { EditorController, useTabs } from './EditorController';
-import { ComponentProps, FC, useState } from 'react';
+import { EditorController } from './EditorController';
+import { ComponentProps, FC } from 'react';
 import { Editor } from './Editor.component';
-import { EditorTitle, p16Bold } from '@decipad/ui';
+import { EditorTitle } from '@decipad/ui';
 import { Editable, Slate } from 'slate-react';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { notebooks } from '@decipad/routing';
 
 type TabEditorComponentProps = Omit<ComponentProps<typeof Editor>, 'editor'> & {
   controller: EditorController;
@@ -20,76 +22,43 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  const [myTab, setMyTab] = useState(0);
+  const { tab: _tab } = useRouteParams(notebooks({}).notebook);
+  const tab = _tab ?? 0;
 
-  const subEditor = controller.SubEditors[myTab];
-
-  const tabs = useTabs(controller);
+  const subEditor = controller.SubEditors[tab];
 
   if (!subEditor) {
     <>Loading...</>;
   }
 
   return (
-    <>
-      <Editor
-        key={subEditor.id}
-        notebookId={notebookId}
-        workspaceId={workspaceId}
-        readOnly={readOnly}
-        loaded={loaded}
-        editor={subEditor}
-        tabIndex={myTab}
-        titleEditor={
-          <Slate
-            editor={controller.TitleEditor}
-            initialValue={[controller.children[0]]}
-          >
-            <Editable
-              renderElement={(props) => {
-                if (props.element.type) {
-                  return (
-                    <div style={{ zIndex: 99 }} {...props.attributes}>
-                      <EditorTitle>{props.children}</EditorTitle>
-                    </div>
-                  );
-                }
-                throw new Error('Title editor should contian nothing else');
-              }}
-            />
-          </Slate>
-        }
-      ></Editor>
-      <div
-        css={{
-          position: 'fixed',
-          bottom: 100,
-          left: 100,
-          zIndex: 9999,
-          padding: '16px 48px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
-          border: '2px solid #DDDDDD',
-          borderRadius: '16px',
-          cursor: 'pointer',
-          ...p16Bold,
-        }}
-      >
-        <div
-          css={{
-            display: 'flex',
-            gap: '16px',
-          }}
+    <Editor
+      key={subEditor.id}
+      notebookId={notebookId}
+      workspaceId={workspaceId}
+      readOnly={readOnly}
+      loaded={loaded}
+      editor={subEditor}
+      tabIndex={tab}
+      titleEditor={
+        <Slate
+          editor={controller.TitleEditor}
+          initialValue={[controller.children[0]]}
         >
-          {tabs.map((t, i) => (
-            <div key={t.id} onClick={() => setMyTab(i)}>
-              {t.name}
-            </div>
-          ))}
-        </div>
-        <div onClick={() => controller.CreateTab()}>Create Tab</div>
-      </div>
-    </>
+          <Editable
+            renderElement={(props) => {
+              if (props.element.type) {
+                return (
+                  <div style={{ zIndex: 99 }} {...props.attributes}>
+                    <EditorTitle>{props.children}</EditorTitle>
+                  </div>
+                );
+              }
+              throw new Error('Title editor should contian nothing else');
+            }}
+          />
+        </Slate>
+      }
+    />
   );
 };

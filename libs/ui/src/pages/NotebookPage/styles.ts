@@ -82,6 +82,8 @@ export const ArticleWrapper = styled.article<IsEmbed>((props) => ({
   margin: '0px 24px',
   width: '100%',
   borderRadius: '16px',
+  display: 'flex',
+  flexDirection: 'column',
 
   /* Embed conditional styles */
   ...(props.isEmbed && {

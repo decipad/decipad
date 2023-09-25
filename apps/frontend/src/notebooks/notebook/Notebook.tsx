@@ -2,7 +2,7 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
-import { EditorController, MyEditor } from '@decipad/editor-types';
+import { EditorController, useTabs } from '@decipad/editor';
 import {
   EditorNotebookFragment,
   useFinishOnboarding,
@@ -26,6 +26,7 @@ import {
   TopbarPlaceholder,
   NotebookTopbar,
   EditorIcon,
+  Tabs,
 } from '@decipad/ui';
 import {
   FC,
@@ -47,6 +48,7 @@ import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import { Helmet } from 'react-helmet';
+import { useNavigate } from 'react-router-dom';
 
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -88,6 +90,11 @@ export const NewNotebook: FC = () => {
   useAnimateMutations();
   useFinishOnboarding();
 
+  const { notebook } = useRouteParams(notebooks({}).notebook);
+  const nav = useNavigate();
+
+  const tabs = useTabs(docsync?.editorController);
+
   if (error) {
     return getNotebookError(error);
   }
@@ -115,6 +122,23 @@ export const NewNotebook: FC = () => {
                 </Suspense>
               }
               sidebar={<NewSidebar />}
+              tabs={
+                <Tabs
+                  tabs={tabs.map(({ id, name }) => ({
+                    id,
+                    name,
+                  }))}
+                  activeTabId={0}
+                  onClick={(index) => {
+                    nav(notebooks({}).notebook({ tab: index, notebook }).$);
+                  }}
+                  onCreateTab={
+                    docsync?.editorController.CreateTab.bind(
+                      docsync.editorController
+                    ) ?? noop
+                  }
+                />
+              }
               isEmbed={isEmbed}
             />
           </ComputerContextProvider>

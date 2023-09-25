@@ -11,6 +11,7 @@ interface NotebookPageProps {
   readonly notebook: ReactNode;
   readonly topbar: ReactNode;
   readonly sidebar: ReactNode;
+  readonly tabs: ReactNode;
   readonly isEmbed: boolean;
 }
 
@@ -18,6 +19,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
   notebook,
   sidebar,
+  tabs,
 
   isEmbed = false,
 }) => {
@@ -46,6 +48,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           <S.NotebookSpacingWrapper ref={overflowingDiv}>
             {notebook}
           </S.NotebookSpacingWrapper>
+          {tabs}
         </S.ArticleWrapper>
 
         {sidebar && (

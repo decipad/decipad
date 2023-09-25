@@ -353,6 +353,7 @@ export class EditorController {
   }
 
   public CreateTab(): void {
+    console.log('Creating tab');
     this.apply({
       type: 'insert_node',
       path: [this.children.length],
@@ -394,7 +395,6 @@ export class EditorController {
   }
 
   public Loaded(): void {
-    console.log('Loading editor controller');
     // Part of migrating from old notebooks.
     if (this.OldNodes.length > 0) {
       const title = this.OldNodes[0] as H1Element;
@@ -412,18 +412,22 @@ export class EditorController {
   }
 }
 
-export function useTabs(controller: EditorController): Array<TabElement> {
+export function useTabs(
+  controller: EditorController | undefined
+): Array<TabElement> {
   const [, setRender] = useState(0);
 
   useEffect(() => {
+    if (!controller) return;
     const sub = controller.Notifier.subscribe(() => {
+      console.log('Hello??');
       setRender((r) => r + 1);
     });
 
     return () => {
       sub.unsubscribe();
     };
-  }, [controller.Notifier]);
+  }, [controller]);
 
-  return controller.children.slice(1) as Array<TabElement>;
+  return (controller?.children.slice(1) as Array<TabElement>) ?? [];
 }
