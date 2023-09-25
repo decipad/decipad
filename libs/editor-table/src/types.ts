@@ -61,13 +61,13 @@ export type CellPlugin = {
   useRenderAboveReadOnly?: (
     children: React.ReactNode,
     cellProps: CellProps,
-  ) => React.ReactNode;
+  ) => JSX.Element;
 
   // Control how the modal text editor is rendered
   useRenderAboveTextEditor?: (
     children: React.ReactNode,
     cellTextEditingProps: CellTextEditingProps,
-  ) => React.ReactNode;
+  ) => JSX.Element;
 };
 
 // Pipeable options must have the form (value: T, ...rest) => T

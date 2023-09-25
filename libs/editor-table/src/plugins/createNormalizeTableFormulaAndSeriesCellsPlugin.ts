@@ -19,11 +19,10 @@ import {
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { enumerate, dequal } from '@decipad/utils';
+import { enumerate } from '@decipad/utils';
 import { NodeEntry } from 'slate';
 import { Computer } from '@decipad/computer';
 import { parseSeriesStart, seriesIterator } from '@decipad/parse';
-import { setSelection } from '@decipad/editor-utils';
 import { setCellText } from '../utils/setCellText';
 
 const tableIsSquare = ({
