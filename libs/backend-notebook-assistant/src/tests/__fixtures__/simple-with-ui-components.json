@@ -56,6 +56,129 @@
       ],
       "type": "p",
       "id": "ngIq_tCJClGugubOIsRKT"
+    },
+    {
+      "type": "table",
+      "id": "table1",
+      "children": [
+        {
+          "type": "table-caption",
+          "id": "caption1",
+          "children": [
+            {
+              "type": "table-var-name",
+              "id": "varname1",
+              "children": [
+                {
+                  "text": "Table1"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tr",
+          "id": "headerRow1",
+          "children": [
+            {
+              "type": "th",
+              "id": "header1",
+              "cellType": {
+                "kind": "anything"
+              },
+              "children": [
+                {
+                  "text": "Column 1"
+                }
+              ]
+            },
+            {
+              "type": "th",
+              "id": "header2",
+              "cellType": {
+                "kind": "anything"
+              },
+              "children": [
+                {
+                  "text": "Column 2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tr",
+          "id": "row1",
+          "children": [
+            {
+              "type": "td",
+              "id": "cell1",
+              "children": [
+                {
+                  "text": ""
+                }
+              ]
+            },
+            {
+              "type": "td",
+              "id": "cell2",
+              "children": [
+                {
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tr",
+          "id": "row2",
+          "children": [
+            {
+              "type": "td",
+              "id": "cell3",
+              "children": [
+                {
+                  "text": ""
+                }
+              ]
+            },
+            {
+              "type": "td",
+              "id": "cell4",
+              "children": [
+                {
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tr",
+          "id": "row3",
+          "children": [
+            {
+              "type": "td",
+              "id": "cell5",
+              "children": [
+                {
+                  "text": ""
+                }
+              ]
+            },
+            {
+              "type": "td",
+              "id": "cell6",
+              "children": [
+                {
+                  "text": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

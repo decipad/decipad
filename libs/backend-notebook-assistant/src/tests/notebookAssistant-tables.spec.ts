@@ -14,7 +14,7 @@ test('notebook assistant simple UI components', async (ctx) => {
   it('can add a table', async () => {
     const results = await notebookAssistant(
       newNotebookId,
-      'add a table with two columns and 3 rows'
+      'create another table with two columns and 3 rows'
     );
 
     expect(results).toMatchInlineSnapshot(`
@@ -27,14 +27,14 @@ test('notebook assistant simple UI components', async (ctx) => {
                   {
                     "children": [
                       {
-                        "text": "Table1",
+                        "text": "Table2",
                       },
                     ],
-                    "id": "varname1",
+                    "id": "varname2",
                     "type": "table-var-name",
                   },
                 ],
-                "id": "caption1",
+                "id": "caption2",
                 "type": "table-caption",
               },
               {
@@ -48,7 +48,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "Column 1",
                       },
                     ],
-                    "id": "header1",
+                    "id": "header3",
                     "type": "th",
                   },
                   {
@@ -60,11 +60,11 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "Column 2",
                       },
                     ],
-                    "id": "header2",
+                    "id": "header4",
                     "type": "th",
                   },
                 ],
-                "id": "headerRow1",
+                "id": "headerRow2",
                 "type": "tr",
               },
               {
@@ -75,7 +75,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell1",
+                    "id": "cell7",
                     "type": "td",
                   },
                   {
@@ -84,11 +84,11 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell2",
+                    "id": "cell8",
                     "type": "td",
                   },
                 ],
-                "id": "row1",
+                "id": "row4",
                 "type": "tr",
               },
               {
@@ -99,7 +99,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell3",
+                    "id": "cell9",
                     "type": "td",
                   },
                   {
@@ -108,11 +108,11 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell4",
+                    "id": "cell10",
                     "type": "td",
                   },
                 ],
-                "id": "row2",
+                "id": "row5",
                 "type": "tr",
               },
               {
@@ -123,7 +123,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell5",
+                    "id": "cell11",
                     "type": "td",
                   },
                   {
@@ -132,19 +132,76 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell6",
+                    "id": "cell12",
                     "type": "td",
                   },
                 ],
-                "id": "row3",
+                "id": "row6",
                 "type": "tr",
               },
             ],
-            "id": "table1",
+            "id": "table2",
             "type": "table",
           },
           "path": [
+            6,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  }, 120000);
+
+  it('can change the variable name of a table', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'change the table variable name to be "MyTableName'
+    );
+
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "offset": 0,
+          "path": [
             5,
+            0,
+            0,
+            0,
+          ],
+          "text": "Table1",
+          "type": "remove_text",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Table1",
+              },
+            ],
+            "id": "varname1",
+            "type": "table-var-name",
+          },
+          "path": [
+            5,
+            0,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "MyTableName",
+              },
+            ],
+            "id": "varname1",
+            "type": "table-var-name",
+          },
+          "path": [
+            5,
+            0,
+            0,
           ],
           "type": "insert_node",
         },
