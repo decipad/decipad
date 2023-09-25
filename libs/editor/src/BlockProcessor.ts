@@ -53,6 +53,7 @@ export class BlockProcessor {
     controller.Loaded = () => {
       Loaded.bind(controller)();
       this.SetAllBlocksDirty();
+      this.MaybeCompute();
     };
   }
 
