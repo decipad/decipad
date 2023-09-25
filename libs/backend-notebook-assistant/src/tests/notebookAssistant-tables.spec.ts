@@ -208,4 +208,67 @@ test('notebook assistant simple UI components', async (ctx) => {
       ]
     `);
   }, 120000);
+
+  it('can change a column name', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'change the table second column name to "MySecondColumn"'
+    );
+
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "offset": 0,
+          "path": [
+            5,
+            1,
+            1,
+            0,
+          ],
+          "text": "Column 2",
+          "type": "remove_text",
+        },
+        {
+          "node": {
+            "cellType": {
+              "kind": "anything",
+            },
+            "children": [
+              {
+                "text": "Column 2",
+              },
+            ],
+            "id": "header2",
+            "type": "th",
+          },
+          "path": [
+            5,
+            1,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "cellType": {
+              "kind": "anything",
+            },
+            "children": [
+              {
+                "text": "MySecondColumn",
+              },
+            ],
+            "id": "header2",
+            "type": "th",
+          },
+          "path": [
+            5,
+            1,
+            1,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  }, 120000);
 });
