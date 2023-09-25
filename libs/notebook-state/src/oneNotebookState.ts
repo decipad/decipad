@@ -108,10 +108,13 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       // ==== End Cursor awareness ====
 
+      // Its here.
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
-        const { resolveNotebookLoadedPromise } = get();
-        resolveNotebookLoadedPromise()(docSyncEditor);
+        const { resolveNotebookLoadedPromise, editor } = get();
+        if (editor) {
+          resolveNotebookLoadedPromise()(editor);
+        }
       }, LOAD_TIMEOUT_MS);
 
       const onDocSyncEditorLoaded: OnLoadedCallback = (source) => {

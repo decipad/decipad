@@ -25,7 +25,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  const tab = undefined ?? 0;
+  const { tab: _tab } = useRouteParams(notebooks({}).notebook);
+  const tab = _tab ?? 0;
 
   const subEditor = controller.SubEditors[tab];
 
