@@ -6,7 +6,10 @@ import { Editable, Slate } from 'slate-react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 
-type TabEditorComponentProps = Omit<ComponentProps<typeof Editor>, 'editor'> & {
+type TabEditorComponentProps = Omit<
+  ComponentProps<typeof Editor>,
+  'editor' | 'tabIndex' | 'titleEditor'
+> & {
   controller: EditorController;
 };
 
@@ -22,11 +25,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  // const { tab: _tab } = useRouteParams(notebooks({}).notebook);
   const tab = undefined ?? 0;
 
   const subEditor = controller.SubEditors[tab];
-  console.log(controller);
 
   if (!subEditor) {
     <>Loading...</>;

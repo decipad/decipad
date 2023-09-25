@@ -117,7 +117,13 @@ export const NewNotebook: FC = () => {
                 </Suspense>
               }
               sidebar={<NewSidebar />}
-              tabs={<></>}
+              tabs={
+                docsync?.editorController ? (
+                  <NewTabs controller={docsync.editorController} />
+                ) : (
+                  <></>
+                )
+              }
               isEmbed={isEmbed}
             />
           </ComputerContextProvider>

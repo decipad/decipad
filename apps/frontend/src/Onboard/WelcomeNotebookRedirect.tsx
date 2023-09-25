@@ -4,7 +4,7 @@ import { useGetWorkspacesQuery } from '@decipad/graphql-client';
 import { Navigate } from 'react-router-dom';
 import { notebooks, workspaces } from '@decipad/routing';
 import { LoadingLogo } from '@decipad/ui';
-import { InitialNotebook } from 'libs/editor-types/src/index';
+import { InitialNotebook } from '@decipad/editor';
 
 export const WelcomeNotebookRedirect: FC = () => {
   const [result] = useGetWorkspacesQuery({
