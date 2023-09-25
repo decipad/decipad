@@ -30,11 +30,11 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "Table2",
                       },
                     ],
-                    "id": "varname2",
+                    "id": "ek3093490dkwdkjsakdjksc2",
                     "type": "table-var-name",
                   },
                 ],
-                "id": "caption2",
+                "id": "fdfskljdslk3erwlk2",
                 "type": "table-caption",
               },
               {
@@ -48,7 +48,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "Column 1",
                       },
                     ],
-                    "id": "header3",
+                    "id": "fdsk3re3ejdsakfdsfss2",
                     "type": "th",
                   },
                   {
@@ -60,11 +60,11 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "Column 2",
                       },
                     ],
-                    "id": "header4",
+                    "id": "3jsjdf30ekdsa2",
                     "type": "th",
                   },
                 ],
-                "id": "headerRow2",
+                "id": "fdskrew034ksdfsk2",
                 "type": "tr",
               },
               {
@@ -75,7 +75,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell7",
+                    "id": "dsj309eskcdasklassmc2",
                     "type": "td",
                   },
                   {
@@ -84,11 +84,11 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell8",
+                    "id": "fdsn3e9wdisadsaksaav2",
                     "type": "td",
                   },
                 ],
-                "id": "row4",
+                "id": "fj3e93eidskdsadffcc2",
                 "type": "tr",
               },
               {
@@ -99,7 +99,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell9",
+                    "id": "fd3e939dsaksd023od2",
                     "type": "td",
                   },
                   {
@@ -108,11 +108,11 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell10",
+                    "id": "fsd3e93eidsakasdac2",
                     "type": "td",
                   },
                 ],
-                "id": "row5",
+                "id": "2e9dw934eksd230e23r9kcr39cmgt2",
                 "type": "tr",
               },
               {
@@ -123,7 +123,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell11",
+                    "id": "2ejdj3dj32d923dj2",
                     "type": "td",
                   },
                   {
@@ -132,19 +132,19 @@ test('notebook assistant simple UI components', async (ctx) => {
                         "text": "",
                       },
                     ],
-                    "id": "cell12",
+                    "id": "2edjwo3tywkfbr0hfewg3ejjokpok2",
                     "type": "td",
                   },
                 ],
-                "id": "row6",
+                "id": "3edjed039ic9didicvkk2",
                 "type": "tr",
               },
             ],
-            "id": "table2",
+            "id": "2wr03rifdsk30rfsd2",
             "type": "table",
           },
           "path": [
-            6,
+            8,
           ],
           "type": "insert_node",
         },
@@ -178,7 +178,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                 "text": "Table1",
               },
             ],
-            "id": "varname1",
+            "id": "ek3093490dkwdkjsakdjksc",
             "type": "table-var-name",
           },
           "path": [
@@ -195,7 +195,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                 "text": "MyTableName",
               },
             ],
-            "id": "varname1",
+            "id": "ek3093490dkwdkjsakdjksc",
             "type": "table-var-name",
           },
           "path": [
@@ -238,7 +238,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                 "text": "Column 2",
               },
             ],
-            "id": "header2",
+            "id": "3jsjdf30ekdsa",
             "type": "th",
           },
           "path": [
@@ -258,13 +258,96 @@ test('notebook assistant simple UI components', async (ctx) => {
                 "text": "MySecondColumn",
               },
             ],
-            "id": "header2",
+            "id": "3jsjdf30ekdsa",
             "type": "th",
           },
           "path": [
             5,
             1,
             1,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  }, 120000);
+
+  it('can add a column', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'add another column to the table'
+    );
+
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "node": {
+            "cellType": {
+              "kind": "anything",
+            },
+            "children": [
+              {
+                "text": "Column 3",
+              },
+            ],
+            "id": "3jsjdf30ekdsa",
+            "type": "th",
+          },
+          "path": [
+            5,
+            1,
+            2,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fdsn3e9wdisadsaksaav",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            2,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fsd3e93eidsakasdac",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            2,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            2,
           ],
           "type": "insert_node",
         },

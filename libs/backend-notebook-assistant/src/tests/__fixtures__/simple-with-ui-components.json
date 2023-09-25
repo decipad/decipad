@@ -59,15 +59,15 @@
     },
     {
       "type": "table",
-      "id": "table1",
+      "id": "2wr03rifdsk30rfsd",
       "children": [
         {
           "type": "table-caption",
-          "id": "caption1",
+          "id": "fdfskljdslk3erwlk",
           "children": [
             {
               "type": "table-var-name",
-              "id": "varname1",
+              "id": "ek3093490dkwdkjsakdjksc",
               "children": [
                 {
                   "text": "Table1"
@@ -78,11 +78,11 @@
         },
         {
           "type": "tr",
-          "id": "headerRow1",
+          "id": "fdskrew034ksdfsk",
           "children": [
             {
               "type": "th",
-              "id": "header1",
+              "id": "fdsk3re3ejdsakfdsfss",
               "cellType": {
                 "kind": "anything"
               },
@@ -94,7 +94,7 @@
             },
             {
               "type": "th",
-              "id": "header2",
+              "id": "3jsjdf30ekdsa",
               "cellType": {
                 "kind": "anything"
               },
@@ -108,11 +108,11 @@
         },
         {
           "type": "tr",
-          "id": "row1",
+          "id": "fj3e93eidskdsadffcc",
           "children": [
             {
               "type": "td",
-              "id": "cell1",
+              "id": "dsj309eskcdasklassmc",
               "children": [
                 {
                   "text": ""
@@ -121,7 +121,7 @@
             },
             {
               "type": "td",
-              "id": "cell2",
+              "id": "fdsn3e9wdisadsaksaav",
               "children": [
                 {
                   "text": ""
@@ -132,11 +132,11 @@
         },
         {
           "type": "tr",
-          "id": "row2",
+          "id": "2e9dw934eksd230e23r9kcr39cmgt",
           "children": [
             {
               "type": "td",
-              "id": "cell3",
+              "id": "fd3e939dsaksd023od",
               "children": [
                 {
                   "text": ""
@@ -145,7 +145,7 @@
             },
             {
               "type": "td",
-              "id": "cell4",
+              "id": "fsd3e93eidsakasdac",
               "children": [
                 {
                   "text": ""
@@ -156,11 +156,11 @@
         },
         {
           "type": "tr",
-          "id": "row3",
+          "id": "3edjed039ic9didicvkk",
           "children": [
             {
               "type": "td",
-              "id": "cell5",
+              "id": "2ejdj3dj32d923dj",
               "children": [
                 {
                   "text": ""
@@ -169,7 +169,7 @@
             },
             {
               "type": "td",
-              "id": "cell6",
+              "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
               "children": [
                 {
                   "text": ""
@@ -179,6 +179,31 @@
           ]
         }
       ]
+    },
+    {
+      "children": [
+        {
+          "text": "🎯 What about marketing?"
+        }
+      ],
+      "type": "h2",
+      "id": "xHCDeKqDxpFqJxDAdXjDI"
+    },
+    {
+      "children": [
+        {
+          "text": "What percentage of my net revenue "
+        },
+        {
+          "text": "(before expenses)",
+          "italic": true
+        },
+        {
+          "text": " would I allocate to marketing initiatives? "
+        }
+      ],
+      "type": "p",
+      "id": "n2uD1VwAOCMN1FQOMngPv"
     }
   ]
 }
