@@ -1,7 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCanUseDom, lazyLoad } from '@decipad/react-utils';
 import {
-  docs,
   notebooks,
   onboard,
   playground,
@@ -92,14 +91,6 @@ export const App: FC = () => {
         />
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
-
-      {canUseDom && session.status === 'authenticated' && !isEmbed && (
-        <HelpMenu
-          discordUrl="http://discord.gg/decipad"
-          docsUrl={docs({}).$}
-          releaseUrl={docs({}).page({ name: 'releases' }).$}
-        />
-      )}
       {/* Feature flagging the feature flag switcher makes it unreacheable in
       production, even if you press the shortcut, unless you know how */}
       {canUseDom &&

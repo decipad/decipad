@@ -1,8 +1,11 @@
 /* eslint-disable prefer-destructuring */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
-import { useStripeCollaborationRules } from '@decipad/react-utils';
-import { workspaces } from '@decipad/routing';
+import {
+  useCanUseDom,
+  useStripeCollaborationRules,
+} from '@decipad/react-utils';
+import { workspaces, docs } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -25,7 +28,11 @@ import {
   NotebookPath,
   NotebookStatusDropdown,
 } from '../../molecules';
-import { NotebookOptions, NotebookPublishingPopUp } from '../../organisms';
+import {
+  HelpMenu,
+  NotebookOptions,
+  NotebookPublishingPopUp,
+} from '../../organisms';
 import {
   componentCssVars,
   cssVar,
@@ -193,6 +200,8 @@ export const NotebookTopbar = ({
   // --------------------------------------------------
 
   const { status: sessionStatus } = useSession();
+  const canUseDom = useCanUseDom();
+
   const isAdmin = permission === 'ADMIN';
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
 
@@ -421,7 +430,15 @@ export const NotebookTopbar = ({
                     </Anchor>
                   </em>
                 </div>
-
+                {canUseDom && sessionStatus === 'authenticated' && !isEmbed && (
+                  <div>
+                    <HelpMenu
+                      discordUrl="http://discord.gg/decipad"
+                      docsUrl={docs({}).$}
+                      releaseUrl={docs({}).page({ name: 'releases' }).$}
+                    />
+                  </div>
+                )}
                 <div
                   css={{
                     [smallScreenQuery]: {
