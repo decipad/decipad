@@ -16,7 +16,7 @@ import {
   getNode,
 } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Path, createEditor } from 'slate';
+import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -315,7 +315,11 @@ export class EditorController {
     return [tab!, path];
   }
 
-  public EnsureInitialDoc(): void {
+  /**
+   * @param _testingDoc is used only in testing to provide an easier
+   * initial document
+   */
+  public EnsureInitialDoc(_testingDoc?: Node[]): void {
     if (this.SubEditors.length === 0) {
       this.apply({
         type: 'insert_node',
@@ -344,7 +348,7 @@ export class EditorController {
       }
 
       editor.children = [] as unknown as MyValue;
-      editor.insertNodes(InitialNotebook, { at: [0] });
+      editor.insertNodes(_testingDoc ?? InitialNotebook, { at: [0] });
     }
   }
 

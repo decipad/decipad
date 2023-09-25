@@ -1,4 +1,16 @@
+/* eslint-disable no-plusplus */
+import { MyValue } from '@decipad/editor-types';
 import { EditorController } from './EditorController';
+
+let mockCounter = 0;
+jest.mock('nanoid', () => {
+  return {
+    nanoid: () => {
+      const id = mockCounter++;
+      return id.toString();
+    },
+  };
+});
 
 describe('Translating paths by adding tab index', () => {
   const controller = new EditorController('id', []);
@@ -180,28 +192,107 @@ describe('Translating paths into sub editor operations', () => {
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
+    controller.EnsureInitialDoc([
+      {
+        type: 'p',
+        id: 'p1',
+        children: [{ text: '' }],
+      },
+    ]);
 
-    const child = controller.children[0];
+    expect(controller.SubEditors).toHaveLength(1);
+    expect(controller.children).toHaveLength(2);
+
+    const child = controller.children[1];
     const editor = controller.SubEditors[0];
 
     expect(editor.children === child.children).toBeTruthy();
+    editor.select({
+      anchor: { path: [0, 0], offset: 0 },
+      focus: { path: [0, 0], offset: 0 },
+    });
     editor.insertText('test');
     expect(editor.children === child.children).toBeTruthy();
 
     expect(editor.children).toMatchObject([
       {
-        type: 'h1',
-        id: '0-0',
+        type: 'p',
+        id: 'p1',
         children: [{ text: 'test' }],
       },
     ]);
 
     expect(child.children).toMatchObject([
       {
-        type: 'h1',
-        id: '0-0',
+        type: 'p',
+        id: 'p1',
         children: [{ text: 'test' }],
       },
     ]);
+  });
+});
+
+describe('Migrating old documents into tabs', () => {
+  it('EASY TEST | Should wrap content into tab and seperate title', () => {
+    const controller = new EditorController('id', []);
+
+    const easyNotebook: MyValue = [
+      {
+        type: 'h1',
+        id: 'h1',
+        children: [{ text: 'This is the title' }],
+      },
+
+      {
+        type: 'p',
+        id: 'p1',
+        children: [{ text: 'This is another paragraph' }],
+      },
+    ];
+
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: easyNotebook[0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      path: [1],
+      node: easyNotebook[1],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toHaveLength(2);
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "This is the title",
+            },
+          ],
+          "id": "h1",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "This is another paragraph",
+                },
+              ],
+              "id": "p1",
+              "type": "p",
+            },
+          ],
+          "id": "3",
+          "name": "my tab!",
+          "type": "tab",
+        },
+      ]
+    `);
   });
 });
