@@ -479,4 +479,389 @@ test('notebook assistant simple UI components', async (ctx) => {
       ]
     `);
   }, 120000);
+
+  it('can fill a column with sequential numbers', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'fill the first column of the existing table with numbers from 10 to 14, adding extra rows if needed'
+    );
+
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "offset": 0,
+          "path": [
+            5,
+            2,
+            0,
+            0,
+          ],
+          "text": "",
+          "type": "remove_text",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "dsj309eskcdasklassmc",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "offset": 0,
+          "path": [
+            5,
+            3,
+            0,
+            0,
+          ],
+          "text": "",
+          "type": "remove_text",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fd3e939dsaksd023od",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "offset": 0,
+          "path": [
+            5,
+            4,
+            0,
+            0,
+          ],
+          "text": "",
+          "type": "remove_text",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "2ejdj3dj32d923dj",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "10",
+              },
+            ],
+            "id": "dsj309eskcdasklassmc",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            0,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "11",
+              },
+            ],
+            "id": "fd3e939dsaksd023od",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            0,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "12",
+              },
+            ],
+            "id": "2ejdj3dj32d923dj",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            0,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "13",
+                  },
+                ],
+                "id": "2wr03rifdsk30rfsd",
+                "type": "td",
+              },
+              {
+                "children": [
+                  {
+                    "text": "",
+                  },
+                ],
+                "id": "3edjed039ic9didicvkk",
+                "type": "td",
+              },
+            ],
+            "id": "3edjed039ic9didicvkk",
+            "type": "tr",
+          },
+          "path": [
+            5,
+            5,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "14",
+                  },
+                ],
+                "id": "2wr03rifdsk30rfsd",
+                "type": "td",
+              },
+              {
+                "children": [
+                  {
+                    "text": "",
+                  },
+                ],
+                "id": "3edjed039ic9didicvkk",
+                "type": "td",
+              },
+            ],
+            "id": "3edjed039ic9didicvkk",
+            "type": "tr",
+          },
+          "path": [
+            5,
+            6,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  }, 120000);
+
+  it('can fill a column with pokemon names', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'fill the second column of the existing table with 10 Pokemon names'
+    );
+
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fdsn3e9wdisadsaksaav",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fsd3e93eidsakasdac",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Pikachu",
+              },
+            ],
+            "id": "fdsn3e9wdisadsaksaav",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            1,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Charizard",
+              },
+            ],
+            "id": "fsd3e93eidsakasdac",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            1,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Bulbasaur",
+              },
+            ],
+            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            1,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "",
+                  },
+                ],
+                "id": "2ejdj3dj32d923dj",
+                "type": "td",
+              },
+              {
+                "children": [
+                  {
+                    "text": "Squirtle",
+                  },
+                ],
+                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+                "type": "td",
+              },
+            ],
+            "id": "3edjed039ic9didicvkk",
+            "type": "tr",
+          },
+          "path": [
+            5,
+            5,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "",
+                  },
+                ],
+                "id": "2ejdj3dj32d923dj",
+                "type": "td",
+              },
+              {
+                "children": [
+                  {
+                    "text": "Mewtwo",
+                  },
+                ],
+                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+                "type": "td",
+              },
+            ],
+            "id": "3edjed039ic9didicvkk",
+            "type": "tr",
+          },
+          "path": [
+            5,
+            6,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  }, 120000);
 });

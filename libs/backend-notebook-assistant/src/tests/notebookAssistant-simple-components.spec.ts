@@ -33,7 +33,7 @@ test('notebook assistant simple UI components', async (ctx) => {
             "value": "10",
           },
           "path": [
-            5,
+            8,
           ],
           "type": "insert_node",
         },

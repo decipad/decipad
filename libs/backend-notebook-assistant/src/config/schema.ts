@@ -151,26 +151,26 @@ interface TableCellElement extends BaseElement {
   children: [Text]; // defaults to empty text ({ text: '' })
 }
 
-export interface TableRowElement extends BaseElement {
+interface TableRowElement extends BaseElement {
   type: 'tr';
   id: string;
   children: TableCellElement[];
 }
 
-export interface TableHeaderElement extends BaseElement {
+interface TableHeaderElement extends BaseElement {
   type: 'th';
   id: string;
   cellType: TableCellType;
   children: [Text];  // column name, CANNOT have spaces
 }
 
-export interface TableHeaderRowElement extends BaseElement {
+interface TableHeaderRowElement extends BaseElement {
   type: 'tr';
   id: string;
   children: TableHeaderElement[];
 }
 
-export interface TableElement extends BaseElement {
+interface TableElement extends BaseElement {
   type: 'table';
   id: string;
   children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];

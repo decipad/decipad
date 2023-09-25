@@ -19,3 +19,4 @@ By default, table columns are of cell type "anything".
 `;
 
 // An element of type "table-var-name" must always be inside an element of the type "
+// In tables, all rows must have one table cell per column.

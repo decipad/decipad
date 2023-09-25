@@ -101,30 +101,39 @@ const deltaToSlateOperation = (
           });
         }
       } else if (isText(node)) {
-        ops.push({
-          type: 'remove_text',
-          path,
-          offset: 0,
-          text: getNodeString(node),
-        });
+        if (getNodeString(node).length > 0) {
+          ops.push({
+            type: 'remove_text',
+            path,
+            offset: 0,
+            text: getNodeString(node),
+          });
+        }
 
-        if (parent && isElement(parent[0]))
+        if (
+          parent &&
+          isElement(parent[0]) &&
+          getNodeString(parent[0]) === getNodeString(node)
+        ) {
           ops.push({
             type: 'remove_node',
             path: parent[1],
             node: parent[0],
           });
+        }
       }
       break;
     }
     case 'add': {
       if (isText(delta.value)) {
-        ops.push({
-          type: 'remove_text',
-          path,
-          offset: 0,
-          text: getNodeString(node),
-        });
+        if (getNodeString(node).length > 0) {
+          ops.push({
+            type: 'remove_text',
+            path,
+            offset: 0,
+            text: getNodeString(node),
+          });
+        }
         ops.push({
           type: 'insert_text',
           path,

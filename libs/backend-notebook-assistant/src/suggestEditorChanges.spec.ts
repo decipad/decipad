@@ -53,13 +53,34 @@ describe('suggestEditorChanges', () => {
           "type": "remove_text",
         },
         {
-          "offset": 0,
+          "node": {
+            "children": [
+              {
+                "text": "title here",
+              },
+            ],
+            "id": "id1",
+            "type": "h1",
+          },
           "path": [
             0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "title changed",
+              },
+            ],
+            "id": "id1",
+            "type": "h1",
+          },
+          "path": [
             0,
           ],
-          "text": "title changed",
-          "type": "insert_text",
+          "type": "insert_node",
         },
       ]
     `);
@@ -759,6 +780,15 @@ describe('suggestEditorChanges', () => {
           "type": "remove_text",
         },
         {
+          "offset": 0,
+          "path": [
+            2,
+            0,
+          ],
+          "text": "It looks like I could make a profit ",
+          "type": "remove_text",
+        },
+        {
           "node": {
             "children": [
               {
@@ -766,7 +796,7 @@ describe('suggestEditorChanges', () => {
                 "text": "It looks like I could make a profit ",
               },
               {
-                "text": "and some side income based on my assumptions below. Feedback welcome!",
+                "text": "",
               },
             ],
             "id": "ngIq_tCJClGugubOIsRKT",
