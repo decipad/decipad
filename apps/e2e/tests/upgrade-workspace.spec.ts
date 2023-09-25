@@ -18,7 +18,6 @@ test.describe('upgrade workspace', () => {
     await page.close();
   });
   test('login to premium workspace', async () => {
-    await setUp(page);
     // this test assumes @n1n.co account get their first workspace upgrade to premium automatically
     await withPeriumUser({ page, context });
     await expect(page.locator('[data-testid="dashboard"]')).toBeVisible();
@@ -45,7 +44,7 @@ test.describe('upgrade workspace', () => {
     await expect(page.getByTestId('workspace-members-modal')).toBeHidden();
   });
 
-  test('Create a workspace', async () => {
+  test('Create an additional workspace', async () => {
     await page.getByTestId('workspace-selector-button').click();
     await page.getByTestId('create-workspace-button').click();
     await page.getByPlaceholder('Team workspace').click();
