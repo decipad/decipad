@@ -90,11 +90,6 @@ export const NewNotebook: FC = () => {
   useAnimateMutations();
   useFinishOnboarding();
 
-  const { notebook } = useRouteParams(notebooks({}).notebook);
-  const nav = useNavigate();
-
-  const tabs = useTabs(docsync?.editorController);
-
   if (error) {
     return getNotebookError(error);
   }
@@ -122,29 +117,35 @@ export const NewNotebook: FC = () => {
                 </Suspense>
               }
               sidebar={<NewSidebar />}
-              tabs={
-                <Tabs
-                  tabs={tabs.map(({ id, name }) => ({
-                    id,
-                    name,
-                  }))}
-                  activeTabId={0}
-                  onClick={(index) => {
-                    nav(notebooks({}).notebook({ tab: index, notebook }).$);
-                  }}
-                  onCreateTab={
-                    docsync?.editorController.CreateTab.bind(
-                      docsync.editorController
-                    ) ?? noop
-                  }
-                />
-              }
+              tabs={<></>}
               isEmbed={isEmbed}
             />
           </ComputerContextProvider>
         </EditorProvider.Provider>
       </DocsyncEditorProvider.Provider>
     </DeciEditorContextProvider>
+  );
+};
+
+const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
+  const tabs = useTabs(controller);
+  const { notebook, tab: _tab } = useRouteParams(notebooks({}).notebook);
+  const tab = _tab ?? 0;
+
+  const nav = useNavigate();
+
+  return (
+    <Tabs
+      tabs={tabs.map(({ id, name }) => ({
+        id,
+        name,
+      }))}
+      activeTabId={tab}
+      onClick={(index) => {
+        nav(notebooks({}).notebook({ tab: index, notebook }).$);
+      }}
+      onCreateTab={controller.CreateTab.bind(controller)}
+    />
   );
 };
 

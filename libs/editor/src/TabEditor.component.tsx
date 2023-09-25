@@ -22,10 +22,11 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  const { tab: _tab } = useRouteParams(notebooks({}).notebook);
-  const tab = _tab ?? 0;
+  // const { tab: _tab } = useRouteParams(notebooks({}).notebook);
+  const tab = undefined ?? 0;
 
   const subEditor = controller.SubEditors[tab];
+  console.log(controller);
 
   if (!subEditor) {
     <>Loading...</>;
@@ -33,7 +34,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   return (
     <Editor
-      key={subEditor.id}
       notebookId={notebookId}
       workspaceId={workspaceId}
       readOnly={readOnly}

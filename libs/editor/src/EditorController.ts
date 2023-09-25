@@ -353,7 +353,6 @@ export class EditorController {
   }
 
   public CreateTab(): void {
-    console.log('Creating tab');
     this.apply({
       type: 'insert_node',
       path: [this.children.length],
@@ -412,15 +411,12 @@ export class EditorController {
   }
 }
 
-export function useTabs(
-  controller: EditorController | undefined
-): Array<TabElement> {
+export function useTabs(controller: EditorController): Array<TabElement> {
   const [, setRender] = useState(0);
 
   useEffect(() => {
     if (!controller) return;
     const sub = controller.Notifier.subscribe(() => {
-      console.log('Hello??');
       setRender((r) => r + 1);
     });
 
