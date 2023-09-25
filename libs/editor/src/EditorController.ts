@@ -17,12 +17,13 @@ import {
 } from '@udecode/plate';
 import cloneDeep from 'lodash.clonedeep';
 import { BaseEditor, BaseSelection, Path, createEditor } from 'slate';
-import InitialNotebook from './InitialNotebook';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ReactEditor, withReact } from 'slate-react';
+import InitialNotebook from './InitialNotebook';
 
+// TODO: Move these into editor types.
 interface TabElement {
   type: 'tab';
   id: string;
@@ -417,7 +418,7 @@ export function useTabs(controller: EditorController): Array<TabElement> {
     return () => {
       sub.unsubscribe();
     };
-  }, []);
+  }, [controller.Notifier]);
 
   return controller.children.slice(1) as Array<TabElement>;
 }

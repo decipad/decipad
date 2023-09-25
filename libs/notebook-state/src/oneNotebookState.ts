@@ -7,11 +7,10 @@ import { createStore } from 'zustand';
 import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
-import { EditorController } from '@decipad/editor-types';
 import { isServerSideRendering } from '@decipad/support';
+import { EditorController, BlockProcessor } from '@decipad/editor';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
-import { BlockProcessor } from './BlockProcessor';
 import { CursorAwarenessSchedule } from './cursors';
 
 const LOAD_TIMEOUT_MS = 5000;
