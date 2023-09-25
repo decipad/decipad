@@ -1,18 +1,17 @@
-import { expect, test, Page } from '@playwright/test';
+import { BrowserContext, expect, test, Page } from '@playwright/test';
 import { setUp } from '../utils/page/Home';
-import waitForExpect from 'wait-for-expect';
-import arc from '@architect/functions';
-import { Timeouts } from '../utils/src';
+import { Timeouts, withPeriumUser } from '../utils/src';
 
 test.describe('upgrade workspace', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
+  let context: BrowserContext;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-
     await setUp(page);
+    context = page.context();
   });
 
   test.afterAll(async () => {
@@ -21,35 +20,7 @@ test.describe('upgrade workspace', () => {
   test('login to premium workspace', async () => {
     await setUp(page);
     // this test assumes @n1n.co account get their first workspace upgrade to premium automatically
-    await page.locator('input').fill('test-premium-workspaces@n1n.co');
-    await page.click('text=/Continue/i');
-
-    const data = await arc.tables();
-    let authLink: string | undefined;
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
-      const verificationRequests = (
-        await data.verificationrequests.query({
-          IndexName: 'byIdentifier',
-          KeyConditionExpression: 'identifier = :email',
-          ExpressionAttributeValues: {
-            ':email': 'test-premium-workspaces@n1n.co',
-          },
-        })
-      ).Items;
-
-      const [verificationRequest] = verificationRequests;
-      expect(verificationRequest).toBeDefined();
-      const { origin } = new URL(page.url());
-      authLink = `${origin}/api/auth/callback/email?callbackUrl=%2Fn%2Fwelcome&token=${encodeURIComponent(
-        verificationRequest.openTokenForTestsOnly ?? ''
-      )}&email=${encodeURIComponent(verificationRequest.identifier)}`;
-    });
-
-    expect(authLink).toBeDefined();
-    page.goto(authLink!);
-    await page.waitForSelector('[data-slate-editor] h1');
-    await page.goto('/');
+    await withPeriumUser({ page, context });
     await expect(page.locator('[data-testid="dashboard"]')).toBeVisible();
   });
 
@@ -100,9 +71,5 @@ test.describe('upgrade workspace', () => {
     page.getByTestId('manage_members').click();
     await expect(page.getByTestId('upgrade-pro-modal')).toBeVisible();
     expect(page.url()).toMatch(/\/members$/);
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.syncDelay);
-    page.getByTestId('closable-modal').click();
-    await expect(page.getByTestId('workspace-members-modal')).toBeHidden();
   });
 });

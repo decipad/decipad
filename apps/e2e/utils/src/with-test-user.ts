@@ -27,3 +27,19 @@ export async function withTestUser({
 
   return { email };
 }
+
+export async function withPeriumUser({
+  context,
+  page,
+  email = 'test-premium-workspaces@n1n.co',
+}: WithTestUserProps): Promise<TestUser> {
+  const Context = context;
+  Context.clearCookies();
+  const loginUrl = `${app().urlBase}/api/auth/${
+    auth().testUserSecret
+  }?email=${encodeURIComponent(email)}`;
+  await page.goto(loginUrl);
+  await page.waitForURL(/\/w\//);
+
+  return { email };
+}
