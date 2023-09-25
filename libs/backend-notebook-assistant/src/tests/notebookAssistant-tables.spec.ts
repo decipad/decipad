@@ -354,4 +354,87 @@ test('notebook assistant simple UI components', async (ctx) => {
       ]
     `);
   }, 120000);
+
+  it('can remove a column', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'remove the last column of the table'
+    );
+
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "node": {
+            "cellType": {
+              "kind": "anything",
+            },
+            "children": [
+              {
+                "text": "Column 2",
+              },
+            ],
+            "id": "3jsjdf30ekdsa",
+            "type": "th",
+          },
+          "path": [
+            5,
+            1,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fdsn3e9wdisadsaksaav",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fsd3e93eidsakasdac",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            1,
+          ],
+          "type": "remove_node",
+        },
+      ]
+    `);
+  }, 120000);
 });
