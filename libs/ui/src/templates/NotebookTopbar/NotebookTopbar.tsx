@@ -19,6 +19,7 @@ import {
   LeftArrowShort,
   Show,
   SidebarOpen,
+  Sparkles,
 } from '../../icons';
 import {
   NotebookAvatars,
@@ -126,6 +127,10 @@ export type NotebookTopbarProps = {
   readonly sidebarOpen: boolean;
   readonly toggleSidebar: () => void;
 
+  // AI Assistant
+  readonly aiMode: boolean;
+  readonly toggleAIMode: () => void;
+
   // Undo buttons
   readonly canUndo: boolean;
   readonly canRedo: boolean;
@@ -153,6 +158,8 @@ export const NotebookTopbar = ({
   isSharedNotebook,
   toggleSidebar,
   sidebarOpen,
+  toggleAIMode,
+  aiMode,
   isNewNotebook,
   hasUnpublishedChanges,
 
@@ -442,6 +449,17 @@ export const NotebookTopbar = ({
                         selected: sidebarOpen,
                         tooltip: 'Open the sidebar',
                         testId: 'top-bar-sidebar',
+                      },
+                      {
+                        children: (
+                          <div css={{ width: '20px', height: '20px' }}>
+                            <Sparkles />
+                          </div>
+                        ),
+                        onClick: toggleAIMode || noop,
+                        selected: aiMode,
+                        tooltip: 'Open the AI assistant',
+                        testId: 'top-bar-ai-mode',
                       },
                     ]}
                   />

@@ -25,6 +25,7 @@ import {
   GlobalThemeStyles,
   TopbarPlaceholder,
   NotebookTopbar,
+  AIAssistantPanel,
   EditorIcon,
 } from '@decipad/ui';
 import {
@@ -113,6 +114,7 @@ export const NewNotebook: FC = () => {
                 </Suspense>
               }
               sidebar={<NewSidebar />}
+              assistant={<NewAssistant />}
               isEmbed={isEmbed}
             />
           </ComputerContextProvider>
@@ -245,6 +247,11 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     hasPublished: state.hasPublished,
   }));
 
+  const aiModeData = useNotebookMetaData((state) => ({
+    aiMode: state.aiMode,
+    toggleAiMode: state.toggleAIMode,
+  }));
+
   const [canUndo, canRedo] = useEditorUndoState(editor);
 
   const [meta] = useGetNotebookMetaQuery({
@@ -340,6 +347,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       onClearAll={() => editor && clearNotebook(editor)}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
+      aiMode={aiModeData.aiMode}
+      toggleAIMode={aiModeData.toggleAiMode}
       isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}
     />
   );
@@ -357,6 +366,16 @@ const NewSidebar: FC = () => {
 
   return null;
 };
+
+const NewAssistant: FC = () => {
+  const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
+
+  if (isAssistantOpen) {
+    return <AIAssistantPanel />;
+  }
+
+  return null;
+}
 
 const EditorProvider = createContext<MyEditor | undefined>(undefined);
 const DocsyncEditorProvider = createContext<DocSyncEditor | undefined>(

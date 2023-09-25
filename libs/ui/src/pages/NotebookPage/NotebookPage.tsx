@@ -11,6 +11,7 @@ interface NotebookPageProps {
   readonly notebook: ReactNode;
   readonly topbar: ReactNode;
   readonly sidebar: ReactNode;
+  readonly assistant: ReactNode;
   readonly isEmbed: boolean;
 }
 
@@ -18,12 +19,12 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
   notebook,
   sidebar,
-
+  assistant,
   isEmbed = false,
 }) => {
-  const { sidebarOpen } = useNotebookMetaData((s) => ({
-    sidebarOpen: s.sidebarOpen,
-  }));
+  const sidebarOpen = useNotebookMetaData((state) => state.sidebarOpen);
+  const assistantOpen = useNotebookMetaData((state) => state.aiMode);
+
   const scrollToRef = useScrollToHash();
   const {
     ref: overflowingDiv,
@@ -50,6 +51,11 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
         {sidebar && (
           <S.AsideWrapper isOpen={sidebarOpen}>{sidebar}</S.AsideWrapper>
+        )}
+        {assistant && (
+          <S.AssistantWrapper isOpen={assistantOpen}>
+            {assistant}
+          </S.AssistantWrapper>
         )}
       </S.MainWrapper>
     </S.AppWrapper>
