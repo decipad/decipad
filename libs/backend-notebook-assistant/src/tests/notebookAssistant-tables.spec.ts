@@ -437,4 +437,46 @@ test('notebook assistant simple UI components', async (ctx) => {
       ]
     `);
   }, 120000);
+
+  it('can change the type of a column', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'change the type of the second column to number'
+    );
+
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "newProperties": {
+            "cellType": {
+              "kind": "number",
+            },
+          },
+          "node": {
+            "cellType": {
+              "kind": "anything",
+            },
+            "children": [
+              {
+                "text": "Column 2",
+              },
+            ],
+            "id": "3jsjdf30ekdsa",
+            "type": "th",
+          },
+          "path": [
+            5,
+            1,
+            1,
+          ],
+          "properties": {
+            "cellType": {
+              "kind": "anything",
+            },
+          },
+          "type": "set_node",
+        },
+      ]
+    `);
+  }, 120000);
 });
