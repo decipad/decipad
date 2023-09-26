@@ -52,7 +52,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
             renderElement={(props) => {
               if (props.element.type) {
                 return (
-                  <div style={{ zIndex: 99 }} {...props.attributes}>
+                  <div {...props.attributes}>
                     <EditorTitle>{props.children}</EditorTitle>
                   </div>
                 );
