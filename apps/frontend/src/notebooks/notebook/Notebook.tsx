@@ -142,7 +142,7 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
       }))}
       activeTabId={tab}
       onClick={(index) => {
-        nav(notebooks({}).notebook({ tab: index, notebook }).$);
+        nav(`${notebooks({}).notebook({ notebook }).$}/${index}`);
       }}
       onCreateTab={controller.CreateTab.bind(controller)}
     />

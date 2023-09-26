@@ -36,6 +36,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   return (
     <Editor
+      key={tab}
       notebookId={notebookId}
       workspaceId={workspaceId}
       readOnly={readOnly}
