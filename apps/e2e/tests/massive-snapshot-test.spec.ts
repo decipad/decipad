@@ -76,7 +76,7 @@ test.describe('Loading and snapshot of big notebook', () => {
       }
     });
     await page.reload({ waitUntil: 'load' });
-    await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
+    await snapshot(page as Page, 'Notebook: All elements Darkmode');
   });
 
   test.use({ colorScheme: 'light' });
