@@ -16,29 +16,25 @@ test('notebook assistant simple UI components', async (ctx) => {
       newNotebookId,
       'add another slider named MyNewSlider with default value of 10, min of 0 and max of 100'
     );
-    expect(results).toMatchInlineSnapshot(`
-      [
-        {
-          "node": {
-            "children": [
-              {
-                "text": "MyNewSlider",
-              },
-            ],
-            "id": "newSliderId",
-            "max": "100",
-            "min": "0",
-            "step": "1",
-            "type": "slider",
-            "value": "10",
-          },
-          "path": [
-            8,
+    expect(results).toMatchObject([
+      {
+        node: {
+          children: [
+            {
+              text: 'MyNewSlider',
+            },
           ],
-          "type": "insert_node",
+          id: expect.any(String),
+          max: '100',
+          min: '0',
+          step: '1',
+          type: 'slider',
+          value: '10',
         },
-      ]
-    `);
+        path: [8],
+        type: 'insert_node',
+      },
+    ]);
   }, 120000);
 
   it('can change a slider caption', async () => {

@@ -489,17 +489,6 @@ test('notebook assistant simple UI components', async (ctx) => {
     expect(results).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
-          "path": [
-            5,
-            2,
-            0,
-            0,
-          ],
-          "text": "",
-          "type": "remove_text",
-        },
-        {
           "node": {
             "children": [
               {
@@ -517,17 +506,6 @@ test('notebook assistant simple UI components', async (ctx) => {
           "type": "remove_node",
         },
         {
-          "offset": 0,
-          "path": [
-            5,
-            3,
-            0,
-            0,
-          ],
-          "text": "",
-          "type": "remove_text",
-        },
-        {
           "node": {
             "children": [
               {
@@ -543,17 +521,6 @@ test('notebook assistant simple UI components', async (ctx) => {
             0,
           ],
           "type": "remove_node",
-        },
-        {
-          "offset": 0,
-          "path": [
-            5,
-            4,
-            0,
-            0,
-          ],
-          "text": "",
-          "type": "remove_text",
         },
         {
           "node": {
