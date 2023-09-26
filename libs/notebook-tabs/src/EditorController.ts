@@ -97,9 +97,9 @@ export class EditorController {
    * Creates a sub editor (using plate), and returns the plate editor,
    * and the tab element for the root children.
    */
-  private CreateSubEditor(): [MyEditor, TabElement] {
+  private CreateSubEditor(_tabId?: string): [MyEditor, TabElement] {
     const tabIndex = this.children.length;
-    const tabId = nanoid();
+    const tabId = _tabId ?? nanoid();
 
     const editor = createTPlateEditor({
       id: tabId,
@@ -207,7 +207,7 @@ export class EditorController {
         this.children.unshift(op.node as unknown as TitleElement);
         this.onChange();
       } else if (op.type === 'insert_node') {
-        const [editor, child] = this.CreateSubEditor();
+        const [editor, child] = this.CreateSubEditor(op.node.id);
 
         editor.children = op.node.children as MyValue;
         child.type = op.node.type as 'tab';
@@ -357,13 +357,14 @@ export class EditorController {
     }
   }
 
-  public CreateTab(): void {
+  public CreateTab(): string {
+    const id = nanoid();
     this.apply({
       type: 'insert_node',
       path: [this.children.length],
       node: {
         type: 'tab',
-        id: nanoid(),
+        id,
         children: [
           {
             type: ELEMENT_PARAGRAPH,
@@ -373,15 +374,17 @@ export class EditorController {
         ],
       },
     });
+    return id;
   }
 
   public RemoveTab(): void {
     throw new Error('not implemented yet');
   }
 
-  public RenameTab(index: number, name: string): void {
-    if (index < 0 || this.SubEditors.length <= index) {
-      throw new Error('This index is not valid');
+  public RenameTab(id: string, name: string): void {
+    const index = this.SubEditors.findIndex((e) => e.id === id);
+    if (index === -1) {
+      throw new Error('Could not find this tab');
     }
 
     const renameMethod: TOperation = {

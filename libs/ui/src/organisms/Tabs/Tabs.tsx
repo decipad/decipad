@@ -1,12 +1,13 @@
 import styled from '@emotion/styled';
-import { FC } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import { componentCssVars, cssVar } from '../../primitives';
 
 export interface TabsProps {
   readonly tabs: Array<{ id: string; name: string }>;
   readonly activeTabId: string;
   readonly onClick: (id: string) => void;
-  readonly onCreateTab: () => void;
+  readonly onCreateTab: () => string;
+  readonly onRenameTab: (tabId: string, name: string) => void;
 }
 
 export const Tabs: FC<TabsProps> = ({
@@ -14,20 +15,67 @@ export const Tabs: FC<TabsProps> = ({
   activeTabId,
   onClick,
   onCreateTab,
-}) => (
-  <Main>
-    {tabs.map(({ id, name }) => (
-      <SingleTab
-        key={id}
-        isActive={id === activeTabId}
-        onClick={() => onClick(id)}
+  onRenameTab,
+}) => {
+  const [newTabId, setNewTabId] = useState<string | undefined>(undefined);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (newTabId) {
+      inputRef.current?.focus();
+    }
+  }, [newTabId]);
+
+  return (
+    <Main>
+      {tabs.map(({ id, name }) => {
+        if (id === newTabId) {
+          return (
+            <NewTab key={id}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const value = inputRef.current?.value;
+                  if (value == null) return;
+
+                  onRenameTab(newTabId, value);
+                  setNewTabId(undefined);
+                }}
+              >
+                <input
+                  ref={inputRef}
+                  type="text"
+                  placeholder="Name..."
+                  pattern=".*[^ ].*"
+                  required
+                />
+                <input type="submit" hidden />
+              </form>
+            </NewTab>
+          );
+        }
+
+        return (
+          <SingleTab
+            key={id}
+            isActive={id === activeTabId}
+            onClick={() => onClick(id)}
+          >
+            {name}
+          </SingleTab>
+        );
+      })}
+      <button
+        onClick={() => {
+          const id = onCreateTab();
+          setNewTabId(id);
+        }}
       >
-        {name}
-      </SingleTab>
-    ))}
-    <button onClick={onCreateTab}>Create tab</button>
-  </Main>
-);
+        Create tab
+      </button>
+    </Main>
+  );
+};
 
 const Main = styled.div({
   zIndex: 10,
@@ -52,3 +100,18 @@ const SingleTab = styled.div<{ isActive: boolean }>((props) => ({
     borderRadius: '0px 0px 16px 16px',
   }),
 }));
+
+const NewTab = styled.div({
+  width: '110px',
+  height: '100%',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderRadius: '16px',
+  input: {
+    width: '100%',
+    border: 0,
+    borderRadius: '4px',
+    padding: '4px',
+  },
+});

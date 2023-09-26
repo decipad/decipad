@@ -143,6 +143,7 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
         nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
       }}
       onCreateTab={controller.CreateTab.bind(controller)}
+      onRenameTab={controller.RenameTab.bind(controller)}
     />
   );
 };
