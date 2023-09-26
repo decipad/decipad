@@ -24,7 +24,7 @@ import { noop } from '@decipad/utils';
 
 const buttonStyles = css({
   width: '20px',
-  height: '20px',
+  height: '22px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
