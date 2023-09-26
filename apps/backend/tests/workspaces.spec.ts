@@ -682,14 +682,14 @@ test('workspaces', (ctx) => {
     jest.mock('stripe', () => {
       return jest.fn(() => ({
         webhooks: {
-          constructEvent: () => ({
+          constructEvent: jest.fn(() => ({
             type: 'checkout.session.completed',
             client_reference_id: '123',
             subscription: '456',
             customer_details: 'user@mail.com',
             payment_link: 'www.foo.bar',
             payment_status: 'paid',
-          }),
+          })),
         },
       }));
     });
