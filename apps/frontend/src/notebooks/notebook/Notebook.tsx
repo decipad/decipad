@@ -36,7 +36,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { Subject } from 'rxjs';
+import { Subject, debounce, interval } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
@@ -322,18 +322,23 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     };
   }, [docsync, sidebarData.hasPublished]);
 
-  /*
-  * TODO: FIX
-  const hasUnpublishedChanges = useExternalEditorChange(
-    editor,
-    useCallback(() => {
-      return isPublic && !(snapshotVersion && docsync?.equals(snapshotVersion));
-    }, [docsync, isPublic, snapshotVersion]),
-    {
-      debounceTimeMs: DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS,
-    }
-  );
-  */
+  const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
+
+  useEffect(() => {
+    const debouncedSub = docsync?.editorController.Notifier.pipe(
+      debounce(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
+    );
+
+    const sub = debouncedSub?.subscribe(() => {
+      if (isPublic && !(snapshotVersion && docsync?.equals(snapshotVersion))) {
+        setHasUnpublishedChanges(true);
+      }
+    });
+
+    return () => {
+      sub?.unsubscribe();
+    };
+  }, [docsync, docsync?.editorController.Notifier, isPublic, snapshotVersion]);
 
   const isNewNotebook = useMemo(
     () =>
@@ -350,7 +355,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   return (
     <NotebookTopbar
-      hasUnpublishedChanges={Boolean(false)}
+      hasUnpublishedChanges={hasUnpublishedChanges}
       notebookMeta={meta.data?.getPadById}
       userWorkspaces={meta.data?.workspaces ?? []}
       notebookMetaActions={actions}

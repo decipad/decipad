@@ -56,7 +56,7 @@ export class EditorController {
   public SubEditors: Array<MyEditor>;
   public NotebookId: string;
 
-  public Notifier: Subject<'new-tab'>;
+  public Notifier: Subject<'new-tab' | 'any-change'>;
 
   public TitleEditor: BaseEditor & ReactEditor;
 
@@ -117,6 +117,7 @@ export class EditorController {
 
     editor.onChange = () => {
       this.onChange();
+      this.Notifier.next('any-change');
       onChange();
     };
 
@@ -420,7 +421,8 @@ export function useTabs(controller: EditorController): Array<TabElement> {
 
   useEffect(() => {
     if (!controller) return;
-    const sub = controller.Notifier.subscribe(() => {
+    const sub = controller.Notifier.subscribe((v) => {
+      if (v !== 'new-tab') return;
       setRender((r) => r + 1);
     });
 
