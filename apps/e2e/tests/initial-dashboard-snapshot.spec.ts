@@ -67,10 +67,38 @@ test.describe('Dashboard snapshot', () => {
     await snapshot(page as Page, 'Dashboard: Initial Notebooks');
   });
 
+  test.use({ colorScheme: 'dark' });
+
   test('shows workspace in dark mode mode', async () => {
-    test.use({ colorScheme: 'dark' });
+    let localStorageValue: string | null;
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      localStorageValue = await page.evaluate(() => {
+        return window.localStorage.getItem('deciThemePreference');
+      });
+
+      if (localStorageValue !== null) {
+        expect(localStorageValue).toMatch('dark');
+      }
+    });
+
     await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
-    test.use({ colorScheme: 'light' });
+  });
+
+  test.use({ colorScheme: 'light' });
+
+  test('shows workspace in light mode mode', async () => {
+    let localStorageValue: string | null;
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      localStorageValue = await page.evaluate(() => {
+        return localStorage.getItem('deciThemePreference');
+      });
+
+      if (localStorageValue !== null) {
+        expect(localStorageValue).toMatch('light');
+      }
+    });
   });
 });
 

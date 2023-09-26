@@ -15,6 +15,7 @@ import {
   snapshot,
   withTestUser,
 } from '../utils/src';
+import waitForExpect from 'wait-for-expect';
 
 test.describe('Loading and snapshot of big notebook', () => {
   test.describe.configure({ mode: 'serial' });
@@ -26,6 +27,7 @@ test.describe('Loading and snapshot of big notebook', () => {
   let context: BrowserContext;
   let incognito: BrowserContext;
   let randomUser: BrowserContext;
+
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = page.context();
@@ -58,10 +60,38 @@ test.describe('Loading and snapshot of big notebook', () => {
     await snapshot(page as Page, 'Notebook: All elements');
   });
 
-  test('shows page in dark mode mode', async () => {
-    test.use({ colorScheme: 'dark' });
-    await snapshot(page as Page, 'Notebook: All elements Darkmode');
-    test.use({ colorScheme: 'light' });
+  test.use({ colorScheme: 'dark' });
+
+  test('shows workspace in dark mode mode', async () => {
+    let localStorageValue: string | null;
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      localStorageValue = await page.evaluate(() => {
+        return window.localStorage.getItem('deciThemePreference');
+      });
+
+      if (localStorageValue !== null) {
+        expect(localStorageValue).toMatch('dark');
+      }
+    });
+
+    await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
+  });
+
+  test.use({ colorScheme: 'light' });
+
+  test('shows workspace in light mode mode', async () => {
+    let localStorageValue: string | null;
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      localStorageValue = await page.evaluate(() => {
+        return localStorage.getItem('deciThemePreference');
+      });
+
+      if (localStorageValue !== null) {
+        expect(localStorageValue).toMatch('light');
+      }
+    });
   });
 
   test('click publish button and extract text', async () => {
