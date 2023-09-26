@@ -81,7 +81,7 @@ test.describe('Dashboard snapshot', () => {
         expect(localStorageValue).toMatch('dark');
       }
     });
-
+    await page.reload({ waitUntil: 'load' });
     await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
   });
 
@@ -98,6 +98,7 @@ test.describe('Dashboard snapshot', () => {
         expect(localStorageValue).toMatch('light');
       }
     });
+    await page.reload({ waitUntil: 'load' });
   });
 });
 

@@ -74,7 +74,7 @@ test.describe('Loading and snapshot of big notebook', () => {
         expect(localStorageValue).toMatch('dark');
       }
     });
-
+    await page.reload({ waitUntil: 'load' });
     await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
   });
 
@@ -91,6 +91,7 @@ test.describe('Loading and snapshot of big notebook', () => {
         expect(localStorageValue).toMatch('light');
       }
     });
+    await page.reload({ waitUntil: 'load' });
   });
 
   test('click publish button and extract text', async () => {
