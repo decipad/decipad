@@ -30,8 +30,8 @@ const buttonStyles = css({
   justifyContent: 'center',
 
   '> svg': {
-    width: '14px',
-    height: '14px',
+    width: '12px',
+    height: '12px',
   },
 });
 
