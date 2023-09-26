@@ -111,7 +111,6 @@ export class EditorController {
     _tabId?: string,
     _tabName?: string
   ): [MyEditor, TabElement] {
-    const tabIndex = this.children.length;
     const tabId = _tabId ?? nanoid();
     const tabName = _tabName ?? 'New tab';
 
@@ -124,7 +123,12 @@ export class EditorController {
     const { apply, onChange } = editor;
 
     editor.apply = (op) => {
-      const translatedOp = this.TranslateOpUp(tabIndex, op);
+      // this is ugly O(n), everytime we have an apply...
+
+      const index = this.children.findIndex((c) => c.id === tabId);
+      if (index === -1) throw new Error('Chould not find editor');
+
+      const translatedOp = this.TranslateOpUp(index, op);
       translatedOp.IS_LOCAL = true;
       apply(op);
       this.apply(translatedOp);
