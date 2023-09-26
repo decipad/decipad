@@ -1,6 +1,7 @@
 /* eslint-disable no-plusplus */
 import { MyValue } from '@decipad/editor-types';
 import { EditorController } from './EditorController';
+import { Node } from 'slate';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -197,7 +198,7 @@ describe('Sub editors behavior', () => {
         type: 'p',
         id: 'p1',
         children: [{ text: '' }],
-      },
+      } as Node,
     ]);
 
     expect(controller.SubEditors).toHaveLength(1);
