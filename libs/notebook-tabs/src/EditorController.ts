@@ -124,6 +124,7 @@ export class EditorController {
 
     editor.apply = (op) => {
       // this is ugly O(n), everytime we have an apply...
+      // should create a map at least, but more upkeep.
 
       const index = this.children.findIndex((c) => c.id === tabId);
       if (index === -1) throw new Error('Chould not find editor');

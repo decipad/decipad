@@ -1,6 +1,9 @@
 import styled from '@emotion/styled';
-import { FC, useEffect, useRef, useState } from 'react';
+import { FC, ReactNode, useEffect, useRef, useState } from 'react';
 import { componentCssVars, cssVar } from '../../primitives';
+import { MenuList } from '../../molecules';
+import { Brush, Caret, Edit, Hide, Trash } from '../../icons';
+import { MenuItem } from '../../atoms';
 
 export interface TabsProps {
   readonly tabs: Array<{ id: string; name: string }>;
@@ -58,20 +61,15 @@ export const Tabs: FC<TabsProps> = ({
         }
 
         return (
-          <SingleTab
+          <SingleTabUI
             key={id}
             isActive={id === activeTabId}
             onClick={() => onClick(id)}
+            onRename={() => setNewTabId(id)}
+            onDelete={() => onDeleteTab(id)}
           >
             {name}
-            <button
-              onClick={() => {
-                onDeleteTab(id);
-              }}
-            >
-              D
-            </button>
-          </SingleTab>
+          </SingleTabUI>
         );
       })}
       <button
@@ -83,6 +81,50 @@ export const Tabs: FC<TabsProps> = ({
         Create tab
       </button>
     </Main>
+  );
+};
+
+interface SingleTabProps {
+  isActive: boolean;
+  children: ReactNode;
+  onClick: () => void;
+  onRename: () => void;
+  onDelete: () => void;
+}
+
+const SingleTabUI: FC<SingleTabProps> = ({
+  isActive,
+  children,
+  onClick,
+  onRename,
+  onDelete,
+}) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <SingleTab isActive={isActive} onClick={onClick}>
+      {children}
+      <MenuList
+        root
+        dropdown
+        trigger={
+          <div>
+            <Caret variant="down" />
+          </div>
+        }
+        open={open}
+        onChangeOpen={setOpen}
+      >
+        <MenuItem icon={<Edit />} onSelect={onRename}>
+          Rename Tab
+        </MenuItem>
+        <MenuItem icon={<Brush />}>Change Icon</MenuItem>
+        <MenuItem icon={<Hide />}>Hide From Reader</MenuItem>
+        <MenuItem icon={<Trash />} onSelect={onDelete}>
+          Delete Tab
+        </MenuItem>
+      </MenuList>
+    </SingleTab>
   );
 };
 
@@ -108,6 +150,11 @@ const SingleTab = styled.div<{ isActive: boolean }>((props) => ({
     backgroundColor: cssVar('backgroundMain'),
     borderRadius: '0px 0px 16px 16px',
   }),
+
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
 }));
 
 const NewTab = styled.div({
