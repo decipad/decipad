@@ -66,7 +66,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
       ) : (
         <p>
           {currencyPart}
-          {preciseString}
+          {formatted.asStringPrecise}
         </p>
       )}
     </Tooltip>
