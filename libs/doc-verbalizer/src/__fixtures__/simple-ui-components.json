@@ -1,0 +1,174 @@
+{
+  "children": [
+    {
+      "children": [
+        {
+          "text": "🕯Starting a Candle Business"
+        }
+      ],
+      "type": "h1",
+      "id": "3JTr-B84cKMnNOYnvHiFi"
+    },
+    {
+      "children": [
+        {
+          "text": "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!"
+        }
+      ],
+      "type": "p",
+      "id": "18YPGVFcBkSie3WopWDlo"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "Slider"
+            }
+          ],
+          "id": "-igGVqsXaHA80joO1eFUm",
+          "type": "caption"
+        },
+        {
+          "children": [
+            {
+              "text": "5"
+            }
+          ],
+          "id": "C4SzMPEnqrsKwTNJhL5vu",
+          "type": "exp"
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "5MhvUPKXijpZV9AwLW4Cs",
+          "type": "slider",
+          "max": "10",
+          "min": "0",
+          "step": "1",
+          "value": "5"
+        }
+      ],
+      "id": "QeyklnGhr7iEZvZ1ntElO",
+      "type": "def",
+      "variant": "slider"
+    },
+    {
+      "children": [
+        {
+          "text": "It looks like I could make a profit ",
+          "highlight": true
+        },
+        {
+          "text": "and some side income based on my assumptions below. Feedback welcome!"
+        }
+      ],
+      "type": "p",
+      "id": "ngIq_tCJClGugubOIsRKT"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "UnitCostGrowth"
+            }
+          ],
+          "type": "caption",
+          "id": "S27mfntdV10Bfw6dkRSX0"
+        },
+        {
+          "children": [
+            {
+              "text": "-2%"
+            }
+          ],
+          "type": "exp",
+          "id": "AU-mWsWrCV00xspxkNepa"
+        }
+      ],
+      "type": "def",
+      "variant": "expression",
+      "id": "OcOgbmVNoCfO01wmhFkKO"
+    },
+    {
+      "children": [
+        {
+          "text": "🤔 So, what's the verdict? Should I start?"
+        }
+      ],
+      "type": "h2",
+      "id": "QSzvEHKJ6_ykiEkp5ClcB"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "StartDate"
+            }
+          ],
+          "type": "caption",
+          "id": "S27mfntdV10Bfw6dkRSX0"
+        },
+        {
+          "children": [
+            {
+              "text": "2020-10-15"
+            }
+          ],
+          "type": "exp",
+          "id": "AU-mWsWrCV00xspxkNepa"
+        }
+      ],
+      "type": "def",
+      "variant": "date",
+      "id": "OcOgbmVNoCfO01wmhFkKO"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "Dropdown1"
+            }
+          ],
+          "id": "deLaWScgbuE2zmS18zCMy",
+          "type": "caption"
+        },
+        {
+          "children": [
+            {
+              "text": "A"
+            }
+          ],
+          "id": "T_kHY3l-HTlaBmQuQQjme",
+          "type": "dropdown",
+          "options": [
+            {
+              "id": "AqD22IuRny6JIpMe9o7Zm",
+              "value": "A"
+            },
+            {
+              "id": "RF8aRVCm2fJJZ4zfi6H59",
+              "value": "B"
+            },
+            {
+              "id": "ST5ZXSl-StrHjnGtYmQXP",
+              "value": "C"
+            }
+          ]
+        }
+      ],
+      "id": "nDm8PqFEVkHrR9uLsOQqT",
+      "type": "def",
+      "variant": "dropdown",
+      "coerceToType": {
+        "kind": "string"
+      }
+    }
+  ]
+}
