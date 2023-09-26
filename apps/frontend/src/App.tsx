@@ -1,13 +1,7 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCanUseDom, lazyLoad } from '@decipad/react-utils';
-import {
-  notebooks,
-  onboard,
-  playground,
-  workspaces,
-} from '@decipad/routing';
+import { notebooks, onboard, playground, workspaces } from '@decipad/routing';
 import { FeatureFlagsSwitcher } from '@decipad/ui';
-import { useSession } from 'next-auth/react';
 import type { FC } from 'react';
 import { createPortal } from 'react-dom';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
