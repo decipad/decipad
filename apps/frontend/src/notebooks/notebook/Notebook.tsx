@@ -51,6 +51,7 @@ import {
   useActiveEditor,
   useTabs,
 } from '@decipad/notebook-tabs';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -114,11 +115,9 @@ export const NewNotebook: FC = () => {
           }
           sidebar={<NewSidebar docsync={docsync} />}
           tabs={
-            docsync?.editorController ? (
+            docsync?.editorController && isFlagEnabled('TABS') ? (
               <NewTabs controller={docsync.editorController} />
-            ) : (
-              <></>
-            )
+            ) : null
           }
           isEmbed={isEmbed}
         />
