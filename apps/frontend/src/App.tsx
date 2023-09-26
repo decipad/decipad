@@ -6,7 +6,7 @@ import {
   playground,
   workspaces,
 } from '@decipad/routing';
-import { FeatureFlagsSwitcher, HelpMenu } from '@decipad/ui';
+import { FeatureFlagsSwitcher } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
 import type { FC } from 'react';
 import { createPortal } from 'react-dom';
@@ -25,12 +25,10 @@ export const loadPlayground = () =>
 const Playground = lazyLoad(loadPlayground);
 
 export const App: FC = () => {
-  const session = useSession();
   const canUseDom = useCanUseDom();
 
   const [searchParams] = useSearchParams();
   const isRedirectFromStripe = !!searchParams.get('fromStripe');
-  const isEmbed = searchParams.get('embed') === 'true';
 
   const redirectTo = isRedirectFromStripe
     ? `${workspaces({}).$}?fromStripe=true`
