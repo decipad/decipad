@@ -289,8 +289,8 @@ describe('Migrating old documents into tabs', () => {
               "type": "p",
             },
           ],
-          "id": "3",
-          "name": "my tab!",
+          "id": "4",
+          "name": "New tab",
           "type": "tab",
         },
       ]
@@ -872,5 +872,41 @@ describe('Migrating old documents into tabs', () => {
     controller.Loaded();
 
     expect(controller.children).toHaveLength(2);
+  });
+});
+
+describe('Tab Operations', () => {
+  const controller = new EditorController('id', []);
+  controller.EnsureInitialDoc();
+  controller.Loaded();
+
+  it('Meets initial conditions -> title, tab', () => {
+    expect(controller.children).toHaveLength(2);
+  });
+
+  it('Renames the first tab', () => {
+    const { id } = controller.children[1];
+    controller.RenameTab(id, 'My Name!');
+    expect(controller.children[1]).toMatchObject({
+      type: 'tab',
+      id,
+      name: 'My Name!',
+      children: expect.any(Array),
+    });
+  });
+
+  it('Adds a new tab', () => {
+    controller.CreateTab();
+    expect(controller.children).toHaveLength(3);
+  });
+
+  it('Removes a tab', () => {
+    const id = controller.CreateTab();
+    expect(controller.children).toHaveLength(4);
+    controller.RemoveTab(id);
+    expect(controller.children).toHaveLength(3);
+
+    expect(controller.children.find((c) => c.id === id)).toBeUndefined();
+    expect(controller.SubEditors.find((c) => c.id === id)).toBeUndefined();
   });
 });

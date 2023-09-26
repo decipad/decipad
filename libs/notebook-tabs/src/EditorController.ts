@@ -88,7 +88,8 @@ export class EditorController {
       if (
         e.type === 'insert_text' ||
         e.type === 'remove_text' ||
-        e.type === 'set_selection'
+        e.type === 'set_selection' ||
+        e.type === 'insert_node'
       ) {
         apply(e);
       }
@@ -234,6 +235,11 @@ export class EditorController {
         this.children[op.path[0]].name = op.newProperties.name;
 
         this.Notifier.next('new-tab');
+        this.onChange();
+      } else if (op.type === 'remove_node') {
+        const index = op.path[0];
+        this.children.splice(index, 1);
+        this.SubEditors.splice(index - 1, 1);
         this.onChange();
       }
 
@@ -391,8 +397,23 @@ export class EditorController {
     return id;
   }
 
-  public RemoveTab(): void {
-    throw new Error('not implemented yet');
+  public RemoveTab(tabId: string): void {
+    const index = this.children.findIndex((c) => c.id === tabId);
+
+    if (index === -1) {
+      throw new Error('Chould not find tab to remove');
+    }
+
+    const tab = this.children[index];
+    if (tab.type === 'title') {
+      throw new Error('Should only get a tab element');
+    }
+
+    this.apply({
+      type: 'remove_node',
+      path: [index],
+      node: tab,
+    });
   }
 
   public RenameTab(id: string, name: string): void {
