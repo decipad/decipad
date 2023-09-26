@@ -1,11 +1,10 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
+import { BaseSelection, Node, Path } from 'slate';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
-import { ReactEditor, withReact } from 'slate-react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import {
@@ -13,6 +12,8 @@ import {
   TDescendant,
   TEditor,
   TOperation,
+  createHeadingPlugin,
+  createPlateEditor,
   getNode,
 } from '@udecode/plate';
 import {
@@ -21,6 +22,8 @@ import {
   MyElement,
   MyPlatePlugin,
   MyValue,
+  TitleEditor,
+  TitleEditorValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
 import InitialNotebook from './InitialNotebook';
@@ -34,7 +37,7 @@ export interface TabElement {
 }
 
 export interface TitleElement {
-  type: 'title';
+  type: 'h1';
   id: string;
   children: [{ text: string }];
 }
@@ -58,7 +61,7 @@ export class EditorController {
 
   public Notifier: Subject<'new-tab'>;
 
-  public TitleEditor: BaseEditor & ReactEditor;
+  public TitleEditor: TitleEditor;
 
   private EditorPlugins: Array<MyPlatePlugin>;
   private OldNodes: Array<TDescendant>;
@@ -73,7 +76,10 @@ export class EditorController {
     this.Notifier = new Subject();
     this.OldNodes = [];
 
-    const editor = withReact(createEditor());
+    const editor = createPlateEditor<TitleEditorValue, TitleEditor>({
+      plugins: [createHeadingPlugin({ options: { levels: 1 } })],
+      disableCorePlugins: { history: true },
+    });
 
     const { apply, onChange } = editor;
 
@@ -327,7 +333,7 @@ export class EditorController {
         type: 'insert_node',
         path: [0],
         node: {
-          type: 'title',
+          type: 'h1',
           id: nanoid(),
           children: [{ text: 'Hello World' }],
         } satisfies TitleElement,
@@ -401,10 +407,10 @@ export class EditorController {
       const title = this.OldNodes[0] as H1Element;
       if (title.type === 'h1') {
         this.TitleEditor.insertNodes({
-          type: 'title',
+          type: 'h1',
           id: title.id,
           children: [{ text: title.children[0].text }],
-        });
+        } as Node);
         this.OldNodes.shift();
       }
       const editor = this.SubEditors[0];

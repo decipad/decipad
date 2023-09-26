@@ -1,10 +1,10 @@
-import { EditorController } from './EditorController';
 import { ComponentProps, FC } from 'react';
 import { Editor } from './Editor.component';
-import { EditorTitle } from '@decipad/ui';
-import { Editable, Slate } from 'slate-react';
+import { EditorController } from '@decipad/notebook-tabs';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
+import { Plate } from '@udecode/plate';
+import { TitleEditorValue } from '@decipad/editor-types';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -42,25 +42,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
       loaded={loaded}
       editor={subEditor}
       tabIndex={tab}
-      titleEditor={
-        <Slate
-          editor={controller.TitleEditor}
-          initialValue={[controller.children[0]]}
-        >
-          <Editable
-            renderElement={(props) => {
-              if (props.element.type) {
-                return (
-                  <div style={{ zIndex: 99 }} {...props.attributes}>
-                    <EditorTitle>{props.children}</EditorTitle>
-                  </div>
-                );
-              }
-              throw new Error('Title editor should contian nothing else');
-            }}
-          />
-        </Slate>
-      }
+      titleEditor={<Plate<TitleEditorValue> editor={controller.TitleEditor} />}
     />
   );
 };

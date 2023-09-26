@@ -46,6 +46,11 @@ import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
+import {
+  EditorController,
+  useActiveEditor,
+  useTabs,
+} from '@decipad/notebook-tabs';
 
 export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');

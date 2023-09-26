@@ -17,7 +17,7 @@ import { UndoManager } from 'yjs';
 import { Observable, Subject } from 'rxjs';
 import { EventInterceptor } from './event-interception';
 import { MyValue } from './value';
-import { ElementKind } from '.';
+import { ElementKind, TitleEditorValue } from '.';
 
 /**
  * Node
@@ -52,11 +52,7 @@ export interface ObserverElements {
   changeObserver$?: Subject<EditorObserverMessage>;
 }
 
-export type TabEditor = UndoEditor & {
-  // Tuple containing: [TabNumber, slate operation].
-  SubEditorChanges: Subject<[number, Array<TOperation>]>;
-  ParentChanges: Subject<[number, Array<TOperation>]>;
-};
+export type TitleEditor = PlateEditor<TitleEditorValue>;
 
 export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
