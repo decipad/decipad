@@ -6,43 +6,51 @@ import {
 } from '@decipad/editor-types';
 import {
   getBlockAbove,
-  getEndPoint,
-  getStartPoint,
-  isCollapsed,
+  ELEMENT_TD,
+  withoutNormalizing,
 } from '@udecode/plate';
-import { Point } from 'slate';
+import { getSelectedCells } from '../utils/getSelectedCells';
+import { setCellText } from '../utils';
 
-export const createPreventDestructiveDeleteOnTablePlugin =
+export const createClearCellPlugin =
   createOnKeyDownPluginFactory({
-    name: 'CREATE_PREVENT_DESTRUCTIVE_ON_TABLE_PLUGIN',
+    name: 'CREATE_CLEAR_CELL_PLUGIN',
     plugin: (editor) => (event) => {
       if (event.code === 'Delete' || event.code === 'Backspace') {
         const isInsideTable = getBlockAbove<BlockElement>(editor, {
           match: { type: ELEMENT_TABLE },
         });
+
         const isInsideTableColumnFormula = getBlockAbove<BlockElement>(editor, {
           match: { type: ELEMENT_TABLE_COLUMN_FORMULA },
         });
 
         if (
           !editor.selection ||
-          !isCollapsed(editor.selection) ||
           isInsideTableColumnFormula ||
           !isInsideTable
         ) {
           return false;
         }
-        const { focus } = editor.selection;
-        const avoidActionAtPoint =
-          event.code === 'Delete'
-            ? getEndPoint(editor, focus.path)
-            : getStartPoint(editor, focus.path);
-        if (Point.equals(editor.selection.focus, avoidActionAtPoint)) {
+
+        const selectedCells = getSelectedCells(editor);
+        let deletedAny = false;
+
+        withoutNormalizing(editor, () => {
+          selectedCells.forEach(([cell, path]) => {
+            if (cell.type !== ELEMENT_TD) return;
+            setCellText(editor, path, '');
+            deletedAny = true;
+          });
+        });
+
+        if (deletedAny) {
           event.stopPropagation();
           event.preventDefault();
           return true;
         }
       }
+
       return false;
     },
   });

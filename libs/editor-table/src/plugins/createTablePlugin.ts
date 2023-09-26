@@ -28,7 +28,7 @@ import { createCursorFocusPlugin } from './createCursorFocusPlugin';
 import { createNormalizeTableFormulaAndSeriesCellsPlugin } from './createNormalizeTableFormulaAndSeriesCellsPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createNormalizeTdPlugin } from './createNormalizeTdPlugin';
-import { createPreventDestructiveDeleteOnTablePlugin } from './createPreventDestructiveDeleteOnTablePlugin';
+import { createClearCellPlugin } from './createClearCellPlugin';
 import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 import { onDropSmartCellResult } from './onDropSmartCellResult';
 import { onKeyDownTable } from './onKeyDownTable';
@@ -69,7 +69,7 @@ export const createTablePlugin = (
   },
   plugins: [
     createPreventEnterToCreateCellPlugin(),
-    createPreventDestructiveDeleteOnTablePlugin(),
+    createClearCellPlugin(),
     // createArrowCellNavigationPlugin(),
     createCursorFocusPlugin(),
     // TODO: enable this
