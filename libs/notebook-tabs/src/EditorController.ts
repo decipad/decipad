@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseSelection, Node, Path } from 'slate';
+import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
+import { ReactEditor, withReact } from 'slate-react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import {
@@ -12,7 +13,6 @@ import {
   TDescendant,
   TEditor,
   TOperation,
-  createHeadingPlugin,
   createPlateEditor,
   getNode,
 } from '@udecode/plate';
@@ -37,7 +37,7 @@ export interface TabElement {
 }
 
 export interface TitleElement {
-  type: 'h1';
+  type: 'title';
   id: string;
   children: [{ text: string }];
 }
@@ -61,7 +61,7 @@ export class EditorController {
 
   public Notifier: Subject<'new-tab'>;
 
-  public TitleEditor: TitleEditor;
+  public TitleEditor: BaseEditor & ReactEditor;
 
   private EditorPlugins: Array<MyPlatePlugin>;
   private OldNodes: Array<TDescendant>;
@@ -76,10 +76,7 @@ export class EditorController {
     this.Notifier = new Subject();
     this.OldNodes = [];
 
-    const editor = createPlateEditor<TitleEditorValue, TitleEditor>({
-      plugins: [createHeadingPlugin({ options: { levels: 1 } })],
-      disableCorePlugins: { history: true },
-    });
+    const editor = withReact(createEditor());
 
     const { apply, onChange } = editor;
 
@@ -333,7 +330,7 @@ export class EditorController {
         type: 'insert_node',
         path: [0],
         node: {
-          type: 'h1',
+          type: 'title',
           id: nanoid(),
           children: [{ text: 'Hello World' }],
         } satisfies TitleElement,
@@ -407,10 +404,10 @@ export class EditorController {
       const title = this.OldNodes[0] as H1Element;
       if (title.type === 'h1') {
         this.TitleEditor.insertNodes({
-          type: 'h1',
+          type: 'title',
           id: title.id,
           children: [{ text: title.children[0].text }],
-        } as Node);
+        });
         this.OldNodes.shift();
       }
       const editor = this.SubEditors[0];
