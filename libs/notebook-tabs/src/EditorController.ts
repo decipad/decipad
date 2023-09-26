@@ -13,7 +13,6 @@ import {
   TDescendant,
   TEditor,
   TOperation,
-  createPlateEditor,
   getNode,
 } from '@udecode/plate';
 import {
@@ -22,8 +21,6 @@ import {
   MyElement,
   MyPlatePlugin,
   MyValue,
-  TitleEditor,
-  TitleEditorValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
 import InitialNotebook from './InitialNotebook';
@@ -238,7 +235,9 @@ export class EditorController {
 
     // Remote events that need to be applied to individual editors.
     const [tab, subOp] = this.TranslateOpDown(op);
-    this.SubEditors[tab].apply(subOp);
+
+    // -1 because now we have a title editor.
+    this.SubEditors[tab - 1].apply(subOp);
   }
 
   public onChange(): void {

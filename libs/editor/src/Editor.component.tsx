@@ -67,7 +67,7 @@ const InsidePlate = ({
         <CursorOverlay containerRef={containerRef} tabIndex={tabIndex} />
       </ErrorBoundary>
       <ErrorBoundary fallback={<></>}>
-        <RemoteAvatarOverlay containerRef={containerRef} />
+        <RemoteAvatarOverlay containerRef={containerRef} tabIndex={tabIndex} />
       </ErrorBoundary>
       <ErrorBoundary fallback={<></>}>
         <DndPreview />
@@ -127,6 +127,7 @@ export const Editor = (props: EditorProps) => {
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
           <EditorLayout ref={containerRef}>
+            {props.titleEditor}
             <BlockLengthSynchronizationProvider editor={editor}>
               <TeleportEditor editor={editor}>
                 <Plate<MyValue>
@@ -145,7 +146,6 @@ export const Editor = (props: EditorProps) => {
                   <InsidePlate {...props} containerRef={containerRef} />
                   <UploadFile />
                   <Integrations workspaceId={workspaceId} />
-                  {props.titleEditor}
                 </Plate>
               </TeleportEditor>
             </BlockLengthSynchronizationProvider>
