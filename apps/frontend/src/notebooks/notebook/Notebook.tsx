@@ -128,8 +128,7 @@ export const NewNotebook: FC = () => {
 
 const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
   const tabs = useTabs(controller);
-  const { notebook, tab: _tab } = useRouteParams(notebooks({}).notebook);
-  const tab = _tab ?? 0;
+  const { notebook, tab } = useRouteParams(notebooks({}).notebook);
 
   const nav = useNavigate();
 
@@ -139,9 +138,9 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
         id,
         name,
       }))}
-      activeTabId={tab}
-      onClick={(index) => {
-        nav(`${notebooks({}).notebook({ notebook }).$}/${index}`);
+      activeTabId={tab ?? tabs[0].id}
+      onClick={(id) => {
+        nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
       }}
       onCreateTab={controller.CreateTab.bind(controller)}
     />

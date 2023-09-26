@@ -25,14 +25,16 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  const { tab: _tab } = useRouteParams(notebooks({}).notebook);
-  const tab = _tab ?? 0;
+  const { tab } = useRouteParams(notebooks({}).notebook);
 
-  const subEditor = controller.SubEditors[tab];
+  const subEditorIndex =
+    tab != null ? controller.SubEditors.findIndex((v) => v.id === tab) : 0;
 
-  if (!subEditor) {
+  if (subEditorIndex === -1) {
     <>Loading...</>;
   }
+
+  const subEditor = controller.SubEditors[subEditorIndex];
 
   return (
     <Editor
@@ -42,7 +44,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
       readOnly={readOnly}
       loaded={loaded}
       editor={subEditor}
-      tabIndex={tab}
+      tabIndex={subEditorIndex}
       titleEditor={
         <Slate
           editor={controller.TitleEditor}

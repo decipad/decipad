@@ -99,9 +99,10 @@ export class EditorController {
    */
   private CreateSubEditor(): [MyEditor, TabElement] {
     const tabIndex = this.children.length;
+    const tabId = nanoid();
 
     const editor = createTPlateEditor({
-      id: `${this.NotebookId}-${tabIndex}`,
+      id: tabId,
       plugins: this.EditorPlugins,
       disableCorePlugins: { history: true },
     });
@@ -127,7 +128,7 @@ export class EditorController {
     // is not predictable.
     const child: TabElement = {
       type: 'tab',
-      id: nanoid(),
+      id: tabId,
       name: 'my tab!',
       get children() {
         return editor!.children;
@@ -210,7 +211,6 @@ export class EditorController {
 
         editor.children = op.node.children as MyValue;
         child.type = op.node.type as 'tab';
-        child.id = op.node.id as string;
 
         this.SubEditors.push(editor);
         this.children.push(child);
@@ -437,10 +437,11 @@ export function useTabs(controller: EditorController): Array<TabElement> {
 export function useActiveEditor(
   controller: EditorController | undefined
 ): MyEditor | undefined {
-  const { tab: _tab } = useRouteParams(notebooks({}).notebook);
-  const tab = _tab ?? 0;
+  const { tab } = useRouteParams(notebooks({}).notebook);
 
   if (!controller) return undefined;
 
-  return controller.SubEditors.at(tab);
+  return tab
+    ? controller.SubEditors.find((e) => e.id === tab)
+    : controller.SubEditors[0];
 }

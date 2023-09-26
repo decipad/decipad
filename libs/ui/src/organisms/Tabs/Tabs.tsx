@@ -4,8 +4,8 @@ import { componentCssVars, cssVar } from '../../primitives';
 
 export interface TabsProps {
   readonly tabs: Array<{ id: string; name: string }>;
-  readonly activeTabId: number;
-  readonly onClick: (index: number) => void;
+  readonly activeTabId: string;
+  readonly onClick: (id: string) => void;
   readonly onCreateTab: () => void;
 }
 
@@ -16,11 +16,11 @@ export const Tabs: FC<TabsProps> = ({
   onCreateTab,
 }) => (
   <Main>
-    {tabs.map(({ id, name }, index) => (
+    {tabs.map(({ id, name }) => (
       <SingleTab
         key={id}
-        isActive={index === activeTabId}
-        onClick={() => onClick(index)}
+        isActive={id === activeTabId}
+        onClick={() => onClick(id)}
       >
         {name}
       </SingleTab>
