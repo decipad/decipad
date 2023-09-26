@@ -15,8 +15,8 @@ import { tdBaseStyles } from '../../../../ui/src/styles/table';
 import { table } from '../../../../ui/src/styles';
 import { componentCssVars, p12Medium } from '../../../../ui/src/primitives';
 import { tableRowCounter } from '../../../../ui/src/utils';
-import { findNodePath, getNodeString, useIsCellSelected } from '@udecode/plate';
-import { useSelected } from 'slate-react';
+import { findNodePath, getNodeString } from '@udecode/plate';
+import { useIsCellSelected, useIsCellFocused } from '../../hooks';
 import { setCellText } from '../../utils/setCellText';
 import type { CellProps } from '../../types';
 import { cellPlugins } from '../../cell-plugins';
@@ -97,7 +97,7 @@ export const TableCell: PlateComponent = ({
 
   const editor = useTEditorRef();
   const selected = useIsCellSelected(element) ?? false;
-  const focused = useSelected();
+  const focused = useIsCellFocused();
   const cellType = useCellType(element);
   const defaultCellRef = useRef<TableCellDefaultRef>(null);
 
