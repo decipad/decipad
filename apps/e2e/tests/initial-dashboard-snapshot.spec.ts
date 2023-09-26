@@ -18,6 +18,7 @@ test.describe('Dashboard snapshot', () => {
 
   let page: Page;
   let context: BrowserContext;
+  let localStorageValue: string | null;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
@@ -70,7 +71,6 @@ test.describe('Dashboard snapshot', () => {
   test.use({ colorScheme: 'dark' });
 
   test('shows workspace in dark mode mode', async () => {
-    let localStorageValue: string | null;
     // eslint-disable-next-line playwright/valid-expect
     await waitForExpect(async () => {
       localStorageValue = await page.evaluate(() => {
@@ -88,7 +88,6 @@ test.describe('Dashboard snapshot', () => {
   test.use({ colorScheme: 'light' });
 
   test('shows workspace in light mode mode', async () => {
-    let localStorageValue: string | null;
     // eslint-disable-next-line playwright/valid-expect
     await waitForExpect(async () => {
       localStorageValue = await page.evaluate(() => {

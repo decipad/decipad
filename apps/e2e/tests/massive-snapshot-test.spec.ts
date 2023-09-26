@@ -27,6 +27,7 @@ test.describe('Loading and snapshot of big notebook', () => {
   let context: BrowserContext;
   let incognito: BrowserContext;
   let randomUser: BrowserContext;
+  let localStorageValue: string | null;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
@@ -63,7 +64,6 @@ test.describe('Loading and snapshot of big notebook', () => {
   test.use({ colorScheme: 'dark' });
 
   test('shows workspace in dark mode mode', async () => {
-    let localStorageValue: string | null;
     // eslint-disable-next-line playwright/valid-expect
     await waitForExpect(async () => {
       localStorageValue = await page.evaluate(() => {
@@ -81,7 +81,6 @@ test.describe('Loading and snapshot of big notebook', () => {
   test.use({ colorScheme: 'light' });
 
   test('shows workspace in light mode mode', async () => {
-    let localStorageValue: string | null;
     // eslint-disable-next-line playwright/valid-expect
     await waitForExpect(async () => {
       localStorageValue = await page.evaluate(() => {
