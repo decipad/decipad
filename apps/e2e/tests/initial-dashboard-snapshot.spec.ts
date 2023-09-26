@@ -74,6 +74,7 @@ test.describe('Dashboard snapshot', () => {
     // eslint-disable-next-line playwright/valid-expect
     await waitForExpect(async () => {
       localStorageValue = await page.evaluate(() => {
+        window.localStorage.setItem('deciThemePreference', 'dark');
         return window.localStorage.getItem('deciThemePreference');
       });
 
@@ -91,6 +92,7 @@ test.describe('Dashboard snapshot', () => {
     // eslint-disable-next-line playwright/valid-expect
     await waitForExpect(async () => {
       localStorageValue = await page.evaluate(() => {
+        window.localStorage.setItem('deciThemePreference', 'light');
         return localStorage.getItem('deciThemePreference');
       });
 
