@@ -77,6 +77,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     initialState,
     notebookId,
     notebookMetaLoaded,
+    onNotebookTitleChange,
     plugins,
     readOnly,
     secret,
