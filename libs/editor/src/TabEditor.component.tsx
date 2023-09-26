@@ -47,6 +47,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
       tabIndex={subEditorIndex}
       titleEditor={
         <Slate
+          key={tab}
           editor={controller.TitleEditor}
           initialValue={[controller.children[0]]}
         >
