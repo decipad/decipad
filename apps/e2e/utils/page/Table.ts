@@ -46,16 +46,15 @@ export async function getFromTable(
   // eslint-disable-next-line default-param-last
   col = 0,
   // eslint-disable-next-line default-param-last
-  formula = false,
   tableName?: string
 ) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
-  return getTableOrPage(page, tableName)
-    .locator(
-      formula ? tableCellLocator(line, col) : tableCellTextLocator(line, col)
-    )
+  const textContent = await getTableOrPage(page, tableName)
+    .locator(tableCellLocator(line, col))
     .textContent();
+  // Remove the &nbsp; character
+  return textContent?.trim();
 }
 
 export async function clickCell(
@@ -71,6 +70,21 @@ export async function clickCell(
   return getTableOrPage(page, tableName)
     .locator(tableCellLocator(line, col))
     .click({ force: true, delay: 100 });
+}
+
+export async function doubleClickCell(
+  page: Page,
+  line: number,
+  // eslint-disable-next-line default-param-last
+  col = 0,
+  tableName?: string
+) {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+
+  return getTableOrPage(page, tableName)
+    .locator(tableCellLocator(line, col))
+    .dblclick({ force: true, delay: 100 });
 }
 
 export async function clickCalculateFirstColumn(
@@ -93,11 +107,14 @@ export async function writeInTable(
   col = 0,
   tableName?: string
 ) {
-  await clickCell(page, line, col, tableName);
-  await clickCell(page, line, col, tableName);
+  // await clickCell(page, line, col, tableName);
+  // await clickCell(page, line, col, tableName);
+  // await clickCell(page, line, col, tableName);
+  await doubleClickCell(page, line, col, tableName);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
   await page.keyboard.type(text);
+  await page.keyboard.press('Enter');
 }
 
 export function openRowMenu(page: Page, line: number, tableName?: string) {

@@ -1,15 +1,12 @@
+import type { CellValueType } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { SyntaxErrorHighlight } from '../../../ui/src/molecules';
 import type { CellPlugin } from '../types';
-import { matchCellKind } from '../utils/matchCellKind';
 
-export const seriesPlugin: CellPlugin = {
-  query: matchCellKind('series'),
-  useEditable: (editable, { path }) => {
-    if (!editable) return false;
-    const rowIndex = path[path.length - 2];
-    return rowIndex === 2;
-  },
+const EXCLUDE_CELL_KINDS: CellValueType['kind'][] = ['anything', 'string'];
+
+export const parseErrorPlugin: CellPlugin = {
+  query: (cellType) => !!cellType && !EXCLUDE_CELL_KINDS.includes(cellType.kind),
   useRenderAboveReadOnly: (children, { element }) => {
     const computer = useComputer();
 

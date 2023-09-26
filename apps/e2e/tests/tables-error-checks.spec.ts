@@ -3,7 +3,7 @@ import { focusOnBody, setUp, ControlPlus } from '../utils/page/Editor';
 import { Timeouts } from '../utils/src';
 import { createTable, writeInTable, getFromTable } from '../utils/page/Table';
 
-test.describe('Number Parcing Checks', () => {
+test.describe('Number Parsing Checks', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;

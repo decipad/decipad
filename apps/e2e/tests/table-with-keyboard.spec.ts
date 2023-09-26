@@ -108,7 +108,7 @@ test.describe('Adding tables with keyboard (and more)', () => {
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
-    expect((await getFromTable(page, 1, 2, true))?.trim()).toBe('2');
+    expect((await getFromTable(page, 1, 2))?.trim()).toBe('2');
   });
 
   test('add some numbers', async () => {
