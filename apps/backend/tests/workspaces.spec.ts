@@ -5,6 +5,9 @@
 
 import { Workspace, Role, RoleInvitation } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
+import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
+import { noop } from '@decipad/utils';
+import { stripeWebhookHandler } from '@decipad/lambdas';
 
 test('workspaces', (ctx) => {
   const { test: it } = ctx;
@@ -629,5 +632,177 @@ test('workspaces', (ctx) => {
         `,
       })
     ).rejects.toThrow('Cannot remove sole admin');
+  });
+
+  it('can subscribe a paid plan', async () => {
+    const mockedEvent: APIGatewayProxyEventV2 = {
+      headers: {
+        'stripe-signature': 'sig',
+      },
+      body: '',
+      version: '1',
+      rawPath: '',
+      rawQueryString: '',
+      routeKey: '',
+      requestContext: {
+        accountId: '',
+        apiId: '',
+        http: {
+          method: 'GET',
+          path: '',
+          protocol: '',
+          sourceIp: '',
+          userAgent: '',
+        },
+        domainName: '',
+        domainPrefix: '',
+        requestId: '',
+        routeKey: '',
+        stage: '',
+        time: '',
+        timeEpoch: Date.now(),
+      },
+      isBase64Encoded: true,
+    };
+    const context: Context = {
+      ...ctx,
+      functionName: '',
+      functionVersion: '',
+      callbackWaitsForEmptyEventLoop: false,
+      memoryLimitInMB: '',
+      awsRequestId: '',
+      logGroupName: '',
+      logStreamName: '',
+      invokedFunctionArn: '',
+      getRemainingTimeInMillis: () => 2000,
+      done: noop,
+      succeed: noop,
+      fail: noop,
+    };
+    jest.mock('stripe', () => {
+      return jest.fn(() => ({
+        webhooks: {
+          constructEvent: () => ({
+            type: 'checkout.session.completed',
+            client_reference_id: '123',
+            subscription: '456',
+            customer_details: 'user@mail.com',
+            payment_link: 'www.foo.bar',
+            payment_status: 'paid',
+          }),
+        },
+      }));
+    });
+
+    const client = ctx.graphql.withAuth(await ctx.auth());
+
+    await stripeWebhookHandler(mockedEvent, context, noop);
+
+    const { workspaces } = (
+      await client.query({
+        query: ctx.gql`
+        fragment WorkspaceNotebook on Pad {
+          id
+          name
+          icon
+          status
+          createdAt
+          archived
+          isPublic
+          section {
+            id
+            name
+          }
+          myPermissionType
+        }
+
+        fragment WorkspaceSection on Section {
+          id
+          name
+          color
+          pads {
+            ...WorkspaceNotebook
+          }
+          createdAt
+        }
+
+        fragment WorkspaceMembers on Workspace {
+          access {
+            users {
+              permission
+              user {
+                id
+                name
+                email
+                image
+                emailValidatedAt
+              }
+            }
+            roles {
+              permission
+              role {
+                id
+                users {
+                  id
+                  name
+                  email
+                  image
+                  emailValidatedAt
+                }
+              }
+            }
+          }
+        }
+
+        fragment WorkspaceSubscriptionWithData on WorkspaceSubscription {
+          paymentStatus
+        }
+
+        fragment WorkspaceExecutedQueryData on WorkspaceExecutedQuery {
+          queryCount
+          quotaLimit
+        }
+
+        fragment DashboardWorkspace on Workspace {
+          id
+          name
+          isPremium
+          pads(page: { maxItems: 10000 }) {
+            items {
+              ...WorkspaceNotebook
+            }
+          }
+          workspaceSubscription {
+            ...WorkspaceSubscriptionWithData
+          }
+          workspaceExecutedQuery {
+            ...WorkspaceExecutedQueryData
+          }
+          membersCount
+          sections {
+            ...WorkspaceSection
+          }
+          ...WorkspaceMembers
+        }
+
+          query GetWorkspaces {
+            workspaces {
+              ...DashboardWorkspace
+            }
+
+            padsSharedWithMe(page: { maxItems: 10000 }) {
+              items {
+                ...WorkspaceNotebook
+              }
+            }
+          }
+        `,
+      })
+    ).data;
+
+    const { workspaceSubscription, isPremium } = workspaces[0];
+
+    expect(workspaceSubscription.paymentStatus).toBe('paid');
+    expect(isPremium).toBeTruthy();
   });
 });
