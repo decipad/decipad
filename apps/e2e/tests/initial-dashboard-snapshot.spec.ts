@@ -66,6 +66,12 @@ test.describe('Dashboard snapshot', () => {
 
     await snapshot(page as Page, 'Dashboard: Initial Notebooks');
   });
+
+  test('shows workspace in dark mode mode', async () => {
+    test.use({ colorScheme: 'dark' });
+    await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
+    test.use({ colorScheme: 'light' });
+  });
 });
 
 test.describe('Dashboard operations', () => {

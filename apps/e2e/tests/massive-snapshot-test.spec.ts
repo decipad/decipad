@@ -58,6 +58,12 @@ test.describe('Loading and snapshot of big notebook', () => {
     await snapshot(page as Page, 'Notebook: All elements');
   });
 
+  test('shows page in dark mode mode', async () => {
+    test.use({ colorScheme: 'dark' });
+    await snapshot(page as Page, 'Notebook: All elements Darkmode');
+    test.use({ colorScheme: 'light' });
+  });
+
   test('click publish button and extract text', async () => {
     await page.getByRole('button', { name: 'Share' }).click();
     await page.getByTestId('publish-tab').click();
@@ -117,6 +123,14 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.isVisible('[data-testid="chart-styles"]');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
+    await snapshot(
+      publishedNotebookPage,
+      'Notebook: Published mode (incognito)',
+      {
+        mobile: true,
+      }
+    );
+
     await snapshot(
       publishedNotebookPage,
       'Notebook: Published mode (incognito)',
