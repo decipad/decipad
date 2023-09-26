@@ -11,7 +11,7 @@ ROI (Return on Investment) can be calculated using the following formula:
 \`ROI = (Net Profit / Cost of Investment) * 100\`
 
 Where:
-- Net Profit is the total profit generated from the investment.
+- *Net Profit* is the total profit generated from the investment.
 - Cost of Investment is the initial cost or amount you invested.
 
 Please provide the values for Net Profit and Cost of Investment to calculate your ROI.

@@ -10,6 +10,7 @@ import { deciOverflowYStyles } from '../../styles/scrollbars';
 export const chatWrapper = css({
   position: 'relative',
   display: 'grid',
+  overflow: 'hidden',
   gridTemplateRows: 'auto 44px',
   height: '100%',
   width: '100%',
@@ -35,6 +36,7 @@ export const messageList = css({
   flexDirection: 'column',
   alignItems: 'center',
   gap: 8,
+  padding: '8px 0px',
   width: '100%',
 });
 
@@ -103,7 +105,7 @@ export const aiMessageContent = css(p14Regular, {
   '& ul': {
     listStyle: 'disc',
     margin: 0,
-    padding: 0,
+    padding: '0px 0px 0px 20px',
   },
 
   '& ul li': {
@@ -155,5 +157,9 @@ export const submitButton = css({
   '& svg': {
     width: 16,
     height: 16,
+
+    '& path': {
+      stroke: componentCssVars('AIAssistantTextColor'),
+    },
   },
 });

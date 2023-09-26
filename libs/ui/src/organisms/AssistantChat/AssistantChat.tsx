@@ -8,20 +8,22 @@ import { AssistantChatInput } from './AssistantChatInput';
 export const AssistantChat: React.FC = () => {
   const [messages, setMessages] = useState(initialMessages);
 
-  const handleSubmit = (text: string) => {
+  const handleSendMessage = (text: string) => {
+    // Business logic to send message to backend
+    // Goes here
     const newMessage: Message = {
       id: messages.length + 1,
       role: 'user',
       text,
     };
+
     setMessages([...messages, newMessage]);
   };
 
   return (
     <div css={styles.chatWrapper}>
       <AssistantMessageList messages={messages} />
-
-      <AssistantChatInput onSubmit={handleSubmit} />
+      <AssistantChatInput onSubmit={handleSendMessage} />
     </div>
   );
 };
