@@ -45,7 +45,7 @@ export const TableCellDefault = forwardRef<
   const confirmEdit = useCallback(() => {
     onChange(valueRef.current);
     setEditing(false);
-  }, []);
+  }, [onChange]);
 
   const convertToFormula = useCallback(() => {
     const tablePath = path.slice(0, 1);

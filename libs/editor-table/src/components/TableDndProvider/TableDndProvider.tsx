@@ -35,9 +35,7 @@ export const TableDndProvider = ({
   );
   const dropLine = columnDropLine?.direction;
 
-  const tablePath = useMemoPath(
-    useMemo(() => findNodePath(editor, table), [editor, table])
-  );
+  const tablePath = useMemoPath(findNodePath(editor, table));
 
   const onCellHover = useCallback(
     (props: CellDndProps) => {

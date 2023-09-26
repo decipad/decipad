@@ -101,9 +101,7 @@ export const TableCell: PlateComponent = ({
   const cellType = useCellType(element);
   const defaultCellRef = useRef<TableCellDefaultRef>(null);
 
-  const path = useMemoPath(
-    useMemo(() => findNodePath(editor, element)!, [editor, element])
-  );
+  const path = useMemoPath(findNodePath(editor, element)!);
 
   const value = getNodeString(element);
 
