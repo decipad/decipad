@@ -1,7 +1,7 @@
 import { BrowserContext, Page, test, expect } from '@playwright/test';
 import { setUp, editorTitleLocator } from '../utils/page/Editor';
 import { Timeouts, createWorkspace } from '../utils/src';
-import { createTable, clickCell, writeInTable } from '../utils/page/Table';
+import { createTable, clickCell, writeInTable, doubleClickCell } from '../utils/page/Table';
 
 const checkForError = (page: Page, value: string, row: number, col: number) =>
   test.step(`Checking for error`, async () => {
@@ -51,14 +51,10 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
   });
 
   test('Causes error by deleting values', async () => {
-    await clickCell(page, 1);
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('Backspace');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('Backspace');
+    await doubleClickCell(page, 1); // |13.21|
+    await page.keyboard.press('ArrowRight'); // 13.21|
+    await page.keyboard.press('Backspace'); // 13.2|
+    await page.keyboard.press('Backspace'); // 13.|
     await clickCell(page, 2);
     await clickCell(page, 1);
     await page.getByText('13.').hover();
@@ -84,11 +80,11 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
   });
 
   test('Tests if adding the number back fixes parsing error', async () => {
+    await doubleClickCell(page, 1); // |13.|
+    await page.keyboard.press('ArrowRight'); // 13.|
+    await page.keyboard.type('25'); // 13.25|
+    await clickCell(page, 2);
     await clickCell(page, 1);
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.type('25');
     await page.getByText('13.25').hover();
     // RGB 600, tooltips are too flaky to be tested
     // eslint-disable-next-line playwright/no-wait-for-timeout
