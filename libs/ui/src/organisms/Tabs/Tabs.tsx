@@ -8,6 +8,7 @@ export interface TabsProps {
   readonly onClick: (id: string) => void;
   readonly onCreateTab: () => string;
   readonly onRenameTab: (tabId: string, name: string) => void;
+  readonly onDeleteTab: (tabId: string) => void;
 }
 
 export const Tabs: FC<TabsProps> = ({
@@ -16,6 +17,7 @@ export const Tabs: FC<TabsProps> = ({
   onClick,
   onCreateTab,
   onRenameTab,
+  onDeleteTab,
 }) => {
   const [newTabId, setNewTabId] = useState<string | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,6 +64,13 @@ export const Tabs: FC<TabsProps> = ({
             onClick={() => onClick(id)}
           >
             {name}
+            <button
+              onClick={() => {
+                onDeleteTab(id);
+              }}
+            >
+              D
+            </button>
           </SingleTab>
         );
       })}

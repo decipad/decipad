@@ -148,6 +148,13 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
         return id;
       }}
       onRenameTab={controller.RenameTab.bind(controller)}
+      onDeleteTab={(id) => {
+        controller.RemoveTab.bind(controller)(id);
+        const firstAvailable = tabs.find((t) => t.id !== id);
+
+        nav(`${notebooks({}).notebook({ notebook }).$}/${firstAvailable?.id}`);
+        return id;
+      }}
     />
   );
 };
