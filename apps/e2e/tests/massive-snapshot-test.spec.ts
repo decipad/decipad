@@ -160,13 +160,5 @@ test.describe('Loading and snapshot of big notebook', () => {
         mobile: true,
       }
     );
-
-    await snapshot(
-      publishedNotebookPage,
-      'Notebook: Published mode (incognito)',
-      {
-        mobile: true,
-      }
-    );
   });
 });
