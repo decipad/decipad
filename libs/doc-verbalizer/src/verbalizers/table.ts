@@ -16,7 +16,7 @@ const describeTableType = (
     case 'table-formula': {
       const formula = formulas.find((f) => f.columnId === header.id);
       return `formula with expression \`${
-        formula ? getCodeNoteString(formula) : 'undefined'
+        formula ? getCodeNoteString(formula).trim() : 'undefined'
       }\``;
     }
   }

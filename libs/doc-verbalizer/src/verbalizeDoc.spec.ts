@@ -67,9 +67,9 @@ describe('verbalizeDoc', () => {
         - column 3: Column named \`Capex\` with elements of type anything
         - column 4: Column named \`Acquistions\` with elements of type anything
         - column 5: Column named \`CashTax\` with elements of type anything
-        - column 6: Column named \`EBITDAMargin\` with elements of type formula with expression \` EBITDA / Revenue in %\`
-        - column 7: Column named \`FreeCashFlows\` with elements of type formula with expression \` EBITDA - Capex - Acquistions - CashTax \`
-        - column 8: Column named \`CashTaxRate\` with elements of type formula with expression \` CashTax / EBITDA in %\`
+        - column 6: Column named \`EBITDAMargin\` with elements of type formula with expression \`EBITDA / Revenue in %\`
+        - column 7: Column named \`FreeCashFlows\` with elements of type formula with expression \`EBITDA - Capex - Acquistions - CashTax\`
+        - column 8: Column named \`CashTaxRate\` with elements of type formula with expression \`CashTax / EBITDA in %\`
 
       Here are the data rows for this table in CSV format (empty for columns with formulas):
 
