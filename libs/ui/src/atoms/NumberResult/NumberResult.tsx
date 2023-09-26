@@ -26,10 +26,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     (part) => part.type === 'currency'
   )?.value;
 
-  const [resultString, preciseString] = useFormattedResultString(
-    formatted,
-    formatting
-  );
+  const [resultString] = useFormattedResultString(formatted, formatting);
 
   const displayString =
     type.numberFormat === 'percentage' ? formatted.asString : resultString;
