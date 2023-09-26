@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext"]
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../editor-types" },
+    { "path": "../routing" },
+    { "path": "../editor-language-elements" },
+    { "path": "../computer" }
+  ]
+}

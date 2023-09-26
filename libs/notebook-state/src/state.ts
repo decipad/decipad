@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
-import { BlockProcessor } from '@decipad/editor';
+import { BlockProcessor } from '@decipad/notebook-tabs';
 import { MyPlatePlugin } from '@decipad/editor-types';
 import { Session } from 'next-auth';
 

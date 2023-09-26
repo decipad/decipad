@@ -8,7 +8,7 @@ import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
 import { isServerSideRendering } from '@decipad/support';
-import { EditorController, BlockProcessor } from '@decipad/editor';
+import { EditorController, BlockProcessor } from '@decipad/notebook-tabs';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { CursorAwarenessSchedule } from './cursors';

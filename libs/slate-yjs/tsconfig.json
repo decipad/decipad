@@ -7,7 +7,7 @@
   "references": [
     { "path": "../utils" },
     { "path": "../editor-types" },
-    { "path": "../editor" },
+    { "path": "../notebook-tabs" },
     { "path": "../backendtypes" }
   ]
 }

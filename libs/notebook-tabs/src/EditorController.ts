@@ -1,5 +1,20 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
+import cloneDeep from 'lodash.clonedeep';
+import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
+import { nanoid } from 'nanoid';
+import { useEffect, useState } from 'react';
+import { Subject } from 'rxjs';
+import { ReactEditor, withReact } from 'slate-react';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { notebooks } from '@decipad/routing';
+import {
+  ELEMENT_PARAGRAPH,
+  TDescendant,
+  TEditor,
+  TOperation,
+  getNode,
+} from '@udecode/plate';
 import {
   H1Element,
   MyEditor,
@@ -8,22 +23,7 @@ import {
   MyValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import {
-  ELEMENT_PARAGRAPH,
-  TDescendant,
-  TEditor,
-  TOperation,
-  getNode,
-} from '@udecode/plate';
-import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
-import { nanoid } from 'nanoid';
-import { useEffect, useState } from 'react';
-import { Subject } from 'rxjs';
-import { ReactEditor, withReact } from 'slate-react';
 import InitialNotebook from './InitialNotebook';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
 
 // TODO: Move these into editor types.
 export interface TabElement {

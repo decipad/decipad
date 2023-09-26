@@ -5,7 +5,7 @@ import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
 import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
-import { EditorController } from '@decipad/editor';
+import { EditorController } from '@decipad/notebook-tabs';
 import {
   TWebSocketProvider,
   createWebsocketProvider,

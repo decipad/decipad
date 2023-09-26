@@ -2,7 +2,6 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
-import { EditorController, useActiveEditor, useTabs } from '@decipad/editor';
 import {
   EditorNotebookFragment,
   useFinishOnboarding,
