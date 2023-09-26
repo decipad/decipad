@@ -79,7 +79,7 @@ export class EditorController {
 
     editor.apply = (e) => {
       if (e.type !== 'set_selection') {
-        e.IS_LOCAL = true;
+        e.ItabName, (S_LOCAL = true);
         this.apply(e as TOperation);
       }
       apply(e);
@@ -97,9 +97,13 @@ export class EditorController {
    * Creates a sub editor (using plate), and returns the plate editor,
    * and the tab element for the root children.
    */
-  private CreateSubEditor(_tabId?: string): [MyEditor, TabElement] {
+  private CreateSubEditor(
+    _tabId?: string,
+    _tabName?: string
+  ): [MyEditor, TabElement] {
     const tabIndex = this.children.length;
     const tabId = _tabId ?? nanoid();
+    const tabName = _tabName ?? 'New tab';
 
     const editor = createTPlateEditor({
       id: tabId,
@@ -129,7 +133,7 @@ export class EditorController {
     const child: TabElement = {
       type: 'tab',
       id: tabId,
-      name: 'my tab!',
+      name: tabName,
       get children() {
         return editor!.children;
       },
@@ -207,7 +211,7 @@ export class EditorController {
         this.children.unshift(op.node as unknown as TitleElement);
         this.onChange();
       } else if (op.type === 'insert_node') {
-        const [editor, child] = this.CreateSubEditor(op.node.id);
+        const [editor, child] = this.CreateSubEditor(op.node.id, op.node.name);
 
         editor.children = op.node.children as MyValue;
         child.type = op.node.type as 'tab';
@@ -219,6 +223,7 @@ export class EditorController {
         this.onChange();
       } else if (op.type === 'set_node') {
         this.children[op.path[0]].name = op.newProperties.name;
+
         this.Notifier.next('new-tab');
         this.onChange();
       }
@@ -382,16 +387,21 @@ export class EditorController {
   }
 
   public RenameTab(id: string, name: string): void {
-    const index = this.SubEditors.findIndex((e) => e.id === id);
+    const index = this.children.findIndex((e) => e.id === id);
     if (index === -1) {
       throw new Error('Could not find this tab');
+    }
+
+    const tab = this.children[index];
+    if (tab.type === 'title') {
+      throw new Error('Should only get a tab element');
     }
 
     const renameMethod: TOperation = {
       type: 'set_node',
       path: [index],
       properties: {
-        name: this.children[index].name,
+        name: tab.name,
       },
       newProperties: {
         name,
