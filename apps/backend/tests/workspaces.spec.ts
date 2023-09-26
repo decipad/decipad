@@ -639,7 +639,7 @@ test('workspaces', (ctx) => {
       headers: {
         'stripe-signature': 'sig',
       },
-      body: '',
+      body: 'some body here',
       version: '1',
       rawPath: '',
       rawQueryString: '',
