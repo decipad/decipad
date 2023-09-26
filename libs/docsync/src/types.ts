@@ -1,6 +1,6 @@
 import { CursorEditor, YjsEditor } from '@decipad/slate-yjs';
 import { BehaviorSubject } from 'rxjs';
-import { Array as YArray, Text as YText, Map as YMap } from 'yjs';
+import { Array as YArray, Text as YText, Map as YMap, UndoManager } from 'yjs';
 
 export type Doc = YArray<RootElement>;
 
@@ -17,6 +17,8 @@ export type OnDisconnectedCallback = () => void;
 
 export type DocSyncEditor = YjsEditor &
   CursorEditor & {
+    undoManager?: UndoManager;
+    withoutCapturingUndo?: (cb: () => void) => void;
     isReadOnly?: boolean;
     isLoadedLocally: boolean;
     isLoadedRemotely: boolean;

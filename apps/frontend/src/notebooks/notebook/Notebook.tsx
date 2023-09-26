@@ -2,7 +2,7 @@
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
-import { EditorController, useTabs } from '@decipad/editor';
+import { EditorController, useActiveEditor, useTabs } from '@decipad/editor';
 import {
   EditorNotebookFragment,
   useFinishOnboarding,
@@ -11,13 +11,12 @@ import {
 } from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
-  DeciEditorContextProvider,
   EditorChangeContextProvider,
   useCurrentWorkspaceStore,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { isNewNotebook as _isNewNotebook, clearNotebook } from '../../utils';
+import { isNewNotebook as _isNewNotebook } from '../../utils';
 import { isServerSideRendering } from '@decipad/support';
 import {
   EditorPlaceholder,
@@ -46,7 +45,6 @@ import { lazyLoad } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
-import { useExternalEditorChange } from '@decipad/editor-hooks';
 import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
 
@@ -81,9 +79,6 @@ export const NewNotebook: FC = () => {
   const isEmbed = Boolean(_embed);
 
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [editorController, setEditorController] = useState<
-    EditorController | undefined
-  >();
   const [computer, setComputer] = useState<Computer>(new Computer());
   const [error, setError] = useState<Error | undefined>(undefined);
 
@@ -95,41 +90,36 @@ export const NewNotebook: FC = () => {
   }
 
   return (
-    <DeciEditorContextProvider value={editorController}>
-      <DocsyncEditorProvider.Provider value={docsync}>
-        <EditorProvider.Provider value={editorController}>
-          <ComputerContextProvider computer={computer}>
-            <NotebookPage
-              notebook={
-                <Suspense fallback={<EditorPlaceholder />}>
-                  <NewEditor
-                    notebookId={notebookId}
-                    setDocsync={setDocsync}
-                    setEditorController={setEditorController}
-                    setComputer={setComputer}
-                    setError={setError}
-                  />
-                </Suspense>
-              }
-              topbar={
-                <Suspense fallback={<TopbarPlaceholder />}>
-                  <NewTopbar notebookId={notebookId} />
-                </Suspense>
-              }
-              sidebar={<NewSidebar />}
-              tabs={
-                docsync?.editorController ? (
-                  <NewTabs controller={docsync.editorController} />
-                ) : (
-                  <></>
-                )
-              }
-              isEmbed={isEmbed}
-            />
-          </ComputerContextProvider>
-        </EditorProvider.Provider>
-      </DocsyncEditorProvider.Provider>
-    </DeciEditorContextProvider>
+    <DocsyncEditorProvider.Provider value={docsync}>
+      <ComputerContextProvider computer={computer}>
+        <NotebookPage
+          notebook={
+            <Suspense fallback={<EditorPlaceholder />}>
+              <NewEditor
+                notebookId={notebookId}
+                setDocsync={setDocsync}
+                setComputer={setComputer}
+                setError={setError}
+              />
+            </Suspense>
+          }
+          topbar={
+            <Suspense fallback={<TopbarPlaceholder />}>
+              <NewTopbar notebookId={notebookId} />
+            </Suspense>
+          }
+          sidebar={<NewSidebar docsync={docsync} />}
+          tabs={
+            docsync?.editorController ? (
+              <NewTabs controller={docsync.editorController} />
+            ) : (
+              <></>
+            )
+          }
+          isEmbed={isEmbed}
+        />
+      </ComputerContextProvider>
+    </DocsyncEditorProvider.Provider>
   );
 };
 
@@ -163,22 +153,13 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
 const NewEditor: FC<{
   notebookId: string;
   setDocsync: (docsync: DocSyncEditor) => void;
-  setEditorController: (editorController: EditorController) => void;
   setComputer: (computer: Computer) => void;
   setError: (error: Error | undefined) => void;
-}> = ({
-  notebookId,
-  setDocsync,
-  setEditorController,
-  setComputer,
-  setError,
-}) => {
-  const editor = useContext(EditorProvider);
+}> = ({ notebookId, setDocsync, setComputer, setError }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
   const actions = useNotebookStateAndActions({
     notebookId,
-    editor,
     docsync,
   });
 
@@ -208,7 +189,6 @@ const NewEditor: FC<{
         secret={undefined}
         notebookId={notebookId}
         onNotebookTitleChange={onNotebookTitleChange}
-        onEditorController={setEditorController}
         onDocsync={setDocsync}
         onComputer={setComputer}
         notebookMetaLoaded={actions.notebook != null}
@@ -272,7 +252,6 @@ const SNAPSHOT_NAME = 'Published 1';
  * Responsible for loading topbar dependencies, and all its elements.
  */
 const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
-  const editor = useContext(EditorProvider);
   const docsync = useContext(DocsyncEditorProvider);
 
   const actions = useNotebookMetaActions();
@@ -284,7 +263,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     hasPublished: state.hasPublished,
   }));
 
-  const [canUndo, canRedo] = useEditorUndoState(editor);
+  const [canUndo, canRedo] = useEditorUndoState(docsync);
 
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -340,6 +319,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     };
   }, [docsync, sidebarData.hasPublished]);
 
+  /*
+  * TODO: FIX
   const hasUnpublishedChanges = useExternalEditorChange(
     editor,
     useCallback(() => {
@@ -349,6 +330,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       debounceTimeMs: DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS,
     }
   );
+  */
 
   const isNewNotebook = useMemo(
     () =>
@@ -365,7 +347,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   return (
     <NotebookTopbar
-      hasUnpublishedChanges={Boolean(hasUnpublishedChanges)}
+      hasUnpublishedChanges={Boolean(false)}
       notebookMeta={meta.data?.getPadById}
       userWorkspaces={meta.data?.workspaces ?? []}
       notebookMetaActions={actions}
@@ -374,9 +356,10 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       canUndo={canUndo}
       canRedo={canRedo}
       isEmbed={isEmbed}
-      onRedo={() => editor?.undoManager?.redo() || noop}
-      onUndo={() => editor?.undoManager?.undo() || noop}
-      onClearAll={() => editor && clearNotebook(editor)}
+      onRedo={() => docsync?.undoManager?.redo() || noop}
+      onUndo={() => docsync?.undoManager?.undo() || noop}
+      // onClearAll={() => editor && clearNotebook(editor)}
+      onClearAll={() => {}}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
       isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}
@@ -384,20 +367,23 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   );
 };
 
-const NewSidebar: FC = () => {
+const NewSidebar: FC<{ docsync: DocSyncEditor | undefined }> = ({
+  docsync,
+}) => {
   const [isSidebarOpen] = useNotebookMetaData((state) => [state.sidebarOpen]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  if (isSidebarOpen && !isEmbed) {
-    return <EditorSidebar />;
+  const editor = useActiveEditor(docsync?.editorController);
+
+  if (isSidebarOpen && !isEmbed && editor) {
+    return <EditorSidebar editor={editor} />;
   }
 
   return null;
 };
 
-const EditorProvider = createContext<EditorController | undefined>(undefined);
 const DocsyncEditorProvider = createContext<DocSyncEditor | undefined>(
   undefined
 );

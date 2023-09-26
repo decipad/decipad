@@ -5,7 +5,6 @@ export * from './database-store';
 export * from './dnd-preview';
 export * from './editor-block-parent-ref';
 export * from './editor-change';
-export * from './editor-context';
 export * from './editor-external-data-sources';
 export * from './editor-paste-interaction-menu-provider';
 export * from './editor-readonly';

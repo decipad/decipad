@@ -22,6 +22,8 @@ import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ReactEditor, withReact } from 'slate-react';
 import InitialNotebook from './InitialNotebook';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { notebooks } from '@decipad/routing';
 
 // TODO: Move these into editor types.
 export interface TabElement {
@@ -426,4 +428,15 @@ export function useTabs(controller: EditorController): Array<TabElement> {
   }, [controller]);
 
   return (controller?.children.slice(1) as Array<TabElement>) ?? [];
+}
+
+export function useActiveEditor(
+  controller: EditorController | undefined
+): MyEditor | undefined {
+  const { tab: _tab } = useRouteParams(notebooks({}).notebook);
+  const tab = _tab ?? 0;
+
+  if (!controller) return undefined;
+
+  return controller.SubEditors.at(tab);
 }
