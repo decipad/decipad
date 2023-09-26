@@ -125,7 +125,7 @@
       "@decipad/services/images": ["libs/services/src/images"],
       "@decipad/services/invites": ["libs/services/src/invites"],
       "@decipad/services/monitor": ["libs/services/src/monitor"],
-      "@decipad/services/notebooks": ["libs/services/src/notebooks"],
+      "@decipad/services/notebooks": ["libs/services/src/notebooks/index.ts"],
       "@decipad/services/permissions": ["libs/services/src/permissions"],
       "@decipad/services/pubsub": ["libs/services/src/pubsub"],
       "@decipad/services/users": ["libs/services/src/users"],
@@ -151,7 +151,11 @@
       "@decipad/backend-search": ["libs/backend-search/src/index.ts"],
       "@decipad/backend-notebook-assistant": [
         "libs/backend-notebook-assistant/src/index.ts"
-      ]
+      ],
+      "@decipad/backend-notebook-content": [
+        "libs/backend-notebook-content/src/index.ts"
+      ],
+      "@decipad/doc-verbalizer": ["libs/doc-verbalizer/src/index.ts"]
     }
   },
   "files": [],

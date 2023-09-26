@@ -10,6 +10,7 @@
     { "path": "../backend-config" },
     { "path": "../editor-types" },
     { "path": "../services" },
-    { "path": "../editor-utils" }
+    { "path": "../doc-verbalizer" },
+    { "path": "../backend-notebook-content" }
   ]
 }

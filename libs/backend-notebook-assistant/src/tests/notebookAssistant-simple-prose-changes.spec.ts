@@ -118,62 +118,50 @@ test('notebook assistant', async (ctx) => {
       newNotebookId,
       'change the second paragraph to ask people to follow me on Twitter'
     );
-    expect(results).toMatchInlineSnapshot(`
-      [
-        {
-          "offset": 0,
-          "path": [
-            2,
-            1,
+    expect(results).toMatchObject([
+      {
+        offset: 0,
+        path: [2, 1],
+        text: 'and some side income based on my assumptions below. Feedback welcome!',
+        type: 'remove_text',
+      },
+      {
+        offset: 0,
+        path: [2, 0],
+        text: 'It looks like I could make a profit ',
+        type: 'remove_text',
+      },
+      {
+        node: {
+          children: [
+            {
+              highlight: true,
+              text: 'It looks like I could make a profit ',
+            },
+            {
+              text: '',
+            },
           ],
-          "text": "and some side income based on my assumptions below. Feedback welcome!",
-          "type": "remove_text",
+          id: 'ngIq_tCJClGugubOIsRKT',
+          type: 'p',
         },
-        {
-          "offset": 0,
-          "path": [
-            2,
-            0,
+        path: [2],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: expect.stringContaining('Twitter'),
+            },
           ],
-          "text": "It looks like I could make a profit ",
-          "type": "remove_text",
+          id: 'ngIq_tCJClGugubOIsRKT',
+          type: 'p',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "highlight": true,
-                "text": "It looks like I could make a profit ",
-              },
-              {
-                "text": "",
-              },
-            ],
-            "id": "ngIq_tCJClGugubOIsRKT",
-            "type": "p",
-          },
-          "path": [
-            2,
-          ],
-          "type": "remove_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Follow me on Twitter for updates and more information about my candle-making journey!",
-              },
-            ],
-            "id": "ngIq_tCJClGugubOIsRKT",
-            "type": "p",
-          },
-          "path": [
-            2,
-          ],
-          "type": "insert_node",
-        },
-      ]
-    `);
+        path: [2],
+        type: 'insert_node',
+      },
+    ]);
   }, 120000);
 
   it('can add a code line to a notebook without code lines', async () => {

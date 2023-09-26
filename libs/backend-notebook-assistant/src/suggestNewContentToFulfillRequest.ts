@@ -1,11 +1,11 @@
 import { LLMChain } from 'langchain/chains';
 import { ChatOpenAI } from 'langchain/chat_models/openai';
-import { Document } from '@decipad/editor-types';
-import { thirdParty } from '../../backend-config/src';
-import { debug } from './debug';
 import stringify from 'json-stringify-safe';
 import { PromptTemplate } from 'langchain/prompts';
 import { once } from 'ramda';
+import { Document } from '@decipad/editor-types';
+import { thirdParty } from '@decipad/backend-config';
+import { debug } from './debug';
 import { schema, template, instructions } from './config';
 
 const getChain = once(() => {
@@ -33,6 +33,7 @@ export const suggestNewContentToFulfillRequest = async (
     schema,
     instructions,
     document: stringify(content, null, '\t'),
+    // summary: createComputationalSummary(content),
     input: request,
   });
 

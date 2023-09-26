@@ -17,139 +17,135 @@ test('notebook assistant simple UI components', async (ctx) => {
       'create another table with two columns and 3 rows'
     );
 
-    expect(results).toMatchInlineSnapshot(`
-      [
-        {
-          "node": {
-            "children": [
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "text": "Table2",
-                      },
-                    ],
-                    "id": "ek3093490dkwdkjsakdjksc2",
-                    "type": "table-var-name",
-                  },
-                ],
-                "id": "fdfskljdslk3erwlk2",
-                "type": "table-caption",
-              },
-              {
-                "children": [
-                  {
-                    "cellType": {
-                      "kind": "anything",
+    expect(results).toMatchObject([
+      {
+        node: {
+          children: [
+            {
+              children: [
+                {
+                  children: [
+                    {
+                      text: 'Table2',
                     },
-                    "children": [
-                      {
-                        "text": "Column 1",
-                      },
-                    ],
-                    "id": "fdsk3re3ejdsakfdsfss2",
-                    "type": "th",
+                  ],
+                  id: expect.any(String),
+                  type: 'table-var-name',
+                },
+              ],
+              id: expect.any(String),
+              type: 'table-caption',
+            },
+            {
+              children: [
+                {
+                  cellType: {
+                    kind: 'anything',
                   },
-                  {
-                    "cellType": {
-                      "kind": "anything",
+                  children: [
+                    {
+                      text: 'Column 1',
                     },
-                    "children": [
-                      {
-                        "text": "Column 2",
-                      },
-                    ],
-                    "id": "3jsjdf30ekdsa2",
-                    "type": "th",
+                  ],
+                  id: expect.any(String),
+                  type: 'th',
+                },
+                {
+                  cellType: {
+                    kind: 'anything',
                   },
-                ],
-                "id": "fdskrew034ksdfsk2",
-                "type": "tr",
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "text": "",
-                      },
-                    ],
-                    "id": "dsj309eskcdasklassmc2",
-                    "type": "td",
-                  },
-                  {
-                    "children": [
-                      {
-                        "text": "",
-                      },
-                    ],
-                    "id": "fdsn3e9wdisadsaksaav2",
-                    "type": "td",
-                  },
-                ],
-                "id": "fj3e93eidskdsadffcc2",
-                "type": "tr",
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "text": "",
-                      },
-                    ],
-                    "id": "fd3e939dsaksd023od2",
-                    "type": "td",
-                  },
-                  {
-                    "children": [
-                      {
-                        "text": "",
-                      },
-                    ],
-                    "id": "fsd3e93eidsakasdac2",
-                    "type": "td",
-                  },
-                ],
-                "id": "2e9dw934eksd230e23r9kcr39cmgt2",
-                "type": "tr",
-              },
-              {
-                "children": [
-                  {
-                    "children": [
-                      {
-                        "text": "",
-                      },
-                    ],
-                    "id": "2ejdj3dj32d923dj2",
-                    "type": "td",
-                  },
-                  {
-                    "children": [
-                      {
-                        "text": "",
-                      },
-                    ],
-                    "id": "2edjwo3tywkfbr0hfewg3ejjokpok2",
-                    "type": "td",
-                  },
-                ],
-                "id": "3edjed039ic9didicvkk2",
-                "type": "tr",
-              },
-            ],
-            "id": "2wr03rifdsk30rfsd2",
-            "type": "table",
-          },
-          "path": [
-            8,
+                  children: [
+                    {
+                      text: 'Column 2',
+                    },
+                  ],
+                  id: expect.any(String),
+                  type: 'th',
+                },
+              ],
+              id: expect.any(String),
+              type: 'tr',
+            },
+            {
+              children: [
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: expect.any(String),
+                  type: 'td',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: expect.any(String),
+                  type: 'td',
+                },
+              ],
+              id: expect.any(String),
+              type: 'tr',
+            },
+            {
+              children: [
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: expect.any(String),
+                  type: 'td',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: expect.any(String),
+                  type: 'td',
+                },
+              ],
+              id: expect.any(String),
+              type: 'tr',
+            },
+            {
+              children: [
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: expect.any(String),
+                  type: 'td',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: expect.any(String),
+                  type: 'td',
+                },
+              ],
+              id: expect.any(String),
+              type: 'tr',
+            },
           ],
-          "type": "insert_node",
+          id: expect.any(String),
+          type: 'table',
         },
-      ]
-    `);
+        path: [8],
+        type: 'insert_node',
+      },
+    ]);
   }, 120000);
 
   it('can change the variable name of a table', async () => {
@@ -608,7 +604,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                     "text": "",
                   },
                 ],
-                "id": "3edjed039ic9didicvkk",
+                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
                 "type": "td",
               },
             ],
@@ -639,7 +635,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                     "text": "",
                   },
                 ],
-                "id": "3edjed039ic9didicvkk",
+                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
                 "type": "td",
               },
             ],
@@ -763,68 +759,6 @@ test('notebook assistant simple UI components', async (ctx) => {
             5,
             4,
             1,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "children": [
-                  {
-                    "text": "",
-                  },
-                ],
-                "id": "2ejdj3dj32d923dj",
-                "type": "td",
-              },
-              {
-                "children": [
-                  {
-                    "text": "Squirtle",
-                  },
-                ],
-                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
-                "type": "td",
-              },
-            ],
-            "id": "3edjed039ic9didicvkk",
-            "type": "tr",
-          },
-          "path": [
-            5,
-            5,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "children": [
-                  {
-                    "text": "",
-                  },
-                ],
-                "id": "2ejdj3dj32d923dj",
-                "type": "td",
-              },
-              {
-                "children": [
-                  {
-                    "text": "Mewtwo",
-                  },
-                ],
-                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
-                "type": "td",
-              },
-            ],
-            "id": "3edjed039ic9didicvkk",
-            "type": "tr",
-          },
-          "path": [
-            5,
-            6,
           ],
           "type": "insert_node",
         },

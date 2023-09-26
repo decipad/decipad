@@ -34,15 +34,40 @@
     {
       "children": [
         {
-          "text": "nameoftheslider"
+          "children": [
+            {
+              "text": "Slider"
+            }
+          ],
+          "id": "-igGVqsXaHA80joO1eFUm",
+          "type": "caption"
+        },
+        {
+          "children": [
+            {
+              "text": "5"
+            }
+          ],
+          "id": "C4SzMPEnqrsKwTNJhL5vu",
+          "type": "exp"
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "5MhvUPKXijpZV9AwLW4Cs",
+          "type": "slider",
+          "max": "10",
+          "min": "0",
+          "step": "1",
+          "value": "5"
         }
       ],
-      "id": "5QfgN613rWD4vjqIFrleC",
-      "type": "slider",
-      "max": "10",
-      "min": "0",
-      "step": "1",
-      "value": "5"
+      "id": "QeyklnGhr7iEZvZ1ntElO",
+      "type": "def",
+      "variant": "slider"
     },
     {
       "children": [

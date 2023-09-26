@@ -4,9 +4,9 @@ import {
   TableColumnFormulaElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
 import { getCodeNoteString } from '../utils/getCodeNoteString';
 import { getNodeString } from '@udecode/plate';
+import { assertElementType } from '../utils/assertElementType';
 
 const describeTableType = (
   header: TableHeaderElement,

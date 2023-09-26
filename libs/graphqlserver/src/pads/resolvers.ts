@@ -20,13 +20,13 @@ import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import {
-  getNotebookInitialState,
   getNotebooksSharedWith,
   getWorkspaceNotebooks,
 } from '@decipad/services/notebooks';
 import { resource } from '@decipad/backend-resources';
 import { toSlateDoc } from '@decipad/slate-yjs';
 import { searchTemplates } from '@decipad/backend-search';
+import { getNotebookInitialState } from '@decipad/backend-notebook-content';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,

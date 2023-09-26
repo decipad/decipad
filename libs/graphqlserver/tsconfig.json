@@ -15,6 +15,7 @@
     { "path": "../y-dynamodb" },
     { "path": "../backend-resources" },
     { "path": "../backend-trace" },
-    { "path": "../backend-search" }
+    { "path": "../backend-search" },
+    { "path": "../backend-notebook-content" }
   ]
 }

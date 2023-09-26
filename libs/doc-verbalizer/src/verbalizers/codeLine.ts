@@ -1,6 +1,6 @@
 import { getNodeString } from '@udecode/plate';
 import { AnyElement, ELEMENT_CODE_LINE_V2 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { assertElementType } from '../utils/assertElementType';
 
 export const codeLineVerbalizer = (element: AnyElement): string => {
   assertElementType(element, ELEMENT_CODE_LINE_V2);

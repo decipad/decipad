@@ -16,6 +16,8 @@ Don't put any code inside the structured_varname element.
 By default a table has no formula elements.
 A column on a table only has a corresponding formula element if and only if its cell type is "table-formula".
 By default, table columns are of cell type "anything".
+Elements of type "slider" must always be wrapped in a "def" element that is of a "slider" variant.
+The var name of a slider is contained inside the "caption" element of the parent "def".
 `;
 
 // An element of type "table-var-name" must always be inside an element of the type "

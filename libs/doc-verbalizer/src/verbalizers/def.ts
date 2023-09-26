@@ -1,7 +1,7 @@
 import { getNodeString } from '@udecode/plate';
 import { AnyElement, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
 import stringify from 'json-stringify-safe';
+import { assertElementType } from '../utils/assertElementType';
 
 export const defVerbalizer = (element: AnyElement): string => {
   assertElementType(element, ELEMENT_VARIABLE_DEF);

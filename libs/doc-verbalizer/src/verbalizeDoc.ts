@@ -6,12 +6,12 @@ import type {
 } from '@decipad/editor-types';
 import { getVerbalizer } from './verbalizers';
 
-interface VerbalizedElement {
+export interface VerbalizedElement {
   element: AnyElement;
   verbalized: string;
 }
 
-interface DocumentVerbalization {
+export interface DocumentVerbalization {
   document: Document;
   verbalized: VerbalizedElement[];
 }

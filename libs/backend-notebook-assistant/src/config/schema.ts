@@ -67,13 +67,65 @@ interface CodeLineV2Element extends BaseElement {
 
 // Slider
 
+interface CaptionElement extends BaseElement {
+  type: 'caption';
+  children: [PlainText]; // contains the name of the element
+  icon: string;
+  color: string;
+}
+
+type ElementVariants =
+  | 'expression'
+  | 'toggle'
+  | 'date'
+  | 'slider'
+  | 'dropdown'
+  | 'display';
+
+interface VariableBaseElement<
+  V extends ElementVariants,
+  T extends BlockElement[]
+> extends BaseElement {
+  type: typeof ELEMENT_VARIABLE_DEF;
+  variant: V;
+  children: [CaptionElement, ...T];
+  coerceToType?: SerializedType;
+}
+
+export type VariableExpressionElement = VariableBaseElement<
+  'expression',
+  [ExpressionElement]
+>;
+
+export type VariableToggleElement = VariableBaseElement<
+  'toggle',
+  [ExpressionElement]
+>;
+
+export type VariableDateElement = VariableBaseElement<
+  'date',
+  [ExpressionElement]
+>;
+
+export type VariableDropdownElement = VariableBaseElement<
+  'dropdown',
+  [DropdownElement]
+>;
+
+export type VariableSliderElement = VariableBaseElement<
+  'slider',
+  [ExpressionElement, SliderElement]
+>;
+
+
+// sliders must always live inside VariableSliderElement
 interface SliderElement extends BaseElement {
   type: 'slider';
   max: string;
   min: string;
   step: string;
   value: string;
-  children: [PlainText]; // variable name
+  children: [EmptyText]; // do not use or change
 }
 
 // Language

@@ -4,7 +4,7 @@ import { Document } from '@decipad/editor-types';
 import md5 from 'md5';
 import { canonicalize } from 'json-canonicalize';
 import { applyUpdate, Doc, mergeUpdates } from 'yjs';
-import { fetchSnapshotFromFile } from './fetchSnapshotFromFile';
+import { fetchSnapshotFromFile } from '../../../backend-notebook-content/src/fetchSnapshotFromFile';
 import { getDefined } from '@decipad/utils';
 import { DocSyncSnapshotRecord } from '@decipad/backendtypes';
 

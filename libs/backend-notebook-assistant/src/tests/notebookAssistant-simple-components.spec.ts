@@ -16,25 +16,54 @@ test('notebook assistant simple UI components', async (ctx) => {
       newNotebookId,
       'add another slider named MyNewSlider with default value of 10, min of 0 and max of 100'
     );
-    expect(results).toMatchObject([
-      {
-        node: {
-          children: [
-            {
-              text: 'MyNewSlider',
-            },
+    expect(results).toMatchInlineSnapshot(`
+      [
+        {
+          "node": {
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "MyNewSlider",
+                  },
+                ],
+                "id": "MyNewSliderId",
+                "type": "caption",
+              },
+              {
+                "children": [
+                  {
+                    "text": "10",
+                  },
+                ],
+                "id": "MyNewSliderExpId",
+                "type": "exp",
+              },
+              {
+                "children": [
+                  {
+                    "text": "",
+                  },
+                ],
+                "id": "MyNewSliderSliderId",
+                "max": "100",
+                "min": "0",
+                "step": "1",
+                "type": "slider",
+                "value": "10",
+              },
+            ],
+            "id": "MyNewSliderDefId",
+            "type": "def",
+            "variant": "slider",
+          },
+          "path": [
+            8,
           ],
-          id: expect.any(String),
-          max: '100',
-          min: '0',
-          step: '1',
-          type: 'slider',
-          value: '10',
+          "type": "insert_node",
         },
-        path: [8],
-        type: 'insert_node',
-      },
-    ]);
+      ]
+    `);
   }, 120000);
 
   it('can change a slider caption', async () => {
@@ -49,26 +78,24 @@ test('notebook assistant simple UI components', async (ctx) => {
           "path": [
             3,
             0,
+            0,
           ],
-          "text": "nameoftheslider",
+          "text": "Slider",
           "type": "remove_text",
         },
         {
           "node": {
             "children": [
               {
-                "text": "nameoftheslider",
+                "text": "Slider",
               },
             ],
-            "id": "5QfgN613rWD4vjqIFrleC",
-            "max": "10",
-            "min": "0",
-            "step": "1",
-            "type": "slider",
-            "value": "5",
+            "id": "-igGVqsXaHA80joO1eFUm",
+            "type": "caption",
           },
           "path": [
             3,
+            0,
           ],
           "type": "remove_node",
         },
@@ -79,15 +106,12 @@ test('notebook assistant simple UI components', async (ctx) => {
                 "text": "MySlider1",
               },
             ],
-            "id": "5QfgN613rWD4vjqIFrleC",
-            "max": "10",
-            "min": "0",
-            "step": "1",
-            "type": "slider",
-            "value": "5",
+            "id": "-igGVqsXaHA80joO1eFUm",
+            "type": "caption",
           },
           "path": [
             3,
+            0,
           ],
           "type": "insert_node",
         },

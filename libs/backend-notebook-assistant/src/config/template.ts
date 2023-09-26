@@ -12,6 +12,8 @@ And the initial JSON document:
 {document}
 \`\`\`
 
+Here is a summary of the computational elements of that document:
+
 Response MUST be formatted in JSON, no comments.
 
 The JSON MUST respect these rules:

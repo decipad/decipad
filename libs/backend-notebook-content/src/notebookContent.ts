@@ -1,9 +1,9 @@
-import tables, { allPages } from '@decipad/tables';
 import { Buffer } from 'buffer';
 import { applyUpdate, mergeUpdates, Doc as YDoc } from 'yjs';
+import tables, { allPages } from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
+import type { Document, MyValue } from '@decipad/editor-types';
 import { fetchSnapshotFromFile } from './fetchSnapshotFromFile';
-import { Document, MyValue } from '@decipad/editor-types';
 
 // When loading the editor initial state, if the snapshot is void, try to load the actual notebook.
 // For that, we also need to detect when the updates are null ([0, 0]).

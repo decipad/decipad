@@ -8,6 +8,7 @@ import {
   isElement,
   isNode,
   isText,
+  withoutNormalizing,
 } from '@udecode/plate';
 import { JSONPatchISOFormatOp } from 'jsondiffpatch';
 import stringify from 'json-stringify-safe';
@@ -218,22 +219,25 @@ export const suggestEditorChanges = (
   editor.children = oldVersion.children;
   editor.normalize = noop; // prevent normalisation
   let applied = false;
-  const appliedOps = [];
+  const appliedOps: TOperation[] = [];
   while (!applied && ops.length > 0) {
     const op = ops.shift();
     if (!op) {
       continue;
     }
     const slateOps = deltaToSlateOperation(oldVersion, op);
-    for (const slateOp of slateOps) {
-      if (!slateOp) {
-        continue;
+    // eslint-disable-next-line no-loop-func
+    withoutNormalizing(editor, () => {
+      for (const slateOp of slateOps) {
+        if (!slateOp) {
+          continue;
+        }
+        debug('applying slate op', slateOp);
+        editor.apply(slateOp);
+        appliedOps.push(slateOp);
+        applied = true;
       }
-      debug('applying slate op', slateOp);
-      editor.apply(slateOp);
-      appliedOps.push(slateOp);
-      applied = true;
-    }
+    });
     debug(
       'editor.children after apply: ',
       stringify(editor.children, null, '\t')

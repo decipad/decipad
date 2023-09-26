@@ -1,6 +1,6 @@
-import { getNotebookContent } from '@decipad/services/notebooks';
-import { debug } from './debug';
 import { TOperation } from '@udecode/plate';
+import { getNotebookContent } from '@decipad/backend-notebook-content';
+import { debug } from './debug';
 import { suggestNewContentToFulfillRequest } from './suggestNewContentToFulfillRequest';
 import { suggestEditorChanges } from './suggestEditorChanges';
 
