@@ -53,6 +53,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         >
           <Editable
             renderElement={(props) => {
+              if (!('type' in props.element))
+                throw new Error('type should be present');
               if (props.element.type) {
                 return (
                   <div {...props.attributes}>

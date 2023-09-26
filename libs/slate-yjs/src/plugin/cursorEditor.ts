@@ -87,4 +87,3 @@ export function withCursor(
 
   return cursorEditor;
 }
-

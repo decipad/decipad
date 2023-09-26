@@ -2,7 +2,7 @@ import { nanoid } from 'nanoid';
 
 export const title = 'Welcome to Decipad!';
 
-export default [
+const notebook = [
   {
     children: [
       {
@@ -28,3 +28,5 @@ export default [
     type: 'code_line_v2',
   },
 ];
+
+export default notebook;
