@@ -79,7 +79,7 @@ export class EditorController {
 
     editor.apply = (e) => {
       if (e.type !== 'set_selection') {
-        e.IS_LOCAL = true;
+        (e as any).IS_LOCAL = true;
         this.apply(e as TOperation);
       }
 
@@ -226,7 +226,8 @@ export class EditorController {
         this.children.unshift(op.node as unknown as TitleElement);
         this.onChange();
       } else if (op.type === 'insert_node') {
-        const [editor, child] = this.CreateSubEditor(op.node.id, op.node.name);
+        const node = op.node as unknown as TabElement;
+        const [editor, child] = this.CreateSubEditor(node.id, node.name);
 
         editor.children = op.node.children as MyValue;
         child.type = op.node.type as 'tab';
@@ -237,7 +238,8 @@ export class EditorController {
         this.Notifier.next('new-tab');
         this.onChange();
       } else if (op.type === 'set_node') {
-        this.children[op.path[0]].name = op.newProperties.name;
+        const c = this.children[op.path[0]] as TabElement;
+        c.name = (op.newProperties as any).name;
 
         this.Notifier.next('new-tab');
         this.onChange();
