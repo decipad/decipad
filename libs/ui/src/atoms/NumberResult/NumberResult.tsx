@@ -6,6 +6,7 @@ import { characterLimitStyles } from '../../styles/results';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { useFormattedResultString } from '@decipad/ui';
+import { css } from '@emotion/react';
 
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
@@ -17,6 +18,13 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
   const computer = useComputer();
 
   const formatted = computer.formatNumber(type, N(value));
+
+  const unitPart = formatted.partsOf.find(
+    (part) => part.type === 'unit'
+  )?.value;
+  const currencyPart = formatted.partsOf.find(
+    (part) => part.type === 'currency'
+  )?.value;
 
   const [resultString, preciseString] = useFormattedResultString(
     formatted,
@@ -47,7 +55,20 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   return (
     <Tooltip trigger={trigger} stopClickPropagation>
-      {formatted.asStringPrecise}
+      {unitPart ? (
+        <>
+          <p>
+            {currencyPart}
+            {formatted.asStringPrecise}
+          </p>
+          <p css={css({ fontStyle: 'italic' })}>{unitPart}</p>
+        </>
+      ) : (
+        <p>
+          {currencyPart}
+          {preciseString}
+        </p>
+      )}
     </Tooltip>
   );
 };
