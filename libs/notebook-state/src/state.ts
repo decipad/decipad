@@ -7,6 +7,7 @@ import { Session } from 'next-auth';
 interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
   plugins: MyPlatePlugin[];
+  onChangeTitle: (title: string) => void;
 }
 
 export type EnhancedPromise<T> = typeof Promise & {

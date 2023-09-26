@@ -96,8 +96,6 @@ interface PluginOptions {
   computer: Computer;
   events?: ClientEventContextType;
   readOnly: boolean;
-  notebookTitle?: string;
-  onNotebookTitleChange?: (newTitle: string) => void;
   interactions?: Subject<UserInteraction>;
 }
 
@@ -105,8 +103,6 @@ export const plugins = ({
   computer,
   events = noopPromise,
   readOnly,
-  notebookTitle,
-  onNotebookTitleChange,
   interactions,
 }: PluginOptions) =>
   createPlugins<MyValue, MyEditor>(
@@ -122,12 +118,6 @@ export const plugins = ({
 
       createDisplayPlugin(),
       createIntegrationPlugin(),
-
-      createNotebookTitlePlugin({
-        readOnly,
-        notebookTitle,
-        onNotebookTitleChange,
-      }),
 
       // Layout blocks
       createLayoutColumnsPlugin(),

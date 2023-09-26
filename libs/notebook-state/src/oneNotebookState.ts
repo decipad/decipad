@@ -12,6 +12,8 @@ import { EditorController, BlockProcessor } from '@decipad/notebook-tabs';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { CursorAwarenessSchedule } from './cursors';
+import { Node } from 'slate';
+import debounce from 'lodash.debounce';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -54,7 +56,11 @@ export const createNotebookStore = (onDestroy: () => void) =>
   createStore<NotebookState>((set, get) => ({
     ...initialState(),
     computer: new Computer(),
-    initEditor: (notebookId, { docsync, plugins }, getSession) => {
+    initEditor: (
+      notebookId,
+      { docsync, plugins, onChangeTitle },
+      getSession
+    ) => {
       // verify that if we have a matching connected docsync instance
       const { editor: oldEditor, syncClientState, computer } = get();
       if (oldEditor) {
@@ -81,6 +87,15 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       const controller = new EditorController(notebookId, plugins);
       const blockProcessor = new BlockProcessor(controller, computer, 10);
+
+      // todo -> change title here.
+      const { onChange } = controller.TitleEditor;
+
+      controller.TitleEditor.onChange = () => {
+        const title = Node.get(controller.TitleEditor, [0, 0]);
+        onChangeTitle(title.text);
+        onChange();
+      };
 
       const newNotebook =
         docsync.initialState != null && isNewNotebook(docsync.initialState);

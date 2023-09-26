@@ -10,8 +10,7 @@ export interface NotebookProps {
   notebookId: string;
   workspaceId?: string;
   notebookMetaLoaded: boolean;
-  notebookTitle: string;
-  onNotebookTitleChange: (newValue: string) => void;
+  onNotebookTitleChange: (title: string) => void;
   readOnly: boolean;
   secret?: string;
   connectionParams: NotebookConnectionParams | undefined;

@@ -196,7 +196,6 @@ const NewEditor: FC<{
         onDocsync={setDocsync}
         onComputer={setComputer}
         notebookMetaLoaded={actions.notebook != null}
-        notebookTitle={actions.notebook?.name ?? ''}
         workspaceId={actions.notebook?.workspace?.id ?? ''}
         readOnly={actions.isReadOnly}
         connectionParams={actions.connectionParams}

@@ -23,14 +23,13 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   notebookId,
   workspaceId,
   notebookMetaLoaded,
-  notebookTitle,
-  onNotebookTitleChange,
   readOnly,
   secret,
   connectionParams,
   initialState,
   onDocsync,
   onComputer,
+  onNotebookTitleChange,
 }) => {
   const { data: session } = useSession();
 
@@ -49,11 +48,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   const interactions = useEditorUserInteractionsContext();
 
   const plugins = useEditorPlugins({
-    notebookId,
     computer,
     readOnly,
-    notebookTitle,
-    onNotebookTitleChange,
     interactions,
   });
 
@@ -70,6 +66,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
             initialState,
             protocolVersion: 2,
           },
+          onChangeTitle: onNotebookTitleChange,
         },
         () => session ?? undefined
       );
