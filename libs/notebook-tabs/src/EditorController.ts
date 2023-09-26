@@ -79,10 +79,19 @@ export class EditorController {
 
     editor.apply = (e) => {
       if (e.type !== 'set_selection') {
-        e.ItabName, (S_LOCAL = true);
+        e.IS_LOCAL = true;
         this.apply(e as TOperation);
       }
-      apply(e);
+
+      // Prevents most slate operations,
+      // as its just a textbox on steroids.
+      if (
+        e.type === 'insert_text' ||
+        e.type === 'remove_text' ||
+        e.type === 'set_selection'
+      ) {
+        apply(e);
+      }
     };
 
     editor.onChange = () => {
@@ -420,7 +429,7 @@ export class EditorController {
           type: 'title',
           id: title.id,
           children: [{ text: title.children[0].text }],
-        });
+        } as Node);
         this.OldNodes.shift();
       }
       const editor = this.SubEditors[0];
