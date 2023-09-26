@@ -41,13 +41,13 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     </span>
   );
 
-  if (!tooltip || resultString === preciseString) {
+  if (!tooltip || resultString === formatted.asStringPrecise) {
     return trigger;
   }
 
   return (
     <Tooltip trigger={trigger} stopClickPropagation>
-      {preciseString}
+      {formatted.asStringPrecise}
     </Tooltip>
   );
 };
