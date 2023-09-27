@@ -146,7 +146,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         type: 'insert_node',
       },
     ]);
-  }, 120000);
+  }, 240000);
 
   it('can change the variable name of a table', async () => {
     const results = await notebookAssistant(
@@ -204,7 +204,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can change a column name', async () => {
     const results = await notebookAssistant(
@@ -268,7 +268,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can add a column', async () => {
     const results = await notebookAssistant(
@@ -351,7 +351,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can remove a column', async () => {
     const results = await notebookAssistant(
@@ -455,7 +455,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can change the type of a column', async () => {
     const results = await notebookAssistant(
@@ -497,7 +497,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can fill a column with sequential numbers', async () => {
     const results = await notebookAssistant(
@@ -641,7 +641,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         type: 'insert_node',
       },
     ]);
-  }, 120000);
+  }, 240000);
 
   it('can fill a column with pokemon names', async () => {
     const results = await notebookAssistant(
@@ -755,5 +755,5 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 });

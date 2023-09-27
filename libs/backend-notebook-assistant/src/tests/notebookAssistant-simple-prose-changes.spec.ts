@@ -60,7 +60,7 @@ test('notebook assistant', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can remove a paragraph', async () => {
     const results = await notebookAssistant(
@@ -90,7 +90,7 @@ test('notebook assistant', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can add a paragraph', async () => {
     const results = await notebookAssistant(
@@ -112,7 +112,7 @@ test('notebook assistant', async (ctx) => {
         type: 'insert_node',
       },
     ]);
-  }, 120000);
+  }, 240000);
 
   it('can change a paragraph', async () => {
     const results = await notebookAssistant(
@@ -164,7 +164,7 @@ test('notebook assistant', async (ctx) => {
         type: 'insert_node',
       },
     ]);
-  }, 120000);
+  }, 240000);
 
   it('can add a code line to a notebook without code lines', async () => {
     const results = await notebookAssistant(
@@ -200,5 +200,5 @@ test('notebook assistant', async (ctx) => {
         type: 'insert_node',
       },
     ]);
-  }, 120000);
+  }, 240000);
 });

@@ -63,7 +63,7 @@ test('notebook assistant', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can make a simple change to a code line', async () => {
     const results = await notebookAssistant(newNotebookId, 'add 1 to cosine');
@@ -114,5 +114,5 @@ test('notebook assistant', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 });

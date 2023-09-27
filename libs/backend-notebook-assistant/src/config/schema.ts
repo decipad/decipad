@@ -208,8 +208,8 @@ type TableCellType =
 interface TableColumnFormulaElement extends BaseElement {
   type: 'table-column-formula';
   id: string;
-  columnId: string; // the id of the column element this formula belongs to
-  children: (PlainText | SmartRefElement)[];
+  columnId: string; // the id of the \`th\` element this formula belongs to
+  children: (PlainText | SmartRefElement)[]; // the formula for that column
 }
 
 interface TableVariableNameElement extends BaseElement {

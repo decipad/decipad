@@ -45,6 +45,8 @@ export const suggestNewContentToFulfillRequest = async (
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('Error parsing chat assistant output to JSON', err);
+    // eslint-disable-next-line no-console
+    console.error('text was', result.text);
     throw err;
   }
 };

@@ -20,6 +20,7 @@ const isComputationalBlock = (element: VerbalizedElement) =>
 export const createComputationalSummary = (content: Document): string => {
   const summary = verbalizeDoc(content)
     .verbalized.filter(isComputationalBlock)
+    .map((elem) => elem.verbalized)
     .join('\n\n');
   debug('computational summary:', summary);
   return summary;

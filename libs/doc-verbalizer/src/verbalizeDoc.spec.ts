@@ -60,18 +60,18 @@ describe('verbalizeDoc', () => {
       StartDate = date(2020-10-15)
       \`\`\`",
         "Dropdown list that exposes a variable named \`Dropdown1\`, currently has the value of "A", where the user can select from any of the elements: \`["A", "B", "C"]\`.",
-        "Table that exposes itself with the variable name \`Historicals\` and has 9 columns:
-        - column 0: Column named \`Year\` with elements of type date
-        - column 1: Column named \`Revenue\` with elements of type anything
-        - column 2: Column named \`EBITDA\` with elements of type number
-        - column 3: Column named \`Capex\` with elements of type anything
-        - column 4: Column named \`Acquistions\` with elements of type anything
-        - column 5: Column named \`CashTax\` with elements of type anything
-        - column 6: Column named \`EBITDAMargin\` with elements of type formula with expression \`EBITDA / Revenue in %\`
-        - column 7: Column named \`FreeCashFlows\` with elements of type formula with expression \`EBITDA - Capex - Acquistions - CashTax\`
-        - column 8: Column named \`CashTaxRate\` with elements of type formula with expression \`CashTax / EBITDA in %\`
+        "Table with variable name \`Historicals\` and has 9 columns:
+        - Column \`Year\` of type date
+        - Column \`Revenue\` of type anything
+        - Column \`EBITDA\` of type number
+        - Column \`Capex\` of type anything
+        - Column \`Acquistions\` of type anything
+        - Column \`CashTax\` of type anything
+        - Column \`EBITDAMargin\` of type formula \`EBITDA / Revenue in %\`
+        - Column \`FreeCashFlows\` of type formula \`EBITDA - Capex - Acquistions - CashTax\`
+        - Column \`CashTaxRate\` of type formula \`CashTax / EBITDA in %\`
 
-      Here are the data rows for this table in CSV format (empty for columns with formulas):
+      Data rows for this table in CSV format (empty cells for columns with formulas):
 
       \`\`\`csv
       2018;$265.59  B;$81.80  B;$13.3 B;$721 M;$10.41 B;;;

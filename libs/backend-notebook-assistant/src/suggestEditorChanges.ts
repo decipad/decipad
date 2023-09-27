@@ -22,7 +22,7 @@ import { createSubDebug } from './debug';
 
 const debug = createSubDebug('suggestEditorChanges');
 
-const MAX_DEPTH = 10;
+const MAX_DEPTH = 1000;
 
 const isNotEmptyString = (s: string) => s.length > 0;
 
@@ -213,15 +213,16 @@ export const suggestEditorChanges = (
   editor.children = oldVersion.children;
   editor.normalize = noop; // prevent normalisation
   let applied = false;
-  const appliedOps: TOperation[] = [];
-  while (!applied && ops.length > 0) {
-    const op = ops.shift();
-    if (!op) {
-      continue;
-    }
-    const slateOps = deltaToSlateOperation(oldVersion, op);
-    // eslint-disable-next-line no-loop-func
-    withoutNormalizing(editor, () => {
+  let result: TOperation[] = [];
+  withoutNormalizing(editor, () => {
+    const appliedOps: TOperation[] = [];
+    while (!applied && ops.length > 0) {
+      const op = ops.shift();
+      if (!op) {
+        continue;
+      }
+      const slateOps = deltaToSlateOperation(oldVersion, op);
+      // eslint-disable-next-line no-loop-func
       for (const slateOp of slateOps) {
         if (!slateOp) {
           continue;
@@ -231,16 +232,18 @@ export const suggestEditorChanges = (
         appliedOps.push(slateOp);
         applied = true;
       }
-    });
-    debug(
-      'editor.children after apply: ',
-      stringify(editor.children, null, '\t')
+      debug(
+        'editor.children after apply: ',
+        stringify(editor.children, null, '\t')
+      );
+    }
+
+    debug('applied ops:', appliedOps);
+
+    result = appliedOps.concat(
+      suggestEditorChanges({ children: editor.children }, newVersion, depth + 1)
     );
-  }
+  });
 
-  debug('applied ops:', appliedOps);
-
-  return appliedOps.concat(
-    suggestEditorChanges({ children: editor.children }, newVersion, depth + 1)
-  );
+  return result;
 };

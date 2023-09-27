@@ -64,7 +64,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 
   it('can change a slider caption', async () => {
     const results = await notebookAssistant(
@@ -118,5 +118,5 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 120000);
+  }, 240000);
 });

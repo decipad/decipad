@@ -15,7 +15,7 @@ const describeTableType = (
   switch (header.cellType.kind) {
     case 'table-formula': {
       const formula = formulas.find((f) => f.columnId === header.id);
-      return `formula with expression \`${
+      return `formula \`${
         formula ? getCodeNoteString(formula).trim() : 'undefined'
       }\``;
     }
@@ -27,9 +27,10 @@ const describeColumn = (
   header: TableHeaderElement,
   formulas: TableColumnFormulaElement[]
 ): string =>
-  `Column named \`${getNodeString(
-    header
-  )}\` with elements of type ${describeTableType(header, formulas)}`;
+  `Column \`${getNodeString(header)}\` of type ${describeTableType(
+    header,
+    formulas
+  )}`;
 
 export const tableVerbalizer = (element: AnyElement): string => {
   assertElementType(element, ELEMENT_TABLE);
@@ -41,15 +42,15 @@ export const tableVerbalizer = (element: AnyElement): string => {
     .map((row) => row.children.map(getNodeString).join(';'))
     .join('\n');
 
-  return `Table that exposes itself with the variable name \`${getNodeString(
-    varName
-  )}\` and has ${columns.length} columns:
+  return `Table with variable name \`${getNodeString(varName)}\` and has ${
+    columns.length
+  } columns:
 ${columns
   .map((col) => describeColumn(col, formulas))
-  .map((d, columnIndex) => `  - column ${columnIndex}: ${d}`)
+  .map((d) => `  - ${d}`)
   .join('\n')}
 
-Here are the data rows for this table in CSV format (empty for columns with formulas):
+Data rows for this table in CSV format (empty cells for columns with formulas):
 
 \`\`\`csv
 ${dataAsCSV}
