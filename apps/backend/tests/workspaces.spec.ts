@@ -6,7 +6,6 @@
 import { Workspace, Role, RoleInvitation } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
-import { noop } from '@decipad/utils';
 import { stripeWebhookHandler } from '@decipad/lambdas';
 
 test('workspaces', (ctx) => {
@@ -25,11 +24,18 @@ test('workspaces', (ctx) => {
   };
 
   jest.mock('stripe', () => {
-    const stripe = jest.requireActual('stripe');
-    jest.spyOn(stripe.webhooks, 'constructEvent').mockImplementation(() => {
-      return mockedStripeEvent;
-    });
-    return stripe;
+    // const stripe = jest.requireActual('stripe');
+    // jest.spyOn(stripe.webhooks, 'constructEvent').mockImplementation(() => {
+    //   return mockedStripeEvent;
+    // });
+    // return stripe;
+    return function () {
+      return {
+        webhooks: {
+          constructEvent: () => mockedStripeEvent,
+        },
+      };
+    };
   });
 
   it('cannot create if not authenticated', async () => {
@@ -652,6 +658,108 @@ test('workspaces', (ctx) => {
   });
 
   it('can subscribe a paid plan', async () => {
+    const stripeEvent = {
+      id: 'evt_1NuywjB0kCiHMJmLmpKXGHIf',
+      object: 'event',
+      api_version: '2023-08-16',
+      created: Date.now(),
+      data: {
+        object: {
+          id: 'cs_test_b16DPFkgC1iLYm0I9XjxaDPu74Fg3aucWz7394ZJUxbPHQftGUmwjse7Kv',
+          object: 'checkout.session',
+          after_expiration: null,
+          allow_promotion_codes: true,
+          amount_subtotal: 1000,
+          amount_total: 1000,
+          automatic_tax: {
+            enabled: true,
+            status: 'complete',
+          },
+          billing_address_collection: 'auto',
+          cancel_url: 'https://stripe.com',
+          client_reference_id: '123',
+          consent: {
+            promotions: null,
+            terms_of_service: 'accepted',
+          },
+          consent_collection: {
+            promotions: 'none',
+            terms_of_service: 'required',
+          },
+          created: 1695825731,
+          currency: 'usd',
+          currency_conversion: null,
+          custom_fields: [],
+          custom_text: {
+            shipping_address: null,
+            submit: null,
+            terms_of_service_acceptance: null,
+          },
+          customer: '456',
+          customer_creation: 'if_required',
+          customer_details: {
+            address: {
+              city: null,
+              country: 'GB',
+              line1: null,
+              line2: null,
+              postal_code: '123',
+              state: null,
+            },
+            email: 'test@n1n.co',
+            name: 'test user',
+            phone: null,
+            tax_exempt: 'none',
+            tax_ids: [],
+          },
+          customer_email: null,
+          expires_at: 1695912131,
+          invoice: '789',
+          invoice_creation: null,
+          livemode: false,
+          locale: 'auto',
+          metadata: {},
+          mode: 'subscription',
+          payment_intent: null,
+          payment_link: 'foo.bar',
+          payment_method_collection: 'always',
+          payment_method_configuration_details: {
+            id: 'pmc_1NI6ldB0kCiHMJmLs8LIhAeB',
+            parent: null,
+          },
+          payment_method_options: null,
+          payment_method_types: ['card', 'link', 'cashapp'],
+          payment_status: 'paid',
+          phone_number_collection: {
+            enabled: false,
+          },
+          recovered_from: null,
+          setup_intent: null,
+          shipping_address_collection: null,
+          shipping_cost: null,
+          shipping_details: null,
+          shipping_options: [],
+          status: 'complete',
+          submit_type: 'auto',
+          subscription: 'sub_123',
+          success_url: 'https://stripe.com',
+          total_details: {
+            amount_discount: 0,
+            amount_shipping: 0,
+            amount_tax: 0,
+          },
+          url: null,
+        },
+      },
+      livemode: false,
+      pending_webhooks: 3,
+      request: {
+        id: null,
+        idempotency_key: null,
+      },
+      type: 'checkout.session.completed',
+    };
+
     const mockedEvent: APIGatewayProxyEventV2 = {
       headers: {
         'stripe-signature': 'signature',
@@ -692,14 +800,14 @@ test('workspaces', (ctx) => {
       logStreamName: '',
       invokedFunctionArn: '',
       getRemainingTimeInMillis: () => 2000,
-      done: noop,
-      succeed: noop,
-      fail: noop,
+      done: jest.fn(),
+      succeed: jest.fn(),
+      fail: jest.fn(),
     };
 
     const client = ctx.graphql.withAuth(await ctx.auth());
 
-    await stripeWebhookHandler(mockedEvent, context, noop);
+    await stripeWebhookHandler(mockedEvent, context, jest.fn());
 
     const { workspaces } = (
       await client.query({
