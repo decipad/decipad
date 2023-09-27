@@ -881,6 +881,15 @@ describe('Migrating old documents into tabs', () => {
     controller.Loaded();
 
     expect(controller.children).toHaveLength(2);
+    expect(controller.children[0].type).toBe('title');
+    expect(controller.children[1].type).toBe('tab');
+
+    // Really just making sure
+    expect(
+      controller.children[1].children.some(
+        (c) => (c.type as any) === 'tab' || (c.type as any) === 'title'
+      )
+    ).toBeFalsy();
   });
 });
 
