@@ -15,7 +15,7 @@ import {
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { isNewNotebook as _isNewNotebook } from '../../utils';
+import { isNewNotebook as _isNewNotebook, clearNotebook } from '../../utils';
 import { isServerSideRendering } from '@decipad/support';
 import {
   EditorPlaceholder,
@@ -36,7 +36,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { Subject, debounce, interval } from 'rxjs';
+import { Subject, debounce, interval, throttle } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
@@ -336,7 +336,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   useEffect(() => {
     const debouncedSub = docsync?.editorController.Notifier.pipe(
-      debounce(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
+      throttle(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
     );
 
     const sub = debouncedSub?.subscribe(() => {
@@ -350,15 +350,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     };
   }, [docsync, docsync?.editorController.Notifier, isPublic, snapshotVersion]);
 
-  const isNewNotebook = useMemo(
-    () =>
-      Boolean(
-        meta.data?.getPadById?.initialState != null &&
-          _isNewNotebook(meta.data.getPadById.initialState || '')
-      ),
-    [meta.data?.getPadById?.initialState]
-  );
-
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
@@ -370,14 +361,13 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       userWorkspaces={meta.data?.workspaces ?? []}
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
-      isNewNotebook={isNewNotebook}
+      isNewNotebook={false}
       canUndo={canUndo}
       canRedo={canRedo}
       isEmbed={isEmbed}
       onRedo={() => docsync?.undoManager?.redo() || noop}
       onUndo={() => docsync?.undoManager?.undo() || noop}
-      // onClearAll={() => editor && clearNotebook(editor)}
-      onClearAll={() => {}}
+      onClearAll={() => docsync?.editorController.ClearAll()}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
       isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}

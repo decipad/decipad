@@ -25,6 +25,9 @@ import {
 } from '@decipad/editor-types';
 import InitialNotebook from './InitialNotebook';
 
+const INITIAL_TAB_NAME = 'Tab';
+const INITIAL_TITLE = 'Welcome to Decipad!';
+
 // TODO: Move these into editor types.
 export interface TabElement {
   type: 'tab';
@@ -359,7 +362,7 @@ export class EditorController {
         node: {
           type: 'title',
           id: nanoid(),
-          children: [{ text: 'Hello World' }],
+          children: [{ text: INITIAL_TITLE }],
         } satisfies TitleElement,
       });
 
@@ -369,8 +372,8 @@ export class EditorController {
         node: {
           type: 'tab',
           id: nanoid(),
-          name: 'My tab',
-          children: [] as unknown as MyValue,
+          name: INITIAL_TAB_NAME,
+          children: [],
         } satisfies TabElement,
       });
 
@@ -379,9 +382,16 @@ export class EditorController {
         throw Error('apply operation should have created a sub editor');
       }
 
-      editor.children = [] as unknown as MyValue;
+      editor.children = [];
       editor.insertNodes(_testingDoc ?? InitialNotebook, { at: [0] });
     }
+  }
+
+  /**
+   * Removes all the content from the first tab.
+   */
+  public ClearAll() {
+    throw new Error('Not implemented yet');
   }
 
   public CreateTab(): string {
@@ -420,7 +430,7 @@ export class EditorController {
       type: 'remove_node',
       path: [index],
       node: tab,
-    });
+    } as unknown as TOperation);
   }
 
   public RenameTab(id: string, name: string): void {
