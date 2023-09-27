@@ -92,7 +92,9 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       controller.TitleEditor.onChange = () => {
         const title = Node.get(controller.TitleEditor, [0, 0]);
-        onChangeTitle(title.text);
+        if ('text' in title && typeof title.text === 'string') {
+          onChangeTitle(title.text);
+        }
         onChange();
       };
 

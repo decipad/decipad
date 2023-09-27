@@ -1,7 +1,14 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
+import {
+  BaseEditor,
+  BaseOperation,
+  BaseSelection,
+  Node,
+  Path,
+  createEditor,
+} from 'slate';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -64,6 +71,8 @@ export class EditorController {
   public Notifier: Subject<'new-tab' | 'any-change'>;
 
   public TitleEditor: BaseEditor & ReactEditor;
+  private TitleEditorApply: (op: BaseOperation) => void;
+
   public IsNewNotebook: boolean;
 
   private EditorPlugins: Array<MyPlatePlugin>;
@@ -84,6 +93,7 @@ export class EditorController {
     const editor = withReact(createEditor());
 
     const { apply, onChange } = editor;
+    this.TitleEditorApply = apply;
 
     editor.apply = (e) => {
       if (e.type !== 'set_selection') {
@@ -206,11 +216,6 @@ export class EditorController {
   }
 
   public apply(op: TOperation): void {
-    if (op.TO_DOCSYNC) {
-      // Go striahgt to docsync, skip this.
-      return;
-    }
-
     // ==== Migration ====
     if (
       op.type === 'insert_node' &&
@@ -233,7 +238,23 @@ export class EditorController {
       }
 
       if (op.type === 'insert_node' && op.node.type === 'title') {
-        this.children.unshift(op.node as unknown as TitleElement);
+        const title = op.node as unknown as TitleElement;
+        this.TitleEditorApply({
+          type: 'insert_node',
+          path: [0],
+          node: {
+            type: 'title',
+            children: [{ text: title.children[0].text }],
+          },
+        });
+
+        const titleEditor = this.TitleEditor;
+        this.children.unshift({
+          ...title,
+          get children() {
+            return titleEditor.children[0].children;
+          },
+        });
         this.onChange();
       } else if (op.type === 'insert_node') {
         const node = op.node as unknown as TabElement;
@@ -474,7 +495,10 @@ export class EditorController {
     this.apply(renameMethod);
   }
 
-  public Loaded(): void {
+  /**
+   * @param _skipInitialDoc used for testing
+   */
+  public Loaded(_skipInitialDoc?: boolean): void {
     // Part of migrating from old notebooks.
     if (this.OldNodes.length > 0) {
       const title = this.OldNodes[0] as H1Element;
@@ -501,12 +525,14 @@ export class EditorController {
       this.CreateTab();
 
       const editor = this.SubEditors[0];
-      insertNodes(editor, this.OldNodes as TDescendant[], { at: [0] });
+      insertNodes(editor, this.OldNodes, { at: [0] });
 
       this.OldNodes = [];
     }
 
-    this.EnsureInitialDoc();
+    if (_skipInitialDoc == null) {
+      this.EnsureInitialDoc();
+    }
   }
 }
 
