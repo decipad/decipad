@@ -128,12 +128,14 @@ export function createDocSyncEditor(
     }
     synced = true;
     if (connect && !destroyed) {
+      console.log(initialState);
       if (initialState != null) {
         try {
           const update = Buffer.from(initialState, 'base64');
           applyUpdate(doc, update);
           setTimeout(() => {
             if (!destroyed) {
+              controller.Loaded();
               syncEditor.setLoadedRemotely();
             }
           }, 0);
@@ -175,7 +177,6 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: 'remote' | 'local') => {
-    controller.Loaded();
     if (source === 'remote') {
       syncEditor.isLoadedRemotely = true;
       loadedRemotely = true;

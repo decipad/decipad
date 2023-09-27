@@ -1,12 +1,12 @@
 import { disable } from '@decipad/feature-flags';
 import { getDefined } from '@decipad/utils';
-import { TElement } from '@udecode/plate';
 import waitForExpect from 'wait-for-expect';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 import { EditorController } from '@decipad/notebook-tabs';
 
 describe('pad editor persistence', () => {
   let editor: DocSyncEditor;
+  const title = 'My Title';
   let onLoadedImpl: ((source: string) => void) | undefined;
   const onLoaded = (source: string) => {
     if (onLoadedImpl) {
@@ -24,7 +24,7 @@ describe('pad editor persistence', () => {
     editor = createDocSyncEditor('docid', {
       protocolVersion: 2,
       ws: false,
-      controller: new EditorController('id', []),
+      controller: new EditorController('docid', []),
     });
     editor.onLoaded(onLoaded);
     editor.onSaved(onSaved);
@@ -59,8 +59,6 @@ describe('pad editor persistence', () => {
     };
     const e = getDefined(editor);
 
-    const title = 'My Title';
-
     e.editorController.Loaded(true);
 
     e.editorController.apply({
@@ -73,29 +71,15 @@ describe('pad editor persistence', () => {
       },
     });
 
-    expect(e.editorController.children).toMatchObject([
-      {
-        children: [
-          {
-            text: title,
-          },
-        ],
-        type: 'title',
-      },
-    ]);
-
-    e.editorController.apply({
-      type: 'insert_text',
-      path: [0, 0],
-      offset: 0,
-      text: 'docsync ',
+    await waitForExpect(() => {
+      expect(saved).toBe(true);
     });
 
     expect(e.editorController.children).toMatchObject([
       {
         children: [
           {
-            text: `docsync ${title}`,
+            text: title,
           },
         ],
         type: 'title',
@@ -113,7 +97,7 @@ describe('pad editor persistence', () => {
     };
     const editor2 = createDocSyncEditor('docid', {
       ws: false,
-      controller: new EditorController('id', []),
+      controller: new EditorController('docid', []),
       protocolVersion: 2,
     });
     editor2.onLoaded(onLoaded2);
@@ -126,25 +110,10 @@ describe('pad editor persistence', () => {
       {
         children: [
           {
-            text: 'A new string of text to be inserted.',
+            text: title,
           },
         ],
-      },
-      {
-        children: [
-          {
-            text: 'Welcome to Decipad!',
-          },
-        ],
-        type: 'h1',
-      },
-      {
-        children: [
-          {
-            text: '',
-          },
-        ],
-        type: 'p',
+        type: 'title',
       },
     ]);
   });

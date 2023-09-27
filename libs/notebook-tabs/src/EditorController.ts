@@ -1,14 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import {
-  BaseEditor,
-  BaseOperation,
-  BaseSelection,
-  Node,
-  Path,
-  createEditor,
-} from 'slate';
+import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -30,11 +23,9 @@ import {
   MyElement,
   MyPlatePlugin,
   MyValue,
-  TitleEditor,
   createTPlateEditor,
 } from '@decipad/editor-types';
 import InitialNotebook from './InitialNotebook';
-import { type } from 'os';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
@@ -118,6 +109,15 @@ export class EditorController {
       onChange();
     };
 
+    const titleEl: TitleElement = {
+      type: 'title',
+      id: 'will get overrides anyways',
+      get children() {
+        return editor.children[0].children;
+      },
+    };
+
+    this.children.unshift(titleEl);
     this.TitleEditor = editor;
   }
 
@@ -238,19 +238,11 @@ export class EditorController {
       }
 
       if (op.type === 'insert_node' && op.node.type === 'title') {
-        // Inserting the title.
-        const title = op.node as unknown as TitleElement;
-
         this.TitleEditor.withoutNormalizing(() => {
-          this.TitleEditor.children = [title];
+          this.TitleEditor.children = [op.node];
         });
 
         this.TitleEditor.onChange();
-
-        // Make this be a getter.
-        const titleElement = this.TitleEditor.children[0] as TitleElement;
-
-        this.children.unshift(titleElement);
         this.onChange();
       } else if (op.type === 'insert_node') {
         const node = op.node as unknown as TabElement;
