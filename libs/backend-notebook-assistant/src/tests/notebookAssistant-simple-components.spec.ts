@@ -74,20 +74,21 @@ test('notebook assistant simple UI components', async (ctx) => {
     expect(results).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
+          "node": {
+            "text": "nameoftheslider",
+          },
           "path": [
             3,
             0,
             0,
           ],
-          "text": "Slider",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
           "node": {
             "children": [
               {
-                "text": "Slider",
+                "text": "nameoftheslider",
               },
             ],
             "id": "-igGVqsXaHA80joO1eFUm",

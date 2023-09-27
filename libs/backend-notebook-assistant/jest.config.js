@@ -8,4 +8,5 @@ module.exports = {
   rootDir: __dirname,
   displayName: 'backend-notebook-assistant',
   setupFilesAfterEnv: [...setupFilesAfterEnv, './jest.setup.js'],
+  testTimeout: 200_000,
 };

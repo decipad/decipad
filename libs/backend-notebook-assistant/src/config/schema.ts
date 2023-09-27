@@ -1,4 +1,30 @@
 export const schema = `
+
+// Inline elements
+
+interface LinkElement extends BaseElement {
+  type: 'a';
+  children: Array<RichText>;
+  url: string;
+}
+
+interface InlineNumberElement extends BaseElement {
+  type: 'inline-number';
+  blockId: string;
+  children: [EmptyText];
+}
+
+interface SmartRefElement extends BaseElement {
+  type: 'smart-ref';
+  lastSeenVariableName?: string;
+  blockId: string;
+  /** Identifies the "column" part of the smart ref, if any. */
+  columnId: string | null; // dont change, has to do with migration from undefined
+  decoration?: SmartRefDecoration;
+  children: [PlainText];
+}
+
+type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 type InlineDescendant = InlineElement;
 
 type InlineChildren = Array<InlineDescendant>;
@@ -13,10 +39,8 @@ type PlainText = EmptyText | { text: string };
 type RichText = PlainText & Partial<Record<MarkKind, true>>;
 type Text = PlainText | RichText;
 
-type ElementKind = 'h1' | 'p' | 'code_line_v2' | 'structured_varname' | 'smart-ref' | 'code_line_v2_code' | 'slider'
-
 interface BaseElement {
-  type: ElementKind;
+  type: string;
   id: string;
 };
 
@@ -65,7 +89,7 @@ interface CodeLineV2Element extends BaseElement {
   children: [StructuredVarnameElement, CodeLineV2ElementCode];
 }
 
-// Slider
+// Variable def and slider
 
 interface CaptionElement extends BaseElement {
   type: 'caption';
@@ -92,31 +116,32 @@ interface VariableBaseElement<
   coerceToType?: SerializedType;
 }
 
-export type VariableExpressionElement = VariableBaseElement<
+type VariableExpressionElement = VariableBaseElement<
   'expression',
   [ExpressionElement]
 >;
 
-export type VariableToggleElement = VariableBaseElement<
+type VariableToggleElement = VariableBaseElement<
   'toggle',
   [ExpressionElement]
 >;
 
-export type VariableDateElement = VariableBaseElement<
+type VariableDateElement = VariableBaseElement<
   'date',
   [ExpressionElement]
 >;
 
-export type VariableDropdownElement = VariableBaseElement<
+type VariableDropdownElement = VariableBaseElement<
   'dropdown',
   [DropdownElement]
 >;
 
-export type VariableSliderElement = VariableBaseElement<
+type VariableSliderElement = VariableBaseElement<
   'slider',
   [ExpressionElement, SliderElement]
 >;
 
+type VariableElement = VariableExpressionElement | VariableToggleElement | VariableDateElement | VariableDropdownElement | VariableSliderElement;
 
 // sliders must always live inside VariableSliderElement
 interface SliderElement extends BaseElement {
@@ -237,7 +262,7 @@ interface TableElement extends BaseElement {
 type Document = {
   children: [
     H1Element,
-    ...Array<ParagraphElement | TableElement | SliderElement | CodeLineV2Element>
+    ...Array<ParagraphElement | TableElement | VariableElement | CodeLineV2Element>
   ];
 };
 `;

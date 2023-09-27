@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable complexity */
 import {
   TNode,
@@ -104,10 +105,9 @@ const deltaToSlateOperation = (
       } else if (isText(node)) {
         if (getNodeString(node).length > 0) {
           ops.push({
-            type: 'remove_text',
+            type: 'remove_node',
             path,
-            offset: 0,
-            text: getNodeString(node),
+            node,
           });
         }
 
@@ -127,19 +127,10 @@ const deltaToSlateOperation = (
     }
     case 'add': {
       if (isText(delta.value)) {
-        if (getNodeString(node).length > 0) {
-          ops.push({
-            type: 'remove_text',
-            path,
-            offset: 0,
-            text: getNodeString(node),
-          });
-        }
         ops.push({
-          type: 'insert_text',
+          type: 'insert_node',
           path,
-          offset: 0,
-          text: getNodeString(delta.value),
+          node: delta.value,
         });
       } else if (isElement(delta.value) && remainder.length === 0) {
         ops.push({ type: 'insert_node', path, node: delta.value });
@@ -212,6 +203,9 @@ export const suggestEditorChanges = (
     return [];
   }
   if (depth === MAX_DEPTH) {
+    console.error('Maximum depth of suggestEditorChanges reached');
+    console.error('oldVersion', stringify(oldVersion));
+    console.error('newVersion', stringify(newVersion));
     throw new Error('Maximum depth of suggestEditorChanges reached');
   }
   // we need to apply one diff at a time so that the paths match the current state after individual application

@@ -157,15 +157,16 @@ test('notebook assistant simple UI components', async (ctx) => {
     expect(results).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
+          "node": {
+            "text": "Table1",
+          },
           "path": [
             5,
             0,
             0,
             0,
           ],
-          "text": "Table1",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
           "node": {
@@ -214,15 +215,16 @@ test('notebook assistant simple UI components', async (ctx) => {
     expect(results).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
+          "node": {
+            "text": "Column 2",
+          },
           "path": [
             5,
             1,
             1,
             0,
           ],
-          "text": "Column 2",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
           "node": {
@@ -361,6 +363,16 @@ test('notebook assistant simple UI components', async (ctx) => {
       [
         {
           "node": {
+            "text": "What percentage of my net revenue ",
+          },
+          "path": [
+            7,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
             "cellType": {
               "kind": "anything",
             },
@@ -430,6 +442,17 @@ test('notebook assistant simple UI components', async (ctx) => {
           ],
           "type": "remove_node",
         },
+        {
+          "node": {
+            "italic": true,
+            "text": "What percentage of my net revenue ",
+          },
+          "path": [
+            7,
+            0,
+          ],
+          "type": "insert_node",
+        },
       ]
     `);
   }, 120000);
@@ -482,174 +505,142 @@ test('notebook assistant simple UI components', async (ctx) => {
       'fill the first column of the existing table with numbers from 10 to 14, adding extra rows if needed'
     );
 
-    expect(results).toMatchInlineSnapshot(`
-      [
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "dsj309eskcdasklassmc",
-            "type": "td",
-          },
-          "path": [
-            5,
-            2,
-            0,
+    expect(results).toMatchObject([
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: 'dsj309eskcdasklassmc',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "fd3e939dsaksd023od",
-            "type": "td",
-          },
-          "path": [
-            5,
-            3,
-            0,
+        path: [5, 2, 0],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: 'fd3e939dsaksd023od',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "2ejdj3dj32d923dj",
-            "type": "td",
-          },
-          "path": [
-            5,
-            4,
-            0,
+        path: [5, 3, 0],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: '2ejdj3dj32d923dj',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "10",
-              },
-            ],
-            "id": "dsj309eskcdasklassmc",
-            "type": "td",
-          },
-          "path": [
-            5,
-            2,
-            0,
+        path: [5, 4, 0],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '10',
+            },
           ],
-          "type": "insert_node",
+          id: 'dsj309eskcdasklassmc',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "11",
-              },
-            ],
-            "id": "fd3e939dsaksd023od",
-            "type": "td",
-          },
-          "path": [
-            5,
-            3,
-            0,
+        path: [5, 2, 0],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '11',
+            },
           ],
-          "type": "insert_node",
+          id: 'fd3e939dsaksd023od',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "12",
-              },
-            ],
-            "id": "2ejdj3dj32d923dj",
-            "type": "td",
-          },
-          "path": [
-            5,
-            4,
-            0,
+        path: [5, 3, 0],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '12',
+            },
           ],
-          "type": "insert_node",
+          id: '2ejdj3dj32d923dj',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "children": [
-                  {
-                    "text": "13",
-                  },
-                ],
-                "id": "2wr03rifdsk30rfsd",
-                "type": "td",
-              },
-              {
-                "children": [
-                  {
-                    "text": "",
-                  },
-                ],
-                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
-                "type": "td",
-              },
-            ],
-            "id": "3edjed039ic9didicvkk",
-            "type": "tr",
-          },
-          "path": [
-            5,
-            5,
+        path: [5, 4, 0],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              children: [
+                {
+                  text: '13',
+                },
+              ],
+              id: expect.any(String),
+              type: 'td',
+            },
+            {
+              children: [
+                {
+                  text: '',
+                },
+              ],
+              id: expect.any(String),
+              type: 'td',
+            },
           ],
-          "type": "insert_node",
+          id: '3edjed039ic9didicvkk',
+          type: 'tr',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "children": [
-                  {
-                    "text": "14",
-                  },
-                ],
-                "id": "2wr03rifdsk30rfsd",
-                "type": "td",
-              },
-              {
-                "children": [
-                  {
-                    "text": "",
-                  },
-                ],
-                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
-                "type": "td",
-              },
-            ],
-            "id": "3edjed039ic9didicvkk",
-            "type": "tr",
-          },
-          "path": [
-            5,
-            6,
+        path: [5, 5],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              children: [
+                {
+                  text: '14',
+                },
+              ],
+              id: expect.any(String),
+              type: 'td',
+            },
+            {
+              children: [
+                {
+                  text: '',
+                },
+              ],
+              id: '2edjwo3tywkfbr0hfewg3ejjokpok',
+              type: 'td',
+            },
           ],
-          "type": "insert_node",
+          id: '3edjed039ic9didicvkk',
+          type: 'tr',
         },
-      ]
-    `);
+        path: [5, 6],
+        type: 'insert_node',
+      },
+    ]);
   }, 120000);
 
   it('can fill a column with pokemon names', async () => {

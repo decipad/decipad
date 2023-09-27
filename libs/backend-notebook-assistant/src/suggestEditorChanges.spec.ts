@@ -44,13 +44,14 @@ describe('suggestEditorChanges', () => {
     ).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
+          "node": {
+            "text": "title here",
+          },
           "path": [
             0,
             0,
           ],
-          "text": "title here",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
           "node": {
@@ -771,22 +772,25 @@ describe('suggestEditorChanges', () => {
     ).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
+          "node": {
+            "text": "and some side income based on my assumptions below. Feedback welcome!",
+          },
           "path": [
             2,
             1,
           ],
-          "text": "and some side income based on my assumptions below. Feedback welcome!",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
-          "offset": 0,
+          "node": {
+            "highlight": true,
+            "text": "It looks like I could make a profit ",
+          },
           "path": [
             2,
             0,
           ],
-          "text": "It looks like I could make a profit ",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
           "node": {
@@ -794,9 +798,6 @@ describe('suggestEditorChanges', () => {
               {
                 "highlight": true,
                 "text": "It looks like I could make a profit ",
-              },
-              {
-                "text": "",
               },
             ],
             "id": "ngIq_tCJClGugubOIsRKT",
@@ -819,6 +820,75 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             2,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  });
+
+  it('regression test 1', () => {
+    expect(
+      suggestEditorChanges(
+        {
+          children: [
+            {
+              children: [{ text: '🕯Starting a Candle Business' }],
+              type: 'h1',
+              id: '3JTr-B84cKMnNOYnvHiFi',
+            },
+            {
+              children: [
+                { text: 'What percentage of my net revenue ' },
+                { text: '(before expenses)', italic: true },
+                { text: ' would I allocate to marketing initiatives? ' },
+              ],
+
+              type: 'p',
+              id: 'n2uD1VwAOCMN1FQOMngPv',
+            },
+          ],
+        },
+        {
+          children: [
+            {
+              children: [{ text: '🕯Starting a Candle Business' }],
+              type: 'h1',
+              id: '3JTr-B84cKMnNOYnvHiFi',
+            },
+            {
+              children: [
+                { text: 'What percentage of my net revenue ', italic: true },
+                { text: '(before expenses)', italic: true },
+                { text: ' would I allocate to marketing initiatives? ' },
+              ],
+
+              type: 'p',
+              id: 'n2uD1VwAOCMN1FQOMngPv',
+            },
+          ],
+        }
+      )
+    ).toMatchInlineSnapshot(`
+      [
+        {
+          "node": {
+            "text": "What percentage of my net revenue ",
+          },
+          "path": [
+            1,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "italic": true,
+            "text": "What percentage of my net revenue ",
+          },
+          "path": [
+            1,
+            0,
           ],
           "type": "insert_node",
         },

@@ -19,14 +19,15 @@ test('notebook assistant', async (ctx) => {
     expect(results).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
+          "node": {
+            "text": "VarName1",
+          },
           "path": [
             3,
             0,
             0,
           ],
-          "text": "VarName1",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
           "node": {
@@ -69,14 +70,15 @@ test('notebook assistant', async (ctx) => {
     expect(results).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
+          "node": {
+            "text": "cos(PI)",
+          },
           "path": [
             5,
             1,
             0,
           ],
-          "text": "cos(PI)",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
           "node": {

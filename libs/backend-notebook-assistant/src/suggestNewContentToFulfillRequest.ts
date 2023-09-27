@@ -7,6 +7,7 @@ import { Document } from '@decipad/editor-types';
 import { thirdParty } from '@decipad/backend-config';
 import { debug } from './debug';
 import { schema, template, instructions } from './config';
+import { createComputationalSummary } from './createComputationalSummary';
 
 const getChain = once(() => {
   const model = new ChatOpenAI({
@@ -33,7 +34,7 @@ export const suggestNewContentToFulfillRequest = async (
     schema,
     instructions,
     document: stringify(content, null, '\t'),
-    // summary: createComputationalSummary(content),
+    computationalSummary: createComputationalSummary(content),
     input: request,
   });
 

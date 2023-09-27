@@ -19,13 +19,14 @@ test('notebook assistant', async (ctx) => {
     expect(results).toMatchInlineSnapshot(`
       [
         {
-          "offset": 0,
+          "node": {
+            "text": "🕯Starting a Candle Business",
+          },
           "path": [
             0,
             0,
           ],
-          "text": "🕯Starting a Candle Business",
-          "type": "remove_text",
+          "type": "remove_node",
         },
         {
           "node": {
@@ -120,16 +121,20 @@ test('notebook assistant', async (ctx) => {
     );
     expect(results).toMatchObject([
       {
-        offset: 0,
         path: [2, 1],
-        text: 'and some side income based on my assumptions below. Feedback welcome!',
-        type: 'remove_text',
+        node: {
+          text: 'and some side income based on my assumptions below. Feedback welcome!',
+        },
+
+        type: 'remove_node',
       },
       {
-        offset: 0,
         path: [2, 0],
-        text: 'It looks like I could make a profit ',
-        type: 'remove_text',
+        node: {
+          text: 'It looks like I could make a profit ',
+          highlight: true,
+        },
+        type: 'remove_node',
       },
       {
         node: {
@@ -137,9 +142,6 @@ test('notebook assistant', async (ctx) => {
             {
               highlight: true,
               text: 'It looks like I could make a profit ',
-            },
-            {
-              text: '',
             },
           ],
           id: 'ngIq_tCJClGugubOIsRKT',
