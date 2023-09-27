@@ -19,9 +19,9 @@ import {
   LeftArrowShort,
   Show,
   SidebarOpen,
-  Sparkles,
 } from '../../icons';
 import {
+  AIModeSwitch,
   NotebookAvatars,
   NotebookPath,
   NotebookStatusDropdown,
@@ -392,6 +392,7 @@ export const NotebookTopbar = ({
         ) : (
           readModeTopbar
         )}
+        <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
         {/* Right side */}
         {isEmbed ? (
           undoButtons
@@ -449,17 +450,6 @@ export const NotebookTopbar = ({
                         selected: sidebarOpen,
                         tooltip: 'Open the sidebar',
                         testId: 'top-bar-sidebar',
-                      },
-                      {
-                        children: (
-                          <div css={{ width: '20px', height: '20px' }}>
-                            <Sparkles />
-                          </div>
-                        ),
-                        onClick: toggleAIMode || noop,
-                        selected: aiMode,
-                        tooltip: 'Open the AI assistant',
-                        testId: 'top-bar-ai-mode',
                       },
                     ]}
                   />

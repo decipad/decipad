@@ -20,7 +20,7 @@ export const AssistantChat: React.FC = () => {
     }
   }, [inflight]);
 
-  const handleSubmit = (content: string) => {
+  const handleSendMessage = (content: string) => {
     const newMessage: ChatCompletionMessageParam = {
       role: 'user',
       content,
@@ -59,8 +59,7 @@ export const AssistantChat: React.FC = () => {
   return (
     <div css={styles.chatWrapper}>
       <AssistantMessageList messages={messages} />
-
-      <AssistantChatInput onSubmit={handleSubmit} />
+      <AssistantChatInput onSubmit={handleSendMessage} />
     </div>
   );
 };

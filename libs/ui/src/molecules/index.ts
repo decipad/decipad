@@ -6,6 +6,7 @@ export {
 } from './AccountSettingsForm/AccountSettingsForm';
 export { AddTableRowButton } from './AddTableRowButton/AddTableRowButton';
 export { Aggregation } from './Aggregation/Aggregation';
+export { AIModeSwitch } from './AIModeSwitch/AIModeSwitch';
 export { AuthContent } from './AuthContent/AuthContent';
 export { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup/AutoCompleteMenuGroup';
 export { BetaBadge } from './BetaBadge/BetaBadge';

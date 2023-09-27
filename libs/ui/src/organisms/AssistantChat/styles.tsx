@@ -2,6 +2,8 @@ import { css } from '@emotion/react';
 import {
   componentCssVars,
   cssVar,
+  p12Medium,
+  p13Regular,
   p14Medium,
   p14Regular,
 } from '../../primitives';
@@ -10,6 +12,7 @@ import { deciOverflowYStyles } from '../../styles/scrollbars';
 export const chatWrapper = css({
   position: 'relative',
   display: 'grid',
+  overflow: 'hidden',
   gridTemplateRows: 'auto 44px',
   height: '100%',
   width: '100%',
@@ -34,13 +37,14 @@ export const messageList = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  gap: 8,
+  gap: 2,
+  padding: '8px 0px',
   width: '100%',
 });
 
 export const userMessageWrapper = css({
   display: 'flex',
-  padding: '4px 20px',
+  padding: '8px 20px',
   width: '100%',
   gap: 6,
   backgroundColor: componentCssVars('AIAssistantElevationColor'),
@@ -50,8 +54,6 @@ export const userMessageAvatar = css({
   width: 28,
   height: 28,
   margin: '2px 0px',
-  borderRadius: '50%',
-  backgroundColor: componentCssVars('AIAssistantTextColor'),
   flexShrink: 0,
 });
 
@@ -68,7 +70,7 @@ export const userMessageContent = css(p14Regular, {
 
 export const aiMessageWrapper = css({
   display: 'flex',
-  padding: '4px 20px',
+  padding: '8px 20px',
   width: '100%',
   gap: 6,
 });
@@ -76,16 +78,28 @@ export const aiMessageWrapper = css({
 export const aiMessageAvatar = css({
   width: 28,
   height: 28,
-  margin: '2px 0px',
+  margin: '8px 0px 2px',
+  padding: 4,
   borderRadius: '50%',
   backgroundColor: componentCssVars('AIAssistantHighlightColor'),
   flexShrink: 0,
+
+  '& svg': {
+    width: 20,
+    height: 20,
+
+    '& path': {
+      stroke: componentCssVars('AIAssistantTextColor'),
+    },
+  },
 });
 
 export const aiMessageContent = css(p14Regular, {
+  position: 'relative',
   width: '100%',
   lineHeight: '20px',
-  padding: '0px 6px',
+  padding: '6px',
+  borderRadius: 8,
   color: componentCssVars('AIAssistantTextColor'),
 
   '& p': {
@@ -103,13 +117,83 @@ export const aiMessageContent = css(p14Regular, {
   '& ul': {
     listStyle: 'disc',
     margin: 0,
-    padding: 0,
+    padding: '0px 0px 0px 20px',
   },
 
   '& ul li': {
     padding: 6,
     margin: 0,
   },
+
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: -48,
+    width: 48,
+    height: '100%',
+  },
+
+  '&:hover': {
+    boxShadow: `0px 0px 0px 2px ${componentCssVars(
+      'AIAssistantHighlightColor'
+    )}`,
+
+    '& button': {
+      visibility: 'visible',
+    },
+  },
+});
+
+export const aiMessageStopButton = css(p12Medium, {
+  height: 24,
+  margin: '6px 6px 0px',
+  padding: '1px 8px 0px',
+  borderRadius: 6,
+  border: `1px solid ${componentCssVars('AIAssistantTextSubduedColor')}`,
+  backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
+  color: componentCssVars('AIAssistantTextSubduedColor'),
+  cursor: 'pointer',
+
+  '&:hover': {
+    borderColor: componentCssVars('AIAssistantTextColor'),
+    color: componentCssVars('AIAssistantTextColor'),
+  },
+});
+
+export const aiMessageInsertButton = css({
+  position: 'absolute',
+  top: '50%',
+  transform: 'translateY(-50%)',
+  left: -28,
+  height: 28,
+  width: 28,
+  borderRadius: '6px 0px 0px 6px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: componentCssVars('AIAssistantHighlightColor'),
+  border: 'none',
+  outline: 'none',
+  cursor: 'pointer',
+  color: componentCssVars('AIAssistantTextColor'),
+  visibility: 'hidden',
+
+  '& svg': {
+    width: 20,
+    height: 20,
+
+    '& path': {
+      stroke: componentCssVars('AIAssistantTextColor'),
+    },
+  },
+});
+
+export const tooltipText = css(p13Regular, {
+  margin: 0,
+  color: componentCssVars('AIAssistantTextColor'),
+  textAlign: 'center',
 });
 
 export const inputWrapper = css({
@@ -155,5 +239,9 @@ export const submitButton = css({
   '& svg': {
     width: 16,
     height: 16,
+
+    '& path': {
+      stroke: componentCssVars('AIAssistantTextColor'),
+    },
   },
 });

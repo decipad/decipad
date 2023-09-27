@@ -1,7 +1,24 @@
+import { nanoid } from 'nanoid';
+
 export type Message = {
-  readonly id: number;
+  readonly id: string;
   readonly role: 'user' | 'assistant';
   readonly text: string;
+};
+
+export const mockSendMessage = async (value: string) => {
+  // ? Business logic to send message to backend goes here
+  const newMessage: Message = {
+    id: nanoid(),
+    role: 'user',
+    text: value,
+  };
+
+  return new Promise<Message>((resolve) => {
+    setTimeout(() => {
+      resolve(newMessage);
+    }, 100);
+  });
 };
 
 const mdResponses = [
@@ -11,7 +28,7 @@ ROI (Return on Investment) can be calculated using the following formula:
 \`ROI = (Net Profit / Cost of Investment) * 100\`
 
 Where:
-- Net Profit is the total profit generated from the investment.
+- *Net Profit* is the total profit generated from the investment.
 - Cost of Investment is the initial cost or amount you invested.
 
 Please provide the values for Net Profit and Cost of Investment to calculate your ROI.
@@ -31,22 +48,22 @@ Your ROI for the business investment is 1,028%.
 
 export const messages: Message[] = [
   {
-    id: 0,
+    id: nanoid(),
     role: 'user',
     text: 'I want to calculate my ROI for a business investment',
   },
   {
-    id: 1,
+    id: nanoid(),
     role: 'assistant',
     text: mdResponses[0],
   },
   {
-    id: 3,
+    id: nanoid(),
     role: 'user',
     text: 'Sure, the Profit sits at $257K, the Investment was 25K',
   },
   {
-    id: 4,
+    id: nanoid(),
     role: 'assistant',
     text: mdResponses[1],
   },
