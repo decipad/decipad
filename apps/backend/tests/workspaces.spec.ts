@@ -8,12 +8,20 @@ import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 import { noop } from '@decipad/utils';
 import { stripeWebhookHandler } from '@decipad/lambdas';
+import { thirdParty } from '@decipad/backend-config';
+import { Stripe } from 'stripe';
 
 test('workspaces', (ctx) => {
   const { test: it } = ctx;
   let workspace: Workspace;
   let role: Role;
   let invitations: RoleInvitation[];
+
+  const stripeConfig = thirdParty().stripe;
+
+  const stripe = new Stripe(stripeConfig.apiKey, {
+    apiVersion: '2023-08-16',
+  });
 
   it('cannot create if not authenticated', async () => {
     const client = ctx.graphql.withoutAuth();
@@ -646,8 +654,7 @@ test('workspaces', (ctx) => {
 
     const mockedEvent: APIGatewayProxyEventV2 = {
       headers: {
-        'stripe-signature':
-          't=1695812293,v1=629d1a08e7d3e1c87523eeef930f01b5c70cedbf0c057b47ecab140a5a510d68,v0=b7271cf2c17b79d387494f59a2e9e3190169fb2758458b8c1a2519c587724783',
+        'stripe-signature': '',
       },
       body: JSON.stringify(mockedStripeEvent),
       version: '1',
@@ -689,6 +696,13 @@ test('workspaces', (ctx) => {
       succeed: noop,
       fail: noop,
     };
+
+    const stripeSignature = stripe.webhooks.generateTestHeaderString({
+      payload: JSON.stringify(mockedEvent),
+      secret: stripeConfig.webhookSecret,
+    });
+
+    mockedEvent.headers['stripe-signature'] = stripeSignature;
 
     const client = ctx.graphql.withAuth(await ctx.auth());
 
