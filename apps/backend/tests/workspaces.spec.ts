@@ -7,6 +7,14 @@ import { Workspace, Role, RoleInvitation } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 import { stripeWebhookHandler } from '@decipad/lambdas';
+import { thirdParty } from '@decipad/backend-config';
+import Stripe from 'stripe';
+
+const stripeConfig = thirdParty().stripe;
+
+export const stripe = new Stripe(stripeConfig.apiKey, {
+  apiVersion: '2023-08-16',
+});
 
 test('workspaces', (ctx) => {
   const { test: it } = ctx;
@@ -22,21 +30,6 @@ test('workspaces', (ctx) => {
     payment_link: 'www.foo.bar',
     payment_status: 'paid',
   };
-
-  jest.mock('stripe', () => {
-    // const stripe = jest.requireActual('stripe');
-    // jest.spyOn(stripe.webhooks, 'constructEvent').mockImplementation(() => {
-    //   return mockedStripeEvent;
-    // });
-    // return stripe;
-    return function () {
-      return {
-        webhooks: {
-          constructEvent: () => mockedStripeEvent,
-        },
-      };
-    };
-  });
 
   it('cannot create if not authenticated', async () => {
     const client = ctx.graphql.withoutAuth();
@@ -762,9 +755,12 @@ test('workspaces', (ctx) => {
 
     const mockedEvent: APIGatewayProxyEventV2 = {
       headers: {
-        'stripe-signature': 'signature',
+        'stripe-signature': stripe.webhooks.generateTestHeaderString({
+          payload: JSON.stringify(stripeEvent),
+          secret: stripeConfig.webhookSecret,
+        }),
       },
-      body: JSON.stringify(mockedStripeEvent),
+      body: JSON.stringify(stripeEvent),
       version: '1',
       rawPath: '',
       rawQueryString: '',
