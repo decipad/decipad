@@ -15,7 +15,6 @@ import {
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
-import { isNewNotebook as _isNewNotebook, clearNotebook } from '../../utils';
 import { isServerSideRendering } from '@decipad/support';
 import {
   EditorPlaceholder,
@@ -33,10 +32,9 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useState,
 } from 'react';
-import { Subject, debounce, interval, throttle } from 'rxjs';
+import { Subject, interval, throttle } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
@@ -334,6 +332,9 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
 
+  const [hasCleared, setHasCleared] = useState(false);
+  const [isNewNotebook, setIsNewNotebook] = useState(false);
+
   useEffect(() => {
     const debouncedSub = docsync?.editorController.Notifier.pipe(
       throttle(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
@@ -343,12 +344,22 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       if (isPublic && !(snapshotVersion && docsync?.equals(snapshotVersion))) {
         setHasUnpublishedChanges(true);
       }
+
+      if (docsync?.editorController.IsNewNotebook && !hasCleared) {
+        setIsNewNotebook(true);
+      }
     });
 
     return () => {
       sub?.unsubscribe();
     };
-  }, [docsync, docsync?.editorController.Notifier, isPublic, snapshotVersion]);
+  }, [
+    docsync,
+    docsync?.editorController.Notifier,
+    hasCleared,
+    isPublic,
+    snapshotVersion,
+  ]);
 
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
@@ -361,13 +372,17 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       userWorkspaces={meta.data?.workspaces ?? []}
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
-      isNewNotebook={false}
+      isNewNotebook={true}
       canUndo={canUndo}
       canRedo={canRedo}
       isEmbed={isEmbed}
       onRedo={() => docsync?.undoManager?.redo() || noop}
       onUndo={() => docsync?.undoManager?.undo() || noop}
-      onClearAll={() => docsync?.editorController.ClearAll()}
+      onClearAll={() => {
+        setHasCleared(true);
+        setIsNewNotebook(false);
+        docsync?.editorController.ClearAll();
+      }}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
       isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}

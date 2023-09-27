@@ -1,7 +1,14 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
+import {
+  BaseEditor,
+  BaseSelection,
+  Node,
+  Path,
+  createEditor,
+  withoutNormalizing,
+} from 'slate';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -14,6 +21,7 @@ import {
   TEditor,
   TOperation,
   getNode,
+  removeNodes,
 } from '@udecode/plate';
 import {
   H1Element,
@@ -62,6 +70,7 @@ export class EditorController {
   public Notifier: Subject<'new-tab' | 'any-change'>;
 
   public TitleEditor: BaseEditor & ReactEditor;
+  public IsNewNotebook: boolean;
 
   private EditorPlugins: Array<MyPlatePlugin>;
   private OldNodes: Array<TDescendant>;
@@ -75,6 +84,8 @@ export class EditorController {
 
     this.Notifier = new Subject();
     this.OldNodes = [];
+
+    this.IsNewNotebook = false;
 
     const editor = withReact(createEditor());
 
@@ -135,12 +146,16 @@ export class EditorController {
       const translatedOp = this.TranslateOpUp(index, op);
       translatedOp.IS_LOCAL = true;
       apply(op);
+
+      if (op.type !== 'set_selection') {
+        this.Notifier.next('any-change');
+      }
+
       this.apply(translatedOp);
     };
 
     editor.onChange = () => {
       this.onChange();
-      this.Notifier.next('any-change');
       onChange();
     };
 
@@ -384,6 +399,8 @@ export class EditorController {
 
       editor.children = [];
       editor.insertNodes(_testingDoc ?? InitialNotebook, { at: [0] });
+
+      this.IsNewNotebook = true;
     }
   }
 
@@ -391,7 +408,14 @@ export class EditorController {
    * Removes all the content from the first tab.
    */
   public ClearAll() {
-    throw new Error('Not implemented yet');
+    const editor = this.SubEditors[0];
+
+    // Children length changes as we remove nodes.
+    const childLength = editor.children.length;
+
+    for (let i = 0; i < childLength; i++) {
+      removeNodes(editor, { at: [0] });
+    }
   }
 
   public CreateTab(): string {
