@@ -15,10 +15,7 @@ import {
   TOperation,
   getNode,
   insertNodes,
-  moveNodes,
   removeNodes,
-  wrapNodeChildren,
-  wrapNodes,
 } from '@udecode/plate';
 import {
   H1Element,
