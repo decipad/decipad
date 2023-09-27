@@ -1,6 +1,6 @@
 import { ComponentProps, FC } from 'react';
 import { Editor } from './Editor.component';
-import { EditorTitle } from '@decipad/ui';
+import { EditorBlock, EditorTitle } from '@decipad/ui';
 import { EditorController } from '@decipad/notebook-tabs';
 import { Editable, Slate } from 'slate-react';
 import { useRouteParams } from 'typesafe-routes/react-router';
@@ -57,9 +57,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
                 throw new Error('type should be present');
               if (props.element.type) {
                 return (
-                  <div {...props.attributes}>
+                  <EditorBlock {...props.attributes} blockKind="title">
                     <EditorTitle>{props.children}</EditorTitle>
-                  </div>
+                  </EditorBlock>
                 );
               }
               throw new Error('Title editor should contian nothing else');
