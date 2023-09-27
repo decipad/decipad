@@ -8,8 +8,6 @@ import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
 import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 import { noop } from '@decipad/utils';
 import { stripeWebhookHandler } from '@decipad/lambdas';
-import { thirdParty } from '@decipad/backend-config';
-import { Stripe } from 'stripe';
 
 test('workspaces', (ctx) => {
   const { test: it } = ctx;
@@ -17,10 +15,21 @@ test('workspaces', (ctx) => {
   let role: Role;
   let invitations: RoleInvitation[];
 
-  const stripeConfig = thirdParty().stripe;
+  const mockedStripeEvent = {
+    type: 'checkout.session.completed',
+    client_reference_id: '123',
+    subscription: '456',
+    customer_details: 'user@mail.com',
+    payment_link: 'www.foo.bar',
+    payment_status: 'paid',
+  };
 
-  const stripe = new Stripe(stripeConfig.apiKey, {
-    apiVersion: '2023-08-16',
+  jest.mock('stripe', () => {
+    const stripe = jest.requireActual('stripe');
+    jest.spyOn(stripe.webhooks, 'constructEvent').mockImplementation(() => {
+      return mockedStripeEvent;
+    });
+    return stripe;
   });
 
   it('cannot create if not authenticated', async () => {
@@ -643,18 +652,9 @@ test('workspaces', (ctx) => {
   });
 
   it('can subscribe a paid plan', async () => {
-    const mockedStripeEvent = {
-      type: 'checkout.session.completed',
-      client_reference_id: '123',
-      subscription: '456',
-      customer_details: 'user@mail.com',
-      payment_link: 'www.foo.bar',
-      payment_status: 'paid',
-    };
-
     const mockedEvent: APIGatewayProxyEventV2 = {
       headers: {
-        'stripe-signature': '',
+        'stripe-signature': 'signature',
       },
       body: JSON.stringify(mockedStripeEvent),
       version: '1',
@@ -696,13 +696,6 @@ test('workspaces', (ctx) => {
       succeed: noop,
       fail: noop,
     };
-
-    const stripeSignature = stripe.webhooks.generateTestHeaderString({
-      payload: JSON.stringify(mockedEvent),
-      secret: stripeConfig.webhookSecret,
-    });
-
-    mockedEvent.headers['stripe-signature'] = stripeSignature;
 
     const client = ctx.graphql.withAuth(await ctx.auth());
 
