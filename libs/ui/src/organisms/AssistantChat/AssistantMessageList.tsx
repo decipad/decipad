@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { AssistantAIMessage } from './AssistantAIMessage';
 import { AssistantUserMessage } from './AssistantUserMessage';
-import { Message } from './messagesMock';
+import { Message } from './AssistantChat';
 
 import * as styles from './styles';
 
@@ -16,13 +16,13 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     <div css={styles.messageListWrapper}>
       <div css={styles.messageList}>
         {messages.map((message) => {
-          const { id, role, text } = message;
+          const { id, role, content } = message;
           return (
             (role === 'user' && (
-              <AssistantUserMessage key={id} text={text} />
+              <AssistantUserMessage key={id} text={content as string} />
             )) ||
             (role === 'assistant' && (
-              <AssistantAIMessage key={id} text={text} />
+              <AssistantAIMessage key={id} text={content as string} />
             ))
           );
         })}

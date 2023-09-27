@@ -1,20 +1,59 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { ChatCompletionMessageParam } from 'openai/resources/chat';
+import { useEffect, useState } from 'react';
 import { AssistantMessageList } from './AssistantMessageList';
 import * as styles from './styles';
-import { Message, messages as initialMessages } from './messagesMock';
-import { useState } from 'react';
 import { AssistantChatInput } from './AssistantChatInput';
 
-export const AssistantChat: React.FC = () => {
-  const [messages, setMessages] = useState(initialMessages);
+export type Message = ChatCompletionMessageParam & { id: number };
 
-  const handleSubmit = (text: string) => {
-    const newMessage: Message = {
-      id: messages.length + 1,
+export const AssistantChat: React.FC = () => {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inflight, setInflight] = useState<
+    ChatCompletionMessageParam | 'loading' | 'empty'
+  >('empty');
+
+  useEffect(() => {
+    if (typeof inflight !== 'string') {
+      setMessages([...messages, { ...inflight, id: messages.length + 1 }]);
+      setInflight('empty');
+    }
+  }, [inflight]);
+
+  const handleSubmit = (content: string) => {
+    const newMessage: ChatCompletionMessageParam = {
       role: 'user',
-      text,
+      content,
     };
-    setMessages([...messages, newMessage]);
+
+    const updatedMessages = [
+      ...messages,
+      { ...newMessage, id: messages.length + 1 },
+    ];
+
+    setMessages(updatedMessages);
+
+    fetch('/api/ai/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(
+        updatedMessages.map((msg) => {
+          const { id, ...rest } = msg;
+          return rest;
+        })
+      ),
+    })
+      .then((res) => {
+        return res.json();
+      })
+      .then((msg: ChatCompletionMessageParam) => {
+        setInflight(msg);
+      })
+      .catch((e) => {
+        // TODO handle errors
+      });
   };
 
   return (
