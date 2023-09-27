@@ -12,10 +12,17 @@ export const AssistantChatInput: React.FC<AssistantChatInputProps> = ({
 }) => {
   const [value, setValue] = useState('');
 
+  const resetInput = () => {
+    setValue('');
+  };
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (value === '') {
+      return;
+    }
     onSubmit(value);
-    setValue('');
+    resetInput();
   };
 
   return (
@@ -27,7 +34,7 @@ export const AssistantChatInput: React.FC<AssistantChatInputProps> = ({
         css={styles.input}
         placeholder="What can I do for you?"
       />
-      <button type="submit" css={styles.submitButton}>
+      <button type="submit" disabled={value === ''} css={styles.submitButton}>
         <Send />
       </button>
     </form>

@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { noop } from '@decipad/utils';
 import { AssistantAIMessage } from './AssistantAIMessage';
 import { AssistantUserMessage } from './AssistantUserMessage';
 import { Message } from './messagesMock';
@@ -22,7 +23,14 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               <AssistantUserMessage key={id} text={text} />
             )) ||
             (role === 'assistant' && (
-              <AssistantAIMessage key={id} text={text} />
+              <AssistantAIMessage
+                key={id}
+                text={text}
+                hasInsertActions={true}
+                isGenerating={false}
+                handleInsert={noop}
+                handleStopGenerating={noop}
+              />
             ))
           );
         })}

@@ -1,21 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { AssistantMessageList } from './AssistantMessageList';
 import * as styles from './styles';
-import { Message, messages as initialMessages } from './messagesMock';
+import { messages as initialMessages, mockSendMessage } from './messagesMock';
 import { useState } from 'react';
 import { AssistantChatInput } from './AssistantChatInput';
 
 export const AssistantChat: React.FC = () => {
+  // ? These would be fetched from the backend and passed as prop
   const [messages, setMessages] = useState(initialMessages);
 
-  const handleSendMessage = (text: string) => {
-    // Business logic to send message to backend
-    // Goes here
-    const newMessage: Message = {
-      id: messages.length + 1,
-      role: 'user',
-      text,
-    };
+  const handleSendMessage = async (text: string) => {
+    const newMessage = await mockSendMessage(text);
 
     setMessages([...messages, newMessage]);
   };
