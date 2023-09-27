@@ -113,7 +113,7 @@ export class EditorController {
       type: 'title',
       id: 'will get overrides anyways',
       get children() {
-        return editor.children[0].children;
+        return (editor.children[0] as TitleElement).children;
       },
     };
 
