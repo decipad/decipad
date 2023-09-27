@@ -113,8 +113,7 @@
                     "baseQuantity": "usdollar"
                   }
                 ]
-              },
-              "aggregation": "Average"
+              }
             },
             {
               "children": [
@@ -126,8 +125,7 @@
               "type": "th",
               "cellType": {
                 "kind": "anything"
-              },
-              "aggregation": "Average"
+              }
             },
             {
               "children": [
@@ -176,8 +174,7 @@
               "type": "th",
               "cellType": {
                 "kind": "table-formula"
-              },
-              "aggregation": "Average"
+              }
             },
             {
               "children": [

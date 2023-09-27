@@ -25,9 +25,8 @@ interface SmartRefElement extends BaseElement {
 }
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
-type InlineDescendant = InlineElement;
 
-type InlineChildren = Array<InlineDescendant>;
+type InlineChildren = Array<InlineElement>;
 
 type PlainTextChildren = [PlainText];
 
@@ -100,11 +99,7 @@ interface CaptionElement extends BaseElement {
 
 type ElementVariants =
   | 'expression'
-  | 'toggle'
-  | 'date'
-  | 'slider'
-  | 'dropdown'
-  | 'display';
+  | 'slider';
 
 interface VariableBaseElement<
   V extends ElementVariants,
@@ -113,27 +108,11 @@ interface VariableBaseElement<
   type: typeof ELEMENT_VARIABLE_DEF;
   variant: V;
   children: [CaptionElement, ...T];
-  coerceToType?: SerializedType;
 }
 
 type VariableExpressionElement = VariableBaseElement<
   'expression',
   [ExpressionElement]
->;
-
-type VariableToggleElement = VariableBaseElement<
-  'toggle',
-  [ExpressionElement]
->;
-
-type VariableDateElement = VariableBaseElement<
-  'date',
-  [ExpressionElement]
->;
-
-type VariableDropdownElement = VariableBaseElement<
-  'dropdown',
-  [DropdownElement]
 >;
 
 type VariableSliderElement = VariableBaseElement<
@@ -182,12 +161,6 @@ type Anything = { kind: 'anything' };
 
 // Table
 
-type TableDropdownType = {
-  kind: 'dropdown';
-  id: string;
-  type: 'string' | 'number';
-};
-
 type SimpleTableCellType =
 | Number
 | String
@@ -196,20 +169,15 @@ type SimpleTableCellType =
 | Anything // default type
 ;
 
-type SeriesType = 'date' | 'number';
-
 type TableCellType =
   | SimpleTableCellType
-  | TableDropdownType
-  | { kind: 'table-formula' }
-  | { kind: 'series'; seriesType: SeriesType }
-  | { kind: 'constant'; constant: Constant };
+  | { kind: 'table-formula' };
 
 interface TableColumnFormulaElement extends BaseElement {
   type: 'table-column-formula';
   id: string;
   columnId: string; // the id of the \`th\` element this formula belongs to
-  children: (PlainText | SmartRefElement)[]; // the formula for that column
+  children: (PlainText | SmartRefElement)[]; // the formula mathematical expression for that column
 }
 
 interface TableVariableNameElement extends BaseElement {
@@ -239,6 +207,7 @@ interface TableHeaderElement extends BaseElement {
   id: string;
   cellType: TableCellType;
   children: [Text];  // column name, CANNOT have spaces
+  aggregation?: string // NEVER use
 }
 
 interface TableHeaderRowElement extends BaseElement {
@@ -251,10 +220,6 @@ interface TableElement extends BaseElement {
   type: 'table';
   id: string;
   children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
-  color?: string;
-  icon?: string;
-  isCollapsed?: boolean;
-  hideFormulas?: boolean;
 }
 
 // The entire document
