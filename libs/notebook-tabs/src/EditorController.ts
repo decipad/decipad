@@ -501,7 +501,7 @@ export class EditorController {
       this.CreateTab();
 
       const editor = this.SubEditors[0];
-      insertNodes(editor, this.OldNodes, { at: [0] });
+      insertNodes(editor, this.OldNodes as TDescendant[], { at: [0] });
 
       this.OldNodes = [];
     }
