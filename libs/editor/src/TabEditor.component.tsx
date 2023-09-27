@@ -49,7 +49,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         <Slate
           key={tab}
           editor={controller.TitleEditor}
-          initialValue={[controller.children[0]]}
+          initialValue={controller.TitleEditor.children}
         >
           <Editable
             readOnly={readOnly}

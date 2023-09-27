@@ -135,7 +135,6 @@ export function createDocSyncEditor(
           setTimeout(() => {
             if (!destroyed) {
               syncEditor.setLoadedRemotely();
-              controller.Loaded();
             }
           }, 0);
         } catch (err) {
@@ -176,6 +175,7 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: 'remote' | 'local') => {
+    controller.Loaded();
     if (source === 'remote') {
       syncEditor.isLoadedRemotely = true;
       loadedRemotely = true;

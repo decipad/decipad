@@ -30,9 +30,11 @@ import {
   MyElement,
   MyPlatePlugin,
   MyValue,
+  TitleEditor,
   createTPlateEditor,
 } from '@decipad/editor-types';
 import InitialNotebook from './InitialNotebook';
+import { type } from 'os';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
@@ -71,7 +73,6 @@ export class EditorController {
   public Notifier: Subject<'new-tab' | 'any-change'>;
 
   public TitleEditor: BaseEditor & ReactEditor;
-  private TitleEditorApply: (op: BaseOperation) => void;
 
   public IsNewNotebook: boolean;
 
@@ -93,14 +94,8 @@ export class EditorController {
     const editor = withReact(createEditor());
 
     const { apply, onChange } = editor;
-    this.TitleEditorApply = apply;
 
     editor.apply = (e) => {
-      if (e.type !== 'set_selection') {
-        (e as any).IS_LOCAL = true;
-        this.apply(e as TOperation);
-      }
-
       // Prevents most slate operations,
       // as its just a textbox on steroids.
       if (
@@ -110,6 +105,11 @@ export class EditorController {
         e.type === 'insert_node'
       ) {
         apply(e);
+      }
+
+      if (e.type !== 'set_selection') {
+        (e as any).IS_LOCAL = true;
+        this.apply(e as TOperation);
       }
     };
 
@@ -238,23 +238,19 @@ export class EditorController {
       }
 
       if (op.type === 'insert_node' && op.node.type === 'title') {
+        // Inserting the title.
         const title = op.node as unknown as TitleElement;
-        this.TitleEditorApply({
-          type: 'insert_node',
-          path: [0],
-          node: {
-            type: 'title',
-            children: [{ text: title.children[0].text }],
-          },
+
+        this.TitleEditor.withoutNormalizing(() => {
+          this.TitleEditor.children = [title];
         });
 
-        const titleEditor = this.TitleEditor;
-        this.children.unshift({
-          ...title,
-          get children() {
-            return titleEditor.children[0].children;
-          },
-        });
+        this.TitleEditor.onChange();
+
+        // Make this be a getter.
+        const titleElement = this.TitleEditor.children[0] as TitleElement;
+
+        this.children.unshift(titleElement);
         this.onChange();
       } else if (op.type === 'insert_node') {
         const node = op.node as unknown as TabElement;
