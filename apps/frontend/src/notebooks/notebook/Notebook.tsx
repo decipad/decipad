@@ -332,9 +332,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
 
-  const [hasCleared, setHasCleared] = useState(false);
-  const [isNewNotebook, setIsNewNotebook] = useState(false);
-
   useEffect(() => {
     const debouncedSub = docsync?.editorController.Notifier.pipe(
       throttle(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
@@ -344,22 +341,17 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       if (isPublic && !(snapshotVersion && docsync?.equals(snapshotVersion))) {
         setHasUnpublishedChanges(true);
       }
-
-      if (docsync?.editorController.IsNewNotebook && !hasCleared) {
-        setIsNewNotebook(true);
-      }
     });
 
     return () => {
       sub?.unsubscribe();
     };
-  }, [
-    docsync,
-    docsync?.editorController.Notifier,
-    hasCleared,
-    isPublic,
-    snapshotVersion,
-  ]);
+  }, [docsync, docsync?.editorController.Notifier, isPublic, snapshotVersion]);
+
+  const [isNewNotebook, setIsNewNotebook] = useState(false);
+  useEffect(() => {
+    setIsNewNotebook(Boolean(docsync?.editorController.IsNewNotebook));
+  }, [docsync?.editorController.IsNewNotebook]);
 
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
@@ -372,17 +364,13 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       userWorkspaces={meta.data?.workspaces ?? []}
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
-      isNewNotebook={true}
+      isNewNotebook={isNewNotebook}
       canUndo={canUndo}
       canRedo={canRedo}
       isEmbed={isEmbed}
       onRedo={() => docsync?.undoManager?.redo() || noop}
       onUndo={() => docsync?.undoManager?.undo() || noop}
-      onClearAll={() => {
-        setHasCleared(true);
-        setIsNewNotebook(false);
-        docsync?.editorController.ClearAll();
-      }}
+      onClearAll={() => docsync?.editorController.ClearAll()}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
       isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}
