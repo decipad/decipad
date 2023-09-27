@@ -1,14 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import {
-  BaseEditor,
-  BaseSelection,
-  Node,
-  Path,
-  createEditor,
-  withoutNormalizing,
-} from 'slate';
+import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -21,7 +14,11 @@ import {
   TEditor,
   TOperation,
   getNode,
+  insertNodes,
+  moveNodes,
   removeNodes,
+  wrapNodeChildren,
+  wrapNodes,
 } from '@udecode/plate';
 import {
   H1Element,
@@ -212,6 +209,11 @@ export class EditorController {
   }
 
   public apply(op: TOperation): void {
+    if (op.TO_DOCSYNC) {
+      // Go striahgt to docsync, skip this.
+      return;
+    }
+
     // ==== Migration ====
     if (
       op.type === 'insert_node' &&
@@ -220,13 +222,6 @@ export class EditorController {
       op.node.type !== 'title'
     ) {
       // In this state we have an old notebook.
-
-      if (this.children.length === 0) {
-        const [editor, child] = this.CreateSubEditor();
-        this.children.push(child);
-        this.SubEditors.push(editor);
-      }
-
       this.OldNodes.push(op.node);
 
       return;
@@ -261,7 +256,7 @@ export class EditorController {
 
         this.Notifier.next('new-tab');
         this.onChange();
-      } else if (op.type === 'remove_node') {
+      } else if (op.type === 'remove_node' && !op.TEST) {
         const index = op.path[0];
         this.children.splice(index, 1);
         this.SubEditors.splice(index - 1, 1);
@@ -486,6 +481,17 @@ export class EditorController {
     // Part of migrating from old notebooks.
     if (this.OldNodes.length > 0) {
       const title = this.OldNodes[0] as H1Element;
+
+      // First we clear out the old stuff.
+      for (let i = 0; i < this.OldNodes.length; i++) {
+        this.apply({
+          type: 'remove_node',
+          node: this.OldNodes[i],
+          TEST: true,
+          path: [0],
+        });
+      }
+
       if (title.type === 'h1') {
         this.TitleEditor.insertNodes({
           type: 'title',
@@ -494,9 +500,16 @@ export class EditorController {
         } as Node);
         this.OldNodes.shift();
       }
+
+      this.CreateTab();
+
       const editor = this.SubEditors[0];
-      editor.insertNodes(this.OldNodes);
+      insertNodes(editor, this.OldNodes, { at: [0] });
+
+      this.OldNodes = [];
     }
+
+    this.EnsureInitialDoc();
   }
 }
 

@@ -176,14 +176,6 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: 'remote' | 'local') => {
-    if (
-      !readOnly &&
-      !destroyed &&
-      !loadedRemotely &&
-      (!ws || source === 'remote')
-    ) {
-      controller.EnsureInitialDoc();
-    }
     if (source === 'remote') {
       syncEditor.isLoadedRemotely = true;
       loadedRemotely = true;
