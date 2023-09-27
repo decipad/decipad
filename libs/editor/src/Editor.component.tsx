@@ -126,29 +126,31 @@ export const Editor = (props: EditorProps) => {
     >
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
-          <EditorLayout ref={containerRef}>
+          <EditorLayout>
             {props.titleEditor}
-            <BlockLengthSynchronizationProvider editor={editor}>
-              <TeleportEditor editor={editor}>
-                <Plate<MyValue>
-                  editor={editor}
-                  onChange={onChange}
-                  readOnly={
-                    // Only respect write locks here and not the readOnly prop.
-                    // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                    // The rest are controlled via EditorReadOnlyContext.
-                    isWritingLocked
-                  }
-                  disableCorePlugins={{
-                    history: true,
-                  }}
-                >
-                  <InsidePlate {...props} containerRef={containerRef} />
-                  <UploadFile />
-                  <Integrations workspaceId={workspaceId} />
-                </Plate>
-              </TeleportEditor>
-            </BlockLengthSynchronizationProvider>
+            <div ref={containerRef}>
+              <BlockLengthSynchronizationProvider editor={editor}>
+                <TeleportEditor editor={editor}>
+                  <Plate<MyValue>
+                    editor={editor}
+                    onChange={onChange}
+                    readOnly={
+                      // Only respect write locks here and not the readOnly prop.
+                      // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                      // The rest are controlled via EditorReadOnlyContext.
+                      isWritingLocked
+                    }
+                    disableCorePlugins={{
+                      history: true,
+                    }}
+                  >
+                    <InsidePlate {...props} containerRef={containerRef} />
+                    <UploadFile />
+                    <Integrations workspaceId={workspaceId} />
+                  </Plate>
+                </TeleportEditor>
+              </BlockLengthSynchronizationProvider>
+            </div>
           </EditorLayout>
         </EditorBlockParentRefProvider>
       </LoadingFilter>
