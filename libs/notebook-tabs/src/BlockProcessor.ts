@@ -1,3 +1,5 @@
+/* eslint-disable complexity */
+/* eslint-disable complexity */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
@@ -159,12 +161,12 @@ export class BlockProcessor {
 
     if (op.type === 'remove_node') {
       const { node } = op;
-      if (isElement(node)) {
+      if (isElement(node) && hasId(node)) {
         this.RemoveNode((node as MyElement).id);
         if (op.path.length > 1) {
           const rootBlock = this.Controller.GetNode(op.path.slice(0, 2));
           if (rootBlock) {
-            if (isElement(rootBlock)) {
+            if (isElement(rootBlock) && hasId(rootBlock)) {
               this.DirtyBlocksSet.set(rootBlock.id, rootBlock as MyElement);
             }
           }
@@ -185,7 +187,7 @@ export class BlockProcessor {
         });
         if (oldEntry) {
           const [oldNode] = oldEntry;
-          if (isElement(oldNode)) {
+          if (isElement(oldNode) && hasId(oldNode)) {
             this.DirtyBlocksSet.set(oldNode.id, oldNode as MyElement);
           }
         }
@@ -199,11 +201,19 @@ export class BlockProcessor {
         });
         if (newEntry) {
           const [newNode] = newEntry;
-          if (isElement(newNode)) {
+          if (isElement(newNode) && hasId(newNode)) {
             this.DirtyBlocksSet.set(newNode.id, newNode as MyElement);
           }
         }
       }
     }
   }
+}
+
+/**
+ * Some `any` casts because typecheck seems to disagree with the
+ * definition of `MyElement`.
+ */
+export function hasId(o: object) {
+  return 'id' in o && typeof o.id === 'string';
 }
