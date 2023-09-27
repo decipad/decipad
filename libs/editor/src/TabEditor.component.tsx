@@ -52,6 +52,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           initialValue={[controller.children[0]]}
         >
           <Editable
+            readOnly={readOnly}
             renderElement={(props) => {
               if (!('type' in props.element))
                 throw new Error('type should be present');
