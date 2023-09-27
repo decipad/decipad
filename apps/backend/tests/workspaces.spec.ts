@@ -635,11 +635,21 @@ test('workspaces', (ctx) => {
   });
 
   it('can subscribe a paid plan', async () => {
+    const mockedStripeEvent = {
+      type: 'checkout.session.completed',
+      client_reference_id: '123',
+      subscription: '456',
+      customer_details: 'user@mail.com',
+      payment_link: 'www.foo.bar',
+      payment_status: 'paid',
+    };
+
     const mockedEvent: APIGatewayProxyEventV2 = {
       headers: {
-        'stripe-signature': 'sig',
+        'stripe-signature':
+          't=1695812293,v1=629d1a08e7d3e1c87523eeef930f01b5c70cedbf0c057b47ecab140a5a510d68,v0=b7271cf2c17b79d387494f59a2e9e3190169fb2758458b8c1a2519c587724783',
       },
-      body: 'some body here',
+      body: JSON.stringify(mockedStripeEvent),
       version: '1',
       rawPath: '',
       rawQueryString: '',
@@ -679,20 +689,6 @@ test('workspaces', (ctx) => {
       succeed: noop,
       fail: noop,
     };
-    jest.mock('stripe', () => {
-      return jest.fn(() => ({
-        webhooks: {
-          constructEvent: jest.fn(() => ({
-            type: 'checkout.session.completed',
-            client_reference_id: '123',
-            subscription: '456',
-            customer_details: 'user@mail.com',
-            payment_link: 'www.foo.bar',
-            payment_status: 'paid',
-          })),
-        },
-      }));
-    });
 
     const client = ctx.graphql.withAuth(await ctx.auth());
 
