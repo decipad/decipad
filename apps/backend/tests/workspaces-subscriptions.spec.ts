@@ -307,8 +307,23 @@ test('workspaces', (ctx) => {
 
   it('can cancel a paid plan', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
+    const cancelStripeEvent = {
+      ...stripeEvent,
+      type: 'customer.subscription.deleted',
+    };
 
-    await stripeWebhookHandler(mockedEvent, context, jest.fn());
+    const cancelMockedEvent = {
+      ...mockedEvent,
+      headers: {
+        'stripe-signature': stripe.webhooks.generateTestHeaderString({
+          payload: JSON.stringify(cancelStripeEvent),
+          secret: stripeConfig.webhookSecret,
+        }),
+      },
+      body: JSON.stringify(cancelStripeEvent),
+    };
+
+    await stripeWebhookHandler(cancelMockedEvent, context, jest.fn());
 
     const { workspaces } = (
       await client.query({
