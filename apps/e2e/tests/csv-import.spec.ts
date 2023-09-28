@@ -44,7 +44,7 @@ test.describe('Testing CSV imports', () => {
   test('Importing csv file through csv panel', async () => {
     await createCSVBelow(page);
     await page.getByTestId('upload-file-tab').click();
-    await page.getByRole('button', { name: 'Choose file' }).first().click();
+    await page.getByRole('button', { name: 'Choose file' }).click();
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByText('Choose file').click();
     const fileChooser = await fileChooserPromise;
