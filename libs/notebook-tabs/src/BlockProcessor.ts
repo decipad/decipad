@@ -3,6 +3,7 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
+
 import { MyElement } from '@decipad/editor-types';
 import { Computer, Program, ProgramBlock } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
@@ -117,7 +118,7 @@ export class BlockProcessor {
 
   private RemoveDirtyBlocks() {
     for (const el of this.DirtyBlocksSet.values()) {
-      this.ProgramCache.delete(el.id);
+      this.ProgramCache.delete((el as any).id);
     }
     for (const [id, block] of this.ProgramCache.entries()) {
       if (
@@ -162,7 +163,7 @@ export class BlockProcessor {
     if (op.type === 'remove_node') {
       const { node } = op;
       if (isElement(node) && 'id' in node && typeof node.id === 'string') {
-        this.RemoveNode((node as MyElement).id);
+        this.RemoveNode((node as any).id);
         if (op.path.length > 1) {
           const rootBlock = this.Controller.GetNode(op.path.slice(0, 2));
           if (rootBlock) {
