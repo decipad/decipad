@@ -156,7 +156,7 @@ export function docSyncEditor(
       return md5(canonicalize(toSlateDoc(doc.getArray())));
     },
     download() {
-      download(useEditor as DocSyncEditor);
+      download(useEditor as unknown as DocSyncEditor);
     },
   });
 
