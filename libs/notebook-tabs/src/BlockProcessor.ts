@@ -222,11 +222,3 @@ export class BlockProcessor {
     }
   }
 }
-
-/**
- * Some `any` casts because typecheck seems to disagree with the
- * definition of `MyElement`.
- */
-export function hasId(o: object) {
-  return 'id' in o && typeof o.id === 'string';
-}

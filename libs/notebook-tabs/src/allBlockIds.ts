@@ -1,6 +1,5 @@
 import { MyEditor } from '@decipad/editor-types';
 import { findNode, isElement } from '@udecode/plate';
-import { hasId } from './BlockProcessor';
 
 /**
  * Some `any` casts because typecheck seems to disagree with the
@@ -10,9 +9,9 @@ function* children(editor: MyEditor, blockId: string): Iterable<string> {
   const entry = findNode(editor, { at: [], match: { id: blockId } });
   if (entry) {
     const [node] = entry;
-    if (isElement(node) && hasId(node)) {
+    if (isElement(node)) {
       for (const child of node.children) {
-        if (isElement(child) && hasId(child)) {
+        if (isElement(child)) {
           yield child.id as any;
           for (const childId of children(editor, child.id as any)) {
             yield childId;
