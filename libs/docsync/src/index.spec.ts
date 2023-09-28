@@ -2,13 +2,14 @@
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
 import { Pad } from '@decipad/backendtypes';
-import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
 import fetch from 'jest-fetch-mock';
 import waitForExpect from 'wait-for-expect';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { clone } from './utils/clone';
 import { randomChangesToEditors } from './utils/random-changes';
+import { EditorController } from '@decipad/notebook-tabs';
 
 waitForExpect.defaults.interval = 500;
 const replicaCount = 3;
@@ -88,7 +89,7 @@ test('sync many', (ctx) => {
     for (let i = 0; i < replicaCount; i += 1) {
       const editor = createDocSyncEditor(pad.id, {
         protocolVersion: 2,
-        editor: createTPlateEditor(),
+        controller: new EditorController('id', []),
       });
       editors.push(editor);
     }
@@ -111,12 +112,14 @@ test('sync many', (ctx) => {
     );
 
     await waitForExpect(() => {
-      const expectedContents = clone(editors[0].children);
+      const expectedContents = clone(editors[0].editorController.children);
       expect(editors.length).toBe(replicaCount);
       for (const editor2 of editors.slice(1)) {
-        expect(editor2.children).toMatchObject(expectedContents);
+        expect(editor2.editorController.children).toMatchObject(
+          expectedContents
+        );
       }
     }, 50000);
-    expect(editors[0].children.length).toBeGreaterThan(0);
+    expect(editors[0].editorController.children.length).toBeGreaterThan(0);
   }, 60000);
 });
