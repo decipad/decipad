@@ -142,7 +142,7 @@ test('workspaces', (ctx) => {
       created: Date.now(),
       data: {
         object: {
-          id: 'cs_test_b16DPFkgC1iLYm0I9XjxaDPu74Fg3aucWz7394ZJUxbPHQftGUmwjse7Kv',
+          id: 'sub_123',
           object: 'checkout.session',
           after_expiration: null,
           allow_promotion_codes: true,
@@ -305,10 +305,17 @@ test('workspaces', (ctx) => {
     expect(isPremium).toBeTruthy();
   });
 
-  it('can cancel a paid plan', async () => {
+  it('can cancel an existing subscription', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
     const cancelStripeEvent = {
       ...stripeEvent,
+      data: {
+        ...stripeEvent.data,
+        object: {
+          ...stripeEvent.data.object,
+          status: 'cancel',
+        },
+      },
       type: 'customer.subscription.deleted',
     };
 
@@ -333,7 +340,46 @@ test('workspaces', (ctx) => {
 
     const { workspaceSubscription, isPremium } = workspaces[0];
 
-    expect(workspaceSubscription).toBe(null);
+    expect(workspaceSubscription).toBeNull();
     expect(isPremium).toBeFalsy();
+  });
+
+  it('can update a subscription', async () => {
+    const client = ctx.graphql.withAuth(await ctx.auth());
+    const updateStripeEvent = {
+      ...stripeEvent,
+      data: {
+        ...stripeEvent.data,
+        object: {
+          ...stripeEvent.data.object,
+          status: 'trialing',
+        },
+      },
+      type: 'customer.subscription.updated',
+    };
+
+    const cancelMockedEvent = {
+      ...mockedEvent,
+      headers: {
+        'stripe-signature': stripe.webhooks.generateTestHeaderString({
+          payload: JSON.stringify(updateStripeEvent),
+          secret: stripeConfig.webhookSecret,
+        }),
+      },
+      body: JSON.stringify(updateStripeEvent),
+    };
+
+    await stripeWebhookHandler(cancelMockedEvent, context, jest.fn());
+
+    const { workspaces } = (
+      await client.query({
+        query: graphQLQuery,
+      })
+    ).data;
+
+    const { workspaceSubscription, isPremium } = workspaces[0];
+
+    expect(workspaceSubscription).not.toBeNull();
+    expect(isPremium).toBeTruthy();
   });
 });
