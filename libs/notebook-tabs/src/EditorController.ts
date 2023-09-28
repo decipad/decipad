@@ -111,7 +111,7 @@ export class EditorController {
 
     const titleEl: TitleElement = {
       type: 'title',
-      id: 'will get overrides anyways',
+      id: nanoid(),
       get children() {
         return (editor.children[0] as TitleElement).children;
       },
