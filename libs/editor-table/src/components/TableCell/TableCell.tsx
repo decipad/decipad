@@ -21,6 +21,7 @@ import { setCellText } from '../../utils/setCellText';
 import type { CellProps } from '../../types';
 import { cellPlugins } from '../../cell-plugins';
 import { TableCellDefaultRef, TableCellDefault } from './TableCellDefault';
+import { useTableCellWidth } from '../../hooks/useTableCellWidth';
 
 declare global {
   interface Window {
@@ -100,9 +101,8 @@ export const TableCell: PlateComponent = ({
   const focused = useIsCellFocused();
   const cellType = useCellType(element);
   const defaultCellRef = useRef<TableCellDefaultRef>(null);
-
   const path = useMemoPath(findNodePath(editor, element)!);
-
+  const width = useTableCellWidth(element);
   const value = getNodeString(element);
 
   const setValue = useCallback((newValue: string) =>
@@ -173,9 +173,9 @@ export const TableCell: PlateComponent = ({
         defaultCellRef.current?.startEditing();
       }}
     >
-      <span contentEditable={false}>
+      <div contentEditable={false} css={width && { width }}>
         {cellComponent}
-      </span>
+      </div>
 
       <span css={{ caretColor: 'transparent' }}>{children}</span>
     </td>
