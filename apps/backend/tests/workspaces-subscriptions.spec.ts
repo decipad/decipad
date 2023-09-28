@@ -305,6 +305,45 @@ test('workspaces', (ctx) => {
     expect(isPremium).toBeTruthy();
   });
 
+  it('can update a subscription', async () => {
+    const client = ctx.graphql.withAuth(await ctx.auth());
+    const updateStripeEvent = {
+      ...stripeEvent,
+      data: {
+        ...stripeEvent.data,
+        object: {
+          ...stripeEvent.data.object,
+          status: 'trialing',
+        },
+      },
+      type: 'customer.subscription.updated',
+    };
+
+    const updateMockedEvent = {
+      ...mockedEvent,
+      headers: {
+        'stripe-signature': stripe.webhooks.generateTestHeaderString({
+          payload: JSON.stringify(updateStripeEvent),
+          secret: stripeConfig.webhookSecret,
+        }),
+      },
+      body: JSON.stringify(updateStripeEvent),
+    };
+
+    await stripeWebhookHandler(updateMockedEvent, context, jest.fn());
+
+    const { workspaces } = (
+      await client.query({
+        query: graphQLQuery,
+      })
+    ).data;
+
+    const { workspaceSubscription, isPremium } = workspaces[0];
+
+    expect(workspaceSubscription).not.toBeNull();
+    expect(isPremium).toBeTruthy();
+  });
+
   it('can cancel an existing subscription', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
     const cancelStripeEvent = {
@@ -313,7 +352,7 @@ test('workspaces', (ctx) => {
         ...stripeEvent.data,
         object: {
           ...stripeEvent.data.object,
-          status: 'cancel',
+          status: 'canceled',
         },
       },
       type: 'customer.subscription.deleted',
@@ -342,44 +381,5 @@ test('workspaces', (ctx) => {
 
     expect(workspaceSubscription).toBeNull();
     expect(isPremium).toBeFalsy();
-  });
-
-  it('can update a subscription', async () => {
-    const client = ctx.graphql.withAuth(await ctx.auth());
-    const updateStripeEvent = {
-      ...stripeEvent,
-      data: {
-        ...stripeEvent.data,
-        object: {
-          ...stripeEvent.data.object,
-          status: 'trialing',
-        },
-      },
-      type: 'customer.subscription.updated',
-    };
-
-    const cancelMockedEvent = {
-      ...mockedEvent,
-      headers: {
-        'stripe-signature': stripe.webhooks.generateTestHeaderString({
-          payload: JSON.stringify(updateStripeEvent),
-          secret: stripeConfig.webhookSecret,
-        }),
-      },
-      body: JSON.stringify(updateStripeEvent),
-    };
-
-    await stripeWebhookHandler(cancelMockedEvent, context, jest.fn());
-
-    const { workspaces } = (
-      await client.query({
-        query: graphQLQuery,
-      })
-    ).data;
-
-    const { workspaceSubscription, isPremium } = workspaces[0];
-
-    expect(workspaceSubscription).not.toBeNull();
-    expect(isPremium).toBeTruthy();
   });
 });
