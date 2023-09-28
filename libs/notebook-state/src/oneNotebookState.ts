@@ -100,7 +100,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
       controller.TitleEditor.apply = (op) => {
         const title = controller.TitleEditor.children[0] as TitleElement;
         if (op.type !== 'set_selection') {
-          changeTitle(title.children[0].text);
+          changeTitle(title?.children?.[0]?.text);
         }
         apply(op);
       };

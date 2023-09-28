@@ -136,7 +136,7 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
         id,
         name,
       }))}
-      activeTabId={tab ?? tabs[0].id}
+      activeTabId={tab ?? tabs[0]?.id}
       onClick={(id) => {
         nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
       }}

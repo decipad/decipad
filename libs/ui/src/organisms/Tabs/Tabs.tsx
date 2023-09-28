@@ -7,7 +7,7 @@ import { MenuItem } from '../../atoms';
 
 export interface TabsProps {
   readonly tabs: Array<{ id: string; name: string }>;
-  readonly activeTabId: string;
+  readonly activeTabId: string | undefined;
   readonly onClick: (id: string) => void;
   readonly onCreateTab: () => string;
   readonly onRenameTab: (tabId: string, name: string) => void;
