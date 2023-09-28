@@ -135,6 +135,17 @@ test('workspaces', (ctx) => {
       )
     ).data.createWorkspace;
 
+    await client.mutate({
+      mutation: ctx.gql`
+        mutation {
+          incrementQueryCount(id: "${workspace.id}") {
+            queryCount
+            quotaLimit
+          }
+        }
+      `,
+    });
+
     stripeEvent = {
       id: 'evt_1NuywjB0kCiHMJmLmpKXGHIf',
       object: 'event',
@@ -299,10 +310,12 @@ test('workspaces', (ctx) => {
       })
     ).data;
 
-    const { workspaceSubscription, isPremium } = workspaces[0];
+    const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
+      workspaces[0];
 
     expect(workspaceSubscription.paymentStatus).toBe('paid');
     expect(isPremium).toBeTruthy();
+    expect(workspaceExecutedQuery.quotaLimit).toBe(500);
   });
 
   it('can update a subscription', async () => {
@@ -338,10 +351,46 @@ test('workspaces', (ctx) => {
       })
     ).data;
 
-    const { workspaceSubscription, isPremium } = workspaces[0];
+    const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
+      workspaces[0];
 
     expect(workspaceSubscription).not.toBeNull();
     expect(isPremium).toBeTruthy();
+    expect(workspaceExecutedQuery.quotaLimit).toBe(500);
+  });
+
+  it('can reset the query count when a subscription is renewed', async () => {
+    const client = ctx.graphql.withAuth(await ctx.auth());
+    const invoiceStripeEvent = {
+      ...stripeEvent,
+      type: 'invoice.created',
+    };
+
+    const invoiceMockedEvent = {
+      ...mockedEvent,
+      headers: {
+        'stripe-signature': stripe.webhooks.generateTestHeaderString({
+          payload: JSON.stringify(invoiceStripeEvent),
+          secret: stripeConfig.webhookSecret,
+        }),
+      },
+      body: JSON.stringify(invoiceStripeEvent),
+    };
+
+    await stripeWebhookHandler(invoiceMockedEvent, context, jest.fn());
+
+    const { workspaces } = (
+      await client.query({
+        query: graphQLQuery,
+      })
+    ).data;
+
+    const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
+      workspaces[0];
+
+    expect(workspaceSubscription).not.toBeNull();
+    expect(isPremium).toBeTruthy();
+    expect(workspaceExecutedQuery.queryCount).toBe(0);
   });
 
   it('can cancel an existing subscription', async () => {
@@ -377,9 +426,11 @@ test('workspaces', (ctx) => {
       })
     ).data;
 
-    const { workspaceSubscription, isPremium } = workspaces[0];
+    const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
+      workspaces[0];
 
     expect(workspaceSubscription).toBeNull();
     expect(isPremium).toBeFalsy();
+    expect(workspaceExecutedQuery.quotaLimit).toBe(50);
   });
 });
