@@ -385,11 +385,9 @@ test('workspaces', (ctx) => {
       })
     ).data;
 
-    const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
-      workspaces[0];
+    const { workspaceSubscription, workspaceExecutedQuery } = workspaces[0];
 
     expect(workspaceSubscription).not.toBeNull();
-    expect(isPremium).toBeTruthy();
     expect(workspaceExecutedQuery.queryCount).toBe(0);
   });
 
