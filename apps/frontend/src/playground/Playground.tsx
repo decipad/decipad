@@ -46,6 +46,7 @@ const Playground: React.FC = () => {
       }
       sidebar={null}
       isEmbed={false}
+      tabs={null}
     />
   );
 };

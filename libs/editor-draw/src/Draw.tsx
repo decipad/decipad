@@ -26,7 +26,9 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
   elementRef.current = element;
   const updating = useRef(false);
 
-  const previousElements = useRef<DrawElements>(cloneDeep(element.children));
+  const previousElements = useRef<DrawElements>(
+    cloneDeep(element.children) as DrawElements
+  );
 
   const updateScene = useCallback((nextElements: Readonly<DrawElements>) => {
     const excalidrawApi = excalidrawRef.current;

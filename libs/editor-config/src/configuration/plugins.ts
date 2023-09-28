@@ -41,7 +41,6 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
-  createNotebookTitlePlugin,
   createOperationsBlackboxPlugin,
   createPersistSelectionPlugin,
   createPlotPlugin,
