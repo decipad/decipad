@@ -17,7 +17,7 @@ import { UndoManager } from 'yjs';
 import { Observable, Subject } from 'rxjs';
 import { EventInterceptor } from './event-interception';
 import { MyValue } from './value';
-import { ElementKind, TitleEditorValue } from '.';
+import { ElementKind } from '.';
 
 /**
  * Node
@@ -51,8 +51,6 @@ export interface ObserverElements {
   >;
   changeObserver$?: Subject<EditorObserverMessage>;
 }
-
-export type TitleEditor = PlateEditor<TitleEditorValue>;
 
 export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
