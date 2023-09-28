@@ -6,18 +6,20 @@ import { Remark } from 'react-remark';
 
 type AssistantAIMessageProps = {
   readonly text: string;
-  readonly isGenerating: boolean;
   readonly hasInsertActions: boolean;
   readonly handleInsert: () => void;
-  readonly handleStopGenerating: () => void;
+  readonly handleLikeResponse: () => void;
+  readonly handleDislikeResponse: () => void;
+  readonly handleRegenerateResponse: () => void;
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
-  isGenerating,
   hasInsertActions,
   handleInsert,
-  handleStopGenerating,
+  handleLikeResponse,
+  handleDislikeResponse,
+  handleRegenerateResponse,
 }) => {
   return (
     <div css={styles.aiMessageWrapper}>
@@ -26,14 +28,25 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
       </div>
       <div css={styles.aiMessageContent}>
         <Remark>{text}</Remark>
-        {isGenerating && (
+        <div css={styles.aiMessageButtons}>
+          <div css={styles.aiMessageButtonGroup}>
+            <button onClick={handleLikeResponse} css={styles.aiMessageButton}>
+              Like
+            </button>
+            <button
+              onClick={handleDislikeResponse}
+              css={styles.aiMessageButton}
+            >
+              Dislike
+            </button>
+          </div>
           <button
-            onClick={handleStopGenerating}
-            css={styles.aiMessageStopButton}
+            onClick={handleRegenerateResponse}
+            css={styles.aiMessageButton}
           >
-            Stop Generating
+            Regenerate Response
           </button>
-        )}
+        </div>
         {hasInsertActions && (
           <Tooltip
             trigger={

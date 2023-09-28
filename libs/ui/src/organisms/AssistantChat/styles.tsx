@@ -1,10 +1,10 @@
 import { css } from '@emotion/react';
 import {
+  code,
   componentCssVars,
   cssVar,
   p12Medium,
   p13Regular,
-  p14Medium,
   p14Regular,
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
@@ -13,11 +13,47 @@ export const chatWrapper = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: 'auto 44px',
+  gridTemplateRows: '44px auto 44px',
   height: '100%',
   width: '100%',
   backgroundColor: cssVar('backgroundDefault'),
   gap: 2,
+});
+
+export const assistantHeaderWrapper = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '0px 20px',
+  width: '100%',
+  height: 44,
+  backgroundColor: componentCssVars('AIAssistantElevationColor'),
+});
+
+export const assistantHeaderTitle = css(p14Regular, {
+  margin: 0,
+  color: componentCssVars('AIAssistantTextColor'),
+});
+
+export const assistantHeaderButton = css(p12Medium, {
+  height: 24,
+  padding: '1px 8px 0px',
+  borderRadius: 6,
+  border: `1px solid ${componentCssVars('AIAssistantTextSubduedColor')}`,
+  backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
+  color: componentCssVars('AIAssistantTextSubduedColor'),
+  cursor: 'pointer',
+
+  '&:hover': {
+    borderColor: componentCssVars('AIAssistantTextColor'),
+    color: componentCssVars('AIAssistantTextColor'),
+    zIndex: 1,
+  },
+
+  '&:active': {
+    borderColor: componentCssVars('AIAssistantHighlightColor'),
+    color: componentCssVars('AIAssistantHighlightColor'),
+  },
 });
 
 export const messageListWrapper = css(
@@ -106,11 +142,27 @@ export const aiMessageContent = css(p14Regular, {
     padding: 6,
     margin: 0,
   },
-  '& p:has(code)': {
-    ...p14Medium,
+  '& pre': {
+    ...code,
+    padding: 6,
+    margin: 0,
     width: '100%',
     backgroundColor: componentCssVars('AIAssistantCodeBackgroundColor'),
     borderRadius: 8,
+    color: componentCssVars('AIAssistantHighlightColor'),
+
+    '& code': {
+      padding: 0,
+      whiteSpace: 'pre-wrap',
+      wordBreak: 'break-word',
+    },
+  },
+
+  '& code': {
+    ...code,
+    padding: '0.5px 4px 1.5px',
+    backgroundColor: componentCssVars('AIAssistantCodeBackgroundColor'),
+    borderRadius: 4,
     color: componentCssVars('AIAssistantHighlightColor'),
   },
 
@@ -146,9 +198,30 @@ export const aiMessageContent = css(p14Regular, {
   },
 });
 
-export const aiMessageStopButton = css(p12Medium, {
+export const aiMessageButtons = css({
+  display: 'flex',
+  gap: 6,
+  padding: '6px',
+  width: '100%',
+});
+
+export const aiMessageButtonGroup = css({
+  display: 'flex',
+
+  '& button': {
+    margin: '0px -1px',
+
+    '&:first-of-type': {
+      borderRadius: '6px 0px 0px 6px',
+    },
+    '&:last-of-type': {
+      borderRadius: '0px 6px 6px 0px',
+    },
+  },
+});
+
+export const aiMessageButton = css(p12Medium, {
   height: 24,
-  margin: '6px 6px 0px',
   padding: '1px 8px 0px',
   borderRadius: 6,
   border: `1px solid ${componentCssVars('AIAssistantTextSubduedColor')}`,
@@ -159,6 +232,12 @@ export const aiMessageStopButton = css(p12Medium, {
   '&:hover': {
     borderColor: componentCssVars('AIAssistantTextColor'),
     color: componentCssVars('AIAssistantTextColor'),
+    zIndex: 1,
+  },
+
+  '&:active': {
+    borderColor: componentCssVars('AIAssistantHighlightColor'),
+    color: componentCssVars('AIAssistantHighlightColor'),
   },
 });
 

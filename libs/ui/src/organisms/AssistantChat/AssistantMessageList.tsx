@@ -2,22 +2,32 @@
 import { noop } from '@decipad/utils';
 import { AssistantAIMessage } from './AssistantAIMessage';
 import { AssistantUserMessage } from './AssistantUserMessage';
-import { Message } from './messagesMock';
 
 import * as styles from './styles';
+import { StoredMessage, useAIChatHistory } from '@decipad/react-contexts';
 
 type AssistantMessageListProps = {
-  readonly messages: Message[];
+  readonly messages: StoredMessage[];
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
 }) => {
+  const rateResponse = useAIChatHistory((state) => state.rateResponse);
+
+  const likeResponse = (id: string) => {
+    rateResponse(id, 'like');
+  };
+
+  const dislikeResponse = (id: string) => {
+    rateResponse(id, 'dislike');
+  };
+
   return (
     <div css={styles.messageListWrapper}>
       <div css={styles.messageList}>
         {messages.map((message) => {
-          const { id, role, text } = message;
+          const { id, role, text, hasInsertActions } = message;
           return (
             (role === 'user' && (
               <AssistantUserMessage key={id} text={text} />
@@ -26,10 +36,11 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               <AssistantAIMessage
                 key={id}
                 text={text}
-                hasInsertActions={true}
-                isGenerating={false}
+                hasInsertActions={hasInsertActions || false}
                 handleInsert={noop}
-                handleStopGenerating={noop}
+                handleLikeResponse={() => likeResponse(id)}
+                handleDislikeResponse={() => dislikeResponse(id)}
+                handleRegenerateResponse={noop}
               />
             ))
           );
