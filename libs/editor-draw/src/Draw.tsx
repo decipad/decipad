@@ -1,4 +1,5 @@
 import {
+  DrawElement,
   DrawElements,
   ELEMENT_DRAW,
   PlateComponent,
@@ -47,13 +48,13 @@ export const Draw: PlateComponent = ({ element, attributes }) => {
 
   const { onUserChange } = useApplyUserChanges({
     editor,
-    element,
+    element: element as DrawElement,
     updating,
     isInteracting,
     updateScene,
   });
 
-  useApplyEditorChanges(element, updateScene);
+  useApplyEditorChanges(element as DrawElement, updateScene);
 
   return (
     <UIDraw
