@@ -9,27 +9,17 @@ import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 import { stripeWebhookHandler } from '@decipad/lambdas';
 import { thirdParty } from '@decipad/backend-config';
 import Stripe from 'stripe';
-
-const stripeConfig = thirdParty().stripe;
-
-export const stripe = new Stripe(stripeConfig.apiKey, {
-  apiVersion: '2023-08-16',
-});
+import { addMonths } from 'date-fns';
 
 test('workspaces', (ctx) => {
+  const stripeConfig = thirdParty().stripe;
+  const stripe = new Stripe(stripeConfig.apiKey, {
+    apiVersion: '2023-08-16',
+  });
   const { test: it } = ctx;
   let workspace: Workspace;
   let role: Role;
   let invitations: RoleInvitation[];
-
-  const mockedStripeEvent = {
-    type: 'checkout.session.completed',
-    client_reference_id: '123',
-    subscription: '456',
-    customer_details: 'user@mail.com',
-    payment_link: 'www.foo.bar',
-    payment_status: 'paid',
-  };
 
   it('cannot create if not authenticated', async () => {
     const client = ctx.graphql.withoutAuth();
@@ -670,7 +660,7 @@ test('workspaces', (ctx) => {
           },
           billing_address_collection: 'auto',
           cancel_url: 'https://stripe.com',
-          client_reference_id: '123',
+          client_reference_id: workspace.id,
           consent: {
             promotions: null,
             terms_of_service: 'accepted',
@@ -679,7 +669,7 @@ test('workspaces', (ctx) => {
             promotions: 'none',
             terms_of_service: 'required',
           },
-          created: 1695825731,
+          created: Date.now(),
           currency: 'usd',
           currency_conversion: null,
           custom_fields: [],
@@ -706,7 +696,7 @@ test('workspaces', (ctx) => {
             tax_ids: [],
           },
           customer_email: null,
-          expires_at: 1695912131,
+          expires_at: addMonths(Date.now(), 1),
           invoice: '789',
           invoice_creation: null,
           livemode: false,
