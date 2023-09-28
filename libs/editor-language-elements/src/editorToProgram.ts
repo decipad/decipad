@@ -25,6 +25,7 @@ export const editorToProgram = async (
       computer,
       element
     );
+    console.log(blockResult);
     if (!blockResult) {
       continue;
     }
