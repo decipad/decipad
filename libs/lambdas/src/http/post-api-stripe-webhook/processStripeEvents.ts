@@ -213,15 +213,15 @@ export const processInvoiceCreated = async (event: Stripe.Event) => {
     typeof subscription === 'string' ? subscription : subscription?.id;
 
   if (stripeSubscriptionId) {
-    const workspace = await data.workspacesubscriptions.get({
+    const workspaceSubscription = await data.workspacesubscriptions.get({
       id: stripeSubscriptionId,
     });
 
-    if (workspace) {
-      await resetQueryCount(workspace.id);
+    if (workspaceSubscription) {
+      await resetQueryCount(workspaceSubscription?.workspace_id);
       return {
         statusCode: 200,
-        body: `webhook succeeded! Workspace query count reset: ${workspace.id}`,
+        body: `webhook succeeded! Workspace query count reset: ${workspaceSubscription?.workspace_id}`,
       };
     }
 
