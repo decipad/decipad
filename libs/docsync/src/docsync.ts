@@ -128,7 +128,6 @@ export function createDocSyncEditor(
     }
     synced = true;
     if (connect && !destroyed) {
-      console.log(initialState);
       if (initialState != null) {
         try {
           const update = Buffer.from(initialState, 'base64');
