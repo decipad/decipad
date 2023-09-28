@@ -51,8 +51,6 @@ test.describe('Testing CSV imports', () => {
     await fileChooser.setFiles('./__fixtures__/csv/accounts.csv');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
     await expect(
       page.getByTestId('live-code').getByTestId('loading-animation')
     ).toBeHidden();
