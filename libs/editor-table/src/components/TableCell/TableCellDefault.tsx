@@ -4,7 +4,7 @@ import { last } from '@decipad/utils';
 import { useTEditorRef } from '@decipad/editor-types';
 import { useOverridableState } from '@decipad/react-utils';
 import type { CellProps } from '../../types';
-import { usePipedCellPluginOption } from '../../hooks/usePipedCellPluginOption';
+import { useIsCellEditable } from '../../hooks/useIsCellEditable';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { TableCellDefaultReadOnly } from './TableCellDefaultReadOnly';
 import { TableCellDefaultEditing } from './TableCellDefaultEditing';
@@ -19,16 +19,13 @@ export const TableCellDefault = forwardRef<
 >((cellProps, ref) => {
   const {
     path,
-    plugins,
     value: initialValue,
     onChange,
   } = cellProps;
 
   const editor = useTEditorRef();
   const focused = useSelected();
-
-  const useEditable = usePipedCellPluginOption(plugins, 'useEditable');
-  const editable = useEditable(true, cellProps);
+  const editable = useIsCellEditable(cellProps);
 
   const [editing, setEditing] = useState(false);
   const [value, _setValue] = useOverridableState(initialValue);
