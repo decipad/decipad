@@ -1,4 +1,4 @@
-import { toSlateDoc, YjsEditor } from '@decipad/slate-yjs';
+import { CursorEditor, toSlateDoc } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { TWebSocketProvider } from '@decipad/y-websocket';
 import EventEmitter from 'events';
@@ -19,7 +19,7 @@ import { download } from './download';
 supportBigIntToJSON();
 
 export function docSyncEditor(
-  editor: YjsEditor,
+  editor: CursorEditor,
   doc: YDoc,
   store?: IndexeddbPersistence,
   ws?: TWebSocketProvider
@@ -156,7 +156,7 @@ export function docSyncEditor(
       return md5(canonicalize(toSlateDoc(doc.getArray())));
     },
     download() {
-      download(useEditor as unknown as DocSyncEditor);
+      download(useEditor as DocSyncEditor);
     },
   });
 
