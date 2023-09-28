@@ -154,19 +154,23 @@ export class BlockProcessor {
       if (path.length <= 1) continue;
 
       const node = this.Controller.GetNode(path);
-      if (isElement(node)) {
+      if (isElement(node) && 'id' in node && typeof node.id === 'string') {
         this.DirtyBlocksSet.set(node.id, node);
       }
     }
 
     if (op.type === 'remove_node') {
       const { node } = op;
-      if (isElement(node) && hasId(node)) {
+      if (isElement(node) && 'id' in node && typeof node.id === 'string') {
         this.RemoveNode((node as MyElement).id);
         if (op.path.length > 1) {
           const rootBlock = this.Controller.GetNode(op.path.slice(0, 2));
           if (rootBlock) {
-            if (isElement(rootBlock) && hasId(rootBlock)) {
+            if (
+              isElement(rootBlock) &&
+              'id' in rootBlock &&
+              typeof rootBlock.id === 'string'
+            ) {
               this.DirtyBlocksSet.set(rootBlock.id, rootBlock as MyElement);
             }
           }
@@ -187,7 +191,11 @@ export class BlockProcessor {
         });
         if (oldEntry) {
           const [oldNode] = oldEntry;
-          if (isElement(oldNode) && hasId(oldNode)) {
+          if (
+            isElement(oldNode) &&
+            'id' in oldNode &&
+            typeof oldNode.id === 'string'
+          ) {
             this.DirtyBlocksSet.set(oldNode.id, oldNode as MyElement);
           }
         }
@@ -201,7 +209,11 @@ export class BlockProcessor {
         });
         if (newEntry) {
           const [newNode] = newEntry;
-          if (isElement(newNode) && hasId(newNode)) {
+          if (
+            isElement(newNode) &&
+            'id' in newNode &&
+            typeof newNode.id === 'string'
+          ) {
             this.DirtyBlocksSet.set(newNode.id, newNode as MyElement);
           }
         }
