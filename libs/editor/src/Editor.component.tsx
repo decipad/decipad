@@ -81,7 +81,7 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const { editor, readOnly, workspaceId } = props;
+  const { editor, readOnly, workspaceId, notebookId } = props;
 
   // Cursor remote presence
   // useCursors(editor);
@@ -145,7 +145,7 @@ export const Editor = (props: EditorProps) => {
                     }}
                   >
                     <InsidePlate {...props} containerRef={containerRef} />
-                    <UploadFile />
+                    <UploadFile notebookId={notebookId} />
                     <Integrations workspaceId={workspaceId} />
                   </Plate>
                 </TeleportEditor>
