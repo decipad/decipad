@@ -48,10 +48,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           <S.NotebookSpacingWrapper ref={overflowingDiv}>
             {notebook}
           </S.NotebookSpacingWrapper>
-          {tabs}
+          {!isEmbed && tabs}
         </S.ArticleWrapper>
 
-        {sidebar && (
+        {sidebar && !isEmbed && (
           <S.AsideWrapper isOpen={sidebarOpen}>{sidebar}</S.AsideWrapper>
         )}
       </S.MainWrapper>
