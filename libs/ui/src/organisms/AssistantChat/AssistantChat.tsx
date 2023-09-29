@@ -2,7 +2,11 @@
 
 import { mockGetResponse, mockSendMessage } from './messagesMock';
 
-import { Message, RatedAIResponse } from '@decipad/react-contexts';
+import {
+  AIResponseRating,
+  Message,
+  RatedAIResponse,
+} from '@decipad/react-contexts';
 import {
   AssistantChatHeader,
   AssistantMessageInput,
@@ -10,6 +14,7 @@ import {
   cssVar,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { useState } from 'react';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -26,20 +31,44 @@ type AssistantChatProps = {
   readonly messages: Message[];
   readonly ratedResponses: RatedAIResponse[];
   readonly addMessage: (message: Message) => void;
+  readonly deleteMessage: (id: string) => void;
   readonly clearMessages: () => void;
+  readonly rateResponse: (id: string, rating: AIResponseRating) => void;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   ratedResponses,
   addMessage,
+  deleteMessage,
   clearMessages,
+  rateResponse,
 }) => {
+  const [isLoading, setIsLoading] = useState(false);
+
   const handleSendMessage = async (text: string) => {
     const newMessage = await mockSendMessage(text);
     addMessage(newMessage);
+    setIsLoading(true);
     const newResponse = await mockGetResponse(newMessage.id);
+    setIsLoading(false);
     addMessage(newResponse);
+  };
+
+  const handleRegenerateResponse = async (id: string) => {
+    deleteMessage(id);
+    setIsLoading(true);
+    const newResponse = await mockGetResponse(id);
+    setIsLoading(false);
+    addMessage(newResponse);
+  };
+
+  const handleLikeResponse = (id: string) => {
+    rateResponse(id, 'like');
+  };
+
+  const handleDislikeResponse = (id: string) => {
+    rateResponse(id, 'dislike');
   };
 
   return (
@@ -66,7 +95,13 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       </div>
       <div css={wrapperStyles}>
         <AssistantChatHeader onClear={clearMessages} />
-        <AssistantMessageList messages={messages} />
+        <AssistantMessageList
+          messages={messages}
+          isLoading={isLoading}
+          handleLikeResponse={handleLikeResponse}
+          handleDislikeResponse={handleDislikeResponse}
+          handleRegenerateResponse={handleRegenerateResponse}
+        />
         <AssistantMessageInput onSubmit={handleSendMessage} />
       </div>
     </>

@@ -4,6 +4,7 @@ import {
   AssistantUserMessage,
   AssistantAIMessage,
   componentCssVars,
+  p14Regular,
 } from '@decipad/ui';
 
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
@@ -26,29 +27,36 @@ const wrapperStyles = css(
 const listStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'center',
   gap: 2,
   padding: '8px 0px',
   width: '100%',
 });
 
+const loadingTextStyles = css(p14Regular, {
+  display: 'flex',
+  alignItems: 'center',
+  width: '100%',
+  height: 44,
+  padding: '0px 24px',
+  color: componentCssVars('AIAssistantTextSubduedColor'),
+});
+
 type AssistantMessageListProps = {
   readonly messages: Message[];
+  readonly isLoading: boolean;
+  readonly handleLikeResponse: (id: string) => void;
+  readonly handleDislikeResponse: (id: string) => void;
+  readonly handleRegenerateResponse: (id: string) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
+  isLoading,
+  handleLikeResponse,
+  handleDislikeResponse,
+  handleRegenerateResponse,
 }) => {
-  const rateResponse = useAIChatHistory((state) => state.rateResponse);
   const ratedResponses = useAIChatHistory((state) => state.ratedResponses);
-
-  const likeResponse = (id: string) => {
-    rateResponse(id, 'like');
-  };
-
-  const dislikeResponse = (id: string) => {
-    rateResponse(id, 'dislike');
-  };
 
   return (
     <div css={wrapperStyles}>
@@ -71,13 +79,14 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 hasInsertActions={actions.length > 0}
                 rating={responseRating}
                 handleInsert={noop}
-                handleLikeResponse={() => likeResponse(id)}
-                handleDislikeResponse={() => dislikeResponse(id)}
-                handleRegenerateResponse={noop}
+                handleLikeResponse={() => handleLikeResponse(id)}
+                handleDislikeResponse={() => handleDislikeResponse(id)}
+                handleRegenerateResponse={() => handleRegenerateResponse(id)}
               />
             ))
           );
         })}
+        {isLoading && <p css={loadingTextStyles}>Generating response...</p>}
       </div>
     </div>
   );

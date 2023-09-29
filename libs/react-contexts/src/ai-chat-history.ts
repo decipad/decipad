@@ -20,18 +20,27 @@ type MessageAction = {
   readonly text: string;
 };
 
-export type Message = {
-  readonly id: string;
-  readonly role: 'user' | 'assistant';
-  readonly text: string;
-  readonly responseTo?: string;
-  readonly actions?: MessageAction[];
-};
+export type Message =
+  | {
+      readonly id: string;
+      readonly role: 'user';
+      readonly text: string;
+      readonly responseTo?: never;
+      readonly actions?: never;
+    }
+  | {
+      readonly id: string;
+      readonly role: 'assistant';
+      readonly text: string;
+      readonly responseTo: string;
+      readonly actions: MessageAction[];
+    };
 
 export interface AIChatHistoryType {
   readonly messages: Message[];
   readonly ratedResponses: RatedAIResponse[];
   readonly addMessage: (message: Message) => void;
+  readonly deleteMessage: (messageId: string) => void;
   readonly clearMessages: () => void;
   readonly rateResponse: (messageId: string, rating: AIResponseRating) => void;
 }
@@ -44,6 +53,13 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
         ratedResponses: [],
         addMessage: (message: Message) => {
           set((state) => ({ messages: [...state.messages, message] }));
+        },
+        deleteMessage: (messageId: string) => {
+          set((state) => ({
+            messages: state.messages.filter(
+              (message) => message.id !== messageId
+            ),
+          }));
         },
         clearMessages: () => {
           set({ messages: [] });
