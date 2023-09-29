@@ -58,7 +58,11 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
                 throw new Error('type should be present');
               if (props.element.type) {
                 return (
-                  <EditorBlock {...props.attributes} blockKind="title">
+                  <EditorBlock
+                    {...props.attributes}
+                    blockKind="title"
+                    data-testId="notebook-title"
+                  >
                     <EditorTitle>{props.children}</EditorTitle>
                   </EditorBlock>
                 );
