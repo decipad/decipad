@@ -269,7 +269,6 @@ export class EditorController {
         this.children.push(child);
 
         editor.insertNode(op.node.children as any);
-        debugger;
 
         this.Notifier.next('new-tab');
         this.onChange();
