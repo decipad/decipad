@@ -42,7 +42,6 @@ import { lazyLoad } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
-import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
 import {
   EditorController,
@@ -183,6 +182,11 @@ const NewEditor: FC<{
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
+  // Helmet wasn't behaving
+  useEffect(() => {
+    document.title = `${actions.notebook?.name ?? 'New Notebook'} | Decipad`;
+  }, [actions.notebook?.name]);
+
   const onNotebookTitleChange = useNotebookTitleChange(
     actions.notebook?.id ?? 'New Notebook'
   );
@@ -190,10 +194,6 @@ const NewEditor: FC<{
   return (
     <>
       <GlobalThemeStyles color={actions.iconColor} />
-      <Helmet
-        key={actions.notebook?.name}
-        title={`${actions.notebook?.name} | Decipad`}
-      ></Helmet>
       <EditorIcon
         icon={actions.icon ?? 'Deci'}
         color={actions.iconColor}
