@@ -149,13 +149,23 @@ export class EditorController {
 
       const translatedOp = this.TranslateOpUp(index, op);
       translatedOp.IS_LOCAL = true;
-      apply(op);
+
+      /**
+       * For computer updates, we need to apply remove_nodes after the controllers apply
+       */
+      if (op.type !== 'remove_node') {
+        apply(op);
+      }
 
       if (op.type !== 'set_selection') {
         this.Notifier.next('any-change');
       }
 
       this.apply(translatedOp);
+
+      if (op.type === 'remove_node') {
+        apply(op);
+      }
     };
 
     editor.onChange = () => {
