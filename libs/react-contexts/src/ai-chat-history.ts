@@ -111,6 +111,21 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
           rating: AIResponseRating
         ) => {
           set((state) => {
+            const isAlreadyRatedWithSameRating = state.ratedResponses.some(
+              (response) =>
+                response.messageId === messageId && response.rating === rating
+            );
+
+            if (isAlreadyRatedWithSameRating) {
+              return {
+                ratedResponses: state.ratedResponses.filter(
+                  (response) =>
+                    response.messageId !== messageId ||
+                    response.rating !== rating
+                ),
+              };
+            }
+
             const isAlreadyRated = state.ratedResponses.some(
               (response) => response.messageId === messageId
             );

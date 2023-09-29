@@ -109,10 +109,8 @@ const buttonStyles = css(p12Medium, {
     color: componentCssVars('AIAssistantHighlightColor'),
   },
 
-  '&:disabled': {
+  '&[data-selected="true"]': {
     backgroundColor: componentCssVars('AIAssistantElevationColor'),
-    cursor: 'not-allowed',
-    pointerEvents: 'none',
   },
 });
 
@@ -181,14 +179,14 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
             <button
               onClick={handleLikeResponse}
               css={buttonStyles}
-              disabled={rating === 'like'}
+              data-selected={rating === 'like'}
             >
               Like
             </button>
             <button
               onClick={handleDislikeResponse}
               css={buttonStyles}
-              disabled={rating === 'dislike'}
+              data-selected={rating === 'dislike'}
             >
               Dislike
             </button>
