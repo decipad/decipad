@@ -6,6 +6,7 @@ import { Editable, Slate } from 'slate-react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { EditorIdContext } from '@decipad/react-contexts';
+import { TitleEditor } from './TitleEditor.component';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -48,31 +49,12 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         editor={subEditor}
         tabIndex={subEditorIndex}
         titleEditor={
-          <Slate
-            key={tab}
+          <TitleEditor
+            tab={tab}
             editor={controller.TitleEditor}
             initialValue={controller.TitleEditor.children}
-          >
-            <Editable
-              readOnly={readOnly}
-              renderElement={(props) => {
-                if (!('type' in props.element))
-                  throw new Error('type should be present');
-                if (props.element.type) {
-                  return (
-                    <EditorBlock
-                      {...props.attributes}
-                      blockKind="title"
-                      data-testId="notebook-title"
-                    >
-                      <EditorTitle>{props.children}</EditorTitle>
-                    </EditorBlock>
-                  );
-                }
-                throw new Error('Title editor should contian nothing else');
-              }}
-            />
-          </Slate>
+            readOnly={readOnly}
+          />
         }
       />
     </EditorIdContext.Provider>

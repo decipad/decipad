@@ -183,6 +183,8 @@ const NewEditor: FC<{
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
+  console.log(actions.notebook);
+
   const onNotebookTitleChange = useNotebookTitleChange(
     actions.notebook?.id ?? 'New Notebook'
   );
