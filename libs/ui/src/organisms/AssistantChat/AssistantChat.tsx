@@ -2,7 +2,7 @@
 
 import { mockGetResponse, mockSendMessage } from './messagesMock';
 
-import { Message, RatedResponse, StoredMessage } from '@decipad/react-contexts';
+import { Message, RatedAIResponse } from '@decipad/react-contexts';
 import {
   AssistantChatHeader,
   AssistantMessageInput,
@@ -23,8 +23,8 @@ const wrapperStyles = css({
 });
 
 type AssistantChatProps = {
-  readonly messages: StoredMessage[];
-  readonly ratedResponses: RatedResponse[];
+  readonly messages: Message[];
+  readonly ratedResponses: RatedAIResponse[];
   readonly addMessage: (message: Message) => void;
   readonly clearMessages: () => void;
 };
@@ -38,8 +38,8 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   const handleSendMessage = async (text: string) => {
     const newMessage = await mockSendMessage(text);
     addMessage(newMessage);
-    const newRespose = await mockGetResponse(newMessage.id);
-    addMessage(newRespose);
+    const newResponse = await mockGetResponse(newMessage.id);
+    addMessage(newResponse);
   };
 
   return (
@@ -58,8 +58,8 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       >
         {ratedResponses.map((response) => (
           <div key={response.messageId} css={{ marginBottom: 8 }}>
-            <p>Original: {response.originalMessage}</p>
-            <p>Response: {response.responseMessage}</p>
+            <p>Original: {response.body.userMessage}</p>
+            <p>Response: {response.body.responseMessage}</p>
             <p>Rating: {response.rating}</p>
           </div>
         ))}

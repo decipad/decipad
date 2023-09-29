@@ -6,7 +6,7 @@ import {
   componentCssVars,
 } from '@decipad/ui';
 
-import { StoredMessage, useAIChatHistory } from '@decipad/react-contexts';
+import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
@@ -33,7 +33,7 @@ const listStyles = css({
 });
 
 type AssistantMessageListProps = {
-  readonly messages: StoredMessage[];
+  readonly messages: Message[];
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
@@ -54,7 +54,12 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     <div css={wrapperStyles}>
       <div css={listStyles}>
         {messages.map((message) => {
-          const { id, role, text, hasInsertActions } = message;
+          const { id, role, text, actions } = message;
+
+          const responseRating = ratedResponses.find(
+            (response) => response.messageId === id
+          )?.rating;
+
           return (
             (role === 'user' && (
               <AssistantUserMessage key={id} text={text} />
@@ -63,11 +68,8 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               <AssistantAIMessage
                 key={id}
                 text={text}
-                hasInsertActions={hasInsertActions || false}
-                rating={
-                  ratedResponses.find((response) => response.messageId === id)
-                    ?.rating
-                }
+                hasInsertActions={actions.length > 0}
+                rating={responseRating}
                 handleInsert={noop}
                 handleLikeResponse={() => likeResponse(id)}
                 handleDislikeResponse={() => dislikeResponse(id)}

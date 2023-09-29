@@ -1,34 +1,39 @@
 import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
 
-export type Rate = 'like' | 'dislike';
+export type AIResponseRating = 'like' | 'dislike';
 
-export type RatedResponse = {
+export type RatedAIResponseBody = {
+  userMessage: string;
+  responseMessage: string;
+};
+
+export type RatedAIResponse = {
   readonly messageId: string;
-  readonly originalMessage: string;
-  readonly responseMessage: string;
-  readonly rating: Rate;
+  readonly body: RatedAIResponseBody;
+  readonly rating: AIResponseRating;
+};
+
+// ? This is just my guess at how it could be implemented
+type MessageAction = {
+  readonly type: 'insert' | 'replace';
+  readonly text: string;
 };
 
 export type Message = {
   readonly id: string;
   readonly role: 'user' | 'assistant';
   readonly text: string;
-};
-
-export type ResponseMessage = Message & {
   readonly responseTo?: string;
-  readonly hasInsertActions?: boolean;
+  readonly actions?: MessageAction[];
 };
-
-export type StoredMessage = ResponseMessage;
 
 export interface AIChatHistoryType {
-  readonly messages: StoredMessage[];
-  readonly ratedResponses: RatedResponse[];
-  readonly addMessage: (message: StoredMessage) => void;
+  readonly messages: Message[];
+  readonly ratedResponses: RatedAIResponse[];
+  readonly addMessage: (message: Message) => void;
   readonly clearMessages: () => void;
-  readonly rateResponse: (messageId: string, rating: Rate) => void;
+  readonly rateResponse: (messageId: string, rating: AIResponseRating) => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryType>()(
@@ -37,49 +42,59 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
       return {
         messages: [],
         ratedResponses: [],
-        addMessage: (message: StoredMessage) => {
+        addMessage: (message: Message) => {
           set((state) => ({ messages: [...state.messages, message] }));
         },
         clearMessages: () => {
           set({ messages: [] });
         },
-        rateResponse: (messageId: string, rating: Rate) => {
+        rateResponse: (messageId: string, rating: AIResponseRating) => {
           set((state) => {
-            if (
-              state.ratedResponses.some(
-                (response) => response.messageId === messageId
-              )
-            ) {
+            const isAlreadyRated = state.ratedResponses.some(
+              (response) => response.messageId === messageId
+            );
+
+            const updatedRatedResponses = state.ratedResponses.map(
+              (response) => {
+                if (response.messageId === messageId) {
+                  return {
+                    ...response,
+                    rating,
+                  };
+                }
+                return response;
+              }
+            );
+
+            if (isAlreadyRated) {
               return {
-                ratedResponses: state.ratedResponses.map((response) => {
-                  if (response.messageId === messageId) {
-                    return {
-                      ...response,
-                      rating,
-                    };
-                  }
-                  return response;
-                }),
+                ratedResponses: updatedRatedResponses,
               };
             }
-            const originalMessageRef = state.messages.find(
+
+            const userMessageRef = state.messages.find(
               (message) => message.id === messageId
             )?.responseTo as string;
 
-            const originalMessage = state.messages.find(
-              (message) => message.id === originalMessageRef
+            const userMessage = state.messages.find(
+              (message) => message.id === userMessageRef
             )?.text as string;
 
             const responseMessage = state.messages.find(
               (message) => message.id === messageId
             )?.text as string;
+
+            const body: RatedAIResponseBody = {
+              userMessage,
+              responseMessage,
+            };
+
             return {
               ratedResponses: [
                 ...state.ratedResponses,
                 {
                   messageId,
-                  originalMessage,
-                  responseMessage,
+                  body,
                   rating,
                 },
               ],

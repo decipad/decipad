@@ -1,4 +1,4 @@
-import { Message, ResponseMessage } from '@decipad/react-contexts';
+import { Message } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
 
 const assistantResponsesMock = [
@@ -67,17 +67,22 @@ export const mockSendMessage = async (value: string) => {
 
 export const mockGetResponse = async (messageId: string) => {
   // ? Business logic to get response from backend goes here
-  const newMessage: ResponseMessage = {
+  const newMessage: Message = {
     id: nanoid(),
     role: 'assistant',
     text: assistantResponsesMock[
       Math.floor(Math.random() * assistantResponsesMock.length)
     ],
-    hasInsertActions: true,
+    actions: [
+      {
+        type: 'insert',
+        text: 'Net Profit = $257,000',
+      },
+    ],
     responseTo: messageId,
   };
 
-  return new Promise<ResponseMessage>((resolve) => {
+  return new Promise<Message>((resolve) => {
     setTimeout(() => {
       resolve(newMessage);
     }, 2000);

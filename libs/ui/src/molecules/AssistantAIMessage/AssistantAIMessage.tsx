@@ -8,7 +8,7 @@ import {
 } from '@decipad/ui';
 import { AlignArrowLeft, Sparkles } from '../../icons';
 
-import { Rate } from '@decipad/react-contexts';
+import { AIResponseRating } from '@decipad/react-contexts';
 import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
 import { css } from '@emotion/react';
 
@@ -153,7 +153,7 @@ const tooltipTextStyles = css(p13Regular, {
 type AssistantAIMessageProps = {
   readonly text: string;
   readonly hasInsertActions: boolean;
-  readonly rating?: Rate;
+  readonly rating?: AIResponseRating;
   readonly handleInsert: () => void;
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
