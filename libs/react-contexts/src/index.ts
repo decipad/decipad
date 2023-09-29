@@ -7,7 +7,7 @@ export * from './editor-block-parent-ref';
 export * from './editor-change';
 export * from './editor-external-data-sources';
 export * from './editor-paste-interaction-menu-provider';
-export * from './editor-readonly';
+export * from './editor-info';
 export * from './editor-stats';
 export * from './editor-styles';
 export * from './editor-table';
