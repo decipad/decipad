@@ -44,8 +44,13 @@ export class BlockProcessor {
     const { apply, onChange, Loaded } = controller;
 
     controller.apply = (op) => {
-      apply.bind(controller)(op);
+      if (op.type !== 'remove_node') {
+        apply.bind(controller)(op);
+      }
       this.EditorOverride(op);
+      if (op.type === 'remove_node') {
+        apply.bind(controller)(op);
+      }
     };
 
     controller.onChange = () => {
@@ -164,7 +169,7 @@ export class BlockProcessor {
       const { node } = op;
       if (isElement(node) && 'id' in node && typeof node.id === 'string') {
         this.RemoveNode((node as any).id);
-        if (op.path.length > 1) {
+        if (op.path.length > 2) {
           const rootBlock = this.Controller.GetNode(op.path.slice(0, 2));
           if (rootBlock) {
             if (
