@@ -37,12 +37,11 @@ export type Message =
     };
 
 type Chat = {
-  readonly notebookId: string;
-  readonly messages: Message[];
+  readonly [key: string]: Message[];
 };
 
 export interface AIChatHistoryType {
-  readonly chats: Chat[];
+  readonly chats: Chat;
   readonly ratedResponses: RatedAIResponse[];
   readonly addMessage: (notebookId: string, message: Message) => void;
   readonly deleteMessage: (notebookId: string, messageId: string) => void;
@@ -58,85 +57,52 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
   persist(
     (set) => {
       return {
-        chats: [],
+        chats: {},
         ratedResponses: [],
         addMessage: (notebookId: string, message: Message) => {
           set((state) => {
-            const chatId = state.chats.find(
-              (chat) => chat.notebookId === notebookId
-            )?.notebookId;
-
-            if (chatId) {
+            if (!state.chats[notebookId]) {
               return {
-                chats: state.chats.map((chat) => {
-                  if (chatId === notebookId) {
-                    return {
-                      ...chat,
-                      messages: [...chat.messages, message],
-                    };
-                  }
-                  return chat;
-                }),
+                chats: {
+                  ...state.chats,
+                  [notebookId]: [message],
+                },
               };
             }
-
             return {
-              chats: [
+              chats: {
                 ...state.chats,
-                {
-                  notebookId,
-                  messages: [message],
-                },
-              ],
+                [notebookId]: [...state.chats[notebookId], message],
+              },
             };
           });
         },
         deleteMessage: (notebookId: string, messageId: string) => {
           set((state) => {
-            const chatId = state.chats.find(
-              (chat) => chat.notebookId === notebookId
-            )?.notebookId;
-
-            if (chatId) {
-              return {
-                chats: state.chats.map((chat) => {
-                  if (chatId === notebookId) {
-                    return {
-                      ...chat,
-                      messages: chat.messages.filter(
-                        (message) => message.id !== messageId
-                      ),
-                    };
-                  }
-                  return chat;
-                }),
-              };
+            if (!state.chats[notebookId]) {
+              return state;
             }
-
-            return state;
+            return {
+              chats: {
+                ...state.chats,
+                [notebookId]: state.chats[notebookId].filter(
+                  (message) => message.id !== messageId
+                ),
+              },
+            };
           });
         },
         clearMessages: (notebookId: string) => {
           set((state) => {
-            const chatId = state.chats.find(
-              (chat) => chat.notebookId === notebookId
-            )?.notebookId;
-
-            if (chatId) {
-              return {
-                chats: state.chats.map((chat) => {
-                  if (chatId === notebookId) {
-                    return {
-                      ...chat,
-                      messages: [],
-                    };
-                  }
-                  return chat;
-                }),
-              };
+            if (!state.chats[notebookId]) {
+              return state;
             }
-
-            return state;
+            return {
+              chats: {
+                ...state.chats,
+                [notebookId]: [],
+              },
+            };
           });
         },
         rateResponse: (
@@ -167,23 +133,15 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
               };
             }
 
-            const foundChat = state.chats.find(
-              (chat) => chat.notebookId === notebookId
-            );
-
-            if (!foundChat) {
-              return state;
-            }
-
-            const userMessageRef = foundChat.messages.find(
+            const userMessageRef = state.chats[notebookId]?.find(
               (message) => message.id === messageId
             )?.responseTo as string;
 
-            const userMessage = foundChat.messages.find(
+            const userMessage = state.chats[notebookId]?.find(
               (message) => message.id === userMessageRef
             )?.text as string;
 
-            const responseMessage = foundChat.messages.find(
+            const responseMessage = state.chats[notebookId]?.find(
               (message) => message.id === messageId
             )?.text as string;
 

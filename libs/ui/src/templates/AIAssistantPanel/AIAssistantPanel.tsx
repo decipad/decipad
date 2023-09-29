@@ -20,10 +20,7 @@ export const AIAssistantPanel: React.FC<AIAssistantPanelProps> = ({
   const ratedResponses = useAIChatHistory((state) => state.ratedResponses);
   const rateResponse = useAIChatHistory((state) => state.rateResponse);
 
-  const messages = useMemo(
-    () => chats.find((chat) => chat.notebookId === notebookId)?.messages || [],
-    [chats, notebookId]
-  );
+  const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
   const handleAddMessage = useCallback(
     (message: Message) => {
