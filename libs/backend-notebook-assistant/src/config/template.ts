@@ -12,13 +12,6 @@ And the initial JSON document:
 {document}
 \`\`\`
 
-Here is a summary of the computational elements of that JSON document:
-
-\`\`\`txt
-{computationalSummary}
-\`\`\`
-
-
 Response MUST be formatted in JSON, no comments.
 
 The JSON document you give me MUST respect these rules:

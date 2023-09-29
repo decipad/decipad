@@ -40,16 +40,7 @@ When asked, in a calculation, to use positional references to a column (like "se
 NEVER use the \`aggregation\` attribute on any element.
 
 Formulas and calculations:
-When asked to do a computation, include the full expression for that computation in simple mathematical notation and function calls in the text of the formula or code element.
-Examples of valid computations are:
-
-- adding two variables: \`Var1 + Var2\`
-- subtracting two variables: \`Var1 - Var2\`
-- dividing two variables: \`Var3 / Var4\`
-- multiplying two variables: \`Var5 * Var6\`
-- exponentiating: \`Var7 ^^ 2\`
-- calculating the average of a column named \`Col1\` requires a function call: \`average(Col1)\`
-- summing a column named \`Col2\` requires a function call: \`sum(Col2)\`
+When adding an element that has a formula, use the provided \`generate_decilang_code\` to generate that formula. Ask for an expression.
 `;
 
 // An element of type "table-var-name" must always be inside an element of the type "
