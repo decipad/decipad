@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { mockGetResponse, mockSendMessage } from './messagesMock';
+import { mockGetResponse, mockSendMessage } from './aiMessagesMock';
 
 import {
   AIResponseRating,
