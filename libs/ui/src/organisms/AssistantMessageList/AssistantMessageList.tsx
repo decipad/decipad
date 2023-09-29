@@ -1,10 +1,36 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
-import { AssistantAIMessage } from './AssistantAIMessage';
-import { AssistantUserMessage } from './AssistantUserMessage';
+import {
+  AssistantUserMessage,
+  AssistantAIMessage,
+  componentCssVars,
+} from '@decipad/ui';
 
-import * as styles from './styles';
 import { StoredMessage, useAIChatHistory } from '@decipad/react-contexts';
+import { css } from '@emotion/react';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
+
+const wrapperStyles = css(
+  {
+    position: 'relative',
+    overflowX: 'hidden',
+    width: 640,
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column-reverse',
+    backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
+  },
+  deciOverflowYStyles
+);
+
+const listStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: 2,
+  padding: '8px 0px',
+  width: '100%',
+});
 
 type AssistantMessageListProps = {
   readonly messages: StoredMessage[];
@@ -25,8 +51,8 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   };
 
   return (
-    <div css={styles.messageListWrapper}>
-      <div css={styles.messageList}>
+    <div css={wrapperStyles}>
+      <div css={listStyles}>
         {messages.map((message) => {
           const { id, role, text, hasInsertActions } = message;
           return (

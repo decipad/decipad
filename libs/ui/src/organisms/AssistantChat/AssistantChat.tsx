@@ -1,10 +1,26 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { AssistantMessageList } from './AssistantMessageList';
-import * as styles from './styles';
+
 import { mockGetResponse, mockSendMessage } from './messagesMock';
-import { AssistantChatInput } from './AssistantChatInput';
+
 import { Message, RatedResponse, StoredMessage } from '@decipad/react-contexts';
-import { AssistantHeader } from './AssistantHeader';
+import {
+  AssistantChatHeader,
+  AssistantMessageInput,
+  AssistantMessageList,
+  cssVar,
+} from '@decipad/ui';
+import { css } from '@emotion/react';
+
+const wrapperStyles = css({
+  position: 'relative',
+  display: 'grid',
+  overflow: 'hidden',
+  gridTemplateRows: '44px auto 44px',
+  height: '100%',
+  width: '100%',
+  backgroundColor: cssVar('backgroundDefault'),
+  gap: 2,
+});
 
 type AssistantChatProps = {
   readonly messages: StoredMessage[];
@@ -48,10 +64,10 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
           </div>
         ))}
       </div>
-      <div css={styles.chatWrapper}>
-        <AssistantHeader onClear={clearMessages} />
+      <div css={wrapperStyles}>
+        <AssistantChatHeader onClear={clearMessages} />
         <AssistantMessageList messages={messages} />
-        <AssistantChatInput onSubmit={handleSendMessage} />
+        <AssistantMessageInput onSubmit={handleSendMessage} />
       </div>
     </>
   );
