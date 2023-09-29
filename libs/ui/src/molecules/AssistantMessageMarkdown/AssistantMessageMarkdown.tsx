@@ -19,6 +19,14 @@ const contentStyles = css(p14Regular, {
     margin: 0,
   },
 
+  em: {
+    fontStyle: 'italic',
+  },
+
+  strong: {
+    fontWeight: 'bold',
+  },
+
   pre: {
     ...code,
     padding: 6,

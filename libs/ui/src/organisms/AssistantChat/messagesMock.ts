@@ -17,7 +17,7 @@ Plug in the values:
 \`\`Net Profit = $257,000\`\`
 \`\`Cost of Investment = $257,000\`\`
 
-Now, let's calculate it:
+*Now, let's calculate it:*
 
 ROI = (257,000 / 25,000) * 100 ROI = 10.28 * 100 ROI = 1,028%
 
