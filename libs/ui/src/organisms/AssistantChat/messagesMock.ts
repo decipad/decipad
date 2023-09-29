@@ -25,7 +25,34 @@ ROI = (257,000 / 25,000) * 100 ROI = 10.28 * 100 ROI = 1,028%
 Your ROI for the business investment is 1,028%.
 `,
   `
-Certainly! Here's an example of JavaScript code written in a Markdown code block:\n\n\`\`\`javascript\n// Declare a variable\nlet greeting = \"Hello, World!\";\n\n// Print the greeting to the console\nconsole.log(greeting);\n\`\`\`\n\nIn the above code, we declare a variable \`greeting\` and assign it the value \"Hello, World!\". Then, we use \`console.log()\` to print the greeting to the console.
+Certainly! Here's an example of JavaScript code written in a Markdown code block:\n\n\`\`\`decipad\nROI = (257,000 / 25,000) * 100\n\`\`\`\n\nIn the above code, we declare a variable \`greeting\` and assign it the value "Hello, World!". Then, we use \`console.log()\` to print the greeting to the console.
+`,
+  `
+# Calculating ROI for Your Business
+
+In this guide, we'll explore the essential steps for calculating Return on Investment (ROI) for your company.
+
+For more financial insights, [visit our finance section](https://www.example.com/finance).
+`,
+  `
+**ROI** is a crucial metric for assessing your business's performance. You can calculate it as follows:
+
+1. Identify your **Net Profit**.
+2. Determine the **Total Investment** made.
+`,
+  `
+| Year | Net Profit ($)  | Total Investment ($)  |
+|------|-----------------|-----------------------|
+| 2020 | $100,000        | $500,000              |
+| 2021 | $150,000        | $600,000              |
+
+To calculate ROI for 2020: \`ROI = ($100,000 / $500,000) * 100%\`
+`,
+  `
+3. Calculate ROI for each year.
+   - For 2020: 20%
+   - For 2021: 25%
+4. Analyze the trend and make informed decisions.
 `,
 ];
 
@@ -59,6 +86,6 @@ export const mockGetResponse = async (messageId: string) => {
   return new Promise<ResponseMessage>((resolve) => {
     setTimeout(() => {
       resolve(newMessage);
-    }, 500);
+    }, 2000);
   });
 };

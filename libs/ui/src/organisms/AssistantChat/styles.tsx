@@ -172,9 +172,15 @@ export const aiMessageContent = css(p14Regular, {
     padding: '0px 0px 0px 20px',
   },
 
-  '& ul li': {
-    padding: 6,
+  '& ol': {
+    listStyle: 'decimal',
     margin: 0,
+    padding: '0px 0px 0px 20px',
+  },
+
+  '& ul li, & ol li': {
+    padding: 0,
+    margin: '6px 12px',
   },
 
   '&::before': {
@@ -238,6 +244,12 @@ export const aiMessageButton = css(p12Medium, {
   '&:active': {
     borderColor: componentCssVars('AIAssistantHighlightColor'),
     color: componentCssVars('AIAssistantHighlightColor'),
+  },
+
+  '&:disabled': {
+    backgroundColor: componentCssVars('AIAssistantElevationColor'),
+    cursor: 'not-allowed',
+    pointerEvents: 'none',
   },
 });
 

@@ -14,6 +14,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
 }) => {
   const rateResponse = useAIChatHistory((state) => state.rateResponse);
+  const ratedResponses = useAIChatHistory((state) => state.ratedResponses);
 
   const likeResponse = (id: string) => {
     rateResponse(id, 'like');
@@ -37,6 +38,10 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 key={id}
                 text={text}
                 hasInsertActions={hasInsertActions || false}
+                rating={
+                  ratedResponses.find((response) => response.messageId === id)
+                    ?.rating
+                }
                 handleInsert={noop}
                 handleLikeResponse={() => likeResponse(id)}
                 handleDislikeResponse={() => dislikeResponse(id)}

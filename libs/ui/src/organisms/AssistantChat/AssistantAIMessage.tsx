@@ -3,10 +3,12 @@ import { Tooltip } from '@decipad/ui';
 import { AlignArrowLeft, Sparkles } from '../../icons';
 import * as styles from './styles';
 import { Remark } from 'react-remark';
+import { Rate } from '@decipad/react-contexts';
 
 type AssistantAIMessageProps = {
   readonly text: string;
   readonly hasInsertActions: boolean;
+  readonly rating?: Rate;
   readonly handleInsert: () => void;
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
@@ -15,6 +17,7 @@ type AssistantAIMessageProps = {
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
+  rating,
   hasInsertActions,
   handleInsert,
   handleLikeResponse,
@@ -30,12 +33,17 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
         <Remark>{text}</Remark>
         <div css={styles.aiMessageButtons}>
           <div css={styles.aiMessageButtonGroup}>
-            <button onClick={handleLikeResponse} css={styles.aiMessageButton}>
+            <button
+              onClick={handleLikeResponse}
+              css={styles.aiMessageButton}
+              disabled={rating === 'like'}
+            >
               Like
             </button>
             <button
               onClick={handleDislikeResponse}
               css={styles.aiMessageButton}
+              disabled={rating === 'dislike'}
             >
               Dislike
             </button>

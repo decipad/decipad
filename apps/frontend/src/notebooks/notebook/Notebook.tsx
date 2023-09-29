@@ -375,7 +375,7 @@ const NewAssistant: FC = () => {
   }
 
   return null;
-}
+};
 
 const EditorProvider = createContext<MyEditor | undefined>(undefined);
 const DocsyncEditorProvider = createContext<DocSyncEditor | undefined>(
