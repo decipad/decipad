@@ -6,6 +6,7 @@ import { addMonths } from 'date-fns';
 import { Workspace } from '@decipad/backendtypes';
 import { ensureGraphqlResponseIsErrorFree } from './utils/ensureGraphqlResponseIsErrorFree';
 import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
+import { GetWorkspacesDocument } from '@decipad/graphql-client';
 
 test('workspaces', (ctx) => {
   const stripeConfig = thirdParty().stripe;
@@ -381,7 +382,7 @@ test('workspaces', (ctx) => {
 
     const { workspaces } = (
       await client.query({
-        query: graphQLQuery,
+        query: GetWorkspacesDocument,
       })
     ).data;
 
