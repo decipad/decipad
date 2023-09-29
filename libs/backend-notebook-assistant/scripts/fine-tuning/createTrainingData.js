@@ -3,11 +3,12 @@
 /* eslint-disable no-underscore-dangle */
 const { existsSync } = require('node:fs');
 const { readFile, writeFile } = require('node:fs/promises');
-const { getOpenAI } = require('./openai.js');
+const { getOpenAI } = require('./openai');
 const { join } = require('node:path');
 const { mkdirp } = require('mkdirp');
 const { docs } = require('./config/docs');
 const { notebooks } = require('./config/notebooks');
+const { conversationToChatMessages } = require('./conversationToChatMessages');
 const verbalizeDocument = require('../../../doc-verbalizer/build').default;
 
 const createTrainingDataFromDocs = async () => {
@@ -90,6 +91,19 @@ const createTrainingDataFromNotebooks = async () => {
   return prompts;
 };
 
+const createTrainingDataFromConversations = async () => {
+  console.log('Loading conversations...');
+  const conversations = JSON.parse(
+    await readFile(
+      join(__dirname, 'config', 'conversations', 'conversations.json'),
+      'utf8'
+    )
+  );
+  const messages = conversations.map(conversationToChatMessages);
+  console.log(JSON.stringify(messages, null, '\t'));
+  return [];
+};
+
 const saveTrainingData = async (prompts) => {
   const dirPath = join(__dirname, 'build');
   const filePath = join(dirPath, 'training-data.jsonl');
@@ -102,8 +116,9 @@ const saveTrainingData = async (prompts) => {
 };
 
 exports.createTrainingData = async () => {
-  let prompts = await createTrainingDataFromDocs();
-  prompts = prompts.concat(await createTrainingDataFromNotebooks());
+  const prompts = (await createTrainingDataFromDocs())
+    .concat(await createTrainingDataFromNotebooks())
+    .concat(await createTrainingDataFromConversations());
   console.log('Saving training data...');
   await saveTrainingData(prompts);
   console.log('Saved');
