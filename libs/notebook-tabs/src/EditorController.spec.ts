@@ -1,6 +1,6 @@
 /* eslint-disable no-plusplus */
 import { MyValue } from '@decipad/editor-types';
-import { EditorController } from './EditorController';
+import { EditorController, TabElement, TitleElement } from './EditorController';
 import { Node } from 'slate';
 
 let mockCounter = 0;
@@ -193,13 +193,32 @@ describe('Translating paths into sub editor operations', () => {
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
-    controller.EnsureInitialDoc([
-      {
-        type: 'p',
-        id: 'p1',
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: 'title',
+        id: 'title_id',
         children: [{ text: '' }],
-      } as Node,
-    ]);
+      } satisfies TitleElement,
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        type: 'tab',
+        id: 'title_id',
+        name: 'Tab name',
+        children: [
+          {
+            type: 'p',
+            id: 'p_id',
+            children: [{ text: '' }],
+          },
+        ],
+      } satisfies TabElement,
+    });
 
     expect(controller.SubEditors).toHaveLength(1);
     expect(controller.children).toHaveLength(2);
@@ -218,15 +237,7 @@ describe('Sub editors behavior', () => {
     expect(editor.children).toMatchObject([
       {
         type: 'p',
-        id: 'p1',
-        children: [{ text: 'test' }],
-      },
-    ]);
-
-    expect(child.children).toMatchObject([
-      {
-        type: 'p',
-        id: 'p1',
+        id: 'p_id',
         children: [{ text: 'test' }],
       },
     ]);
@@ -274,7 +285,7 @@ describe('Migrating old documents into tabs', () => {
               "text": "This is the title",
             },
           ],
-          "id": "8",
+          "id": "h1",
           "type": "title",
         },
         Object {
@@ -294,11 +305,11 @@ describe('Migrating old documents into tabs', () => {
                   "text": "",
                 },
               ],
-              "id": "10",
+              "id": "3",
               "type": "p",
             },
           ],
-          "id": "9",
+          "id": "2",
           "name": "New tab",
           "type": "tab",
         },

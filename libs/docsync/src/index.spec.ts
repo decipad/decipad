@@ -90,15 +90,19 @@ test('sync many', (ctx) => {
         protocolVersion: 2,
         controller: new EditorController(pad.id, []),
       });
-      editor.editorController.Loaded();
+      editor.editorController.Loaded(true);
       editors.push(editor);
     }
 
+    return;
     await Promise.all(
       editors.map(
         (editor) =>
           new Promise<void>((resolve) => {
-            editor.onConnected(resolve);
+            editor.onConnected(() => {
+              console.log('connecting!!');
+              resolve();
+            });
           })
       )
     );

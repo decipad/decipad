@@ -12,6 +12,7 @@ import {
   ELEMENT_PARAGRAPH,
   TDescendant,
   TEditor,
+  TElement,
   TOperation,
   getNode,
   insertNodes,
@@ -25,7 +26,6 @@ import {
   MyValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import InitialNotebook from './InitialNotebook';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
@@ -111,7 +111,7 @@ export class EditorController {
 
     const titleEl: TitleElement = {
       type: 'title',
-      id: nanoid(),
+      id: 'placeholder_id - if you see this = bug',
       get children() {
         return (editor.children[0] as TitleElement).children;
       },
@@ -252,9 +252,14 @@ export class EditorController {
           this.TitleEditor.children = [op.node];
         });
 
+        // Make sure we are in sync
+        this.children[0].id = op.node.id as string;
+
         this.TitleEditor.onChange();
         this.onChange();
       } else if (op.type === 'insert_node') {
+        // Inserting a tab.
+
         const node = op.node as unknown as TabElement;
         const [editor, child] = this.CreateSubEditor(node.id, node.name);
 
@@ -267,6 +272,8 @@ export class EditorController {
         this.Notifier.next('new-tab');
         this.onChange();
       } else if (op.type === 'set_node') {
+        // Setting tab node (usually the name);
+
         const c = this.children[op.path[0]] as TabElement;
         c.name = (op.newProperties as any).name;
 
@@ -282,6 +289,7 @@ export class EditorController {
       return;
     }
 
+    // Local events should not be applied otherwise we have a loop.
     if (op.IS_LOCAL) return;
 
     // Remote event to the title (no need to translate down)
@@ -294,6 +302,7 @@ export class EditorController {
     const [tab, subOp] = this.TranslateOpDown(op);
 
     // -1 because now we have a title editor.
+    // So remote events say that [0, ...] is a modification to the title.
     this.SubEditors[tab - 1].apply(subOp);
   }
 
@@ -377,42 +386,29 @@ export class EditorController {
   }
 
   /**
-   * @param _testingDoc is used only in testing to provide an easier
-   * initial document
+   * Inital document here.
    */
-  public EnsureInitialDoc(_testingDoc?: Node[]): void {
-    if (this.SubEditors.length === 0) {
-      this.apply({
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: 'title',
-          id: nanoid(),
-          children: [{ text: INITIAL_TITLE }],
-        } satisfies TitleElement,
-      });
+  private EnsureInitialDoc(): void {
+    this.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: 'title',
+        id: nanoid(),
+        children: [{ text: INITIAL_TITLE }],
+      } satisfies TitleElement,
+    });
 
-      this.apply({
-        type: 'insert_node',
-        path: [1],
-        node: {
-          type: 'tab',
-          id: nanoid(),
-          name: INITIAL_TAB_NAME,
-          children: [],
-        } satisfies TabElement,
-      });
-
-      const editor = this.SubEditors[0];
-      if (!editor) {
-        throw Error('apply operation should have created a sub editor');
-      }
-
-      editor.children = [];
-      editor.insertNodes(_testingDoc ?? InitialNotebook, { at: [0] });
-
-      this.IsNewNotebook = true;
-    }
+    this.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        type: 'tab',
+        id: nanoid(),
+        name: INITIAL_TAB_NAME,
+        children: [],
+      } satisfies TabElement,
+    });
   }
 
   /**
@@ -497,6 +493,15 @@ export class EditorController {
    * @param _skipInitialDoc used for testing
    */
   public Loaded(_skipInitialDoc?: boolean): void {
+    if (this.SubEditors.length === 0 && this.OldNodes.length === 0) {
+      // This means its a brand new notebook.
+      this.IsNewNotebook = true;
+      if (!_skipInitialDoc) {
+        this.EnsureInitialDoc();
+      }
+      return;
+    }
+
     // Part of migrating from old notebooks.
     if (this.OldNodes.length > 0) {
       const title = this.OldNodes[0] as H1Element;
@@ -523,13 +528,9 @@ export class EditorController {
       this.CreateTab();
 
       const editor = this.SubEditors[0];
-      insertNodes(editor, this.OldNodes, { at: [0] });
+      insertNodes(editor, this.OldNodes as TElement[], { at: [0] });
 
       this.OldNodes = [];
-    }
-
-    if (_skipInitialDoc == null) {
-      this.EnsureInitialDoc();
     }
   }
 }
