@@ -4,7 +4,7 @@ import {
   TeleportEditor,
 } from '@decipad/editor-components';
 import { plugins } from '@decipad/editor-config';
-import type { MyPlatePlugin, MyValue } from '@decipad/editor-types';
+import type { MyValue } from '@decipad/editor-types';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,

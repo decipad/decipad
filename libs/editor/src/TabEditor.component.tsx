@@ -1,8 +1,6 @@
 import { ComponentProps, FC } from 'react';
 import { Editor } from './Editor.component';
-import { EditorBlock, EditorTitle } from '@decipad/ui';
 import { EditorController } from '@decipad/notebook-tabs';
-import { Editable, Slate } from 'slate-react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { EditorIdContext } from '@decipad/react-contexts';
