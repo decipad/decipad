@@ -3,8 +3,8 @@ import { noop } from '@decipad/utils';
 import {
   AssistantUserMessage,
   AssistantAIMessage,
-  componentCssVars,
   p14Regular,
+  componentCssVars,
 } from '@decipad/ui';
 
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
@@ -60,7 +60,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
 
   return (
     <div css={wrapperStyles}>
-      <div css={listStyles}>
+      <div css={listStyles} data-test-id="assistant-message-list">
         {messages.map((message) => {
           const { id, role, text, actions } = message;
 
