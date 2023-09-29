@@ -93,16 +93,18 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       const changeTitle = debounce((title: string) => {
         onChangeTitle(title);
-      }, 2000);
+      }, 1000);
 
-      const { apply } = controller.TitleEditor;
+      const { onChange } = controller.TitleEditor;
 
-      controller.TitleEditor.apply = (op) => {
+      let oldTitle: string = '';
+      controller.TitleEditor.onChange = () => {
         const title = controller.TitleEditor.children[0] as TitleElement;
-        if (op.type !== 'set_selection') {
-          changeTitle(title?.children?.[0]?.text);
+        if (title?.children?.[0]?.text !== oldTitle) {
+          oldTitle = title?.children?.[0]?.text;
+          changeTitle(oldTitle);
         }
-        apply(op);
+        onChange();
       };
 
       const newNotebook =

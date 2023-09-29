@@ -183,8 +183,6 @@ const NewEditor: FC<{
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
-  console.log(actions.notebook);
-
   const onNotebookTitleChange = useNotebookTitleChange(
     actions.notebook?.id ?? 'New Notebook'
   );
@@ -192,7 +190,10 @@ const NewEditor: FC<{
   return (
     <>
       <GlobalThemeStyles color={actions.iconColor} />
-      <Helmet title={`${actions.notebook?.name} | Decipad`}></Helmet>
+      <Helmet
+        key={actions.notebook?.name}
+        title={`${actions.notebook?.name} | Decipad`}
+      ></Helmet>
       <EditorIcon
         icon={actions.icon ?? 'Deci'}
         color={actions.iconColor}
