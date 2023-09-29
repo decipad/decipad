@@ -28,7 +28,7 @@ import { POPULATE_PLAYGROUND } from './utils/storage';
 import { useWriteLock } from './utils/useWriteLock';
 import { createEditor } from 'slate';
 import { TitleEditor } from './TitleEditor.component';
-import { withUpdateComputerOverride } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
+import { createUpdateComputerPlugin } from 'libs/editor-plugins/src/plugins/UpdateComputer/createUpdateComputerPlugin';
 
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
@@ -39,16 +39,15 @@ export const NoDocSyncEditorInternal: FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const editorPlugins = useMemo(
-    () =>
-      [
-        ...plugins({
-          computer,
-          readOnly: false,
-          events,
-          interactions,
-        }),
-        withUpdateComputerOverride(computer, { debounceEditorChangesMs: 100 }),
-      ] as MyPlatePlugin[],
+    () => [
+      ...plugins({
+        computer,
+        readOnly: false,
+        events,
+        interactions,
+      }),
+      createUpdateComputerPlugin(computer),
+    ],
     [computer, events, interactions]
   );
 
