@@ -68,7 +68,7 @@ describe('verbalizeDoc', () => {
         Acquistions = [$721 M, $624 M, $1.52 B, $33 M, $306 M]
         CashTax = [$10.41 B, $15.26 B, $9.50 B, $25.38 B, $19.57 B]
         EBITDAMargin =  EBITDA / Revenue in %
-        FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax 
+        FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax
         CashTaxRate =  CashTax / EBITDA in %
       }",
       ]
