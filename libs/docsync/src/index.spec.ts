@@ -2,7 +2,6 @@
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
 import { Pad } from '@decipad/backendtypes';
-import { MyEditor } from '@decipad/editor-types';
 import fetch from 'jest-fetch-mock';
 import waitForExpect from 'wait-for-expect';
 import { createDocSyncEditor, DocSyncEditor } from '.';
@@ -89,8 +88,9 @@ test('sync many', (ctx) => {
     for (let i = 0; i < replicaCount; i += 1) {
       const editor = createDocSyncEditor(pad.id, {
         protocolVersion: 2,
-        controller: new EditorController('id', []),
+        controller: new EditorController(pad.id, []),
       });
+      editor.editorController.Loaded();
       editors.push(editor);
     }
 
@@ -107,7 +107,7 @@ test('sync many', (ctx) => {
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
     await randomChangesToEditors(
-      editors as unknown as Array<MyEditor>,
+      editors.map((e) => e.editorController.SubEditors[0]),
       randomChangeCountPerReplica
     );
 

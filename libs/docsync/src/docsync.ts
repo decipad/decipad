@@ -22,7 +22,6 @@ interface DocSyncConnectionParams {
 }
 
 export interface DocSyncOptions {
-  // editor: MyEditor;
   controller: EditorController;
   readOnly?: boolean;
   authSecret?: string;
