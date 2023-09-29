@@ -36,35 +36,114 @@ export type Message =
       readonly actions: MessageAction[];
     };
 
-export interface AIChatHistoryType {
+type Chat = {
+  readonly notebookId: string;
   readonly messages: Message[];
+};
+
+export interface AIChatHistoryType {
+  readonly chats: Chat[];
   readonly ratedResponses: RatedAIResponse[];
-  readonly addMessage: (message: Message) => void;
-  readonly deleteMessage: (messageId: string) => void;
-  readonly clearMessages: () => void;
-  readonly rateResponse: (messageId: string, rating: AIResponseRating) => void;
+  readonly addMessage: (notebookId: string, message: Message) => void;
+  readonly deleteMessage: (notebookId: string, messageId: string) => void;
+  readonly clearMessages: (notebookId: string) => void;
+  readonly rateResponse: (
+    notebookId: string,
+    messageId: string,
+    rating: AIResponseRating
+  ) => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryType>()(
   persist(
     (set) => {
       return {
-        messages: [],
+        chats: [],
         ratedResponses: [],
-        addMessage: (message: Message) => {
-          set((state) => ({ messages: [...state.messages, message] }));
+        addMessage: (notebookId: string, message: Message) => {
+          set((state) => {
+            const chatId = state.chats.find(
+              (chat) => chat.notebookId === notebookId
+            )?.notebookId;
+
+            if (chatId) {
+              return {
+                chats: state.chats.map((chat) => {
+                  if (chatId === notebookId) {
+                    return {
+                      ...chat,
+                      messages: [...chat.messages, message],
+                    };
+                  }
+                  return chat;
+                }),
+              };
+            }
+
+            return {
+              chats: [
+                ...state.chats,
+                {
+                  notebookId,
+                  messages: [message],
+                },
+              ],
+            };
+          });
         },
-        deleteMessage: (messageId: string) => {
-          set((state) => ({
-            messages: state.messages.filter(
-              (message) => message.id !== messageId
-            ),
-          }));
+        deleteMessage: (notebookId: string, messageId: string) => {
+          set((state) => {
+            const chatId = state.chats.find(
+              (chat) => chat.notebookId === notebookId
+            )?.notebookId;
+
+            if (chatId) {
+              return {
+                chats: state.chats.map((chat) => {
+                  if (chatId === notebookId) {
+                    return {
+                      ...chat,
+                      messages: chat.messages.filter(
+                        (message) => message.id !== messageId
+                      ),
+                    };
+                  }
+                  return chat;
+                }),
+              };
+            }
+
+            return state;
+          });
         },
-        clearMessages: () => {
-          set({ messages: [] });
+        clearMessages: (notebookId: string) => {
+          set((state) => {
+            const chatId = state.chats.find(
+              (chat) => chat.notebookId === notebookId
+            )?.notebookId;
+
+            if (chatId) {
+              return {
+                chats: state.chats.map((chat) => {
+                  if (chatId === notebookId) {
+                    return {
+                      ...chat,
+                      messages: [],
+                    };
+                  }
+                  return chat;
+                }),
+              };
+            }
+
+            return state;
+          });
         },
-        rateResponse: (messageId: string, rating: AIResponseRating) => {
+        rateResponse: (
+          notebookId: string,
+          messageId: string,
+          rating: AIResponseRating
+        ) => {
           set((state) => {
             const isAlreadyRated = state.ratedResponses.some(
               (response) => response.messageId === messageId
@@ -88,15 +167,23 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
               };
             }
 
-            const userMessageRef = state.messages.find(
+            const foundChat = state.chats.find(
+              (chat) => chat.notebookId === notebookId
+            );
+
+            if (!foundChat) {
+              return state;
+            }
+
+            const userMessageRef = foundChat.messages.find(
               (message) => message.id === messageId
             )?.responseTo as string;
 
-            const userMessage = state.messages.find(
+            const userMessage = foundChat.messages.find(
               (message) => message.id === userMessageRef
             )?.text as string;
 
-            const responseMessage = state.messages.find(
+            const responseMessage = foundChat.messages.find(
               (message) => message.id === messageId
             )?.text as string;
 
