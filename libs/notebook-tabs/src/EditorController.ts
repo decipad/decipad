@@ -263,11 +263,13 @@ export class EditorController {
         const node = op.node as unknown as TabElement;
         const [editor, child] = this.CreateSubEditor(node.id, node.name);
 
-        editor.children = op.node.children as MyValue;
-        child.type = op.node.type as 'tab';
+        child.type = 'tab';
 
         this.SubEditors.push(editor);
         this.children.push(child);
+
+        editor.insertNode(op.node.children as any);
+        debugger;
 
         this.Notifier.next('new-tab');
         this.onChange();
@@ -406,7 +408,13 @@ export class EditorController {
         type: 'tab',
         id: nanoid(),
         name: INITIAL_TAB_NAME,
-        children: [],
+        children: [
+          {
+            type: 'p',
+            id: nanoid(),
+            children: [{ text: '' }],
+          },
+        ],
       } satisfies TabElement,
     });
   }
