@@ -4,7 +4,7 @@ import {
   TeleportEditor,
 } from '@decipad/editor-components';
 import { plugins } from '@decipad/editor-config';
-import type { MyValue } from '@decipad/editor-types';
+import type { MyPlatePlugin, MyValue } from '@decipad/editor-types';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,
@@ -15,15 +15,7 @@ import {
 } from '@decipad/react-contexts';
 import { EditorLayout, LoadingFilter } from '@decipad/ui';
 import { Plate, createPlateEditor } from '@udecode/plate';
-import {
-  FC,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { FC, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ReactEditor, withReact } from 'slate-react';
 import { Tooltip } from './components';
@@ -36,6 +28,7 @@ import { POPULATE_PLAYGROUND } from './utils/storage';
 import { useWriteLock } from './utils/useWriteLock';
 import { createEditor } from 'slate';
 import { TitleEditor } from './TitleEditor.component';
+import { withUpdateComputerOverride } from 'libs/editor-plugins/src/plugins/UpdateComputer/withUpdateComputerOverride';
 
 export const NoDocSyncEditorInternal: FC = () => {
   const computer = useComputer();
@@ -47,12 +40,15 @@ export const NoDocSyncEditorInternal: FC = () => {
 
   const editorPlugins = useMemo(
     () =>
-      plugins({
-        computer,
-        readOnly: false,
-        events,
-        interactions,
-      }),
+      [
+        ...plugins({
+          computer,
+          readOnly: false,
+          events,
+          interactions,
+        }),
+        withUpdateComputerOverride(computer, { debounceEditorChangesMs: 100 }),
+      ] as MyPlatePlugin[],
     [computer, events, interactions]
   );
 
