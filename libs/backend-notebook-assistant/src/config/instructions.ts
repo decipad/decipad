@@ -41,6 +41,7 @@ NEVER use the \`aggregation\` attribute on any element.
 
 Formulas and calculations:
 When adding an element that has a formula, use the provided \`generate_decilang_code\` to generate that formula. Ask for an expression.
+NEVER use the \`generate_decilang_code\` function if the changes your're making don't require a Decipad language code snippet.
 `;
 
 // An element of type "table-var-name" must always be inside an element of the type "

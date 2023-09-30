@@ -1,4 +1,4 @@
-import { AnyElement, MyNode } from '@decipad/editor-types';
+import type { AnyElement, MyNode } from '../../../editor-types/src';
 
 export type LeafVerbalizer = (element: MyNode) => string;
 

@@ -5,7 +5,7 @@ import {
   type ColumnsElement,
   type MyNode,
   ELEMENT_SMART_REF,
-} from '@decipad/editor-types';
+} from '../../editor-types/src';
 import { getVerbalizer } from './verbalizers';
 
 export interface VerbalizedElement {

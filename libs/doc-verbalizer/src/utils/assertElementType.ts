@@ -1,6 +1,6 @@
-import { MyElement } from '@decipad/editor-types';
+import type { MyElement } from '@decipad/editor-types';
 import { isElement } from '@udecode/plate';
-import { Node } from 'slate';
+import type { Node } from 'slate';
 
 export function assertElementType<Type extends MyElement['type']>(
   node: Node | undefined,

@@ -1,5 +1,5 @@
 import { getNodeString } from '@udecode/plate';
-import { ELEMENT_CODE_LINE_V2 } from '@decipad/editor-types';
+import { ELEMENT_CODE_LINE_V2 } from '../../../editor-types/src';
 import { assertElementType } from '../utils/assertElementType';
 import { Verbalizer } from './types';
 

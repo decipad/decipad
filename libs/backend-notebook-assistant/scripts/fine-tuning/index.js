@@ -7,35 +7,54 @@ const { uploadFineTuneFile } = require('./upload');
 const ALL_COMMANDS = 'create upload job';
 
 (async () => {
-  let command = process.argv[2];
-  if (!command) {
-    command = ALL_COMMANDS;
-  }
-  const commands = new Set(
-    command
-      .split(' ')
-      .map((s) => s.trim())
-      .map((s) => s.toLowerCase())
-  );
+  const argsString = process.argv.slice(2).join(' ') ?? ALL_COMMANDS;
+  const args = argsString
+    .split(' ')
+    .map((s) => s.trim())
+    .map((s) => s.toLowerCase());
   let fileId;
 
-  if (commands.has('create')) {
-    console.log('=> Creating training data...');
-    await createTrainingData();
-  }
+  console.log('args:', args.join(' '));
 
-  if (commands.has('upload')) {
-    console.log('=> Uploading training data...');
-    fileId = (await uploadFineTuneFile()).id;
-    console.log('uploaded file with id ', fileId);
-  } else {
-    // eslint-disable-next-line prefer-destructuring
-    fileId = process.argv[3];
-  }
+  const executeCommand = async () => {
+    const command = args.shift();
+    if (!command) {
+      return;
+    }
+    switch (command) {
+      case 'create': {
+        console.log('=> Creating training data...');
+        await createTrainingData();
+        break;
+      }
+      case 'upload': {
+        console.log('=> Uploading training data...');
+        fileId = (await uploadFineTuneFile()).id;
+        console.log('uploaded file with id ', fileId);
+        break;
+      }
 
-  if (commands.has('job')) {
-    console.log('=> Going to create finetuning job from file id ', fileId);
-    const { id: jobId } = await createFinetuningJob(fileId);
-    console.log('created job with id ', jobId);
+      case 'job': {
+        console.log('=> Going to create finetuning job from file id ', fileId);
+        if (!fileId) {
+          fileId = args.shift();
+        }
+        if (!fileId) {
+          throw new Error('need file id to start job');
+        }
+        const { id: jobId } = await createFinetuningJob(fileId);
+        console.log('created job with id ', jobId);
+        break;
+      }
+      default: {
+        throw new Error(`Unknown command ${command}`);
+      }
+    }
+  };
+
+  while (args.length) {
+    // eslint-disable-next-line no-await-in-loop
+    await executeCommand();
   }
+  console.log('Done.');
 })();

@@ -1,4 +1,4 @@
-import { ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
+import { ELEMENT_VARIABLE_DEF } from '../../../editor-types/src';
 import stringify from 'json-stringify-safe';
 import { assertElementType } from '../utils/assertElementType';
 import { Verbalizer } from './types';

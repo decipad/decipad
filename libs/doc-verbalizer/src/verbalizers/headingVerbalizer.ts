@@ -4,7 +4,7 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ElementKind,
-} from '@decipad/editor-types';
+} from '../../../editor-types/src';
 import { getNodeString } from '@udecode/plate';
 
 const markdownPrefix: Partial<Record<ElementKind, string>> = {

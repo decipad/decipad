@@ -2,7 +2,7 @@ import {
   ELEMENT_TABLE,
   TableColumnFormulaElement,
   TableHeaderElement,
-} from '@decipad/editor-types';
+} from '../../../editor-types/src';
 import { getNodeString } from '@udecode/plate';
 import { assertElementType } from '../utils/assertElementType';
 import { transpose } from 'ramda';

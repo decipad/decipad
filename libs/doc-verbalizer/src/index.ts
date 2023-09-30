@@ -1,3 +1,1 @@
-import { verbalizeDoc } from "./verbalizeDoc";
-
-export default verbalizeDoc;
+export * from './verbalizeDoc';

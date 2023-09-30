@@ -5,7 +5,7 @@ import {
   ELEMENT_H3,
   ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
-} from '@decipad/editor-types';
+} from '../../../editor-types/src';
 import { AnyElement } from '../../../editor-types/src/value';
 import { codeLineVerbalizer } from './codeLine';
 import { defVerbalizer } from './def';
