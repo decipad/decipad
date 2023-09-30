@@ -7,14 +7,14 @@ const { uploadFineTuneFile } = require('./upload');
 const ALL_COMMANDS = 'create upload job';
 
 (async () => {
-  const argsString = process.argv.slice(2).join(' ') ?? ALL_COMMANDS;
+  const argsString = process.argv.slice(2).join(' ') || ALL_COMMANDS;
   const args = argsString
     .split(' ')
     .map((s) => s.trim())
     .map((s) => s.toLowerCase());
   let fileId;
 
-  console.log('args:', args.join(' '));
+  console.log('args:', JSON.stringify(args.join(' ')));
 
   const executeCommand = async () => {
     const command = args.shift();

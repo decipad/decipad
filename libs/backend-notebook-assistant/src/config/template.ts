@@ -18,6 +18,6 @@ The JSON document you give me MUST respect these rules:
 
 {instructions}
 
-Respond with a new version of the this document that: {input}
+Respond in JSON with a new version of the this document that respects the given schema and: {input}
 
 AI: `;

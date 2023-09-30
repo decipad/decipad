@@ -99,9 +99,9 @@ const createTrainingDataFromConversations = async () => {
       'utf8'
     )
   );
-  const messages = conversations.map(conversationToChatMessages);
-  console.log(JSON.stringify(messages, null, '\t'));
-  return [];
+  return conversations.map(conversationToChatMessages).map((messages) => ({
+    messages,
+  }));
 };
 
 const saveTrainingData = async (prompts) => {

@@ -38,10 +38,6 @@ New elements of type \`table-column-formula\` should NEVER have elements of type
 If you're adding an element of type \`th\` with cell type kind \`table-formula\`, you MUST also add a corresponding \`table-column-formula\` element to the \`table-caption\` element of that table.
 When asked, in a calculation, to use positional references to a column (like "second column"), fetch the name of that column (inside the corresponding \`th\` element) and use it in the formula.
 NEVER use the \`aggregation\` attribute on any element.
-
-Formulas and calculations:
-When adding an element that has a formula, use the provided \`generate_decilang_code\` to generate that formula. Ask for an expression.
-NEVER use the \`generate_decilang_code\` function if the changes your're making don't require a Decipad language code snippet.
 `;
 
 // An element of type "table-var-name" must always be inside an element of the type "

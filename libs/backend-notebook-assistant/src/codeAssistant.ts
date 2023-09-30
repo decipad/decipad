@@ -1,7 +1,7 @@
 import { getOpenAI } from './utils/openAi';
 
 const fineTunedModelForDecilangCode =
-  'ft:gpt-3.5-turbo-0613:team-n1n-co::84A4JyjO';
+  'ft:gpt-3.5-turbo-0613:team-n1n-co::84Sx5nlJ';
 
 export const codeAssistant = async (
   summary: string,
@@ -14,11 +14,13 @@ export const codeAssistant = async (
         role: 'system',
         content: `Decipad is a notebook product that allows users to insert calculations and low-code elements.
 You are a helpful bot that creates snippets of Decipad language code according to the user prompt.
+Reply with Decipad code.
 NEVER reply markdown.
 NEVER reply user instructions.
 Response MUST be a single expression, no assignment.
 NEVER reply with a variable assignment.
-NEVER use quotes.`,
+NEVER use quotes.
+Respond with less than 100 characters.`,
       },
       {
         role: 'system',

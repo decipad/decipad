@@ -14,7 +14,7 @@ test('notebook assistant', async (ctx) => {
   it('can change the title of a notebook', async () => {
     const results = await notebookAssistant(
       newNotebookId,
-      'change the title text to say "Stop a Candle Business"'
+      'change the title text to say "🕯Stopping a Candle Business"'
     );
     expect(results).toMatchInlineSnapshot(`
       [
@@ -47,7 +47,7 @@ test('notebook assistant', async (ctx) => {
           "node": {
             "children": [
               {
-                "text": "Stop a Candle Business",
+                "text": "🕯Stopping a Candle Business",
               },
             ],
             "id": "3JTr-B84cKMnNOYnvHiFi",

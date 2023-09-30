@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 import stringify from 'json-stringify-safe';
 import { PromptTemplate } from 'langchain/prompts';
@@ -7,8 +8,12 @@ import { schema, template, instructions } from './config';
 import { createComputationalSummary } from './createComputationalSummary';
 import { getOpenAI } from './utils/openAi';
 import { getDefined } from '@decipad/utils';
-import { ChatCompletionMessage } from 'openai/resources/chat';
+import {
+  ChatCompletionCreateParamsNonStreaming,
+  ChatCompletionMessage,
+} from 'openai/resources/chat';
 import { codeAssistant } from './codeAssistant';
+import { parseExpression } from '@decipad/computer';
 
 export const suggestNewContentToFulfillRequest = async (
   content: Document,
@@ -35,74 +40,114 @@ export const suggestNewContentToFulfillRequest = async (
     },
   ];
 
+  let maxIterations = 3;
   let done = false;
-  let reply;
-  while (!done) {
-    const result = await openAi.chat.completions.create({
+  let failedCode = false;
+  let triedCode = false;
+  let reply: ChatCompletionMessage;
+
+  const generateChatCompletion = async () => {
+    const makeFunctionAvailable = !failedCode && !triedCode;
+    const createOptions: ChatCompletionCreateParamsNonStreaming = {
       messages,
       model: 'gpt-3.5-turbo-16k',
       temperature: 0,
-      functions: [
-        {
-          name: 'generate_decilang_code',
-          description:
-            'generate a simple expression of Decipad language from a description',
-          parameters: {
-            type: 'object',
-            properties: {
-              description: {
-                type: 'string',
-                description: 'The description of the expression',
+      functions: makeFunctionAvailable
+        ? [
+            {
+              name: 'generate_decilang_code',
+              description:
+                'generate a simple text expression of Decipad language from a description. NEVER use this to generate JSON.',
+              parameters: {
+                type: 'object',
+                properties: {
+                  description: {
+                    type: 'string',
+                    description:
+                      'The textual description of the expression you need.',
+                  },
+                },
+                required: ['description'],
               },
             },
-            required: ['prompt'],
-          },
-        },
-      ],
-    });
+          ]
+        : undefined,
+    };
+    if (makeFunctionAvailable) {
+      createOptions.function_call = 'auto';
+    }
+    return openAi.chat.completions.create(createOptions);
+  };
 
-    reply = result.choices[0].message;
-    if (reply.function_call) {
-      if (reply.function_call.name === 'generate_decilang_code') {
+  const makeFunctionCall = async () => {
+    if (reply?.function_call?.name === 'generate_decilang_code') {
+      triedCode = true;
+      const codePrompt = JSON.parse(reply.function_call.arguments).description;
+      console.log('code prompt: %j', codePrompt);
+      const codeSnippet = await codeAssistant(computationalSummary, codePrompt);
+      console.log('code snippet:', codeSnippet);
+      const parsed = parseExpression(codeSnippet);
+      if (parsed.solution) {
         messages.push(reply);
-        const codePrompt = JSON.parse(
-          reply.function_call.arguments
-        ).description;
-        console.log('code prompt: %j', codePrompt);
-        const codeSnippet = await codeAssistant(
-          computationalSummary,
-          codePrompt
-        );
-        console.log('code snippet:', codeSnippet);
         messages.push({
           role: 'function',
           content: codeSnippet,
           name: reply.function_call.name,
         } as ChatCompletionMessage);
       } else {
-        throw new Error(`unknown function ${reply.function_call.name}`);
+        failedCode = true;
+        if (reply.content) {
+          done = true;
+        }
+        console.log('code was not valid');
       }
+    } else {
+      throw new Error(`unknown function ${reply?.function_call?.name}`);
+    }
+  };
+
+  const generateReply = (): Document | undefined => {
+    const response = getDefined(reply?.content, 'no reply');
+    debug('suggestNewContentToFulfillRequest: response:', response);
+
+    try {
+      return JSON.parse(response);
+    } catch (err) {
+      done = false;
+      messages.push(reply);
+      messages.push({
+        role: 'user',
+        content: `I could not parse the output as JSON. The error was "${
+          (err as Error).message
+        }". Please reply with JSON only.`,
+      });
+      // eslint-disable-next-line no-console
+      console.error('Error parsing chat assistant output to JSON', err);
+      // eslint-disable-next-line no-console
+      console.error('text was', response);
+    }
+    return undefined;
+  };
+
+  while (!done && maxIterations > 0) {
+    maxIterations -= 1;
+    console.log('------------------- ITERATION', messages);
+    const result = await generateChatCompletion();
+    reply = result.choices[0].message;
+    if (reply.function_call) {
+      makeFunctionCall();
     } else {
       done = true;
     }
+    console.log('RESULT %j', reply);
+
+    if (done) {
+      const shouldReturn = generateReply();
+      if (shouldReturn) {
+        return shouldReturn;
+      }
+    }
   }
 
-  console.log('RESULT %j', reply);
-
-  if (!reply) {
-    throw new Error('No reply');
-  }
-
-  const response = getDefined(reply.content);
-  debug('suggestNewContentToFulfillRequest: response:', response);
-
-  try {
-    return JSON.parse(response);
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error('Error parsing chat assistant output to JSON', err);
-    // eslint-disable-next-line no-console
-    console.error('text was', response);
-    throw err;
-  }
+  return getDefined(generateReply());
 };
