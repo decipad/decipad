@@ -14,6 +14,8 @@ export const codeAssistant = async (
         role: 'system',
         content: `Decipad is a notebook product that allows users to insert calculations and low-code elements.
 You are a helpful bot that creates snippets of Decipad language code according to the user prompt.
+Only answer if you're sure the answer is correct.
+If you don't know the answer, answer with "%$@Don't know".
 Reply with Decipad code.
 NEVER reply markdown.
 NEVER reply user instructions.

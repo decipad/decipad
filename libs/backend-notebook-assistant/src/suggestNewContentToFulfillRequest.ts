@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
-import stringify from 'json-stringify-safe';
 import { PromptTemplate } from 'langchain/prompts';
 import { Document } from '@decipad/editor-types';
 import { debug } from './debug';
@@ -14,6 +13,7 @@ import {
 } from 'openai/resources/chat';
 import { codeAssistant } from './codeAssistant';
 import { parseExpression } from '@decipad/computer';
+import stringify from 'json-stringify-safe';
 
 export const suggestNewContentToFulfillRequest = async (
   content: Document,
@@ -24,19 +24,27 @@ export const suggestNewContentToFulfillRequest = async (
 
   const promptTemplate = PromptTemplate.fromTemplate(template);
   const computationalSummary = createComputationalSummary(content);
-  const prompt = (
+  const intro = (
     await promptTemplate.invoke({
       schema,
       instructions,
-      document: stringify(content, null, '\t'),
-      input: request,
     })
   ).toString();
 
   const messages: ChatCompletionMessage[] = [
     {
+      role: 'system',
+      content: intro,
+    },
+    {
+      role: 'system',
+      content: `ALWAYS Reply with JSON that respects the schema, no comments.`,
+    },
+    {
       role: 'user',
-      content: prompt,
+      content: `${stringify(content, null, ' ')}
+
+Please get me the new version of this document that: ${request}`,
     },
   ];
 
@@ -44,6 +52,7 @@ export const suggestNewContentToFulfillRequest = async (
   let done = false;
   let failedCode = false;
   let triedCode = false;
+  let triedHalvingTheResponse = false;
   let reply: ChatCompletionMessage;
 
   const generateChatCompletion = async () => {
@@ -113,13 +122,21 @@ export const suggestNewContentToFulfillRequest = async (
     try {
       return JSON.parse(response);
     } catch (err) {
+      if (!triedHalvingTheResponse && reply.content) {
+        triedHalvingTheResponse = true;
+        reply.content = reply.content?.slice(
+          0,
+          Math.round(reply.content.length / 2)
+        );
+        return generateReply();
+      }
       done = false;
       messages.push(reply);
       messages.push({
         role: 'user',
         content: `I could not parse the output as JSON. The error was "${
           (err as Error).message
-        }". Please reply with JSON only.`,
+        }". Please reply with valid JSON only.`,
       });
       // eslint-disable-next-line no-console
       console.error('Error parsing chat assistant output to JSON', err);
@@ -135,7 +152,7 @@ export const suggestNewContentToFulfillRequest = async (
     const result = await generateChatCompletion();
     reply = result.choices[0].message;
     if (reply.function_call) {
-      makeFunctionCall();
+      await makeFunctionCall();
     } else {
       done = true;
     }
@@ -149,5 +166,5 @@ export const suggestNewContentToFulfillRequest = async (
     }
   }
 
-  return getDefined(generateReply());
+  return getDefined(generateReply(), 'could not generate reply');
 };

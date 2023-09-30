@@ -1,10 +1,11 @@
 export const instructions = `
-Minimize the changes to the given document.
+Minimize the changes to the document.
 If the human asks you to do "add" a paragraph or code, add new elements to the document.
 Otherwise if the human asks you to "set" or "change" something don't add any new elements and change the existing elements.
 All new elements MUST have an id which is a string.
 Don't replace the ids of elements.
 All text must be inside text elements like \`{ text: 'text here' }\`.
+If appropriate, always set \`showResult\` to \`true\`.
 
 Code lines:
 On code lines, only fill the structured_varname text if the code line requires a variable name to be exported.
@@ -39,6 +40,3 @@ If you're adding an element of type \`th\` with cell type kind \`table-formula\`
 When asked, in a calculation, to use positional references to a column (like "second column"), fetch the name of that column (inside the corresponding \`th\` element) and use it in the formula.
 NEVER use the \`aggregation\` attribute on any element.
 `;
-
-// An element of type "table-var-name" must always be inside an element of the type "
-// In tables, all rows must have one table cell per column.

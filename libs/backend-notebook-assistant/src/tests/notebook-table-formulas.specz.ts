@@ -259,7 +259,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 240000);
+  }, 360000);
 
   it('can change a formula column', async () => {
     const results = await notebookAssistant(
@@ -402,5 +402,5 @@ test('notebook assistant simple UI components', async (ctx) => {
         },
       ]
     `);
-  }, 240000);
+  }, 360000);
 });
