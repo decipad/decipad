@@ -42,9 +42,11 @@ export const suggestNewContentToFulfillRequest = async (
     },
     {
       role: 'user',
-      content: `${stringify(content, null, ' ')}
+      content: `Given this JSON document:
 
-Please get me the new version of this document that: ${request}`,
+${stringify(content, null, ' ')}
+
+I need a new JSON version that strictly follows the request: ${request}.`,
     },
   ];
 
@@ -56,12 +58,12 @@ Please get me the new version of this document that: ${request}`,
   let reply: ChatCompletionMessage;
 
   const generateChatCompletion = async () => {
-    const makeFunctionAvailable = !failedCode && !triedCode;
+    const makeFunctionsAvailable = !failedCode && !triedCode;
     const createOptions: ChatCompletionCreateParamsNonStreaming = {
       messages,
       model: 'gpt-3.5-turbo-16k',
       temperature: 0,
-      functions: makeFunctionAvailable
+      functions: makeFunctionsAvailable
         ? [
             {
               name: 'generate_decilang_code',
@@ -82,7 +84,7 @@ Please get me the new version of this document that: ${request}`,
           ]
         : undefined,
     };
-    if (makeFunctionAvailable) {
+    if (makeFunctionsAvailable) {
       createOptions.function_call = 'auto';
     }
     return openAi.chat.completions.create(createOptions);
