@@ -117,28 +117,31 @@ I need a new JSON version that strictly follows the request: ${request}.`,
     }
   };
 
-  const generateReply = (): Document | undefined => {
+  const generateReply = (
+    originalReply?: ChatCompletionMessage
+  ): Document | undefined => {
     const response = getDefined(reply?.content, 'no reply');
     debug('suggestNewContentToFulfillRequest: response:', response);
 
     try {
       return JSON.parse(response);
     } catch (err) {
-      if (!triedHalvingTheResponse && reply.content) {
+      if (!originalReply && !triedHalvingTheResponse && reply.content) {
+        const replyCopy = { ...reply };
         triedHalvingTheResponse = true;
         reply.content = reply.content?.slice(
           0,
           Math.round(reply.content.length / 2)
         );
-        return generateReply();
+        return generateReply(replyCopy);
       }
       done = false;
-      messages.push(reply);
+      messages.push(originalReply ?? reply);
       messages.push({
         role: 'user',
         content: `I could not parse the output as JSON. The error was "${
           (err as Error).message
-        }". Please reply with valid JSON only.`,
+        }". Please reply with valid JSON only. No comments.`,
       });
       // eslint-disable-next-line no-console
       console.error('Error parsing chat assistant output to JSON', err);

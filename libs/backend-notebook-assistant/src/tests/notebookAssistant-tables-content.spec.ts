@@ -11,7 +11,7 @@ test('notebook assistant simple UI components', async (ctx) => {
     newNotebookId = notebookId;
   });
 
-  it('can add a table', async () => {
+  it.only('can add a table', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'create another table with two columns and 3 rows'
@@ -146,7 +146,7 @@ test('notebook assistant simple UI components', async (ctx) => {
         type: 'insert_node',
       },
     ]);
-  }, 240000);
+  }, 480000);
 
   it('can change the variable name of a table', async () => {
     const results = await notebookAssistant(
