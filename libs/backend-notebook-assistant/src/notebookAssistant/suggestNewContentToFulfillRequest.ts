@@ -12,7 +12,6 @@ import {
   ChatCompletionMessage,
 } from 'openai/resources/chat';
 import { codeAssistant } from '../codeAssistant/codeAssistant';
-import { parseExpression } from '@decipad/computer';
 import stringify from 'json-stringify-safe';
 
 export const suggestNewContentToFulfillRequest = async (
@@ -97,8 +96,7 @@ I need a new JSON version that strictly follows the request: ${request}.`,
       console.log('code prompt: %j', codePrompt);
       const codeSnippet = await codeAssistant(computationalSummary, codePrompt);
       console.log('code snippet:', codeSnippet);
-      const parsed = parseExpression(codeSnippet);
-      if (parsed.solution) {
+      if (codeSnippet) {
         messages.push(reply);
         messages.push({
           role: 'function',

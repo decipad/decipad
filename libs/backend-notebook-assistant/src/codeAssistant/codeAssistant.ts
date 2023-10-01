@@ -1,3 +1,4 @@
+import { parseExpression } from '@decipad/computer';
 import { getOpenAI } from '../utils/openAi';
 
 const fineTunedModelForDecilangCode =
@@ -6,7 +7,7 @@ const fineTunedModelForDecilangCode =
 export const codeAssistant = async (
   summary: string,
   prompt: string
-): Promise<string> => {
+): Promise<string | undefined> => {
   const completion = await getOpenAI().chat.completions.create({
     model: fineTunedModelForDecilangCode,
     messages: [
@@ -36,5 +37,12 @@ Respond with less than 100 characters.`,
     ],
   });
 
-  return completion.choices[0].message.content ?? '**failed to generate code**';
+  const code = completion.choices[0].message.content;
+  if (code) {
+    const parsed = parseExpression(code);
+    if (parsed.solution) {
+      return code;
+    }
+  }
+  return undefined;
 };
