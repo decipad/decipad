@@ -2,16 +2,16 @@
 /* eslint-disable no-await-in-loop */
 import { PromptTemplate } from 'langchain/prompts';
 import { Document } from '@decipad/editor-types';
-import { debug } from './debug';
-import { schema, template, instructions } from './config';
-import { createComputationalSummary } from './createComputationalSummary';
-import { getOpenAI } from './utils/openAi';
 import { getDefined } from '@decipad/utils';
+import { debug } from '../debug';
+import { schema, template, instructions } from '../config';
+import { createComputationalSummary } from '../utils/createComputationalSummary';
+import { getOpenAI } from '../utils/openAi';
 import {
   ChatCompletionCreateParamsNonStreaming,
   ChatCompletionMessage,
 } from 'openai/resources/chat';
-import { codeAssistant } from './codeAssistant';
+import { codeAssistant } from '../codeAssistant/codeAssistant';
 import { parseExpression } from '@decipad/computer';
 import stringify from 'json-stringify-safe';
 

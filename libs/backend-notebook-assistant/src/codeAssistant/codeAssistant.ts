@@ -1,4 +1,4 @@
-import { getOpenAI } from './utils/openAi';
+import { getOpenAI } from '../utils/openAi';
 
 const fineTunedModelForDecilangCode =
   'ft:gpt-3.5-turbo-0613:team-n1n-co::84Sx5nlJ';

@@ -1,7 +1,7 @@
 /* eslint-disable jest/no-standalone-expect */
 import { Document } from '@decipad/editor-types';
 import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
-import { notebookAssistant } from '../notebookAssistant';
+import { notebookAssistant } from '../notebookAssistant/notebookAssistant';
 import { setupTest } from './_setupTest';
 import simpleWithCode from './__fixtures__/simple-with-code.json';
 

@@ -1,10 +1,10 @@
 /* eslint-disable no-console */
 /* eslint-disable complexity */
 import {
-  TNode,
-  TNodeEntry,
-  TOperation,
-  TPath,
+  type TNode,
+  type TNodeEntry,
+  type TOperation,
+  type TPath,
   getNodeString,
   isElement,
   isNode,
@@ -14,11 +14,11 @@ import {
 import { JSONPatchISOFormatOp } from 'jsondiffpatch';
 import stringify from 'json-stringify-safe';
 import set from 'lodash.set';
+import cloneDeep from 'lodash.clonedeep';
 import { Document, createTPlateEditor } from '@decipad/editor-types';
 import { getDefined, noop } from '@decipad/utils';
-import cloneDeep from 'lodash.clonedeep';
-import { diff } from './diff';
-import { createSubDebug } from './debug';
+import { diff } from '../utils/diff';
+import { createSubDebug } from '../debug';
 
 const debug = createSubDebug('suggestEditorChanges');
 

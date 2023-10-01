@@ -5,8 +5,8 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
-} from '../../editor-types/src';
-import { debug } from './debug';
+} from '../../../editor-types/src';
+import { debug } from '../debug';
 
 const computationalBlocks: Set<AnyElement['type']> = new Set([
   ELEMENT_CODE_LINE_V2,

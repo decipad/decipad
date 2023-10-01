@@ -1,6 +1,6 @@
 /* eslint-disable jest/no-standalone-expect */
 import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
-import { notebookAssistant } from '../notebookAssistant';
+import { notebookAssistant } from '../notebookAssistant/notebookAssistant';
 import { setupTest } from './_setupTest';
 import document from './__fixtures__/tables.json';
 import { Document } from '@decipad/editor-types';
