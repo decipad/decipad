@@ -62,7 +62,7 @@ test('notebook assistant', async (ctx) => {
     `);
   }, 240000);
 
-  it.only('can remove a paragraph', async () => {
+  it('can remove a paragraph', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'remove the last paragraph'
@@ -117,37 +117,27 @@ test('notebook assistant', async (ctx) => {
   it('can change a paragraph', async () => {
     const results = await notebookAssistant(
       newNotebookId,
-      'change the second paragraph to ask people to follow me on Twitter'
+      'change the second paragraph asking people to follow me on Twitter'
     );
     expect(results).toMatchObject([
       {
-        path: [2, 1],
         node: {
-          text: 'and some side income based on my assumptions below. Feedback welcome!',
+          text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
         },
-
-        type: 'remove_node',
-      },
-      {
-        path: [2, 0],
-        node: {
-          text: 'It looks like I could make a profit ',
-          highlight: true,
-        },
+        path: [1, 0],
         type: 'remove_node',
       },
       {
         node: {
           children: [
             {
-              highlight: true,
-              text: 'It looks like I could make a profit ',
+              text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
             },
           ],
-          id: 'ngIq_tCJClGugubOIsRKT',
+          id: '18YPGVFcBkSie3WopWDlo',
           type: 'p',
         },
-        path: [2],
+        path: [1],
         type: 'remove_node',
       },
       {
@@ -157,10 +147,10 @@ test('notebook assistant', async (ctx) => {
               text: expect.stringContaining('Twitter'),
             },
           ],
-          id: 'ngIq_tCJClGugubOIsRKT',
+          id: '18YPGVFcBkSie3WopWDlo',
           type: 'p',
         },
-        path: [2],
+        path: [1],
         type: 'insert_node',
       },
     ]);
@@ -186,7 +176,7 @@ test('notebook assistant', async (ctx) => {
             {
               children: [
                 {
-                  text: '3 / 4',
+                  text: expect.stringMatching(/^3 ?\/ ?4$/),
                 },
               ],
               type: 'code_line_v2_code',

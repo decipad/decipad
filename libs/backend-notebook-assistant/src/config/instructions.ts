@@ -1,7 +1,5 @@
 export const instructions = `
 Minimize the changes to the document.
-If the human asks you to do "add" an element, add these new elements to the document.
-Otherwise if the human asks you to "set" or "change" something DON't add or remove any new elements. Instead, change the necessary elements.
 All new elements MUST have an id which is a string.
 
 NEVER REMOVE ANY ELEMENT (unless the user explicitly tells you to).

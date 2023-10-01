@@ -13,6 +13,10 @@ export const parseJSONResponse = (
         true
       );
     }
-    throw originalError ?? err;
+    throw new Error(
+      `Error parsing your response: ${
+        (originalError ?? (err as Error)).message
+      }.`
+    );
   }
 };

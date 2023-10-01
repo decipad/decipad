@@ -1,10 +1,14 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
-import { PromptTemplate } from 'langchain/prompts';
 import { Document } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { debug } from '../debug';
-import { schema, template, instructions } from '../config';
+import {
+  introTemplate,
+  afterBlocksTemplate,
+  instructions,
+  schema,
+} from '../config';
 import { getOpenAI } from '../utils/openAi';
 import {
   ChatCompletionCreateParamsNonStreaming,
@@ -15,8 +19,8 @@ import stringify from 'json-stringify-safe';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
 import { createComputationalSummary } from '../utils/createComputationalSummary';
 import { parseJSONResponse } from '../utils/parseJSONResponse';
-import { isElement } from '@udecode/plate';
-import { assembleDocument } from '../utils/assembleDocument';
+import { applyCommands } from '../utils/applyCommands';
+import { commandSchema } from '../config/commandSchema';
 
 export const suggestNewContentToFulfillRequest = async (
   content: Document,
@@ -25,15 +29,9 @@ export const suggestNewContentToFulfillRequest = async (
   debug('suggestNewContentToFulfillRequest', content, request);
   const openAi = getOpenAI();
 
-  const promptTemplate = PromptTemplate.fromTemplate(template);
   const verbalizedDocument = verbalizeDoc(content);
   // const computationalSummary = createComputationalSummary(content);
-  const intro = (
-    await promptTemplate.invoke({
-      schema,
-      instructions,
-    })
-  ).toString();
+  const intro = (await introTemplate.invoke({})).toString();
 
   const messages: ChatCompletionMessage[] = [
     {
@@ -60,7 +58,7 @@ ${JSON.stringify(request)}
 What would be the individual JSON blocks you would need to fulfil this request?
 Please reply with a JSON array that contains the ids (as sole strings) of the blocks you would need.
 Reply with valid JSON only.
-If you wouldn't need any block, reply with an empty JSON array.
+If you wouldn't need any block to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
 Only reply with a single JSON array, nothing else.
 No comments.
 `,
@@ -108,7 +106,7 @@ No comments.
     return openAi.chat.completions.create(createOptions);
   };
 
-  const parseRelevantBlockIds = () => {
+  const parseRelevantBlockIds = async () => {
     console.log('parseRelevantBlockIds', reply);
     messages.push(reply);
     try {
@@ -121,7 +119,7 @@ No comments.
       if (!Array.isArray(relevantBlockIds)) {
         messages.push({
           role: 'user',
-          content: `Your reply should have been a JSON array, and it's not.
+          content: `Your reply should have been a JSON array of block ids, and it's not.
 Please reply in JSON only, no comments.`,
         });
         return;
@@ -129,24 +127,24 @@ Please reply in JSON only, no comments.`,
       if (!relevantBlockIds.every((blockId) => typeof blockId === 'string')) {
         messages.push({
           role: 'user',
-          content: `Your reply should have been a JSON array with the block ids in them, in the form of individual strings, and it's not.
+          content: `Your reply should have been a JSON array with the block ids in them, and it's not.
 Please reply in JSON only with an array of strings. No comments.`,
         });
         return;
       }
       haveRelevantBlockIds = true;
-      messages.splice(1); // remove anything about getting the relevant blocks so we don't confuse the AI
+      messages.splice(0); // remove anything about getting the relevant blocks so we don't confuse the AI
 
-      if (!relevantBlockIds.length) {
-        messages.push({
-          role: 'user',
-          content: `Please reply with an array containing the new blocks to add to a document that strictly satisfy the request ${JSON.stringify(
-            request
-          )}.
-JSON only. No comments`,
-        });
-        return;
-      }
+      const newInstructions = (
+        await afterBlocksTemplate.invoke({
+          instructions,
+          schema,
+          commandSchema,
+        })
+      ).toString();
+
+      messages.push({ role: 'system', content: newInstructions });
+
       const relevantBlocks = verbalizedDocument.verbalized
         .filter((v) =>
           (relevantBlockIds as Array<string>).includes(v.element.id)
@@ -154,11 +152,13 @@ JSON only. No comments`,
         .map((v) => v.element);
       messages.push({
         role: 'user',
-        content: `Here is the list of blocks you may need to change:
+        content: `Here is the list of blocks from my document that you may need to change:
 
+\`\`\`json
 ${stringify(relevantBlocks, null, '\t')}
+\`\`\`
 
-Please reply with a new version of these blocks that satisfies the request ${JSON.stringify(
+Please reply with a list of commands that strictly makes the following changes to my doc: ${JSON.stringify(
           request
         )}.
 `,
@@ -203,7 +203,10 @@ JSON only, no comments. Don't apologize.`,
         console.log('code was not valid');
       }
     } else {
-      throw new Error(`unknown function ${reply?.function_call?.name}`);
+      failedCode = true;
+      if (reply.content && haveRelevantBlockIds) {
+        done = true;
+      }
     }
   };
 
@@ -212,62 +215,13 @@ JSON only, no comments. Don't apologize.`,
     debug('suggestNewContentToFulfillRequest: response:', response);
 
     try {
-      let newOrChangedBlocks = parseJSONResponse(response);
-      if (
-        newOrChangedBlocks &&
-        Array.isArray(newOrChangedBlocks) &&
-        newOrChangedBlocks.length === 1 &&
-        typeof newOrChangedBlocks[0] === 'object' &&
-        !('type' in newOrChangedBlocks[0]) &&
-        'children' in newOrChangedBlocks[0]
-      ) {
-        newOrChangedBlocks = newOrChangedBlocks[0].children;
-        debug('fix 1', newOrChangedBlocks);
-      }
-      if (
-        newOrChangedBlocks &&
-        !Array.isArray(newOrChangedBlocks) &&
-        typeof newOrChangedBlocks === 'object' &&
-        'children' in newOrChangedBlocks
-      ) {
-        newOrChangedBlocks = newOrChangedBlocks.children;
-        debug('fix 2', newOrChangedBlocks);
-      }
-
-      if (!Array.isArray(newOrChangedBlocks)) {
-        debug('The response was not an array.');
-        messages.push(reply);
-        messages.push({
-          role: 'user',
-          content:
-            "Your response was not an array of elements. No comments. Don't apologize.",
-        });
-        done = false;
-        return;
-      }
-      debug('newOrChangedBlocks %j', newOrChangedBlocks);
-      if (!newOrChangedBlocks.every((el) => isElement(el))) {
-        debug('some were not elements: %j', newOrChangedBlocks);
-        debug('The response was not an array of valid elements.');
-        messages.push(reply);
-        messages.push({
-          role: 'user',
-          content:
-            "Your response was not an array of valid elements. No comments. Don't apologize",
-        });
-        done = false;
-        return;
-      }
-      done = true;
-      return assembleDocument(content, newOrChangedBlocks);
+      return applyCommands(content, response);
     } catch (err) {
       done = false;
       messages.push(reply);
       messages.push({
         role: 'user',
-        content: `I could not parse the output as JSON. The error was "${
-          (err as Error).message
-        }". Please reply with a valid JSON list of valid elements to fulfil the request. No comments. Don't apologize.`,
+        content: `${(err as Error).message}. No comments. Don't apologize.`,
       });
       done = false;
       // eslint-disable-next-line no-console
@@ -285,7 +239,7 @@ JSON only, no comments. Don't apologize.`,
     reply = result.choices[0].message;
 
     if (!haveRelevantBlockIds) {
-      parseRelevantBlockIds();
+      await parseRelevantBlockIds();
       continue;
     }
 

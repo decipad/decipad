@@ -1,3 +1,4 @@
 export * from './instructions';
 export * from './schema';
-export * from './template';
+export * from './after-blocks-template';
+export * from './intro-template';

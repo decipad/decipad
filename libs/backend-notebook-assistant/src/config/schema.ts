@@ -222,12 +222,16 @@ interface TableElement extends BaseElement {
   children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
 }
 
+// All the block element types:
+
+type BlockElement = ParagraphElement | TableElement | VariableElement | CodeLineV2Element;
+
 // The entire document
 
 type Document = {
   children: [
     H1Element,
-    ...Array<ParagraphElement | TableElement | VariableElement | CodeLineV2Element>
+    ...Array<BlockElement>
   ];
 };
 `;
