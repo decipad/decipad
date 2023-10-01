@@ -1,6 +1,9 @@
 import { AnyElement, Document, MyValue } from '@decipad/editor-types';
 import cloneDeep from 'lodash.clonedeep';
 import { getCommands } from './getCommands';
+import { findPath } from './findPath';
+import set from 'lodash.set';
+import { removePath } from './removePath';
 
 export interface AddCommand {
   action: 'add';
@@ -29,20 +32,21 @@ export const applyCommands = (
   for (const command of commands) {
     switch (command.action) {
       case 'remove': {
-        const index = doc.children.findIndex((el) => el.id === command.blockId);
-        if (index < 0) {
+        const path = findPath(doc, command.blockId);
+        if (path) {
+          console.log('removing path', path);
+          removePath(newDocument, path);
+        } else {
           throw new Error(`No such block with id ${command.blockId}`);
         }
-        newDocument.children.splice(index, 1);
         break;
       }
       case 'change':
       case 'add': {
-        const index = doc.children.findIndex(
-          (el) => el.id === command.newBlock.id
-        );
-        if (index >= 0) {
-          newDocument.children[index] = command.newBlock as MyValue[number];
+        const path = findPath(doc, command.newBlock.id);
+        console.log('path:', path);
+        if (path) {
+          set(newDocument, path.join('.'), command.newBlock);
         } else {
           newDocument.children.push(command.newBlock as MyValue[number]);
         }

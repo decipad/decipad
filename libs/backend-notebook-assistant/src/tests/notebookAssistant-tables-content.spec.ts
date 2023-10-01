@@ -11,7 +11,7 @@ test('notebook assistant simple UI components', async (ctx) => {
     newNotebookId = notebookId;
   });
 
-  it.only('can add a table', async () => {
+  it('can add a table', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'create another table with two columns and 3 rows'
@@ -216,53 +216,37 @@ test('notebook assistant simple UI components', async (ctx) => {
       [
         {
           "node": {
-            "text": "Column 2",
-          },
-          "path": [
-            5,
-            1,
-            1,
-            0,
-          ],
-          "type": "remove_node",
-        },
-        {
-          "node": {
-            "cellType": {
-              "kind": "anything",
-            },
             "children": [
               {
-                "text": "Column 2",
+                "cellType": {
+                  "kind": "anything",
+                },
+                "children": [
+                  {
+                    "text": "Column 1",
+                  },
+                ],
+                "id": "fdsk3re3ejdsakfdsfss",
+                "type": "th",
               },
-            ],
-            "id": "3jsjdf30ekdsa",
-            "type": "th",
-          },
-          "path": [
-            5,
-            1,
-            1,
-          ],
-          "type": "remove_node",
-        },
-        {
-          "node": {
-            "cellType": {
-              "kind": "anything",
-            },
-            "children": [
               {
-                "text": "MySecondColumn",
+                "cellType": {
+                  "kind": "anything",
+                },
+                "children": [
+                  {
+                    "text": "MySecondColumn",
+                  },
+                ],
+                "id": "3jsjdf30ekdsa",
+                "type": "th",
               },
             ],
-            "id": "3jsjdf30ekdsa",
-            "type": "th",
+            "id": "fdskrew034ksdfsk",
+            "type": "tr",
           },
           "path": [
-            5,
-            1,
-            1,
+            8,
           ],
           "type": "insert_node",
         },
@@ -363,11 +347,32 @@ test('notebook assistant simple UI components', async (ctx) => {
       [
         {
           "node": {
-            "text": "What percentage of my net revenue ",
+            "children": [
+              {
+                "children": [
+                  {
+                    "text": "",
+                  },
+                ],
+                "id": "2ejdj3dj32d923dj",
+                "type": "td",
+              },
+              {
+                "children": [
+                  {
+                    "text": "",
+                  },
+                ],
+                "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+                "type": "td",
+              },
+            ],
+            "id": "3edjed039ic9didicvkk",
+            "type": "tr",
           },
           "path": [
-            7,
-            0,
+            5,
+            4,
           ],
           "type": "remove_node",
         },
@@ -424,34 +429,6 @@ test('notebook assistant simple UI components', async (ctx) => {
             1,
           ],
           "type": "remove_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
-            "type": "td",
-          },
-          "path": [
-            5,
-            4,
-            1,
-          ],
-          "type": "remove_node",
-        },
-        {
-          "node": {
-            "italic": true,
-            "text": "What percentage of my net revenue ",
-          },
-          "path": [
-            7,
-            0,
-          ],
-          "type": "insert_node",
         },
       ]
     `);
