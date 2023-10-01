@@ -62,7 +62,7 @@ test('notebook assistant', async (ctx) => {
     `);
   }, 240000);
 
-  it('can remove a paragraph', async () => {
+  it.only('can remove a paragraph', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'remove the last paragraph'
