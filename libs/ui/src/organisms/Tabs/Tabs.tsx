@@ -49,6 +49,7 @@ export const Tabs: FC<TabsProps> = ({
               >
                 <input
                   ref={inputRef}
+                  onBlur={() => setNewTabId(undefined)}
                   type="text"
                   placeholder="Name..."
                   pattern=".*[^ ].*"
@@ -102,10 +103,8 @@ const SingleTabUI: FC<SingleTabProps> = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <TabWrapper>
-      <SingleTab isActive={isActive} onClick={onClick}>
-        {children}
-      </SingleTab>
+    <TabWrapper isActive={isActive}>
+      <div onClick={onClick}>{children}</div>
       <MenuList
         root
         dropdown
@@ -146,16 +145,10 @@ const Main = styled.div({
   borderBottomRightRadius: '16px',
 });
 
-const TabWrapper = styled.div({
+const TabWrapper = styled.div<{ isActive: boolean }>((props) => ({
+  width: '110px',
   display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-});
-
-const SingleTab = styled.div<{ isActive: boolean }>((props) => ({
-  width: '90px',
-  height: '100%',
-  display: 'flex',
+  gap: '4px',
   justifyContent: 'center',
   alignItems: 'center',
   borderRadius: '16px',
@@ -182,5 +175,6 @@ const NewTab = styled.div({
     border: 0,
     borderRadius: '4px',
     padding: '4px',
+    backgroundColor: 'inherit',
   },
 });
