@@ -20,7 +20,7 @@ export const editorTitleLocator = (): string => {
 
 export async function waitForEditorToLoad(page: Page) {
   await page.waitForSelector(editorTitleLocator(), {
-    timeout: Timeouts.maxSelectorWaitTime * 2,
+    timeout: Timeouts.maxSelectorWaitTime,
   });
   await page.locator(editorTitleLocator()).click({
     timeout: Timeouts.maxSelectorWaitTime,

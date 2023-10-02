@@ -2,7 +2,7 @@ import { BrowserContext, Page, expect, test } from '@playwright/test';
 import { setUp } from '../utils/page/Editor';
 import { TestUser } from '../utils/src';
 
-test.describe('Make sure auto-complete works', () => {
+test.describe('Make sure collaboration works ', () => {
   let page1: Page;
   let context1: BrowserContext;
   let testUser1: TestUser;
@@ -95,5 +95,14 @@ test.describe('Make sure auto-complete works', () => {
     expect(
       await titleElementPage2.evaluate((e: HTMLElement) => e.isContentEditable)
     ).toBeTruthy();
+
+    await titleElementPage2.focus();
+    await page2.keyboard.press('ArrowDown');
+    await page2.keyboard.insertText('Hello, World! Sent from user 2!');
+
+    const user2Text = page1.getByText('Hello, World!, Sent from user 2!');
+    expect(!!user2Text).toBeTruthy();
+
+    page1.getByText('This does not exists!!!!');
   });
 });
