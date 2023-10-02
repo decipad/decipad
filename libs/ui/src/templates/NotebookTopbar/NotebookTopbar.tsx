@@ -335,7 +335,7 @@ export const NotebookTopbar = ({
           <Styled.LeftContainer>
             {workspaceAccess || isSharedNotebook ? (
               <Styled.IconWrap>
-                <IconButton onClick={onBack}>
+                <IconButton onClick={onBack} testId="go-to-workspace">
                   <LeftArrowShort />
                 </IconButton>
               </Styled.IconWrap>
@@ -518,7 +518,7 @@ export const NotebookTopbar = ({
                   workspaceId={workspace?.id ?? ''}
                   hasPaywall={hasPaywall}
                   invitedUsers={usersWithAccess}
-                  teamUsers={usersFromTeam}
+                  nrOfTeamMembers={notebookMeta?.workspace?.membersCount}
                   manageTeamURL={manageTeamURL}
                   teamName={teamName}
                   isAdmin={isAdmin}
