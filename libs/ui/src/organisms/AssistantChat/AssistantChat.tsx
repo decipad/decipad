@@ -11,10 +11,11 @@ import {
   AssistantChatHeader,
   AssistantMessageInput,
   AssistantMessageList,
-  cssVar,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { useState } from 'react';
+
+import { cssVar } from '../../primitives';
 
 const wrapperStyles = css({
   position: 'relative',

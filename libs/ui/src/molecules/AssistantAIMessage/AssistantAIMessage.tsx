@@ -1,12 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import {
-  Tooltip,
-  componentCssVars,
-  p12Medium,
-  p13Regular,
-  p14Regular,
-} from '@decipad/ui';
+import { Tooltip, p12Medium, p13Regular, p14Regular } from '@decipad/ui';
 import { AlignArrowLeft, Sparkles } from '../../icons';
+import { componentCssVars } from '../../primitives';
 
 import { AIResponseRating } from '@decipad/react-contexts';
 import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';

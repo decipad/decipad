@@ -4,8 +4,9 @@ import {
   AssistantUserMessage,
   AssistantAIMessage,
   p14Regular,
-  componentCssVars,
 } from '@decipad/ui';
+
+import { componentCssVars } from '../../primitives';
 
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { css } from '@emotion/react';

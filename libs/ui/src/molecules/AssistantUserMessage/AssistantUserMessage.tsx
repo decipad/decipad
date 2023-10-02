@@ -1,9 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Avatar, componentCssVars, p14Regular } from '@decipad/ui';
+import { Avatar, p14Regular } from '@decipad/ui';
 
 import { User } from '@decipad/interfaces';
 import { useSession } from 'next-auth/react';
 import { css } from '@emotion/react';
+import { componentCssVars } from '../../primitives';
 
 const wrapperStyles = css({
   display: 'flex',

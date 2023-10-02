@@ -1,5 +1,6 @@
-import { componentCssVars, p12Medium, p14Regular } from '@decipad/ui';
+import { p12Medium, p14Regular } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { componentCssVars } from '../../primitives';
 
 export const wrapperStyles = css({
   display: 'flex',

@@ -2,7 +2,8 @@ import { useState } from 'react';
 
 import { Send } from '../../icons';
 import { css } from '@emotion/react';
-import { componentCssVars, p14Regular } from '@decipad/ui';
+import { p14Regular } from '@decipad/ui';
+import { componentCssVars } from '../../primitives';
 
 const wrapperStyles = css({
   position: 'relative',
