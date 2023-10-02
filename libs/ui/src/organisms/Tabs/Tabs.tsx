@@ -102,15 +102,17 @@ const SingleTabUI: FC<SingleTabProps> = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <SingleTab isActive={isActive} onClick={onClick}>
-      {children}
+    <TabWrapper>
+      <SingleTab isActive={isActive} onClick={onClick}>
+        {children}
+      </SingleTab>
       <MenuList
         root
         dropdown
         trigger={
-          <div>
+          <IconWrapper>
             <Caret variant="down" />
-          </div>
+          </IconWrapper>
         }
         open={open}
         onChangeOpen={setOpen}
@@ -124,9 +126,14 @@ const SingleTabUI: FC<SingleTabProps> = ({
           Delete Tab
         </MenuItem>
       </MenuList>
-    </SingleTab>
+    </TabWrapper>
   );
 };
+
+const IconWrapper = styled.div({
+  width: '16px',
+  height: '16px',
+});
 
 const Main = styled.div({
   zIndex: 10,
@@ -139,8 +146,14 @@ const Main = styled.div({
   borderBottomRightRadius: '16px',
 });
 
+const TabWrapper = styled.div({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+});
+
 const SingleTab = styled.div<{ isActive: boolean }>((props) => ({
-  width: '110px',
+  width: '90px',
   height: '100%',
   display: 'flex',
   justifyContent: 'center',

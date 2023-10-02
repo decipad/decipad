@@ -1,11 +1,10 @@
-import { ComponentProps, FC, useEffect } from 'react';
+import { ComponentProps, FC } from 'react';
 import { Editor } from './Editor.component';
 import { EditorController } from '@decipad/notebook-tabs';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { EditorIdContext } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
-import { useNavigate } from 'react-router-dom';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -26,26 +25,10 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  const { tab, notebook } = useRouteParams(notebooks({}).notebook);
-  const nav = useNavigate();
+  const { tab } = useRouteParams(notebooks({}).notebook);
 
   const subEditorIndex =
     tab != null ? controller.SubEditors.findIndex((v) => v.id === tab) : 0;
-
-  useEffect(() => {
-    if (
-      tab != null &&
-      controller.SubEditors.find((e) => e.id === tab) == null
-    ) {
-      // We are pointing to an invalid tab. Lets go to the first one.
-
-      nav(
-        `${notebooks({}).notebook({ notebook }).$}/${
-          controller.SubEditors[0].id
-        }`
-      );
-    }
-  }, [controller.SubEditors, nav, notebook, tab]);
 
   if (subEditorIndex === -1) {
     <>Loading...</>;

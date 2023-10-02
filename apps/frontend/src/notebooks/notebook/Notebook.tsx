@@ -150,6 +150,13 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
         if (tabs.length <= 1) return;
 
         controller.RemoveTab(id);
+        if (id !== tab) return;
+
+        // We are deleting the currently active tab.
+        // We must navigate elsewhere
+        const firstAvailable = tabs.find((t) => t.id !== id);
+
+        nav(`${notebooks({}).notebook({ notebook }).$}/${firstAvailable?.id}`);
       }}
     />
   );

@@ -61,7 +61,7 @@ export class EditorController {
   public SubEditors: Array<MyEditor>;
   public NotebookId: string;
 
-  public Notifier: Subject<'new-tab' | 'any-change'>;
+  public Notifier: Subject<'new-tab' | 'any-change' | 'remove-tab'>;
 
   public TitleEditor: BaseEditor & ReactEditor;
 
@@ -284,6 +284,7 @@ export class EditorController {
         const index = op.path[0];
         this.children.splice(index, 1);
         this.SubEditors.splice(index - 1, 1);
+        this.Notifier.next('remove-tab');
         this.onChange();
       }
 
@@ -548,7 +549,7 @@ export function useTabs(controller: EditorController): Array<TabElement> {
   useEffect(() => {
     if (!controller) return;
     const sub = controller.Notifier.subscribe((v) => {
-      if (v !== 'new-tab') return;
+      if (v !== 'new-tab' && v !== 'remove-tab') return;
       setRender((r) => r + 1);
     });
 
