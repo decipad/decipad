@@ -33,7 +33,8 @@ export const AssistantChat: React.FC = () => {
 
     setMessages(updatedMessages);
 
-    fetch('/api/ai/chat', {
+    // HACK find a better way of doing this
+    fetch(`/api/ai/chat/${window.location.href.split('%3A')[1]}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

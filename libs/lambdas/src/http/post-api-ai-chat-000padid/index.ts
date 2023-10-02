@@ -1,14 +1,20 @@
 import { OpenAI } from 'openai';
-import { thirdParty } from '@decipad/backend-config';
-import handle from '../handle';
 import Boom from '@hapi/boom';
+import { thirdParty } from '@decipad/backend-config';
+import { expectAuthenticated } from '@decipad/services/authentication';
+import { resource } from '@decipad/backend-resources';
+import handle from '../handle';
 import { ChatCompletionMessageParam } from 'openai/resources/chat';
+import { exportNotebookContent } from '@decipad/services/notebooks';
+import { valuesToMarkdown } from '@decipad/editor-utils';
+
+const notebooks = resource('notebook');
 
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
 
-const systemPrompt = ``;
+const systemPrompt = `The first message from the user is a markdown document that is the context for all future requests.`;
 
 const systemMessageParam: ChatCompletionMessageParam = {
   role: 'system',
@@ -16,6 +22,29 @@ const systemMessageParam: ChatCompletionMessageParam = {
 };
 
 export const handler = handle(async (event) => {
+  const [{ user }] = await expectAuthenticated(event);
+  if (!event.pathParameters) {
+    throw Boom.notAcceptable('missing parameters');
+  }
+  const padId = event.pathParameters.padid;
+  if (!padId) {
+    throw Boom.notAcceptable('missing parameter padid');
+  }
+  await notebooks.expectAuthorized({
+    user,
+    recordId: padId,
+    minimumPermissionType: 'READ',
+  });
+
+  const doc = await exportNotebookContent(padId);
+
+  let markdown: string;
+  try {
+    markdown = valuesToMarkdown(doc.children);
+  } catch (e) {
+    throw Boom.internal('Unable to parse document');
+  }
+
   const { body: requestBodyRaw } = event;
   let requestBodyString: string;
 
@@ -33,6 +62,10 @@ export const handler = handle(async (event) => {
     throw Boom.internal('Request body not valid JSON.');
   }
 
+  messages.unshift({
+    role: 'user',
+    content: markdown,
+  });
   messages.unshift(systemMessageParam);
 
   const completion = await openai.chat.completions.create({
