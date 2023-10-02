@@ -399,13 +399,13 @@ export const NotebookTopbar = ({
           undoButtons
         ) : (
           <div css={rightSideStyles}>
-            {isWriter && (
-              <div
-                css={{
-                  display: 'flex',
-                  gap: '5px',
-                }}
-              >
+            <div
+              css={{
+                display: 'flex',
+                gap: '5px',
+              }}
+            >
+              {isWriter && (
                 <div css={[linksStyles, !isEmbed && hideForSmallScreenStyles]}>
                   <em css={topbarButtonStyles}>
                     <Anchor
@@ -430,15 +430,17 @@ export const NotebookTopbar = ({
                     </Anchor>
                   </em>
                 </div>
-                {canUseDom && sessionStatus === 'authenticated' && !isEmbed && (
-                  <div>
-                    <HelpMenu
-                      discordUrl="http://discord.gg/decipad"
-                      docsUrl={docs({}).$}
-                      releaseUrl={docs({}).page({ name: 'releases' }).$}
-                    />
-                  </div>
-                )}
+              )}
+              {canUseDom && sessionStatus === 'authenticated' && !isEmbed && (
+                <div>
+                  <HelpMenu
+                    discordUrl="http://discord.gg/decipad"
+                    docsUrl={docs({}).$}
+                    releaseUrl={docs({}).page({ name: 'releases' }).$}
+                  />
+                </div>
+              )}
+              {isWriter && (
                 <div
                   css={{
                     [smallScreenQuery]: {
@@ -463,8 +465,8 @@ export const NotebookTopbar = ({
                     ]}
                   />
                 </div>
-              </div>
-            )}
+              )}
+            </div>
             {isWriter && <VerticalDivider />}
             {sessionStatus === 'authenticated' ? (
               isWriter && !isServerSideRendering() ? null : (
