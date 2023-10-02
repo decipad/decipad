@@ -20,18 +20,17 @@ test.describe('Make sure collaboration works ', () => {
       context2.newPage(),
     ]);
 
-    [testUser1, testUser2] = await Promise.all([
-      setUp(
-        { page: page1, context: context1 },
-        {
-          createAndNavigateToNewPad: true,
-        }
-      ),
-      setUp({
-        page: page2,
-        context: context2,
-      }),
-    ]);
+    setUp(
+      { page: page1, context: context1 },
+      {
+        createAndNavigateToNewPad: true,
+      }
+    );
+
+    testUser2 = await setUp({
+      page: page2,
+      context: context2,
+    });
   });
 
   test.afterEach(async () => {
