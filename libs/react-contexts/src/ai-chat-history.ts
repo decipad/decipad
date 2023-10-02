@@ -43,14 +43,12 @@ type Chat = {
 export interface AIChatHistoryType {
   readonly chats: Chat;
   readonly ratedResponses: RatedAIResponse[];
-  readonly addMessage: (notebookId: string, message: Message) => void;
-  readonly deleteMessage: (notebookId: string, messageId: string) => void;
-  readonly clearMessages: (notebookId: string) => void;
+  readonly addMessage: (notebookId: string) => (message: Message) => void;
+  readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
+  readonly clearMessages: (notebookId: string) => () => void;
   readonly rateResponse: (
-    notebookId: string,
-    messageId: string,
-    rating: AIResponseRating
-  ) => void;
+    notebookId: string
+  ) => (messageId: string, rating: AIResponseRating) => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryType>()(
@@ -59,7 +57,7 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
       return {
         chats: {},
         ratedResponses: [],
-        addMessage: (notebookId: string, message: Message) => {
+        addMessage: (notebookId: string) => (message: Message) => {
           set((state) => {
             if (!state.chats[notebookId]) {
               return {
@@ -77,7 +75,7 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
             };
           });
         },
-        deleteMessage: (notebookId: string, messageId: string) => {
+        deleteMessage: (notebookId: string) => (messageId: string) => {
           set((state) => {
             if (!state.chats[notebookId]) {
               return state;
@@ -92,7 +90,7 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
             };
           });
         },
-        clearMessages: (notebookId: string) => {
+        clearMessages: (notebookId: string) => () => {
           set((state) => {
             if (!state.chats[notebookId]) {
               return state;
@@ -105,78 +103,76 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
             };
           });
         },
-        rateResponse: (
-          notebookId: string,
-          messageId: string,
-          rating: AIResponseRating
-        ) => {
-          set((state) => {
-            const isAlreadyRatedWithSameRating = state.ratedResponses.some(
-              (response) =>
-                response.messageId === messageId && response.rating === rating
-            );
+        rateResponse:
+          (notebookId: string) =>
+          (messageId: string, rating: AIResponseRating) => {
+            set((state) => {
+              const isAlreadyRatedWithSameRating = state.ratedResponses.some(
+                (response) =>
+                  response.messageId === messageId && response.rating === rating
+              );
 
-            if (isAlreadyRatedWithSameRating) {
-              return {
-                ratedResponses: state.ratedResponses.filter(
-                  (response) =>
-                    response.messageId !== messageId ||
-                    response.rating !== rating
-                ),
-              };
-            }
-
-            const isAlreadyRated = state.ratedResponses.some(
-              (response) => response.messageId === messageId
-            );
-
-            const updatedRatedResponses = state.ratedResponses.map(
-              (response) => {
-                if (response.messageId === messageId) {
-                  return {
-                    ...response,
-                    rating,
-                  };
-                }
-                return response;
+              if (isAlreadyRatedWithSameRating) {
+                return {
+                  ratedResponses: state.ratedResponses.filter(
+                    (response) =>
+                      response.messageId !== messageId ||
+                      response.rating !== rating
+                  ),
+                };
               }
-            );
 
-            if (isAlreadyRated) {
-              return {
-                ratedResponses: updatedRatedResponses,
+              const isAlreadyRated = state.ratedResponses.some(
+                (response) => response.messageId === messageId
+              );
+
+              const updatedRatedResponses = state.ratedResponses.map(
+                (response) => {
+                  if (response.messageId === messageId) {
+                    return {
+                      ...response,
+                      rating,
+                    };
+                  }
+                  return response;
+                }
+              );
+
+              if (isAlreadyRated) {
+                return {
+                  ratedResponses: updatedRatedResponses,
+                };
+              }
+
+              const userMessageRef = state.chats[notebookId]?.find(
+                (message) => message.id === messageId
+              )?.responseTo as string;
+
+              const userMessage = state.chats[notebookId]?.find(
+                (message) => message.id === userMessageRef
+              )?.text as string;
+
+              const responseMessage = state.chats[notebookId]?.find(
+                (message) => message.id === messageId
+              )?.text as string;
+
+              const body: RatedAIResponseBody = {
+                userMessage,
+                responseMessage,
               };
-            }
 
-            const userMessageRef = state.chats[notebookId]?.find(
-              (message) => message.id === messageId
-            )?.responseTo as string;
-
-            const userMessage = state.chats[notebookId]?.find(
-              (message) => message.id === userMessageRef
-            )?.text as string;
-
-            const responseMessage = state.chats[notebookId]?.find(
-              (message) => message.id === messageId
-            )?.text as string;
-
-            const body: RatedAIResponseBody = {
-              userMessage,
-              responseMessage,
-            };
-
-            return {
-              ratedResponses: [
-                ...state.ratedResponses,
-                {
-                  messageId,
-                  body,
-                  rating,
-                },
-              ],
-            };
-          });
-        },
+              return {
+                ratedResponses: [
+                  ...state.ratedResponses,
+                  {
+                    messageId,
+                    body,
+                    rating,
+                  },
+                ],
+              };
+            });
+          },
       };
     },
     {

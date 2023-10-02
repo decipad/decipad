@@ -1,10 +1,7 @@
-import {
-  AIResponseRating,
-  Message,
-  useAIChatHistory,
-} from '@decipad/react-contexts';
+import { ClientEventsContext } from '@decipad/client-events';
+import { useAIChatHistory } from '@decipad/react-contexts';
 import { AssistantChat } from '@decipad/ui';
-import { useCallback, useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 
 type AIAssistantPanelProps = {
   notebookId: string;
@@ -13,6 +10,8 @@ type AIAssistantPanelProps = {
 export const AIAssistantPanel: React.FC<AIAssistantPanelProps> = ({
   notebookId,
 }) => {
+  const clientEvent = useContext(ClientEventsContext);
+
   const chats = useAIChatHistory((state) => state.chats);
   const addMessage = useAIChatHistory((state) => state.addMessage);
   const deleteMessage = useAIChatHistory((state) => state.deleteMessage);
@@ -22,39 +21,14 @@ export const AIAssistantPanel: React.FC<AIAssistantPanelProps> = ({
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
-  const handleAddMessage = useCallback(
-    (message: Message) => {
-      addMessage(notebookId, message);
-    },
-    [addMessage, notebookId]
-  );
-
-  const handleDeleteMessage = useCallback(
-    (id: string) => {
-      deleteMessage(notebookId, id);
-    },
-    [deleteMessage, notebookId]
-  );
-
-  const handleClearMessages = useCallback(() => {
-    clearMessages(notebookId);
-  }, [clearMessages, notebookId]);
-
-  const handleRateResponse = useCallback(
-    (id: string, rating: AIResponseRating) => {
-      rateResponse(notebookId, id, rating);
-    },
-    [rateResponse, notebookId]
-  );
-
   return (
     <AssistantChat
       messages={messages}
-      addMessage={handleAddMessage}
-      deleteMessage={handleDeleteMessage}
-      clearMessages={handleClearMessages}
+      addMessage={addMessage(notebookId)}
+      deleteMessage={deleteMessage(notebookId)}
+      clearMessages={clearMessages(notebookId)}
       ratedResponses={ratedResponses}
-      rateResponse={handleRateResponse}
+      rateResponse={rateResponse(notebookId)}
     />
   );
 };
