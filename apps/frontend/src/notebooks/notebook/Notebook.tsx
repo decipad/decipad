@@ -140,17 +140,16 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
         nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
       }}
       onCreateTab={() => {
-        const id = controller.CreateTab.bind(controller)();
+        const id = controller.CreateTab();
         nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
         return id;
       }}
       onRenameTab={controller.RenameTab.bind(controller)}
       onDeleteTab={(id) => {
-        controller.RemoveTab.bind(controller)(id);
-        const firstAvailable = tabs.find((t) => t.id !== id);
+        // No deleting the last tab
+        if (tabs.length <= 1) return;
 
-        nav(`${notebooks({}).notebook({ notebook }).$}/${firstAvailable?.id}`);
-        return id;
+        controller.RemoveTab(id);
       }}
     />
   );

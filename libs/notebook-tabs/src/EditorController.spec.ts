@@ -905,7 +905,6 @@ describe('Migrating old documents into tabs', () => {
 
 describe('Tab Operations', () => {
   const controller = new EditorController('id', []);
-  controller.EnsureInitialDoc();
   controller.Loaded();
 
   it('Meets initial conditions -> title, tab', () => {
