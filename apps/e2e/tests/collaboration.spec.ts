@@ -1,18 +1,16 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 import { setUp } from '../utils/page/Editor';
 import { TestUser } from '../utils/src';
-import { promises } from 'dns';
 
 test.describe('Make sure auto-complete works', () => {
-  test.describe.configure({ mode: 'serial' });
-
   let page1: Page;
   let context1: BrowserContext;
   let testUser1: TestUser;
   let page2: Page;
   let context2: BrowserContext;
   let testUser2: TestUser;
-  test.beforeAll(async ({ browser }) => {
+  test.beforeEach(async ({ browser }) => {
+    test.setTimeout(120_000);
     [context1, context2] = await Promise.all([
       browser.newContext(),
       browser.newContext(),
@@ -37,7 +35,7 @@ test.describe('Make sure auto-complete works', () => {
     ]);
   });
 
-  test.afterAll(async () => {
+  test.afterEach(async () => {
     await Promise.all([page1.close(), page2.close()]);
   });
 
