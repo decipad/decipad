@@ -442,7 +442,7 @@ export const NotebookTopbar = ({
                 <div
                   css={{
                     [smallScreenQuery]: {
-                      visibility: 'hidden',
+                      display: 'none',
                     },
                   }}
                 >
