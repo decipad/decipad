@@ -1,7 +1,6 @@
 /* eslint-disable no-plusplus */
 import { MyValue } from '@decipad/editor-types';
 import { EditorController, TabElement, TitleElement } from './EditorController';
-import { Node } from 'slate';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
