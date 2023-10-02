@@ -71,6 +71,10 @@ export class EditorController {
   private EditorPlugins: Array<MyPlatePlugin>;
   private OldNodes: Array<TDescendant>;
 
+  /**
+   * Constructor initalizes a basic slate text editor, and
+   * adds the first children element, linked to the title element.
+   */
   constructor(id: string, editorPlugins: Array<MyPlatePlugin>) {
     this.children = [] as unknown as [TitleElement];
 
@@ -226,6 +230,15 @@ export class EditorController {
     return null;
   }
 
+  /**
+   * Most business logic happens here. Applying a slate operation and figuring out
+   * what happens where.
+   *
+   * Concerns:
+   * - Migrating old nodes into an `OldNodes` object.
+   * - Inserting/Renaming/Deleting Tabs.
+   * - Applying operatons from docsync to individual editors
+   */
   public apply(op: TOperation): void {
     // ==== Migration ====
     if (
@@ -499,6 +512,11 @@ export class EditorController {
   }
 
   /**
+   * To be used after docsync does all the initial `apply` calls.
+   *
+   * It will perform a migration is one is needed, or create an initial notebook
+   * if this notebook is indeed new.
+   *
    * @param _skipInitialDoc used for testing
    */
   public Loaded(_skipInitialDoc?: boolean): void {
@@ -544,6 +562,9 @@ export class EditorController {
   }
 }
 
+/**
+ * Reactive hook that returns the existing tabs.
+ */
 export function useTabs(controller: EditorController): Array<TabElement> {
   const [, setRender] = useState(0);
 
@@ -562,6 +583,9 @@ export function useTabs(controller: EditorController): Array<TabElement> {
   return (controller?.children.slice(1) as Array<TabElement>) ?? [];
 }
 
+/**
+ * Returns the `MyEditor` object the user is currently looking at.
+ */
 export function useActiveEditor(
   controller: EditorController | undefined
 ): MyEditor | undefined {
