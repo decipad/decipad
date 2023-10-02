@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { FC, ReactNode, useEffect, useRef, useState } from 'react';
 import { componentCssVars, cssVar } from '../../primitives';
 import { MenuList } from '../../molecules';
-import { Brush, Caret, Edit, Hide, Trash } from '../../icons';
+import { Brush, Caret, Edit, Hide, Plus, Trash } from '../../icons';
 import { MenuItem } from '../../atoms';
 
 export interface TabsProps {
@@ -79,7 +79,8 @@ export const Tabs: FC<TabsProps> = ({
           setNewTabId(id);
         }}
       >
-        Create tab
+        <Plus />
+        Add tab
       </button>
     </Main>
   );
@@ -143,6 +144,16 @@ const Main = styled.div({
   backgroundColor: componentCssVars('ButtonTertiaryDefaultBackground'),
   borderBottomLeftRadius: '16px',
   borderBottomRightRadius: '16px',
+
+  button: {
+    display: 'flex',
+    alignItems: 'center',
+  },
+
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
 });
 
 const TabWrapper = styled.div<{ isActive: boolean }>((props) => ({
