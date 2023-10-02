@@ -55,7 +55,6 @@ test.describe('Make sure collaboration works ', () => {
     await page1
       .getByText('Notebook readerCan read and interact only with this notebook')
       .click();
-    await page1.getByPlaceholder('Enter email address').focus();
     await page1.getByTestId('send-invitation').click();
 
     // check test user two has read permissions only
