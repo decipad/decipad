@@ -1,7 +1,14 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
+import {
+  BaseEditor,
+  BaseSelection,
+  Node,
+  Path,
+  createEditor,
+  insertNode,
+} from 'slate';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -26,6 +33,7 @@ import {
   MyValue,
   createTPlateEditor,
 } from '@decipad/editor-types';
+import starterNotebook from './InitialNotebook';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
@@ -408,15 +416,15 @@ export class EditorController {
         type: 'tab',
         id: nanoid(),
         name: INITIAL_TAB_NAME,
-        children: [
-          {
-            type: 'p',
-            id: nanoid(),
-            children: [{ text: '' }],
-          },
-        ],
+        children: [],
       } satisfies TabElement,
     });
+
+    const editor = this.SubEditors[0];
+
+    for (let i = 0; i < starterNotebook.length; i++) {
+      insertNodes(editor, starterNotebook[i], { at: [i] });
+    }
   }
 
   /**

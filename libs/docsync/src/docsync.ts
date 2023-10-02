@@ -134,7 +134,6 @@ export function createDocSyncEditor(
           setTimeout(() => {
             if (!destroyed) {
               controller.Loaded();
-              // controller.EnsureInitialDoc();
               syncEditor.setLoadedRemotely();
             }
           }, 0);
