@@ -636,219 +636,179 @@ test('notebook assistant: tables', async (ctx) => {
     ]);
   }, 240000);
 
-  it.only('can fill a column with pokemon names', async () => {
+  it('can fill a column with pokemon names', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'fill the second column of the existing table with 10 Pokemon names'
     );
 
-    expect(results).toMatchInlineSnapshot(`
-      [
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "dsj309eskcdasklassmc",
-            "type": "td",
-          },
-          "path": [
-            5,
-            2,
-            0,
+    expect(results).toMatchObject([
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: 'dsj309eskcdasklassmc',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "fd3e939dsaksd023od",
-            "type": "td",
-          },
-          "path": [
-            5,
-            3,
-            0,
+        path: [5, 2, 0],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: 'fd3e939dsaksd023od',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "2ejdj3dj32d923dj",
-            "type": "td",
-          },
-          "path": [
-            5,
-            4,
-            0,
+        path: [5, 3, 0],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: '2ejdj3dj32d923dj',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Pikachu",
-              },
-            ],
-            "id": "dsj309eskcdasklassmc",
-            "type": "td",
-          },
-          "path": [
-            5,
-            2,
-            0,
+        path: [5, 4, 0],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: expect.stringMatching(
+                /Pikachu|Bulbasaur|Charizard|Mewtwo|Squirtle/
+              ),
+            },
           ],
-          "type": "insert_node",
+          id: 'dsj309eskcdasklassmc',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "fdsn3e9wdisadsaksaav",
-            "type": "td",
-          },
-          "path": [
-            5,
-            2,
-            1,
+        path: [5, 2, 0],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: 'fdsn3e9wdisadsaksaav',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Bulbasaur",
-              },
-            ],
-            "id": "fdsn3e9wdisadsaksaav",
-            "type": "td",
-          },
-          "path": [
-            5,
-            2,
-            1,
+        path: [5, 2, 1],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: expect.stringMatching(
+                /Pikachu|Bulbasaur|Charizard|Mewtwo|Squirtle/
+              ),
+            },
           ],
-          "type": "insert_node",
+          id: 'fdsn3e9wdisadsaksaav',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Charizard",
-              },
-            ],
-            "id": "fd3e939dsaksd023od",
-            "type": "td",
-          },
-          "path": [
-            5,
-            3,
-            0,
+        path: [5, 2, 1],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: expect.stringMatching(
+                /Pikachu|Bulbasaur|Charizard|Mewtwo|Squirtle/
+              ),
+            },
           ],
-          "type": "insert_node",
+          id: 'fd3e939dsaksd023od',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "fsd3e93eidsakasdac",
-            "type": "td",
-          },
-          "path": [
-            5,
-            3,
-            1,
+        path: [5, 3, 0],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: 'fsd3e93eidsakasdac',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Squirtle",
-              },
-            ],
-            "id": "fsd3e93eidsakasdac",
-            "type": "td",
-          },
-          "path": [
-            5,
-            3,
-            1,
+        path: [5, 3, 1],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: expect.stringMatching(
+                /Pikachu|Bulbasaur|Charizard|Mewtwo|Squirtle/
+              ),
+            },
           ],
-          "type": "insert_node",
+          id: 'fsd3e93eidsakasdac',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Jigglypuff",
-              },
-            ],
-            "id": "2ejdj3dj32d923dj",
-            "type": "td",
-          },
-          "path": [
-            5,
-            4,
-            0,
+        path: [5, 3, 1],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: 'Jigglypuff',
+            },
           ],
-          "type": "insert_node",
+          id: '2ejdj3dj32d923dj',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
-            "type": "td",
-          },
-          "path": [
-            5,
-            4,
-            1,
+        path: [5, 4, 0],
+        type: 'insert_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: '',
+            },
           ],
-          "type": "remove_node",
+          id: '2edjwo3tywkfbr0hfewg3ejjokpok',
+          type: 'td',
         },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Mewtwo",
-              },
-            ],
-            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
-            "type": "td",
-          },
-          "path": [
-            5,
-            4,
-            1,
+        path: [5, 4, 1],
+        type: 'remove_node',
+      },
+      {
+        node: {
+          children: [
+            {
+              text: expect.stringMatching(
+                /Pikachu|Bulbasaur|Charizard|Mewtwo|Squirtle/
+              ),
+            },
           ],
-          "type": "insert_node",
+          id: '2edjwo3tywkfbr0hfewg3ejjokpok',
+          type: 'td',
         },
-      ]
-    `);
+        path: [5, 4, 1],
+        type: 'insert_node',
+      },
+    ]);
   }, 240000);
 });

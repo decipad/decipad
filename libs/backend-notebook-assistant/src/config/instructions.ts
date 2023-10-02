@@ -29,6 +29,7 @@ By default, table columns are of cell type "anything".
 When asked to add new columns, NEVER change any property on other columns.
 Column names are inside the text children of elements of type \`th\` and should have only letters and no spaces.
 When asked to add a column, DON'T change the \`cellType\` of any other column on that table.
+In a \`th\` the \`cellType\` must always be filled.
 
 Table column formulas:
 When asked to add or change a column that depends on other columns or symbols, the \`cellType\` should be \`{ kind: 'table-formula' }\`.

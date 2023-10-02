@@ -19,10 +19,8 @@ export const diff = once(() => {
 
   return (left: unknown, right: unknown): JSONPatchISOFormat => {
     const ops = differ.diff(left, right);
-    console.log('ops', stringify(ops, null, '\t'));
     if (ops) {
       const formatted = formatters.jsonpatch.format(ops, left);
-      console.log('formatted', formatted);
       return formatted;
     }
     return [];

@@ -5,6 +5,8 @@ import { findPath } from './findPath';
 import set from 'lodash.set';
 import { removePath } from './removePath';
 import get from 'lodash.get';
+import { debug } from '../debug';
+import { mergeProps } from '@udecode/plate';
 
 export interface AddCommand {
   action: 'add';
@@ -36,7 +38,7 @@ export const applyCommands = (
       case 'remove': {
         const path = findPath(previousDoc, command.blockId);
         if (path) {
-          console.log('removing path', path);
+          debug('removing path', path);
           removePath(newDocument, path);
         } else {
           throw new Error(`No such block with id ${command.blockId}`);
@@ -48,13 +50,13 @@ export const applyCommands = (
         const path = findPath(previousDoc, command.newBlock.id);
         if (path) {
           const propPath = path.join('.');
-          console.log('setting', propPath, command.newBlock);
+          debug('setting', propPath, command.newBlock);
           const newBlock =
             command.action === 'change'
-              ? {
-                  ...(get(previousDoc, propPath) ?? command.oldBlock),
-                  ...command.newBlock,
-                }
+              ? mergeProps(
+                  get(previousDoc, propPath) ?? command.oldBlock,
+                  command.newBlock
+                )
               : command.newBlock;
           set(newDocument, propPath, newBlock);
         } else if (command.action === 'add') {

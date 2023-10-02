@@ -24,7 +24,6 @@ test('notebook assistant: table formulas', async (ctx) => {
             "cellType": undefined,
           },
           "node": {
-            "aggregation": "Average",
             "cellType": {
               "kind": "number",
               "unit": [
@@ -90,14 +89,16 @@ test('notebook assistant: table formulas', async (ctx) => {
         },
         {
           "node": {
+            "cellType": {
+              "kind": "table-formula",
+            },
             "children": [
               {
                 "text": "EBITDA + Capex",
               },
             ],
-            "columnId": "new_column_id",
-            "id": "new_column_id",
-            "type": "table-column-formula",
+            "id": "newColumnId",
+            "type": "th",
           },
           "path": [
             1,
@@ -133,7 +134,6 @@ test('notebook assistant: table formulas', async (ctx) => {
             },
           },
           "node": {
-            "aggregation": "Average",
             "children": [
               {
                 "text": "EBITDA",
@@ -151,111 +151,6 @@ test('notebook assistant: table formulas', async (ctx) => {
             "cellType": undefined,
           },
           "type": "set_node",
-        },
-        {
-          "node": {
-            "cellType": {
-              "kind": "table-formula",
-            },
-            "children": [
-              {
-                "text": "EBITDA + Capex",
-              },
-            ],
-            "id": "new_column_id",
-            "type": "th",
-          },
-          "path": [
-            1,
-            1,
-            9,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "new_column_id",
-            "type": "td",
-          },
-          "path": [
-            1,
-            2,
-            9,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "new_column_id",
-            "type": "td",
-          },
-          "path": [
-            1,
-            3,
-            9,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "new_column_id",
-            "type": "td",
-          },
-          "path": [
-            1,
-            4,
-            9,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "new_column_id",
-            "type": "td",
-          },
-          "path": [
-            1,
-            5,
-            9,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "id": "new_column_id",
-            "type": "td",
-          },
-          "path": [
-            1,
-            6,
-            9,
-          ],
-          "type": "insert_node",
         },
       ]
     `);
@@ -271,6 +166,59 @@ test('notebook assistant: table formulas', async (ctx) => {
       [
         {
           "newProperties": {
+            "columnId": undefined,
+          },
+          "node": {
+            "children": [
+              {
+                "text": "CashTax / EBITDA in %",
+              },
+            ],
+            "columnId": "4n4YeVjxXDJzpOR5BaXI8",
+            "id": "4YbXsQcR8D28yzyDbNuCM",
+            "type": "table-column-formula",
+          },
+          "path": [
+            1,
+            0,
+            3,
+          ],
+          "properties": {
+            "columnId": "4n4YeVjxXDJzpOR5BaXI8",
+          },
+          "type": "set_node",
+        },
+        {
+          "node": {
+            "text": "CashTax / EBITDA in %",
+          },
+          "path": [
+            1,
+            0,
+            3,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "CashTax / EBITDA in %",
+              },
+            ],
+            "id": "4YbXsQcR8D28yzyDbNuCM",
+            "type": "table-column-formula",
+          },
+          "path": [
+            1,
+            0,
+            3,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "newProperties": {
             "cellType": undefined,
           },
           "node": {
@@ -339,19 +287,21 @@ test('notebook assistant: table formulas', async (ctx) => {
         },
         {
           "node": {
+            "cellType": {
+              "kind": "table-formula",
+            },
             "children": [
               {
                 "text": "Average EBITDA",
               },
             ],
-            "columnId": "3syUkRqRBnHrZGUZFNd81",
-            "id": "new_column_id",
-            "type": "table-column-formula",
+            "id": "4YbXsQcR8D28yzyDbNuCM",
+            "type": "th",
           },
           "path": [
             1,
             0,
-            4,
+            3,
           ],
           "type": "insert_node",
         },
