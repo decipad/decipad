@@ -5,7 +5,6 @@ import { TestUser } from '../utils/src';
 test.describe('Make sure collaboration works ', () => {
   let page1: Page;
   let context1: BrowserContext;
-  let testUser1: TestUser;
   let page2: Page;
   let context2: BrowserContext;
   let testUser2: TestUser;
@@ -102,7 +101,5 @@ test.describe('Make sure collaboration works ', () => {
 
     const user2Text = page1.getByText('Hello, World!, Sent from user 2!');
     expect(!!user2Text).toBeTruthy();
-
-    page1.getByText('This does not exists!!!!');
   });
 });
