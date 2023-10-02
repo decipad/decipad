@@ -6,12 +6,12 @@ export default gql`
   # Union type for a Slate op because I'm too lazy to specify all this in GraphQL...
   type SlateOp {
     type: String!
-    path: [Number!]
-    newPath: [Number!]
+    path: [Int!]
+    newPath: [Int!]
     node: GraphQLJSONObject
     text: String
-    offset: Number
-    position: Number
+    offset: Int
+    position: Int
     properties: GraphQLJSONObject
     newProperties: GraphQLJSONObject
   }
