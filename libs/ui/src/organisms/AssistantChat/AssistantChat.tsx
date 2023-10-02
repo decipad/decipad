@@ -18,7 +18,7 @@ export const AssistantChat: React.FC = () => {
       setMessages([...messages, { ...inflight, id: messages.length + 1 }]);
       setInflight('empty');
     }
-  }, [inflight]);
+  }, [messages, inflight]);
 
   const handleSendMessage = (content: string) => {
     const newMessage: ChatCompletionMessageParam = {
@@ -41,7 +41,7 @@ export const AssistantChat: React.FC = () => {
       },
       body: JSON.stringify(
         updatedMessages.map((msg) => {
-          const { id, ...rest } = msg;
+          const { id: _id, ...rest } = msg;
           return rest;
         })
       ),
@@ -52,7 +52,7 @@ export const AssistantChat: React.FC = () => {
       .then((msg: ChatCompletionMessageParam) => {
         setInflight(msg);
       })
-      .catch((e) => {
+      .catch(() => {
         // TODO handle errors
       });
   };

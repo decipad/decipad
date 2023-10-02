@@ -10,30 +10,29 @@ export const inlineChildToString = (
 ): string => {
   if (Array.isArray(child)) {
     return child.map(inlineChildToString).join('');
-  } else {
-    if (!('type' in child)) {
-      let text = child.text;
-      if (child.bold) {
-        text = `**${child.text}**`;
-      }
-      if (child.italic) {
-        text = `*${child.text}*`;
-      }
-      if (child.strikethrough) {
-        text = `~~${child.text}~~`;
-      }
-      return text;
+  }
+  if (!('type' in child)) {
+    let { text } = child;
+    if (child.bold) {
+      text = `**${child.text}**`;
     }
-    switch (child.type) {
-      case 'a': {
-        return `[${inlineChildrenToString(child.children)}](${child.url})`;
-      }
-      case 'inline-number': {
-        return inlineChildrenToString(child.children);
-      }
-      case 'smart-ref': {
-        return child.lastSeenVariableName || child.id; // not sure id is the right behaviour here...
-      }
+    if (child.italic) {
+      text = `*${child.text}*`;
+    }
+    if (child.strikethrough) {
+      text = `~~${child.text}~~`;
+    }
+    return text;
+  }
+  switch (child.type) {
+    case 'a': {
+      return `[${inlineChildrenToString(child.children)}](${child.url})`;
+    }
+    case 'inline-number': {
+      return inlineChildrenToString(child.children);
+    }
+    case 'smart-ref': {
+      return child.lastSeenVariableName || child.id; // not sure id is the right behaviour here...
     }
   }
 };
@@ -71,20 +70,18 @@ const valuetoUnwrappedMarkup = (value: TopLevelValue): string => {
       return `### ${value.children[0].text}\n`;
     }
     case 'ul': {
-      return (
-        value.children
-          .map((li) => {
-            return `* ${inlineChildToString(li.children[0].children)}`;
-          })
-          .join('\n') + '\n'
-      );
+      const listString = value.children
+        .map((li) => {
+          return `* ${inlineChildToString(li.children[0].children)}`;
+        })
+        .join('\n');
+      return `${listString}\n`;
     }
     case 'ol': {
-      return (
-        value.children
-          .map((li, i) => `${i + 1}. ${li.children[0].children[0].text}`)
-          .join('\n') + '\n'
-      );
+      const listString = value.children
+        .map((li, i) => `${i + 1}. ${li.children[0].children[0].text}`)
+        .join('\n');
+      return `${listString}\n`;
     }
     case 'blockquote': {
       return inlineChildrenToString(value.children).replace(/^/gm, '> ');
@@ -189,13 +186,13 @@ export const valueToMarkup = (value: TopLevelValue): string => {
 /**
  * Prepend lines of a string with line numbers.
  * The line numbers are right-aligned and a pipe character is added after the line number.
- **/
+ * */
 function prependLinesWithNumbers(input: string) {
-  let lines = input.split('\n');
-  let padding = lines.length.toString().length;
+  const lines = input.split('\n');
+  const padding = lines.length.toString().length;
 
-  for (let i = 0; i < lines.length; i++) {
-    let lineNumber = (i + 1).toString().padStart(padding, ' ');
+  for (let i = 0; i < lines.length; i += 1) {
+    const lineNumber = (i + 1).toString().padStart(padding, ' ');
     lines[i] = `${lineNumber} | ${lines[i]}`;
   }
 
@@ -214,7 +211,7 @@ export const valuesToMarkdown = (
   let string: string = '';
   let prevValueIsDecilang = false;
 
-  for (let value of values) {
+  for (const value of values) {
     const valueStr = valueToMarkup(value);
     const currentValueIsDecilang = isDecilangValue(value);
 

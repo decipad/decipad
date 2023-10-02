@@ -75,7 +75,7 @@ export const handler = handle(async (event) => {
     max_tokens: 2500,
   });
 
-  const message = completion.choices[0].message;
+  const { message } = completion.choices[0];
   if (!message) {
     throw Boom.internal(`Failed to generate a response`);
   }
