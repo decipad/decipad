@@ -62,16 +62,16 @@ test.describe('Make sure auto-complete works', () => {
     const readOnlyElement = page2.getByText('You are in reading mode');
     expect(!!readOnlyElement).toBeTruthy();
 
-    // const titleElementPage1 = page1.getByTestId('editor-title');
-    // const titleElementPage2 = page2.getByTestId('editor-title');
+    const titleElementPage1 = page1.getByTestId('editor-title');
+    const titleElementPage2 = page2.getByTestId('editor-title');
 
-    // const page1Text = await titleElementPage1.textContent();
-    // const page2Text = await titleElementPage2.textContent();
-    // expect(page1Text).toEqual(page2Text);
+    const page1Text = await titleElementPage1.textContent();
+    const page2Text = await titleElementPage2.textContent();
+    expect(page1Text).toEqual(page2Text);
 
-    // expect(
-    //   await titleElementPage2.evaluate((e: HTMLElement) => e.isContentEditable)
-    // ).toBeFalsy();
+    expect(
+      await titleElementPage2.evaluate((e: HTMLElement) => e.isContentEditable)
+    ).toBeFalsy();
   });
 
   test('Invite another user to notepad as contributor', async () => {
