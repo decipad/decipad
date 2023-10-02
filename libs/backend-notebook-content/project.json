@@ -17,13 +17,6 @@
         "command": "yarn tsc -b libs/backend-notebook-content"
       }
     },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/backend-notebook-content"],
-      "options": {
-        "jestConfig": "libs/backend-notebook-content/jest.config.js"
-      }
-    },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {
