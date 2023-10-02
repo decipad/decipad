@@ -897,7 +897,7 @@ describe('suggestEditorChanges', () => {
     `);
   });
 
-  test.only('table deep mods', () => {
+  test('table deep mods', () => {
     expect(
       suggestEditorChanges(
         {
