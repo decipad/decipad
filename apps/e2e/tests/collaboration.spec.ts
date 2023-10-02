@@ -81,6 +81,15 @@ test.describe('Make sure auto-complete works', () => {
     await page1.getByTestId('send-invitation').click();
 
     await page2.goto(page1.url());
-    console.log();
+    const titleElementPage1 = page1.getByTestId('editor-title');
+    const titleElementPage2 = page2.getByTestId('editor-title');
+
+    const page1Text = await titleElementPage1.textContent();
+    const page2Text = await titleElementPage2.textContent();
+    expect(page1Text).toEqual(page2Text);
+
+    expect(
+      await titleElementPage2.evaluate((e: HTMLElement) => e.isContentEditable)
+    ).toBeTruthy();
   });
 });
