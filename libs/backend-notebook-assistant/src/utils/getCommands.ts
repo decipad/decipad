@@ -1,9 +1,13 @@
+/* eslint-disable complexity */
 import { isElement } from '@udecode/plate';
 import type { Command } from './applyCommands';
 import { parseJSONResponse } from './parseJSONResponse';
 
 export const getCommands = (commandString: string): Command[] => {
-  const commands = parseJSONResponse(commandString);
+  let commands = parseJSONResponse(commandString);
+  if (commands && typeof commands === 'object' && 'commands' in commands) {
+    commands = commands.commands;
+  }
   if (!Array.isArray(commands)) {
     throw new TypeError('The list of commands needs to be an array.');
   }

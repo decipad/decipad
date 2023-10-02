@@ -45,7 +45,11 @@ Respond in less than 100 characters.`,
   if (code) {
     const parsed = parseStatement(code);
     if (parsed.solution) {
-      if (parsed.solution.type !== 'assign' && !_messages) {
+      if (
+        (parsed.solution.type === 'assign' ||
+          parsed.solution.type === 'table') &&
+        !_messages
+      ) {
         messages.push(assistantMessage);
         messages.push({
           role: 'user',

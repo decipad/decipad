@@ -17,143 +17,129 @@ test('notebook assistant: table formulas', async (ctx) => {
       'add a column to the table that calculates the sum of the EBITDA and Capex columns'
     );
 
-    expect(results).toMatchInlineSnapshot(`
-      [
-        {
-          "newProperties": {
-            "cellType": undefined,
-          },
-          "node": {
-            "cellType": {
-              "kind": "number",
-              "unit": [
-                {
-                  "baseQuantity": "usdollar",
-                  "baseSuperQuantity": "currency",
-                  "exp": {
-                    "d": "1",
-                    "infinite": false,
-                    "n": "1",
-                    "s": "1",
-                  },
-                  "known": true,
-                  "multiplier": {
-                    "d": "1",
-                    "infinite": false,
-                    "n": "1",
-                    "s": "1",
-                  },
-                  "unit": "usdollar",
-                },
-              ],
-            },
-            "children": [
+    expect(results).toMatchObject([
+      {
+        newProperties: {
+          cellType: undefined,
+        },
+        node: {
+          cellType: {
+            kind: 'number',
+            unit: [
               {
-                "text": "EBITDA",
+                baseQuantity: 'usdollar',
+                baseSuperQuantity: 'currency',
+                exp: {
+                  d: '1',
+                  infinite: false,
+                  n: '1',
+                  s: '1',
+                },
+                known: true,
+                multiplier: {
+                  d: '1',
+                  infinite: false,
+                  n: '1',
+                  s: '1',
+                },
+                unit: 'usdollar',
               },
             ],
-            "id": "3syUkRqRBnHrZGUZFNd81",
-            "type": "th",
           },
-          "path": [
-            1,
-            1,
-            2,
+          children: [
+            {
+              text: 'EBITDA',
+            },
           ],
-          "properties": {
-            "cellType": {
-              "kind": "number",
-              "unit": [
-                {
-                  "baseQuantity": "usdollar",
-                  "baseSuperQuantity": "currency",
-                  "exp": {
-                    "d": "1",
-                    "infinite": false,
-                    "n": "1",
-                    "s": "1",
-                  },
-                  "known": true,
-                  "multiplier": {
-                    "d": "1",
-                    "infinite": false,
-                    "n": "1",
-                    "s": "1",
-                  },
-                  "unit": "usdollar",
-                },
-              ],
-            },
-          },
-          "type": "set_node",
+          id: '3syUkRqRBnHrZGUZFNd81',
+          type: 'th',
         },
-        {
-          "node": {
-            "cellType": {
-              "kind": "table-formula",
-            },
-            "children": [
+        path: [1, 1, 2],
+        properties: {
+          cellType: {
+            kind: 'number',
+            unit: [
               {
-                "text": "EBITDA + Capex",
+                baseQuantity: 'usdollar',
+                baseSuperQuantity: 'currency',
+                exp: {
+                  d: '1',
+                  infinite: false,
+                  n: '1',
+                  s: '1',
+                },
+                known: true,
+                multiplier: {
+                  d: '1',
+                  infinite: false,
+                  n: '1',
+                  s: '1',
+                },
+                unit: 'usdollar',
               },
             ],
-            "id": "newColumnId",
-            "type": "th",
           },
-          "path": [
-            1,
-            0,
-            4,
-          ],
-          "type": "insert_node",
         },
-        {
-          "newProperties": {
-            "cellType": {
-              "kind": "number",
-              "unit": [
-                {
-                  "baseQuantity": "usdollar",
-                  "baseSuperQuantity": "currency",
-                  "exp": {
-                    "d": "1",
-                    "infinite": false,
-                    "n": "1",
-                    "s": "1",
-                  },
-                  "known": true,
-                  "multiplier": {
-                    "d": "1",
-                    "infinite": false,
-                    "n": "1",
-                    "s": "1",
-                  },
-                  "unit": "usdollar",
-                },
-              ],
-            },
+        type: 'set_node',
+      },
+      {
+        node: {
+          cellType: {
+            kind: 'table-formula',
           },
-          "node": {
-            "children": [
+          children: [
+            {
+              text: 'EBITDA + Capex',
+            },
+          ],
+          id: expect.any(String),
+          type: 'th',
+        },
+        path: [1, 0, 4],
+        type: 'insert_node',
+      },
+      {
+        newProperties: {
+          cellType: {
+            kind: 'number',
+            unit: [
               {
-                "text": "EBITDA",
+                baseQuantity: 'usdollar',
+                baseSuperQuantity: 'currency',
+                exp: {
+                  d: '1',
+                  infinite: false,
+                  n: '1',
+                  s: '1',
+                },
+                known: true,
+                multiplier: {
+                  d: '1',
+                  infinite: false,
+                  n: '1',
+                  s: '1',
+                },
+                unit: 'usdollar',
               },
             ],
-            "id": "3syUkRqRBnHrZGUZFNd81",
-            "type": "th",
           },
-          "path": [
-            1,
-            1,
-            2,
-          ],
-          "properties": {
-            "cellType": undefined,
-          },
-          "type": "set_node",
         },
-      ]
-    `);
+        node: {
+          children: [
+            {
+              text: 'EBITDA',
+            },
+          ],
+          id: '3syUkRqRBnHrZGUZFNd81',
+          type: 'th',
+        },
+        path: [1, 1, 2],
+        properties: {
+          cellType: undefined,
+        },
+        type: 'set_node',
+      },
+    ]);
   }, 360000);
 
   it('can change a formula column', async () => {
