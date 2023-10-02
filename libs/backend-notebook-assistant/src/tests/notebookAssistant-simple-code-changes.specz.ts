@@ -5,7 +5,7 @@ import { notebookAssistant } from '../notebookAssistant/notebookAssistant';
 import { setupTest } from './_setupTest';
 import simpleWithCode from './__fixtures__/simple-with-code.json';
 
-test('notebook assistant', async (ctx) => {
+test('notebook assistant: simple code changes', async (ctx) => {
   let newNotebookId: string;
   setupTest(ctx, simpleWithCode as Document, ({ notebookId }) => {
     newNotebookId = notebookId;

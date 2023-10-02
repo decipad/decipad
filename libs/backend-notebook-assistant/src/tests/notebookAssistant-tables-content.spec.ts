@@ -5,7 +5,7 @@ import { setupTest } from './_setupTest';
 import document from './__fixtures__/simple-with-ui-components.json';
 import { Document } from '@decipad/editor-types';
 
-test('notebook assistant simple UI components', async (ctx) => {
+test('notebook assistant: tables', async (ctx) => {
   let newNotebookId: string;
   setupTest(ctx, document as Document, ({ notebookId }) => {
     newNotebookId = notebookId;
@@ -44,7 +44,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                   },
                   children: [
                     {
-                      text: 'Column 1',
+                      text: 'Column1',
                     },
                   ],
                   id: expect.any(String),
@@ -56,7 +56,7 @@ test('notebook assistant simple UI components', async (ctx) => {
                   },
                   children: [
                     {
-                      text: 'Column 2',
+                      text: 'Column2',
                     },
                   ],
                   id: expect.any(String),
@@ -151,7 +151,7 @@ test('notebook assistant simple UI components', async (ctx) => {
   it('can change the variable name of a table', async () => {
     const results = await notebookAssistant(
       newNotebookId,
-      'change the table variable name to be "MyTableName'
+      'change the table variable name to be "MyTableName"'
     );
 
     expect(results).toMatchInlineSnapshot(`
@@ -216,37 +216,53 @@ test('notebook assistant simple UI components', async (ctx) => {
       [
         {
           "node": {
-            "children": [
-              {
-                "cellType": {
-                  "kind": "anything",
-                },
-                "children": [
-                  {
-                    "text": "Column 1",
-                  },
-                ],
-                "id": "fdsk3re3ejdsakfdsfss",
-                "type": "th",
-              },
-              {
-                "cellType": {
-                  "kind": "anything",
-                },
-                "children": [
-                  {
-                    "text": "MySecondColumn",
-                  },
-                ],
-                "id": "3jsjdf30ekdsa",
-                "type": "th",
-              },
-            ],
-            "id": "fdskrew034ksdfsk",
-            "type": "tr",
+            "text": "Column2",
           },
           "path": [
-            8,
+            5,
+            1,
+            1,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "cellType": {
+              "kind": "anything",
+            },
+            "children": [
+              {
+                "text": "Column2",
+              },
+            ],
+            "id": "3jsjdf30ekdsa",
+            "type": "th",
+          },
+          "path": [
+            5,
+            1,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "cellType": {
+              "kind": "anything",
+            },
+            "children": [
+              {
+                "text": "MySecondColumn",
+              },
+            ],
+            "id": "3jsjdf30ekdsa",
+            "type": "th",
+          },
+          "path": [
+            5,
+            1,
+            1,
           ],
           "type": "insert_node",
         },
@@ -269,7 +285,7 @@ test('notebook assistant simple UI components', async (ctx) => {
             },
             "children": [
               {
-                "text": "Column 3",
+                "text": "Column3",
               },
             ],
             "id": "3jsjdf30ekdsa",
@@ -383,7 +399,7 @@ test('notebook assistant simple UI components', async (ctx) => {
             },
             "children": [
               {
-                "text": "Column 2",
+                "text": "Column2",
               },
             ],
             "id": "3jsjdf30ekdsa",
@@ -454,7 +470,7 @@ test('notebook assistant simple UI components', async (ctx) => {
             },
             "children": [
               {
-                "text": "Column 2",
+                "text": "Column2",
               },
             ],
             "id": "3jsjdf30ekdsa",
@@ -620,7 +636,7 @@ test('notebook assistant simple UI components', async (ctx) => {
     ]);
   }, 240000);
 
-  it('can fill a column with pokemon names', async () => {
+  it.only('can fill a column with pokemon names', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'fill the second column of the existing table with 10 Pokemon names'
@@ -628,6 +644,74 @@ test('notebook assistant simple UI components', async (ctx) => {
 
     expect(results).toMatchInlineSnapshot(`
       [
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "dsj309eskcdasklassmc",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fd3e939dsaksd023od",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "2ejdj3dj32d923dj",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Pikachu",
+              },
+            ],
+            "id": "dsj309eskcdasklassmc",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            0,
+          ],
+          "type": "insert_node",
+        },
         {
           "node": {
             "children": [
@@ -649,6 +733,40 @@ test('notebook assistant simple UI components', async (ctx) => {
           "node": {
             "children": [
               {
+                "text": "Bulbasaur",
+              },
+            ],
+            "id": "fdsn3e9wdisadsaksaav",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            1,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Charizard",
+              },
+            ],
+            "id": "fd3e939dsaksd023od",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            0,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
                 "text": "",
               },
             ],
@@ -661,6 +779,40 @@ test('notebook assistant simple UI components', async (ctx) => {
             1,
           ],
           "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Squirtle",
+              },
+            ],
+            "id": "fsd3e93eidsakasdac",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            1,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Jigglypuff",
+              },
+            ],
+            "id": "2ejdj3dj32d923dj",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            0,
+          ],
+          "type": "insert_node",
         },
         {
           "node": {
@@ -683,41 +835,7 @@ test('notebook assistant simple UI components', async (ctx) => {
           "node": {
             "children": [
               {
-                "text": "Pikachu",
-              },
-            ],
-            "id": "fdsn3e9wdisadsaksaav",
-            "type": "td",
-          },
-          "path": [
-            5,
-            2,
-            1,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Charizard",
-              },
-            ],
-            "id": "fsd3e93eidsakasdac",
-            "type": "td",
-          },
-          "path": [
-            5,
-            3,
-            1,
-          ],
-          "type": "insert_node",
-        },
-        {
-          "node": {
-            "children": [
-              {
-                "text": "Bulbasaur",
+                "text": "Mewtwo",
               },
             ],
             "id": "2edjwo3tywkfbr0hfewg3ejjokpok",

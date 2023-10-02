@@ -6,7 +6,7 @@ import document from './__fixtures__/simple-with-ui-components.json';
 import { Document } from '@decipad/editor-types';
 import { dequal } from '@decipad/utils';
 
-test('notebook assistant simple UI components', async (ctx) => {
+test('notebook assistant: simple UI components', async (ctx) => {
   let newNotebookId: string;
   setupTest(ctx, document as Document, ({ notebookId }) => {
     newNotebookId = notebookId;

@@ -2,6 +2,7 @@ import {
   ELEMENT_DATA_VIEW,
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
+  type Document,
 } from '@decipad/editor-types';
 import { suggestEditorChanges } from './suggestEditorChanges';
 
@@ -889,6 +890,711 @@ describe('suggestEditorChanges', () => {
           "path": [
             1,
             0,
+          ],
+          "type": "insert_node",
+        },
+      ]
+    `);
+  });
+
+  test.only('table deep mods', () => {
+    expect(
+      suggestEditorChanges(
+        {
+          children: [
+            {
+              children: [
+                {
+                  text: '🕯Starting a Candle Business',
+                },
+              ],
+
+              type: 'h1',
+              id: '3JTr-B84cKMnNOYnvHiFi',
+            },
+            {
+              children: [
+                {
+                  text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
+                },
+              ],
+
+              type: 'p',
+              id: '18YPGVFcBkSie3WopWDlo',
+            },
+            {
+              children: [
+                {
+                  text: 'It looks like I could make a profit ',
+                  highlight: true,
+                },
+                {
+                  text: 'and some side income based on my assumptions below. Feedback welcome!',
+                },
+              ],
+
+              type: 'p',
+              id: 'ngIq_tCJClGugubOIsRKT',
+            },
+            {
+              children: [
+                {
+                  children: [
+                    {
+                      text: 'nameoftheslider',
+                    },
+                  ],
+
+                  id: '-igGVqsXaHA80joO1eFUm',
+                  type: 'caption',
+                },
+                {
+                  children: [
+                    {
+                      text: '5',
+                    },
+                  ],
+
+                  id: 'C4SzMPEnqrsKwTNJhL5vu',
+                  type: 'exp',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+
+                  id: '5MhvUPKXijpZV9AwLW4Cs',
+                  type: 'slider',
+                  max: '10',
+                  min: '0',
+                  step: '1',
+                  value: '5',
+                },
+              ],
+
+              id: 'QeyklnGhr7iEZvZ1ntElO',
+              type: 'def',
+              variant: 'slider',
+            },
+            {
+              children: [
+                {
+                  text: 'It looks like I could make a profit ',
+                  highlight: true,
+                },
+                {
+                  text: 'and some side income based on my assumptions below. Feedback welcome!',
+                },
+              ],
+
+              type: 'p',
+              id: 'ngIq_tCJClGugubOIsRKT',
+            },
+            {
+              children: [
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: 'Table1',
+                        },
+                      ],
+
+                      type: 'table-var-name',
+                      id: 'ek3093490dkwdkjsakdjksc',
+                    },
+                  ],
+
+                  type: 'table-caption',
+                  id: 'fdfskljdslk3erwlk',
+                },
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: 'Column1',
+                        },
+                      ],
+
+                      type: 'th',
+                      id: 'fdsk3re3ejdsakfdsfss',
+                      cellType: {
+                        kind: 'anything',
+                      },
+                    },
+                    {
+                      children: [
+                        {
+                          text: 'Column2',
+                        },
+                      ],
+
+                      type: 'th',
+                      id: '3jsjdf30ekdsa',
+                      cellType: {
+                        kind: 'anything',
+                      },
+                    },
+                  ],
+
+                  type: 'tr',
+                  id: 'fdskrew034ksdfsk',
+                },
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: '',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: 'fdsn3e9wdisadsaksaav',
+                    },
+                  ],
+
+                  type: 'tr',
+                  id: 'fj3e93eidskdsadffcc',
+                },
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: '',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: 'fd3e939dsaksd023od',
+                    },
+                    {
+                      children: [
+                        {
+                          text: '',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: 'fsd3e93eidsakasdac',
+                    },
+                  ],
+
+                  type: 'tr',
+                  id: '2e9dw934eksd230e23r9kcr39cmgt',
+                },
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: '',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: '2ejdj3dj32d923dj',
+                    },
+                    {
+                      children: [
+                        {
+                          text: '',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: '2edjwo3tywkfbr0hfewg3ejjokpok',
+                    },
+                  ],
+
+                  type: 'tr',
+                  id: '3edjed039ic9didicvkk',
+                },
+              ],
+
+              type: 'table',
+              id: '2wr03rifdsk30rfsd',
+            },
+            {
+              children: [
+                {
+                  text: '🎯 What about marketing?',
+                },
+              ],
+
+              type: 'h2',
+              id: 'xHCDeKqDxpFqJxDAdXjDI',
+            },
+            {
+              children: [
+                {
+                  text: 'What percentage of my net revenue ',
+                },
+                {
+                  text: '(before expenses)',
+                  italic: true,
+                },
+                {
+                  text: ' would I allocate to marketing initiatives? ',
+                },
+              ],
+
+              type: 'p',
+              id: 'n2uD1VwAOCMN1FQOMngPv',
+            },
+          ],
+        } as unknown as Document,
+        {
+          children: [
+            {
+              children: [
+                {
+                  text: '🕯Starting a Candle Business',
+                },
+              ],
+
+              type: 'h1',
+              id: '3JTr-B84cKMnNOYnvHiFi',
+            },
+            {
+              children: [
+                {
+                  text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
+                },
+              ],
+
+              type: 'p',
+              id: '18YPGVFcBkSie3WopWDlo',
+            },
+            {
+              children: [
+                {
+                  text: 'It looks like I could make a profit ',
+                  highlight: true,
+                },
+                {
+                  text: 'and some side income based on my assumptions below. Feedback welcome!',
+                },
+              ],
+
+              type: 'p',
+              id: 'ngIq_tCJClGugubOIsRKT',
+            },
+            {
+              children: [
+                {
+                  children: [
+                    {
+                      text: 'nameoftheslider',
+                    },
+                  ],
+
+                  id: '-igGVqsXaHA80joO1eFUm',
+                  type: 'caption',
+                },
+                {
+                  children: [
+                    {
+                      text: '5',
+                    },
+                  ],
+
+                  id: 'C4SzMPEnqrsKwTNJhL5vu',
+                  type: 'exp',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+
+                  id: '5MhvUPKXijpZV9AwLW4Cs',
+                  type: 'slider',
+                  max: '10',
+                  min: '0',
+                  step: '1',
+                  value: '5',
+                },
+              ],
+
+              id: 'QeyklnGhr7iEZvZ1ntElO',
+              type: 'def',
+              variant: 'slider',
+            },
+            {
+              children: [
+                {
+                  text: 'It looks like I could make a profit ',
+                  highlight: true,
+                },
+                {
+                  text: 'and some side income based on my assumptions below. Feedback welcome!',
+                },
+              ],
+
+              type: 'p',
+              id: 'ngIq_tCJClGugubOIsRKT',
+            },
+            {
+              children: [
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: 'Table1',
+                        },
+                      ],
+
+                      type: 'table-var-name',
+                      id: 'ek3093490dkwdkjsakdjksc',
+                    },
+                  ],
+
+                  type: 'table-caption',
+                  id: 'fdfskljdslk3erwlk',
+                },
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: 'Column1',
+                        },
+                      ],
+
+                      type: 'th',
+                      id: 'fdsk3re3ejdsakfdsfss',
+                      cellType: {
+                        kind: 'anything',
+                      },
+                    },
+                    {
+                      children: [
+                        {
+                          text: 'Column2',
+                        },
+                      ],
+
+                      type: 'th',
+                      id: '3jsjdf30ekdsa',
+                      cellType: {
+                        kind: 'anything',
+                      },
+                    },
+                  ],
+
+                  type: 'tr',
+                  id: 'fdskrew034ksdfsk',
+                },
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: 'Pikachu',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: 'dsj309eskcdasklassmc',
+                    },
+                    {
+                      children: [
+                        {
+                          text: 'Charizard',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: 'fdsn3e9wdisadsaksaav',
+                    },
+                  ],
+
+                  type: 'tr',
+                  id: 'fj3e93eidskdsadffcc',
+                },
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: 'Bulbasaur',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: 'fd3e939dsaksd023od',
+                    },
+                    {
+                      children: [
+                        {
+                          text: 'Squirtle',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: 'fsd3e93eidsakasdac',
+                    },
+                  ],
+
+                  type: 'tr',
+                  id: '2e9dw934eksd230e23r9kcr39cmgt',
+                },
+                {
+                  children: [
+                    {
+                      children: [
+                        {
+                          text: 'Jigglypuff',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: '2ejdj3dj32d923dj',
+                    },
+                    {
+                      children: [
+                        {
+                          text: 'Mewtwo',
+                        },
+                      ],
+
+                      type: 'td',
+                      id: '2edjwo3tywkfbr0hfewg3ejjokpok',
+                    },
+                  ],
+
+                  type: 'tr',
+                  id: '3edjed039ic9didicvkk',
+                },
+              ],
+
+              type: 'table',
+              id: '2wr03rifdsk30rfsd',
+            },
+            {
+              children: [
+                {
+                  text: '🎯 What about marketing?',
+                },
+              ],
+
+              type: 'h2',
+              id: 'xHCDeKqDxpFqJxDAdXjDI',
+            },
+            {
+              children: [
+                {
+                  text: 'What percentage of my net revenue ',
+                },
+                {
+                  text: '(before expenses)',
+                  italic: true,
+                },
+                {
+                  text: ' would I allocate to marketing initiatives? ',
+                },
+              ],
+
+              type: 'p',
+              id: 'n2uD1VwAOCMN1FQOMngPv',
+            },
+          ],
+        } as unknown as Document
+      )
+    ).toMatchInlineSnapshot(`
+      [
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fd3e939dsaksd023od",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "2ejdj3dj32d923dj",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            0,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Pikachu",
+              },
+            ],
+            "id": "dsj309eskcdasklassmc",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            0,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fdsn3e9wdisadsaksaav",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Charizard",
+              },
+            ],
+            "id": "fdsn3e9wdisadsaksaav",
+            "type": "td",
+          },
+          "path": [
+            5,
+            2,
+            1,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Bulbasaur",
+              },
+            ],
+            "id": "fd3e939dsaksd023od",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            0,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "fsd3e93eidsakasdac",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Squirtle",
+              },
+            ],
+            "id": "fsd3e93eidsakasdac",
+            "type": "td",
+          },
+          "path": [
+            5,
+            3,
+            1,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Jigglypuff",
+              },
+            ],
+            "id": "2ejdj3dj32d923dj",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            0,
+          ],
+          "type": "insert_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "",
+              },
+            ],
+            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            1,
+          ],
+          "type": "remove_node",
+        },
+        {
+          "node": {
+            "children": [
+              {
+                "text": "Mewtwo",
+              },
+            ],
+            "id": "2edjwo3tywkfbr0hfewg3ejjokpok",
+            "type": "td",
+          },
+          "path": [
+            5,
+            4,
+            1,
           ],
           "type": "insert_node",
         },

@@ -113,7 +113,7 @@
               },
               "children": [
                 {
-                  "text": "Column 1"
+                  "text": "Column1"
                 }
               ]
             },
@@ -125,7 +125,7 @@
               },
               "children": [
                 {
-                  "text": "Column 2"
+                  "text": "Column2"
                 }
               ]
             }

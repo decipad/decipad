@@ -14,7 +14,7 @@ export const findPath = (
       }
       const path = findPath(child, blockId);
       if (path) {
-        return [childIndex.toString(), ...path];
+        return ['children', childIndex.toString(), ...path];
       }
     }
   }

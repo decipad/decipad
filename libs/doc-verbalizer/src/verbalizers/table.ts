@@ -4,9 +4,10 @@ import {
   TableHeaderElement,
 } from '../../../editor-types/src';
 import { getNodeString } from '@udecode/plate';
-import { assertElementType } from '../utils/assertElementType';
 import { transpose } from 'ramda';
+import { assertElementType } from '../utils/assertElementType';
 import { Verbalizer } from './types';
+import stringify from 'json-stringify-safe';
 
 export const tableVerbalizer: Verbalizer = (element, verbalize) => {
   const tableColumnValue = (
@@ -21,7 +22,7 @@ export const tableVerbalizer: Verbalizer = (element, verbalize) => {
       }
       return verbalize(formula);
     }
-    return `[${data.join(', ')}]`;
+    return `[${data.map((d) => stringify(d)).join(', ')}]`;
   };
 
   const describeColumn = (
@@ -38,9 +39,11 @@ export const tableVerbalizer: Verbalizer = (element, verbalize) => {
 
   const data = transpose(rows.map((row) => row.children.map(verbalize)));
 
-  return `${verbalize(varName)} = {
+  return `\`\`\`deci
+${verbalize(varName)} = {
 ${columns
   .map((col, colIndex) => describeColumn(col, data[colIndex], formulas))
   .join('\n')}
-}`;
+}
+\`\`\``;
 };

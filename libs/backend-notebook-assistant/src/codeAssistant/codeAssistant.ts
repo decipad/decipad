@@ -31,7 +31,7 @@ Respond with less than 100 characters.`,
       },
       {
         role: 'system',
-        content: `If asked to add an element, reply with the expression that will be inside that element.`,
+        content: `If asked to add or change an element, reply with the expression that will be inside that element.`,
       },
       { role: 'user', content: prompt },
     ],

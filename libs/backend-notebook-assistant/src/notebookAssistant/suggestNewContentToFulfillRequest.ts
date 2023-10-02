@@ -215,7 +215,9 @@ JSON only, no comments. Don't apologize.`,
     debug('suggestNewContentToFulfillRequest: response:', response);
 
     try {
-      return applyCommands(content, response);
+      const finalDoc = applyCommands(content, response);
+      debug('finalDoc', finalDoc);
+      return finalDoc;
     } catch (err) {
       done = false;
       messages.push(reply);

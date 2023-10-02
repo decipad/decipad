@@ -5,7 +5,7 @@ import { setupTest } from './_setupTest';
 import document from './__fixtures__/tables.json';
 import { Document } from '@decipad/editor-types';
 
-test('notebook assistant simple UI components', async (ctx) => {
+test('notebook assistant: table formulas', async (ctx) => {
   let newNotebookId: string;
   setupTest(ctx, document as Document, ({ notebookId }) => {
     newNotebookId = notebookId;

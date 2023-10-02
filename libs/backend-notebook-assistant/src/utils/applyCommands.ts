@@ -4,6 +4,7 @@ import { getCommands } from './getCommands';
 import { findPath } from './findPath';
 import set from 'lodash.set';
 import { removePath } from './removePath';
+import get from 'lodash.get';
 
 export interface AddCommand {
   action: 'add';
@@ -29,10 +30,11 @@ export const applyCommands = (
 ): Document => {
   const commands = getCommands(commandsString);
   const newDocument = cloneDeep(doc);
+  let previousDoc = cloneDeep(doc);
   for (const command of commands) {
     switch (command.action) {
       case 'remove': {
-        const path = findPath(doc, command.blockId);
+        const path = findPath(previousDoc, command.blockId);
         if (path) {
           console.log('removing path', path);
           removePath(newDocument, path);
@@ -43,16 +45,25 @@ export const applyCommands = (
       }
       case 'change':
       case 'add': {
-        const path = findPath(doc, command.newBlock.id);
-        console.log('path:', path);
+        const path = findPath(previousDoc, command.newBlock.id);
         if (path) {
-          set(newDocument, path.join('.'), command.newBlock);
-        } else {
+          const propPath = path.join('.');
+          console.log('setting', propPath, command.newBlock);
+          const newBlock =
+            command.action === 'change'
+              ? {
+                  ...(get(previousDoc, propPath) ?? command.oldBlock),
+                  ...command.newBlock,
+                }
+              : command.newBlock;
+          set(newDocument, propPath, newBlock);
+        } else if (command.action === 'add') {
           newDocument.children.push(command.newBlock as MyValue[number]);
         }
         break;
       }
     }
+    previousDoc = cloneDeep(newDocument);
   }
   return newDocument;
 };

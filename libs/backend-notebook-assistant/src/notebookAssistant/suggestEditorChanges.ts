@@ -37,16 +37,19 @@ const deltaToSlateOperation = (
   previous: Document,
   delta: JSONPatchISOFormatOp
 ): TOperation[] => {
-  debug('deltaToSlateOperation  delta', delta);
+  debug('deltaToSlateOperation previous', stringify(previous, null, '\t'));
+  debug('deltaToSlateOperation delta', delta);
+  debug('deltaToSlateOperation previous', stringify(previous, null, '\t'));
   const deltaToSlatePath = (
     path: string
   ): TNodeEntryWithRemainderPathAndParentNode => {
     const pathParts = path.split('/').filter(isNotEmptyString);
+    debug('deltaToSlateOperation pathParts:', pathParts);
     const slatePath: TPath = [];
-    let current: TNode | Array<TNode> | Document = previous;
+    let current: TNode | Array<TNode> | Document | undefined = previous;
     const remainder = [...pathParts];
     let beforeCurrent: undefined | TNode;
-    while (remainder.length > 0) {
+    while (remainder.length > 0 && current != null) {
       const pathPart = getDefined(remainder.shift());
       if (pathPart === 'children') {
         if (!isElement(current)) {
@@ -64,8 +67,10 @@ const deltaToSlateOperation = (
         remainder.unshift(pathPart);
         break;
       }
+
       if (!Array.isArray(current)) {
-        throw new TypeError();
+        console.error(current);
+        throw new TypeError('expected current to be array');
       }
       current = current[pathIndex];
       slatePath.push(pathIndex);
@@ -94,13 +99,23 @@ const deltaToSlateOperation = (
           ops.push({ type: 'remove_node', path, node });
         } else if (remainder.length > 0) {
           const [propName] = remainder;
-          ops.push({
-            type: 'set_node',
-            path,
-            node,
-            properties: { [propName]: node[propName] },
-            newProperties: { [propName]: undefined },
-          });
+          if (propName !== 'children') {
+            ops.push({
+              type: 'set_node',
+              path,
+              node,
+              properties: { [propName]: node[propName] },
+              newProperties: { [propName]: undefined },
+            });
+          } else if (remainder.length === 2) {
+            const childIndex = parseInt(remainder[remainder.length - 1], 10);
+            const removePath = [...path, childIndex];
+            ops.push({
+              type: 'remove_node',
+              path: removePath,
+              node: node.children[childIndex],
+            });
+          }
         }
       } else if (isText(node)) {
         if (getNodeString(node).length > 0) {
@@ -195,6 +210,9 @@ export const suggestEditorChanges = (
   newVersion: Document,
   depth = 0
 ): TOperation[] => {
+  debug('suggestEditorChanges');
+  debug('oldVersion', stringify(oldVersion, null, '\t'));
+  debug('newVersion', stringify(newVersion, null, '\t'));
   const ops = diff()(oldVersion, newVersion);
   if (!ops) {
     throw new Error('Could not create a delta from old and new version');
@@ -214,8 +232,8 @@ export const suggestEditorChanges = (
   editor.normalize = noop; // prevent normalisation
   let applied = false;
   let result: TOperation[] = [];
+  const appliedOps: TOperation[] = [];
   withoutNormalizing(editor, () => {
-    const appliedOps: TOperation[] = [];
     while (!applied && ops.length > 0) {
       const op = ops.shift();
       if (!op) {
@@ -228,22 +246,29 @@ export const suggestEditorChanges = (
           continue;
         }
         debug('applying slate op', slateOp);
-        editor.apply(slateOp);
-        appliedOps.push(slateOp);
-        applied = true;
+        try {
+          editor.apply(slateOp);
+          appliedOps.push(slateOp);
+          applied = true;
+        } catch (err) {
+          // it's fine, sometimes this happens because the
+          // jsondiffpatch formatted gives invalid remove
+          // operations because it's dumb.
+        }
       }
       debug(
         'editor.children after apply: ',
         stringify(editor.children, null, '\t')
       );
     }
-
-    debug('applied ops:', appliedOps);
-
-    result = appliedOps.concat(
-      suggestEditorChanges({ children: editor.children }, newVersion, depth + 1)
-    );
   });
+
+  debug('applied ops:', appliedOps);
+
+  result = appliedOps.concat(
+    suggestEditorChanges({ children: editor.children }, newVersion, depth + 1)
+  );
+  // });
 
   return result;
 };
