@@ -215,6 +215,7 @@
     "globby": "11.1.0",
     "graphql": "16.8.0",
     "graphql-scalars": "1.22.1",
+    "graphql-type-json": "^0.3.2",
     "graphql-ws": "5.14.0",
     "handlebars": "^4.7.7",
     "htmlescape": "^1.1.1",
