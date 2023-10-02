@@ -13,9 +13,15 @@ test.describe('Make sure auto-complete works', () => {
   let context2: BrowserContext;
   let testUser2: TestUser;
   test.beforeAll(async ({ browser }) => {
-    [page1, page2] = await Promise.all([browser.newPage(), browser.newPage()]);
-    context1 = page1.context();
-    context2 = page2.context();
+    [context1, context2] = await Promise.all([
+      browser.newContext(),
+      browser.newContext(),
+    ]);
+
+    [page1, page2] = await Promise.all([
+      context1.newPage(),
+      context2.newPage(),
+    ]);
 
     [testUser1, testUser2] = await Promise.all([
       setUp(
