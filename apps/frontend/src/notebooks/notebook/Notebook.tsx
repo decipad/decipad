@@ -114,7 +114,7 @@ export const NewNotebook: FC = () => {
                 </Suspense>
               }
               sidebar={<NewSidebar />}
-              assistant={<NewAssistant />}
+              assistant={<NewAssistant notebookId={notebookId} />}
               isEmbed={isEmbed}
             />
           </ComputerContextProvider>
@@ -367,11 +367,15 @@ const NewSidebar: FC = () => {
   return null;
 };
 
-const NewAssistant: FC = () => {
+type NewAssistantProps = {
+  notebookId: string;
+};
+
+const NewAssistant: FC<NewAssistantProps> = ({ notebookId}) => {
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   if (isAssistantOpen) {
-    return <AIAssistantPanel />;
+    return <AIAssistantPanel notebookId={notebookId} />;
   }
 
   return null;
