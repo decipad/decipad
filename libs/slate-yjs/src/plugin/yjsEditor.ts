@@ -34,7 +34,7 @@ export const YjsEditor = {
    * Set the editor value to the content of the to the editor bound shared type.
    */
   synchronizeValue: (_e: YjsEditor): void => {
-    // const doc = toSlateDoc(e.sharedType);
+    // const doc = toSlateDoc(_e.sharedType);
     // TODO: Apply doc acorss tabs, this only works for 1 tab.
     // e.editorController.ApplyState([doc]);
   },

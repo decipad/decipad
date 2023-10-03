@@ -9,6 +9,7 @@ import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { clone } from './utils/clone';
 import { randomChangesToEditors } from './utils/random-changes';
 import { EditorController } from '@decipad/notebook-tabs';
+import { timeout } from '@decipad/utils';
 
 waitForExpect.defaults.interval = 500;
 const replicaCount = 5;
@@ -90,7 +91,6 @@ test('sync many', (ctx) => {
         protocolVersion: 2,
         controller: new EditorController(pad.id, []),
       });
-      editor.editorController.Loaded('test');
       editors.push(editor);
     }
 
@@ -99,7 +99,6 @@ test('sync many', (ctx) => {
         (editor) =>
           new Promise<void>((resolve) => {
             editor.onConnected(() => {
-              console.log('connecting!!');
               resolve();
             });
           })
@@ -109,20 +108,32 @@ test('sync many', (ctx) => {
 
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
+
+    for (const e of editors) {
+      e.editorController.Loaded('test');
+      expect(e.editorController.SubEditors).toHaveLength(1);
+    }
+
+    // Lets wait for the loaded state to go through.
+    await timeout(5000);
+
     await randomChangesToEditors(
       editors.map((e) => e.editorController.SubEditors[0]),
       randomChangeCountPerReplica
     );
 
     await waitForExpect(() => {
-      const expectedContents = clone(editors[0].editorController.children);
+      const expectedContents = clone(
+        editors[0].editorController.SubEditors[0].children
+      );
       expect(editors.length).toBe(replicaCount);
+
       for (const editor2 of editors.slice(1)) {
-        expect(editor2.editorController.children).toMatchObject(
+        expect(editor2.editorController.SubEditors[0].children).toMatchObject(
           expectedContents
         );
       }
-    }, 30000);
+    }, 10000);
     expect(editors[0].editorController.children.length).toBeGreaterThan(0);
-  }, 60000);
+  }, 20000);
 });

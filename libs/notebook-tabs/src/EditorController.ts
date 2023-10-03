@@ -256,11 +256,6 @@ export class EditorController {
     if (op.type !== 'set_selection' && op.path.length === 1) {
       // This must be an operation on tab level.
 
-      let tabIndex = op.path[0];
-      if (tabIndex > this.children.length) {
-        tabIndex = this.children.length;
-      }
-
       if (op.type === 'insert_node' && op.node.type === 'title') {
         this.TitleEditor.withoutNormalizing(() => {
           this.TitleEditor.children = [op.node];
@@ -474,7 +469,7 @@ export class EditorController {
     }
   }
 
-  public CreateTab(): string {
+  public CreateTab(_tabId?: string): string {
     const id = nanoid();
     this.apply({
       type: 'insert_node',
@@ -485,7 +480,7 @@ export class EditorController {
         children: [
           {
             type: ELEMENT_PARAGRAPH,
-            id: nanoid(),
+            id: _tabId ?? nanoid(),
             children: [{ text: '' }],
           },
         ],
