@@ -1,7 +1,7 @@
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { nanoid } from 'nanoid';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 export const useAssistantChat = (notebookId: string) => {
   const chats = useAIChatHistory((state) => state.chats);
@@ -16,23 +16,28 @@ export const useAssistantChat = (notebookId: string) => {
   const [loading, setLoading] = useState(false);
   const toast = useToast();
 
-  const getAssistantMessageReplyToFromId = (id: string) => {
-    const assistantMessage = messages.find((message) => message.id === id);
-    if (!assistantMessage) {
-      return null;
-    }
-    return assistantMessage.replyTo;
-  };
+  const getAssistantMessageReplyToFromId = useCallback(
+    (id: string) => {
+      const assistantMessage = messages.find((message) => message.id === id);
+      if (!assistantMessage) {
+        return null;
+      }
+      return assistantMessage.replyTo;
+    },
+    [messages]
+  );
 
-  const getUserMessageFromReplyTo = (replyTo: string) => {
-    const userMessage = messages.find((message) => message.id === replyTo);
-    if (!userMessage) {
-      return null;
-    }
-    return userMessage;
-  };
+  const getUserMessageFromReplyTo = useCallback(
+    (replyTo: string) => {
+      const userMessage = messages.find((message) => message.id === replyTo);
+      if (!userMessage) {
+        return null;
+      }
+      return userMessage;
+    },
+    [messages]
+  );
 
-  // TODO: Refactor this
   const getAssistantResponse = async (
     chatId: string,
     updatedMessages: Message[],
