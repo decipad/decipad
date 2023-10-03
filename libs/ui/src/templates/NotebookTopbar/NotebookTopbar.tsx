@@ -48,6 +48,7 @@ import {
   NotebookAccessActionsReturn,
   NotebookMetaActionsReturn,
 } from '@decipad/interfaces';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css({
@@ -392,7 +393,9 @@ export const NotebookTopbar = ({
         ) : (
           readModeTopbar
         )}
-        <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
+        {isFlagEnabled('AI_ASSISTANT_CHAT') && (
+          <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
+        )}
         {/* Right side */}
         {isEmbed ? (
           undoButtons

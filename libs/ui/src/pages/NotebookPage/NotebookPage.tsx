@@ -6,6 +6,7 @@ import {
 } from '../../hooks';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -52,7 +53,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         {sidebar && (
           <S.AsideWrapper isOpen={sidebarOpen}>{sidebar}</S.AsideWrapper>
         )}
-        {assistant && (
+        {isFlagEnabled('AI_ASSISTANT_CHAT') && assistant && (
           <S.AssistantWrapper isOpen={assistantOpen}>
             {assistant}
           </S.AssistantWrapper>

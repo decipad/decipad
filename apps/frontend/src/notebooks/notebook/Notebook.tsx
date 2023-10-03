@@ -25,8 +25,8 @@ import {
   GlobalThemeStyles,
   TopbarPlaceholder,
   NotebookTopbar,
-  AIAssistantPanel,
   EditorIcon,
+  AssistantChatPlaceholder,
 } from '@decipad/ui';
 import {
   FC,
@@ -48,10 +48,17 @@ import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import { useExternalEditorChange } from '@decipad/editor-hooks';
 import { Helmet } from 'react-helmet';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
-export const loadEditor = () =>
-  import(/* webpackChunkName: "notebook-editor" */ './Editor');
+export const loadEditor = () => {
+  return import(/* webpackChunkName: "notebook-editor" */ './Editor');
+};
 const Editor = lazyLoad(loadEditor);
+
+export const loadAssistantChat = () => {
+  return import(/* webpackChunkName: "notebook-assistant" */ './AssistantChat');
+};
+const AssistantChat = lazyLoad(loadAssistantChat);
 
 const ChangesNotebook: FC = () => {
   const [changeSubject] = useState(() => new Subject<undefined>());
@@ -114,7 +121,13 @@ export const NewNotebook: FC = () => {
                 </Suspense>
               }
               sidebar={<NewSidebar />}
-              assistant={<NewAssistant notebookId={notebookId} />}
+              assistant={
+                <Suspense fallback={<AssistantChatPlaceholder />}>
+                  {isFlagEnabled('AI_ASSISTANT_CHAT') && (
+                    <NewAssistant notebookId={notebookId} />
+                  )}
+                </Suspense>
+              }
               isEmbed={isEmbed}
             />
           </ComputerContextProvider>
@@ -371,11 +384,11 @@ type NewAssistantProps = {
   notebookId: string;
 };
 
-const NewAssistant: FC<NewAssistantProps> = ({ notebookId}) => {
+const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   if (isAssistantOpen) {
-    return <AIAssistantPanel notebookId={notebookId} />;
+    return <AssistantChat notebookId={notebookId} />;
   }
 
   return null;

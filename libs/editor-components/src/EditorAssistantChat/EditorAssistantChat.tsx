@@ -2,11 +2,11 @@ import { useAIChatHistory } from '@decipad/react-contexts';
 import { AssistantChat } from '@decipad/ui';
 import { useMemo } from 'react';
 
-type AIAssistantPanelProps = {
+type EditorAssistantChatProps = {
   notebookId: string;
 };
 
-export const AIAssistantPanel: React.FC<AIAssistantPanelProps> = ({
+export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
 }) => {
   const chats = useAIChatHistory((state) => state.chats);

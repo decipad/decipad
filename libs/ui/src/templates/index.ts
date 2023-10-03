@@ -1,5 +1,4 @@
 export { AccountSetup } from './AccountSetup/AccountSetup';
-export { AIAssistantPanel } from './AIAssistantPanel/AIAssistantPanel';
 export { CreateOrEditSectionModal } from './CreateOrEditSectionModal/CreateOrEditSectionModal';
 export { CreateWorkspaceModal } from './CreateWorkspaceModal/CreateWorkspaceModal';
 export { DashboardPlaceholder } from './DashboardPlaceholder/DashboardPlaceholder';
