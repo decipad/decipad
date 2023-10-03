@@ -4,7 +4,7 @@ import {
   TableHeaderElement,
 } from '../../../editor-types/src';
 import { getNodeString } from '@udecode/plate';
-import { transpose } from 'ramda';
+import { identity, transpose } from 'ramda';
 import { assertElementType } from '../utils/assertElementType';
 import { Verbalizer } from './types';
 import stringify from 'json-stringify-safe';
@@ -22,7 +22,14 @@ export const tableVerbalizer: Verbalizer = (element, verbalize) => {
       }
       return verbalize(formula);
     }
-    return `[${data.map((d) => stringify(d)).join(', ')}]`;
+    const { kind } = header.cellType;
+    const mapper =
+      kind === 'string' ||
+      kind === 'anything' ||
+      (kind === 'series' && header.cellType.seriesType !== 'number')
+        ? (d: string) => stringify(d)
+        : identity;
+    return `[${data.map(mapper).join(', ')}]`;
   };
 
   const describeColumn = (

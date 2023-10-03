@@ -21,6 +21,7 @@ import { createComputationalSummary } from '../utils/createComputationalSummary'
 import { parseJSONResponse } from '../utils/parseJSONResponse';
 import { applyCommands } from '../utils/applyCommands';
 import { commandSchema } from '../config/commandSchema';
+import { getRelevantBlockIds } from '../utils/getRelevantBlockIds';
 
 export const suggestNewContentToFulfillRequest = async (
   content: Document,
@@ -110,28 +111,13 @@ No comments.
     console.log('parseRelevantBlockIds', reply);
     messages.push(reply);
     try {
-      const relevantBlockIds = parseJSONResponse(
+      const relevantBlockIds = getRelevantBlockIds(
         getDefined(
           reply.content,
           'no reply content for parsing relevant block ids'
         )
       );
-      if (!Array.isArray(relevantBlockIds)) {
-        messages.push({
-          role: 'user',
-          content: `Your reply should have been a JSON array of block ids, and it's not.
-Please reply in JSON only, no comments.`,
-        });
-        return;
-      }
-      if (!relevantBlockIds.every((blockId) => typeof blockId === 'string')) {
-        messages.push({
-          role: 'user',
-          content: `Your reply should have been a JSON array with the block ids in them, and it's not.
-Please reply in JSON only with an array of strings. No comments.`,
-        });
-        return;
-      }
+
       haveRelevantBlockIds = true;
       messages.splice(0); // remove anything about getting the relevant blocks so we don't confuse the AI
 
@@ -142,7 +128,6 @@ Please reply in JSON only with an array of strings. No comments.`,
           commandSchema,
         })
       ).toString();
-
       messages.push({ role: 'system', content: newInstructions });
 
       const relevantBlocks = verbalizedDocument.verbalized
@@ -166,10 +151,8 @@ Please reply with a list of commands that strictly makes the following changes t
     } catch (err) {
       messages.push({
         role: 'user',
-        content: `I could not parse your response as JSON. I had the following error: "${
-          (err as Error).message
-        }".
-JSON only, no comments. Don't apologize.`,
+        content: `I had the following error: "${(err as Error).message}".
+Please reply in JSON only, no comments. Don't apologize.`,
       });
     }
   };
