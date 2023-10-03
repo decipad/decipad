@@ -303,7 +303,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     switch (meta.data?.getPadById?.myPermissionType) {
       case 'ADMIN':
       case 'WRITE': {
-        const name = useNotebookMetaData.persist.getOptions().name;
+        const { name } = useNotebookMetaData.persist.getOptions();
         if (!name) return;
         const hasStorage = localStorage.getItem(name) != null;
         if (!hasStorage) {
