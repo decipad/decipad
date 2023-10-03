@@ -20,6 +20,7 @@ import debounce from 'lodash.debounce';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+const COMPUTER_DEBOUNCE = 500;
 
 let interval: NodeJS.Timer | null;
 
@@ -89,7 +90,11 @@ export const createNotebookStore = (onDestroy: () => void) =>
       }
 
       const controller = new EditorController(notebookId, plugins);
-      const blockProcessor = new BlockProcessor(controller, computer, 10);
+      const blockProcessor = new BlockProcessor(
+        controller,
+        computer,
+        COMPUTER_DEBOUNCE
+      );
 
       const changeTitle = debounce((title: string) => {
         onChangeTitle(title);
