@@ -22,6 +22,7 @@ import { parseJSONResponse } from '../utils/parseJSONResponse';
 import { applyCommands } from '../utils/applyCommands';
 import { commandSchema } from '../config/commandSchema';
 import { getRelevantBlockIds } from '../utils/getRelevantBlockIds';
+import { getElements } from '../utils/getElements';
 
 export const suggestNewContentToFulfillRequest = async (
   content: Document,
@@ -66,16 +67,17 @@ No comments.
     },
   ];
 
-  let maxIterations = 5;
+  let maxIterations = 6;
   let done = false;
-  let haveRelevantBlockIds = false;
+  let relevantBlockIds: undefined | string[];
+  let specificElementIds: undefined | string[];
   let failedCode = false;
   let triedCode = false;
   let reply: ChatCompletionMessage;
 
   const generateChatCompletion = async () => {
     const makeFunctionsAvailable =
-      haveRelevantBlockIds && !failedCode && !triedCode;
+      specificElementIds != null && !failedCode && !triedCode;
     const createOptions: ChatCompletionCreateParamsNonStreaming = {
       messages,
       model: 'gpt-3.5-turbo-16k',
@@ -111,43 +113,12 @@ No comments.
     debug('parseRelevantBlockIds', reply);
     messages.push(reply);
     try {
-      const relevantBlockIds = getRelevantBlockIds(
+      relevantBlockIds = getRelevantBlockIds(
         getDefined(
           reply.content,
           'no reply content for parsing relevant block ids'
         )
       );
-
-      haveRelevantBlockIds = true;
-      messages.splice(0); // remove anything about getting the relevant blocks so we don't confuse the AI
-
-      const newInstructions = (
-        await afterBlocksTemplate.invoke({
-          instructions,
-          schema,
-          commandSchema,
-        })
-      ).toString();
-      messages.push({ role: 'system', content: newInstructions });
-
-      const relevantBlocks = verbalizedDocument.verbalized
-        .filter((v) =>
-          (relevantBlockIds as Array<string>).includes(v.element.id)
-        )
-        .map((v) => v.element);
-      messages.push({
-        role: 'user',
-        content: `Here is the list of blocks from my document that you may need to change:
-
-\`\`\`json
-${stringify(relevantBlocks, null, '\t')}
-\`\`\`
-
-Please reply with a list of commands that strictly makes the following changes to my doc: ${JSON.stringify(
-          request
-        )}.
-`,
-      });
     } catch (err) {
       messages.push({
         role: 'user',
@@ -155,6 +126,77 @@ Please reply with a list of commands that strictly makes the following changes t
 Please reply in JSON only, no comments. Don't apologize.`,
       });
     }
+  };
+
+  const sendRelevantBlocks = async () => {
+    const relevantBlocks = verbalizedDocument.verbalized
+      .filter((v) => getDefined(relevantBlockIds).includes(v.element.id))
+      .map((v) => v.element);
+    messages.push({
+      role: 'user',
+      content: `Here is the list of blocks from my document that you may need to change:
+
+\`\`\`json
+${stringify(relevantBlocks, null, '\t')}
+\`\`\`
+
+Please reply with a JSON list of element ids (root or inner) you would need to satisfy to make the following changes to my doc: ${JSON.stringify(
+        request
+      )}.
+
+What would be the minimum individual JSON elements you would need to fulfil this request?
+Please reply with a JSON array that contains the ids (as sole strings) of the elements you would need.
+Reply with valid JSON only.
+If you wouldn't need any element to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
+Only reply with a single JSON array, nothing else.
+No comments.      
+`,
+    });
+  };
+
+  const parseSpecificElementIds = async () => {
+    debug('parseSpecificElementIds', reply);
+    messages.push(reply);
+    try {
+      specificElementIds = getRelevantBlockIds(
+        getDefined(
+          reply.content,
+          'no reply content for parsing specific element ids'
+        )
+      );
+    } catch (err) {
+      messages.push({
+        role: 'user',
+        content: `I had the following error: "${(err as Error).message}".
+Please reply in JSON only, no comments. Don't apologize.`,
+      });
+    }
+  };
+
+  const sendSpecicicElementIds = async () => {
+    const newInstructions = (
+      await afterBlocksTemplate.invoke({
+        instructions,
+        schema,
+        commandSchema,
+      })
+    ).toString();
+    messages.push({ role: 'system', content: newInstructions });
+
+    const relevantElements = getElements(content, new Set(specificElementIds));
+    messages.push({
+      role: 'user',
+      content: `Here is the list of elements from my document that you may need to change:
+
+\`\`\`json
+${stringify(relevantElements, null, '\t')}
+\`\`\`
+
+Please reply with a list of commands that strictly makes the following changes to my doc: ${JSON.stringify(
+        request
+      )}.
+`,
+    });
   };
 
   const makeFunctionCall = async () => {
@@ -180,14 +222,14 @@ Please reply in JSON only, no comments. Don't apologize.`,
         } as ChatCompletionMessage);
       } else {
         failedCode = true;
-        if (reply.content && haveRelevantBlockIds) {
+        if (reply.content && relevantBlockIds != null) {
           done = true;
         }
         debug('code was not valid');
       }
     } else {
       failedCode = true;
-      if (reply.content && haveRelevantBlockIds) {
+      if (reply.content && relevantBlockIds != null) {
         done = true;
       }
     }
@@ -223,14 +265,20 @@ Please reply in JSON only, no comments. Don't apologize.`,
     const result = await generateChatCompletion();
     reply = result.choices[0].message;
 
-    if (!haveRelevantBlockIds) {
+    if (!relevantBlockIds) {
       await parseRelevantBlockIds();
+      await sendRelevantBlocks();
+      continue;
+    }
+    if (!specificElementIds) {
+      await parseSpecificElementIds();
+      await sendSpecicicElementIds();
       continue;
     }
 
     if (reply.function_call) {
       await makeFunctionCall();
-    } else if (haveRelevantBlockIds) {
+    } else if (relevantBlockIds) {
       done = true;
     }
 
