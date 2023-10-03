@@ -1,4 +1,4 @@
-/* eslint-disable prefer-destructuring */
+/* eslsnt-disable prefer-destructuring */
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
@@ -34,7 +34,7 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { Subject, interval, throttle } from 'rxjs';
+import { Subject, interval, debounce } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
@@ -332,6 +332,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   useEffect(() => {
     const sub = sidebarData.hasPublished.subscribe(() => {
+      setHasUnpublishedChanges(false);
       setSnapshotVersion(docsync?.getVersionChecksum());
     });
     return () => {
@@ -343,7 +344,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   useEffect(() => {
     const debouncedSub = docsync?.editorController.Notifier.pipe(
-      throttle(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
+      debounce(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
     );
 
     const sub = debouncedSub?.subscribe(() => {
