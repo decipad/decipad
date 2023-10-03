@@ -1860,7 +1860,7 @@ test('notebook assistant: tables', async (ctx) => {
     `);
   }, 240000);
 
-  it.only('can fill a column with pokemon names', async () => {
+  it('can fill a column with pokemon names', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'fill the second column of the existing table with 10 Pokemon names'
