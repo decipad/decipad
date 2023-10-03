@@ -1,6 +1,20 @@
-import { persist } from 'zustand/middleware';
+import { StateStorage, createJSONStorage, persist } from 'zustand/middleware';
 import { create } from 'zustand';
 import { ChatCompletionMessageParam } from 'openai/resources/chat';
+
+import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
+
+const storage: StateStorage = {
+  getItem: async (name: string): Promise<string | null> => {
+    return (await getIdb(name)) || null;
+  },
+  setItem: async (name: string, value: string): Promise<void> => {
+    await setIdb(name, value);
+  },
+  removeItem: async (name: string): Promise<void> => {
+    await delIdb(name);
+  },
+};
 
 export type AIResponseRating = 'like' | 'dislike';
 
@@ -168,6 +182,7 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
     },
     {
       name: 'ai-chat-history',
+      storage: createJSONStorage(() => storage),
     }
   )
 );

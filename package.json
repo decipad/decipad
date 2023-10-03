@@ -220,6 +220,7 @@
     "graphql-ws": "5.14.0",
     "handlebars": "^4.7.7",
     "htmlescape": "^1.1.1",
+    "idb-keyval": "^6.2.1",
     "immer": "10.0.2",
     "is-hotkey": "0.2.0",
     "is-promise": "^4.0.0",

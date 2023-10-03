@@ -25,6 +25,7 @@ type AssistantChatProps = {
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
   readonly regenerateResponse: (id: string) => void;
+  readonly suggestChanges: (prompt: string) => void;
   readonly clearMessages: () => void;
   readonly rateResponse: (id: string, rating: AIResponseRating) => void;
   readonly loading: boolean;
@@ -34,6 +35,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   sendMessage,
   regenerateResponse,
+  suggestChanges,
   clearMessages,
   rateResponse,
   loading,
@@ -55,6 +57,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         handleLikeResponse={handleLikeResponse}
         handleDislikeResponse={handleDislikeResponse}
         handleRegenerateResponse={regenerateResponse}
+        handleSuggestChanges={suggestChanges}
       />
       <AssistantMessageInput onSubmit={sendMessage} />
     </div>

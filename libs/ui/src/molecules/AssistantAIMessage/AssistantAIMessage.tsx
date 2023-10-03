@@ -145,22 +145,20 @@ const tooltipTextStyles = css(p13Regular, {
 
 type AssistantAIMessageProps = {
   readonly text: string;
-  readonly hasInsertActions: boolean;
   readonly rating?: AIResponseRating;
-  readonly handleInsert: () => void;
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
   readonly handleRegenerateResponse: () => void;
+  readonly handleSuggestChanges: () => void;
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
   rating,
-  hasInsertActions,
-  handleInsert,
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
+  handleSuggestChanges,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -190,20 +188,19 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
             Regenerate Response
           </button>
         </div>
-        {hasInsertActions && (
-          <Tooltip
-            trigger={
-              <button onClick={handleInsert} css={insertButtonStyles}>
-                <AlignArrowLeft />
-              </button>
-            }
-          >
-            <p css={tooltipTextStyles}>
-              Insert this calculation to the notebook and creates all necessary
-              items
-            </p>
-          </Tooltip>
-        )}
+
+        <Tooltip
+          trigger={
+            <button onClick={handleSuggestChanges} css={insertButtonStyles}>
+              <AlignArrowLeft />
+            </button>
+          }
+        >
+          <p css={tooltipTextStyles}>
+            Insert this calculation to the notebook and creates all necessary
+            items
+          </p>
+        </Tooltip>
       </div>
     </div>
   );

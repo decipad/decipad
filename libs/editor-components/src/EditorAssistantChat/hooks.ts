@@ -60,6 +60,7 @@ export const useAssistantChat = (notebookId: string) => {
       };
       handleAddMessage(newMessage);
     } catch (error) {
+      console.error(error);
       toast.error(
         "Couldn't get response from AI assistant. Please try again later."
       );

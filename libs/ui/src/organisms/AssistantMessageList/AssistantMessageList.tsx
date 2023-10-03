@@ -1,5 +1,4 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { noop } from '@decipad/utils';
 import {
   AssistantUserMessage,
   AssistantAIMessage,
@@ -48,6 +47,7 @@ type AssistantMessageListProps = {
   readonly handleLikeResponse: (id: string) => void;
   readonly handleDislikeResponse: (id: string) => void;
   readonly handleRegenerateResponse: (id: string) => void;
+  readonly handleSuggestChanges: (prompt: string) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
@@ -56,6 +56,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
+  handleSuggestChanges,
 }) => {
   const ratedResponses = useAIChatHistory((state) => state.ratedResponses);
 
@@ -77,9 +78,8 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               <AssistantAIMessage
                 key={id}
                 text={content || ''}
-                hasInsertActions={true}
                 rating={responseRating}
-                handleInsert={noop}
+                handleSuggestChanges={() => handleSuggestChanges(content || '')}
                 handleLikeResponse={() => handleLikeResponse(id)}
                 handleDislikeResponse={() => handleDislikeResponse(id)}
                 handleRegenerateResponse={() => handleRegenerateResponse(id)}
