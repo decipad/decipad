@@ -62,9 +62,9 @@ describe('verbalizeDoc', () => {
         "Dropdown list that exposes a variable named \`Dropdown1\`, currently has the value of "A", where the user can select from any of the elements: \`["A", "B", "C"]\`.",
         "\`\`\`deci
       Historicals = {
-        Year = ["2018", "2019", "2020", "2021", "2022"]
+        Year = [2018, 2019, 2020, 2021, 2022]
         Revenue = ["$265.59  B", "$260.17 B", "$274.51  B", "$365.81 B", "$394.32 B"]
-        EBITDA = ["$81.80  B", "$76.47 B", "$77.34 B", "$120.23 B", "$130.54 B"]
+        EBITDA = [$81.80  B, $76.47 B, $77.34 B, $120.23 B, $130.54 B]
         Capex = ["$13.3 B", "$10.4 B", "$7.3 B", "$11 B", "$10.7  B"]
         Acquistions = ["$721 M", "$624 M", "$1.52 B", "$33 M", "$306 M"]
         CashTax = ["$10.41 B", "$15.26 B", "$9.50 B", "$25.38 B", "$19.57 B"]
