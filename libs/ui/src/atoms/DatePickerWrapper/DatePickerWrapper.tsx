@@ -2,24 +2,26 @@ import { useMemo, useCallback } from 'react';
 import { format, parse } from 'date-fns';
 import DatePicker from 'react-datepicker';
 import { useCanUseDom } from '@decipad/react-utils';
+import { Time } from '@decipad/computer';
 import { dateFormatForGranularity } from 'libs/ui/src/utils/dateFormatForGranularity';
-import type { CellTextEditingProps } from './types';
 
-export const TableDataDatePickerWrapper = ({
-  cellProps: {
-    value,
-    cellType,
-  },
-  children,
-  onChange,
-  onConfirm,
-}: CellTextEditingProps & {
+export interface DatePickerWrapperProps {
+  granularity?: Time.Specificity;
+  value: string;
+  open?: boolean;
+  onChange: (value: string) => void;
   children: React.ReactNode;
-}) => {
-  // Should always be true, but TypeScript doesn't know that
-  const isDate = cellType?.kind === 'date';
+}
 
-  const dateFormat = useMemo(() => dateFormatForGranularity(cellType), [cellType]);
+export const DatePickerWrapper = ({
+  granularity,
+  value,
+  open = true,
+  onChange,
+  children,
+}: DatePickerWrapperProps) => {
+  // Low overhead; no need to memo
+  const dateFormat = dateFormatForGranularity(granularity);
 
   const dateValue = useMemo(() => {
     if (dateFormat) {
@@ -33,23 +35,20 @@ export const TableDataDatePickerWrapper = ({
     (newDateValue: Date | null) => {
       if (newDateValue != null && dateFormat) {
         onChange(format(newDateValue, dateFormat));
-
-        // Close the cell editor when a date is selected
-        onConfirm();
       }
     },
-    [dateFormat, onChange, onConfirm],
+    [dateFormat, onChange],
   );
 
-  const showTimeSelect = isDate && [
+  const showTimeSelect = [
     'hour',
     'minute',
     'second',
     'millisecond',
-  ].includes(cellType.date);
+  ].includes(granularity!);
 
-  const showMonthYearPicker = isDate && cellType.date === 'month';
-  const showYearPicker = isDate && cellType.date === 'year';
+  const showMonthYearPicker = granularity === 'month';
+  const showYearPicker = granularity === 'year';
 
   const portalId = useCanUseDom() ? 'date-picker-portal' : undefined;
 
@@ -62,7 +61,7 @@ export const TableDataDatePickerWrapper = ({
     <>
       <div css={{ maxHeight: 0 }}>
         <DatePicker
-          open
+          open={open}
           dateFormat={dateFormat || 'yyyy-MM-dd'}
           selected={dateValue}
           onChange={setDateValue}

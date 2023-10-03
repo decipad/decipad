@@ -27,6 +27,7 @@ export { Counter } from './Counter/Counter';
 export { DataViewColumnHeaderRow } from './DataViewColumnHeaderRow/DataViewColumnHeaderRow';
 export { DataViewHeader } from './DataViewHeader/DataViewHeader';
 export { DataViewTableHeader } from './DataViewTableHeader/DataViewTableHeader';
+export { DatePickerWrapper } from './DatePickerWrapper/DatePickerWrapper';
 export { DateResult } from './DateResult/DateResult';
 export { DefaultFunctionResult } from './DefaultFunctionResult/DefaultFunctionResult';
 export { Divider } from './Divider/Divider';

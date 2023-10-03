@@ -8,7 +8,7 @@ import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { useSelected } from 'slate-react';
 import { VariableEditorMenu } from '..';
 import { Ellipsis, Virus } from '../../icons';
-import { CellEditor } from '../../molecules';
+import { DatePickerWrapper, Toggle } from '../../atoms';
 import {
   cssVar,
   grey300,
@@ -17,6 +17,7 @@ import {
   smallestDesktop,
   transparency,
   white,
+  p24Medium,
 } from '../../primitives';
 import { columns } from '../../styles';
 import { AvailableSwatchColor, getTypeIcon, swatchesThemed } from '../../utils';
@@ -129,6 +130,18 @@ const variableNameStyles = ({ variant }: Variant) =>
     },
   });
 
+const toggleWrapperStyles = css({
+  display: 'flex',
+  gap: '8px',
+  minHeight: '40px',
+  alignItems: 'center',
+  padding: '0px 8px 0px 8px',
+});
+
+const hiddenChildrenStyles = css({
+  display: 'none',
+});
+
 interface VariableEditorProps
   extends Omit<ComponentProps<typeof VariableEditorMenu>, 'trigger'> {
   children?: ReactNode;
@@ -155,19 +168,65 @@ export const VariableEditor = ({
   element,
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
+  const { variant } = menuProps;
   const childrenArray = Children.toArray(children);
   const [darkTheme] = useThemeFromStore();
   const baseSwatches = swatchesThemed(darkTheme);
 
   const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
   const selected = useSelected();
+
+  const editor = (() => {
+    if (variant === 'display' || childrenArray.length === 0) {
+      return null;
+    }
+
+    const wrappedChildren = (
+      <div css={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
+        {childrenArray.slice(1)}
+      </div>
+    );
+
+    if (variant === 'date') {
+      return (
+        <DatePickerWrapper
+          granularity={type && 'date' in type ? type.date : undefined}
+          value={value ?? ''}
+          open={selected}
+          onChange={onChangeValue}
+        >
+          {wrappedChildren}
+        </DatePickerWrapper>
+      );
+    }
+
+    if (variant === 'toggle') {
+      return (
+        <div contentEditable={false} css={toggleWrapperStyles}>
+          <Toggle
+            active={value === 'true'}
+            onChange={(newValue) => onChangeValue(newValue ? 'true' : 'false')}
+          />
+
+          <span css={p24Medium}>
+            {value === 'true' ? 'true' : 'false'}
+          </span>
+
+          <div css={hiddenChildrenStyles}>{wrappedChildren}</div>
+        </div>
+      );
+    }
+
+    return wrappedChildren;
+  })();
+
   return (
     <div
       aria-label="column-content"
       className={'block-table'}
       css={wrapperStyles(
-        { variant: menuProps.variant },
-        menuProps.variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
+        { variant },
+        variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
       )}
       data-testid="widget-editor"
     >
@@ -175,7 +234,7 @@ export const VariableEditor = ({
         <div
           css={[
             headerWrapperStyles,
-            menuProps.variant === 'display' && {
+            variant === 'display' && {
               gap: 0,
             },
           ]}
@@ -183,16 +242,16 @@ export const VariableEditor = ({
           <>
             <div
               css={variableNameStyles({
-                variant: menuProps.variant,
+                variant,
               })}
             >
               {childrenArray[0]}
             </div>
-            {menuProps.variant !== 'display' && (
+            {variant !== 'display' && (
               <span
                 contentEditable={false}
                 css={[
-                  iconWrapperStyles({ variant: menuProps.variant }),
+                  iconWrapperStyles({ variant }),
                   readOnly && { visibility: 'hidden' },
                 ]}
               >
@@ -201,7 +260,7 @@ export const VariableEditor = ({
             )}
             <div
               contentEditable={false}
-              css={iconWrapperStyles({ variant: menuProps.variant })}
+              css={iconWrapperStyles({ variant })}
             >
               <VariableEditorMenu
                 {...(menuProps as ComponentProps<typeof VariableEditorMenu>)}
@@ -209,7 +268,7 @@ export const VariableEditor = ({
                   <button
                     css={[
                       buttonWrapperStyles({
-                        variant: menuProps.variant,
+                        variant,
                       }),
                       readOnly && { visibility: 'hidden' },
                     ]}
@@ -223,20 +282,8 @@ export const VariableEditor = ({
             </div>
           </>
         </div>
-        {menuProps.variant !== 'display' && childrenArray.length > 1 && (
-          <CellEditor
-            type={type}
-            value={value}
-            onChangeValue={onChangeValue}
-            focused={selected}
-            isEditable={!readOnly}
-            element={element}
-          >
-            <div css={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
-              {childrenArray.slice(1)}
-            </div>
-          </CellEditor>
-        )}
+
+        {editor}
       </div>
     </div>
   );

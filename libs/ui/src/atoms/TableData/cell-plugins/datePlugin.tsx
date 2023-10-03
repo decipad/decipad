@@ -1,13 +1,30 @@
+import { DatePickerWrapper } from '@decipad/ui';
 import type { CellPlugin } from '../types';
 import { matchCellKind } from '../matchCellKind';
-import { TableDataDatePickerWrapper } from '../TableDataDatePickerWrapper';
 
 export const datePlugin: CellPlugin = {
   query: matchCellKind('date'),
   userContentOnly: true,
-  useRenderAboveTextEditor: (children, cellProps) => (
-    <TableDataDatePickerWrapper {...cellProps}>
-      {children}
-    </TableDataDatePickerWrapper>
-  ),
+  useRenderAboveTextEditor: (children, {
+    cellProps: { value, cellType },
+    onChange,
+    onConfirm,
+  }) => {
+    if (cellType?.kind !== 'date') {
+      throw new Error('expected date');
+    }
+
+    return (
+      <DatePickerWrapper
+        granularity={cellType.date}
+        value={value}
+        onChange={(newValue) => {
+          onChange(newValue);
+          onConfirm();
+        }}
+      >
+        {children}
+      </DatePickerWrapper>
+    );
+  },
 };
