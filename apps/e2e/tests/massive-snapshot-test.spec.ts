@@ -19,7 +19,6 @@ import waitForExpect from 'wait-for-expect';
 
 test.describe('Loading and snapshot of big notebook', () => {
   test.describe.configure({ mode: 'serial' });
-  test.setTimeout(60000);
 
   let publishedNotebookPage: Page;
   let notebookId: string;
@@ -98,7 +97,8 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   test('click publish button and extract text', async () => {
-    test.setTimeout(60000);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(5000);
     await page.getByRole('button', { name: 'Share' }).click();
     await page.getByTestId('publish-tab').click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
