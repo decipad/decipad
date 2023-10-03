@@ -108,7 +108,7 @@ No comments.
   };
 
   const parseRelevantBlockIds = async () => {
-    console.log('parseRelevantBlockIds', reply);
+    debug('parseRelevantBlockIds', reply);
     messages.push(reply);
     try {
       const relevantBlockIds = getRelevantBlockIds(
@@ -165,12 +165,12 @@ Please reply in JSON only, no comments. Don't apologize.`,
           description: string;
         }
       ).description;
-      console.log('code prompt: %j', codePrompt);
+      debug('code prompt: %j', codePrompt);
       const codeSnippet = await codeAssistant(
         createComputationalSummary(content),
         codePrompt
       );
-      console.log('code snippet:', codeSnippet);
+      debug('code snippet:', codeSnippet);
       if (codeSnippet) {
         messages.push(reply);
         messages.push({
@@ -183,7 +183,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
         if (reply.content && haveRelevantBlockIds) {
           done = true;
         }
-        console.log('code was not valid');
+        debug('code was not valid');
       }
     } else {
       failedCode = true;
@@ -219,7 +219,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
 
   while (!done && maxIterations > 0) {
     maxIterations -= 1;
-    console.log(`------------------- ITERATION -${maxIterations}`, messages);
+    debug(`------------------- ITERATION -${maxIterations}`, messages);
     const result = await generateChatCompletion();
     reply = result.choices[0].message;
 
@@ -234,7 +234,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
       done = true;
     }
 
-    console.log('RESULT %j', reply);
+    debug('RESULT %j', reply);
 
     if (done) {
       const shouldReturn = generateFinalReply();
