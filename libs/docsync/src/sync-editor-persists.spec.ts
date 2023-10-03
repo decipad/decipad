@@ -59,7 +59,7 @@ describe('pad editor persistence', () => {
     };
     const e = getDefined(editor);
 
-    e.editorController.Loaded(true);
+    e.editorController.Loaded('none');
 
     e.editorController.apply({
       type: 'insert_node',
