@@ -39,7 +39,6 @@ export const RowResult = ({
               <TableData
                 key={colIndex}
                 showPlaceholder={false}
-                element={element}
               >
                 <div
                   css={[

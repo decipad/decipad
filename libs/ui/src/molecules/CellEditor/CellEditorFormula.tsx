@@ -8,7 +8,7 @@ import { CodeResult } from '@decipad/ui';
 import { SerializedType } from '@decipad/language';
 import type { CellProps } from './types';
 
-export const TableDataFormula = ({
+export const CellEditorFormula = ({
   element,
 }: CellProps) => {
   if (

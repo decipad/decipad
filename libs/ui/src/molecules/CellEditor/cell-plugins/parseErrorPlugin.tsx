@@ -7,7 +7,6 @@ const EXCLUDE_CELL_KINDS: CellValueType['kind'][] = ['anything', 'string'];
 
 export const parseErrorPlugin: CellPlugin = {
   query: (cellType) => !!cellType && !EXCLUDE_CELL_KINDS.includes(cellType.kind),
-  userContentOnly: true,
   useRenderAboveReadOnly: (children, { element }) => {
     const computer = useComputer();
 

@@ -5,12 +5,6 @@ export type CellPlugin = {
   // Determine whether the plugin is active
   query: (cellType?: CellValueType) => boolean;
 
-  /**
-   * Determine whether the cell is always active (subject to query) or only
-   * active for user content.
-   */
-  userContentOnly: boolean;
-
   // Use a custom component to render the cell (defaults to modal editor)
   customCell?: React.ComponentType<CellProps>;
 
@@ -48,10 +42,9 @@ export type PipeableCellPluginOptions = keyof CellPlugin &
   | 'useRenderAboveTextEditor';
 
 export interface CellProps {
-  isUserContent: boolean;
   isTableFrozen: boolean;
   element?: AnyElement;
-  path?: Path,
+  path: Path,
   cellType?: CellValueType,
   plugins: CellPlugin[];
   value: string;

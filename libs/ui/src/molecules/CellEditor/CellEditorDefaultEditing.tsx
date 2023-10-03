@@ -2,7 +2,7 @@ import { useRef, useEffect } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
 
-export const TableDataDefaultEditing = (props: CellTextEditingProps) => {
+export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const {
     cellProps: {
       value: initialValue,

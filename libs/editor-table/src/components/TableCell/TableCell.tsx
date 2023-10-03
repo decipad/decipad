@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
@@ -15,7 +15,7 @@ import { useIsCellSelected, useIsCellFocused } from '../../hooks';
 import { setCellText } from '../../utils/setCellText';
 import { useTableCellWidth } from '../../hooks/useTableCellWidth';
 import { useEditorTableContext } from '@decipad/react-contexts';
-import { TableData } from '@decipad/ui';
+import { TableData, CellEditor, CellEditorDefaultRef } from '@decipad/ui';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { last } from '@decipad/utils';
 
@@ -60,6 +60,7 @@ export const TableCell: PlateComponent = ({
   const path = useMemoPath(findNodePath(editor, element)!);
   const width = useTableCellWidth(element);
   const value = getNodeString(element);
+  const defaultEditorRef = useRef<CellEditorDefaultRef>(null);
 
   const setValue = useCallback((newValue: string) =>
     setCellText(editor, path, newValue),
@@ -73,19 +74,28 @@ export const TableCell: PlateComponent = ({
 
   return (
     <TableData
-      isTableFrozen={tableFrozen}
       isUserContent
       attributes={attributes}
       selected={selected}
       focused={focused}
-      type={cellType}
-      value={value}
-      onValueChange={setValue}
-      onConvertToFormula={convertToFormula}
-      width={width}
-      element={element}
+      onDoubleClick={() => {
+        defaultEditorRef.current?.startEditing();
+      }}
     >
-      {children}
+      <div contentEditable={false} css={width && { width }}>
+        <CellEditor
+          isTableFrozen={tableFrozen}
+          type={cellType}
+          value={value}
+          onValueChange={setValue}
+          onConvertToFormula={convertToFormula}
+          path={path}
+          element={element}
+          defaultEditorRef={defaultEditorRef}
+        />
+      </div>
+
+      <span css={{ caretColor: 'transparent' }}>{children}</span>
     </TableData>
   );
 };

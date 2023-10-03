@@ -45,7 +45,7 @@ export const SimpleColumnResult: FC<CodeResultProps<'materialized-column'>> = ({
           {valuesForPage.map((oneValue, index) => {
             return (
               <TableRow readOnly key={index}>
-                <TableData showPlaceholder={false} element={element}>
+                <TableData showPlaceholder={false}>
                   <span css={rowLabelStyles}>
                     <CodeResult
                       type={type.cellType}

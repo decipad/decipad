@@ -1,9 +1,8 @@
 import type { CellPlugin } from '../types';
 import { matchCellKind } from '../matchCellKind';
-import { TableDataBoolean } from '../TableDataBoolean';
+import { CellEditorBoolean } from '../CellEditorBoolean';
 
 export const booleanPlugin: CellPlugin = {
   query: matchCellKind('boolean'),
-  userContentOnly: false,
-  customCell: TableDataBoolean,
+  customCell: CellEditorBoolean,
 };

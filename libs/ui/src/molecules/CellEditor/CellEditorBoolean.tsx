@@ -2,7 +2,7 @@ import { Toggle } from '@decipad/ui';
 import type { CellProps } from './types';
 import { useIsCellEditable } from './useIsCellEditable';
 
-export const TableDataBoolean = (cellProps: CellProps) => {
+export const CellEditorBoolean = (cellProps: CellProps) => {
   const {
     value,
     onChange,

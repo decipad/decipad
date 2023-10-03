@@ -12,6 +12,7 @@ export { BetaBadge } from './BetaBadge/BetaBadge';
 export { BlockCodeError } from './BlockCodeError/BlockCodeError';
 export { Caption } from './Caption/Caption';
 export { CellEditor } from './CellEditor/CellEditor';
+export type { CellEditorDefaultRef } from './CellEditor/CellEditor';
 export { ClosableModalHeader } from './ClosableModalHeader/ClosableModalHeader';
 export { CodeVariable } from './CodeVariable/CodeVariable';
 export { CodeVariableDefinition } from './CodeVariableDefinition/CodeVariableDefinition';

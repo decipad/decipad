@@ -5,7 +5,6 @@ import { matchCellKind } from '../matchCellKind';
 
 export const unitPlugin: CellPlugin = {
   query: matchCellKind('number'),
-  userContentOnly: true,
   useTransformValue: (value, { cellType }) => {
     const computer = useComputer();
 

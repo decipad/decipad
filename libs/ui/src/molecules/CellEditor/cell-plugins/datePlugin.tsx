@@ -4,7 +4,6 @@ import { matchCellKind } from '../matchCellKind';
 
 export const datePlugin: CellPlugin = {
   query: matchCellKind('date'),
-  userContentOnly: true,
   useRenderAboveTextEditor: (children, {
     cellProps: { value, cellType },
     onChange,

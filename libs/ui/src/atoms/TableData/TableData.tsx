@@ -1,18 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import {
-  AnyElement,
-  PlateComponentAttributes,
-  CellValueType,
-} from '@decipad/editor-types';
-import { Path } from 'slate';
+import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import {
   FC,
   HTMLAttributes,
-  ReactNode,
   forwardRef,
-  useRef,
-  useMemo,
 } from 'react';
 import { componentCssVars, p12Medium } from '../../primitives';
 import { table } from '../../styles';
@@ -22,9 +14,6 @@ import {
   tdBaseStyles,
 } from '../../styles/table';
 import { tableRowCounter } from '../../utils';
-import type { CellProps } from './types';
-import { cellPlugins } from './cell-plugins';
-import { TableDataDefaultRef, TableDataDefault } from './TableDataDefault';
 import { useMergedRef } from '../../hooks';
 
 const lineNumberWidth = '22px';
@@ -76,42 +65,24 @@ const focusedStyles = css({
 // });
 
 export interface TableDataProps extends HTMLAttributes<HTMLTableCellElement> {
-  isTableFrozen?: boolean;
   isUserContent?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
   selected?: boolean;
   focused?: boolean;
-  type?: CellValueType;
   rowSpan?: number;
-  value?: string;
-  onValueChange?: (value: string) => void;
-  onConvertToFormula?: () => void;
-  firstChildren?: ReactNode;
-  width?: number;
-  path?: Path;
-  element?: AnyElement;
 }
 
 export const TableData = forwardRef(
   (
     {
-      isTableFrozen = false,
       isUserContent = false,
       attributes,
       showPlaceholder = true,
       selected,
       focused,
-      type,
       rowSpan,
-      value = '',
-      onValueChange,
-      onConvertToFormula,
       children,
-      firstChildren,
-      width,
-      path,
-      element,
       ...props
     }: TableDataProps,
     ref
@@ -119,51 +90,6 @@ export const TableData = forwardRef(
     const existingRef =
       attributes && 'ref' in attributes ? attributes.ref : undefined;
     const tdRef = useMergedRef(existingRef, ref);
-
-    const defaultDataRef = useRef<TableDataDefaultRef>(null);
-
-    const activePlugins = useMemo(() => {
-      return cellPlugins.filter(({ query }) => query(type));
-    }, [type]);
-
-    const CustomComponent = useMemo(() =>
-      activePlugins.find(({ customCell }) => customCell)?.customCell
-    , [activePlugins, type]);
-
-    const cellComponent = useMemo(() => {
-      // Remount component when cell type changes (since hooks may change)
-      const key = element ? `${element.id}-${type?.kind}` : type?.kind;
-
-      const props: CellProps = {
-        isUserContent,
-        isTableFrozen,
-        element,
-        path,
-        cellType: type,
-        plugins: activePlugins,
-        value,
-        onChange: onValueChange,
-        onConvertToFormula,
-      };
-
-      if (CustomComponent) {
-        return <CustomComponent key={key} {...props} />;
-      }
-
-      return <TableDataDefault key={key} ref={defaultDataRef} {...props} />;
-    }, [
-      isUserContent,
-      isTableFrozen,
-      element,
-      path,
-      type,
-      activePlugins,
-      value,
-      onValueChange,
-      onConvertToFormula,
-      CustomComponent,
-      defaultDataRef,
-    ]);
 
     return (
       <td
@@ -187,16 +113,9 @@ export const TableData = forwardRef(
             },
           },
         ]}
-        onDoubleClick={() => {
-          defaultDataRef.current?.startEditing();
-        }}
         {...props}
       >
-        <div contentEditable={false} css={width && { width }}>
-          {cellComponent}
-        </div>
-
-        <span css={{ caretColor: 'transparent' }}>{children}</span>
+        {children}
       </td>
     );
   }

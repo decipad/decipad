@@ -3,26 +3,23 @@ import { useSelected } from 'slate-react';
 import { useOverridableState } from '@decipad/react-utils';
 import type { CellProps } from './types';
 import { useIsCellEditable } from './useIsCellEditable';
-import { TableDataDefaultReadOnly } from './TableDataDefaultReadOnly';
-import { TableDataDefaultEditing } from './TableDataDefaultEditing';
+import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
+import { CellEditorDefaultEditing } from './CellEditorDefaultEditing';
 
-export interface TableDataDefaultRef {
+export interface CellEditorDefaultRef {
   startEditing: () => void;
 }
 
-export const TableDataDefault = forwardRef<
-  TableDataDefaultRef,
+export const CellEditorDefault = forwardRef<
+  CellEditorDefaultRef,
   CellProps
 >((cellProps, ref) => {
   const {
-    isUserContent,
     value: initialValue,
     onChange,
   } = cellProps;
 
-  const readOnlyComponent = <TableDataDefaultReadOnly {...cellProps} />;
-
-  if (!isUserContent) return readOnlyComponent;
+  const readOnlyComponent = <CellEditorDefaultReadOnly {...cellProps} />;
 
   const focused = useSelected();
   const editable = useIsCellEditable(cellProps);
@@ -55,7 +52,7 @@ export const TableDataDefault = forwardRef<
   useImperativeHandle(ref, () => ({ startEditing }));
 
   return editing ? (
-    <TableDataDefaultEditing
+    <CellEditorDefaultEditing
       value={value}
       cellProps={cellProps}
       onChange={setValue}
