@@ -1,7 +1,6 @@
-import { ClientEventsContext } from '@decipad/client-events';
 import { useAIChatHistory } from '@decipad/react-contexts';
 import { AssistantChat } from '@decipad/ui';
-import { useContext, useMemo } from 'react';
+import { useMemo } from 'react';
 
 type AIAssistantPanelProps = {
   notebookId: string;
@@ -10,8 +9,6 @@ type AIAssistantPanelProps = {
 export const AIAssistantPanel: React.FC<AIAssistantPanelProps> = ({
   notebookId,
 }) => {
-  const clientEvent = useContext(ClientEventsContext);
-
   const chats = useAIChatHistory((state) => state.chats);
   const addMessage = useAIChatHistory((state) => state.addMessage);
   const deleteMessage = useAIChatHistory((state) => state.deleteMessage);
@@ -23,6 +20,7 @@ export const AIAssistantPanel: React.FC<AIAssistantPanelProps> = ({
 
   return (
     <AssistantChat
+      notebookId={notebookId}
       messages={messages}
       addMessage={addMessage(notebookId)}
       deleteMessage={deleteMessage(notebookId)}

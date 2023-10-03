@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ChatCompletionMessageParam } from 'openai/resources/chat';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import {
   AIResponseRating,
@@ -15,8 +15,7 @@ import {
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
-
-export type Message = ChatCompletionMessageParam & { id: number };
+import { nanoid } from 'nanoid';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -30,6 +29,7 @@ const wrapperStyles = css({
 });
 
 type AssistantChatProps = {
+  readonly notebookId: string;
   readonly messages: Message[];
   readonly ratedResponses: RatedAIResponse[];
   readonly addMessage: (message: Message) => void;
@@ -39,6 +39,7 @@ type AssistantChatProps = {
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
+  notebookId,
   messages,
   ratedResponses,
   addMessage,
@@ -48,49 +49,20 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSendMessage = async (text: string) => {
-    const newMessage = await mockSendMessage(text);
-    addMessage(newMessage);
-    setIsLoading(true);
-    const newResponse = await mockGetResponse(newMessage.id);
-    setIsLoading(false);
-    addMessage(newResponse);
-  };
-
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [inflight, setInflight] = useState<
-    ChatCompletionMessageParam | 'loading' | 'empty'
-  >('empty');
-
-  useEffect(() => {
-    if (typeof inflight !== 'string') {
-      setMessages([...messages, { ...inflight, id: messages.length + 1 }]);
-      setInflight('empty');
-    }
-  }, [messages, inflight]);
-
-  const handleSendMessage = (content: string) => {
-    const newMessage: ChatCompletionMessageParam = {
-      role: 'user',
-      content,
-    };
-
-    const updatedMessages = [
-      ...messages,
-      { ...newMessage, id: messages.length + 1 },
-    ];
-
-    setMessages(updatedMessages);
-
-    // HACK find a better way of doing this
-    fetch(`/api/ai/chat/${window.location.href.split('%3A')[1]}`, {
+  // TODO: change this so we only send last user message
+  const getAssistantResponse = async (
+    chatId: string,
+    updatedMessages: Message[],
+    userMessageId: string
+  ) => {
+    fetch(`/api/ai/chat/${chatId}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(
-        updatedMessages.map((msg) => {
-          const { id: _id, ...rest } = msg;
+        updatedMessages.map((message) => {
+          const { id: _id, replyTo: _replyTo, ...rest } = message;
           return rest;
         })
       ),
@@ -98,20 +70,43 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       .then((res) => {
         return res.json();
       })
-      .then((msg: ChatCompletionMessageParam) => {
-        setInflight(msg);
+      .then((res: ChatCompletionMessageParam) => {
+        const message: Message = {
+          ...res,
+          role: 'assistant',
+          id: nanoid(),
+          replyTo: userMessageId,
+        };
+        addMessage(message);
       })
       .catch(() => {
         // TODO handle errors
       });
   };
 
+  const handleSendMessage = async (content: string) => {
+    const newMessage: Message = {
+      role: 'user',
+      content,
+      id: nanoid(),
+    };
+
+    const updatedMessages = [...messages, newMessage];
+
+    addMessage(newMessage);
+    setIsLoading(true);
+
+    await getAssistantResponse(notebookId, updatedMessages, newMessage.id);
+
+    setIsLoading(false);
+  };
+
   const handleRegenerateResponse = async (id: string) => {
     deleteMessage(id);
     setIsLoading(true);
-    const newResponse = await mockGetResponse(id);
+    // const newResponse = await mockGetResponse(id);
     setIsLoading(false);
-    addMessage(newResponse);
+    // addMessage(newResponse);
   };
 
   const handleLikeResponse = (id: string) => {

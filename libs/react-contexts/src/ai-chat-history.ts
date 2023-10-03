@@ -1,5 +1,6 @@
 import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
+import { ChatCompletionMessageParam } from 'openai/resources/chat';
 
 export type AIResponseRating = 'like' | 'dislike';
 
@@ -14,27 +15,17 @@ export type RatedAIResponse = {
   readonly rating: AIResponseRating;
 };
 
-// ? This is just my guess at how it could be implemented
-type MessageAction = {
-  readonly type: 'insert' | 'replace';
-  readonly text: string;
-};
-
 export type Message =
-  | {
+  | (ChatCompletionMessageParam & {
       readonly id: string;
       readonly role: 'user';
-      readonly text: string;
-      readonly responseTo?: never;
-      readonly actions?: never;
-    }
-  | {
+      readonly replyTo?: never;
+    })
+  | (ChatCompletionMessageParam & {
       readonly id: string;
       readonly role: 'assistant';
-      readonly text: string;
-      readonly responseTo: string;
-      readonly actions: MessageAction[];
-    };
+      readonly replyTo: string;
+    });
 
 type Chat = {
   readonly [key: string]: Message[];
@@ -146,15 +137,15 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
 
               const userMessageRef = state.chats[notebookId]?.find(
                 (message) => message.id === messageId
-              )?.responseTo as string;
+              )?.replyTo as string;
 
               const userMessage = state.chats[notebookId]?.find(
                 (message) => message.id === userMessageRef
-              )?.text as string;
+              )?.content as string;
 
               const responseMessage = state.chats[notebookId]?.find(
                 (message) => message.id === messageId
-              )?.text as string;
+              )?.content as string;
 
               const body: RatedAIResponseBody = {
                 userMessage,

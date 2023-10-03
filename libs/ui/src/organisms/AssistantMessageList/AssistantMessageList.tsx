@@ -63,7 +63,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     <div css={wrapperStyles}>
       <div css={listStyles} data-test-id="assistant-message-list">
         {messages.map((message) => {
-          const { id, role, text, actions } = message;
+          const { id, role, content } = message;
 
           const responseRating = ratedResponses.find(
             (response) => response.messageId === id
@@ -71,13 +71,13 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
 
           return (
             (role === 'user' && (
-              <AssistantUserMessage key={id} text={text} />
+              <AssistantUserMessage key={id} text={content || ''} />
             )) ||
             (role === 'assistant' && (
               <AssistantAIMessage
                 key={id}
-                text={text}
-                hasInsertActions={actions.length > 0}
+                text={content || ''}
+                hasInsertActions={true}
                 rating={responseRating}
                 handleInsert={noop}
                 handleLikeResponse={() => handleLikeResponse(id)}
