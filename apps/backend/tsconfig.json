@@ -22,6 +22,12 @@
     },
     {
       "path": "../../libs/backend-config"
+    },
+    {
+      "path": "../../libs/lambdas"
+    },
+    {
+      "path": "../../libs/graphql-client"
     }
   ]
 }

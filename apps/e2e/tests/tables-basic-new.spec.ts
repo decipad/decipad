@@ -65,9 +65,7 @@ test.describe.skip('Basic Table Interactions + Collisions', () => {
   test('fills first table', async () => {
     // first column
     await writeInTable(page, 'Imports', 1, 0, 'NewTableName');
-    expect(await getFromTable(page, 1, 0, 'NewTableName')).toBe(
-      'Imports'
-    );
+    expect(await getFromTable(page, 1, 0, 'NewTableName')).toBe('Imports');
     await writeInTable(page, 'Hydro, wind and solar', 2, 0, 'NewTableName');
     await writeInTable(page, 'Bioenergy', 3, 0, 'NewTableName');
 

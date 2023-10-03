@@ -1,7 +1,12 @@
 import { BrowserContext, Page, test, expect } from '@playwright/test';
 import { setUp, editorTitleLocator } from '../utils/page/Editor';
 import { Timeouts, createWorkspace } from '../utils/src';
-import { createTable, clickCell, writeInTable, doubleClickCell } from '../utils/page/Table';
+import {
+  createTable,
+  clickCell,
+  writeInTable,
+  doubleClickCell,
+} from '../utils/page/Table';
 
 const checkForError = (page: Page, value: string, row: number, col: number) =>
   test.step(`Checking for error`, async () => {

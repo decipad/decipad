@@ -110,7 +110,7 @@ const normalizeSeriesColumn = (
       const [cellEl, cellPath] = cell;
       const existingText = getNodeString(cellEl).trim();
       const expectedText = series.next().value;
-      if (expectedText !== undefined && existingText !== expectedText) {
+      if (typeof expectedText === 'string' && existingText !== expectedText) {
         return () => setCellText(editor, cellPath, expectedText);
       }
     }

@@ -12,7 +12,10 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { isDragAndDropHorizontal, safeDelete } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  isDragAndDropHorizontal,
+} from '@decipad/editor-utils';
 import {
   useComputer,
   useIsEditorReadOnly,
@@ -21,20 +24,18 @@ import {
 import {
   DisplayWidget,
   VariableEditor,
-  DropdownMenu,
   SelectItems,
   UserIconKey,
+  AvailableSwatchColor,
 } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { noop } from '@decipad/utils';
 import { Number } from 'libs/ui/src/icons';
+import { ResultFormatting } from 'libs/ui/src/types';
 
 const displayDebounceNamesDefinedMs = 500;
 
 export const Display: PlateComponent = ({ attributes, element, children }) => {
-  if (element?.type !== ELEMENT_DISPLAY) {
-    throw new Error(`Expression is meant to render expression elements`);
-  }
+  assertElementType(element, ELEMENT_DISPLAY);
   const [openMenu, setOpenMenu] = useState(false);
 
   // Because we only calculate results when the dropdown is open,
@@ -50,6 +51,15 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const path = useNodePath(element);
 
   const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
+  const saveColor = usePathMutatorCallback(editor, path, 'color', 'Display');
+
+  const changeFormatting = usePathMutatorCallback(
+    editor,
+    path,
+    'formatting',
+    'Display'
+  );
+
   const changeBlockId = usePathMutatorCallback(
     editor,
     path,
@@ -65,14 +75,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   const res = useResult(element.blockId);
   const computer = useComputer();
-
-  const [deleted, setDeleted] = useState(false);
-  const onDelete = useCallback(() => {
-    if (path) {
-      setDeleted(true);
-      safeDelete(editor, path);
-    }
-  }, [editor, path]);
 
   // Results from computer are NOT calculated until the menu is actually open.
   // Saving a lot of CPU when the editor is re-rendering when the user is busy
@@ -127,7 +129,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     [namesDefined, unnamedResults]
   );
 
-  const isHorizontal = isDragAndDropHorizontal(deleted, editor, path);
+  const isHorizontal = isDragAndDropHorizontal(false, editor, path);
   const getAxis = useDragAndDropGetAxis({ isHorizontal });
   const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
 
@@ -180,29 +182,29 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         onDrop={onDrop}
       >
         <VariableEditor
+          onChangeFormatting={changeFormatting}
           variant="display"
           readOnly={readOnly}
-          onDelete={onDelete}
+          color={element.color as AvailableSwatchColor}
+          lineResult={res}
+          formatting={element.formatting as ResultFormatting}
         >
-          <DropdownMenu
-            open={openMenu}
-            setOpen={!readOnly ? setOpenMenu : noop}
+          <DisplayWidget
+            openMenu={openMenu}
+            onChangeOpen={setOpenMenu}
             onExecute={onExecute}
-            groups={allResults}
-            isReadOnly={readOnly}
+            allResults={allResults}
+            formatting={element.formatting as ResultFormatting}
+            lineResult={res}
+            result={element.varName}
+            readOnly={readOnly}
+            color={element.color as AvailableSwatchColor}
+            icon={element.icon as UserIconKey}
+            saveIcon={saveIcon}
+            saveColor={saveColor}
           >
-            <DisplayWidget
-              openMenu={openMenu}
-              onChangeOpen={setOpenMenu}
-              lineResult={res}
-              result={element.varName}
-              readOnly={readOnly}
-              icon={element.icon as UserIconKey}
-              saveIcon={saveIcon}
-            >
-              {children}
-            </DisplayWidget>
-          </DropdownMenu>
+            {children}
+          </DisplayWidget>
         </VariableEditor>
       </DraggableBlock>
     </div>

@@ -3,26 +3,33 @@ import { CellValueType } from '@decipad/editor-types';
 import { SerializedType, tokenRules } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { ComponentProps, ReactNode, useCallback } from 'react';
-import { MenuItem, MenuSeparator, TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Calendar,
+  DollarCircle,
+  Move,
   Number as NumberIcon,
   Shapes,
   TableSmall,
+  Telescope,
   Text,
 } from '../../icons';
 import { InputMenuItem, MenuList } from '../../molecules';
 import { getDateType, getNumberType, getStringType } from '../../utils';
+import { MagnifyingGlass } from '../../icons/MagnifyingGlass/MagnifyingGlass';
+import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
+import { CodeResult } from '@decipad/ui';
+import { css } from '@emotion/react';
+import { ResultFormatting } from '../../types';
 
 type VariableEditorMenuProps = {
-  readonly onCopy?: () => void;
-  readonly onDelete?: () => void;
   readonly type?: CellValueType;
   readonly onChangeType?: (
     type: SerializedType | 'smart-selection' | undefined
   ) => void;
   readonly trigger: ReactNode;
   readonly smartSelection?: boolean;
+  readonly lineResult?: IdentifiedResult | IdentifiedError;
 } & (
   | {
       // By marking this variant as optional, when not provided it will be assumed as the default.
@@ -30,44 +37,60 @@ type VariableEditorMenuProps = {
       readonly onChangeMax?: never;
       readonly onChangeMin?: never;
       readonly onChangeStep?: never;
+      readonly onChangeFormatting?: never;
       readonly max?: never;
       readonly min?: never;
       readonly step?: never;
+      readonly formatting?: never;
     }
   | {
       readonly variant?: 'slider';
       readonly onChangeMax?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeMin?: ComponentProps<typeof InputMenuItem>['onChange'];
       readonly onChangeStep?: ComponentProps<typeof InputMenuItem>['onChange'];
+      readonly onChangeFormatting?: never;
       readonly max?: string;
       readonly min?: string;
       readonly step?: string;
+      readonly formatting?: never;
     }
   | {
       readonly variant?: 'display';
       readonly onChangeMax?: never;
       readonly onChangeMin?: never;
       readonly onChangeStep?: never;
+      readonly onChangeFormatting?: ComponentProps<
+        typeof InputMenuItem
+      >['onChange'];
       readonly max?: never;
       readonly min?: never;
       readonly step?: never;
+      readonly formatting?: ResultFormatting;
     }
 );
+
+type Variant = Pick<VariableEditorMenuProps, 'variant'>['variant'];
+
+const multiLineItemStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+});
 
 // eslint-disable-next-line complexity
 export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
   onChangeMax,
   onChangeMin,
   onChangeStep,
-  onCopy = noop,
-  onDelete = noop,
+  onChangeFormatting,
   type,
+  lineResult,
   onChangeType = noop,
   max,
   min,
   step,
   trigger,
   variant = 'expression',
+  formatting,
   smartSelection = false,
 }) => {
   const onSmartSelection = useCallback(() => {
@@ -123,7 +146,6 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           pattern={tokenRules.main.number.match.source}
           value={step}
         />,
-        <MenuSeparator key="sep" />,
       ]}
       {variant === 'expression' || variant === 'dropdown' ? (
         <MenuList
@@ -199,11 +221,109 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           </MenuList>
         )
       )}
-      <MenuItem onSelect={onCopy}>Copy</MenuItem>
-
-      <MenuItem onSelect={onDelete}>
-        <div css={{ minWidth: '165px' }}>Delete</div>
-      </MenuItem>
+      {variant === 'display' && (
+        <MenuList
+          itemTrigger={
+            <TriggerMenuItem
+              disabled={!isDisplayFormattingEnabled(variant, type)}
+              icon={<Shapes />}
+            >
+              <div css={{ minWidth: '132px' }}>Number Format</div>
+            </TriggerMenuItem>
+          }
+        >
+          <MenuItem
+            icon={<Move />}
+            onSelect={() =>
+              typeof onChangeFormatting === 'function' &&
+              onChangeFormatting('automatic')
+            }
+            selected={formatting === 'automatic'}
+          >
+            <div css={{ minWidth: '144px' }}>
+              <div css={multiLineItemStyles}>
+                <span css={{ marginTop: -1 }}>Automatic</span>
+                {lineResult?.result && (
+                  <span css={{ fontStyle: 'italic' }}>
+                    <CodeResult {...lineResult.result} formatting="automatic" />
+                  </span>
+                )}
+              </div>
+            </div>
+          </MenuItem>
+          <MenuItem
+            icon={<MagnifyingGlass />}
+            onSelect={() =>
+              typeof onChangeFormatting === 'function' &&
+              onChangeFormatting('precise')
+            }
+            selected={formatting === 'precise'}
+          >
+            <div css={{ minWidth: '144px' }}>
+              <div css={multiLineItemStyles}>
+                <span css={{ marginTop: -1 }}>Precise</span>
+                {lineResult?.result && (
+                  <span css={{ fontStyle: 'italic' }}>
+                    <CodeResult {...lineResult.result} formatting="precise" />
+                  </span>
+                )}
+              </div>
+            </div>
+          </MenuItem>
+          <MenuItem
+            icon={<DollarCircle />}
+            onSelect={() =>
+              typeof onChangeFormatting === 'function' &&
+              onChangeFormatting('financial')
+            }
+            selected={formatting === 'financial'}
+          >
+            <div css={{ minWidth: '144px' }}>
+              <div css={multiLineItemStyles}>
+                <span css={{ marginTop: -1 }}>Financial</span>
+                {lineResult?.result && (
+                  <span css={{ fontStyle: 'italic' }}>
+                    <CodeResult {...lineResult.result} formatting="financial" />
+                  </span>
+                )}
+              </div>
+            </div>
+          </MenuItem>
+          <MenuItem
+            icon={<Telescope />}
+            onSelect={() =>
+              typeof onChangeFormatting === 'function' &&
+              onChangeFormatting('scientific')
+            }
+            selected={formatting === 'scientific'}
+          >
+            <div css={{ minWidth: '144px' }}>
+              <div css={multiLineItemStyles}>
+                <span css={{ marginTop: -1 }}>Scientific</span>
+                {lineResult?.result && (
+                  <span css={{ fontStyle: 'italic' }}>
+                    <CodeResult
+                      {...lineResult.result}
+                      formatting="scientific"
+                    />
+                  </span>
+                )}
+              </div>
+            </div>
+          </MenuItem>
+        </MenuList>
+      )}
     </MenuList>
   );
 };
+
+function isDisplayFormattingEnabled(
+  variant: Variant,
+  type: CellValueType | undefined
+): boolean {
+  return (
+    variant === 'display' &&
+    type?.kind === 'number' &&
+    type.numberFormat !== 'percentage'
+  );
+}

@@ -101,6 +101,7 @@ type ThemeColorObject = {
 };
 
 type Themes =
+  | 'Grey'
   | 'Teal'
   | 'Brand'
   | 'Blue'
@@ -137,6 +138,10 @@ export function translateOldThemeColor(
   }
 }
 
+export function isEmbed(): boolean {
+  return window.location.search.includes('embed=true');
+}
+
 /**
  * Returns the color palette, with the correct dark or light mode.
  */
@@ -144,7 +149,9 @@ export function getThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
   const theme = translateOldThemeColor(swatchColor);
   const { theme: isDarkMode } = themeStore.getState();
 
-  return ThemeColors[theme][isDarkMode ? 'Dark' : 'Light'];
+  return ThemeColors[theme === 'Teal' && isEmbed() ? 'Grey' : theme][
+    isDarkMode ? 'Dark' : 'Light'
+  ];
 }
 
 /**
@@ -154,13 +161,14 @@ export function getThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
  * If you cannot use a hook, then you can use the @see `getThemeColor` function instead.
  */
 export function useThemeColor(
-  swatchColor: AvailableSwatchColor,
+  swatchColor: AvailableSwatchColor | 'Grey',
   defaultAsGrey?: true
 ): ColorPalette {
   const isDarkMode = themeStore((s) => s.theme);
-  const theme = translateOldThemeColor(swatchColor);
+  const theme =
+    swatchColor === 'Grey' ? 'Grey' : translateOldThemeColor(swatchColor);
 
-  if (swatchColor === 'Catskill' && defaultAsGrey) {
+  if (swatchColor === 'Catskill' && (defaultAsGrey || isEmbed())) {
     return ThemeColorGrey;
   }
 
@@ -184,6 +192,31 @@ const ThemeColorGrey: ThemeColorsType['Teal']['Light'] = {
  * These are not themselves CSS Variables, but are used to SET the CSS Variables.
  */
 export const ThemeColors: ThemeColorsType = {
+  Grey: {
+    Light: {
+      Text: {
+        Subdued: black.hex,
+        Default: grey700.hex,
+      },
+      Background: {
+        Subdued: grey200.hex,
+        Default: grey200.hex,
+        Heavy: grey200.hex,
+      },
+    },
+    Dark: {
+      Text: {
+        Subdued: white.hex,
+        Default: white.hex,
+      },
+      Background: {
+        Subdued: dark600.hex,
+        Default: dark600.hex,
+        Heavy: dark500.hex,
+      },
+    },
+  },
+
   Teal: {
     Light: {
       Text: {
@@ -411,6 +444,8 @@ export interface ComponentCssVariables {
   LinkDefaultHoverColor: string;
   LinkDangerColor: string;
   LinkDangerHoverColor: string;
+  LinkPlainColor: string;
+  LinkPlainHoverColor: string;
   // ------------- End Links ------------------
 
   // ------------- AI Colors ------------------
@@ -470,6 +505,11 @@ export interface ComponentCssVariables {
 
   ToggleOffBackgroundColor: string;
   ToggleOnBackgroundColor: string;
+
+  GoogleButtonBackground: string;
+  GoogleButtonHoverBackground: string;
+  GoogleButtonBorder: string;
+  GoogleButtonText: string;
 }
 
 /**
@@ -526,6 +566,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       LinkDefaultHoverColor: blue700.hex,
       LinkDangerColor: red500.hex,
       LinkDangerHoverColor: red700.hex,
+      LinkPlainColor: black.hex,
+      LinkPlainHoverColor: grey600.hex,
 
       AiTextColor: teal600.hex,
       AiBubbleBackgroundColor: teal50.hex,
@@ -568,6 +610,11 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       ToggleOffBackgroundColor: grey300.hex,
       ToggleOnBackgroundColor: grey600.hex,
+
+      GoogleButtonBackground: '#ffffff',
+      GoogleButtonHoverBackground: 'eeeeee',
+      GoogleButtonBorder: '#dcdcdc',
+      GoogleButtonText: '#757575',
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -617,6 +664,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       LinkDefaultHoverColor: blue700.hex,
       LinkDangerColor: red500.hex,
       LinkDangerHoverColor: red700.hex,
+      LinkPlainColor: dark100.hex,
+      LinkPlainHoverColor: dark400.hex,
 
       AiTextColor: teal500.hex,
       AiBubbleBackgroundColor: teal800.hex,
@@ -659,6 +708,11 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       ToggleOffBackgroundColor: dark500.hex,
       ToggleOnBackgroundColor: dark300.hex,
+
+      GoogleButtonBackground: '#4285F4',
+      GoogleButtonHoverBackground: '#3367D6',
+      GoogleButtonBorder: '#3367D6',
+      GoogleButtonText: '#ffffff',
     },
   } as const;
 
@@ -695,7 +749,10 @@ export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
   const mode = isDarkMode ? 'Dark' : 'Light';
 
   const ThemeColor = useMemo<keyof typeof ThemeColors>(
-    () => translateOldThemeColor(color),
+    () =>
+      window.location.search.includes('embed=true') && color === 'Catskill'
+        ? 'Grey'
+        : translateOldThemeColor(color),
     [color]
   );
 

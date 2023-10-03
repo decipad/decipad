@@ -159,7 +159,22 @@
             {
               "children": [
                 {
-                  "text": "Column1 + 5"
+                  "text": ""
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "Bybxz8OaTV4Fmx0jliG6z",
+                  "type": "smart-ref",
+                  "blockId": "OOrbXz4MOVI-Gf5TrOYxC",
+                  "columnId": null,
+                  "lastSeenVariableName": "Column1"
+                },
+                {
+                  "text": " + 5"
                 }
               ],
               "type": "table-column-formula",
@@ -315,7 +330,8 @@
       ],
       "type": "table",
       "color": "Sun",
-      "id": "lGrDooXmfNEIZcbGLb26v"
+      "id": "lGrDooXmfNEIZcbGLb26v",
+      "version": 2
     },
     {
       "children": [
@@ -333,7 +349,22 @@
             {
               "children": [
                 {
-                  "text": " Column2 + 1"
+                  "text": " "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "gE_bzqijFqgWPOCTr5_Uz",
+                  "type": "smart-ref",
+                  "blockId": "gBsalJPCVlG2PYFhzIkQh",
+                  "columnId": null,
+                  "lastSeenVariableName": "Column2"
+                },
+                {
+                  "text": " + 1"
                 }
               ],
               "id": "RBTkKEZjAAdtCi-YPwGNV",
@@ -343,7 +374,22 @@
             {
               "children": [
                 {
-                  "text": " Column2 - date(1970-01) in weeks"
+                  "text": " "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "NgzUyxKz9EAH742sXMTVc",
+                  "type": "smart-ref",
+                  "blockId": "gBsalJPCVlG2PYFhzIkQh",
+                  "columnId": null,
+                  "lastSeenVariableName": "Column2"
+                },
+                {
+                  "text": " - date(1970-01) in weeks"
                 }
               ],
               "id": "4Nbq_t5F5Kv6N4nlcIF_8",
@@ -981,7 +1027,8 @@
       ],
       "type": "table",
       "color": "Rose",
-      "id": "g92Vy36vArwOwDp6LXnFo"
+      "id": "g92Vy36vArwOwDp6LXnFo",
+      "version": 2
     },
     {
       "children": [
@@ -999,7 +1046,22 @@
             {
               "children": [
                 {
-                  "text": " Column5 * 10"
+                  "text": " "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "GS9oF3cDo1b6KiWQo0yQp",
+                  "type": "smart-ref",
+                  "blockId": "J2LRyV0MQpp4MzwCIW5f9",
+                  "columnId": null,
+                  "lastSeenVariableName": "Column5"
+                },
+                {
+                  "text": " * 10"
                 }
               ],
               "id": "MJ5IrxKydDa7mtZtasGOv",
@@ -1713,7 +1775,8 @@
       "type": "table",
       "color": "Perfume",
       "id": "xXsaBPgqRXdE1DCd6r5qE",
-      "hideFormulas": false
+      "hideFormulas": false,
+      "version": 2
     },
     {
       "children": [
@@ -1875,7 +1938,8 @@
       "sizeColumnName": "",
       "colorColumnName": "",
       "colorScheme": "",
-      "id": "BkdP6ax4Xb5HC-UckjBBP"
+      "id": "BkdP6ax4Xb5HC-UckjBBP",
+      "y2ColumnName": ""
     },
     {
       "children": [
@@ -1893,7 +1957,8 @@
       "sizeColumnName": "",
       "colorColumnName": "",
       "colorScheme": "",
-      "id": "DPOLaTugBjV6LeF4U2VnD"
+      "id": "DPOLaTugBjV6LeF4U2VnD",
+      "y2ColumnName": ""
     },
     {
       "children": [
@@ -1911,7 +1976,8 @@
       "sizeColumnName": "",
       "colorColumnName": "",
       "colorScheme": "",
-      "id": "AvEUTqU-D8KH_foOTkAEO"
+      "id": "AvEUTqU-D8KH_foOTkAEO",
+      "y2ColumnName": ""
     },
     {
       "children": [
@@ -2432,6 +2498,100 @@
         {
           "children": [
             {
+              "children": [
+                {
+                  "text": "Input"
+                }
+              ],
+              "id": "q_IkdslCEQGy0-InIfVfS",
+              "type": "caption"
+            },
+            {
+              "children": [
+                {
+                  "text": "2022-11-03"
+                }
+              ],
+              "id": "xo44EypNjs06mjh_al_pl",
+              "type": "exp"
+            }
+          ],
+          "id": "_omI26eotlQ8Rd5IQpKmM",
+          "type": "def",
+          "variant": "date",
+          "coerceToType": {
+            "kind": "date",
+            "date": "day"
+          }
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "InputCopyCopy"
+                }
+              ],
+              "id": "LALHHtQCqOEg6IuFkbpp1",
+              "type": "caption"
+            },
+            {
+              "children": [
+                {
+                  "text": "2022-11"
+                }
+              ],
+              "id": "55_1UYPtdcprnVa6Wdq98",
+              "type": "exp"
+            }
+          ],
+          "id": "txSQRG_HWcrK7T-MevJxp",
+          "type": "def",
+          "variant": "date",
+          "coerceToType": {
+            "kind": "date",
+            "date": "day"
+          }
+        }
+      ],
+      "id": "Lp9NESY8QYZmVJ0XRoTt-",
+      "type": "columns"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "InputCopy"
+            }
+          ],
+          "id": "fATofXfXr5iKgKPL4Mktq",
+          "type": "caption"
+        },
+        {
+          "children": [
+            {
+              "text": "2022-11-03"
+            }
+          ],
+          "id": "IuZWe6vtMFL0uNU19QoWt",
+          "type": "exp"
+        }
+      ],
+      "id": "RLRio6h9QCRYdX9IYheQy",
+      "type": "def",
+      "variant": "date",
+      "coerceToType": {
+        "kind": "date",
+        "date": "day"
+      },
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
               "text": "StructuredDollars"
             }
           ],
@@ -2473,7 +2633,8 @@
         }
       ],
       "id": "IU6OU-fL-UyFv2ssCAETg",
-      "type": "code_line_v2"
+      "type": "code_line_v2",
+      "isHidden": true
     },
     {
       "children": [
@@ -2497,7 +2658,8 @@
         }
       ],
       "id": "Acu2wNUIP6Pc0tnef-nfJ",
-      "type": "code_line_v2"
+      "type": "code_line_v2",
+      "isHidden": true
     },
     {
       "children": [
@@ -2718,20 +2880,6 @@
             },
             {
               "text": "+ "
-            },
-            {
-              "children": [
-                {
-                  "text": ""
-                }
-              ],
-              "id": "dRobOtf1uQ7hlmd9dpkun",
-              "type": "smart-ref",
-              "blockId": "48evqvdELRraV1ZHnBOHr",
-              "lastSeenVariableName": "StructuredDollarsCopy1Copy1Copy1"
-            },
-            {
-              "text": " "
             }
           ],
           "type": "code_line_v2_code",
@@ -2918,6 +3066,22 @@
       ],
       "id": "aifEokkFbAtqQqZERoezP",
       "type": "code_line_v2"
+    },
+    {
+      "children": [
+        {
+          "text": "LongVariableNameLiveConnections"
+        }
+      ],
+      "id": "UAmtvZ0JuHdQYz4YNYawE",
+      "type": "integration-block",
+      "typeMappings": [],
+      "integrationType": {
+        "type": "codeconnection",
+        "code": "return 5;",
+        "latestResult": "5",
+        "timeOfLastRun": "2023-09-25T16:07:02.217Z"
+      }
     },
     {
       "children": [
@@ -3313,7 +3477,8 @@
       ],
       "type": "table",
       "color": "Malibu",
-      "id": "0n3ZDeoAuJmcGQrlSvtAs"
+      "id": "0n3ZDeoAuJmcGQrlSvtAs",
+      "version": 2
     },
     {
       "children": [
@@ -3331,7 +3496,7 @@
             {
               "children": [
                 {
-                  "text": ""
+                  "text": "1"
                 }
               ],
               "type": "table-column-formula",
@@ -3341,7 +3506,7 @@
             {
               "children": [
                 {
-                  "text": ""
+                  "text": "2"
                 }
               ],
               "type": "table-column-formula",
@@ -3389,6 +3554,20 @@
                 "kind": "table-formula"
               },
               "id": "XubMrmHgypeBD0qF0rQt-"
+            },
+            {
+              "children": [
+                {
+                  "text": "Column4"
+                }
+              ],
+              "id": "bxoGAw9cu64JGU11Cdpo9",
+              "type": "th",
+              "cellType": {
+                "kind": "dropdown",
+                "id": "nDm8PqFEVkHrR9uLsOQqT",
+                "type": "string"
+              }
             }
           ],
           "type": "tr",
@@ -3422,6 +3601,15 @@
               ],
               "type": "td",
               "id": "8MKaXpH8lf530_sMlmFBS"
+            },
+            {
+              "children": [
+                {
+                  "text": "AqD22IuRny6JIpMe9o7Zm"
+                }
+              ],
+              "id": "OC-qmLbI-gwTWnDk-ix0J",
+              "type": "td"
             }
           ],
           "type": "tr",
@@ -3455,6 +3643,15 @@
               ],
               "type": "td",
               "id": "EPZYv_lmI3tw7tpKfTZNg"
+            },
+            {
+              "children": [
+                {
+                  "text": "RF8aRVCm2fJJZ4zfi6H59"
+                }
+              ],
+              "id": "R--2U8slGKz2D44zzMGyi",
+              "type": "td"
             }
           ],
           "type": "tr",
@@ -3488,14 +3685,102 @@
               ],
               "type": "td",
               "id": "em3Vc2MUFmfXi9ybcjmbw"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "TVZIAdDxHecx1twGXBX_c",
+              "type": "td"
             }
           ],
           "type": "tr",
           "id": "PUtYB6Pp6M_g7GdKrIQbt"
         }
       ],
+      "version": 2,
+      "hideFormulas": false,
       "type": "table",
       "id": "Df85VD_OCcJcK6gKJ-bmK"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Dropdown1"
+                }
+              ],
+              "id": "deLaWScgbuE2zmS18zCMy",
+              "type": "caption"
+            },
+            {
+              "children": [
+                {
+                  "text": "A"
+                }
+              ],
+              "id": "T_kHY3l-HTlaBmQuQQjme",
+              "type": "dropdown",
+              "options": [
+                {
+                  "id": "AqD22IuRny6JIpMe9o7Zm",
+                  "value": "A"
+                },
+                {
+                  "id": "RF8aRVCm2fJJZ4zfi6H59",
+                  "value": "B"
+                },
+                {
+                  "id": "ST5ZXSl-StrHjnGtYmQXP",
+                  "value": "C"
+                }
+              ]
+            }
+          ],
+          "id": "nDm8PqFEVkHrR9uLsOQqT",
+          "type": "def",
+          "variant": "dropdown",
+          "coerceToType": {
+            "kind": "string"
+          }
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Dropdown2"
+                }
+              ],
+              "id": "eP8oawQVYdqmOSn-CHtrS",
+              "type": "caption"
+            },
+            {
+              "children": [
+                {
+                  "text": "Select"
+                }
+              ],
+              "id": "AqFDnK8M-X96DfqfluT6I",
+              "type": "dropdown",
+              "options": []
+            }
+          ],
+          "id": "_pebdbptLI859Tw6yxn3u",
+          "type": "def",
+          "variant": "dropdown",
+          "coerceToType": {
+            "kind": "string"
+          }
+        }
+      ],
+      "id": "6lNxMF5sTAteHkBJEPV76",
+      "type": "columns"
     },
     {
       "children": [
@@ -4011,7 +4296,7 @@
         }
       ],
       "type": "p",
-      "id": "DKgyJQYcBvxq5MsCQ0dL7"
+      "id": "VXYHsVMKQjgNv4QuYgF0B"
     }
   ]
 }

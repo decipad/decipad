@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
@@ -5,22 +6,14 @@ import { workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import uniqBy from 'lodash.uniqby';
 import { useSession } from 'next-auth/react';
-import {
-  ComponentProps,
-  FC,
-  MouseEventHandler,
-  useCallback,
-  useContext,
-  useState,
-} from 'react';
+import { FC, useCallback, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
 import {
   Cards,
   Caret,
+  CircularArrow,
   CurvedArrow,
   Deci,
   LeftArrowShort,
@@ -28,8 +21,6 @@ import {
   SidebarOpen,
 } from '../../icons';
 import {
-  BetaBadge,
-  NotebookAvatar,
   NotebookAvatars,
   NotebookPath,
   NotebookStatusDropdown,
@@ -38,6 +29,7 @@ import { NotebookOptions, NotebookPublishingPopUp } from '../../organisms';
 import {
   componentCssVars,
   cssVar,
+  p12Bold,
   p13Bold,
   p13Medium,
   smallScreenQuery,
@@ -45,16 +37,28 @@ import {
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
-import { Anchor } from '../../utils';
+import { Anchor, TColorStatus } from '../../utils';
 import * as Styled from './styles';
+import {
+  NotebookMetaDataFragment,
+  NotebookWorkspacesDataFragment,
+} from '@decipad/graphql-client';
+import {
+  NotebookAccessActionsReturn,
+  NotebookMetaActionsReturn,
+} from '@decipad/interfaces';
 
-const topBarWrapperStyles = css({
-  display: 'flex',
-  justifyContent: 'space-between',
-  rowGap: '8px',
+const topBarWrapperStyles = (isEmbed: boolean) =>
+  css({
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    rowGap: '8px',
+    width: '100%',
+    height: '100%',
 
-  padding: '16px 0',
-});
+    padding: isEmbed ? '0' : '16px 0',
+  });
 
 const rightSideStyles = css({
   display: 'flex',
@@ -104,96 +108,93 @@ const VerticalDivider = () => (
   />
 );
 
-export type NotebookTopbarProps = Pick<
-  ComponentProps<typeof NotebookAvatars>,
-  'usersWithAccess' | 'usersFromTeam'
-> &
-  Pick<ComponentProps<typeof NotebookStatusDropdown>, 'status'> &
-  ComponentProps<typeof NotebookPublishingPopUp> &
-  Omit<ComponentProps<typeof NotebookOptions>, 'trigger' | 'pageType'> & {
-    readonly permission?: PermissionType | null;
-    readonly workspace?: {
-      id: string;
-      name: string;
-      isPremium?: boolean | null;
-    } | null;
-    readonly workspaceAccess?: PermissionType | null;
-    readonly isSharedNotebook?: boolean;
-    readonly onRevertChanges?: () => void;
-    readonly onRemove?: (userId: string) => Promise<void>;
-    readonly onDuplicate: (
-      notebookId: string,
-      navToNotebook?: true
-    ) => Promise<boolean>;
-    readonly onInvite?: (
-      email: string,
-      permission: PermissionType
-    ) => Promise<void>;
-    readonly onChange?: (
-      userId: string,
-      permission: PermissionType
-    ) => Promise<void>;
-    readonly onChangeStatus: (
-      notebookId: string,
-      status: ComponentProps<typeof NotebookStatusDropdown>['status']
-    ) => void;
-    readonly hasLocalChanges?: BehaviorSubject<boolean>;
-    readonly toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
-    readonly sidebarOpen: boolean;
-    readonly isReadOnly: boolean;
-    readonly isArchived: boolean;
-    readonly isNewNotebook: boolean;
+export type NotebookTopbarProps = {
+  readonly isSharedNotebook?: boolean;
+  readonly onRevertChanges?: () => void;
+  readonly onRemove?: (userId: string) => Promise<void>;
+  readonly onInvite?: (
+    email: string,
+    permission: PermissionType
+  ) => Promise<void>;
+  readonly onChange?: (
+    userId: string,
+    permission: PermissionType
+  ) => Promise<void>;
+  readonly isNewNotebook: boolean;
 
-    // Undo buttons
-    readonly canUndo: boolean;
-    readonly canRedo: boolean;
-    readonly onUndo: () => void;
-    readonly onRedo: () => void;
+  // Sidebar
+  readonly sidebarOpen: boolean;
+  readonly toggleSidebar: () => void;
 
-    readonly onClearAll: () => void;
-  };
+  // Undo buttons
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly onUndo: () => void;
+  readonly onRedo: () => void;
+
+  readonly onClearAll: () => void;
+
+  readonly isEmbed: boolean;
+
+  // Important that this can be undefined
+  // Because when you re-fetch the query, its going to be
+  readonly notebookMeta: NotebookMetaDataFragment | null | undefined;
+
+  readonly notebookMetaActions: NotebookMetaActionsReturn;
+  readonly notebookAccessActions: NotebookAccessActionsReturn;
+
+  readonly userWorkspaces: Array<NotebookWorkspacesDataFragment>;
+
+  readonly hasUnpublishedChanges: boolean;
+};
 
 // eslint-disable-next-line complexity
 export const NotebookTopbar = ({
-  workspace,
-  notebook,
-  usersWithAccess,
-  usersFromTeam,
-  permission,
   isSharedNotebook,
-  workspaceAccess,
   toggleSidebar,
   sidebarOpen,
-  isReadOnly,
   isNewNotebook,
-  workspaces: userWorkspaces,
+  hasUnpublishedChanges,
 
   canUndo,
   canRedo,
   onUndo,
   onRedo,
+  onRevertChanges,
 
-  notebookId,
-  creationDate,
-  isArchived,
-  onDelete,
-  onUnarchive,
-  onExportBackups,
-  onExport,
-  onDuplicate,
   onClearAll,
-  onMoveWorkspace,
 
   // Status dropdown
-  status,
-  onChangeStatus,
+  isEmbed,
 
-  ...sharingProps
+  notebookMeta,
+  notebookMetaActions,
+  notebookAccessActions,
+  userWorkspaces,
 }: NotebookTopbarProps): ReturnType<FC> => {
+  // --------------------------------------------------
+
+  const notebookId = notebookMeta?.id ?? '';
+  const workspace = notebookMeta?.workspace;
+  const usersWithAccess = notebookMeta?.access.users ?? [];
+  const usersFromTeam = workspace?.access?.users ?? [];
+  const permission = notebookMeta?.myPermissionType ?? 'READ';
+  const status = (notebookMeta?.status ?? 'Draft') as TColorStatus;
+  const isArchived = Boolean(notebookMeta?.archived);
+  const isReadOnly = notebookMeta?.myPermissionType === 'READ';
+  const notebookName = notebookMeta?.name ?? 'My Notebook';
+  const snapshots = notebookMeta?.snapshots ?? [];
+  const workspaceAccess = notebookMeta?.workspace?.myPermissionType;
+  const creationDate = notebookMeta?.createdAt
+    ? new Date(notebookMeta.createdAt)
+    : new Date();
+  const isPublished = Boolean(notebookMeta?.isPublic);
+
+  // --------------------------------------------------
+
   const { status: sessionStatus } = useSession();
   const isAdmin = permission === 'ADMIN';
-  const isWriter =
-    permission === 'ADMIN' || permission === 'WRITE' || workspaceAccess;
+  const isWriter = permission === 'ADMIN' || permission === 'WRITE';
 
   const clientEvent = useContext(ClientEventsContext);
   const onGalleryClick = useCallback(
@@ -245,11 +246,6 @@ export const NotebookTopbar = ({
     usersFromTeam
   );
 
-  const invitedUsers: NotebookAvatar[] = uniqBy(
-    [...(usersWithAccess || [])],
-    (access) => access.user?.id
-  );
-
   const manageTeamURL = workspace
     ? workspaces({})
         .workspace({
@@ -258,20 +254,10 @@ export const NotebookTopbar = ({
         .members({}).$
     : workspaces({}).$;
 
-  const teamUsers: NotebookAvatar[] = uniqBy(
-    [
-      ...(usersFromTeam || []).map((user) => ({
-        ...user,
-        isTeamMember: true,
-      })),
-    ],
-    (access) => access.user?.id
-  );
-
-  const oneAdminUser = invitedUsers.find((u) => u.permission === 'ADMIN');
+  const oneAdminUser = usersWithAccess.find((u) => u.permission === 'ADMIN');
 
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
-  const teamName = workspace?.name;
+  const teamName = workspace?.name ?? '';
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
   const readModeTopbar = (
@@ -286,251 +272,279 @@ export const NotebookTopbar = ({
         notebookName={'Decipad — smart document'}
         href="https://decipad.com"
       />
-      <Styled.BetaWrapper>
-        <BetaBadge />
-      </Styled.BetaWrapper>
     </Styled.LeftContainer>
   );
 
+  const undoButtons = (
+    <Styled.ActionButtons>
+      <div>
+        <button type="button" onClick={onUndo} disabled={!canUndo}>
+          <CurvedArrow direction="left" active={canUndo} />
+        </button>
+        <button type="button" onClick={onRedo} disabled={!canRedo}>
+          <CurvedArrow direction="right" active={canRedo} />
+        </button>
+      </div>
+      {isEmbed && (
+        <button type="button" onClick={onRevertChanges}>
+          <CircularArrow />
+          <span css={p12Bold}>Clear Changes</span>
+        </button>
+      )}
+    </Styled.ActionButtons>
+  );
+
   const [isDuplicating, setIsDuplicating] = useState(false);
-  const [showClearAll, setShowClearAll] = useState(isNewNotebook);
+  const [showClearAll, setShowClearAll] = useState(true);
 
   const changeStatus = useCallback(
-    (s: NotebookTopbarProps['status']) => {
-      onChangeStatus(notebookId, s);
+    (s: TColorStatus) => {
+      notebookMetaActions.onChangeStatus(notebookId, s);
     },
-    [notebookId, onChangeStatus]
+    [notebookId, notebookMetaActions]
   );
 
   const duplicateNotebook = useCallback(() => {
+    const workspaceId = isReadOnly ? '' : workspace?.id;
     setIsDuplicating(true);
-    onDuplicate(notebookId, true).finally(() => setIsDuplicating(false));
-  }, [notebookId, onDuplicate]);
+    notebookMetaActions
+      .onDuplicateNotebook(notebookId, true, workspaceId)
+      .finally(() => setIsDuplicating(false));
+  }, [isReadOnly, notebookId, notebookMetaActions, workspace?.id]);
 
   return (
-    <div css={topBarWrapperStyles}>
-      {/* Left side */}
-      {!isReadOnly ? (
-        <Styled.LeftContainer>
-          {workspaceAccess || isSharedNotebook ? (
-            <Styled.IconWrap>
-              <IconButton onClick={onBack}>
-                <LeftArrowShort />
-              </IconButton>
-            </Styled.IconWrap>
-          ) : (
-            <Styled.IconWrap>
-              <Link href="https://decipad.com">
-                <Deci />
-              </Link>
-            </Styled.IconWrap>
-          )}
-          <Styled.TitleContainer>
-            <NotebookOptions
-              notebookId={notebookId}
-              isArchived={isArchived}
-              workspaces={userWorkspaces}
-              trigger={
-                <div data-testId="notebook-actions">
-                  <NotebookPath notebookName={notebook.name} />
-                  <Caret variant="down" />
-                </div>
-              }
-              notebookStatus={
-                <NotebookStatusDropdown
-                  status={status}
-                  onChangeStatus={changeStatus}
-                />
-              }
-              onDelete={onDelete}
-              onUnarchive={onUnarchive}
-              onExportBackups={onExportBackups}
-              onExport={onExport}
-              onDuplicate={onDuplicate}
-              onMoveWorkspace={onMoveWorkspace}
-              creationDate={creationDate}
-            />
-            <Styled.Status data-testId="notebook-status">
-              {status}
-            </Styled.Status>
-          </Styled.TitleContainer>
-          <Styled.ActionButtons>
-            <button type="button" onClick={onUndo} disabled={!canUndo}>
-              <CurvedArrow direction="left" active={canUndo} />
-            </button>
-            <button type="button" onClick={onRedo} disabled={!canRedo}>
-              <CurvedArrow direction="right" active={canRedo} />
-            </button>
-          </Styled.ActionButtons>
-          <Styled.BetaWrapper>
-            <BetaBadge />
-          </Styled.BetaWrapper>
-          {showClearAll && !canUndo && (
-            <Button
-              type="primary"
-              onClick={() => {
-                setShowClearAll(false);
-                onClearAll();
-              }}
-            >
-              Clear All
-            </Button>
-          )}
-        </Styled.LeftContainer>
-      ) : (
-        readModeTopbar
-      )}
-
-      {/* Right side */}
-      <div css={rightSideStyles}>
-        {isWriter && (
-          <div
-            css={{
-              display: 'flex',
-              gap: '5px',
-            }}
-          >
-            <div css={[linksStyles, hideForSmallScreenStyles]}>
-              <em css={topbarButtonStyles}>
-                <Anchor
-                  href={'http://www.decipad.com/templates'}
-                  // Analytics
-                  onClick={onGalleryClick}
-                >
-                  <span
-                    css={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr auto',
-                      gap: '8px',
-                      alignItems: 'center',
-                      color: cssVar('textHeavy'),
-                    }}
-                  >
-                    <span css={iconStyles}>
-                      <Cards />
-                    </span>
-                    Templates
-                  </span>
-                </Anchor>
-              </em>
-            </div>
-
-            <div
-              css={{
-                [smallScreenQuery]: {
-                  visibility: 'hidden',
-                },
-              }}
-            >
-              <SegmentButtons
-                variant="darker"
-                buttons={[
-                  {
-                    children: (
-                      <div css={{ width: '20px', height: '20px' }}>
-                        <SidebarOpen />
-                      </div>
-                    ),
-                    onClick: toggleSidebar || noop,
-                    selected: sidebarOpen,
-                    tooltip: 'Open the sidebar',
-                    testId: 'top-bar-sidebar',
-                  },
-                ]}
-              />
-            </div>
-          </div>
-        )}
-        {isWriter && <VerticalDivider />}
-        {sessionStatus === 'authenticated' ? (
-          isWriter && !isServerSideRendering() ? null : (
-            <div
-              css={css(p13Medium, {
-                color: cssVar('textSubdued'),
-                display: 'flex',
-              })}
-            >
-              <Tooltip
-                side="bottom"
-                hoverOnly
+    <div css={topBarWrapperStyles(isEmbed)}>
+      <div
+        css={{
+          width: '100%',
+          height: '32px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        {/* Left side */}
+        {!isReadOnly ? (
+          <Styled.LeftContainer>
+            {workspaceAccess || isSharedNotebook ? (
+              <Styled.IconWrap>
+                <IconButton onClick={onBack} testId="go-to-workspace">
+                  <LeftArrowShort />
+                </IconButton>
+              </Styled.IconWrap>
+            ) : (
+              <Styled.IconWrap>
+                <Link href="https://decipad.com">
+                  <Deci />
+                </Link>
+              </Styled.IconWrap>
+            )}
+            <Styled.TitleContainer>
+              <NotebookOptions
+                notebookId={notebookId}
+                isArchived={isArchived}
+                workspaces={userWorkspaces}
                 trigger={
-                  <span
-                    css={{
-                      cursor: 'pointer',
-                      width: 16,
-                      height: 16,
-                      ':hover': {
-                        ...closeButtonStyles,
-                      },
-                    }}
-                  >
-                    <Show />
-                  </span>
+                  <div data-testId="notebook-actions">
+                    <NotebookPath concatName notebookName={notebookName} />
+                    <Caret variant="down" />
+                  </div>
                 }
+                notebookStatus={
+                  <NotebookStatusDropdown
+                    status={status}
+                    onChangeStatus={changeStatus}
+                  />
+                }
+                onDelete={notebookMetaActions.onDeleteNotebook}
+                onUnarchive={notebookMetaActions.onUnarchiveNotebook}
+                onExportBackups={notebookMetaActions.onDownloadNotebookHistory}
+                onExport={notebookMetaActions.onDownloadNotebook}
+                onMoveWorkspace={notebookMetaActions.onMoveToWorkspace}
+                onDuplicate={notebookMetaActions.onDuplicateNotebook}
+                creationDate={creationDate}
+                workspaceId={workspace?.id ?? ''}
+              />
+              <Styled.Status data-testId="notebook-status">
+                {status}
+              </Styled.Status>
+            </Styled.TitleContainer>
+            {!(isReadOnly || isEmbed) && undoButtons}
+            {isNewNotebook && showClearAll && (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setShowClearAll(false);
+                  onClearAll();
+                }}
               >
-                {`Ask ${
-                  oneAdminUser && oneAdminUser.user?.name
-                    ? oneAdminUser.user.name
-                    : 'an admin'
-                } to change this`}
-              </Tooltip>
-              <span css={css({ [tinyPhone]: { display: 'none' } })}>
-                You are in reading mode
-              </span>
-            </div>
-          )
+                Clear All
+              </Button>
+            )}
+          </Styled.LeftContainer>
         ) : (
-          <p
-            css={css(p13Medium, {
-              color: cssVar('textSubdued'),
-              [tinyPhone]: {
-                display: 'none',
-              },
-            })}
-          >
-            Authors behind this notebook
-          </p>
+          readModeTopbar
         )}
-        <NotebookAvatars
-          allowInvitation={isAdmin}
-          isWriter={!!isWriter}
-          invitedUsers={invitedUsers}
-          teamUsers={teamUsers}
-          teamName={teamName}
-          notebook={notebook}
-          {...sharingProps}
-        />
-
-        {sessionStatus === 'authenticated' ? (
-          (isAdmin || isWriter) && !isServerSideRendering() ? (
-            <NotebookPublishingPopUp
-              notebook={notebook}
-              hasPaywall={hasPaywall}
-              invitedUsers={invitedUsers}
-              teamUsers={teamUsers}
-              manageTeamURL={manageTeamURL}
-              teamName={teamName}
-              isAdmin={isAdmin}
-              {...sharingProps}
-            />
-          ) : (
-            <Button
-              disabled={isDuplicating}
-              type="primaryBrand"
-              onClick={duplicateNotebook}
-            >
-              {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
-            </Button>
-          )
+        {/* Right side */}
+        {isEmbed ? (
+          undoButtons
         ) : (
-          <Button
-            href="/"
-            // Analytics
-            type={'primaryBrand'}
-            onClick={onTryDecipadClick}
-          >
-            Try Decipad
-          </Button>
+          <div css={rightSideStyles}>
+            {isWriter && (
+              <div
+                css={{
+                  display: 'flex',
+                  gap: '5px',
+                }}
+              >
+                <div css={[linksStyles, !isEmbed && hideForSmallScreenStyles]}>
+                  <em css={topbarButtonStyles}>
+                    <Anchor
+                      href={'http://www.decipad.com/templates'}
+                      // Analytics
+                      onClick={onGalleryClick}
+                    >
+                      <span
+                        css={{
+                          display: 'grid',
+                          gridTemplateColumns: '1fr auto',
+                          gap: '8px',
+                          alignItems: 'center',
+                          color: cssVar('textHeavy'),
+                        }}
+                      >
+                        <span css={iconStyles}>
+                          <Cards />
+                        </span>
+                        Templates
+                      </span>
+                    </Anchor>
+                  </em>
+                </div>
+
+                <div
+                  css={{
+                    [smallScreenQuery]: {
+                      visibility: 'hidden',
+                    },
+                  }}
+                >
+                  <SegmentButtons
+                    variant="darker"
+                    buttons={[
+                      {
+                        children: (
+                          <div css={{ width: '20px', height: '20px' }}>
+                            <SidebarOpen />
+                          </div>
+                        ),
+                        onClick: toggleSidebar || noop,
+                        selected: sidebarOpen,
+                        tooltip: 'Open the sidebar',
+                        testId: 'top-bar-sidebar',
+                      },
+                    ]}
+                  />
+                </div>
+              </div>
+            )}
+            {isWriter && <VerticalDivider />}
+            {sessionStatus === 'authenticated' ? (
+              isWriter && !isServerSideRendering() ? null : (
+                <div
+                  css={css(p13Medium, {
+                    color: cssVar('textSubdued'),
+                    display: 'flex',
+                  })}
+                >
+                  <Tooltip
+                    side="bottom"
+                    hoverOnly
+                    trigger={
+                      <span
+                        css={{
+                          cursor: 'pointer',
+                          width: 16,
+                          height: 16,
+                          ':hover': {
+                            ...closeButtonStyles,
+                          },
+                        }}
+                      >
+                        <Show />
+                      </span>
+                    }
+                  >
+                    {`Ask ${
+                      oneAdminUser && oneAdminUser.user?.name
+                        ? oneAdminUser.user.name
+                        : 'an admin'
+                    } to change this`}
+                  </Tooltip>
+                  <span css={css({ [tinyPhone]: { display: 'none' } })}>
+                    You are in reading mode
+                  </span>
+                </div>
+              )
+            ) : (
+              <p
+                css={css(p13Medium, {
+                  color: cssVar('textSubdued'),
+                  [tinyPhone]: {
+                    display: 'none',
+                  },
+                })}
+              >
+                Authors behind this notebook
+              </p>
+            )}
+            <NotebookAvatars
+              isWriter={!!isWriter}
+              invitedUsers={usersWithAccess}
+            />
+
+            {sessionStatus === 'authenticated' ? (
+              (isAdmin || isWriter) && !isServerSideRendering() ? (
+                <NotebookPublishingPopUp
+                  notebookName={notebookName}
+                  workspaceId={workspace?.id ?? ''}
+                  hasPaywall={hasPaywall}
+                  invitedUsers={usersWithAccess}
+                  nrOfTeamMembers={notebookMeta?.workspace?.membersCount}
+                  manageTeamURL={manageTeamURL}
+                  teamName={teamName}
+                  isAdmin={isAdmin}
+                  snapshots={snapshots}
+                  notebookId={notebookId}
+                  isPublished={isPublished}
+                  hasUnpublishedChanges={hasUnpublishedChanges}
+                  onPublish={notebookMetaActions.onPublishNotebook}
+                  onUnpublish={notebookMetaActions.onUnpublishNotebook}
+                  onInvite={notebookAccessActions.onInviteByEmail}
+                  onChange={notebookAccessActions.onChangeAccess}
+                  onRemove={notebookAccessActions.onRemoveAccess}
+                />
+              ) : (
+                <Button
+                  disabled={isDuplicating}
+                  type="primaryBrand"
+                  onClick={duplicateNotebook}
+                  testId="duplicate-button"
+                >
+                  {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
+                </Button>
+              )
+            ) : (
+              <Button
+                href="/"
+                // Analytics
+                type={'primaryBrand'}
+                onClick={onTryDecipadClick}
+              >
+                Try Decipad
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </div>

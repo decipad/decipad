@@ -13,6 +13,7 @@ const waitUntilStopRendering = async (page: Page): Promise<number> => {
   let previousRenderCount = await getTableCellRenderCount(page);
 
   for (let i = 0; i < STOP_RENDERING_MAX_POLL_COUNT; i += 1) {
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(STOP_RENDERING_POLL_INTERVAL);
     const renderCount = await getTableCellRenderCount(page);
     if (renderCount === previousRenderCount) return renderCount;

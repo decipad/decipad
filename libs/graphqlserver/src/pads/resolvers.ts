@@ -1,4 +1,7 @@
 import stringify from 'json-stringify-safe';
+import assert from 'assert';
+import { unauthorized } from '@hapi/boom';
+import { Doc as YDoc, applyUpdate } from 'yjs';
 import {
   GraphqlContext,
   ID,
@@ -11,29 +14,34 @@ import {
   User,
   WorkspaceRecord,
   PagedResult,
+  PermissionType,
 } from '@decipad/backendtypes';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
-import assert from 'assert';
 import {
-  getNotebookInitialState,
   getNotebooksSharedWith,
   getWorkspaceNotebooks,
 } from '@decipad/services/notebooks';
 import { resource } from '@decipad/backend-resources';
+import { toSlateDoc } from '@decipad/slate-yjs';
+import { searchTemplates } from '@decipad/backend-search';
+import { getNotebookInitialState } from '@decipad/backend-notebook-content';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
+  isSuperAdmin,
   requireUser,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
-import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
+import { createOrUpdateSnapshot, getSnapshots } from './snapshots';
 import { duplicatePad } from './duplicatePad';
 import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
+import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-permission';
+import { notebook } from 'libs/backend-resources/src/resources';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -81,6 +89,31 @@ const resolvers = {
         page,
       });
     },
+
+    async searchTemplates(
+      _: unknown,
+      { search, page }: { search: string; page: PageInput },
+      context: GraphqlContext
+    ): Promise<PagedResult<PadRecord>> {
+      await requireUser(context);
+
+      const { maxItems, cursor: cursorString = '0' } = page;
+      const cursor = parseInt(cursorString, 10);
+      const results = await searchTemplates(search, {
+        startIndex: cursor,
+        maxResults: maxItems + 1,
+      });
+
+      const userResultSize =
+        results.length > maxItems ? maxItems : results.length;
+
+      return {
+        cursor: String(cursor + results.length),
+        hasNextPage: userResultSize < results.length,
+        count: userResultSize,
+        items: results.slice(0, userResultSize),
+      };
+    },
   },
 
   Mutation: {
@@ -92,19 +125,28 @@ const resolvers = {
       const workspaceResource = `/workspaces/${opts.workspaceId}`;
       await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
-      const notebook = opts.pad;
+      const { pad } = opts;
 
       if (opts.sectionId) {
-        notebook.section_id = opts.sectionId;
+        pad.section_id = opts.sectionId;
       }
 
       return padResource.create(
         _,
-        { workspaceId: opts.workspaceId, pad: notebook },
+        { workspaceId: opts.workspaceId, pad },
         context
       );
     },
-    updatePad: padResource.update,
+    async updatePad(
+      parent: unknown,
+      opts: { id: ID; workspaceId: ID; pad: PadInput; sectionId: ID },
+      context: GraphqlContext
+    ) {
+      if (opts.pad.isTemplate && !(await isSuperAdmin(context))) {
+        throw unauthorized();
+      }
+      return padResource.update(parent, opts, context);
+    },
     removePad: padResource.remove,
     sharePadWithRole: padResource.shareWithRole,
     unsharePadWithRole: padResource.unshareWithRole,
@@ -153,30 +195,48 @@ const resolvers = {
       params: unknown,
       context: GraphqlContext
     ) => {
-      const permissionType = await padResource.myPermissionType(
+      const notebookPermission = await padResource.myPermissionType(
         parent,
         params,
         context
       );
-      if (permissionType == null && parent.isPublic) {
-        context.readingModePermission = true;
-        return 'READ';
-      }
-      context.readingModePermission = permissionType === 'READ';
-      return permissionType;
+      const workspacePermission = await isAuthorized(
+        getDefined(notebook.parentResourceUriFromRecord)(parent),
+        context,
+        'WRITE'
+      );
+
+      const maxPermission = maximumPermissionIn(
+        [notebookPermission, workspacePermission].filter(
+          Boolean
+        ) as Array<PermissionType>
+      );
+
+      // allow the user to have read permission if the notebook is public
+      const effectivePermission =
+        maxPermission ?? (parent.isPublic ? 'READ' : undefined);
+
+      context.readingModePermission = effectivePermission === 'READ';
+      return effectivePermission;
     },
 
     async workspace(
       pad: PadRecord,
       _: unknown,
       context: GraphqlContext
-    ): Promise<WorkspaceRecord | undefined> {
-      const workspaceResource = `/workspaces/${pad.workspace_id}`;
-      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
-        return undefined;
-      }
+    ): Promise<WorkspaceRecord | Partial<WorkspaceRecord> | undefined> {
       const data = await tables();
-      return data.workspaces.get({ id: pad.workspace_id });
+
+      const workspaceResource = getDefined(
+        notebook.parentResourceUriFromRecord
+      )(pad);
+      const workspace = await data.workspaces.get({ id: pad.workspace_id });
+
+      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
+        // small hack to avoid setting the name of the workspace as nullable and changing several files
+        return { id: pad.workspace_id, name: '' };
+      }
+      return workspace;
     },
 
     async section(
@@ -235,6 +295,14 @@ const resolvers = {
       return getSnapshots({
         notebookId: pad.id,
       });
+    },
+
+    async document(pad: PadRecord) {
+      const initialState = await getNotebookInitialState(pad.id);
+      const doc = new YDoc();
+      applyUpdate(doc, initialState);
+
+      return JSON.stringify({ children: toSlateDoc(doc.getArray()) });
     },
   },
 

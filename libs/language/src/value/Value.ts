@@ -418,7 +418,7 @@ export class Table implements Value {
     this.columnNames = columnNames;
   }
 
-  static fromNamedColumns(columns: Value[], columnNames: string[]) {
+  static fromNamedColumns(columns: Value[] = [], columnNames: string[] = []) {
     return new Table(
       columns.map((c) => (isColumnLike(c) ? c : new EmptyColumn([]))),
       columnNames
@@ -466,7 +466,7 @@ export class Table implements Value {
 }
 
 export const isTableValue = (v: Value | undefined | null): v is Table =>
-  v instanceof Table;
+  v instanceof Table && v.columnNames != null && v.columns != null;
 
 export class Row implements Value {
   cells: Value[];

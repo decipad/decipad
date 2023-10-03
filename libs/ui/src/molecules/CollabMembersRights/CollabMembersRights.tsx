@@ -2,14 +2,13 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { NotebookAvatar } from '..';
-import { p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 import { CollabMemberOrTeam } from './CollabMemberOrTeam';
+import { UserAccessMetaFragment } from '@decipad/graphql-client';
 
 type CollabMembersRightsProps = {
-  readonly usersWithAccess?: NotebookAvatar[] | null;
-  readonly teamUsers?: NotebookAvatar[] | null;
+  readonly usersWithAccess?: UserAccessMetaFragment[] | null;
+  readonly nrOfTeamMembers?: number;
   readonly teamName?: string;
   readonly manageTeamURL?: string;
   readonly onRemoveCollaborator?: (userId: string) => void;
@@ -26,16 +25,10 @@ const groupStyles = css({
   gap: '8px',
 });
 
-const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
-
-const titleAndToggleStyles = css(horizontalGroupStyles, {
-  justifyContent: 'space-between',
-});
-
 export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   usersWithAccess,
   teamName,
-  teamUsers,
+  nrOfTeamMembers = 0,
   manageTeamURL,
   onRemoveCollaborator = noop,
   onChangePermission = noop,
@@ -50,11 +43,8 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   });
 
   return sortedUsersWithAccess.length > 0 ||
-    (teamName && teamUsers && teamUsers.length > 1) ? (
+    (teamName && nrOfTeamMembers > 1) ? (
     <>
-      <div css={titleAndToggleStyles}>
-        <p css={css(p14Medium)}>Collaborators</p>
-      </div>
       <div css={[groupStyles]}>
         {sortedUsersWithAccess.map((info) =>
           info.user ? (
@@ -69,12 +59,11 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
         )}
 
         {teamName &&
-          teamUsers &&
-          teamUsers.length > 1 && ( // dont show unless theres at least two people
+          nrOfTeamMembers > 1 && ( // dont show unless theres at least two people
             <CollabMemberOrTeam
               teamName={teamName}
               disabled={disabled}
-              teamMembers={teamUsers.length}
+              teamMembers={nrOfTeamMembers}
               manageTeamURL={manageTeamURL}
             />
           )}

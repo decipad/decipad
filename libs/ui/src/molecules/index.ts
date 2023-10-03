@@ -51,7 +51,6 @@ export { Modal } from './Modal/Modal';
 export { ModalForm } from './ModalForm/ModalForm';
 export { NavigationList } from './NavigationList/NavigationList';
 export { NotebookAvatars } from './NotebookAvatars/NotebookAvatars';
-export type { NotebookAvatar } from './NotebookAvatars/NotebookAvatars.types';
 export { NotebookIcon } from './NotebookIcon/NotebookIcon';
 export { NotebookListHeader } from './NotebookListHeader/NotebookListHeader';
 export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/NotebookListItemPlaceholder';
@@ -72,6 +71,7 @@ export { SyntaxErrorHighlight } from './SyntaxErrorHighlight/SyntaxErrorHighligh
 export { TableCellControls } from './TableCellControls/TableCellControls';
 export { TableHeaderRow } from './TableHeaderRow/TableHeaderRow';
 export { TableRow } from './TableRow/TableRow';
+export { TabsRoot, TabsList, TabsTrigger, TabsContent } from './Tabs/Tabs';
 export { TextInputMenuItem } from './TextInputMenuItem/TextInputMenuItem';
 export { UnitMenuItem } from './UnitMenuItem/UnitMenuItem';
 export { UnorderedList } from './UnorderedList/UnorderedList';

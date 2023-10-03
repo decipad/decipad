@@ -1,24 +1,21 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { ClientEventsContext } from '@decipad/client-events';
+
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
-import { noop } from '@decipad/utils';
-import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
-import { format } from 'date-fns';
-import { FC, useCallback, useContext, useState } from 'react';
-import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { Button, Dot, Toggle, Tooltip } from '../../atoms';
-import { Link, World } from '../../icons';
-import { NotebookAvatar } from '../../molecules';
+import { css } from '@emotion/react';
+import { ComponentProps, FC, useCallback, useState } from 'react';
+import { Button, Dot } from '../../atoms';
+import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
 import {
-  cssVar,
-  p13Regular,
-  p14Medium,
-  smallScreenQuery,
-  smallShadow,
-} from '../../primitives';
-import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
+  NotebookMetaDataFragment,
+  UserAccessMetaFragment,
+} from '@decipad/graphql-client';
+import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
+import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
+import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '@decipad/ui';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -51,103 +48,33 @@ const groupStyles = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '8px',
+  marginTop: '16px',
 });
 
-const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
-
-const titleAndToggleStyles = css(horizontalGroupStyles, {
-  justifyContent: 'space-between',
-  padding: 8,
-  alignItems: 'flex-start',
-  backgroundColor: cssVar('backgroundDefault'),
-  borderRadius: 8,
-  button: {
-    height: 18,
-    width: 34,
-  },
-  'button span': {
-    height: 14,
-    width: 14,
-  },
-});
-
-/**
- * The styles for the description of the pop up.
- */
-const descriptionStyles = css(p13Regular, {});
-
-/**
- * The styles for the parent div that wraps the copy button and the text box.
- */
-const clipboardWrapperStyles = css({
-  border: '1px solid',
-  borderColor: cssVar('backgroundDefault'),
-  borderRadius: '6px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '6px',
-  whiteSpace: 'nowrap',
-});
-
-/**
- * The copy button styles.
- */
-const copyButtonStyles = css(p13Regular, {
-  display: 'flex',
-  alignItems: 'center',
-  backgroundColor: cssVar('backgroundDefault'),
-  padding: '6px 12px',
-  borderRadius: '6px',
-});
-
-/**
- * The link icon rendered inside the copy button styles.
- */
-const copyButtonIconStyles = css({
-  width: '18px',
-  height: '18px',
-  marginRight: '3px',
-  '> svg > path': { stroke: cssVar('textDefault') },
-});
-
-/**
- * The link text box on the right side of the copy button styles.
- */
-const padLinkTextStyles = css(
-  p13Regular,
-
-  {
-    userSelect: 'all',
-
-    width: '100%',
-    overflow: 'hidden',
-  }
-);
-
-interface NotebookSharingPopUpProps {
+export type NotebookSharingPopUpProps = Pick<
+  ComponentProps<typeof NotebookCollaborateTab>,
+  'onInvite' | 'onRemove' | 'onChange'
+> & {
+  readonly snapshots: NotebookMetaDataFragment['snapshots'];
   readonly hasPaywall?: boolean;
-  readonly invitedUsers?: NotebookAvatar[] | null;
-  readonly teamUsers?: NotebookAvatar[] | null;
+  readonly invitedUsers?: UserAccessMetaFragment[] | null;
+  readonly nrOfTeamMembers?: number;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
   readonly isAdmin?: boolean;
-  readonly notebook: {
-    id: string;
-    name: string;
-    snapshots?: {
-      createdAt?: string;
-      updatedAt?: string;
-      snapshotName?: string;
-    }[];
-  };
-  readonly hasUnpublishedChanges?: boolean;
-  readonly isPublished?: boolean;
-  readonly isPublishing?: boolean;
-  readonly onPublish?: () => void;
   readonly onRestore?: () => void;
-  readonly onUnpublish?: () => void;
-}
+
+  readonly notebookId: string;
+  readonly notebookName: string;
+  readonly isPublished: boolean;
+  readonly hasUnpublishedChanges: boolean;
+  readonly workspaceId: string;
+
+  readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
+  readonly onUnpublish: NotebookMetaActionsReturn['onUnpublishNotebook'];
+};
+
+type TabStates = 'Collaborate' | 'Publish' | 'Embed';
 
 const SNAPSHOT_NAME = 'Published 1';
 
@@ -157,177 +84,181 @@ const SNAPSHOT_NAME = 'Published 1';
  * @returns The notebook sharing pop up.
  */
 export const NotebookPublishingPopUp = ({
-  notebook,
+  snapshots,
   hasUnpublishedChanges = false,
-  isPublished = false,
-  isPublishing = false,
-  onPublish = noop,
   hasPaywall,
   invitedUsers,
   teamName,
-  teamUsers,
+  nrOfTeamMembers,
   manageTeamURL,
+  workspaceId,
   isAdmin = false,
-  onUnpublish = noop,
-  ...sharingProps
+  notebookName,
+
+  isPublished,
+  notebookId,
+  onPublish,
+  onUnpublish,
+
+  onInvite,
+  onRemove,
+  onChange,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
-  const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
-    useState(false);
+  const [selectedTab, setSelectedTab] = useState<TabStates>('Collaborate');
+
+  const [isPublishing, setIsPublishing] = useState(false);
+
+  const selectTab = (tab: TabStates) => {
+    setSelectedTab(tab);
+  };
+
+  const onToggleShareMenu = useCallback(
+    (open: boolean) => {
+      if (open) {
+        setSelectedTab(hasUnpublishedChanges ? 'Publish' : 'Collaborate');
+      }
+      setShareMenuOpen(open);
+    },
+    [hasUnpublishedChanges]
+  );
 
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
-  const clientEvent = useContext(ClientEventsContext);
-
-  const [toggleState, setToggleState] = useState(isPublished);
 
   const link = isServerSideRendering()
     ? ''
     : new URL(
-        notebooks({}).notebook({ notebook }).$,
+        notebooks({}).notebook({
+          notebook: { id: notebookId, name: notebookName },
+        }).$,
         window.location.origin
       ).toString();
 
-  const onPublishToggle = useCallback(
-    (newIsPublished: boolean) => {
-      setToggleState(newIsPublished);
-      newIsPublished ? onPublish() : onUnpublish();
-    },
-    [onPublish, onUnpublish]
-  );
+  const embedLink = `${link}?embed=true`;
 
   const toggleMenuOpen = useCallback(() => {
     setShareMenuOpen(!shareMenuOpen);
   }, [shareMenuOpen]);
 
-  const currentSnapshot = notebook.snapshots?.find(
+  const currentSnapshot = snapshots.find(
     (ss) => ss.snapshotName === SNAPSHOT_NAME
   );
 
   const popoverDiv = (
     <div css={popUpStyles}>
       <div css={innerPopUpStyles}>
-        <div css={groupStyles} className="notebook-invitation-popup">
-          <NotebookInvitationPopUp
-            notebook={notebook}
-            hasPaywall={hasPaywall}
-            usersWithAccess={invitedUsers}
-            teamUsers={teamUsers}
-            teamName={teamName}
-            manageTeamURL={manageTeamURL}
-            isAdmin={isAdmin}
-            {...sharingProps}
-          />
-        </div>
-
         {isAdmin && (
-          <>
-            <div css={groupStyles}>
-              <div
-                css={[
-                  titleAndToggleStyles,
-                  toggleState && {
-                    'button span': { left: `calc(100% - 15px) !important` },
-                  },
-                ]}
-              >
-                <span
-                  css={{
-                    display: 'flex',
-                    gap: 4,
-                    alignItems: 'center',
-                    svg: {},
-                  }}
-                >
-                  <span css={{ display: 'grid', width: 16, height: 16 }}>
-                    <World />
-                  </span>
-                  <p css={css(p14Medium)}>
-                    {isPublishing
-                      ? 'Creating link...'
-                      : isPublished
-                      ? 'Anyone with link can view'
-                      : 'Anyone with link can view'}
-                  </p>
-                </span>
-
-                <Toggle
-                  ariaRoleDescription="enable publishing"
-                  active={toggleState}
-                  onChange={onPublishToggle}
-                  disabled={isPublishing}
+          <TabsRoot defaultValue={selectedTab}>
+            <TabsList fullWidth>
+              <TabsTrigger
+                testId="collaborate-tab"
+                name="Collaborate"
+                trigger={{
+                  label: 'Collaborate',
+                  onClick: () => selectTab('Collaborate'),
+                  disabled: false,
+                  selected: selectedTab === 'Collaborate',
+                }}
+              />
+              <TabsTrigger
+                testId="publish-tab"
+                name="Publish"
+                trigger={{
+                  label: 'Publish',
+                  onClick: () => selectTab('Publish'),
+                  disabled: false,
+                  selected: selectedTab === 'Publish',
+                }}
+              />
+              <TabsTrigger
+                testId="embed-tab"
+                name="Embed"
+                trigger={{
+                  label: 'Embed',
+                  onClick: () => selectTab('Embed'),
+                  disabled: false,
+                  selected: selectedTab === 'Embed',
+                }}
+              />
+            </TabsList>
+            <TabsContent name="Collaborate">
+              <div css={groupStyles} className="notebook-collaborate-tab">
+                <NotebookCollaborateTab
+                  hasPaywall={hasPaywall}
+                  usersWithAccess={invitedUsers}
+                  nrOfTeamMembers={nrOfTeamMembers}
+                  teamName={teamName}
+                  manageTeamURL={manageTeamURL}
+                  isAdmin={isAdmin}
+                  workspaceId={workspaceId}
+                  notebookId={notebookId}
+                  onRemove={onRemove}
+                  onInvite={onInvite}
+                  onChange={onChange}
                 />
               </div>
+            </TabsContent>
+            <TabsContent name="Publish">
+              <div css={groupStyles} className="notebook-publish-tab">
+                <NotebookPublishTab
+                  notebookId={notebookId}
+                  isAdmin={isAdmin}
+                  isPublished={isPublished}
+                  link={link}
+                  hasUnpublishedChanges={hasUnpublishedChanges}
+                  currentSnapshot={currentSnapshot}
+                  isPublishing={isPublishing}
+                  setIsPublishing={setIsPublishing}
+                  onPublish={onPublish}
+                  onUnpublish={onUnpublish}
+                  setShareMenuOpen={setShareMenuOpen}
+                />
+              </div>
+            </TabsContent>
+            <TabsContent name="Embed">
+              <div css={groupStyles} className="notebook-embed-tab">
+                <NotebookEmbedTab
+                  isAdmin={isAdmin}
+                  isPublished={isPublished}
+                  embedLink={embedLink}
+                  setShareMenuOpen={setShareMenuOpen}
+                />
+              </div>
+            </TabsContent>
+          </TabsRoot>
+        )}
+        {!isAdmin && (
+          <>
+            <div css={groupStyles} className="notebook-not-admin-tab">
+              <NotebookCollaborateTab
+                notebookId={notebookId}
+                workspaceId={workspaceId}
+                hasPaywall={hasPaywall}
+                usersWithAccess={invitedUsers}
+                nrOfTeamMembers={nrOfTeamMembers}
+                teamName={teamName}
+                manageTeamURL={manageTeamURL}
+                isAdmin={isAdmin}
+                onRemove={onRemove}
+                onInvite={onInvite}
+                onChange={onChange}
+              />
+            </div>
+            <div css={groupStyles} className="notebook-not-admin-tab">
+              <NotebookPublishTab
+                notebookId={notebookId}
+                isAdmin={isAdmin}
+                isPublished={isPublished}
+                link={link}
+                hasUnpublishedChanges={hasUnpublishedChanges}
+                currentSnapshot={currentSnapshot}
+                isPublishing={isPublishing}
+                setIsPublishing={setIsPublishing}
+                onPublish={onPublish}
+                onUnpublish={onUnpublish}
+                setShareMenuOpen={setShareMenuOpen}
+              />
             </div>
           </>
-        )}
-
-        {isPublished && (
-          <div css={groupStyles}>
-            <div css={clipboardWrapperStyles}>
-              <Tooltip
-                variant="small"
-                open={copiedPublicStatusVisible}
-                usePortal={false}
-                trigger={
-                  <div>
-                    <CopyToClipboard
-                      text={link}
-                      onCopy={() => {
-                        setCopiedPublicStatusVisible(true);
-                        setTimeout(() => {
-                          setCopiedPublicStatusVisible(false);
-                          setShareMenuOpen(false);
-                        }, 1000);
-                        // Analytics
-                        clientEvent({
-                          type: 'action',
-                          action: 'notebook share link copied',
-                        });
-                      }}
-                    >
-                      <button
-                        css={copyButtonStyles}
-                        aria-roledescription="copy url to clipboard"
-                        data-testid="copy-published-link"
-                      >
-                        <span css={copyButtonIconStyles}>
-                          <Link />
-                        </span>{' '}
-                        Copy
-                      </button>
-                    </CopyToClipboard>
-                  </div>
-                }
-              >
-                <p>Copied!</p>
-              </Tooltip>
-              <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
-            </div>
-          </div>
-        )}
-        {isAdmin && hasUnpublishedChanges && (
-          <div css={groupStyles}>
-            {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
-              <p css={descriptionStyles} data-testid="version-date">
-                Previous version from{' '}
-                {format(
-                  new Date(
-                    currentSnapshot.updatedAt ?? currentSnapshot.createdAt ?? ''
-                  ),
-                  'LLL do, HH:mm'
-                )}
-              </p>
-            )}
-            <div css={horizontalGroupStyles}>
-              <Button
-                type="primaryBrand"
-                onClick={onPublish}
-                disabled={isPublishing}
-                testId="publish-changes"
-              >
-                {isPublishing ? 'Sharing...' : 'Share with new changes'}
-              </Button>
-            </div>
-          </div>
         )}
       </div>
     </div>
@@ -337,20 +268,19 @@ export const NotebookPublishingPopUp = ({
     <Popover.Root
       defaultOpen
       open={shareMenuOpen}
-      onOpenChange={setShareMenuOpen}
+      onOpenChange={onToggleShareMenu}
     >
       <Popover.Trigger asChild>
-        {isPublished && hasUnpublishedChanges ? (
+        {isPublished && hasUnpublishedChanges && !isPublishing && isAdmin ? (
           <Button
             type="primaryBrand"
             onClick={toggleMenuOpen}
             testId="publish-button"
           >
-            <div css={{ position: 'relative' }}>
-              <Dot top={-13} right={-20}>
-                Share
-              </Dot>
-            </div>
+            <span css={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+              <Dot size={4} noBorder position="relative" />
+              Share
+            </span>
           </Button>
         ) : (
           <Button

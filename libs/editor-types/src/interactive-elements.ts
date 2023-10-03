@@ -1,5 +1,5 @@
 import type { SerializedType } from '@decipad/computer';
-import {
+import type {
   BaseElement,
   BlockElement,
   DEPRECATED_ELEMENT_INPUT,
@@ -9,7 +9,7 @@ import {
   IntegrationTypes,
   PlainText,
 } from '.';
-import {
+import type {
   ELEMENT_CAPTION,
   ELEMENT_DISPLAY,
   ELEMENT_DROPDOWN,
@@ -45,7 +45,8 @@ export type ImportElementSource =
   | 'cockroachdb'
   | 'redshift'
   | 'mssql'
-  | 'mariadb';
+  | 'mariadb'
+  | 'notion';
 
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   decipad: 'Decipad',
@@ -60,6 +61,7 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   redshift: 'RedShift',
   mssql: 'MySQL',
   mariadb: 'MariaDB',
+  notion: 'Notion',
 };
 
 export interface ImportElement extends BaseElement {
