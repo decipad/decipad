@@ -144,7 +144,7 @@ const tooltipTextStyles = css(p13Regular, {
 });
 
 type AssistantAIMessageProps = {
-  readonly text: string;
+  readonly text: string | null;
   readonly rating?: AIResponseRating;
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
@@ -166,13 +166,14 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
         <Sparkles />
       </div>
       <div css={contentStyles}>
-        <AssistantMessageMarkdown text={text} />
+        <AssistantMessageMarkdown text={text || 'No content to show'} />
         <div css={buttonContainerStyles}>
           <div css={buttonGroupStyles}>
             <button
               onClick={handleLikeResponse}
               css={buttonStyles}
               data-selected={rating === 'like'}
+              data-testid="like-button"
             >
               Like
             </button>
@@ -180,6 +181,7 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
               onClick={handleDislikeResponse}
               css={buttonStyles}
               data-selected={rating === 'dislike'}
+              data-testid="dislike-button"
             >
               Dislike
             </button>
