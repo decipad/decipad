@@ -98,6 +98,7 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   test('click publish button and extract text', async () => {
+    test.setTimeout(60000);
     await page.getByRole('button', { name: 'Share' }).click();
     await page.getByTestId('publish-tab').click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
