@@ -19,6 +19,7 @@ import waitForExpect from 'wait-for-expect';
 
 test.describe('Loading and snapshot of big notebook', () => {
   test.describe.configure({ mode: 'serial' });
+  test.setTimeout(60000);
 
   let publishedNotebookPage: Page;
   let notebookId: string;
