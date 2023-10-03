@@ -2,12 +2,14 @@ import { Document } from '@decipad/editor-types';
 import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
 import { notebookAssistant } from '../notebookAssistant/notebookAssistant';
 import { setupTest } from './_setupTest';
-import document from './__fixtures__/tables.json';
+import _document from './__fixtures__/tables.json';
 import { applyOperations } from '../utils/applyOperations';
+
+const document = _document as Document;
 
 test('notebook assistant: table formulas', async (ctx) => {
   let newNotebookId: string;
-  setupTest(ctx, document as Document, ({ notebookId }) => {
+  setupTest(ctx, document, ({ notebookId }) => {
     newNotebookId = notebookId;
   });
 

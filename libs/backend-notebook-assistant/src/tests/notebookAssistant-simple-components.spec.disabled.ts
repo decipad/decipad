@@ -4,12 +4,14 @@ import { dequal } from '@decipad/utils';
 import { testWithSandbox as test } from '../../../backend-test-sandbox/src';
 import { notebookAssistant } from '../notebookAssistant/notebookAssistant';
 import { setupTest } from './_setupTest';
-import notebook from './__fixtures__/simple-with-ui-components.json';
+import _notebook from './__fixtures__/simple-with-ui-components.json';
 import { applyOperations } from '../utils/applyOperations';
+
+const notebook = _notebook as Document;
 
 test('notebook assistant: simple UI components', async (ctx) => {
   let newNotebookId: string;
-  setupTest(ctx, notebook as Document, ({ notebookId }) => {
+  setupTest(ctx, notebook, ({ notebookId }) => {
     newNotebookId = notebookId;
   });
 
