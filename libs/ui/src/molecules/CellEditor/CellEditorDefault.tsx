@@ -1,4 +1,11 @@
-import { useState, useEffect, useCallback, useImperativeHandle, useRef, forwardRef } from 'react';
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useImperativeHandle,
+  useRef,
+  forwardRef,
+} from 'react';
 import { useSelected } from 'slate-react';
 import { useOverridableState } from '@decipad/react-utils';
 import type { CellProps } from './types';
@@ -10,54 +17,55 @@ export interface CellEditorDefaultRef {
   startEditing: () => void;
 }
 
-export const CellEditorDefault = forwardRef<
-  CellEditorDefaultRef,
-  CellProps
->((cellProps, ref) => {
-  const {
-    value: initialValue,
-    onChange,
-  } = cellProps;
+export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
+  (cellProps, ref) => {
+    const { value: initialValue, onChange } = cellProps;
 
-  const readOnlyComponent = <CellEditorDefaultReadOnly {...cellProps} />;
+    const readOnlyComponent = <CellEditorDefaultReadOnly {...cellProps} />;
 
-  const focused = useSelected();
-  const editable = useIsCellEditable(cellProps);
+    const focused = useSelected();
+    const editable = useIsCellEditable(cellProps);
 
-  const [editing, setEditing] = useState(false);
-  const [value, _setValue] = useOverridableState(initialValue);
-  const valueRef = useRef(value);
+    const [editing, setEditing] = useState(false);
+    const [value, _setValue] = useOverridableState(initialValue);
+    const valueRef = useRef(value);
 
-  const setValue = useCallback((newValue: string) => {
-    valueRef.current = newValue;
-    _setValue(newValue);
-  }, []);
+    const setValue = useCallback((newValue: string) => {
+      valueRef.current = newValue;
+      _setValue(newValue);
+    }, []);
 
-  const startEditing = useCallback(() => editable && setEditing(true), [editable]);
-  const cancelEdit = useCallback(() => setEditing(false), []);
+    const startEditing = useCallback(
+      () => editable && setEditing(true),
+      [editable]
+    );
+    const cancelEdit = useCallback(() => setEditing(false), []);
 
-  const confirmEdit = useCallback(() => {
-    onChange?.(valueRef.current);
-    setEditing(false);
-  }, [onChange]);
+    const confirmEdit = useCallback(() => {
+      onChange?.(valueRef.current);
+      setEditing(false);
+    }, [onChange]);
 
-  // Stop editing when focus is lost
-  useEffect(() => {
-    if (!focused && editing) {
-      confirmEdit();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focused]);
+    // Stop editing when focus is lost
+    useEffect(() => {
+      if (!focused && editing) {
+        confirmEdit();
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [focused]);
 
-  useImperativeHandle(ref, () => ({ startEditing }));
+    useImperativeHandle(ref, () => ({ startEditing }));
 
-  return editing ? (
-    <CellEditorDefaultEditing
-      value={value}
-      cellProps={cellProps}
-      onChange={setValue}
-      onConfirm={confirmEdit}
-      onCancel={cancelEdit}
-    />
-  ) : readOnlyComponent;
-});
+    return editing ? (
+      <CellEditorDefaultEditing
+        value={value}
+        cellProps={cellProps}
+        onChange={setValue}
+        onConfirm={confirmEdit}
+        onCancel={cancelEdit}
+      />
+    ) : (
+      readOnlyComponent
+    );
+  }
+);

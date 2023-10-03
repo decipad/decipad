@@ -4,11 +4,7 @@ import { usePipedCellPluginOption } from './usePipedCellPluginOption';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const {
-    cellProps: {
-      value: initialValue,
-      plugins,
-      onConvertToFormula,
-    },
+    cellProps: { value: initialValue, plugins, onConvertToFormula },
     value,
     onChange,
     onConfirm,
@@ -43,7 +39,10 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     }
   };
 
-  const useRenderAboveTextEditor = usePipedCellPluginOption(plugins, 'useRenderAboveTextEditor');
+  const useRenderAboveTextEditor = usePipedCellPluginOption(
+    plugins,
+    'useRenderAboveTextEditor'
+  );
 
   return useRenderAboveTextEditor(
     <input
@@ -56,6 +55,6 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={handleKeyDown}
     />,
-    props,
+    props
   );
 };

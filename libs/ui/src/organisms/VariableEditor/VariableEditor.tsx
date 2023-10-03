@@ -208,9 +208,7 @@ export const VariableEditor = ({
             onChange={(newValue) => onChangeValue(newValue ? 'true' : 'false')}
           />
 
-          <span css={p24Medium}>
-            {value === 'true' ? 'true' : 'false'}
-          </span>
+          <span css={p24Medium}>{value === 'true' ? 'true' : 'false'}</span>
 
           <div css={hiddenChildrenStyles}>{wrappedChildren}</div>
         </div>
@@ -258,10 +256,7 @@ export const VariableEditor = ({
                 <Icon />
               </span>
             )}
-            <div
-              contentEditable={false}
-              css={iconWrapperStyles({ variant })}
-            >
+            <div contentEditable={false} css={iconWrapperStyles({ variant })}>
               <VariableEditorMenu
                 {...(menuProps as ComponentProps<typeof VariableEditorMenu>)}
                 trigger={

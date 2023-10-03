@@ -1,11 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import {
-  FC,
-  HTMLAttributes,
-  forwardRef,
-} from 'react';
+import { FC, HTMLAttributes, forwardRef } from 'react';
 import { componentCssVars, p12Medium } from '../../primitives';
 import { table } from '../../styles';
 import {

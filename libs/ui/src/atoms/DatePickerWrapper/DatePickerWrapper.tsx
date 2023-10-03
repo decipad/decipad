@@ -38,15 +38,12 @@ export const DatePickerWrapper = ({
         onChange(format(newDateValue, dateFormat));
       }
     },
-    [dateFormat, onChange],
+    [dateFormat, onChange]
   );
 
-  const showTimeSelect = [
-    'hour',
-    'minute',
-    'second',
-    'millisecond',
-  ].includes(granularity!);
+  const showTimeSelect = ['hour', 'minute', 'second', 'millisecond'].includes(
+    granularity!
+  );
 
   const showMonthYearPicker = granularity === 'month';
   const showYearPicker = granularity === 'year';

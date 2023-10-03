@@ -1,11 +1,6 @@
 import { AnyElement, CellValueType } from '@decipad/editor-types';
 import { Path } from 'slate';
-import {
-  FC,
-  HTMLAttributes,
-  useMemo,
-  RefObject,
-} from 'react';
+import { FC, HTMLAttributes, useMemo, RefObject } from 'react';
 import type { CellProps } from './types';
 import { cellPlugins } from './cell-plugins';
 import { CellEditorDefaultRef, CellEditorDefault } from './CellEditorDefault';
@@ -26,22 +21,23 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
 }
 
 export const CellEditor = ({
-    isTableFrozen = false,
-    type,
-    value = '',
-    onValueChange,
-    onConvertToFormula,
-    path,
-    element,
-    defaultEditorRef,
+  isTableFrozen = false,
+  type,
+  value = '',
+  onValueChange,
+  onConvertToFormula,
+  path,
+  element,
+  defaultEditorRef,
 }: CellEditorProps): ReturnType<FC> => {
   const activePlugins = useMemo(() => {
     return cellPlugins.filter(({ query }) => query(type));
   }, [type]);
 
-  const CustomComponent = useMemo(() =>
-    activePlugins.find(({ customCell }) => customCell)?.customCell
-  , [activePlugins, type]);
+  const CustomComponent = useMemo(
+    () => activePlugins.find(({ customCell }) => customCell)?.customCell,
+    [activePlugins, type]
+  );
 
   const cellComponent = useMemo(() => {
     // Remount component when cell type changes (since hooks may change)

@@ -6,7 +6,8 @@ import type { CellPlugin } from '../types';
 const EXCLUDE_CELL_KINDS: CellValueType['kind'][] = ['anything', 'string'];
 
 export const parseErrorPlugin: CellPlugin = {
-  query: (cellType) => !!cellType && !EXCLUDE_CELL_KINDS.includes(cellType.kind),
+  query: (cellType) =>
+    !!cellType && !EXCLUDE_CELL_KINDS.includes(cellType.kind),
   useRenderAboveReadOnly: (children, { element }) => {
     const computer = useComputer();
 

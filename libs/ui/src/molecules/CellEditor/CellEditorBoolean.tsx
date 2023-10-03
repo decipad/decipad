@@ -3,10 +3,7 @@ import type { CellProps } from './types';
 import { useIsCellEditable } from './useIsCellEditable';
 
 export const CellEditorBoolean = (cellProps: CellProps) => {
-  const {
-    value,
-    onChange,
-  } = cellProps;
+  const { value, onChange } = cellProps;
 
   const editable = useIsCellEditable(cellProps);
 

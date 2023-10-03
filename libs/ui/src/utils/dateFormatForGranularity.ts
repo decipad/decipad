@@ -12,6 +12,8 @@ const dateFormatsForType: Record<Time.Specificity, string> = {
   millisecond: 'yyyy-MM-dd HH:mm:ss',
 };
 
-export const dateFormatForGranularity = (granularity?: Time.Specificity): string => {
+export const dateFormatForGranularity = (
+  granularity?: Time.Specificity
+): string => {
   return (dateFormatsForType as any)[granularity as any];
 };

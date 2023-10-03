@@ -10,10 +10,10 @@ export const unitPlugin: CellPlugin = {
 
     const unit: string | undefined = useMemo(() => {
       if (
-        cellType?.kind === 'number'
-        && cellType.unit
-        && value
-        && !Number.isNaN(Number(value))
+        cellType?.kind === 'number' &&
+        cellType.unit &&
+        value &&
+        !Number.isNaN(Number(value))
       ) {
         return computer.formatUnit(cellType.unit);
       }

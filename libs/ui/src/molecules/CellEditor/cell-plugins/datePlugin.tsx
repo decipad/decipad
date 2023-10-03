@@ -4,11 +4,10 @@ import { matchCellKind } from '../matchCellKind';
 
 export const datePlugin: CellPlugin = {
   query: matchCellKind('date'),
-  useRenderAboveTextEditor: (children, {
-    cellProps: { value, cellType },
-    onChange,
-    onConfirm,
-  }) => {
+  useRenderAboveTextEditor: (
+    children,
+    { cellProps: { value, cellType }, onChange, onConfirm }
+  ) => {
     if (cellType?.kind !== 'date') {
       throw new Error('expected date');
     }

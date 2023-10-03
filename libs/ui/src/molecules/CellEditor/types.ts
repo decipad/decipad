@@ -23,19 +23,19 @@ export type CellPlugin = {
   // Control how the modal read-only value is rendered
   useRenderAboveReadOnly?: (
     children: React.ReactNode,
-    cellProps: CellProps,
+    cellProps: CellProps
   ) => JSX.Element;
 
   // Control how the modal text editor is rendered
   useRenderAboveTextEditor?: (
     children: React.ReactNode,
-    cellTextEditingProps: CellTextEditingProps,
+    cellTextEditingProps: CellTextEditingProps
   ) => JSX.Element;
 };
 
 // Pipeable options must have the form (value: T, ...rest) => T
-export type PipeableCellPluginOptions = keyof CellPlugin &
-    'useEditable'
+export type PipeableCellPluginOptions =
+  | (keyof CellPlugin & 'useEditable')
   | 'useTransformValue'
   | 'useTextAlign'
   | 'useRenderAboveReadOnly'
@@ -44,8 +44,8 @@ export type PipeableCellPluginOptions = keyof CellPlugin &
 export interface CellProps {
   isTableFrozen: boolean;
   element?: AnyElement;
-  path: Path,
-  cellType?: CellValueType,
+  path: Path;
+  cellType?: CellValueType;
   plugins: CellPlugin[];
   value: string;
   onChange?: (value: string) => void;

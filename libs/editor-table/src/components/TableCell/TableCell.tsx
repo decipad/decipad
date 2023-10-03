@@ -62,9 +62,10 @@ export const TableCell: PlateComponent = ({
   const value = getNodeString(element);
   const defaultEditorRef = useRef<CellEditorDefaultRef>(null);
 
-  const setValue = useCallback((newValue: string) =>
-    setCellText(editor, path, newValue),
-    [editor, path]);
+  const setValue = useCallback(
+    (newValue: string) => setCellText(editor, path, newValue),
+    [editor, path]
+  );
 
   const convertToFormula = useCallback(() => {
     const tablePath = path.slice(0, 1);

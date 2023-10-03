@@ -5,8 +5,14 @@ export const CellEditorDefaultReadOnly = (props: CellProps) => {
   const { value, plugins } = props;
 
   const useTextAlign = usePipedCellPluginOption(plugins, 'useTextAlign');
-  const useTransformValue = usePipedCellPluginOption(plugins, 'useTransformValue');
-  const useRenderAboveReadOnly = usePipedCellPluginOption(plugins, 'useRenderAboveReadOnly');
+  const useTransformValue = usePipedCellPluginOption(
+    plugins,
+    'useTransformValue'
+  );
+  const useRenderAboveReadOnly = usePipedCellPluginOption(
+    plugins,
+    'useRenderAboveReadOnly'
+  );
 
   const transformedValue = useTransformValue(value, props);
   const textAlign = useTextAlign('left', props);
