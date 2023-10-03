@@ -1,11 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useState } from 'react';
 
-import {
-  AIResponseRating,
-  Message,
-  RatedAIResponse,
-} from '@decipad/react-contexts';
+import { AIResponseRating, Message } from '@decipad/react-contexts';
 import {
   AssistantChatHeader,
   AssistantMessageInput,
@@ -14,8 +9,6 @@ import {
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
-import { nanoid } from 'nanoid';
-import { useToast } from '@decipad/toast';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -29,85 +22,22 @@ const wrapperStyles = css({
 });
 
 type AssistantChatProps = {
-  readonly notebookId: string;
   readonly messages: Message[];
-  readonly ratedResponses: RatedAIResponse[];
-  readonly addMessage: (message: Message) => void;
-  readonly deleteMessage: (id: string) => void;
+  readonly sendMessage: (content: string) => void;
+  readonly regenerateResponse: (id: string) => void;
   readonly clearMessages: () => void;
   readonly rateResponse: (id: string, rating: AIResponseRating) => void;
+  readonly loading: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
-  notebookId,
   messages,
-  addMessage,
-  deleteMessage,
+  sendMessage,
+  regenerateResponse,
   clearMessages,
   rateResponse,
+  loading,
 }) => {
-  const [isLoading, setIsLoading] = useState(false);
-  const toast = useToast();
-
-  // TODO: Refactor this
-  const getAssistantResponse = async (
-    chatId: string,
-    updatedMessages: Message[],
-    userMessageId: string
-  ) => {
-    try {
-      const response = await fetch(`/api/ai/chat/${chatId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(
-          updatedMessages.map((message) => {
-            const { id: _id, replyTo: _replyTo, ...rest } = message;
-            return rest;
-          })
-        ),
-      });
-      const result = await response.json();
-      const newMessage: Message = {
-        ...result,
-        role: 'assistant',
-        id: nanoid(),
-        replyTo: userMessageId,
-      };
-      addMessage(newMessage);
-    } catch (error) {
-      toast.error(
-        "Couldn't get response from AI assistant. Please try again later."
-      );
-    }
-  };
-
-  const handleSendMessage = async (content: string) => {
-    const newMessage: Message = {
-      role: 'user',
-      content,
-      id: nanoid(),
-    };
-
-    const updatedMessages = [...messages, newMessage];
-
-    addMessage(newMessage);
-    setIsLoading(true);
-
-    await getAssistantResponse(notebookId, updatedMessages, newMessage.id);
-
-    setIsLoading(false);
-  };
-
-  const handleRegenerateResponse = async (id: string) => {
-    deleteMessage(id);
-    setIsLoading(true);
-    // const newResponse = await mockGetResponse(id);
-    setIsLoading(false);
-    // addMessage(newResponse);
-  };
-
   const handleLikeResponse = (id: string) => {
     rateResponse(id, 'like');
   };
@@ -121,12 +51,12 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       <AssistantChatHeader onClear={clearMessages} />
       <AssistantMessageList
         messages={messages}
-        isLoading={isLoading}
+        isLoading={loading}
         handleLikeResponse={handleLikeResponse}
         handleDislikeResponse={handleDislikeResponse}
-        handleRegenerateResponse={handleRegenerateResponse}
+        handleRegenerateResponse={regenerateResponse}
       />
-      <AssistantMessageInput onSubmit={handleSendMessage} />
+      <AssistantMessageInput onSubmit={sendMessage} />
     </div>
   );
 };

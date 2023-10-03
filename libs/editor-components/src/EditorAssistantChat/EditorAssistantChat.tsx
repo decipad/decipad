@@ -1,6 +1,6 @@
 import { useAIChatHistory } from '@decipad/react-contexts';
 import { AssistantChat } from '@decipad/ui';
-import { useMemo } from 'react';
+import { useAssistantChat } from './hooks';
 
 type EditorAssistantChatProps = {
   notebookId: string;
@@ -9,23 +9,19 @@ type EditorAssistantChatProps = {
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
 }) => {
-  const chats = useAIChatHistory((state) => state.chats);
-  const addMessage = useAIChatHistory((state) => state.addMessage);
-  const deleteMessage = useAIChatHistory((state) => state.deleteMessage);
   const clearMessages = useAIChatHistory((state) => state.clearMessages);
-  const ratedResponses = useAIChatHistory((state) => state.ratedResponses);
   const rateResponse = useAIChatHistory((state) => state.rateResponse);
 
-  const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
+  const { messages, sendUserMessage, regenerateResponse, loading } =
+    useAssistantChat(notebookId);
 
   return (
     <AssistantChat
-      notebookId={notebookId}
       messages={messages}
-      addMessage={addMessage(notebookId)}
-      deleteMessage={deleteMessage(notebookId)}
+      sendMessage={sendUserMessage}
+      regenerateResponse={regenerateResponse}
+      loading={loading}
       clearMessages={clearMessages(notebookId)}
-      ratedResponses={ratedResponses}
       rateResponse={rateResponse(notebookId)}
     />
   );
