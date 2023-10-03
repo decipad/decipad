@@ -36,7 +36,7 @@ export const CellEditor = ({
 
   const CustomComponent = useMemo(
     () => activePlugins.find(({ customCell }) => customCell)?.customCell,
-    [activePlugins, type]
+    [activePlugins]
   );
 
   const cellComponent = useMemo(() => {

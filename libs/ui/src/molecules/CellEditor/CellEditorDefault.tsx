@@ -30,10 +30,13 @@ export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
     const [value, _setValue] = useOverridableState(initialValue);
     const valueRef = useRef(value);
 
-    const setValue = useCallback((newValue: string) => {
-      valueRef.current = newValue;
-      _setValue(newValue);
-    }, []);
+    const setValue = useCallback(
+      (newValue: string) => {
+        valueRef.current = newValue;
+        _setValue(newValue);
+      },
+      [_setValue]
+    );
 
     const startEditing = useCallback(
       () => editable && setEditing(true),

@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SerializedType } from '@decipad/computer';
-import { AnyElement } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -154,7 +153,6 @@ interface VariableEditorProps
     value: string | undefined // only booleans for now
   ) => void;
   smartSelection?: boolean;
-  element?: AnyElement;
 }
 
 export const VariableEditor = ({
@@ -165,7 +163,6 @@ export const VariableEditor = ({
   onChangeType = noop,
   value,
   onChangeValue = noop,
-  element,
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const { variant } = menuProps;
