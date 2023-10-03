@@ -1,5 +1,4 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { useState } from 'react';
 
 import {
@@ -16,6 +15,7 @@ import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
 import { nanoid } from 'nanoid';
+import { useToast } from '@decipad/toast';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -47,40 +47,40 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   rateResponse,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const toast = useToast();
 
-  // TODO: change this so we only send last user message
+  // TODO: Refactor this
   const getAssistantResponse = async (
     chatId: string,
     updatedMessages: Message[],
     userMessageId: string
   ) => {
-    fetch(`/api/ai/chat/${chatId}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(
-        updatedMessages.map((message) => {
-          const { id: _id, replyTo: _replyTo, ...rest } = message;
-          return rest;
-        })
-      ),
-    })
-      .then((res) => {
-        return res.json();
-      })
-      .then((res: ChatCompletionMessageParam) => {
-        const message: Message = {
-          ...res,
-          role: 'assistant',
-          id: nanoid(),
-          replyTo: userMessageId,
-        };
-        addMessage(message);
-      })
-      .catch(() => {
-        // TODO handle errors
+    try {
+      const response = await fetch(`/api/ai/chat/${chatId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(
+          updatedMessages.map((message) => {
+            const { id: _id, replyTo: _replyTo, ...rest } = message;
+            return rest;
+          })
+        ),
       });
+      const result = await response.json();
+      const newMessage: Message = {
+        ...result,
+        role: 'assistant',
+        id: nanoid(),
+        replyTo: userMessageId,
+      };
+      addMessage(newMessage);
+    } catch (error) {
+      toast.error(
+        "Couldn't get response from AI assistant. Please try again later."
+      );
+    }
   };
 
   const handleSendMessage = async (content: string) => {

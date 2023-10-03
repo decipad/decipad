@@ -168,7 +168,6 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
     },
     {
       name: 'ai-chat-history',
-      skipHydration: true,
     }
   )
 );
