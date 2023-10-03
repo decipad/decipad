@@ -1,7 +1,7 @@
-import type { CellProps } from '../../types';
-import { usePipedCellPluginOption } from '../../hooks/usePipedCellPluginOption';
+import type { CellProps } from './types';
+import { usePipedCellPluginOption } from './usePipedCellPluginOption';
 
-export const TableCellDefaultReadOnly = (props: CellProps) => {
+export const TableDataDefaultReadOnly = (props: CellProps) => {
   const { value, plugins } = props;
 
   const useTextAlign = usePipedCellPluginOption(plugins, 'useTextAlign');

@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import type { CellPlugin } from '../types';
-import { matchCellKind } from '../utils/matchCellKind';
+import { matchCellKind } from '../matchCellKind';
 
-export const numberPlugin: CellPlugin = {
+export const unitPlugin: CellPlugin = {
   query: matchCellKind('number'),
-  useTextAlign: () => 'right',
+  userContentOnly: true,
   useTransformValue: (value, { cellType }) => {
     const computer = useComputer();
 

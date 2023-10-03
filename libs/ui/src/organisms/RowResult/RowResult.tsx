@@ -37,7 +37,6 @@ export const RowResult = ({
           {value.map((col, colIndex) => {
             return (
               <TableData
-                as="td"
                 key={colIndex}
                 showPlaceholder={false}
                 element={element}

@@ -1,21 +1,19 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import {
   AnyElement,
-  CellValueType,
   PlateComponentAttributes,
+  CellValueType,
 } from '@decipad/editor-types';
-import { noop } from '@decipad/utils';
+import { Path } from 'slate';
 import { css } from '@emotion/react';
 import {
-  ComponentProps,
-  ElementType,
   FC,
   HTMLAttributes,
   ReactNode,
   forwardRef,
+  useRef,
+  useMemo,
 } from 'react';
-import { useMergedRef } from '../../hooks';
-import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
 import { componentCssVars, p12Medium } from '../../primitives';
 import { table } from '../../styles';
 import {
@@ -24,7 +22,10 @@ import {
   tdBaseStyles,
 } from '../../styles/table';
 import { tableRowCounter } from '../../utils';
-import { ColumnDropLine } from '../DropLine/ColumnDropLine';
+import type { CellProps } from './types';
+import { cellPlugins } from './cell-plugins';
+import { TableDataDefaultRef, TableDataDefault } from './TableDataDefault';
+import { useMergedRef } from '../../hooks';
 
 const lineNumberWidth = '22px';
 
@@ -53,17 +54,9 @@ const tdPlaceholderStyles = css({
   },
 });
 
-const tdGridStyles = {};
-
 const editableStyles = css({
   paddingLeft: '12px',
   paddingRight: '12px',
-});
-
-const tdDisabledStyles = css({});
-
-const alignRightStyles = css({
-  textAlign: 'right',
 });
 
 const selectedStyles = css({
@@ -74,72 +67,50 @@ const focusedStyles = css({
   boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
 });
 
-const draggableStyles = css({
-  ':hover': {
-    '.drag-handle': {
-      display: 'block',
-    },
-  },
-});
+// const draggableStyles = css({
+//   ':hover': {
+//     '.drag-handle': {
+//       display: 'block',
+//     },
+//   },
+// });
 
-const nonContentEditableStyles = css({
-  whiteSpace: 'nowrap',
-  backgroundColor: 'transparent',
-});
-
-export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
-  as?: ElementType;
-  alignRight?: boolean;
-  isEditable?: boolean;
+export interface TableDataProps extends HTMLAttributes<HTMLTableCellElement> {
+  isTableFrozen?: boolean;
   isUserContent?: boolean;
-  isLiveResult?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
-  grabbing?: boolean;
   selected?: boolean;
   focused?: boolean;
-  collapsed?: boolean;
-  disabled?: boolean;
   type?: CellValueType;
   rowSpan?: number;
   value?: string;
-  onChangeValue?: ComponentProps<typeof CellEditor>['onChangeValue'];
-  unit?: string;
-  dropDirection?: 'left' | 'right';
-  parseError?: string;
+  onValueChange?: (value: string) => void;
+  onConvertToFormula?: () => void;
   firstChildren?: ReactNode;
-  dropdownOptions?: Pick<
-    ComponentProps<typeof CellEditor>,
-    'dropdownOptions' | 'dropdownResult'
-  >;
   width?: number;
+  path?: Path;
   element?: AnyElement;
 }
 
 export const TableData = forwardRef(
   (
     {
-      as: Component = 'div',
-      isEditable = false,
+      isTableFrozen = false,
       isUserContent = false,
       attributes,
       showPlaceholder = true,
-      draggable,
       selected,
       focused,
-      rowSpan,
-      disabled = false,
       type,
-      unit,
-      value,
-      onChangeValue = noop,
-      alignRight,
+      rowSpan,
+      value = '',
+      onValueChange,
+      onConvertToFormula,
       children,
-      parseError,
       firstChildren,
-      dropDirection,
-      dropdownOptions,
       width,
+      path,
       element,
       ...props
     }: TableDataProps,
@@ -148,25 +119,64 @@ export const TableData = forwardRef(
     const existingRef =
       attributes && 'ref' in attributes ? attributes.ref : undefined;
     const tdRef = useMergedRef(existingRef, ref);
-    const additionalProps = isEditable ? {} : { contentEditable: false };
+
+    const defaultDataRef = useRef<TableDataDefaultRef>(null);
+
+    const activePlugins = useMemo(() => {
+      return cellPlugins.filter(({ query }) => query(type));
+    }, [type]);
+
+    const CustomComponent = useMemo(() =>
+      activePlugins.find(({ customCell }) => customCell)?.customCell
+    , [activePlugins, type]);
+
+    const cellComponent = useMemo(() => {
+      // Remount component when cell type changes (since hooks may change)
+      const key = element ? `${element.id}-${type?.kind}` : type?.kind;
+
+      const props: CellProps = {
+        isUserContent,
+        isTableFrozen,
+        element,
+        path,
+        cellType: type,
+        plugins: activePlugins,
+        value,
+        onChange: onValueChange,
+        onConvertToFormula,
+      };
+
+      if (CustomComponent) {
+        return <CustomComponent key={key} {...props} />;
+      }
+
+      return <TableDataDefault key={key} ref={defaultDataRef} {...props} />;
+    }, [
+      isUserContent,
+      isTableFrozen,
+      element,
+      path,
+      type,
+      activePlugins,
+      value,
+      onValueChange,
+      onConvertToFormula,
+      CustomComponent,
+      defaultDataRef,
+    ]);
 
     return (
-      <Component
+      <td
         {...attributes}
-        {...additionalProps}
         ref={tdRef}
         rowSpan={rowSpan}
         css={[
           isUserContent && editableStyles,
           tdBaseStyles,
-          tdGridStyles,
           showPlaceholder && tdPlaceholderStyles,
-          disabled && tdDisabledStyles,
           selected && selectedStyles,
           focused && focusedStyles,
-          alignRight && alignRightStyles,
-          draggable && draggableStyles,
-          !isEditable && nonContentEditableStyles,
+          // draggable && draggableStyles,
           {
             table: {
               height: '100%',
@@ -177,40 +187,17 @@ export const TableData = forwardRef(
             },
           },
         ]}
+        onDoubleClick={() => {
+          defaultDataRef.current?.startEditing();
+        }}
         {...props}
       >
-        {firstChildren}
+        <div contentEditable={false} css={width && { width }}>
+          {cellComponent}
+        </div>
 
-        <CellEditor
-          focused={focused}
-          isEditable={isEditable}
-          width={width}
-          type={type}
-          value={value}
-          unit={unit}
-          onChangeValue={onChangeValue}
-          parentType="table"
-          element={element}
-          {...dropdownOptions}
-        >
-          {/* Retain DOM structure for error highlighting
-     To avoid jumping cursor when an error is fixed or caused around it.
-     This keeps happening. Please do not undo. */}
-          <SyntaxErrorHighlight
-            variant="custom"
-            error={parseError}
-            hideError={!parseError}
-          >
-            {dropDirection === 'left' && (
-              <ColumnDropLine dropDirection={dropDirection} />
-            )}
-            {children}
-            {dropDirection === 'right' && (
-              <ColumnDropLine dropDirection={dropDirection} />
-            )}
-          </SyntaxErrorHighlight>
-        </CellEditor>
-      </Component>
+        <span css={{ caretColor: 'transparent' }}>{children}</span>
+      </td>
     );
   }
 );

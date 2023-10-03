@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { CellPlugin, PipeableCellPluginOptions } from '../types';
+import type { CellPlugin, PipeableCellPluginOptions } from './types';
 
 export const usePipedCellPluginOption = <
   K extends PipeableCellPluginOptions,

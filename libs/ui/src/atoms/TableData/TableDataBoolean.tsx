@@ -1,8 +1,8 @@
 import { Toggle } from '@decipad/ui';
-import type { CellProps } from '../../types';
-import { useIsCellEditable } from '../../hooks/useIsCellEditable';
+import type { CellProps } from './types';
+import { useIsCellEditable } from './useIsCellEditable';
 
-export const TableCellBoolean = (cellProps: CellProps) => {
+export const TableDataBoolean = (cellProps: CellProps) => {
   const {
     value,
     onChange,
@@ -13,7 +13,7 @@ export const TableCellBoolean = (cellProps: CellProps) => {
   return (
     <Toggle
       active={value === 'true'}
-      onChange={(newValue) => onChange(newValue ? 'true' : 'false')}
+      onChange={(newValue) => onChange?.(newValue ? 'true' : 'false')}
       parentType="table"
       disabled={!editable}
     />

@@ -1,18 +1,18 @@
 import { useRef, useEffect } from 'react';
-import type { CellTextEditingProps } from '../../types';
-import { usePipedCellPluginOption } from '../../hooks/usePipedCellPluginOption';
+import type { CellTextEditingProps } from './types';
+import { usePipedCellPluginOption } from './usePipedCellPluginOption';
 
-export const TableCellDefaultEditing = (props: CellTextEditingProps) => {
+export const TableDataDefaultEditing = (props: CellTextEditingProps) => {
   const {
     cellProps: {
       value: initialValue,
       plugins,
+      onConvertToFormula,
     },
     value,
     onChange,
     onConfirm,
     onCancel,
-    onConvertToFormula,
   } = props;
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -29,7 +29,8 @@ export const TableCellDefaultEditing = (props: CellTextEditingProps) => {
       // Must convert to formula inside keydown handler to auto-focus formula
       case '=':
         if (value.length === 0) {
-          onConvertToFormula();
+          onConvertToFormula?.();
+          onCancel();
         }
         break;
       case 'Enter':

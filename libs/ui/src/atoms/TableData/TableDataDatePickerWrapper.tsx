@@ -3,9 +3,9 @@ import { format, parse } from 'date-fns';
 import DatePicker from 'react-datepicker';
 import { useCanUseDom } from '@decipad/react-utils';
 import { dateFormatForGranularity } from 'libs/ui/src/utils/dateFormatForGranularity';
-import type { CellTextEditingProps } from '../../types';
+import type { CellTextEditingProps } from './types';
 
-export const TableCellDatePickerWrapper = ({
+export const TableDataDatePickerWrapper = ({
   cellProps: {
     value,
     cellType,

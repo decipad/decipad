@@ -1,29 +1,29 @@
 import { useState, useEffect, useCallback, useImperativeHandle, useRef, forwardRef } from 'react';
 import { useSelected } from 'slate-react';
-import { last } from '@decipad/utils';
-import { useTEditorRef } from '@decipad/editor-types';
 import { useOverridableState } from '@decipad/react-utils';
-import type { CellProps } from '../../types';
-import { useIsCellEditable } from '../../hooks/useIsCellEditable';
-import { changeColumnType } from '../../utils/changeColumnType';
-import { TableCellDefaultReadOnly } from './TableCellDefaultReadOnly';
-import { TableCellDefaultEditing } from './TableCellDefaultEditing';
+import type { CellProps } from './types';
+import { useIsCellEditable } from './useIsCellEditable';
+import { TableDataDefaultReadOnly } from './TableDataDefaultReadOnly';
+import { TableDataDefaultEditing } from './TableDataDefaultEditing';
 
-export interface TableCellDefaultRef {
+export interface TableDataDefaultRef {
   startEditing: () => void;
 }
 
-export const TableCellDefault = forwardRef<
-  TableCellDefaultRef,
+export const TableDataDefault = forwardRef<
+  TableDataDefaultRef,
   CellProps
 >((cellProps, ref) => {
   const {
-    path,
+    isUserContent,
     value: initialValue,
     onChange,
   } = cellProps;
 
-  const editor = useTEditorRef();
+  const readOnlyComponent = <TableDataDefaultReadOnly {...cellProps} />;
+
+  if (!isUserContent) return readOnlyComponent;
+
   const focused = useSelected();
   const editable = useIsCellEditable(cellProps);
 
@@ -40,16 +40,9 @@ export const TableCellDefault = forwardRef<
   const cancelEdit = useCallback(() => setEditing(false), []);
 
   const confirmEdit = useCallback(() => {
-    onChange(valueRef.current);
+    onChange?.(valueRef.current);
     setEditing(false);
   }, [onChange]);
-
-  const convertToFormula = useCallback(() => {
-    const tablePath = path.slice(0, 1);
-    const columnIndex = last(path)!;
-    changeColumnType(editor, tablePath, { kind: 'table-formula' }, columnIndex);
-    cancelEdit();
-  }, [editor, path, cancelEdit]);
 
   // Stop editing when focus is lost
   useEffect(() => {
@@ -62,15 +55,12 @@ export const TableCellDefault = forwardRef<
   useImperativeHandle(ref, () => ({ startEditing }));
 
   return editing ? (
-    <TableCellDefaultEditing
+    <TableDataDefaultEditing
       value={value}
       cellProps={cellProps}
       onChange={setValue}
       onConfirm={confirmEdit}
       onCancel={cancelEdit}
-      onConvertToFormula={convertToFormula}
     />
-  ) : (
-    <TableCellDefaultReadOnly {...cellProps} />
-  );
+  ) : readOnlyComponent;
 });

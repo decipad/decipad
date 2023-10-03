@@ -1,18 +1,19 @@
 import type { CellValueType } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
-import { SyntaxErrorHighlight } from '../../../ui/src/molecules';
+import { SyntaxErrorHighlight } from '@decipad/ui';
 import type { CellPlugin } from '../types';
 
 const EXCLUDE_CELL_KINDS: CellValueType['kind'][] = ['anything', 'string'];
 
 export const parseErrorPlugin: CellPlugin = {
   query: (cellType) => !!cellType && !EXCLUDE_CELL_KINDS.includes(cellType.kind),
+  userContentOnly: true,
   useRenderAboveReadOnly: (children, { element }) => {
     const computer = useComputer();
 
     const parseError = computer.getBlockIdResult$.useWithSelector(
       (elm) => elm?.error,
-      element.id
+      element?.id
     );
 
     const parseErrorMessage =

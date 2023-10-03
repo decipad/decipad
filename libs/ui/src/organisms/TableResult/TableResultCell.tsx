@@ -46,9 +46,6 @@ export const TableResultCell: FC<TableResultCellProps> = ({
     <TableData
       ref={previewRef}
       key={colIndex}
-      as="td"
-      isEditable={false}
-      isLiveResult={isLiveResult}
       showPlaceholder={false}
       css={{ ...tableParentStyles }}
       draggable={!!onDragStartCell && allowsForLookup}
