@@ -123,13 +123,11 @@ test('sync many', (ctx) => {
     );
 
     await waitForExpect(() => {
-      const expectedContents = clone(
-        editors[0].editorController.SubEditors[0].children
-      );
+      const expectedContents = clone(editors[0].editorController.children);
       expect(editors.length).toBe(replicaCount);
 
       for (const editor2 of editors.slice(1)) {
-        expect(editor2.editorController.SubEditors[0].children).toMatchObject(
+        expect(editor2.editorController.children).toMatchObject(
           expectedContents
         );
       }
