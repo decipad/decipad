@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useMemo, useCallback } from 'react';
 import { format, parse } from 'date-fns';
 import DatePicker from 'react-datepicker';

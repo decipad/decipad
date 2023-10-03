@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useRef, useEffect } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';

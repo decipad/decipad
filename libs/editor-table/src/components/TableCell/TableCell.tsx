@@ -8,10 +8,9 @@ import {
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useCellType } from '../../hooks';
+import { useCellType, useIsCellSelected, useIsCellFocused } from '../../hooks';
 import { useMemoPath } from '@decipad/react-utils';
 import { findNodePath, getNodeString } from '@udecode/plate';
-import { useIsCellSelected, useIsCellFocused } from '../../hooks';
 import { setCellText } from '../../utils/setCellText';
 import { useTableCellWidth } from '../../hooks/useTableCellWidth';
 import { useEditorTableContext } from '@decipad/react-contexts';

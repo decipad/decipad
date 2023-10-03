@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import type { CellProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
 
