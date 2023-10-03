@@ -434,6 +434,33 @@ export class EditorController {
   }
 
   /**
+   * Used for testing.
+   * Inserts a title and an empty tab.
+   */
+  private EnsureInitialTestDoc(): void {
+    this.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: 'title',
+        id: 'test_title',
+        children: [{ text: '' }],
+      } satisfies TitleElement,
+    });
+
+    this.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        type: 'tab',
+        id: 'test_tab',
+        name: 'test_tab_name',
+        children: [],
+      } satisfies TabElement,
+    });
+  }
+
+  /**
    * Removes all the content from the first tab.
    */
   public ClearAll() {
@@ -519,13 +546,17 @@ export class EditorController {
    *
    * @param _skipInitialDoc used for testing
    */
-  public Loaded(_skipInitialDoc?: boolean): void {
+  public Loaded(_initialDoc?: 'test'): void {
     if (this.SubEditors.length === 0 && this.OldNodes.length === 0) {
       // This means its a brand new notebook.
       this.IsNewNotebook = true;
-      if (!_skipInitialDoc) {
+
+      if (_initialDoc == null) {
         this.EnsureInitialDoc();
+      } else if (_initialDoc === 'test') {
+        this.EnsureInitialTestDoc();
       }
+
       return;
     }
 

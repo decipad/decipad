@@ -11,7 +11,7 @@ import { randomChangesToEditors } from './utils/random-changes';
 import { EditorController } from '@decipad/notebook-tabs';
 
 waitForExpect.defaults.interval = 500;
-const replicaCount = 3;
+const replicaCount = 5;
 const randomChangeCountPerReplica = 50;
 
 test('sync many', (ctx) => {
@@ -90,11 +90,10 @@ test('sync many', (ctx) => {
         protocolVersion: 2,
         controller: new EditorController(pad.id, []),
       });
-      editor.editorController.Loaded(true);
+      editor.editorController.Loaded('test');
       editors.push(editor);
     }
 
-    return;
     await Promise.all(
       editors.map(
         (editor) =>
@@ -123,7 +122,7 @@ test('sync many', (ctx) => {
           expectedContents
         );
       }
-    }, 50000);
+    }, 30000);
     expect(editors[0].editorController.children.length).toBeGreaterThan(0);
   }, 60000);
 });

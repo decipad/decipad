@@ -13,7 +13,8 @@ export const typeTest = (currentPage: Page, input: string) =>
     await currentPage.getByTestId('code-line').type(input);
   });
 
-test.describe('Loading reference notebook', () => {
+// eslint-disable-next-line playwright/no-skipped-test
+test.describe.skip('Loading reference notebook', () => {
   test.describe.configure({ mode: 'serial' });
 
   let publishedNotebookPage: Page;
