@@ -24,6 +24,7 @@ import {
   NotebookTopbar,
   EditorIcon,
   Tabs,
+  AssistantChatPlaceholder,
 } from '@decipad/ui';
 import {
   FC,
@@ -48,11 +49,19 @@ import {
   useActiveEditor,
   useTabs,
 } from '@decipad/notebook-tabs';
+import { useExternalEditorChange } from '@decipad/editor-hooks';
+import { Helmet } from 'react-helmet';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
-export const loadEditor = () =>
-  import(/* webpackChunkName: "notebook-editor" */ './Editor');
+export const loadEditor = () => {
+  return import(/* webpackChunkName: "notebook-editor" */ './Editor');
+};
 const Editor = lazyLoad(loadEditor);
+
+export const loadAssistantChat = () => {
+  return import(/* webpackChunkName: "notebook-assistant" */ './AssistantChat');
+};
+const AssistantChat = lazyLoad(loadAssistantChat);
 
 const ChangesNotebook: FC = () => {
   const [changeSubject] = useState(() => new Subject<undefined>());
@@ -114,6 +123,13 @@ export const NewNotebook: FC = () => {
           tabs={
             docsync?.editorController && isFlagEnabled('TABS') ? (
               <NewTabs controller={docsync.editorController} />
+            ) : null
+          }
+          assistant={
+            isFlagEnabled('AI_ASSISTANT_CHAT') ? (
+              <Suspense fallback={<AssistantChatPlaceholder />}>
+                <NewAssistant notebookId={notebookId} />
+              </Suspense>
             ) : null
           }
           isEmbed={isEmbed}
@@ -284,6 +300,10 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   }));
 
   const [canUndo, canRedo] = useEditorUndoState(docsync);
+  const aiModeData = useNotebookMetaData((state) => ({
+    aiMode: state.aiMode,
+    toggleAiMode: state.toggleAIMode,
+  }));
 
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -383,6 +403,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       onClearAll={() => docsync?.editorController.ClearAll()}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
+      aiMode={aiModeData.aiMode}
+      toggleAIMode={aiModeData.toggleAiMode}
       isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}
     />
   );
@@ -400,6 +422,23 @@ const NewSidebar: FC<{ docsync: DocSyncEditor | undefined }> = ({
 
   if (isSidebarOpen && !isEmbed && editor) {
     return <EditorSidebar editor={editor} />;
+  }
+
+  return null;
+};
+
+type NewAssistantProps = {
+  notebookId: string;
+};
+
+const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
+  const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
+
+  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
+  const isEmbed = Boolean(_embed);
+
+  if (isAssistantOpen && !isEmbed) {
+    return <AssistantChat notebookId={notebookId} />;
   }
 
   return null;
