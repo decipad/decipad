@@ -4,6 +4,7 @@ import { formulaPlugin } from './formulaPlugin';
 import { booleanPlugin } from './booleanPlugin';
 import { datePlugin } from './datePlugin';
 import { seriesPlugin } from './seriesPlugin';
+import { unitPlugin } from './unitPlugin';
 import { parseErrorPlugin } from './parseErrorPlugin';
 
 export const cellPlugins: CellPlugin[] = [
@@ -12,5 +13,6 @@ export const cellPlugins: CellPlugin[] = [
   booleanPlugin,
   datePlugin,
   seriesPlugin,
+  unitPlugin,
   parseErrorPlugin,
 ];
