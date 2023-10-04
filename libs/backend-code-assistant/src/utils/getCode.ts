@@ -18,14 +18,14 @@ const unwrapContent = (content: string) => {
       result.push(line);
     }
   }
-  return undefined;
+  if (started) {
+    return result.join('\n');
+  }
+  return content;
 };
 
 export const getCode = (wrappedContent: string): string | undefined => {
   const content = unwrapContent(wrappedContent);
-  if (!content) {
-    throw new Error('Code was not wrapped inside ```decipad');
-  }
   debug('unwrapped content:', content);
   const parsed = parseStatement(content);
   if (
@@ -37,7 +37,12 @@ export const getCode = (wrappedContent: string): string | undefined => {
     throw new Error('please reply in just one line of code');
   }
   if (parsed.solution) {
-    if (parsed.solution.type === 'assign' || parsed.solution.type === 'table') {
+    if (parsed.solution.type === 'assign') {
+      throw new Error(
+        'Can you just give me the right hand expression of the assignment?'
+      );
+    }
+    if (parsed.solution.type === 'table') {
       throw new Error(
         `I asked you for a single expression and you gave me a ${parsed.solution.type}. Please change your response to a simple expression without an assignment.`
       );

@@ -17,7 +17,7 @@ export interface CodeAssistantOptions {
   attempt?: number;
 }
 
-const maxAttempts = 3;
+const maxAttempts = 4;
 
 export const codeAssistant = async (
   props: CodeAssistantOptions
@@ -47,20 +47,23 @@ export const codeAssistant = async (
   const messages = _messages || [
     {
       role: 'system',
-      content: `Decipad is a notebook product that allows users to perform calculations and low-code elements.
-You are a helpful bot that generates Decipad language code.
+      content: `Decipad is a notebook product that allows users to perform inline calculations using the Decipad language.
+You are an a helpful programmer that knows the Decipad language.
 
 ${summaryText}
 
-Only one line of code.
-Wrap the code in \`\`\`deci
+INSTRUCTIONS:"""
+Use existing available variables in the code elements given above.
+Variable names cannot have spaces in them.
+Always reply with only one line of code wrapped in \`\`\`deci
 <code here>
 \`\`\`
-No comments`,
+No comments
+"""`,
     },
     {
       role: 'user',
-      content: `Get me the Decipad code I will need to insert in my notebook to ${prompt}
+      content: `Get me a Decipad code line to ${prompt}
 
 Just the code, no comments.`,
     },
@@ -73,6 +76,7 @@ Just the code, no comments.`,
 
   const assistantMessage = completion.choices[0].message;
   const { content } = assistantMessage;
+  debug('reply:', content);
   if (content) {
     try {
       return getCode(content);
@@ -80,8 +84,7 @@ Just the code, no comments.`,
       messages.push(assistantMessage);
       messages.push({
         role: 'user',
-        content: `${(err as Error).message}.
-Please regenerate the Decipad code that ${prompt} with this error fixed, no comments, no quotes`,
+        content: (err as Error).message,
       });
       return codeAssistant({
         ...props,
