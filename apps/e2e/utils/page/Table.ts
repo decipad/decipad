@@ -190,7 +190,7 @@ export function hideTable(page: Page, tableName?: string) {
 
 export function deleteTable(page: Page) {
   page.getByTestId('drag-handle').first().click();
-  return page.getByRole('menuitem', { name: 'Delete' }).click();
+  return page.getByText('Delete').last().click();
 }
 
 export function showTable(page: Page, tableName?: string) {

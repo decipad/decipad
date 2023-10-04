@@ -9,6 +9,7 @@ import {
   writeInTable,
   deleteTable,
 } from '../utils/page/Table';
+import { Timeouts } from '../utils/src';
 
 test.describe('Basic Table', () => {
   test.describe.configure({ mode: 'serial' });
@@ -39,6 +40,8 @@ test.describe('Basic Table', () => {
 
   test('deletes table and created a new table to check for name collisions', async () => {
     await deleteTable(page);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
     await createTable(page);
     await expect(
       await page.getByTestId('code-line-warning').count(),
