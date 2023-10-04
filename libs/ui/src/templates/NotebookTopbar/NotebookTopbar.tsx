@@ -393,7 +393,7 @@ export const NotebookTopbar = ({
         ) : (
           readModeTopbar
         )}
-        {isFlagEnabled('AI_ASSISTANT_CHAT') && (
+        {isWriter && isFlagEnabled('AI_ASSISTANT_CHAT') && (
           <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
         )}
         {/* Right side */}
