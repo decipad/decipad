@@ -629,7 +629,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       GoogleButtonBorder: '#dcdcdc',
       GoogleButtonText: '#757575',
 
-      AIAssistantBackgroundColor: grey700.hex,
+      AIAssistantBackgroundColor: offBlack.hex,
       AIAssistantElevationColor: grey600.hex,
       AIAssistantBorderColor: grey100.hex,
       AIAssistantTextColor: offWhite.hex,
@@ -735,10 +735,10 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       GoogleButtonBorder: '#3367D6',
       GoogleButtonText: '#ffffff',
 
-      AIAssistantBackgroundColor: grey700.hex,
+      AIAssistantBackgroundColor: offWhite.hex,
       AIAssistantElevationColor: grey600.hex,
       AIAssistantBorderColor: dark600.hex,
-      AIAssistantTextColor: offWhite.hex,
+      AIAssistantTextColor: offBlack.hex,
       AIAssistantTextSubduedColor: grey400.hex,
       AIAssistantHighlightColor: teal500.hex,
       AIAssistantCodeBackgroundColor: teal900.hex,

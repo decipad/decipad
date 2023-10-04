@@ -19,7 +19,6 @@ const wrapperStyles = css(
     height: '100%',
     display: 'flex',
     flexDirection: 'column-reverse',
-    backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
   },
   deciOverflowYStyles
 );
@@ -27,9 +26,9 @@ const wrapperStyles = css(
 const listStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: 2,
-  padding: '8px 0px',
-  width: '100%',
+  gap: 8,
+  padding: '8px 16px',
+  width: 632,
 });
 
 const loadingTextStyles = css(p14Regular, {

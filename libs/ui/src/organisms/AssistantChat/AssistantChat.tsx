@@ -14,11 +14,10 @@ const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '44px auto 44px',
+  gridTemplateRows: '56px auto 44px',
   height: '100%',
   width: '100%',
-  backgroundColor: cssVar('backgroundDefault'),
-  gap: 2,
+  backgroundColor: cssVar('backgroundMain'),
 });
 
 type AssistantChatProps = {
