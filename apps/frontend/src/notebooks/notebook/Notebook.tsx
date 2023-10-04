@@ -49,8 +49,6 @@ import {
   useActiveEditor,
   useTabs,
 } from '@decipad/notebook-tabs';
-import { useExternalEditorChange } from '@decipad/editor-hooks';
-import { Helmet } from 'react-helmet';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const loadEditor = () => {
