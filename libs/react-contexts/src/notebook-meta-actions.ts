@@ -66,7 +66,7 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
       partialize(state) {
         return Object.fromEntries(
           Object.entries(state).filter(
-            ([key]) => !['hasPublished'].includes(key)
+            ([key]) => !['hasPublished', 'aiMode'].includes(key)
           )
         );
       },

@@ -156,7 +156,9 @@ export const AssistantWrapper = styled.aside<AssistantWrapperProps>(
     },
     [tabletScreenQuery]: {
       position: 'fixed',
-      height: 'calc(100vh - 82px)',
+      height: 'auto',
+      top: '70px',
+      bottom: '12px',
       borderRight: 'none',
       boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
       zIndex: 9,

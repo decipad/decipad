@@ -122,11 +122,11 @@ export const NewNotebook: FC = () => {
               }
               sidebar={<NewSidebar />}
               assistant={
-                <Suspense fallback={<AssistantChatPlaceholder />}>
-                  {isFlagEnabled('AI_ASSISTANT_CHAT') && (
+                isFlagEnabled('AI_ASSISTANT_CHAT') ? (
+                  <Suspense fallback={<AssistantChatPlaceholder />}>
                     <NewAssistant notebookId={notebookId} />
-                  )}
-                </Suspense>
+                  </Suspense>
+                ) : null
               }
               isEmbed={isEmbed}
             />

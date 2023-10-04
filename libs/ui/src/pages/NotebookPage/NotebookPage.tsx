@@ -23,8 +23,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   assistant,
   isEmbed = false,
 }) => {
-  const sidebarOpen = useNotebookMetaData((state) => state.sidebarOpen);
-  const assistantOpen = useNotebookMetaData((state) => state.aiMode);
+  const [sidebarOpen, assistantOpen] = useNotebookMetaData((state) => [
+    state.sidebarOpen,
+    state.aiMode,
+  ]);
 
   const scrollToRef = useScrollToHash();
   const {
