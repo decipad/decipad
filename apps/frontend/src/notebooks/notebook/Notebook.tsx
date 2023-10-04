@@ -387,7 +387,10 @@ type NewAssistantProps = {
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
-  if (isAssistantOpen) {
+  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
+  const isEmbed = Boolean(_embed);
+
+  if (isAssistantOpen && !isEmbed) {
     return <AssistantChat notebookId={notebookId} />;
   }
 
