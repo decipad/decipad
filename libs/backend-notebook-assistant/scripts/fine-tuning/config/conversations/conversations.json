@@ -1,5 +1,1350 @@
 [
   {
+    "title": "Decipad Language: Representing Percentages",
+    "create_time": 1696427892.358104,
+    "update_time": 1696428487.190847,
+    "mapping": {
+      "e4df74b9-4827-467e-be4b-eb46d6c3cfdc": {
+        "id": "e4df74b9-4827-467e-be4b-eb46d6c3cfdc",
+        "message": {
+          "id": "e4df74b9-4827-467e-be4b-eb46d6c3cfdc",
+          "author": { "role": "system", "name": null, "metadata": {} },
+          "create_time": null,
+          "update_time": null,
+          "content": { "content_type": "text", "parts": [""] },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0.0,
+          "metadata": {},
+          "recipient": "all"
+        },
+        "parent": "aaa1d76b-0c90-4d4c-8a5a-4079a5c3d16d",
+        "children": ["aaa2f85b-a780-41cc-8567-6ed8d14948db"]
+      },
+      "aaa1d76b-0c90-4d4c-8a5a-4079a5c3d16d": {
+        "id": "aaa1d76b-0c90-4d4c-8a5a-4079a5c3d16d",
+        "message": null,
+        "parent": null,
+        "children": ["e4df74b9-4827-467e-be4b-eb46d6c3cfdc"]
+      },
+      "aaa2f85b-a780-41cc-8567-6ed8d14948db": {
+        "id": "aaa2f85b-a780-41cc-8567-6ed8d14948db",
+        "message": {
+          "id": "aaa2f85b-a780-41cc-8567-6ed8d14948db",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696427892.358817,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "you want to learn about a programming language called Decipad language, specifically about how we represent percentages. Please ask me questions so that you can learn the Decipad language.\nOne question at a time please."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "e4df74b9-4827-467e-be4b-eb46d6c3cfdc",
+        "children": ["3de5062e-bb26-4a64-8b67-0203f3c3caee"]
+      },
+      "3de5062e-bb26-4a64-8b67-0203f3c3caee": {
+        "id": "3de5062e-bb26-4a64-8b67-0203f3c3caee",
+        "message": {
+          "id": "3de5062e-bb26-4a64-8b67-0203f3c3caee",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696427896.646712,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Certainly! To start, can you please explain the basic syntax used in Decipad language for representing percentages? For example, how would one represent 25 percent?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2f85b-a780-41cc-8567-6ed8d14948db",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2f85b-a780-41cc-8567-6ed8d14948db",
+        "children": ["aaa26031-7f65-4c74-845f-717842c96a7d"]
+      },
+      "aaa26031-7f65-4c74-845f-717842c96a7d": {
+        "id": "aaa26031-7f65-4c74-845f-717842c96a7d",
+        "message": {
+          "id": "aaa26031-7f65-4c74-845f-717842c96a7d",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696427915.192409,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "In the Decipad language, 25 percent would be represented as:\n\n25%"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "3de5062e-bb26-4a64-8b67-0203f3c3caee",
+        "children": ["3edf63c6-f3e0-4465-ba3e-161abe7bc659"]
+      },
+      "3edf63c6-f3e0-4465-ba3e-161abe7bc659": {
+        "id": "3edf63c6-f3e0-4465-ba3e-161abe7bc659",
+        "message": {
+          "id": "3edf63c6-f3e0-4465-ba3e-161abe7bc659",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696427922.003372,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for the clarification! Is there a specific way to perform operations with percentages in Decipad language, such as addition, subtraction, multiplication, or division of percentage values? For example, how would one calculate and represent 25% of 50, or add 25% and 10% together?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa26031-7f65-4c74-845f-717842c96a7d",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa26031-7f65-4c74-845f-717842c96a7d",
+        "children": ["aaa2f671-dd4e-4be6-a18b-19dc44ea4717"]
+      },
+      "aaa2f671-dd4e-4be6-a18b-19dc44ea4717": {
+        "id": "aaa2f671-dd4e-4be6-a18b-19dc44ea4717",
+        "message": {
+          "id": "aaa2f671-dd4e-4be6-a18b-19dc44ea4717",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696428031.894118,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "percentages are like any other number.\nYou can add them to other numbers.\nBut when you add a non-percentage number to a number, you get the first number multiplied by 1 + the percentage.\n\nFor instance, `40 + 25%` would be `50`\n\n`10% + 25%` would still be 35%"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "3edf63c6-f3e0-4465-ba3e-161abe7bc659",
+        "children": ["2aa00437-1787-420d-9c10-4ed15b2bd9d2"]
+      },
+      "2aa00437-1787-420d-9c10-4ed15b2bd9d2": {
+        "id": "2aa00437-1787-420d-9c10-4ed15b2bd9d2",
+        "message": {
+          "id": "2aa00437-1787-420d-9c10-4ed15b2bd9d2",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696428036.268931,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Understood. When performing subtraction and division operations with percentages, how does the Decipad language handle these? For instance, how would one compute and represent `50 - 25%` and `50% / 2` in the language?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2f671-dd4e-4be6-a18b-19dc44ea4717",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2f671-dd4e-4be6-a18b-19dc44ea4717",
+        "children": ["aaa286c9-39f9-4d43-b7a1-8b22ec5d9f2a"]
+      },
+      "aaa286c9-39f9-4d43-b7a1-8b22ec5d9f2a": {
+        "id": "aaa286c9-39f9-4d43-b7a1-8b22ec5d9f2a",
+        "message": {
+          "id": "aaa286c9-39f9-4d43-b7a1-8b22ec5d9f2a",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696428118.318379,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Simply as `50 - 25%`. Note that this would yield 37.5\n\n`50% / 2` would yield 25%"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "2aa00437-1787-420d-9c10-4ed15b2bd9d2",
+        "children": ["ed927353-9d77-4813-a809-d6a83bbaec6b"]
+      },
+      "ed927353-9d77-4813-a809-d6a83bbaec6b": {
+        "id": "ed927353-9d77-4813-a809-d6a83bbaec6b",
+        "message": {
+          "id": "ed927353-9d77-4813-a809-d6a83bbaec6b",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696428121.884355,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Got it. Can you explain how the Decipad language handles rounding of percentages? Is there any specific function or operator for rounding, and how does it determine whether to round up or down? For example, how would `37.5%` be rounded?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa286c9-39f9-4d43-b7a1-8b22ec5d9f2a",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa286c9-39f9-4d43-b7a1-8b22ec5d9f2a",
+        "children": ["aaa21d82-ca02-4e7e-b56f-acb02d33400e"]
+      },
+      "aaa21d82-ca02-4e7e-b56f-acb02d33400e": {
+        "id": "aaa21d82-ca02-4e7e-b56f-acb02d33400e",
+        "message": {
+          "id": "aaa21d82-ca02-4e7e-b56f-acb02d33400e",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696428267.333695,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "by default nothing gets rounded, but the user can use the `round` function to round any number, percentages included.\nA percentage of `25%` has the same value as 0.25.\n\nSo, to round 37.55% to the percent decimals (effectively millesimals), you would have to do `round(37.55%, 3)`, which results in 37,6%."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "ed927353-9d77-4813-a809-d6a83bbaec6b",
+        "children": ["2031c048-94ff-4d60-85a4-becd8a563b79"]
+      },
+      "2031c048-94ff-4d60-85a4-becd8a563b79": {
+        "id": "2031c048-94ff-4d60-85a4-becd8a563b79",
+        "message": {
+          "id": "2031c048-94ff-4d60-85a4-becd8a563b79",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696428273.329994,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for the explanation! In the Decipad language, how are percentage values stored in variables, and how can these variables be manipulated or used in functions? For example, how would one declare a variable to store `25%` and then use it in an operation or function call?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa21d82-ca02-4e7e-b56f-acb02d33400e",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa21d82-ca02-4e7e-b56f-acb02d33400e",
+        "children": ["aaa21d9d-55b4-408c-bcc4-35b628dba948"]
+      },
+      "aaa21d9d-55b4-408c-bcc4-35b628dba948": {
+        "id": "aaa21d9d-55b4-408c-bcc4-35b628dba948",
+        "message": {
+          "id": "aaa21d9d-55b4-408c-bcc4-35b628dba948",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696428333.097321,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "You would simply declare a variable with that value like this:\n\nVarName = 25%\n\nThen you can use it in any calculation:\n\nVarName2 = 4 + VarName\n\n(this last calculation would result in 5)"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "2031c048-94ff-4d60-85a4-becd8a563b79",
+        "children": ["33d8f4b2-d1c1-4437-9a65-e375b583dfe1"]
+      },
+      "33d8f4b2-d1c1-4437-9a65-e375b583dfe1": {
+        "id": "33d8f4b2-d1c1-4437-9a65-e375b583dfe1",
+        "message": {
+          "id": "33d8f4b2-d1c1-4437-9a65-e375b583dfe1",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696428337.802332,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you! Is there any specific data type assigned to percentage values in Decipad language, or are they treated as floats? Additionally, does the language offer any built-in functions specifically designed to work with percentages?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa21d9d-55b4-408c-bcc4-35b628dba948",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa21d9d-55b4-408c-bcc4-35b628dba948",
+        "children": ["aaa29a2f-189e-4616-8e5f-2c5bdef4a659"]
+      },
+      "aaa29a2f-189e-4616-8e5f-2c5bdef4a659": {
+        "id": "aaa29a2f-189e-4616-8e5f-2c5bdef4a659",
+        "message": {
+          "id": "aaa29a2f-189e-4616-8e5f-2c5bdef4a659",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696428365.185332,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "they're represented internally as any other number in Decipad: as a fraction with arbitrary precision."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "33d8f4b2-d1c1-4437-9a65-e375b583dfe1",
+        "children": ["45c416a9-d5a9-49bc-b504-baeb376b2d1d"]
+      },
+      "45c416a9-d5a9-49bc-b504-baeb376b2d1d": {
+        "id": "45c416a9-d5a9-49bc-b504-baeb376b2d1d",
+        "message": {
+          "id": "45c416a9-d5a9-49bc-b504-baeb376b2d1d",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696428368.908066,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Understood! Are there any special rules, constraints, or best practices in Decipad language regarding working with percentages that users should be aware of? For example, any limitations in precision, specific formatting requirements, or considerations when using percentages in conditional statements or loops?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa29a2f-189e-4616-8e5f-2c5bdef4a659",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa29a2f-189e-4616-8e5f-2c5bdef4a659",
+        "children": ["aaa23df0-8996-4552-8edc-e7549eae54a0"]
+      },
+      "aaa23df0-8996-4552-8edc-e7549eae54a0": {
+        "id": "aaa23df0-8996-4552-8edc-e7549eae54a0",
+        "message": {
+          "id": "aaa23df0-8996-4552-8edc-e7549eae54a0",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696428413.016891,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "You can turn a result into a percentage.\nFor instance, if you wanted a ratio like `OfficeCost / PeopleCount` to be a percentage, you can do:\n\nOfficeCost / PeopleCount in %"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "45c416a9-d5a9-49bc-b504-baeb376b2d1d",
+        "children": ["e1b2e0fb-8e4c-4776-809a-a4f4678babf7"]
+      },
+      "e1b2e0fb-8e4c-4776-809a-a4f4678babf7": {
+        "id": "e1b2e0fb-8e4c-4776-809a-a4f4678babf7",
+        "message": {
+          "id": "e1b2e0fb-8e4c-4776-809a-a4f4678babf7",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696428418.996259,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Interesting! Can you provide more details on how the `in %` syntax works? Is this used exclusively for converting a ratio to a percentage, or does it have additional applications? For example, how does `OfficeCost / PeopleCount in %` differ from simply `OfficeCost / PeopleCount` in the resulting value and type?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa23df0-8996-4552-8edc-e7549eae54a0",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa23df0-8996-4552-8edc-e7549eae54a0",
+        "children": ["aaa2c3db-40ac-4c33-992c-52c802361135"]
+      },
+      "aaa2c3db-40ac-4c33-992c-52c802361135": {
+        "id": "aaa2c3db-40ac-4c33-992c-52c802361135",
+        "message": {
+          "id": "aaa2c3db-40ac-4c33-992c-52c802361135",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696428464.064849,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "You can use `in` for converting to other compatible units, like this:\n\nOfficeSpace = 50 squaremeters\nOfficeSpace in squaremiles"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "e1b2e0fb-8e4c-4776-809a-a4f4678babf7",
+        "children": ["45cd8c8f-9513-4857-ba96-a9cb782bc7b0"]
+      },
+      "45cd8c8f-9513-4857-ba96-a9cb782bc7b0": {
+        "id": "45cd8c8f-9513-4857-ba96-a9cb782bc7b0",
+        "message": {
+          "id": "45cd8c8f-9513-4857-ba96-a9cb782bc7b0",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696428471.404744,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for explaining! Regarding the use of `in %`, how is the conversion handled internally? Is it multiplying the ratio by 100, and does it automatically append the percentage sign to the resulting value? For instance, if `OfficeCost / PeopleCount` evaluates to `0.2`, does `OfficeCost / PeopleCount in %` result in `20%`?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2c3db-40ac-4c33-992c-52c802361135",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2c3db-40ac-4c33-992c-52c802361135",
+        "children": ["aaa20d3d-d83f-443b-885f-3612c7e8d1fb"]
+      },
+      "aaa20d3d-d83f-443b-885f-3612c7e8d1fb": {
+        "id": "aaa20d3d-d83f-443b-885f-3612c7e8d1fb",
+        "message": {
+          "id": "aaa20d3d-d83f-443b-885f-3612c7e8d1fb",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696428483.740742,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": ["yes, that is correct."]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "45cd8c8f-9513-4857-ba96-a9cb782bc7b0",
+        "children": ["1993a913-7b45-45f8-9ee0-bbc6bd0b3d96"]
+      },
+      "1993a913-7b45-45f8-9ee0-bbc6bd0b3d96": {
+        "id": "1993a913-7b45-45f8-9ee0-bbc6bd0b3d96",
+        "message": {
+          "id": "1993a913-7b45-45f8-9ee0-bbc6bd0b3d96",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696428487.189075,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Great! Can you provide any information about error handling related to percentage operations in Decipad? For example, how does the language handle division by zero or other invalid operations involving percentages? Are there specific error messages or exception types that are used?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa20d3d-d83f-443b-885f-3612c7e8d1fb",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa20d3d-d83f-443b-885f-3612c7e8d1fb",
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "current_node": "1993a913-7b45-45f8-9ee0-bbc6bd0b3d96",
+    "plugin_ids": null,
+    "conversation_id": "fb212048-e1e4-4665-b039-0e5399e20d16",
+    "conversation_template_id": null,
+    "id": "fb212048-e1e4-4665-b039-0e5399e20d16"
+  },
+  {
+    "title": "Decipad Math Function Syntax",
+    "create_time": 1696369298.61241,
+    "update_time": 1696370911.936976,
+    "mapping": {
+      "298ad85d-048f-4277-a32d-7db6e0f5a4c8": {
+        "id": "298ad85d-048f-4277-a32d-7db6e0f5a4c8",
+        "message": {
+          "id": "298ad85d-048f-4277-a32d-7db6e0f5a4c8",
+          "author": { "role": "system", "name": null, "metadata": {} },
+          "create_time": null,
+          "update_time": null,
+          "content": { "content_type": "text", "parts": [""] },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0.0,
+          "metadata": {},
+          "recipient": "all"
+        },
+        "parent": "aaa15d64-135a-4f51-9c87-2413eb770027",
+        "children": ["aaa2504d-c5c2-450f-835d-9404907595b8"]
+      },
+      "aaa15d64-135a-4f51-9c87-2413eb770027": {
+        "id": "aaa15d64-135a-4f51-9c87-2413eb770027",
+        "message": null,
+        "parent": null,
+        "children": ["298ad85d-048f-4277-a32d-7db6e0f5a4c8"]
+      },
+      "aaa2504d-c5c2-450f-835d-9404907595b8": {
+        "id": "aaa2504d-c5c2-450f-835d-9404907595b8",
+        "message": {
+          "id": "aaa2504d-c5c2-450f-835d-9404907595b8",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696369298.61329,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "you want to learn about a programming language called Decipad language, specifically about mathematical functions. Please ask me questions so that you can learn the Decipad language.\nOne question at a time please."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "298ad85d-048f-4277-a32d-7db6e0f5a4c8",
+        "children": ["b148648a-7b1e-4c3c-b045-378d5ae10e6f"]
+      },
+      "b148648a-7b1e-4c3c-b045-378d5ae10e6f": {
+        "id": "b148648a-7b1e-4c3c-b045-378d5ae10e6f",
+        "message": {
+          "id": "b148648a-7b1e-4c3c-b045-378d5ae10e6f",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696369301.114928,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Great! First, could you please provide a brief overview of the Decipad language's syntax, particularly how mathematical functions are represented and called in this language?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2504d-c5c2-450f-835d-9404907595b8",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2504d-c5c2-450f-835d-9404907595b8",
+        "children": ["aaa2b978-65e2-4b45-8515-18c178b2ec6d"]
+      },
+      "aaa2b978-65e2-4b45-8515-18c178b2ec6d": {
+        "id": "aaa2b978-65e2-4b45-8515-18c178b2ec6d",
+        "message": {
+          "id": "aaa2b978-65e2-4b45-8515-18c178b2ec6d",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696369599.255507,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "There are infix mathematical operators like `+`, `/`, `-`, `*`, `mod``^`, which are used like in regular mathematical notation.\nSome examples:\n\n1 + 3\n3 / 4\n8 ^2\n9 mod 3\n\nAnd there are other built-in mathematical functions that are called like in a programming language like JavaScript. Some examples:\n\nround(32.321, 2)\nsin(PI)\nsqrt(9)"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "b148648a-7b1e-4c3c-b045-378d5ae10e6f",
+        "children": ["005a47ef-fa18-4699-abc0-ea3e950451b9"]
+      },
+      "005a47ef-fa18-4699-abc0-ea3e950451b9": {
+        "id": "005a47ef-fa18-4699-abc0-ea3e950451b9",
+        "message": {
+          "id": "005a47ef-fa18-4699-abc0-ea3e950451b9",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696369602.551276,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for the information. Can users define their own mathematical functions in Decipad, and if so, could you provide an example of how this can be done?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2b978-65e2-4b45-8515-18c178b2ec6d",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2b978-65e2-4b45-8515-18c178b2ec6d",
+        "children": ["aaa25c42-d3b5-4f4d-8e05-7390994e0005"]
+      },
+      "aaa25c42-d3b5-4f4d-8e05-7390994e0005": {
+        "id": "aaa25c42-d3b5-4f4d-8e05-7390994e0005",
+        "message": {
+          "id": "aaa25c42-d3b5-4f4d-8e05-7390994e0005",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696369650.100397,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "they can create functions like this:\n\nsomeCalculation(a, b) = (a mod b) / 4"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "005a47ef-fa18-4699-abc0-ea3e950451b9",
+        "children": ["f639b273-6b6b-4f60-ace8-1dd729221e38"]
+      },
+      "f639b273-6b6b-4f60-ace8-1dd729221e38": {
+        "id": "f639b273-6b6b-4f60-ace8-1dd729221e38",
+        "message": {
+          "id": "f639b273-6b6b-4f60-ace8-1dd729221e38",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696369652.976056,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for providing an example. How are variables declared and initialized in Decipad, and is there a specific data type or notation used for representing numbers, such as integers and floating-point values?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa25c42-d3b5-4f4d-8e05-7390994e0005",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa25c42-d3b5-4f4d-8e05-7390994e0005",
+        "children": ["aaa22087-88bd-4d9a-9ae3-e5229828c9b0"]
+      },
+      "aaa22087-88bd-4d9a-9ae3-e5229828c9b0": {
+        "id": "aaa22087-88bd-4d9a-9ae3-e5229828c9b0",
+        "message": {
+          "id": "aaa22087-88bd-4d9a-9ae3-e5229828c9b0",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696369839.403263,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "variables are declared like this:\n\nVarName = Expression\n\nVariable names must begin with a letter and not have spaces in it.\n\nExamples:\n\nOfficeArea = 32 squarefeet\nSalary = 3000 USD\nRentCost = 32 GPB per square foot\nOfficeCost = OfficeArea * RentCost\n\nNumbers can be written in normal number notation or scientific notation. Examples:\n\n43.421\n42\n5.5e10"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "f639b273-6b6b-4f60-ace8-1dd729221e38",
+        "children": ["7eb05d4c-d0ac-4441-8066-335f3ede974d"]
+      },
+      "7eb05d4c-d0ac-4441-8066-335f3ede974d": {
+        "id": "7eb05d4c-d0ac-4441-8066-335f3ede974d",
+        "message": {
+          "id": "7eb05d4c-d0ac-4441-8066-335f3ede974d",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696369843.306135,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for clarifying. When functions are defined, like the `someCalculation(a, b)` example you provided earlier, is there a way to specify the data type of the parameters (like `a` and `b`), or does Decipad dynamically type variables? Also, are there any constraints or specific types for the return values of functions?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa22087-88bd-4d9a-9ae3-e5229828c9b0",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa22087-88bd-4d9a-9ae3-e5229828c9b0",
+        "children": ["aaa25671-8a9a-4a6d-866e-f23dd0fdeb03"]
+      },
+      "aaa25671-8a9a-4a6d-866e-f23dd0fdeb03": {
+        "id": "aaa25671-8a9a-4a6d-866e-f23dd0fdeb03",
+        "message": {
+          "id": "aaa25671-8a9a-4a6d-866e-f23dd0fdeb03",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696369952.542317,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Decipad functions are dynamically typed. Even though values have a specific type and the Decipad language is strongly typed, the function type is inferred at the call site.\n\nFor instance, the following function:\n\nSum(a, b) = a + b\n\nCan be used to add numbers, concatenate strings or, for instance, add some time to a date value."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "7eb05d4c-d0ac-4441-8066-335f3ede974d",
+        "children": ["c1179f36-627d-413e-b6c4-0b4f6b205690"]
+      },
+      "c1179f36-627d-413e-b6c4-0b4f6b205690": {
+        "id": "c1179f36-627d-413e-b6c4-0b4f6b205690",
+        "message": {
+          "id": "c1179f36-627d-413e-b6c4-0b4f6b205690",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696369956.168209,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Understood! Regarding the built-in mathematical functions, are there specific libraries or modules that need to be imported to access these functions, or are they available globally? Additionally, does Decipad support any mechanisms for error handling, especially for mathematical operations that may result in errors or exceptions (like division by zero)?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa25671-8a9a-4a6d-866e-f23dd0fdeb03",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa25671-8a9a-4a6d-866e-f23dd0fdeb03",
+        "children": ["aaa2b517-ea20-482d-8651-728566fa053d"]
+      },
+      "aaa2b517-ea20-482d-8651-728566fa053d": {
+        "id": "aaa2b517-ea20-482d-8651-728566fa053d",
+        "message": {
+          "id": "aaa2b517-ea20-482d-8651-728566fa053d",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370010.740227,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "The built-in functions are available globally.\nError handling happens per statement.\nDivision by zero is supported (the result is infinity)."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "c1179f36-627d-413e-b6c4-0b4f6b205690",
+        "children": ["80922c8b-946b-46c6-8d93-2fb8061c1aed"]
+      },
+      "80922c8b-946b-46c6-8d93-2fb8061c1aed": {
+        "id": "80922c8b-946b-46c6-8d93-2fb8061c1aed",
+        "message": {
+          "id": "80922c8b-946b-46c6-8d93-2fb8061c1aed",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370014.289998,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Got it! Since functions are dynamically typed, does Decipad provide any mechanism or feature for handling or checking types within a function? For example, ensuring that a function operates correctly if it expects a number but receives a string instead. Also, how does the language handle type conversions or coercions, especially between numbers and strings?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2b517-ea20-482d-8651-728566fa053d",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2b517-ea20-482d-8651-728566fa053d",
+        "children": ["aaa2c738-8917-4f5c-bec6-e0c77e8d4402"]
+      },
+      "aaa2c738-8917-4f5c-bec6-e0c77e8d4402": {
+        "id": "aaa2c738-8917-4f5c-bec6-e0c77e8d4402",
+        "message": {
+          "id": "aaa2c738-8917-4f5c-bec6-e0c77e8d4402",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370045.035487,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "There are no ways to enforce the use of a function to specific types.\nIt's up to the caller of that function to make sure the types are correct."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "80922c8b-946b-46c6-8d93-2fb8061c1aed",
+        "children": ["ee939994-daf7-43de-aaf5-fccbb0443d7b"]
+      },
+      "ee939994-daf7-43de-aaf5-fccbb0443d7b": {
+        "id": "ee939994-daf7-43de-aaf5-fccbb0443d7b",
+        "message": {
+          "id": "ee939994-daf7-43de-aaf5-fccbb0443d7b",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370048.254817,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "I understand. Can you please share how the Decipad language handles control flow structures, such as loops and conditionals, especially within the context of performing mathematical computations? Are there any unique or specific syntaxes or structures in Decipad for iterative operations or conditional logic?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2c738-8917-4f5c-bec6-e0c77e8d4402",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2c738-8917-4f5c-bec6-e0c77e8d4402",
+        "children": ["aaa2928e-030e-4ebc-ac50-4d306eb660a4"]
+      },
+      "aaa2928e-030e-4ebc-ac50-4d306eb660a4": {
+        "id": "aaa2928e-030e-4ebc-ac50-4d306eb660a4",
+        "message": {
+          "id": "aaa2928e-030e-4ebc-ac50-4d306eb660a4",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370120.566772,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Decipad has no loops.\nConditions are if ... then ... else expressions\nFor conditional logic, Decipad has operators like and, or, ==, >=, <. <=, etc."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "ee939994-daf7-43de-aaf5-fccbb0443d7b",
+        "children": ["86774a2e-0563-42bd-af37-1b4e51f7c4ff"]
+      },
+      "86774a2e-0563-42bd-af37-1b4e51f7c4ff": {
+        "id": "86774a2e-0563-42bd-af37-1b4e51f7c4ff",
+        "message": {
+          "id": "86774a2e-0563-42bd-af37-1b4e51f7c4ff",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370124.746588,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for the clarification. Could you please provide an example of how the if...then...else expression is used within Decipad, especially in the context of mathematical functions or calculations? Additionally, how does Decipad handle logical operators with different data types, for instance, comparing a number with a string?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2928e-030e-4ebc-ac50-4d306eb660a4",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2928e-030e-4ebc-ac50-4d306eb660a4",
+        "children": ["aaa22847-1ef5-405e-a3c3-07a9b587dff4"]
+      },
+      "aaa22847-1ef5-405e-a3c3-07a9b587dff4": {
+        "id": "aaa22847-1ef5-405e-a3c3-07a9b587dff4",
+        "message": {
+          "id": "aaa22847-1ef5-405e-a3c3-07a9b587dff4",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370271.964131,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "an if then else expression has two branches, which are expressions that need to have the same type.\nAn if then else expression always needs the else branch.\nExample:\n\na = if b > 10 then \"big\" else \"small\"\n\nSome operations can handle different data types as arguments, some others don't.\nFor instance, trying to add a number to a boolean will result in a type error."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "86774a2e-0563-42bd-af37-1b4e51f7c4ff",
+        "children": ["6ac2bc9d-efcb-4aba-8962-aead3e68c54a"]
+      },
+      "6ac2bc9d-efcb-4aba-8962-aead3e68c54a": {
+        "id": "6ac2bc9d-efcb-4aba-8962-aead3e68c54a",
+        "message": {
+          "id": "6ac2bc9d-efcb-4aba-8962-aead3e68c54a",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370277.95067,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for the example. Is there a way to handle or catch errors in Decipad, like the type error you mentioned? Does the language have constructs or mechanisms for error prevention or handling, allowing the programmer to gracefully manage issues that arise during the execution of expressions or functions?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa22847-1ef5-405e-a3c3-07a9b587dff4",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa22847-1ef5-405e-a3c3-07a9b587dff4",
+        "children": ["aaa2e67d-04e5-4084-90e5-5b4b14c1e675"]
+      },
+      "aaa2e67d-04e5-4084-90e5-5b4b14c1e675": {
+        "id": "aaa2e67d-04e5-4084-90e5-5b4b14c1e675",
+        "message": {
+          "id": "aaa2e67d-04e5-4084-90e5-5b4b14c1e675",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370392.649161,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "There is no way to catch the errors.\nThe error belongs to the expression that produced it, and it propagates only to the places where that expression is used.\n\nIn this example:\n\na = 1\nb = \"2\"\nc = a * 2\nd = a + b\n\nThe first, second and third expressions will succeed, but the last one have a type error."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "6ac2bc9d-efcb-4aba-8962-aead3e68c54a",
+        "children": ["34732df8-62a2-4770-b4f0-871622340563"]
+      },
+      "34732df8-62a2-4770-b4f0-871622340563": {
+        "id": "34732df8-62a2-4770-b4f0-871622340563",
+        "message": {
+          "id": "34732df8-62a2-4770-b4f0-871622340563",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370398.50789,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Understood, thank you. As for the built-in mathematical functions you initially mentioned, could you please provide a more comprehensive list of these functions? Additionally, does Decipad have any special constants or mathematical constructs, like \u03c0 (Pi) or e, that are predefined for use in calculations?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2e67d-04e5-4084-90e5-5b4b14c1e675",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2e67d-04e5-4084-90e5-5b4b14c1e675",
+        "children": ["aaa204bc-09b3-4364-83d4-aa76e8bb2198"]
+      },
+      "aaa204bc-09b3-4364-83d4-aa76e8bb2198": {
+        "id": "aaa204bc-09b3-4364-83d4-aa76e8bb2198",
+        "message": {
+          "id": "aaa204bc-09b3-4364-83d4-aa76e8bb2198",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370699.831648,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "There are some constants that are globally defined, like Pi, \u03c0 and e.\n\nHere are some mathematical functions that are available:\n\nabs()\tabs(Number)\tReturns the absolute value of a number, removing the negative sign if present.\nacos()\tacos(Angle)\tComputes trigonometric functions for angles.\nasin()\tasin(Angle)\tComputes trigonometric functions for angles.\natan()\tatan(Angle)\tComputes trigonometric functions for angles.\ncos()\tcos(Angle)\tComputes trigonometric functions for angles.\nfactorial()\tfactorial(Number)\tComputes factorials, which are commonly used in probability calculations.\ngetunit()\tgetunit(Number)\tRemoves the units from a number, allowing you to work with the numbers alone.\nln()\tln(Number)\tCalculates the natural logarithm of a given number.\nmod\t[Number] mod [Number]\tCalculates the remainder when one number is divided by another.\nround()\tround(Number, [Precision])\tRounds a number to a specified number of decimal places or to the nearest whole number.\nsin()\tsin(Angle)\tComputes trigonometric functions for angles.\nsqrt()\tsqrt(Number)\tCalculates the square root of a given number.\nstripunit()\tstripunit(Number)\tRetrieves the units of a given number.\ntan()\ttan(Angle)\tComputes trigonometric functions for angles.\naverage()\taverage(Column)\tCalculates the average of a column.\nmax()\tmax(Column)\tCalculates the largest number from a column of numbers or the most recent date from a column of dates.\nmin()\tmin(Column)\tCalculates the smallest number from a column of numbers or the earliest date from a column of dates.\nsum()\tsum(Column)\tCalculates the sum of a column."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "34732df8-62a2-4770-b4f0-871622340563",
+        "children": ["d51b6c53-f662-49dc-9e9f-ac80daaba894"]
+      },
+      "d51b6c53-f662-49dc-9e9f-ac80daaba894": {
+        "id": "d51b6c53-f662-49dc-9e9f-ac80daaba894",
+        "message": {
+          "id": "d51b6c53-f662-49dc-9e9f-ac80daaba894",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370703.849686,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for the comprehensive list! Are there any limitations or specific considerations users should be aware of when performing mathematical calculations in Decipad? For example, limitations regarding the precision or range of numbers, handling of irrational numbers, or computational efficiency considerations for complex calculations?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa204bc-09b3-4364-83d4-aa76e8bb2198",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa204bc-09b3-4364-83d4-aa76e8bb2198",
+        "children": ["aaa20b7a-1e23-4bf0-9f21-82a5cefbe666"]
+      },
+      "aaa20b7a-1e23-4bf0-9f21-82a5cefbe666": {
+        "id": "aaa20b7a-1e23-4bf0-9f21-82a5cefbe666",
+        "message": {
+          "id": "aaa20b7a-1e23-4bf0-9f21-82a5cefbe666",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370770.320918,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Decipad does not support irrational numbers, but it represents any rational number with arbitrary precision."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "d51b6c53-f662-49dc-9e9f-ac80daaba894",
+        "children": ["42df1bdb-d8d0-4232-ac78-f377ef22374c"]
+      },
+      "42df1bdb-d8d0-4232-ac78-f377ef22374c": {
+        "id": "42df1bdb-d8d0-4232-ac78-f377ef22374c",
+        "message": {
+          "id": "42df1bdb-d8d0-4232-ac78-f377ef22374c",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370773.394158,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thanks for the information. Lastly, is there any integrated development environment (IDE) or preferred editor for developing in Decipad? Additionally, does the language offer any debugging tools or facilities to help developers troubleshoot and validate their mathematical functions and expressions?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa20b7a-1e23-4bf0-9f21-82a5cefbe666",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa20b7a-1e23-4bf0-9f21-82a5cefbe666",
+        "children": ["aaa270f5-40db-4795-a66e-7f341b25c0d6"]
+      },
+      "aaa270f5-40db-4795-a66e-7f341b25c0d6": {
+        "id": "aaa270f5-40db-4795-a66e-7f341b25c0d6",
+        "message": {
+          "id": "aaa270f5-40db-4795-a66e-7f341b25c0d6",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370798.561343,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "The Decipad language was designed to be used in the context of a Decipad notebook."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "42df1bdb-d8d0-4232-ac78-f377ef22374c",
+        "children": ["47a9d2ef-7ec6-483d-a3e1-03a425d2aacc"]
+      },
+      "47a9d2ef-7ec6-483d-a3e1-03a425d2aacc": {
+        "id": "47a9d2ef-7ec6-483d-a3e1-03a425d2aacc",
+        "message": {
+          "id": "47a9d2ef-7ec6-483d-a3e1-03a425d2aacc",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370802.519646,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Understood. If there are more details or unique features about the Decipad notebook environment, I'd be interested to learn about them. For instance, how does the notebook facilitate the writing and execution of Decipad code? Does it provide any interactive features, visualizations, or assistance for developers as they work with Decipad language for mathematical computations and other tasks?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa270f5-40db-4795-a66e-7f341b25c0d6",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa270f5-40db-4795-a66e-7f341b25c0d6",
+        "children": ["aaa2173b-f61e-4172-8ab1-d71483ba93a2"]
+      },
+      "aaa2173b-f61e-4172-8ab1-d71483ba93a2": {
+        "id": "aaa2173b-f61e-4172-8ab1-d71483ba93a2",
+        "message": {
+          "id": "aaa2173b-f61e-4172-8ab1-d71483ba93a2",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370849.665964,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Yes it does.\nIt provides some block elements users can place in the notebook for doing graphs, pivot tables, tables, sliders and others."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "47a9d2ef-7ec6-483d-a3e1-03a425d2aacc",
+        "children": ["0e76bd03-40c4-4612-83b1-31b85900622d"]
+      },
+      "0e76bd03-40c4-4612-83b1-31b85900622d": {
+        "id": "0e76bd03-40c4-4612-83b1-31b85900622d",
+        "message": {
+          "id": "0e76bd03-40c4-4612-83b1-31b85900622d",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370853.646906,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "That's very informative, thank you! How does the integration between Decipad code and these interactive elements work? Can you provide an example of how a user might define a mathematical function or expression in Decipad and then visualize the result using a graph, pivot table, or other interactive element within the notebook?"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa2173b-f61e-4172-8ab1-d71483ba93a2",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2173b-f61e-4172-8ab1-d71483ba93a2",
+        "children": ["aaa27f2c-7300-4439-af19-9c0020a20f47"]
+      },
+      "aaa27f2c-7300-4439-af19-9c0020a20f47": {
+        "id": "aaa27f2c-7300-4439-af19-9c0020a20f47",
+        "message": {
+          "id": "aaa27f2c-7300-4439-af19-9c0020a20f47",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696370908.642667,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "You can add specific code lines in Decipad where you can defined functions, do calculations, assign results to variables, etc., or you can use expressions to make derived columns on a Decipad UI table."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "0e76bd03-40c4-4612-83b1-31b85900622d",
+        "children": ["d59478fa-fd25-4bd6-ad19-d4cb63aa2673"]
+      },
+      "d59478fa-fd25-4bd6-ad19-d4cb63aa2673": {
+        "id": "d59478fa-fd25-4bd6-ad19-d4cb63aa2673",
+        "message": {
+          "id": "d59478fa-fd25-4bd6-ad19-d4cb63aa2673",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696370911.935563,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for the clarification. Can you please provide a practical example of how a user would define a function, perform a calculation, or use expressions within these interactive elements like tables or graphs in a Decipad notebook? I'm interested in understanding the workflow and interaction between code and visual elements in the environment."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4",
+            "parent_id": "aaa27f2c-7300-4439-af19-9c0020a20f47",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa27f2c-7300-4439-af19-9c0020a20f47",
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "current_node": "d59478fa-fd25-4bd6-ad19-d4cb63aa2673",
+    "plugin_ids": null,
+    "conversation_id": "17f55217-b12e-4151-bb53-5f7978b0a6e2",
+    "conversation_template_id": null,
+    "id": "17f55217-b12e-4151-bb53-5f7978b0a6e2"
+  },
+  {
     "title": "Learn Decipad 'tiered' structure.",
     "create_time": 1695981474.752229,
     "update_time": 1695990184.163074,
