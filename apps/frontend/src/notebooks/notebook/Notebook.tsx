@@ -233,6 +233,7 @@ const NewEditor: FC<{
         initialState={actions.initialState}
         getAttachmentForm={actions.getAttachmentForm}
         onAttached={actions.onAttached}
+        onCreateSnapshot={actions.onCreateSnapshot}
       />
     </>
   );

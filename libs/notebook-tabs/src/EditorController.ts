@@ -27,6 +27,7 @@ import {
   createTPlateEditor,
 } from '@decipad/editor-types';
 import starterNotebook from './InitialNotebook';
+import { noop } from '@decipad/utils';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
@@ -71,12 +72,19 @@ export class EditorController {
   private EditorPlugins: Array<MyPlatePlugin>;
   private OldNodes: Array<TDescendant>;
 
+  private CreateSnapshot: () => void;
+
   /**
    * Constructor initalizes a basic slate text editor, and
    * adds the first children element, linked to the title element.
    */
-  constructor(id: string, editorPlugins: Array<MyPlatePlugin>) {
+  constructor(
+    id: string,
+    editorPlugins: Array<MyPlatePlugin>,
+    createSnapshot: () => void = noop
+  ) {
     this.children = [] as unknown as [TitleElement];
+    this.CreateSnapshot = createSnapshot;
 
     this.SubEditors = [];
     this.NotebookId = id;
@@ -558,6 +566,8 @@ export class EditorController {
     // Part of migrating from old notebooks.
     if (this.OldNodes.length > 0) {
       const title = this.OldNodes[0] as H1Element;
+
+      this.CreateSnapshot();
 
       // First we clear out the old stuff.
       for (let i = 0; i < this.OldNodes.length; i++) {

@@ -30,6 +30,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   onDocsync,
   onComputer,
   onNotebookTitleChange,
+  onCreateSnapshot,
 }) => {
   const { data: session } = useSession();
 
@@ -67,6 +68,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
             protocolVersion: 2,
           },
           onChangeTitle: onNotebookTitleChange,
+          onCreateSnapshot,
         },
         () => session ?? undefined
       );
@@ -77,6 +79,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     initialState,
     notebookId,
     notebookMetaLoaded,
+    onCreateSnapshot,
     onNotebookTitleChange,
     plugins,
     readOnly,

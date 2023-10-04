@@ -62,7 +62,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
     computer: new Computer(),
     initEditor: (
       notebookId,
-      { docsync, plugins, onChangeTitle },
+      { docsync, plugins, onChangeTitle, onCreateSnapshot },
       getSession
     ) => {
       // verify that if we have a matching connected docsync instance
@@ -89,7 +89,11 @@ export const createNotebookStore = (onDestroy: () => void) =>
         throw new Error('Where is my computer');
       }
 
-      const controller = new EditorController(notebookId, plugins);
+      const controller = new EditorController(
+        notebookId,
+        plugins,
+        onCreateSnapshot
+      );
       const blockProcessor = new BlockProcessor(
         controller,
         computer,
