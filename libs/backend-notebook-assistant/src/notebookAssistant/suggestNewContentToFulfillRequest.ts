@@ -1,6 +1,10 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
-import { Document } from '@decipad/editor-types';
+import {
+  AnyElement,
+  Document,
+  ELEMENT_VARIABLE_DEF,
+} from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { debug } from '../debug';
 import {
@@ -23,6 +27,8 @@ import { applyCommands } from '../utils/applyCommands';
 import { commandSchema } from '../config/commandSchema';
 import { getRelevantBlockIds } from '../utils/getRelevantBlockIds';
 import { getElements } from '../utils/getElements';
+
+const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF]);
 
 export const suggestNewContentToFulfillRequest = async (
   content: Document,
@@ -70,6 +76,7 @@ No comments.
   let maxIterations = 6;
   let done = false;
   let relevantBlockIds: undefined | string[];
+  let shouldJumpOverSpecificElementIds = false;
   let specificElementIds: undefined | string[];
   let failedCode = false;
   let triedCode = false;
@@ -128,10 +135,43 @@ Please reply in JSON only, no comments. Don't apologize.`,
     }
   };
 
+  const isProblematicBlock = (element: AnyElement): boolean => {
+    return problematicBlockTypes.has(element.type);
+  };
+
   const sendRelevantBlocks = async () => {
     const relevantBlocks = verbalizedDocument.verbalized
       .filter((v) => getDefined(relevantBlockIds).includes(v.element.id))
       .map((v) => v.element);
+    if (relevantBlocks.find(isProblematicBlock)) {
+      shouldJumpOverSpecificElementIds = true;
+
+      const newInstructions = (
+        await afterBlocksTemplate.invoke({
+          instructions,
+          schema,
+          commandSchema,
+        })
+      ).toString();
+      messages.push({ role: 'system', content: newInstructions });
+    }
+    const finalInstructions = shouldJumpOverSpecificElementIds
+      ? `Please reply with a list of JSON commands of the given Command type that strictly makes the following changes to my doc: ${JSON.stringify(
+          request
+        )}.
+Only reply with a single JSON array, nothing else.
+No comments.`
+      : `Please reply with a JSON list of element ids (root or inner) you would need to satisfy to make the following changes to my doc: ${JSON.stringify(
+          request
+        )}.
+
+What would be the minimum individual JSON elements you would need to fulfil this request?
+Please reply with a JSON array that contains the ids (as sole strings) of the elements you would need.
+Reply with valid JSON only.
+If you wouldn't need any element to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
+Only reply with a single JSON array, nothing else.
+No comments.
+`;
     messages.push({
       role: 'user',
       content: `Here is the list of blocks from my document that you may need to change:
@@ -140,17 +180,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
 ${stringify(relevantBlocks, null, '\t')}
 \`\`\`
 
-Please reply with a JSON list of element ids (root or inner) you would need to satisfy to make the following changes to my doc: ${JSON.stringify(
-        request
-      )}.
-
-What would be the minimum individual JSON elements you would need to fulfil this request?
-Please reply with a JSON array that contains the ids (as sole strings) of the elements you would need.
-Reply with valid JSON only.
-If you wouldn't need any element to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
-Only reply with a single JSON array, nothing else.
-No comments.      
-`,
+${finalInstructions}`,
     });
   };
 
@@ -173,7 +203,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
     }
   };
 
-  const sendSpecicicElementIds = async () => {
+  const sendSpecificElementIds = async () => {
     const newInstructions = (
       await afterBlocksTemplate.invoke({
         instructions,
@@ -192,14 +222,17 @@ Please reply in JSON only, no comments. Don't apologize.`,
 ${stringify(relevantElements, null, '\t')}
 \`\`\`
 
-Please reply with a list of commands that strictly makes the following changes to my doc: ${JSON.stringify(
+Please reply with a list of commands of the given Command type that strictly makes the following changes to my doc: ${JSON.stringify(
         request
       )}.
+Only reply with a single JSON array, nothing else.
+No comments.
 `,
     });
   };
 
   const makeFunctionCall = async () => {
+    messages.push(reply);
     if (reply?.function_call?.name === 'generate_decilang_code') {
       triedCode = true;
       const codePrompt = (
@@ -214,7 +247,6 @@ Please reply with a list of commands that strictly makes the following changes t
       );
       debug('code snippet:', codeSnippet);
       if (codeSnippet) {
-        messages.push(reply);
         messages.push({
           role: 'function',
           content: codeSnippet,
@@ -271,9 +303,11 @@ Please reply with a list of commands that strictly makes the following changes t
       continue;
     }
     if (!specificElementIds) {
-      await parseSpecificElementIds();
-      await sendSpecicicElementIds();
-      continue;
+      if (!shouldJumpOverSpecificElementIds) {
+        await parseSpecificElementIds();
+        await sendSpecificElementIds();
+        continue;
+      }
     }
 
     if (reply.function_call) {

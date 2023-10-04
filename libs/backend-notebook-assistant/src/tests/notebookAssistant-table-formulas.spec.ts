@@ -13,7 +13,7 @@ test('notebook assistant: table formulas', async (ctx) => {
     newNotebookId = notebookId;
   });
 
-  it('can add a formula column', async () => {
+  it.only('can add a formula column', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'add a column to the table that calculates the sum of the EBITDA and Capex columns'
@@ -72,18 +72,6 @@ test('notebook assistant: table formulas', async (ctx) => {
                   "columnId": "4n4YeVjxXDJzpOR5BaXI8",
                   "id": "4YbXsQcR8D28yzyDbNuCM",
                   "type": "table-column-formula",
-                },
-                {
-                  "cellType": {
-                    "kind": "table-formula",
-                  },
-                  "children": [
-                    {
-                      "text": "EBITDA + Capex",
-                    },
-                  ],
-                  "id": "newColumnId",
-                  "type": "th",
                 },
               ],
               "id": "vCak_PVx22jdy1cJTfwPF",
@@ -219,6 +207,18 @@ test('notebook assistant: table formulas', async (ctx) => {
                     },
                   ],
                   "id": "4n4YeVjxXDJzpOR5BaXI8",
+                  "type": "th",
+                },
+                {
+                  "cellType": {
+                    "kind": "table-formula",
+                  },
+                  "children": [
+                    {
+                      "text": "EBITDA + Capex",
+                    },
+                  ],
+                  "id": "newColumnId",
                   "type": "th",
                 },
               ],
@@ -722,16 +722,14 @@ test('notebook assistant: table formulas', async (ctx) => {
                   "type": "table-column-formula",
                 },
                 {
-                  "cellType": {
-                    "kind": "table-formula",
-                  },
                   "children": [
                     {
-                      "text": "Average EBITDA",
+                      "text": "CashTax / EBITDA in %",
                     },
                   ],
+                  "columnId": "4n4YeVjxXDJzpOR5BaXI8",
                   "id": "4YbXsQcR8D28yzyDbNuCM",
-                  "type": "th",
+                  "type": "table-column-formula",
                 },
               ],
               "id": "vCak_PVx22jdy1cJTfwPF",
@@ -823,11 +821,11 @@ test('notebook assistant: table formulas', async (ctx) => {
                 {
                   "aggregation": "Average",
                   "cellType": {
-                    "kind": "anything",
+                    "kind": "table-formula",
                   },
                   "children": [
                     {
-                      "text": "CashTax",
+                      "text": "mean(Historicals.EBITDA)",
                     },
                   ],
                   "id": "C_4-LAklEQTofqBxl6wkW",

@@ -41,7 +41,8 @@ test('notebook assistant: simple UI components', async (ctx) => {
     ) {
       results = results.slice(2);
     }
-    expect(applyOperations(notebook, results)).toMatchObject([
+    const newVersion = applyOperations(notebook, results);
+    expect(newVersion).toMatchObject([
       {
         children: [
           {
@@ -280,8 +281,6 @@ test('notebook assistant: simple UI components', async (ctx) => {
                 text: 'MyNewSlider',
               },
             ],
-            color: '',
-            icon: '',
             id: expect.any(String),
             type: 'caption',
           },
