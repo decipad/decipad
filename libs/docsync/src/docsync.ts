@@ -116,8 +116,6 @@ export function createDocSyncEditor(
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(controller, shared);
 
-  yjsEditor.synchronizeValue();
-
   let destroyed = false;
   let synced = false;
 

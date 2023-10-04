@@ -18,26 +18,13 @@ export interface YjsEditor {
   editorController: EditorController;
   sharedType: SharedType;
   destroy: () => void;
-  synchronizeValue: () => void;
 }
 
 const IS_REMOTE: WeakSet<YjsEditor> = new WeakSet();
 const LOCAL_OPERATIONS: WeakMap<YjsEditor, Set<TOperation>> = new WeakMap();
 const SHARED_TYPES: WeakMap<YjsEditor, SharedType> = new WeakMap();
 
-export type WithYjsOptions = {
-  synchronizeValue?: boolean;
-};
-
 export const YjsEditor = {
-  /**
-   * Set the editor value to the content of the to the editor bound shared type.
-   */
-  synchronizeValue: (_e: YjsEditor): void => {
-    // const doc = toSlateDoc(_e.sharedType);
-    // TODO: Apply doc acorss tabs, this only works for 1 tab.
-    // e.editorController.ApplyState([doc]);
-  },
   /**
    * Returns whether the editor currently is applying remote changes.
    */
@@ -159,7 +146,6 @@ export function withYjs(
     editorController,
     sharedType,
     destroy: noop,
-    synchronizeValue: noop,
   };
 
   SHARED_TYPES.set(yjs, sharedType);
@@ -187,10 +173,6 @@ export function withYjs(
     editorController.onChange = onChange;
 
     sharedType.unobserveDeep(observer);
-  };
-
-  yjs.synchronizeValue = () => {
-    YjsEditor.synchronizeValue(yjs);
   };
 
   return yjs;

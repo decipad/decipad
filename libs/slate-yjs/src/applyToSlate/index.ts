@@ -38,7 +38,6 @@ export function applyYjsEvents(
   editor: YjsEditor,
   events: Y.YEvent<any>[]
 ): void {
-  // const { selection } = editor;
   events.forEach((event) => {
     try {
       // change here probs
@@ -49,16 +48,4 @@ export function applyYjsEvents(
       captureException(err);
     }
   });
-  // TODO: Figure this out.
-  /*
-  if (selection) {
-    const { anchor, focus } = selection;
-    for (const point of [anchor, focus]) {
-      const node = findNode(editor, { at: point });
-      if (!node) {
-        setSelection(editor, { anchor: undefined, focus: undefined });
-      }
-    }
-  }
-  */
 }
