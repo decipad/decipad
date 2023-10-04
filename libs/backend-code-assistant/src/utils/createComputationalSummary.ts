@@ -18,8 +18,9 @@ const isComputationalBlock = (element: VerbalizedElement) =>
   computationalBlocks.has(element.element.type);
 
 export const createComputationalSummary = (content: Document): string => {
-  const summary = verbalizeDoc(content)
-    .verbalized.filter(isComputationalBlock)
+  const v = verbalizeDoc(content);
+  const summary = v.verbalized
+    .filter(isComputationalBlock)
     .map((elem) => elem.verbalized)
     .join('\n\n');
   debug('computational summary:', summary);
