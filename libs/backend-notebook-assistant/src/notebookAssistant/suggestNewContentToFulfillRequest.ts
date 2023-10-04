@@ -7,12 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { debug } from '../debug';
-import {
-  introTemplate,
-  afterBlocksTemplate,
-  instructions,
-  schema,
-} from '../config';
+import { introTemplate, afterBlocksTemplate, schema } from '../config';
 import { getOpenAI } from '../utils/openAi';
 import {
   ChatCompletionCreateParamsNonStreaming,
@@ -27,6 +22,9 @@ import { applyCommands } from '../utils/applyCommands';
 import { commandSchema } from '../config/commandSchema';
 import { getRelevantBlockIds } from '../utils/getRelevantBlockIds';
 import { getElements } from '../utils/getElements';
+import { instructionSummaries, getInstructions } from '../config/instructions';
+import { parseInstructionConstituents } from '../utils/parseInstructionConstituents';
+import { trimToMaxTokens } from '../utils/trimToMaxTokens';
 
 const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF]);
 
@@ -63,13 +61,16 @@ If I were to ask you to make the following modifications to this document:
 
 ${JSON.stringify(request)}
 
-What would be the individual JSON blocks you would need to fulfil this request?
-Please reply with a JSON array that contains the ids (as sole strings) of the blocks you would need.
-Reply with valid JSON only.
-If you wouldn't need any block to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
-Only reply with a single JSON array, nothing else.
-No comments.
-`,
+Given the following index of instructions:
+
+\`\`\`json
+${JSON.stringify(instructionSummaries, null, '\t')}
+\`\`\`
+
+Which instructions would you need to fulfil my request?
+Only reply with a single JSON array with the keys, nothing else.
+Example of a reply: \`["code-lines", "table-formulas"]\`.
+No comments.`,
     },
   ];
 
@@ -80,6 +81,7 @@ No comments.
   let specificElementIds: undefined | string[];
   let failedCode = false;
   let triedCode = false;
+  let instructions: undefined | string;
   let reply: ChatCompletionMessage;
 
   const generateChatCompletion = async () => {
@@ -87,7 +89,7 @@ No comments.
       specificElementIds != null && !failedCode && !triedCode;
     const createOptions: ChatCompletionCreateParamsNonStreaming = {
       messages,
-      model: 'gpt-3.5-turbo-16k',
+      model: openAi.model,
       temperature: 0,
       functions: makeFunctionsAvailable
         ? [
@@ -113,12 +115,42 @@ No comments.
     if (makeFunctionsAvailable) {
       createOptions.function_call = 'auto';
     }
-    return openAi.chat.completions.create(createOptions);
+    return openAi.client.chat.completions.create(createOptions);
+  };
+
+  const parseInstructions = () => {
+    try {
+      instructions = getInstructions(
+        parseInstructionConstituents(
+          getDefined(
+            reply.content,
+            'no reply content for parsing instruction keys'
+          )
+        )
+      );
+    } catch (err) {
+      messages.push({
+        role: 'user',
+        content: `I had the following error: "${(err as Error).message}".
+Please reply in JSON only, no comments. Don't apologize.`,
+      });
+    }
+  };
+
+  const sendInstructionsForRelevantBlocks = () => {
+    messages.push({
+      role: 'user',
+      content: `Given the document block list I gave you earlier, what would be the individual JSON blocks you would need to fulfil this request?
+      Please reply with a JSON array that contains the ids (as sole strings) of the blocks you would need.
+      Reply with valid JSON only.
+      If you wouldn't need any block to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
+      Only reply with a single JSON array, nothing else.
+      No comments.`,
+    });
   };
 
   const parseRelevantBlockIds = async () => {
     debug('parseRelevantBlockIds', reply);
-    messages.push(reply);
     try {
       relevantBlockIds = getRelevantBlockIds(
         getDefined(
@@ -148,7 +180,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
 
       const newInstructions = (
         await afterBlocksTemplate.invoke({
-          instructions,
+          instructions: getDefined(instructions, 'no instructions'),
           schema,
           commandSchema,
         })
@@ -174,7 +206,7 @@ No comments.
 `;
     messages.push({
       role: 'user',
-      content: `Here is the list of blocks from my document that you may need to change:
+      content: `Here is the list of blocks from my document that you may need to change or remove:
 
 \`\`\`json
 ${stringify(relevantBlocks, null, '\t')}
@@ -186,7 +218,6 @@ ${finalInstructions}`,
 
   const parseSpecificElementIds = async () => {
     debug('parseSpecificElementIds', reply);
-    messages.push(reply);
     try {
       specificElementIds = getRelevantBlockIds(
         getDefined(
@@ -206,7 +237,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
   const sendSpecificElementIds = async () => {
     const newInstructions = (
       await afterBlocksTemplate.invoke({
-        instructions,
+        instructions: getDefined(instructions, 'no instructions'),
         schema,
         commandSchema,
       })
@@ -216,7 +247,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
     const relevantElements = getElements(content, new Set(specificElementIds));
     messages.push({
       role: 'user',
-      content: `Here is the list of elements from my document that you may need to change:
+      content: `Here is the list of elements from my document that you may need to change or remove:
 
 \`\`\`json
 ${stringify(relevantElements, null, '\t')}
@@ -232,7 +263,6 @@ No comments.
   };
 
   const makeFunctionCall = async () => {
-    messages.push(reply);
     if (reply?.function_call?.name === 'generate_decilang_code') {
       triedCode = true;
       const codePrompt = (
@@ -277,7 +307,6 @@ No comments.
       return finalDoc;
     } catch (err) {
       done = false;
-      messages.push(reply);
       messages.push({
         role: 'user',
         content: `${(err as Error).message}. No comments. Don't apologize.`,
@@ -296,6 +325,14 @@ No comments.
     debug(`------------------- ITERATION -${maxIterations}`, messages);
     const result = await generateChatCompletion();
     reply = result.choices[0].message;
+    messages.push(trimToMaxTokens(openAi.model, reply, 16365));
+    debug('Reply:', reply);
+
+    if (!instructions) {
+      parseInstructions();
+      await sendInstructionsForRelevantBlocks();
+      continue;
+    }
 
     if (!relevantBlockIds) {
       await parseRelevantBlockIds();
@@ -307,6 +344,8 @@ No comments.
         await parseSpecificElementIds();
         await sendSpecificElementIds();
         continue;
+      } else {
+        specificElementIds = relevantBlockIds;
       }
     }
 

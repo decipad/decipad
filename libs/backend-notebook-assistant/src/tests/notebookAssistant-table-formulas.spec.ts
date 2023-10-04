@@ -215,7 +215,7 @@ test('notebook assistant: table formulas', async (ctx) => {
                   },
                   "children": [
                     {
-                      "text": "EBITDA + Capex",
+                      "text": "NewColumn",
                     },
                   ],
                   "id": "newColumnId",
