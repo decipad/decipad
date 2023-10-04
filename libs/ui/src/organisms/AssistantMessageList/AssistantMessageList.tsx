@@ -26,7 +26,6 @@ const wrapperStyles = css(
 const listStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
   padding: '8px 16px',
   width: 632,
 });

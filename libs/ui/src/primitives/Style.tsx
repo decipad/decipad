@@ -516,6 +516,7 @@ export interface ComponentCssVariables {
   //
   // ------------- AI Assistant ---------------
   AIAssistantBackgroundColor: string;
+  AIAssistantBackgroundHoverColor: string;
   AIAssistantElevationColor: string;
   AIAssistantBorderColor: string;
   AIAssistantTextColor: string;
@@ -630,6 +631,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       GoogleButtonText: '#757575',
 
       AIAssistantBackgroundColor: offBlack.hex,
+      AIAssistantBackgroundHoverColor: grey700.hex,
       AIAssistantElevationColor: grey600.hex,
       AIAssistantBorderColor: grey100.hex,
       AIAssistantTextColor: offWhite.hex,
@@ -736,6 +738,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       GoogleButtonText: '#ffffff',
 
       AIAssistantBackgroundColor: offWhite.hex,
+      AIAssistantBackgroundHoverColor: grey700.hex,
       AIAssistantElevationColor: grey600.hex,
       AIAssistantBorderColor: dark600.hex,
       AIAssistantTextColor: offBlack.hex,

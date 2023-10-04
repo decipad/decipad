@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Tooltip, p12Medium, p13Regular, p14Regular } from '@decipad/ui';
-import { AlignArrowLeft, Sparkles } from '../../icons';
-import { componentCssVars, cssVar } from '../../primitives';
+import { Tooltip, p13Regular, p14Regular } from '@decipad/ui';
+import { Sparkles } from '../../icons';
+import { componentCssVars, cssVar, p14Medium } from '../../primitives';
 
 import { AIResponseRating } from '@decipad/react-contexts';
 import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
@@ -9,19 +9,21 @@ import { css } from '@emotion/react';
 
 const wrapperStyles = css({
   display: 'flex',
-  padding: '8px 20px',
+  padding: '8px 0px',
   width: '100%',
-  gap: 6,
+  gap: 8,
 });
 
 const avatarStyles = css({
   width: 28,
   height: 28,
-  margin: '8px 0px 2px',
-  padding: 4,
-  borderRadius: '50%',
-  backgroundColor: componentCssVars('AIAssistantHighlightColor'),
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  margin: '2px 0px',
   flexShrink: 0,
+  borderRadius: '50%',
+  backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
 
   '& svg': {
     width: 20,
@@ -37,28 +39,18 @@ const contentStyles = css(p14Regular, {
   position: 'relative',
   width: '100%',
   lineHeight: '20px',
-  padding: '6px',
+  padding: '2px 0px',
+  color: cssVar('textHeavy'),
   borderRadius: 8,
-  color: componentCssVars('AIAssistantTextColor'),
 
   '&::before': {
     content: '""',
     position: 'absolute',
     top: 0,
     bottom: 0,
-    left: -48,
-    width: 48,
+    left: -40,
+    width: 40,
     height: '100%',
-  },
-
-  '&:hover': {
-    boxShadow: `0px 0px 0px 2px ${componentCssVars(
-      'AIAssistantHighlightColor'
-    )}`,
-
-    '& button': {
-      visibility: 'visible',
-    },
   },
 });
 
@@ -73,76 +65,31 @@ const errorContentStyles = css(p14Regular, {
 
 const buttonContainerStyles = css({
   display: 'flex',
-  gap: 6,
+  justifyContent: 'space-between',
   padding: '6px',
   width: '100%',
 });
 
 const buttonGroupStyles = css({
   display: 'flex',
-
-  '& button': {
-    margin: '0px -1px',
-
-    '&:first-of-type': {
-      borderRadius: '6px 0px 0px 6px',
-    },
-    '&:last-of-type': {
-      borderRadius: '0px 6px 6px 0px',
-    },
-  },
+  gap: 8,
 });
 
-const buttonStyles = css(p12Medium, {
-  height: 24,
+const buttonStyles = css(p14Medium, {
+  height: 28,
   padding: '1px 8px 0px',
-  borderRadius: 6,
-  border: `1px solid ${componentCssVars('AIAssistantTextSubduedColor')}`,
+  borderRadius: 4,
   backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
-  color: componentCssVars('AIAssistantTextSubduedColor'),
+  color: componentCssVars('AIAssistantTextColor'),
   cursor: 'pointer',
 
   '&:hover': {
-    borderColor: componentCssVars('AIAssistantTextColor'),
+    backgroundColor: componentCssVars('AIAssistantBackgroundHoverColor'),
     color: componentCssVars('AIAssistantTextColor'),
-    zIndex: 1,
   },
 
   '&:active': {
-    borderColor: componentCssVars('AIAssistantHighlightColor'),
-    color: componentCssVars('AIAssistantHighlightColor'),
-  },
-
-  '&[data-selected="true"]': {
-    backgroundColor: componentCssVars('AIAssistantElevationColor'),
-  },
-});
-
-const insertButtonStyles = css({
-  width: 28,
-  position: 'absolute',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  left: -28,
-  height: 28,
-  borderRadius: '6px 0px 0px 6px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: componentCssVars('AIAssistantHighlightColor'),
-  border: 'none',
-  outline: 'none',
-  cursor: 'pointer',
-  color: componentCssVars('AIAssistantTextColor'),
-  visibility: 'hidden',
-
-  '& svg': {
-    width: 20,
-    height: 20,
-
-    '& path': {
-      stroke: componentCssVars('AIAssistantTextColor'),
-    },
+    boxShadow: `0px 0px 0px 2px ${cssVar('backgroundDefault')}`,
   },
 });
 
@@ -182,6 +129,23 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
         )}
         <div css={buttonContainerStyles}>
           <div css={buttonGroupStyles}>
+            <Tooltip
+              trigger={
+                <button onClick={handleSuggestChanges} css={buttonStyles}>
+                  Insert changes
+                </button>
+              }
+            >
+              <p css={tooltipTextStyles}>
+                Insert suggested changes to the notebook and create all
+                necessary items
+              </p>
+            </Tooltip>
+            <button onClick={handleRegenerateResponse} css={buttonStyles}>
+              Regenerate
+            </button>
+          </div>
+          <div css={buttonGroupStyles}>
             <button
               onClick={handleLikeResponse}
               css={buttonStyles}
@@ -198,24 +162,16 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
             >
               Dislike
             </button>
-          </div>
-          <button onClick={handleRegenerateResponse} css={buttonStyles}>
-            Regenerate Response
-          </button>
-        </div>
-
-        <Tooltip
-          trigger={
-            <button onClick={handleSuggestChanges} css={insertButtonStyles}>
-              <AlignArrowLeft />
+            <button
+              onClick={handleDislikeResponse}
+              css={buttonStyles}
+              data-selected={rating === 'dislike'}
+              data-testid="dislike-button"
+            >
+              Copy
             </button>
-          }
-        >
-          <p css={tooltipTextStyles}>
-            Insert this calculation to the notebook and creates all necessary
-            items
-          </p>
-        </Tooltip>
+          </div>
+        </div>
       </div>
     </div>
   );

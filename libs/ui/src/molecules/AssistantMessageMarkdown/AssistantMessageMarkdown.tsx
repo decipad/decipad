@@ -5,13 +5,11 @@ import { css } from '@emotion/react';
 const contentStyles = css(p14Regular, {
   position: 'relative',
   width: '100%',
-  color: componentCssVars('AIAssistantTextColor'),
 
   'h1, h2, h3, h4, h5, h6': {
     ...p16Bold,
     margin: 0,
     padding: 6,
-    color: componentCssVars('AIAssistantTextColor'),
   },
 
   p: {
