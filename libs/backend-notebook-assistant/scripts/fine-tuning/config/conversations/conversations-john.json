@@ -1312,7 +1312,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Very close! Only thing is that you cannot extract the `Contition` you have to write it inside the filter functions like this:\n\n```decilang\nFitleredItems = filter(Items, Items.PriceBeforeVAT < 100 dollars)\n```"
+              "Very close! Only thing is that you cannot extract the `Condition` you have to write it inside the filter functions like this:\n\n```decilang\nFitleredItems = filter(Items, Items.PriceBeforeVAT < 100 dollars)\n```"
             ]
           },
           "status": "finished_successfully",
