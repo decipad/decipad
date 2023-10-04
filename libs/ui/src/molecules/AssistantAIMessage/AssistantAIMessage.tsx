@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Tooltip, p12Medium, p13Regular, p14Regular } from '@decipad/ui';
 import { AlignArrowLeft, Sparkles } from '../../icons';
-import { componentCssVars } from '../../primitives';
+import { componentCssVars, cssVar } from '../../primitives';
 
 import { AIResponseRating } from '@decipad/react-contexts';
 import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
@@ -60,6 +60,15 @@ const contentStyles = css(p14Regular, {
       visibility: 'visible',
     },
   },
+});
+
+const errorContentStyles = css(p14Regular, {
+  position: 'relative',
+  width: '100%',
+  lineHeight: '20px',
+  padding: '6px',
+  borderRadius: 8,
+  color: cssVar('stateDangerBackground'),
 });
 
 const buttonContainerStyles = css({
@@ -166,7 +175,11 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
         <Sparkles />
       </div>
       <div css={contentStyles}>
-        <AssistantMessageMarkdown text={text || 'No content to show'} />
+        {text ? (
+          <AssistantMessageMarkdown text={text || ''} />
+        ) : (
+          <p css={errorContentStyles}>There was an error processing request</p>
+        )}
         <div css={buttonContainerStyles}>
           <div css={buttonGroupStyles}>
             <button
