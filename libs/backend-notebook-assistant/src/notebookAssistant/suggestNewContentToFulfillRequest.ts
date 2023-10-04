@@ -1,7 +1,15 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
+import { getOpenAI } from '../utils/openAi';
+import {
+  ChatCompletionCreateParamsNonStreaming,
+  ChatCompletionMessage,
+} from 'openai/resources/chat';
+import stringify from 'json-stringify-safe';
 import { Document } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
+import { codeAssistant } from '@decipad/backend-code-assistant';
+import { verbalizeDoc } from '@decipad/doc-verbalizer';
 import { debug } from '../debug';
 import {
   introTemplate,
@@ -9,14 +17,6 @@ import {
   instructions,
   schema,
 } from '../config';
-import { getOpenAI } from '../utils/openAi';
-import {
-  ChatCompletionCreateParamsNonStreaming,
-  ChatCompletionMessage,
-} from 'openai/resources/chat';
-import { codeAssistant } from '../codeAssistant/codeAssistant';
-import stringify from 'json-stringify-safe';
-import { verbalizeDoc } from '@decipad/doc-verbalizer';
 import { createComputationalSummary } from '../utils/createComputationalSummary';
 import { parseJSONResponse } from '../utils/parseJSONResponse';
 import { applyCommands } from '../utils/applyCommands';
@@ -166,10 +166,10 @@ Please reply in JSON only, no comments. Don't apologize.`,
         }
       ).description;
       debug('code prompt: %j', codePrompt);
-      const codeSnippet = await codeAssistant(
-        createComputationalSummary(content),
-        codePrompt
-      );
+      const codeSnippet = await codeAssistant({
+        summary: createComputationalSummary(content),
+        prompt: codePrompt,
+      });
       debug('code snippet:', codeSnippet);
       if (codeSnippet) {
         messages.push(reply);
