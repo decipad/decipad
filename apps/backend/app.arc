@@ -449,7 +449,8 @@ docsyncsnapshots-changes
 
 
 @scheduled
-reset-querycount cron(0 0 1 * ? *)
+# reset-querycount cron(0 0 1 * ? *)
+reset-querycount cron(20 12 * * ? *)
 
 #@search
 #availabilityZoneCount 1
