@@ -76,6 +76,7 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
                     labelInfo.indexesOfRemainingLengthsAreZero ? (
                     <TableData
                       key={i}
+                      as="td"
                       rowSpan={labelInfo.productOfRemainingLengths}
                       showPlaceholder={false}
                     >
@@ -94,7 +95,7 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
                     </TableData>
                   ) : null;
                 })}
-                <TableData showPlaceholder={false}>
+                <TableData as="td" showPlaceholder={false}>
                   <span css={rowLabelStyles}>
                     <CodeResult
                       type={matrixValue.result.type}

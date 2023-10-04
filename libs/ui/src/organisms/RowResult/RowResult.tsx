@@ -36,7 +36,7 @@ export const RowResult = ({
         <TableRow readOnly>
           {value.map((col, colIndex) => {
             return (
-              <TableData key={colIndex} showPlaceholder={false}>
+              <TableData key={colIndex} as="td" showPlaceholder={false}>
                 <div
                   css={[
                     css(table.getCellWrapperStyles(rowCellTypes[colIndex])),
