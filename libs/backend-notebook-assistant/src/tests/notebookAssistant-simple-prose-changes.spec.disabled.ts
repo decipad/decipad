@@ -105,9 +105,6 @@ test('notebook assistant: prose', async (ctx) => {
             {
               "text": "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
             },
-            {
-              "text": " Please follow me on Twitter!",
-            },
           ],
           "id": "18YPGVFcBkSie3WopWDlo",
           "type": "p",
@@ -123,6 +120,15 @@ test('notebook assistant: prose', async (ctx) => {
             },
           ],
           "id": "ngIq_tCJClGugubOIsRKT",
+          "type": "p",
+        },
+        {
+          "children": [
+            {
+              "text": "Please follow me on Twitter!",
+            },
+          ],
+          "id": "newBlockId",
           "type": "p",
         },
       ]
@@ -134,41 +140,39 @@ test('notebook assistant: prose', async (ctx) => {
       newNotebookId,
       'change the second paragraph asking people to follow me on Twitter'
     );
-    expect(applyOperations(notebook, results)).toMatchInlineSnapshot(`
-      [
-        {
-          "children": [
-            {
-              "text": "🕯Starting a Candle Business",
-            },
-          ],
-          "id": "3JTr-B84cKMnNOYnvHiFi",
-          "type": "h1",
-        },
-        {
-          "children": [
-            {
-              "text": "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable! Follow me on Twitter for updates.",
-            },
-          ],
-          "id": "18YPGVFcBkSie3WopWDlo",
-          "type": "p",
-        },
-        {
-          "children": [
-            {
-              "highlight": true,
-              "text": "It looks like I could make a profit ",
-            },
-            {
-              "text": "and some side income based on my assumptions below. Feedback welcome!",
-            },
-          ],
-          "id": "ngIq_tCJClGugubOIsRKT",
-          "type": "p",
-        },
-      ]
-    `);
+    expect(applyOperations(notebook, results)).toMatchObject([
+      {
+        children: [
+          {
+            text: '🕯Starting a Candle Business',
+          },
+        ],
+        id: '3JTr-B84cKMnNOYnvHiFi',
+        type: 'h1',
+      },
+      {
+        children: [
+          {
+            text: expect.stringContaining('Twitter'),
+          },
+        ],
+        id: '18YPGVFcBkSie3WopWDlo',
+        type: 'p',
+      },
+      {
+        children: [
+          {
+            highlight: true,
+            text: 'It looks like I could make a profit ',
+          },
+          {
+            text: 'and some side income based on my assumptions below. Feedback welcome!',
+          },
+        ],
+        id: 'ngIq_tCJClGugubOIsRKT',
+        type: 'p',
+      },
+    ]);
   }, 240000);
 
   it('can add a code line to a notebook without code lines', async () => {

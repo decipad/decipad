@@ -3,6 +3,7 @@
 import {
   AnyElement,
   Document,
+  ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
@@ -24,9 +25,9 @@ import { getRelevantBlockIds } from '../utils/getRelevantBlockIds';
 import { getElements } from '../utils/getElements';
 import { instructionSummaries, getInstructions } from '../config/instructions';
 import { parseInstructionConstituents } from '../utils/parseInstructionConstituents';
-import { trimToMaxTokens } from '../utils/trimToMaxTokens';
 
-const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF]);
+// TODO: we still have issues when individualizing elements from deeply nested structures
+const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF, ELEMENT_TABLE]);
 
 export const suggestNewContentToFulfillRequest = async (
   content: Document,
@@ -39,7 +40,7 @@ export const suggestNewContentToFulfillRequest = async (
   // const computationalSummary = createComputationalSummary(content);
   const intro = (await introTemplate.invoke({})).toString();
 
-  const messages: ChatCompletionMessage[] = [
+  let messages: ChatCompletionMessage[] = [
     {
       role: 'system',
       content: intro,
@@ -204,6 +205,7 @@ If you wouldn't need any element to fulfil the user request (like when a user as
 Only reply with a single JSON array, nothing else.
 No comments.
 `;
+
     messages.push({
       role: 'user',
       content: `Here is the list of blocks from my document that you may need to change or remove:
@@ -234,7 +236,7 @@ Please reply in JSON only, no comments. Don't apologize.`,
     }
   };
 
-  const sendSpecificElementIds = async () => {
+  const sendSpecificElements = async () => {
     const newInstructions = (
       await afterBlocksTemplate.invoke({
         instructions: getDefined(instructions, 'no instructions'),
@@ -297,6 +299,15 @@ No comments.
     }
   };
 
+  const resetMessages = () => {
+    messages = [
+      {
+        role: 'system',
+        content: intro,
+      },
+    ];
+  };
+
   const generateFinalReply = (): Document | undefined => {
     const response = getDefined(reply?.content, 'no reply');
     debug('suggestNewContentToFulfillRequest: response:', response);
@@ -325,7 +336,9 @@ No comments.
     debug(`------------------- ITERATION -${maxIterations}`, messages);
     const result = await generateChatCompletion();
     reply = result.choices[0].message;
-    messages.push(trimToMaxTokens(openAi.model, reply, 16365));
+    messages.push(reply);
+    //   trimToMaxTokens(openAi.model, reply, openAi.maxTokens - 1000)
+    // ); // estimate
     debug('Reply:', reply);
 
     if (!instructions) {
@@ -336,13 +349,14 @@ No comments.
 
     if (!relevantBlockIds) {
       await parseRelevantBlockIds();
+      resetMessages();
       await sendRelevantBlocks();
       continue;
     }
     if (!specificElementIds) {
       if (!shouldJumpOverSpecificElementIds) {
         await parseSpecificElementIds();
-        await sendSpecificElementIds();
+        await sendSpecificElements();
         continue;
       } else {
         specificElementIds = relevantBlockIds;
@@ -351,7 +365,10 @@ No comments.
 
     if (reply.function_call) {
       await makeFunctionCall();
-    } else if (relevantBlockIds) {
+    } else if (
+      specificElementIds ||
+      (shouldJumpOverSpecificElementIds && relevantBlockIds)
+    ) {
       done = true;
     }
 

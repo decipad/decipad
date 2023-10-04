@@ -9,6 +9,7 @@ export const getElements = (
   for (const child of content.children) {
     if (isElement(child)) {
       if (elementIds.has(child.id)) {
+        elementIds.delete(child.id);
         results.push(child);
       } else {
         results = results.concat(getElements(child, elementIds));
