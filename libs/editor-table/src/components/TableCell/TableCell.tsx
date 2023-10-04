@@ -74,6 +74,7 @@ export const TableCell: PlateComponent = ({
 
   return (
     <TableData
+      as="td"
       isUserContent
       attributes={attributes}
       selected={selected}

@@ -61,6 +61,7 @@ const focusedStyles = css({
 // });
 
 export interface TableDataProps extends HTMLAttributes<HTMLTableCellElement> {
+  as?: 'td' | 'div';
   isUserContent?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
@@ -72,6 +73,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLTableCellElement> {
 export const TableData = forwardRef(
   (
     {
+      as: Component = 'div',
       isUserContent = false,
       attributes,
       showPlaceholder = true,
@@ -88,7 +90,7 @@ export const TableData = forwardRef(
     const tdRef = useMergedRef(existingRef, ref);
 
     return (
-      <td
+      <Component
         {...attributes}
         ref={tdRef}
         rowSpan={rowSpan}
@@ -112,7 +114,7 @@ export const TableData = forwardRef(
         {...props}
       >
         {children}
-      </td>
+      </Component>
     );
   }
 );
