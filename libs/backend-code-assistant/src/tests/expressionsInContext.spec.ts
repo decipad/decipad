@@ -9,7 +9,7 @@ describe('code from scratch assistant', () => {
         notebook: doc as Document,
         prompt: 'Calculate the office monthly rent cost',
       })
-    ).toContain('RentCost * OfficeArea');
+    ).toContain('OfficeArea * MonthlyRentCost');
     // TODO: improve this match
   });
 });

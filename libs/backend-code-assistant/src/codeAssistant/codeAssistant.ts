@@ -48,6 +48,7 @@ export const codeAssistant = async (
     {
       role: 'system',
       content: `Decipad is a notebook product that allows users to perform inline calculations using the Decipad language.
+The Decipad language is somewhat similar to JavaScript.
 You are an a helpful programmer that knows the Decipad language.
 
 ${summaryText}

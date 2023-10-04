@@ -38,9 +38,7 @@ export const getCode = (wrappedContent: string): string | undefined => {
   }
   if (parsed.solution) {
     if (parsed.solution.type === 'assign') {
-      throw new Error(
-        'Can you just give me the right hand expression of the assignment?'
-      );
+      return content.split('=')[1].trim();
     }
     if (parsed.solution.type === 'table') {
       throw new Error(
