@@ -6219,5 +6219,347 @@
     "conversation_id": "752293ea-82fd-4ed1-9218-0fdc84630cee",
     "conversation_template_id": null,
     "id": "752293ea-82fd-4ed1-9218-0fdc84630cee"
+  },
+  {
+    "title": "Learn about Decipad Language.",
+    "create_time": 1696414795.235942,
+    "update_time": 1696416480.489832,
+    "mapping": {
+      "cde15a3b-fe94-49c3-8d49-59884498e3b0": {
+        "id": "cde15a3b-fe94-49c3-8d49-59884498e3b0",
+        "message": {
+          "id": "cde15a3b-fe94-49c3-8d49-59884498e3b0",
+          "author": { "role": "system", "name": null, "metadata": {} },
+          "create_time": null,
+          "update_time": null,
+          "content": { "content_type": "text", "parts": [""] },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0.0,
+          "metadata": {},
+          "recipient": "all"
+        },
+        "parent": "aaa1b5f3-238d-43e3-aab0-48f4ee019cde",
+        "children": ["aaa2b08e-5351-461d-a0a9-0130d8e7daa5"]
+      },
+      "aaa1b5f3-238d-43e3-aab0-48f4ee019cde": {
+        "id": "aaa1b5f3-238d-43e3-aab0-48f4ee019cde",
+        "message": null,
+        "parent": null,
+        "children": ["cde15a3b-fe94-49c3-8d49-59884498e3b0"]
+      },
+      "aaa2b08e-5351-461d-a0a9-0130d8e7daa5": {
+        "id": "aaa2b08e-5351-461d-a0a9-0130d8e7daa5",
+        "message": {
+          "id": "aaa2b08e-5351-461d-a0a9-0130d8e7daa5",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696414795.236592,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "I am going to tech you about the Decipad Language. Ask me several questions about it"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "cde15a3b-fe94-49c3-8d49-59884498e3b0",
+        "children": ["54c0d0ec-48bf-488c-a892-e4412cc02457"]
+      },
+      "54c0d0ec-48bf-488c-a892-e4412cc02457": {
+        "id": "54c0d0ec-48bf-488c-a892-e4412cc02457",
+        "message": {
+          "id": "54c0d0ec-48bf-488c-a892-e4412cc02457",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696414797.135633,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Certainly! I'd be interested in learning more about Decipad Language. Please provide some background information or an overview of what Decipad Language is, and then I can ask you some questions to delve deeper into its features and usage."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "text-davinci-002-render-sha",
+            "parent_id": "aaa2b08e-5351-461d-a0a9-0130d8e7daa5",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2b08e-5351-461d-a0a9-0130d8e7daa5",
+        "children": ["aaa28b94-3a99-4250-8c24-efc43526861f"]
+      },
+      "aaa28b94-3a99-4250-8c24-efc43526861f": {
+        "id": "aaa28b94-3a99-4250-8c24-efc43526861f",
+        "message": {
+          "id": "aaa28b94-3a99-4250-8c24-efc43526861f",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696414874.047157,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Decipad is a smart document that helps everyone tell stories using data.\n\nThe Decipad Language is what powers the notebook calculations and here is the documentation page https://app.decipad.com/docs"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "54c0d0ec-48bf-488c-a892-e4412cc02457",
+        "children": ["a0435109-1f33-43cc-abc8-3e5f84535540"]
+      },
+      "a0435109-1f33-43cc-abc8-3e5f84535540": {
+        "id": "a0435109-1f33-43cc-abc8-3e5f84535540",
+        "message": {
+          "id": "a0435109-1f33-43cc-abc8-3e5f84535540",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696414879.175997,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for providing some information about Decipad and the Decipad Language. I'll start by asking a few questions to learn more:\n\n1. What inspired the development of the Decipad Language, and what specific problem does it aim to solve in the context of telling stories using data?\n\n2. Could you explain the primary features and capabilities of the Decipad Language in more detail? How does it enable users to work with data and create data-driven narratives?\n\n3. Are there any notable use cases or industries where Decipad Language has proven to be particularly useful or effective?\n\n4. How does Decipad Language handle data integration and manipulation? Does it support various data sources and formats?\n\n5. Are there any unique or advanced functionalities within Decipad Language that set it apart from other data storytelling tools or languages?\n\n6. Is Decipad Language accessible to users with varying levels of technical expertise, or does it require a specific skill set to effectively use it?\n\n7. Are there any notable examples or success stories of individuals or organizations using Decipad Language to create compelling data-driven narratives?\n\nI look forward to learning more about Decipad Language and how it enhances data storytelling."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "text-davinci-002-render-sha",
+            "parent_id": "aaa28b94-3a99-4250-8c24-efc43526861f",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa28b94-3a99-4250-8c24-efc43526861f",
+        "children": ["aaa21fc1-17ec-4211-a04e-f0238c481023"]
+      },
+      "aaa21fc1-17ec-4211-a04e-f0238c481023": {
+        "id": "aaa21fc1-17ec-4211-a04e-f0238c481023",
+        "message": {
+          "id": "aaa21fc1-17ec-4211-a04e-f0238c481023",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696415181.125581,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "The Decipad Language aims to make calculations intuitive and human readable.\n\nOne of its primary features is supporting numbers units so calculations have better context\n\nIt is particularly useful to create reports\n\nOn the notebooks you can import data via javascript and you can reuse its results with the Decipad Language.\n\nWhat sets the Decipad Language apart is that anyone without a programming background should be able to read its expressions and understand the meaning behind the calculation.\n\nThe Decipad Language is accessible to users with varying levels of technical expertise."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "a0435109-1f33-43cc-abc8-3e5f84535540",
+        "children": ["1846eff4-ccf0-4256-ba8f-b34e9dc6df2f"]
+      },
+      "1846eff4-ccf0-4256-ba8f-b34e9dc6df2f": {
+        "id": "1846eff4-ccf0-4256-ba8f-b34e9dc6df2f",
+        "message": {
+          "id": "1846eff4-ccf0-4256-ba8f-b34e9dc6df2f",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696415186.483323,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for providing more details about the Decipad Language. It's interesting to see how it aims to make calculations more intuitive and human-readable while supporting units for better context. Let's dive a bit deeper with some follow-up questions:\n\n1. Can you provide an example of how the Decipad Language makes calculations more intuitive and human-readable compared to traditional methods or other languages?\n\n2. How does the Decipad Language handle unit conversions and ensure that calculations maintain accuracy and consistency in different contexts?\n\n3. When you mention that it's particularly useful for creating reports, could you elaborate on how it simplifies the process of generating data-driven reports or documents?\n\n4. Could you explain the process of importing data via JavaScript in Decipad notebooks and how users can effectively reuse the results within the Decipad Language?\n\n5. Are there any specific industries or professions where you've seen a strong adoption of the Decipad Language for data storytelling or reporting?\n\n6. Are there any plans or ongoing developments to expand the capabilities or integrations of the Decipad Language in the future?\n\n7. In terms of accessibility to users with varying technical expertise, are there any resources or tutorials available to help beginners get started with the Decipad Language?\n\nThank you for sharing more insights about the Decipad Language, and I'm keen to learn more about its practical applications and functionality."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "text-davinci-002-render-sha",
+            "parent_id": "aaa21fc1-17ec-4211-a04e-f0238c481023",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa21fc1-17ec-4211-a04e-f0238c481023",
+        "children": ["aaa2c558-1c54-4f1f-8a75-3871f3b37e34"]
+      },
+      "aaa2c558-1c54-4f1f-8a75-3871f3b37e34": {
+        "id": "aaa2c558-1c54-4f1f-8a75-3871f3b37e34",
+        "message": {
+          "id": "aaa2c558-1c54-4f1f-8a75-3871f3b37e34",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696416052.175521,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Here's an example of a calculation using the decipad language.\n\n\"$500 per month * year\". It calculates how many dollars each month will accumulate during a year.\n\nDecipad supports several popular units by default and you define your own. The Decipad Language uses units following mathematical rules\n\nDecipad simplifies reports because you can combine narrative within your calculations so every numbers has the right context for your audience right there, avoiding less back and forth.\n\nImporting data using javascript just requires you to create a simple script in javascript that pulls the data your need from the internet and the return values are passed on to the Decipad Language for reuse.\n\nThe Decipad Language is especially useful for non technical people who need to talk about numbers.\n\nEvery week the team adds new features and capabilities to the Decipad Language. Suggest your own on support@decipad.com\n\nThere are several tutorials available for beginners at https://app.decipad.com/docs and on our YouTube channel https://www.youtube.com/@decipad"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "1846eff4-ccf0-4256-ba8f-b34e9dc6df2f",
+        "children": ["ab19da55-6400-4003-86af-093da3dcd948"]
+      },
+      "ab19da55-6400-4003-86af-093da3dcd948": {
+        "id": "ab19da55-6400-4003-86af-093da3dcd948",
+        "message": {
+          "id": "ab19da55-6400-4003-86af-093da3dcd948",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696416057.236148,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for providing more details and the example of a Decipad Language calculation. It's becoming clearer how this language simplifies data-driven narratives and reporting. Here are a few more questions:\n\n1. Can you share an example of how the Decipad Language allows users to combine narrative within calculations to provide context for their audience? How does this narrative integration work?\n\n2. What are some of the popular units that Decipad supports by default, and how does it handle custom units defined by users?\n\n3. It's great to know that new features and capabilities are added to the Decipad Language regularly. Are there any recent or upcoming features you'd like to highlight or share with us?\n\n4. For those interested in learning the Decipad Language, what kind of tutorials and resources are available on your website and YouTube channel? Are there specific tutorials you recommend for beginners?\n\n5. Can you provide an example of a real-world use case where a non-technical user successfully used the Decipad Language to convey complex data effectively?\n\n6. How does Decipad ensure the security and privacy of data imported via JavaScript or used within Decipad notebooks?\n\nThank you for providing these insights, and I'm sure this information will be valuable to anyone interested in using the Decipad Language for data storytelling and reporting."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "text-davinci-002-render-sha",
+            "parent_id": "aaa2c558-1c54-4f1f-8a75-3871f3b37e34",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2c558-1c54-4f1f-8a75-3871f3b37e34",
+        "children": ["aaa2e702-fa90-4a9c-891f-d881b71721c8"]
+      },
+      "aaa2e702-fa90-4a9c-891f-d881b71721c8": {
+        "id": "aaa2e702-fa90-4a9c-891f-d881b71721c8",
+        "message": {
+          "id": "aaa2e702-fa90-4a9c-891f-d881b71721c8",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696416297.249779,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "To add narrative and context to your calculations just start typing on a new paragraph. You can reorder your calculations and paragraphs at any time so you can play with the layout to make sure it reads how you intended.\n\nDecipad supports most currencies by default. \u20ac $ \u00a3 and time, day, hour, month, year\n\nThis is a quick video on how to get started https://www.youtube.com/watch?v=HgonzbhFWLA&t=15s\n\nOur javascript implementation runs a separate container using SafeJs. Here is our blogpost about it. https://www.decipad.com/blog/introducing-safejs-a-secure-way-to-integrate-data"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "ab19da55-6400-4003-86af-093da3dcd948",
+        "children": ["8920270c-b31c-4aae-8b75-18a90c9a1c1d"]
+      },
+      "8920270c-b31c-4aae-8b75-18a90c9a1c1d": {
+        "id": "8920270c-b31c-4aae-8b75-18a90c9a1c1d",
+        "message": {
+          "id": "8920270c-b31c-4aae-8b75-18a90c9a1c1d",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696416303.07504,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for providing more information about how Decipad allows users to add narrative and context to calculations, the supported currencies, and the JavaScript implementation using SafeJs. Here are a few final questions to wrap up:\n\n1. Can users easily export or share their Decipad notebooks and reports with others? Are there any collaboration features available?\n\n2. Are there any notable case studies or success stories you can share about organizations or individuals who have effectively used Decipad for their data storytelling needs?\n\n3. In terms of data security and privacy, what measures are in place to ensure that sensitive data remains protected when using Decipad?\n\n4. Are there any plans to expand the language support or integrations for Decipad in the future?\n\n5. How does Decipad handle data visualization? Can users create charts or graphs within their reports?\n\n6. Is there a community or forum where users of Decipad can connect, ask questions, and share their experiences and best practices?\n\nThank you for providing additional details, and I appreciate the links to the video tutorial and blog post. This information will be valuable for those interested in exploring Decipad further."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "text-davinci-002-render-sha",
+            "parent_id": "aaa2e702-fa90-4a9c-891f-d881b71721c8",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa2e702-fa90-4a9c-891f-d881b71721c8",
+        "children": ["aaa23b04-2f48-4f27-8cea-8ce3a04dd30a"]
+      },
+      "aaa23b04-2f48-4f27-8cea-8ce3a04dd30a": {
+        "id": "aaa23b04-2f48-4f27-8cea-8ce3a04dd30a",
+        "message": {
+          "id": "aaa23b04-2f48-4f27-8cea-8ce3a04dd30a",
+          "author": { "role": "user", "name": null, "metadata": {} },
+          "create_time": 1696416477.173618,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "You can export your notebooks to a json file that you can import at a later date. \n\nYou can invite people to collaborate with you on decipad and create and edit notebook at the same time.\n\nYou can also publish your notebooks so anyone with a link can read them.\n\nDecipad lets you add and create images and charts. To create a chart you will need to import data first or create your own table.\n\nWe have a Discord server where you can talk to the Decipad team and other Decipad users. http://discord.gg/decipad"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": null,
+          "weight": 1.0,
+          "metadata": { "timestamp_": "absolute", "message_type": null },
+          "recipient": "all"
+        },
+        "parent": "8920270c-b31c-4aae-8b75-18a90c9a1c1d",
+        "children": ["b18641b6-5238-41cd-9b10-f5beda79eb8e"]
+      },
+      "b18641b6-5238-41cd-9b10-f5beda79eb8e": {
+        "id": "b18641b6-5238-41cd-9b10-f5beda79eb8e",
+        "message": {
+          "id": "b18641b6-5238-41cd-9b10-f5beda79eb8e",
+          "author": { "role": "assistant", "name": null, "metadata": {} },
+          "create_time": 1696416480.48768,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Thank you for providing more information about the export, collaboration, and data visualization features in Decipad, as well as the link to the Decipad Discord server for community interaction. This gives a comprehensive picture of what Decipad offers to its users. \n\nIt seems like Decipad offers a wide range of tools and functionalities for data storytelling and reporting. If users have further questions or want to connect with the Decipad community, they can use the Discord server you've shared.\n\nIf you have any more information or updates to share about Decipad in the future, please feel free to do so. Thank you for providing insights into this platform!"
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1.0,
+          "metadata": {
+            "finish_details": { "type": "stop", "stop_tokens": [100260] },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "text-davinci-002-render-sha",
+            "parent_id": "aaa23b04-2f48-4f27-8cea-8ce3a04dd30a",
+            "timestamp_": "absolute"
+          },
+          "recipient": "all"
+        },
+        "parent": "aaa23b04-2f48-4f27-8cea-8ce3a04dd30a",
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "current_node": "b18641b6-5238-41cd-9b10-f5beda79eb8e",
+    "plugin_ids": null,
+    "conversation_id": "a649962e-c4ec-458a-9f68-91be0242efae",
+    "conversation_template_id": null,
+    "id": "a649962e-c4ec-458a-9f68-91be0242efae"
   }
 ]
