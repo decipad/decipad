@@ -1,9 +1,19 @@
+import {
+  GetSuggestedNotebookChangesDocument,
+  GetSuggestedNotebookChangesQuery,
+} from '@decipad/graphql-client';
+import { EditorController } from '@decipad/notebook-tabs';
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
+import { TOperation } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useState } from 'react';
+import { useClient } from 'urql';
 
-export const useAssistantChat = (notebookId: string) => {
+export const useAssistantChat = (
+  notebookId: string,
+  controller: EditorController
+) => {
   const chats = useAIChatHistory((state) => state.chats);
   const addMessage = useAIChatHistory((state) => state.addMessage);
   const deleteMessage = useAIChatHistory((state) => state.deleteMessage);
@@ -12,6 +22,8 @@ export const useAssistantChat = (notebookId: string) => {
 
   const handleAddMessage = addMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
+
+  const client = useClient();
 
   const [loading, setLoading] = useState(false);
   const toast = useToast();
@@ -44,6 +56,16 @@ export const useAssistantChat = (notebookId: string) => {
     userMessageId: string
   ) => {
     try {
+      // Should provide a map or the actual message object.
+      const operations = await getAssistantChanges(
+        updatedMessages.at(-1)!.content!
+      );
+      if (operations) {
+        for (const op of operations) {
+          controller.apply(op as TOperation);
+        }
+      }
+
       const response = await fetch(`/api/ai/chat/${chatId}`, {
         method: 'POST',
         headers: {
@@ -70,6 +92,21 @@ export const useAssistantChat = (notebookId: string) => {
         "Couldn't get response from AI assistant. Please try again later."
       );
     }
+  };
+
+  const getAssistantChanges = async (
+    prompt: string
+  ): Promise<GetSuggestedNotebookChangesQuery['suggestNotebookChanges']> => {
+    const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>({
+      query: GetSuggestedNotebookChangesDocument,
+      key: Math.random(),
+      variables: {
+        notebookId,
+        prompt,
+      },
+    });
+
+    return res.data?.suggestNotebookChanges;
   };
 
   const sendUserMessage = async (content: string) => {
