@@ -297,11 +297,12 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     hasPublished: state.hasPublished,
   }));
 
-  const [canUndo, canRedo] = useEditorUndoState(docsync);
   const aiModeData = useNotebookMetaData((state) => ({
     aiMode: state.aiMode,
     toggleAiMode: state.toggleAIMode,
   }));
+
+  const [canUndo, canRedo] = useEditorUndoState(docsync);
 
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
