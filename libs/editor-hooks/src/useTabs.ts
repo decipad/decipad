@@ -66,6 +66,7 @@ export const useMoveToTab = (): MoveTabCallback => {
       if (!controller) return;
 
       controller.apply({
+        IS_LOCAL: true,
         type: 'insert_node',
         path: [tabIndex, 0],
         node,
