@@ -14,7 +14,7 @@ const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '56px auto 44px',
+  gridTemplateRows: '56px auto max-content',
   height: '100%',
   width: '100%',
   backgroundColor: cssVar('backgroundMain'),
@@ -52,13 +52,16 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       <AssistantChatHeader onClear={clearMessages} />
       <AssistantMessageList
         messages={messages}
-        isLoading={loading}
+        isGeneratingResponse={loading}
         handleLikeResponse={handleLikeResponse}
         handleDislikeResponse={handleDislikeResponse}
         handleRegenerateResponse={regenerateResponse}
         handleSuggestChanges={suggestChanges}
       />
-      <AssistantMessageInput onSubmit={sendMessage} />
+      <AssistantMessageInput
+        onSubmit={sendMessage}
+        isGeneratingResponse={loading}
+      />
     </div>
   );
 };

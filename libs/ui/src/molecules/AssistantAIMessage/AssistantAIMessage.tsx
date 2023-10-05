@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Tooltip, p13Regular, p14Regular } from '@decipad/ui';
-import { Sparkles } from '../../icons';
+import { Tooltip, p14Regular } from '@decipad/ui';
+import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
 import { componentCssVars, cssVar, p14Medium } from '../../primitives';
 
 import { AIResponseRating } from '@decipad/react-contexts';
@@ -26,12 +26,8 @@ const avatarStyles = css({
   backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
 
   '& svg': {
-    width: 20,
-    height: 20,
-
-    '& path': {
-      stroke: componentCssVars('AIAssistantTextColor'),
-    },
+    width: 16,
+    height: 16,
   },
 });
 
@@ -66,12 +62,14 @@ const errorContentStyles = css(p14Regular, {
 const buttonContainerStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
+  alignItems: 'center',
   padding: '6px',
   width: '100%',
 });
 
 const buttonGroupStyles = css({
   display: 'flex',
+  alignItems: 'center',
   gap: 8,
 });
 
@@ -93,10 +91,27 @@ const buttonStyles = css(p14Medium, {
   },
 });
 
-const tooltipTextStyles = css(p13Regular, {
-  margin: 0,
-  color: componentCssVars('AIAssistantTextColor'),
-  textAlign: 'center',
+const iconButtonStyles = css(p14Medium, {
+  height: 24,
+  width: 24,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 4,
+  cursor: 'pointer',
+
+  '& > svg': {
+    width: 16,
+    height: 16,
+  },
+
+  '&:hover': {
+    backgroundColor: cssVar('backgroundDefault'),
+  },
+
+  '&:active': {
+    backgroundColor: cssVar('backgroundHeavy'),
+  },
 });
 
 type AssistantAIMessageProps = {
@@ -119,7 +134,7 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
-        <Sparkles />
+        <DeciAI />
       </div>
       <div css={contentStyles}>
         {text ? (
@@ -132,44 +147,60 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
             <Tooltip
               trigger={
                 <button onClick={handleSuggestChanges} css={buttonStyles}>
-                  Insert changes
+                  Insert
                 </button>
               }
             >
-              <p css={tooltipTextStyles}>
-                Insert suggested changes to the notebook and create all
-                necessary items
-              </p>
+              Insert suggested changes to the notebook and create all necessary
+              items
             </Tooltip>
             <button onClick={handleRegenerateResponse} css={buttonStyles}>
               Regenerate
             </button>
           </div>
           <div css={buttonGroupStyles}>
-            <button
-              onClick={handleLikeResponse}
-              css={buttonStyles}
-              data-selected={rating === 'like'}
-              data-testid="like-button"
+            <Tooltip
+              trigger={
+                <button
+                  onClick={handleLikeResponse}
+                  css={iconButtonStyles}
+                  data-selected={rating === 'like'}
+                  data-testid="like-button"
+                >
+                  <ThumbsUp />
+                </button>
+              }
             >
-              Like
-            </button>
-            <button
-              onClick={handleDislikeResponse}
-              css={buttonStyles}
-              data-selected={rating === 'dislike'}
-              data-testid="dislike-button"
+              Like response
+            </Tooltip>
+            <Tooltip
+              trigger={
+                <button
+                  onClick={handleDislikeResponse}
+                  css={iconButtonStyles}
+                  data-selected={rating === 'dislike'}
+                  data-testid="dislike-button"
+                >
+                  <ThumbsDown />
+                </button>
+              }
             >
-              Dislike
-            </button>
-            <button
-              onClick={handleDislikeResponse}
-              css={buttonStyles}
-              data-selected={rating === 'dislike'}
-              data-testid="dislike-button"
+              Dislike response
+            </Tooltip>
+            <Tooltip
+              trigger={
+                <button
+                  onClick={handleDislikeResponse}
+                  css={iconButtonStyles}
+                  data-selected={rating === 'dislike'}
+                  data-testid="dislike-button"
+                >
+                  <Duplicate />
+                </button>
+              }
             >
-              Copy
-            </button>
+              Copy response to clipboard
+            </Tooltip>
           </div>
         </div>
       </div>
