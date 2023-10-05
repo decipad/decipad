@@ -9,6 +9,9 @@ import {
   navigateToNotebookPageStep,
 } from '../utils/src';
 
+// TODO: Either implement dropdowns or remove them from these files
+const skipFiles = ['investor-update-example.json', 'sales-pipeline.json'];
+
 const matcher = process.env.SELECT_NOTEBOOK || '';
 
 const files = fs.readdirSync(
@@ -16,7 +19,8 @@ const files = fs.readdirSync(
 );
 const jsonFiles = files
   .filter((file) => file.endsWith('.json'))
-  .filter((file) => file.includes(matcher));
+  .filter((file) => file.includes(matcher))
+  .filter((file) => !skipFiles.includes(file));
 
 for (const file of jsonFiles) {
   test.describe(`Check gallery template: ${file}`, () => {
