@@ -315,18 +315,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
         const flatPaths = pathsToDelete.flatMap((p) => p).sort((a, b) => a - b);
 
-        removeNodes(editor, {
-          at: {
-            anchor: {
-              path: [flatPaths[0]],
-              offset: 0,
-            },
-            focus: {
-              path: [flatPaths.at(-1)!],
-              offset: 0,
-            },
-          },
-        });
+        for (let i = 0; i < flatPaths.length; i += 1) {
+          removeNodes(editor, { at: [flatPaths[0]] });
+        }
       },
       [nodePath, moveTab, element, onDelete, editor]
     );
