@@ -39,6 +39,7 @@ import {
 import { generateVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
+  findNode,
   findNodePath,
   focusEditor,
   getEndPoint,
@@ -69,6 +70,8 @@ import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { UseDndNodeOptions, dndStore, useDnd } from '../utils/useDnd';
 import utils from './utils';
+import { blockSelectionSelectors } from '@udecode/plate-selection';
+import { Path } from 'slate';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -290,10 +293,31 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const onMoveTab = useCallback(
       (tabId: string) => {
         if (!nodePath) return;
-        moveTab(tabId, element as TopLevelValue);
-        onDelete();
+
+        const selectedIds =
+          blockSelectionSelectors.selectedIds() as Set<string>;
+
+        if (selectedIds.size === 0) {
+          moveTab(tabId, element as TopLevelValue);
+          // onDelete();
+          return;
+        }
+
+        const pathsToDelete: Path[] = [];
+        for (const id of selectedIds.values()) {
+          const entry = findNode<TopLevelValue>(editor, { match: { id } });
+          if (!entry) continue;
+
+          const [node, p] = entry;
+          pathsToDelete.push(p);
+          moveTab(tabId, node);
+        }
+
+        for (const p of pathsToDelete) {
+          removeNodes(editor, { at: p });
+        }
       },
-      [nodePath, moveTab, element, onDelete]
+      [nodePath, moveTab, element, onDelete, editor]
     );
 
     if (deleted) {
