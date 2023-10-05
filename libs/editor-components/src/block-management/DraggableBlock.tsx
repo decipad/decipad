@@ -1,6 +1,10 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { Computer, parseSimpleValue } from '@decipad/computer';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import {
+  useNodePath,
+  usePathMutatorCallback,
+  useTabs,
+} from '@decipad/editor-hooks';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
@@ -277,6 +281,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         editor.children.length === 2 &&
         editor.children[1].children[0].text === ''
       );
+
+    const tabs = useTabs();
 
     if (deleted) {
       return null;
