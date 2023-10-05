@@ -298,25 +298,32 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           blockSelectionSelectors.selectedIds() as Set<string>;
 
         if (selectedIds.size === 0) {
-          moveTab(tabId, element as TopLevelValue);
           onDelete();
+          moveTab(tabId, element as TopLevelValue);
           return;
         }
 
+        // TODO: Refactor this
+
         const pathsToDelete: Path[] = [];
+        const nodesToMove: TopLevelValue[] = [];
+
         for (const id of selectedIds.values()) {
           const entry = findNode<TopLevelValue>(editor, { match: { id } });
           if (!entry) continue;
 
           const [node, p] = entry;
           pathsToDelete.push(p);
-          moveTab(tabId, node);
+          nodesToMove.push(node);
         }
 
         const flatPaths = pathsToDelete.flatMap((p) => p).sort((a, b) => a - b);
-
         for (let i = 0; i < flatPaths.length; i += 1) {
           removeNodes(editor, { at: [flatPaths[0]] });
+        }
+
+        for (const node of nodesToMove) {
+          moveTab(tabId, node);
         }
       },
       [nodePath, moveTab, element, onDelete, editor]
