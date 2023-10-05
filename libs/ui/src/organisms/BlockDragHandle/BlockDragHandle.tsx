@@ -3,7 +3,7 @@ import { BlockDependents } from '@decipad/computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
-import { MenuItem, Tooltip } from '../../atoms';
+import { MenuItem, Tooltip, TriggerMenuItem } from '../../atoms';
 import {
   Delete,
   DragHandle,
@@ -83,6 +83,7 @@ interface BlockDragHandleProps {
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
+  readonly onMoveToTab?: (tabId: string) => void;
   readonly aiPanel?: {
     text: string;
     visible: boolean;
@@ -102,6 +103,7 @@ export const BlockDragHandle = ({
   onPlus = noop,
   onDelete = noop,
   onDuplicate = noop,
+  onMoveToTab,
   onCopyHref,
   dependenciesForBlock,
   aiPanel,
@@ -182,6 +184,17 @@ export const BlockDragHandle = ({
             <MenuItem icon={<Link />} onSelect={onCopyHref}>
               Copy reference
             </MenuItem>
+          )}
+          {onMoveToTab && (
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem icon={<Link />}>Move to tab</TriggerMenuItem>
+              }
+            >
+              <MenuItem icon={<Link />} onSelect={onCopyHref}>
+                Copy reference
+              </MenuItem>
+            </MenuList>
           )}
           {children}
           {aiButton}

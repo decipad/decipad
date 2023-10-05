@@ -312,6 +312,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         dependenciesForBlock={dependenciesForBlock}
         onDuplicate={onDuplicate}
         onShowHide={onShowHide}
+        onMoveToTab={() => {}}
         onAdd={onAdd}
         onPlus={onPlus}
         onCopyHref={isFlagEnabled('COPY_HREF') ? onCopyHref : undefined}
