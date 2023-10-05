@@ -3,7 +3,7 @@
 import cloneDeep from 'lodash.clonedeep';
 import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
-import { useEffect, useState } from 'react';
+import { createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ReactEditor, withReact } from 'slate-react';
 import { useRouteParams } from 'typesafe-routes/react-router';
@@ -597,6 +597,10 @@ export class EditorController {
     }
   }
 }
+
+export const ControllerProvider = createContext<EditorController | undefined>(
+  undefined
+);
 
 /**
  * Reactive hook that returns the existing tabs.
