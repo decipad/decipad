@@ -595,7 +595,9 @@ export const ControllerProvider = createContext<EditorController | undefined>(
 /**
  * Reactive hook that returns the existing tabs.
  */
-export function useTabs(controller: EditorController): Array<TabElement> {
+export function useTabs(
+  controller: EditorController | undefined
+): Array<TabElement> {
   const [, setRender] = useState(0);
 
   useEffect(() => {

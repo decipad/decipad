@@ -1,9 +1,10 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { Computer, parseSimpleValue } from '@decipad/computer';
 import {
+  useFilteredTabs,
+  useMoveToTab,
   useNodePath,
   usePathMutatorCallback,
-  useTabs,
 } from '@decipad/editor-hooks';
 import {
   ELEMENT_CODE_LINE,
@@ -13,6 +14,7 @@ import {
   MyEditor,
   MyElement,
   MyElementOrText,
+  TopLevelValue,
   alwaysWritableElementTypes,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -282,7 +284,17 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         editor.children[1].children[0].text === ''
       );
 
-    const tabs = useTabs();
+    const tabs = useFilteredTabs();
+    const moveTab = useMoveToTab();
+
+    const onMoveTab = useCallback(
+      (tabId: string) => {
+        if (!nodePath) return;
+        moveTab(tabId, element as TopLevelValue);
+        onDelete();
+      },
+      [nodePath, moveTab, element, onDelete]
+    );
 
     if (deleted) {
       return null;
@@ -318,7 +330,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         dependenciesForBlock={dependenciesForBlock}
         onDuplicate={onDuplicate}
         onShowHide={onShowHide}
-        onMoveToTab={() => {}}
+        onMoveToTab={onMoveTab}
+        tabs={tabs}
         onAdd={onAdd}
         onPlus={onPlus}
         onCopyHref={isFlagEnabled('COPY_HREF') ? onCopyHref : undefined}

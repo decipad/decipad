@@ -19,6 +19,7 @@ import { componentCssVars, cssVar, p12Medium } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { TabElement } from '@decipad/editor-types';
 
 const gridStyles = once(() =>
   css({
@@ -84,6 +85,7 @@ interface BlockDragHandleProps {
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
   readonly onMoveToTab?: (tabId: string) => void;
+  readonly tabs?: Array<TabElement>;
   readonly aiPanel?: {
     text: string;
     visible: boolean;
@@ -100,6 +102,7 @@ export const BlockDragHandle = ({
   onMouseDown,
   showAddBlock = true,
   onChangeMenuOpen = noop,
+  tabs = [],
   onPlus = noop,
   onDelete = noop,
   onDuplicate = noop,
@@ -185,15 +188,21 @@ export const BlockDragHandle = ({
               Copy reference
             </MenuItem>
           )}
-          {onMoveToTab && (
+          {onMoveToTab && tabs.length > 0 && (
             <MenuList
               itemTrigger={
                 <TriggerMenuItem icon={<Link />}>Move to tab</TriggerMenuItem>
               }
             >
-              <MenuItem icon={<Link />} onSelect={onCopyHref}>
-                Copy reference
-              </MenuItem>
+              {tabs.map((t) => (
+                <MenuItem
+                  key={t.id}
+                  icon={<Link />}
+                  onSelect={() => onMoveToTab(t.id)}
+                >
+                  <div css={{ minWidth: '132px' }}>{t.name}</div>
+                </MenuItem>
+              ))}
             </MenuList>
           )}
           {children}
