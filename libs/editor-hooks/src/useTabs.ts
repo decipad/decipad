@@ -4,6 +4,7 @@ import {
   useTabs as _useTabs,
 } from '@decipad/notebook-tabs';
 import { notebooks } from '@decipad/routing';
+import { insertNodes } from '@udecode/plate';
 import { useCallback, useContext } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 /**
@@ -45,19 +46,12 @@ export const useMoveToTab = (): MoveTabCallback => {
   const tabs = _useTabs(controller);
   const { tab } = useRouteParams(notebooks({}).notebook);
 
-  const activeTabIndex =
-    tab == null ? 1 : tabs.findIndex((t) => t.id === tab) + 1;
+  const activeTabIndex = tab == null ? 0 : tabs.findIndex((t) => t.id === tab);
 
-  if (activeTabIndex === 0) {
-    throw new Error(
-      'Tab ID must always be found, there is likely a disconnect between URL param and tabID'
-    );
-  }
-
-  return useCallback(
+  const callback = useCallback(
     (tabId: string, node: TopLevelValue): void => {
-      const tabIndex = tabs.findIndex((t) => t.id === tabId) + 1;
-      if (tabIndex === 0) {
+      const tabIndex = tabs.findIndex((t) => t.id === tabId);
+      if (tabIndex === -1) {
         throw new Error(
           'TabID could not be found in tabs, look out for parameters.'
         );
@@ -65,13 +59,15 @@ export const useMoveToTab = (): MoveTabCallback => {
 
       if (!controller) return;
 
-      controller.apply({
-        IS_LOCAL: true,
-        type: 'insert_node',
-        path: [tabIndex, 0],
-        node,
-      });
+      const editor = controller.SubEditors[tabIndex];
+      insertNodes(editor, node, { at: [0] });
     },
     [controller, tabs]
   );
+
+  if (activeTabIndex === -1) {
+    return () => {};
+  }
+
+  return callback;
 };

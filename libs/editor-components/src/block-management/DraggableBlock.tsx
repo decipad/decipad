@@ -299,7 +299,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
         if (selectedIds.size === 0) {
           moveTab(tabId, element as TopLevelValue);
-          // onDelete();
+          onDelete();
           return;
         }
 
@@ -313,9 +313,20 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           moveTab(tabId, node);
         }
 
-        for (const p of pathsToDelete) {
-          removeNodes(editor, { at: p });
-        }
+        const flatPaths = pathsToDelete.flatMap((p) => p).sort((a, b) => a - b);
+
+        removeNodes(editor, {
+          at: {
+            anchor: {
+              path: [flatPaths[0]],
+              offset: 0,
+            },
+            focus: {
+              path: [flatPaths.at(-1)!],
+              offset: 0,
+            },
+          },
+        });
       },
       [nodePath, moveTab, element, onDelete, editor]
     );
