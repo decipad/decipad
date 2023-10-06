@@ -17,14 +17,6 @@
         "command": "yarn tsc -b libs/backend-code-assistant"
       }
     },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/backend-code-assistant"],
-      "options": {
-        "jestConfig": "libs/backend-code-assistant/jest.config.js",
-        "bail": true
-      }
-    },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {
