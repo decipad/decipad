@@ -52,6 +52,7 @@ import {
   insertText,
   removeNodes,
   select,
+  withoutNormalizing,
 } from '@udecode/plate';
 import copyToClipboard from 'copy-to-clipboard';
 import { nanoid } from 'nanoid';
@@ -294,42 +295,45 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const moveTab = useMoveToTab();
 
     const onMoveTab = useCallback(
-      (tabId: string) => {
-        if (!nodePath) return;
+      (tabId: string) =>
+        withoutNormalizing(editor, () => {
+          if (!nodePath) return;
 
-        const selectedIds =
-          blockSelectionSelectors.selectedIds() as Set<string>;
+          const selectedIds =
+            blockSelectionSelectors.selectedIds() as Set<string>;
 
-        if (selectedIds.size === 0) {
-          onDelete();
-          moveTab(tabId, element as TopLevelValue);
-          return;
-        }
+          if (selectedIds.size === 0) {
+            onDelete();
+            moveTab(tabId, element as TopLevelValue);
+            return;
+          }
 
-        const pathsToDelete: Path[] = [];
-        const nodesToMove: TopLevelValue[] = [];
+          const pathsToDelete: Path[] = [];
+          const nodesToMove: TopLevelValue[] = [];
 
-        for (const id of selectedIds.values()) {
-          const entry = findNode<TopLevelValue>(editor, { match: { id } });
-          if (!entry) continue;
+          for (const id of selectedIds.values()) {
+            const entry = findNode<TopLevelValue>(editor, { match: { id } });
+            if (!entry) continue;
 
-          const [node, p] = entry;
-          pathsToDelete.push(p);
-          nodesToMove.push(node);
-        }
+            const [node, p] = entry;
+            pathsToDelete.push(p);
+            nodesToMove.push(node);
+          }
 
-        const flatPaths = pathsToDelete.flatMap((p) => p).sort((a, b) => a - b);
-        for (let i = 0; i < flatPaths.length; i += 1) {
-          removeNodes(editor, { at: [flatPaths[0]] });
-        }
+          const flatPaths = pathsToDelete
+            .flatMap((p) => p)
+            .sort((a, b) => a - b);
+          for (let i = 0; i < flatPaths.length; i += 1) {
+            removeNodes(editor, { at: [flatPaths[0]] });
+          }
 
-        for (const node of nodesToMove) {
-          moveTab(tabId, node);
-        }
+          for (const node of nodesToMove) {
+            moveTab(tabId, node);
+          }
 
-        // Reset the selection
-        blockSelectionStore.set.selectedIds(new Set());
-      },
+          // Reset the selection
+          blockSelectionStore.set.selectedIds(new Set());
+        }),
       [nodePath, moveTab, element, onDelete, editor]
     );
 
