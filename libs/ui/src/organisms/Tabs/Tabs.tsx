@@ -1,10 +1,12 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import styled from '@emotion/styled';
 import { FC, ReactNode, useCallback, useState } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { MenuList } from '../../molecules';
 import { Brush, Caret, Edit, Hide, Plus, Trash } from '../../icons';
 import { MenuItem } from '../../atoms';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { useToast } from '@decipad/toast';
 
 export interface TabsProps {
   readonly tabs: Array<{ id: string; name: string }>;
@@ -27,16 +29,26 @@ export const Tabs: FC<TabsProps> = ({
     undefined
   );
 
+  const toast = useToast();
+
   const onSubmitEdit = useCallback(
     (id: string) => (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       const { value } = event.currentTarget.tabName as HTMLInputElement;
-      if (value == null) return;
+      if (value == null) {
+        return;
+      }
+
+      if (value === '') {
+        toast.warning('Tab name cannot be empty');
+        setEditableTabId(undefined);
+        return;
+      }
 
       onRenameTab(id, value);
       setEditableTabId(undefined);
     },
-    [onRenameTab]
+    [onRenameTab, toast]
   );
 
   return (
@@ -44,25 +56,25 @@ export const Tabs: FC<TabsProps> = ({
       {tabs.map(({ id, name }) => {
         if (id === editableTabId) {
           return (
-            <EditableTab key={id}>
-              <form onSubmit={onSubmitEdit(id)}>
-                <input
+            <BaseTabWrapper isActive={true}>
+              <BaseTabForm onSubmit={onSubmitEdit(id)}>
+                <BaseTabInput
                   onBlur={() => setEditableTabId(undefined)}
                   type="text"
                   name="tabName"
+                  defaultValue={name}
                   placeholder="Name..."
                   autoFocus
                   pattern=".*[^ ].*"
-                  required
                 />
                 <input type="submit" hidden />
-              </form>
-            </EditableTab>
+              </BaseTabForm>
+            </BaseTabWrapper>
           );
         }
 
         return (
-          <SingleTabUI
+          <BaseTab
             key={id}
             isActive={id === activeTabId}
             onClick={() => onClick(id)}
@@ -70,7 +82,7 @@ export const Tabs: FC<TabsProps> = ({
             onDelete={() => onDeleteTab(id)}
           >
             {name}
-          </SingleTabUI>
+          </BaseTab>
         );
       })}
       <button
@@ -86,7 +98,7 @@ export const Tabs: FC<TabsProps> = ({
   );
 };
 
-interface SingleTabProps {
+interface BaseTabProps {
   isActive: boolean;
   children: ReactNode;
   onClick: () => void;
@@ -94,7 +106,7 @@ interface SingleTabProps {
   onDelete: () => void;
 }
 
-const SingleTabUI: FC<SingleTabProps> = ({
+const BaseTab: FC<BaseTabProps> = ({
   isActive,
   children,
   onClick,
@@ -104,57 +116,100 @@ const SingleTabUI: FC<SingleTabProps> = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <TabWrapper isActive={isActive}>
-      <div onClick={onClick}>{children}</div>
-      <MenuList
-        root
-        dropdown
-        trigger={
-          <IconWrapper>
-            <Caret variant="down" />
-          </IconWrapper>
-        }
-        open={open}
-        onChangeOpen={setOpen}
-      >
-        <MenuItem icon={<Edit />} onSelect={onRename}>
-          Rename Tab
-        </MenuItem>
-        <MenuItem icon={<Brush />}>Change Icon</MenuItem>
-        <MenuItem icon={<Hide />}>Hide From Reader</MenuItem>
-        <MenuItem icon={<Trash />} onSelect={onDelete}>
-          Delete Tab
-        </MenuItem>
-      </MenuList>
-    </TabWrapper>
+    <BaseTabWrapper isActive={isActive}>
+      <BaseTabContent onClick={onClick}>{children}</BaseTabContent>
+      {isActive && (
+        <MenuList
+          root
+          dropdown
+          trigger={
+            <IconWrapper>
+              <Caret variant="down" />
+            </IconWrapper>
+          }
+          open={open}
+          onChangeOpen={setOpen}
+        >
+          <MenuItem icon={<Edit />} onSelect={onRename}>
+            Rename Tab
+          </MenuItem>
+          <MenuItem icon={<Brush />}>Change Icon</MenuItem>
+          <MenuItem icon={<Hide />}>Hide From Reader</MenuItem>
+          <MenuItem icon={<Trash />} onSelect={onDelete}>
+            Delete Tab
+          </MenuItem>
+        </MenuList>
+      )}
+    </BaseTabWrapper>
   );
 };
 
 const TabsWrapper = styled(TabsPrimitive.Root)({
+  position: 'relative',
   zIndex: 10,
   width: '100%',
   display: 'flex',
-  height: '40px',
-  backgroundColor: cssVar('backgroundDefault'),
+  gap: '12px',
+  flex: '0 0 40px',
+  margin: '0px -1px',
+  backgroundColor: cssVar('backgroundHeavy'),
+  overflow: 'hidden',
   borderBottomLeftRadius: '16px',
   borderBottomRightRadius: '16px',
 });
 
 const IconWrapper = styled.div({
+  position: 'absolute',
+  top: '10px',
+  right: '12px',
   width: '16px',
   height: '16px',
 });
 
-const TabWrapper = styled.div<{ isActive: boolean }>((props) => ({
-  width: '110px',
+const BaseTabWrapper = styled.div<{ isActive: boolean }>((props) => ({
+  position: 'relative',
+  minWidth: '80px',
+  height: '40px',
   display: 'flex',
   gap: '4px',
   justifyContent: 'center',
   alignItems: 'center',
-  borderRadius: '16px',
+  padding: '0px 32px 2px 24px',
+  cursor: 'pointer',
+
   ...(props.isActive && {
     backgroundColor: cssVar('backgroundMain'),
-    borderRadius: '0px 0px 16px 16px',
+    borderRadius: '0px 0px 12px 12px',
+    boxShadow: `inset 0px -1px 0px 1px ${cssVar('backgroundHeavy')}`,
+
+    '&:first-of-type': {
+      borderRadius: '0px 0px 12px 16px',
+
+      '&::before': {
+        display: 'none',
+      },
+    },
+
+    '&::before, &::after': {
+      content: '""',
+      position: 'absolute',
+      top: 0,
+      width: '12px',
+      height: '12px',
+      backgroundColor: cssVar('backgroundHeavy'),
+    },
+
+    '&::before': {
+      left: -11, // account 1px for inset shadow
+      borderRadius: '0px 12px 0px 0px',
+      boxShadow: `4px -4px 0 4px ${cssVar('backgroundMain')}`,
+    },
+
+    '&::after': {
+      right: -11, // account 1px for inset shadow
+      borderRadius: '12px 0px 0px 0px',
+      boxShadow: `-4px -4px 0 4px ${cssVar('backgroundMain')}`,
+    },
   }),
 
   svg: {
@@ -163,13 +218,32 @@ const TabWrapper = styled.div<{ isActive: boolean }>((props) => ({
   },
 }));
 
+const BaseTabContent = styled.div({
+  ...p13Medium,
+  display: 'flex',
+  alignItems: 'center',
+});
+
+const BaseTabForm = styled.form({
+  width: '80px',
+});
+
+const BaseTabInput = styled.input({
+  ...p13Medium,
+  width: '100%',
+
+  '&::placeholder': {
+    color: cssVar('textSubdued'),
+  },
+});
+
 const EditableTab = styled.div({
-  width: '110px',
-  height: '100%',
+  width: '120px',
+  height: '40px',
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-  borderRadius: '16px',
+  borderRadius: '12px',
   input: {
     width: '100%',
     border: 0,
