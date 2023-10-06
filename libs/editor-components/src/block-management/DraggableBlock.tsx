@@ -303,8 +303,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           return;
         }
 
-        // TODO: Refactor this
-
         const pathsToDelete: Path[] = [];
         const nodesToMove: TopLevelValue[] = [];
 
