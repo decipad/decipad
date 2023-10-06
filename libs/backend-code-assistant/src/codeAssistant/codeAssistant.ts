@@ -7,7 +7,7 @@ import { debug } from '../debug';
 import { getCode } from '../utils/getCode';
 
 const fineTunedModelForDecilangCode =
-  'ft:gpt-3.5-turbo-0613:team-n1n-co::84Sx5nlJ';
+  'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap';
 
 export interface CodeAssistantOptions {
   summary?: string;
