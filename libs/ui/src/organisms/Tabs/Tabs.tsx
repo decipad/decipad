@@ -63,7 +63,7 @@ export const Tabs: FC<TabsProps> = ({
                   type="text"
                   name="tabName"
                   defaultValue={name}
-                  placeholder="Name..."
+                  placeholder="Tab Name..."
                   autoFocus
                   pattern=".*[^ ].*"
                 />
@@ -85,7 +85,7 @@ export const Tabs: FC<TabsProps> = ({
           </BaseTab>
         );
       })}
-      <button
+      <NewTabButton
         onClick={() => {
           const id = onCreateTab();
           setEditableTabId(id);
@@ -93,7 +93,7 @@ export const Tabs: FC<TabsProps> = ({
       >
         <Plus />
         Add tab
-      </button>
+      </NewTabButton>
     </TabsWrapper>
   );
 };
@@ -149,7 +149,7 @@ const TabsWrapper = styled(TabsPrimitive.Root)({
   zIndex: 10,
   width: '100%',
   display: 'flex',
-  gap: '12px',
+  gap: '6px',
   flex: '0 0 40px',
   margin: '0px -1px',
   backgroundColor: cssVar('backgroundHeavy'),
@@ -174,7 +174,7 @@ const BaseTabWrapper = styled.div<{ isActive: boolean }>((props) => ({
   gap: '4px',
   justifyContent: 'center',
   alignItems: 'center',
-  padding: '0px 32px 2px 24px',
+  padding: '0px 8px',
   cursor: 'pointer',
 
   ...(props.isActive && {
@@ -190,6 +190,7 @@ const BaseTabWrapper = styled.div<{ isActive: boolean }>((props) => ({
       },
     },
 
+    // sometimes my genius is... it's almost frightening
     '&::before, &::after': {
       content: '""',
       position: 'absolute',
@@ -222,33 +223,58 @@ const BaseTabContent = styled.div({
   ...p13Medium,
   display: 'flex',
   alignItems: 'center',
+  margin: '0px 24px 0px 16px',
 });
 
 const BaseTabForm = styled.form({
-  width: '80px',
+  width: '160px',
 });
 
 const BaseTabInput = styled.input({
   ...p13Medium,
   width: '100%',
+  padding: '3px 6px 2px',
+  border: `1px solid ${cssVar('backgroundHeavy')}`,
+  borderRadius: '8px',
 
   '&::placeholder': {
     color: cssVar('textSubdued'),
   },
 });
 
-const EditableTab = styled.div({
-  width: '120px',
-  height: '40px',
+const NewTabButton = styled.button({
+  ...p13Medium,
   display: 'flex',
-  justifyContent: 'center',
   alignItems: 'center',
+  justifyContent: 'center',
+  height: '40px',
+  padding: '0px 16px',
+  border: 'none',
+  marginLeft: '6px',
   borderRadius: '12px',
-  input: {
-    width: '100%',
-    border: 0,
-    borderRadius: '4px',
-    padding: '4px',
-    backgroundColor: 'inherit',
+  backgroundColor: 'transparent',
+  color: cssVar('textSubdued'),
+  cursor: 'pointer',
+  boxShadow: `inset 0px 0px 0px 1px ${cssVar('backgroundHeavy')}`,
+
+  svg: {
+    width: '18px',
+    height: '18px',
+    marginBottom: '2px',
+
+    path: {
+      stroke: cssVar('textSubdued'),
+    },
+  },
+
+  '&:hover': {
+    backgroundColor: cssVar('backgroundDefault'),
+    color: cssVar('textHeavy'),
+
+    svg: {
+      path: {
+        stroke: cssVar('textHeavy'),
+      },
+    },
   },
 });

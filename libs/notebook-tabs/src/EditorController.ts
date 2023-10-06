@@ -143,7 +143,7 @@ export class EditorController {
     _tabName?: string
   ): [MyEditor, TabElement] {
     const tabId = _tabId ?? nanoid();
-    const tabName = _tabName ?? 'New tab';
+    const tabName = _tabName ?? 'New Tab';
 
     const editor = createTPlateEditor({
       id: tabId,
