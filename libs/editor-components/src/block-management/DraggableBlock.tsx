@@ -39,6 +39,7 @@ import {
 import { generateVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
+  TNodeEntry,
   findNode,
   findNodePath,
   focusEditor,
@@ -75,7 +76,6 @@ import {
   blockSelectionSelectors,
   blockSelectionStore,
 } from '@udecode/plate-selection';
-import { Path } from 'slate';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -308,27 +308,22 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             return;
           }
 
-          const pathsToDelete: Path[] = [];
-          const nodesToMove: TopLevelValue[] = [];
+          const entries: TNodeEntry<TopLevelValue>[] = [];
 
           for (const id of selectedIds.values()) {
             const entry = findNode<TopLevelValue>(editor, { match: { id } });
             if (!entry) continue;
 
-            const [node, p] = entry;
-            pathsToDelete.push(p);
-            nodesToMove.push(node);
+            entries.push(entry);
           }
 
-          const flatPaths = pathsToDelete
-            .flatMap((p) => p)
-            .sort((a, b) => a - b);
-          for (let i = 0; i < flatPaths.length; i += 1) {
-            removeNodes(editor, { at: [flatPaths[0]] });
-          }
+          entries.sort(([, aPath], [, bPath]) => aPath[0] - bPath[0]);
 
-          for (const node of nodesToMove) {
-            moveTab(tabId, node);
+          for (let i = 0; i < entries.length; i += 1) {
+            // entry = [node, path]
+            // so we are selecting the first number, of the path, of the first entry.
+            removeNodes(editor, { at: [entries[0][1][0]] });
+            moveTab(tabId, entries[i][0]);
           }
 
           // Reset the selection
