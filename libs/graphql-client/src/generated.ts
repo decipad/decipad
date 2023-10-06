@@ -216,6 +216,7 @@ export type MutationCreateLogsArgs = {
 
 export type MutationCreateOrUpdateSnapshotArgs = {
   notebookId: Scalars['ID']['input'];
+  remoteState?: InputMaybe<Scalars['String']['input']>;
   snapshotName: Scalars['String']['input'];
 };
 
@@ -993,6 +994,7 @@ export type CreateSectionMutation = { __typename?: 'Mutation', addSectionToWorks
 export type CreateOrUpdateNotebookSnapshotMutationVariables = Exact<{
   notebookId: Scalars['ID']['input'];
   snapshotName: Scalars['String']['input'];
+  remoteState?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -1648,8 +1650,12 @@ export function useCreateSectionMutation() {
   return Urql.useMutation<CreateSectionMutation, CreateSectionMutationVariables>(CreateSectionDocument);
 };
 export const CreateOrUpdateNotebookSnapshotDocument = gql`
-    mutation CreateOrUpdateNotebookSnapshot($notebookId: ID!, $snapshotName: String!) {
-  createOrUpdateSnapshot(notebookId: $notebookId, snapshotName: $snapshotName)
+    mutation CreateOrUpdateNotebookSnapshot($notebookId: ID!, $snapshotName: String!, $remoteState: String) {
+  createOrUpdateSnapshot(
+    notebookId: $notebookId
+    snapshotName: $snapshotName
+    remoteState: $remoteState
+  )
 }
     `;
 
