@@ -35,6 +35,7 @@ module.exports = {
     '<rootDir>/libs/computer',
     '<rootDir>/libs/parse',
     '<rootDir>/libs/import',
+    '<rootDir>/libs/notebook-tabs',
     '<rootDir>/libs/number',
     '<rootDir>/libs/message-packer',
     '<rootDir>/libs/live-connect',
@@ -42,6 +43,7 @@ module.exports = {
     '<rootDir>/libs/server-side-rendering',
     '<rootDir>/libs/backend-search',
     '<rootDir>/libs/backend-notebook-assistant',
+    '<rootDir>/libs/backend-code-assistant',
     '<rootDir>/libs/doc-verbalizer',
   ],
 };

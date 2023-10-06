@@ -45,6 +45,7 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DATA_VIEW,
+  ELEMENT_DISPLAY,
   ELEMENT_DRAW,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
@@ -80,7 +81,7 @@ import type {
   TableVariableNameElement,
 } from './table';
 
-export type { DrawElement, DrawElementDescendant, DrawElements };
+export type { DrawElement, DrawElements, DrawElementDescendant };
 
 // Defining specific elements
 
@@ -293,42 +294,40 @@ export type BlockElement =
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
-export type MyValue = [
-  H1Element,
-  ...Array<
-    | H1Element
-    | H2Element
-    | H3Element
-    | ParagraphElement
-    | BlockquoteElement
-    | InlineNumberElement
-    | SmartRefElement
-    | CalloutElement
-    | CodeLineElement
-    | CodeLineV2Element
-    | StructuredInputElement
-    | DividerElement
-    | ImageElement
-    | MediaEmbedElement
-    | DrawElement
-    | DeprecatedCodeBlockElement
-    | UnorderedListElement
-    | OrderedListElement
-    | ColumnsElement
-    | InteractiveElement
-    | DataViewElement
-    | IntegrationTypes.IntegrationBlock
-  >
-];
+export type TopLevelValue =
+  | H1Element
+  | H2Element
+  | H3Element
+  | ParagraphElement
+  | BlockquoteElement
+  | InlineNumberElement
+  | SmartRefElement
+  | CalloutElement
+  | CodeLineElement
+  | CodeLineV2Element
+  | StructuredInputElement
+  | DividerElement
+  | ImageElement
+  | MediaEmbedElement
+  | DrawElement
+  | DeprecatedCodeBlockElement
+  | UnorderedListElement
+  | OrderedListElement
+  | ColumnsElement
+  | InteractiveElement
+  | DataViewElement
+  | IntegrationTypes.IntegrationBlock;
+
+export type MyValue = Array<TopLevelValue>;
 
 export type Document = {
   children: MyValue;
 };
 
-type InlineDescendant = InlineElement | RichText;
+export type InlineDescendant = InlineElement | RichText;
 
-type InlineChildren = Array<InlineDescendant>;
-type PlainTextChildren = [PlainText];
+export type InlineChildren = Array<InlineDescendant>;
+export type PlainTextChildren = [PlainText];
 
 export type AnyElement =
   | BlockElement
@@ -366,4 +365,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DRAW,
   ELEMENT_LIVE_QUERY,
   ELEMENT_INTEGRATION,
+  ELEMENT_DISPLAY,
 ];
