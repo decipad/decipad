@@ -337,8 +337,6 @@ No comments.
     const result = await generateChatCompletion();
     reply = result.choices[0].message;
     messages.push(reply);
-    //   trimToMaxTokens(openAi.model, reply, openAi.maxTokens - 1000)
-    // ); // estimate
     debug('Reply:', reply);
 
     if (!instructions) {
