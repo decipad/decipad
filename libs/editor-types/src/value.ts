@@ -334,6 +334,8 @@ export type TopLevelValue =
   | DataViewElement
   | IntegrationTypes.IntegrationBlock;
 
+export type NotebookValue = [TitleElement, ...Array<TabElement>];
+
 export type MyValue = Array<TopLevelValue>;
 
 export type Document = {

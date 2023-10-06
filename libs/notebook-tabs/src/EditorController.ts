@@ -26,6 +26,7 @@ import {
   MyEditor,
   MyElement,
   MyPlatePlugin,
+  NotebookValue,
   TabElement,
   TitleElement,
   createTPlateEditor,
@@ -49,7 +50,7 @@ const INITIAL_TITLE = 'Welcome to Decipad!';
  * This means its shared state (but should not be changed by this class).
  */
 export class EditorController {
-  public children: [TitleElement, ...Array<TabElement>];
+  public children: NotebookValue;
   public SubEditors: Array<MyEditor>;
   public NotebookId: string;
 
