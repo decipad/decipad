@@ -1,9 +1,10 @@
 import styled from '@emotion/styled';
 import { FC, ReactNode, useEffect, useRef, useState } from 'react';
-import { componentCssVars, cssVar } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { MenuList } from '../../molecules';
 import { Brush, Caret, Edit, Hide, Plus, Trash } from '../../icons';
 import { MenuItem } from '../../atoms';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
 
 export interface TabsProps {
   readonly tabs: Array<{ id: string; name: string }>;
@@ -32,7 +33,7 @@ export const Tabs: FC<TabsProps> = ({
   }, [newTabId]);
 
   return (
-    <Main>
+    <TabsWrapper>
       {tabs.map(({ id, name }) => {
         if (id === newTabId) {
           return (
@@ -82,7 +83,7 @@ export const Tabs: FC<TabsProps> = ({
         <Plus />
         Add tab
       </button>
-    </Main>
+    </TabsWrapper>
   );
 };
 
@@ -130,30 +131,19 @@ const SingleTabUI: FC<SingleTabProps> = ({
   );
 };
 
+const TabsWrapper = styled(TabsPrimitive.Root)({
+  zIndex: 10,
+  width: '100%',
+  display: 'flex',
+  height: '40px',
+  backgroundColor: cssVar('backgroundDefault'),
+  borderBottomLeftRadius: '16px',
+  borderBottomRightRadius: '16px',
+});
+
 const IconWrapper = styled.div({
   width: '16px',
   height: '16px',
-});
-
-const Main = styled.div({
-  zIndex: 10,
-  width: '100%',
-  overflowX: 'auto',
-  display: 'flex',
-  height: '40px',
-  backgroundColor: componentCssVars('ButtonTertiaryDefaultBackground'),
-  borderBottomLeftRadius: '16px',
-  borderBottomRightRadius: '16px',
-
-  button: {
-    display: 'flex',
-    alignItems: 'center',
-  },
-
-  svg: {
-    width: '16px',
-    height: '16px',
-  },
 });
 
 const TabWrapper = styled.div<{ isActive: boolean }>((props) => ({
