@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { FC, ReactNode, useEffect, useRef, useState } from 'react';
+import { FC, ReactNode, useCallback, useState } from 'react';
 import { cssVar } from '../../primitives';
 import { MenuList } from '../../molecules';
 import { Brush, Caret, Edit, Hide, Plus, Trash } from '../../icons';
@@ -23,42 +23,41 @@ export const Tabs: FC<TabsProps> = ({
   onRenameTab,
   onDeleteTab,
 }) => {
-  const [newTabId, setNewTabId] = useState<string | undefined>(undefined);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [editableTabId, setEditableTabId] = useState<string | undefined>(
+    undefined
+  );
 
-  useEffect(() => {
-    if (newTabId) {
-      inputRef.current?.focus();
-    }
-  }, [newTabId]);
+  const onSubmitEdit = useCallback(
+    (id: string) => (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const { value } = event.currentTarget.tabName as HTMLInputElement;
+      if (value == null) return;
+
+      onRenameTab(id, value);
+      setEditableTabId(undefined);
+    },
+    [onRenameTab]
+  );
 
   return (
     <TabsWrapper>
       {tabs.map(({ id, name }) => {
-        if (id === newTabId) {
+        if (id === editableTabId) {
           return (
-            <NewTab key={id}>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const value = inputRef.current?.value;
-                  if (value == null) return;
-
-                  onRenameTab(newTabId, value);
-                  setNewTabId(undefined);
-                }}
-              >
+            <EditableTab key={id}>
+              <form onSubmit={onSubmitEdit(id)}>
                 <input
-                  ref={inputRef}
-                  onBlur={() => setNewTabId(undefined)}
+                  onBlur={() => setEditableTabId(undefined)}
                   type="text"
+                  name="tabName"
                   placeholder="Name..."
+                  autoFocus
                   pattern=".*[^ ].*"
                   required
                 />
                 <input type="submit" hidden />
               </form>
-            </NewTab>
+            </EditableTab>
           );
         }
 
@@ -67,7 +66,7 @@ export const Tabs: FC<TabsProps> = ({
             key={id}
             isActive={id === activeTabId}
             onClick={() => onClick(id)}
-            onRename={() => setNewTabId(id)}
+            onRename={() => setEditableTabId(id)}
             onDelete={() => onDeleteTab(id)}
           >
             {name}
@@ -77,7 +76,7 @@ export const Tabs: FC<TabsProps> = ({
       <button
         onClick={() => {
           const id = onCreateTab();
-          setNewTabId(id);
+          setEditableTabId(id);
         }}
       >
         <Plus />
@@ -164,7 +163,7 @@ const TabWrapper = styled.div<{ isActive: boolean }>((props) => ({
   },
 }));
 
-const NewTab = styled.div({
+const EditableTab = styled.div({
   width: '110px',
   height: '100%',
   display: 'flex',
