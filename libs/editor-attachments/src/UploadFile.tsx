@@ -11,14 +11,20 @@ import { Dialog, UploadFileModal } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { getStartPoint } from '@udecode/plate';
 import axios from 'axios';
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useState } from 'react';
 import { Path } from 'slate';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { createApi } from 'unsplash-js';
 import { attachGenericFile } from './attachGeneric';
 
 export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
+  const unplashApi = createApi({
+    accessKey: process.env.REACT_APP_UNSPLASH_ACCESS_KEY,
+  });
   const computer = useComputer();
   const { dialogOpen, fileType, setDialogOpen, resetStore } =
     useFileUploadStore();
+  const [unplashData, setUnsplashData] = useState('');
 
   const insertFunctionForFileType = useCallback(
     (editor: MyEditor, path: Path, url: string, fileName?: string) => {
@@ -46,6 +52,19 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   const editor = useTEditorRef();
   const toast = useToast();
+
+  const searchImageFromUnsplash = useCallback(
+    (imageQuery: string) => {
+      unplashApi.search
+        .getPhotos({
+          query: imageQuery,
+        })
+        .then((data) => {
+          return setUnsplashData(data);
+        });
+    },
+    [unplashApi.search]
+  );
 
   const insertByUrl = useCallback(
     (fileUrl: string, fileName?: string): void => {
@@ -99,6 +118,8 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
             insertByUrl(fileInfo);
           } else if (fileInfo instanceof File) {
             insertFromComputer(fileInfo);
+          } else if (uploadType === 'unsplash') {
+            searchImageFromUnsplash(fileInfo);
           } else {
             throw new Error('This cannot happen');
           }

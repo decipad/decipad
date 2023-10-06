@@ -22,6 +22,8 @@ export const availableFlags = [
   'TABS',
   // Enable AI assistant
   'AI_ASSISTANT_CHAT',
+  // enable Unsplash integration for image upload
+  'UNSPLASH_INTEGRATION',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

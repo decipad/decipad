@@ -1,4 +1,5 @@
 import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { useToast } from '@decipad/toast';
 import {
   TabsContent,
@@ -62,6 +63,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const [activeTab, setActiveTab] = useState('upload');
   const [fileName, setFileName] = useState('');
+  const [query, setUnsplashQuery] = useState('');
   const toast = useToast();
 
   const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
@@ -84,6 +86,8 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   const handleButtonClick = () => {
     fileInputRef.current?.click();
   };
+  const showUnsplashTab =
+    isFlagEnabled('UNSPLASH_INTEGRATION') && fileType === 'image';
 
   return (
     <TabsRoot css={allWrapperStyles} defaultValue={activeTab}>
@@ -117,6 +121,17 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               selected: activeTab === 'embed',
             }}
           />
+          {showUnsplashTab && (
+            <TabsTrigger
+              name="unsplash"
+              testId="unsplash-tab"
+              trigger={{
+                label: 'Unsplash',
+                onClick: () => setActiveTab('unsplash'),
+                selected: activeTab === 'unsplash',
+              }}
+            />
+          )}
         </TabsList>
       </div>
       <div css={importFileWrapperStyles}>
@@ -157,6 +172,25 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             </Button>
           </div>
         </TabsContent>
+        {showUnsplashTab && (
+          <TabsContent name="unplash">
+            <input
+              data-testid="upload-link-input"
+              css={inputStyles}
+              value={query}
+              onChange={(e) => setUnsplashQuery(e.target.value)}
+            />
+            <Button
+              key="embed-csv-button"
+              testId="embed-csv-button"
+              type="primary"
+              onClick={() => onUpload(query, 'unsplash')}
+              disabled={!query}
+            >
+              Embed
+            </Button>
+          </TabsContent>
+        )}
       </div>
       <span css={p12Medium}>
         You can also drag & drop, or copy & paste directly into the notebook.

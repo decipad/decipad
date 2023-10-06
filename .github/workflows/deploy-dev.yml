@@ -58,7 +58,6 @@ jobs:
           GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
           JWT_SECRET: '${{secrets.JWT_SECRET}}'
           OPENAI_API_KEY: '${{secrets.OPENAI_API_KEY}}'
-          UNSPLASH_ACCESS_KEY: '${{secrets.UNSPLASH_ACCESS_KEY}}'
           SENTRY_DSN: '${{secrets.SENTRY_DSN}}'
           SENTRY_ORG: '${{secrets.SENTRY_ORG}}'
           SENTRY_PROJECT: '${{secrets.SENTRY_PROJECT}}'
@@ -90,6 +89,7 @@ jobs:
           STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
           REACT_APP_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
+          REACT_APP_UNSPLASH_ACCESS_KEY: '${{secrets.UNSPLASH_ACCESS_KEY}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
           NOTION_TOKEN: '${{secrets.NOTION_TOKEN}}'
         run: |

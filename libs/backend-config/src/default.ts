@@ -40,7 +40,8 @@ const defaultEnvValues = {
 
   OPENAI_API_KEY: 'ask the dev team',
 
-  UNSPLASH_ACCESS_KEY: 'check https://unsplash.com/oauth/applications/511505',
+  REACT_APP_UNSPLASH_ACCESS_KEY:
+    'check https://unsplash.com/oauth/applications/511505',
 
   NEXTAUTH_URL: 'http://localhost:3000/api/auth',
 

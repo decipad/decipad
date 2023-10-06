@@ -90,8 +90,6 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.JWT_SECRET);
     case 'OPENAI_API_KEY':
       return valueOrDefault(name, process.env.OPENAI_API_KEY);
-    case 'UNSPLASH_ACCESS_KEY':
-      return valueOrDefault(name, process.env.UNSPLASH_ACCESS_KEY);
     case 'NEXTAUTH_URL':
       return valueOrDefault(name, process.env.NEXTAUTH_URL);
     case 'REACT_APP_ANALYTICS_WRITE_KEY':
@@ -115,6 +113,8 @@ function env(name: SupportedEnvKey): string {
       );
     case 'NOTION_TOKEN':
       return valueOrDefault(name, process.env.NOTION_TOKEN);
+    case 'REACT_APP_UNSPLASH_ACCESS_KEY':
+      return valueOrDefault(name, process.env.UNSPLASH_ACCESS_KEY);
   }
 }
 
@@ -244,9 +244,6 @@ export function thirdParty() {
     ),
     notion: {
       apiKey: env('NOTION_TOKEN'),
-    },
-    unsplash: {
-      acessKey: env('UNSPLASH_ACCESS_KEY'),
     },
   };
 }

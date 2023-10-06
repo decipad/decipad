@@ -322,7 +322,7 @@
     "typesafe-routes": "10.0.2",
     "unified": "9.2.2",
     "unist-util-visit": "2.0.3",
-    "unsplash-js": "^7.0.18",
+    "unsplash-js": "7.0.2",
     "unzip-stream": "^0.3.1",
     "urql": "^4.0.5",
     "use-debounce": "^9.0.2",
