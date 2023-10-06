@@ -70,7 +70,10 @@ import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { UseDndNodeOptions, dndStore, useDnd } from '../utils/useDnd';
 import utils from './utils';
-import { blockSelectionSelectors } from '@udecode/plate-selection';
+import {
+  blockSelectionSelectors,
+  blockSelectionStore,
+} from '@udecode/plate-selection';
 import { Path } from 'slate';
 
 type DraggableBlockProps = {
@@ -323,6 +326,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         for (const node of nodesToMove) {
           moveTab(tabId, node);
         }
+
+        // Reset the selection
+        blockSelectionStore.set.selectedIds(new Set());
       },
       [nodePath, moveTab, element, onDelete, editor]
     );
