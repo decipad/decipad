@@ -88,7 +88,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "In the Decipad language, 25 percent would be represented as:\n\n25%"
+              "In the Decipad language, 25 percent would be represented as:\n\n`25%`"
             ]
           },
           "status": "finished_successfully",
@@ -292,7 +292,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "You would simply declare a variable with that value like this:\n\nVarName = 25%\n\nThen you can use it in any calculation:\n\nVarName2 = 4 + VarName\n\n(this last calculation would result in 5)"
+              "You would simply declare a variable with that value like this:\n\n```deci\nVarName = 25%\n```\n\nThen you can use it in any calculation:\n\n```deci\nVarName2 = 4 + VarName\n```\n\n(this last calculation would result in `5`)"
             ]
           },
           "status": "finished_successfully",
@@ -394,7 +394,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "You can turn a result into a percentage.\nFor instance, if you wanted a ratio like `OfficeCost / PeopleCount` to be a percentage, you can do:\n\nOfficeCost / PeopleCount in %"
+              "You can turn a result into a percentage.\nFor instance, if you wanted a ratio like `OfficeCost / PeopleCount` to be a percentage, you can do:\n\n```deci\nOfficeCost / PeopleCount in %\n```"
             ]
           },
           "status": "finished_successfully",
@@ -445,7 +445,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "You can use `in` for converting to other compatible units, like this:\n\nOfficeSpace = 50 squaremeters\nOfficeSpace in squaremiles"
+              "You can use `in` for converting to other compatible units, like this:\n\n```deci\nOfficeSpace = 50 squaremeters\nOfficeSpace in squaremiles\n```"
             ]
           },
           "status": "finished_successfully",
@@ -632,7 +632,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "There are infix mathematical operators like `+`, `/`, `-`, `*`, `mod``^`, which are used like in regular mathematical notation.\nSome examples:\n\n1 + 3\n3 / 4\n8 ^2\n9 mod 3\n\nAnd there are other built-in mathematical functions that are called like in a programming language like JavaScript. Some examples:\n\nround(32.321, 2)\nsin(PI)\nsqrt(9)"
+              "There are infix mathematical operators like `+`, `/`, `-`, `*`, `mod``^`, which are used like in regular mathematical notation.\nSome examples:\n\n```deci\n1 + 3\n3 / 4\n8 ^2\n9 mod 3\n```\n\nAnd there are other built-in mathematical functions that are called like in a programming language like JavaScript. Some examples:\n\n```deci\nround(32.321, 2)\nsin(PI)\nsqrt(9)\n```"
             ]
           },
           "status": "finished_successfully",
@@ -683,7 +683,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "they can create functions like this:\n\nsomeCalculation(a, b) = (a mod b) / 4"
+              "they can create functions like this:\n\n```deci\nsomeCalculation(a, b) = (a mod b) / 4\n```"
             ]
           },
           "status": "finished_successfully",
@@ -734,7 +734,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "variables are declared like this:\n\nVarName = Expression\n\nVariable names must begin with a letter and not have spaces in it.\n\nExamples:\n\nOfficeArea = 32 squarefeet\nSalary = 3000 USD\nRentCost = 32 GPB per square foot\nOfficeCost = OfficeArea * RentCost\n\nNumbers can be written in normal number notation or scientific notation. Examples:\n\n43.421\n42\n5.5e10"
+              "variables are declared like this:\n\n```dci\nVarName = Expression\n```\n\nVariable names must begin with a letter and not have spaces in it.\n\nExamples:\n\n```deci\nOfficeArea = 32 squarefeet\nSalary = 3000 USD\nRentCost = 32 GPB per square foot\nOfficeCost = OfficeArea * RentCost\n```\n\nNumbers can be written in normal number notation or scientific notation. Examples:\n\n```deci\n43.421\n42\n5.5e10\n```"
             ]
           },
           "status": "finished_successfully",
@@ -785,7 +785,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Decipad functions are dynamically typed. Even though values have a specific type and the Decipad language is strongly typed, the function type is inferred at the call site.\n\nFor instance, the following function:\n\nSum(a, b) = a + b\n\nCan be used to add numbers, concatenate strings or, for instance, add some time to a date value."
+              "Decipad functions are dynamically typed. Even though values have a specific type and the Decipad language is strongly typed, the function type is inferred at the call site.\n\nFor instance, the following function:\n\n```deci\nSum(a, b) = a + b\n```\n\nCan be used to add numbers, concatenate strings or, for instance, add some time to a date value."
             ]
           },
           "status": "finished_successfully",
@@ -836,7 +836,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "The built-in functions are available globally.\nError handling happens per statement.\nDivision by zero is supported (the result is infinity)."
+              "The built-in functions are available globally.\nError handling happens per statement.\nDivision by zero is supported (the result is `infinity`)."
             ]
           },
           "status": "finished_successfully",
@@ -938,7 +938,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Decipad has no loops.\nConditions are if ... then ... else expressions\nFor conditional logic, Decipad has operators like and, or, ==, >=, <. <=, etc."
+              "Decipad has no loops.\nConditions are `if ... then ... else` expressions\nFor conditional logic, Decipad has operators like `and`, `or`, `==`, `>=`, `<`, `<=`, etc."
             ]
           },
           "status": "finished_successfully",
@@ -989,7 +989,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "an if then else expression has two branches, which are expressions that need to have the same type.\nAn if then else expression always needs the else branch.\nExample:\n\na = if b > 10 then \"big\" else \"small\"\n\nSome operations can handle different data types as arguments, some others don't.\nFor instance, trying to add a number to a boolean will result in a type error."
+              "An if then else expression has two branches, which are expressions that need to have the same type.\nAn if then else expression always needs the else branch.\nExample:\n\n```deci\na = if b > 10 then \"big\" else \"small\"\n```\n\nSome operations can handle different data types as arguments, some others don't.\nFor instance, trying to add a number to a boolean will result in a type error."
             ]
           },
           "status": "finished_successfully",
@@ -1040,7 +1040,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "There is no way to catch the errors.\nThe error belongs to the expression that produced it, and it propagates only to the places where that expression is used.\n\nIn this example:\n\na = 1\nb = \"2\"\nc = a * 2\nd = a + b\n\nThe first, second and third expressions will succeed, but the last one have a type error."
+              "There is no way to catch the errors.\nThe error belongs to the expression that produced it, and it propagates only to the places where that expression is used.\n\nIn this example:\n\n```deci\na = 1\nb = \"2\"\nc = a * 2\nd = a + b\n```\n\nThe first, second and third expressions will succeed, but the last one have a type error."
             ]
           },
           "status": "finished_successfully",
@@ -1091,7 +1091,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "There are some constants that are globally defined, like Pi, \u03c0 and e.\n\nHere are some mathematical functions that are available:\n\nabs()\tabs(Number)\tReturns the absolute value of a number, removing the negative sign if present.\nacos()\tacos(Angle)\tComputes trigonometric functions for angles.\nasin()\tasin(Angle)\tComputes trigonometric functions for angles.\natan()\tatan(Angle)\tComputes trigonometric functions for angles.\ncos()\tcos(Angle)\tComputes trigonometric functions for angles.\nfactorial()\tfactorial(Number)\tComputes factorials, which are commonly used in probability calculations.\ngetunit()\tgetunit(Number)\tRemoves the units from a number, allowing you to work with the numbers alone.\nln()\tln(Number)\tCalculates the natural logarithm of a given number.\nmod\t[Number] mod [Number]\tCalculates the remainder when one number is divided by another.\nround()\tround(Number, [Precision])\tRounds a number to a specified number of decimal places or to the nearest whole number.\nsin()\tsin(Angle)\tComputes trigonometric functions for angles.\nsqrt()\tsqrt(Number)\tCalculates the square root of a given number.\nstripunit()\tstripunit(Number)\tRetrieves the units of a given number.\ntan()\ttan(Angle)\tComputes trigonometric functions for angles.\naverage()\taverage(Column)\tCalculates the average of a column.\nmax()\tmax(Column)\tCalculates the largest number from a column of numbers or the most recent date from a column of dates.\nmin()\tmin(Column)\tCalculates the smallest number from a column of numbers or the earliest date from a column of dates.\nsum()\tsum(Column)\tCalculates the sum of a column."
+              "There are some constants that are globally defined, like `Pi`, `\u03c0` and `e`.\n\nHere are some mathematical functions that are available:\n\nabs()\tabs(Number)\tReturns the absolute value of a number, removing the negative sign if present.\nacos()\tacos(Angle)\tComputes trigonometric functions for angles.\nasin()\tasin(Angle)\tComputes trigonometric functions for angles.\natan()\tatan(Angle)\tComputes trigonometric functions for angles.\ncos()\tcos(Angle)\tComputes trigonometric functions for angles.\nfactorial()\tfactorial(Number)\tComputes factorials, which are commonly used in probability calculations.\ngetunit()\tgetunit(Number)\tRemoves the units from a number, allowing you to work with the numbers alone.\nln()\tln(Number)\tCalculates the natural logarithm of a given number.\nmod\t[Number] mod [Number]\tCalculates the remainder when one number is divided by another.\nround()\tround(Number, [Precision])\tRounds a number to a specified number of decimal places or to the nearest whole number.\nsin()\tsin(Angle)\tComputes trigonometric functions for angles.\nsqrt()\tsqrt(Number)\tCalculates the square root of a given number.\nstripunit()\tstripunit(Number)\tRetrieves the units of a given number.\ntan()\ttan(Angle)\tComputes trigonometric functions for angles.\naverage()\taverage(Column)\tCalculates the average of a column.\nmax()\tmax(Column)\tCalculates the largest number from a column of numbers or the most recent date from a column of dates.\nmin()\tmin(Column)\tCalculates the smallest number from a column of numbers or the earliest date from a column of dates.\nsum()\tsum(Column)\tCalculates the sum of a column."
             ]
           },
           "status": "finished_successfully",
@@ -1385,7 +1385,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "If want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about the `tiered` control structure in Decipad.\nPlease ask me one question at a time."
+              "You told me you want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about the `tiered` control structure in Decipad.\nPlease ask me one question at a time."
             ]
           },
           "status": "finished_successfully",
@@ -1436,7 +1436,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "If want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about the `tiers` control structure in Decipad.\nPlease ask me one question at a time."
+              "You told me you want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about the `tiers` control structure in Decipad.\nPlease ask me one question at a time."
             ]
           },
           "status": "finished_successfully",
@@ -1487,7 +1487,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "In general, users can use `tiers` using this syntax:\n\n```\ntiers [Your Value] {\n         [Tier 1]: [Value or Calculation]\n         [Tier 2]: [Value or Calculation]\n         [Tier 3]: [Value or Calculation]\n                            ...\n  [Optional] rest: [Value or Calculation]\n  [Optional]  max: [Value or Calculation]\n  [Optional]  min: [Value or Calculation]\n}\n```\n\nHere is an example:\n\n```\nYourSales = $120000\n\ntiers YourSales {\n   $50000: tier * 5%\n  $100000: tier * 7%\n  $150000: tier * 10%\n      rest: tier * 15%\n       max: $500000\n       min: $5000\n}\n```\n\nwill yield `8000 $`"
+              "In general, users can use `tiers` using this syntax:\n\n```deci\ntiers [Your Value] {\n         [Tier 1]: [Value or Calculation]\n         [Tier 2]: [Value or Calculation]\n         [Tier 3]: [Value or Calculation]\n                            ...\n  [Optional] rest: [Value or Calculation]\n  [Optional]  max: [Value or Calculation]\n  [Optional]  min: [Value or Calculation]\n}\n```\n\nHere is an example:\n\n```\nYourSales = $120000\n\ntiers YourSales {\n   $50000: tier * 5%\n  $100000: tier * 7%\n  $150000: tier * 10%\n      rest: tier * 15%\n       max: $500000\n       min: $5000\n}\n```\n\nwill yield `8000 $`"
             ]
           },
           "status": "finished_successfully",
@@ -1643,7 +1643,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Internally, a tiers evaluation keeps 2 counters.\nA remainder, which is initialiser to the initial value.\nA result, which gets accumulated with the value of each tier.\n`tiers` processes  the tiers in the following way:\nFind all the tier slices a value fits into.\nFor instance, if the tiers slices are 50000, 100000 and 150000, a value of 120000 fits inside the first 3 slices slices.\nFor each matching slice, the corresponding value expression is evaluated with the `tier` implicit variable assigned to the amount for that tier.\nIn our example, the first tier gets a `tier` value of 50000. Since that tier expression is `tier * 5%`, then the result is `2500`.\nNow, the second tier is evaluated, with the `tier` value getting the interval (difference between the previous tier) of `50000` (100000 - 50000). For this tier, the corresponding value is `tier * 7%`, which yields 3500.\nBoth these tiers yield a sum of 2500 + 3500 = 6000.\nBut we still have a remainder that was not applied, which is 120000 (our initial value) and the top value of the last applied tier (100000). 120000 - 100000 = 20000.\nThis value goes into the `rest` value expression, which is `tier * 15%`, yielding 15% of 20000 = 3000.\nThis last value also accumulates with the result, yielding a final result of 3000"
+              "Internally, a tiers evaluation keeps 2 counters.\nA remainder, which is initialiser to the initial value.\nA result, which gets accumulated with the value of each tier.\n`tiers` processes  the tiers in the following way:\nFind all the tier slices a value fits into.\nFor instance, if the tiers slices are `50000`, `100000` and `150000`, a value of `120000` fits inside the first 3 slices slices.\nFor each matching slice, the corresponding value expression is evaluated with the `tier` implicit variable assigned to the amount for that tier.\nIn our example, the first tier gets a `tier` value of `50000`. Since that tier expression is `tier * 5%`, then the result is `2500`.\nNow, the second tier is evaluated, with the `tier` value getting the interval (difference between the previous tier) of `50000` (100000 - 50000). For this tier, the corresponding value is `tier * 7%`, which yields `3500`.\nBoth these tiers yield a sum of 2500 + 3500 = 6000.\nBut we still have a remainder that was not applied, which is 120000 (our initial value) and the top value of the last applied tier (100000). 120000 - 100000 = 20000.\nThis value goes into the `rest` value expression, which is `tier * 15%`, yielding 15% of 20000 = 3000.\nThis last value also accumulates with the result, yielding a final result of 3000"
             ]
           },
           "status": "finished_successfully",
@@ -1694,7 +1694,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Internally, a tiers evaluation keeps 2 counters.\nA remainder, which is initialiser to the initial value.\nA result, which gets accumulated with the value of each tier.\n`tiers` processes  the tiers in the following way:\nFind all the tier slices a value fits into.\nFor instance, if the tiers slices are 50000, 100000 and 150000, a value of 120000 fits inside the first 3 slices slices.\nFor each matching slice, the corresponding value expression is evaluated with the `tier` implicit variable assigned to the amount for that tier.\nIn our example, the first tier gets a `tier` value of 50000. Since that tier expression is `tier * 5%`, then the result is `2500`.\nNow, the second tier is evaluated, with the `tier` value getting the interval (difference between the previous tier) of `50000` (100000 - 50000). For this tier, the corresponding value is `tier * 7%`, which yields 3500.\nBoth these tiers yield a sum of 2500 + 3500 = 6000.\nNext, the third tier is evaluated, with the `tier` value getting the remainder of the value, which is 20000.\nThis value goes into the `rest` value expression, which is `tier * 10%`, yielding 10% of 20000 = 2000.\nThese 3 tier results added together yield 8000."
+              "Internally, a tiers evaluation keeps 2 counters.\nA remainder, which is initialiser to the initial value.\nA result, which gets accumulated with the value of each tier.\n`tiers` processes  the tiers in the following way:\nFind all the tier slices a value fits into.\nFor instance, if the tiers slices are `50000`, `100000` and `150000`, a value of `120000` fits inside the first 3 slices slices.\nFor each matching slice, the corresponding value expression is evaluated with the `tier` implicit variable assigned to the amount for that tier.\nIn our example, the first tier gets a `tier` value of 50000. Since that tier expression is `tier * 5%`, then the result is `2500`.\nNow, the second tier is evaluated, with the `tier` value getting the interval (difference between the previous tier) of `50000` (100000 - 50000). For this tier, the corresponding value is `tier * 7%`, which yields `3500`.\nBoth these tiers yield a sum of 2500 + 3500 = 6000.\nNext, the third tier is evaluated, with the `tier` value getting the remainder of the value, which is 20000.\nThis value goes into the `rest` value expression, which is `tier * 10%`, yielding 10% of 20000 = 2000.\nThese 3 tier results added together yield 8000."
             ]
           },
           "status": "finished_successfully",
@@ -1945,7 +1945,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Usually tiers are used within user functions in this fashion:\n\n```\nCommission(Sales) = tiers Sales {\n   $50000: tier * 5%\n  $100000: tier * 7%\n  $150000: tier * 10%\n      rest: tier * 15%\n       max: $500000\n       min: $5000\n}\n```"
+              "Usually tiers are used within user functions in this fashion:\n\n```deci\nCommission(Sales) = tiers Sales {\n   $50000: tier * 5%\n  $100000: tier * 7%\n  $150000: tier * 10%\n      rest: tier * 15%\n       max: $500000\n       min: $5000\n}\n```"
             ]
           },
           "status": "finished_successfully",
@@ -2248,7 +2248,9 @@
           "update_time": null,
           "content": {
             "content_type": "text",
-            "parts": ["there's no currency conversion mechanism built-in yet."]
+            "parts": [
+              "there's no currency conversion mechanism in Decipad built-in yet."
+            ]
           },
           "status": "finished_successfully",
           "end_turn": null,
@@ -2298,7 +2300,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "can you output an example of a Decipad user function that uses the tiers structure to calculate taxes in brackets?"
+              "Can you output an example of a Decipad user function that uses the tiers structure to calculate taxes in brackets?"
             ]
           },
           "status": "finished_successfully",
@@ -2385,7 +2387,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "If want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about the `match` control structure in Decipad.\nPlease ask me one question at a time."
+              "You told me you want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about the `match` control structure in Decipad.\nPlease ask me one question at a time."
             ]
           },
           "status": "finished_successfully",
@@ -2436,7 +2438,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Generically, a match can be written like this:\n\n```\n[Result] = match {\n  [Condition 1]: [Result 1]\n  [Condition 2]: [Result 2]\n  [Condition 3]: [Result 3]\n              ...\n}\n```\n\nExample:\n\n```\nPerformance = \"Exceeds\"\n\nBonus = match {\n  Performance == \"Meets\": 0%\n  Performance == \"Exceeds\": 2%\n  Performance == \"Greatly exceeds\": 3%\n}\n```\nwill yield `2%`"
+              "Generically, a match can be written like this:\n\n```deci\n[Result] = match {\n  [Condition 1]: [Result 1]\n  [Condition 2]: [Result 2]\n  [Condition 3]: [Result 3]\n              ...\n}\n```\n\nExample:\n\n```deci\nPerformance = \"Exceeds\"\n\nBonus = match {\n  Performance == \"Meets\": 0%\n  Performance == \"Exceeds\": 2%\n  Performance == \"Greatly exceeds\": 3%\n}\n```\nwill yield `2%`"
             ]
           },
           "status": "finished_successfully",
@@ -2691,7 +2693,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "yes. A match is an expression, and any expression inside a match can also be a match.\nYou can create such an example."
+              "Yes. A match is an expression, and any expression inside a match can also be a match.\nYou can create such an example."
             ]
           },
           "status": "finished_successfully",
@@ -2741,7 +2743,7 @@
           "update_time": null,
           "content": {
             "content_type": "text",
-            "parts": ["yes, that's perfect!"]
+            "parts": ["Yes, that's perfect!"]
           },
           "status": "finished_successfully",
           "end_turn": null,
@@ -3044,7 +3046,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "I think that the `match` construct is the most helpful in the context of a user function.\n\nHere is such an example:\n\n```\nBonus(Performance) = match {\n  Performance == \"Meets\": 0%\n  Performance == \"Exceeds\": 2%\n  Performance == \"Greatly exceeds\": 3%\n}\n\nBonus(\"Exceeds\")\n```\n\nwill yield `2%`."
+              "I think that the `match` construct is the most helpful in the context of a user function.\n\nHere is such an example:\n\n```deci\nBonus(Performance) = match {\n  Performance == \"Meets\": 0%\n  Performance == \"Exceeds\": 2%\n  Performance == \"Greatly exceeds\": 3%\n}\n\nBonus(\"Exceeds\")\n```\n\nwill yield `2%`."
             ]
           },
           "status": "finished_successfully",
@@ -3233,7 +3235,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "If want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about language tables in Decipad.\nPlease ask me one question at a time."
+              "You told me you want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about language tables in Decipad.\nPlease ask me one question at a time."
             ]
           },
           "status": "finished_successfully",
@@ -3335,7 +3337,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "You can declare a table in Decipad like this:\n\n```\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n```\n\nYou can also add columns to tables like this:\n\n```\nTableName.NewColumnName1 = [10, 11, 12]\nTableName.NewColumnName2 = NewColumnName1 + ColumnD\n```"
+              "You can declare a table in Decipad like this:\n\n```deci\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n```\n\nYou can also add columns to tables like this:\n\n```deci\nTableName.NewColumnName1 = [10, 11, 12]\nTableName.NewColumnName2 = NewColumnName1 + ColumnD\n```"
             ]
           },
           "status": "finished_successfully",
@@ -3437,7 +3439,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Outside of a table, you can access a column on a table using the dot notation like this:\n\nTableName.ColumnName\n\nYou can retrieve and use values on a column using column-specific functions or any mathematical operator."
+              "Outside of a table, you can access a column on a table using the dot notation like this:\n\n```deci\nTableName.ColumnName\n```\n\nYou can retrieve and use values on a column using column-specific functions or any mathematical operator."
             ]
           },
           "status": "finished_successfully",
@@ -3540,7 +3542,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "yes, tables can be passed as values to functions.\nFor example, you can get a row on a specific table using the `lookup` function:\n\n```\nlookup(TableName, TableName.ColumnName == date(2020)`"
+              "Yes, tables can be passed as values to functions.\nFor example, you can get a row on a specific table using the `lookup` function:\n\n```deci\nlookup(TableName, TableName.ColumnName == date(2020)\n```"
             ]
           },
           "status": "finished_successfully",
@@ -3591,7 +3593,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "yes, tables can be passed as values to functions.\nFor example, you can get a row on a specific table using the `lookup` function:\n\n```\nlookup(TableName, TableName.ColumnName == date(2020)\n```"
+              "Yes, tables can be passed as values to functions.\nFor example, you can get a row on a specific table using the `lookup` function:\n\n```deci\nlookup(TableName, TableName.ColumnName == date(2020)\n```"
             ]
           },
           "status": "finished_successfully",
@@ -3642,7 +3644,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "The `lookup` function returns a row, which is a bit like a table but each column only has one value.\n\nExample:\n\n```\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nlookup(TableName, TableName.ColumnA === 1)\n```\n\nwill yield\n```\n{\n  ColumnA = 2,\n  ColumnB = 5,\n  ColumnC = false,\n  ColumnD = 7\n}\n```"
+              "The `lookup` function returns a row, which is a bit like a table but each column only has one value.\n\nExample:\n\n``deci`\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nlookup(TableName, TableName.ColumnA === 1)\n```\n\nwill yield\n```\n{\n  ColumnA = 2,\n  ColumnB = 5,\n  ColumnC = false,\n  ColumnD = 7\n}\n```"
             ]
           },
           "status": "finished_successfully",
@@ -3693,7 +3695,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Within a table column you can either have a literal value or an expression.\nAn expression on a column can refer to other columns by name (without the table name prefix).\n\nIn my example above, ColumnD is defined as a sum of each value on ColumnA and ColumnB:\n\n```\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n```"
+              "Within a table column you can either have a literal value or an expression.\nAn expression on a column can refer to other columns by name (without the table name prefix).\n\nIn my example above, `ColumnD` is defined as a sum of each value on ColumnA and ColumnB:\n\n```deci\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n```"
             ]
           },
           "status": "finished_successfully",
@@ -3744,7 +3746,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Yes, in Decipad you can filter entire tables based on any condition. you can use the `filter` function for that.\n\nExample:\n\n```\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nfilter(TableName, TableName.ColumnB > 4)\n```\n\nwill yield\n\n```\nTableName = {\n  ColumnA = [2, 3]\n  ColumnB = [5, 6]\n  ColumnC = [false, true]\n  ColumnD = [7, 9]\n}\n```"
+              "Yes, in Decipad you can filter entire tables based on any condition. you can use the `filter` function for that.\n\nExample:\n\n```deci\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nfilter(TableName, TableName.ColumnB > 4)\n```\n\nwill yield\n\n```deci\nTableName = {\n  ColumnA = [2, 3]\n  ColumnB = [5, 6]\n  ColumnC = [false, true]\n  ColumnD = [7, 9]\n}\n```"
             ]
           },
           "status": "finished_successfully",
@@ -3795,7 +3797,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "yes. Here is another example with that:\n\n```\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nfilter(TableName, TableName.ColumnB > 4 and TableName.ColumnA != 3)\n```\n\nwill yield\n\n```\nTableName = {\n  ColumnA = [2]\n  ColumnB = [5]\n  ColumnC = [false]\n  ColumnD = [7]\n}\n```"
+              "yes. Here is another example with that:\n\n```deci\nTableName = {\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nfilter(TableName, TableName.ColumnB > 4 and TableName.ColumnA != 3)\n```\n\nwill yield\n\n```\nTableName = {\n  ColumnA = [2]\n  ColumnB = [5]\n  ColumnC = [false]\n  ColumnD = [7]\n}\n```"
             ]
           },
           "status": "finished_successfully",
@@ -3849,7 +3851,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Sure. For filtering tables you can use the `sortby` function. Here is an example:\n\n```\nTableName = {\n  ColumnA = [1, 3, 2]\n  ColumnB = [4, 6, 5]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nsortby(TableName, TableName.ColumnA)\n```\n\nwill yield\n\n```\n{\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, true, false]\n  ColumnD = [5, 7, 9]\n}\n```\n\nif you want to sort in reverse, you can use the reverse function that will reverse each table column. Example:\n\n```\nreverse(sortby(TableName, TableName.ColumnA))`"
+              "Sure. For filtering tables you can use the `sortby` function. Here is an example:\n\n```deci\nTableName = {\n  ColumnA = [1, 3, 2]\n  ColumnB = [4, 6, 5]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nsortby(TableName, TableName.ColumnA)\n```\n\nwill yield\n\n```\n{\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, true, false]\n  ColumnD = [5, 7, 9]\n}\n```\n\nif you want to sort in reverse, you can use the reverse function that will reverse each table column. Example:\n\n```deci\nreverse(sortby(TableName, TableName.ColumnA))`"
             ]
           },
           "status": "finished_successfully",
@@ -3900,7 +3902,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Sure. For filtering tables you can use the `sortby` function. Here is an example:\n\n```\nTableName = {\n  ColumnA = [1, 3, 2]\n  ColumnB = [4, 6, 5]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nsortby(TableName, TableName.ColumnA)\n```\n\nwill yield\n\n```\n{\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, true, false]\n  ColumnD = [5, 7, 9]\n}\n```\n\nif you want to sort in reverse, you can use the reverse function that will reverse each table column. Example:\n\n```\nreverse(sortby(TableName, TableName.ColumnA))`\n```\n\nwill yield\n\n```\n{\n  ColumnA = [3, 2, 1]\n  ColumnB = [6, 5, 4]\n  ColumnC = [false, true, true]\n  ColumnD = [9, 7, 5]\n}\n```"
+              "Sure. For filtering tables you can use the `sortby` function. Here is an example:\n\n```deci\nTableName = {\n  ColumnA = [1, 3, 2]\n  ColumnB = [4, 6, 5]\n  ColumnC = [true, false, true]\n  ColumnD = ColumnA + ColumnB\n}\n\nsortby(TableName, TableName.ColumnA)\n```\n\nwill yield\n\n```\n{\n  ColumnA = [1, 2, 3]\n  ColumnB = [4, 5, 6]\n  ColumnC = [true, true, false]\n  ColumnD = [5, 7, 9]\n}\n```\n\nif you want to sort in reverse, you can use the reverse function that will reverse each table column. Example:\n\n```\nreverse(sortby(TableName, TableName.ColumnA))`\n```\n\nwill yield\n\n```\n{\n  ColumnA = [3, 2, 1]\n  ColumnB = [6, 5, 4]\n  ColumnC = [false, true, true]\n  ColumnD = [9, 7, 5]\n}\n```"
             ]
           },
           "status": "finished_successfully",
@@ -3951,7 +3953,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "In Decipad you can concatenate two compatible tables using the `concatenate` function. These tables need to have the same column names and each corresponding column needs to have the same type of values.\n\n```\nTableA = {\n  ColA = [1, 2, 3]\n  ColB = [true, false, true]\n}\n\nTableB = {\n  ColA = [4, 5, 6]\n  ColB = [false, true, false]\n}\n\nconcatenate(TableA, TableB)\n```\n\nwill yield\n\n```\n{\n  ColA = [ 1, 2, 3, 4, 5, 6 ],\n  ColB = [ true, false, true, false, true, false ]\n}\n```"
+              "In Decipad you can concatenate two compatible tables using the `concatenate` function. These tables need to have the same column names and each corresponding column needs to have the same type of values.\n\n```deci\nTableA = {\n  ColA = [1, 2, 3]\n  ColB = [true, false, true]\n}\n\nTableB = {\n  ColA = [4, 5, 6]\n  ColB = [false, true, false]\n}\n\nconcatenate(TableA, TableB)\n```\n\nwill yield\n\n```deci\n{\n  ColA = [ 1, 2, 3, 4, 5, 6 ],\n  ColB = [ true, false, true, false, true, false ]\n}\n```"
             ]
           },
           "status": "finished_successfully",
@@ -4189,7 +4191,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "If want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about multi-dimensional values (which we call columns in Decipad) are represented and handled in Decipad.\nPlease ask me one question at a time."
+              "You told me you want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about multi-dimensional values (which we call columns in Decipad) are represented and handled in Decipad.\nPlease ask me one question at a time."
             ]
           },
           "status": "finished_successfully",
@@ -4243,7 +4245,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "A column is a sequence of values. These values have to have the same type.\nBasic value types in Decipad are strings, booleans dates and numbers.\nA column is a sequence of one of these types of values.\nA column can have other columns inside.\nA column can be literally declared using square brackets, with colons separating the values (much like JavaScript).\nExamples of column literals:\n\n[1, 2, 3]"
+              "A column is a sequence of values. These values have to have the same type.\nBasic value types in Decipad are strings, booleans dates and numbers.\nA column is a sequence of one of these types of values.\nA column can have other columns inside.\nA column can be literally declared using square brackets, with colons separating the values (much like JavaScript).\nExamples of column literals:\n\n```deci[1, 2, 3]\n```"
             ]
           },
           "status": "finished_successfully",
@@ -4294,7 +4296,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "A column is a sequence of values. These values have to have the same type.\nBasic value types in Decipad are strings, booleans dates and numbers.\nA column is a sequence of one of these types of values.\nA column can have other columns inside.\nA column can be literally declared using square brackets, with colons separating the values (much like JavaScript).\nExamples of column literals:\n\n[1, 2, 3]\n[\"a\", \"b\", \"c\"]\n[true, false, true]\n[date(2020), date(2021), date(2022)]\n[date(2020-01) .. date(2022-10)]"
+              "A column is a sequence of values. These values have to have the same type.\nBasic value types in Decipad are strings, booleans dates and numbers.\nA column is a sequence of one of these types of values.\nA column can have other columns inside.\nA column can be literally declared using square brackets, with colons separating the values (much like JavaScript).\nExamples of column literals:\n\n```deci\n[1, 2, 3]\n[\"a\", \"b\", \"c\"]\n[true, false, true]\n[date(2020), date(2021), date(2022)]\n[date(2020-01) .. date(2022-10)]\n```"
             ]
           },
           "status": "finished_successfully",
@@ -4345,7 +4347,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "The Decipad language does not have explicit iteration control structures or explicit mappings.\nInstead, normal operations can be transparently applied to multi-dimensional values as they would in numbers.\nHere are some examples:\n\n[1, 2, 3] + 1\n\nyields [2, 3, 4]\n\n[1, 2, 3] * 10\n\nyields [10, 20, 30]\n\n[1, 2, 3] + [10, 20, 30]\n\nyields [11, 22, 33]\n\n[20, 30, 40] - 10\n\nyields [10, 20, 30]"
+              "The Decipad language does not have explicit iteration control structures or explicit mappings.\nInstead, normal operations can be transparently applied to multi-dimensional values as they would in numbers.\nHere are some examples:\n\n```deci\n[1, 2, 3] + 1\n```\n\nyields `[2, 3, 4]`\n\n```deci\n[1, 2, 3] * 10\n```\n\nyields `[10, 20, 30]`\n\n```deci\n[1, 2, 3] + [10, 20, 30]\n```\n\nyields `[11, 22, 33]`\n\n```deci\n[20, 30, 40] - 10\n```\n\nyields `[10, 20, 30]`."
             ]
           },
           "status": "finished_successfully",
@@ -4396,7 +4398,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "in these cases of operating on two columns with different types, Decipad will yield a type mismatch error.\nFor columns that have mismatched lengths, Decipad will yield unknown for positions that have no corresponding value.\n\nExample:\n\n[1, 2, 3] + [1, 2]\n\nyields [ 2, 4, unknown ]"
+              "in these cases of operating on two columns with different types, Decipad will yield a type mismatch error.\nFor columns that have mismatched lengths, Decipad will yield unknown for positions that have no corresponding value.\n\nExample:\n\n```deci\n[1, 2, 3] + [1, 2]\n```\n\nyields `[ 2, 4, unknown ]`."
             ]
           },
           "status": "finished_successfully",
@@ -4447,7 +4449,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Any column can have columns inside it, in a recursive way.\nHere is an example:\n\n[[1, 2, 3], [4, 5]]\n\nWe don't allow columns with mixed types.\nThis is an invalid column in Decipad:\n\n[[1, 2, 3], [4, 5], [\"a\"]]\n\nTo access and manipulate columns, you can use the `first`, `last`, `sort`, `unique`, `reverse`, 'cat`, `len`, `filter` and other functions.\n\nExample:\n\nCol = [1, 3, 2, 4]\n\nlen(Col)\nyields 4\n\nfirst(Col)\nyields 1\n\nlast(Col)\nyields 4\n\nsort(Col)\nyields [1, 2, 3, 4]\n\nunique(Col)\nyields [1, 3, 2, 4]\n\nreverse(Col)\nyields [4, 2, 3, 1]\n\ncat(Col, [5, 6])\nyields [ 1, 3, 2, 4, 5, 6 ]\n\nfilter(Col, Col > 2)\nyields [3, 4]"
+              "Any column can have columns inside it, in a recursive way.\nHere is an example:\n\n```deci\n[[1, 2, 3], [4, 5]]\n```\n\nWe don't allow columns with mixed types.\nThis is an invalid column in Decipad:\n\n```deci\n[[1, 2, 3], [4, 5], [\"a\"]]\n```\n\nTo access and manipulate columns, you can use the `first`, `last`, `sort`, `unique`, `reverse`, 'cat`, `len`, `filter` and other functions.\n\nExample:\n\n```deci\nCol = [1, 3, 2, 4]\n```\n\n```deci\nlen(Col)\n```\n\nyields `4`\n\n```deci\nfirst(Col)\n```\n\nyields `1`\n\n```deci\nlast(Col)\n```\n\nyields `4`\n\n```deci\nsort(Col)\n```\n\nyields `[1, 2, 3, 4]`\n\n```deci\nunique(Col)\n```\n\nyields `[1, 3, 2, 4]`\n\n```deci\nreverse(Col)\n```\n\nyields `[4, 2, 3, 1]`\n\n```deci\ncat(Col, [5, 6])\n```\n\nyields `[ 1, 3, 2, 4, 5, 6 ]`\n\n```deci\nfilter(Col, Col > 2)\n```\nyields `[3, 4]`."
             ]
           },
           "status": "finished_successfully",
@@ -4498,7 +4500,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Decipad applies any operation to the nested columns recursively.\nExamples:\n\n[[1, 2, 3], [4, 5, 6]] + 2\nyields [ [ 3, 4, 5 ], [ 6, 7, 8 ] ]\n\nfirst([[1, 2, 3], [4, 5, 6]])\nyields [1, 4]\n\nThe exception can be `reverse`, where it's applied only to the first level of the column. Example:\n\nreverse([[1, 2, 3], [4, 5, 6]])\nyields [[4, 5, 6], [1, 2, 3]]"
+              "Decipad applies any operation to the nested columns recursively.\nExamples:\n\n```deci\n[[1, 2, 3], [4, 5, 6]] + 2\n```\n\nyields `[ [ 3, 4, 5 ], [ 6, 7, 8 ] ]`.\n\n```deci\nfirst([[1, 2, 3], [4, 5, 6]])\n```\n\nyields `[1, 4]`\n\nThe exception can be `reverse`, where it's applied only to the first level of the column. Example:\n\n```deci\nreverse([[1, 2, 3], [4, 5, 6]])\n```\n\nyields `[[4, 5, 6], [1, 2, 3]]`."
             ]
           },
           "status": "finished_successfully",
@@ -4650,7 +4652,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "`first[unknown, 1, 2, 3)` will yield `unknown`\n\n`sort([3, 2, unknown, 1])` will yield `[unknown, 1, 2, 3]`\n\n`len([1, 2, unknown, 4])` will yield `4`.\n\nThere are no functions to replace unknown, but you can filter a column to get rid of unknown values like this:\n\n```\nCol = [1, 2, unknown, 4, unknown]\nfilter(Col, Col != unknown)\n```\n\nwill yield `[1, 2, 4]`"
+              "`first[unknown, 1, 2, 3)` will yield `unknown`\n\n`sort([3, 2, unknown, 1])` will yield `[unknown, 1, 2, 3]`\n\n`len([1, 2, unknown, 4])` will yield `4`.\n\nThere are no functions to replace unknown, but you can filter a column to get rid of unknown values like this:\n\n```deci\nCol = [1, 2, unknown, 4, unknown]\nfilter(Col, Col != unknown)\n```\n\nwill yield `[1, 2, 4]`"
             ]
           },
           "status": "finished_successfully",
@@ -4701,7 +4703,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "A logical comparison operator works as other operators in Decipad.\n\nExamples:\n\n[1, 2, 3, 4] > 2\nwill yield [false, false, true, true]\n\n![true, false, true]\nwill yield [false, true, false]\n\n```\nCol = [1, 2, 3, 4, 5]\nfilter(Col, Col > 2 and Col < 5)\n```\nwill yield `[3, 4]`"
+              "A logical comparison operator works as other operators in Decipad.\n\nExamples:\n\n```deci\n[1, 2, 3, 4] > 2\n```\n\nwill yield `[false, false, true, true]`.\n\n```deci\n![true, false, true]\n```\n\nwill yield `[false, true, false]`.\n\n```deci\nCol = [1, 2, 3, 4, 5]\nfilter(Col, Col > 2 and Col < 5)\n```\n\nwill yield `[3, 4]`"
             ]
           },
           "status": "finished_successfully",
@@ -4752,7 +4754,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "if else control structures apply recursively in Decipad.\n\nExample:\n\n```\nCol = [1, 2, 3, 4, 5]\nif (Col > 2) then 1 else 2\n```\nwill yield `[ 2, 2, 1, 1, 1 ]`"
+              "Any `if then else` control structure applies recursively in Decipad.\n\nExample:\n\n```deci\nCol = [1, 2, 3, 4, 5]\nif (Col > 2) then 1 else 2\n```\n\nwill yield `[ 2, 2, 1, 1, 1 ]`"
             ]
           },
           "status": "finished_successfully",
@@ -4839,7 +4841,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "If want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about how dates are represented and handled in Decipad.\nAsk me one question at a time."
+              "You told me you want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nI'd like to talk about how dates are represented and handled in Decipad.\nAsk me one question at a time."
             ]
           },
           "status": "finished_successfully",
@@ -4890,7 +4892,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "they're a special data type.\nAs literals, they can be expressed by the `date` function like this:\n`date(2020)`\n`date(2020-10)`\n`date(2020-10-03)`\n`date(2020-10-03 18)`"
+              "Dates are special data type.\nAs literals, they can be expressed by the `date` function like this:\n`date(2020)`\n`date(2020-10)`\n`date(2020-10-03)`\n`date(2020-10-03 18)`"
             ]
           },
           "status": "finished_successfully",
@@ -4941,7 +4943,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "we can.\nFirst of all, Decipad each date has a specific granularity.\nThe granularity can be year, month, day, hour, minute, second or millisecond.\nYou can then add and subtract any time unit (hour, second, day, month, year) from any date, as long as the granularity allows it.\n\nFor instance, you can do:\n\n`date(2020) + 1 year`\n`date(2020-10) + 4 months`\n`date(2020-10-20) + 4 months`\n`date(2020-10-20) + 40 days`\n`date(2020-10-20 14:32) + 200 minutes`"
+              "We can.\nFirst of all, Decipad each date has a specific granularity.\nThe granularity can be year, month, day, hour, minute, second or millisecond.\nYou can then add and subtract any time unit (hour, second, day, month, year) from any date, as long as the granularity allows it.\n\nFor instance, you can do:\n\n`date(2020) + 1 year`\n`date(2020-10) + 4 months`\n`date(2020-10-20) + 4 months`\n`date(2020-10-20) + 40 days`\n`date(2020-10-20 14:32) + 200 minutes`"
             ]
           },
           "status": "finished_successfully",
@@ -5383,7 +5385,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "If want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nAsk me one question at a time."
+              "You told me you want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language.\nAsk me one question at a time."
             ]
           },
           "status": "finished_successfully",
@@ -5485,7 +5487,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Decipad only has one number type and it\u2019s a fraction with arbitrary precision.\nOne interesting thing about Decipad numbers is that it allows you to use units with these numbers, giving them more context."
+              "Decipad only has one number type and it's a fraction with arbitrary precision.\nOne interesting thing about Decipad numbers is that it allows you to use units with these numbers, giving them more context."
             ]
           },
           "status": "finished_successfully",
@@ -5536,7 +5538,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "The unit part comes after the number literal.\nExamples:\n32 kilometers \n46 USD\n102 bananas\n\nThe units can also be composed:\n32 miles / minute \n46 USD per squaremeter\n102 bananas per year\n\nWhen using addition or subtraction, or any other operation that requires the same units on the arguments, Decipad can automatically auto-convert the arguments of compatible units.\n\nFor example, this is valid in Decipad:\n\n32 miles + 40 kilometers\n32 joules per minute - 40 calories per hour"
+              "The unit part comes after the number literal.\nExamples:\n`32 kilometers` \n`46 USD`\n`102 bananas`\n\nThe units can also be composed:\n`32 miles / minute` \n`46 USD per squaremeter`\n`102 bananas per year`\n\nWhen using addition or subtraction, or any other operation that requires the same units on the arguments, Decipad can automatically auto-convert the arguments of compatible units.\n\nFor example, this is valid in Decipad:\n\n`32 miles + 40 kilometers`\n`32 joules per minute - 40 calories per hour`"
             ]
           },
           "status": "finished_successfully",
@@ -5587,7 +5589,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "In Decipad a unit are the symbols right after the number.\nA user can convert between units using the `in` keyword like this:\n\n10 miles per hour in kilometres per second"
+              "In Decipad a unit are the symbols right after the number.\nA user can convert between units using the `in` keyword like this:\n\n`10 miles per hour in kilometres per second`."
             ]
           },
           "status": "finished_successfully",
@@ -5660,7 +5662,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Decipad knows most S.I. standard units.\nYou can also use custom units that Decipad knows nothing about, but then it can't convert them.\nA user can also add user units like this:\n\nfeathers = 2 grams\n\nThen the user can convert:\n\n10 kilograms in feathers"
+              "Decipad knows most S.I. standard units.\nYou can also use custom units that Decipad knows nothing about, but then it can't convert them.\nA user can also add user units like this:\n\n```deci\nfeathers = 2 grams\n```\n\nThen the user can convert:\n\n```deci\n10 kilograms in feathers\n```"
             ]
           },
           "status": "finished_successfully",
@@ -5813,7 +5815,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "all Decipad built-in functions that handle numbers automatically accept units and propagate them across operations."
+              "All Decipad built-in functions that handle numbers automatically accept units and propagate them across operations."
             ]
           },
           "status": "finished_successfully",
@@ -5966,7 +5968,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "For standard units, Decipad recognises these prefixes and adds this information to the unit. Behind the scenes, a unit has a multiplier (1, 10, 100, 1000, ..., -10, -100, -1000, etc.)"
+              "For standard units, Decipad recognizes these prefixes and adds this information to the unit. Behind the scenes, a unit has a multiplier (1, 10, 100, 1000, ..., -10, -100, -1000, etc.)"
             ]
           },
           "status": "finished_successfully",
@@ -6017,7 +6019,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "with non-standard units, the full name of the unit is used as given to the user.\n\nFor instance, `10 kiwis` is NOT `10000 iwis`"
+              "With non-standard units, the full name of the unit is used as given to the user.\n\nFor instance, `10 kiwis` is NOT `10000 iwis`"
             ]
           },
           "status": "finished_successfully",
@@ -6068,7 +6070,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "yes, it allows for that (like JavaScript), and uses the same precedence as JavaScript."
+              "Yes, it allows for that (like JavaScript), and uses the same precedence as JavaScript."
             ]
           },
           "status": "finished_successfully",
@@ -6505,7 +6507,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "If want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language."
+              "You told me you want to learn a language named Decipad. Ask me questions about this language so you can better understand how to generate code for this language."
             ]
           },
           "status": "finished_successfully",
@@ -6604,7 +6606,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Syntatically Decipad is very similar to JavaScript, but it doesn't use semi-colons.\nOne single global context (except for column formulas)\nVariables can be assigned using the `=` sign. Example: `A = 42`.\nValues can be strings, numbers, booleans, dates, ranges and sequences.\nA number can have units. Example: `42 miles per minute`.\nA string needs to be enclosed in `\"`."
+              "Syntactically Decipad is very similar to JavaScript, but it doesn't use semi-colons.\nOne single global context (except for column formulas)\nVariables can be assigned using the `=` sign. Example: `A = 42`.\nValues can be strings, numbers, booleans, dates, ranges or sequences.\nA number can have units. Example: `42 miles per minute`.\nA string needs to be enclosed in `\"`."
             ]
           },
           "status": "finished_successfully",
@@ -6654,7 +6656,9 @@
           "update_time": null,
           "content": {
             "content_type": "text",
-            "parts": ["Example: `FunctionName(arg1, arg2) = arg1 + arg2`"]
+            "parts": [
+              "Example:\n\n```deci\n`FunctionName(arg1, arg2) = arg1 + arg2`\n```"
+            ]
           },
           "status": "finished_successfully",
           "end_turn": null,
@@ -6857,7 +6861,7 @@
           "content": {
             "content_type": "text",
             "parts": [
-              "Decipad has tables. A table has columns and each column has values.\nAll values in one column must be of the same type.\nHere is an example of a table:\n```\nTable1 = {\n  Column1: [1, 2, 3]\n  Column2: [true, false, true]\n}\n```"
+              "Decipad has tables. A table has columns and each column has values.\nAll values in one column must be of the same type.\nHere is an example of a table:\n```deci\nTable1 = {\n  Column1: [1, 2, 3]\n  Column2: [true, false, true]\n}\n```"
             ]
           },
           "status": "finished_successfully",
