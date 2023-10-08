@@ -203,14 +203,20 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
             ? element.selectedColumn === `${c.tableName}.${c.columnName}`
             : true
         )
-        .map((c) => ({
-          group: 'Table column',
-          item: `${c.tableName}.${c.columnName}`,
-          // blockId: c.blockId,
-          type: 'column',
-          focused: element.selectedColumn === `${c.tableName}.${c.columnName}`,
-          icon: <icons.TableSmall />,
-        })),
+        .map((c) => {
+          const itemName = c.readableTableName
+            ? `${c.readableTableName}.${c.columnName}`
+            : `${c.tableName}.${c.columnName}`;
+          return {
+            group: 'Table column',
+            item: `${c.tableName}.${c.columnName}`,
+            itemName,
+            type: 'column',
+            focused:
+              element.selectedColumn === `${c.tableName}.${c.columnName}`,
+            icon: <icons.TableSmall />,
+          };
+        }),
       ...(colValues
         ? uniqBy(
             [

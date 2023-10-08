@@ -90,6 +90,7 @@ export interface ColumnDesc {
   columnName: string;
   result: Result.Result<'column'>;
   blockId?: string;
+  readableTableName?: string;
 }
 
 export interface TableDesc {
@@ -99,6 +100,7 @@ export interface TableDesc {
 
 export interface MaterializedColumnDesc {
   tableName: string;
+  readableTableName?: string;
   columnName: string;
   result: Result.Result<'materialized-column'>;
   blockId?: string;
