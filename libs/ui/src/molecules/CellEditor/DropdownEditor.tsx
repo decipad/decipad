@@ -17,7 +17,6 @@ export interface DropdownEditorProps {
   type?: CellValueType;
   parentType?: 'table' | 'input';
   onChangeValue: (value: string | undefined) => void;
-  onChangeType: (type: SerializedType) => void;
   dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
   element?: AnyElement;
@@ -26,12 +25,12 @@ export interface DropdownEditorProps {
 export const DropdownEditor: FC<DropdownEditorProps> = ({
   children,
   onChangeValue,
-  onChangeType,
   dropdownResult,
   dropdownOptions,
   element,
 }) => {
   const [open, setOpen] = useState(false);
+  console.log('dropdowneditor');
   return (
     <div contentEditable={false} aria-roledescription="dropdown-editor">
       <DropdownMenu
@@ -45,7 +44,6 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
           })) || []
         }
         onExecute={(i) => {
-          console.log('LOL');
           const id = dropdownOptions?.find((v) => v.value === i.item);
           if (!id) return;
           onChangeValue(id.id);

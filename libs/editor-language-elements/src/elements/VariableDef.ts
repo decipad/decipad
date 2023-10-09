@@ -2,11 +2,12 @@ import {
   MyElement,
   ELEMENT_VARIABLE_DEF,
   MyEditor,
+  CellValueType,
 } from '@decipad/editor-types';
 import { AST, Computer, Program, getExprRef } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate';
 import { assertElementType } from '@decipad/editor-utils';
-import { inferType } from '@decipad/parse';
+import { inferType, parseCell } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../types';
@@ -48,11 +49,21 @@ export const VariableDef: InteractiveLanguageElement = {
           expression = coerced || '';
         }
         if (element.variant === 'dropdown') {
+          const exp = await parseCell(
+            computer,
+            (element.children[1].coerceToType ??
+              element.coerceToType ?? {
+                kind: 'number',
+              }) as CellValueType,
+            expression ?? ''
+          );
+
           const dropdownVariable = parseElementAsVariableAssignment(
             id,
             variableName,
-            expression
+            exp
           );
+
           // TODO: Refactor this part into function.
           const dropdownOptions = await Promise.all(
             element.children[1].options.map(async (option) => {

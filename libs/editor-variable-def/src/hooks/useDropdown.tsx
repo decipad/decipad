@@ -98,7 +98,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
 
   const elementChangeValueDropdown = usePathMutatorCallback(
     editor,
-    path,
+    path?.slice(-1),
     'coerceToType',
     'VariableDef'
   );
@@ -134,6 +134,10 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         elementChangeColumn(
           element.selectedColumn === option.item ? undefined : option.item
         );
+
+        if (option.blockType) {
+          elementChangeValueDropdown(option.blockType.cellType);
+        }
       } else {
         if (selected === option.item) {
           changeOptions('Select');
@@ -206,7 +210,6 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
     const colValues = materializedColumns.find(
       (c) => `${c.tableName}.${c.columnName}` === element.selectedColumn
     );
-    console.log('colValues: ', colValues);
 
     return [
       ...materializedColumns
@@ -234,7 +237,6 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         ? uniqBy(
             [
               ...colValues.result.value.map((v) => ({
-                // blockType: colValues.result.type.cellType,
                 group: 'Values',
                 item: formatResultPreview({
                   value: v,

@@ -130,7 +130,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
       }, {} as Record<string, Array<SelectItems>>),
     [groups]
   );
-
   // Handles keyboard selection of items (up and down), as well as
   // Enter press when user is adding new option
   const onKeyDown = useCallback(

@@ -46,7 +46,6 @@ interface CellEditorProps {
   onChangeValue: (
     value: string | undefined // only booleans for now
   ) => void;
-  onChangeType?: (type: SerializedType) => void;
   dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
   width?: number;
@@ -60,7 +59,6 @@ export const CellEditor: FC<CellEditorProps> = ({
   type,
   unit,
   onChangeValue: _onChangeValue,
-  onChangeType,
   children,
   dropdownOptions,
   dropdownResult,
@@ -137,10 +135,6 @@ export const CellEditor: FC<CellEditorProps> = ({
   );
 
   const EditorComponent = useMemo(() => {
-    // if (onChangeType && type) {
-    //   onChangeType({ kind: type.kind, unit: null } as SerializedType);
-    // }
-    // console.log('type.kind', type);
     if (type?.kind === 'dropdown') {
       return DropdownEditor;
     }
@@ -166,7 +160,6 @@ export const CellEditor: FC<CellEditorProps> = ({
         dropdownOptions={dropdownOptions}
         dropdownResult={dropdownResult}
         element={element}
-        onChangeType={onChangeType}
       >
         {children}
       </EditorComponent>

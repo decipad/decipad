@@ -236,7 +236,6 @@ export const VariableEditor = ({
             focused={selected}
             isEditable={!readOnly}
             element={element}
-            onChangeType={onChangeType}
           >
             <div css={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
               {childrenArray.slice(1)}
