@@ -155,7 +155,7 @@ const TabsWrapper = styled(TabsPrimitive.Root)(
     position: 'relative',
     zIndex: 10,
     display: 'flex',
-    flex: '0 0 48px',
+    flex: '0 0 52px',
     margin: '0px -1px',
     overflow: 'hidden',
     backgroundColor: cssVar('backgroundDefault'),
