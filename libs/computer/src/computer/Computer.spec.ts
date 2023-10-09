@@ -621,7 +621,7 @@ it('can list tables and columns', async () => {
     Array [
       Object {
         "blockId": "block-0_0",
-        blockType": Object {
+        "blockType": Object {
           "cellType": Object {
             "kind": "number",
             "unit": null,
@@ -655,8 +655,7 @@ it('can list tables and columns', async () => {
         "blockId": "block-0_1",
         "blockType": Object {
           "cellType": Object {
-            "kind": "number",
-            "unit": null,
+            "kind": "string",
           },
           "indexedBy": "exprRef_block_0",
           "kind": "column",
@@ -681,8 +680,8 @@ it('can list tables and columns', async () => {
         "blockId": "block-1",
         "blockType": Object {
           "cellType": Object {
-            "kind": "number",
-            "unit": null,
+            "date": "day",
+            "kind": "date",
           },
           "indexedBy": "exprRef_block_0",
           "kind": "column",
