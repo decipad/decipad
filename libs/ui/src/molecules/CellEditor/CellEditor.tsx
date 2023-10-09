@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { AnyElement, CellValueType } from '@decipad/editor-types';
-import { Result, SerializedType } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import {

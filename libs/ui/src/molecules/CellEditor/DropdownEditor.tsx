@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Result, SerializedType } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import { AnyElement, CellValueType } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
@@ -30,7 +30,7 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
   element,
 }) => {
   const [open, setOpen] = useState(false);
-  console.log('dropdowneditor');
+
   return (
     <div contentEditable={false} aria-roledescription="dropdown-editor">
       <DropdownMenu
