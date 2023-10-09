@@ -85,6 +85,7 @@ No comments.`,
   const completion = await getOpenAI().chat.completions.create({
     model: fineTunedModelForDecilangCode,
     messages,
+    temperature: 0,
   });
 
   const assistantMessage = completion.choices[0].message;
