@@ -5,6 +5,8 @@ on:
     workflows: ['Deploy dev', 'Deploy PR']
     types:
       - completed
+  pull_request:
+    types: [opened, reopened, synchronize]
 
 jobs:
   index:
