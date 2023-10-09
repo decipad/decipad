@@ -160,10 +160,10 @@ export const useAssistantChat = (
         controller.WithoutNormalizing(() => {
           for (const op of operations) {
             try {
-              // op.IS_LOCAL = false;
-              op.IS_LOCAL_SYNTHETIC = true;
+              // We apply the changes as if they are "remote".
+              // So we need this to avoid a cycle.
+              (op as any).IS_LOCAL_SYNTHETIC = true;
               controller.apply(op as TOperation);
-              console.log('Applied OP', op);
             } catch (err) {
               console.error('error applying: ', op, err);
               throw err;
