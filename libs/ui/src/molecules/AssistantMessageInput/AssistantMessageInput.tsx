@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Send } from '../../icons';
 import { css } from '@emotion/react';
@@ -8,6 +8,7 @@ const wrapperStyles = css({
   position: 'relative',
   padding: '16px',
   width: '100%',
+  borderTop: `1px solid ${cssVar('borderDefault')}`,
 });
 
 export const containerStyles = css({
@@ -86,6 +87,7 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   onSubmit,
 }) => {
   const [value, setValue] = useState('');
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const isDisabled = isGeneratingResponse || value === '';
 
@@ -93,16 +95,19 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
     setValue('');
   };
 
+  useEffect(() => {
+    handleTextAreaChange();
+  }, [value]);
+
   const handleSubmit = () => {
     onSubmit(value);
     resetInput();
   };
 
-  const handleTextAreaChange = (
-    event: React.ChangeEvent<HTMLTextAreaElement>
-  ) => {
-    const textarea = event.currentTarget;
-    setValue(event.target.value);
+  const handleTextAreaChange = () => {
+    const textarea = inputRef.current;
+
+    if (textarea === null) return;
 
     textarea.style.height = 'auto';
     textarea.style.height = `${textarea.scrollHeight}px`;
@@ -134,8 +139,9 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
     <form css={wrapperStyles} onSubmit={handleForm}>
       <div css={containerStyles}>
         <textarea
+          ref={inputRef}
           value={value}
-          onChange={handleTextAreaChange}
+          onChange={(event) => setValue(event.currentTarget.value)}
           rows={1}
           css={inputStyles}
           onKeyDown={handleKeyDown}

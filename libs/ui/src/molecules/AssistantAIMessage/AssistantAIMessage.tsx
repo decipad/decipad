@@ -117,6 +117,7 @@ const iconButtonStyles = css(p14Medium, {
 type AssistantAIMessageProps = {
   readonly text: string | null;
   readonly rating?: AIResponseRating;
+  readonly canRegenerate?: boolean;
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
   readonly handleRegenerateResponse: () => void;
@@ -126,6 +127,7 @@ type AssistantAIMessageProps = {
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
   rating,
+  canRegenerate,
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
@@ -154,9 +156,11 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
               Insert suggested changes to the notebook and create all necessary
               items
             </Tooltip>
-            <button onClick={handleRegenerateResponse} css={buttonStyles}>
-              Regenerate
-            </button>
+            {canRegenerate && (
+              <button onClick={handleRegenerateResponse} css={buttonStyles}>
+                Regenerate
+              </button>
+            )}
           </div>
           <div css={buttonGroupStyles}>
             <Tooltip
