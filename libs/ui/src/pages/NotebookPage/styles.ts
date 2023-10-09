@@ -1,7 +1,6 @@
 import styled from '@emotion/styled';
 import {
   cssVar,
-  easingTiming,
   mediumShadow,
   smallScreenQuery,
   tabletScreenQuery,
@@ -61,7 +60,8 @@ export const MainWrapper = styled.main<IsEmbed>((props) => ({
   display: 'flex',
   justifyContent: 'flex-end',
   backgroundColor: cssVar('backgroundAccent'),
-  paddingBottom: '12px',
+  padding: '0px 24px 12px',
+  gap: '24px',
 
   [smallScreenQuery]: {
     // paddingBottom: isEmbed ? 0 : 65,
@@ -79,7 +79,6 @@ export const MainWrapper = styled.main<IsEmbed>((props) => ({
 export const ArticleWrapper = styled.article<IsEmbed>((props) => ({
   backgroundColor: cssVar('backgroundMain'),
   height: '100%',
-  margin: '0px 24px',
   width: '100%',
   borderRadius: '16px',
   display: 'flex',
@@ -106,18 +105,22 @@ const SIDEBAR_WIDTH = '320px';
 const ASSISTANT_WIDTH = '640px';
 
 interface AsideWrapperProps {
-  readonly isOpen: boolean;
+  readonly isSidebarOpen: boolean;
+  readonly isAssistantOpen: boolean;
 }
 
 export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   position: 'relative',
+  marginRight: '-24px',
   display: 'flex',
   justifyContent: 'flex-end',
   overflowY: 'auto',
-  minWidth: props.isOpen ? SIDEBAR_WIDTH : 0,
-  transition: `min-width 120ms ${
-    props.isOpen ? easingTiming.easeOut : easingTiming.easeIn
-  }`,
+  flexShrink: 0,
+  flexBasis: props.isSidebarOpen
+    ? SIDEBAR_WIDTH
+    : props.isAssistantOpen
+    ? ASSISTANT_WIDTH
+    : '0px',
   backgroundColor: cssVar('backgroundMain'),
   height: '100%',
   borderRadius: '16px 0px 0px 16px',
@@ -134,36 +137,3 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
   },
 }));
-
-interface AssistantWrapperProps {
-  readonly isOpen: boolean;
-}
-
-export const AssistantWrapper = styled.aside<AssistantWrapperProps>(
-  (props) => ({
-    position: 'relative',
-    display: 'flex',
-    justifyContent: 'flex-end',
-    overflowY: 'auto',
-    minWidth: props.isOpen ? ASSISTANT_WIDTH : 0,
-    transition: `min-width 120ms ${
-      props.isOpen ? easingTiming.easeOut : easingTiming.easeIn
-    }`,
-    backgroundColor: cssVar('backgroundMain'),
-    height: '100%',
-    borderRadius: '16px 0px 0px 16px',
-
-    [smallScreenQuery]: {
-      display: 'none',
-    },
-    [tabletScreenQuery]: {
-      position: 'fixed',
-      height: 'auto',
-      top: '70px',
-      bottom: '12px',
-      borderRight: 'none',
-      boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
-      zIndex: 9,
-    },
-  })
-);

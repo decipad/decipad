@@ -147,13 +147,13 @@ const BaseTab: FC<BaseTabProps> = ({
 const TabsWrapper = styled(TabsPrimitive.Root)({
   position: 'relative',
   zIndex: 10,
-  width: '100%',
   display: 'flex',
   gap: '6px',
   flex: '0 0 40px',
   margin: '0px -1px',
   backgroundColor: cssVar('backgroundHeavy'),
   overflow: 'hidden',
+  overflowX: 'scroll',
   borderBottomLeftRadius: '16px',
   borderBottomRightRadius: '16px',
 });
@@ -221,9 +221,13 @@ const BaseTabWrapper = styled.div<{ isActive: boolean }>((props) => ({
 
 const BaseTabContent = styled.div({
   ...p13Medium,
-  display: 'flex',
+  display: 'block',
   alignItems: 'center',
   margin: '0px 24px 0px 16px',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  minWidth: '40px',
 });
 
 const BaseTabForm = styled.form({
@@ -244,16 +248,19 @@ const BaseTabInput = styled.input({
 
 const NewTabButton = styled.button({
   ...p13Medium,
+  position: 'sticky',
+  right: '6px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   height: '40px',
   padding: '0px 16px',
-  border: 'none',
   marginLeft: '6px',
   borderRadius: '12px',
-  backgroundColor: 'transparent',
+  backgroundColor: cssVar('backgroundHeavy'),
+  border: 'none',
   color: cssVar('textSubdued'),
+  whiteSpace: 'nowrap',
   cursor: 'pointer',
   boxShadow: `inset 0px 0px 0px 1px ${cssVar('backgroundHeavy')}`,
 

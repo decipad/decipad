@@ -55,13 +55,16 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           {!isEmbed && tabs}
         </S.ArticleWrapper>
 
-        {sidebar && !isEmbed && (
-          <S.AsideWrapper isOpen={sidebarOpen}>{sidebar}</S.AsideWrapper>
-        )}
-        {isFlagEnabled('AI_ASSISTANT_CHAT') && assistant && (
-          <S.AssistantWrapper isOpen={assistantOpen}>
-            {assistant}
-          </S.AssistantWrapper>
+        {!isEmbed && (
+          <S.AsideWrapper
+            isSidebarOpen={sidebarOpen}
+            isAssistantOpen={assistantOpen}
+          >
+            <>
+              {sidebar}
+              {isFlagEnabled('AI_ASSISTANT_CHAT') ? assistant : null}
+            </>
+          </S.AsideWrapper>
         )}
       </S.MainWrapper>
     </S.AppWrapper>
