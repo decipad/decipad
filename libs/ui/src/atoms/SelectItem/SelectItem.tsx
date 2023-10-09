@@ -7,6 +7,7 @@ import { cssVar, p14Medium } from '../../primitives';
 import { Edit, Trash } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { CellValueType } from '@decipad/editor-types';
 
 const wrapper = css({
   width: '100%',
@@ -63,6 +64,7 @@ export interface SelectItems {
   group?: string;
   blockId?: string;
   type?: SelectItemTypes;
+  coherceToType?: CellValueType;
   icon?: ReactNode;
 }
 
@@ -96,6 +98,15 @@ export const SelectItem: FC<SelectItemProps> = ({
   const [newValue, setNewValue] = useState(item.item);
   const [editing, setEditing] = useState(false);
   const [editingError, setEditingError] = useState(false);
+
+  const formatItem = (itemElem: SelectItems) => {
+    if (itemElem.type === 'column') {
+      const parsedItem = itemElem.item.split('.');
+      return parsedItem.length > 1 ? parsedItem[1] : parsedItem[0];
+    }
+
+    return itemElem.item;
+  };
 
   const keydown = useCallback(
     (event: KeyboardEvent) => {
@@ -159,7 +170,7 @@ export const SelectItem: FC<SelectItemProps> = ({
         }}
       >
         {item.icon && <div css={itemIconStyles}>{item.icon}</div>}
-        <span css={textStyles}>{item.item}</span>
+        <span css={textStyles}>{formatItem(item)}</span>
       </div>
       {isEditAllowed && (
         <aside css={[iconWrapper]}>

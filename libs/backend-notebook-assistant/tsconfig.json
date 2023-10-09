@@ -11,6 +11,7 @@
     { "path": "../editor-types" },
     { "path": "../doc-verbalizer" },
     { "path": "../backend-notebook-content" },
+    { "path": "../backend-code-assistant" },
     { "path": "../computer" }
   ]
 }
