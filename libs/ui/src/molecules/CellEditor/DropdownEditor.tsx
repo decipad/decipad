@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Result } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
 import { AnyElement, CellValueType } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
@@ -17,6 +17,7 @@ export interface DropdownEditorProps {
   type?: CellValueType;
   parentType?: 'table' | 'input';
   onChangeValue: (value: string | undefined) => void;
+  onChangeType: (type: SerializedType) => void;
   dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
   element?: AnyElement;
@@ -25,6 +26,7 @@ export interface DropdownEditorProps {
 export const DropdownEditor: FC<DropdownEditorProps> = ({
   children,
   onChangeValue,
+  onChangeType,
   dropdownResult,
   dropdownOptions,
   element,
@@ -43,6 +45,7 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
           })) || []
         }
         onExecute={(i) => {
+          console.log('LOL');
           const id = dropdownOptions?.find((v) => v.value === i.item);
           if (!id) return;
           onChangeValue(id.id);

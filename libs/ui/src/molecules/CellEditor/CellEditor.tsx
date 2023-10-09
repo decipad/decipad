@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { AnyElement, CellValueType } from '@decipad/editor-types';
-import { Result } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import {
@@ -46,6 +46,7 @@ interface CellEditorProps {
   onChangeValue: (
     value: string | undefined // only booleans for now
   ) => void;
+  onChangeType?: (type: SerializedType) => void;
   dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
   width?: number;
@@ -59,6 +60,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   type,
   unit,
   onChangeValue: _onChangeValue,
+  onChangeType,
   children,
   dropdownOptions,
   dropdownResult,
@@ -67,7 +69,6 @@ export const CellEditor: FC<CellEditorProps> = ({
   element,
 }) => {
   const [opened, setOpened] = useState(false);
-
   const toggleOpened = useCallback(() => {
     setTimeout(() => {
       // we have to delay the closing because otherwise we may lose the new value
@@ -136,6 +137,10 @@ export const CellEditor: FC<CellEditorProps> = ({
   );
 
   const EditorComponent = useMemo(() => {
+    // if (onChangeType && type) {
+    //   onChangeType({ kind: type.kind, unit: null } as SerializedType);
+    // }
+    // console.log('type.kind', type);
     if (type?.kind === 'dropdown') {
       return DropdownEditor;
     }
@@ -161,6 +166,7 @@ export const CellEditor: FC<CellEditorProps> = ({
         dropdownOptions={dropdownOptions}
         dropdownResult={dropdownResult}
         element={element}
+        onChangeType={onChangeType}
       >
         {children}
       </EditorComponent>

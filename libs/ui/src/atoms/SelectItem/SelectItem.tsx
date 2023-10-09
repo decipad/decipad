@@ -65,6 +65,7 @@ export interface SelectItems {
   blockId?: string;
   type?: SelectItemTypes;
   icon?: ReactNode;
+  blockType?: any;
 }
 
 export type EditItemsOptions = {
@@ -148,7 +149,9 @@ export const SelectItem: FC<SelectItemProps> = ({
           borderRadius: '6px',
         },
       ]}
-      onClick={() => onExecute(item)}
+      onClick={() => {
+        onExecute(item);
+      }}
       aria-roledescription="dropdownOption"
     >
       <div

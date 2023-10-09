@@ -96,6 +96,13 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
     'useDropdown'
   );
 
+  const elementChangeValueDropdown = usePathMutatorCallback(
+    editor,
+    path,
+    'coerceToType',
+    'VariableDef'
+  );
+
   // Return true when the option was changes, false when it wasn't
   const editOption = useCallback(
     (option: SelectItems, newText: string): boolean => {
@@ -132,6 +139,9 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
           changeOptions('Select');
         } else {
           changeOptions(option.item);
+          if (option.blockType) {
+            elementChangeValueDropdown(option.blockType);
+          }
         }
         userEvents({
           type: 'action',
@@ -145,12 +155,13 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
       }
     },
     [
-      changeOptions,
-      selected,
       elementChangeColumn,
       element.selectedColumn,
+      selected,
       userEvents,
       readOnly,
+      changeOptions,
+      elementChangeValueDropdown,
     ]
   );
 
@@ -195,6 +206,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
     const colValues = materializedColumns.find(
       (c) => `${c.tableName}.${c.columnName}` === element.selectedColumn
     );
+    console.log('colValues: ', colValues);
 
     return [
       ...materializedColumns
@@ -215,12 +227,14 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
             focused:
               element.selectedColumn === `${c.tableName}.${c.columnName}`,
             icon: <icons.TableSmall />,
+            blockType: c.blockType,
           };
         }),
       ...(colValues
         ? uniqBy(
             [
               ...colValues.result.value.map((v) => ({
+                // blockType: colValues.result.type.cellType,
                 group: 'Values',
                 item: formatResultPreview({
                   value: v,

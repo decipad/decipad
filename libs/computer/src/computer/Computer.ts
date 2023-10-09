@@ -452,6 +452,7 @@ export class Computer {
         // eslint-disable-next-line complexity
         .flatMap((b) => {
           let readableTableName = this.getSymbolDefinedInBlock(b.id);
+          const blockType = b.result?.type;
           if (b.type === 'computer-result') {
             if (isTableResult(b.result)) {
               if (filterForBlockId && b.id !== filterForBlockId) {
@@ -481,6 +482,7 @@ export class Computer {
                       readableTableName,
                       columnName,
                       result,
+                      blockType,
                     };
                   }
                 );
@@ -514,6 +516,7 @@ export class Computer {
                       readableTableName,
                       columnName,
                       result,
+                      blockType,
                     };
                   }
                 );
@@ -542,6 +545,7 @@ export class Computer {
                   columnName,
                   result: b.result as Result.Result<'column'>,
                   blockId: b.id,
+                  blockType,
                 },
               ];
             }
