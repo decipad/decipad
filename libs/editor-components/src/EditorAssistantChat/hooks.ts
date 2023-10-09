@@ -14,9 +14,11 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
-  const chats = useAIChatHistory((state) => state.chats);
-  const addMessage = useAIChatHistory((state) => state.addMessage);
-  const deleteMessage = useAIChatHistory((state) => state.deleteMessage);
+  const [chats, addMessage, deleteMessage] = useAIChatHistory((state) => [
+    state.chats,
+    state.addMessage,
+    state.deleteMessage,
+  ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
@@ -56,16 +58,6 @@ export const useAssistantChat = (
     userMessageId: string
   ) => {
     try {
-      // Should provide a map or the actual message object.
-      const operations = await getAssistantChanges(
-        updatedMessages.at(-1)!.content!
-      );
-      if (operations) {
-        for (const op of operations) {
-          controller.apply(op as TOperation);
-        }
-      }
-
       const response = await fetch(`/api/ai/chat/${chatId}`, {
         method: 'POST',
         headers: {
@@ -94,20 +86,23 @@ export const useAssistantChat = (
     }
   };
 
-  const getAssistantChanges = async (
-    prompt: string
-  ): Promise<GetSuggestedNotebookChangesQuery['suggestNotebookChanges']> => {
-    const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>({
-      query: GetSuggestedNotebookChangesDocument,
-      key: Math.random(),
-      variables: {
-        notebookId,
-        prompt,
-      },
-    });
+  const getAssistantChanges = useCallback(
+    async (
+      prompt: string
+    ): Promise<GetSuggestedNotebookChangesQuery['suggestNotebookChanges']> => {
+      const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>({
+        query: GetSuggestedNotebookChangesDocument,
+        key: Math.random(),
+        variables: {
+          notebookId,
+          prompt,
+        },
+      });
 
-    return res.data?.suggestNotebookChanges;
-  };
+      return res.data?.suggestNotebookChanges;
+    },
+    [client, notebookId]
+  );
 
   const sendUserMessage = async (content: string) => {
     const newMessage: Message = {
@@ -144,10 +139,36 @@ export const useAssistantChat = (
     setLoading(false);
   };
 
+  const makeChanges = useCallback(
+    async (messageId: string) => {
+      const msg = messages.find((m) => m.id === messageId);
+      if (msg == null) {
+        throw new Error('Should always be able to find the message');
+      }
+
+      if (msg.replyTo == null) {
+        throw new Error('Message is not replying to anything');
+      }
+      const userMessage = getUserMessageFromReplyTo(msg.replyTo)!;
+      if (userMessage.content == null || userMessage.content?.length === 0) {
+        throw new Error('The content is empty');
+      }
+
+      const operations = await getAssistantChanges(userMessage.content);
+      if (operations) {
+        for (const op of operations) {
+          controller.apply(op as TOperation);
+        }
+      }
+    },
+    [controller, getAssistantChanges, getUserMessageFromReplyTo, messages]
+  );
+
   return {
     messages,
     sendUserMessage,
     regenerateResponse,
     loading,
+    makeChanges,
   };
 };
