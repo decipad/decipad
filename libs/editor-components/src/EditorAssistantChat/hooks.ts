@@ -156,9 +156,12 @@ export const useAssistantChat = (
 
       const operations = await getAssistantChanges(userMessage.content);
       if (operations) {
-        for (const op of operations) {
-          controller.apply(op as TOperation);
-        }
+        // Disable normalizer
+        controller.WithoutNormalizing(() => {
+          for (const op of operations) {
+            controller.apply(op as TOperation);
+          }
+        });
       }
     },
     [controller, getAssistantChanges, getUserMessageFromReplyTo, messages]

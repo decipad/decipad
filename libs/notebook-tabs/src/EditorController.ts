@@ -230,6 +230,18 @@ export class EditorController {
     return null;
   }
 
+  public WithoutNormalizing(callback: () => void): void {
+    const normalizers = this.SubEditors.map((s) => s.normalize);
+    for (const editor of this.SubEditors) {
+      editor.normalize = () => {};
+    }
+    callback.bind(this)();
+    for (let i = 0; i < normalizers.length; i++) {
+      this.SubEditors[i].normalize = normalizers[i];
+      this.SubEditors[i].normalize();
+    }
+  }
+
   /**
    * Most business logic happens here. Applying a slate operation and figuring out
    * what happens where.
