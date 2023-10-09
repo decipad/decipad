@@ -1,28 +1,9 @@
 import { parseStatement, Parser } from '@decipad/computer';
 import { debug } from '../debug';
+import { unwrapCodeContent } from './unwrapCodeContent';
 
 const formErrorMessage = (error: Parser.ParserError): string =>
   `Parse error at line ${error.line}, char ${error.column}: ${error.message}`;
-
-const unwrapContent = (content: string) => {
-  let started = false;
-  const result: string[] = [];
-  for (const line of content.split('\n')) {
-    if (line.startsWith('```')) {
-      if (!started) {
-        started = true;
-      } else {
-        return result.join('\n');
-      }
-    } else if (started) {
-      result.push(line);
-    }
-  }
-  if (started) {
-    return result.join('\n');
-  }
-  return content;
-};
 
 const removeResultArtifacts = (code: string) =>
   code
@@ -34,13 +15,13 @@ const internalGetCode = (wrappedContent: string): string | undefined => {
   if (!wrappedContent) {
     return wrappedContent;
   }
-  const content = removeResultArtifacts(unwrapContent(wrappedContent));
+  const content = removeResultArtifacts(unwrapCodeContent(wrappedContent));
   debug('unwrapped content:', content);
   if (
     content
       .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0).length !== 1
+      .map((line: string) => line.trim())
+      .filter((line: string) => line.length > 0).length !== 1
   ) {
     throw new Error('please reply in just one line of code');
   }

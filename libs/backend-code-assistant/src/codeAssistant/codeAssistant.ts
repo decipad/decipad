@@ -1,14 +1,15 @@
 import { Document } from '@decipad/editor-types';
-import { getOpenAI } from '../utils/openAi';
 import { ChatCompletionMessage } from 'openai/resources/chat';
 import { getDefined } from '@decipad/utils';
 import { createComputationalSummary } from '../utils/createComputationalSummary';
 import { debug } from '../debug';
+import { getOpenAI } from '../utils/openAi';
 import { getCode } from '../utils/getCode';
 import { getLanguageDocSnippets } from '../utils/getLanguageDocSnippets';
+import { instructions, intro } from './texts';
 
 const fineTunedModelForDecilangCode =
-  'ft:gpt-3.5-turbo-0613:team-n1n-co::84Sx5nlJ';
+  'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap';
 
 export interface CodeAssistantOptions {
   summary?: string;
@@ -65,20 +66,13 @@ ${snippets.map((snippet) => `Docs:"""\n${snippet}\n"""\n`).join('\n')}
   const messages = _messages || [
     {
       role: 'system',
-      content: `Decipad is a notebook product that allows users to perform inline calculations using the Decipad language.
-The Decipad language is somewhat similar to JavaScript.
-You are an a helpful programmer and an expert in the Decipad language.
+      content: `${intro}
 
 ${snippetsText}
 
 ${summaryText}
 
-INSTRUCTIONS:
-Always reply with only one line of code wrapped in \`\`\`deci
-<code here>
-\`\`\`
-Don't give me final results. Instead, try to give me the code to get there by using existing variables in the code elements given above as much as possible.
-Variables are declared like this: \`VarName = <value>\`.`,
+${instructions}`,
     },
     {
       role: 'user',
