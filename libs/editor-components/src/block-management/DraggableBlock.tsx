@@ -7,7 +7,6 @@ import {
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
 import {
-  ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_PARAGRAPH,
   ELEMENT_TABLE,
@@ -39,6 +38,7 @@ import {
 import { generateVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
+  ELEMENT_CODE_LINE,
   TNodeEntry,
   findNode,
   findNodePath,
@@ -53,6 +53,7 @@ import {
   insertText,
   removeNodes,
   select,
+  setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import copyToClipboard from 'copy-to-clipboard';
@@ -109,6 +110,17 @@ const defaultOnDelete = (
 ): void => {
   const path = findNodePath(editor, element);
   const onDelete = () => {
+    const blockSelectedIds =
+      blockSelectionSelectors.selectedIds() as Set<string>;
+    if (blockSelectedIds.size > 0) {
+      for (const id of blockSelectedIds.values()) {
+        const entry = findNode(editor, { match: { id } });
+        if (!entry) continue;
+        removeNodes(editor, { at: entry[1] });
+      }
+
+      return;
+    }
     if (path) {
       removeNodes(editor, {
         at: path,
@@ -159,6 +171,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       ? [dependencyId]
       : [];
 
+    const blockSelectedIds =
+      blockSelectionSelectors.selectedIds() as Set<string>;
+
+    const isMultipleSelection = blockSelectedIds.size > 1;
+
     const dependenciesForBlock = computer.blocksInUse$.use(...dependencyArray);
     const selected = useSelected();
     const path = useNodePath(element);
@@ -204,6 +221,24 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     }, [editor, element, parentOnDelete, event, onceDeleted]);
 
     const onDuplicate = useCallback(() => {
+      if (isMultipleSelection) {
+        const nodes = [];
+        let bigPath = 0;
+        for (const id of blockSelectedIds.values()) {
+          const entry = findNode<MyElement>(editor, { match: { id } });
+          if (!entry) continue;
+          const [node, nodePath] = entry;
+          nodes.push(utils.cloneProxy(computer, node));
+          if (nodePath[0] > bigPath) {
+            [bigPath] = nodePath;
+          }
+        }
+
+        insertElements(editor, nodes, {
+          at: requirePathBelowBlock(editor, [bigPath]),
+        });
+        return;
+      }
       if (path) {
         const newEl = utils.cloneProxy(computer, element);
         insertElements(editor, newEl, {
@@ -215,7 +250,15 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           props: { blockType: newEl.type },
         });
       }
-    }, [computer, editor, element, event, path]);
+    }, [
+      computer,
+      editor,
+      element,
+      event,
+      path,
+      blockSelectedIds,
+      isMultipleSelection,
+    ]);
 
     const onAdd = useCallback(() => {
       if (path == null) return;
@@ -255,8 +298,19 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const onShowHide = useCallback(
       (a: 'show' | 'hide') => {
+        if (isMultipleSelection) {
+          for (const id of blockSelectedIds.values()) {
+            const entry = findNode<MyElement>(editor, { match: { id } });
+            if (!entry) continue;
+            const [, nodePath] = entry;
+            setNodes(editor, { isHidden: a === 'hide' }, { at: nodePath });
+          }
+          return;
+        }
+
         if (a === 'show') {
           setIsHidden(false, 'showing');
+
           event({
             type: 'action',
             action: 'show block',
@@ -271,7 +325,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           });
         }
       },
-      [element.type, event, setIsHidden]
+      [
+        element.type,
+        editor,
+        event,
+        blockSelectedIds,
+        isMultipleSelection,
+        setIsHidden,
+      ]
     );
 
     const onMouseDown = useCallback(() => {
@@ -355,6 +416,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       <UIDraggableBlock
         {...props}
         isHidden={element.isHidden}
+        isMultipleSelection={isMultipleSelection}
         isSelected={selected}
         dragSource={dragRef}
         blockRef={ref}
@@ -400,7 +462,6 @@ const insertSameNodeType = (
 ): MyElementOrText => {
   const id = nanoid();
   const { input, formula } = placeHolders;
-
   switch (prevNode?.type) {
     case ELEMENT_CODE_LINE_V2: {
       const prevNodeText = getCodeLineSource(prevNode.children[1]);
@@ -408,7 +469,6 @@ const insertSameNodeType = (
       const autoVarName = computer.getAvailableIdentifier(
         generateVarName(isFlagEnabled('SILLY_NAMES'))
       );
-
       return createStructuredCodeLine({
         id,
         varName: autoVarName,
@@ -429,13 +489,11 @@ const insertSameNodeType = (
       };
   }
 };
-
 const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const currentLine = getNodeString(element);
   const currentPath = findNodePath(editor, element);
   const nextNode = getNextNode(editor, { at: currentPath });
   const [nextElement, nextPath] = nextNode || [];
-
   if (currentLine === '/') return;
   if (!currentPath) return;
 
