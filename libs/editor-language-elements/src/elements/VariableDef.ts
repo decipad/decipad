@@ -50,23 +50,10 @@ export const VariableDef: InteractiveLanguageElement = {
   ),
 };
 
-function parseDropdown(
-  computer: Computer,
-  element: VariableDropdownElement
-): Promise<Program> {
-  const [, dropdown] = element.children;
-
-  if (dropdown.smartSelection && false) {
-    return parseColumnDropdown(element);
-  }
-
-  return parseRegularDropdown(computer, element);
-}
-
 /**
  * A normal dropdown widget.
  */
-async function parseRegularDropdown(
+async function parseDropdown(
   computer: Computer,
   element: VariableDropdownElement
 ): Promise<Program> {
@@ -97,11 +84,6 @@ async function parseRegularDropdown(
 
   return [];
 }
-
-/**
- * A dropdown widget that takes its value from a column
- */
-function parseColumnDropdown(element: VariableDropdownElement) {}
 
 async function parseDropdownOptions(
   computer: Computer,
