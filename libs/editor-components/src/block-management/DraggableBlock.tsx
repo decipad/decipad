@@ -7,6 +7,7 @@ import {
   usePathMutatorCallback,
 } from '@decipad/editor-hooks';
 import {
+  ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_PARAGRAPH,
   ELEMENT_TABLE,
@@ -38,7 +39,6 @@ import {
 import { generateVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
-  ELEMENT_CODE_LINE,
   TNodeEntry,
   findNode,
   findNodePath,
