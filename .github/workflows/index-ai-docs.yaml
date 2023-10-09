@@ -3,7 +3,6 @@ name: Index AI Docs
 on:
   workflow_run:
     workflows: ['Deploy dev', 'Deploy PR']
-    branches: [main]
     types:
       - completed
 
