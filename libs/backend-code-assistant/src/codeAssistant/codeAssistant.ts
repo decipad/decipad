@@ -5,6 +5,7 @@ import { getDefined } from '@decipad/utils';
 import { createComputationalSummary } from '../utils/createComputationalSummary';
 import { debug } from '../debug';
 import { getCode } from '../utils/getCode';
+import { getLanguageDocSnippets } from '../utils/getLanguageDocSnippets';
 
 const fineTunedModelForDecilangCode =
   'ft:gpt-3.5-turbo-0613:team-n1n-co::84Sx5nlJ';
@@ -17,6 +18,7 @@ export interface CodeAssistantOptions {
   attempt?: number;
 }
 
+const maxLanguageDocSnippetCount = 2;
 const maxAttempts = 4;
 
 export const codeAssistant = async (
@@ -44,29 +46,45 @@ export const codeAssistant = async (
   ${summary}
   """`;
 
+  const snippets = await getLanguageDocSnippets(
+    `${summary}
+${prompt}`,
+    maxLanguageDocSnippetCount
+  );
+
+  const snippetsText =
+    snippets.length > 0
+      ? `Relevant Decipad language doc snippets:
+
+${snippets.map((snippet) => `Docs:"""\n${snippet}\n"""\n`).join('\n')}
+`
+      : '';
+
+  debug('language docs snippets:', snippetsText);
+
   const messages = _messages || [
     {
       role: 'system',
       content: `Decipad is a notebook product that allows users to perform inline calculations using the Decipad language.
 The Decipad language is somewhat similar to JavaScript.
-You are an a helpful programmer that knows the Decipad language.
+You are an a helpful programmer and an expert in the Decipad language.
+
+${snippetsText}
 
 ${summaryText}
 
-INSTRUCTIONS:"""
-Use existing available variables in the code elements given above.
-Variable names cannot have spaces in them.
+INSTRUCTIONS:
 Always reply with only one line of code wrapped in \`\`\`deci
 <code here>
 \`\`\`
-No comments
-"""`,
+Don't give me final results. Instead, try to give me the code to get there by using existing variables in the code elements given above as much as possible.
+Variables are declared like this: \`VarName = <value>\`.`,
     },
     {
       role: 'user',
-      content: `Get me a Decipad code line to ${prompt}
+      content: `I want a Decipad language code snippet for my notebook that will allow me to ${prompt}.
 
-Just the code, no comments.`,
+No comments.`,
     },
   ];
   debug('messages:', JSON.stringify(messages, null, '\t'));
@@ -80,12 +98,14 @@ Just the code, no comments.`,
   debug('reply:', content);
   if (content) {
     try {
-      return getCode(content);
+      const code = getCode(content);
+      debug('final reply:', code);
+      return code;
     } catch (err) {
       messages.push(assistantMessage);
       messages.push({
         role: 'user',
-        content: (err as Error).message,
+        content: `${(err as Error).message}\nPlease fix this.`,
       });
       return codeAssistant({
         ...props,

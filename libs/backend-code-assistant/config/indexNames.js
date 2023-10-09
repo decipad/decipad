@@ -1,3 +1,4 @@
 exports.indexNames = {
-  languageDocs: 'language-docs',
+  languageDocsVector: 'language-docs-vector',
+  languageDocsContent: 'language-docs-content',
 };

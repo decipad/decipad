@@ -1,6 +1,5 @@
 import { search } from '@nasa-gcn/architect-functions-search';
 import { Client } from '@opensearch-project/opensearch';
-import { debug } from './debug';
 import { createInitialSearchIndexes } from './createInitialSearchIndexes';
 import { once } from '@decipad/utils';
 
@@ -28,18 +27,9 @@ const createClient = async (): Promise<Client> => {
 
 export const searchStore = async (): Promise<Client> => {
   const client = await createClient();
-  try {
-    if (!createdInitialIndexes) {
-      await createInitialSearchIndexes(client);
-      createdInitialIndexes = true;
-    }
-  } catch (err) {
-    if (!(err as Error).message.toLowerCase().includes('already exists')) {
-      debug('Error caught while creating an index', err);
-      throw err;
-    } else {
-      createdInitialIndexes = true;
-    }
+  if (!createdInitialIndexes) {
+    await createInitialSearchIndexes(client);
+    createdInitialIndexes = true;
   }
 
   return client;

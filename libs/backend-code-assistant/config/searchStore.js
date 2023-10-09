@@ -1,5 +1,5 @@
-const { search } = require('@nasa-gcn/architect-functions-search');
 const { createInitialSearchIndexes } = require('./createinitialSearchIndexes');
+const { Client } = require('@opensearch-project/opensearch');
 
 let createdInitialIndexes = false;
 
@@ -9,22 +9,21 @@ const createClient = async () => {
 
   process.env.DECI_SEARCH_USERNAME = 'decipaddev';
   process.env.DECI_SEARCH_PASSWORD = 'dfsdfjd$@#$wD22x';
-  return search();
+  const client = new Client({
+    node: process.env.DECI_SEARCH_URL,
+    auth: {
+      password: process.env.DECI_SEARCH_PASSWORD,
+      username: process.env.DECI_SEARCH_USERNAME,
+    },
+  });
+  return client;
 };
 
 exports.searchStore = async () => {
   const client = await createClient();
-  try {
-    if (!createdInitialIndexes) {
-      await createInitialSearchIndexes(client);
-      createdInitialIndexes = true;
-    }
-  } catch (err) {
-    if (!err.message.toLowerCase().includes('already exists')) {
-      throw err;
-    } else {
-      createdInitialIndexes = true;
-    }
+  if (!createdInitialIndexes) {
+    await createInitialSearchIndexes(client);
+    createdInitialIndexes = true;
   }
 
   return client;

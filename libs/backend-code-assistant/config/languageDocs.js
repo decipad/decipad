@@ -61,4 +61,4 @@ const languageDocs = [
 exports.languageDocs = languageDocs;
 
 exports.languageDocPath = (doc) =>
-  join(__dirname, '..', '..', '..', '..', '..', 'apps', 'docs', doc);
+  join(__dirname, '..', '..', '..', 'apps', 'docs', doc);
