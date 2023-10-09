@@ -235,12 +235,14 @@ export class EditorController {
   }
 
   public WithoutNormalizing(callback: () => void): void {
-    // for (const editor of this.SubEditors) {
-    // eslint-disable-next-line no-param-reassign
-    // callback = () => withoutNormalizing(editor, callback);
-    // }
-    withoutNormalizing(this.SubEditors[0], callback);
-    // callback();
+    let myCallback = callback;
+    for (const editor of this.SubEditors) {
+      // JS Moment. you need to create a variable inside the loop,
+      // otherwise it will point to unexpected places.
+      const copyOfCallback = myCallback;
+      myCallback = () => withoutNormalizing(editor, copyOfCallback);
+    }
+    myCallback();
   }
 
   /**
