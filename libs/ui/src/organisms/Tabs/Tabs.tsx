@@ -7,6 +7,7 @@ import { Brush, Caret, Edit, Hide, Plus, Trash } from '../../icons';
 import { MenuItem } from '../../atoms';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { useToast } from '@decipad/toast';
+import { deciTabsOverflowXStyles } from '../../styles/scrollbars';
 
 export interface TabsProps {
   readonly tabs: Array<{ id: string; name: string }>;
@@ -53,47 +54,50 @@ export const Tabs: FC<TabsProps> = ({
 
   return (
     <TabsWrapper>
-      {tabs.map(({ id, name }) => {
-        if (id === editableTabId) {
-          return (
-            <BaseTabWrapper isActive={true}>
-              <BaseTabForm onSubmit={onSubmitEdit(id)}>
-                <BaseTabInput
-                  onBlur={() => setEditableTabId(undefined)}
-                  type="text"
-                  name="tabName"
-                  defaultValue={name}
-                  placeholder="Tab Name..."
-                  autoFocus
-                  pattern=".*[^ ].*"
-                />
-                <input type="submit" hidden />
-              </BaseTabForm>
-            </BaseTabWrapper>
-          );
-        }
+      <TabsContainer>
+        {tabs.map(({ id, name }) => {
+          if (id === editableTabId) {
+            return (
+              <BaseTabWrapper value={id} isActive={true}>
+                <BaseTabForm onSubmit={onSubmitEdit(id)}>
+                  <BaseTabInput
+                    onBlur={() => setEditableTabId(undefined)}
+                    type="text"
+                    name="tabName"
+                    defaultValue={name}
+                    placeholder="Tab Name..."
+                    autoFocus
+                    pattern=".*[^ ].*"
+                  />
+                  <input type="submit" hidden />
+                </BaseTabForm>
+              </BaseTabWrapper>
+            );
+          }
 
-        return (
-          <BaseTab
-            key={id}
-            isActive={id === activeTabId}
-            onClick={() => onClick(id)}
-            onRename={() => setEditableTabId(id)}
-            onDelete={() => onDeleteTab(id)}
-          >
-            {name}
-          </BaseTab>
-        );
-      })}
-      <NewTabButton
-        onClick={() => {
-          const id = onCreateTab();
-          setEditableTabId(id);
-        }}
-      >
-        <Plus />
-        Add tab
-      </NewTabButton>
+          return (
+            <BaseTab
+              key={id}
+              id={id}
+              isActive={id === activeTabId}
+              onClick={() => onClick(id)}
+              onRename={() => setEditableTabId(id)}
+              onDelete={() => onDeleteTab(id)}
+            >
+              {name}
+            </BaseTab>
+          );
+        })}
+        <NewTabButton
+          onClick={() => {
+            const id = onCreateTab();
+            setEditableTabId(id);
+          }}
+        >
+          <Plus />
+          Add tab
+        </NewTabButton>
+      </TabsContainer>
     </TabsWrapper>
   );
 };
@@ -101,6 +105,7 @@ export const Tabs: FC<TabsProps> = ({
 interface BaseTabProps {
   isActive: boolean;
   children: ReactNode;
+  id: string;
   onClick: () => void;
   onRename: () => void;
   onDelete: () => void;
@@ -109,6 +114,7 @@ interface BaseTabProps {
 const BaseTab: FC<BaseTabProps> = ({
   isActive,
   children,
+  id,
   onClick,
   onRename,
   onDelete,
@@ -116,7 +122,7 @@ const BaseTab: FC<BaseTabProps> = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <BaseTabWrapper isActive={isActive}>
+    <BaseTabWrapper value={id} isActive={isActive}>
       <BaseTabContent onClick={onClick}>{children}</BaseTabContent>
       {isActive && (
         <MenuList
@@ -144,16 +150,25 @@ const BaseTab: FC<BaseTabProps> = ({
   );
 };
 
-const TabsWrapper = styled(TabsPrimitive.Root)({
-  position: 'relative',
-  zIndex: 10,
+const TabsWrapper = styled(TabsPrimitive.Root)(
+  {
+    position: 'relative',
+    zIndex: 10,
+    display: 'flex',
+    flex: '0 0 48px',
+    margin: '0px -1px',
+    overflow: 'hidden',
+    backgroundColor: cssVar('backgroundDefault'),
+  },
+  deciTabsOverflowXStyles
+);
+
+const TabsContainer = styled(TabsPrimitive.List)({
   display: 'flex',
-  gap: '6px',
-  flex: '0 0 40px',
-  margin: '0px -1px',
+  alignItems: 'center',
+  flex: 1,
+  height: '40px',
   backgroundColor: cssVar('backgroundHeavy'),
-  overflow: 'hidden',
-  overflowX: 'scroll',
   borderBottomLeftRadius: '16px',
   borderBottomRightRadius: '16px',
 });
@@ -166,58 +181,60 @@ const IconWrapper = styled.div({
   height: '16px',
 });
 
-const BaseTabWrapper = styled.div<{ isActive: boolean }>((props) => ({
-  position: 'relative',
-  minWidth: '80px',
-  height: '40px',
-  display: 'flex',
-  gap: '4px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: '0px 8px',
-  cursor: 'pointer',
+const BaseTabWrapper = styled(TabsPrimitive.Trigger)<{ isActive: boolean }>(
+  (props) => ({
+    position: 'relative',
+    minWidth: '80px',
+    height: '40px',
+    display: 'flex',
+    gap: '4px',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: '0px 8px',
+    cursor: 'pointer',
 
-  ...(props.isActive && {
-    backgroundColor: cssVar('backgroundMain'),
-    borderRadius: '0px 0px 12px 12px',
-    boxShadow: `inset 0px -1px 0px 1px ${cssVar('backgroundHeavy')}`,
+    ...(props.isActive && {
+      backgroundColor: cssVar('backgroundMain'),
+      borderRadius: '0px 0px 12px 12px',
+      boxShadow: `inset 0px -1px 0px 1px ${cssVar('backgroundHeavy')}`,
 
-    '&:first-of-type': {
-      borderRadius: '0px 0px 12px 16px',
+      '&:first-of-type': {
+        borderRadius: '0px 0px 12px 16px',
+
+        '&::before': {
+          display: 'none',
+        },
+      },
+
+      // sometimes my genius is... it's almost frightening
+      '&::before, &::after': {
+        content: '""',
+        position: 'absolute',
+        top: 0,
+        width: '12px',
+        height: '12px',
+        backgroundColor: cssVar('backgroundHeavy'),
+      },
 
       '&::before': {
-        display: 'none',
+        left: -11, // account 1px for inset shadow
+        borderRadius: '0px 12px 0px 0px',
+        boxShadow: `4px -4px 0 4px ${cssVar('backgroundMain')}`,
       },
-    },
 
-    // sometimes my genius is... it's almost frightening
-    '&::before, &::after': {
-      content: '""',
-      position: 'absolute',
-      top: 0,
-      width: '12px',
-      height: '12px',
-      backgroundColor: cssVar('backgroundHeavy'),
-    },
+      '&::after': {
+        right: -11, // account 1px for inset shadow
+        borderRadius: '12px 0px 0px 0px',
+        boxShadow: `-4px -4px 0 4px ${cssVar('backgroundMain')}`,
+      },
+    }),
 
-    '&::before': {
-      left: -11, // account 1px for inset shadow
-      borderRadius: '0px 12px 0px 0px',
-      boxShadow: `4px -4px 0 4px ${cssVar('backgroundMain')}`,
+    svg: {
+      width: '16px',
+      height: '16px',
     },
-
-    '&::after': {
-      right: -11, // account 1px for inset shadow
-      borderRadius: '12px 0px 0px 0px',
-      boxShadow: `-4px -4px 0 4px ${cssVar('backgroundMain')}`,
-    },
-  }),
-
-  svg: {
-    width: '16px',
-    height: '16px',
-  },
-}));
+  })
+);
 
 const BaseTabContent = styled.div({
   ...p13Medium,

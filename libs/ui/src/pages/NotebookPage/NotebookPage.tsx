@@ -45,6 +45,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
       <S.MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
         <S.ArticleWrapper
           isEmbed={isEmbed}
+          isAssistantOpen={assistantOpen}
+          isSidebarOpen={sidebarOpen}
           ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}

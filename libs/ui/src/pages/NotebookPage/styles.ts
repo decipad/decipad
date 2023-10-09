@@ -14,6 +14,9 @@ interface IsEmbed {
   isEmbed: boolean;
 }
 
+const SIDEBAR_WIDTH = '320px';
+const ASSISTANT_WIDTH = '640px';
+
 /**
  * Used to wrap everything inside the app.
  */
@@ -70,19 +73,32 @@ export const MainWrapper = styled.main<IsEmbed>((props) => ({
   /* Embed conditional styles */
   ...(props.isEmbed && {
     order: 1,
-    paddingBottom: '0px',
+    padding: '0px',
   }),
 
   // !isE2E && { height: isEmbed ? 'fit-content' : '100%' },
 }));
 
-export const ArticleWrapper = styled.article<IsEmbed>((props) => ({
+type ArticleWrapperProps = IsEmbed & {
+  isSidebarOpen: boolean;
+  isAssistantOpen: boolean;
+};
+
+export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   backgroundColor: cssVar('backgroundMain'),
   height: '100%',
-  width: '100%',
+  width: props.isSidebarOpen
+    ? `calc(100% - ${SIDEBAR_WIDTH})`
+    : props.isAssistantOpen
+    ? `calc(100% - ${ASSISTANT_WIDTH})`
+    : '100%',
   borderRadius: '16px',
   display: 'flex',
   flexDirection: 'column',
+
+  [tabletScreenQuery]: {
+    width: '100%',
+  },
 
   /* Embed conditional styles */
   ...(props.isEmbed && {
@@ -100,9 +116,6 @@ export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
     padding: '12px 24px',
   },
 });
-
-const SIDEBAR_WIDTH = '320px';
-const ASSISTANT_WIDTH = '640px';
 
 interface AsideWrapperProps {
   readonly isSidebarOpen: boolean;
