@@ -1,4 +1,4 @@
-name: Index Docs
+name: Index AI Docs
 
 on:
   workflow_run:
