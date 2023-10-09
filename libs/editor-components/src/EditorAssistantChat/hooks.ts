@@ -155,11 +155,19 @@ export const useAssistantChat = (
       }
 
       const operations = await getAssistantChanges(userMessage.content);
-      if (operations) {
+      if (operations && operations.length > 0) {
         // Disable normalizer
         controller.WithoutNormalizing(() => {
           for (const op of operations) {
-            controller.apply(op as TOperation);
+            try {
+              // op.IS_LOCAL = false;
+              op.IS_LOCAL_SYNTHETIC = true;
+              controller.apply(op as TOperation);
+              console.log('Applied OP', op);
+            } catch (err) {
+              console.error('error applying: ', op, err);
+              throw err;
+            }
           }
         });
       }

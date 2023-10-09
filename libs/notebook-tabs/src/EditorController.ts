@@ -1,3 +1,4 @@
+/* eslint-disable no-loop-func */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
@@ -18,6 +19,7 @@ import {
   getNode,
   insertNodes,
   removeNodes,
+  withoutNormalizing,
 } from '@udecode/plate';
 import {
   ELEMENT_TAB,
@@ -166,7 +168,9 @@ export class EditorController {
         this.Notifier.next('any-change');
       }
 
-      this.apply(translatedOp);
+      if (!op.IS_LOCAL_SYNTHETIC) {
+        this.apply(translatedOp);
+      }
 
       if (op.type === 'remove_node') {
         apply(op);
@@ -231,15 +235,12 @@ export class EditorController {
   }
 
   public WithoutNormalizing(callback: () => void): void {
-    const normalizers = this.SubEditors.map((s) => s.normalize);
-    for (const editor of this.SubEditors) {
-      editor.normalize = () => {};
-    }
-    callback.bind(this)();
-    for (let i = 0; i < normalizers.length; i++) {
-      this.SubEditors[i].normalize = normalizers[i];
-      this.SubEditors[i].normalize();
-    }
+    // for (const editor of this.SubEditors) {
+    // eslint-disable-next-line no-param-reassign
+    // callback = () => withoutNormalizing(editor, callback);
+    // }
+    withoutNormalizing(this.SubEditors[0], callback);
+    // callback();
   }
 
   /**
