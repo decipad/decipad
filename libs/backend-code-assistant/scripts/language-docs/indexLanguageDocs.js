@@ -12,12 +12,12 @@ const { cleanMarkdown } = require('../utils/cleanMarkdown');
 const splitterChunkSize = 1000;
 const splitterChunkOverlap = 100;
 
-const indexLanguageDocs = async () => {
+const indexLanguageDocs = async (_store) => {
   const splitter = RecursiveCharacterTextSplitter.fromLanguage('markdown', {
     chunkSize: splitterChunkSize,
     chunkOverlap: splitterChunkOverlap,
   });
-  const store = await searchStore();
+  const store = _store ?? (await searchStore());
   for (const doc of languageDocs) {
     console.log(`-------------> ${doc}`);
     const docContent = await cleanMarkdown(
@@ -38,13 +38,6 @@ const indexLanguageDocs = async () => {
         index: indexNames.languageDocsVector,
         body: { chunk: chunk.pageContent, embeddings_vector: vector },
       });
-      // await store.index({
-      //   id,
-      //   index: indexNames.languageDocsContent,
-      //   body: {
-      //     chunk: chunk.pageContent,
-      //   },
-      // });
     }
   }
 };
@@ -54,3 +47,5 @@ const indexLanguageDocs = async () => {
   await indexLanguageDocs();
   console.log('Done.');
 })();
+
+exports.indexLanguageDocs = indexLanguageDocs;
