@@ -67,7 +67,6 @@ export const CellEditor: FC<CellEditorProps> = ({
   element,
 }) => {
   const [opened, setOpened] = useState(false);
-
   const toggleOpened = useCallback(() => {
     setTimeout(() => {
       // we have to delay the closing because otherwise we may lose the new value

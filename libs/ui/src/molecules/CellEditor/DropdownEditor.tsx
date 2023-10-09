@@ -30,6 +30,7 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
   element,
 }) => {
   const [open, setOpen] = useState(false);
+
   return (
     <div contentEditable={false} aria-roledescription="dropdown-editor">
       <DropdownMenu
