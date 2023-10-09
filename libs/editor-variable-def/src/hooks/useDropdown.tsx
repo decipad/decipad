@@ -247,7 +247,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
   return {
     dropdownOpen,
     setDropdownOpen,
-    dropdownIds: [...dropdownIds, ...otherItems],
+    dropdownIds: element.smartSelection ? otherItems : dropdownIds,
     addOption,
     removeOption,
     editOption,
