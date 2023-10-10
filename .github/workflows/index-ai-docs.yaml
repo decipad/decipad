@@ -1,10 +1,10 @@
 name: Index AI Docs
 
 on:
-  # workflow_run:
-  #   workflows: ['Deploy dev', 'Deploy PR']
-  #   types:
-  #     - completed
+  workflow_run:
+    workflows: ['Deploy PR']
+    types:
+      - completed
   pull_request:
     types: [opened, reopened, synchronize]
 
