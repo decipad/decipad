@@ -6,7 +6,6 @@ import {
   EditorNotebookFragment,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
-  useGetSuggestedNotebookChangesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
