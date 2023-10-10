@@ -1,4 +1,4 @@
-import { ELEMENT_H1, ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import { act, render, waitFor } from '@testing-library/react';
 import {
   createParagraphPlugin,
@@ -17,9 +17,12 @@ import { findDomNodePath } from '@decipad/editor-utils';
 import { PropsWithChildren } from 'react';
 import { timeout } from '@decipad/utils';
 import { Paragraph } from './Paragraph';
+import { BrowserRouter } from 'react-router-dom';
 
 const wrapper: React.FC<PropsWithChildren<unknown>> = ({ children }) => (
-  <DndProvider backend={HTML5Backend}>{children}</DndProvider>
+  <DndProvider backend={HTML5Backend}>
+    <BrowserRouter>{children}</BrowserRouter>
+  </DndProvider>
 );
 
 let plateProps: PlateProps;
@@ -42,10 +45,7 @@ it('shows a placeholder when notebook empty and not selected', async () => {
     <Plate
       {...plateProps}
       editor={editor}
-      initialValue={[
-        { type: ELEMENT_H1, children: [{ text: 'title' }] },
-        { type: ELEMENT_PARAGRAPH, children: [{ text: '' }] },
-      ]}
+      initialValue={[{ type: ELEMENT_PARAGRAPH, children: [{ text: '' }] }]}
     />,
     {
       wrapper,
@@ -113,7 +113,6 @@ it('does not show a placeholder when not selected', async () => {
       {...plateProps}
       editor={editor}
       initialValue={[
-        { type: ELEMENT_H1, children: [{ text: 'title' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'other' }] },
       ]}
@@ -147,7 +146,6 @@ it('does not show a placeholder when selecting more than the paragraph', async (
       {...plateProps}
       editor={editor}
       initialValue={[
-        { type: ELEMENT_H1, children: [{ text: 'title' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'text' }] },
         { type: ELEMENT_PARAGRAPH, children: [{ text: 'other' }] },
       ]}
