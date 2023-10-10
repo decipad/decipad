@@ -1023,4 +1023,41 @@ describe('Tests normalizer for tabs', () => {
       controller.children.map((c) => c.type).filter((c) => c === 'tab')
     ).toHaveLength(25);
   });
+
+  it('always adds title', () => {
+    const controller = new EditorController('id', []);
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TAB,
+        id: '1',
+        name: 'Tab',
+        children: [],
+      } satisfies TabElement,
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toHaveLength(2);
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "Welcome to Decipad!",
+            },
+          ],
+          "id": "10",
+          "type": "title",
+        },
+        Object {
+          "children": Array [],
+          "id": "1",
+          "name": "Tab",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
 });

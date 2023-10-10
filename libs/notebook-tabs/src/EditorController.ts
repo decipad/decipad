@@ -39,6 +39,7 @@ import { noop } from '@decipad/utils';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
+const PLACEHOLDER_ID = 'placeholder_id';
 
 /**
  * Editor Controller Class
@@ -118,7 +119,7 @@ export class EditorController {
 
     const titleEl: TitleElement = {
       type: ELEMENT_TITLE,
-      id: 'placeholder_id - if you see this = bug',
+      id: PLACEHOLDER_ID,
       get children() {
         return (editor.children[0] as TitleElement).children;
       },
@@ -629,14 +630,14 @@ export class EditorController {
   }
 
   private Normalize(): void {
-    if (this.children[0].type !== ELEMENT_TITLE) {
+    if (this.children[0].id === PLACEHOLDER_ID) {
       this.apply({
         type: 'insert_node',
         path: [0],
         node: {
           type: ELEMENT_TITLE,
           id: nanoid(),
-          children: [{ text: INITIAL_TAB_NAME }],
+          children: [{ text: INITIAL_TITLE }],
         } satisfies TitleElement,
       });
     }
