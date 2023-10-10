@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 const { indexNames } = require('./indexNames');
 
-const indexes = ['language-docs-vector', 'languge-docs-content'];
+const indexes = ['language-docs-vector'];
 
 const removeAllLocalSearchIndexes = async (store) => {
   for (const indexName of indexes) {
@@ -69,22 +69,4 @@ exports.createInitialSearchIndexes = async (store) => {
   );
 
   console.log(`created index ${indexNames.languageDocsVector}`);
-
-  // await creatingIndex(() =>
-  //   store.indices.create({
-  //     index: indexNames.languageDocsContent,
-  //     body: {
-  //       mappings: {
-  //         properties: {
-  //           chunk: {
-  //             type: 'text',
-  //             index: false,
-  //           },
-  //         },
-  //       },
-  //     },
-  //   })
-  // );
-
-  // console.log(`created index ${indexNames.languageDocsContent}`);
 };
