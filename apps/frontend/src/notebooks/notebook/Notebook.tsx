@@ -122,7 +122,7 @@ export const NewNotebook: FC = () => {
             sidebar={<NewSidebar docsync={docsync} />}
             tabs={
               docsync?.editorController && isFlagEnabled('TABS') ? (
-                <NewTabs controller={docsync.editorController} />
+                <NewTabs notebookId={notebookId} controller={docsync.editorController} />
               ) : null
             }
             assistant={
@@ -140,9 +140,15 @@ export const NewNotebook: FC = () => {
   );
 };
 
-const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
+const NewTabs: FC<{ notebookId: string; controller: EditorController }> = ({ notebookId, controller }) => {
   const tabs = useTabs(controller);
   const { notebook, tab } = useRouteParams(notebooks({}).notebook);
+  const docsync = useContext(DocsyncEditorProvider);
+
+  const { isReadOnly } = useNotebookStateAndActions({
+    notebookId,
+    docsync,
+  });
 
   const nav = useNavigate();
 
@@ -154,6 +160,7 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
         icon,
         isHidden,
       }))}
+      isReadOnly={isReadOnly}
       activeTabId={tab ?? tabs[0]?.id}
       onClick={(id) => {
         nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);

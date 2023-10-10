@@ -10,7 +10,6 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { useToast } from '@decipad/toast';
 import { deciTabsOverflowXStyles } from '../../styles/scrollbars';
 import { UserIconKey } from '@decipad/editor-types';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 export interface TabsProps {
   readonly tabs: Array<{
@@ -19,6 +18,7 @@ export interface TabsProps {
     icon: UserIconKey;
     isHidden: boolean;
   }>;
+  readonly isReadOnly: boolean;
   readonly activeTabId: string | undefined;
   readonly onClick: (id: string) => void;
   readonly onCreateTab: () => string;
@@ -31,6 +31,7 @@ export interface TabsProps {
 export const NotebookTabs: FC<TabsProps> = ({
   tabs,
   activeTabId,
+  isReadOnly,
   onClick,
   onCreateTab,
   onRenameTab,
@@ -43,7 +44,6 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
 
   const toast = useToast();
-  const isReadOnly = useIsEditorReadOnly();
 
   const onDelete = useCallback(
     (id: string, isLast: boolean) => () => {
