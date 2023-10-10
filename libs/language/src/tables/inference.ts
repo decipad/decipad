@@ -59,6 +59,8 @@ export async function inferTableColumn(
     ctx.stack.getNamespace(tableName, 'function')
   );
 
+  console.log('=========> Table ', tableName);
+
   const exp: AST.Expression =
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
@@ -66,6 +68,7 @@ export async function inferTableColumn(
     if (refersToOtherColumnsByName(exp, otherColumns)) {
       return inferTableColumnPerCell(ctx, otherColumns, exp);
     } else {
+      console.log(`${tableName} NOT refersToOtherColumnsByName`);
       return coerceTableColumnTypeIndices(
         await inferExpression(ctx, exp),
         tableName
@@ -122,9 +125,11 @@ export function refersToOtherColumnsByName(
 
   walkAst(expr, (node) => {
     if (node.type === 'ref') {
-      const name = getIdentifierString(node);
-
-      if (columns.has(name)) {
+      console.log('node.previousVarName', node.previousVarName);
+      if (
+        columns.has(getIdentifierString(node)) ||
+        (node.previousVarName && columns.has(node.previousVarName))
+      ) {
         isReferringToOtherColumnByName = true;
       }
     }
