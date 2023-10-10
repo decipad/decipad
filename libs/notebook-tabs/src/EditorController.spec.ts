@@ -249,7 +249,7 @@ describe('Sub editors behavior', () => {
   });
 });
 
-describe('Migrating old documents into tabs', () => {
+describe.only('Migrating old documents into tabs', () => {
   it('EASY TEST | Should wrap content into tab and seperate title', () => {
     const controller = new EditorController('id', []);
 
@@ -899,6 +899,18 @@ describe('Migrating old documents into tabs', () => {
     expect(controller.children).toHaveLength(2);
     expect(controller.children[0].type).toBe(ELEMENT_TITLE);
     expect(controller.children[1].type).toBe(ELEMENT_TAB);
+
+    expect(controller.children[0]).toMatchInlineSnapshot(`
+      Object {
+        "children": Array [
+          Object {
+            "text": "How rich would you be if you invested in bitcoin",
+          },
+        ],
+        "id": "h1Id",
+        "type": "title",
+      }
+    `);
 
     // Really just making sure
     expect(

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
+import { BaseEditor, BaseSelection, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -241,8 +241,6 @@ export class EditorController {
    * - Applying operatons from docsync to individual editors
    */
   public apply(op: TOperation): void {
-    // this.Normalize();
-
     // ==== Migration ====
     if (
       op.type === 'insert_node' &&
@@ -325,62 +323,6 @@ export class EditorController {
 
   public onChange(): void {
     // do nothing
-  }
-
-  /**
-   * Ran on every change, to ensure that we maintain structure.
-   *
-   * @remark Potential performance problem, could be ran right on load instead of on node changes.
-   */
-  private Normalize(): void {
-    if (this.children[0].type !== ELEMENT_TITLE) {
-      // No title, let's insert one.
-      this.apply({
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: ELEMENT_TITLE,
-          id: nanoid(),
-          children: [{ text: INITIAL_TITLE }],
-        } satisfies TitleElement,
-      });
-    }
-
-    for (const [i, child] of this.children.slice(1).entries()) {
-      if (child.type === ELEMENT_TAB) {
-        // Let's ensure it has all correct attributes.
-        if (!('id' in child)) {
-          this.apply({
-            type: 'set_node',
-            path: [i],
-            properties: child,
-            newProperties: {
-              id: nanoid(),
-            },
-          });
-        }
-
-        if (!('name' in child)) {
-          this.apply({
-            type: 'set_node',
-            path: [i],
-            properties: child,
-            newProperties: {
-              name: INITIAL_TAB_NAME,
-            },
-          });
-        }
-
-        continue;
-      }
-
-      // If we are here, then we must remove this erronous node.
-      this.apply({
-        type: 'remove_node',
-        path: [i],
-        node: child,
-      });
-    }
   }
 
   // ====== End Slate Editor Stubs ======
@@ -659,18 +601,22 @@ export class EditorController {
       }
 
       if (title.type === ELEMENT_H1) {
-        this.TitleEditor.insertNodes({
-          type: ELEMENT_TITLE,
-          id: title.id,
-          children: [{ text: title.children[0].text }],
-        } as Node);
+        this.apply({
+          type: 'insert_node',
+          path: [0],
+          node: {
+            type: ELEMENT_TITLE,
+            id: title.id,
+            children: [{ text: title.children[0].text }],
+          } as TitleElement,
+        });
         this.OldNodes.shift();
       }
 
       this.CreateTab();
 
       const editor = this.SubEditors[0];
-      insertNodes(editor, this.OldNodes as unknown as TElement[], { at: [0] });
+      insertNodes(editor, this.OldNodes as any, { at: [0] });
 
       this.OldNodes = [];
     }
