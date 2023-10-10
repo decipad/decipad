@@ -249,7 +249,7 @@ describe('Sub editors behavior', () => {
   });
 });
 
-describe.only('Migrating old documents into tabs', () => {
+describe('Migrating old documents into tabs', () => {
   it('EASY TEST | Should wrap content into tab and seperate title', () => {
     const controller = new EditorController('id', []);
 
@@ -958,7 +958,7 @@ describe('Tab Operations', () => {
 });
 
 describe('Tests normalizer for tabs', () => {
-  it('Last inserted title wins (shouldnt be more than one title at a time)', () => {
+  it('First title is not overriden', () => {
     const controller = new EditorController('id', []);
     controller.apply({
       type: 'insert_node',
@@ -982,8 +982,8 @@ describe('Tests normalizer for tabs', () => {
     expect(controller.children).toMatchObject([
       {
         type: ELEMENT_TITLE,
-        id: '2',
-        children: [{ text: 'second title' }],
+        id: '1',
+        children: [{ text: 'first title' }],
       },
     ]);
   });

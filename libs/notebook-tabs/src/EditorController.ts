@@ -1,7 +1,8 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Path, createEditor } from 'slate';
+import { BaseEditor, BaseSelection, Element, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -16,7 +17,6 @@ import {
   TOperation,
   getNode,
   insertNodes,
-  isText,
   removeNodes,
 } from '@udecode/plate';
 import {
@@ -88,7 +88,6 @@ export class EditorController {
     this.IsNewNotebook = false;
 
     const editor = withReact(createEditor());
-    editor.children = [{ text: 'placeholder_title' }];
 
     const { apply, onChange } = editor;
 
@@ -232,6 +231,47 @@ export class EditorController {
   }
 
   /**
+   * Used to remove strange states from docsync.
+   * Acts like a normalizer.
+   *
+   * Make sure to mutate the `op` object. If you want to change docsync,
+   * you want to to `setTimeout` to run changes after synchronous changes.
+   */
+  private checkOp(op: TOperation): void {
+    if (
+      op.type === 'insert_node' &&
+      op.path.length === 1 &&
+      op.path[0] !== 0 &&
+      op.node.type === ELEMENT_TITLE
+    ) {
+      // Trying to insert another title
+      setTimeout(() => {
+        this.apply({
+          TO_REMOTE: true,
+          type: 'remove_node',
+          path: [op.path[0]],
+          node: op.node,
+        });
+      }, 0);
+    } else if (
+      op.type === 'insert_node' &&
+      op.path.length === 1 &&
+      op.node.type !== ELEMENT_TITLE &&
+      op.node.type !== ELEMENT_TAB
+    ) {
+      // Trying to insert a non title or tab node.
+      setTimeout(() => {
+        this.apply({
+          TO_REMOTE: true,
+          type: 'remove_node',
+          path: [op.path[0]],
+          node: op.node,
+        });
+      }, 0);
+    }
+  }
+
+  /**
    * Most business logic happens here. Applying a slate operation and figuring out
    * what happens where.
    *
@@ -241,6 +281,11 @@ export class EditorController {
    * - Applying operatons from docsync to individual editors
    */
   public apply(op: TOperation): void {
+    this.checkOp(op);
+
+    // Skip this function, go straight to above.
+    if (op.TO_REMOTE) return;
+
     // ==== Migration ====
     if (
       op.type === 'insert_node' &&
@@ -260,9 +305,8 @@ export class EditorController {
       if (
         op.type === 'insert_node' &&
         op.node.type === ELEMENT_TITLE &&
-        // Edge case when an erronous title tries to be inserted
-        (op.node.children as object[]).length === 1 &&
-        isText((op.node.children as object[])[0])
+        this.TitleEditor.children.length === 0 &&
+        Element.isElement(op.node)
       ) {
         this.TitleEditor.withoutNormalizing(() => {
           this.TitleEditor.children = [op.node];
