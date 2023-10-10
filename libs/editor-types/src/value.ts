@@ -302,8 +302,9 @@ export interface TabElement extends BaseElement {
   type: typeof ELEMENT_TAB;
   id: string;
   name: string;
+  icon: UserIconKey;
+  isHidden: boolean;
   children: MyValue;
-  icon?: UserIconKey;
 }
 
 export interface TitleElement extends BaseElement {

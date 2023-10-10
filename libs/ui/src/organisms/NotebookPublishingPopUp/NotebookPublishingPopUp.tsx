@@ -15,7 +15,7 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
 import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '@decipad/ui';
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.

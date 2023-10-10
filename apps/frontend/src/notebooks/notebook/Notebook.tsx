@@ -23,7 +23,7 @@ import {
   TopbarPlaceholder,
   NotebookTopbar,
   EditorIcon,
-  Tabs,
+  NotebookTabs,
   AssistantChatPlaceholder,
 } from '@decipad/ui';
 import {
@@ -147,10 +147,12 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
   const nav = useNavigate();
 
   return (
-    <Tabs
-      tabs={tabs.map(({ id, name }) => ({
+    <NotebookTabs
+      tabs={tabs.map(({ id, name, icon, isHidden }) => ({
         id,
         name,
+        icon,
+        isHidden,
       }))}
       activeTabId={tab ?? tabs[0]?.id}
       onClick={(id) => {
@@ -175,6 +177,8 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
 
         nav(`${notebooks({}).notebook({ notebook }).$}/${firstAvailable?.id}`);
       }}
+      onChangeIcon={controller.ChangeTabIcon.bind(controller)}
+      onToggleShowHide={controller.ToggleShowHideTab.bind(controller)}
     />
   );
 };
