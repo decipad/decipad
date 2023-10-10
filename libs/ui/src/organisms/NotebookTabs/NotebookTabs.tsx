@@ -87,68 +87,73 @@ export const NotebookTabs: FC<TabsProps> = ({
   return (
     <TabsWrapper>
       <TabsContainer>
-        {tabs
-          .filter(({ isHidden }) => !isReadOnly || !isHidden)
-          .map(({ id, name, icon, isHidden }) => {
-            const Icon = icons[icon];
-            if (id === editableTabId) {
-              return (
-                <BaseTabWrapper
-                  isHidden={isHidden}
-                  value={id}
-                  key={id}
-                  isActive={true}
-                >
-                  <BaseTabForm onSubmit={onSubmitEdit(id)}>
-                    <BaseTabInput
-                      onBlur={() => setEditableTabId(undefined)}
-                      type="text"
-                      name="tabName"
-                      defaultValue={name}
-                      placeholder="Tab Name..."
-                      autoFocus
-                      pattern=".*[^ ].*"
-                    />
-                    <input type="submit" hidden />
-                  </BaseTabForm>
-                </BaseTabWrapper>
-              );
-            }
-
+        {tabs.map(({ id, name, icon, isHidden }) => {
+          const Icon = icons[icon];
+          if (id === editableTabId) {
             return (
-              <BaseTab
-                key={id}
-                id={id}
+              <BaseTabWrapper
+                hidden={isReadOnly && isHidden}
                 isHidden={isHidden}
-                isActive={id === activeTabId}
-                onClick={() => onClick(id)}
-                onRename={() => setEditableTabId(id)}
-                onDelete={onDelete(id, tabs.length === 1)}
-                onToggleShowHide={() => onToggleShowHide(id)}
+                value={id}
+                key={id}
+                isActive={true}
               >
-                {isHidden && (
-                  <BaseTabIcon>
-                    <Hide />
-                  </BaseTabIcon>
-                )}
-                {!isHidden && (
-                  <IconPopover
-                    iconOnly
-                    color="Catskill"
-                    trigger={
-                      <BaseTabIcon>
-                        <Icon />
-                      </BaseTabIcon>
-                    }
-                    onChangeIcon={onChangeIcon(id)}
-                    onChangeColor={() => {}}
+                <BaseTabForm onSubmit={onSubmitEdit(id)}>
+                  <BaseTabInput
+                    onBlur={() => setEditableTabId(undefined)}
+                    type="text"
+                    name="tabName"
+                    defaultValue={name}
+                    placeholder="Tab Name..."
+                    autoFocus
+                    pattern=".*[^ ].*"
                   />
-                )}
-                <BaseTabName>{name}</BaseTabName>
-              </BaseTab>
+                  <input type="submit" hidden />
+                </BaseTabForm>
+              </BaseTabWrapper>
             );
-          })}
+          }
+
+          return (
+            <BaseTab
+              key={id}
+              id={id}
+              isReadOnly={isReadOnly}
+              isHidden={isHidden}
+              isActive={id === activeTabId}
+              onClick={() => onClick(id)}
+              onRename={() => setEditableTabId(id)}
+              onDelete={onDelete(id, tabs.length === 1)}
+              onToggleShowHide={() => onToggleShowHide(id)}
+            >
+              {isReadOnly ? (
+                <BaseTabIcon>
+                  <Icon />
+                </BaseTabIcon>
+              ) : isHidden ? (
+                <BaseTabIcon>
+                  <Hide />
+                </BaseTabIcon>
+              ) : (
+                <IconPopover
+                  iconOnly
+                  color="Catskill"
+                  trigger={
+                    <BaseTabIcon>
+                      <Icon />
+                    </BaseTabIcon>
+                  }
+                  onChangeIcon={onChangeIcon(id)}
+                  onChangeColor={() => {}}
+                />
+              )}
+              <BaseTabName>{name}</BaseTabName>
+            </BaseTab>
+          );
+        })}
         <NewTabButton
+          hidden={isReadOnly}
+          disabled={isReadOnly}
           onClick={() => {
             const id = onCreateTab();
             setEditableTabId(id);
@@ -164,6 +169,7 @@ export const NotebookTabs: FC<TabsProps> = ({
 
 interface BaseTabProps {
   isActive: boolean;
+  isReadOnly: boolean;
   children: ReactNode;
   id: string;
   isHidden: boolean;
@@ -175,6 +181,7 @@ interface BaseTabProps {
 
 const BaseTab: FC<BaseTabProps> = ({
   isActive,
+  isReadOnly,
   children,
   id,
   isHidden,
@@ -185,7 +192,7 @@ const BaseTab: FC<BaseTabProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
 
-  const handleClick = useCallback(
+  const handleClickRename = useCallback(
     (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
       event.preventDefault();
       event.stopPropagation();
@@ -204,9 +211,16 @@ const BaseTab: FC<BaseTabProps> = ({
   );
 
   return (
-    <BaseTabWrapper value={id} isActive={isActive} isHidden={isHidden}>
-      <BaseTabContent onClick={handleClick}>{children}</BaseTabContent>
-      {isActive && (
+    <BaseTabWrapper
+      hidden={isReadOnly && isHidden}
+      value={id}
+      isActive={isActive}
+      isHidden={isHidden}
+    >
+      <BaseTabContent onClick={isReadOnly ? onClick : handleClickRename}>
+        {children}
+      </BaseTabContent>
+      {isActive && !isReadOnly && (
         <MenuList
           root
           dropdown
