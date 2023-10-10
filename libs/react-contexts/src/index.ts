@@ -1,3 +1,4 @@
+export * from './ai-chat-history';
 export * from './computer';
 export * from './current-workspace-store';
 export * from './cursor-store';
@@ -5,10 +6,9 @@ export * from './database-store';
 export * from './dnd-preview';
 export * from './editor-block-parent-ref';
 export * from './editor-change';
-export * from './editor-context';
 export * from './editor-external-data-sources';
 export * from './editor-paste-interaction-menu-provider';
-export * from './editor-readonly';
+export * from './editor-info';
 export * from './editor-stats';
 export * from './editor-styles';
 export * from './editor-table';
