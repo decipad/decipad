@@ -16,8 +16,8 @@ test.describe('tests table date pickers', () => {
 
   let page: Page;
   let context: BrowserContext;
-  let col = 1;
-  let line = 2;
+  let col;
+  let line;
   const today = new Date();
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, '0');
