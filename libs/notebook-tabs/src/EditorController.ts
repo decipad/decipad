@@ -13,10 +13,10 @@ import {
   ELEMENT_PARAGRAPH,
   TDescendant,
   TEditor,
-  TElement,
   TOperation,
   getNode,
   insertNodes,
+  isText,
   removeNodes,
 } from '@udecode/plate';
 import {
@@ -257,7 +257,13 @@ export class EditorController {
     if (op.type !== 'set_selection' && op.path.length === 1) {
       // This must be an operation on tab level.
 
-      if (op.type === 'insert_node' && op.node.type === ELEMENT_TITLE) {
+      if (
+        op.type === 'insert_node' &&
+        op.node.type === ELEMENT_TITLE &&
+        // Edge case when an erronous title tries to be inserted
+        (op.node.children as object[]).length === 1 &&
+        isText((op.node.children as object[])[0])
+      ) {
         this.TitleEditor.withoutNormalizing(() => {
           this.TitleEditor.children = [op.node];
         });
