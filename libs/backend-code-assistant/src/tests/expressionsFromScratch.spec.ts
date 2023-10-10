@@ -14,7 +14,6 @@ test('code from scratch assistant', (ctx) => {
         prompt:
           'Calculate the cosine of a given angle. The angle is in a variable named `Angle`.',
       })
-    ).toContain('cos(Angle)');
-    // TODO: improve this match
+    ).toBe('cos(Angle)');
   }, 120000);
 });
