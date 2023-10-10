@@ -171,12 +171,17 @@ export const dependencies = (
         if (node.previousVarName) {
           names.push(node.previousVarName);
         }
+        let hasLocalName;
         for (const name of names) {
           if (localNames.has(name)) {
+            hasLocalName = true;
             if (localTableName != null) {
               return names.map((name) => `${localTableName}::${name}`);
             }
           }
+        }
+        if (hasLocalName) {
+          return [];
         }
         return node.args;
       }
