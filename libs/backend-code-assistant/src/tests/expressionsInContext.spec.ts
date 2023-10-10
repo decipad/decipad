@@ -16,6 +16,5 @@ test('code from scratch assistant', (ctx) => {
       'OfficeArea * MonthlyRentCostPerArea',
       'MonthlyRentCostPerArea * OfficeArea',
     ]).toContain(result);
-    // TODO: improve this match
   }, 120000);
 });
