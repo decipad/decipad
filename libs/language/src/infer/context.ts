@@ -131,12 +131,7 @@ export const logRetrievedName = (
   group: VarGroup = 'lexical'
 ) => {
   const nsName = typeof name === 'string' ? (['', name] as const) : name;
-  const tableName = nsName[0] === '' ? nsName[1] : nsName[0];
-  if (
-    ctx.usedNames &&
-    ctx.stack.isNameGlobal(nsName, group) &&
-    tableName !== ctx.inTableBraces
-  ) {
+  if (ctx.usedNames && ctx.stack.isNameGlobal(nsName, group)) {
     ctx.usedNames.push(nsName);
   }
 };
