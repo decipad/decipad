@@ -1,6 +1,6 @@
 import { Client } from '@opensearch-project/opensearch';
 
-const indexes = ['language-docs'];
+const indexes = ['notebook-templates'];
 
 export const removeAllLocalSearchIndexes = async ({ port = 9200 } = {}) => {
   const store = new Client({
