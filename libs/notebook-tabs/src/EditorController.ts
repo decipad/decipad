@@ -88,6 +88,7 @@ export class EditorController {
     this.IsNewNotebook = false;
 
     const editor = withReact(createEditor());
+    editor.children = [{ text: 'placeholder_title' }];
 
     const { apply, onChange } = editor;
 
@@ -240,6 +241,8 @@ export class EditorController {
    * - Applying operatons from docsync to individual editors
    */
   public apply(op: TOperation): void {
+    // this.Normalize();
+
     // ==== Migration ====
     if (
       op.type === 'insert_node' &&
@@ -266,7 +269,7 @@ export class EditorController {
 
         this.TitleEditor.onChange();
         this.onChange();
-      } else if (op.type === 'insert_node') {
+      } else if (op.type === 'insert_node' && op.node.type === ELEMENT_TAB) {
         // Inserting a tab.
 
         const node = op.node as unknown as TabElement;
@@ -322,6 +325,62 @@ export class EditorController {
 
   public onChange(): void {
     // do nothing
+  }
+
+  /**
+   * Ran on every change, to ensure that we maintain structure.
+   *
+   * @remark Potential performance problem, could be ran right on load instead of on node changes.
+   */
+  private Normalize(): void {
+    if (this.children[0].type !== ELEMENT_TITLE) {
+      // No title, let's insert one.
+      this.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: nanoid(),
+          children: [{ text: INITIAL_TITLE }],
+        } satisfies TitleElement,
+      });
+    }
+
+    for (const [i, child] of this.children.slice(1).entries()) {
+      if (child.type === ELEMENT_TAB) {
+        // Let's ensure it has all correct attributes.
+        if (!('id' in child)) {
+          this.apply({
+            type: 'set_node',
+            path: [i],
+            properties: child,
+            newProperties: {
+              id: nanoid(),
+            },
+          });
+        }
+
+        if (!('name' in child)) {
+          this.apply({
+            type: 'set_node',
+            path: [i],
+            properties: child,
+            newProperties: {
+              name: INITIAL_TAB_NAME,
+            },
+          });
+        }
+
+        continue;
+      }
+
+      // If we are here, then we must remove this erronous node.
+      this.apply({
+        type: 'remove_node',
+        path: [i],
+        node: child,
+      });
+    }
   }
 
   // ====== End Slate Editor Stubs ======
