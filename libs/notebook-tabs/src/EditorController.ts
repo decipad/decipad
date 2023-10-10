@@ -105,6 +105,7 @@ export class EditorController {
 
       if (e.type !== 'set_selection') {
         (e as any).IS_LOCAL = true;
+        this.Notifier.next('any-change');
         this.apply(e as TOperation);
       }
     };

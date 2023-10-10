@@ -2,6 +2,8 @@ import { slateYjsSymbol } from 'libs/slate-yjs/src/model';
 import { UndoManager } from 'yjs';
 import { DocSyncEditor } from '.';
 
+const UNDO_CAPTURE = 100;
+
 export const setupUndo = (editor: DocSyncEditor): DocSyncEditor => {
   let captureTransaction = true;
 
@@ -21,7 +23,7 @@ export const setupUndo = (editor: DocSyncEditor): DocSyncEditor => {
       captureTransaction = true;
       return false;
     },
-    captureTimeout: 200,
+    captureTimeout: UNDO_CAPTURE,
   });
 
   editor.withoutCapturingUndo = (cb: () => void) => {
