@@ -247,47 +247,6 @@ export class EditorController {
   }
 
   /**
-   * Used to remove strange states from docsync.
-   * Acts like a normalizer.
-   *
-   * Make sure to mutate the `op` object. If you want to change docsync,
-   * you want to to `setTimeout` to run changes after synchronous changes.
-   */
-  private checkOp(op: TOperation): void {
-    if (
-      op.type === 'insert_node' &&
-      op.path.length === 1 &&
-      op.path[0] !== 0 &&
-      op.node.type === ELEMENT_TITLE
-    ) {
-      // Trying to insert another title
-      setTimeout(() => {
-        this.apply({
-          TO_REMOTE: true,
-          type: 'remove_node',
-          path: [op.path[0]],
-          node: op.node,
-        });
-      }, 0);
-    } else if (
-      op.type === 'insert_node' &&
-      op.path.length === 1 &&
-      op.node.type !== ELEMENT_TITLE &&
-      op.node.type !== ELEMENT_TAB
-    ) {
-      // Trying to insert a non title or tab node.
-      setTimeout(() => {
-        this.apply({
-          TO_REMOTE: true,
-          type: 'remove_node',
-          path: [op.path[0]],
-          node: op.node,
-        });
-      }, 0);
-    }
-  }
-
-  /**
    * Most business logic happens here. Applying a slate operation and figuring out
    * what happens where.
    *
@@ -297,8 +256,6 @@ export class EditorController {
    * - Applying operatons from docsync to individual editors
    */
   public apply(op: TOperation): void {
-    this.checkOp(op);
-
     // Skip this function, go straight to above.
     if (op.TO_REMOTE) return;
 
@@ -631,6 +588,8 @@ export class EditorController {
 
   private Normalize(): void {
     if (this.children[0].id === PLACEHOLDER_ID) {
+      // We never inserted a title to the notebook.
+      // We have the placeholder title.
       this.apply({
         type: 'insert_node',
         path: [0],
