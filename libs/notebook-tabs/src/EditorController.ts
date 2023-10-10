@@ -545,6 +545,7 @@ export class EditorController {
       path: [this.children.length],
       node: {
         type: ELEMENT_TAB,
+        name: 'New tab',
         id,
         children: [
           {
