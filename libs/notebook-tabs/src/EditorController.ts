@@ -618,7 +618,6 @@ export class EditorController {
       this.IsNewNotebook = true;
 
       if (_initialDoc == null) {
-        debugger;
         if (isFlagEnabled('POPULATED_NEW_NOTEBOOK')) {
           this.EnsureInitialDoc();
         } else {
