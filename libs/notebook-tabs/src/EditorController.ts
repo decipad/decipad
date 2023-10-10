@@ -628,6 +628,20 @@ export class EditorController {
     this.apply(changeIcon);
   }
 
+  private Normalize(): void {
+    if (this.children[0].type !== ELEMENT_TITLE) {
+      this.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: nanoid(),
+          children: [{ text: INITIAL_TAB_NAME }],
+        } satisfies TitleElement,
+      });
+    }
+  }
+
   /**
    * To be used after docsync does all the initial `apply` calls.
    *
@@ -686,6 +700,8 @@ export class EditorController {
 
       this.OldNodes = [];
     }
+
+    this.Normalize();
   }
 }
 
