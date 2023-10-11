@@ -36,6 +36,7 @@ import {
   MyElement,
   MyPlatePlugin,
   NotebookValue,
+  ParagraphElement,
   TabElement,
   TitleElement,
   UserIconKey,
@@ -524,7 +525,13 @@ export class EditorController {
         type: ELEMENT_TAB,
         id: nanoid(),
         name: INITIAL_TAB_NAME,
-        children: [],
+        children: [
+          {
+            type: ELEMENT_PARAGRAPH,
+            id: nanoid(),
+            children: [{ text: '' }],
+          } satisfies ParagraphElement,
+        ],
       } satisfies TabElement,
     });
   }
