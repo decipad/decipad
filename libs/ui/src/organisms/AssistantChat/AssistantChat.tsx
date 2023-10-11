@@ -27,23 +27,22 @@ type AssistantChatProps = {
   readonly suggestChanges: (id: string) => void;
   readonly clearMessages: () => void;
   readonly rateResponse: (id: string, rating: AIResponseRating) => void;
-  readonly loading: boolean;
+  readonly isGeneratingResponse: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   sendMessage,
   regenerateResponse,
-  suggestChanges,
   clearMessages,
   rateResponse,
-  loading,
+  isGeneratingResponse,
 }) => {
-  const handleLikeResponse = (id: string) => {
+  const likeResponse = (id: string) => {
     rateResponse(id, 'like');
   };
 
-  const handleDislikeResponse = (id: string) => {
+  const dislikeResponse = (id: string) => {
     rateResponse(id, 'dislike');
   };
 
@@ -52,15 +51,14 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       <AssistantChatHeader onClear={clearMessages} />
       <AssistantMessageList
         messages={messages}
-        isGeneratingResponse={loading}
-        handleLikeResponse={handleLikeResponse}
-        handleDislikeResponse={handleDislikeResponse}
+        isGeneratingResponse={isGeneratingResponse}
+        handleLikeResponse={likeResponse}
+        handleDislikeResponse={dislikeResponse}
         handleRegenerateResponse={regenerateResponse}
-        handleSuggestChanges={suggestChanges}
       />
       <AssistantMessageInput
         onSubmit={sendMessage}
-        isGeneratingResponse={loading}
+        isLocked={isGeneratingResponse}
       />
     </div>
   );

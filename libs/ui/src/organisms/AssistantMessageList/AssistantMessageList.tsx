@@ -45,7 +45,6 @@ type AssistantMessageListProps = {
   readonly handleLikeResponse: (id: string) => void;
   readonly handleDislikeResponse: (id: string) => void;
   readonly handleRegenerateResponse: (id: string) => void;
-  readonly handleSuggestChanges: (id: string) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
@@ -54,7 +53,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
-  handleSuggestChanges,
 }) => {
   const ratedResponses = useAIChatHistory((state) => state.ratedResponses);
 
@@ -62,7 +60,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     <div css={wrapperStyles}>
       <div css={listStyles} data-testid="assistant-message-list">
         {messages.map((message, index, array) => {
-          const { id, role, content } = message;
+          const { id, role, type, content } = message;
 
           const responseRating = ratedResponses.find(
             (response) => response.messageId === id
@@ -75,15 +73,19 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
             (role === 'assistant' && (
               <AssistantAIMessage
                 key={id}
-                text={content}
+                type={type}
+                text={
+                  content ||
+                  'No content for some reason, let me see how often it happens (Dmytro)'
+                }
                 rating={responseRating}
                 canRegenerate={index === array.length - 1}
-                handleSuggestChanges={() => handleSuggestChanges(id)}
                 handleLikeResponse={() => handleLikeResponse(id)}
                 handleDislikeResponse={() => handleDislikeResponse(id)}
                 handleRegenerateResponse={() => handleRegenerateResponse(id)}
               />
-            ))
+            )) ||
+            (role === 'notebook' && <></>)
           );
         })}
         {isGeneratingResponse && (

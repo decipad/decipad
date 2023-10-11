@@ -3,9 +3,10 @@ import { Tooltip, p14Regular } from '@decipad/ui';
 import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
 import { componentCssVars, cssVar, p14Medium } from '../../primitives';
 
-import { AIResponseRating } from '@decipad/react-contexts';
+import { AIResponseRating, AIResponseType } from '@decipad/react-contexts';
 import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
 import { css } from '@emotion/react';
+import copyToClipboard from 'copy-to-clipboard';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -54,9 +55,19 @@ const errorContentStyles = css(p14Regular, {
   position: 'relative',
   width: '100%',
   lineHeight: '20px',
+  padding: '6px 12px',
+  borderRadius: 8,
+  backgroundColor: cssVar('stateDangerBackground'),
+  color: cssVar('stateDangerText'),
+});
+
+const loadingContentStyles = css(p14Regular, {
+  position: 'relative',
+  width: '100%',
+  lineHeight: '20px',
   padding: '6px',
   borderRadius: 8,
-  color: cssVar('stateDangerBackground'),
+  color: cssVar('textSubdued'),
 });
 
 const buttonContainerStyles = css({
@@ -68,6 +79,7 @@ const buttonContainerStyles = css({
 });
 
 const buttonGroupStyles = css({
+  alignSelf: 'flex-end',
   display: 'flex',
   alignItems: 'center',
   gap: 8,
@@ -115,23 +127,23 @@ const iconButtonStyles = css(p14Medium, {
 });
 
 type AssistantAIMessageProps = {
-  readonly text: string | null;
+  readonly text: string;
+  readonly type: AIResponseType;
   readonly rating?: AIResponseRating;
   readonly canRegenerate?: boolean;
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
   readonly handleRegenerateResponse: () => void;
-  readonly handleSuggestChanges: () => void;
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
+  type,
   rating,
   canRegenerate,
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
-  handleSuggestChanges,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -139,74 +151,65 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
         <DeciAI />
       </div>
       <div css={contentStyles}>
-        {text ? (
-          <AssistantMessageMarkdown text={text || ''} />
-        ) : (
-          <p css={errorContentStyles}>There was an error processing request</p>
-        )}
-        <div css={buttonContainerStyles}>
-          <div css={buttonGroupStyles}>
-            <Tooltip
-              trigger={
-                <button onClick={handleSuggestChanges} css={buttonStyles}>
-                  Insert
-                </button>
-              }
-            >
-              Insert suggested changes to the notebook and create all necessary
-              items
-            </Tooltip>
+        {type === 'pending' && <div css={loadingContentStyles}>{text}</div>}
+        {type === 'error' && <div css={errorContentStyles}>{text}</div>}
+        {type === 'success' && <AssistantMessageMarkdown text={text} />}
+        {type !== 'pending' && (
+          <div css={buttonContainerStyles}>
             {canRegenerate && (
               <button onClick={handleRegenerateResponse} css={buttonStyles}>
                 Regenerate
               </button>
             )}
+
+            <div css={buttonGroupStyles}>
+              <Tooltip
+                trigger={
+                  <button
+                    onClick={handleLikeResponse}
+                    css={iconButtonStyles}
+                    data-selected={rating === 'like'}
+                    data-testid="like-button"
+                  >
+                    <ThumbsUp />
+                  </button>
+                }
+              >
+                Like response
+              </Tooltip>
+              <Tooltip
+                trigger={
+                  <button
+                    onClick={handleDislikeResponse}
+                    css={iconButtonStyles}
+                    data-selected={rating === 'dislike'}
+                    data-testid="dislike-button"
+                  >
+                    <ThumbsDown />
+                  </button>
+                }
+              >
+                Dislike response
+              </Tooltip>
+              {type !== 'error' && (
+                <Tooltip
+                  trigger={
+                    <button
+                      onClick={() => copyToClipboard(text)}
+                      css={iconButtonStyles}
+                      data-selected={rating === 'dislike'}
+                      data-testid="dislike-button"
+                    >
+                      <Duplicate />
+                    </button>
+                  }
+                >
+                  Copy response to clipboard
+                </Tooltip>
+              )}
+            </div>
           </div>
-          <div css={buttonGroupStyles}>
-            <Tooltip
-              trigger={
-                <button
-                  onClick={handleLikeResponse}
-                  css={iconButtonStyles}
-                  data-selected={rating === 'like'}
-                  data-testid="like-button"
-                >
-                  <ThumbsUp />
-                </button>
-              }
-            >
-              Like response
-            </Tooltip>
-            <Tooltip
-              trigger={
-                <button
-                  onClick={handleDislikeResponse}
-                  css={iconButtonStyles}
-                  data-selected={rating === 'dislike'}
-                  data-testid="dislike-button"
-                >
-                  <ThumbsDown />
-                </button>
-              }
-            >
-              Dislike response
-            </Tooltip>
-            <Tooltip
-              trigger={
-                <button
-                  onClick={handleDislikeResponse}
-                  css={iconButtonStyles}
-                  data-selected={rating === 'dislike'}
-                  data-testid="dislike-button"
-                >
-                  <Duplicate />
-                </button>
-              }
-            >
-              Copy response to clipboard
-            </Tooltip>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

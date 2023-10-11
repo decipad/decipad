@@ -14,20 +14,24 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
-  const [chats, addMessage, deleteMessage] = useAIChatHistory((state) => [
-    state.chats,
-    state.addMessage,
-    state.deleteMessage,
-  ]);
+  const [chats, addMessage, deleteMessage, updateMessage] = useAIChatHistory(
+    (state) => [
+      state.chats,
+      state.addMessage,
+      state.deleteMessage,
+      state.updateMessage,
+    ]
+  );
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
   const handleAddMessage = addMessage(notebookId);
+  const handleUpdateMessage = updateMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
 
   const client = useClient();
 
-  const [loading, setLoading] = useState(false);
+  const [isGeneratingResponse, setIsGeneratingResponse] = useState(false);
   const toast = useToast();
 
   const getAssistantMessageReplyToFromId = useCallback(
@@ -57,6 +61,14 @@ export const useAssistantChat = (
     updatedMessages: Message[],
     userMessageId: string
   ) => {
+    const newResponse: Message = {
+      content: 'Generating response...',
+      role: 'assistant',
+      type: 'pending',
+      id: nanoid(),
+      replyTo: userMessageId,
+    };
+    handleAddMessage(newResponse);
     try {
       const response = await fetch(`/api/ai/chat/${chatId}`, {
         method: 'POST',
@@ -65,21 +77,36 @@ export const useAssistantChat = (
         },
         body: JSON.stringify(
           updatedMessages.map((message) => {
-            const { id: _id, replyTo: _replyTo, ...rest } = message;
+            const {
+              id: _id,
+              replyTo: _replyTo,
+              type: _type,
+              ...rest
+            } = message;
             return rest;
           })
         ),
       });
+
       const result = await response.json();
-      const newMessage: Message = {
-        ...result,
-        role: 'assistant',
-        id: nanoid(),
-        replyTo: userMessageId,
-      };
-      handleAddMessage(newMessage);
+
+      // TODO: remove this when we have a proper error handling
+      if (result.name === 'Error') {
+        throw new Error(result.message);
+      }
+
+      handleUpdateMessage({
+        ...newResponse,
+        content: result.content,
+        type: 'success',
+      });
     } catch (error) {
       console.error(error);
+      handleUpdateMessage({
+        ...newResponse,
+        content: 'Error generating response',
+        type: 'error',
+      });
       toast.error(
         "Couldn't get response from AI assistant. Please try again later."
       );
@@ -114,11 +141,11 @@ export const useAssistantChat = (
     const updatedMessages = [...messages, newMessage];
 
     handleAddMessage(newMessage);
-    setLoading(true);
+    setIsGeneratingResponse(true);
 
     await getAssistantResponse(notebookId, updatedMessages, newMessage.id);
 
-    setLoading(false);
+    setIsGeneratingResponse(false);
   };
 
   const regenerateResponse = async (id: string) => {
@@ -132,11 +159,16 @@ export const useAssistantChat = (
     if (!userMessage) {
       return;
     }
+
     handleDeleteMessage(id);
+
     const updatedMessages = [...messages, userMessage];
-    setLoading(true);
+
+    setIsGeneratingResponse(true);
+
     await getAssistantResponse(notebookId, updatedMessages, userMessage.id);
-    setLoading(false);
+
+    setIsGeneratingResponse(false);
   };
 
   const makeChanges = useCallback(
@@ -165,6 +197,7 @@ export const useAssistantChat = (
               (op as any).IS_LOCAL_SYNTHETIC = true;
               controller.apply(op as TOperation);
             } catch (err) {
+              toast.error('Error applying changes');
               console.error('error applying: ', op, err);
               throw err;
             }
@@ -172,14 +205,20 @@ export const useAssistantChat = (
         });
       }
     },
-    [controller, getAssistantChanges, getUserMessageFromReplyTo, messages]
+    [
+      controller,
+      getAssistantChanges,
+      getUserMessageFromReplyTo,
+      messages,
+      toast,
+    ]
   );
 
   return {
     messages,
     sendUserMessage,
     regenerateResponse,
-    loading,
+    isGeneratingResponse,
     makeChanges,
   };
 };
