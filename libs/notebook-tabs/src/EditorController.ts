@@ -100,15 +100,13 @@ export class EditorController {
       if (
         e.type === 'insert_text' ||
         e.type === 'remove_text' ||
-        e.type === 'set_selection' ||
-        e.type === 'insert_node'
+        e.type === 'set_selection'
       ) {
         apply(e);
-      }
-
-      if (e.type !== 'set_selection') {
-        (e as any).IS_LOCAL = true;
-        this.apply(e as TOperation);
+        if (e.type !== 'set_selection') {
+          (e as any).IS_LOCAL = true;
+          this.apply(e as TOperation);
+        }
       }
     };
 
