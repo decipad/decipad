@@ -21,7 +21,6 @@ import { EditorChangeContext } from '../../react-contexts/src/editor-change';
 import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { useAutoAnimate } from './hooks';
-import { useUndo } from './hooks/useUndo';
 import { useWriteLock } from './utils/useWriteLock';
 import { Scrubber } from 'slate';
 
