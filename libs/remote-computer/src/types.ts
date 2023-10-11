@@ -11,9 +11,12 @@ import type {
   NotebookResults,
   ComputeRequest,
   Unit,
+  DimensionExplanation,
 } from '@decipad/computer';
 import { DeciNumberRep } from '@decipad/format';
 import DeciNumber from '@decipad/number';
+import { ProgramBlock } from '../../computer/src/types';
+import { ErrSpec } from '@decipad/language';
 
 export interface ContextStats {
   inferProgramCount: number;
@@ -87,6 +90,8 @@ export interface RemoteComputer {
   pushExternalDataUpdate(key: string, values: [string, Result.Result][]): void;
   pushExternalDataDelete(key: string): void;
   pushCompute(req: ComputeRequest): void;
+  pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): void;
+  pushExtraProgramBlocksDelete(id: string): void;
 
   // --------------- streams --------------//
   // --- results
@@ -126,9 +131,15 @@ export interface RemoteComputer {
     [blockId: string],
     [string, string | null] | undefined
   >;
+  explainDimensions$: ListenerHelper<
+    [result: Result.Result<'materialized-column'>],
+    Promise<DimensionExplanation[] | undefined>
+  >;
 
   // --------------- utils --------------//
   formatNumber(type: SerializedTypes.Number, value: DeciNumber): DeciNumberRep;
   formatUnit(unit: Unit[], value?: DeciNumber): string;
+  formatError(error: ErrSpec): string;
+  getUnitFromText(text: string): Promise<Unit[] | null>;
   stats: ComputerStats;
 }
