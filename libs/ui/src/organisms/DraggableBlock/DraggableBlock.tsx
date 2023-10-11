@@ -17,6 +17,7 @@ import {
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
 import { slimBlockWidth } from '../../styles/editor-layout';
+import { TabElement } from '@decipad/editor-types';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
@@ -72,6 +73,8 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly onAdd?: () => void;
   readonly onPlus?: () => void;
   readonly onCopyHref?: () => void;
+  readonly onMoveToTab?: (tabId: string) => void;
+  readonly tabs?: Array<TabElement>;
   readonly showLine?: boolean;
 
   readonly onTurnInto?: (value: string) => void;
@@ -86,6 +89,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly children: ReactNode;
 
   readonly disableDrag?: boolean;
+  readonly isMultipleSelection?: boolean;
 
   /** Should the icons on the left be centered?
    * Tables for example shouldnt be
@@ -105,7 +109,9 @@ export const DraggableBlock = ({
   previewRef,
 
   draggableCss,
+  tabs = [],
 
+  onMoveToTab,
   onMouseDown,
   onDelete,
   onDuplicate,
@@ -123,6 +129,7 @@ export const DraggableBlock = ({
   blockKind,
   children,
 
+  isMultipleSelection = false,
   disableDrag = false,
   isCentered = false,
   hasPreviousSibling,
@@ -211,6 +218,7 @@ export const DraggableBlock = ({
             <BlockDragHandle
               menuOpen={menuOpen}
               isHidden={isHidden}
+              isMultipleSelection={isMultipleSelection}
               dependenciesForBlock={dependenciesForBlock}
               onMouseDown={onMouseDown}
               onChangeMenuOpen={setMenuOpen}
@@ -218,29 +226,33 @@ export const DraggableBlock = ({
               onDelete={onDelete}
               onDuplicate={onDuplicate}
               onShowHide={onShowHide}
+              onMoveToTab={onMoveToTab}
+              tabs={tabs}
               showEyeLabel={showEyeLabel}
               showAddBlock={!isHidden}
               onCopyHref={onCopyHref}
               aiPanel={aiPanel}
             >
-              {turnInto != null && turnInto.length > 0 && (
-                <MenuList
-                  itemTrigger={
-                    <TriggerMenuItem icon={<CircularArrow />}>
-                      Turn into
-                    </TriggerMenuItem>
-                  }
-                >
-                  {turnInto.map((option) => (
-                    <MenuItem
-                      key={option.value}
-                      onSelect={() => onTurnInto?.(option.value)}
-                    >
-                      {option.title}
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              )}
+              {!isMultipleSelection &&
+                turnInto != null &&
+                turnInto.length > 0 && (
+                  <MenuList
+                    itemTrigger={
+                      <TriggerMenuItem icon={<CircularArrow />}>
+                        Turn into
+                      </TriggerMenuItem>
+                    }
+                  >
+                    {turnInto.map((option) => (
+                      <MenuItem
+                        key={option.value}
+                        onSelect={() => onTurnInto?.(option.value)}
+                      >
+                        {option.title}
+                      </MenuItem>
+                    ))}
+                  </MenuList>
+                )}
             </BlockDragHandle>
           )}
         </div>

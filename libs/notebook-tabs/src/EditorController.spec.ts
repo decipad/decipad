@@ -1,6 +1,12 @@
 /* eslint-disable no-plusplus */
-import { MyValue } from '@decipad/editor-types';
-import { EditorController, TabElement, TitleElement } from './EditorController';
+import {
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
+  MyValue,
+  TabElement,
+  TitleElement,
+} from '@decipad/editor-types';
+import { EditorController } from './EditorController';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -196,7 +202,7 @@ describe('Sub editors behavior', () => {
       type: 'insert_node',
       path: [0],
       node: {
-        type: 'title',
+        type: ELEMENT_TITLE,
         id: 'title_id',
         children: [{ text: '' }],
       } satisfies TitleElement,
@@ -206,7 +212,7 @@ describe('Sub editors behavior', () => {
       type: 'insert_node',
       path: [1],
       node: {
-        type: 'tab',
+        type: ELEMENT_TAB,
         id: 'title_id',
         name: 'Tab name',
         children: [
@@ -891,13 +897,26 @@ describe('Migrating old documents into tabs', () => {
     controller.Loaded();
 
     expect(controller.children).toHaveLength(2);
-    expect(controller.children[0].type).toBe('title');
-    expect(controller.children[1].type).toBe('tab');
+    expect(controller.children[0].type).toBe(ELEMENT_TITLE);
+    expect(controller.children[1].type).toBe(ELEMENT_TAB);
+
+    expect(controller.children[0]).toMatchInlineSnapshot(`
+      Object {
+        "children": Array [
+          Object {
+            "text": "How rich would you be if you invested in bitcoin",
+          },
+        ],
+        "id": "h1Id",
+        "type": "title",
+      }
+    `);
 
     // Really just making sure
     expect(
       controller.children[1].children.some(
-        (c) => (c.type as any) === 'tab' || (c.type as any) === 'title'
+        (c) =>
+          (c.type as any) === ELEMENT_TAB || (c.type as any) === ELEMENT_TITLE
       )
     ).toBeFalsy();
   });
@@ -915,7 +934,7 @@ describe('Tab Operations', () => {
     const { id } = controller.children[1];
     controller.RenameTab(id, 'My Name!');
     expect(controller.children[1]).toMatchObject({
-      type: 'tab',
+      type: ELEMENT_TAB,
       id,
       name: 'My Name!',
       children: expect.any(Array),
@@ -935,5 +954,110 @@ describe('Tab Operations', () => {
 
     expect(controller.children.find((c) => c.id === id)).toBeUndefined();
     expect(controller.SubEditors.find((c) => c.id === id)).toBeUndefined();
+  });
+});
+
+describe('Tests normalizer for tabs', () => {
+  it('First title is not overriden', () => {
+    const controller = new EditorController('id', []);
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TITLE,
+        id: '1',
+        children: [{ text: 'first title' }],
+      } satisfies TitleElement,
+    });
+    controller.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        type: ELEMENT_TITLE,
+        id: '2',
+        children: [{ text: 'second title' }],
+      } satisfies TitleElement,
+    });
+
+    expect(controller.children).toMatchObject([
+      {
+        type: ELEMENT_TITLE,
+        id: '1',
+        children: [{ text: 'first title' }],
+      },
+    ]);
+  });
+
+  it('Spams insert titles and tabs', () => {
+    const controller = new EditorController('id', []);
+
+    for (let i = 0; i < 50; i += 2) {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: i.toString(),
+          children: [{ text: `Title: ${i}` }],
+        } satisfies TitleElement,
+      });
+
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TAB,
+          id: (i + 1).toString(),
+          name: `Tab: ${i + 1}`,
+          children: [],
+        } satisfies TabElement,
+      });
+    }
+
+    // 25 tabs + 1 title.
+    expect(controller.children).toHaveLength(26);
+    expect(
+      controller.children.map((c) => c.type).filter((c) => c === 'title')
+    ).toHaveLength(1);
+    expect(
+      controller.children.map((c) => c.type).filter((c) => c === 'tab')
+    ).toHaveLength(25);
+  });
+
+  it('always adds title', () => {
+    const controller = new EditorController('id', []);
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TAB,
+        id: '1',
+        name: 'Tab',
+        children: [],
+      } satisfies TabElement,
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toHaveLength(2);
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "Welcome to Decipad!",
+            },
+          ],
+          "id": "10",
+          "type": "title",
+        },
+        Object {
+          "children": Array [],
+          "id": "1",
+          "name": "Tab",
+          "type": "tab",
+        },
+      ]
+    `);
   });
 });
