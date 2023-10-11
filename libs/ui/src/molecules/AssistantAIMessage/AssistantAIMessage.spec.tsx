@@ -10,7 +10,6 @@ it('renders like and dislike buttons in message', () => {
       handleLikeResponse={noop}
       handleDislikeResponse={noop}
       handleRegenerateResponse={noop}
-      handleSuggestChanges={noop}
     />
   );
   expect(getByTestId('like-button')).toBeVisible();

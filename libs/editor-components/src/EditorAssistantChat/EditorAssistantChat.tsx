@@ -17,20 +17,14 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     state.rateResponse,
   ]);
 
-  const {
-    messages,
-    sendUserMessage,
-    regenerateResponse,
-    loading,
-    makeChanges,
-  } = useAssistantChat(notebookId, controller);
+  const { messages, sendUserMessage, regenerateResponse, loading } =
+    useAssistantChat(notebookId, controller);
 
   return (
     <AssistantChat
       messages={messages}
       sendMessage={sendUserMessage}
       regenerateResponse={regenerateResponse}
-      suggestChanges={makeChanges}
       loading={loading}
       clearMessages={clearMessages(notebookId)}
       rateResponse={rateResponse(notebookId)}

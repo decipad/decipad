@@ -12,7 +12,6 @@ it('renders loading state when generating response', () => {
       handleDislikeResponse={noop}
       handleLikeResponse={noop}
       handleRegenerateResponse={noop}
-      handleSuggestChanges={noop}
     />
   );
   expect(getByText('Generating response...')).toBeVisible();
@@ -44,7 +43,6 @@ it('renders 2 messages', () => {
         handleDislikeResponse={noop}
         handleLikeResponse={noop}
         handleRegenerateResponse={noop}
-        handleSuggestChanges={noop}
       />
     </SessionProvider>
   );

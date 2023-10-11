@@ -7,7 +7,7 @@ import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { TOperation } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useClient } from 'urql';
 
 export const useAssistantChat = (
@@ -139,26 +139,40 @@ export const useAssistantChat = (
     setLoading(false);
   };
 
-  const makeChanges = useCallback(
-    async (messageId: string) => {
-      const msg = messages.find((m) => m.id === messageId);
-      if (msg == null) {
-        throw new Error('Should always be able to find the message');
-      }
+  const [makingChanges, updateMakingChanges] = useState(false);
+  useEffect(() => {
+    console.log('being effectful');
 
-      if (msg.replyTo == null) {
-        throw new Error('Message is not replying to anything');
-      }
-      const userMessage = getUserMessageFromReplyTo(msg.replyTo)!;
-      if (userMessage.content == null || userMessage.content?.length === 0) {
-        throw new Error('The content is empty');
-      }
+    if (makingChanges) return;
 
-      const operations = await getAssistantChanges(userMessage.content);
+    const msg = messages.findLast(
+      (m) => m.function_call?.name === 'make_changes'
+    );
+    if (!msg) {
+      return;
+    }
+
+    if (msg.replyTo == null) {
+      throw new Error('Message is not replying to anything');
+    }
+
+    const userMessage = getUserMessageFromReplyTo(msg.replyTo)!;
+
+    updateMakingChanges(true);
+    console.log('making changes');
+    if (userMessage.content == null || userMessage.content?.length === 0) {
+      throw new Error('The content is empty');
+    }
+
+    console.log('about to get assistant changes');
+    getAssistantChanges(userMessage.content).then((operations) => {
+      console.log('operations');
+      console.log(operations);
       if (operations && operations.length > 0) {
         // Disable normalizer
         controller.WithoutNormalizing(() => {
           for (const op of operations) {
+            console.log('trying to apply op', op);
             try {
               // We apply the changes as if they are "remote".
               // So we need this to avoid a cycle.
@@ -170,16 +184,17 @@ export const useAssistantChat = (
             }
           }
         });
+        // cleanup
+        console.log('cleaning up');
+        handleDeleteMessage(msg.id);
       }
-    },
-    [controller, getAssistantChanges, getUserMessageFromReplyTo, messages]
-  );
+    });
+  }, [controller, getAssistantChanges, getUserMessageFromReplyTo, messages]);
 
   return {
     messages,
     sendUserMessage,
     regenerateResponse,
     loading,
-    makeChanges,
   };
 };

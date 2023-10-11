@@ -10,6 +10,7 @@ import { componentCssVars } from '../../primitives';
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { AssistantUpdateMessage } from '../../molecules/AssistantUpdateMessage/AssistantUpdateMessage';
 
 const wrapperStyles = css(
   {
@@ -47,7 +48,6 @@ type AssistantMessageListProps = {
   readonly handleLikeResponse: (id: string) => void;
   readonly handleDislikeResponse: (id: string) => void;
   readonly handleRegenerateResponse: (id: string) => void;
-  readonly handleSuggestChanges: (id: string) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
@@ -56,7 +56,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
-  handleSuggestChanges,
 }) => {
   const ratedResponses = useAIChatHistory((state) => state.ratedResponses);
 
@@ -64,27 +63,34 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     <div css={wrapperStyles}>
       <div css={listStyles} data-testid="assistant-message-list">
         {messages.map((message) => {
-          const { id, role, content } = message;
+          //
+          const { id, role, content, function_call: functionCall } = message;
 
           const responseRating = ratedResponses.find(
             (response) => response.messageId === id
           )?.rating;
 
+          if (role === 'user') {
+            return <AssistantUserMessage key={id} text={content || ''} />;
+          }
+
+          if (
+            role === 'assistant' &&
+            functionCall &&
+            functionCall.name === 'make_changes'
+          ) {
+            return <AssistantUpdateMessage />;
+          }
+
           return (
-            (role === 'user' && (
-              <AssistantUserMessage key={id} text={content || ''} />
-            )) ||
-            (role === 'assistant' && (
-              <AssistantAIMessage
-                key={id}
-                text={content}
-                rating={responseRating}
-                handleSuggestChanges={() => handleSuggestChanges(id)}
-                handleLikeResponse={() => handleLikeResponse(id)}
-                handleDislikeResponse={() => handleDislikeResponse(id)}
-                handleRegenerateResponse={() => handleRegenerateResponse(id)}
-              />
-            ))
+            <AssistantAIMessage
+              key={id}
+              text={content}
+              rating={responseRating}
+              handleLikeResponse={() => handleLikeResponse(id)}
+              handleDislikeResponse={() => handleDislikeResponse(id)}
+              handleRegenerateResponse={() => handleRegenerateResponse(id)}
+            />
           );
         })}
         {isLoading && <p css={loadingTextStyles}>Generating response...</p>}

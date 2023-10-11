@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Tooltip, p12Medium, p13Regular, p14Regular } from '@decipad/ui';
-import { AlignArrowLeft, Sparkles } from '../../icons';
+import { p12Medium, p14Regular } from '@decipad/ui';
+import { Sparkles } from '../../icons';
 import { componentCssVars, cssVar } from '../../primitives';
 
 import { AIResponseRating } from '@decipad/react-contexts';
@@ -118,47 +118,12 @@ const buttonStyles = css(p12Medium, {
   },
 });
 
-const insertButtonStyles = css({
-  width: 28,
-  position: 'absolute',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  left: -28,
-  height: 28,
-  borderRadius: '6px 0px 0px 6px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  backgroundColor: componentCssVars('AIAssistantHighlightColor'),
-  border: 'none',
-  outline: 'none',
-  cursor: 'pointer',
-  color: componentCssVars('AIAssistantTextColor'),
-  visibility: 'hidden',
-
-  '& svg': {
-    width: 20,
-    height: 20,
-
-    '& path': {
-      stroke: componentCssVars('AIAssistantTextColor'),
-    },
-  },
-});
-
-const tooltipTextStyles = css(p13Regular, {
-  margin: 0,
-  color: componentCssVars('AIAssistantTextColor'),
-  textAlign: 'center',
-});
-
 type AssistantAIMessageProps = {
   readonly text: string | null;
   readonly rating?: AIResponseRating;
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
   readonly handleRegenerateResponse: () => void;
-  readonly handleSuggestChanges: () => void;
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
@@ -167,7 +132,6 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
-  handleSuggestChanges,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -203,19 +167,6 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
             Regenerate Response
           </button>
         </div>
-
-        <Tooltip
-          trigger={
-            <button onClick={handleSuggestChanges} css={insertButtonStyles}>
-              <AlignArrowLeft />
-            </button>
-          }
-        >
-          <p css={tooltipTextStyles}>
-            Insert this calculation to the notebook and creates all necessary
-            items
-          </p>
-        </Tooltip>
       </div>
     </div>
   );
