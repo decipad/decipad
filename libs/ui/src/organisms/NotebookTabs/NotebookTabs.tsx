@@ -258,7 +258,7 @@ const TabsWrapper = styled(TabsPrimitive.Root)(
     flex: '0 0 52px',
     margin: '0px -1px',
     overflow: 'hidden',
-    backgroundColor: cssVar('backgroundDefault'),
+    backgroundColor: cssVar('backgroundAccent'),
   },
   deciTabsOverflowXStyles
 );
@@ -397,6 +397,7 @@ const BaseTabInput = styled.input({
   ...p13Medium,
   width: '100%',
   padding: '3px 6px 2px',
+  backgroundColor: cssVar('backgroundMain'),
   border: `1px solid ${cssVar('backgroundHeavy')}`,
   borderRadius: '8px',
 
