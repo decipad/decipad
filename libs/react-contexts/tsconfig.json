@@ -13,6 +13,7 @@
     { "path": "../feature-flags" },
     { "path": "../interfaces" },
     { "path": "../frontend-config" },
-    { "path": "../import" }
+    { "path": "../import" },
+    { "path": "../remote-computer" }
   ]
 }

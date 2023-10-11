@@ -12,11 +12,13 @@ import type {
   ComputeRequest,
   Unit,
   DimensionExplanation,
+  Parseable,
+  ParseableDate,
 } from '@decipad/computer';
 import { DeciNumberRep } from '@decipad/format';
 import DeciNumber from '@decipad/number';
 import { ProgramBlock } from '../../computer/src/types';
-import { ErrSpec } from '@decipad/language';
+import { ErrSpec, SerializedType } from '@decipad/language';
 
 export interface ContextStats {
   inferProgramCount: number;
@@ -75,6 +77,7 @@ export interface RemoteComputer {
   getBlockIdResult(
     blockId: string
   ): Readonly<IdentifiedError | IdentifiedResult>;
+  expressionResult(_expression: AST.Expression): Promise<Result.Result>;
 
   // --------------- symbols --------------//
   getStatement(blockId: string): AST.Statement | undefined;
@@ -85,6 +88,14 @@ export interface RemoteComputer {
     start?: number,
     attemptNumberless?: boolean
   ): string;
+  getParseableTypeInBlock$: ListenerHelper<
+    [blockId: string],
+    Parseable | ParseableDate | null | undefined
+  >;
+  getVarBlockId(varName: string): string | undefined;
+
+  // --------------- types --------------//
+  expressionType(expression: AST.Expression): Promise<SerializedType>;
 
   // --------------- push --------------//
   pushExternalDataUpdate(key: string, values: [string, Result.Result][]): void;
@@ -100,7 +111,27 @@ export interface RemoteComputer {
     [_blockId?: string | null | undefined],
     Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined
   >;
-  expressionResultFromText$: Observable<Result.Result>;
+  expressionResultFromText$(
+    decilang: string
+  ): Observable<
+    Result.Result<
+      | 'string'
+      | 'number'
+      | 'boolean'
+      | 'function'
+      | 'column'
+      | 'materialized-column'
+      | 'table'
+      | 'materialized-table'
+      | 'row'
+      | 'date'
+      | 'range'
+      | 'pending'
+      | 'nothing'
+      | 'anything'
+      | 'type-error'
+    >
+  >;
   getVarResult$: ListenerHelper<
     [varName: string],
     IdentifiedError | IdentifiedResult | undefined
@@ -134,6 +165,10 @@ export interface RemoteComputer {
   explainDimensions$: ListenerHelper<
     [result: Result.Result<'materialized-column'>],
     Promise<DimensionExplanation[] | undefined>
+  >;
+  getSymbolOrTableDotColumn$: ListenerHelper<
+    [blockId: string, columnId: string | null],
+    string | undefined
   >;
 
   // --------------- utils --------------//
