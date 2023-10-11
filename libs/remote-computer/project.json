@@ -23,13 +23,6 @@
         "command": "../../node_modules/.bin/madge --circular src",
         "cwd": "libs/remote-computer"
       }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["coverage/libs/remote-computer"],
-      "options": {
-        "jestConfig": "libs/remote-computer/jest.config.js"
-      }
     }
   }
 }
