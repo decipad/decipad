@@ -1,21 +1,21 @@
 /* eslint-disable no-console */
 /* eslint-disable complexity */
 import {
-  type TNode,
-  type TNodeEntry,
-  type TOperation,
-  type TPath,
   getNodeString,
   isElement,
   isNode,
   isText,
+  type TNode,
+  type TNodeEntry,
+  type TOperation,
+  type TPath,
   withoutNormalizing,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { JSONPatchISOFormatOp } from 'jsondiffpatch';
 import stringify from 'json-stringify-safe';
 import set from 'lodash.set';
 import cloneDeep from 'lodash.clonedeep';
-import { Document, createTPlateEditor } from '@decipad/editor-types';
+import { createTPlateEditor, Document } from '@decipad/editor-types';
 import { getDefined, noop } from '@decipad/utils';
 import { diff } from '../utils/diff';
 import { createSubDebug } from '../debug';

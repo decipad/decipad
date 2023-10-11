@@ -1,5 +1,9 @@
 import { createPlateEditor, normalizeEditor } from '@udecode/plate-common';
-import { createTPlateEditor, ELEMENT_EXPRESSION, ELEMENT_H1 } from '@decipad/editor-types';
+import {
+  createTPlateEditor,
+  ELEMENT_EXPRESSION,
+  ELEMENT_H1,
+} from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from './normalizerPlugin';
 
 describe('createNormalizerPluginFactory', () => {

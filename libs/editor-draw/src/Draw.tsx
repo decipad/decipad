@@ -7,7 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { Draw as UIDraw } from '@decipad/ui/src/organisms/Draw/Draw';
+import { Draw as UIDraw } from '../../editor-components/src/plate-ui/draw';
 import cloneDeep from 'lodash.clonedeep';
 import { MutableRefObject, useCallback, useRef, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';

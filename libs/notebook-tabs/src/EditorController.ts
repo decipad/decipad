@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Element, Path, createEditor } from 'slate';
+import { BaseEditor, BaseSelection, createEditor, Element, Path } from 'slate';
 import { nanoid } from 'nanoid';
 import { createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -11,17 +11,18 @@ import { ReactEditor, withReact } from 'slate-react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import {
-  ELEMENT_H1,
-  ELEMENT_PARAGRAPH,
-  TDescendant,
-  TEditor,
-  TOperation,
   getNode,
   insertNodes,
   removeNodes,
+  TDescendant,
+  TEditor,
+  TOperation,
   withoutNormalizing,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import {
+  createTPlateEditor,
+  ELEMENT_H1,
+  ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
   H1Element,
@@ -32,7 +33,6 @@ import {
   TabElement,
   TitleElement,
   UserIconKey,
-  createTPlateEditor,
 } from '@decipad/editor-types';
 import starterNotebook from './InitialNotebook';
 import { noop } from '@decipad/utils';

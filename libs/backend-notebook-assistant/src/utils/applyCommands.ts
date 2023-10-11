@@ -6,7 +6,7 @@ import set from 'lodash.set';
 import { removePath } from './removePath';
 import get from 'lodash.get';
 import { debug } from '../debug';
-import { mergeProps } from '@udecode/plate';
+import { mergeProps } from '@udecode/plate-common';
 
 export interface AddCommand {
   action: 'add';

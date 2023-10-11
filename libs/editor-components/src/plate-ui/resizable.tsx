@@ -7,7 +7,7 @@ import {
 } from '@udecode/plate-resizable';
 import { cva, VariantProps } from 'class-variance-authority';
 
-import { cn } from 'libs/ui/src/utils';
+import { cn } from '@decipad/ui';
 
 export const mediaResizeHandleVariants = cva(
   cn(

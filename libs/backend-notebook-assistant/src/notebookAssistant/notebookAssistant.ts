@@ -1,4 +1,4 @@
-import { TOperation } from '@udecode/plate';
+import { TOperation } from '@udecode/plate-common';
 import { getNotebookContent } from '@decipad/backend-notebook-content';
 import { debug } from '../debug';
 import { suggestNewContentToFulfillRequest } from './suggestNewContentToFulfillRequest';

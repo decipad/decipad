@@ -31,6 +31,7 @@ import {
   createMarksPlugins,
   createMediaEmbedPlugin,
   createMigrateStructuredInputs,
+  createMigrateTableDropdownToId,
   createNavigationPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
@@ -58,10 +59,6 @@ import {
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
-  createDeduplicateElementIdsPlugin,
-  createMigrateStructuredInputs,
-  createMigrateTableDropdownToId,
-  createLiveDataSetPlugin,
 } from '@decipad/editor-plugins';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import { createTablePlugin } from '@decipad/editor-table';

@@ -1,4 +1,3 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import {
   FloatingLinkUrlInput,
   LinkOpenButton,
@@ -13,7 +12,7 @@ import {
   UseVirtualFloatingOptions,
 } from '@udecode/plate-floating';
 import { Icons } from './icons';
-import { cn } from '../utils';
+import { cn } from '@decipad/ui';
 import { inputVariants } from './input';
 import { buttonVariants } from './button';
 import { popoverVariants } from './popover';

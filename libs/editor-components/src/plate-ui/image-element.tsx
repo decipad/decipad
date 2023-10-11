@@ -1,4 +1,3 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import {
   ImageElement as ImageElementType,
   MyElement,
@@ -7,16 +6,20 @@ import {
 import { css } from '@emotion/react';
 import { PlateElement } from '@udecode/plate-common';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { componentCssVars, cssVar, p14Regular } from '../primitives/index';
-import { FigCaption } from '../utils/resizing';
-import { DraggableBlock } from '../organisms/DraggableBlock/DraggableBlock';
+import {
+  cn,
+  componentCssVars,
+  cssVar,
+  DraggableBlock,
+  FigCaption,
+  p14Regular,
+} from '@decipad/ui';
 import { MediaPopover } from './media-popover';
 import {
   ELEMENT_IMAGE,
   Image as ImagePrimitive,
   useMediaState,
 } from '@udecode/plate-media';
-import { cn } from '../utils/index';
 import { useResizableStore } from '@udecode/plate-resizable';
 import {
   mediaResizeHandleVariants,
@@ -57,7 +60,6 @@ type ImageComponent = PlateComponent<{
       readonly children: ReactNode;
     }
   >;
-  className: string;
   readOnly?: boolean;
   accept?: any;
   getAxis?: any;

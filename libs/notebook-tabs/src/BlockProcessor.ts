@@ -8,7 +8,7 @@ import { MyElement, TabElement } from '@decipad/editor-types';
 import { Computer, Program, ProgramBlock } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
-import { TOperation, findNode, isElement } from '@udecode/plate';
+import { findNode, isElement, TOperation } from '@udecode/plate-common';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
 import { EditorController } from './EditorController';

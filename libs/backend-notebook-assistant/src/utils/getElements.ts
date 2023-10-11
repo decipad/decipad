@@ -1,5 +1,5 @@
-import type { Document, AnyElement } from '@decipad/editor-types';
-import { isElement } from '@udecode/plate';
+import type { AnyElement, Document } from '@decipad/editor-types';
+import { isElement } from '@udecode/plate-common';
 
 export const getElements = (
   content: Document | AnyElement,

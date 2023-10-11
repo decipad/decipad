@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cva, VariantProps } from 'class-variance-authority';
 
-import { cn } from 'libs/ui/src/utils';
+import { cn } from '@decipad/ui';
 
 export const inputVariants = cva(
   'file:bg-background placeholder:text-muted-foreground flex w-full rounded-md bg-transparent text-sm file:border-0 file:text-sm file:font-medium focus:outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',

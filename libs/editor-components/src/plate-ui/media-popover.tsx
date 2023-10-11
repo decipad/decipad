@@ -1,11 +1,10 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import {
   isCollapsed,
   useElement,
   usePlateEditorState,
   useRemoveNodeButton,
 } from '@udecode/plate-common';
-import { useReadOnly, useSelected } from 'slate-react';
+import { useSelected } from 'slate-react';
 import React, { useEffect } from 'react';
 import {
   FloatingMedia as FloatingMediaPrimitive,
@@ -17,6 +16,7 @@ import { Icons } from './icons';
 import { inputVariants } from './input';
 import { Button, buttonVariants } from './button';
 import { Separator } from './separator';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 export interface MediaPopoverProps {
   pluginKey?: string;
@@ -24,7 +24,7 @@ export interface MediaPopoverProps {
 }
 
 export const MediaPopover = ({ pluginKey, children }: MediaPopoverProps) => {
-  const readOnly = useReadOnly();
+  const readOnly = useIsEditorReadOnly();
   const selected = useSelected();
   const editor = usePlateEditorState();
 

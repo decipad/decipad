@@ -39,7 +39,7 @@ export const useTPlateSelectors = (id?: string) =>
 
 export const createTPlateEditor = (
   options: CreatePlateEditorOptions<MyValue, MyEditor> = {}
-) => createPlateEditor<MyValue, MyEditor>(options);
+) => createPlateEditor<MyValue, MyEditor>(options) as MyEditor;
 export const createTPluginFactory = <P = PluginOptions>(
   defaultPlugin: PlatePlugin<NoInfer<P>, MyValue, MyEditor>
 ) => createPluginFactory(defaultPlugin);

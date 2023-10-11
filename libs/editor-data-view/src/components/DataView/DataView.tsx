@@ -12,7 +12,6 @@ import {
   AvailableSwatchColor,
   DataView as UIDataView,
   DataViewMenu,
-  UserIconKey,
   VoidBlock,
 } from '@decipad/ui';
 import { ReactNode, useCallback, useMemo, useState } from 'react';

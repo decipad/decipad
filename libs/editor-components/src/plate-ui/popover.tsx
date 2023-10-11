@@ -4,7 +4,7 @@ import * as React from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { cva } from 'class-variance-authority';
 
-import { cn } from 'libs/ui/src/utils';
+import { cn } from '@decipad/ui';
 
 const Popover = PopoverPrimitive.Root;
 

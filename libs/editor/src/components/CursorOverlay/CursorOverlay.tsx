@@ -1,5 +1,5 @@
 import { cursorStore } from '@decipad/react-contexts';
-import { CursorOverlay as CursorOverlayPrimitive } from '@decipad/ui';
+import { CursorOverlay as CursorOverlayPrimitive } from '@decipad/editor-components';
 import { CursorData, CursorOverlayProps } from '@udecode/plate-cursor';
 
 // TODO: styling once plate decouples SC

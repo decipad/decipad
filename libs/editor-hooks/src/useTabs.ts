@@ -4,7 +4,7 @@ import {
   useTabs as _useTabs,
 } from '@decipad/notebook-tabs';
 import { notebooks } from '@decipad/routing';
-import { insertNodes } from '@udecode/plate';
+import { insertNodes } from '@udecode/plate-common';
 import { useCallback, useContext } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 /**

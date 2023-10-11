@@ -1,4 +1,3 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import { PlateElement } from '@udecode/plate-common';
 import { ComponentProps, FC, ReactNode } from 'react';
 import type {
@@ -6,8 +5,6 @@ import type {
   MyElement,
   PlateComponent,
 } from '@decipad/editor-types';
-import { DraggableBlock } from '../organisms/DraggableBlock/DraggableBlock';
-import { FigCaption } from '../utils/resizing';
 import {
   ELEMENT_MEDIA_EMBED,
   parseTwitterUrl,
@@ -15,7 +12,6 @@ import {
   useMediaState,
 } from '@udecode/plate-media';
 import { useResizableStore } from '@udecode/plate-resizable';
-import { cn } from '../utils';
 import {
   mediaResizeHandleVariants,
   Resizable,
@@ -25,8 +21,9 @@ import { draggableStyles, MediaPopover } from './index';
 import LiteYouTubeEmbed from 'react-lite-youtube-embed';
 import { Tweet } from 'react-tweet';
 import { css } from '@emotion/react';
-import { componentCssVars, p14Regular } from '../primitives/index';
 import { Caption, CaptionTextarea } from './caption';
+import { cn, componentCssVars, FigCaption, p14Regular } from '@decipad/ui';
+import { DraggableBlock } from '@decipad/editor-components';
 
 const resizableSelectedStyles = css({
   background: componentCssVars('TableSelectionBackgroundColor'),
@@ -40,7 +37,6 @@ type Component = PlateComponent<{
     }
   >;
   readOnly?: boolean;
-  className: string;
 }>;
 
 export const MediaEmbedElement: Component = ({

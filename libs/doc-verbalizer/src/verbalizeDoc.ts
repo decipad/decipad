@@ -1,12 +1,12 @@
-import { getNodeString, isElement } from '@udecode/plate';
+import { getNodeString, isElement } from '@udecode/plate-common';
 import {
-  type Document,
   type AnyElement,
   type ColumnsElement,
-  type MyNode,
-  ELEMENT_SMART_REF,
+  type Document,
   ELEMENT_COLUMNS,
+  ELEMENT_SMART_REF,
   ELEMENT_TAB,
+  type MyNode,
 } from '../../editor-types/src';
 import { getVerbalizer } from './verbalizers';
 
