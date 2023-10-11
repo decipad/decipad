@@ -7,7 +7,7 @@ import {
   serializeType,
   Result,
   isTableResult,
-} from '@decipad/computer';
+} from '@decipad/remote-computer';
 import type { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
 import { PromiseOrType, zip } from '@decipad/utils';
 import {

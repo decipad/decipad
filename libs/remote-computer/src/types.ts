@@ -1,4 +1,5 @@
 import { Observable, BehaviorSubject } from 'rxjs';
+// eslint-disable-next-line no-restricted-imports
 import type {
   IdentifiedError,
   IdentifiedResult,
