@@ -4,7 +4,7 @@
 
 <h2 align="center">Decipad — Make sense of numbers</h2>
 
-> All the things Deci.
+> All the things Deci
 
 [![Run Tests](https://github.com/decipad/decipad/actions/workflows/test.yml/badge.svg)](https://github.com/decipad/decipad/actions/workflows/test.yml)
 [![Run E2E Tests](https://github.com/decipad/decipad/actions/workflows/test-e2e.yaml/badge.svg)](https://github.com/decipad/decipad/actions/workflows/test-e2e.yaml)
