@@ -1,6 +1,8 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { waitForEditorToLoad, setUp } from '../utils/page/Editor';
-import { Timeouts } from '../utils/src';
+import stringify from 'json-stringify-safe';
+import startingACandleBusiness from '../__fixtures__/gallery/apple-model.json';
+import { importNotebook, createWorkspace, Timeouts } from '../utils/src';
 
 test.describe('check notebook scroll with clicks', () => {
   test.describe.configure({ mode: 'serial' });
@@ -9,17 +11,38 @@ test.describe('check notebook scroll with clicks', () => {
   let context: BrowserContext;
   let initialscrollPosition: number;
   let newscrollPosition: number;
+  let workspaceId: string;
+  let notebookId: string;
+
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
-    await setUp({ page, context }, { createAndNavigateToNewPad: false });
-  });
+    context = page.context();
 
+    await setUp(
+      { page, context },
+      {
+        createAndNavigateToNewPad: false,
+      }
+    );
+    workspaceId = await createWorkspace(page);
+  });
   test.afterAll(async () => {
     await page.close();
   });
 
   test('check go to definition scroll', async () => {
+    // need to import notebook, not on the default workspace for the test we need
+    notebookId = await importNotebook(
+      workspaceId,
+      Buffer.from(stringify(startingACandleBusiness), 'utf-8').toString(
+        'base64'
+      ),
+      page
+    );
+
+    await page.goto(`/n/${notebookId}`);
+
+    await waitForEditorToLoad(page);
     // opens default notebook from workspace for the test
     await page.getByText('How much is Apple worth?').click();
     await waitForEditorToLoad(page);
