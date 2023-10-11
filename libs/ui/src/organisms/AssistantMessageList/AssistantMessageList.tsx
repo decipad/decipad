@@ -41,7 +41,6 @@ const loadingTextStyles = css(p14Regular, {
 
 type AssistantMessageListProps = {
   readonly messages: Message[];
-  readonly isGeneratingResponse: boolean;
   readonly handleLikeResponse: (id: string) => void;
   readonly handleDislikeResponse: (id: string) => void;
   readonly handleRegenerateResponse: (id: string) => void;
@@ -49,7 +48,6 @@ type AssistantMessageListProps = {
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
-  isGeneratingResponse,
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
@@ -88,9 +86,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
             (role === 'notebook' && <></>)
           );
         })}
-        {isGeneratingResponse && (
-          <p css={loadingTextStyles}>Generating response...</p>
-        )}
       </div>
     </div>
   );

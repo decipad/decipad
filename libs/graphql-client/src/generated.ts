@@ -630,7 +630,7 @@ export type Query = {
   sections: Array<Section>;
   self?: Maybe<User>;
   selfFulfilledGoals: Array<Scalars['String']['output']>;
-  suggestNotebookChanges?: Maybe<Array<Maybe<SlateOp>>>;
+  suggestNotebookChanges?: Maybe<SuggestNotebookChangesReply>;
   tags: Array<Scalars['String']['output']>;
   version?: Maybe<Scalars['String']['output']>;
   workspaces: Array<Workspace>;
@@ -872,6 +872,12 @@ export enum SubscriptionStatus {
   Trialing = 'trialing',
   Unpaid = 'unpaid'
 }
+
+export type SuggestNotebookChangesReply = {
+  __typename?: 'SuggestNotebookChangesReply';
+  operations?: Maybe<Array<Maybe<SlateOp>>>;
+  summary?: Maybe<Scalars['String']['output']>;
+};
 
 export type TagChanges = {
   __typename?: 'TagChanges';
@@ -1360,7 +1366,7 @@ export type GetSuggestedNotebookChangesQueryVariables = Exact<{
 }>;
 
 
-export type GetSuggestedNotebookChangesQuery = { __typename?: 'Query', suggestNotebookChanges?: Array<{ __typename?: 'SlateOp', type: string, path?: Array<number> | null, newPath?: Array<number> | null, node?: any | null, text?: string | null, offset?: number | null, position?: number | null, properties?: any | null, newProperties?: any | null } | null> | null };
+export type GetSuggestedNotebookChangesQuery = { __typename?: 'Query', suggestNotebookChanges?: { __typename?: 'SuggestNotebookChangesReply', summary?: string | null, operations?: Array<{ __typename?: 'SlateOp', type: string, path?: Array<number> | null, newPath?: Array<number> | null, node?: any | null, text?: string | null, offset?: number | null, position?: number | null, properties?: any | null, newProperties?: any | null } | null> | null } | null };
 
 export type UserQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -2213,15 +2219,18 @@ export function useGetNotionQuery(options: Omit<Urql.UseQueryArgs<GetNotionQuery
 export const GetSuggestedNotebookChangesDocument = gql`
     query GetSuggestedNotebookChanges($notebookId: String!, $prompt: String!) {
   suggestNotebookChanges(notebookId: $notebookId, prompt: $prompt) {
-    type
-    path
-    newPath
-    node
-    text
-    offset
-    position
-    properties
-    newProperties
+    operations {
+      type
+      path
+      newPath
+      node
+      text
+      offset
+      position
+      properties
+      newProperties
+    }
+    summary
   }
 }
     `;
@@ -2329,6 +2338,7 @@ export type GraphCacheKeysConfig = {
   SharedWithRole?: (data: WithTypename<SharedWithRole>) => null | string,
   SharedWithUser?: (data: WithTypename<SharedWithUser>) => null | string,
   SlateOp?: (data: WithTypename<SlateOp>) => null | string,
+  SuggestNotebookChangesReply?: (data: WithTypename<SuggestNotebookChangesReply>) => null | string,
   TagChanges?: (data: WithTypename<TagChanges>) => null | string,
   TagRecord?: (data: WithTypename<TagRecord>) => null | string,
   User?: (data: WithTypename<User>) => null | string,
@@ -2358,7 +2368,7 @@ export type GraphCacheResolvers = {
     sections?: GraphCacheResolver<WithTypename<Query>, QuerySectionsArgs, Array<WithTypename<Section> | string>>,
     self?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, WithTypename<User> | string>,
     selfFulfilledGoals?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<Scalars['String'] | string>>,
-    suggestNotebookChanges?: GraphCacheResolver<WithTypename<Query>, QuerySuggestNotebookChangesArgs, Array<WithTypename<SlateOp> | string>>,
+    suggestNotebookChanges?: GraphCacheResolver<WithTypename<Query>, QuerySuggestNotebookChangesArgs, WithTypename<SuggestNotebookChangesReply> | string>,
     tags?: GraphCacheResolver<WithTypename<Query>, QueryTagsArgs, Array<Scalars['String'] | string>>,
     version?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Scalars['String'] | string>,
     workspaces?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, Array<WithTypename<Workspace> | string>>
@@ -2543,6 +2553,10 @@ export type GraphCacheResolvers = {
     properties?: GraphCacheResolver<WithTypename<SlateOp>, Record<string, never>, Scalars['GraphQLJSONObject'] | string>,
     text?: GraphCacheResolver<WithTypename<SlateOp>, Record<string, never>, Scalars['String'] | string>,
     type?: GraphCacheResolver<WithTypename<SlateOp>, Record<string, never>, Scalars['String'] | string>
+  },
+  SuggestNotebookChangesReply?: {
+    operations?: GraphCacheResolver<WithTypename<SuggestNotebookChangesReply>, Record<string, never>, Array<WithTypename<SlateOp> | string>>,
+    summary?: GraphCacheResolver<WithTypename<SuggestNotebookChangesReply>, Record<string, never>, Scalars['String'] | string>
   },
   TagChanges?: {
     added?: GraphCacheResolver<WithTypename<TagChanges>, Record<string, never>, Array<WithTypename<TagRecord> | string>>,

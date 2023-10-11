@@ -72,17 +72,10 @@ const loadingContentStyles = css(p14Regular, {
 
 const buttonContainerStyles = css({
   display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  padding: '6px',
-  width: '100%',
-});
-
-const buttonGroupStyles = css({
-  alignSelf: 'flex-end',
-  display: 'flex',
   alignItems: 'center',
   gap: 8,
+  padding: '6px',
+  width: '100%',
 });
 
 const buttonStyles = css(p14Medium, {
@@ -161,53 +154,50 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
                 Regenerate
               </button>
             )}
-
-            <div css={buttonGroupStyles}>
+            <Tooltip
+              trigger={
+                <button
+                  onClick={handleLikeResponse}
+                  css={iconButtonStyles}
+                  data-selected={rating === 'like'}
+                  data-testid="like-button"
+                >
+                  <ThumbsUp />
+                </button>
+              }
+            >
+              Like response
+            </Tooltip>
+            <Tooltip
+              trigger={
+                <button
+                  onClick={handleDislikeResponse}
+                  css={iconButtonStyles}
+                  data-selected={rating === 'dislike'}
+                  data-testid="dislike-button"
+                >
+                  <ThumbsDown />
+                </button>
+              }
+            >
+              Dislike response
+            </Tooltip>
+            {type !== 'error' && (
               <Tooltip
                 trigger={
                   <button
-                    onClick={handleLikeResponse}
-                    css={iconButtonStyles}
-                    data-selected={rating === 'like'}
-                    data-testid="like-button"
-                  >
-                    <ThumbsUp />
-                  </button>
-                }
-              >
-                Like response
-              </Tooltip>
-              <Tooltip
-                trigger={
-                  <button
-                    onClick={handleDislikeResponse}
+                    onClick={() => copyToClipboard(text)}
                     css={iconButtonStyles}
                     data-selected={rating === 'dislike'}
                     data-testid="dislike-button"
                   >
-                    <ThumbsDown />
+                    <Duplicate />
                   </button>
                 }
               >
-                Dislike response
+                Copy response to clipboard
               </Tooltip>
-              {type !== 'error' && (
-                <Tooltip
-                  trigger={
-                    <button
-                      onClick={() => copyToClipboard(text)}
-                      css={iconButtonStyles}
-                      data-selected={rating === 'dislike'}
-                      data-testid="dislike-button"
-                    >
-                      <Duplicate />
-                    </button>
-                  }
-                >
-                  Copy response to clipboard
-                </Tooltip>
-              )}
-            </div>
+            )}
           </div>
         )}
       </div>

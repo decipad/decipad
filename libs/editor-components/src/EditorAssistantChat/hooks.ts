@@ -56,17 +56,72 @@ export const useAssistantChat = (
     [messages]
   );
 
+  const getAssistantChanges = useCallback(
+    async (prompt: string) => {
+      const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>({
+        query: GetSuggestedNotebookChangesDocument,
+        key: Math.random(),
+        variables: {
+          notebookId,
+          prompt,
+        },
+      });
+
+      const operations = res.data?.suggestNotebookChanges?.operations;
+      const summary = res.data?.suggestNotebookChanges?.summary;
+
+      console.log('operations', operations);
+      console.log('summary', summary);
+      return { operations, summary };
+    },
+    [client, notebookId]
+  );
+
+  const applyChanges = useCallback(
+    (operations: TOperation[], summary: string) => {
+      handleAddMessage({
+        id: nanoid(),
+        role: 'assistant',
+        content: summary,
+        replyTo: nanoid(),
+        type: 'success',
+      });
+      toast.info('Applying changes...');
+      if (operations && operations.length > 0) {
+        // Disable normalizer
+        controller.WithoutNormalizing(() => {
+          for (const op of operations) {
+            try {
+              // We apply the changes as if they are "remote".
+              // So we need this to avoid a cycle.
+              console.log('op', op);
+
+              (op as any).IS_LOCAL_SYNTHETIC = true;
+              controller.apply(op as TOperation);
+            } catch (err) {
+              toast.error('Error applying changes');
+              console.error('error applying: ', op, err);
+              throw err;
+            }
+          }
+        });
+      }
+    },
+    [controller, handleAddMessage, toast]
+  );
+
+  // TODO: Refactor refactor refactor
   const getAssistantResponse = async (
     chatId: string,
     updatedMessages: Message[],
-    userMessageId: string
+    userMessage: Message
   ) => {
     const newResponse: Message = {
       content: 'Generating response...',
       role: 'assistant',
       type: 'pending',
       id: nanoid(),
-      replyTo: userMessageId,
+      replyTo: userMessage.id,
     };
     handleAddMessage(newResponse);
     try {
@@ -100,6 +155,21 @@ export const useAssistantChat = (
         content: result.content,
         type: 'success',
       });
+
+      const toastId = toast.info('Getting changes...', { autoDismiss: false });
+
+      const { operations, summary } = await getAssistantChanges(
+        userMessage.content
+      );
+
+      toast.delete(toastId);
+
+      if (operations && operations.length > 0) {
+        applyChanges(
+          operations as TOperation[],
+          summary || 'No summary available'
+        );
+      }
     } catch (error) {
       console.error(error);
       handleUpdateMessage({
@@ -113,24 +183,6 @@ export const useAssistantChat = (
     }
   };
 
-  const getAssistantChanges = useCallback(
-    async (
-      prompt: string
-    ): Promise<GetSuggestedNotebookChangesQuery['suggestNotebookChanges']> => {
-      const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>({
-        query: GetSuggestedNotebookChangesDocument,
-        key: Math.random(),
-        variables: {
-          notebookId,
-          prompt,
-        },
-      });
-
-      return res.data?.suggestNotebookChanges;
-    },
-    [client, notebookId]
-  );
-
   const sendUserMessage = async (content: string) => {
     const newMessage: Message = {
       role: 'user',
@@ -143,7 +195,7 @@ export const useAssistantChat = (
     handleAddMessage(newMessage);
     setIsGeneratingResponse(true);
 
-    await getAssistantResponse(notebookId, updatedMessages, newMessage.id);
+    await getAssistantResponse(notebookId, updatedMessages, newMessage);
 
     setIsGeneratingResponse(false);
   };
@@ -166,59 +218,59 @@ export const useAssistantChat = (
 
     setIsGeneratingResponse(true);
 
-    await getAssistantResponse(notebookId, updatedMessages, userMessage.id);
+    await getAssistantResponse(notebookId, updatedMessages, userMessage);
 
     setIsGeneratingResponse(false);
   };
 
-  const makeChanges = useCallback(
-    async (messageId: string) => {
-      const msg = messages.find((m) => m.id === messageId);
-      if (msg == null) {
-        throw new Error('Should always be able to find the message');
-      }
+  // UNUSED FOR NOW
+  // const makeChanges = useCallback(
+  //   async (messageId: string) => {
+  //     const msg = messages.find((m) => m.id === messageId);
+  //     if (msg == null) {
+  //       throw new Error('Should always be able to find the message');
+  //     }
 
-      if (msg.replyTo == null) {
-        throw new Error('Message is not replying to anything');
-      }
-      const userMessage = getUserMessageFromReplyTo(msg.replyTo)!;
-      if (userMessage.content == null || userMessage.content?.length === 0) {
-        throw new Error('The content is empty');
-      }
+  //     if (msg.replyTo == null) {
+  //       throw new Error('Message is not replying to anything');
+  //     }
+  //     const userMessage = getUserMessageFromReplyTo(msg.replyTo)!;
+  //     if (userMessage.content == null || userMessage.content?.length === 0) {
+  //       throw new Error('The content is empty');
+  //     }
 
-      const operations = await getAssistantChanges(userMessage.content);
-      if (operations && operations.length > 0) {
-        // Disable normalizer
-        controller.WithoutNormalizing(() => {
-          for (const op of operations) {
-            try {
-              // We apply the changes as if they are "remote".
-              // So we need this to avoid a cycle.
-              (op as any).IS_LOCAL_SYNTHETIC = true;
-              controller.apply(op as TOperation);
-            } catch (err) {
-              toast.error('Error applying changes');
-              console.error('error applying: ', op, err);
-              throw err;
-            }
-          }
-        });
-      }
-    },
-    [
-      controller,
-      getAssistantChanges,
-      getUserMessageFromReplyTo,
-      messages,
-      toast,
-    ]
-  );
+  //     const { operations } = await getAssistantChanges(userMessage.content);
+  //     if (operations && operations.length > 0) {
+  //       // Disable normalizer
+  //       controller.WithoutNormalizing(() => {
+  //         for (const op of operations) {
+  //           try {
+  //             // We apply the changes as if they are "remote".
+  //             // So we need this to avoid a cycle.
+  //             (op as any).IS_LOCAL_SYNTHETIC = true;
+  //             controller.apply(op as TOperation);
+  //           } catch (err) {
+  //             toast.error('Error applying changes');
+  //             console.error('error applying: ', op, err);
+  //             throw err;
+  //           }
+  //         }
+  //       });
+  //     }
+  //   },
+  //   [
+  //     controller,
+  //     getAssistantChanges,
+  //     getUserMessageFromReplyTo,
+  //     messages,
+  //     toast,
+  //   ]
+  // );
 
   return {
     messages,
     sendUserMessage,
     regenerateResponse,
     isGeneratingResponse,
-    makeChanges,
   };
 };
