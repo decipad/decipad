@@ -55,27 +55,21 @@ const InsidePlate = ({
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
   tabIndex: number;
-}) => {
-  // setup undo
-  useUndo();
-
-  // upload / fetch data
-  return (
-    <>
-      <Tooltip />
-      <ErrorBoundary fallback={<></>}>
-        <CursorOverlay containerRef={containerRef} tabIndex={tabIndex} />
-      </ErrorBoundary>
-      <ErrorBoundary fallback={<></>}>
-        <RemoteAvatarOverlay containerRef={containerRef} tabIndex={tabIndex} />
-      </ErrorBoundary>
-      <ErrorBoundary fallback={<></>}>
-        <DndPreview />
-      </ErrorBoundary>
-      {children}
-    </>
-  );
-};
+}) => (
+  <>
+    <Tooltip />
+    <ErrorBoundary fallback={<></>}>
+      <CursorOverlay containerRef={containerRef} tabIndex={tabIndex} />
+    </ErrorBoundary>
+    <ErrorBoundary fallback={<></>}>
+      <RemoteAvatarOverlay containerRef={containerRef} tabIndex={tabIndex} />
+    </ErrorBoundary>
+    <ErrorBoundary fallback={<></>}>
+      <DndPreview />
+    </ErrorBoundary>
+    {children}
+  </>
+);
 
 /**
  * TODO: remove Plate.id after plate patch
