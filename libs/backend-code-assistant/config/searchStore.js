@@ -3,7 +3,7 @@ const { createInitialSearchIndexes } = require('./createinitialSearchIndexes');
 
 let createdInitialIndexes = false;
 
-export const searchStore = async () => {
+exports.searchStore = async () => {
   const client = await search();
   if (!createdInitialIndexes) {
     await createInitialSearchIndexes(client);
