@@ -9,7 +9,6 @@ import {
   Element,
   Path,
   Text,
-  Transforms,
   createEditor,
 } from 'slate';
 import { nanoid } from 'nanoid';
