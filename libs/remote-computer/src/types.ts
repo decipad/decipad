@@ -1,0 +1,134 @@
+import { Observable, BehaviorSubject } from 'rxjs';
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+  AST,
+  AutocompleteName,
+  SerializedTypes,
+  BlockDependents,
+  Result,
+  ColumnDesc,
+  NotebookResults,
+  ComputeRequest,
+  Unit,
+} from '@decipad/computer';
+import { DeciNumberRep } from '@decipad/format';
+import DeciNumber from '@decipad/number';
+
+export interface ContextStats {
+  inferProgramCount: number;
+  inferStatementCount: number;
+  inferExpressionCount: number;
+  totalInferProgramTimeMs: number;
+}
+
+export interface ListenerHelper<Args extends unknown[], Ret> {
+  observe(...a: Args): Observable<Ret>;
+  observeWithSelector<T>(selector: (item: Ret) => T, ...a: Args): Observable<T>;
+  use(...a: Args): Ret;
+  useWithSelector<T>(selector: (item: Ret) => T, ...a: Args): T;
+  useWithSelectorDebounced<T>(
+    debounceTimeMs: number,
+    selector: (item: Ret) => T,
+    ...a: Args
+  ): T;
+  get(...a: Args): Ret;
+}
+
+export interface ComputerRequestStat {
+  fullRequestElapsedTimeMs: number;
+}
+
+export interface InterpreterStats {
+  evaluateCount: number;
+  evaluateStatementCount: number;
+}
+
+export type ComputerStat = ComputerRequestStat &
+  ContextStats &
+  InterpreterStats;
+
+export interface ComputerExpressionResultStat {
+  expressionResultElapsedTimeMs: number;
+}
+
+export type ComputerStats = {
+  computerRequestStat$: BehaviorSubject<ComputerStat>;
+  pushComputerRequestStat: (stat: ComputerRequestStat) => void;
+
+  pushComputerExpressionResultStat: (
+    stat: ComputerExpressionResultStat
+  ) => void;
+  computerExpressionResultStat$: BehaviorSubject<
+    ComputerExpressionResultStat & ContextStats & InterpreterStats
+  >;
+};
+
+export type NotebookResultStream = BehaviorSubject<NotebookResults>;
+
+export interface RemoteComputer {
+  // --------------- results --------------//
+  results: NotebookResultStream;
+  getBlockIdResult(
+    blockId: string
+  ): Readonly<IdentifiedError | IdentifiedResult>;
+
+  // --------------- symbols --------------//
+  getStatement(blockId: string): AST.Statement | undefined;
+  getSymbolDefinedInBlock(blockId: string): string | undefined;
+  variableExists(name: string, inBlockIds?: string[]): boolean;
+  getAvailableIdentifier(
+    prefix: string,
+    start?: number,
+    attemptNumberless?: boolean
+  ): string;
+
+  // --------------- push --------------//
+  pushExternalDataUpdate(key: string, values: [string, Result.Result][]): void;
+  pushExternalDataDelete(key: string): void;
+  pushCompute(req: ComputeRequest): void;
+
+  // --------------- streams --------------//
+  // --- results
+  results$: ListenerHelper<[], NotebookResults>;
+  getBlockIdResult$: ListenerHelper<
+    [_blockId?: string | null | undefined],
+    Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined
+  >;
+  expressionResultFromText$: Observable<Result.Result>;
+  getVarResult$: ListenerHelper<
+    [varName: string],
+    IdentifiedError | IdentifiedResult | undefined
+  >;
+
+  // --- symbols
+  getSetOfNamesDefined$: ListenerHelper<[], Set<string>>;
+  getNamesDefined$: ListenerHelper<
+    [inBlockId?: string | undefined],
+    AutocompleteName[]
+  >;
+  blocksInUse$: ListenerHelper<string[], BlockDependents[]>;
+  getSymbolDefinedInBlock$: ListenerHelper<
+    [blockId: string],
+    string | undefined
+  >;
+  getColumnNameDefinedInBlock$: ListenerHelper<
+    [blockId: string],
+    string | undefined
+  >;
+
+  getVarBlockId$: ListenerHelper<[varName: string], string | undefined>;
+  getAllColumns$: ListenerHelper<
+    [filterForBlockId?: string | undefined],
+    ColumnDesc[]
+  >;
+  getBlockIdAndColumnId$: ListenerHelper<
+    [blockId: string],
+    [string, string | null] | undefined
+  >;
+
+  // --------------- utils --------------//
+  formatNumber(type: SerializedTypes.Number, value: DeciNumber): DeciNumberRep;
+  formatUnit(unit: Unit[], value?: DeciNumber): string;
+  stats: ComputerStats;
+}
