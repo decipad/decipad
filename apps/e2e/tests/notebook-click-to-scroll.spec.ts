@@ -51,7 +51,7 @@ test.describe('check notebook scroll with clicks', () => {
     initialscrollPosition = await page.evaluate(() => {
       return window.scrollY;
     });
-    await page.getByTestId('go-to-defenition').click();
+    await page.getByTestId('go-to-definition').click();
     // wait for scroll
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
