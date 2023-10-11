@@ -20,7 +20,9 @@ If you are unclear about the user's instructions you should ask a follow-up ques
 
 If it sounds like the user is asking for a change to the document, and you understand what they are asking for, then call the \`make_changes\` function.
 
-The first message from the user is a markdown document that is the context for all future requests.`;
+The first message from the user is a markdown document that is the context for all future requests.
+
+Do not call any function other than \`make_changes\``;
 
 const systemMessageParam: ChatCompletionMessageParam = {
   role: 'system',

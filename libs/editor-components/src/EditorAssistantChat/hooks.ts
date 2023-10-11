@@ -6,6 +6,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { TOperation } from '@udecode/plate';
+import { findLast } from 'lodash';
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useClient } from 'urql';
@@ -141,11 +142,11 @@ export const useAssistantChat = (
 
   const [makingChanges, updateMakingChanges] = useState(false);
   useEffect(() => {
-    console.log('being effectful');
-
     if (makingChanges) return;
 
-    const msg = messages.findLast(
+    // Using lodash as Array.prototype.findLast fails type checking for some reason!
+    const msg = findLast(
+      messages,
       (m) => m.function_call?.name === 'make_changes'
     );
     if (!msg) {
@@ -159,20 +160,15 @@ export const useAssistantChat = (
     const userMessage = getUserMessageFromReplyTo(msg.replyTo)!;
 
     updateMakingChanges(true);
-    console.log('making changes');
     if (userMessage.content == null || userMessage.content?.length === 0) {
       throw new Error('The content is empty');
     }
 
-    console.log('about to get assistant changes');
     getAssistantChanges(userMessage.content).then((operations) => {
-      console.log('operations');
-      console.log(operations);
       if (operations && operations.length > 0) {
         // Disable normalizer
         controller.WithoutNormalizing(() => {
           for (const op of operations) {
-            console.log('trying to apply op', op);
             try {
               // We apply the changes as if they are "remote".
               // So we need this to avoid a cycle.
@@ -185,7 +181,6 @@ export const useAssistantChat = (
           }
         });
         // cleanup
-        console.log('cleaning up');
         handleDeleteMessage(msg.id);
       }
     });
