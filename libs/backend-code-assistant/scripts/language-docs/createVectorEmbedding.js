@@ -1,11 +1,13 @@
-const { OpenAIEmbeddings } = require('langchain/embeddings/openai');
+const OpenAI = require('openai');
 
 exports.createVectorEmbedding = async (content) => {
-  const embeddings = new OpenAIEmbeddings({
-    openAIApiKey: process.env.OPENAI_API_KEY,
-    modelName: 'text-embedding-ada-002',
+  const client = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+  });
+  const reply = await client.embeddings.create({
+    model: 'text-embedding-ada-002',
+    input: content,
   });
 
-  const vector = await embeddings.embedDocuments([content]);
-  return vector[0];
+  return reply.data[0].embedding;
 };

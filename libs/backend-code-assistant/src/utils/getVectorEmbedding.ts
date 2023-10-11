@@ -1,5 +1,5 @@
-import { OpenAIEmbeddings } from 'langchain/embeddings/openai';
 import { LRUCache } from 'lru-cache';
+import OpenAI from 'openai';
 
 const vectorCache = new LRUCache<string, number[]>({ max: 500 });
 
@@ -10,12 +10,15 @@ export const getVectorEmbedding = async (
   if (cached) {
     return cached;
   }
-  const embeddings = new OpenAIEmbeddings({
-    openAIApiKey: process.env.OPENAI_API_KEY,
-    modelName: 'text-embedding-ada-002',
+  const client = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY,
+  });
+  const reply = await client.embeddings.create({
+    model: 'text-embedding-ada-002',
+    input: content,
   });
 
-  const vector = (await embeddings.embedDocuments([content]))[0];
+  const vector = reply.data[0].embedding;
   vectorCache.set(content, vector);
   return vector;
 };
