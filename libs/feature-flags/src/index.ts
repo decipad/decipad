@@ -18,8 +18,10 @@ export const availableFlags = [
   'NOTION_CONNECTIONS',
   // Count the number of times TableCell renders
   'COUNT_TABLE_CELL_RENDERS',
-  // Embed mode 'embed=true',
-  'EMBED',
+  // Tabs (bottom bar).
+  'TABS',
+  // Enable AI assistant
+  'AI_ASSISTANT_CHAT',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

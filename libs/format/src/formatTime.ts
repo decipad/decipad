@@ -7,23 +7,28 @@ import {
   Unit,
 } from '@decipad/language';
 import pluralize from 'pluralize';
-import type { IntermediateDeciNumber } from './formatNumber';
-import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
 
-const ms = [parseUnit('millisecond')] as Unit[];
+import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
+import type { IntermediateDeciNumber } from './formatNumber';
+
+import { once } from '@decipad/utils';
+
+const ms = once(() => [parseUnit('millisecond')] as Unit[]);
 
 export function fromTimeUnitToTimeBase(
   unit: Unit[],
   n: DeciNumber
 ): [DeciNumber, boolean] {
+  const [firstUnit] = unit;
   const unitLargerThanDay =
-    unit[0].baseQuantity === 'month' ||
-    normalizeUnitName(unit[0].unit) === 'week';
+    firstUnit.baseQuantity === 'month' ||
+    firstUnit.baseQuantity === 'year' ||
+    normalizeUnitName(firstUnit.unit) === 'week';
   if (unitLargerThanDay) {
     return [n, false];
   }
-  if (areUnitsConvertible(unit, ms)) {
-    return [convertBetweenUnits(n, unit, ms), true];
+  if (areUnitsConvertible(unit, ms())) {
+    return [convertBetweenUnits(n, unit, ms()), true];
   }
   throw new Error('Invalid conversion to non time unit');
 }
@@ -48,11 +53,13 @@ export function formatTime(
   if (!simplify || value === 0) {
     return {
       ...formatAnyUnit(locale, units, n),
+      formatOptions: null,
       asStringPrecise,
     };
   }
   return {
     asStringPrecise,
+    formatOptions: null,
     isPrecise: true,
     partsOf: getPrettyPartsOfTime(
       value,

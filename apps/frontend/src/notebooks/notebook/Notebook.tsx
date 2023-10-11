@@ -1,18 +1,18 @@
+/* eslsnt-disable prefer-destructuring */
 import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
-import { MyEditor } from '@decipad/editor-types';
 import {
+  EditorNotebookFragment,
   useFinishOnboarding,
+  useGetNotebookMetaQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
-  DeciEditorContextProvider,
   EditorChangeContextProvider,
-  EditorStylesContext,
-  EditorStylesContextValue,
   useCurrentWorkspaceStore,
+  useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
@@ -20,85 +20,244 @@ import {
   EditorPlaceholder,
   NotebookPage,
   GlobalThemeStyles,
+  TopbarPlaceholder,
+  NotebookTopbar,
+  EditorIcon,
+  Tabs,
+  AssistantChatPlaceholder,
 } from '@decipad/ui';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import { Subject } from 'rxjs';
-import { ErrorPage, Frame, RequireSession } from '../../meta';
-import Topbar from './Topbar';
+import {
+  FC,
+  Suspense,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
+import { Subject, interval, debounce } from 'rxjs';
+import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
-import { NotebookMetaActionsProvider } from '../../workspaces/workspace/providers';
 import { lazyLoad } from '@decipad/react-utils';
+import { noop } from '@decipad/utils';
+import { useEditorUndoState } from './hooks';
+import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
+import { useNavigate } from 'react-router-dom';
+import {
+  ControllerProvider,
+  EditorController,
+  useActiveEditor,
+  useTabs,
+} from '@decipad/notebook-tabs';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { ExternalDataSourcesProvider } from './providers';
 
-export const loadEditor = () =>
-  import(/* webpackChunkName: "notebook-editor" */ './Editor');
+export const loadEditor = () => {
+  return import(/* webpackChunkName: "notebook-editor" */ './Editor');
+};
 const Editor = lazyLoad(loadEditor);
 
-const Notebook: FC = () => {
-  const [editor, setEditor] = useState<MyEditor | undefined>();
-  const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
+export const loadAssistantChat = () => {
+  return import(/* webpackChunkName: "notebook-assistant" */ './AssistantChat');
+};
+const AssistantChat = lazyLoad(loadAssistantChat);
 
-  const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+const ChangesNotebook: FC = () => {
+  const [changeSubject] = useState(() => new Subject<undefined>());
+  return (
+    <EditorChangeContextProvider changeSubject={changeSubject}>
+      <NewNotebook />
+    </EditorChangeContextProvider>
+  );
+};
 
+export default ChangesNotebook;
+
+/**
+ * Entire Application Wrapper.
+ *
+ * It does no requesting or suspending itself (And should remain this way).
+ * And instead renders the suspense barriers, and components that will suspend themselves.
+ *
+ * This is the only component that should contain suspend barriers.
+ */
+export const NewNotebook: FC = () => {
   const {
     notebook: { id: notebookId },
-    secret,
     embed: _embed,
   } = useRouteParams(notebooks({}).notebook);
+  const isEmbed = Boolean(_embed);
 
-  const embed = isFlagEnabled('EMBED') && _embed;
-
-  const {
-    error,
-    notebook,
-    initialState,
-    connectionParams,
-    hasLocalChanges,
-    hasUnpublishedChanges,
-    isReadOnly,
-    isPublishing,
-    icon,
-    iconColor,
-    isNew,
-    notebookStatus,
-    createdAt,
-    workspaceMembers,
-    externalData,
-    updateIcon,
-    updateIconColor,
-    removeLocalChanges,
-    publishNotebook,
-    unpublishNotebook,
-    inviteEditorByEmail,
-    removeEditorById,
-    changeEditorAccess,
-    getAttachmentForm,
-    onAttached,
-  } = useNotebookStateAndActions({
-    notebookId,
-    editor,
-    docsync,
-  });
-
-  const [, renameNotebook] = useRenameNotebookMutation();
-
-  const workspace = notebook?.workspace;
-  const workspaceId = workspace?.id;
-
-  useEffect(() => {
-    setCurrentWorkspaceInfo({
-      id: workspace?.id,
-      isPremium: !!workspace?.isPremium,
-      quotaLimit: workspace?.workspaceExecutedQuery?.quotaLimit,
-      queryCount: workspace?.workspaceExecutedQuery?.queryCount,
-    });
-  }, [workspace, setCurrentWorkspaceInfo]);
+  const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
+  const [computer, setComputer] = useState<Computer>(new Computer());
+  const [error, setError] = useState<Error | undefined>(undefined);
 
   useAnimateMutations();
   useFinishOnboarding();
 
+  if (error) {
+    return getNotebookError(error);
+  }
+
+  return (
+    <DocsyncEditorProvider.Provider value={docsync}>
+      <ControllerProvider.Provider value={docsync?.editorController}>
+        <ComputerContextProvider computer={computer}>
+          <NotebookPage
+            notebook={
+              <Suspense fallback={<EditorPlaceholder />}>
+                <NewEditor
+                  notebookId={notebookId}
+                  setDocsync={setDocsync}
+                  setComputer={setComputer}
+                  setError={setError}
+                />
+              </Suspense>
+            }
+            topbar={
+              <Suspense fallback={<TopbarPlaceholder />}>
+                <NewTopbar notebookId={notebookId} />
+              </Suspense>
+            }
+            sidebar={<NewSidebar docsync={docsync} />}
+            tabs={
+              docsync?.editorController && isFlagEnabled('TABS') ? (
+                <NewTabs controller={docsync.editorController} />
+              ) : null
+            }
+            assistant={
+              isFlagEnabled('AI_ASSISTANT_CHAT') ? (
+                <Suspense fallback={<AssistantChatPlaceholder />}>
+                  <NewAssistant notebookId={notebookId} />
+                </Suspense>
+              ) : null
+            }
+            isEmbed={isEmbed}
+          />
+        </ComputerContextProvider>
+      </ControllerProvider.Provider>
+    </DocsyncEditorProvider.Provider>
+  );
+};
+
+const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
+  const tabs = useTabs(controller);
+  const { notebook, tab } = useRouteParams(notebooks({}).notebook);
+
+  const nav = useNavigate();
+
+  return (
+    <Tabs
+      tabs={tabs.map(({ id, name }) => ({
+        id,
+        name,
+      }))}
+      activeTabId={tab ?? tabs[0]?.id}
+      onClick={(id) => {
+        nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
+      }}
+      onCreateTab={() => {
+        const id = controller.CreateTab();
+        nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
+        return id;
+      }}
+      onRenameTab={controller.RenameTab.bind(controller)}
+      onDeleteTab={(id) => {
+        // No deleting the last tab
+        if (tabs.length <= 1) return;
+
+        controller.RemoveTab(id);
+        if (id !== tab) return;
+
+        // We are deleting the currently active tab.
+        // We must navigate elsewhere
+        const firstAvailable = tabs.find((t) => t.id !== id);
+
+        nav(`${notebooks({}).notebook({ notebook }).$}/${firstAvailable?.id}`);
+      }}
+    />
+  );
+};
+
+/**
+ * Entire Editor Wrapper.
+ *
+ * Responsible for loading all backend data it needs.
+ */
+const NewEditor: FC<{
+  notebookId: string;
+  setDocsync: (docsync: DocSyncEditor) => void;
+  setComputer: (computer: Computer) => void;
+  setError: (error: Error | undefined) => void;
+}> = ({ notebookId, setDocsync, setComputer, setError }) => {
+  const docsync = useContext(DocsyncEditorProvider);
+
+  const actions = useNotebookStateAndActions({
+    notebookId,
+    docsync,
+  });
+
+  useEffect(() => {
+    if (actions.error) {
+      setError(actions.error);
+    }
+  }, [actions.error, setError]);
+
+  useSetWorkspaceQuota(actions.notebook?.workspace);
+
+  // Helmet wasn't behaving
+  useEffect(() => {
+    document.title = `${actions.notebook?.name ?? 'New Notebook'} | Decipad`;
+  }, [actions.notebook?.name]);
+
+  const onNotebookTitleChange = useNotebookTitleChange(
+    actions.notebook?.id ?? 'New Notebook'
+  );
+
+  return (
+    <>
+      <GlobalThemeStyles color={actions.iconColor} />
+      <EditorIcon
+        icon={actions.icon ?? 'Deci'}
+        color={actions.iconColor}
+        onChangeIcon={actions.updateIcon}
+        onChangeColor={actions.updateIconColor}
+      />
+      <Editor
+        secret={undefined}
+        notebookId={notebookId}
+        onNotebookTitleChange={onNotebookTitleChange}
+        onDocsync={setDocsync}
+        onComputer={setComputer}
+        notebookMetaLoaded={actions.notebook != null}
+        workspaceId={actions.notebook?.workspace?.id ?? ''}
+        readOnly={actions.isReadOnly}
+        connectionParams={actions.connectionParams}
+        initialState={actions.initialState}
+        getAttachmentForm={actions.getAttachmentForm}
+        onAttached={actions.onAttached}
+        onCreateSnapshot={actions.onCreateSnapshot}
+      />
+    </>
+  );
+};
+
+function useSetWorkspaceQuota(workspace: EditorNotebookFragment['workspace']) {
+  const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+  useEffect(() => {
+    if (!workspace) return;
+
+    setCurrentWorkspaceInfo({
+      id: workspace?.id,
+      isPremium: Boolean(workspace?.isPremium),
+      quotaLimit: workspace?.workspaceExecutedQuery?.quotaLimit,
+      queryCount: workspace?.workspaceExecutedQuery?.queryCount,
+    });
+  }, [workspace, setCurrentWorkspaceInfo]);
+}
+
+function useNotebookTitleChange(notebookId: string) {
+  const [, renameNotebook] = useRenameNotebookMutation();
   const onNotebookTitleChange = useCallback(
     (newName: string) => {
       if (!isServerSideRendering()) {
@@ -119,13 +278,187 @@ const Notebook: FC = () => {
     [notebookId, renameNotebook]
   );
 
-  const styles = useMemo<EditorStylesContextValue>(
-    () => ({ color: iconColor }),
-    [iconColor]
+  return onNotebookTitleChange;
+}
+
+const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
+const SNAPSHOT_NAME = 'Published 1';
+
+/**
+ * Entire Topbar Wrapper.
+ *
+ * Responsible for loading topbar dependencies, and all its elements.
+ */
+const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
+  const docsync = useContext(DocsyncEditorProvider);
+
+  const actions = useNotebookMetaActions();
+  const accessActions = useNotebookAccessActions();
+
+  const sidebarData = useNotebookMetaData((state) => ({
+    sidebarOpen: state.sidebarOpen,
+    toggleSidebar: state.toggleSidebar,
+    hasPublished: state.hasPublished,
+  }));
+
+  const aiModeData = useNotebookMetaData((state) => ({
+    aiMode: state.aiMode,
+    toggleAiMode: state.toggleAIMode,
+  }));
+
+  const [canUndo, canRedo] = useEditorUndoState(docsync);
+
+  const [meta] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+
+  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
+  const isEmbed = Boolean(_embed);
+
+  /**
+   * Edge case. We default to a closed sidebar,
+   * so that in read mode we don't get any jumps on the sidebar.
+   *
+   * This is only a problem IF its the users first time writing on the platform
+   * Where we must toggle their sidebar open by default
+   */
+  useEffect(() => {
+    switch (meta.data?.getPadById?.myPermissionType) {
+      case 'ADMIN':
+      case 'WRITE': {
+        const { name } = useNotebookMetaData.persist.getOptions();
+        if (!name) return;
+        const hasStorage = localStorage.getItem(name) != null;
+        if (!hasStorage) {
+          sidebarData.toggleSidebar();
+        }
+        break;
+      }
+      default: {
+        if (sidebarData.sidebarOpen) {
+          sidebarData.toggleSidebar();
+        }
+      }
+    }
+
+    if (!useNotebookMetaData.persist.hasHydrated()) {
+      useNotebookMetaData.persist.rehydrate();
+    }
+  }, [meta.data?.getPadById?.myPermissionType, sidebarData]);
+
+  const isPublic = meta.data?.getPadById?.isPublic;
+  const snapshot = meta.data?.getPadById?.snapshots.find(
+    (s) => s.snapshotName === SNAPSHOT_NAME
   );
 
-  const [computer, setComputer] = useState<Computer>(new Computer());
+  const [snapshotVersion, setSnapshotVersion] = useState(snapshot?.version);
 
+  useEffect(() => {
+    const sub = sidebarData.hasPublished.subscribe(() => {
+      setHasUnpublishedChanges(false);
+      setSnapshotVersion(docsync?.getVersionChecksum());
+    });
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [docsync, sidebarData.hasPublished]);
+
+  const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
+
+  useEffect(() => {
+    const debouncedSub = docsync?.editorController.Notifier.pipe(
+      debounce(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
+    );
+
+    const sub = debouncedSub?.subscribe(() => {
+      if (isPublic && !(snapshotVersion && docsync?.equals(snapshotVersion))) {
+        setHasUnpublishedChanges(true);
+      }
+    });
+
+    return () => {
+      sub?.unsubscribe();
+    };
+  }, [docsync, docsync?.editorController.Notifier, isPublic, snapshotVersion]);
+
+  const [isNewNotebook, setIsNewNotebook] = useState(false);
+  useEffect(() => {
+    setIsNewNotebook(Boolean(docsync?.editorController.IsNewNotebook));
+  }, [docsync?.editorController.IsNewNotebook]);
+
+  if (!meta.data?.getPadById) {
+    return <TopbarPlaceholder />;
+  }
+
+  return (
+    <NotebookTopbar
+      hasUnpublishedChanges={hasUnpublishedChanges}
+      notebookMeta={meta.data?.getPadById}
+      userWorkspaces={meta.data?.workspaces ?? []}
+      notebookMetaActions={actions}
+      notebookAccessActions={accessActions}
+      isNewNotebook={isNewNotebook}
+      canUndo={canUndo}
+      canRedo={canRedo}
+      isEmbed={isEmbed}
+      onRedo={() => docsync?.undoManager?.redo() || noop}
+      onUndo={() => docsync?.undoManager?.undo() || noop}
+      onClearAll={() => docsync?.editorController.ClearAll()}
+      sidebarOpen={sidebarData.sidebarOpen}
+      toggleSidebar={sidebarData.toggleSidebar}
+      aiMode={aiModeData.aiMode}
+      toggleAIMode={aiModeData.toggleAiMode}
+      isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}
+    />
+  );
+};
+
+const NewSidebar: FC<{ docsync: DocSyncEditor | undefined }> = ({
+  docsync,
+}) => {
+  const [isSidebarOpen] = useNotebookMetaData((state) => [state.sidebarOpen]);
+
+  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
+  const isEmbed = Boolean(_embed);
+
+  const editor = useActiveEditor(docsync?.editorController);
+
+  if (isSidebarOpen && !isEmbed && editor) {
+    return <EditorSidebar editor={editor} />;
+  }
+
+  return null;
+};
+
+type NewAssistantProps = {
+  notebookId: string;
+};
+
+const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
+  const docsync = useContext(DocsyncEditorProvider);
+
+  const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
+
+  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
+  const isEmbed = Boolean(_embed);
+
+  if (isAssistantOpen && !isEmbed && docsync?.editorController) {
+    return (
+      <AssistantChat
+        notebookId={notebookId}
+        controller={docsync.editorController}
+      />
+    );
+  }
+
+  return null;
+};
+
+const DocsyncEditorProvider = createContext<DocSyncEditor | undefined>(
+  undefined
+);
+
+export function getNotebookError(error: Error | undefined): JSX.Element | null {
   if (error) {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -138,84 +471,5 @@ const Notebook: FC = () => {
     }
     throw error;
   }
-
-  return (
-    <NotebookMetaActionsProvider
-      workspaceId={workspaceId || ''}
-      isInArchive={Boolean(notebook?.archived)}
-    >
-      <ExternalDataSourcesProvider externalData={externalData}>
-        <DeciEditorContextProvider value={docsync}>
-          <ComputerContextProvider computer={computer}>
-            <EditorStylesContext.Provider value={styles}>
-              <GlobalThemeStyles color={iconColor} />
-              <NotebookPage
-                icon={icon}
-                iconColor={iconColor}
-                onUpdateIcon={updateIcon}
-                onUpdateIconColor={updateIconColor}
-                isEmbed={embed}
-                notebook={
-                  <Frame
-                    Heading="h1"
-                    title={null}
-                    suspenseFallback={<EditorPlaceholder />}
-                  >
-                    <Editor
-                      notebookMetaLoaded={notebook != null}
-                      notebookTitle={notebook?.name ?? ''}
-                      onNotebookTitleChange={onNotebookTitleChange}
-                      notebookId={notebookId}
-                      workspaceId={workspaceId}
-                      readOnly={isReadOnly}
-                      secret={secret}
-                      connectionParams={connectionParams}
-                      initialState={initialState}
-                      onEditor={setEditor}
-                      onDocsync={setDocsync}
-                      onComputer={setComputer}
-                      getAttachmentForm={getAttachmentForm}
-                      onAttached={onAttached}
-                    />
-                  </Frame>
-                }
-                sidebar={!isReadOnly && !embed && <EditorSidebar />}
-                topbar={
-                  <Topbar
-                    notebook={notebook}
-                    hasLocalChanges={hasLocalChanges}
-                    isNewNotebook={isNew}
-                    editor={editor}
-                    hasUnpublishedChanges={hasUnpublishedChanges}
-                    isPublishing={isPublishing}
-                    usersFromTeam={workspaceMembers}
-                    removeLocalChanges={removeLocalChanges}
-                    publishNotebook={publishNotebook}
-                    unpublishNotebook={unpublishNotebook}
-                    inviteEditorByEmail={inviteEditorByEmail}
-                    removeEditorById={removeEditorById}
-                    changeEditorAccess={changeEditorAccess}
-                    status={notebookStatus}
-                    isReadOnly={isReadOnly}
-                    creationDate={createdAt}
-                  />
-                }
-              />
-            </EditorStylesContext.Provider>
-          </ComputerContextProvider>
-        </DeciEditorContextProvider>
-      </ExternalDataSourcesProvider>
-    </NotebookMetaActionsProvider>
-  );
-};
-
-const ChangesNotebook: FC = () => {
-  const [changeSubject] = useState(() => new Subject<undefined>());
-  return (
-    <EditorChangeContextProvider changeSubject={changeSubject}>
-      <Notebook />
-    </EditorChangeContextProvider>
-  );
-};
-
-export default ChangesNotebook;
+  return null;
+}

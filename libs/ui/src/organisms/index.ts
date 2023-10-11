@@ -1,4 +1,6 @@
 export { AccountMenu } from './AccountMenu/AccountMenu';
+export { AssistantChat } from './AssistantChat/AssistantChat';
+export { AssistantMessageList } from './AssistantMessageList/AssistantMessageList';
 export { AutoCompleteMenu } from './AutoCompleteMenu/AutoCompleteMenu';
 export { BlockDragHandle } from './BlockDragHandle/BlockDragHandle';
 export { ClosableModal } from './ClosableModal/ClosableModal';
@@ -28,7 +30,9 @@ export { LiveConnectionParams } from './LiveConnectionParams/LiveConnectionParam
 export { LiveDataSetParams } from './LiveDataSetParams/LiveDataSetParams';
 export { LoginBox } from './LoginBox/LoginBox';
 export { MobileSidebar } from './MobileSidebar/MobileSidebar';
-export { NotebookInvitationPopUp } from './NotebookInvitationPopUp/NotebookInvitationPopUp';
+export { NotebookCollaborateTab } from './NotebookCollaborateTab/NotebookCollaborateTab';
+export { NotebookPublishTab } from './NotebookPublishTab/NotebookPublishTab';
+export { NotebookEmbedTab } from './NotebookEmbedTab/NotebookEmbedTab';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookOptions } from './NotebookListItem/NotebookOptions';
 export { NotebookPublishingPopUp } from './NotebookPublishingPopUp/NotebookPublishingPopUp';
@@ -41,6 +45,7 @@ export { SmartColumnCell } from './SmartColumnCell/SmartColumnCell';
 export { SmartRow } from './SmartRow/SmartRow';
 export { StatsPopup } from './StatsPopup/StatsPopup';
 export { Table } from './Table/Table';
+export { Tabs } from './Tabs/Tabs';
 export { TableButton } from './TableButton/TableButton';
 export { TableColumnHeader } from './TableColumnHeader/TableColumnHeader';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';

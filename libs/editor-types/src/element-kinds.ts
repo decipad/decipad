@@ -89,3 +89,7 @@ export const ELEMENT_DRAW_IMAGE = 'image';
 
 // others
 export const ELEMENT_CAPTION = 'caption';
+
+// Tabs
+export const ELEMENT_TAB = 'tab';
+export const ELEMENT_TITLE = 'title';

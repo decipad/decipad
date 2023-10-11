@@ -1,4 +1,5 @@
-import {
+import type {
+  AutoformatRule,
   Decorate,
   DecorateEntry,
   DOMHandler,

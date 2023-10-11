@@ -1,8 +1,8 @@
 import styled from '@emotion/styled';
 import {
   cssVar,
+  easingTiming,
   mediumShadow,
-  shortAnimationDuration,
   smallScreenQuery,
   tabletScreenQuery,
 } from '../../primitives';
@@ -82,6 +82,8 @@ export const ArticleWrapper = styled.article<IsEmbed>((props) => ({
   margin: '0px 24px',
   width: '100%',
   borderRadius: '16px',
+  display: 'flex',
+  flexDirection: 'column',
 
   /* Embed conditional styles */
   ...(props.isEmbed && {
@@ -100,29 +102,68 @@ export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
   },
 });
 
-const SIDEBAR_WIDTH = '300px';
+const SIDEBAR_WIDTH = '320px';
+const ASSISTANT_WIDTH = '640px';
 
 interface AsideWrapperProps {
   readonly isOpen: boolean;
 }
 
 export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
+  position: 'relative',
   display: 'flex',
   justifyContent: 'flex-end',
   overflowY: 'auto',
   minWidth: props.isOpen ? SIDEBAR_WIDTH : 0,
-  transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
+  transition: `min-width 120ms ${
+    props.isOpen ? easingTiming.easeOut : easingTiming.easeIn
+  }`,
   backgroundColor: cssVar('backgroundMain'),
   height: '100%',
   borderRadius: '16px 0px 0px 16px',
+  zIndex: 40,
 
   [smallScreenQuery]: {
     display: 'none',
   },
   [tabletScreenQuery]: {
     position: 'fixed',
+    height: 'calc(100vh - 82px)',
     border: `solid 1px ${cssVar('borderDefault')}`,
+    borderRight: 'none',
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
-    zIndex: 9,
   },
 }));
+
+interface AssistantWrapperProps {
+  readonly isOpen: boolean;
+}
+
+export const AssistantWrapper = styled.aside<AssistantWrapperProps>(
+  (props) => ({
+    position: 'relative',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    overflowY: 'auto',
+    minWidth: props.isOpen ? ASSISTANT_WIDTH : 0,
+    transition: `min-width 120ms ${
+      props.isOpen ? easingTiming.easeOut : easingTiming.easeIn
+    }`,
+    backgroundColor: cssVar('backgroundMain'),
+    height: '100%',
+    borderRadius: '16px 0px 0px 16px',
+
+    [smallScreenQuery]: {
+      display: 'none',
+    },
+    [tabletScreenQuery]: {
+      position: 'fixed',
+      height: 'auto',
+      top: '70px',
+      bottom: '12px',
+      borderRight: 'none',
+      boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+      zIndex: 9,
+    },
+  })
+);

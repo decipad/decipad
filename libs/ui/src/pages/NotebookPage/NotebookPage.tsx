@@ -1,46 +1,35 @@
-/* eslint decipad/css-prop-named-variable: 0 */
-import { ComponentProps, ReactNode } from 'react';
+import { ReactNode } from 'react';
 import {
   useDraggingScroll,
   useScrollToHash,
   useSetCssVarWidth,
 } from '../../hooks';
-import { EditorIcon } from '../../templates';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
-  readonly topbar?: ReactNode;
-  readonly sidebar?: ReactNode;
-  readonly isEmbed?: boolean;
-
-  // Icon stuff
-  readonly icon: ComponentProps<typeof EditorIcon>['icon'] | undefined;
-  readonly iconColor: ComponentProps<typeof EditorIcon>['color'];
-
-  readonly onUpdateIcon: (
-    icon: ComponentProps<typeof EditorIcon>['icon']
-  ) => void;
-  readonly onUpdateIconColor: (
-    color: ComponentProps<typeof EditorIcon>['color']
-  ) => void;
+  readonly topbar: ReactNode;
+  readonly sidebar: ReactNode;
+  readonly tabs: ReactNode;
+  readonly assistant: ReactNode;
+  readonly isEmbed: boolean;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
   notebook,
   sidebar,
-
-  icon = 'Deci',
+  tabs,
+  assistant,
   isEmbed = false,
-  iconColor,
-  onUpdateIcon,
-  onUpdateIconColor,
 }) => {
-  const { sidebarOpen } = useNotebookMetaData((s) => ({
-    sidebarOpen: s.sidebarOpen,
-  }));
+  const [sidebarOpen, assistantOpen] = useNotebookMetaData((state) => [
+    state.sidebarOpen,
+    state.aiMode,
+  ]);
+
   const scrollToRef = useScrollToHash();
   const {
     ref: overflowingDiv,
@@ -61,20 +50,18 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           onDragOver={onDragOver}
         >
           <S.NotebookSpacingWrapper ref={overflowingDiv}>
-            {!isEmbed && (
-              <EditorIcon
-                icon={icon}
-                color={iconColor}
-                onChangeColor={onUpdateIconColor}
-                onChangeIcon={onUpdateIcon}
-              />
-            )}
             {notebook}
           </S.NotebookSpacingWrapper>
+          {!isEmbed && tabs}
         </S.ArticleWrapper>
 
-        {sidebar && (
+        {sidebar && !isEmbed && (
           <S.AsideWrapper isOpen={sidebarOpen}>{sidebar}</S.AsideWrapper>
+        )}
+        {isFlagEnabled('AI_ASSISTANT_CHAT') && assistant && (
+          <S.AssistantWrapper isOpen={assistantOpen}>
+            {assistant}
+          </S.AssistantWrapper>
         )}
       </S.MainWrapper>
     </S.AppWrapper>

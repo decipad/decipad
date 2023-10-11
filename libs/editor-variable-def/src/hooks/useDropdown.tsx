@@ -53,6 +53,13 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
     'useDropdown'
   );
 
+  const onChangeTypeMutator = usePathMutatorCallback(
+    editor,
+    path?.slice(-1), // the parent (VariableDef)
+    'coerceToType',
+    'VariableDef'
+  );
+
   const addOption = useCallback(
     (newOption: string) => {
       elementChangeOptions([
@@ -127,6 +134,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         elementChangeColumn(
           element.selectedColumn === option.item ? undefined : option.item
         );
+        onChangeTypeMutator(option.coherceToType);
       } else {
         if (selected === option.item) {
           changeOptions('Select');
@@ -145,12 +153,13 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
       }
     },
     [
-      changeOptions,
-      selected,
       elementChangeColumn,
       element.selectedColumn,
+      onChangeTypeMutator,
+      selected,
       userEvents,
       readOnly,
+      changeOptions,
     ]
   );
 
@@ -203,14 +212,21 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
             ? element.selectedColumn === `${c.tableName}.${c.columnName}`
             : true
         )
-        .map((c) => ({
-          group: 'Table column',
-          item: `${c.tableName}.${c.columnName}`,
-          // blockId: c.blockId,
-          type: 'column',
-          focused: element.selectedColumn === `${c.tableName}.${c.columnName}`,
-          icon: <icons.TableSmall />,
-        })),
+        .map((c) => {
+          const itemName = c.readableTableName
+            ? `${c.readableTableName}.${c.columnName}`
+            : `${c.tableName}.${c.columnName}`;
+          return {
+            group: 'Table column',
+            item: `${c.tableName}.${c.columnName}`,
+            itemName,
+            coherceToType: c.result.type.cellType,
+            type: 'column',
+            focused:
+              element.selectedColumn === `${c.tableName}.${c.columnName}`,
+            icon: <icons.TableSmall />,
+          };
+        }),
       ...(colValues
         ? uniqBy(
             [
@@ -228,24 +244,13 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
     ];
   }, [element.selectedColumn, materializedColumns]);
 
-  return useMemo(
-    () => ({
-      dropdownOpen,
-      setDropdownOpen,
-      dropdownIds: [...dropdownIds, ...otherItems],
-      addOption,
-      removeOption,
-      editOption,
-      execute,
-    }),
-    [
-      addOption,
-      dropdownIds,
-      dropdownOpen,
-      editOption,
-      execute,
-      otherItems,
-      removeOption,
-    ]
-  );
+  return {
+    dropdownOpen,
+    setDropdownOpen,
+    dropdownIds: element.smartSelection ? otherItems : dropdownIds,
+    addOption,
+    removeOption,
+    editOption,
+    execute,
+  };
 };

@@ -3,6 +3,7 @@ import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_DATA_VIEW,
   PlateComponent,
+  UserIconKey,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
@@ -88,7 +89,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
           'data-slate-void': true,
           ref: undefined,
         }}
-        className=""
         overridePath={[...path, 1, index]}
       />
     ));

@@ -5,7 +5,7 @@ import { Anchor } from '../../utils';
 import { componentCssVars } from '../../primitives';
 import { ComponentProps } from 'react';
 
-type LinkColor = 'default' | 'danger';
+type LinkColor = 'default' | 'danger' | 'plain';
 
 const styles = css({
   cursor: 'pointer',
@@ -30,6 +30,13 @@ const styleColors: Record<LinkColor, SerializedStyles> = {
       color: componentCssVars('LinkDangerHoverColor'),
     },
     ':visited': { color: componentCssVars('LinkDangerHoverColor') },
+  }),
+  plain: css({
+    color: componentCssVars('LinkPlainColor'),
+    ':hover,:visited:hover': {
+      color: componentCssVars('LinkPlainHoverColor'),
+    },
+    ':visited': { color: componentCssVars('LinkPlainHoverColor') },
   }),
 };
 

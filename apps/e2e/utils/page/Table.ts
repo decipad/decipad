@@ -8,10 +8,7 @@ export async function createTable(page: Page) {
 
   await page.keyboard.insertText('/table');
 
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page.click('[data-testid="menu-item-table"]');
-  await page.waitForSelector('[data-slate-editor] table');
+  await page.keyboard.press('Enter');
 }
 
 export function tableRowLocator(line: number) {
@@ -169,6 +166,11 @@ export function hideTable(page: Page, tableName?: string) {
   return getTableOrPage(page, tableName)
     .getByTestId('segment-button-trigger-table')
     .click();
+}
+
+export function deleteTable(page: Page) {
+  page.getByTestId('drag-handle').first().click();
+  return page.getByText('Delete').click();
 }
 
 export function showTable(page: Page, tableName?: string) {

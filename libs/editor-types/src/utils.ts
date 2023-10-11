@@ -1,11 +1,11 @@
 import {
   createPlateEditor,
-  CreatePlateEditorOptions,
+  type CreatePlateEditorOptions,
   createPluginFactory,
   getTEditor,
-  NoInfer,
-  PlatePlugin,
-  PluginOptions,
+  type NoInfer,
+  type PlatePlugin,
+  type PluginOptions,
   useEditorRef,
   usePlateEditorRef,
   usePlateEditorState,
@@ -13,9 +13,9 @@ import {
 } from '@udecode/plate-common';
 import { MyValue } from './value';
 import { MyEditor } from './nodes';
-import { MyOverrideByKey, MyPlatePlugin } from './plate';
+import type { MyOverrideByKey, MyPlatePlugin } from './plate';
 import {
-  AutoformatPlugin,
+  type AutoformatPlugin,
   createAutoformatPlugin,
 } from '@udecode/plate-autoformat';
 

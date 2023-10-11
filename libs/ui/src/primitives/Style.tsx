@@ -70,6 +70,7 @@ import {
   teal600,
   teal700,
   teal800,
+  teal900,
   white,
   yellow100,
   yellow200,
@@ -444,6 +445,8 @@ export interface ComponentCssVariables {
   LinkDefaultHoverColor: string;
   LinkDangerColor: string;
   LinkDangerHoverColor: string;
+  LinkPlainColor: string;
+  LinkPlainHoverColor: string;
   // ------------- End Links ------------------
 
   // ------------- AI Colors ------------------
@@ -503,6 +506,23 @@ export interface ComponentCssVariables {
 
   ToggleOffBackgroundColor: string;
   ToggleOnBackgroundColor: string;
+
+  GoogleButtonBackground: string;
+  GoogleButtonHoverBackground: string;
+  GoogleButtonBorder: string;
+  GoogleButtonText: string;
+
+  // --------- End Status Indicators ----------
+  //
+  // ------------- AI Assistant ---------------
+  AIAssistantBackgroundColor: string;
+  AIAssistantElevationColor: string;
+  AIAssistantBorderColor: string;
+  AIAssistantTextColor: string;
+  AIAssistantTextSubduedColor: string;
+  AIAssistantHighlightColor: string;
+  AIAssistantCodeBackgroundColor: string;
+  // ----------- End AI Assistant -------------
 }
 
 /**
@@ -559,6 +579,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       LinkDefaultHoverColor: blue700.hex,
       LinkDangerColor: red500.hex,
       LinkDangerHoverColor: red700.hex,
+      LinkPlainColor: black.hex,
+      LinkPlainHoverColor: grey600.hex,
 
       AiTextColor: teal600.hex,
       AiBubbleBackgroundColor: teal50.hex,
@@ -601,6 +623,19 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       ToggleOffBackgroundColor: grey300.hex,
       ToggleOnBackgroundColor: grey600.hex,
+
+      GoogleButtonBackground: '#ffffff',
+      GoogleButtonHoverBackground: 'eeeeee',
+      GoogleButtonBorder: '#dcdcdc',
+      GoogleButtonText: '#757575',
+
+      AIAssistantBackgroundColor: grey700.hex,
+      AIAssistantElevationColor: grey600.hex,
+      AIAssistantBorderColor: grey100.hex,
+      AIAssistantTextColor: offWhite.hex,
+      AIAssistantTextSubduedColor: grey400.hex,
+      AIAssistantHighlightColor: teal500.hex,
+      AIAssistantCodeBackgroundColor: teal900.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -650,6 +685,8 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       LinkDefaultHoverColor: blue700.hex,
       LinkDangerColor: red500.hex,
       LinkDangerHoverColor: red700.hex,
+      LinkPlainColor: dark100.hex,
+      LinkPlainHoverColor: dark400.hex,
 
       AiTextColor: teal500.hex,
       AiBubbleBackgroundColor: teal800.hex,
@@ -692,6 +729,19 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
 
       ToggleOffBackgroundColor: dark500.hex,
       ToggleOnBackgroundColor: dark300.hex,
+
+      GoogleButtonBackground: '#4285F4',
+      GoogleButtonHoverBackground: '#3367D6',
+      GoogleButtonBorder: '#3367D6',
+      GoogleButtonText: '#ffffff',
+
+      AIAssistantBackgroundColor: grey700.hex,
+      AIAssistantElevationColor: grey600.hex,
+      AIAssistantBorderColor: dark600.hex,
+      AIAssistantTextColor: offWhite.hex,
+      AIAssistantTextSubduedColor: grey400.hex,
+      AIAssistantHighlightColor: teal500.hex,
+      AIAssistantCodeBackgroundColor: teal900.hex,
     },
   } as const;
 
