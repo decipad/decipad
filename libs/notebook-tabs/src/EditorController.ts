@@ -8,6 +8,7 @@ import {
   BaseSelection,
   Element,
   Path,
+  Text,
   Transforms,
   createEditor,
 } from 'slate';
@@ -123,9 +124,15 @@ export class EditorController {
     };
 
     editor.normalizeNode = (entry) => {
-      const [, path] = entry;
+      const [node, path] = entry;
       if (path[0] !== 0) {
         editor.removeNodes({ at: path });
+        return;
+      }
+
+      if (Text.isText(node) && path[1] !== 0) {
+        editor.removeNodes({ at: path });
+        return;
       }
       normalizeNode(entry);
     };
