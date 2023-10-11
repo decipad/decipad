@@ -79,7 +79,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
             functionCall &&
             functionCall.name === 'make_changes'
           ) {
-            return <AssistantUpdateMessage />;
+            return <AssistantUpdateMessage key={id} />;
           }
 
           return (

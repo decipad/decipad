@@ -83,7 +83,7 @@ export const handler = handle(async (event) => {
       {
         name: 'make_changes',
         description:
-          "Call this function to procede with making changes to the user's document.",
+          "Call this function to proceed with making changes to the user's document.",
         parameters: {
           type: 'object',
           properties: {},
