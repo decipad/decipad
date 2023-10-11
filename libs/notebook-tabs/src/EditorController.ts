@@ -3,7 +3,14 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Element, Path, createEditor } from 'slate';
+import {
+  BaseEditor,
+  BaseSelection,
+  Element,
+  Path,
+  Transforms,
+  createEditor,
+} from 'slate';
 import { nanoid } from 'nanoid';
 import { createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -92,7 +99,7 @@ export class EditorController {
 
     const editor = withReact(createEditor());
 
-    const { apply, onChange } = editor;
+    const { apply, onChange, normalizeNode } = editor;
 
     editor.apply = (e) => {
       // Prevents most slate operations,
@@ -113,6 +120,14 @@ export class EditorController {
     editor.onChange = () => {
       this.onChange();
       onChange();
+    };
+
+    editor.normalizeNode = (entry) => {
+      const [, path] = entry;
+      if (path[0] !== 0) {
+        editor.removeNodes({ at: path });
+      }
+      normalizeNode(entry);
     };
 
     const titleEl: TitleElement = {
