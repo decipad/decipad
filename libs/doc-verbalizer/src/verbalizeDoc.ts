@@ -5,6 +5,8 @@ import {
   type ColumnsElement,
   type MyNode,
   ELEMENT_SMART_REF,
+  ELEMENT_COLUMNS,
+  ELEMENT_TAB,
 } from '../../editor-types/src';
 import { getVerbalizer } from './verbalizers';
 
@@ -19,7 +21,7 @@ export interface DocumentVerbalization {
 }
 
 const isStructuralElement = (element: AnyElement): element is ColumnsElement =>
-  element.type === 'columns'; // right now, only columns are structural elements. Add tabs here later.
+  element.type === ELEMENT_COLUMNS || element.type === ELEMENT_TAB; // right now, only columns are structural elements. Add tabs here later.
 
 const verbalizeOneNode = (node: MyNode): string => {
   if (isElement(node)) {
@@ -27,11 +29,14 @@ const verbalizeOneNode = (node: MyNode): string => {
       return node.lastSeenVariableName ?? getNodeString(node);
     }
     const v = getVerbalizer(node);
-    return v != null
-      ? v(node, verbalizeOneNode)
-      : node.children.map(verbalizeOneNode).join('');
+    const result =
+      v != null
+        ? v(node, verbalizeOneNode)
+        : node.children.map(verbalizeOneNode).join('');
+    return result;
   }
-  return getNodeString(node);
+  const result = getNodeString(node);
+  return result;
 };
 
 const verbalizeElement = (element: AnyElement): VerbalizedElement[] => {
@@ -43,7 +48,9 @@ const verbalizeElement = (element: AnyElement): VerbalizedElement[] => {
     {
       element,
       verbalized:
-        v != null ? v(element, verbalizeOneNode) : verbalizeOneNode(element),
+        v != null
+          ? v(element, verbalizeOneNode)
+          : verbalizeOneNode(element as MyNode),
     },
   ];
 };

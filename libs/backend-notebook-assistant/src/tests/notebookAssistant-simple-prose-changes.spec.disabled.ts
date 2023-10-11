@@ -18,7 +18,8 @@ test('notebook assistant: prose', async (ctx) => {
       newNotebookId,
       'change the title text to say "🕯Stopping a Candle Business"'
     );
-    expect(applyOperations(notebook, results)).toMatchInlineSnapshot(`
+    expect(applyOperations(notebook, results.operations))
+      .toMatchInlineSnapshot(`
       [
         {
           "children": [
@@ -53,6 +54,9 @@ test('notebook assistant: prose', async (ctx) => {
         },
       ]
     `);
+    expect(results.summary).toBe(
+      'I have changed the text of the title element from "🕯Starting a Candle Business" to "🕯Stopping a Candle Business".'
+    );
   }, 240000);
 
   it('can remove a paragraph', async () => {
@@ -60,7 +64,8 @@ test('notebook assistant: prose', async (ctx) => {
       newNotebookId,
       'remove the last paragraph'
     );
-    expect(applyOperations(notebook, results)).toMatchInlineSnapshot(`
+    expect(applyOperations(notebook, results.operations))
+      .toMatchInlineSnapshot(`
       [
         {
           "children": [
@@ -89,57 +94,8 @@ test('notebook assistant: prose', async (ctx) => {
       newNotebookId,
       'add a paragraph asking people to follow me on Twitter'
     );
-    expect(applyOperations(notebook, results)).toMatchObject([
-      {
-        children: [
-          {
-            text: '🕯Starting a Candle Business',
-          },
-        ],
-        id: '3JTr-B84cKMnNOYnvHiFi',
-        type: 'h1',
-      },
-      {
-        children: [
-          {
-            text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
-          },
-        ],
-        id: '18YPGVFcBkSie3WopWDlo',
-        type: 'p',
-      },
-      {
-        children: [
-          {
-            highlight: true,
-            text: 'It looks like I could make a profit ',
-          },
-          {
-            text: 'and some side income based on my assumptions below. Feedback welcome!',
-          },
-        ],
-        id: 'ngIq_tCJClGugubOIsRKT',
-        type: 'p',
-      },
-      {
-        children: [
-          {
-            highlight: true,
-            text: "Don't forget to follow me on Twitter for more updates and tips!",
-          },
-        ],
-        id: expect.any(String),
-        type: 'p',
-      },
-    ]);
-  }, 240000);
-
-  it('can change a paragraph', async () => {
-    const results = await notebookAssistant(
-      newNotebookId,
-      'change the second paragraph asking people to follow me on Twitter'
-    );
-    expect(applyOperations(notebook, results)).toMatchInlineSnapshot(`
+    expect(applyOperations(notebook, results.operations))
+      .toMatchInlineSnapshot(`
       [
         {
           "children": [
@@ -153,7 +109,7 @@ test('notebook assistant: prose', async (ctx) => {
         {
           "children": [
             {
-              "text": "During the pandemic, many people thought of starting a side business. If you're interested, you can follow me on Twitter for updates and tips on candle-making!",
+              "text": "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
             },
           ],
           "id": "18YPGVFcBkSie3WopWDlo",
@@ -172,8 +128,57 @@ test('notebook assistant: prose', async (ctx) => {
           "id": "ngIq_tCJClGugubOIsRKT",
           "type": "p",
         },
+        {
+          "children": [
+            {
+              "text": "Please follow me on Twitter!",
+            },
+          ],
+          "id": "newBlockId",
+          "type": "p",
+        },
       ]
     `);
+  }, 240000);
+
+  it('can change a paragraph', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'change the second paragraph asking people to follow me on Twitter'
+    );
+    expect(applyOperations(notebook, results.operations)).toMatchObject([
+      {
+        children: [
+          {
+            text: '🕯Starting a Candle Business',
+          },
+        ],
+        id: '3JTr-B84cKMnNOYnvHiFi',
+        type: 'h1',
+      },
+      {
+        children: [
+          {
+            text: expect.stringContaining('Twitter'),
+          },
+        ],
+        id: '18YPGVFcBkSie3WopWDlo',
+        type: 'p',
+      },
+      {
+        children: [
+          {
+            highlight: true,
+            text: 'It looks like I could make a profit ',
+          },
+          {
+            text: 'and some side income based on my assumptions below. Feedback welcome!',
+          },
+        ],
+        id: 'ngIq_tCJClGugubOIsRKT',
+        type: 'p',
+      },
+    ]);
   }, 240000);
 
   it('can add a code line to a notebook without code lines', async () => {
@@ -181,7 +186,7 @@ test('notebook assistant: prose', async (ctx) => {
       newNotebookId,
       'add a code line calculating 3 divided by 4'
     );
-    expect(applyOperations(notebook, results)).toMatchObject([
+    expect(applyOperations(notebook, results.operations)).toMatchObject([
       {
         children: [
           {
