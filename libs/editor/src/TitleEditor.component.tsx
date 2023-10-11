@@ -29,7 +29,7 @@ export const TitleEditor: FC<TitleEditorProps> = ({
 
           const data = e.clipboardData.getData('text/plain');
           if (data.length === 0) return;
-          editor.insertText(data);
+          editor.insertText(data.replaceAll('\n', ''));
         }}
         renderElement={(props) => {
           const leaf = getLeaf(props);
