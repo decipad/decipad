@@ -92,9 +92,10 @@ export const ImageElement: ImageComponent = ({
           onDrop={onDrop}
         >
           <figure
-            className={'block-figure group relative m-0'}
+            className="block-figure group relative m-0"
             aria-roledescription="column-content"
             contentEditable={false}
+            data-testid="notebook-image-block"
           >
             <Resizable
               css={[
