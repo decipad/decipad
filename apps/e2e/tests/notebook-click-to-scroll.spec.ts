@@ -43,9 +43,6 @@ test.describe('check notebook scroll with clicks', () => {
     await page.goto(`/n/${notebookId}`);
 
     await waitForEditorToLoad(page);
-    // opens default notebook from workspace for the test
-    await page.getByText('How much is Apple worth?').click();
-    await waitForEditorToLoad(page);
     // hover a variable from the notebook
     await page.locator('code').getByText('Historicals').nth(0).hover();
     initialscrollPosition = await page.evaluate(() => {
