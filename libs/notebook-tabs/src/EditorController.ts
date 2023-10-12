@@ -44,6 +44,11 @@ import {
 import starterNotebook from './InitialNotebook';
 import { noop } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import {
+  TranslateOpDown,
+  TranslateOpUp,
+  TranslatePathUp,
+} from './TranslatePaths';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
@@ -177,7 +182,7 @@ export class EditorController {
       const index = this.children.findIndex((c) => c.id === tabId);
       if (index === -1) throw new Error('Chould not find editor');
 
-      const translatedOp = this.TranslateOpUp(index, op);
+      const translatedOp = TranslateOpUp(index, op);
       translatedOp.IS_LOCAL = true;
 
       /**
@@ -248,7 +253,7 @@ export class EditorController {
       if (editor.selection != null) {
         const selection = cloneDeep(editor.selection);
 
-        selection.focus.path = this.TranslatePathUp(i, selection.focus.path);
+        selection.focus.path = TranslatePathUp(i, selection.focus.path);
         // selection.anchor.path = this.TranslatePathUp(i, selection.anchor.path);
 
         return selection;
@@ -360,7 +365,7 @@ export class EditorController {
     }
 
     // Remote events that need to be applied to individual editors.
-    const [tab, subOp] = this.TranslateOpDown(op);
+    const [tab, subOp] = TranslateOpDown(op);
 
     // -1 because now we have a title editor.
     // So remote events say that [0, ...] is a modification to the title.
@@ -370,81 +375,7 @@ export class EditorController {
   public onChange(): void {
     // do nothing
   }
-
   // ====== End Slate Editor Stubs ======
-
-  /**
-   * Take a sub editor operation, and add tabIndex to it to create a
-   * global operation docsync can use.
-   */
-  public TranslateOpUp(tabIndex: number, _op: TOperation): TOperation {
-    if (tabIndex < 0) {
-      throw new Error('You should only provide index values');
-    }
-
-    const op = cloneDeep(_op);
-    if (op.type === 'set_selection') {
-      op.properties?.focus?.path.unshift(tabIndex);
-      op.properties?.anchor?.path.unshift(tabIndex);
-
-      op.newProperties?.focus?.path.unshift(tabIndex);
-      op.newProperties?.anchor?.path.unshift(tabIndex);
-
-      return op;
-    }
-
-    op.path.unshift(tabIndex);
-
-    if (op.type === 'move_node') {
-      op.newPath.unshift(tabIndex);
-    }
-
-    return op;
-  }
-
-  /**
-   * Take a docsync operation, and return which sub editor it should
-   * be applied to, as well as the operation translated
-   */
-  public TranslateOpDown(_op: TOperation): [number, TOperation] {
-    const op = cloneDeep(_op);
-    if (op.type === 'set_selection') {
-      const tabIndex = op.properties?.focus?.path.shift();
-      if (tabIndex == null) throw new Error('Path length cannot be 0');
-
-      op.properties?.anchor?.path.shift();
-
-      op.newProperties?.focus?.path.shift();
-      op.newProperties?.anchor?.path.shift();
-
-      return [tabIndex, op];
-    }
-
-    const tabIndex = op.path.shift();
-    if (tabIndex == null) throw new Error('Path length cannot be 0');
-
-    if (op.type === 'move_node') {
-      op.newPath.shift();
-    }
-
-    return [tabIndex, op];
-  }
-
-  public TranslatePathUp(tabIndex: number, _path: Path): Path {
-    const path = cloneDeep(_path);
-    path.unshift(tabIndex);
-    return path;
-  }
-
-  public TranslatePathDown(_path: Path): [number, Path] {
-    const path = cloneDeep(_path);
-    if (path.length === 0) {
-      throw new Error('Path should have at least one element');
-    }
-
-    const tab = path.shift();
-    return [tab!, path];
-  }
 
   /**
    * Inital document here.
