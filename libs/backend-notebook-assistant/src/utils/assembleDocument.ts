@@ -1,5 +1,5 @@
 import type { Document, MyElement, MyValue } from '@decipad/editor-types';
-import { isElement } from '@udecode/plate';
+import { isElement } from '@udecode/plate-common';
 import cloneDeep from 'lodash.clonedeep';
 
 export const assembleDocument = (
