@@ -613,4 +613,12 @@ export class EditorController {
       this.OldNodes = [];
     }
   }
+
+  public Undo(): void {
+    this.Notifier.next('undo');
+  }
+
+  public Redo(): void {
+    this.Notifier.next('redo');
+  }
 }
