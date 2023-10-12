@@ -77,7 +77,7 @@ export const useAssistantChat = (
   );
 
   const applyChanges = useCallback(
-    (operations: TOperation[], summary: string) => {
+    (operations: TOperation[]) => {
       const toastId = toast.info('Applying changes...', { autoDismiss: false });
 
       // Disable normalizer
@@ -98,13 +98,8 @@ export const useAssistantChat = (
         });
       }
       toast.delete(toastId);
-      handleAddMessage({
-        id: nanoid(),
-        role: 'notebook',
-        content: summary,
-      });
     },
-    [controller, handleAddMessage, toast]
+    [controller, toast]
   );
 
   // TODO: Refactor refactor refactor
@@ -136,7 +131,6 @@ export const useAssistantChat = (
               ...rest
             } = message;
             // ! Super dumb, remove later
-            rest.role = rest.role === 'notebook' ? 'assistant' : rest.role;
             return rest;
           })
         ),
@@ -149,9 +143,20 @@ export const useAssistantChat = (
         throw new Error(result.message);
       }
 
+      // TODO: make this check more explicit
+      if (!result.function_call) {
+        handleUpdateMessage({
+          ...newResponse,
+          content: result.content,
+          type: 'success',
+        });
+        return;
+      }
+
       handleUpdateMessage({
         ...newResponse,
-        content: result.content,
+        content:
+          'Got it. Let me update the document for you. (This message was written by Dmytro)',
         type: 'success',
       });
 
@@ -164,10 +169,14 @@ export const useAssistantChat = (
       toast.delete(toastId);
 
       if (operations) {
-        applyChanges(
-          operations as TOperation[],
-          summary || 'No summary available'
-        );
+        applyChanges(operations as TOperation[]);
+      }
+      if (summary) {
+        handleUpdateMessage({
+          ...newResponse,
+          content: summary,
+          type: 'success',
+        });
       }
     } catch (error) {
       console.error(error);
@@ -189,9 +198,7 @@ export const useAssistantChat = (
       id: nanoid(),
     };
 
-    const updatedMessages = [...messages, newMessage].filter(
-      (message) => message.role !== 'notebook'
-    );
+    const updatedMessages = [...messages, newMessage];
 
     handleAddMessage(newMessage);
     setIsGeneratingResponse(true);

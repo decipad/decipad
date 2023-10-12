@@ -17,6 +17,7 @@ const storage: StateStorage = {
 
 export type AIResponseRating = 'like' | 'dislike';
 
+// TODO: rename type property to status
 export type AIResponseType = 'success' | 'pending' | 'error';
 
 export type RatedAIResponseBody = {
@@ -44,13 +45,6 @@ export type Message =
       readonly content: string;
       readonly type: AIResponseType;
       readonly replyTo: string;
-    }
-  | {
-      readonly id: string;
-      readonly role: 'notebook';
-      readonly content: string;
-      readonly type?: never;
-      readonly replyTo?: never;
     };
 
 type Chat = {
