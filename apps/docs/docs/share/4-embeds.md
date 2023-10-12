@@ -24,9 +24,9 @@ Add data insights or calculations to any webpage with Decipad embeds.
 - Paste the Decipad embed link on notion and select `Create embed`.
 - Check out this [interactive Invoice Template](https://cord-wok-161.notion.site/Quick-Invoice-Calculator-c62577c04a2d4ed6bdcd8f13c558a98b) and [this Hourly Rate Proposal](https://www.notion.so/decipad/Hourly-Rate-Proposal-c8702370b9f041e1a3260e72e192320c).
 
-#### Embed on Monday.com
+#### Embed on monday.com
 
-- Open Monday.com and create a new Doc.
+- Open monday.com and create a new Doc.
 - Add a new ["Embed everything"](https://support.monday.com/hc/en-us/articles/360002383219-The-Embed-Everything-Widget) widget and paste the Decipad embed link.
 
 #### Embed on ClickUp
