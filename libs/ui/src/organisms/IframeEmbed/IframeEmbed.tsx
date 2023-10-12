@@ -5,6 +5,7 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { css } from '@emotion/react';
+import styled from '@emotion/styled';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
 import { draggableStyles } from '../MediaEmbed/styles';
@@ -46,8 +47,34 @@ export const IframeEmbed: IframeEmbedComponent = ({
       draggableCss={draggableStyles}
       onDrop={onDrop}
     >
-      <p>{url}</p>
-      {children}
+      <IFrameContainerDiv>
+        <ResponsiveIFrame
+          title="decipad-embed"
+          src={url}
+          allow="fullscreen"
+          allowFullScreen
+          width="100%"
+          height="100%"
+        />
+        {children}
+      </IFrameContainerDiv>
     </Draggable>
   );
 };
+
+const IFrameContainerDiv = styled.div({
+  position: 'relative',
+  overflow: 'hidden',
+  width: '100%',
+  paddingTop: '66.6%', // belzebu V"""V, 16/9 would be 56.25%
+});
+
+const ResponsiveIFrame = styled.iframe({
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  bottom: 0,
+  right: 0,
+  width: '100%',
+  height: '100%',
+});
