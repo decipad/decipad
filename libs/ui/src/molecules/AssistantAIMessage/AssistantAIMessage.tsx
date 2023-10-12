@@ -189,7 +189,7 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
                     onClick={() => copyToClipboard(text)}
                     css={iconButtonStyles}
                     data-selected={rating === 'dislike'}
-                    data-testid="dislike-button"
+                    data-testid="copy-button"
                   >
                     <Duplicate />
                   </button>
