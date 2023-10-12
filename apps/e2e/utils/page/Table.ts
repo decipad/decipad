@@ -7,7 +7,8 @@ export async function createTable(page: Page) {
   await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.keyboard.insertText('/table');
-
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.typing);
   await page.keyboard.press('Enter');
 }
 
