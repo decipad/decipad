@@ -24,20 +24,26 @@ export const setupUndo = (editor: DocSyncEditor): DocSyncEditor => {
     captureTimeout: 200,
   });
 
-  editor.undo = () => {
-    undoManager.undo();
-  };
-
-  editor.redo = () => {
-    undoManager.redo();
-  };
-
   editor.withoutCapturingUndo = (cb: () => void) => {
     captureTransaction = false;
     cb();
   };
 
   editor.undoManager = undoManager;
+
+  const sub = editor.editorController.Notifier.subscribe((e) => {
+    if (e === 'undo') {
+      editor.undoManager?.undo();
+    } else if (e === 'redo') {
+      editor.undoManager?.redo();
+    }
+  });
+
+  const { destroy } = editor;
+  editor.destroy = () => {
+    sub.unsubscribe();
+    destroy();
+  };
 
   return editor;
 };

@@ -1,4 +1,6 @@
 export { AccountMenu } from './AccountMenu/AccountMenu';
+export { AssistantChat } from './AssistantChat/AssistantChat';
+export { AssistantMessageList } from './AssistantMessageList/AssistantMessageList';
 export { AutoCompleteMenu } from './AutoCompleteMenu/AutoCompleteMenu';
 export { BlockDragHandle } from './BlockDragHandle/BlockDragHandle';
 export { ClosableModal } from './ClosableModal/ClosableModal';
@@ -46,6 +48,7 @@ export { SmartColumnCell } from './SmartColumnCell/SmartColumnCell';
 export { SmartRow } from './SmartRow/SmartRow';
 export { StatsPopup } from './StatsPopup/StatsPopup';
 export { Table } from './Table/Table';
+export { Tabs } from './Tabs/Tabs';
 export { TableButton } from './TableButton/TableButton';
 export { TableColumnHeader } from './TableColumnHeader/TableColumnHeader';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';

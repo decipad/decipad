@@ -1,5 +1,5 @@
 import { ClientEventContextType } from '@decipad/client-events';
-import type { Computer } from '@decipad/computer';
+import type { RemoteComputer } from '@decipad/remote-computer';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { noopPromise } from '@decipad/editor-utils';
 import {
@@ -41,13 +41,11 @@ import {
   createNormalizeRichTextBlockPlugin,
   createNormalizeTextPlugin,
   createNormalizeVoidPlugin,
-  createNotebookTitlePlugin,
   createOperationsBlackboxPlugin,
   createPersistSelectionPlugin,
   createPlotPlugin,
   createPotentialFormulaHighlightPlugin,
   createPreventInvalidSelectionPlugin,
-  createRemoteCursorsPlugin,
   createRenderPerformanceStatsPlugin,
   createSelectionShortcutPlugin,
   createSmartRefPlugin,
@@ -55,9 +53,7 @@ import {
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
   createTypeErrorHighlightPlugin,
-  createUpdateComputerPlugin,
   createUserEventPlugin,
-  createWithDocSyncHistoryPlugin,
   createDeduplicateElementIdsPlugin,
   createMigrateStructuredInputs,
   createMigrateTableDropdownToId,
@@ -95,11 +91,9 @@ import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 interface PluginOptions {
-  computer: Computer;
+  computer: RemoteComputer;
   events?: ClientEventContextType;
   readOnly: boolean;
-  notebookTitle?: string;
-  onNotebookTitleChange?: (newTitle: string) => void;
   interactions?: Subject<UserInteraction>;
 }
 
@@ -107,8 +101,6 @@ export const plugins = ({
   computer,
   events = noopPromise,
   readOnly,
-  notebookTitle,
-  onNotebookTitleChange,
   interactions,
 }: PluginOptions) =>
   createPlugins<MyValue, MyEditor>(
@@ -124,12 +116,6 @@ export const plugins = ({
 
       createDisplayPlugin(),
       createIntegrationPlugin(),
-
-      createNotebookTitlePlugin({
-        readOnly,
-        notebookTitle,
-        onNotebookTitleChange,
-      }),
 
       // Layout blocks
       createLayoutColumnsPlugin(),
@@ -203,7 +189,6 @@ export const plugins = ({
       // language
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
-      createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
       createPotentialFormulaHighlightPlugin(readOnly),
 
@@ -222,9 +207,6 @@ export const plugins = ({
       createDeserializeDocxPlugin(),
       createJuicePlugin({}),
 
-      // history
-      createWithDocSyncHistoryPlugin(),
-
       createUserEventPlugin(events),
 
       // shortcuts
@@ -236,9 +218,6 @@ export const plugins = ({
 
       // drawings
       createDrawPlugin(),
-
-      // remote cursors,
-      createRemoteCursorsPlugin(),
 
       // event interception
       createEventInterceptionSuperHandlerPlugin(),

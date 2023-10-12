@@ -8,10 +8,7 @@ export async function createTable(page: Page) {
 
   await page.keyboard.insertText('/table');
 
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page.click('[data-testid="menu-item-table"]');
-  await page.waitForSelector('[data-slate-editor] table');
+  await page.keyboard.press('Enter');
 }
 
 export function tableRowLocator(line: number) {
@@ -192,6 +189,36 @@ export function showFormulasTable(page: Page, tableName?: string) {
   return getTableOrPage(page, tableName)
     .getByTestId('segment-button-trigger-formula')
     .click();
+}
+
+export async function changeColumnYear(
+  page: Page,
+  col: number,
+  tableName?: string
+) {
+  await openColTypeMenu(page, col, tableName);
+  await page.getByText('Date').click();
+  await page.getByText('Year').click();
+}
+
+export async function changeColumnMonth(
+  page: Page,
+  col: number,
+  tableName?: string
+) {
+  await openColTypeMenu(page, col, tableName);
+  await page.getByText('Date').click();
+  await page.getByText('Month').click();
+}
+
+export async function changeColumnDay(
+  page: Page,
+  col: number,
+  tableName?: string
+) {
+  await openColTypeMenu(page, col, tableName);
+  await page.getByText('Date').click();
+  await page.getByText('Day').click();
 }
 
 export async function removeColumn(
