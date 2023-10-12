@@ -168,7 +168,6 @@ export const useAssistantChat = (
       toast.delete(toastId);
 
       if (operations) {
-        console.log('operations', operations);
         applyChanges(operations as TOperation[]);
       }
       if (summary) {
