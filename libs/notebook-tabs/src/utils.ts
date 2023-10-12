@@ -4,26 +4,19 @@ import {
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
-import {
-  TInsertNodeOperation,
-  TOperation,
-  TSelectionOperation,
-} from '@udecode/plate';
+import { TOperation, TSelectionOperation } from '@udecode/plate';
 import { Element, Text } from 'slate';
 
 export type NoSelectOperations = Exclude<TOperation, TSelectionOperation>;
 
-export function IsTitle(
-  op: TOperation
-): op is TInsertNodeOperation<TitleElement> {
+export function IsTitle(node: unknown): node is TitleElement {
   return (
-    op.type === 'insert_node' &&
-    Element.isElement(op.node) &&
-    op.node.children.length === 1 &&
-    Text.isText(op.node.children[0]) &&
-    'type' in op.node &&
-    typeof op.node.type === 'string' &&
-    op.node.type === ELEMENT_TITLE
+    Element.isElement(node) &&
+    node.children.length === 1 &&
+    Text.isText(node.children[0]) &&
+    'type' in node &&
+    typeof node.type === 'string' &&
+    node.type === ELEMENT_TITLE
   );
 }
 
