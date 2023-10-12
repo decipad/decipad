@@ -188,7 +188,9 @@ export const useAssistantChat = (
       id: nanoid(),
     };
 
-    const updatedMessages = [...messages, newMessage];
+    const updatedMessages = [...messages, newMessage].filter(
+      (message) => message.role !== 'notebook'
+    );
 
     handleAddMessage(newMessage);
     setIsGeneratingResponse(true);

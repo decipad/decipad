@@ -2,11 +2,8 @@
 import {
   AssistantUserMessage,
   AssistantAIMessage,
-  p14Regular,
   AssistantNotebookMessage,
 } from '@decipad/ui';
-
-import { componentCssVars } from '../../primitives';
 
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -29,15 +26,6 @@ const listStyles = css({
   flexDirection: 'column',
   padding: '8px 16px',
   width: 632,
-});
-
-const loadingTextStyles = css(p14Regular, {
-  display: 'flex',
-  alignItems: 'center',
-  width: '100%',
-  height: 44,
-  padding: '0px 24px',
-  color: componentCssVars('AIAssistantTextSubduedColor'),
 });
 
 type AssistantMessageListProps = {
