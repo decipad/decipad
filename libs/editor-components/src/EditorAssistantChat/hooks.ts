@@ -239,18 +239,17 @@ export const useAssistantChat = (
   //       throw new Error('The content is empty');
   //     }
 
-  //     const { operations } = await getAssistantChanges(userMessage.content);
-  //     if (operations && operations.length > 0) {
+  //     const assistantReply = await getAssistantChanges(userMessage.content);
+  //     if (assistantReply?.operations && assistantReply.operations.length > 0) {
   //       // Disable normalizer
   //       controller.WithoutNormalizing(() => {
-  //         for (const op of operations) {
+  //         for (const op of getDefined(assistantReply.operations)) {
   //           try {
   //             // We apply the changes as if they are "remote".
   //             // So we need this to avoid a cycle.
   //             (op as any).IS_LOCAL_SYNTHETIC = true;
   //             controller.apply(op as TOperation);
   //           } catch (err) {
-  //             toast.error('Error applying changes');
   //             console.error('error applying: ', op, err);
   //             throw err;
   //           }
@@ -258,13 +257,7 @@ export const useAssistantChat = (
   //       });
   //     }
   //   },
-  //   [
-  //     controller,
-  //     getAssistantChanges,
-  //     getUserMessageFromReplyTo,
-  //     messages,
-  //     toast,
-  //   ]
+  //   [controller, getAssistantChanges, getUserMessageFromReplyTo, messages]
   // );
 
   return {
