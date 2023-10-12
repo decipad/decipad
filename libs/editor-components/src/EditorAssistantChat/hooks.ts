@@ -221,43 +221,6 @@ export const useAssistantChat = (
     setIsGeneratingResponse(false);
   };
 
-  // TODO: REMOVE MAYBE, UNUSED FOR NOW
-  // const makeChanges = useCallback(
-  //   async (messageId: string) => {
-  //     const msg = messages.find((m) => m.id === messageId);
-  //     if (msg == null) {
-  //       throw new Error('Should always be able to find the message');
-  //     }
-
-  //     if (msg.replyTo == null) {
-  //       throw new Error('Message is not replying to anything');
-  //     }
-  //     const userMessage = getUserMessageFromReplyTo(msg.replyTo)!;
-  //     if (userMessage.content == null || userMessage.content?.length === 0) {
-  //       throw new Error('The content is empty');
-  //     }
-
-  //     const assistantReply = await getAssistantChanges(userMessage.content);
-  //     if (assistantReply?.operations && assistantReply.operations.length > 0) {
-  //       // Disable normalizer
-  //       controller.WithoutNormalizing(() => {
-  //         for (const op of getDefined(assistantReply.operations)) {
-  //           try {
-  //             // We apply the changes as if they are "remote".
-  //             // So we need this to avoid a cycle.
-  //             (op as any).IS_LOCAL_SYNTHETIC = true;
-  //             controller.apply(op as TOperation);
-  //           } catch (err) {
-  //             console.error('error applying: ', op, err);
-  //             throw err;
-  //           }
-  //         }
-  //       });
-  //     }
-  //   },
-  //   [controller, getAssistantChanges, getUserMessageFromReplyTo, messages]
-  // );
-
   return {
     messages,
     sendUserMessage,
