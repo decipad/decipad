@@ -3,11 +3,8 @@
 import cloneDeep from 'lodash.clonedeep';
 import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
-import { createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ReactEditor, withReact } from 'slate-react';
-import { useRouteParams } from 'typesafe-routes/react-router';
-import { notebooks } from '@decipad/routing';
 import {
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
@@ -15,6 +12,7 @@ import {
   TEditor,
   TInsertNodeOperation,
   TOperation,
+  TSelectionOperation,
   getNode,
   insertNodes,
   removeNodes,
@@ -43,6 +41,8 @@ import {
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
+
+type NoSelectOperations = Exclude<TOperation, TSelectionOperation>;
 
 /**
  * Editor Controller Class
@@ -248,7 +248,7 @@ export class EditorController {
    * Checks if an operation comes from an older notebook structure.
    * returns true if so.
    */
-  private IsOldOperation(op: TOperation): boolean {
+  private IsOldOperation(op: NoSelectOperations): boolean {
     return (
       op.type === 'insert_node' &&
       op.path.length === 1 &&
@@ -256,6 +256,12 @@ export class EditorController {
       op.node.type !== ELEMENT_TITLE
     );
   }
+
+  private HandleTopLevelOps(op: NoSelectOperations): void {}
+
+  private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {}
+
+  private InsertTab(op: TInsertNodeOperation<TabElement>): void {}
 
   /**
    * Most business logic happens here. Applying a slate operation and figuring out
@@ -271,12 +277,15 @@ export class EditorController {
     // Skip this function, go straight to above.
     if (op.TO_REMOTE) return;
 
+    // Theres no need for us to use set_selection events here.
+    if (op.type === 'set_selection') return;
+
     if (this.IsOldOperation(op)) {
-      this.OldNodes.push((op as TInsertNodeOperation).node);
+      this.OldNodes.push(op.node);
       return;
     }
 
-    if (op.type !== 'set_selection' && op.path.length === 1) {
+    if (op.path.length === 1) {
       // This must be an operation on tab level.
 
       if (op.type === 'insert_node' && op.node.type === ELEMENT_TITLE) {
@@ -331,7 +340,7 @@ export class EditorController {
     if (op.IS_LOCAL) return;
 
     // Remote event to the title (no need to translate down)
-    if (op.type !== 'set_selection' && op.path[0] === 0) {
+    if (op.path[0] === 0) {
       this.TitleEditor.apply(op);
       return;
     }
@@ -566,46 +575,4 @@ export class EditorController {
       this.OldNodes = [];
     }
   }
-}
-
-export const ControllerProvider = createContext<EditorController | undefined>(
-  undefined
-);
-
-/**
- * Reactive hook that returns the existing tabs.
- */
-export function useTabs(
-  controller: EditorController | undefined
-): Array<TabElement> {
-  const [, setRender] = useState(0);
-
-  useEffect(() => {
-    if (!controller) return;
-    const sub = controller.Notifier.subscribe((v) => {
-      if (v !== 'new-tab' && v !== 'remove-tab') return;
-      setRender((r) => r + 1);
-    });
-
-    return () => {
-      sub.unsubscribe();
-    };
-  }, [controller]);
-
-  return (controller?.children.slice(1) as Array<TabElement>) ?? [];
-}
-
-/**
- * Returns the `MyEditor` object the user is currently looking at.
- */
-export function useActiveEditor(
-  controller: EditorController | undefined
-): MyEditor | undefined {
-  const { tab } = useRouteParams(notebooks({}).notebook);
-
-  if (!controller) return undefined;
-
-  return tab
-    ? controller.SubEditors.find((e) => e.id === tab)
-    : controller.SubEditors[0];
 }
