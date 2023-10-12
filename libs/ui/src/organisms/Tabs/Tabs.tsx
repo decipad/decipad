@@ -68,6 +68,7 @@ export const Tabs: FC<TabsProps> = ({
             onClick={() => onClick(id)}
             onRename={() => setNewTabId(id)}
             onDelete={() => onDeleteTab(id)}
+            tabIndex={tabs.findIndex((tab) => tab.id === id)}
           >
             {name}
           </SingleTabUI>
@@ -78,6 +79,7 @@ export const Tabs: FC<TabsProps> = ({
           const id = onCreateTab();
           setNewTabId(id);
         }}
+        data-testid="tab-add"
       >
         <Plus />
         Add tab
@@ -92,6 +94,7 @@ interface SingleTabProps {
   onClick: () => void;
   onRename: () => void;
   onDelete: () => void;
+  tabIndex: number;
 }
 
 const SingleTabUI: FC<SingleTabProps> = ({
@@ -100,11 +103,12 @@ const SingleTabUI: FC<SingleTabProps> = ({
   onClick,
   onRename,
   onDelete,
+  tabIndex,
 }) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <TabWrapper isActive={isActive}>
+    <TabWrapper isActive={isActive} data-testId={`tab-${tabIndex}`}>
       <div onClick={onClick}>{children}</div>
       <MenuList
         root
