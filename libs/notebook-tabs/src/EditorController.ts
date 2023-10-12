@@ -616,22 +616,6 @@ export class EditorController {
     this.apply(changeIcon);
   }
 
-  private Normalize(): void {
-    if (this.children[0].id === PLACEHOLDER_ID) {
-      // We never inserted a title to the notebook.
-      // We have the placeholder title.
-      this.apply({
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: ELEMENT_TITLE,
-          id: nanoid(),
-          children: [{ text: INITIAL_TITLE }],
-        } satisfies TitleElement,
-      });
-    }
-  }
-
   /**
    * To be used after docsync does all the initial `apply` calls.
    *
@@ -694,8 +678,6 @@ export class EditorController {
 
       this.OldNodes = [];
     }
-
-    this.Normalize();
   }
 
   public Undo(): void {
