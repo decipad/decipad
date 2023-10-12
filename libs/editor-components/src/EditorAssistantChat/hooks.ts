@@ -6,6 +6,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { TOperation } from '@udecode/plate';
+
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useState } from 'react';
 import { useClient } from 'urql';

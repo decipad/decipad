@@ -1,9 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import {
-  AssistantUserMessage,
-  AssistantAIMessage,
-  AssistantNotebookMessage,
-} from '@decipad/ui';
+import { AssistantUserMessage, AssistantAIMessage } from '@decipad/ui';
 
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -47,17 +43,18 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     <div css={wrapperStyles}>
       <div css={listStyles} data-testid="assistant-message-list">
         {messages.map((message, index, array) => {
-          const { id, role, type, content } = message;
+          const { id, role, content, type } = message;
 
           const responseRating = ratedResponses.find(
             (response) => response.messageId === id
           )?.rating;
 
-          return (
-            (role === 'user' && (
-              <AssistantUserMessage key={id} text={content || ''} />
-            )) ||
-            (role === 'assistant' && (
+          if (role === 'user') {
+            return <AssistantUserMessage key={id} text={content || ''} />;
+          }
+
+          if (role === 'assistant') {
+            return (
               <AssistantAIMessage
                 key={id}
                 type={type}
@@ -71,11 +68,10 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 handleDislikeResponse={() => handleDislikeResponse(id)}
                 handleRegenerateResponse={() => handleRegenerateResponse(id)}
               />
-            )) ||
-            (role === 'notebook' && (
-              <AssistantNotebookMessage key={id} text={content || ''} />
-            ))
-          );
+            );
+          }
+
+          return null;
         })}
       </div>
     </div>
