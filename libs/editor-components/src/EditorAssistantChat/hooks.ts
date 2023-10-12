@@ -79,23 +79,15 @@ export const useAssistantChat = (
 
   const applyChanges = useCallback(
     (operations: TOperation[], summary: string) => {
-      handleAddMessage({
-        id: nanoid(),
-        role: 'assistant',
-        content: summary,
-        replyTo: nanoid(),
-        type: 'success',
-      });
-      toast.info('Applying changes...');
-      if (operations && operations.length > 0) {
-        // Disable normalizer
+      const toastId = toast.info('Applying changes...', { autoDismiss: false });
+
+      // Disable normalizer
+      if (operations.length > 0) {
         controller.WithoutNormalizing(() => {
           for (const op of operations) {
             try {
               // We apply the changes as if they are "remote".
               // So we need this to avoid a cycle.
-              console.log('op', op);
-
               (op as any).IS_LOCAL_SYNTHETIC = true;
               controller.apply(op as TOperation);
             } catch (err) {
@@ -106,6 +98,12 @@ export const useAssistantChat = (
           }
         });
       }
+      toast.delete(toastId);
+      handleAddMessage({
+        id: nanoid(),
+        role: 'notebook',
+        content: summary,
+      });
     },
     [controller, handleAddMessage, toast]
   );
@@ -138,6 +136,8 @@ export const useAssistantChat = (
               type: _type,
               ...rest
             } = message;
+            // ! Super dumb, remove later
+            rest.role = rest.role === 'notebook' ? 'assistant' : rest.role;
             return rest;
           })
         ),
@@ -164,7 +164,7 @@ export const useAssistantChat = (
 
       toast.delete(toastId);
 
-      if (operations && operations.length > 0) {
+      if (operations) {
         applyChanges(
           operations as TOperation[],
           summary || 'No summary available'

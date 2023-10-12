@@ -3,6 +3,7 @@ import {
   AssistantUserMessage,
   AssistantAIMessage,
   p14Regular,
+  AssistantNotebookMessage,
 } from '@decipad/ui';
 
 import { componentCssVars } from '../../primitives';
@@ -83,7 +84,9 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 handleRegenerateResponse={() => handleRegenerateResponse(id)}
               />
             )) ||
-            (role === 'notebook' && <></>)
+            (role === 'notebook' && (
+              <AssistantNotebookMessage key={id} text={content || ''} />
+            ))
           );
         })}
       </div>
