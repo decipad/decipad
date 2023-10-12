@@ -81,6 +81,6 @@ const createClient = async () => {
 
 (async () => {
   const { indexLanguageDocs } = require('./indexLanguageDocs');
-  const client = createClient();
+  const client = await createClient();
   await indexLanguageDocs(client);
 })();
