@@ -9,11 +9,33 @@ import { useComputer, useFileUploadStore } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { Dialog, UploadFileModal } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { getStartPoint } from '@udecode/plate';
+import {
+  ELEMENT_MEDIA_EMBED,
+  PlateEditor,
+  TMediaEmbedElement,
+  Value,
+  getPluginType,
+  getStartPoint,
+  insertNodes,
+} from '@udecode/plate';
 import axios from 'axios';
+import { nanoid } from 'nanoid';
 import { FC, useCallback } from 'react';
 import { Path } from 'slate';
 import { attachGenericFile } from './attachGeneric';
+
+export const insertMediaEmbed = <V extends Value>(
+  editor: PlateEditor<V>,
+  url: string | ArrayBuffer
+) => {
+  const node: TMediaEmbedElement = {
+    id: nanoid(),
+    type: getPluginType(editor, ELEMENT_MEDIA_EMBED),
+    url: url as any,
+    children: [{ text: '' }],
+  };
+  insertNodes<TMediaEmbedElement>(editor, [node]);
+};
 
 export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
   const computer = useComputer();
@@ -25,6 +47,8 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
       switch (fileType) {
         case 'image':
           return insertImageBelow(editor, path, url);
+        case 'embed':
+          return insertMediaEmbed(editor, url);
         case 'data':
           return insertLiveConnection({
             computer,
@@ -95,7 +119,7 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
     (fileInfo: File | string, uploadType: string) => {
       switch (fileType) {
         case 'image': {
-          if (uploadType === 'embed' && typeof fileInfo === 'string') {
+          if (uploadType === 'link' && typeof fileInfo === 'string') {
             insertByUrl(fileInfo);
           } else if (fileInfo instanceof File) {
             insertFromComputer(fileInfo);
@@ -104,9 +128,17 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
           }
           break;
         }
+        case 'embed': {
+          if (uploadType === 'link' && typeof fileInfo === 'string') {
+            insertByUrl(fileInfo);
+          } else {
+            throw new Error('This cannot happen');
+          }
+          break;
+        }
         case 'data': {
           // live connection note
-          if (uploadType === 'embed' && typeof fileInfo === 'string') {
+          if (uploadType === 'link' && typeof fileInfo === 'string') {
             insertByUrl(fileInfo);
           } else if (fileInfo instanceof File) {
             const form = async (): Promise<
