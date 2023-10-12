@@ -165,6 +165,7 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             1,
+            0,
           ],
           "type": "insert_node",
         },
@@ -237,6 +238,7 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             1,
+            0,
           ],
           "type": "remove_node",
         },
@@ -305,9 +307,11 @@ describe('suggestEditorChanges', () => {
         {
           "newPath": [
             1,
+            0,
           ],
           "path": [
-            2,
+            1,
+            1,
           ],
           "type": "move_node",
         },
@@ -385,6 +389,7 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             1,
+            0,
           ],
           "type": "remove_node",
         },
@@ -400,6 +405,7 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             1,
+            0,
           ],
           "type": "insert_node",
         },
@@ -542,6 +548,7 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             1,
+            0,
             1,
             0,
           ],
@@ -572,6 +579,7 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             1,
+            0,
             1,
             0,
           ],
@@ -602,6 +610,7 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             1,
+            0,
             1,
             0,
           ],
@@ -659,6 +668,7 @@ describe('suggestEditorChanges', () => {
           },
           "path": [
             1,
+            0,
           ],
           "properties": {
             "varName": "var name 1",
@@ -776,27 +786,6 @@ describe('suggestEditorChanges', () => {
     ).toMatchInlineSnapshot(`
       [
         {
-          "newProperties": {
-            "type": "title",
-          },
-          "node": {
-            "children": [
-              {
-                "text": "🕯Starting a Candle Business",
-              },
-            ],
-            "id": "3JTr-B84cKMnNOYnvHiFi",
-            "type": "ELEMENT_TITLE",
-          },
-          "path": [
-            0,
-          ],
-          "properties": {
-            "type": "ELEMENT_TITLE",
-          },
-          "type": "set_node",
-        },
-        {
           "node": {
             "children": [
               {
@@ -807,7 +796,8 @@ describe('suggestEditorChanges', () => {
             "type": "p",
           },
           "path": [
-            3,
+            1,
+            2,
           ],
           "type": "insert_node",
         },

@@ -4,11 +4,31 @@ import { suggestNewContentToFulfillRequest } from './suggestNewContentToFulfillR
 import { suggestEditorChanges } from './suggestEditorChanges';
 import { TOperation } from '@udecode/plate';
 import { fixElementIds } from '../utils/fixElementIds';
+import { RootDocument } from '@decipad/editor-types';
+import { encodeDocumentIds } from '../utils/encodeDocumentIds';
 
 export interface NotebookAssistantReply {
   operations: TOperation[];
   summary: string;
 }
+
+const internalNotebookAssistant = async (
+  oldDocument: RootDocument,
+  request: string
+): Promise<NotebookAssistantReply> => {
+  const [encodedOldDocument, decodeDocument] = encodeDocumentIds(oldDocument);
+
+  const { newDocument: encodedNewDocument, summary } =
+    await suggestNewContentToFulfillRequest(encodedOldDocument, request);
+  const newDocument = decodeDocument(encodedNewDocument);
+  return {
+    operations: suggestEditorChanges(
+      newDocument,
+      fixElementIds(oldDocument, newDocument)
+    ),
+    summary,
+  };
+};
 
 export const notebookAssistant = async (
   notebookId: string,
@@ -16,15 +36,5 @@ export const notebookAssistant = async (
 ): Promise<NotebookAssistantReply> => {
   debug('notebookAssistant', { notebookId, request });
   const oldDocument = await getNotebookContent(notebookId);
-  const { newDocument, summary } = await suggestNewContentToFulfillRequest(
-    oldDocument,
-    request
-  );
-  return {
-    operations: suggestEditorChanges(
-      oldDocument,
-      fixElementIds(oldDocument, newDocument)
-    ),
-    summary,
-  };
+  return internalNotebookAssistant(oldDocument, request);
 };

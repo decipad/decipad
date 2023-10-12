@@ -35,7 +35,7 @@ export interface SuggestNewContentReply {
 const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF, ELEMENT_TABLE]);
 
 const completionRequestOptions = {
-  timeout: 60 * 1000,
+  timeout: 120 * 1000,
 };
 
 export const suggestNewContentToFulfillRequest = async (
@@ -225,6 +225,9 @@ Only reply with a single JSON array, nothing else.
 No comments.
 `;
 
+    if (shouldJumpOverSpecificElementIds) {
+      sentFinalInstructions = true;
+    }
     messages.push({
       role: 'user',
       content: `Here is the list of blocks from my document that you may need to change or remove:

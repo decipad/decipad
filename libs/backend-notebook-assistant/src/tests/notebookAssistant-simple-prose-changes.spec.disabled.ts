@@ -24,7 +24,7 @@ test('notebook assistant: prose', async (ctx) => {
         {
           "children": [
             {
-              "text": "🕯Stopping a Candle Business",
+              "text": "🕯Starting a Candle Business",
             },
           ],
           "id": "3JTr-B84cKMnNOYnvHiFi",
@@ -103,7 +103,7 @@ test('notebook assistant: prose', async (ctx) => {
     `);
   }, 240000);
 
-  it.only('can add a paragraph', async () => {
+  it('can add a paragraph', async () => {
     const results = await notebookAssistant(
       newNotebookId,
       'add a paragraph asking people to follow me on Twitter'
