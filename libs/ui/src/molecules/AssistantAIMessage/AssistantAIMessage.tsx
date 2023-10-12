@@ -29,6 +29,10 @@ const avatarStyles = css({
   '& svg': {
     width: 16,
     height: 16,
+
+    '& path': {
+      fill: componentCssVars('AIAssistantTextColor'),
+    },
   },
 });
 
