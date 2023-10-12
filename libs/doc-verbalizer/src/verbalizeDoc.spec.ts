@@ -2,11 +2,11 @@ import { verbalizeDoc } from './verbalizeDoc';
 import textOnly from './__fixtures__/text-only.json';
 import someCode from './__fixtures__/some-code.json';
 import uiComponents from './__fixtures__/simple-ui-components.json';
-import { Document } from '@decipad/editor-types';
+import { RootDocument } from '@decipad/editor-types';
 
 describe('verbalizeDoc', () => {
   it('verbalizes text documents into the text itself', () => {
-    const doc = textOnly as Document;
+    const doc = textOnly as RootDocument;
     const { document, verbalized } = verbalizeDoc(doc);
     expect(document).toMatchObject(doc);
     expect(verbalized.map((v) => v.element)).toMatchObject(doc.children);
@@ -20,7 +20,7 @@ describe('verbalizeDoc', () => {
   });
 
   it('verbalizes code lines', () => {
-    const doc = someCode as Document;
+    const doc = someCode as RootDocument;
     const { document, verbalized } = verbalizeDoc(doc);
     expect(document).toMatchObject(doc);
     expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
@@ -41,7 +41,7 @@ describe('verbalizeDoc', () => {
   });
 
   it('verbalizes some simple UI components', () => {
-    const doc = uiComponents as Document;
+    const doc = uiComponents as RootDocument;
     const { document, verbalized } = verbalizeDoc(doc);
     expect(document).toMatchObject(doc);
     expect(verbalized.map((v) => v.verbalized)).toMatchInlineSnapshot(`
@@ -67,7 +67,7 @@ describe('verbalizeDoc', () => {
         Acquistions = ["$721 M", "$624 M", "$1.52 B", "$33 M", "$306 M"]
         CashTax = ["$10.41 B", "$15.26 B", "$9.50 B", "$25.38 B", "$19.57 B"]
         EBITDAMargin =  EBITDA / Revenue in %
-        FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax 
+        FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax
         CashTaxRate =  CashTax / EBITDA in %
       }
       \`\`\`",

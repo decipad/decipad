@@ -3,6 +3,7 @@ import { debug } from '../debug';
 import { suggestNewContentToFulfillRequest } from './suggestNewContentToFulfillRequest';
 import { suggestEditorChanges } from './suggestEditorChanges';
 import { TOperation } from '@udecode/plate';
+import { fixElementIds } from '../utils/fixElementIds';
 
 export interface NotebookAssistantReply {
   operations: TOperation[];
@@ -14,13 +15,16 @@ export const notebookAssistant = async (
   request: string
 ): Promise<NotebookAssistantReply> => {
   debug('notebookAssistant', { notebookId, request });
-  const content = await getNotebookContent(notebookId);
+  const oldDocument = await getNotebookContent(notebookId);
   const { newDocument, summary } = await suggestNewContentToFulfillRequest(
-    content,
+    oldDocument,
     request
   );
   return {
-    operations: suggestEditorChanges(content, newDocument),
+    operations: suggestEditorChanges(
+      oldDocument,
+      fixElementIds(oldDocument, newDocument)
+    ),
     summary,
   };
 };
