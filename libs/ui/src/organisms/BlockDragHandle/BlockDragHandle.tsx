@@ -194,11 +194,12 @@ export const BlockDragHandle = ({
                 <TriggerMenuItem icon={<Link />}>Move to tab</TriggerMenuItem>
               }
             >
-              {tabs.map((t) => (
+              {tabs.map((t, i) => (
                 <MenuItem
                   key={t.id}
                   icon={<Link />}
                   onSelect={() => onMoveToTab(t.id)}
+                  testid={`tab-move-${i}`}
                 >
                   <div css={{ minWidth: '132px' }}>{t.name}</div>
                 </MenuItem>

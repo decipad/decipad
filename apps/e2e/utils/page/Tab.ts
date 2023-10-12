@@ -14,3 +14,7 @@ export const getTabName = async (page: Page, index: number) => {
     .locator(`[data-testid="tab-${index}"] div >> nth=0`)
     .textContent();
 };
+
+export const selectTab = async (page: Page, index: number) => {
+  await page.getByTestId(`tab-${index}`).click();
+};
