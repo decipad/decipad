@@ -5,6 +5,7 @@ import {
 import { EditorController } from '@decipad/notebook-tabs';
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
+import { getDefined } from '@decipad/utils';
 import { TOperation } from '@udecode/plate';
 import { findLast } from 'lodash';
 import { nanoid } from 'nanoid';
@@ -164,11 +165,11 @@ export const useAssistantChat = (
       throw new Error('The content is empty');
     }
 
-    getAssistantChanges(userMessage.content).then((operations) => {
-      if (operations && operations.length > 0) {
+    getAssistantChanges(userMessage.content).then((assistantReply) => {
+      if (assistantReply?.operations && assistantReply.operations.length > 0) {
         // Disable normalizer
         controller.WithoutNormalizing(() => {
-          for (const op of operations) {
+          for (const op of getDefined(assistantReply.operations)) {
             try {
               // We apply the changes as if they are "remote".
               // So we need this to avoid a cycle.
