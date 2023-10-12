@@ -275,6 +275,10 @@ export class EditorController {
     myCallback();
   }
 
+  /**
+   * Helps declutter the `apply` function.
+   * Various error throwing, and its crutial this part works perfectly.
+   */
   private HandleTopLevelOps(op: NoSelectOperations): boolean {
     if (op.path.length === 1) {
       // Must be a top level operation.
@@ -294,8 +298,8 @@ export class EditorController {
       } else if (op.type === 'set_node') {
         this.SetTabProps(op);
       } else if (op.type === 'remove_node') {
-        if (IsTab(op)) {
-          this.RemoveTabOp(op);
+        if (IsTab(op.node)) {
+          this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
         } else {
           throw new Error('Should not remove anything else on top level');
         }
@@ -665,7 +669,7 @@ export class EditorController {
         this.apply({
           type: 'remove_node',
           node: this.OldNodes[i],
-          TEST: true,
+          TO_REMOTE: true,
           path: [0],
         });
       }

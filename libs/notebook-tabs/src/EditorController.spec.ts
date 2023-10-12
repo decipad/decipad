@@ -781,7 +781,7 @@ describe('Tab Operations', () => {
 });
 
 describe('Tests normalizer for tabs', () => {
-  it('First title is not overriden', () => {
+  it('Latest title wins', () => {
     const controller = new EditorController('id', []);
     controller.apply({
       type: 'insert_node',
@@ -794,7 +794,7 @@ describe('Tests normalizer for tabs', () => {
     });
     controller.apply({
       type: 'insert_node',
-      path: [1],
+      path: [0],
       node: {
         type: ELEMENT_TITLE,
         id: '2',
@@ -805,8 +805,8 @@ describe('Tests normalizer for tabs', () => {
     expect(controller.children).toMatchObject([
       {
         type: ELEMENT_TITLE,
-        id: '1',
-        children: [{ text: 'first title' }],
+        id: '2',
+        children: [{ text: 'second title' }],
       },
     ]);
   });
@@ -827,7 +827,7 @@ describe('Tests normalizer for tabs', () => {
 
       controller.apply({
         type: 'insert_node',
-        path: [0],
+        path: [1],
         node: {
           type: ELEMENT_TAB,
           id: (i + 1).toString(),
@@ -847,20 +847,9 @@ describe('Tests normalizer for tabs', () => {
     ).toHaveLength(25);
   });
 
-  it('always adds title', () => {
+  it('Initial loading states', () => {
     const controller = new EditorController('id', []);
-    controller.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TAB,
-        id: '1',
-        name: 'Tab',
-        children: [],
-      } satisfies TabElement,
-    });
-
-    controller.Loaded();
+    controller.Loaded('test');
 
     expect(controller.children).toHaveLength(2);
     expect(controller.children).toMatchInlineSnapshot(`
@@ -868,16 +857,16 @@ describe('Tests normalizer for tabs', () => {
         Object {
           "children": Array [
             Object {
-              "text": "Welcome to Decipad!",
+              "text": "",
             },
           ],
-          "id": "11",
+          "id": "test_title",
           "type": "title",
         },
         Object {
           "children": Array [],
-          "id": "1",
-          "name": "Tab",
+          "id": "test_tab",
+          "name": "test_tab_name",
           "type": "tab",
         },
       ]
