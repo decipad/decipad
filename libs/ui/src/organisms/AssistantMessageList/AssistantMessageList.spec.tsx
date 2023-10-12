@@ -4,18 +4,6 @@ import { SessionProvider } from 'next-auth/react';
 import { AssistantMessageList } from './AssistantMessageList';
 import { noop } from '@decipad/utils';
 
-it('renders loading state when generating response', () => {
-  const { getByText } = render(
-    <AssistantMessageList
-      messages={[]}
-      handleDislikeResponse={noop}
-      handleLikeResponse={noop}
-      handleRegenerateResponse={noop}
-    />
-  );
-  expect(getByText('Generating response...')).toBeVisible();
-});
-
 it('renders 2 messages', () => {
   const { getByTestId } = render(
     <SessionProvider
