@@ -180,11 +180,7 @@ export const VariableDef: PlateComponent = ({
           }
           color={color as AvailableSwatchColor}
           readOnly={readOnly}
-          type={
-            element.variant === 'dropdown'
-              ? inferredType
-              : element.coerceToType ?? inferredType
-          }
+          type={element.coerceToType ?? inferredType}
           onChangeType={onChangeType}
           value={getNodeString(element.children[1])}
           onChangeValue={onChangeValue}

@@ -174,6 +174,8 @@ export const VariableEditor = ({
 
   const resultType = lineResult?.result?.type;
 
+  console.log('variable editor type: ', type);
+
   return (
     <div
       aria-roledescription="column-content"
