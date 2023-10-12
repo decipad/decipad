@@ -130,7 +130,6 @@ export const useAssistantChat = (
               type: _type,
               ...rest
             } = message;
-            // ! Super dumb, remove later
             return rest;
           })
         ),
@@ -169,6 +168,7 @@ export const useAssistantChat = (
       toast.delete(toastId);
 
       if (operations) {
+        console.log('operations', operations);
         applyChanges(operations as TOperation[]);
       }
       if (summary) {
