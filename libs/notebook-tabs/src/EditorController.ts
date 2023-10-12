@@ -13,7 +13,7 @@ import {
   ELEMENT_PARAGRAPH,
   TDescendant,
   TEditor,
-  TElement,
+  TInsertNodeOperation,
   TOperation,
   getNode,
   insertNodes,
@@ -93,6 +93,13 @@ export class EditorController {
 
     this.IsNewNotebook = false;
 
+    this.TitleEditor = this.CreateTitleEditor();
+  }
+
+  /**
+   * Called alongside the contructor to create the title editor.
+   */
+  private CreateTitleEditor(): BaseEditor & ReactEditor {
     const editor = withReact(createEditor());
 
     const { apply, onChange } = editor;
@@ -129,7 +136,8 @@ export class EditorController {
     };
 
     this.children.unshift(titleEl);
-    this.TitleEditor = editor;
+
+    return editor;
   }
 
   /**
@@ -237,6 +245,19 @@ export class EditorController {
   }
 
   /**
+   * Checks if an operation comes from an older notebook structure.
+   * returns true if so.
+   */
+  private IsOldOperation(op: TOperation): boolean {
+    return (
+      op.type === 'insert_node' &&
+      op.path.length === 1 &&
+      op.node.type !== ELEMENT_TAB &&
+      op.node.type !== ELEMENT_TITLE
+    );
+  }
+
+  /**
    * Most business logic happens here. Applying a slate operation and figuring out
    * what happens where.
    *
@@ -245,17 +266,13 @@ export class EditorController {
    * - Inserting/Renaming/Deleting Tabs.
    * - Applying operatons from docsync to individual editors
    */
+  // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
-    // ==== Migration ====
-    if (
-      op.type === 'insert_node' &&
-      op.path.length === 1 &&
-      op.node.type !== ELEMENT_TAB &&
-      op.node.type !== ELEMENT_TITLE
-    ) {
-      // In this state we have an old notebook.
-      this.OldNodes.push(op.node);
+    // Skip this function, go straight to above.
+    if (op.TO_REMOTE) return;
 
+    if (this.IsOldOperation(op)) {
+      this.OldNodes.push((op as TInsertNodeOperation).node);
       return;
     }
 
@@ -395,7 +412,7 @@ export class EditorController {
    * Removes all the content from the first tab.
    */
   public ClearAll() {
-    const editor = this.SubEditors[0];
+    const editor = this.SubEditors[0];ß
 
     // Children length changes as we remove nodes.
     const childLength = editor.children.length;
