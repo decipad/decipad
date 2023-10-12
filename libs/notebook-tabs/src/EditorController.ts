@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Node, Path, createEditor } from 'slate';
+import { BaseEditor, BaseSelection, Path, Text, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { Subject } from 'rxjs';
 import { ReactEditor, withReact } from 'slate-react';
@@ -12,6 +12,8 @@ import {
   TEditor,
   TInsertNodeOperation,
   TOperation,
+  TRemoveNodeOperation,
+  TSetNodeOperation,
   getNode,
   insertNodes,
   removeNodes,
@@ -258,15 +260,30 @@ export class EditorController {
       // Must be a top level operation.
 
       if (op.type === 'insert_node') {
-        if (IsTitle(op)) {
-          this.InsertTitle(op);
-        } else if (IsTab(op)) {
-          this.InsertTab(op);
+        if (IsTitle(op.node)) {
+          this.InsertTitle(op as TInsertNodeOperation<TitleElement>);
+        } else if (IsTab(op.node)) {
+          this.InsertTab(op as TInsertNodeOperation<TabElement>);
+        } else {
+          throw new Error(
+            `Tried to insert a non tab/title top level element. \n Op: ${JSON.stringify(
+              op
+            )}`
+          );
         }
-
-        throw new Error('Tried to insert a non tab/title top level element');
+      } else if (op.type === 'set_node') {
+        this.SetTabProps(op);
+      } else if (op.type === 'remove_node') {
+        if (IsTab(op)) {
+          this.RemoveTabOp(op);
+        } else {
+          throw new Error('Should not remove anything else on top level');
+        }
+      } else {
+        throw new Error('No more top level operations ');
       }
 
+      this.onChange();
       return true;
     }
     return false;
@@ -287,6 +304,10 @@ export class EditorController {
   }
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
+    if (op.path[0] === 0) {
+      throw new Error('Tried to insert a tab at 0th index (only title)');
+    }
+
     const [editor, child] = this.CreateSubEditor(op.node.id, op.node.name);
 
     this.SubEditors.push(editor);
@@ -296,7 +317,32 @@ export class EditorController {
     insertNodes(editor, op.node.children, { at: [0] });
 
     this.Notifier.next('new-tab');
-    this.onChange();
+  }
+
+  private SetTabProps(op: TSetNodeOperation): void {
+    const tabIndex = op.path[0];
+    if (tabIndex === 0) {
+      throw new Error('Tried to set node on the title node');
+    }
+
+    const tab = this.children[tabIndex];
+    if (tab.type !== 'tab') {
+      throw new Error('Should always be a tab');
+    }
+
+    this.children[tabIndex] = {
+      ...tab,
+      ...op.newProperties,
+    };
+
+    this.Notifier.next('new-tab');
+  }
+
+  private RemoveTabOp(op: TRemoveNodeOperation<TabElement>): void {
+    const index = op.path[0];
+    this.children.splice(index, 1);
+    this.SubEditors.splice(index - 1, 1);
+    this.Notifier.next('remove-tab');
   }
 
   /**
@@ -321,53 +367,8 @@ export class EditorController {
       return;
     }
 
-    if (op.path.length === 1) {
-      // This must be an operation on tab level.
-
-      if (
-        op.type === 'insert_node' &&
-        op.node.type === ELEMENT_TITLE &&
-        this.TitleEditor.children.length === 0 &&
-        Element.isElement(op.node)
-      ) {
-        this.onChange();
-      } else if (op.type === 'insert_node') {
-        // Inserting a tab.
-
-        const node = op.node as unknown as TabElement;
-        const [editor, child] = this.CreateSubEditor(node.id, node.name);
-
-        child.type = ELEMENT_TAB;
-
-        this.SubEditors.push(editor);
-        this.children.push(child);
-
-        op.IS_LOCAL_SYNTHETIC = true;
-        editor.insertNode(op.node.children as any);
-
-        this.Notifier.next('new-tab');
-        this.onChange();
-      } else if (op.type === 'set_node') {
-        // Setting tab node (usually the name or icon);
-
-        const tab = this.children[op.path[0]] as TabElement;
-        this.children[op.path[0]] = {
-          ...tab,
-          ...op.newProperties,
-        };
-
-        this.Notifier.next('new-tab');
-        this.onChange();
-      } else if (op.type === 'remove_node' && !op.TEST) {
-        const index = op.path[0];
-        this.children.splice(index, 1);
-        this.SubEditors.splice(index - 1, 1);
-        this.Notifier.next('remove-tab');
-        this.onChange();
-      }
-
-      return;
-    }
+    const isTopLebel = this.HandleTopLevelOps(op);
+    if (isTopLebel) return;
 
     // Local events should not be applied otherwise we have a loop.
     if (op.IS_LOCAL) return;
