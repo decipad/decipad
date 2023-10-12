@@ -141,10 +141,7 @@ export const useAssistantChat = (
     setLoading(false);
   };
 
-  const [makingChanges, updateMakingChanges] = useState(false);
   useEffect(() => {
-    if (makingChanges) return;
-
     // Using lodash as Array.prototype.findLast fails type checking for some reason!
     const msg = findLast(
       messages,
@@ -160,31 +157,45 @@ export const useAssistantChat = (
 
     const userMessage = getUserMessageFromReplyTo(msg.replyTo)!;
 
-    updateMakingChanges(true);
     if (userMessage.content == null || userMessage.content?.length === 0) {
       throw new Error('The content is empty');
     }
 
-    getAssistantChanges(userMessage.content).then((assistantReply) => {
-      if (assistantReply?.operations && assistantReply.operations.length > 0) {
-        // Disable normalizer
-        controller.WithoutNormalizing(() => {
-          for (const op of getDefined(assistantReply.operations)) {
-            try {
-              // We apply the changes as if they are "remote".
-              // So we need this to avoid a cycle.
-              (op as any).IS_LOCAL_SYNTHETIC = true;
-              controller.apply(op as TOperation);
-            } catch (err) {
-              console.error('error applying: ', op, err);
-              throw err;
+    getAssistantChanges(userMessage.content)
+      .then((assistantReply) => {
+        if (
+          assistantReply?.operations &&
+          assistantReply.operations.length > 0
+        ) {
+          // Disable normalizer
+          controller.WithoutNormalizing(() => {
+            for (const op of getDefined(assistantReply.operations)) {
+              try {
+                // We apply the changes as if they are "remote".
+                // So we need this to avoid a cycle.
+                (op as any).IS_LOCAL_SYNTHETIC = true;
+                controller.apply(op as TOperation);
+              } catch (err) {
+                console.error('error applying: ', op, err);
+                throw err;
+              }
             }
-          }
-        });
+          });
+          return assistantReply;
+        }
+      })
+      .then((assistantReply) => {
+        if (assistantReply && assistantReply.summary) {
+          handleAddMessage({
+            id: Math.random().toString(),
+            content: assistantReply.summary,
+            role: 'assistant',
+            replyTo: msg.replyTo,
+          });
+        }
         // cleanup
         handleDeleteMessage(msg.id);
-      }
-    });
+      });
   }, [controller, getAssistantChanges, getUserMessageFromReplyTo, messages]);
 
   return {

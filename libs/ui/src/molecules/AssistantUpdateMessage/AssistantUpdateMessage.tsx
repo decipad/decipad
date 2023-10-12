@@ -77,7 +77,7 @@ export const AssistantUpdateMessage = ({}) => {
       </div>
       <div css={contentStyles}>
         <p css={updateContentStyles}>
-          Making changes to document. This could take a minute.
+          Making changes. This could take a minute.
         </p>
       </div>
     </div>
