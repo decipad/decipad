@@ -767,3 +767,97 @@ describe('Tab Operations', () => {
     expect(controller.SubEditors.find((c) => c.id === id)).toBeUndefined();
   });
 });
+
+describe('Tests normalizer for tabs', () => {
+  it('Latest title wins', () => {
+    const controller = new EditorController('id', []);
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TITLE,
+        id: '1',
+        children: [{ text: 'first title' }],
+      } satisfies TitleElement,
+    });
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TITLE,
+        id: '2',
+        children: [{ text: 'second title' }],
+      } satisfies TitleElement,
+    });
+
+    expect(controller.children).toMatchObject([
+      {
+        type: ELEMENT_TITLE,
+        id: '2',
+        children: [{ text: 'second title' }],
+      },
+    ]);
+  });
+
+  it('Spams insert titles and tabs', () => {
+    const controller = new EditorController('id', []);
+
+    for (let i = 0; i < 50; i += 2) {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: i.toString(),
+          children: [{ text: `Title: ${i}` }],
+        } satisfies TitleElement,
+      });
+
+      controller.apply({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: ELEMENT_TAB,
+          id: (i + 1).toString(),
+          name: `Tab: ${i + 1}`,
+          children: [],
+        } satisfies TabElement,
+      });
+    }
+
+    // 25 tabs + 1 title.
+    expect(controller.children).toHaveLength(26);
+    expect(
+      controller.children.map((c) => c.type).filter((c) => c === 'title')
+    ).toHaveLength(1);
+    expect(
+      controller.children.map((c) => c.type).filter((c) => c === 'tab')
+    ).toHaveLength(25);
+  });
+
+  it('Initial loading states', () => {
+    const controller = new EditorController('id', []);
+    controller.Loaded('test');
+
+    expect(controller.children).toHaveLength(2);
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "",
+            },
+          ],
+          "id": "test_title",
+          "type": "title",
+        },
+        Object {
+          "children": Array [],
+          "id": "test_tab",
+          "name": "test_tab_name",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+});
