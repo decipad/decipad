@@ -3,7 +3,14 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, createEditor, Element, Path } from 'slate';
+import {
+  BaseEditor,
+  BaseSelection,
+  Element,
+  Path,
+  Text,
+  createEditor,
+} from 'slate';
 import { nanoid } from 'nanoid';
 import { createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
@@ -36,6 +43,7 @@ import {
 } from '@decipad/editor-types';
 import starterNotebook from './InitialNotebook';
 import { noop } from '@decipad/utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
@@ -58,7 +66,9 @@ export class EditorController {
   public SubEditors: Array<MyEditor>;
   public NotebookId: string;
 
-  public Notifier: Subject<'new-tab' | 'any-change' | 'remove-tab'>;
+  public Notifier: Subject<
+    'new-tab' | 'any-change' | 'remove-tab' | 'undo' | 'redo'
+  >;
 
   public TitleEditor: BaseEditor & ReactEditor;
 
@@ -92,7 +102,7 @@ export class EditorController {
 
     const editor = withReact(createEditor());
 
-    const { apply, onChange } = editor;
+    const { apply, onChange, normalizeNode } = editor;
 
     editor.apply = (e) => {
       // Prevents most slate operations,
@@ -100,21 +110,33 @@ export class EditorController {
       if (
         e.type === 'insert_text' ||
         e.type === 'remove_text' ||
-        e.type === 'set_selection' ||
-        e.type === 'insert_node'
+        e.type === 'set_selection'
       ) {
         apply(e);
-      }
-
-      if (e.type !== 'set_selection') {
-        (e as any).IS_LOCAL = true;
-        this.apply(e as TOperation);
+        if (e.type !== 'set_selection') {
+          (e as any).IS_LOCAL = true;
+          this.apply(e as TOperation);
+        }
       }
     };
 
     editor.onChange = () => {
       this.onChange();
       onChange();
+    };
+
+    editor.normalizeNode = (entry) => {
+      const [node, path] = entry;
+      if (path[0] !== 0) {
+        editor.removeNodes({ at: path });
+        return;
+      }
+
+      if (Text.isText(node) && path[1] !== 0) {
+        editor.removeNodes({ at: path });
+        return;
+      }
+      normalizeNode(entry);
     };
 
     const titleEl: TitleElement = {
@@ -483,6 +505,43 @@ export class EditorController {
   }
 
   /**
+   * Used for testing.
+   * Inserts a title and an empty tab.
+   */
+  private EnsureEmptyDoc(): void {
+    this.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TITLE,
+        id: nanoid(),
+        children: [{ text: INITIAL_TITLE }],
+      } satisfies TitleElement,
+    });
+
+    this.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        type: ELEMENT_TAB,
+        id: nanoid(),
+        name: INITIAL_TAB_NAME,
+        children: [],
+      } satisfies TabElement,
+    });
+
+    insertNodes(
+      this.SubEditors[0],
+      {
+        type: ELEMENT_PARAGRAPH,
+        id: nanoid(),
+        children: [{ text: '' }],
+      },
+      { at: [0] }
+    );
+  }
+
+  /**
    * Removes all the content from the first tab.
    */
   public ClearAll() {
@@ -616,7 +675,11 @@ export class EditorController {
       this.IsNewNotebook = true;
 
       if (_initialDoc == null) {
-        this.EnsureInitialDoc();
+        if (isFlagEnabled('POPULATED_NEW_NOTEBOOK')) {
+          this.EnsureInitialDoc();
+        } else {
+          this.EnsureEmptyDoc();
+        }
       } else if (_initialDoc === 'test') {
         this.EnsureInitialTestDoc();
       }
@@ -662,6 +725,14 @@ export class EditorController {
     }
 
     this.Normalize();
+  }
+
+  public Undo(): void {
+    this.Notifier.next('undo');
+  }
+
+  public Redo(): void {
+    this.Notifier.next('redo');
   }
 }
 

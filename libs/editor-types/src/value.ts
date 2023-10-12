@@ -1,4 +1,4 @@
-import type { Unit } from '@decipad/computer';
+import type { Unit } from '@decipad/remote-computer';
 import type { TElement } from '@udecode/plate-common';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
