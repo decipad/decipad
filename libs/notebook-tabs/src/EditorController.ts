@@ -12,7 +12,6 @@ import {
   TEditor,
   TInsertNodeOperation,
   TOperation,
-  TSelectionOperation,
   getNode,
   insertNodes,
   removeNodes,
@@ -38,11 +37,10 @@ import {
   TranslateOpUp,
   TranslatePathUp,
 } from './TranslatePaths';
+import { IsOldOperation, IsTab, IsTitle, NoSelectOperations } from './utils';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
-
-type NoSelectOperations = Exclude<TOperation, TSelectionOperation>;
 
 /**
  * Editor Controller Class
@@ -244,24 +242,62 @@ export class EditorController {
     return null;
   }
 
-  /**
-   * Checks if an operation comes from an older notebook structure.
-   * returns true if so.
-   */
-  private IsOldOperation(op: NoSelectOperations): boolean {
-    return (
-      op.type === 'insert_node' &&
-      op.path.length === 1 &&
-      op.node.type !== ELEMENT_TAB &&
-      op.node.type !== ELEMENT_TITLE
-    );
+  public WithoutNormalizing(callback: () => void): void {
+    let myCallback = callback;
+    for (const editor of this.SubEditors) {
+      // JS Moment. you need to create a variable inside the loop,
+      // otherwise it will point to unexpected places.
+      const copyOfCallback = myCallback;
+      myCallback = () => withoutNormalizing(editor, copyOfCallback);
+    }
+    myCallback();
   }
 
-  private HandleTopLevelOps(op: NoSelectOperations): void {}
+  private HandleTopLevelOps(op: NoSelectOperations): boolean {
+    if (op.path.length === 1) {
+      // Must be a top level operation.
 
-  private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {}
+      if (op.type === 'insert_node') {
+        if (IsTitle(op)) {
+          this.InsertTitle(op);
+        } else if (IsTab(op)) {
+          this.InsertTab(op);
+        }
 
-  private InsertTab(op: TInsertNodeOperation<TabElement>): void {}
+        throw new Error('Tried to insert a non tab/title top level element');
+      }
+
+      return true;
+    }
+    return false;
+  }
+
+  private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
+    if (op.path[0] !== 0) {
+      throw new Error(`Tried to insert title in non-0 path: ${op.path}`);
+    }
+
+    this.TitleEditor.withoutNormalizing(() => {
+      this.TitleEditor.children = [op.node];
+    });
+
+    // Make sure we are in sync
+    this.children[0].id = op.node.id;
+    this.TitleEditor.onChange();
+  }
+
+  private InsertTab(op: TInsertNodeOperation<TabElement>): void {
+    const [editor, child] = this.CreateSubEditor(op.node.id, op.node.name);
+
+    this.SubEditors.push(editor);
+    this.children.push(child);
+
+    // TODO: might create a cycle with remote changes.
+    insertNodes(editor, op.node.children, { at: [0] });
+
+    this.Notifier.next('new-tab');
+    this.onChange();
+  }
 
   /**
    * Most business logic happens here. Applying a slate operation and figuring out
@@ -280,23 +316,20 @@ export class EditorController {
     // Theres no need for us to use set_selection events here.
     if (op.type === 'set_selection') return;
 
-    if (this.IsOldOperation(op)) {
-      this.OldNodes.push(op.node);
+    if (IsOldOperation(op)) {
+      this.OldNodes.push(op.node as TDescendant);
       return;
     }
 
     if (op.path.length === 1) {
       // This must be an operation on tab level.
 
-      if (op.type === 'insert_node' && op.node.type === ELEMENT_TITLE) {
-        this.TitleEditor.withoutNormalizing(() => {
-          this.TitleEditor.children = [op.node];
-        });
-
-        // Make sure we are in sync
-        this.children[0].id = op.node.id as string;
-
-        this.TitleEditor.onChange();
+      if (
+        op.type === 'insert_node' &&
+        op.node.type === ELEMENT_TITLE &&
+        this.TitleEditor.children.length === 0 &&
+        Element.isElement(op.node)
+      ) {
         this.onChange();
       } else if (op.type === 'insert_node') {
         // Inserting a tab.
