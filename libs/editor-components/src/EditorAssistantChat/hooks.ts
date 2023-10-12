@@ -70,8 +70,6 @@ export const useAssistantChat = (
       const operations = res.data?.suggestNotebookChanges?.operations;
       const summary = res.data?.suggestNotebookChanges?.summary;
 
-      console.log('operations', operations);
-      console.log('summary', summary);
       return { operations, summary };
     },
     [client, notebookId]
@@ -223,7 +221,7 @@ export const useAssistantChat = (
     setIsGeneratingResponse(false);
   };
 
-  // UNUSED FOR NOW
+  // TODO: REMOVE MAYBE, UNUSED FOR NOW
   // const makeChanges = useCallback(
   //   async (messageId: string) => {
   //     const msg = messages.find((m) => m.id === messageId);
