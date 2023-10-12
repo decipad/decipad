@@ -1,5 +1,10 @@
-import { ELEMENT_TAB, ELEMENT_TITLE } from '@decipad/editor-types';
-import { IsTab, IsTitle } from './utils';
+import {
+  ELEMENT_PARAGRAPH,
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
+  ELEMENT_VARIABLE_DEF,
+} from '@decipad/editor-types';
+import { IsOldOperation, IsTab, IsTitle } from './utils';
 
 describe('IsTitle', () => {
   it('returns falsy on strange objects', () => {
@@ -102,6 +107,66 @@ describe('IsTab', () => {
         type: ELEMENT_TAB,
         children: [{ text: 'world' }],
         someOther: true,
+      })
+    ).toBeTruthy();
+  });
+});
+
+describe('IsOldOperation', () => {
+  it('returns falsy on title and tab ops', () => {
+    expect(
+      IsOldOperation({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TAB,
+          children: [],
+        },
+      })
+    ).toBeFalsy();
+    expect(
+      IsOldOperation({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          children: [],
+        },
+      })
+    ).toBeFalsy();
+
+    expect(
+      IsOldOperation({
+        type: 'insert_node',
+        path: [1, 0],
+        node: {
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: 'hello' }],
+        },
+      })
+    ).toBeFalsy();
+  });
+
+  it('returns truthy on old operations', () => {
+    expect(
+      IsOldOperation({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: 'hello' }],
+        },
+      })
+    ).toBeTruthy();
+
+    expect(
+      IsOldOperation({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: ELEMENT_VARIABLE_DEF,
+          children: [],
+        },
       })
     ).toBeTruthy();
   });
