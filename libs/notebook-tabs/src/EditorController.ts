@@ -323,6 +323,7 @@ export class EditorController {
         this.SubEditors.push(editor);
         this.children.push(child);
 
+        op.IS_LOCAL_SYNTHETIC = true;
         editor.insertNode(op.node.children as any);
 
         this.Notifier.next('new-tab');
