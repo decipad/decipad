@@ -37,7 +37,7 @@ import { noop } from '@decipad/utils';
 
 const INITIAL_TAB_NAME = 'New Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
-const INITIAL_TAB_ICON: UserIconKey = 'Deci';
+const INITIAL_TAB_ICON: UserIconKey = 'Receipt';
 
 /**
  * Editor Controller Class
@@ -138,8 +138,8 @@ export class EditorController {
     _tabIsHidden?: boolean
   ): [MyEditor, TabElement] {
     const tabId = _tabId ?? nanoid();
-    const tabName = _tabName ?? 'New Tab';
-    const tabIcon = _tabIcon ?? 'Deci';
+    const tabName = _tabName ?? INITIAL_TAB_NAME;
+    const tabIcon = _tabIcon ?? INITIAL_TAB_ICON;
     const tabIsHidden = _tabIsHidden ?? false;
 
     const editor = createTPlateEditor({
@@ -467,7 +467,7 @@ export class EditorController {
         type: ELEMENT_TAB,
         id: 'test_tab',
         name: 'test_tab_name',
-        icon: 'Deci',
+        icon: 'Receipt',
         isHidden: false,
         children: [],
       } satisfies TabElement,

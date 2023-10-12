@@ -11,6 +11,7 @@ import {
   NotebookMetaDataFragment,
   UserAccessMetaFragment,
 } from '@decipad/graphql-client';
+import { useActiveTabId } from '@decipad/editor-hooks';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
 import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
@@ -124,11 +125,14 @@ export const NotebookPublishingPopUp = ({
 
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
 
+  const activeTabId = useActiveTabId();
+
   const link = isServerSideRendering()
     ? ''
     : new URL(
         notebooks({}).notebook({
           notebook: { id: notebookId, name: notebookName },
+          tab: activeTabId ?? undefined,
         }).$,
         window.location.origin
       ).toString();
