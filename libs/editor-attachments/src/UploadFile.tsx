@@ -1,6 +1,6 @@
 import { insertLiveConnection } from '@decipad/editor-components';
 import { MyEditor, useTEditorRef } from '@decipad/editor-types';
-import { insertImageBelow } from '@decipad/editor-utils';
+import { insertEmbedBelow, insertImageBelow } from '@decipad/editor-utils';
 import {
   useAttachFileToNotebookMutation,
   useGetCreateAttachmentFormMutation,
@@ -9,33 +9,11 @@ import { useComputer, useFileUploadStore } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { Dialog, UploadFileModal } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import {
-  ELEMENT_MEDIA_EMBED,
-  PlateEditor,
-  TMediaEmbedElement,
-  Value,
-  getPluginType,
-  getStartPoint,
-  insertNodes,
-} from '@udecode/plate';
+import { getStartPoint } from '@udecode/plate';
 import axios from 'axios';
-import { nanoid } from 'nanoid';
 import { FC, useCallback } from 'react';
 import { Path } from 'slate';
 import { attachGenericFile } from './attachGeneric';
-
-export const insertMediaEmbed = <V extends Value>(
-  editor: PlateEditor<V>,
-  url: string | ArrayBuffer
-) => {
-  const node: TMediaEmbedElement = {
-    id: nanoid(),
-    type: getPluginType(editor, ELEMENT_MEDIA_EMBED),
-    url: url as any,
-    children: [{ text: '' }],
-  };
-  insertNodes<TMediaEmbedElement>(editor, [node]);
-};
 
 export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
   const computer = useComputer();
@@ -48,7 +26,7 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
         case 'image':
           return insertImageBelow(editor, path, url);
         case 'embed':
-          return insertMediaEmbed(editor, url);
+          return insertEmbedBelow(editor, path, url);
         case 'data':
           return insertLiveConnection({
             computer,
