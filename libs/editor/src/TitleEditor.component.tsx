@@ -8,6 +8,8 @@ interface TitleEditorProps {
   editor: BaseEditor & ReactEditor;
   initialValue: Descendant[];
   readOnly: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
 }
 
 export const TitleEditor: FC<TitleEditorProps> = ({
@@ -23,6 +25,14 @@ export const TitleEditor: FC<TitleEditorProps> = ({
       <Editable
         readOnly={readOnly}
         onKeyDown={onKeyDown}
+        onPaste={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const data = e.clipboardData.getData('text/plain');
+          if (data.length === 0) return;
+          editor.insertText(data.replaceAll('\n', ''));
+        }}
         renderElement={(props) => {
           const leaf = getLeaf(props);
           return (
@@ -65,6 +75,7 @@ function onKeyDownCurried(
 ): (e: KeyboardEvent<HTMLDivElement>) => void {
   return (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
+      // Select All
       e.preventDefault();
       e.stopPropagation();
       editor.select([0, 0]);
