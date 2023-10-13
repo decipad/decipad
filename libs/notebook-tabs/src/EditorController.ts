@@ -291,10 +291,7 @@ export class EditorController {
         } else if (IsTab(op.node)) {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
         } else {
-          // Course of action.
-          //
-          // We found an element that is not meant to be here.
-          // We should
+          op.SKIP_REMOTE = true;
           throw new Error(
             `Tried to insert a non tab/title top level element. \n Op: ${JSON.stringify(
               op
@@ -307,9 +304,11 @@ export class EditorController {
         if (IsTab(op.node)) {
           this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
         } else {
+          op.SKIP_REMOTE = true;
           throw new Error('Should not remove anything else on top level');
         }
       } else {
+        op.SKIP_REMOTE = true;
         throw new Error('No more top level operations ');
       }
 
@@ -321,6 +320,7 @@ export class EditorController {
 
   private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
     if (op.path[0] !== 0) {
+      op.SKIP_REMOTE = true;
       throw new Error(`Tried to insert title in non-0 path: ${op.path}`);
     }
 

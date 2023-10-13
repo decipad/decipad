@@ -159,7 +159,9 @@ export function withYjs(
   const { apply, onChange } = editorController;
 
   editorController.apply = (op) => {
-    trackLocalOperations(yjs, op);
+    if (!op.SKIP_REMOTE) {
+      trackLocalOperations(yjs, op);
+    }
     apply.bind(editorController)(op);
   };
 
