@@ -1,14 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import styled from '@emotion/styled';
-import {
-  FC,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cssVar, p13Bold, p13Medium } from '../../primitives';
 import { IconPopover, MenuList } from '../../molecules';
 import { Caret, Edit, Hide, Plus, Show, Trash } from '../../icons';
@@ -18,6 +10,8 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { useToast } from '@decipad/toast';
 import { deciTabsOverflowXStyles } from '../../styles/scrollbars';
 import { UserIconKey } from '@decipad/editor-types';
+
+import { noop } from '@decipad/utils';
 
 export interface TabsProps {
   readonly tabs: Array<{
@@ -143,7 +137,6 @@ export const NotebookTabs: FC<TabsProps> = ({
       <TabsScrollWrapper ref={containerRef}>
         <TabsContainer>
           {tabs.map(({ id, name, icon, isHidden }) => {
-            const Icon = icons[icon];
             if (id === editableTabId) {
               return (
                 <TabWrapper
@@ -181,37 +174,17 @@ export const NotebookTabs: FC<TabsProps> = ({
               <Tab
                 key={id}
                 id={id}
+                name={name}
+                icon={icon}
                 isReadOnly={isReadOnly}
                 isHidden={isHidden}
                 isActive={id === activeTabId}
                 onClick={() => onClick(id)}
+                onChangeIcon={onChangeIcon(id)}
                 onRename={() => setEditableTabId(id)}
                 onDelete={onDelete(id, tabs.length === 1)}
                 onToggleShowHide={() => onToggleShowHide(id)}
-              >
-                {isReadOnly ? (
-                  <TabIcon>
-                    <Icon />
-                  </TabIcon>
-                ) : isHidden ? (
-                  <TabIcon>
-                    <Hide />
-                  </TabIcon>
-                ) : (
-                  <IconPopover
-                    iconOnly
-                    color="Catskill"
-                    trigger={
-                      <TabIcon>
-                        <Icon />
-                      </TabIcon>
-                    }
-                    onChangeIcon={onChangeIcon(id)}
-                    onChangeColor={() => {}}
-                  />
-                )}
-                <TabName>{name}</TabName>
-              </Tab>
+              />
             );
           })}
           <NewTabButton
@@ -232,29 +205,35 @@ export const NotebookTabs: FC<TabsProps> = ({
 };
 
 interface TabProps {
-  isActive: boolean;
-  isReadOnly: boolean;
-  children: ReactNode;
+  name: string;
+  icon: UserIconKey;
   id: string;
   isHidden: boolean;
+  isActive: boolean;
+  isReadOnly: boolean;
   onClick: () => void;
   onRename: () => void;
   onDelete: () => void;
+  onChangeIcon: (icon: UserIconKey) => void;
   onToggleShowHide: () => void;
 }
 
 const Tab: FC<TabProps> = ({
   isActive,
   isReadOnly,
-  children,
+  name,
+  icon,
   id,
   isHidden,
   onClick,
   onRename,
   onDelete,
+  onChangeIcon,
   onToggleShowHide,
 }) => {
   const [open, setOpen] = useState(false);
+
+  const Icon = icons[icon];
 
   const handleClickRename = useCallback(
     (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -282,7 +261,28 @@ const Tab: FC<TabProps> = ({
       isHidden={isHidden}
     >
       <TabContent onClick={isReadOnly ? onClick : handleClickRename}>
-        {children}
+        {isReadOnly ? (
+          <TabIcon>
+            <Icon />
+          </TabIcon>
+        ) : isHidden ? (
+          <TabIcon>
+            <Hide />
+          </TabIcon>
+        ) : (
+          <IconPopover
+            iconOnly
+            color="Catskill"
+            trigger={
+              <TabIcon>
+                <Icon />
+              </TabIcon>
+            }
+            onChangeIcon={onChangeIcon}
+            onChangeColor={noop}
+          />
+        )}
+        <TabName>{name}</TabName>
       </TabContent>
       {isActive && !isReadOnly && (
         <MenuList
@@ -298,6 +298,9 @@ const Tab: FC<TabProps> = ({
         >
           <MenuItem icon={<Edit />} onSelect={onRename}>
             Rename Tab
+          </MenuItem>
+          <MenuItem icon={<Edit />} onSelect={noop}>
+            Change Icon
           </MenuItem>
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
