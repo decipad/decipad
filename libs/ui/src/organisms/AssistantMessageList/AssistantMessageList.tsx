@@ -58,10 +58,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               <AssistantAIMessage
                 key={id}
                 type={type}
-                text={
-                  content ||
-                  'No content for some reason, let me see how often it happens (Dmytro)'
-                }
+                text={content}
                 rating={responseRating}
                 canRegenerate={index === array.length - 1}
                 handleLikeResponse={() => handleLikeResponse(id)}
