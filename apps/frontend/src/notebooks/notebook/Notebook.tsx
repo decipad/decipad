@@ -1,5 +1,8 @@
 /* eslsnt-disable prefer-destructuring */
-import { Computer } from '@decipad/computer';
+import {
+  type RemoteComputer,
+  getRemoteComputer,
+} from '@decipad/remote-computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
 import {
@@ -89,7 +92,7 @@ export const NewNotebook: FC = () => {
   const isEmbed = Boolean(_embed);
 
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [computer, setComputer] = useState<Computer>(new Computer());
+  const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
   const [error, setError] = useState<Error | undefined>(undefined);
 
   useAnimateMutations();
@@ -198,7 +201,7 @@ const NewTabs: FC<{ notebookId: string; controller: EditorController }> = ({ not
 const NewEditor: FC<{
   notebookId: string;
   setDocsync: (docsync: DocSyncEditor) => void;
-  setComputer: (computer: Computer) => void;
+  setComputer: (computer: RemoteComputer) => void;
   setError: (error: Error | undefined) => void;
 }> = ({ notebookId, setDocsync, setComputer, setError }) => {
   const docsync = useContext(DocsyncEditorProvider);
@@ -269,9 +272,9 @@ function useSetWorkspaceQuota(workspace: EditorNotebookFragment['workspace']) {
 
 function useNotebookTitleChange(notebookId: string) {
   const [, renameNotebook] = useRenameNotebookMutation();
-  const onNotebookTitleChange = useCallback(
-    (newName: string) => {
-      if (!isServerSideRendering()) {
+  return useCallback(
+    (newName?: string) => {
+      if (newName != null && !isServerSideRendering()) {
         const nameTrimmed = newName.trim();
         renameNotebook({
           id: notebookId,
@@ -288,8 +291,6 @@ function useNotebookTitleChange(notebookId: string) {
     },
     [notebookId, renameNotebook]
   );
-
-  return onNotebookTitleChange;
 }
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
@@ -446,13 +447,20 @@ type NewAssistantProps = {
 };
 
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
+  const docsync = useContext(DocsyncEditorProvider);
+
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  if (isAssistantOpen && !isEmbed) {
-    return <AssistantChat notebookId={notebookId} />;
+  if (isAssistantOpen && !isEmbed && docsync?.editorController) {
+    return (
+      <AssistantChat
+        notebookId={notebookId}
+        controller={docsync.editorController}
+      />
+    );
   }
 
   return null;
