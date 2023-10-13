@@ -152,3 +152,37 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
   },
 }));
+
+interface AssistantWrapperProps {
+  readonly isOpen: boolean;
+}
+
+export const AssistantWrapper = styled.aside<AssistantWrapperProps>(
+  (props) => ({
+    position: 'relative',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    overflowY: 'auto',
+    minWidth: props.isOpen ? ASSISTANT_WIDTH : 0,
+    transition: `min-width 120ms ${
+      props.isOpen ? easingTiming.easeOut : easingTiming.easeIn
+    }`,
+    backgroundColor: cssVar('backgroundMain'),
+    height: '100%',
+    borderRadius: '16px 0px 0px 16px',
+    zIndex: 40,
+
+    [smallScreenQuery]: {
+      display: 'none',
+    },
+    [tabletScreenQuery]: {
+      position: 'fixed',
+      height: 'auto',
+      top: '70px',
+      bottom: '12px',
+      border: `solid 1px ${cssVar('borderDefault')}`,
+      borderRight: 'none',
+      boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+    },
+  })
+);
