@@ -106,10 +106,6 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
 }) => {
   const Icon = icons[icon];
 
-  const readOnlyIcon = useIsEditorReadOnly();
-
-  console.log('readOnlyIcon', readOnlyIcon);
-
   const fullVarName = (
     <p
       css={[
