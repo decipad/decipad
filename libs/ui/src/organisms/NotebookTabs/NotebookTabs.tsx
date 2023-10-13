@@ -1,6 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import styled from '@emotion/styled';
-import { FC, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { cssVar, p13Bold, p13Medium } from '../../primitives';
 import { IconPopover, MenuList } from '../../molecules';
 import { Caret, Edit, Hide, Plus, Show, Trash } from '../../icons';
@@ -71,6 +79,26 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
   // End of part related to input width
 
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const [hasScroll, setHasScroll] = useState(false);
+
+  const containerHasScroll = useMemo(() => {
+    return () => {
+      if (!containerRef.current) {
+        return false;
+      }
+
+      return (
+        containerRef.current.scrollWidth > containerRef.current.clientWidth
+      );
+    };
+  }, [containerRef]);
+
+  useEffect(() => {
+    setHasScroll(containerHasScroll());
+  }, [containerHasScroll, tabs]);
+
   const onDelete = useCallback(
     (id: string, isLast: boolean) => () => {
       if (isLast) {
@@ -111,92 +139,94 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
 
   return (
-    <TabsWrapper>
-      <TabsContainer>
-        {tabs.map(({ id, name, icon, isHidden }) => {
-          const Icon = icons[icon];
-          if (id === editableTabId) {
-            return (
-              <TabWrapper
-                hidden={isReadOnly && isHidden}
-                isHidden={isHidden}
-                value={id}
-                key={id}
-                isActive={true}
-              >
-                <TabForm onSubmit={onSubmitEdit(id)}>
-                  <HiddenResizeSpan ref={resizeSpanRef}>
-                    {inputContent}
-                  </HiddenResizeSpan>
-                  <TabInput
-                    onChange={onChangeInputResize}
-                    onFocus={onChangeInputResize}
-                    style={{
-                      width: inputWidth,
-                    }}
-                    onBlur={() => setEditableTabId(undefined)}
-                    type="text"
-                    name="tabName"
-                    defaultValue={name}
-                    placeholder="Name..."
-                    autoFocus
-                    pattern=".*[^ ].*"
-                  />
-                  <input type="submit" hidden />
-                </TabForm>
-              </TabWrapper>
-            );
-          }
+    <TabsWrapper hasScroll={hasScroll} isFirstTab={tabs[0].id === activeTabId}>
+      <TabsScrollWrapper ref={containerRef}>
+        <TabsContainer>
+          {tabs.map(({ id, name, icon, isHidden }) => {
+            const Icon = icons[icon];
+            if (id === editableTabId) {
+              return (
+                <TabWrapper
+                  hidden={isReadOnly && isHidden}
+                  isHidden={isHidden}
+                  value={id}
+                  key={id}
+                  isActive={true}
+                >
+                  <TabForm onSubmit={onSubmitEdit(id)}>
+                    <HiddenResizeSpan ref={resizeSpanRef}>
+                      {inputContent}
+                    </HiddenResizeSpan>
+                    <TabInput
+                      onChange={onChangeInputResize}
+                      onFocus={onChangeInputResize}
+                      style={{
+                        width: inputWidth,
+                      }}
+                      onBlur={() => setEditableTabId(undefined)}
+                      type="text"
+                      name="tabName"
+                      defaultValue={name}
+                      placeholder="Name..."
+                      autoFocus
+                      pattern=".*[^ ].*"
+                    />
+                    <input type="submit" hidden />
+                  </TabForm>
+                </TabWrapper>
+              );
+            }
 
-          return (
-            <Tab
-              key={id}
-              id={id}
-              isReadOnly={isReadOnly}
-              isHidden={isHidden}
-              isActive={id === activeTabId}
-              onClick={() => onClick(id)}
-              onRename={() => setEditableTabId(id)}
-              onDelete={onDelete(id, tabs.length === 1)}
-              onToggleShowHide={() => onToggleShowHide(id)}
-            >
-              {isReadOnly ? (
-                <TabIcon>
-                  <Icon />
-                </TabIcon>
-              ) : isHidden ? (
-                <TabIcon>
-                  <Hide />
-                </TabIcon>
-              ) : (
-                <IconPopover
-                  iconOnly
-                  color="Catskill"
-                  trigger={
-                    <TabIcon>
-                      <Icon />
-                    </TabIcon>
-                  }
-                  onChangeIcon={onChangeIcon(id)}
-                  onChangeColor={() => {}}
-                />
-              )}
-              <TabName>{name}</TabName>
-            </Tab>
-          );
-        })}
-        <NewTabButton
-          hidden={isReadOnly}
-          disabled={isReadOnly}
-          onClick={() => {
-            const id = onCreateTab();
-            setEditableTabId(id);
-          }}
-        >
-          <Plus />
-          Add tab
-        </NewTabButton>
-      </TabsContainer>
+            return (
+              <Tab
+                key={id}
+                id={id}
+                isReadOnly={isReadOnly}
+                isHidden={isHidden}
+                isActive={id === activeTabId}
+                onClick={() => onClick(id)}
+                onRename={() => setEditableTabId(id)}
+                onDelete={onDelete(id, tabs.length === 1)}
+                onToggleShowHide={() => onToggleShowHide(id)}
+              >
+                {isReadOnly ? (
+                  <TabIcon>
+                    <Icon />
+                  </TabIcon>
+                ) : isHidden ? (
+                  <TabIcon>
+                    <Hide />
+                  </TabIcon>
+                ) : (
+                  <IconPopover
+                    iconOnly
+                    color="Catskill"
+                    trigger={
+                      <TabIcon>
+                        <Icon />
+                      </TabIcon>
+                    }
+                    onChangeIcon={onChangeIcon(id)}
+                    onChangeColor={() => {}}
+                  />
+                )}
+                <TabName>{name}</TabName>
+              </Tab>
+            );
+          })}
+          <NewTabButton
+            hidden={isReadOnly}
+            disabled={isReadOnly}
+            onClick={() => {
+              const id = onCreateTab();
+              setEditableTabId(id);
+            }}
+          >
+            <Plus />
+            Add tab
+          </NewTabButton>
+        </TabsContainer>
+      </TabsScrollWrapper>
     </TabsWrapper>
   );
 };
@@ -284,15 +314,50 @@ const Tab: FC<TabProps> = ({
   );
 };
 
-const TabsWrapper = styled(TabsPrimitive.Root)(
+const TabsWrapper = styled(TabsPrimitive.Root)<{
+  hasScroll: boolean;
+  isFirstTab: boolean;
+}>((props) => ({
+  position: 'relative',
+  zIndex: 10,
+  display: 'flex',
+  flex: '0 0 52px',
+  width: '100%',
+  backgroundColor: cssVar('backgroundAccent'),
+
+  ...((props.hasScroll || props.isFirstTab) && {
+    '&::before': {
+      content: '""',
+      position: 'absolute',
+      top: -16,
+      left: 0,
+      width: '16px',
+      height: '16px',
+      backgroundColor: cssVar('backgroundMain'),
+    },
+  }),
+
+  ...(props.hasScroll && {
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      top: -16,
+      right: 0,
+      width: '16px',
+      height: '16px',
+      backgroundColor: cssVar('backgroundMain'),
+    },
+  }),
+}));
+
+const TabsScrollWrapper = styled.div(
   {
     position: 'relative',
-    zIndex: 10,
     display: 'flex',
-    flex: '0 0 52px',
+    height: '52px',
     margin: '0px -1px',
     overflow: 'hidden',
-    backgroundColor: cssVar('backgroundAccent'),
+    width: '100%',
   },
   deciTabsOverflowXStyles
 );
