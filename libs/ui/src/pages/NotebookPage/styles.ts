@@ -85,7 +85,7 @@ type ArticleWrapperProps = IsEmbed & {
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
-  backgroundColor: cssVar('backgroundMain'),
+  backgroundColor: cssVar('backgroundHeavy'),
   height: '100%',
   width: props.isSidebarOpen
     ? `calc(100% - ${SIDEBAR_WIDTH})`
@@ -107,6 +107,8 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
 }));
 
 export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
+  backgroundColor: cssVar('backgroundMain'),
+  borderRadius: '16px',
   paddingTop: '64px',
   paddingBottom: '200px',
   width: '100%',

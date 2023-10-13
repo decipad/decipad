@@ -63,8 +63,9 @@ export const NotebookTabs: FC<TabsProps> = ({
       if (!event.target) {
         return;
       }
+
       const { value } = event.target;
-      setInputContent(value);
+      setInputContent(value || ' ');
     },
     []
   );
@@ -116,18 +117,18 @@ export const NotebookTabs: FC<TabsProps> = ({
           const Icon = icons[icon];
           if (id === editableTabId) {
             return (
-              <BaseTabWrapper
+              <TabWrapper
                 hidden={isReadOnly && isHidden}
                 isHidden={isHidden}
                 value={id}
                 key={id}
                 isActive={true}
               >
-                <BaseTabForm onSubmit={onSubmitEdit(id)}>
+                <TabForm onSubmit={onSubmitEdit(id)}>
                   <HiddenResizeSpan ref={resizeSpanRef}>
                     {inputContent}
                   </HiddenResizeSpan>
-                  <BaseTabInput
+                  <TabInput
                     onChange={onChangeInputResize}
                     onFocus={onChangeInputResize}
                     style={{
@@ -137,18 +138,18 @@ export const NotebookTabs: FC<TabsProps> = ({
                     type="text"
                     name="tabName"
                     defaultValue={name}
-                    placeholder="Tab Name..."
+                    placeholder="Name..."
                     autoFocus
                     pattern=".*[^ ].*"
                   />
                   <input type="submit" hidden />
-                </BaseTabForm>
-              </BaseTabWrapper>
+                </TabForm>
+              </TabWrapper>
             );
           }
 
           return (
-            <BaseTab
+            <Tab
               key={id}
               id={id}
               isReadOnly={isReadOnly}
@@ -160,28 +161,28 @@ export const NotebookTabs: FC<TabsProps> = ({
               onToggleShowHide={() => onToggleShowHide(id)}
             >
               {isReadOnly ? (
-                <BaseTabIcon>
+                <TabIcon>
                   <Icon />
-                </BaseTabIcon>
+                </TabIcon>
               ) : isHidden ? (
-                <BaseTabIcon>
+                <TabIcon>
                   <Hide />
-                </BaseTabIcon>
+                </TabIcon>
               ) : (
                 <IconPopover
                   iconOnly
                   color="Catskill"
                   trigger={
-                    <BaseTabIcon>
+                    <TabIcon>
                       <Icon />
-                    </BaseTabIcon>
+                    </TabIcon>
                   }
                   onChangeIcon={onChangeIcon(id)}
                   onChangeColor={() => {}}
                 />
               )}
-              <BaseTabName>{name}</BaseTabName>
-            </BaseTab>
+              <TabName>{name}</TabName>
+            </Tab>
           );
         })}
         <NewTabButton
@@ -200,7 +201,7 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
 };
 
-interface BaseTabProps {
+interface TabProps {
   isActive: boolean;
   isReadOnly: boolean;
   children: ReactNode;
@@ -212,7 +213,7 @@ interface BaseTabProps {
   onToggleShowHide: () => void;
 }
 
-const BaseTab: FC<BaseTabProps> = ({
+const Tab: FC<TabProps> = ({
   isActive,
   isReadOnly,
   children,
@@ -244,15 +245,15 @@ const BaseTab: FC<BaseTabProps> = ({
   );
 
   return (
-    <BaseTabWrapper
+    <TabWrapper
       hidden={isReadOnly && isHidden}
       value={id}
       isActive={isActive}
       isHidden={isHidden}
     >
-      <BaseTabContent onClick={isReadOnly ? onClick : handleClickRename}>
+      <TabContent onClick={isReadOnly ? onClick : handleClickRename}>
         {children}
-      </BaseTabContent>
+      </TabContent>
       {isActive && !isReadOnly && (
         <MenuList
           root
@@ -279,7 +280,7 @@ const BaseTab: FC<BaseTabProps> = ({
           </MenuItem>
         </MenuList>
       )}
-    </BaseTabWrapper>
+    </TabWrapper>
   );
 };
 
@@ -336,7 +337,7 @@ const IconWrapper = styled.div({
   },
 });
 
-const BaseTabWrapper = styled(TabsPrimitive.Trigger)<{
+const TabWrapper = styled(TabsPrimitive.Trigger)<{
   isActive: boolean;
   isHidden: boolean;
 }>((props) => ({
@@ -368,7 +369,6 @@ const BaseTabWrapper = styled(TabsPrimitive.Trigger)<{
       },
     },
 
-    // sometimes my genius is... it's almost frightening
     '&::before, &::after': {
       content: '""',
       position: 'absolute',
@@ -392,7 +392,7 @@ const BaseTabWrapper = styled(TabsPrimitive.Trigger)<{
   }),
 }));
 
-const BaseTabIcon = styled.div({
+const TabIcon = styled.div({
   width: '20px',
   height: '20px',
   display: 'flex',
@@ -405,7 +405,7 @@ const BaseTabIcon = styled.div({
   },
 });
 
-const BaseTabName = styled.span({
+const TabName = styled.span({
   ...p13Medium,
   display: 'block',
   whiteSpace: 'nowrap',
@@ -414,7 +414,7 @@ const BaseTabName = styled.span({
   minWidth: '40px',
 });
 
-const BaseTabContent = styled.div({
+const TabContent = styled.div({
   display: 'flex',
   alignItems: 'flex-end',
   margin: '0px 28px 0px 4px',
@@ -422,23 +422,27 @@ const BaseTabContent = styled.div({
   gap: '4px',
 });
 
-const BaseTabForm = styled.form({
-  minWidth: '16px',
+const TabForm = styled.form({
+  position: 'relative',
+  minWidth: '52px',
   margin: '0px 44px 0px 8px',
 });
 
+// Used to update width of form, otherwise text jumps when typing
 const HiddenResizeSpan = styled.span({
   ...p13Medium,
-  position: 'absolute',
   opacity: 0,
   pointerEvents: 'none',
+  whiteSpace: 'nowrap',
   padding: '0px 2px',
 });
 
-const BaseTabInput = styled.input({
+const TabInput = styled.input({
   ...p13Bold,
+  position: 'absolute',
+  left: '2px',
+  top: '2px',
   minWidth: '100%',
-  padding: '4px 0px 2px',
   backgroundColor: cssVar('backgroundMain'),
   border: 'none',
 
