@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import styled from '@emotion/styled';
-import { FC, ReactNode, useCallback, useState } from 'react';
-import { cssVar, p13Medium } from '../../primitives';
+import { FC, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { cssVar, p13Bold, p13Medium } from '../../primitives';
 import { IconPopover, MenuList } from '../../molecules';
 import { Caret, Edit, Hide, Plus, Show, Trash } from '../../icons';
 import * as icons from '../../icons';
@@ -44,6 +44,31 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
 
   const toast = useToast();
+
+  // Used to set the width of the input to the length of the tab name
+  const resizeSpanRef = useRef<HTMLSpanElement>(null);
+  const [inputWidth, setInputWidth] = useState('auto');
+  const [inputContent, setInputContent] = useState<string | undefined>(
+    undefined
+  );
+
+  useEffect(() => {
+    if (resizeSpanRef.current && inputContent) {
+      setInputWidth(`${resizeSpanRef.current.offsetWidth}px`);
+    }
+  }, [inputContent]);
+
+  const onChangeInputResize = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (!event.target) {
+        return;
+      }
+      const { value } = event.target;
+      setInputContent(value);
+    },
+    []
+  );
+  // End of part related to input width
 
   const onDelete = useCallback(
     (id: string, isLast: boolean) => () => {
@@ -99,7 +124,15 @@ export const NotebookTabs: FC<TabsProps> = ({
                 isActive={true}
               >
                 <BaseTabForm onSubmit={onSubmitEdit(id)}>
+                  <HiddenResizeSpan ref={resizeSpanRef}>
+                    {inputContent}
+                  </HiddenResizeSpan>
                   <BaseTabInput
+                    onChange={onChangeInputResize}
+                    onFocus={onChangeInputResize}
+                    style={{
+                      width: inputWidth,
+                    }}
                     onBlur={() => setEditableTabId(undefined)}
                     type="text"
                     name="tabName"
@@ -390,16 +423,24 @@ const BaseTabContent = styled.div({
 });
 
 const BaseTabForm = styled.form({
-  width: '160px',
+  minWidth: '16px',
+  margin: '0px 44px 0px 8px',
+});
+
+const HiddenResizeSpan = styled.span({
+  ...p13Medium,
+  position: 'absolute',
+  opacity: 0,
+  pointerEvents: 'none',
+  padding: '0px 2px',
 });
 
 const BaseTabInput = styled.input({
-  ...p13Medium,
-  width: '100%',
-  padding: '3px 6px 2px',
+  ...p13Bold,
+  minWidth: '100%',
+  padding: '4px 0px 2px',
   backgroundColor: cssVar('backgroundMain'),
-  border: `1px solid ${cssVar('backgroundHeavy')}`,
-  borderRadius: '8px',
+  border: 'none',
 
   '&::placeholder': {
     color: cssVar('textSubdued'),
