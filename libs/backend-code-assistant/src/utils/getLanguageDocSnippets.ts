@@ -1,8 +1,8 @@
 /* eslint-disable no-underscore-dangle */
+import { LRUCache } from 'lru-cache';
 import { searchStore } from '@decipad/backend-search';
 import { getVectorEmbedding } from './getVectorEmbedding';
 import { indexNames } from '../../../backend-search/src/config';
-import { LRUCache } from 'lru-cache';
 
 const snippetCache = new LRUCache<string, string[]>({ max: 500 });
 
