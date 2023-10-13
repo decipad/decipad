@@ -55,7 +55,9 @@ export const snapshotFromDbSnapshot = async (
   snapshotRec: DocSyncSnapshotRecord
 ): Promise<Snapshot | undefined> => {
   const data =
-    (snapshotRec.data && Buffer.from(snapshotRec.data, 'base64')) ||
+    (snapshotRec.data &&
+      snapshotRec.data.length > 0 &&
+      Buffer.from(snapshotRec.data, 'base64')) ||
     (await fetchSnapshotFromFile(getDefined(snapshotRec.data_file_path)));
 
   if (!data) {
