@@ -72,6 +72,7 @@ export class EditorController {
   public TitleEditor: BaseEditor & ReactEditor;
 
   public IsNewNotebook: boolean;
+  public IsLoaded: boolean;
 
   private EditorPlugins: Array<MyPlatePlugin>;
   private OldNodes: Array<TDescendant>;
@@ -98,6 +99,7 @@ export class EditorController {
     this.OldNodes = [];
 
     this.IsNewNotebook = false;
+    this.IsLoaded = false;
 
     this.TitleEditor = this.CreateTitleEditor();
   }
@@ -380,8 +382,13 @@ export class EditorController {
    */
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
-    // Skip this function, go straight to above.
-    if (op.TO_REMOTE) return;
+    // eslint-disable-next-line no-console
+    console.debug(`Editor Controller: %c${op.type}`, 'color: green', op);
+
+    if (op.TO_REMOTE) {
+      // Skip this function, go straight to above.
+      return;
+    }
 
     // Theres no need for us to use set_selection events here.
     if (op.type === 'set_selection') return;
@@ -391,8 +398,8 @@ export class EditorController {
       return;
     }
 
-    const isTopLebel = this.HandleTopLevelOps(op);
-    if (isTopLebel) return;
+    const isTopLevel = this.HandleTopLevelOps(op);
+    if (isTopLevel) return;
 
     // Local events should not be applied otherwise we have a loop.
     if (op.IS_LOCAL) return;
@@ -683,6 +690,8 @@ export class EditorController {
 
       this.OldNodes = [];
     }
+
+    this.IsLoaded = true;
   }
 
   public Undo(): void {
