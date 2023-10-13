@@ -30,6 +30,9 @@ const remoteExportNotebookWithUpdates = async (
       body: updates,
     }
   );
+  if (!resp.ok) {
+    throw new Error('Error downloading notebook backups');
+  }
   return resp.blob();
 };
 
