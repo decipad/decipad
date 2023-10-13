@@ -464,9 +464,11 @@ export class EditorController {
     // Children length changes as we remove nodes.
     const childLength = editor.children.length;
 
-    for (let i = 0; i < childLength; i++) {
-      removeNodes(editor, { at: [0] });
-    }
+    editor.withoutNormalizing(() => {
+      for (let i = 0; i < childLength; i++) {
+        removeNodes(editor, { at: [0] });
+      }
+    });
   }
 
   public CreateTab(_tabId?: string): string {
