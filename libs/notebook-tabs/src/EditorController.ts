@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
 import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Path, Text, createEditor } from 'slate';
+import { BaseEditor, BaseSelection, Element, Path, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { Subject } from 'rxjs';
 import { ReactEditor, withReact } from 'slate-react';
@@ -110,7 +110,7 @@ export class EditorController {
   private CreateTitleEditor(): BaseEditor & ReactEditor {
     const editor = withReact(createEditor());
 
-    const { apply, onChange, normalizeNode } = editor;
+    const { apply, onChange } = editor;
 
     editor.apply = (e) => {
       // Prevents most slate operations,
@@ -118,33 +118,21 @@ export class EditorController {
       if (
         e.type === 'insert_text' ||
         e.type === 'remove_text' ||
-        e.type === 'set_selection'
+        e.type === 'set_selection' ||
+        e.type === 'insert_node'
       ) {
         apply(e);
-        if (e.type !== 'set_selection') {
-          (e as any).IS_LOCAL = true;
-          this.apply(e as TOperation);
-        }
+      }
+
+      if (e.type !== 'set_selection') {
+        (e as any).IS_LOCAL = true;
+        this.apply(e as TOperation);
       }
     };
 
     editor.onChange = () => {
       this.onChange();
       onChange();
-    };
-
-    editor.normalizeNode = (entry) => {
-      const [node, path] = entry;
-      if (path[0] !== 0) {
-        editor.removeNodes({ at: path });
-        return;
-      }
-
-      if (Text.isText(node) && path[1] !== 0) {
-        editor.removeNodes({ at: path });
-        return;
-      }
-      normalizeNode(entry);
     };
 
     const titleEl: TitleElement = {
