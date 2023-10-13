@@ -17,13 +17,14 @@ import {
   Resizable,
   ResizeHandle,
 } from './resizable';
-import { draggableStyles, MediaPopover } from './index';
+import { MediaPopover } from './media-popover';
 import LiteYouTubeEmbed from 'react-lite-youtube-embed';
 import { Tweet } from 'react-tweet';
 import { css } from '@emotion/react';
 import { Caption, CaptionTextarea } from './caption';
 import { cn, componentCssVars, FigCaption, p14Regular } from '@decipad/ui';
-import { DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock } from '../block-management/index';
+import { draggableStyles } from './image-element';
 
 const resizableSelectedStyles = css({
   background: componentCssVars('TableSelectionBackgroundColor'),
