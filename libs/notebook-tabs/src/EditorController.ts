@@ -291,6 +291,10 @@ export class EditorController {
         } else if (IsTab(op.node)) {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
         } else {
+          // Course of action.
+          //
+          // We found an element that is not meant to be here.
+          // We should
           throw new Error(
             `Tried to insert a non tab/title top level element. \n Op: ${JSON.stringify(
               op
@@ -678,6 +682,8 @@ export class EditorController {
           } as TitleElement,
         });
         this.OldNodes.shift();
+      } else {
+        throw new Error('First old node was not an H1');
       }
 
       this.CreateTab();
