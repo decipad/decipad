@@ -1,15 +1,12 @@
 import { services } from '@architect/functions';
 import { Client, type ClientOptions } from '@opensearch-project/opensearch';
 import { AwsSigv4Signer } from '@opensearch-project/opensearch/aws';
-import { getSearchEndpoint } from './searchEndpoint';
 
 let memoServiceProps: undefined | { sig4service: 'es' | 'aoss'; node: string };
 const getServiceProps = async () => {
   if (!memoServiceProps) {
     const discoveredServices = await services();
-    memoServiceProps = discoveredServices[
-      'nasa_gcn-architect_plugin_search'
-    ] ?? { sig4service: 'es' };
+    memoServiceProps = discoveredServices['nasa_gcn-architect_plugin_search'];
   }
 
   return memoServiceProps;
@@ -17,7 +14,7 @@ const getServiceProps = async () => {
 
 export const searchStoreClient = async (): Promise<Client> => {
   const props = await getServiceProps();
-  const node = process.env.DECI_SEARCH_URL ?? (await getSearchEndpoint());
+  const node = process.env.DECI_SEARCH_URL ?? props?.node;
   if (!node) {
     throw new Error('unknown endpoint');
   }
