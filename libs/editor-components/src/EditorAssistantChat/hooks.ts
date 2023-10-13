@@ -154,9 +154,8 @@ export const useAssistantChat = (
 
       handleUpdateMessage({
         ...newResponse,
-        content:
-          'Got it. Let me update the document for you. (This message was written by Dmytro)',
-        type: 'success',
+        content: 'Got it. Let me update the document for you...',
+        type: 'pending',
       });
 
       const toastId = toast.info('Getting changes...', { autoDismiss: false });
