@@ -17,8 +17,7 @@ const getServiceProps = async () => {
 
 export const searchStoreClient = async (): Promise<Client> => {
   const props = await getServiceProps();
-  const node =
-    process.env.DECI_SEARCH_URL ?? props?.node ?? (await getSearchEndpoint());
+  const node = process.env.DECI_SEARCH_URL ?? (await getSearchEndpoint());
   if (!node) {
     throw new Error('unknown endpoint');
   }
