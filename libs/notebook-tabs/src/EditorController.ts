@@ -624,8 +624,9 @@ export class EditorController {
   public Loaded(_initialDoc?: 'test' | 'none'): void {
     if (this.SubEditors.length === 0 && this.OldNodes.length === 0) {
       // This means its a brand new notebook.
+      debugger;
+      console.log('SubEditors.length os OldNodes.legth is zero');
       this.IsNewNotebook = true;
-
       if (_initialDoc == null) {
         if (isFlagEnabled('POPULATED_NEW_NOTEBOOK')) {
           this.EnsureInitialDoc();
