@@ -32,9 +32,6 @@ cp -rT apps/docs/build/. apps/backend/public/docs
 echo "Building the backend..."
 yarn build:backend:ssr
 
-echo "Clearing sourcemaps..."
-(find apps/backend/public/ | grep '\.map$' | xargs -r rm) || true
-
 echo "Deploying \"$DEPLOY_NAME\"..."
 mkdir -p tmp/deploy
 cd apps/backend
