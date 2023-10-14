@@ -5,6 +5,7 @@ import {
 import { EditorController } from '@decipad/notebook-tabs';
 import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
+import { captureException } from '@sentry/browser';
 import { TOperation } from '@udecode/plate';
 
 import { nanoid } from 'nanoid';
@@ -59,21 +60,33 @@ export const useAssistantChat = (
 
   const getAssistantChanges = useCallback(
     async (prompt: string) => {
-      const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>({
-        query: GetSuggestedNotebookChangesDocument,
-        key: Math.random(),
-        variables: {
-          notebookId,
-          prompt,
-        },
-      });
+      try {
+        const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>(
+          {
+            query: GetSuggestedNotebookChangesDocument,
+            key: Math.random(),
+            variables: {
+              notebookId,
+              prompt,
+            },
+          }
+        );
 
-      const operations = res.data?.suggestNotebookChanges?.operations;
-      const summary = res.data?.suggestNotebookChanges?.summary;
+        // eslint-disable-next-line no-console
+        console.debug('response from assistant changes', res);
 
-      return { operations, summary };
+        const operations = res.data?.suggestNotebookChanges?.operations;
+        const summary = res.data?.suggestNotebookChanges?.summary;
+
+        return { operations, summary };
+      } catch (err) {
+        console.error('Error getting assistant changes', err);
+        captureException(err);
+        toast('Error getting the assistant changes', 'error');
+        return undefined;
+      }
     },
-    [client, notebookId]
+    [client, notebookId, toast]
   );
 
   const applyChanges = useCallback(
@@ -160,19 +173,17 @@ export const useAssistantChat = (
 
       const toastId = toast.info('Getting changes...', { autoDismiss: false });
 
-      const { operations, summary } = await getAssistantChanges(
-        userMessage.content
-      );
+      const changes = await getAssistantChanges(userMessage.content);
 
       toast.delete(toastId);
 
-      if (operations) {
-        applyChanges(operations as TOperation[]);
+      if (changes?.operations) {
+        applyChanges(changes.operations as TOperation[]);
       }
-      if (summary) {
+      if (changes?.summary) {
         handleUpdateMessage({
           ...newResponse,
-          content: summary,
+          content: changes.summary,
           type: 'success',
         });
       }
