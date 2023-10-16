@@ -154,6 +154,21 @@ test.describe('Dropdown widget', () => {
       .locator('[aria-roledescription="dropdownOption"] >> nth=0')
       .click();
 
+    const [subOption1, subOption2, subOption3] = await Promise.all([
+      page
+        .locator('[aria-roledescription="dropdownOption"] >> nth=1')
+        .innerText(),
+      page
+        .locator('[aria-roledescription="dropdownOption"] >> nth=2')
+        .innerText(),
+      page
+        .locator('[aria-roledescription="dropdownOption"] >> nth=3')
+        .innerText(),
+    ]);
+    expect(subOption1).toBe('One');
+    expect(subOption2).toBe('Two');
+    expect(subOption3).toBe('Three');
+
     await page
       .locator('[aria-roledescription="dropdownOption"] >> nth=1')
       .click();
