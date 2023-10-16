@@ -400,15 +400,9 @@ export class EditorController {
       } satisfies ParagraphElement);
     }
 
-    for (const [index, c] of op.node.children.entries()) {
-      const subEditorOp: TInsertNodeOperation = {
-        SKIP_REMOTE: true,
-        type: 'insert_node',
-        path: [index],
-        node: c,
-      };
-      editor.apply(subEditorOp);
-    }
+    editor.withoutNormalizing(() => {
+      editor.children = op.node.children;
+    });
 
     this.Notifier.next('new-tab');
   }
@@ -514,7 +508,7 @@ export class EditorController {
         type: ELEMENT_TAB,
         id: nanoid(),
         name: INITIAL_TAB_NAME,
-        children: starterNotebook,
+        children: starterNotebook as any,
       } satisfies TabElement,
     });
   }
