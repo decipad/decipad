@@ -157,9 +157,6 @@ export const useAssistantChat = (
 
       const result: Message = await response.json();
 
-      console.log('result');
-      console.log(result);
-
       // TODO: make this check more explicit
       if (!('function_call' in result)) {
         handleUpdateMessage({
