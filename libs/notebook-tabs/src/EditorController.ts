@@ -392,24 +392,23 @@ export class EditorController {
     this.SubEditors.push(editor);
     this.children.push(child);
 
-    const { node } = op;
-
     if (op.node.children.length === 0) {
-      node.children.push({
+      op.node.children.push({
         type: 'p',
         id: nanoid(),
         children: [{ text: '' }],
       } satisfies ParagraphElement);
-
-      this.apply({
-        TO_REMOTE: true,
-        type: 'insert_node',
-        path: [op.path[0], 0],
-        node,
-      });
     }
 
-    insertNodes(editor, op.node.children, { at: [0] });
+    for (const [index, c] of op.node.children.entries()) {
+      const subEditorOp: TInsertNodeOperation = {
+        SKIP_REMOTE: true,
+        type: 'insert_node',
+        path: [index],
+        node: c,
+      };
+      editor.apply(subEditorOp);
+    }
 
     this.Notifier.next('new-tab');
   }
@@ -515,15 +514,9 @@ export class EditorController {
         type: ELEMENT_TAB,
         id: nanoid(),
         name: INITIAL_TAB_NAME,
-        children: [],
+        children: starterNotebook,
       } satisfies TabElement,
     });
-
-    const editor = this.SubEditors[0];
-
-    for (let i = 0; i < starterNotebook.length; i++) {
-      insertNodes(editor, starterNotebook[i], { at: [i] });
-    }
   }
 
   /**
@@ -575,19 +568,15 @@ export class EditorController {
         type: ELEMENT_TAB,
         id: nanoid(),
         name: INITIAL_TAB_NAME,
-        children: [],
+        children: [
+          {
+            type: ELEMENT_PARAGRAPH,
+            id: nanoid(),
+            children: [{ text: '' }],
+          },
+        ],
       } satisfies TabElement,
     });
-
-    insertNodes(
-      this.SubEditors[0],
-      {
-        type: ELEMENT_PARAGRAPH,
-        id: nanoid(),
-        children: [{ text: '' }],
-      },
-      { at: [0] }
-    );
   }
 
   /**
