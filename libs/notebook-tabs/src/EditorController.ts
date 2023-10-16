@@ -383,24 +383,6 @@ export class EditorController {
     this.SubEditors.push(editor);
     this.children.push(child);
 
-    /*
-    if (op.node.children.length === 0) {
-      const pNode = {
-        type: 'p',
-        id: nanoid(),
-        children: [{ text: '' }],
-      } satisfies ParagraphElement;
-
-      this.apply({
-        type: 'insert_node',
-        node: pNode,
-        path: [op.path[0], 0],
-      });
-
-      op.node.children.push(pNode);
-    }
-*/
-
     editor.withoutNormalizing(() => {
       editor.children = op.node.children;
     });
@@ -787,19 +769,26 @@ export class EditorController {
           path: [i],
           node,
         });
-      } else if (node.type === ELEMENT_TAB && node.children.length === 0) {
-        // Last part
-        const p: ParagraphElement = {
-          type: 'p',
-          id: nanoid(),
-          children: [{ text: '' }],
-        };
+      }
+    }
 
-        this.apply({
-          type: 'insert_node',
-          path: [i, 0],
-          node: p,
-        });
+    for (let i = 1; i < this.children.length; i++) {
+      const node = this.children[i];
+      if (node.type !== ELEMENT_TAB) {
+        throw new Error('Should always be tab elements');
+      }
+
+      if (node.children.length === 0) {
+        insertNodes(
+          this.SubEditors[i - 1],
+          {
+            type: ELEMENT_PARAGRAPH,
+            id: nanoid(),
+            children: [{ text: '' }],
+          } satisfies ParagraphElement,
+          { at: [0] }
+        );
+        continue;
       }
     }
 
