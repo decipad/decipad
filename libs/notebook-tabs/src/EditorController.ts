@@ -43,10 +43,24 @@ import {
   TranslatePathUp,
 } from './TranslatePaths';
 import { IsOldOperation, IsTab, IsTitle, NoSelectOperations } from './utils';
+import { captureException } from '@sentry/browser';
 
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
 const PLACEHOLDER_ID = 'placeholder_id';
+
+/**
+ * Helper error class to make errors more visible on sentry.
+ */
+
+class OutOfSyncError extends Error {
+  public op: TOperation;
+
+  constructor(error: string, op: TOperation) {
+    super(error);
+    this.op = op;
+  }
+}
 
 /**
  * Editor Controller Class
@@ -292,11 +306,15 @@ export class EditorController {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
         } else {
           op.SKIP_REMOTE = true;
-          throw new Error(
-            `Tried to insert a non tab/title top level element. \n Op: ${JSON.stringify(
+          // We must now salvage the docsync state, by sending docsync a remove instruction
+          captureException(
+            new OutOfSyncError(
+              'Tried to insert a non tab/title top level element.',
               op
-            )}`
+            )
           );
+
+          this.apply({ type: 'remove_node', node: op.node, path: op.path });
         }
       } else if (op.type === 'set_node') {
         this.SetTabProps(op);
@@ -305,11 +323,20 @@ export class EditorController {
           this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
         } else {
           op.SKIP_REMOTE = true;
-          throw new Error('Should not remove anything else on top level');
+
+          // There isn't much we can do here.
+          captureException(
+            new OutOfSyncError(
+              'Should not remove anything else on top level',
+              op
+            )
+          );
         }
       } else {
         op.SKIP_REMOTE = true;
-        throw new Error('No more top level operations ');
+        captureException(
+          new OutOfSyncError('No more top level operations ', op)
+        );
       }
 
       this.onChange();
@@ -321,7 +348,15 @@ export class EditorController {
   private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
     if (op.path[0] !== 0) {
       op.SKIP_REMOTE = true;
-      throw new Error(`Tried to insert title in non-0 path: ${op.path}`);
+      captureException(
+        new OutOfSyncError('Tried to insert title in non-0 path', op)
+      );
+
+      this.apply({
+        type: 'remove_node',
+        node: op.node,
+        path: op.path,
+      });
     }
 
     this.TitleEditor.withoutNormalizing(() => {
@@ -335,7 +370,18 @@ export class EditorController {
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
     if (op.path[0] === 0) {
-      throw new Error('Tried to insert a tab at 0th index (only title)');
+      captureException(
+        new OutOfSyncError(
+          'Tried to insert a tab at 0th index (only title)',
+          op
+        )
+      );
+
+      this.apply({
+        type: 'remove_node',
+        node: op.node,
+        path: op.path,
+      });
     }
 
     const [editor, child] = this.CreateSubEditor(op.node.id, op.node.name);
@@ -352,12 +398,14 @@ export class EditorController {
   private SetTabProps(op: TSetNodeOperation): void {
     const tabIndex = op.path[0];
     if (tabIndex === 0) {
-      throw new Error('Tried to set node on the title node');
+      captureException(
+        new OutOfSyncError('Tried to set node on the title node', op)
+      );
     }
 
     const tab = this.children[tabIndex];
     if (tab.type !== 'tab') {
-      throw new Error('Should always be a tab');
+      captureException(new OutOfSyncError('Should always be a tab', op));
     }
 
     this.children[tabIndex] = {
