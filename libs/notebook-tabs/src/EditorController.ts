@@ -311,7 +311,6 @@ export class EditorController {
         } else if (IsTab(op.node)) {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
         } else {
-          op.SKIP_REMOTE = true;
           // We must now salvage the docsync state, by sending docsync a remove instruction
           captureExceptionWrapper(
             new OutOfSyncError(
@@ -320,7 +319,12 @@ export class EditorController {
             )
           );
 
-          this.apply({ type: 'remove_node', node: op.node, path: op.path });
+          this.apply({
+            TO_REMOTE: true,
+            type: 'remove_node',
+            node: op.node,
+            path: op.path,
+          });
         }
       } else if (op.type === 'set_node') {
         this.SetTabProps(op);
@@ -775,7 +779,11 @@ export class EditorController {
     for (let i = 1; i < this.children.length; i++) {
       const node = this.children[i];
       if (node.type !== ELEMENT_TAB) {
-        throw new Error('Should always be tab elements');
+        this.apply({
+          type: 'remove_node',
+          path: [i],
+          node,
+        });
       }
 
       if (node.children.length === 0) {
