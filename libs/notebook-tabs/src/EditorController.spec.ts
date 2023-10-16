@@ -6,7 +6,7 @@ import {
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
-import { EditorController } from './EditorController';
+import { EditorController, OutOfSyncError } from './EditorController';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -17,6 +17,13 @@ jest.mock('nanoid', () => {
     },
   };
 });
+
+let lastException: any;
+jest.mock('@sentry/browser', () => ({
+  captureException: (args: any) => {
+    lastException = args;
+  },
+}));
 
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
@@ -802,6 +809,7 @@ describe('Tests normalizer for tabs', () => {
       } satisfies TitleElement,
     });
 
+    expect(lastException).toBeUndefined();
     expect(controller.children).toMatchObject([
       {
         type: ELEMENT_TITLE,
@@ -813,11 +821,12 @@ describe('Tests normalizer for tabs', () => {
 
   it('Spams insert titles and tabs', () => {
     const controller = new EditorController('id', []);
+    controller.Loaded(undefined, true);
 
-    for (let i = 0; i < 50; i += 2) {
+    for (let i = 2; i < 52; i += 2) {
       controller.apply({
         type: 'insert_node',
-        path: [0],
+        path: [i],
         node: {
           type: ELEMENT_TITLE,
           id: i.toString(),
@@ -825,9 +834,15 @@ describe('Tests normalizer for tabs', () => {
         } satisfies TitleElement,
       });
 
+      expect(lastException).toBeInstanceOf(OutOfSyncError);
+      const exception: OutOfSyncError = lastException;
+      expect(exception.op.type).toBe('insert_node');
+
+      lastException = undefined;
+
       controller.apply({
         type: 'insert_node',
-        path: [1],
+        path: [i + 1],
         node: {
           type: ELEMENT_TAB,
           id: (i + 1).toString(),
@@ -835,16 +850,18 @@ describe('Tests normalizer for tabs', () => {
           children: [],
         } satisfies TabElement,
       });
+
+      expect(lastException).toBeUndefined();
     }
 
     // 25 tabs + 1 title.
-    expect(controller.children).toHaveLength(26);
+    expect(controller.children).toHaveLength(27);
     expect(
       controller.children.map((c) => c.type).filter((c) => c === 'title')
     ).toHaveLength(1);
     expect(
       controller.children.map((c) => c.type).filter((c) => c === 'tab')
-    ).toHaveLength(25);
+    ).toHaveLength(26);
   });
 
   it('Initial loading states', () => {
@@ -871,5 +888,7 @@ describe('Tests normalizer for tabs', () => {
         },
       ]
     `);
+
+    expect(controller.IsLoaded).toBeTruthy();
   });
 });

@@ -53,7 +53,7 @@ const PLACEHOLDER_ID = 'placeholder_id';
  * Helper error class to make errors more visible on sentry.
  */
 
-class OutOfSyncError extends Error {
+export class OutOfSyncError extends Error {
   public op: TOperation;
 
   constructor(error: string, op: TOperation) {
@@ -353,6 +353,7 @@ export class EditorController {
       );
 
       this.apply({
+        TO_REMOTE: true,
         type: 'remove_node',
         node: op.node,
         path: op.path,
@@ -378,6 +379,7 @@ export class EditorController {
       );
 
       this.apply({
+        TO_REMOTE: true,
         type: 'remove_node',
         node: op.node,
         path: op.path,
