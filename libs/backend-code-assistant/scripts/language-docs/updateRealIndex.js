@@ -82,5 +82,7 @@ const createClient = async () => {
 (async () => {
   const { indexLanguageDocs } = require('./indexLanguageDocs');
   const client = await createClient();
+  const createInitialSearchIndexes = require('../../config/createinitialSearchIndexes');
+  await createInitialSearchIndexes(client);
   await indexLanguageDocs(client);
 })();
