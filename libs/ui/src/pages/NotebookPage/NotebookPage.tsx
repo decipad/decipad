@@ -57,7 +57,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           {!isEmbed && tabs}
         </S.ArticleWrapper>
 
-        {!isEmbed && (
+        {!isEmbed && (!!sidebar || !!assistant) && (
           <S.AsideWrapper
             isSidebarOpen={sidebarOpen}
             isAssistantOpen={assistantOpen}
