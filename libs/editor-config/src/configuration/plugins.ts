@@ -3,6 +3,7 @@ import { createElementChangePlugin } from '@decipad/editor-components';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
+  CreateCoolSelection,
   createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
@@ -118,6 +119,7 @@ export const plugins = ({
       createDisplayPlugin(),
       createIframePlugin(),
       createIntegrationPlugin(),
+      CreateCoolSelection(),
 
       // Layout blocks
       createLayoutColumnsPlugin (),
