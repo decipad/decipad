@@ -376,7 +376,6 @@ export class EditorController {
           op
         )
       );
-      return;
     }
 
     const [editor, child] = this.CreateSubEditor(op.node.id, op.node.name);
@@ -384,13 +383,23 @@ export class EditorController {
     this.SubEditors.push(editor);
     this.children.push(child);
 
+    /*
     if (op.node.children.length === 0) {
-      op.node.children.push({
+      const pNode = {
         type: 'p',
         id: nanoid(),
         children: [{ text: '' }],
-      } satisfies ParagraphElement);
+      } satisfies ParagraphElement;
+
+      this.apply({
+        type: 'insert_node',
+        node: pNode,
+        path: [op.path[0], 0],
+      });
+
+      op.node.children.push(pNode);
     }
+*/
 
     editor.withoutNormalizing(() => {
       editor.children = op.node.children;
@@ -744,8 +753,6 @@ export class EditorController {
       this.OldNodes = [];
     }
 
-    debugger;
-
     // Lets normalize the document.
     const existingTitle = this.children.findIndex(
       (t) => t.id !== PLACEHOLDER_ID && t.type === ELEMENT_TITLE
@@ -779,6 +786,19 @@ export class EditorController {
           type: 'remove_node',
           path: [i],
           node,
+        });
+      } else if (node.type === ELEMENT_TAB && node.children.length === 0) {
+        // Last part
+        const p: ParagraphElement = {
+          type: 'p',
+          id: nanoid(),
+          children: [{ text: '' }],
+        };
+
+        this.apply({
+          type: 'insert_node',
+          path: [i, 0],
+          node: p,
         });
       }
     }
