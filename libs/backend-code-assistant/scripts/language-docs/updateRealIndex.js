@@ -34,7 +34,7 @@ const getSearchResourceId = async (nextToken) => {
   }
 };
 
-const getSearchEndpoint = async (resourceId) => {
+const getSearchEndpointFromResource = async (resourceId) => {
   const {
     OpenSearchClient,
     DescribeDomainCommand,
@@ -49,7 +49,23 @@ const getSearchEndpoint = async (resourceId) => {
   return response.DomainStatus.Endpoint;
 };
 
-const createClient = (endpoint) => {
+const getSearchEndpoint = async () => {
+  const searchResourceId = await getSearchResourceId();
+  if (!searchResourceId) {
+    console.error(`Could not find search resource id in stack ${stackName}`);
+    process.exit(-1);
+  }
+  console.log(`OpenSearch physical resource id is ${searchResourceId}`);
+  const endpoint = await getSearchEndpointFromResource(searchResourceId);
+  if (!endpoint) {
+    console.error(`Could not find search endpoint in ${searchResourceId}`);
+    process.exit(-1);
+  }
+  console.log('OpenSearch endpoint:', endpoint);
+  return `https://${endpoint}`;
+};
+
+const createClient = async () => {
   const { Client } = require('@opensearch-project/opensearch');
   const { AwsSigv4Signer } = require('@opensearch-project/opensearch/aws');
   const region = process.env.AWS_REGION;
@@ -58,27 +74,17 @@ const createClient = (endpoint) => {
     process.exit(-1);
   }
   return new Client({
-    node: endpoint,
+    node: await getSearchEndpoint(),
     ...AwsSigv4Signer({ region }),
   });
 };
 
 (async () => {
-  const searchResourceId = await getSearchResourceId();
-  if (!searchResourceId) {
-    console.error(`Could not find search resource id in stack ${stackName}`);
-    process.exit(-1);
-  }
-  console.log(`OpenSearch physical resource id is ${searchResourceId}`);
-  const endpoint = await getSearchEndpoint(searchResourceId);
-  if (!endpoint) {
-    console.error(`Could not find search endpoint in ${searchResourceId}`);
-    process.exit(-1);
-  }
-  console.log('OpenSearch endpoint:', endpoint);
-
-  const client = createClient(`https://${endpoint}`);
-
   const { indexLanguageDocs } = require('./indexLanguageDocs');
+  const client = await createClient();
+  const {
+    createInitialSearchIndexes,
+  } = require('../../config/createinitialSearchIndexes');
+  await createInitialSearchIndexes(client);
   await indexLanguageDocs(client);
 })();

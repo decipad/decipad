@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 const { searchStore } = require('../../config/searchStore');
@@ -41,11 +40,4 @@ const indexLanguageDocs = async (_store) => {
     }
   }
 };
-
-(async () => {
-  console.log('Going to index language docs');
-  await indexLanguageDocs();
-  console.log('Done.');
-})();
-
 exports.indexLanguageDocs = indexLanguageDocs;

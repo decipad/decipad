@@ -2,7 +2,7 @@ import stringify from 'json-stringify-safe';
 import { TestContext } from '@decipad/backend-test-sandbox';
 import defaultDocument from './__fixtures__/no-code.json';
 import { noop } from '@decipad/utils';
-import { Document } from '@decipad/editor-types';
+import { RootDocument } from '@decipad/editor-types';
 
 interface AfterRunResults {
   notebookId: string;
@@ -12,7 +12,7 @@ type AfterRunCallback = (results: AfterRunResults) => void;
 
 export const setupTest = (
   ctx: TestContext,
-  document: Document = defaultDocument as Document,
+  document: RootDocument = defaultDocument as RootDocument,
   afterRun: AfterRunCallback = noop
 ) => {
   beforeAll(async () => {

@@ -34,6 +34,7 @@ exports.createInitialSearchIndexes = async (store) => {
   if (process.env.DECI_REMOVE_SEARCH_INDEXES) {
     await removeAllLocalSearchIndexes(store);
   }
+
   await creatingIndex(() =>
     store.indices.create({
       index: indexNames.languageDocsVector,

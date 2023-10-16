@@ -1,11 +1,11 @@
-import { search } from '@nasa-gcn/architect-functions-search';
 import { Client } from '@opensearch-project/opensearch';
 import { createInitialSearchIndexes } from './createInitialSearchIndexes';
+import { searchStoreClient } from './searchStoreClient';
 
 let createdInitialIndexes = false;
 
 export const searchStore = async (): Promise<Client> => {
-  const client = await search();
+  const client = await searchStoreClient();
   if (!createdInitialIndexes) {
     await createInitialSearchIndexes(client);
     createdInitialIndexes = true;
