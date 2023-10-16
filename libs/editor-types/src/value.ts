@@ -298,6 +298,7 @@ export type BlockElement =
   | StructuredInputElement
   | StructuredInputElementChildren
   | TableColumnFormulaElement
+  | IframeEmbedElement
   // Draw Elements
   | DrawElementDescendant;
 
