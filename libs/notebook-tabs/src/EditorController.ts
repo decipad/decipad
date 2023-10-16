@@ -637,8 +637,12 @@ export class EditorController {
    *
    * @param _skipInitialDoc used for testing
    */
-  public Loaded(_initialDoc?: 'test' | 'none'): void {
-    if (this.SubEditors.length === 0 && this.OldNodes.length === 0) {
+  public Loaded(_initialDoc?: 'test' | 'none', isNewNotebook?: boolean): void {
+    if (
+      this.SubEditors.length === 0 &&
+      this.OldNodes.length === 0 &&
+      isNewNotebook
+    ) {
       // This means its a brand new notebook.
       this.IsNewNotebook = true;
 
@@ -652,6 +656,7 @@ export class EditorController {
         this.EnsureInitialTestDoc();
       }
 
+      this.IsLoaded = true;
       return;
     }
 
