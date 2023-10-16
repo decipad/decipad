@@ -1,3 +1,4 @@
+import toposort from 'toposort';
 import { unique } from '@decipad/utils';
 
 const schemaByElementType: Record<string, string> = {
@@ -254,10 +255,19 @@ const getDependents = (tag: string): string[] => {
   return [];
 };
 
-const getSpecificSchema = (tags: Array<string>): string =>
-  unique(tags.concat(tags.flatMap((tag) => getDependents(tag))))
-    .map((tag) => schemaByElementType[tag])
-    .join('\n\n');
+const getSpecificSchema = (tags: Array<string>): string => {
+  const allTags = unique(
+    tags.concat(tags.flatMap((tag) => getDependents(tag)))
+  );
+
+  const tagsWithDeps = allTags.flatMap((tag): Array<[string, string]> => {
+    const dependents = getDependents(tag);
+    return dependents.map((dep) => [tag, dep]);
+  });
+  const sortedTags = unique(toposort(tagsWithDeps));
+
+  return sortedTags.map((tag) => schemaByElementType[tag]).join('\n\n');
+};
 
 export const schema = (tags: Array<string>): string => `${globalSchemaPreamble}
 
