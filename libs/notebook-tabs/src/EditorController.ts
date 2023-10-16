@@ -46,6 +46,11 @@ import {
 import { IsOldOperation, IsTab, IsTitle, NoSelectOperations } from './utils';
 import { captureException } from '@sentry/browser';
 
+function captureExceptionWrapper(error: OutOfSyncError) {
+  console.error(error);
+  captureException(error);
+}
+
 const INITIAL_TAB_NAME = 'Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
 const PLACEHOLDER_ID = 'placeholder_id';
@@ -308,7 +313,7 @@ export class EditorController {
         } else {
           op.SKIP_REMOTE = true;
           // We must now salvage the docsync state, by sending docsync a remove instruction
-          captureException(
+          captureExceptionWrapper(
             new OutOfSyncError(
               'Tried to insert a non tab/title top level element.',
               op
@@ -326,7 +331,7 @@ export class EditorController {
           op.SKIP_REMOTE = true;
 
           // There isn't much we can do here.
-          captureException(
+          captureExceptionWrapper(
             new OutOfSyncError(
               'Should not remove anything else on top level',
               op
@@ -335,7 +340,7 @@ export class EditorController {
         }
       } else {
         op.SKIP_REMOTE = true;
-        captureException(
+        captureExceptionWrapper(
           new OutOfSyncError('No more top level operations ', op)
         );
       }
@@ -349,7 +354,7 @@ export class EditorController {
   private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
     if (op.path[0] !== 0) {
       op.SKIP_REMOTE = true;
-      captureException(
+      captureExceptionWrapper(
         new OutOfSyncError('Tried to insert title in non-0 path', op)
       );
 
@@ -372,13 +377,14 @@ export class EditorController {
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
     if (op.path[0] === 0) {
-      captureException(
+      captureExceptionWrapper(
         new OutOfSyncError(
           'Tried to insert a tab at 0th index (only title)',
           op
         )
       );
 
+      // Rethink this part.
       this.apply({
         TO_REMOTE: true,
         type: 'remove_node',
@@ -410,14 +416,14 @@ export class EditorController {
   private SetTabProps(op: TSetNodeOperation): void {
     const tabIndex = op.path[0];
     if (tabIndex === 0) {
-      captureException(
+      captureExceptionWrapper(
         new OutOfSyncError('Tried to set node on the title node', op)
       );
     }
 
     const tab = this.children[tabIndex];
     if (tab.type !== 'tab') {
-      captureException(new OutOfSyncError('Should always be a tab', op));
+      captureExceptionWrapper(new OutOfSyncError('Should always be a tab', op));
     }
 
     this.children[tabIndex] = {
