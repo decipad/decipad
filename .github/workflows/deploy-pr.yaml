@@ -12,7 +12,7 @@ on:
 
 jobs:
   deploy:
-    timeout-minutes: 45
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     concurrency:
       group: 'deploy-pr-${{ github.event.pull_request.number }}'
