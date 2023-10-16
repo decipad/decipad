@@ -82,8 +82,8 @@ On Decipad everything is a block, that you can combine to present and analyze yo
 4. **Duplicate Blocks**:
    To duplicate a block, hover over the block and click the `⸬` button that appears, then select `Duplicate`.
 
-5. **Hide Blocks from Published Notebooks**:
-   To hide a block from readers, select "Hide from reader" to conceal it from a published notebook. The block will fade, and a hidden icon will appear on the left of the block.
+5. **Hide Blocks from Notebook Readers**:
+   To hide a block from readers, select "Hide from reader". This will hide the block for collaborators with the "Reader" role, the pulished view, and when the document is embedded. The block will fade, and a hidden icon will appear on the left of the block.
 
 6. **Transform Blocks**:
    To transform a block, hover over the block and click the `⸬` button that appears. Select "Turn into" to change the type of your block.
@@ -100,8 +100,8 @@ Organize your notebook blocks into separate tabs.
 2. **Move Blocks Between Tabs:**
    Select the block or blocks you want to move. Click the `⸬` button that appears on the left of the block selection. Choose `Move to tab` and select the new tab.
 
-3. **Hide Tabs on Published Notebooks & Embeds:**
-   Select the tab you want to hide. Click the dropdown next to its name. Choose `Hide from readers`.
+3. **Hide Tabs from Notebooks Readers & Embeds:**
+   Select the tab you want to hide. Click the dropdown next to its name. Choose `Hide from readers`. This will hide the tab for collaborators with the "Reader" role, the published view, and when the document is embedded.
 
 ## Upload Files: Images & CSVs
 
