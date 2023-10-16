@@ -358,6 +358,7 @@ export class EditorController {
         new OutOfSyncError('Tried to insert title in non-0 path', op)
       );
 
+      // Might have to rething this one.
       this.apply({
         TO_REMOTE: true,
         type: 'remove_node',
@@ -776,10 +777,13 @@ export class EditorController {
       this.OldNodes = [];
     }
 
-    debugger;
+    // Lets normalize the document.
+    const existingTitle = this.children.findIndex(
+      (t) => t.id !== PLACEHOLDER_ID && t.type === ELEMENT_TITLE
+    );
 
-    if (this.children[0].id === PLACEHOLDER_ID) {
-      // No title is found in position 0.
+    if (existingTitle === -1) {
+      // No title found
       this.apply({
         type: 'insert_node',
         path: [0],
@@ -789,6 +793,25 @@ export class EditorController {
           children: [{ text: INITIAL_TITLE }],
         } as TitleElement,
       });
+    } else if (existingTitle !== 0) {
+      // We have a title, but its not on the first index.
+      this.apply({
+        type: 'move_node',
+        path: [existingTitle],
+        newPath: [0],
+      });
+    }
+
+    // Going down so the document doesnt shift as we move it.
+    for (let i = this.children.length - 1; i >= 0; i--) {
+      const node = this.children[i];
+      if (node.type === ELEMENT_TITLE) {
+        this.apply({
+          type: 'remove_node',
+          path: [i],
+          node,
+        });
+      }
     }
 
     if (this.children.length <= 1) {
