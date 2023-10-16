@@ -17,8 +17,8 @@ export interface TabsProps {
   readonly tabs: Array<{
     id: string;
     name: string;
-    icon: UserIconKey;
-    isHidden: boolean;
+    icon?: UserIconKey;
+    isHidden?: boolean;
   }>;
   readonly isReadOnly: boolean;
   readonly activeTabId: string | undefined;
@@ -141,7 +141,7 @@ export const NotebookTabs: FC<TabsProps> = ({
               return (
                 <TabWrapper
                   hidden={isReadOnly && isHidden}
-                  isHidden={isHidden}
+                  isHidden={isHidden ?? false}
                   value={id}
                   key={id}
                   isActive={true}
@@ -175,9 +175,9 @@ export const NotebookTabs: FC<TabsProps> = ({
                 key={id}
                 id={id}
                 name={name}
-                icon={icon}
+                icon={icon ?? 'Receipt'}
                 isReadOnly={isReadOnly}
-                isHidden={isHidden}
+                isHidden={isHidden ?? false}
                 isActive={id === activeTabId}
                 onClick={() => onClick(id)}
                 onChangeIcon={onChangeIcon(id)}
