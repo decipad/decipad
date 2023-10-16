@@ -37,35 +37,6 @@ exports.createInitialSearchIndexes = async (store) => {
 
   await creatingIndex(() =>
     store.indices.create({
-      index: indexNames.notebookTemplates,
-      body: {
-        settings: {
-          index: {
-            knn: true,
-          },
-        },
-        mappings: {
-          properties: {
-            embeddings_vector: {
-              type: 'knn_vector',
-              dimension: 1536,
-              method: {
-                name: 'hnsw',
-                space_type: 'l2',
-                engine: 'faiss',
-                parameters: {
-                  ef_construction: 128,
-                  m: 24,
-                },
-              },
-            },
-          },
-        },
-      },
-    })
-  );
-  await creatingIndex(() =>
-    store.indices.create({
       index: indexNames.languageDocsVector,
       body: {
         settings: {
