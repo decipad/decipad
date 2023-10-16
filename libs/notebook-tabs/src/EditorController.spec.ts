@@ -3,6 +3,7 @@ import {
   ELEMENT_TAB,
   ELEMENT_TITLE,
   MyValue,
+  ParagraphElement,
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
@@ -140,11 +141,11 @@ describe('Migrating old documents into tabs', () => {
                   "text": "",
                 },
               ],
-              "id": "4",
+              "id": "5",
               "type": "p",
             },
           ],
-          "id": "3",
+          "id": "4",
           "name": "New tab",
           "type": "tab",
         },
@@ -881,7 +882,17 @@ describe('Tests normalizer for tabs', () => {
           "type": "title",
         },
         Object {
-          "children": Array [],
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "40",
+              "type": "p",
+            },
+          ],
           "id": "test_tab",
           "name": "test_tab_name",
           "type": "tab",
@@ -890,5 +901,228 @@ describe('Tests normalizer for tabs', () => {
     `);
 
     expect(controller.IsLoaded).toBeTruthy();
+  });
+});
+
+describe('Resilience of existing notebooks with broken structure', () => {
+  it('Inserts a title if one if not present', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'tabid',
+        type: 'tab',
+        name: 'bruh',
+        children: [],
+      } satisfies TabElement,
+      path: [0],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "Welcome to Decipad!",
+            },
+          ],
+          "id": "42",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "41",
+              "type": "p",
+            },
+          ],
+          "id": "tabid",
+          "name": "bruh",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+
+  it('Inserts a tab if one is not found', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'titleid',
+        type: 'title',
+        children: [{ text: 'my title' }],
+      } satisfies TitleElement,
+      path: [0],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "my title",
+            },
+          ],
+          "id": "titleid",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "44",
+              "type": "p",
+            },
+          ],
+          "id": "43",
+          "name": "New tab",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+
+  it('inserts both a title and tab is neither are found', () => {
+    const controller = new EditorController('id', []);
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "Welcome to Decipad!",
+            },
+          ],
+          "id": "45",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "47",
+              "type": "p",
+            },
+          ],
+          "id": "46",
+          "name": "New tab",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+
+  it('doesnt insert titles and tabs in wrong orders', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'tabid',
+        type: 'tab',
+        name: 'tabname',
+        children: [],
+      } satisfies TabElement,
+      path: [0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'titleid',
+        type: 'title',
+        children: [{ text: 'title' }],
+      } satisfies TitleElement,
+      path: [1],
+    });
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "title",
+            },
+          ],
+          "id": "titleid",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "48",
+              "type": "p",
+            },
+          ],
+          "id": "tabid",
+          "name": "tabname",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+
+  it('adds a paragraph to a tab if it is empty', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'titleid',
+        type: 'title',
+        children: [{ text: 'title' }],
+      } satisfies TitleElement,
+      path: [0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'tabid',
+        type: 'tab',
+        name: 'tabname',
+        children: [],
+      } satisfies TabElement,
+      path: [1],
+    });
+
+    expect(controller.children[1]).toMatchObject({
+      id: 'tabid',
+      type: 'tab',
+      name: 'tabname',
+      children: [
+        {
+          type: 'p',
+          id: expect.any(String),
+          children: [{ text: '' }],
+        } satisfies ParagraphElement,
+      ],
+    });
   });
 });

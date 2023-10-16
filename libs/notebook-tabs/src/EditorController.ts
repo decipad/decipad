@@ -29,6 +29,7 @@ import {
   MyElement,
   MyPlatePlugin,
   NotebookValue,
+  ParagraphElement,
   TabElement,
   TitleElement,
   UserIconKey,
@@ -165,7 +166,7 @@ export class EditorController {
       type: ELEMENT_TITLE,
       id: PLACEHOLDER_ID,
       get children() {
-        return (editor.children[0] as TitleElement).children;
+        return (editor.children[0] as TitleElement)?.children;
       },
     };
 
@@ -391,7 +392,23 @@ export class EditorController {
     this.SubEditors.push(editor);
     this.children.push(child);
 
-    // TODO: might create a cycle with remote changes.
+    const { node } = op;
+
+    if (op.node.children.length === 0) {
+      node.children.push({
+        type: 'p',
+        id: nanoid(),
+        children: [{ text: '' }],
+      } satisfies ParagraphElement);
+
+      this.apply({
+        TO_REMOTE: true,
+        type: 'insert_node',
+        path: [op.path[0], 0],
+        node,
+      });
+    }
+
     insertNodes(editor, op.node.children, { at: [0] });
 
     this.Notifier.next('new-tab');
@@ -750,6 +767,24 @@ export class EditorController {
       });
 
       this.OldNodes = [];
+    }
+
+    if (this.children[0].id === PLACEHOLDER_ID) {
+      // No title is found in position 0.
+      this.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: nanoid(),
+          children: [{ text: INITIAL_TITLE }],
+        } as TitleElement,
+      });
+    }
+
+    if (this.children.length <= 1) {
+      // We don't have any tabs, just a title.
+      this.CreateTab();
     }
 
     this.IsLoaded = true;
