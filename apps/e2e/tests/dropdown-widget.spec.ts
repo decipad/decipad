@@ -154,20 +154,19 @@ test.describe('Dropdown widget', () => {
       .locator('[aria-roledescription="dropdownOption"] >> nth=0')
       .click();
 
-    const [subOption1, subOption2, subOption3] = await Promise.all([
-      page
-        .locator('[aria-roledescription="dropdownOption"] >> nth=1')
-        .innerText(),
-      page
-        .locator('[aria-roledescription="dropdownOption"] >> nth=2')
-        .innerText(),
-      page
-        .locator('[aria-roledescription="dropdownOption"] >> nth=3')
-        .innerText(),
-    ]);
-    expect(subOption1).toBe('One');
-    expect(subOption2).toBe('Two');
-    expect(subOption3).toBe('Three');
+    await page
+      .locator('[aria-roledescription="dropdownOption"] >> nth=1')
+      .waitFor({ state: 'visible', timeout: 5000 });
+
+    const items = await Promise.all(
+      (
+        await page.locator('[aria-roledescription="dropdownOption"]').all()
+      ).map((e) => e.innerText())
+    );
+
+    expect(items[1]).toBe('One');
+    expect(items[2]).toBe('Two');
+    expect(items[3]).toBe('Three');
 
     await page
       .locator('[aria-roledescription="dropdownOption"] >> nth=1')
