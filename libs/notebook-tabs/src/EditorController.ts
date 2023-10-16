@@ -391,6 +391,24 @@ export class EditorController {
         node: op.node,
         path: op.path,
       });
+
+      this.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: nanoid(),
+          children: [{ text: INITIAL_TITLE }],
+        } satisfies TitleElement,
+      });
+
+      this.apply({
+        type: 'insert_node',
+        path: [1],
+        node: op.node,
+      });
+
+      return;
     }
 
     const [editor, child] = this.CreateSubEditor(op.node.id, op.node.name);
@@ -757,6 +775,8 @@ export class EditorController {
 
       this.OldNodes = [];
     }
+
+    debugger;
 
     if (this.children[0].id === PLACEHOLDER_ID) {
       // No title is found in position 0.
