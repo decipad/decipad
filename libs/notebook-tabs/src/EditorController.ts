@@ -542,6 +542,8 @@ export class EditorController {
         type: ELEMENT_TAB,
         id: nanoid(),
         name: INITIAL_TAB_NAME,
+        icon: INITIAL_TAB_ICON,
+        isHidden: false,
         children: [],
       } satisfies TabElement,
     });

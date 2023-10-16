@@ -215,6 +215,8 @@ describe('Sub editors behavior', () => {
         type: ELEMENT_TAB,
         id: 'title_id',
         name: 'Tab name',
+        icon: 'Deci',
+        isHidden: false,
         children: [
           {
             type: 'p',
@@ -1009,6 +1011,8 @@ describe('Tests normalizer for tabs', () => {
           type: ELEMENT_TAB,
           id: (i + 1).toString(),
           name: `Tab: ${i + 1}`,
+          icon: 'Deci',
+          isHidden: false,
           children: [],
         } satisfies TabElement,
       });
@@ -1033,6 +1037,8 @@ describe('Tests normalizer for tabs', () => {
         type: ELEMENT_TAB,
         id: '1',
         name: 'Tab',
+        icon: 'Deci',
+        isHidden: false,
         children: [],
       } satisfies TabElement,
     });
