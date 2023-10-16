@@ -940,12 +940,12 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "40",
+              "id": "41",
               "type": "p",
             },
           ],
-          "id": "tabid",
-          "name": "bruh",
+          "id": "40",
+          "name": "New tab",
           "type": "tab",
         },
       ]
@@ -986,11 +986,11 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "42",
+              "id": "43",
               "type": "p",
             },
           ],
-          "id": "41",
+          "id": "42",
           "name": "New tab",
           "type": "tab",
         },
@@ -1010,7 +1010,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "text": "Welcome to Decipad!",
             },
           ],
-          "id": "43",
+          "id": "44",
           "type": "title",
         },
         Object {
@@ -1021,11 +1021,11 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "45",
+              "id": "46",
               "type": "p",
             },
           ],
-          "id": "44",
+          "id": "45",
           "name": "New tab",
           "type": "tab",
         },
@@ -1057,6 +1057,8 @@ describe('Resilience of existing notebooks with broken structure', () => {
       path: [1],
     });
 
+    controller.Loaded();
+
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
         Object {
@@ -1076,12 +1078,12 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "47",
+              "id": "48",
               "type": "p",
             },
           ],
-          "id": "tabid",
-          "name": "tabname",
+          "id": "47",
+          "name": "New tab",
           "type": "tab",
         },
       ]
@@ -1111,6 +1113,8 @@ describe('Resilience of existing notebooks with broken structure', () => {
       } satisfies TabElement,
       path: [1],
     });
+
+    controller.Loaded();
 
     expect(controller.children[1]).toMatchObject({
       id: 'tabid',
