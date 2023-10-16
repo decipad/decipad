@@ -357,14 +357,6 @@ export class EditorController {
       captureExceptionWrapper(
         new OutOfSyncError('Tried to insert title in non-0 path', op)
       );
-
-      // Might have to rething this one.
-      this.apply({
-        TO_REMOTE: true,
-        type: 'remove_node',
-        node: op.node,
-        path: op.path,
-      });
     }
 
     this.TitleEditor.withoutNormalizing(() => {
@@ -384,31 +376,6 @@ export class EditorController {
           op
         )
       );
-
-      // Rethink this part.
-      this.apply({
-        TO_REMOTE: true,
-        type: 'remove_node',
-        node: op.node,
-        path: op.path,
-      });
-
-      this.apply({
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: ELEMENT_TITLE,
-          id: nanoid(),
-          children: [{ text: INITIAL_TITLE }],
-        } satisfies TitleElement,
-      });
-
-      this.apply({
-        type: 'insert_node',
-        path: [1],
-        node: op.node,
-      });
-
       return;
     }
 
@@ -777,6 +744,8 @@ export class EditorController {
       this.OldNodes = [];
     }
 
+    debugger;
+
     // Lets normalize the document.
     const existingTitle = this.children.findIndex(
       (t) => t.id !== PLACEHOLDER_ID && t.type === ELEMENT_TITLE
@@ -803,7 +772,7 @@ export class EditorController {
     }
 
     // Going down so the document doesnt shift as we move it.
-    for (let i = this.children.length - 1; i >= 0; i--) {
+    for (let i = this.children.length - 1; i >= 1; i--) {
       const node = this.children[i];
       if (node.type === ELEMENT_TITLE) {
         this.apply({
