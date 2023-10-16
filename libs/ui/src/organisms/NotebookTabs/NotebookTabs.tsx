@@ -299,14 +299,14 @@ const Tab: FC<TabProps> = ({
           <MenuItem icon={<Edit />} onSelect={onRename}>
             Rename Tab
           </MenuItem>
-          <MenuItem icon={<Edit />} onSelect={noop}>
-            Change Icon
-          </MenuItem>
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
             onSelect={onToggleShowHide}
           >
             {isHidden ? 'Show To Reader' : 'Hide From Reader'}
+          </MenuItem>
+          <MenuItem disabled>
+            <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>
           <MenuItem icon={<Trash />} onSelect={onDelete}>
             Delete Tab
