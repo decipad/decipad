@@ -11,7 +11,7 @@ test('code from scratch assistant', (ctx) => {
     expect(
       await codeAssistant({
         notebook: noCodeDoc as RootDocument,
-        prompt: 'Calculate the cosine of a given angle',
+        prompt: 'Calculate the cosine of angle in variable Angle',
       })
     ).toBe('cos(Angle)');
   }, 120000);
