@@ -747,7 +747,7 @@ describe('Migrating old documents into tabs', () => {
 
 describe('Tab Operations', () => {
   const controller = new EditorController('id', []);
-  controller.Loaded();
+  controller.Loaded(undefined, true);
 
   it('Meets initial conditions -> title, tab', () => {
     expect(controller.children).toHaveLength(2);
@@ -849,7 +849,7 @@ describe('Tests normalizer for tabs', () => {
 
   it('Initial loading states', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded('test');
+    controller.Loaded('test', true);
 
     expect(controller.children).toHaveLength(2);
     expect(controller.children).toMatchInlineSnapshot(`
