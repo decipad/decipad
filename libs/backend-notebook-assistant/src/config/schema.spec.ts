@@ -173,7 +173,32 @@ describe('schema generator', () => {
           type: 'table-caption';
           children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
         }
+        
 
+      type Number =
+        | {
+            kind: 'number';
+            unit?: Unit[] | null;
+            numberError?: 'month-day-conversion';
+            numberFormat?: null;
+          }
+        | {
+            kind: 'number';
+            numberFormat: 'percentage';
+            unit?: null;
+            numberError?: null;
+          );
+
+      type Boolean = { kind: 'boolean' };
+
+      type String = { kind: 'string' };
+
+      type Date = {
+        kind: 'date';
+        date: Time.Specificity;
+      };
+
+      type Anything = { kind: 'anything' };
 
       type SimpleTableCellType =
         | Number
@@ -200,7 +225,7 @@ describe('schema generator', () => {
           type: 'tr';
           children: TableHeaderElement[];
         }
-
+        
 
       interface TableCellElement {
           id: string;
@@ -316,7 +341,6 @@ describe('schema generator', () => {
       export interface DataViewElement extends BaseElement {
           type: 'data-view';
           children: [DataViewCaptionElement, DataViewHeaderRowElement];
-          expandedGroups?: string[];
           varName?: string; // contains the table block id
           color?: string;
           icon?: string;
@@ -333,6 +357,31 @@ describe('schema generator', () => {
           type: 'data-view-caption';
           children: [DataViewNameElement];
         }
+
+      type Number =
+        | {
+            kind: 'number';
+            unit?: Unit[] | null;
+            numberError?: 'month-day-conversion';
+            numberFormat?: null;
+          }
+        | {
+            kind: 'number';
+            numberFormat: 'percentage';
+            unit?: null;
+            numberError?: null;
+          );
+
+      type Boolean = { kind: 'boolean' };
+
+      type String = { kind: 'string' };
+
+      type Date = {
+        kind: 'date';
+        date: Time.Specificity;
+      };
+
+      type Anything = { kind: 'anything' };
 
       type SimpleTableCellType =
         | Number
