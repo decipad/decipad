@@ -354,6 +354,12 @@ export class EditorController {
       captureExceptionWrapper(
         new OutOfSyncError('Tried to insert title in non-0 path', op)
       );
+      this.apply({
+        TO_REMOTE: true,
+        type: 'move_node',
+        path: op.path,
+        newPath: [0],
+      });
     }
 
     this.TitleEditor.withoutNormalizing(() => {
@@ -732,6 +738,8 @@ export class EditorController {
       this.OldNodes = [];
     }
 
+    debugger;
+
     // Lets normalize the document.
     const existingTitle = this.children.findIndex(
       (t) => t.id !== PLACEHOLDER_ID && IsTitle(t)
@@ -802,7 +810,7 @@ export class EditorController {
       this.apply({
         type: 'remove_node',
         node: op.node,
-        path: [op.path[0] + this.children.length],
+        path: [this.children.length],
       });
     }
 
