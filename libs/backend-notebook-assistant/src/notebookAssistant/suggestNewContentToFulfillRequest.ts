@@ -37,7 +37,13 @@ export interface SuggestNewContentReply {
 
 // TODO: we still have issues when individualizing elements from deeply nested structures
 const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF, ELEMENT_TABLE]);
-const dataViewKeywords = ['summarize', 'summary', 'pivot', 'analyze'];
+const dataViewKeywords = [
+  'summarize',
+  'summarise',
+  'summary',
+  'pivot',
+  'analyze',
+];
 
 const completionRequestOptions = {
   timeout: 120 * 1000,
@@ -220,33 +226,27 @@ Reply in JSON only, no comments. Don't apologize.`,
     return problematicBlockTypes.has(element.element.type);
   };
 
-  const relevantBlocksText = (elements: VerbalizedElement[]): string => {
-    const elementsText = stringify(
-      elements.map((el) => {
-        if (el.element.type === 'table' && dataViewMode) {
-          return el.verbalized;
-        }
-        return el.element;
-      }),
-      null,
-      '\t'
-    );
-
+  const relevantBlocksText = (
+    verbalizedElements: VerbalizedElement[]
+  ): string => {
     const strictDataViewMode =
       dataViewMode &&
-      elements.length === 1 &&
-      elements[0].element.type === 'table';
+      verbalizedElements.length === 1 &&
+      verbalizedElements[0].element.type === 'table';
 
-    return strictDataViewMode
-      ? `Here is the table you need for your data view:
+    if (strictDataViewMode) {
+      return `Here is the table you need for your data view:
 
-${elementsText}
+${verbalizedElements[0].verbalized}
 
-This table has an id of ${elements[0].element.id}`
-      : `Here is the list of blocks from my document that you may need to see, change or remove:
+Important: This table's id is "${verbalizedElements[0].element.id}"`;
+    }
+    const elements = verbalizedElements.map((el) => el.element);
+
+    return `Here is the list of blocks from my document that you may need to see, change or remove:
 
 \`\`\`json
-${elementsText}
+${stringify(elements, null, '\t')}
 \`\`\``;
   };
 
@@ -412,7 +412,7 @@ No comments.`,
   const sendChangesSummaryInstructions = () => {
     messages.push({
       role: 'user',
-      content: `Summarize the changes you have done to my document in simple text, no jargon.`,
+      content: `Summarize the changes you have done to my document in simple text, no jargon, no ids.`,
     });
   };
 

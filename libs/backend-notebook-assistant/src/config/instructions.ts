@@ -80,9 +80,12 @@ When asked, in a calculation, to use positional references to a column (like "se
 A data view element is used to analyze or aggregate columns in a table.
 A data view cell type kind should NEVER be \`table-formula\`.
 Inside a \`data-view\` element, the \`varName\` property needs to be filled with id of the table.
+ALWAYS use the table id in the \`varName\` property, NOT the table name.
 NEVER call the \`generate_decilang_code\` when adding or changing a data view.
 To summarize a table ALWAYS use a data view.
-To summarize data, NEVER use a table, ALWAYS use a data view.`,
+To summarize data, NEVER use a table, ALWAYS use a data view.
+NEVER replace a table with a data view.
+NEVER remove a table.`,
 };
 
 const sanitizeConstituents = (
