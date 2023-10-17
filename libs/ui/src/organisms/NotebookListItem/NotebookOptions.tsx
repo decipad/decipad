@@ -81,7 +81,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
       >
         {permissionType === PermissionType.Read && (
           <ReaderInfo>
-            No options, as you are a reader of this notebook
+            As a Reader, you can not download or copy this notebook.
           </ReaderInfo>
         )}
         {permissionType !== PermissionType.Read &&
@@ -232,6 +232,7 @@ const MinDiv = styled.div({
 });
 
 const ReaderInfo = styled.li(p12Regular, {
-  width: '132px',
+  padding: '4px 8px',
+  width: '152px',
   listStyle: 'none',
 });
