@@ -1,4 +1,8 @@
-import { WorkspaceSwitcherWorkspaceFragment } from '@decipad/graphql-client';
+import {
+  NotebookMetaDataFragment,
+  PermissionType,
+  WorkspaceSwitcherWorkspaceFragment,
+} from '@decipad/graphql-client';
 import { NotebookMetaActionsType } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
@@ -30,14 +34,13 @@ export interface NotebookOptionsProps {
   readonly onUnarchive: NotebookMetaActionsType['onUnarchiveNotebook'];
   readonly onDelete: NotebookMetaActionsType['onDeleteNotebook'];
   readonly onMoveWorkspace: NotebookMetaActionsType['onMoveToWorkspace'];
+  readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
 
   /* Optionals */
   readonly creationDate?: Date;
   // Show the 'draft', 'review', picker. Currently used
   // inside the notebook.
   readonly notebookStatus?: ReactNode;
-  // Allow the duplicate option.
-  readonly allowDuplicate?: boolean;
 }
 
 export const NotebookOptions: FC<NotebookOptionsProps> = ({
@@ -47,6 +50,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   onUnarchive,
   onDelete,
   onMoveWorkspace,
+  permissionType,
   trigger,
   isArchived,
   workspaces,
@@ -54,7 +58,6 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
 
   creationDate,
   notebookStatus,
-  allowDuplicate = false,
   workspaceId,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -71,7 +74,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         onChangeOpen={setIsOpen}
         trigger={trigger}
       >
-        {allowDuplicate &&
+        {permissionType !== PermissionType.Read &&
           (workspaces.length > 1 ? (
             <MenuList
               itemTrigger={
@@ -104,7 +107,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             </MenuItem>
           ))}
         {notebookStatus && notebookStatus}
-        {workspaces.length > 1 && (
+        {permissionType === PermissionType.Admin && workspaces.length > 1 && (
           <MenuList
             itemTrigger={
               <TriggerMenuItem icon={<Switch />}>
@@ -126,25 +129,29 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             ))}
           </MenuList>
         )}
-        <MenuItem
-          icon={<Download />}
-          onSelect={() => {
-            onExport(id);
-            setIsOpen(false);
-          }}
-        >
-          Download
-        </MenuItem>
-        <MenuItem
-          icon={<GitBranch />}
-          onSelect={() => {
-            onExportBackups(id);
-            setIsOpen(false);
-          }}
-        >
-          Version History
-        </MenuItem>
-        {isArchived && (
+        {permissionType !== PermissionType.Read && (
+          <>
+            <MenuItem
+              icon={<Download />}
+              onSelect={() => {
+                onExport(id);
+                setIsOpen(false);
+              }}
+            >
+              Download
+            </MenuItem>
+            <MenuItem
+              icon={<GitBranch />}
+              onSelect={() => {
+                onExportBackups(id);
+                setIsOpen(false);
+              }}
+            >
+              Version History
+            </MenuItem>
+          </>
+        )}
+        {permissionType === PermissionType.Admin && isArchived && (
           <MenuItem
             icon={<FolderOpen />}
             onSelect={() => {
@@ -155,15 +162,18 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             Put back
           </MenuItem>
         )}
-        <MenuItem
-          icon={isArchived ? <Trash /> : <Archive />}
-          onSelect={() => {
-            onDelete(id, true);
-            setIsOpen(false);
-          }}
-        >
-          {isArchived ? 'Delete' : 'Archive'}
-        </MenuItem>
+
+        {permissionType === PermissionType.Admin && isArchived && (
+          <MenuItem
+            icon={isArchived ? <Trash /> : <Archive />}
+            onSelect={() => {
+              onDelete(id, true);
+              setIsOpen(false);
+            }}
+          >
+            {isArchived ? 'Delete' : 'Archive'}
+          </MenuItem>
+        )}
 
         {creationDate && (
           <li css={creationDateStyles}>
