@@ -173,7 +173,7 @@ describe('schema generator', () => {
           type: 'table-caption';
           children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
         }
-        
+
 
       type SimpleTableCellType =
         | Number
@@ -200,7 +200,7 @@ describe('schema generator', () => {
           type: 'tr';
           children: TableHeaderElement[];
         }
-        
+
 
       interface TableCellElement {
           id: string;
