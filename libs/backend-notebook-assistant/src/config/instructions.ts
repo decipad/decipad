@@ -2,7 +2,8 @@ export type InstructionConstituent =
   | 'code-lines'
   | 'sliders'
   | 'tables'
-  | 'table-formulas';
+  | 'table-formulas'
+  | 'data-views';
 
 export const instructionSummaries: Record<InstructionConstituent, string> = {
   'code-lines':
@@ -11,6 +12,8 @@ export const instructionSummaries: Record<InstructionConstituent, string> = {
   tables: 'Tables with data and / or derived calculations',
   'table-formulas':
     'Code, expressions or formulas that go inside table columns',
+  'data-views':
+    'Data views or pivot tables to analyze and aggregate table data',
 };
 
 export const tagsForInstructions: Record<InstructionConstituent, string[]> = {
@@ -18,6 +21,7 @@ export const tagsForInstructions: Record<InstructionConstituent, string[]> = {
   sliders: ['def'],
   tables: ['table'],
   'table-formulas': ['th'],
+  'data-views': ['data-view'],
 };
 
 type InstructionConstituents = Array<InstructionConstituent>;
@@ -41,9 +45,11 @@ On code lines, don't use JavaScript or any other programming language. Always us
 Don't use the Math library. If you need any symbol (like PI), assume that symbol already exists.
 On code lines, don't insert your calculations. Instead, insert the full expression to get that result.
 Don't put any code inside an element of type \`structured_varname\`.`,
+
   sliders: `Sliders:
 Elements of type \`slider\` must ALWAYS be inside an element if type \`def\` that is of a "slider" variant.,
 The var name of a slider is contained inside the "caption" element of the parent "def".`,
+
   tables: `Tables:
 By default a table has no formula elements.
 A column on a table only has a corresponding formula element if and only if its cell type is "table-formula".
@@ -52,6 +58,7 @@ When asked to add new columns, NEVER change any property on other columns.
 Column names are inside the text children of elements of type \`th\` and should have only letters and no spaces.
 When asked to add a column, DON'T change the \`cellType\` of any other column on that table.
 In a \`th\` the \`cellType\` must always be filled.`,
+
   'table-formulas': `Table formulas:
 When asked to add or change a column that depends on other columns or symbols, the \`cellType\` should be \`{ kind: 'table-formula' }\`.
 Column formulas or calculations need to be inside a \`table-column-formula\` element.
@@ -62,6 +69,10 @@ New elements of type \`table-column-formula\` should NEVER have elements of type
 NEVER put the code, formula or calculation for a column inside the \`th\` element. Instead, use a \`table-column-formula\` element for that.
 When asked, in a calculation, to use positional references to a column (like "second column"), fetch the name of that column (inside the corresponding \`th\` element) and use it in the formula.
 `,
+
+  'data-views': `Data views or pivot tables:
+A data view element is used to analyze or aggregate columns in a table.
+Inside a \`data-view\` element, the varName contains the id of the table it will analyze.`,
 };
 
 export const getInstructions = (

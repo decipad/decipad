@@ -303,4 +303,79 @@ describe('schema generator', () => {
       };"
     `);
   });
+
+  it('provides schema for data view', () => {
+    expect(schema(['data-view'])).toMatchInlineSnapshot(`
+      "type PlainText = EmptyText | { text: string };
+      type PlainTextChildren = [PlainText];
+      type EmptyText = {
+        text: '';
+      };
+      type RichText = PlainText & Partial<Record<MarkKind, true>>;
+      type Text = PlainText | RichText;
+      export interface DataViewElement extends BaseElement {
+          type: 'data-view';
+          children: [DataViewCaptionElement, DataViewHeaderRowElement];
+          expandedGroups?: string[];
+          varName?: string; // contains the table block id
+          color?: string;
+          icon?: string;
+        }
+
+      interface DataViewNameElement {
+          id: string;
+          type: 'data-view-name';
+          children: [Text];
+        }
+
+      interface DataViewCaptionElement {
+          id: string;
+          type: 'data-view-caption';
+          children: [DataViewNameElement];
+        }
+
+      type SimpleTableCellType =
+        | Number
+        | String
+        | Boolean
+        | Date
+        | Anything // default type
+        ;
+
+      interface DataViewHeader {
+          id: string;
+          type: 'data-view-th';
+          cellType: SimpleTableCellType;
+          aggregation?: 'average' | 'max' | 'median' | 'min' | 'span' | 'sum';
+          rounding?: string;
+          name: string;
+          label: string;
+          children: [EmptyText];
+        }
+
+      interface DataViewHeaderRowElement {
+          id: string,
+          type: 'data-view-tr';
+          children: Array<DataViewHeader>;
+        }
+
+      type BlockElement = ParagraphElement | TableElement | VariableElement | CodeLineV2Element;
+
+      type TabElement = {
+        id: string;
+        type: 'tab';
+        name: string;
+        children: Array<BlockElement>;
+      }
+
+      // The entire document
+
+      type Document = {
+        children: [
+          TitleElement,
+          ...Array<TabElement>
+        ];
+      };"
+    `);
+  });
 });
