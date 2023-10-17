@@ -98,6 +98,7 @@ export class EditorController {
   private OldNodes: Array<TDescendant>;
 
   private CreateSnapshot: () => void;
+  private BadOperations: Array<TInsertNodeOperation>;
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -122,6 +123,8 @@ export class EditorController {
     this.IsLoaded = false;
 
     this.TitleEditor = this.CreateTitleEditor();
+
+    this.BadOperations = [];
   }
 
   /**
@@ -318,13 +321,7 @@ export class EditorController {
               op
             )
           );
-
-          this.apply({
-            TO_REMOTE: true,
-            type: 'remove_node',
-            node: op.node,
-            path: op.path,
-          });
+          this.BadOperations.push(op);
         }
       } else if (op.type === 'set_node') {
         this.SetTabProps(op);
@@ -332,8 +329,6 @@ export class EditorController {
         if (IsTab(op.node)) {
           this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
         } else {
-          op.SKIP_REMOTE = true;
-
           // There isn't much we can do here.
           captureExceptionWrapper(
             new OutOfSyncError(
@@ -343,7 +338,6 @@ export class EditorController {
           );
         }
       } else {
-        op.SKIP_REMOTE = true;
         captureExceptionWrapper(
           new OutOfSyncError('No more top level operations ', op)
         );
@@ -357,7 +351,6 @@ export class EditorController {
 
   private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
     if (op.path[0] !== 0) {
-      op.SKIP_REMOTE = true;
       captureExceptionWrapper(
         new OutOfSyncError('Tried to insert title in non-0 path', op)
       );
@@ -739,9 +732,11 @@ export class EditorController {
       this.OldNodes = [];
     }
 
+    debugger;
+
     // Lets normalize the document.
     const existingTitle = this.children.findIndex(
-      (t) => t.id !== PLACEHOLDER_ID && t.type === ELEMENT_TITLE
+      (t) => t.id !== PLACEHOLDER_ID && IsTitle(t)
     );
 
     if (existingTitle === -1) {
@@ -803,6 +798,14 @@ export class EditorController {
     if (this.children.length <= 1) {
       // We don't have any tabs, just a title.
       this.CreateTab();
+    }
+
+    for (const op of this.BadOperations) {
+      this.apply({
+        type: 'remove_node',
+        node: op.node,
+        path: [op.path[0] + this.children.length],
+      });
     }
 
     this.IsLoaded = true;
