@@ -98,7 +98,7 @@ export class EditorController {
   private OldNodes: Array<TDescendant>;
 
   private CreateSnapshot: () => void;
-  private BadOperations: Array<TInsertNodeOperation>;
+  private InsertOperations: Array<TInsertNodeOperation>;
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -124,7 +124,7 @@ export class EditorController {
 
     this.TitleEditor = this.CreateTitleEditor();
 
-    this.BadOperations = [];
+    this.InsertOperations = [];
   }
 
   /**
@@ -309,7 +309,8 @@ export class EditorController {
       // Must be a top level operation.
 
       if (op.type === 'insert_node') {
-        if (IsTitle(op.node)) {
+        this.InsertOperations.push(op);
+        if (IsTitle(op.node) && this.children[0].id === PLACEHOLDER_ID) {
           this.InsertTitle(op as TInsertNodeOperation<TitleElement>);
         } else if (IsTab(op.node)) {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
@@ -321,7 +322,6 @@ export class EditorController {
               op
             )
           );
-          this.BadOperations.push(op);
         }
       } else if (op.type === 'set_node') {
         this.SetTabProps(op);
@@ -354,12 +354,6 @@ export class EditorController {
       captureExceptionWrapper(
         new OutOfSyncError('Tried to insert title in non-0 path', op)
       );
-      this.apply({
-        TO_REMOTE: true,
-        type: 'move_node',
-        path: op.path,
-        newPath: [0],
-      });
     }
 
     this.TitleEditor.withoutNormalizing(() => {
@@ -738,55 +732,31 @@ export class EditorController {
       this.OldNodes = [];
     }
 
-    debugger;
-
-    // Lets normalize the document.
-    const existingTitle = this.children.findIndex(
-      (t) => t.id !== PLACEHOLDER_ID && IsTitle(t)
+    const goodTitleIndex = this.InsertOperations.findIndex((op) =>
+      IsTitle(op.node)
     );
 
-    if (existingTitle === -1) {
-      // No title found
-      this.apply({
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: ELEMENT_TITLE,
-          id: nanoid(),
-          children: [{ text: INITIAL_TITLE }],
-        } as TitleElement,
-      });
-    } else if (existingTitle !== 0) {
-      // We have a title, but its not on the first index.
-      this.apply({
-        type: 'move_node',
-        path: [existingTitle],
-        newPath: [0],
-      });
+    // Extract the one good title (if any)
+    if (goodTitleIndex !== -1) {
+      this.InsertOperations.splice(goodTitleIndex, 1);
     }
 
-    // Going down so the document doesnt shift as we move it.
-    for (let i = this.children.length - 1; i >= 1; i--) {
-      const node = this.children[i];
-      if (node.type === ELEMENT_TITLE) {
+    // Then good title is not present. We remove everything that isn't a tab.
+    for (let i = this.InsertOperations.length - 1; i >= 0; i--) {
+      const { node, path } = this.InsertOperations[i];
+      if (!IsTab(node)) {
         this.apply({
           type: 'remove_node',
-          path: [i],
+          TO_REMOTE: true,
+          path: [path[0]],
           node,
         });
+        this.onChange();
       }
     }
 
     for (let i = 1; i < this.children.length; i++) {
       const node = this.children[i];
-      if (node.type !== ELEMENT_TAB) {
-        this.apply({
-          type: 'remove_node',
-          path: [i],
-          node,
-        });
-      }
-
       if (node.children.length === 0) {
         insertNodes(
           this.SubEditors[i - 1],
@@ -804,14 +774,6 @@ export class EditorController {
     if (this.children.length <= 1) {
       // We don't have any tabs, just a title.
       this.CreateTab();
-    }
-
-    for (const op of this.BadOperations) {
-      this.apply({
-        type: 'remove_node',
-        node: op.node,
-        path: [this.children.length],
-      });
     }
 
     this.IsLoaded = true;
