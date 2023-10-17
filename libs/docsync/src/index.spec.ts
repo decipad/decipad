@@ -15,6 +15,17 @@ waitForExpect.defaults.interval = 500;
 const replicaCount = 5;
 const randomChangeCountPerReplica = 50;
 
+let mockCounter = 0;
+jest.mock('nanoid', () => {
+  return {
+    nanoid: () => {
+      // eslint-disable-next-line no-plusplus
+      const id = mockCounter++;
+      return id.toString();
+    },
+  };
+});
+
 test('sync many', (ctx) => {
   const editors: DocSyncEditor[] = [];
   let pad: Pad;
@@ -113,16 +124,28 @@ test('sync many', (ctx) => {
         Object {
           "children": Array [
             Object {
-              "text": "",
+              "text": "Welcome to Decipad!",
             },
           ],
-          "id": "test_title",
+          "id": "11",
           "type": "title",
         },
         Object {
-          "children": Array [],
-          "id": "test_tab",
-          "name": "test_tab_name",
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "13",
+              "type": "p",
+            },
+          ],
+          "icon": "Receipt",
+          "id": "12",
+          "isHidden": false,
+          "name": "New tab",
           "type": "tab",
         },
       ]
