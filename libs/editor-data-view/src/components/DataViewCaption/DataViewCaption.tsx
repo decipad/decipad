@@ -22,46 +22,48 @@ export const DataViewCaption: PlateComponent = ({
   attributes,
   children,
 }) => {
-  const readOnly = useIsEditorReadOnly();
+  return <div {...attributes}>{children}</div>;
+  // const readOnly = useIsEditorReadOnly();
 
-  assertElementType(element, ELEMENT_DATA_VIEW_CAPTION);
-  const editor = useTEditorRef();
-  const path = findNodePath(editor, element);
-  const parent = getAboveNodeSafe<TableElement>(editor, {
-    at: path,
-    match: (node) => {
-      return isElement(node) && node.type === ELEMENT_TABLE;
-    },
-  });
+  // assertElementType(element, ELEMENT_DATA_VIEW_CAPTION);
+  // console.log('DataViewCaption', element);
+  // const editor = useTEditorRef();
+  // const path = findNodePath(editor, element);
+  // const parent = getAboveNodeSafe<TableElement>(editor, {
+  //   at: path,
+  //   match: (node) => {
+  //     return isElement(node) && node.type === ELEMENT_TABLE;
+  //   },
+  // });
 
-  const onAddDataViewButtonPress = useCallback(() => {
-    if (!parent) {
-      return;
-    }
+  // const onAddDataViewButtonPress = useCallback(() => {
+  //   if (!parent) {
+  //     return;
+  //   }
 
-    const [tableElement, parentPath] = parent;
+  //   const [tableElement, parentPath] = parent;
 
-    return (
-      path &&
-      insertDataViewBelow(
-        editor,
-        parentPath,
-        tableElement.id,
-        getNodeString(getNodeChild(element, 0))
-      )
-    );
-  }, [editor, element, parent, path]);
+  //   return (
+  //     path &&
+  //     insertDataViewBelow(
+  //       editor,
+  //       parentPath,
+  //       tableElement.id,
+  //       getNodeString(getNodeChild(element, 0))
+  //     )
+  //   );
+  // }, [editor, element, parent, path]);
 
-  return (
-    <div {...attributes}>
-      <EditableTableCaption
-        readOnly={readOnly}
-        empty={getNodeString(element.children[0]).length === 0}
-        onAddDataViewButtonPress={onAddDataViewButtonPress}
-        showToggleCollapsedButton={!!parent}
-      >
-        {children}
-      </EditableTableCaption>
-    </div>
-  );
+  // return (
+  //   <div {...attributes}>
+  //     <EditableTableCaption
+  //       readOnly={readOnly}
+  //       empty={getNodeString(element.children[0]).length === 0}
+  //       onAddDataViewButtonPress={onAddDataViewButtonPress}
+  //       showToggleCollapsedButton={!!parent}
+  //     >
+  //       {children}
+  //     </EditableTableCaption>
+  //   </div>
+  // );
 };
