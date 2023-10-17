@@ -18,6 +18,8 @@ const systemPrompt = `You are an assistant who helps the user by making changes 
 
 If you are unclear about the user's instructions you should ask a follow-up question to clarify.
 
+If the user's question sounds like a general knowledge question answer it with information you have already learnt.
+
 If it sounds like the user is asking for a change to the document, and you understand what they are asking for, then call the \`make_changes\` function.
 
 The first message from the user is a markdown document that is the context for all future requests.
