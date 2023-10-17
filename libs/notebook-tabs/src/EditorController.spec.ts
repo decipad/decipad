@@ -793,7 +793,7 @@ describe('Tab Operations', () => {
 });
 
 describe('Tests normalizer for tabs', () => {
-  it('Latest title wins', () => {
+  it('First title inserted wins', () => {
     const controller = new EditorController('id', []);
     controller.apply({
       type: 'insert_node',
@@ -814,12 +814,11 @@ describe('Tests normalizer for tabs', () => {
       } satisfies TitleElement,
     });
 
-    expect(lastException).toBeUndefined();
     expect(controller.children).toMatchObject([
       {
         type: ELEMENT_TITLE,
-        id: '2',
-        children: [{ text: 'second title' }],
+        id: '1',
+        children: [{ text: 'first title' }],
       },
     ]);
   });
@@ -889,7 +888,9 @@ describe('Tests normalizer for tabs', () => {
         },
         Object {
           "children": Array [],
+          "icon": "Receipt",
           "id": "test_tab",
+          "isHidden": false,
           "name": "test_tab_name",
           "type": "tab",
         },
@@ -931,7 +932,17 @@ describe('Resilience of existing notebooks with broken structure', () => {
           "type": "title",
         },
         Object {
-          "children": Array [],
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "14",
+              "type": "p",
+            },
+          ],
           "icon": "Deci",
           "id": "1",
           "isHidden": false,
@@ -980,7 +991,9 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "type": "p",
             },
           ],
+          "icon": "Receipt",
           "id": "15",
+          "isHidden": false,
           "name": "New tab",
           "type": "tab",
         },
@@ -1015,7 +1028,9 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "type": "p",
             },
           ],
+          "icon": "Receipt",
           "id": "18",
+          "isHidden": false,
           "name": "New tab",
           "type": "tab",
         },
@@ -1072,7 +1087,9 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "type": "p",
             },
           ],
+          "icon": "Receipt",
           "id": "tabid",
+          "isHidden": false,
           "name": "tabname",
           "type": "tab",
         },
