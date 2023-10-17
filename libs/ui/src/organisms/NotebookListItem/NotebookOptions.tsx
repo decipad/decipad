@@ -22,7 +22,6 @@ import {
 import { MenuList } from '../../molecules';
 import {
   cssVar,
-  p10Medium,
   p12Medium,
   p12Regular,
   shortAnimationDuration,
