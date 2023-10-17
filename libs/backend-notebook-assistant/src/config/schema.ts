@@ -261,7 +261,7 @@ const dependencies: Record<TagType, Array<TagType>> = {
   'data-view-caption': ['data-view-name'],
   'data-view-tr': ['data-view-th'],
   'data-view-th': ['SimpleTableCellType'],
-  SimpleTableCellType: ['Number', 'Boolean', 'String', 'Date', 'Amything'],
+  SimpleTableCellType: ['Number', 'Boolean', 'String', 'Date', 'Anything'],
 };
 
 const globalSchemaPreamble = `type PlainText = EmptyText | { text: string };
