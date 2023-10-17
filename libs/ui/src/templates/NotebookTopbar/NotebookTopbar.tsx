@@ -559,14 +559,16 @@ export const NotebookTopbar = ({
                   onRemove={notebookAccessActions.onRemoveAccess}
                 />
               ) : (
-                <Button
-                  disabled={isDuplicating}
-                  type="primaryBrand"
-                  onClick={duplicateNotebook}
-                  testId="duplicate-button"
-                >
-                  {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
-                </Button>
+                permissionType !== PermissionType.Read && (
+                  <Button
+                    disabled={isDuplicating}
+                    type="primaryBrand"
+                    onClick={duplicateNotebook}
+                    testId="duplicate-button"
+                  >
+                    {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
+                  </Button>
+                )
               )
             ) : (
               <Button

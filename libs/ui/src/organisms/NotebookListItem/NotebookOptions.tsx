@@ -20,7 +20,13 @@ import {
   Trash,
 } from '../../icons';
 import { MenuList } from '../../molecules';
-import { cssVar, p12Medium, shortAnimationDuration } from '../../primitives';
+import {
+  cssVar,
+  p10Medium,
+  p12Medium,
+  p12Regular,
+  shortAnimationDuration,
+} from '../../primitives';
 
 export interface NotebookOptionsProps {
   readonly notebookId: string;
@@ -74,6 +80,11 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         onChangeOpen={setIsOpen}
         trigger={trigger}
       >
+        {permissionType === PermissionType.Read && (
+          <ReaderInfo>
+            No options, as you are a reader of this notebook
+          </ReaderInfo>
+        )}
         {permissionType !== PermissionType.Read &&
           (workspaces.length > 1 ? (
             <MenuList
@@ -219,4 +230,9 @@ const creationDateStyles = css(p12Medium, {
 
 const MinDiv = styled.div({
   minWidth: '132px',
+});
+
+const ReaderInfo = styled.li(p12Regular, {
+  width: '132px',
+  listStyle: 'none',
 });
