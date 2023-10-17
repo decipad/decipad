@@ -755,6 +755,18 @@ export class EditorController {
       }
     }
 
+    if (goodTitleIndex === -1) {
+      this.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: nanoid(),
+          children: [{ text: INITIAL_TITLE }],
+        },
+      });
+    }
+
     for (let i = 1; i < this.children.length; i++) {
       const node = this.children[i];
       if (node.children.length === 0) {
