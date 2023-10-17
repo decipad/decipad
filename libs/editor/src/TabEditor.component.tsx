@@ -34,7 +34,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     tab != null ? controller.SubEditors.findIndex((v) => v.id === tab) : 0;
 
   if (subEditorIndex === -1 || !controller.IsLoaded) {
-    return 'Loading...';
+    return <>Loading...</>;
   }
 
   const subEditor = controller.SubEditors[subEditorIndex];
