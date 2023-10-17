@@ -382,7 +382,12 @@ export class EditorController {
       );
     }
 
-    const [editor, child] = this.CreateSubEditor(op.node.id, op.node.name);
+    const [editor, child] = this.CreateSubEditor(
+      op.node.id,
+      op.node.name,
+      op.node.icon,
+      op.node.isHidden
+    );
 
     this.SubEditors.push(editor);
     this.children.push(child);
