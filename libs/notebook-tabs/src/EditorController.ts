@@ -732,8 +732,6 @@ export class EditorController {
       this.OldNodes = [];
     }
 
-    debugger;
-
     // Lets normalize the document.
     const existingTitle = this.children.findIndex(
       (t) => t.id !== PLACEHOLDER_ID && IsTitle(t)
