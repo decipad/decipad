@@ -100,7 +100,7 @@ Organize your notebook blocks into separate tabs.
 2. **Move Blocks Between Tabs:**
    Select the block or blocks you want to move. Click the `⸬` button that appears on the left of the block selection. Choose `Move to tab` and select the new tab.
 
-3. **Hide Tabs from Notebooks Readers & Embeds:**
+3. **Hide Tabs from Notebooks Readers**
    Select the tab you want to hide. Click the dropdown next to its name. Choose `Hide from readers`. This will hide the tab for collaborators with the "Reader" role, the published view, and when the document is embedded.
 
 ## Upload Files: Images & CSVs
