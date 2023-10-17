@@ -498,7 +498,6 @@ export class EditorController {
         children: starterNotebook as any,
         icon: INITIAL_TAB_ICON,
         isHidden: false,
-        children: [],
       } satisfies TabElement,
     });
   }
@@ -563,7 +562,6 @@ export class EditorController {
         ],
         icon: INITIAL_TAB_ICON,
         isHidden: false,
-        children: [],
       } satisfies TabElement,
     });
   }
