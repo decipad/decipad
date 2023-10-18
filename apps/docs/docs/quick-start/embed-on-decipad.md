@@ -36,20 +36,17 @@ To embed slides from Google Slides into Decipad, follow these steps:
 3. Change the permission setting from "Restricted" to "Anyone with the link can view."
 4. Go to the "File" menu at the top left, select "Share," and then choose "Publish to web."
 5. Click on the "Embed" tab, and you will see a code like this:
-
-```
-
-   <iframe
-     src="Your-Google-Slide-Embed-Link"
-     frameborder="0"
-     width="960"
-     height="569"
-     allowfullscreen="true"
-     mozallowfullscreen="true"
-     webkitallowfullscreen="true"
-   ></iframe>
-```
-
+  ```
+    <iframe
+      src="Your-Google-Slide-Embed-Link"
+      frameborder="0"
+      width="960"
+      height="569"
+      allowfullscreen="true"
+      mozallowfullscreen="true"
+      webkitallowfullscreen="true"
+    ></iframe>
+  ```
 6. Copy the "Your-Google-Slide-Embed-Link" part and navigate to Decipad.
 7. Use the /embed command, paste your embed link, and press "Insert."
 
