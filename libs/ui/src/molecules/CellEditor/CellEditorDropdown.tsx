@@ -2,6 +2,7 @@ import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
 import { CodeResult, DropdownMenu } from '../../organisms';
 import { useMemo, useState } from 'react';
+import { SelectItems } from '../../atoms';
 
 export const CellEditorDropdown = (cellProps: CellProps) => {
   const { cellType, dropdownOptions, onChange } = cellProps;
@@ -10,7 +11,7 @@ export const CellEditorDropdown = (cellProps: CellProps) => {
   const [open, setOpen] = useState(false);
 
   const groups = useMemo(
-    () =>
+    (): Array<SelectItems> =>
       dropdownOptions?.options.map((option) => ({
         item: option.id,
         itemName: option.value,

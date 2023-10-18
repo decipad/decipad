@@ -31,9 +31,7 @@ export const useDropdownConsumer = ({
 
   const materializedDropdownResult = useMaterializedDropdownResult(blockId);
 
-  const [dropdownOptions, setDropdownOptions] = useState<Array<DropdownOption>>(
-    []
-  );
+  const [options, setOptions] = useState<Array<DropdownOption>>([]);
 
   const dropdownObserverCallback = useCallback<
     CallbackObserver<typeof ELEMENT_VARIABLE_DEF>
@@ -50,13 +48,13 @@ export const useDropdownConsumer = ({
 
     if (dropdown.variant !== 'dropdown') return;
 
-    setDropdownOptions([...dropdown.children[1].options]);
+    setOptions([...dropdown.children[1].options]);
   }, [cellType, editor]);
 
   useElementObserver(dropdownObserverCallback, editor, ELEMENT_VARIABLE_DEF);
 
   return {
-    dropdownResult: materializedDropdownResult,
-    dropdownOptions,
+    result: materializedDropdownResult,
+    options,
   };
 };
