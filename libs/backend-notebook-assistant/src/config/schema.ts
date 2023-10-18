@@ -1,140 +1,111 @@
-export const schema = `
+import toposort from 'toposort';
+import { unique } from '@decipad/utils';
 
-// Inline elements
+const schemaByElementType: Record<string, string> = {
+  a: `interface LinkElement {
+    id: string;
+    type: 'a';
+    children: Array<RichText>;
+    url: string;
+  }`,
 
-interface LinkElement extends BaseElement {
-  type: 'a';
-  children: Array<RichText>;
-  url: string;
-}
+  'inline-number': `interface InlineNumberElement {
+    id: string;
+    type: 'inline-number';
+    blockId: string;
+    children: [EmptyText];
+  }`,
 
-interface InlineNumberElement extends BaseElement {
-  type: 'inline-number';
-  blockId: string;
-  children: [EmptyText];
-}
+  'smart-ref': `type SmartRefDecoration = 'cell';
+  interface SmartRefElement {
+    id: string;
+    type: 'smart-ref';
+    lastSeenVariableName?: string;
+    blockId: string;
+    /** Identifies the "column" part of the smart ref, if any. */
+    columnId: string | null; // dont change, has to do with migration from undefined
+    decoration?: SmartRefDecoration;
+    children: [PlainText];
+  }`,
 
-interface SmartRefElement extends BaseElement {
-  type: 'smart-ref';
-  lastSeenVariableName?: string;
-  blockId: string;
-  /** Identifies the "column" part of the smart ref, if any. */
-  columnId: string | null; // dont change, has to do with migration from undefined
-  decoration?: SmartRefDecoration;
-  children: [PlainText];
-}
+  InlineElement: `type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;`,
 
-type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
+  InlineChildren: `type InlineChildren = Array<InlineElement>;`,
 
-type InlineChildren = Array<InlineElement>;
+  title: `interface TitleElement {
+    id: string;
+    type: 'title';
+    children: PlainTextChildren;
+  }`,
 
-type PlainTextChildren = [PlainText];
+  h1: `interface H1Element {
+    id: string;
+    type: 'h1';
+    children: PlainTextChildren;
+  };`,
 
-type EmptyText = {
-  text: '';
-};
+  p: `interface ParagraphElement {
+    id: string;
+    type: 'p;
+    children: InlineChildren;
+  };`,
 
-type PlainText = EmptyText | { text: string };
-type RichText = PlainText & Partial<Record<MarkKind, true>>;
-type Text = PlainText | RichText;
+  structured_varname: `interface StructuredVarnameElement {
+    id: string;
+    type: 'structured_varname';
+    children: [PlainText];
+  }`,
 
-interface BaseElement {
-  type: string;
-  id: string;
-};
+  caption: `interface CaptionElement {
+    id: string;
+    type: 'caption';
+    children: [PlainText]; // contains the name of the element
+    icon: string;
+    color: string;
+  }`,
 
-// Title H1
-
-interface H1Element extends BaseElement {
-  type: 'h1';
-  children: PlainTextChildren;
-};
-
-// Paragraph
-
-interface ParagraphElement extends BaseElement {
-  id: string;
-  type: 'p;
-  children: InlineChildren;
-};
-
-
-// Code line element types
-
-interface StructuredVarnameElement extends BaseElement {
-  type: 'structured_varname';
-  children: [PlainText];
-}
-
-type SmartRefDecoration = 'cell';
-
-interface SmartRefElement extends BaseElement {
-  type: 'smart-ref';
-  lastSeenVariableName?: string;
-  blockId: string;
-  columnId: string | null;
-  decoration?: SmartRefDecoration;
-  children: [PlainText];
-}
-
-interface CodeLineV2ElementCode extends BaseElement {
-  type: 'code_line_v2_code';
-  children: Array<PlainText | SmartRefElement>; // the code of a code line
-}
-
-interface CodeLineV2Element extends BaseElement {
-  type: 'code_line_v2';
-  showResult?: boolean;
-  children: [StructuredVarnameElement, CodeLineV2ElementCode];
-}
-
-// Variable def and slider
-
-interface CaptionElement extends BaseElement {
-  type: 'caption';
-  children: [PlainText]; // contains the name of the element
-  icon: string;
-  color: string;
-}
-
-type ElementVariants =
+  def: `type ElementVariants =
   | 'expression'
   | 'slider';
 
 interface VariableBaseElement<
   V extends ElementVariants,
   T extends BlockElement[]
-> extends BaseElement {
-  type: typeof ELEMENT_VARIABLE_DEF;
+> {
+  id: string;
+  type: typeof 'def';
   variant: V;
   children: [CaptionElement, ...T];
 }
 
 type VariableExpressionElement = VariableBaseElement<
-  'expression',
-  [ExpressionElement]
+'expression',
+[ExpressionElement]
 >;
 
 type VariableSliderElement = VariableBaseElement<
-  'slider',
-  [ExpressionElement, SliderElement]
->;
+'slider',
+[ExpressionElement, SliderElement],
+>;`,
 
-type VariableElement = VariableExpressionElement | VariableToggleElement | VariableDateElement | VariableDropdownElement | VariableSliderElement;
+  exp: `interface ExpressionElement {
+  id: string;
+  type: 'exp';
+  children: [PlainText];
+}`,
 
-// sliders must always live inside VariableSliderElement
-interface SliderElement extends BaseElement {
-  type: 'slider';
-  max: string;
-  min: string;
-  step: string;
-  value: string;
-  children: [EmptyText]; // do not use or change
-}
+  slider: `// sliders must always live inside VariableSliderElement
+  interface SliderElement {
+    id: string;
+    type: 'slider';
+    max: string;
+    min: string;
+    step: string;
+    value: string;
+    children: [EmptyText]; // do not use or change
+  }`,
 
-// Language
-
-type Number =
+  Number: `type Number =
   | {
       kind: 'number';
       unit?: Unit[] | null;
@@ -146,92 +117,202 @@ type Number =
       numberFormat: 'percentage';
       unit?: null;
       numberError?: null;
-    );
+    );`,
+  Boolean: `type Boolean = { kind: 'boolean' };`,
+  String: `type String = { kind: 'string' };`,
 
-    type Boolean = { kind: 'boolean' };
-
-type String = { kind: 'string' };
-
-type Date = {
+  Date: `type Date = {
   kind: 'date';
   date: Time.Specificity;
+};`,
+  Anything: `type Anything = { kind: 'anything' };`,
+
+  SimpleTableCellType: `type SimpleTableCellType =
+  | Number
+  | String
+  | Boolean
+  | Date
+  | Anything // default type
+  ;`,
+
+  TableCellType: `type TableCellType =
+  | SimpleTableCellType
+  | { kind: 'table-formula' };`,
+
+  'table-column-formula': `// table column formula. Needs to exist for every th with cell type kind of \`table-formula\`.
+  interface TableColumnFormulaElement {
+    id: string;
+    type: 'table-column-formula';
+    columnId: string; // the id of the \`th\` element this formula belongs to
+    children: (PlainText | SmartRefElement)[]; // the formula mathematical expression for that column
+  }`,
+
+  'table-var-name': `interface TableVariableNameElement {
+    id: string;
+    type: 'table-var-name';
+    children: [Text]; // table var name, CANNOT have spaces
+  }`,
+
+  'table-caption': `interface TableCaptionElement {
+    id: string;
+    type: 'table-caption';
+    children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
+  }
+  `,
+
+  td: `interface TableCellElement {
+    id: string;
+    type: 'td';
+    children: [Text]; // defaults to empty text ({ text: '' })
+  }`,
+
+  tr: `interface TableRowElement {
+    id: string;
+    type: 'tr';
+    children: TableCellElement[];
+  }`,
+
+  th: `interface TableHeaderElement {
+    id: string;
+    type: 'th';
+    cellType: TableCellType;
+    children: [Text];  // column name, CANNOT have spaces
+    aggregation?: string // NEVER use
+  }`,
+
+  TableHeaderRowElement: `interface TableHeaderRowElement {
+    id: string;
+    type: 'tr';
+    children: TableHeaderElement[];
+  }
+  `,
+
+  table: `interface TableElement {
+    id: string;
+    type: 'table';
+    children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
+  }`,
+
+  code_line_v2: `interface CodeLineV2Element {
+    type: 'code_line_v2';
+    showResult?: boolean;
+    children: [StructuredVarnameElement, CodeLineV2ElementCode];
+  }`,
+
+  code_line_v2_code: `interface CodeLineV2ElementCode {
+    type: 'code_line_v2_code';
+    children: Array<PlainText | SmartRefElement>;
+  }`,
+
+  'data-view-tr': `interface DataViewHeaderRowElement {
+    id: string,
+    type: 'data-view-tr';
+    children: Array<DataViewHeader>;
+  }`,
+
+  'data-view-th': `interface DataViewHeader {
+    id: string;
+    type: 'data-view-th';
+    cellType: SimpleTableCellType;
+    aggregation?: 'average' | 'max' | 'median' | 'min' | 'span' | 'sum';
+    rounding?: string;
+    name: string;
+    label: string;
+    children: [EmptyText];
+  }`,
+
+  'data-view-name': `interface DataViewNameElement {
+    id: string;
+    type: 'data-view-name';
+    children: [Text];
+  }`,
+
+  'data-view-caption': `interface DataViewCaptionElement {
+    id: string;
+    type: 'data-view-caption';
+    children: [DataViewNameElement];
+  }`,
+
+  'data-view': `export interface DataViewElement extends BaseElement {
+    type: 'data-view';
+    children: [DataViewCaptionElement, DataViewHeaderRowElement];
+    varName?: string; // contains the table block id
+    color?: string;
+    icon?: string;
+  }`,
+} as const;
+
+type TagType = keyof typeof schemaByElementType;
+
+const dependencies: Record<TagType, Array<TagType>> = {
+  a: ['InlineElement', 'InlineChildren'],
+  p: ['InlineChildren'],
+  def: ['exp', 'slider'],
+  TableCellType: ['SimpleTableCellType'],
+  'table-column-formula': ['smart-ref'],
+  'table-caption': ['table-var-name', 'table-column-formula'],
+  tr: ['td'],
+  th: ['TableCellType'],
+  table: ['table-caption', 'TableHeaderRowElement', 'tr'],
+  code_line_v2: ['structured_varname', 'code_line_v2_code'],
+  code_line_v2_code: ['smart-ref'],
+  TableHeaderRowElement: ['th'],
+  'data-view': ['data-view-caption', 'data-view-tr'],
+  'data-view-caption': ['data-view-name'],
+  'data-view-tr': ['data-view-th'],
+  'data-view-th': ['SimpleTableCellType'],
+  SimpleTableCellType: ['Number', 'Boolean', 'String', 'Date', 'Anything'],
 };
 
-type Anything = { kind: 'anything' };
+const globalSchemaPreamble = `type PlainText = EmptyText | { text: string };
+type PlainTextChildren = [PlainText];
+type EmptyText = {
+  text: '';
+};
+type RichText = PlainText & Partial<Record<MarkKind, true>>;
+type Text = PlainText | RichText;`;
 
-// Table
+const globalSchemaFooter = `type BlockElement = ParagraphElement | TableElement | VariableElement | CodeLineV2Element;
 
-type SimpleTableCellType =
-| Number
-| String
-| Boolean
-| Date
-| Anything // default type
-;
-
-type TableCellType =
-  | SimpleTableCellType
-  | { kind: 'table-formula' };
-
-interface TableColumnFormulaElement extends BaseElement {
-  type: 'table-column-formula';
+type TabElement = {
   id: string;
-  columnId: string; // the id of the \`th\` element this formula belongs to
-  children: (PlainText | SmartRefElement)[]; // the formula mathematical expression for that column
+  type: 'tab';
+  name: string;
+  children: Array<BlockElement>;
 }
-
-interface TableVariableNameElement extends BaseElement {
-  type: 'table-var-name';
-  id: string;
-  children: [Text]; // table var name, CANNOT have spaces
-}
-interface TableCaptionElement extends BaseElement {
-  type: 'table-caption';
-  id: string;
-  children: [TableVariableNameElement, ...TableColumnFormulaElement[]];
-}
-interface TableCellElement extends BaseElement {
-  type: 'td';
-  id: string;
-  children: [Text]; // defaults to empty text ({ text: '' })
-}
-
-interface TableRowElement extends BaseElement {
-  type: 'tr';
-  id: string;
-  children: TableCellElement[];
-}
-
-interface TableHeaderElement extends BaseElement {
-  type: 'th';
-  id: string;
-  cellType: TableCellType;
-  children: [Text];  // column name, CANNOT have spaces
-  aggregation?: string // NEVER use
-}
-
-interface TableHeaderRowElement extends BaseElement {
-  type: 'tr';
-  id: string;
-  children: TableHeaderElement[];
-}
-
-interface TableElement extends BaseElement {
-  type: 'table';
-  id: string;
-  children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
-}
-
-// All the block element types:
-
-type BlockElement = ParagraphElement | TableElement | VariableElement | CodeLineV2Element;
 
 // The entire document
 
 type Document = {
   children: [
-    H1Element,
-    ...Array<BlockElement>
+    TitleElement,
+    ...Array<TabElement>
   ];
+};`;
+
+const getDependents = (tag: string): string[] => {
+  const dependents = dependencies[tag];
+  if (dependents) {
+    return [...dependents, ...dependents.flatMap(getDependents)];
+  }
+  return [];
 };
-`;
+
+const getSpecificSchema = (tags: Array<string>): string => {
+  const allTags = unique(
+    tags.concat(tags.flatMap((tag) => getDependents(tag)))
+  );
+
+  const tagsWithDeps = allTags.flatMap((tag): Array<[string, string]> => {
+    const dependents = getDependents(tag);
+    return dependents.map((dep) => [dep, tag]);
+  });
+  const sortedTags = unique(tags.concat(toposort(tagsWithDeps)));
+
+  return sortedTags.map((tag) => schemaByElementType[tag]).join('\n\n');
+};
+
+export const schema = (tags: Array<string>): string => `${globalSchemaPreamble}
+${getSpecificSchema(tags)}
+
+${globalSchemaFooter}`;

@@ -1,40 +1,75 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
-import { Document } from '@decipad/editor-types';
-import { getDefined } from '@decipad/utils';
-import { debug } from '../debug';
-import {
-  introTemplate,
-  afterBlocksTemplate,
-  instructions,
-  schema,
-} from '../config';
-import { getOpenAI } from '../utils/openAi';
+import stringify from 'json-stringify-safe';
 import {
   ChatCompletionCreateParamsNonStreaming,
   ChatCompletionMessage,
 } from 'openai/resources/chat';
-import { codeAssistant } from '../codeAssistant/codeAssistant';
-import stringify from 'json-stringify-safe';
-import { verbalizeDoc } from '@decipad/doc-verbalizer';
+import {
+  ELEMENT_TABLE,
+  ELEMENT_VARIABLE_DEF,
+  RootDocument,
+} from '@decipad/editor-types';
+import { getDefined } from '../../../utils/src';
+import { codeAssistant } from '@decipad/backend-code-assistant';
+import { VerbalizedElement, verbalizeDoc } from '@decipad/doc-verbalizer';
+import { debug } from '../debug';
+import { introTemplate, afterBlocksTemplate, schema } from '../config';
+import { getOpenAI } from '../utils/openAi';
 import { createComputationalSummary } from '../utils/createComputationalSummary';
 import { parseJSONResponse } from '../utils/parseJSONResponse';
 import { applyCommands } from '../utils/applyCommands';
 import { commandSchema } from '../config/commandSchema';
 import { getRelevantBlockIds } from '../utils/getRelevantBlockIds';
+import {
+  instructionSummaries,
+  getInstructions,
+  InstructionConstituent,
+  tagsForInstructions,
+} from '../config/instructions';
+import { parseInstructionConstituents } from '../utils/parseInstructionConstituents';
+import { getAllTags } from '../utils/getAllTags';
+
+export interface SuggestNewContentReply {
+  newDocument: RootDocument;
+  summary: string;
+}
+
+// TODO: we still have issues when individualizing elements from deeply nested structures
+const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF, ELEMENT_TABLE]);
+const dataViewKeywords = [
+  'summarize',
+  'summarise',
+  'summary',
+  'pivot',
+  'analyze',
+];
+
+const completionRequestOptions = {
+  timeout: 120 * 1000,
+};
 
 export const suggestNewContentToFulfillRequest = async (
-  content: Document,
+  content: RootDocument,
   request: string
-): Promise<Document> => {
+): Promise<SuggestNewContentReply> => {
   debug('suggestNewContentToFulfillRequest', content, request);
   const openAi = getOpenAI();
 
   const verbalizedDocument = verbalizeDoc(content);
-  // const computationalSummary = createComputationalSummary(content);
   const intro = (await introTemplate.invoke({})).toString();
 
-  const messages: ChatCompletionMessage[] = [
+  const nudges = (): string => {
+    const text = request.toLocaleLowerCase();
+
+    // data view nudge
+    if (dataViewKeywords.find((keyword) => text.includes(keyword))) {
+      return `It looks like the user is asking to summarize data. Request instructions for data views if true.\n`;
+    }
+    return '';
+  };
+
+  let messages: ChatCompletionMessage[] = [
     {
       role: 'system',
       content: intro,
@@ -56,29 +91,49 @@ If I were to ask you to make the following modifications to this document:
 
 ${JSON.stringify(request)}
 
-What would be the individual JSON blocks you would need to fulfil this request?
-Please reply with a JSON array that contains the ids (as sole strings) of the blocks you would need.
-Reply with valid JSON only.
-If you wouldn't need any block to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
-Only reply with a single JSON array, nothing else.
-No comments.
-`,
+Given the following index of instructions:
+
+\`\`\`json
+${JSON.stringify(instructionSummaries, null, '\t')}
+\`\`\`
+
+Which instructions would you need to fulfil my request?
+Only reply with a single JSON array with the keys, nothing else.
+Example of a reply: \`["code-lines", "table-formulas"]\`.
+${nudges()}No comments.`,
     },
   ];
 
-  let maxIterations = 5;
-  let done = false;
-  let haveRelevantBlockIds = false;
+  let maxIterations = 10;
+
+  // conversational state
+  let relevantBlockIds: undefined | string[];
+  let shouldJumpOverSpecificElementIds = false;
+  let specificElementIds: undefined | string[];
+  let instructionConstituents: undefined | InstructionConstituent[];
+  let changesSummary: undefined | string;
   let failedCode = false;
   let triedCode = false;
+  let sentFinalInstructions = false;
+  let sentChangesSummaryInstructions = false;
+  let instructions: undefined | string;
+  let dataViewMode = false;
+
+  let finalDoc: RootDocument | undefined;
+
+  // latest reply
   let reply: ChatCompletionMessage;
 
   const generateChatCompletion = async () => {
     const makeFunctionsAvailable =
-      haveRelevantBlockIds && !failedCode && !triedCode;
+      sentFinalInstructions &&
+      !triedCode &&
+      !failedCode &&
+      !sentChangesSummaryInstructions &&
+      !dataViewMode;
     const createOptions: ChatCompletionCreateParamsNonStreaming = {
       messages,
-      model: 'gpt-3.5-turbo-16k',
+      model: openAi.model,
       temperature: 0,
       functions: makeFunctionsAvailable
         ? [
@@ -104,50 +159,152 @@ No comments.
     if (makeFunctionsAvailable) {
       createOptions.function_call = 'auto';
     }
-    return openAi.chat.completions.create(createOptions);
+    return openAi.client.chat.completions.create(
+      createOptions,
+      completionRequestOptions
+    );
+  };
+
+  const parseInstructions = () => {
+    try {
+      instructionConstituents = parseInstructionConstituents(
+        getDefined(
+          reply.content,
+          'no reply content for parsing instruction keys'
+        )
+      );
+      dataViewMode = instructionConstituents.includes('data-views');
+      debug('instruction constituents:', instructionConstituents);
+      instructions = getInstructions(instructionConstituents);
+    } catch (err) {
+      messages.push({
+        role: 'user',
+        content: `I had the following error: "${(err as Error).message}".
+Reply in JSON only, no comments. Don't apologize.`,
+      });
+    }
+  };
+
+  const sendInstructionsForRelevantBlocks = () => {
+    messages.push({
+      role: 'user',
+      content: `Given the document block list I gave you earlier, what would be the individual JSON blocks you would need to fulfil this request?
+      Reply with a JSON array that contains the ids (as sole strings) of the blocks you would need.
+      Reply with valid JSON only.
+      If you wouldn't need any block to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
+      Only reply with a single JSON array, nothing else.
+      No comments.`,
+    });
   };
 
   const parseRelevantBlockIds = async () => {
     debug('parseRelevantBlockIds', reply);
-    messages.push(reply);
     try {
-      const relevantBlockIds = getRelevantBlockIds(
+      relevantBlockIds = getRelevantBlockIds(
         getDefined(
           reply.content,
           'no reply content for parsing relevant block ids'
         )
       );
+    } catch (err) {
+      messages.push({
+        role: 'user',
+        content: `I had the following error: "${(err as Error).message}".
+Reply in JSON only, no comments. Don't apologize.`,
+      });
+    }
+  };
 
-      haveRelevantBlockIds = true;
-      messages.splice(0); // remove anything about getting the relevant blocks so we don't confuse the AI
+  const createRelevantDocumentSchema = () => {
+    const tags = instructionConstituents
+      ? instructionConstituents.flatMap((inst) => tagsForInstructions[inst])
+      : [];
+    return schema(getAllTags(verbalizedDocument).concat(tags));
+  };
+
+  const isProblematicBlock = (element: VerbalizedElement): boolean => {
+    return problematicBlockTypes.has(element.element.type);
+  };
+
+  const relevantBlocksText = (
+    verbalizedElements: VerbalizedElement[]
+  ): string => {
+    const strictDataViewMode =
+      dataViewMode &&
+      verbalizedElements.length === 1 &&
+      verbalizedElements[0].element.type === 'table';
+
+    if (strictDataViewMode) {
+      return `Here is the table you need for your data view:
+
+${verbalizedElements[0].verbalized}
+
+Important: This table's id is "${verbalizedElements[0].element.id}"`;
+    }
+    const elements = verbalizedElements.map((el) => el.element);
+
+    return `Here is the list of blocks from my document that you may need to see, change or remove:
+
+\`\`\`json
+${stringify(elements, null, '\t')}
+\`\`\``;
+  };
+
+  const sendRelevantBlocks = async () => {
+    const relevantBlocks = verbalizedDocument.verbalized.filter((v) =>
+      getDefined(relevantBlockIds).includes(v.element.id)
+    );
+
+    if (relevantBlocks.find(isProblematicBlock)) {
+      shouldJumpOverSpecificElementIds = true;
 
       const newInstructions = (
         await afterBlocksTemplate.invoke({
-          instructions,
-          schema,
+          instructions: getDefined(instructions, 'no instructions'),
+          schema: createRelevantDocumentSchema(),
           commandSchema,
         })
       ).toString();
       messages.push({ role: 'system', content: newInstructions });
-
-      const relevantBlocks = verbalizedDocument.verbalized
-        .filter((v) =>
-          (relevantBlockIds as Array<string>).includes(v.element.id)
-        )
-        .map((v) => v.element);
-      messages.push({
-        role: 'user',
-        content: `Here is the list of blocks from my document that you may need to change:
-
-\`\`\`json
-${stringify(relevantBlocks, null, '\t')}
-\`\`\`
-
-Please reply with a list of commands that strictly makes the following changes to my doc: ${JSON.stringify(
+    }
+    const finalInstructions = shouldJumpOverSpecificElementIds
+      ? `Reply with a list of JSON commands of the given Command type that strictly makes the following changes to my doc: ${JSON.stringify(
           request
         )}.
-`,
-      });
+Only reply with a single JSON array, nothing else.
+No comments.`
+      : `Reply with a JSON list of element ids (root or inner) you would need to satisfy to make the following changes to my doc: ${JSON.stringify(
+          request
+        )}.
+
+What would be the minimum individual JSON elements you would need to fulfil this request?
+Reply with a JSON array that contains the ids (as sole strings) of the elements you would need.
+Reply with valid JSON only.
+If you wouldn't need any element to fulfil the user request (like when a user asks to add a block), reply with an empty JSON array.
+Only reply with a single JSON array, nothing else.
+No comments.
+`;
+
+    if (shouldJumpOverSpecificElementIds) {
+      sentFinalInstructions = true;
+    }
+    messages.push({
+      role: 'user',
+      content: `${relevantBlocksText(relevantBlocks)}
+
+${finalInstructions}`,
+    });
+  };
+
+  const parseSpecificElementIds = async () => {
+    debug('parseSpecificElementIds', reply);
+    try {
+      specificElementIds = getRelevantBlockIds(
+        getDefined(
+          reply.content,
+          'no reply content for parsing specific element ids'
+        )
+      );
     } catch (err) {
       messages.push({
         role: 'user',
@@ -155,6 +312,41 @@ Please reply with a list of commands that strictly makes the following changes t
 Please reply in JSON only, no comments. Don't apologize.`,
       });
     }
+  };
+
+  const sendSpecificElements = async () => {
+    const newInstructions = (
+      await afterBlocksTemplate.invoke({
+        instructions: getDefined(instructions, 'no instructions'),
+        schema: createRelevantDocumentSchema(),
+        commandSchema,
+      })
+    ).toString();
+    messages.push({ role: 'system', content: newInstructions });
+
+    const relevantElements = verbalizedDocument.verbalized.filter((v) =>
+      getDefined(specificElementIds).includes(v.element.id)
+    );
+    messages.push({
+      role: 'user',
+      content: `Here is the list of elements from my document that you may need to see, change or remove:
+
+\`\`\`json
+${relevantBlocksText(relevantElements)}
+\`\`\`
+`,
+    });
+  };
+
+  const sendFinalReplyInstructions = async (): Promise<void> => {
+    messages.push({
+      role: 'user',
+      content: `Reply with a list of commands of the given Command schema that strictly makes the following changes to my doc: ${JSON.stringify(
+        request
+      )}.
+Only reply with a single JSON array, nothing else.
+No comments.`,
+    });
   };
 
   const makeFunctionCall = async () => {
@@ -166,13 +358,12 @@ Please reply in JSON only, no comments. Don't apologize.`,
         }
       ).description;
       debug('code prompt: %j', codePrompt);
-      const codeSnippet = await codeAssistant(
-        createComputationalSummary(content),
-        codePrompt
-      );
+      const codeSnippet = await codeAssistant({
+        summary: createComputationalSummary(content),
+        prompt: codePrompt,
+      });
       debug('code snippet:', codeSnippet);
       if (codeSnippet) {
-        messages.push(reply);
         messages.push({
           role: 'function',
           content: codeSnippet,
@@ -180,69 +371,123 @@ Please reply in JSON only, no comments. Don't apologize.`,
         } as ChatCompletionMessage);
       } else {
         failedCode = true;
-        if (reply.content && haveRelevantBlockIds) {
-          done = true;
-        }
         debug('code was not valid');
       }
     } else {
       failedCode = true;
-      if (reply.content && haveRelevantBlockIds) {
-        done = true;
-      }
     }
   };
 
-  const generateFinalReply = (): Document | undefined => {
-    const response = getDefined(reply?.content, 'no reply');
+  const resetMessages = () => {
+    messages = [
+      {
+        role: 'system',
+        content: intro,
+      },
+    ];
+  };
+
+  const parseFinalDoc = () => {
+    const response = reply?.content;
+    if (!response) {
+      return;
+    }
     debug('suggestNewContentToFulfillRequest: response:', response);
 
     try {
-      const finalDoc = applyCommands(content, response);
-      debug('finalDoc', finalDoc);
-      return finalDoc;
+      finalDoc = applyCommands(content, response);
+      debug('finalDoc', stringify(finalDoc, null, '\t'));
     } catch (err) {
-      done = false;
-      messages.push(reply);
       messages.push({
         role: 'user',
         content: `${(err as Error).message}. No comments. Don't apologize.`,
       });
-      done = false;
       // eslint-disable-next-line no-console
       console.error('Error parsing chat assistant output to JSON', err);
       // eslint-disable-next-line no-console
       console.error('text was', response);
     }
-    return undefined;
   };
 
-  while (!done && maxIterations > 0) {
+  const sendChangesSummaryInstructions = () => {
+    messages.push({
+      role: 'user',
+      content: `Summarize the changes you have done to my document in simple text, no jargon, no ids.`,
+    });
+  };
+
+  const parseChangesSummary = (): void => {
+    if (!reply.content) {
+      throw new Error('Reply with a summary of changes in markdown.');
+    }
+    changesSummary = reply.content;
+  };
+
+  while (maxIterations > 0 && (!finalDoc || !changesSummary)) {
     maxIterations -= 1;
     debug(`------------------- ITERATION -${maxIterations}`, messages);
     const result = await generateChatCompletion();
     reply = result.choices[0].message;
+    messages.push(reply);
+    debug('Reply:', reply);
 
-    if (!haveRelevantBlockIds) {
+    if (!instructions) {
+      parseInstructions();
+      await sendInstructionsForRelevantBlocks();
+      continue;
+    }
+
+    if (!relevantBlockIds) {
       await parseRelevantBlockIds();
+      resetMessages();
+      await sendRelevantBlocks();
+      continue;
+    }
+    if (!specificElementIds) {
+      if (!shouldJumpOverSpecificElementIds) {
+        await parseSpecificElementIds();
+        await sendSpecificElements();
+      } else {
+        specificElementIds = relevantBlockIds;
+      }
+    }
+
+    if (!sentFinalInstructions) {
+      sentFinalInstructions = true;
+      sendFinalReplyInstructions();
       continue;
     }
 
     if (reply.function_call) {
       await makeFunctionCall();
-    } else if (haveRelevantBlockIds) {
-      done = true;
     }
 
-    debug('RESULT %j', reply);
-
-    if (done) {
-      const shouldReturn = generateFinalReply();
-      if (shouldReturn) {
-        return shouldReturn;
+    if (!finalDoc) {
+      parseFinalDoc();
+      if (!finalDoc) {
+        // try again
+        continue;
       }
+    }
+
+    debug('FINAL DOC %j', finalDoc);
+
+    if (!sentChangesSummaryInstructions) {
+      sentChangesSummaryInstructions = true;
+      sendChangesSummaryInstructions();
+      continue;
+    }
+    if (!changesSummary) {
+      await parseChangesSummary();
+    }
+
+    if (finalDoc && changesSummary) {
+      return {
+        newDocument: finalDoc,
+        summary: changesSummary,
+      };
     }
   }
 
-  return getDefined(generateFinalReply(), 'could not generate reply');
+  throw new Error('could not generate reply');
 };

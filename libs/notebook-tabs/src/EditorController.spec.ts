@@ -1,6 +1,13 @@
 /* eslint-disable no-plusplus */
-import { MyValue } from '@decipad/editor-types';
-import { EditorController, TabElement, TitleElement } from './EditorController';
+import {
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
+  MyValue,
+  ParagraphElement,
+  TabElement,
+  TitleElement,
+} from '@decipad/editor-types';
+import { EditorController, OutOfSyncError } from './EditorController';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -12,182 +19,12 @@ jest.mock('nanoid', () => {
   };
 });
 
-describe('Translating paths by adding tab index', () => {
-  const controller = new EditorController('id', []);
-
-  it('Translates insert_text', () => {
-    const translatedOp = controller.TranslateOpUp(0, {
-      type: 'insert_text',
-      path: [1, 0],
-      offset: 5,
-      text: 'Hello',
-    });
-
-    expect(translatedOp).toMatchObject({
-      type: 'insert_text',
-      path: [0, 1, 0],
-      offset: 5,
-      text: 'Hello',
-    });
-  });
-
-  it('Translates move_node operation', () => {
-    const translatedOp = controller.TranslateOpUp(5, {
-      type: 'move_node',
-      path: [1, 0],
-      newPath: [2, 0],
-    });
-
-    expect(translatedOp).toMatchObject({
-      type: 'move_node',
-      path: [5, 1, 0],
-      newPath: [5, 2, 0],
-    });
-  });
-
-  it('Translates set_selection operation', () => {
-    const translatedOp = controller.TranslateOpUp(2, {
-      type: 'set_selection',
-      properties: {
-        focus: {
-          path: [1, 2, 3],
-          offset: 2,
-        },
-        anchor: {
-          path: [1, 2, 3],
-          offset: 2,
-        },
-      },
-      newProperties: {
-        focus: {
-          path: [3, 2, 3],
-          offset: 4,
-        },
-        anchor: {
-          path: [1, 2, 3],
-          offset: 2,
-        },
-      },
-    });
-
-    expect(translatedOp).toMatchObject({
-      type: 'set_selection',
-      properties: {
-        focus: {
-          path: [2, 1, 2, 3],
-          offset: 2,
-        },
-        anchor: {
-          path: [2, 1, 2, 3],
-          offset: 2,
-        },
-      },
-      newProperties: {
-        focus: {
-          path: [2, 3, 2, 3],
-          offset: 4,
-        },
-        anchor: {
-          path: [2, 1, 2, 3],
-          offset: 2,
-        },
-      },
-    });
-  });
-});
-
-describe('Translating paths into sub editor operations', () => {
-  const controller = new EditorController('id', []);
-
-  it('Translates insert_text', () => {
-    const translatedOp = controller.TranslateOpDown({
-      type: 'insert_text',
-      path: [0, 1, 0],
-      offset: 5,
-      text: 'Hello',
-    });
-
-    expect(translatedOp).toMatchObject([
-      0,
-      {
-        type: 'insert_text',
-        path: [1, 0],
-        offset: 5,
-        text: 'Hello',
-      },
-    ]);
-  });
-
-  it('Translates move_node operation', () => {
-    const translatedOp = controller.TranslateOpDown({
-      type: 'move_node',
-      path: [1, 1, 0],
-      newPath: [1, 2, 0],
-    });
-
-    expect(translatedOp).toMatchObject([
-      1,
-      {
-        type: 'move_node',
-        path: [1, 0],
-        newPath: [2, 0],
-      },
-    ]);
-  });
-
-  it('Translates set_selection operation', () => {
-    const translatedOp = controller.TranslateOpDown({
-      type: 'set_selection',
-      properties: {
-        focus: {
-          path: [6, 1, 2, 3],
-          offset: 2,
-        },
-        anchor: {
-          path: [6, 1, 2, 3],
-          offset: 2,
-        },
-      },
-      newProperties: {
-        focus: {
-          path: [6, 3, 2, 3],
-          offset: 4,
-        },
-        anchor: {
-          path: [6, 1, 2, 3],
-          offset: 2,
-        },
-      },
-    });
-
-    expect(translatedOp).toMatchObject([
-      6,
-      {
-        type: 'set_selection',
-        properties: {
-          focus: {
-            path: [1, 2, 3],
-            offset: 2,
-          },
-          anchor: {
-            path: [1, 2, 3],
-            offset: 2,
-          },
-        },
-        newProperties: {
-          focus: {
-            path: [3, 2, 3],
-            offset: 4,
-          },
-          anchor: {
-            path: [1, 2, 3],
-            offset: 2,
-          },
-        },
-      },
-    ]);
-  });
-});
+let lastException: any;
+jest.mock('@sentry/browser', () => ({
+  captureException: (args: any) => {
+    lastException = args;
+  },
+}));
 
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
@@ -196,7 +33,7 @@ describe('Sub editors behavior', () => {
       type: 'insert_node',
       path: [0],
       node: {
-        type: 'title',
+        type: ELEMENT_TITLE,
         id: 'title_id',
         children: [{ text: '' }],
       } satisfies TitleElement,
@@ -206,9 +43,11 @@ describe('Sub editors behavior', () => {
       type: 'insert_node',
       path: [1],
       node: {
-        type: 'tab',
+        type: ELEMENT_TAB,
         id: 'title_id',
         name: 'Tab name',
+        icon: 'Deci',
+        isHidden: false,
         children: [
           {
             type: 'p',
@@ -304,11 +143,13 @@ describe('Migrating old documents into tabs', () => {
                   "text": "",
                 },
               ],
-              "id": "3",
+              "id": "4",
               "type": "p",
             },
           ],
-          "id": "2",
+          "icon": "Receipt",
+          "id": "3",
+          "isHidden": false,
           "name": "New tab",
           "type": "tab",
         },
@@ -891,13 +732,26 @@ describe('Migrating old documents into tabs', () => {
     controller.Loaded();
 
     expect(controller.children).toHaveLength(2);
-    expect(controller.children[0].type).toBe('title');
-    expect(controller.children[1].type).toBe('tab');
+    expect(controller.children[0].type).toBe(ELEMENT_TITLE);
+    expect(controller.children[1].type).toBe(ELEMENT_TAB);
+
+    expect(controller.children[0]).toMatchInlineSnapshot(`
+      Object {
+        "children": Array [
+          Object {
+            "text": "How rich would you be if you invested in bitcoin",
+          },
+        ],
+        "id": "h1Id",
+        "type": "title",
+      }
+    `);
 
     // Really just making sure
     expect(
       controller.children[1].children.some(
-        (c) => (c.type as any) === 'tab' || (c.type as any) === 'title'
+        (c) =>
+          (c.type as any) === ELEMENT_TAB || (c.type as any) === ELEMENT_TITLE
       )
     ).toBeFalsy();
   });
@@ -905,7 +759,7 @@ describe('Migrating old documents into tabs', () => {
 
 describe('Tab Operations', () => {
   const controller = new EditorController('id', []);
-  controller.Loaded();
+  controller.Loaded(undefined, true);
 
   it('Meets initial conditions -> title, tab', () => {
     expect(controller.children).toHaveLength(2);
@@ -915,7 +769,7 @@ describe('Tab Operations', () => {
     const { id } = controller.children[1];
     controller.RenameTab(id, 'My Name!');
     expect(controller.children[1]).toMatchObject({
-      type: 'tab',
+      type: ELEMENT_TAB,
       id,
       name: 'My Name!',
       children: expect.any(Array),
@@ -935,5 +789,351 @@ describe('Tab Operations', () => {
 
     expect(controller.children.find((c) => c.id === id)).toBeUndefined();
     expect(controller.SubEditors.find((c) => c.id === id)).toBeUndefined();
+  });
+});
+
+describe('Tests normalizer for tabs', () => {
+  it('First title inserted wins', () => {
+    const controller = new EditorController('id', []);
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TITLE,
+        id: '1',
+        children: [{ text: 'first title' }],
+      } satisfies TitleElement,
+    });
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TITLE,
+        id: '2',
+        children: [{ text: 'second title' }],
+      } satisfies TitleElement,
+    });
+
+    expect(controller.children).toMatchObject([
+      {
+        type: ELEMENT_TITLE,
+        id: '1',
+        children: [{ text: 'first title' }],
+      },
+    ]);
+  });
+
+  it('Spams insert titles and tabs', () => {
+    const controller = new EditorController('id', []);
+    controller.Loaded(undefined, true);
+
+    for (let i = 2; i < 52; i += 2) {
+      controller.apply({
+        type: 'insert_node',
+        path: [i],
+        node: {
+          type: ELEMENT_TITLE,
+          id: i.toString(),
+          children: [{ text: `Title: ${i}` }],
+        } satisfies TitleElement,
+      });
+
+      expect(lastException).toBeInstanceOf(OutOfSyncError);
+      const exception: OutOfSyncError = lastException;
+      expect(exception.op.type).toBe('insert_node');
+
+      lastException = undefined;
+
+      controller.apply({
+        type: 'insert_node',
+        path: [i + 1],
+        node: {
+          type: ELEMENT_TAB,
+          id: (i + 1).toString(),
+          name: `Tab: ${i + 1}`,
+          icon: 'Deci',
+          isHidden: false,
+          children: [],
+        } satisfies TabElement,
+      });
+
+      expect(lastException).toBeUndefined();
+    }
+
+    // 25 tabs + 1 title.
+    expect(controller.children).toHaveLength(27);
+    expect(
+      controller.children.map((c) => c.type).filter((c) => c === 'title')
+    ).toHaveLength(1);
+    expect(
+      controller.children.map((c) => c.type).filter((c) => c === 'tab')
+    ).toHaveLength(26);
+  });
+
+  it('Initial loading states', () => {
+    const controller = new EditorController('id', []);
+    controller.Loaded('test', true);
+
+    expect(controller.children).toHaveLength(2);
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "",
+            },
+          ],
+          "id": "test_title",
+          "type": "title",
+        },
+        Object {
+          "children": Array [],
+          "icon": "Receipt",
+          "id": "test_tab",
+          "isHidden": false,
+          "name": "test_tab_name",
+          "type": "tab",
+        },
+      ]
+    `);
+
+    expect(controller.IsLoaded).toBeTruthy();
+  });
+});
+
+describe('Resilience of existing notebooks with broken structure', () => {
+  it('Inserts a title if one if not present', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        type: ELEMENT_TAB,
+        id: '1',
+        name: 'Tab',
+        icon: 'Deci',
+        isHidden: false,
+        children: [],
+      } satisfies TabElement,
+      path: [0],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "Welcome to Decipad!",
+            },
+          ],
+          "id": "13",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "14",
+              "type": "p",
+            },
+          ],
+          "icon": "Deci",
+          "id": "1",
+          "isHidden": false,
+          "name": "Tab",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+
+  it('Inserts a tab if one is not found', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'titleid',
+        type: 'title',
+        children: [{ text: 'my title' }],
+      } satisfies TitleElement,
+      path: [0],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "my title",
+            },
+          ],
+          "id": "titleid",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "16",
+              "type": "p",
+            },
+          ],
+          "icon": "Receipt",
+          "id": "15",
+          "isHidden": false,
+          "name": "New tab",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+
+  it('inserts both a title and tab is neither are found', () => {
+    const controller = new EditorController('id', []);
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "Welcome to Decipad!",
+            },
+          ],
+          "id": "17",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "19",
+              "type": "p",
+            },
+          ],
+          "icon": "Receipt",
+          "id": "18",
+          "isHidden": false,
+          "name": "New tab",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+
+  it('doesnt insert titles and tabs in wrong orders', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'tabid',
+        type: 'tab',
+        name: 'tabname',
+        children: [],
+      } satisfies TabElement,
+      path: [0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'titleid',
+        type: 'title',
+        children: [{ text: 'title' }],
+      } satisfies TitleElement,
+      path: [1],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "title",
+            },
+          ],
+          "id": "titleid",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "20",
+              "type": "p",
+            },
+          ],
+          "icon": "Receipt",
+          "id": "tabid",
+          "isHidden": false,
+          "name": "tabname",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
+
+  it('adds a paragraph to a tab if it is empty', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'titleid',
+        type: 'title',
+        children: [{ text: 'title' }],
+      } satisfies TitleElement,
+      path: [0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        id: 'tabid',
+        type: 'tab',
+        name: 'tabname',
+        children: [],
+      } satisfies TabElement,
+      path: [1],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children[1]).toMatchObject({
+      id: 'tabid',
+      type: 'tab',
+      name: 'tabname',
+      children: [
+        {
+          type: 'p',
+          id: expect.any(String),
+          children: [{ text: '' }],
+        } satisfies ParagraphElement,
+      ],
+    });
   });
 });

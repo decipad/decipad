@@ -1,4 +1,4 @@
-import type { Unit } from '@decipad/computer';
+import type { Unit } from '@decipad/remote-computer';
 import type {
   TElement,
   TImageElement,
@@ -32,6 +32,7 @@ import {
   IntegrationTypes,
   InteractiveElement,
   MarkKind,
+  UserIconKey,
 } from '.';
 import type {
   DataViewCaptionElement,
@@ -47,6 +48,7 @@ import {
   ELEMENT_DATA_VIEW,
   ELEMENT_DISPLAY,
   ELEMENT_DRAW,
+  ELEMENT_IFRAME,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
@@ -55,6 +57,8 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import type {
@@ -81,7 +85,7 @@ import type {
   TableVariableNameElement,
 } from './table';
 
-export type { DrawElement, DrawElements, DrawElementDescendant };
+export type { DrawElement, DrawElementDescendant, DrawElements };
 
 // Defining specific elements
 
@@ -132,6 +136,11 @@ export interface ImageElement extends TImageElement, BaseElement {
 }
 export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
   type: typeof ELEMENT_MEDIA_EMBED;
+  children: [EmptyText];
+}
+export interface IframeEmbedElement extends TImageElement, BaseElement {
+  type: typeof ELEMENT_IFRAME;
+  url: string;
   children: [EmptyText];
 }
 
@@ -289,10 +298,27 @@ export type BlockElement =
   | StructuredInputElement
   | StructuredInputElementChildren
   | TableColumnFormulaElement
+  | IframeEmbedElement
   // Draw Elements
   | DrawElementDescendant;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
+
+// Tabs
+export interface TabElement extends BaseElement {
+  type: typeof ELEMENT_TAB;
+  id: string;
+  name: string;
+  icon?: UserIconKey;
+  isHidden?: boolean;
+  children: MyValue;
+}
+
+export interface TitleElement extends BaseElement {
+  type: typeof ELEMENT_TITLE;
+  id: string;
+  children: [{ text: string }];
+}
 
 export type TopLevelValue =
   | H1Element
@@ -316,7 +342,14 @@ export type TopLevelValue =
   | ColumnsElement
   | InteractiveElement
   | DataViewElement
+  | IframeEmbedElement
   | IntegrationTypes.IntegrationBlock;
+
+export type NotebookValue = [TitleElement, ...Array<TabElement>];
+
+export type RootDocument = {
+  children: NotebookValue;
+};
 
 export type MyValue = Array<TopLevelValue>;
 
@@ -330,6 +363,8 @@ export type InlineChildren = Array<InlineDescendant>;
 export type PlainTextChildren = [PlainText];
 
 export type AnyElement =
+  | TitleElement
+  | TabElement
   | BlockElement
   | InlineElement
   | CodeLineV2ElementCode
@@ -366,4 +401,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_LIVE_QUERY,
   ELEMENT_INTEGRATION,
   ELEMENT_DISPLAY,
+  ELEMENT_IFRAME,
 ];

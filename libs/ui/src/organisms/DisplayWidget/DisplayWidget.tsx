@@ -1,14 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import type { IdentifiedError, IdentifiedResult } from '@decipad/computer';
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+} from '@decipad/remote-computer';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import {
   CodeResult,
   AvailableSwatchColor,
   IconPopover,
   Tooltip,
-  UserIconKey,
   DropdownMenu,
   SelectItems,
 } from '@decipad/ui';
@@ -17,6 +19,7 @@ import { Caret } from '../../icons';
 import * as icons from '../../icons';
 import { cssVar, p14Regular, p24Medium } from '../../primitives';
 import { ResultFormatting } from '../../types';
+import { UserIconKey } from '@decipad/editor-types';
 
 const wrapperStyles = css({
   display: 'flex',

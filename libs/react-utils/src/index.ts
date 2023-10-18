@@ -9,6 +9,7 @@ export * from './use-behavior-subject';
 export * from './useActiveElement';
 export * from './useCanUseDom';
 export * from './useEventListener';
+export * from './useIntercom';
 export * from './useLocalStorage';
 export * from './useMemoPath';
 export * from './useResolved';

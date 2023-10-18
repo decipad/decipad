@@ -109,6 +109,7 @@
       "@decipad/queries": ["libs/queries/src/index.ts"],
       "@decipad/react-contexts": ["libs/react-contexts/src/index.ts"],
       "@decipad/react-utils": ["libs/react-utils/src/index.ts"],
+      "@decipad/remote-computer": ["libs/remote-computer/src/index.ts"],
       "@decipad/retry": ["libs/retry/src/index.ts"],
       "@decipad/routing": ["libs/routing/src/index.ts"],
       "@decipad/server-side-rendering": [
@@ -152,6 +153,9 @@
       "@decipad/backend-search": ["libs/backend-search/src/index.ts"],
       "@decipad/backend-notebook-assistant": [
         "libs/backend-notebook-assistant/src/index.ts"
+      ],
+      "@decipad/backend-code-assistant": [
+        "libs/backend-code-assistant/src/index.ts"
       ],
       "@decipad/backend-notebook-content": [
         "libs/backend-notebook-content/src/index.ts"

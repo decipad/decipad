@@ -21,7 +21,7 @@ import {
 } from '@decipad/editor-types';
 import { enumerate } from '@decipad/utils';
 import { NodeEntry } from 'slate';
-import { Computer } from '@decipad/computer';
+import { RemoteComputer } from '@decipad/remote-computer';
 import { parseSeriesStart, seriesIterator } from '@decipad/parse';
 import { setCellText } from '../utils/setCellText';
 
@@ -150,7 +150,7 @@ export const normalizeTableFormulaAndSeries =
   };
 
 export const createNormalizeTableFormulaAndSeriesCellsPlugin = (
-  _computer: Computer
+  _computer: RemoteComputer
 ) =>
   createNormalizerPlugin({
     name: 'NORMALIZE_TABLE_FORMULA_AND_SERIES_CELLS_PLUGIN',

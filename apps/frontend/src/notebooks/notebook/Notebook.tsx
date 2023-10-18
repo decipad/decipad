@@ -1,5 +1,8 @@
 /* eslsnt-disable prefer-destructuring */
-import { Computer } from '@decipad/computer';
+import {
+  type RemoteComputer,
+  getRemoteComputer,
+} from '@decipad/remote-computer';
 import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
 import {
@@ -23,7 +26,7 @@ import {
   TopbarPlaceholder,
   NotebookTopbar,
   EditorIcon,
-  Tabs,
+  NotebookTabs,
   AssistantChatPlaceholder,
 } from '@decipad/ui';
 import {
@@ -45,6 +48,7 @@ import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import { useNavigate } from 'react-router-dom';
 import {
+  ControllerProvider,
   EditorController,
   useActiveEditor,
   useTabs,
@@ -88,7 +92,7 @@ export const NewNotebook: FC = () => {
   const isEmbed = Boolean(_embed);
 
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
-  const [computer, setComputer] = useState<Computer>(new Computer());
+  const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
   const [error, setError] = useState<Error | undefined>(undefined);
 
   useAnimateMutations();
@@ -100,55 +104,72 @@ export const NewNotebook: FC = () => {
 
   return (
     <DocsyncEditorProvider.Provider value={docsync}>
-      <ComputerContextProvider computer={computer}>
-        <NotebookPage
-          notebook={
-            <Suspense fallback={<EditorPlaceholder />}>
-              <NewEditor
-                notebookId={notebookId}
-                setDocsync={setDocsync}
-                setComputer={setComputer}
-                setError={setError}
-              />
-            </Suspense>
-          }
-          topbar={
-            <Suspense fallback={<TopbarPlaceholder />}>
-              <NewTopbar notebookId={notebookId} />
-            </Suspense>
-          }
-          sidebar={<NewSidebar docsync={docsync} />}
-          tabs={
-            docsync?.editorController && isFlagEnabled('TABS') ? (
-              <NewTabs controller={docsync.editorController} />
-            ) : null
-          }
-          assistant={
-            isFlagEnabled('AI_ASSISTANT_CHAT') ? (
-              <Suspense fallback={<AssistantChatPlaceholder />}>
-                <NewAssistant notebookId={notebookId} />
+      <ControllerProvider.Provider value={docsync?.editorController}>
+        <ComputerContextProvider computer={computer}>
+          <NotebookPage
+            notebook={
+              <Suspense fallback={<EditorPlaceholder />}>
+                <NewEditor
+                  notebookId={notebookId}
+                  setDocsync={setDocsync}
+                  setComputer={setComputer}
+                  setError={setError}
+                />
               </Suspense>
-            ) : null
-          }
-          isEmbed={isEmbed}
-        />
-      </ComputerContextProvider>
+            }
+            topbar={
+              <Suspense fallback={<TopbarPlaceholder />}>
+                <NewTopbar notebookId={notebookId} />
+              </Suspense>
+            }
+            sidebar={<NewSidebar docsync={docsync} />}
+            tabs={
+              docsync?.editorController && isFlagEnabled('TABS') ? (
+                <NewTabs
+                  notebookId={notebookId}
+                  controller={docsync.editorController}
+                />
+              ) : null
+            }
+            assistant={
+              isFlagEnabled('AI_ASSISTANT_CHAT') ? (
+                <Suspense fallback={<AssistantChatPlaceholder />}>
+                  <NewAssistant notebookId={notebookId} />
+                </Suspense>
+              ) : null
+            }
+            isEmbed={isEmbed}
+          />
+        </ComputerContextProvider>
+      </ControllerProvider.Provider>
     </DocsyncEditorProvider.Provider>
   );
 };
 
-const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
+const NewTabs: FC<{ notebookId: string; controller: EditorController }> = ({
+  notebookId,
+  controller,
+}) => {
   const tabs = useTabs(controller);
   const { notebook, tab } = useRouteParams(notebooks({}).notebook);
+  const docsync = useContext(DocsyncEditorProvider);
+
+  const { isReadOnly } = useNotebookStateAndActions({
+    notebookId,
+    docsync,
+  });
 
   const nav = useNavigate();
 
   return (
-    <Tabs
-      tabs={tabs.map(({ id, name }) => ({
+    <NotebookTabs
+      tabs={tabs.map(({ id, name, icon, isHidden }) => ({
         id,
         name,
+        icon,
+        isHidden,
       }))}
+      isReadOnly={isReadOnly}
       activeTabId={tab ?? tabs[0]?.id}
       onClick={(id) => {
         nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
@@ -172,6 +193,8 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
 
         nav(`${notebooks({}).notebook({ notebook }).$}/${firstAvailable?.id}`);
       }}
+      onChangeIcon={controller.ChangeTabIcon.bind(controller)}
+      onToggleShowHide={controller.ToggleShowHideTab.bind(controller)}
     />
   );
 };
@@ -184,7 +207,7 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
 const NewEditor: FC<{
   notebookId: string;
   setDocsync: (docsync: DocSyncEditor) => void;
-  setComputer: (computer: Computer) => void;
+  setComputer: (computer: RemoteComputer) => void;
   setError: (error: Error | undefined) => void;
 }> = ({ notebookId, setDocsync, setComputer, setError }) => {
   const docsync = useContext(DocsyncEditorProvider);
@@ -255,9 +278,9 @@ function useSetWorkspaceQuota(workspace: EditorNotebookFragment['workspace']) {
 
 function useNotebookTitleChange(notebookId: string) {
   const [, renameNotebook] = useRenameNotebookMutation();
-  const onNotebookTitleChange = useCallback(
-    (newName: string) => {
-      if (!isServerSideRendering()) {
+  return useCallback(
+    (newName?: string) => {
+      if (newName != null && !isServerSideRendering()) {
         const nameTrimmed = newName.trim();
         renameNotebook({
           id: notebookId,
@@ -274,8 +297,6 @@ function useNotebookTitleChange(notebookId: string) {
     },
     [notebookId, renameNotebook]
   );
-
-  return onNotebookTitleChange;
 }
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
@@ -308,6 +329,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+  const permission = meta.data?.getPadById?.myPermissionType;
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
@@ -320,7 +342,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
    * Where we must toggle their sidebar open by default
    */
   useEffect(() => {
-    switch (meta.data?.getPadById?.myPermissionType) {
+    switch (permission) {
       case 'ADMIN':
       case 'WRITE': {
         const { name } = useNotebookMetaData.persist.getOptions();
@@ -341,7 +363,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     if (!useNotebookMetaData.persist.hasHydrated()) {
       useNotebookMetaData.persist.rehydrate();
     }
-  }, [meta.data?.getPadById?.myPermissionType, sidebarData]);
+  }, [permission, sidebarData]);
 
   const isPublic = meta.data?.getPadById?.isPublic;
   const snapshot = meta.data?.getPadById?.snapshots.find(
@@ -389,6 +411,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   return (
     <NotebookTopbar
+      permissionType={permission}
       hasUnpublishedChanges={hasUnpublishedChanges}
       notebookMeta={meta.data?.getPadById}
       userWorkspaces={meta.data?.workspaces ?? []}
@@ -405,7 +428,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       toggleSidebar={sidebarData.toggleSidebar}
       aiMode={aiModeData.aiMode}
       toggleAIMode={aiModeData.toggleAiMode}
-      isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}
     />
   );
 };
@@ -432,13 +454,20 @@ type NewAssistantProps = {
 };
 
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
+  const docsync = useContext(DocsyncEditorProvider);
+
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  if (isAssistantOpen && !isEmbed) {
-    return <AssistantChat notebookId={notebookId} />;
+  if (isAssistantOpen && !isEmbed && docsync?.editorController) {
+    return (
+      <AssistantChat
+        notebookId={notebookId}
+        controller={docsync.editorController}
+      />
+    );
   }
 
   return null;

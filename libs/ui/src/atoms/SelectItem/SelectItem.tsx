@@ -7,6 +7,7 @@ import { cssVar, p14Medium } from '../../primitives';
 import { Edit, Trash } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { CellValueType } from '@decipad/editor-types';
 
 const wrapper = css({
   width: '100%',
@@ -44,8 +45,8 @@ const iconWrapper = css({
 
 const iconStyles = css({
   cursor: 'pointer',
-  width: 24,
-  height: 24,
+  width: 14,
+  height: 14,
 });
 
 const itemIconStyles = css({
@@ -60,9 +61,11 @@ export type SelectItemTypes = 'column';
 export interface SelectItems {
   index?: number;
   item: string;
+  itemName?: string;
   group?: string;
   blockId?: string;
   type?: SelectItemTypes;
+  coherceToType?: CellValueType;
   icon?: ReactNode;
 }
 
@@ -159,7 +162,7 @@ export const SelectItem: FC<SelectItemProps> = ({
         }}
       >
         {item.icon && <div css={itemIconStyles}>{item.icon}</div>}
-        <span css={textStyles}>{item.item}</span>
+        <span css={textStyles}>{item.itemName ?? item.item}</span>
       </div>
       {isEditAllowed && (
         <aside css={[iconWrapper]}>
@@ -171,7 +174,7 @@ export const SelectItem: FC<SelectItemProps> = ({
             <Edit />
           </div>
           <div
-            css={[iconStyles, { width: 14, height: 14 }]}
+            css={iconStyles}
             onClick={onRemove}
             aria-roledescription="dropdown-delete"
           >

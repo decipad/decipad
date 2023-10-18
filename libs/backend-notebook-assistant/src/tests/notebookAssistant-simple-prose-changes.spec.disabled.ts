@@ -18,49 +18,8 @@ test('notebook assistant: prose', async (ctx) => {
       newNotebookId,
       'change the title text to say "🕯Stopping a Candle Business"'
     );
-    expect(applyOperations(notebook, results)).toMatchInlineSnapshot(`
-      [
-        {
-          "children": [
-            {
-              "text": "🕯Stopping a Candle Business",
-            },
-          ],
-          "id": "3JTr-B84cKMnNOYnvHiFi",
-          "type": "h1",
-        },
-        {
-          "children": [
-            {
-              "text": "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
-            },
-          ],
-          "id": "18YPGVFcBkSie3WopWDlo",
-          "type": "p",
-        },
-        {
-          "children": [
-            {
-              "highlight": true,
-              "text": "It looks like I could make a profit ",
-            },
-            {
-              "text": "and some side income based on my assumptions below. Feedback welcome!",
-            },
-          ],
-          "id": "ngIq_tCJClGugubOIsRKT",
-          "type": "p",
-        },
-      ]
-    `);
-  }, 240000);
-
-  it('can remove a paragraph', async () => {
-    const results = await notebookAssistant(
-      newNotebookId,
-      'remove the last paragraph'
-    );
-    expect(applyOperations(notebook, results)).toMatchInlineSnapshot(`
+    expect(applyOperations(notebook, results.operations))
+      .toMatchInlineSnapshot(`
       [
         {
           "children": [
@@ -74,11 +33,71 @@ test('notebook assistant: prose', async (ctx) => {
         {
           "children": [
             {
-              "text": "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
+              "children": [
+                {
+                  "text": "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
+                },
+              ],
+              "id": "18YPGVFcBkSie3WopWDlo",
+              "type": "p",
+            },
+            {
+              "children": [
+                {
+                  "highlight": true,
+                  "text": "It looks like I could make a profit ",
+                },
+                {
+                  "text": "and some side income based on my assumptions below. Feedback welcome!",
+                },
+              ],
+              "id": "ngIq_tCJClGugubOIsRKT",
+              "type": "p",
             },
           ],
-          "id": "18YPGVFcBkSie3WopWDlo",
-          "type": "p",
+          "id": "vHiFdsiB84cKMOYn3JTr-",
+          "name": "Main",
+          "type": "tab",
+        },
+      ]
+    `);
+    expect(results.summary).toBe(
+      'I have changed the title of your document from "🕯Starting a Candle Business" to "🕯Stopping a Candle Business".'
+    );
+  }, 240000);
+
+  it('can remove a paragraph', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'remove the last paragraph'
+    );
+    expect(applyOperations(notebook, results.operations))
+      .toMatchInlineSnapshot(`
+      [
+        {
+          "children": [
+            {
+              "text": "🕯Starting a Candle Business",
+            },
+          ],
+          "id": "3JTr-B84cKMnNOYnvHiFi",
+          "type": "h1",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!",
+                },
+              ],
+              "id": "18YPGVFcBkSie3WopWDlo",
+              "type": "p",
+            },
+          ],
+          "id": "vHiFdsiB84cKMOYn3JTr-",
+          "name": "Main",
+          "type": "tab",
         },
       ]
     `);
@@ -89,7 +108,7 @@ test('notebook assistant: prose', async (ctx) => {
       newNotebookId,
       'add a paragraph asking people to follow me on Twitter'
     );
-    expect(applyOperations(notebook, results)).toMatchObject([
+    expect(applyOperations(notebook, results.operations)).toMatchObject([
       {
         children: [
           {
@@ -102,34 +121,40 @@ test('notebook assistant: prose', async (ctx) => {
       {
         children: [
           {
-            text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
-          },
-        ],
-        id: '18YPGVFcBkSie3WopWDlo',
-        type: 'p',
-      },
-      {
-        children: [
-          {
-            highlight: true,
-            text: 'It looks like I could make a profit ',
+            children: [
+              {
+                text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
+              },
+            ],
+            id: '18YPGVFcBkSie3WopWDlo',
+            type: 'p',
           },
           {
-            text: 'and some side income based on my assumptions below. Feedback welcome!',
+            children: [
+              {
+                highlight: true,
+                text: 'It looks like I could make a profit ',
+              },
+              {
+                text: 'and some side income based on my assumptions below. Feedback welcome!',
+              },
+            ],
+            id: 'ngIq_tCJClGugubOIsRKT',
+            type: 'p',
           },
-        ],
-        id: 'ngIq_tCJClGugubOIsRKT',
-        type: 'p',
-      },
-      {
-        children: [
           {
-            highlight: true,
-            text: "Don't forget to follow me on Twitter for more updates and tips!",
+            children: [
+              {
+                text: 'Please follow me on Twitter!',
+              },
+            ],
+            id: expect.any(String),
+            type: 'p',
           },
         ],
-        id: expect.any(String),
-        type: 'p',
+        id: 'vHiFdsiB84cKMOYn3JTr-',
+        name: 'Main',
+        type: 'tab',
       },
     ]);
   }, 240000);
@@ -139,49 +164,7 @@ test('notebook assistant: prose', async (ctx) => {
       newNotebookId,
       'change the second paragraph asking people to follow me on Twitter'
     );
-    expect(applyOperations(notebook, results)).toMatchInlineSnapshot(`
-      [
-        {
-          "children": [
-            {
-              "text": "🕯Starting a Candle Business",
-            },
-          ],
-          "id": "3JTr-B84cKMnNOYnvHiFi",
-          "type": "h1",
-        },
-        {
-          "children": [
-            {
-              "text": "During the pandemic, many people thought of starting a side business. If you're interested, you can follow me on Twitter for updates and tips on candle-making!",
-            },
-          ],
-          "id": "18YPGVFcBkSie3WopWDlo",
-          "type": "p",
-        },
-        {
-          "children": [
-            {
-              "highlight": true,
-              "text": "It looks like I could make a profit ",
-            },
-            {
-              "text": "and some side income based on my assumptions below. Feedback welcome!",
-            },
-          ],
-          "id": "ngIq_tCJClGugubOIsRKT",
-          "type": "p",
-        },
-      ]
-    `);
-  }, 240000);
-
-  it('can add a code line to a notebook without code lines', async () => {
-    const results = await notebookAssistant(
-      newNotebookId,
-      'add a code line calculating 3 divided by 4'
-    );
-    expect(applyOperations(notebook, results)).toMatchObject([
+    expect(applyOperations(notebook, results.operations)).toMatchObject([
       {
         children: [
           {
@@ -192,51 +175,105 @@ test('notebook assistant: prose', async (ctx) => {
         type: 'h1',
       },
       {
-        children: [
-          {
-            text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
-          },
-        ],
-        id: '18YPGVFcBkSie3WopWDlo',
-        type: 'p',
-      },
-      {
-        children: [
-          {
-            highlight: true,
-            text: 'It looks like I could make a profit ',
-          },
-          {
-            text: 'and some side income based on my assumptions below. Feedback welcome!',
-          },
-        ],
-        id: 'ngIq_tCJClGugubOIsRKT',
-        type: 'p',
-      },
-      {
+        type: 'tab',
+        id: 'vHiFdsiB84cKMOYn3JTr-',
+        name: 'Main',
         children: [
           {
             children: [
               {
-                text: '',
+                text: expect.stringContaining('Twitter'),
               },
             ],
-            id: expect.any(String),
-            type: 'structured_varname',
+            id: '18YPGVFcBkSie3WopWDlo',
+            type: 'p',
           },
           {
             children: [
               {
-                text: '3 / 4',
+                highlight: true,
+                text: 'It looks like I could make a profit ',
+              },
+              {
+                text: 'and some side income based on my assumptions below. Feedback welcome!',
+              },
+            ],
+            id: 'ngIq_tCJClGugubOIsRKT',
+            type: 'p',
+          },
+        ],
+      },
+    ]);
+  }, 240000);
+
+  it('can add a code line to a notebook without code lines', async () => {
+    const results = await notebookAssistant(
+      newNotebookId,
+      'add a code line calculating 3 divided by 4'
+    );
+    expect(applyOperations(notebook, results.operations)).toMatchObject([
+      {
+        children: [
+          {
+            text: '🕯Starting a Candle Business',
+          },
+        ],
+        id: '3JTr-B84cKMnNOYnvHiFi',
+        type: 'h1',
+      },
+      {
+        type: 'tab',
+        id: 'vHiFdsiB84cKMOYn3JTr-',
+        name: 'Main',
+        children: [
+          {
+            children: [
+              {
+                text: 'During the pandemic, many people thought of starting a side business, so I decided to see if my candle-making hobby could be profitable!',
+              },
+            ],
+            id: '18YPGVFcBkSie3WopWDlo',
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                highlight: true,
+                text: 'It looks like I could make a profit ',
+              },
+              {
+                text: 'and some side income based on my assumptions below. Feedback welcome!',
+              },
+            ],
+            id: 'ngIq_tCJClGugubOIsRKT',
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+                id: expect.any(String),
+                type: 'structured_varname',
+              },
+              {
+                children: [
+                  {
+                    text: '3 / 4',
+                  },
+                ],
+                id: expect.any(String),
+                type: 'code_line_v2_code',
               },
             ],
             id: expect.any(String),
-            type: 'code_line_v2_code',
+            showResult: true,
+            type: 'code_line_v2',
           },
         ],
-        id: expect.any(String),
-        showResult: true,
-        type: 'code_line_v2',
       },
     ]);
   }, 240000);

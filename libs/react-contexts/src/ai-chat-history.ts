@@ -1,6 +1,5 @@
 import { StateStorage, createJSONStorage, persist } from 'zustand/middleware';
 import { create } from 'zustand';
-import { ChatCompletionMessageParam } from 'openai/resources/chat';
 
 import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
 
@@ -18,6 +17,9 @@ const storage: StateStorage = {
 
 export type AIResponseRating = 'like' | 'dislike';
 
+// TODO: rename type property to status
+export type AIResponseType = 'success' | 'pending' | 'error';
+
 export type RatedAIResponseBody = {
   userMessage: string;
   responseMessage: string;
@@ -29,17 +31,41 @@ export type RatedAIResponse = {
   readonly rating: AIResponseRating;
 };
 
-export type Message =
-  | (ChatCompletionMessageParam & {
-      readonly id: string;
-      readonly role: 'user';
-      readonly replyTo?: never;
-    })
-  | (ChatCompletionMessageParam & {
-      readonly id: string;
-      readonly role: 'assistant';
-      readonly replyTo: string;
-    });
+export type UserMessage = {
+  readonly id: string;
+  readonly role: 'user';
+  readonly content: string;
+  readonly type?: never;
+  readonly replyTo?: never;
+};
+
+type BaseAssistantMessage = {
+  readonly id: string;
+  readonly role: 'assistant';
+  readonly type: AIResponseType;
+  readonly replyTo: string;
+};
+
+type FunctionCallAssistantMessage = {
+  readonly id: string;
+  readonly role: 'assistant';
+  readonly type: AIResponseType;
+  readonly replyTo: string;
+  readonly function_call: {
+    arguments: {};
+    name: 'make_changes';
+  };
+};
+
+type ReplyAssistantMessage = BaseAssistantMessage & {
+  readonly content: string;
+};
+
+export type AssistantMessage =
+  | FunctionCallAssistantMessage
+  | ReplyAssistantMessage;
+
+export type Message = UserMessage | AssistantMessage;
 
 type Chat = {
   readonly [key: string]: Message[];
@@ -49,6 +75,7 @@ export interface AIChatHistoryType {
   readonly chats: Chat;
   readonly ratedResponses: RatedAIResponse[];
   readonly addMessage: (notebookId: string) => (message: Message) => void;
+  readonly updateMessage: (notebookId: string) => (message: Message) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
   readonly clearMessages: (notebookId: string) => () => void;
   readonly rateResponse: (
@@ -90,6 +117,21 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
                 ...state.chats,
                 [notebookId]: state.chats[notebookId].filter(
                   (message) => message.id !== messageId
+                ),
+              },
+            };
+          });
+        },
+        updateMessage: (notebookId: string) => (message: Message) => {
+          set((state) => {
+            if (!state.chats[notebookId]) {
+              return state;
+            }
+            return {
+              chats: {
+                ...state.chats,
+                [notebookId]: state.chats[notebookId].map((m) =>
+                  m.id === message.id ? message : m
                 ),
               },
             };
@@ -154,11 +196,12 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
               )?.replyTo as string;
 
               const userMessage = state.chats[notebookId]?.find(
-                (message) => message.id === userMessageRef
+                (message): message is UserMessage =>
+                  message.id === userMessageRef
               )?.content as string;
 
               const responseMessage = state.chats[notebookId]?.find(
-                (message) => message.id === messageId
+                (message): message is UserMessage => message.id === messageId
               )?.content as string;
 
               const body: RatedAIResponseBody = {
