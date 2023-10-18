@@ -8,7 +8,7 @@ import { unauthorized, notAcceptable } from '@hapi/boom';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';
 import { userFromAny } from './userFromAny';
-import { roomNameFromResource } from './roomNameFromResource';
+import { roomNameFromResource } from './roomName';
 
 const CONNECTION_EXPIRATION_TIME_SECONDS = 60 * 60 * 24;
 

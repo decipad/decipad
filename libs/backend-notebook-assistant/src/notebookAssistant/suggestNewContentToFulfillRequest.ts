@@ -1,7 +1,8 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 import stringify from 'json-stringify-safe';
-import {
+import type { Subject } from 'rxjs';
+import type {
   ChatCompletionCreateParamsNonStreaming,
   ChatCompletionMessage,
 } from 'openai/resources/chat';
@@ -29,6 +30,7 @@ import {
 } from '../config/instructions';
 import { parseInstructionConstituents } from '../utils/parseInstructionConstituents';
 import { getAllTags } from '../utils/getAllTags';
+import type { NotebookAssistantEvent } from '../types';
 
 export interface SuggestNewContentReply {
   newDocument: RootDocument;
@@ -51,8 +53,9 @@ const completionRequestOptions = {
 
 export const suggestNewContentToFulfillRequest = async (
   content: RootDocument,
-  request: string
-): Promise<SuggestNewContentReply> => {
+  request: string,
+  events: Subject<NotebookAssistantEvent>
+) => {
   debug('suggestNewContentToFulfillRequest', content, request);
   const openAi = getOpenAI();
 
@@ -103,6 +106,11 @@ Example of a reply: \`["code-lines", "table-formulas"]\`.
 ${nudges()}No comments.`,
     },
   ];
+
+  events.next({
+    type: 'progress',
+    message: 'Sent initial instructions to the agent.',
+  });
 
   let maxIterations = 10;
 
@@ -176,6 +184,10 @@ ${nudges()}No comments.`,
       dataViewMode = instructionConstituents.includes('data-views');
       debug('instruction constituents:', instructionConstituents);
       instructions = getInstructions(instructionConstituents);
+      events.next({
+        type: 'progress',
+        message: 'Agent replied with instruction index',
+      });
     } catch (err) {
       messages.push({
         role: 'user',
@@ -195,6 +207,11 @@ Reply in JSON only, no comments. Don't apologize.`,
       Only reply with a single JSON array, nothing else.
       No comments.`,
     });
+    events.next({
+      type: 'progress',
+      message:
+        'Asked the agent to name the individual notebook blocks to fulfil the request',
+    });
   };
 
   const parseRelevantBlockIds = async () => {
@@ -206,6 +223,10 @@ Reply in JSON only, no comments. Don't apologize.`,
           'no reply content for parsing relevant block ids'
         )
       );
+      events.next({
+        type: 'progress',
+        message: "Received agent's relevant block ids",
+      });
     } catch (err) {
       messages.push({
         role: 'user',
@@ -294,6 +315,20 @@ No comments.
 
 ${finalInstructions}`,
     });
+
+    if (shouldJumpOverSpecificElementIds) {
+      events.next({
+        type: 'progress',
+        message:
+          'Sent relevant instructions to produce the new document to the agent',
+      });
+    } else {
+      events.next({
+        type: 'progress',
+        message:
+          'Asked the agent for the internal element ids it needs to fulfil the request',
+      });
+    }
   };
 
   const parseSpecificElementIds = async () => {
@@ -305,6 +340,10 @@ ${finalInstructions}`,
           'no reply content for parsing specific element ids'
         )
       );
+      events.next({
+        type: 'progress',
+        message: 'Have specific element ids from the agent',
+      });
     } catch (err) {
       messages.push({
         role: 'user',
@@ -336,6 +375,10 @@ ${relevantBlocksText(relevantElements)}
 \`\`\`
 `,
     });
+    events.next({
+      type: 'progress',
+      message: 'Sent the relevant elements to the agent',
+    });
   };
 
   const sendFinalReplyInstructions = async (): Promise<void> => {
@@ -347,10 +390,19 @@ ${relevantBlocksText(relevantElements)}
 Only reply with a single JSON array, nothing else.
 No comments.`,
     });
+    events.next({
+      type: 'progress',
+      message:
+        'Sent relevant blocks and asked the agent to produce a list of changes to your document',
+    });
   };
 
   const makeFunctionCall = async () => {
     if (reply?.function_call?.name === 'generate_decilang_code') {
+      events.next({
+        type: 'progress',
+        message: 'Generating some Decipad language code',
+      });
       triedCode = true;
       const codePrompt = (
         parseJSONResponse(reply.function_call.arguments) as {
@@ -369,6 +421,11 @@ No comments.`,
           content: codeSnippet,
           name: reply.function_call.name,
         } as ChatCompletionMessage);
+
+        events.next({
+          type: 'progress',
+          message: 'Have a Decilang language code snippet from the agent',
+        });
       } else {
         failedCode = true;
         debug('code was not valid');
@@ -414,6 +471,11 @@ No comments.`,
       role: 'user',
       content: `Summarize the changes you have done to my document in simple text, no jargon, no ids.`,
     });
+    events.next({
+      type: 'progress',
+      message:
+        'Asked the agent to summarize the changes it did to the document',
+    });
   };
 
   const parseChangesSummary = (): void => {
@@ -421,12 +483,20 @@ No comments.`,
       throw new Error('Reply with a summary of changes in markdown.');
     }
     changesSummary = reply.content;
+    events.next({
+      type: 'progress',
+      message: 'Received the summary of changes from the agent',
+    });
   };
 
   while (maxIterations > 0 && (!finalDoc || !changesSummary)) {
     maxIterations -= 1;
     debug(`------------------- ITERATION -${maxIterations}`, messages);
     const result = await generateChatCompletion();
+    events.next({
+      type: 'progress',
+      message: 'Got response from the agent',
+    });
     reply = result.choices[0].message;
     messages.push(reply);
     debug('Reply:', reply);
@@ -468,6 +538,12 @@ No comments.`,
         // try again
         continue;
       }
+      events.next({
+        type: 'progress',
+        message:
+          'Have a new version of the document produced from the changes the agent sent',
+      });
+      events.next({ type: 'new-doc', newDoc: finalDoc });
     }
 
     debug('FINAL DOC %j', finalDoc);
@@ -477,16 +553,17 @@ No comments.`,
       sendChangesSummaryInstructions();
       continue;
     }
-    if (!changesSummary) {
+    if (changesSummary == null) {
       await parseChangesSummary();
+      if (changesSummary != null) {
+        events.next({ type: 'summary', summary: changesSummary });
+      }
+      continue;
     }
-
-    if (finalDoc && changesSummary) {
-      return {
-        newDocument: finalDoc,
-        summary: changesSummary,
-      };
+    if (changesSummary == null || finalDoc == null) {
+      throw new Error('could not generate reply');
     }
+    events.next({ type: 'end' });
   }
 
   throw new Error('could not generate reply');

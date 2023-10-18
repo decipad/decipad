@@ -24,7 +24,7 @@ test('notebook assistant: prose', async (ctx) => {
         {
           "children": [
             {
-              "text": "🕯Starting a Candle Business",
+              "text": "🕯Stopping a Candle Business",
             },
           ],
           "id": "3JTr-B84cKMnNOYnvHiFi",

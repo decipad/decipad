@@ -1,7 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import { Doc as YDoc } from 'yjs';
 import { nanoid } from 'nanoid';
-import Boom from '@hapi/boom';
 import tables from '@decipad/tables';
 import { DynamodbPersistence } from '@decipad/y-dynamodb';
 import {
@@ -121,14 +120,9 @@ async function processMessage(
 }
 
 export async function _onMessage(
-  connId: string,
+  conn: ConnectionRecord,
   message: Uint8Array
 ): Promise<APIGatewayProxyResultV2> {
-  const data = await tables();
-  const conn = await data.connections.get({ id: connId });
-  if (!conn) {
-    throw Boom.resourceGone();
-  }
   if (!isSyncProtocolConnection(conn)) {
     throw new Error(`Invalid protocol for sync message: ${conn.protocol}`);
   }
@@ -154,7 +148,7 @@ export async function _onMessage(
     processMessage(resource, message, conn, conn.versionName, !!canRead),
   ];
   if (canWrite) {
-    ops.push(broadcast(resource, Buffer.from(message), connId));
+    ops.push(broadcast(resource, Buffer.from(message), conn.id));
     ops.push(maybeStoreMessage(resource, message));
   }
   await Promise.all(ops);
@@ -162,9 +156,12 @@ export async function _onMessage(
   return { statusCode: 200 };
 }
 
-export const onMessage = async (connId: string, message: Uint8Array) => {
+export const onMessage = async (
+  conn: ConnectionRecord,
+  message: Uint8Array
+) => {
   try {
-    return await _onMessage(connId, message);
+    return await _onMessage(conn, message);
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('sync-connection-lambdas: Error caught on message', err);
