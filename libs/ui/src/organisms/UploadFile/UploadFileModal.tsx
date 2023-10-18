@@ -12,7 +12,7 @@ import { ChangeEvent, FC, useRef, useState } from 'react';
 import { Button, Link } from '../../atoms';
 import { Close } from '../../icons';
 import { modalDialogStyles } from '../../molecules/Modal/Modal';
-import { cssVar, p12Bold, p12Medium, p15Medium } from '../../primitives';
+import { cssVar, p12Medium, p15Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 interface UploadFileModalProps {
@@ -170,8 +170,10 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       </div>
       <span css={p12Medium}>
         Embeds are an experimental feature. Check out{' '}
-        <Link href="https://app.decipad.com/docs/quick-start">the docs</Link> if
-        you run into issues.
+        <Link href="https://app.decipad.com/docs/quick-start/embed-on-decipad">
+          the docs
+        </Link>{' '}
+        if you run into issues.
       </span>
     </TabsRoot>
   );
@@ -252,10 +254,6 @@ const titleWrapperStyles = css({
 
 const tabWrapStyles = css({
   width: '100%',
-});
-
-const underlined = css(p12Bold, {
-  textDecoration: 'underline',
 });
 
 const allWrapperStyles = [wrapperStyles, modalDialogStyles];
