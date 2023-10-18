@@ -4,11 +4,11 @@ import { Timeouts } from '../src';
 import { keyPress } from './Editor';
 
 export async function createTable(page: Page) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
+  const lastP = '[data-testid="paragraph-wrapper"] >> nth=-1';
+  await page.click(lastP);
   await page.keyboard.insertText('/table');
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.typing);
+  // wait for menu
+  await page.waitForSelector(`[data-testid="menu-item-table"]`);
   await page.keyboard.press('Enter');
 }
 
