@@ -1137,3 +1137,17 @@ describe('Resilience of existing notebooks with broken structure', () => {
     });
   });
 });
+
+describe('Moving tabs', () => {
+  it('moves the order of two tabs', () => {
+    const controller = new EditorController('id', []);
+    controller.Loaded();
+
+    controller.CreateTab('tab1');
+    controller.CreateTab('tab2');
+    controller.MoveTabs('tab1', 'tab2');
+
+    expect(controller.children[2].id).toBe('tab2');
+    expect(controller.children[3].id).toBe('tab1');
+  });
+});
