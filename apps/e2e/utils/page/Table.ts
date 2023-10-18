@@ -40,15 +40,16 @@ export async function getFromTable(
   // eslint-disable-next-line default-param-last
   col = 0,
   // eslint-disable-next-line default-param-last
+  formula = false,
   tableName?: string
 ) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
-  const textContent = await getTableOrPage(page, tableName)
-    .locator(tableCellLocator(line, col))
+  return getTableOrPage(page, tableName)
+    .locator(
+      formula ? tableCellLocator(line, col) : tableCellTextLocator(line, col)
+    )
     .textContent();
-  // Remove the &nbsp; character
-  return textContent?.trim();
 }
 
 export async function clickCell(

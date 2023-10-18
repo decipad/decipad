@@ -3,9 +3,7 @@ import type {
   IdentifiedError,
   IdentifiedResult,
   SerializedType,
-} from '@decipad/computer';
 } from '@decipad/remote-computer';
-import { AnyElement } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
