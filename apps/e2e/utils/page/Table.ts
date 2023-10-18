@@ -2,14 +2,10 @@
 import { Page } from '@playwright/test';
 import { Timeouts } from '../src';
 import { keyPress } from './Editor';
+import { createWithSlashCommand } from './Block';
 
 export async function createTable(page: Page) {
-  const lastP = '[data-testid="paragraph-wrapper"] >> nth=-1';
-  await page.click(lastP);
-  await page.keyboard.insertText('/table');
-  // wait for menu
-  await page.waitForSelector(`[data-testid="menu-item-table"]`);
-  await page.keyboard.press('Enter');
+  await createWithSlashCommand(page, '/table');
 }
 
 export function tableRowLocator(line: number) {
