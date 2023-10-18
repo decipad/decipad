@@ -169,7 +169,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         </TabsContent>
       </div>
       <span css={p12Medium}>
-        Embeds are an experimental feature. Check out{' '}
+        Embeds are experimental. Check out{' '}
         <Link href="https://app.decipad.com/docs/quick-start/embed-on-decipad">
           the docs
         </Link>{' '}
