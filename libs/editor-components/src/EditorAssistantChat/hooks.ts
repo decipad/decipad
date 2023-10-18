@@ -1,19 +1,16 @@
-import {
-  GetSuggestedNotebookChangesDocument,
-  GetSuggestedNotebookChangesQuery,
-} from '@decipad/graphql-client';
 import { EditorController } from '@decipad/notebook-tabs';
 import {
-  Message,
-  UserMessage,
+  type Message,
+  type ReplyAssistantMessage,
+  type UserMessage,
   useAIChatHistory,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { TOperation } from '@udecode/plate';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useState } from 'react';
-import { useClient } from 'urql';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNotebookAssistant } from './useNotebookAssistant';
 
 export const useAssistantChat = (
   notebookId: string,
@@ -33,8 +30,6 @@ export const useAssistantChat = (
   const handleAddMessage = addMessage(notebookId);
   const handleUpdateMessage = updateMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
-
-  const client = useClient();
 
   const [isGeneratingResponse, setIsGeneratingResponse] = useState(false);
   const toast = useToast();
@@ -61,43 +56,17 @@ export const useAssistantChat = (
     [messages]
   );
 
-  const getAssistantChanges = useCallback(
-    async (prompt: string) => {
-      const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>(
-        {
-          query: GetSuggestedNotebookChangesDocument,
-          key: Math.random(),
-          variables: {
-            notebookId,
-            prompt,
-          },
-        },
-        { requestPolicy: 'network-only' }
-      );
-
-      // eslint-disable-next-line no-console
-      console.debug('response from assistant changes', res);
-
-      if (res.error) {
-        throw res.error;
-      }
-
-      const operations = res.data?.suggestNotebookChanges?.operations;
-      const summary = res.data?.suggestNotebookChanges?.summary;
-
-      return { operations, summary };
-    },
-    [client, notebookId]
-  );
+  const gettingChangesToastId = useRef<string | undefined>();
+  const { operations, summary, start } = useNotebookAssistant(notebookId);
 
   const applyChanges = useCallback(
-    (operations: TOperation[]) => {
+    (ops: TOperation[]) => {
       const toastId = toast.info('Applying changes...', { autoDismiss: false });
 
       // Disable normalizer
-      if (operations.length > 0) {
+      if (ops.length > 0) {
         controller.WithoutNormalizing(() => {
-          for (const op of operations) {
+          for (const op of ops) {
             try {
               // We apply the changes as if they are "remote".
               // So we need this to avoid a cycle.
@@ -116,6 +85,33 @@ export const useAssistantChat = (
     [controller, toast]
   );
 
+  const latestResponse = useRef<ReplyAssistantMessage | undefined>();
+
+  useEffect(() => {
+    try {
+      if (operations) {
+        applyChanges(operations);
+      }
+      if (summary && latestResponse.current) {
+        handleUpdateMessage({
+          ...latestResponse.current,
+          content: summary,
+          type: 'success',
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(
+        "Couldn't get response from AI assistant. Please try again later."
+      );
+    } finally {
+      if (gettingChangesToastId.current) {
+        toast.delete(gettingChangesToastId.current);
+        gettingChangesToastId.current = undefined;
+      }
+    }
+  }, [applyChanges, handleUpdateMessage, operations, summary, toast]);
+
   // TODO: Refactor refactor refactor
   const getAssistantResponse = async (
     chatId: string,
@@ -130,6 +126,7 @@ export const useAssistantChat = (
       replyTo: userMessage.id,
     };
     handleAddMessage(newResponse);
+    latestResponse.current = newResponse;
     try {
       const response = await fetch(`/api/ai/chat/${chatId}`, {
         method: 'POST',
@@ -176,25 +173,11 @@ export const useAssistantChat = (
         type: 'pending',
       });
 
-      const toastId = toast.info('Getting changes...', { autoDismiss: false });
-      try {
-        const changes = await getAssistantChanges(
-          (userMessage as UserMessage).content
-        );
+      gettingChangesToastId.current = toast.info('Getting changes...', {
+        autoDismiss: false,
+      });
 
-        if (changes?.operations) {
-          applyChanges(changes.operations as TOperation[]);
-        }
-        if (changes?.summary) {
-          handleUpdateMessage({
-            ...newResponse,
-            content: changes.summary,
-            type: 'success',
-          });
-        }
-      } finally {
-        toast.delete(toastId);
-      }
+      start((userMessage as UserMessage).content);
     } catch (error) {
       console.error(error);
       handleUpdateMessage({
