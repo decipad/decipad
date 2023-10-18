@@ -560,11 +560,10 @@ No comments.`,
       }
       continue;
     }
-    if (changesSummary == null || finalDoc == null) {
-      throw new Error('could not generate reply');
-    }
-    events.next({ type: 'end' });
   }
 
-  throw new Error('could not generate reply');
+  if (changesSummary == null || finalDoc == null) {
+    throw new Error('could not generate reply');
+  }
+  events.next({ type: 'end' });
 };

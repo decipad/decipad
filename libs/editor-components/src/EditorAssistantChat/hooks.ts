@@ -1,16 +1,15 @@
-import { EditorController } from '@decipad/notebook-tabs';
+import type { EditorController } from '@decipad/notebook-tabs';
 import {
   type Message,
-  type ReplyAssistantMessage,
-  type UserMessage,
   useAIChatHistory,
+  AssistantMessage,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { TOperation } from '@udecode/plate';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNotebookAssistant } from './useNotebookAssistant';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
+import { useChatAssistantHelper } from './useChatAssistantHelper';
 
 export const useAssistantChat = (
   notebookId: string,
@@ -56,180 +55,104 @@ export const useAssistantChat = (
     [messages]
   );
 
-  const gettingChangesToastId = useRef<string | undefined>();
-  const { operations, summary, start } = useNotebookAssistant(notebookId);
+  const latestAssistantMessage = useRef<AssistantMessage | undefined>();
 
-  const applyChanges = useCallback(
-    (ops: TOperation[]) => {
-      const toastId = toast.info('Applying changes...', { autoDismiss: false });
+  const setLatestAssistantMessage = useCallback((message: AssistantMessage) => {
+    latestAssistantMessage.current = message;
+  }, []);
 
-      // Disable normalizer
-      if (ops.length > 0) {
-        controller.WithoutNormalizing(() => {
-          for (const op of ops) {
-            try {
-              // We apply the changes as if they are "remote".
-              // So we need this to avoid a cycle.
-              (op as any).IS_LOCAL_SYNTHETIC = true;
-              controller.apply(op as TOperation);
-            } catch (err) {
-              toast.error('Error applying changes');
-              console.error('error applying: ', op, err);
-              throw err;
-            }
-          }
-        });
+  const updateLatestAssistantMessage = useCallback(
+    (message: Partial<AssistantMessage>) => {
+      if (latestAssistantMessage.current) {
+        const newLatestResponse = {
+          ...latestAssistantMessage.current,
+          ...message,
+        };
+        handleUpdateMessage(newLatestResponse);
+        latestAssistantMessage.current = newLatestResponse;
+      } else {
+        // eslint-disable-next-line no-console
+        console.debug('no latest response');
       }
-      toast.delete(toastId);
     },
-    [controller, toast]
+    [handleUpdateMessage, latestAssistantMessage]
   );
 
-  const latestResponse = useRef<ReplyAssistantMessage | undefined>();
+  const [gettingChangesToastId, setGettingChangesToastId] = useState<
+    string | undefined
+  >();
 
-  useEffect(() => {
-    try {
-      if (operations) {
-        applyChanges(operations);
+  const { sendPrompt } = useNotebookAssistantHelper({
+    notebookId,
+    controller,
+    updateMessage: updateLatestAssistantMessage,
+    onceDone: useCallback(() => {
+      if (gettingChangesToastId) {
+        toast.delete(gettingChangesToastId);
       }
-      if (summary && latestResponse.current) {
-        handleUpdateMessage({
-          ...latestResponse.current,
-          content: summary,
-          type: 'success',
-        });
+    }, [gettingChangesToastId, toast]),
+  });
+
+  const { newUserMessage } = useChatAssistantHelper({
+    addMessage: handleAddMessage,
+    chatId: notebookId,
+    sendPrompt,
+    setGettingChangesToastId,
+    setLatestAssistantMessage,
+    updateLatestAssistantMessage,
+  });
+
+  const sendUserMessage = useCallback(
+    async (content: string) => {
+      const newMessage: Message = {
+        role: 'user',
+        content,
+        id: nanoid(),
+      };
+
+      const updatedMessages = [...messages, newMessage];
+
+      handleAddMessage(newMessage);
+      setIsGeneratingResponse(true);
+
+      await newUserMessage(updatedMessages, newMessage);
+
+      setIsGeneratingResponse(false);
+    },
+    [handleAddMessage, messages, newUserMessage]
+  );
+
+  const regenerateResponse = useCallback(
+    async (id: string) => {
+      const replyTo = getAssistantMessageReplyToFromId(id);
+
+      if (!replyTo) {
+        return;
       }
-    } catch (error) {
-      console.error(error);
-      toast.error(
-        "Couldn't get response from AI assistant. Please try again later."
-      );
-    } finally {
-      if (gettingChangesToastId.current) {
-        toast.delete(gettingChangesToastId.current);
-        gettingChangesToastId.current = undefined;
-      }
-    }
-  }, [applyChanges, handleUpdateMessage, operations, summary, toast]);
+      const userMessage = getUserMessageFromReplyTo(replyTo);
 
-  // TODO: Refactor refactor refactor
-  const getAssistantResponse = async (
-    chatId: string,
-    updatedMessages: Message[],
-    userMessage: Message
-  ) => {
-    const newResponse: Message = {
-      content: 'Generating response...',
-      role: 'assistant',
-      type: 'pending',
-      id: nanoid(),
-      replyTo: userMessage.id,
-    };
-    handleAddMessage(newResponse);
-    latestResponse.current = newResponse;
-    try {
-      const response = await fetch(`/api/ai/chat/${chatId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(
-          updatedMessages.map((message) => {
-            const {
-              id: _id,
-              replyTo: _replyTo,
-              type: _type,
-              ...rest
-            } = message;
-            return rest;
-          })
-        ),
-      });
-
-      if (response.status !== 200) {
-        const err = await response.json();
-
-        // TODO: remove this when we have a proper error handling
-        if (err.name === 'Error') {
-          throw new Error(err.message);
-        }
-      }
-
-      const result: Message = await response.json();
-
-      // TODO: make this check more explicit
-      if (!('function_call' in result)) {
-        handleUpdateMessage({
-          ...newResponse,
-          content: result.content,
-          type: 'success',
-        });
+      if (!userMessage) {
         return;
       }
 
-      handleUpdateMessage({
-        ...newResponse,
-        content: 'Got it. Let me update the document for you...',
-        type: 'pending',
-      });
+      handleDeleteMessage(id);
 
-      gettingChangesToastId.current = toast.info('Getting changes...', {
-        autoDismiss: false,
-      });
+      const updatedMessages = [...messages, userMessage];
 
-      start((userMessage as UserMessage).content);
-    } catch (error) {
-      console.error(error);
-      handleUpdateMessage({
-        ...newResponse,
-        content: 'Error generating response',
-        type: 'error',
-      });
-      toast.error(
-        "Couldn't get response from AI assistant. Please try again later."
-      );
-    }
-  };
+      setIsGeneratingResponse(true);
 
-  const sendUserMessage = async (content: string) => {
-    const newMessage: Message = {
-      role: 'user',
-      content,
-      id: nanoid(),
-    };
+      await newUserMessage(updatedMessages, userMessage);
 
-    const updatedMessages = [...messages, newMessage];
-
-    handleAddMessage(newMessage);
-    setIsGeneratingResponse(true);
-
-    await getAssistantResponse(notebookId, updatedMessages, newMessage);
-
-    setIsGeneratingResponse(false);
-  };
-
-  const regenerateResponse = async (id: string) => {
-    const replyTo = getAssistantMessageReplyToFromId(id);
-
-    if (!replyTo) {
-      return;
-    }
-    const userMessage = getUserMessageFromReplyTo(replyTo);
-
-    if (!userMessage) {
-      return;
-    }
-
-    handleDeleteMessage(id);
-
-    const updatedMessages = [...messages, userMessage];
-
-    setIsGeneratingResponse(true);
-
-    await getAssistantResponse(notebookId, updatedMessages, userMessage);
-
-    setIsGeneratingResponse(false);
-  };
+      setIsGeneratingResponse(false);
+    },
+    [
+      getAssistantMessageReplyToFromId,
+      getUserMessageFromReplyTo,
+      handleDeleteMessage,
+      messages,
+      newUserMessage,
+    ]
+  );
 
   return {
     messages,

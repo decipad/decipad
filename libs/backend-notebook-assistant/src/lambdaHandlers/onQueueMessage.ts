@@ -3,7 +3,6 @@ import { streamingNotebookAssistant } from '../notebookAssistant/notebookAssista
 import { resourceFromRoomName } from './roomName';
 import { ws } from '@architect/functions';
 import type { NotebookAssistantEvent } from '../types';
-import stringify from 'json-stringify-safe';
 import { Subscription } from 'rxjs';
 import { fnQueue } from '@decipad/fnqueue';
 
@@ -34,7 +33,7 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
         try {
           await ws.send({
             id: event.connectionId,
-            payload: stringify(assistantEvent),
+            payload: assistantEvent,
           });
         } catch (err) {
           // ws connection is gone
