@@ -9,10 +9,10 @@ import {
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ChangeEvent, FC, useRef, useState } from 'react';
-import { Button } from '../../atoms';
+import { Button, Link } from '../../atoms';
 import { Close } from '../../icons';
 import { modalDialogStyles } from '../../molecules/Modal/Modal';
-import { cssVar, p12Medium, p15Medium } from '../../primitives';
+import { cssVar, p12Bold, p12Medium, p15Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 interface UploadFileModalProps {
@@ -169,7 +169,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         </TabsContent>
       </div>
       <span css={p12Medium}>
-        You can also drag & drop, or copy & paste directly into the notebook.
+        Embeds are an experimental feature. Check out{' '}
+        <Link href="https://app.decipad.com/docs/quick-start">the docs</Link> if
+        you run into issues.
       </span>
     </TabsRoot>
   );
@@ -250,6 +252,10 @@ const titleWrapperStyles = css({
 
 const tabWrapStyles = css({
   width: '100%',
+});
+
+const underlined = css(p12Bold, {
+  textDecoration: 'underline',
 });
 
 const allWrapperStyles = [wrapperStyles, modalDialogStyles];
