@@ -749,6 +749,9 @@ export class EditorController {
       path: [fromIndex],
       newPath: [toIndex],
     });
+
+    // Notify so that `useTabs` hook can update UI.
+    this.Notifier.next('new-tab');
   }
 
   /**
