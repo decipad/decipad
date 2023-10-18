@@ -727,6 +727,10 @@ export class EditorController {
     this.apply(toggleHidden);
   }
 
+  /**
+   * Swaps the position of two tabs with the given IDs
+   * @throws if the IDs are not found.
+   */
   public MoveTabs(fromTabId: string, toTabId: string): void {
     const fromIndex = this.children.findIndex((e) => e.id === fromTabId);
     if (fromIndex === -1) {
