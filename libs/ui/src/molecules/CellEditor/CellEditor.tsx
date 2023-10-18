@@ -4,7 +4,6 @@ import { FC, HTMLAttributes, useMemo, RefObject } from 'react';
 import type { CellProps } from './types';
 import { cellPlugins } from './cell-plugins';
 import { CellEditorDefaultRef, CellEditorDefault } from './CellEditorDefault';
-import { Result } from '@decipad/remote-computer';
 
 export type { CellEditorDefaultRef };
 
@@ -21,10 +20,7 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
   defaultEditorRef?: RefObject<CellEditorDefaultRef>;
 
   // Only present when cellType.kind === 'dropdown'
-  dropdownOptions?: {
-    options: Array<[string, string]>;
-    result: Result.Result | undefined;
-  };
+  dropdownOptions?: CellProps['dropdownOptions'];
 }
 
 export const CellEditor = ({

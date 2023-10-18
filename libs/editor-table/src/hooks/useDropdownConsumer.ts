@@ -19,8 +19,8 @@ interface UseDropDownConsumerProps {
 }
 
 export interface UseDropDownConsumerResults {
-  dropdownResult: Result.Result | undefined;
-  dropdownOptions: DropdownOption[];
+  result: Result.Result | undefined;
+  options: DropdownOption[];
 }
 
 export const useDropdownConsumer = ({

@@ -1,13 +1,22 @@
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
 import { CodeResult, DropdownMenu } from '../../organisms';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 export const CellEditorDropdown = (cellProps: CellProps) => {
   const { cellType, dropdownOptions, onChange } = cellProps;
   assertCellType(cellType!, 'dropdown');
 
   const [open, setOpen] = useState(false);
+
+  const groups = useMemo(
+    () =>
+      dropdownOptions?.options.map((option) => ({
+        item: option.id,
+        itemName: option.value,
+      })) ?? [],
+    [dropdownOptions?.options]
+  );
 
   return (
     <div>
@@ -18,12 +27,7 @@ export const CellEditorDropdown = (cellProps: CellProps) => {
           onChange?.(i.item);
           setOpen(false);
         }}
-        groups={
-          dropdownOptions?.options.map((o) => ({
-            item: o[0],
-            itemName: o[1],
-          })) ?? []
-        }
+        groups={groups}
       >
         {dropdownOptions?.result ? (
           <CodeResult
