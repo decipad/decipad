@@ -42,14 +42,6 @@ export type PipeableCellPluginOptions =
   | 'useRenderAboveReadOnly'
   | 'useRenderAboveTextEditor';
 
-interface UseDropDownConsumerResults {
-  result: Result.Result | undefined;
-  options: Array<{
-    id: string;
-    value: string;
-  }>;
-}
-
 export interface CellProps {
   isTableFrozen: boolean;
   element?: AnyElement;
@@ -59,9 +51,6 @@ export interface CellProps {
   value: string;
   onChange?: (value: string) => void;
   onConvertToFormula?: () => void;
-
-  // Only present when cellType.kind === 'dropdown'
-  dropdownOptions?: UseDropDownConsumerResults;
 }
 
 export interface CellTextEditingProps {

@@ -18,9 +18,6 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
   path: Path;
   element?: AnyElement;
   defaultEditorRef?: RefObject<CellEditorDefaultRef>;
-
-  // Only present when cellType.kind === 'dropdown'
-  dropdownOptions?: CellProps['dropdownOptions'];
 }
 
 export const CellEditor = ({
@@ -32,7 +29,6 @@ export const CellEditor = ({
   path,
   element,
   defaultEditorRef,
-  dropdownOptions,
 }: CellEditorProps): ReturnType<FC> => {
   const activePlugins = useMemo(() => {
     return cellPlugins.filter(({ query }) => query(type));
@@ -56,7 +52,6 @@ export const CellEditor = ({
       value,
       onChange: onValueChange,
       onConvertToFormula,
-      dropdownOptions,
     };
 
     if (CustomComponent) {
@@ -73,7 +68,6 @@ export const CellEditor = ({
     value,
     onValueChange,
     onConvertToFormula,
-    dropdownOptions,
     CustomComponent,
     defaultEditorRef,
   ]);

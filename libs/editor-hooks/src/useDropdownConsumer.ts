@@ -1,17 +1,19 @@
-import { Result } from '@decipad/computer';
+import { Result, materializeResult } from '@decipad/computer';
 import {
   ELEMENT_VARIABLE_DEF,
   CellValueType,
   useTEditorRef,
   VariableDropdownElement,
 } from '@decipad/editor-types';
-import { useCallback, useState } from 'react';
-import { DropdownOption } from '../types';
-import { useMaterializedDropdownResult } from './useMaterializedDropdownResult';
-import {
-  CallbackObserver,
-  useElementObserver,
-} from '@decipad/editor-components';
+import { useCallback, useState, useMemo } from 'react';
+import { useComputer } from '@decipad/react-contexts';
+import { useResolved } from '@decipad/react-utils';
+import { CallbackObserver, useElementObserver } from './ElementChange';
+
+export interface DropdownOption {
+  id: string;
+  value: string;
+}
 
 interface UseDropDownConsumerProps {
   blockId: string | undefined;
@@ -22,6 +24,30 @@ export interface UseDropDownConsumerResults {
   result: Result.Result | undefined;
   options: DropdownOption[];
 }
+
+const DROPDOWN_RESULT_DEBOUNCE_MS = 10;
+
+export const useMaterializedDropdownResult = (blockId: string | undefined) => {
+  const computer = useComputer();
+
+  const dropdownResult = computer.getBlockIdResult$.useWithSelectorDebounced(
+    DROPDOWN_RESULT_DEBOUNCE_MS,
+    (element) => (element ? element.result : undefined),
+    blockId
+  );
+
+  const materializedDropdownResult = useResolved(
+    useMemo(
+      () =>
+        dropdownResult && dropdownResult?.type.kind !== 'pending'
+          ? materializeResult(dropdownResult)
+          : undefined,
+      [dropdownResult]
+    )
+  );
+
+  return materializedDropdownResult;
+};
 
 export const useDropdownConsumer = ({
   blockId,

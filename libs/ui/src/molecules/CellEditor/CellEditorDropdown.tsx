@@ -3,10 +3,13 @@ import { assertCellType } from './assertCellType';
 import { CodeResult, DropdownMenu } from '../../organisms';
 import { useMemo, useState } from 'react';
 import { SelectItems } from '../../atoms';
+import { useDropdownConsumer } from '@decipad/editor-hooks';
 
 export const CellEditorDropdown = (cellProps: CellProps) => {
-  const { cellType, dropdownOptions, onChange } = cellProps;
+  const { cellType, onChange, value } = cellProps;
   assertCellType(cellType!, 'dropdown');
+
+  const dropdownOptions = useDropdownConsumer({ blockId: value, cellType });
 
   const [open, setOpen] = useState(false);
 

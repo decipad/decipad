@@ -17,7 +17,6 @@ import { useEditorTableContext } from '@decipad/react-contexts';
 import { TableData, CellEditor, CellEditorDefaultRef } from '@decipad/ui';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { last } from '@decipad/utils';
-import { useDropdownConsumer } from '../../hooks/useDropdownConsumer';
 
 declare global {
   interface Window {
@@ -62,8 +61,6 @@ export const TableCell: PlateComponent = ({
   const value = getNodeString(element);
   const defaultEditorRef = useRef<CellEditorDefaultRef>(null);
 
-  const dropdownOptions = useDropdownConsumer({ blockId: value, cellType });
-
   const setValue = useCallback(
     (newValue: string) => setCellText(editor, path, newValue),
     [editor, path]
@@ -96,7 +93,6 @@ export const TableCell: PlateComponent = ({
           path={path}
           element={element}
           defaultEditorRef={defaultEditorRef}
-          dropdownOptions={dropdownOptions}
         />
       </div>
 

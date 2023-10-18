@@ -184,10 +184,3 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
 
   return editor;
 }
-
-export const createElementChangePlugin = (): MyPlatePlugin => {
-  return {
-    key: 'ELEMENT_CHANGE_PLUGIN',
-    withOverrides: elementChangeFunction,
-  };
-};
