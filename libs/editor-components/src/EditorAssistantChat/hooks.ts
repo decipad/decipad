@@ -4,6 +4,7 @@ import {
 } from '@decipad/graphql-client';
 import { EditorController } from '@decipad/notebook-tabs';
 import {
+  FeedbackData,
   Message,
   UserMessage,
   useAIChatHistory,
@@ -19,14 +20,21 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
-  const [chats, addMessage, deleteMessage, updateMessage, clearMessages] =
-    useAIChatHistory((state) => [
-      state.chats,
-      state.addMessage,
-      state.deleteMessage,
-      state.updateMessage,
-      state.clearMessages,
-    ]);
+  const [
+    chats,
+    addMessage,
+    deleteMessage,
+    updateMessage,
+    clearMessages,
+    addFeedbackData,
+  ] = useAIChatHistory((state) => [
+    state.chats,
+    state.addMessage,
+    state.deleteMessage,
+    state.updateMessage,
+    state.clearMessages,
+    state.addFeedbackData,
+  ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
@@ -123,13 +131,18 @@ export const useAssistantChat = (
     updatedMessages: Message[],
     userMessage: Message
   ) => {
+    const replyId = nanoid();
+
     const newResponse: Message = {
       content: 'Generating response...',
       role: 'assistant',
       type: 'pending',
-      id: nanoid(),
+      id: replyId,
       replyTo: userMessage.id,
     };
+
+    const createFeedbackData = addFeedbackData(replyId);
+
     handleAddMessage(newResponse);
     try {
       const response = await fetch(`/api/ai/chat/${chatId}`, {
@@ -183,6 +196,14 @@ export const useAssistantChat = (
           (userMessage as UserMessage).content
         );
 
+        const newFeedbackData: FeedbackData = {
+          notebook: JSON.stringify(controller.children),
+          operations: JSON.stringify(changes.operations),
+          summary: JSON.stringify(changes.summary),
+        };
+
+        createFeedbackData(newFeedbackData);
+
         if (changes?.operations) {
           applyChanges(changes.operations as TOperation[]);
         }
@@ -190,6 +211,12 @@ export const useAssistantChat = (
           handleUpdateMessage({
             ...newResponse,
             content: changes.summary,
+            type: 'success',
+          });
+        } else {
+          handleUpdateMessage({
+            ...newResponse,
+            content: 'No changes summary available.',
             type: 'success',
           });
         }

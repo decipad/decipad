@@ -9,13 +9,14 @@ import {
   p14Regular,
 } from '../../primitives';
 
-import { AIResponseType } from '@decipad/react-contexts';
+import { AIResponseType, FeedbackData } from '@decipad/react-contexts';
 import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
 import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 import { Tooltip } from '../../atoms';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useToast } from '@decipad/toast';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -142,19 +143,22 @@ type AssistantAIMessageProps = {
   readonly text: string;
   readonly type: AIResponseType;
   readonly canRegenerate?: boolean;
-
+  readonly onFeedbackSubmit: () => void;
+  readonly feedback: FeedbackData;
   readonly handleRegenerateResponse: () => void;
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
   type,
+  feedback,
+  onFeedbackSubmit,
   canRegenerate,
   handleRegenerateResponse,
 }) => {
+  const toast = useToast();
   const handleSendFeedback = useCallback(
     (rating: 'like' | 'dislike') => async (message: string) => {
-      console.log('something');
       try {
         const response = await fetch('/api/ai/feedback', {
           method: 'POST',
@@ -164,26 +168,22 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
           body: JSON.stringify({
             rating,
             message,
-            text,
+            feedback,
           }),
         });
         console.log(response);
+        toast.success('Feedback sent');
       } catch (error) {
         console.error(error);
+        toast.error('Failed to send feedback');
+      } finally {
+        onFeedbackSubmit();
       }
     },
-    [text]
+    [feedback, onFeedbackSubmit, toast]
   );
 
-  const handleSendPositiveFeedback = useCallback(
-    () => handleSendFeedback('like'),
-    [handleSendFeedback]
-  );
-
-  const handleSendNegativeFeedback = useCallback(
-    () => handleSendFeedback('dislike'),
-    [handleSendFeedback]
-  );
+  const hasFeedbackData = useMemo(() => !!feedback, [feedback]);
 
   return (
     <div css={wrapperStyles}>
@@ -201,32 +201,36 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
                 Regenerate
               </button>
             )}
-            <AssistantFeedbackPopUp
-              onSubmit={handleSendPositiveFeedback}
-              trigger={
-                <button
-                  css={tinyButtonStyles}
-                  data-selected={true}
-                  data-testid="like-button"
-                >
-                  <ThumbsUp />
-                  <span>Like</span>
-                </button>
-              }
-            />
-            <AssistantFeedbackPopUp
-              onSubmit={handleSendNegativeFeedback}
-              trigger={
-                <button
-                  css={tinyButtonStyles}
-                  data-selected={true}
-                  data-testid="dislike-button"
-                >
-                  <ThumbsDown />
-                  <span>Dislike</span>
-                </button>
-              }
-            />
+            {hasFeedbackData && (
+              <>
+                <AssistantFeedbackPopUp
+                  onSubmit={handleSendFeedback('like')}
+                  trigger={
+                    <button
+                      css={tinyButtonStyles}
+                      data-selected={true}
+                      data-testid="like-button"
+                    >
+                      <ThumbsUp />
+                      <span>Like</span>
+                    </button>
+                  }
+                />
+                <AssistantFeedbackPopUp
+                  onSubmit={handleSendFeedback('dislike')}
+                  trigger={
+                    <button
+                      css={tinyButtonStyles}
+                      data-selected={true}
+                      data-testid="dislike-button"
+                    >
+                      <ThumbsDown />
+                      <span>Dislike</span>
+                    </button>
+                  }
+                />
+              </>
+            )}
             {type !== 'error' && (
               <Tooltip
                 trigger={

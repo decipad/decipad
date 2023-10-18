@@ -66,6 +66,10 @@ const defaultEnvValues = {
     'https://billing.stripe.com/p/login/test_3cseXB8O17p9eMo000',
 
   NOTION_TOKEN: 'secret_g0S3h99PyM20tZ6oxPonoQ66xwxxmUtNaaDTHVKFPFn',
+
+  // Internal AI feedback
+  DISCORD_FEEDBACK_BOT_TOKEN: 'discord feedback bot token',
+  DISCORD_FEEDBACK_CHANNEL_ID: 'discord feedback channel id',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

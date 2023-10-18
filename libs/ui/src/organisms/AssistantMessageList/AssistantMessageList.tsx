@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { AssistantUserMessage, AssistantAIMessage } from '@decipad/ui';
 
-import { Message } from '@decipad/react-contexts';
+import { Message, useAIChatHistory } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
@@ -33,6 +33,11 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
   handleRegenerateResponse,
 }) => {
+  const [feedback, deleteFeedbackData] = useAIChatHistory((state) => [
+    state.feedback,
+    state.deleteFeedbackData,
+  ]);
+
   return (
     <div css={wrapperStyles}>
       <div css={listStyles} data-testid="assistant-message-list">
@@ -50,6 +55,8 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               <AssistantAIMessage
                 key={id}
                 type={type}
+                onFeedbackSubmit={deleteFeedbackData(id)}
+                feedback={feedback[id]}
                 text={message.content}
                 canRegenerate={index === array.length - 1}
                 handleRegenerateResponse={() => handleRegenerateResponse(id)}

@@ -20,6 +20,7 @@ export const AssistantFeedbackPopUp: React.FC<AssistantFeedbackPopUpProps> = ({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (message === '') return;
+
     onSubmit(message);
     resetMessage();
     setOpen(false);

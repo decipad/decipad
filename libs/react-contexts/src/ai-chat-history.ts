@@ -2,7 +2,6 @@ import { StateStorage, createJSONStorage, persist } from 'zustand/middleware';
 import { create } from 'zustand';
 
 import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
-import { TOperation } from '@udecode/plate';
 
 const storage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
@@ -59,14 +58,14 @@ type Chat = {
   readonly [notebookId: string]: Message[];
 };
 
-type FeedbackItem = {
-  prevNotebook: Document;
-  updatedNotebook: Document;
-  operations: TOperation[];
+export type FeedbackData = {
+  notebook: string;
+  operations: string;
+  summary: string;
 };
 
 type Feedback = {
-  readonly [messageId: string]: FeedbackItem;
+  readonly [messageId: string]: FeedbackData;
 };
 
 export interface AIChatHistoryType {
@@ -76,10 +75,10 @@ export interface AIChatHistoryType {
   readonly updateMessage: (notebookId: string) => (message: Message) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
   readonly clearMessages: (notebookId: string) => () => void;
-  readonly addFeedbackItem: (
+  readonly addFeedbackData: (
     messageId: string
-  ) => (feedbackItem: FeedbackItem) => void;
-  readonly deleteFeedbackItem: (messageId: string) => () => void;
+  ) => (feedbackData: FeedbackData) => void;
+  readonly deleteFeedbackData: (messageId: string) => () => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryType>()(
@@ -150,8 +149,8 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
             };
           });
         },
-        addFeedbackItem:
-          (messageId: string) => (feedbackItem: FeedbackItem) => {
+        addFeedbackData:
+          (messageId: string) => (feedbackItem: FeedbackData) => {
             set((state) => {
               return {
                 feedback: {
@@ -161,7 +160,7 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
               };
             });
           },
-        deleteFeedbackItem: (messageId: string) => () => {
+        deleteFeedbackData: (messageId: string) => () => {
           set((state) => {
             const { [messageId]: _, ...rest } = state.feedback;
             return {
