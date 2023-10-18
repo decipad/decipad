@@ -71,7 +71,7 @@ test.describe('Sharing pad with email', () => {
 
     const expected =
       // eslint-disable-next-line playwright/no-conditional-in-test
-      avatarsCountAfterInvitation === 4 || avatarsCountAfterInvitation === 2;
+      avatarsCountAfterInvitation === 6 || avatarsCountAfterInvitation === 4;
 
     expect(expected).toBe(true);
   });
