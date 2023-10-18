@@ -22,7 +22,15 @@ import { captureException } from '@decipad/backend-trace';
 import { ConnectionRecord } from '@decipad/backendtypes';
 import pSeries from 'p-series';
 
-const send = async (conn: ConnectionRecord, message: Buffer) => {
+type SyncConnectionRecord = ConnectionRecord & {
+  protocol: number;
+};
+
+const isSyncProtocolConnection = (
+  conn: ConnectionRecord
+): conn is SyncConnectionRecord => typeof conn.protocol === 'number';
+
+const send = async (conn: SyncConnectionRecord, message: Buffer) => {
   const messages: string[] = [];
   const s = sender(conn.protocol ?? 1);
   const sub = s.message.subscribe((m) => {
@@ -55,8 +63,8 @@ async function broadcast(
 
   await pSeries(
     conns
-      .filter((conn) => conn.id !== from)
-      .map((conn) => () => send(conn, message))
+      .filter((conn) => isSyncProtocolConnection(conn) && conn.id !== from)
+      .map((conn) => () => send(conn as SyncConnectionRecord, message))
   );
 }
 
@@ -91,7 +99,7 @@ async function maybeStoreMessage(
 async function processMessage(
   resource: string,
   message: Uint8Array,
-  conn: ConnectionRecord,
+  conn: SyncConnectionRecord,
   version: string | undefined,
   readOnly: boolean
 ): Promise<void> {
@@ -120,6 +128,9 @@ export async function _onMessage(
   const conn = await data.connections.get({ id: connId });
   if (!conn) {
     throw Boom.resourceGone();
+  }
+  if (!isSyncProtocolConnection(conn)) {
+    throw new Error(`Invalid protocol for sync message: ${conn.protocol}`);
   }
 
   // let's assume that all messages are an attempt to write
