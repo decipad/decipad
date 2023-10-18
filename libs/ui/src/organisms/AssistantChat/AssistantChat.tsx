@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { AIResponseRating, Message } from '@decipad/react-contexts';
+import { Message } from '@decipad/react-contexts';
 import {
   AssistantChatHeader,
   AssistantMessageInput,
@@ -24,8 +24,7 @@ type AssistantChatProps = {
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
   readonly regenerateResponse: (id: string) => void;
-  readonly clearMessages: () => void;
-  readonly rateResponse: (id: string, rating: AIResponseRating) => void;
+  readonly clearChat: () => void;
   readonly isGeneratingResponse: boolean;
 };
 
@@ -33,25 +32,14 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   sendMessage,
   regenerateResponse,
-  clearMessages,
-  rateResponse,
+  clearChat,
   isGeneratingResponse,
 }) => {
-  const likeResponse = (id: string) => {
-    rateResponse(id, 'like');
-  };
-
-  const dislikeResponse = (id: string) => {
-    rateResponse(id, 'dislike');
-  };
-
   return (
     <div css={wrapperStyles}>
-      <AssistantChatHeader onClear={clearMessages} />
+      <AssistantChatHeader onClear={clearChat} />
       <AssistantMessageList
         messages={messages}
-        handleLikeResponse={likeResponse}
-        handleDislikeResponse={dislikeResponse}
         handleRegenerateResponse={regenerateResponse}
       />
       <AssistantMessageInput

@@ -1,12 +1,16 @@
 import React, { useCallback, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 
-type FeedbackPopUpProps = {
+type AssistantFeedbackPopUpProps = {
   trigger: React.ReactNode;
   onSubmit: (message: string) => void;
 };
 
-const FeedbackPopUp: React.FC<FeedbackPopUpProps> = ({ onSubmit, trigger }) => {
+export const AssistantFeedbackPopUp: React.FC<AssistantFeedbackPopUpProps> = ({
+  onSubmit,
+  trigger,
+}) => {
+  const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
 
   const resetMessage = useCallback(() => {
@@ -18,10 +22,11 @@ const FeedbackPopUp: React.FC<FeedbackPopUpProps> = ({ onSubmit, trigger }) => {
     if (message === '') return;
     onSubmit(message);
     resetMessage();
+    setOpen(false);
   };
 
   return (
-    <Popover.Root>
+    <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Popover.Content sideOffset={5}>
         <form onSubmit={handleSubmit}>
@@ -38,5 +43,3 @@ const FeedbackPopUp: React.FC<FeedbackPopUpProps> = ({ onSubmit, trigger }) => {
     </Popover.Root>
   );
 };
-
-export default FeedbackPopUp;

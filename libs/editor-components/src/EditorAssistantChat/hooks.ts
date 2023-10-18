@@ -19,17 +19,18 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
-  const [chats, addMessage, deleteMessage, updateMessage] = useAIChatHistory(
-    (state) => [
+  const [chats, addMessage, deleteMessage, updateMessage, clearMessages] =
+    useAIChatHistory((state) => [
       state.chats,
       state.addMessage,
       state.deleteMessage,
       state.updateMessage,
-    ]
-  );
+      state.clearMessages,
+    ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
+  const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
   const handleUpdateMessage = updateMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
@@ -247,6 +248,7 @@ export const useAssistantChat = (
 
   return {
     messages,
+    clearChat,
     sendUserMessage,
     regenerateResponse,
     isGeneratingResponse,

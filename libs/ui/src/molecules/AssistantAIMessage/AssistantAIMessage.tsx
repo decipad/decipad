@@ -1,12 +1,21 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Tooltip, p14Regular } from '@decipad/ui';
-import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
-import { componentCssVars, cssVar, p14Medium } from '../../primitives';
 
-import { AIResponseRating, AIResponseType } from '@decipad/react-contexts';
+import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
+import {
+  componentCssVars,
+  cssVar,
+  p13Medium,
+  p14Medium,
+  p14Regular,
+} from '../../primitives';
+
+import { AIResponseType } from '@decipad/react-contexts';
 import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
+import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
+import { Tooltip } from '../../atoms';
+import { useCallback } from 'react';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -100,18 +109,24 @@ const buttonStyles = css(p14Medium, {
   },
 });
 
-const iconButtonStyles = css(p14Medium, {
+const tinyButtonStyles = css(p13Medium, {
   height: 24,
-  width: 24,
+  width: 'auto',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
+  gap: 4,
+  padding: '0px 8px 0px 6px',
   borderRadius: 4,
   cursor: 'pointer',
 
+  span: {
+    marginTop: 2,
+  },
+
   '& > svg': {
-    width: 16,
-    height: 16,
+    width: 14,
+    height: 14,
   },
 
   '&:hover': {
@@ -126,22 +141,50 @@ const iconButtonStyles = css(p14Medium, {
 type AssistantAIMessageProps = {
   readonly text: string;
   readonly type: AIResponseType;
-  readonly rating?: AIResponseRating;
   readonly canRegenerate?: boolean;
-  readonly handleLikeResponse: () => void;
-  readonly handleDislikeResponse: () => void;
+
   readonly handleRegenerateResponse: () => void;
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
   type,
-  rating,
   canRegenerate,
-  handleLikeResponse,
-  handleDislikeResponse,
   handleRegenerateResponse,
 }) => {
+  const handleSendFeedback = useCallback(
+    (rating: 'like' | 'dislike') => async (message: string) => {
+      console.log('something');
+      try {
+        const response = await fetch('/api/ai/feedback', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            rating,
+            message,
+            text,
+          }),
+        });
+        console.log(response);
+      } catch (error) {
+        console.error(error);
+      }
+    },
+    [text]
+  );
+
+  const handleSendPositiveFeedback = useCallback(
+    () => handleSendFeedback('like'),
+    [handleSendFeedback]
+  );
+
+  const handleSendNegativeFeedback = useCallback(
+    () => handleSendFeedback('dislike'),
+    [handleSendFeedback]
+  );
+
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
@@ -158,44 +201,42 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
                 Regenerate
               </button>
             )}
-            <Tooltip
+            <AssistantFeedbackPopUp
+              onSubmit={handleSendPositiveFeedback}
               trigger={
                 <button
-                  onClick={handleLikeResponse}
-                  css={iconButtonStyles}
-                  data-selected={rating === 'like'}
+                  css={tinyButtonStyles}
+                  data-selected={true}
                   data-testid="like-button"
                 >
                   <ThumbsUp />
+                  <span>Like</span>
                 </button>
               }
-            >
-              Like response
-            </Tooltip>
-            <Tooltip
+            />
+            <AssistantFeedbackPopUp
+              onSubmit={handleSendNegativeFeedback}
               trigger={
                 <button
-                  onClick={handleDislikeResponse}
-                  css={iconButtonStyles}
-                  data-selected={rating === 'dislike'}
+                  css={tinyButtonStyles}
+                  data-selected={true}
                   data-testid="dislike-button"
                 >
                   <ThumbsDown />
+                  <span>Dislike</span>
                 </button>
               }
-            >
-              Dislike response
-            </Tooltip>
+            />
             {type !== 'error' && (
               <Tooltip
                 trigger={
                   <button
                     onClick={() => copyToClipboard(text)}
-                    css={iconButtonStyles}
-                    data-selected={rating === 'dislike'}
+                    css={tinyButtonStyles}
                     data-testid="copy-button"
                   >
                     <Duplicate />
+                    <span>Copy</span>
                   </button>
                 }
               >
