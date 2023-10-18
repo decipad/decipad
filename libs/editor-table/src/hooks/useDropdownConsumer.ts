@@ -18,7 +18,7 @@ interface UseDropDownConsumerProps {
   cellType: CellValueType | undefined;
 }
 
-interface UseDropDownConsumerResults {
+export interface UseDropDownConsumerResults {
   dropdownResult: Result.Result | undefined;
   dropdownOptions: DropdownOption[];
 }

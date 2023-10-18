@@ -4,6 +4,7 @@ import { FC, HTMLAttributes, useMemo, RefObject } from 'react';
 import type { CellProps } from './types';
 import { cellPlugins } from './cell-plugins';
 import { CellEditorDefaultRef, CellEditorDefault } from './CellEditorDefault';
+import { Result } from '@decipad/remote-computer';
 
 export type { CellEditorDefaultRef };
 
@@ -18,6 +19,12 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
   path: Path;
   element?: AnyElement;
   defaultEditorRef?: RefObject<CellEditorDefaultRef>;
+
+  // Only present when cellType.kind === 'dropdown'
+  dropdownOptions?: {
+    options: Array<[string, string]>;
+    result: Result.Result | undefined;
+  };
 }
 
 export const CellEditor = ({
@@ -29,6 +36,7 @@ export const CellEditor = ({
   path,
   element,
   defaultEditorRef,
+  dropdownOptions,
 }: CellEditorProps): ReturnType<FC> => {
   const activePlugins = useMemo(() => {
     return cellPlugins.filter(({ query }) => query(type));
@@ -52,6 +60,7 @@ export const CellEditor = ({
       value,
       onChange: onValueChange,
       onConvertToFormula,
+      dropdownOptions,
     };
 
     if (CustomComponent) {
@@ -60,14 +69,15 @@ export const CellEditor = ({
 
     return <CellEditorDefault key={key} ref={defaultEditorRef} {...props} />;
   }, [
-    isTableFrozen,
     element,
-    path,
     type,
+    isTableFrozen,
+    path,
     activePlugins,
     value,
     onValueChange,
     onConvertToFormula,
+    dropdownOptions,
     CustomComponent,
     defaultEditorRef,
   ]);

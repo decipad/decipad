@@ -1,5 +1,6 @@
 import type { Path } from 'slate';
 import type { CellValueType, AnyElement } from '@decipad/editor-types';
+import { Result } from '@decipad/remote-computer';
 
 export type CellPlugin = {
   // Determine whether the plugin is active
@@ -50,6 +51,12 @@ export interface CellProps {
   value: string;
   onChange?: (value: string) => void;
   onConvertToFormula?: () => void;
+
+  // Only present when cellType.kind === 'dropdown'
+  dropdownOptions?: {
+    options: Array<[string, string]>;
+    result: Result.Result | undefined;
+  };
 }
 
 export interface CellTextEditingProps {

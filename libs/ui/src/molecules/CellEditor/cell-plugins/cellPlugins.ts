@@ -6,6 +6,7 @@ import { datePlugin } from './datePlugin';
 import { seriesPlugin } from './seriesPlugin';
 import { unitPlugin } from './unitPlugin';
 import { parseErrorPlugin } from './parseErrorPlugin';
+import { dropdownPlugin } from './dropdownPlugin';
 
 export const cellPlugins: CellPlugin[] = [
   numberPlugin,
@@ -13,6 +14,7 @@ export const cellPlugins: CellPlugin[] = [
   booleanPlugin,
   datePlugin,
   seriesPlugin,
+  dropdownPlugin,
   unitPlugin,
   parseErrorPlugin,
 ];
