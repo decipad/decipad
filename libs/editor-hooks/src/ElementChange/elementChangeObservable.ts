@@ -2,7 +2,6 @@ import {
   ElementKind,
   MyEditor,
   MyElement,
-  MyPlatePlugin,
   EditorObserverMessage,
 } from '@decipad/editor-types';
 import { getNode, getNodeAncestors, isEditor, isElement } from '@udecode/plate';

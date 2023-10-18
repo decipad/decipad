@@ -1,6 +1,5 @@
 import type { Path } from 'slate';
 import type { CellValueType, AnyElement } from '@decipad/editor-types';
-import { Result } from '@decipad/remote-computer';
 
 export type CellPlugin = {
   // Determine whether the plugin is active

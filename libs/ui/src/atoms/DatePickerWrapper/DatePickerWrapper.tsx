@@ -4,7 +4,7 @@ import { format, parse } from 'date-fns';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useCanUseDom } from '@decipad/react-utils';
-import { Time } from '@decipad/computer';
+import { Time } from '@decipad/remote-computer';
 import { dateFormatForGranularity } from 'libs/ui/src/utils/dateFormatForGranularity';
 
 export interface DatePickerWrapperProps {
