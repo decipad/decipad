@@ -1,6 +1,7 @@
 ---
 sidebar_position: 22
 hide_table_of_contents: false
+sidebar_class_name: new
 ---
 
 # Embed on Decipad
