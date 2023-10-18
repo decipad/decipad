@@ -43,7 +43,7 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
       };
     case 'embed':
       return {
-        title: 'Insert embed',
+        title: 'Embed URL',
         maxSize: MAX_UPLOAD_FILE_SIZE.embed,
       };
     case 'data':
