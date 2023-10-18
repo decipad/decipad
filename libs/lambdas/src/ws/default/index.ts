@@ -27,7 +27,7 @@ export const handler = trace<TWSRequestContext>(
       if (typeof conn.protocol === 'number') {
         return await onSyncMessage(conn, getBody(event.body));
       }
-      return await onChatAgentMessage(conn, getBody(event.body));
+      return await onChatAgentMessage(conn, event.body, event.isBase64Encoded);
     } catch (err) {
       if (err instanceof Error) {
         const boom = boomify(err);

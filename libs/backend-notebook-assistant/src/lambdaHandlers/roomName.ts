@@ -15,5 +15,12 @@ const parseResource = (resource: URI): Resource => {
   };
 };
 
-export const resourceFromRoomName = (roomName: string) =>
-  parseResource(roomName);
+export const resourceFromRoomName = (roomName: string): Resource => {
+  const res = parseResource(roomName);
+  const idParts = res.id.split('/');
+  const id = idParts.slice(0, idParts.length - 1).join('');
+  return {
+    ...res,
+    id,
+  };
+};

@@ -13,7 +13,11 @@ export interface ChatAgentMessage {
 }
 
 export const onQueueMessage = async (event: ChatAgentMessage) => {
+  // eslint-disable-next-line no-console
+  console.log('onQueueMessage', event);
   const resource = resourceFromRoomName(event.room);
+  // eslint-disable-next-line no-console
+  console.log('resource', resource);
   assert(resource.type === 'pads');
   const assistant = await streamingNotebookAssistant(
     resource.id,
