@@ -4,6 +4,7 @@ import { NotebookAssistantEvent } from './useNotebookAssistantTypes';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetch } from '@decipad/fetch';
 import { noop } from '@decipad/utils';
+import stringify from 'json-stringify-safe';
 
 export interface UseNotebookAssistantOptions {
   onEvent?: (event: NotebookAssistantEvent) => unknown;
@@ -23,6 +24,18 @@ async function wsAddress(notebookId: string): Promise<string> {
   return `${await (await fetch('/api/ws'))?.text()}?doc=${encodeURIComponent(
     notebookId
   )}&protocol=agent-chat-1`;
+}
+
+async function fetchToken(): Promise<string> {
+  const resp = await fetch(`/api/auth/token?for=pubsub`);
+  if (!resp?.ok) {
+    throw new Error(
+      `Error fetching token: response code was ${resp.status}: ${
+        resp.statusText
+      }. response was ${(await resp?.text()) || stringify(resp)}`
+    );
+  }
+  return resp?.text();
 }
 
 export const useNotebookAssistant = (
@@ -113,7 +126,10 @@ export const useNotebookAssistant = (
       disconnecting.current = false;
       connecting.current = true;
       (async () => {
-        const websocket = new WebSocket(await wsAddress(notebookId));
+        const websocket = new WebSocket(
+          await wsAddress(notebookId),
+          await fetchToken()
+        );
 
         websocket.addEventListener('error', (ev) => {
           console.error(ev);
