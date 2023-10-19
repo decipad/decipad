@@ -45,7 +45,11 @@ export const useNotebookAssistant = (
   const disconnect = useCallback(() => {
     disconnecting.current = true;
     connecting.current = false;
-    ws.current?.close();
+    try {
+      ws.current?.close();
+    } catch (err) {
+      // don't care
+    }
   }, []);
 
   const stop = useCallback(() => {
@@ -123,6 +127,7 @@ export const useNotebookAssistant = (
         websocket.addEventListener('close', () => {
           connected.current = false;
           disconnected.current = true;
+          stop();
           // eslint-disable-next-line no-console
           console.debug('Connection to assistant closed');
         });
@@ -141,7 +146,7 @@ export const useNotebookAssistant = (
         ws.current = websocket;
       })();
     },
-    [handleMessage, notebookId, onError]
+    [handleMessage, notebookId, onError, stop]
   );
 
   const start = useCallback(
