@@ -103,13 +103,6 @@
       </style>
     </div>
     <script defer>
-      const link = document.createElement('link');
-      link.rel = 'alternate';
-      link.type = 'application/json+oembed';
-      link.href = `${
-        window.location.origin
-      }/api/oembed?url=${encodeURIComponent(window.location.href)}`;
-      document.head.appendChild(link);
       if ('serviceWorker' in navigator) {
         console.debug('registering service worker...');
         navigator.serviceWorker.register('/service-worker.js').catch((err) => {
