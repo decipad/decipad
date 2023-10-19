@@ -68,8 +68,9 @@ const defaultEnvValues = {
   NOTION_TOKEN: 'secret_g0S3h99PyM20tZ6oxPonoQ66xwxxmUtNaaDTHVKFPFn',
 
   // Internal AI feedback
-  DISCORD_FEEDBACK_BOT_TOKEN: 'discord feedback bot token',
-  DISCORD_FEEDBACK_CHANNEL_ID: 'discord feedback channel id',
+  DISCORD_FEEDBACK_CHANNEL_TOKEN:
+    'rJLUz9bxS-oRyvOEH5dW8ZBM-9qi4Wme0do7JJ_T7Dpg0ZLQo4-pyNCTy8TmhWg9uyJB',
+  DISCORD_FEEDBACK_CHANNEL_ID: '1164225554824826961',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

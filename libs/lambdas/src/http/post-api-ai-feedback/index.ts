@@ -4,13 +4,26 @@ import { expectAuthenticated } from '@decipad/services/authentication';
 
 import handle from '../handle';
 import { thirdParty } from '@decipad/backend-config';
+import fs from 'fs';
+import fetch from 'node-fetch';
+import FormData from 'form-data';
+
+export interface FeedbackObject {
+  rating: 'like' | 'dislike';
+  message: string;
+  feedback: {
+    summary: string;
+    notebook: string;
+    operations: string;
+  };
+}
 
 // Discord API base URL
-const DISCORD_API_URL = 'https://discord.com/api/v8';
+const DISCORD_API_URL = 'https://discord.com/api/webhooks';
 
 // Your bot token and the channel ID
-const BOT_TOKEN = thirdParty().discordBot.token;
-const CHANNEL_ID = thirdParty().discordBot.channelId;
+const CHANNEL_TOKEN = thirdParty().discord.channelToken;
+const CHANNEL_ID = thirdParty().discord.channelId;
 
 export const handler = handle(async (event) => {
   await expectAuthenticated(event);
@@ -23,18 +36,64 @@ export const handler = handle(async (event) => {
     body = Buffer.from(body, 'base64').toString('utf-8');
   }
 
+  function transformToDiscordMessage(data: FeedbackObject): string {
+    const { rating, message, feedback } = data;
+
+    const ratingToEmoji = {
+      like: ':thumbsup:',
+      dislike: ':thumbsdown:',
+    };
+
+    // Format for Discord
+    const discordMessage = [
+      `**Rating**: ${ratingToEmoji[rating]}`,
+      `**Feedback Message**: ${message}`,
+      `**Changes Summary**: ${feedback.summary}`,
+      `**Operations**: \`\`\`${feedback.operations}\`\`\``,
+      `Notebook Before Operations State Below`,
+    ].join('\n');
+
+    return discordMessage;
+  }
+
+  async function sendMessageWithAttachmentsToWebhook(
+    data: FeedbackObject,
+    webhookUrl: string
+  ) {
+    const notebookPath = 'notebook.json';
+
+    fs.writeFileSync(notebookPath, data.feedback.notebook, 'utf8');
+
+    const formData = new FormData();
+    formData.append('content', transformToDiscordMessage(data));
+    formData.append('file', fs.createReadStream(notebookPath), {
+      filename: 'notebook.json',
+    });
+
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      body: formData,
+      headers: formData.getHeaders(),
+    });
+
+    if (!response.ok) {
+      const responseBody = await response.text();
+      console.error(
+        `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
+      );
+      throw new Error(
+        `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
+      );
+    }
+
+    fs.unlinkSync(notebookPath);
+  }
+
   try {
-    fetch(
-      `https://discord.com/api/webhooks/1164225554824826961/rJLUz9bxS-oRyvOEH5dW8ZBM-9qi4Wme0do7JJ_T7Dpg0ZLQo4-pyNCTy8TmhWg9uyJB`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          content: body,
-        }),
-      }
+    const data: FeedbackObject = JSON.parse(body);
+    await sendMessageWithAttachmentsToWebhook(
+      data,
+      `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`
     );
   } catch (e) {
     throw Boom.internal('Unable to send message to Discord');
@@ -45,6 +104,6 @@ export const handler = handle(async (event) => {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify('success'),
+    body: JSON.stringify({ message: 'Feedback sent successfully' }),
   };
 });
