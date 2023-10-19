@@ -8,6 +8,7 @@ export interface NotebookAssistantReply {
 
 export interface NotebookAssistantEventBegin {
   type: 'begin';
+  connectionId: string;
 }
 
 export interface NotebookAssistantEventNewDoc {

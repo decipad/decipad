@@ -18,7 +18,7 @@ const internalNotebookAssistant = (
 ): Observable<NotebookAssistantEvent> => {
   const events = new Subject<NotebookAssistantEvent>();
   try {
-    events.next({ type: 'begin' });
+    events.next({ type: 'begin', connectionId });
 
     const [encodedOldDocument, decodeDocument] = encodeDocumentIds(oldDocument);
     events.subscribe((event) => {
@@ -64,7 +64,7 @@ const internalNotebookAssistant = (
     });
   }
 
-  setTimeout(() => events.next({ type: 'begin' }), 0);
+  setTimeout(() => events.next({ type: 'begin', connectionId }), 0);
   return events.asObservable();
 };
 
