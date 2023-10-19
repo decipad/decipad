@@ -751,7 +751,7 @@ export class EditorController {
    * @param _skipInitialDoc used for testing
    */
   public Loaded(_initialDoc?: 'test' | 'none', isNewNotebook?: boolean): void {
-    this.InsertOperations.sort((a, b) => a.path[0] - b.path[0]);
+    this.InsertOperations.sort((a, b) => b.path[0] - a.path[0]);
     const oldNodesLength = this.InsertOperations.filter((op) =>
       IsOldOperation(op)
     ).length;
@@ -841,7 +841,6 @@ export class EditorController {
     }
 
     const editor = this.SubEditors[0];
-    oldNodes.reverse();
 
     editor.insertNodes(oldNodes, { at: [editor.children.length] });
 
