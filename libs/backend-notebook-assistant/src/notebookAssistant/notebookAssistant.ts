@@ -101,10 +101,13 @@ export const notebookAssistant = async (
           summary = event.summary;
           break;
         }
+        case 'end': {
+          subscription.unsubscribe();
+          break;
+        }
       }
 
       if (operations != null && summary != null) {
-        subscription.unsubscribe();
         resolve({ operations, summary });
       }
     });
