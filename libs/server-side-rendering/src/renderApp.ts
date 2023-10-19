@@ -90,7 +90,7 @@ export const renderApp = (dependencies: RenderDependencies) => {
     const oembedUrl = `${dependencies.urlBase}/api/oembed?url=${encodeURI(
       dependencies.location
     )}&format=json`;
-
+    console.log('oembedUrl', oembedUrl);
     return documentTemplate
       .replaceAll('%PUBLIC_URL%', dependencies.urlBase)
       .replace('<styles data-decipad-bootstrap></styles>', styles)

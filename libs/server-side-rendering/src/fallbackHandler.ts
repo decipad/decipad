@@ -11,7 +11,7 @@ export type ReplyingHandler = (
 ) => Promise<Response>;
 
 export const fallbackHandler: ReplyingHandler = async (
-  _req: Request,
+  req: Request,
   reason = 'unknown'
 ) => {
   // eslint-disable-next-line no-console
@@ -20,6 +20,7 @@ export const fallbackHandler: ReplyingHandler = async (
   const manifest = await loadManifest();
   const jsEntryPoint = manifest.files['main.js'];
 
+  console.log(JSON.stringify(req));
   return {
     statusCode: 200,
     headers: {
