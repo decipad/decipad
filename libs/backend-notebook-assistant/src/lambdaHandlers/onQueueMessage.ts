@@ -50,19 +50,14 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
 
     subscription = assistant.subscribe((assistantEvent) => {
       switch (assistantEvent.type) {
-        case 'error': {
-          sendMessage(assistantEvent);
-          messageQueue.flush().finally(close);
-          break;
-        }
         case 'new-doc':
           // ignore this one
           break;
-        case 'end': {
+        case 'error':
+        case 'end':
           sendMessage(assistantEvent);
           messageQueue.flush().finally(close);
           break;
-        }
         default: {
           sendMessage(assistantEvent);
         }
