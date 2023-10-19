@@ -109,7 +109,7 @@ ${nudges()}No comments.`,
 
   events.next({
     type: 'progress',
-    message: 'Sent initial instructions to the agent.',
+    action: 'sent initial instructions',
   });
 
   let maxIterations = 10;
@@ -186,7 +186,7 @@ ${nudges()}No comments.`,
       instructions = getInstructions(instructionConstituents);
       events.next({
         type: 'progress',
-        message: 'Agent replied with instruction index',
+        action: 'have instruction index',
       });
     } catch (err) {
       messages.push({
@@ -209,8 +209,7 @@ Reply in JSON only, no comments. Don't apologize.`,
     });
     events.next({
       type: 'progress',
-      message:
-        'Asked the agent to name the individual notebook blocks to fulfil the request',
+      action: 'asked for block ids',
     });
   };
 
@@ -225,7 +224,7 @@ Reply in JSON only, no comments. Don't apologize.`,
       );
       events.next({
         type: 'progress',
-        message: "Received agent's relevant block ids",
+        action: 'have block ids',
       });
     } catch (err) {
       messages.push({
@@ -319,14 +318,12 @@ ${finalInstructions}`,
     if (shouldJumpOverSpecificElementIds) {
       events.next({
         type: 'progress',
-        message:
-          'Sent relevant instructions to produce the new document to the agent',
+        action: 'sent relevant instructions',
       });
     } else {
       events.next({
         type: 'progress',
-        message:
-          'Asked the agent for the internal element ids it needs to fulfil the request',
+        action: 'asked for internal element ids',
       });
     }
   };
@@ -342,7 +339,7 @@ ${finalInstructions}`,
       );
       events.next({
         type: 'progress',
-        message: 'Have specific element ids from the agent',
+        action: 'have specific element ids',
       });
     } catch (err) {
       messages.push({
@@ -377,7 +374,7 @@ ${relevantBlocksText(relevantElements)}
     });
     events.next({
       type: 'progress',
-      message: 'Sent the relevant elements to the agent',
+      action: 'sent the relevant elements',
     });
   };
 
@@ -392,8 +389,7 @@ No comments.`,
     });
     events.next({
       type: 'progress',
-      message:
-        'Sent relevant blocks and asked the agent to produce a list of changes to your document',
+      action: 'sent relevant blocks',
     });
   };
 
@@ -401,7 +397,7 @@ No comments.`,
     if (reply?.function_call?.name === 'generate_decilang_code') {
       events.next({
         type: 'progress',
-        message: 'Generating some Decipad language code',
+        action: 'generating decipad language code',
       });
       triedCode = true;
       const codePrompt = (
@@ -424,7 +420,7 @@ No comments.`,
 
         events.next({
           type: 'progress',
-          message: 'Have a Decilang language code snippet from the agent',
+          action: 'have decipad language code',
         });
       } else {
         failedCode = true;
@@ -473,8 +469,7 @@ No comments.`,
     });
     events.next({
       type: 'progress',
-      message:
-        'Asked the agent to summarize the changes it did to the document',
+      action: 'asked to summarize changes',
     });
   };
 
@@ -485,7 +480,7 @@ No comments.`,
     changesSummary = reply.content;
     events.next({
       type: 'progress',
-      message: 'Received the summary of changes from the agent',
+      action: 'have summary of changes',
     });
   };
 
@@ -495,7 +490,7 @@ No comments.`,
     const result = await generateChatCompletion();
     events.next({
       type: 'progress',
-      message: 'Got response from the agent',
+      action: 'have response from the agent',
     });
     reply = result.choices[0].message;
     messages.push(reply);
@@ -540,8 +535,7 @@ No comments.`,
       }
       events.next({
         type: 'progress',
-        message:
-          'Have a new version of the document produced from the changes the agent sent',
+        action: 'have new version of the document',
       });
       events.next({ type: 'new-doc', newDoc: finalDoc });
     }

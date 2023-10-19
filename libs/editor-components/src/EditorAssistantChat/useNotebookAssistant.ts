@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetch } from '@decipad/fetch';
 import { noop } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
+import { humanizeMotebookAssistantProgressMessage } from './notebookAssistantProgressMessages';
 
 export interface UseNotebookAssistantOptions {
   onEvent?: (event: NotebookAssistantEvent) => unknown;
@@ -87,7 +88,7 @@ export const useNotebookAssistant = (
           break;
         }
         case 'progress': {
-          onProgress(event.message);
+          onProgress(humanizeMotebookAssistantProgressMessage(event));
           break;
         }
         case 'error': {

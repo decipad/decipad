@@ -25,9 +25,26 @@ export interface NotebookAssistantEventSummary {
   summary: string;
 }
 
+export type NotebookAssistantEventProgressAction =
+  | 'sent initial instructions'
+  | 'have response from the agent' // generic
+  | 'have instruction index'
+  | 'asked for block ids'
+  | 'have block ids'
+  | 'sent relevant instructions'
+  | 'asked for internal element ids'
+  | 'have specific element ids'
+  | 'sent the relevant elements'
+  | 'sent relevant blocks'
+  | 'generating decipad language code'
+  | 'have decipad language code'
+  | 'asked to summarize changes'
+  | 'have summary of changes'
+  | 'have new version of the document';
+
 export interface NotebookAssistantEventProgress {
   type: 'progress';
-  message: string;
+  action: NotebookAssistantEventProgressAction;
 }
 
 export interface NotebookAssistantEventError {
