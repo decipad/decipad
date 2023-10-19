@@ -52,7 +52,7 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
       switch (assistantEvent.type) {
         case 'error': {
           sendMessage(assistantEvent);
-          close();
+          messageQueue.flush().finally(close);
           break;
         }
         case 'new-doc':
