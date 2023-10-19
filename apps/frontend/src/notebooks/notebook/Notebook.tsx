@@ -26,7 +26,7 @@ import {
   TopbarPlaceholder,
   NotebookTopbar,
   EditorIcon,
-  Tabs,
+  NotebookTabs,
   AssistantChatPlaceholder,
 } from '@decipad/ui';
 import {
@@ -125,7 +125,10 @@ export const NewNotebook: FC = () => {
             sidebar={<NewSidebar docsync={docsync} />}
             tabs={
               docsync?.editorController && isFlagEnabled('TABS') ? (
-                <NewTabs controller={docsync.editorController} />
+                <NewTabs
+                  notebookId={notebookId}
+                  controller={docsync.editorController}
+                />
               ) : null
             }
             assistant={
@@ -143,18 +146,30 @@ export const NewNotebook: FC = () => {
   );
 };
 
-const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
+const NewTabs: FC<{ notebookId: string; controller: EditorController }> = ({
+  notebookId,
+  controller,
+}) => {
   const tabs = useTabs(controller);
   const { notebook, tab } = useRouteParams(notebooks({}).notebook);
+  const docsync = useContext(DocsyncEditorProvider);
+
+  const { isReadOnly } = useNotebookStateAndActions({
+    notebookId,
+    docsync,
+  });
 
   const nav = useNavigate();
 
   return (
-    <Tabs
-      tabs={tabs.map(({ id, name }) => ({
+    <NotebookTabs
+      tabs={tabs.map(({ id, name, icon, isHidden }) => ({
         id,
         name,
+        icon,
+        isHidden,
       }))}
+      isReadOnly={isReadOnly}
       activeTabId={tab ?? tabs[0]?.id}
       onClick={(id) => {
         nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
@@ -178,6 +193,8 @@ const NewTabs: FC<{ controller: EditorController }> = ({ controller }) => {
 
         nav(`${notebooks({}).notebook({ notebook }).$}/${firstAvailable?.id}`);
       }}
+      onChangeIcon={controller.ChangeTabIcon.bind(controller)}
+      onToggleShowHide={controller.ToggleShowHideTab.bind(controller)}
     />
   );
 };
@@ -312,6 +329,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+  const permission = meta.data?.getPadById?.myPermissionType;
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
@@ -324,7 +342,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
    * Where we must toggle their sidebar open by default
    */
   useEffect(() => {
-    switch (meta.data?.getPadById?.myPermissionType) {
+    switch (permission) {
       case 'ADMIN':
       case 'WRITE': {
         const { name } = useNotebookMetaData.persist.getOptions();
@@ -345,7 +363,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     if (!useNotebookMetaData.persist.hasHydrated()) {
       useNotebookMetaData.persist.rehydrate();
     }
-  }, [meta.data?.getPadById?.myPermissionType, sidebarData]);
+  }, [permission, sidebarData]);
 
   const isPublic = meta.data?.getPadById?.isPublic;
   const snapshot = meta.data?.getPadById?.snapshots.find(
@@ -393,6 +411,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   return (
     <NotebookTopbar
+      permissionType={permission}
       hasUnpublishedChanges={hasUnpublishedChanges}
       notebookMeta={meta.data?.getPadById}
       userWorkspaces={meta.data?.workspaces ?? []}
@@ -409,7 +428,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       toggleSidebar={sidebarData.toggleSidebar}
       aiMode={aiModeData.aiMode}
       toggleAIMode={aiModeData.toggleAiMode}
-      isSharedNotebook={!meta.data?.getPadById?.workspace?.myPermissionType}
     />
   );
 };

@@ -9,6 +9,7 @@ import {
   RootDocument,
 } from '../../editor-types/src';
 import { getVerbalizer } from './verbalizers';
+import { nodeStringVerbalizer } from './verbalizers/nodeStringVerbalizer';
 
 export interface VerbalizedElement {
   element: AnyElement;
@@ -24,9 +25,9 @@ export interface DocumentVerbalization {
 const isStructuralElement = (element: AnyElement): element is ColumnsElement =>
   element.type === ELEMENT_COLUMNS || element.type === ELEMENT_TAB; // right now, only columns are structural elements. Add tabs here later.
 
-const verbalizeElement = (
+export const verbalizeElement = (
   element: AnyElement,
-  tags: Set<string>
+  tags: Set<string> = new Set()
 ): VerbalizedElement[] => {
   if (isStructuralElement(element)) {
     return element.children.flatMap(
@@ -51,14 +52,18 @@ const verbalizeElement = (
     return result;
   };
   const v = getVerbalizer(element);
+  let verbalized: string;
+  if (v == null) {
+    tags.add(element.type);
+    verbalized = nodeStringVerbalizer(element, verbalizeOneNode);
+  } else {
+    verbalized = v(element, verbalizeOneNode);
+  }
 
   return [
     {
       element,
-      verbalized:
-        v != null
-          ? v(element, verbalizeOneNode)
-          : verbalizeOneNode(element as MyNode),
+      verbalized,
       tags,
     },
   ];
