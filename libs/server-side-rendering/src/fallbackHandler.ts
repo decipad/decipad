@@ -20,7 +20,6 @@ export const fallbackHandler: ReplyingHandler = async (
   const manifest = await loadManifest();
   const jsEntryPoint = manifest.files['main.js'];
 
-  console.log(JSON.stringify(req));
   return {
     statusCode: 200,
     headers: {
@@ -33,6 +32,10 @@ export const fallbackHandler: ReplyingHandler = async (
       .replace(
         '<script src="/static/js/bundle.js" async=""></script>',
         `<script src="${jsEntryPoint}" async=""></script>`
+      )
+      .replace(
+        '%OEMBED_URL%',
+        `${baseUrl}/api/oembed?url=${encodeURI(baseUrl + req.path)}&format=json`
       ),
   };
 };
