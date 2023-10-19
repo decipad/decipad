@@ -1,5 +1,5 @@
 import type { ReplyAssistantMessage } from '@decipad/react-contexts';
-import type { TOperation } from '@udecode/plate';
+import type { TOperation } from '@udecode/plate-common';
 import { useCallback, useEffect, useState } from 'react';
 import { useNotebookAssistant } from './useNotebookAssistant';
 import { useToast } from '@decipad/toast';

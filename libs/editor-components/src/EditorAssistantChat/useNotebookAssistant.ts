@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { TOperation } from '@udecode/plate';
+import { TOperation } from '@udecode/plate-common';
 import { NotebookAssistantEvent } from './useNotebookAssistantTypes';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetch } from '@decipad/fetch';
