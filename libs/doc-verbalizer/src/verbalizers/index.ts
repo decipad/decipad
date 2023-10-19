@@ -5,6 +5,7 @@ import {
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
+  ELEMENT_PLOT,
   ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
 } from '../../../editor-types/src';
@@ -25,6 +26,7 @@ const verbalizers: Partial<Record<AnyElement['type'], Verbalizer>> = {
   [ELEMENT_H2]: headingVerbalizer,
   [ELEMENT_H3]: headingVerbalizer,
   [ELEMENT_DATA_VIEW]: defaultVerbalizer,
+  [ELEMENT_PLOT]: defaultVerbalizer,
   [ELEMENT_CAPTION]: captionVerbalizer,
 };
 
