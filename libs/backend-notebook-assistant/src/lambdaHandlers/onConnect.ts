@@ -19,7 +19,7 @@ const authorizedForResource =
       resource,
       user: auth.user,
       secret: auth.secret,
-      minimumPermissionType: 'READ',
+      minimumPermissionType: 'WRITE',
     });
   };
 
