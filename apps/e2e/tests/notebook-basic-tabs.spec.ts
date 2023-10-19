@@ -71,7 +71,7 @@ test.describe('check basic tabs funcionality @notebook @tabs', () => {
   });
 
   test('delete second tab', async () => {
-    // goes to second tab names New Tab
+    // goes to second tab named New Tab
     await page.getByTestId('tab-button').getByText('New Tab').click();
     await page.getByTestId('tab-options-button').click();
     await expect(page.getByTestId('tab-options-menu')).toBeVisible();
@@ -79,7 +79,7 @@ test.describe('check basic tabs funcionality @notebook @tabs', () => {
       'this is the first paragraph on the second tab'
     );
     await page.getByTestId('tab-options-menu').getByText('Delete').click();
-    // check goes to first tab
+    // check it goes to first tab after delition second tab
     await expect(page.getByTestId('paragraph-wrapper').nth(0)).toHaveText(
       'this is the first paragraph on the first tab'
     );
