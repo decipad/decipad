@@ -14,7 +14,7 @@ import {
 import { getDefined } from '../../../utils/src';
 import { codeAssistant } from '@decipad/backend-code-assistant';
 import { VerbalizedElement, verbalizeDoc } from '@decipad/doc-verbalizer';
-import { debug } from '../debug';
+import { createSubDebug } from '../debug';
 import { introTemplate, afterBlocksTemplate, schema } from '../config';
 import { getOpenAI } from '../utils/openAi';
 import { createComputationalSummary } from '../utils/createComputationalSummary';
@@ -54,8 +54,10 @@ const completionRequestOptions = {
 export const suggestNewContentToFulfillRequest = async (
   content: RootDocument,
   request: string,
-  events: Subject<NotebookAssistantEvent>
+  events: Subject<NotebookAssistantEvent>,
+  connectionId: string
 ) => {
+  const debug = createSubDebug(connectionId);
   debug('suggestNewContentToFulfillRequest', content, request);
   const openAi = getOpenAI();
 

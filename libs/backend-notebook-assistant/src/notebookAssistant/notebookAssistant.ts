@@ -13,7 +13,8 @@ import { TOperation } from '@udecode/plate';
 
 const internalNotebookAssistant = (
   oldDocument: RootDocument,
-  request: string
+  request: string,
+  connectionId: string
 ): Observable<NotebookAssistantEvent> => {
   const events = new Subject<NotebookAssistantEvent>();
   try {
@@ -46,7 +47,8 @@ const internalNotebookAssistant = (
     suggestNewContentToFulfillRequest(
       cloneDeep(encodedOldDocument),
       request,
-      events
+      events,
+      connectionId
     ).catch((err) => {
       events.next({
         type: 'error',
@@ -68,16 +70,18 @@ const internalNotebookAssistant = (
 
 export const streamingNotebookAssistant = async (
   notebookId: string,
-  request: string
+  request: string,
+  connectionId: string
 ): Promise<Observable<NotebookAssistantEvent>> => {
-  debug('notebookAssistant', { notebookId, request });
+  debug('notebookAssistant', { notebookId, request, connectionId });
   const oldDocument = await getNotebookContent(notebookId);
-  return internalNotebookAssistant(oldDocument, request);
+  return internalNotebookAssistant(oldDocument, request, connectionId);
 };
 
 export const notebookAssistant = async (
   notebookId: string,
-  request: string
+  request: string,
+  connectionId: string
 ): Promise<NotebookAssistantReply> => {
   // eslint-disable-next-line no-async-promise-executor
   return new Promise<NotebookAssistantReply>(async (resolve, reject) => {
@@ -85,7 +89,7 @@ export const notebookAssistant = async (
     let summary: undefined | string;
 
     const subscription = (
-      await streamingNotebookAssistant(notebookId, request)
+      await streamingNotebookAssistant(notebookId, request, connectionId)
     ).subscribe((event) => {
       switch (event.type) {
         case 'error': {

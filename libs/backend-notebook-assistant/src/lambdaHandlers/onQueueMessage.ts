@@ -21,7 +21,8 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
   assert(resource.type === 'pads');
   const assistant = await streamingNotebookAssistant(
     resource.id,
-    event.message
+    event.message,
+    event.connectionId
   );
   return new Promise<void>((resolve) => {
     let subscription: undefined | Subscription;
