@@ -19,7 +19,6 @@ export const fallbackHandler: ReplyingHandler = async (
   const baseUrl = app().urlBase;
   const manifest = await loadManifest();
   const jsEntryPoint = manifest.files['main.js'];
-
   return {
     statusCode: 200,
     headers: {
@@ -35,7 +34,9 @@ export const fallbackHandler: ReplyingHandler = async (
       )
       .replace(
         '%OEMBED_URL%',
-        `${baseUrl}/api/oembed?url=${encodeURI(baseUrl + req.path)}&format=json`
+        `${baseUrl}/api/oembed?url=${encodeURI(
+          baseUrl + req.rawPath
+        )}&format=json`
       ),
   };
 };
