@@ -17,7 +17,8 @@ test('notebook assistant: data views', async (ctx) => {
   it('can add a plot', async () => {
     const results = await notebookAssistant(
       newNotebookId,
-      'create a chart for my table'
+      'create a chart for my table',
+      'conn-1'
     );
 
     expect(applyOperations(document, results.operations))
