@@ -73,12 +73,17 @@ export const useNotebookAssistant = (
           onProgress(event.message);
           break;
         }
+        case 'error': {
+          onError(event.message);
+          stop();
+          break;
+        }
         case 'end': {
           stop();
         }
       }
     },
-    [onEvent, onOperations, onProgress, onSummary, stop]
+    [onError, onEvent, onOperations, onProgress, onSummary, stop]
   );
 
   const handleMessage = useCallback(
