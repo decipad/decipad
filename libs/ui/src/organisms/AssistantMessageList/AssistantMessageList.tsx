@@ -1,7 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { AssistantUserMessage, AssistantAIMessage } from '@decipad/ui';
 
-import { Message, useAIChatHistory } from '@decipad/react-contexts';
+import {
+  FunctionCallAssistantMessage,
+  Message,
+  useAIChatHistory,
+} from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
@@ -54,23 +58,30 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               <AssistantUserMessage key={id} text={message.content || ''} />
             );
           }
-
-          if (role === 'assistant' && 'content' in message) {
-            return (
-              <AssistantAIMessage
-                key={id}
-                type={type}
-                text={message.content}
-                rating={responseRating}
-                canRegenerate={index === array.length - 1}
-                handleLikeResponse={() => handleLikeResponse(id)}
-                handleDislikeResponse={() => handleDislikeResponse(id)}
-                handleRegenerateResponse={() => handleRegenerateResponse(id)}
-              />
-            );
+          const isAssistantMessage =
+            role === 'assistant' && 'content' in message;
+          if (!isAssistantMessage) {
+            return null;
           }
 
-          return null;
+          if (
+            role === 'assistant' &&
+            'content' in message &&
+            'function_call' in message
+          ) {
+          }
+          return (
+            <AssistantAIMessage
+              key={id}
+              type={type}
+              text={message.content}
+              rating={responseRating}
+              canRegenerate={index === array.length - 1}
+              handleLikeResponse={() => handleLikeResponse(id)}
+              handleDislikeResponse={() => handleDislikeResponse(id)}
+              handleRegenerateResponse={() => handleRegenerateResponse(id)}
+            />
+          );
         })}
       </div>
     </div>

@@ -234,6 +234,7 @@
     "isomorphic-fetch": "3.0.0",
     "jq.node": "3.0.0",
     "json-canonicalize": "^1.0.4",
+    "json-schema-to-ts": "^2.9.2",
     "json-stringify-safe": "^5.0.1",
     "jsondiffpatch": "^0.5.0",
     "jsonpath-plus": "^7.2.0",

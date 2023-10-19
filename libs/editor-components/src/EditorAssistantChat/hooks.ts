@@ -167,30 +167,51 @@ export const useAssistantChat = (
         return;
       }
 
-      handleUpdateMessage({
-        ...newResponse,
-        content: 'Got it. Let me update the document for you...',
-        type: 'pending',
-      });
-
-      const toastId = toast.info('Getting changes...', { autoDismiss: false });
-      try {
-        const changes = await getAssistantChanges(
-          (userMessage as UserMessage).content
-        );
-
-        if (changes?.operations) {
-          applyChanges(changes.operations as TOperation[]);
-        }
-        if (changes?.summary) {
+      const { name: functionName, arguments: args } = result.function_call;
+      switch (functionName) {
+        case 'fetch_external_data': {
           handleUpdateMessage({
             ...newResponse,
-            content: changes.summary,
+            content: `\`\`\`\n${args.function_body}\n\`\`\`\n\n${Array.from(
+              args.envVars
+            ).join('\n')}`,
             type: 'success',
           });
+          return;
         }
-      } finally {
-        toast.delete(toastId);
+
+        case 'make_changes': {
+          handleUpdateMessage({
+            ...newResponse,
+            content: 'Got it. Let me update the document for you...',
+            type: 'pending',
+          });
+
+          const toastId = toast.info('Getting changes...', {
+            autoDismiss: false,
+          });
+
+          try {
+            const changes = await getAssistantChanges(
+              (userMessage as UserMessage).content
+            );
+
+            if (changes?.operations) {
+              applyChanges(changes.operations as TOperation[]);
+            }
+            if (changes?.summary) {
+              handleUpdateMessage({
+                ...newResponse,
+                content: changes.summary,
+                type: 'success',
+              });
+            }
+          } finally {
+            toast.delete(toastId);
+          }
+
+          return;
+        }
       }
     } catch (error) {
       console.error(error);

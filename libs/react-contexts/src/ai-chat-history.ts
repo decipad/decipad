@@ -1,5 +1,6 @@
 import { StateStorage, createJSONStorage, persist } from 'zustand/middleware';
 import { create } from 'zustand';
+import { AIChatMessageFunctions } from '@decipad/lambdas';
 
 import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
 
@@ -46,15 +47,8 @@ type BaseAssistantMessage = {
   readonly replyTo: string;
 };
 
-type FunctionCallAssistantMessage = {
-  readonly id: string;
-  readonly role: 'assistant';
-  readonly type: AIResponseType;
-  readonly replyTo: string;
-  readonly function_call: {
-    arguments: {};
-    name: 'make_changes';
-  };
+export type FunctionCallAssistantMessage = BaseAssistantMessage & {
+  readonly function_call: AIChatMessageFunctions;
 };
 
 type ReplyAssistantMessage = BaseAssistantMessage & {

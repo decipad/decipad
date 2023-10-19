@@ -13,6 +13,7 @@
     { "path": "../interfaces" },
     { "path": "../frontend-config" },
     { "path": "../import" },
-    { "path": "../remote-computer" }
+    { "path": "../remote-computer" },
+    { "path": "../lambdas" }
   ]
 }
