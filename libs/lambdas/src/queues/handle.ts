@@ -11,7 +11,7 @@ type EventWithRecord = APIGatewayProxyEventV2 & {
   }>;
 };
 
-const TIMEOUT_MS = 50_000;
+const DEFAULT_TIMEOUT_MS = 50_000;
 
 const processAllRecords = async <T>(
   event: EventWithRecord,
@@ -38,13 +38,13 @@ export interface QueueHandlerOptions {
 
 export default function queueHandler<T>(
   userHandler: RecordHandler<T>,
-  { timeout = 50_000 }: QueueHandlerOptions = {}
+  { timeout = DEFAULT_TIMEOUT_MS }: QueueHandlerOptions = {}
 ) {
   return trace(async (event: EventWithRecord) => {
     if (typeof timeout === 'number') {
       await Promise.race([
         processAllRecords(event, userHandler),
-        runTimeout(TIMEOUT_MS),
+        runTimeout(timeout),
       ]);
     } else {
       await processAllRecords(event, userHandler);
