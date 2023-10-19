@@ -48,9 +48,6 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
       });
     };
 
-    let hasSummary = false;
-    let hasOperations = false;
-
     subscription = assistant.subscribe((assistantEvent) => {
       switch (assistantEvent.type) {
         case 'error': {
@@ -61,23 +58,14 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
         case 'new-doc':
           // ignore this one
           break;
-        case 'summary': {
-          hasSummary = true;
+        case 'end': {
           sendMessage(assistantEvent);
-          break;
-        }
-        case 'operations': {
-          hasOperations = true;
-          sendMessage(assistantEvent);
+          messageQueue.flush().finally(close);
           break;
         }
         default: {
           sendMessage(assistantEvent);
         }
-      }
-
-      if (hasSummary && hasOperations) {
-        messageQueue.flush().finally(close);
       }
     });
   });
