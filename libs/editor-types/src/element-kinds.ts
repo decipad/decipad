@@ -1,4 +1,5 @@
 export {
+  // Code
   ELEMENT_CODE_BLOCK as DEPRECATED_ELEMENT_CODE_BLOCK,
   ELEMENT_CODE_LINE,
 } from '@udecode/plate-code-block';
@@ -89,6 +90,7 @@ export const ELEMENT_DRAW_IMAGE = 'image';
 
 // others
 export const ELEMENT_CAPTION = 'caption';
+export const ELEMENT_IFRAME = 'iframe';
 
 // Tabs
 export const ELEMENT_TAB = 'tab';

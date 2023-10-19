@@ -10,6 +10,9 @@ export async function createWithSlashCommand(
 ) {
   await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.typing);
+
   await page.keyboard.insertText(command);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.typing);
@@ -251,6 +254,21 @@ export async function createCodeLineV2Below(
 
 export async function createCSVBelow(page: Page) {
   await createWithSlashCommand(page, '/csv', 'upload-csv');
+}
+
+export async function createEmbedBelow(page: Page) {
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
+
+  await page.keyboard.insertText('/embed');
+
+  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
+
+  await page
+    .locator('article')
+    .getByRole('menuitem')
+    .getByText('embed')
+    .nth(0)
+    .click();
 }
 
 export function getCodeLineBlockLocator(page: Page) {

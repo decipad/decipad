@@ -6,6 +6,8 @@ import { TOperation } from '@udecode/plate-common';
 import { fixElementIds } from '../utils/fixElementIds';
 import { RootDocument } from '@decipad/editor-types';
 import { encodeDocumentIds } from '../utils/encodeDocumentIds';
+import cloneDeep from 'lodash.clonedeep';
+import { fixDocument } from '../utils/fixDocument';
 
 export interface NotebookAssistantReply {
   operations: TOperation[];
@@ -19,12 +21,15 @@ const internalNotebookAssistant = async (
   const [encodedOldDocument, decodeDocument] = encodeDocumentIds(oldDocument);
 
   const { newDocument: encodedNewDocument, summary } =
-    await suggestNewContentToFulfillRequest(encodedOldDocument, request);
-  const newDocument = decodeDocument(encodedNewDocument);
+    await suggestNewContentToFulfillRequest(
+      cloneDeep(encodedOldDocument),
+      request
+    );
+  const newDocument = fixDocument(decodeDocument(encodedNewDocument));
   return {
     operations: suggestEditorChanges(
-      newDocument,
-      fixElementIds(oldDocument, newDocument)
+      oldDocument,
+      fixElementIds(cloneDeep(oldDocument), cloneDeep(newDocument))
     ),
     summary,
   };

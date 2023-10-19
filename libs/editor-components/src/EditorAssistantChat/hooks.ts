@@ -3,7 +3,11 @@ import {
   GetSuggestedNotebookChangesQuery,
 } from '@decipad/graphql-client';
 import { EditorController } from '@decipad/notebook-tabs';
-import { Message, useAIChatHistory } from '@decipad/react-contexts';
+import {
+  Message,
+  UserMessage,
+  useAIChatHistory,
+} from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { TOperation } from '@udecode/plate-common';
 
@@ -59,14 +63,24 @@ export const useAssistantChat = (
 
   const getAssistantChanges = useCallback(
     async (prompt: string) => {
-      const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>({
-        query: GetSuggestedNotebookChangesDocument,
-        key: Math.random(),
-        variables: {
-          notebookId,
-          prompt,
+      const res = await client.executeQuery<GetSuggestedNotebookChangesQuery>(
+        {
+          query: GetSuggestedNotebookChangesDocument,
+          key: Math.random(),
+          variables: {
+            notebookId,
+            prompt,
+          },
         },
-      });
+        { requestPolicy: 'network-only' }
+      );
+
+      // eslint-disable-next-line no-console
+      console.debug('response from assistant changes', res);
+
+      if (res.error) {
+        throw res.error;
+      }
 
       const operations = res.data?.suggestNotebookChanges?.operations;
       const summary = res.data?.suggestNotebookChanges?.summary;
@@ -135,15 +149,19 @@ export const useAssistantChat = (
         ),
       });
 
-      const result = await response.json();
+      if (response.status !== 200) {
+        const err = await response.json();
 
-      // TODO: remove this when we have a proper error handling
-      if (result.name === 'Error') {
-        throw new Error(result.message);
+        // TODO: remove this when we have a proper error handling
+        if (err.name === 'Error') {
+          throw new Error(err.message);
+        }
       }
 
+      const result: Message = await response.json();
+
       // TODO: make this check more explicit
-      if (!result.function_call) {
+      if (!('function_call' in result)) {
         handleUpdateMessage({
           ...newResponse,
           content: result.content,
@@ -159,22 +177,23 @@ export const useAssistantChat = (
       });
 
       const toastId = toast.info('Getting changes...', { autoDismiss: false });
+      try {
+        const changes = await getAssistantChanges(
+          (userMessage as UserMessage).content
+        );
 
-      const { operations, summary } = await getAssistantChanges(
-        userMessage.content
-      );
-
-      toast.delete(toastId);
-
-      if (operations) {
-        applyChanges(operations as TOperation[]);
-      }
-      if (summary) {
-        handleUpdateMessage({
-          ...newResponse,
-          content: summary,
-          type: 'success',
-        });
+        if (changes?.operations) {
+          applyChanges(changes.operations as TOperation[]);
+        }
+        if (changes?.summary) {
+          handleUpdateMessage({
+            ...newResponse,
+            content: changes.summary,
+            type: 'success',
+          });
+        }
+      } finally {
+        toast.delete(toastId);
       }
     } catch (error) {
       console.error(error);

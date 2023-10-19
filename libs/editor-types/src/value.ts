@@ -44,6 +44,7 @@ import {
   ELEMENT_DATA_VIEW,
   ELEMENT_DISPLAY,
   ELEMENT_DRAW,
+  ELEMENT_IFRAME,
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_DATASET,
@@ -81,7 +82,7 @@ import type {
 } from './table';
 import { TImageElement, TMediaEmbedElement } from '@udecode/plate-media';
 
-export type { DrawElement, DrawElements, DrawElementDescendant };
+export type { DrawElement, DrawElementDescendant, DrawElements };
 
 // Defining specific elements
 
@@ -132,6 +133,11 @@ export interface ImageElement extends TImageElement, BaseElement {
 }
 export interface MediaEmbedElement extends TMediaEmbedElement, BaseElement {
   type: typeof ELEMENT_MEDIA_EMBED;
+  children: [EmptyText];
+}
+export interface IframeEmbedElement extends TImageElement, BaseElement {
+  type: typeof ELEMENT_IFRAME;
+  url: string;
   children: [EmptyText];
 }
 
@@ -289,6 +295,7 @@ export type BlockElement =
   | StructuredInputElement
   | StructuredInputElementChildren
   | TableColumnFormulaElement
+  | IframeEmbedElement
   // Draw Elements
   | DrawElementDescendant;
 
@@ -299,8 +306,9 @@ export interface TabElement extends BaseElement {
   type: typeof ELEMENT_TAB;
   id: string;
   name: string;
-  children: MyValue;
   icon?: UserIconKey;
+  isHidden?: boolean;
+  children: MyValue;
 }
 
 export interface TitleElement extends BaseElement {
@@ -331,6 +339,7 @@ export type TopLevelValue =
   | ColumnsElement
   | InteractiveElement
   | DataViewElement
+  | IframeEmbedElement
   | IntegrationTypes.IntegrationBlock;
 
 export type NotebookValue = [TitleElement, ...Array<TabElement>];
@@ -389,4 +398,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_LIVE_QUERY,
   ELEMENT_INTEGRATION,
   ELEMENT_DISPLAY,
+  ELEMENT_IFRAME,
 ];

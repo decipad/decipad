@@ -6,14 +6,13 @@ import {
   ChatCompletionMessage,
 } from 'openai/resources/chat';
 import {
-  AnyElement,
   ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
   RootDocument,
 } from '@decipad/editor-types';
 import { getDefined } from '../../../utils/src';
 import { codeAssistant } from '@decipad/backend-code-assistant';
-import { verbalizeDoc } from '@decipad/doc-verbalizer';
+import { VerbalizedElement, verbalizeDoc } from '@decipad/doc-verbalizer';
 import { debug } from '../debug';
 import { introTemplate, afterBlocksTemplate, schema } from '../config';
 import { getOpenAI } from '../utils/openAi';
@@ -22,9 +21,14 @@ import { parseJSONResponse } from '../utils/parseJSONResponse';
 import { applyCommands } from '../utils/applyCommands';
 import { commandSchema } from '../config/commandSchema';
 import { getRelevantBlockIds } from '../utils/getRelevantBlockIds';
-import { getElements } from '../utils/getElements';
-import { instructionSummaries, getInstructions } from '../config/instructions';
+import {
+  instructionSummaries,
+  getInstructions,
+  InstructionConstituent,
+  tagsForInstructions,
+} from '../config/instructions';
 import { parseInstructionConstituents } from '../utils/parseInstructionConstituents';
+import { getAllTags } from '../utils/getAllTags';
 
 export interface SuggestNewContentReply {
   newDocument: RootDocument;
@@ -33,6 +37,13 @@ export interface SuggestNewContentReply {
 
 // TODO: we still have issues when individualizing elements from deeply nested structures
 const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF, ELEMENT_TABLE]);
+const dataViewKeywords = [
+  'summarize',
+  'summarise',
+  'summary',
+  'pivot',
+  'analyze',
+];
 
 const completionRequestOptions = {
   timeout: 120 * 1000,
@@ -47,6 +58,16 @@ export const suggestNewContentToFulfillRequest = async (
 
   const verbalizedDocument = verbalizeDoc(content);
   const intro = (await introTemplate.invoke({})).toString();
+
+  const nudges = (): string => {
+    const text = request.toLocaleLowerCase();
+
+    // data view nudge
+    if (dataViewKeywords.find((keyword) => text.includes(keyword))) {
+      return `It looks like the user is asking to summarize data. Request instructions for data views if true.\n`;
+    }
+    return '';
+  };
 
   let messages: ChatCompletionMessage[] = [
     {
@@ -79,7 +100,7 @@ ${JSON.stringify(instructionSummaries, null, '\t')}
 Which instructions would you need to fulfil my request?
 Only reply with a single JSON array with the keys, nothing else.
 Example of a reply: \`["code-lines", "table-formulas"]\`.
-No comments.`,
+${nudges()}No comments.`,
     },
   ];
 
@@ -89,12 +110,14 @@ No comments.`,
   let relevantBlockIds: undefined | string[];
   let shouldJumpOverSpecificElementIds = false;
   let specificElementIds: undefined | string[];
+  let instructionConstituents: undefined | InstructionConstituent[];
   let changesSummary: undefined | string;
   let failedCode = false;
   let triedCode = false;
   let sentFinalInstructions = false;
   let sentChangesSummaryInstructions = false;
   let instructions: undefined | string;
+  let dataViewMode = false;
 
   let finalDoc: RootDocument | undefined;
 
@@ -103,7 +126,11 @@ No comments.`,
 
   const generateChatCompletion = async () => {
     const makeFunctionsAvailable =
-      sentFinalInstructions && !triedCode && !failedCode;
+      sentFinalInstructions &&
+      !triedCode &&
+      !failedCode &&
+      !sentChangesSummaryInstructions &&
+      !dataViewMode;
     const createOptions: ChatCompletionCreateParamsNonStreaming = {
       messages,
       model: openAi.model,
@@ -140,14 +167,15 @@ No comments.`,
 
   const parseInstructions = () => {
     try {
-      instructions = getInstructions(
-        parseInstructionConstituents(
-          getDefined(
-            reply.content,
-            'no reply content for parsing instruction keys'
-          )
+      instructionConstituents = parseInstructionConstituents(
+        getDefined(
+          reply.content,
+          'no reply content for parsing instruction keys'
         )
       );
+      dataViewMode = instructionConstituents.includes('data-views');
+      debug('instruction constituents:', instructionConstituents);
+      instructions = getInstructions(instructionConstituents);
     } catch (err) {
       messages.push({
         role: 'user',
@@ -187,21 +215,53 @@ Reply in JSON only, no comments. Don't apologize.`,
     }
   };
 
-  const isProblematicBlock = (element: AnyElement): boolean => {
-    return problematicBlockTypes.has(element.type);
+  const createRelevantDocumentSchema = () => {
+    const tags = instructionConstituents
+      ? instructionConstituents.flatMap((inst) => tagsForInstructions[inst])
+      : [];
+    return schema(getAllTags(verbalizedDocument).concat(tags));
+  };
+
+  const isProblematicBlock = (element: VerbalizedElement): boolean => {
+    return problematicBlockTypes.has(element.element.type);
+  };
+
+  const relevantBlocksText = (
+    verbalizedElements: VerbalizedElement[]
+  ): string => {
+    const strictDataViewMode =
+      dataViewMode &&
+      verbalizedElements.length === 1 &&
+      verbalizedElements[0].element.type === 'table';
+
+    if (strictDataViewMode) {
+      return `Here is the table you need for your data view:
+
+${verbalizedElements[0].verbalized}
+
+Important: This table's id is "${verbalizedElements[0].element.id}"`;
+    }
+    const elements = verbalizedElements.map((el) => el.element);
+
+    return `Here is the list of blocks from my document that you may need to see, change or remove:
+
+\`\`\`json
+${stringify(elements, null, '\t')}
+\`\`\``;
   };
 
   const sendRelevantBlocks = async () => {
-    const relevantBlocks = verbalizedDocument.verbalized
-      .filter((v) => getDefined(relevantBlockIds).includes(v.element.id))
-      .map((v) => v.element);
+    const relevantBlocks = verbalizedDocument.verbalized.filter((v) =>
+      getDefined(relevantBlockIds).includes(v.element.id)
+    );
+
     if (relevantBlocks.find(isProblematicBlock)) {
       shouldJumpOverSpecificElementIds = true;
 
       const newInstructions = (
         await afterBlocksTemplate.invoke({
           instructions: getDefined(instructions, 'no instructions'),
-          schema,
+          schema: createRelevantDocumentSchema(),
           commandSchema,
         })
       ).toString();
@@ -230,11 +290,7 @@ No comments.
     }
     messages.push({
       role: 'user',
-      content: `Here is the list of blocks from my document that you may need to change or remove:
-
-\`\`\`json
-${stringify(relevantBlocks, null, '\t')}
-\`\`\`
+      content: `${relevantBlocksText(relevantBlocks)}
 
 ${finalInstructions}`,
     });
@@ -262,19 +318,21 @@ Please reply in JSON only, no comments. Don't apologize.`,
     const newInstructions = (
       await afterBlocksTemplate.invoke({
         instructions: getDefined(instructions, 'no instructions'),
-        schema,
+        schema: createRelevantDocumentSchema(),
         commandSchema,
       })
     ).toString();
     messages.push({ role: 'system', content: newInstructions });
 
-    const relevantElements = getElements(content, new Set(specificElementIds));
+    const relevantElements = verbalizedDocument.verbalized.filter((v) =>
+      getDefined(specificElementIds).includes(v.element.id)
+    );
     messages.push({
       role: 'user',
-      content: `Here is the list of elements from my document that you may need to change or remove:
+      content: `Here is the list of elements from my document that you may need to see, change or remove:
 
 \`\`\`json
-${stringify(relevantElements, null, '\t')}
+${relevantBlocksText(relevantElements)}
 \`\`\`
 `,
     });
@@ -338,7 +396,7 @@ No comments.`,
 
     try {
       finalDoc = applyCommands(content, response);
-      debug('finalDoc', finalDoc);
+      debug('finalDoc', stringify(finalDoc, null, '\t'));
     } catch (err) {
       messages.push({
         role: 'user',
@@ -354,7 +412,7 @@ No comments.`,
   const sendChangesSummaryInstructions = () => {
     messages.push({
       role: 'user',
-      content: `Summarize the changes you have done to my document in simple text, no jargon.`,
+      content: `Summarize the changes you have done to my document in simple text, no jargon, no ids.`,
     });
   };
 

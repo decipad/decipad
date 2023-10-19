@@ -46,6 +46,7 @@ const iconsWrapper = css(
 );
 
 type IconPopoverProps = {
+  readonly iconOnly?: boolean;
   readonly color: AvailableSwatchColor;
   readonly trigger: JSX.Element;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
@@ -53,6 +54,7 @@ type IconPopoverProps = {
 };
 
 export const IconPopover = ({
+  iconOnly = false,
   color,
   trigger,
   onChangeIcon = noop,
@@ -67,65 +69,69 @@ export const IconPopover = ({
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>{trigger}</Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content style={{ zIndex: '100' }} css={contentWrapper}>
-          <div css={contentHeaderWrapper}>
-            <h2 css={contentHeaderText}>Pick a style</h2>
-            <Popover.Close css={closeButtonStyles}>
-              <Close />
-            </Popover.Close>
-          </div>
-          <div css={{ padding: '12px 0' }}>
-            <Divider />
-          </div>
-          <div
-            css={{
-              display: 'flex',
-              gap: '8px',
-              justifyContent: 'space-between',
-            }}
-          >
-            {swatchNames.map((key) => {
-              return (
-                <button
-                  key={key}
-                  aria-label={key}
-                  data-testid={`icon-color-picker-${key}`}
-                  onClick={() => {
-                    onChangeColor(key);
-                  }}
-                >
-                  <ColorPicker
-                    color={baseSwatches[key]}
-                    selected={key === color}
-                  />
-                </button>
-              );
-            })}
-          </div>
-          <div css={iconsWrapper}>
-            {userIconKeys.map((choice) => {
-              const Icon = icons[choice];
-              return (
-                <Popover.Close
-                  key={choice}
-                  aria-label={choice}
-                  data-testid={`icon-picker-${choice}`}
-                >
-                  <NotebookIconButton
-                    isDefaultBackground={color === 'Catskill'}
+      <Popover.Content style={{ zIndex: '100' }} css={contentWrapper}>
+        <div css={contentHeaderWrapper}>
+          <h2 css={contentHeaderText}>Pick a style</h2>
+          <Popover.Close css={closeButtonStyles}>
+            <Close />
+          </Popover.Close>
+        </div>
+        {!iconOnly && (
+          <>
+            <div css={{ padding: '12px 0' }}>
+              <Divider />
+            </div>
+
+            <div
+              css={{
+                display: 'flex',
+                gap: '8px',
+                justifyContent: 'space-between',
+              }}
+            >
+              {swatchNames.map((key) => {
+                return (
+                  <button
+                    key={key}
+                    aria-label={key}
+                    data-testid={`icon-color-picker-${key}`}
                     onClick={() => {
-                      onChangeIcon(choice);
+                      onChangeColor(key);
                     }}
-                    color={themeColor.Background.Subdued}
                   >
-                    <Icon />
-                  </NotebookIconButton>
-                </Popover.Close>
-              );
-            })}
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
+                    <ColorPicker
+                      color={baseSwatches[key]}
+                      selected={key === color}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+        <div css={iconsWrapper}>
+          {userIconKeys.map((choice) => {
+            const Icon = icons[choice];
+            return (
+              <Popover.Close
+                key={choice}
+                aria-label={choice}
+                data-testid={`icon-picker-${choice}`}
+              >
+                <NotebookIconButton
+                  isDefaultBackground={color === 'Catskill'}
+                  onClick={() => {
+                    onChangeIcon(choice);
+                  }}
+                  color={themeColor.Background.Subdued}
+                >
+                  <Icon />
+                </NotebookIconButton>
+              </Popover.Close>
+            );
+          })}
+        </div>
+      </Popover.Content>
     </Popover.Root>
   );
 };
