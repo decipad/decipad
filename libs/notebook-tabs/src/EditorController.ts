@@ -367,17 +367,6 @@ export class EditorController {
       return;
     }
 
-    if (this.children[0].id !== PLACEHOLDER_ID) {
-      // We already have a title, and we're trying to insert another one.
-      this.apply({
-        TO_REMOTE: true,
-        type: 'remove_node',
-        node: this.children[0],
-        // Remove at path 1, because inserting at 0 will push this node down.
-        path: [1],
-      });
-    }
-
     this.TitleEditor.withoutNormalizing(() => {
       this.TitleEditor.children = [op.node];
     });
