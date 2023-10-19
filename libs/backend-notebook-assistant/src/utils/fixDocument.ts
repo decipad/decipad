@@ -9,7 +9,7 @@ import {
   ELEMENT_TH,
   getNodeString,
   isElement,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import cloneDeep from 'lodash.clonedeep';
 import { findNode } from './findNode';
 

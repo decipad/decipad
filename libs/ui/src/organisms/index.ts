@@ -24,7 +24,6 @@ export { ErrorBlock } from './ErrorBlock/ErrorBlock';
 export { FormulasDrawer } from './FormulasDrawer/FormulasDrawer';
 export { HelpMenu } from './HelpMenu/HelpMenu';
 export { IframeEmbed } from './IframeEmbed/IframeEmbed';
-export { Image } from './Image/Image';
 export { InlineColumnResult } from './InlineColumnResult/InlineColumnResult';
 export { InlineMenu } from './InlineMenu/InlineMenu';
 export { InlineRowResult } from './InlineRowResult/InlineRowResult';
