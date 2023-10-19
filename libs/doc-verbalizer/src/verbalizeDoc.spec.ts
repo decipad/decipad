@@ -83,7 +83,7 @@ describe('verbalizeDoc', () => {
         "Dropdown list that exposes a variable named \`Dropdown1\`, currently has the value of "A", where the user can select from any of the elements: \`["A", "B", "C"]\`.",
         "\`\`\`deci
       Historicals = {
-        Year = [2018, 2019, 2020, 2021, 2022]
+        Year = ["2018", "2019", "2020", "2021", "2022"]
         Revenue = ["$265.59  B", "$260.17 B", "$274.51  B", "$365.81 B", "$394.32 B"]
         EBITDA = [$81.80  B, $76.47 B, $77.34 B, $120.23 B, $130.54 B]
         Capex = ["$13.3 B", "$10.4 B", "$7.3 B", "$11 B", "$10.7  B"]
@@ -159,9 +159,9 @@ describe('verbalizeDoc', () => {
       \`\`\`",
         "\`\`\`deci
       🔥 = {
-        Column1 = [1999, 2000, 20001]
-        Column2 = [1999-01, 2000-01, 2001-01]
-        🎉 = [1999-01-01, 2000-01-01, 2001-01-01]
+        Column1 = ["1999", "2000", "20001"]
+        Column2 = ["1999-01", "2000-01", "2001-01"]
+        🎉 = ["1999-01-01", "2000-01-01", "2001-01-01"]
         Column4 =  Column2 + 1
         Column5 =  Column2 - date(1970-01) in weeks
         Column6 = ["", "", ""]
@@ -179,7 +179,7 @@ describe('verbalizeDoc', () => {
         Column1 = ["1", "2", "3", "4", "5", "6", "-0.3", "0.8", "9.4", "1045345345454534545"]
         Column2 = [true, false, false, false, true, true, false, true, true, true]
         Column3 = ["words with sape", "😄", "c", "d", "e", "f", "longstringheretestthis", "a", "b", "c"]
-        Column4 = [date(2020-02-03), 2030-02-03, 3000-03-01, 30-04-01, 2020-02-03, 2020-02-03, 2020-02-03, 2020-02-03, 2020-02-03, 2020-02-03]
+        Column4 = ["date(2020-02-03)", "2030-02-03", "3000-03-01", "30-04-01", "2020-02-03", "2020-02-03", "2020-02-03", "2020-02-03", "2020-02-03", "2020-02-03"]
         Column5 = [1, 2, 3, 4, 5, 6, -0.3, 0.8, 9.4, 45453453453453453534534]
         Property6 =  Column5 * 10
       }
@@ -302,11 +302,11 @@ describe('verbalizeDoc', () => {
       ",
         "\`\`\`deci
       Table1 = {
-        Column1 = [, , ]
-        Column2 = [, , ]
-        Column3 = [, , ]
-        Column4 = [, , ]
-        Column5 = [, , ]
+        Column1 = ["", "", ""]
+        Column2 = ["", "", ""]
+        Column3 = ["", "", ""]
+        Column4 = ["", "", ""]
+        Column5 = ["", "", ""]
       }
       \`\`\`",
         "\`\`\`deci
