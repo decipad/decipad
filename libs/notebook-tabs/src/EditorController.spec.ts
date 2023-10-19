@@ -755,6 +755,114 @@ describe('Migrating old documents into tabs', () => {
       )
     ).toBeFalsy();
   });
+
+  it('migrates partially when tabs are also present', () => {
+    const controller = new EditorController('id', []);
+
+    const mixed: MyValue = [
+      {
+        type: 'p',
+        id: 'p1',
+        children: [{ text: 'This is a paragraph' }],
+      },
+      {
+        type: 'p',
+        id: 'p2',
+        children: [{ text: 'This is another paragraph' }],
+      },
+    ];
+
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: 'title',
+        id: 'titleId',
+        children: [{ text: 'My Title' }],
+      } satisfies TitleElement,
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        type: 'tab',
+        id: 'tab1',
+        name: 'hello',
+        children: [
+          {
+            type: 'p',
+            id: 'p-tab-1',
+            children: [{ text: 'inside tab' }],
+          },
+        ],
+      } satisfies TabElement,
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      path: [2],
+      node: mixed[0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      path: [3],
+      node: mixed[1],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "My Title",
+            },
+          ],
+          "id": "titleId",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "inside tab",
+                },
+              ],
+              "id": "p-tab-1",
+              "type": "p",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "This is a paragraph",
+                },
+              ],
+              "id": "p1",
+              "type": "p",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "This is another paragraph",
+                },
+              ],
+              "id": "p2",
+              "type": "p",
+            },
+          ],
+          "icon": "Receipt",
+          "id": "tab1",
+          "isHidden": false,
+          "name": "hello",
+          "type": "tab",
+        },
+      ]
+    `);
+  });
 });
 
 describe('Tab Operations', () => {
