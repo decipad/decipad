@@ -797,7 +797,7 @@ export class EditorController {
           type: 'remove_node',
           node: this.OldNodes[i],
           TO_REMOTE: true,
-          path: [0],
+          path: [this.SubEditors.length + 1],
         });
       }
 
@@ -812,7 +812,7 @@ export class EditorController {
           } as TitleElement,
         });
         this.OldNodes.shift();
-      } else {
+      } else if (this.children[0].id === PLACEHOLDER_ID) {
         this.apply({
           type: 'insert_node',
           path: [0],
@@ -824,13 +824,16 @@ export class EditorController {
         });
       }
 
-      this.CreateTab();
+      if (this.SubEditors.length === 0) {
+        this.CreateTab();
+      }
 
       const editor = this.SubEditors[0];
+      const childrenLength = editor.children.length;
 
       editor.withoutNormalizing(() => {
         insertNodes(editor, this.OldNodes as any, {
-          at: [editor.children.length - 1],
+          at: [childrenLength],
         });
       });
 

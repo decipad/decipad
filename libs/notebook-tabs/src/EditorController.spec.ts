@@ -131,19 +131,19 @@ describe('Migrating old documents into tabs', () => {
             Object {
               "children": Array [
                 Object {
-                  "text": "This is another paragraph",
+                  "text": "",
                 },
               ],
-              "id": "p1",
+              "id": "4",
               "type": "p",
             },
             Object {
               "children": Array [
                 Object {
-                  "text": "",
+                  "text": "This is another paragraph",
                 },
               ],
-              "id": "4",
+              "id": "p1",
               "type": "p",
             },
           ],
