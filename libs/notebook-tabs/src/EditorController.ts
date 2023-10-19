@@ -97,7 +97,6 @@ export class EditorController {
   public IsLoaded: boolean;
 
   private EditorPlugins: Array<MyPlatePlugin>;
-  private OldNodes: Array<TDescendant>;
 
   private CreateSnapshot: () => void;
   private InsertOperations: Array<TInsertNodeOperation>;
@@ -119,7 +118,6 @@ export class EditorController {
     this.EditorPlugins = editorPlugins;
 
     this.Notifier = new Subject();
-    this.OldNodes = [];
 
     this.IsNewNotebook = false;
     this.IsLoaded = false;
@@ -466,24 +464,12 @@ export class EditorController {
     // eslint-disable-next-line no-console
     console.debug(`Editor Controller: %c${op.type}`, 'color: green', op);
 
-    if (op.TO_REMOTE) {
-      // Skip this function, go straight to above.
-      return;
-    }
-
-    // Theres no need for us to use set_selection events here.
-    if (op.type === 'set_selection') return;
-
-    if (IsOldOperation(op)) {
-      this.OldNodes.push(op.node as TDescendant);
+    if (op.TO_REMOTE || op.IS_LOCAL || op.type === 'set_selection') {
       return;
     }
 
     const isTopLevel = this.HandleTopLevelOps(op);
     if (isTopLevel) return;
-
-    // Local events should not be applied otherwise we have a loop.
-    if (op.IS_LOCAL) return;
 
     // Remote event to the title (no need to translate down)
     if (op.path[0] === 0) {
@@ -763,11 +749,18 @@ export class EditorController {
    * @param _skipInitialDoc used for testing
    */
   public Loaded(_initialDoc?: 'test' | 'none', isNewNotebook?: boolean): void {
-    if (
-      this.SubEditors.length === 0 &&
-      this.OldNodes.length === 0 &&
-      isNewNotebook
-    ) {
+    this.InsertOperations.sort((a, b) => a.path[0] - b.path[0]);
+    const oldNodesLength = this.InsertOperations.filter((op) =>
+      IsOldOperation(op)
+    ).length;
+
+    if (oldNodesLength > 0) {
+      // If we find an old notebook structure.
+      // Lets snapshot just in case we break anything.
+      this.CreateSnapshot();
+    }
+
+    if (this.SubEditors.length === 0 && oldNodesLength === 0 && isNewNotebook) {
       // This means its a brand new notebook.
       this.IsNewNotebook = true;
 
@@ -785,61 +778,6 @@ export class EditorController {
       return;
     }
 
-    // Part of migrating from old notebooks.
-    if (this.OldNodes.length > 0) {
-      const title = this.OldNodes[0] as H1Element;
-
-      this.CreateSnapshot();
-
-      // First we clear out the old stuff.
-      for (let i = 0; i < this.OldNodes.length; i++) {
-        this.apply({
-          type: 'remove_node',
-          node: this.OldNodes[i],
-          TO_REMOTE: true,
-          path: [this.SubEditors.length + 1],
-        });
-      }
-
-      if (title.type === ELEMENT_H1) {
-        this.apply({
-          type: 'insert_node',
-          path: [0],
-          node: {
-            type: ELEMENT_TITLE,
-            id: title.id,
-            children: [{ text: title.children[0].text }],
-          } as TitleElement,
-        });
-        this.OldNodes.shift();
-      } else if (this.children[0].id === PLACEHOLDER_ID) {
-        this.apply({
-          type: 'insert_node',
-          path: [0],
-          node: {
-            type: ELEMENT_TITLE,
-            id: title.id,
-            children: [{ text: INITIAL_TITLE }],
-          } as TitleElement,
-        });
-      }
-
-      if (this.SubEditors.length === 0) {
-        this.CreateTab();
-      }
-
-      const editor = this.SubEditors[0];
-      const childrenLength = editor.children.length;
-
-      editor.withoutNormalizing(() => {
-        insertNodes(editor, this.OldNodes as any, {
-          at: [childrenLength],
-        });
-      });
-
-      this.OldNodes = [];
-    }
-
     const goodTitleIndex = this.InsertOperations.findIndex((op) =>
       IsTitle(op.node)
     );
@@ -849,13 +787,21 @@ export class EditorController {
       this.InsertOperations.splice(goodTitleIndex, 1);
     }
 
+    const oldNodes: Array<TDescendant> = [];
+
     // Then good title is not present. We remove everything that isn't a tab.
     for (let i = this.InsertOperations.length - 1; i >= 0; i--) {
-      const { node, path } = this.InsertOperations[i];
+      const op = this.InsertOperations[i];
+      const { node, path } = op;
+
+      if (IsOldOperation(op)) {
+        oldNodes.push(op.node);
+      }
+
       if (!IsTab(node)) {
         this.apply({
-          type: 'remove_node',
           TO_REMOTE: true,
+          type: 'remove_node',
           path: [path[0]],
           node,
         });
@@ -864,16 +810,34 @@ export class EditorController {
     }
 
     if (goodTitleIndex === -1) {
+      const oldTitleNode = oldNodes.find((node) => node.type === ELEMENT_H1) as
+        | H1Element
+        | undefined;
+
       this.apply({
         type: 'insert_node',
         path: [0],
         node: {
           type: ELEMENT_TITLE,
           id: nanoid(),
-          children: [{ text: INITIAL_TITLE }],
+          children: [
+            {
+              text: oldTitleNode
+                ? oldTitleNode.children[0].text
+                : INITIAL_TITLE,
+            },
+          ],
         },
       });
     }
+
+    if (this.children.length <= 1) {
+      // We don't have any tabs, just a title.
+      this.CreateTab();
+    }
+
+    const editor = this.SubEditors[0];
+    editor.insertNodes(oldNodes, { at: [editor.children.length] });
 
     for (let i = 1; i < this.children.length; i++) {
       const node = this.children[i];
@@ -889,11 +853,6 @@ export class EditorController {
         );
         continue;
       }
-    }
-
-    if (this.children.length <= 1) {
-      // We don't have any tabs, just a title.
-      this.CreateTab();
     }
 
     this.IsLoaded = true;
