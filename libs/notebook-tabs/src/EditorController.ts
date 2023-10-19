@@ -598,7 +598,7 @@ export class EditorController {
     });
   }
 
-  public CreateTab(_tabId?: string): string {
+  public CreateTab(_tabId?: string, _skipParagraph?: true): string {
     const id = _tabId ?? nanoid();
     this.apply({
       type: 'insert_node',
@@ -607,13 +607,15 @@ export class EditorController {
         type: ELEMENT_TAB,
         name: 'New tab',
         id,
-        children: [
-          {
-            type: ELEMENT_PARAGRAPH,
-            id: nanoid(),
-            children: [{ text: '' }],
-          },
-        ],
+        children: _skipParagraph
+          ? []
+          : [
+              {
+                type: ELEMENT_PARAGRAPH,
+                id: nanoid(),
+                children: [{ text: '' }],
+              },
+            ],
       },
     });
     return id;
@@ -787,7 +789,7 @@ export class EditorController {
       this.InsertOperations.splice(goodTitleIndex, 1);
     }
 
-    const oldNodes: Array<TDescendant> = [];
+    let oldNodes: Array<TDescendant> = [];
 
     // Then good title is not present. We remove everything that isn't a tab.
     for (let i = this.InsertOperations.length - 1; i >= 0; i--) {
@@ -814,6 +816,8 @@ export class EditorController {
         | H1Element
         | undefined;
 
+      oldNodes = oldNodes.filter((node) => node.type !== ELEMENT_H1);
+
       this.apply({
         type: 'insert_node',
         path: [0],
@@ -833,10 +837,12 @@ export class EditorController {
 
     if (this.children.length <= 1) {
       // We don't have any tabs, just a title.
-      this.CreateTab();
+      this.CreateTab(undefined, true);
     }
 
     const editor = this.SubEditors[0];
+    oldNodes.reverse();
+
     editor.insertNodes(oldNodes, { at: [editor.children.length] });
 
     for (let i = 1; i < this.children.length; i++) {

@@ -131,29 +131,11 @@ describe('Migrating old documents into tabs', () => {
             Object {
               "children": Array [
                 Object {
-                  "text": "",
-                },
-              ],
-              "id": "5",
-              "type": "p",
-            },
-            Object {
-              "children": Array [
-                Object {
                   "text": "This is another paragraph",
                 },
               ],
               "id": "p1",
               "type": "p",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "This is the title",
-                },
-              ],
-              "id": "h1",
-              "type": "h1",
             },
           ],
           "icon": "Receipt",
@@ -751,7 +733,7 @@ describe('Migrating old documents into tabs', () => {
             "text": "How rich would you be if you invested in bitcoin",
           },
         ],
-        "id": "6",
+        "id": "5",
         "type": "title",
       }
     `);
@@ -847,19 +829,19 @@ describe('Migrating old documents into tabs', () => {
             Object {
               "children": Array [
                 Object {
-                  "text": "This is another paragraph",
+                  "text": "This is a paragraph",
                 },
               ],
-              "id": "p2",
+              "id": "p1",
               "type": "p",
             },
             Object {
               "children": Array [
                 Object {
-                  "text": "This is a paragraph",
+                  "text": "This is another paragraph",
                 },
               ],
-              "id": "p1",
+              "id": "p2",
               "type": "p",
             },
           ],
@@ -1045,7 +1027,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "text": "Welcome to Decipad!",
             },
           ],
-          "id": "15",
+          "id": "13",
           "type": "title",
         },
         Object {
@@ -1056,7 +1038,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "16",
+              "id": "14",
               "type": "p",
             },
           ],
@@ -1104,12 +1086,12 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "18",
+              "id": "16",
               "type": "p",
             },
           ],
           "icon": "Receipt",
-          "id": "17",
+          "id": "15",
           "isHidden": false,
           "name": "New tab",
           "type": "tab",
@@ -1130,7 +1112,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "text": "Welcome to Decipad!",
             },
           ],
-          "id": "19",
+          "id": "17",
           "type": "title",
         },
         Object {
@@ -1141,12 +1123,12 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "21",
+              "id": "19",
               "type": "p",
             },
           ],
           "icon": "Receipt",
-          "id": "20",
+          "id": "18",
           "isHidden": false,
           "name": "New tab",
           "type": "tab",
@@ -1200,7 +1182,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "22",
+              "id": "20",
               "type": "p",
             },
           ],
