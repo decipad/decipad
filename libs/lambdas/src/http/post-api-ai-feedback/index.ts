@@ -24,16 +24,18 @@ export const handler = handle(async (event) => {
   }
 
   try {
-    fetch(`${DISCORD_API_URL}/channels/${CHANNEL_ID}/messages`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bot ${BOT_TOKEN}`,
-      },
-      body: JSON.stringify({
-        content: body,
-      }),
-    });
+    fetch(
+      `https://discord.com/api/webhooks/1164225554824826961/rJLUz9bxS-oRyvOEH5dW8ZBM-9qi4Wme0do7JJ_T7Dpg0ZLQo4-pyNCTy8TmhWg9uyJB`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          content: body,
+        }),
+      }
+    );
   } catch (e) {
     throw Boom.internal('Unable to send message to Discord');
   }
