@@ -60,10 +60,10 @@ export const CellEditor = ({
 
     return <CellEditorDefault key={key} ref={defaultEditorRef} {...props} />;
   }, [
-    isTableFrozen,
     element,
-    path,
     type,
+    isTableFrozen,
+    path,
     activePlugins,
     value,
     onValueChange,

@@ -7,7 +7,6 @@ export * from './CodeLine';
 export * from './Display';
 export * from './EditorAssistantChat/EditorAssistantChat';
 export * from './EditorSidebar';
-export * from './ElementChange';
 export * from './Iframe/Iframe';
 export * from './Import/Import';
 export * from './InteractiveParagraph';

@@ -2,7 +2,6 @@ import {
   ElementKind,
   MyEditor,
   MyElement,
-  MyPlatePlugin,
   EditorObserverMessage,
 } from '@decipad/editor-types';
 import { getNode, getNodeAncestors, isEditor, isElement } from '@udecode/plate';
@@ -184,10 +183,3 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
 
   return editor;
 }
-
-export const createElementChangePlugin = (): MyPlatePlugin => {
-  return {
-    key: 'ELEMENT_CHANGE_PLUGIN',
-    withOverrides: elementChangeFunction,
-  };
-};
