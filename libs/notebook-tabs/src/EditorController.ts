@@ -813,7 +813,15 @@ export class EditorController {
         });
         this.OldNodes.shift();
       } else {
-        throw new Error('First old node was not an H1');
+        this.apply({
+          type: 'insert_node',
+          path: [0],
+          node: {
+            type: ELEMENT_TITLE,
+            id: title.id,
+            children: [{ text: INITIAL_TITLE }],
+          } as TitleElement,
+        });
       }
 
       this.CreateTab();
@@ -821,7 +829,9 @@ export class EditorController {
       const editor = this.SubEditors[0];
 
       editor.withoutNormalizing(() => {
-        insertNodes(editor, this.OldNodes as any, { at: [0] });
+        insertNodes(editor, this.OldNodes as any, {
+          at: [editor.children.length - 1],
+        });
       });
 
       this.OldNodes = [];
