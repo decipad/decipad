@@ -1,5 +1,7 @@
 import {
+  ELEMENT_CAPTION,
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_DATA_VIEW,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -12,6 +14,8 @@ import { defVerbalizer } from './def';
 import { tableVerbalizer } from './table';
 import { headingVerbalizer } from './headingVerbalizer';
 import { Verbalizer } from './types';
+import { defaultVerbalizer } from './default';
+import { captionVerbalizer } from './caption';
 
 const verbalizers: Partial<Record<AnyElement['type'], Verbalizer>> = {
   [ELEMENT_CODE_LINE_V2]: codeLineVerbalizer,
@@ -20,6 +24,8 @@ const verbalizers: Partial<Record<AnyElement['type'], Verbalizer>> = {
   [ELEMENT_H1]: headingVerbalizer,
   [ELEMENT_H2]: headingVerbalizer,
   [ELEMENT_H3]: headingVerbalizer,
+  [ELEMENT_DATA_VIEW]: defaultVerbalizer,
+  [ELEMENT_CAPTION]: captionVerbalizer,
 };
 
 export const getVerbalizer = (element: AnyElement): Verbalizer | undefined =>
