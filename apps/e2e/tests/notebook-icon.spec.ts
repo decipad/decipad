@@ -23,6 +23,7 @@ test.describe('Icons on the editor title', () => {
 
   test('changes the icon', async ({ page }) => {
     await page.locator('button[aria-haspopup="dialog"]').click();
+    await snapshot(page as Page, 'Notebook: Icon selection');
     await page.getByTestId('icon-picker-Moon').click();
 
     await expect(
@@ -33,7 +34,5 @@ test.describe('Icons on the editor title', () => {
   test('changes the color of the icon', async ({ page }) => {
     await page.locator('button[aria-haspopup="dialog"]').click();
     await page.getByTestId('icon-color-picker-Sulu').click();
-
-    await snapshot(page as Page, 'Notebook: Icon selection');
   });
 });
