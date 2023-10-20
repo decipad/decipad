@@ -229,7 +229,7 @@ export const cleanDate = (
 export const dateToArray = (
   date: Date | number | bigint | undefined
 ): Array<bigint> => {
-  if (date == null) {
+  if (date == null || Number.isNaN(date)) {
     return [];
   }
   const d = new Date(Number(date));
