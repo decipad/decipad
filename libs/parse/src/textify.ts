@@ -1,5 +1,5 @@
 import stringify from 'json-stringify-safe';
-import { Result } from '@decipad/computer';
+import type { Result } from '@decipad/remote-computer';
 import { simpleFormatUnit } from '@decipad/format';
 import { N } from '@decipad/number';
 import { coerceToDate } from './inferDate';
@@ -27,6 +27,9 @@ const textifyNumber = (result: Result.Result<'number'>) => {
 };
 
 export const textify = (result: Result.Result): string => {
+  if (typeof result.value === 'symbol') {
+    return '?';
+  }
   switch (result.type.kind) {
     case 'boolean':
       return textifyBoolean(result as Result.Result<'boolean'>);

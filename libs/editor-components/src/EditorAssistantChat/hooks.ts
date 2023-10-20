@@ -1,19 +1,36 @@
-import { Message, useAIChatHistory } from '@decipad/react-contexts';
+import type { EditorController } from '@decipad/notebook-tabs';
+import {
+  type Message,
+  useAIChatHistory,
+  AssistantMessage,
+} from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useState } from 'react';
 
-export const useAssistantChat = (notebookId: string) => {
-  const chats = useAIChatHistory((state) => state.chats);
-  const addMessage = useAIChatHistory((state) => state.addMessage);
-  const deleteMessage = useAIChatHistory((state) => state.deleteMessage);
+import { nanoid } from 'nanoid';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
+import { useChatAssistantHelper } from './useChatAssistantHelper';
+
+export const useAssistantChat = (
+  notebookId: string,
+  controller: EditorController
+) => {
+  const [chats, addMessage, deleteMessage, updateMessage] = useAIChatHistory(
+    (state) => [
+      state.chats,
+      state.addMessage,
+      state.deleteMessage,
+      state.updateMessage,
+    ]
+  );
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
   const handleAddMessage = addMessage(notebookId);
+  const handleUpdateMessage = updateMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
 
-  const [loading, setLoading] = useState(false);
+  const [isGeneratingResponse, setIsGeneratingResponse] = useState(false);
   const toast = useToast();
 
   const getAssistantMessageReplyToFromId = useCallback(
@@ -38,79 +55,109 @@ export const useAssistantChat = (notebookId: string) => {
     [messages]
   );
 
-  const getAssistantResponse = async (
-    chatId: string,
-    updatedMessages: Message[],
-    userMessageId: string
-  ) => {
-    try {
-      const response = await fetch(`/api/ai/chat/${chatId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(
-          updatedMessages.map((message) => {
-            const { id: _id, replyTo: _replyTo, ...rest } = message;
-            return rest;
-          })
-        ),
-      });
-      const result = await response.json();
+  const latestAssistantMessage = useRef<AssistantMessage | undefined>();
+
+  const setLatestAssistantMessage = useCallback((message: AssistantMessage) => {
+    latestAssistantMessage.current = message;
+  }, []);
+
+  const updateLatestAssistantMessage = useCallback(
+    (message: Partial<AssistantMessage>) => {
+      if (latestAssistantMessage.current) {
+        const newLatestResponse = {
+          ...latestAssistantMessage.current,
+          ...message,
+        };
+        handleUpdateMessage(newLatestResponse);
+        latestAssistantMessage.current = newLatestResponse;
+      } else {
+        // eslint-disable-next-line no-console
+        console.debug('no latest response');
+      }
+    },
+    [handleUpdateMessage, latestAssistantMessage]
+  );
+
+  const [gettingChangesToastId, setGettingChangesToastId] = useState<
+    string | undefined
+  >();
+
+  const { sendPrompt } = useNotebookAssistantHelper({
+    notebookId,
+    controller,
+    updateMessage: updateLatestAssistantMessage,
+    onceDone: useCallback(() => {
+      if (gettingChangesToastId) {
+        toast.delete(gettingChangesToastId);
+      }
+    }, [gettingChangesToastId, toast]),
+  });
+
+  const { newUserMessage } = useChatAssistantHelper({
+    addMessage: handleAddMessage,
+    chatId: notebookId,
+    sendPrompt,
+    setGettingChangesToastId,
+    setLatestAssistantMessage,
+    updateLatestAssistantMessage,
+  });
+
+  const sendUserMessage = useCallback(
+    async (content: string) => {
       const newMessage: Message = {
-        ...result,
-        role: 'assistant',
+        role: 'user',
+        content,
         id: nanoid(),
-        replyTo: userMessageId,
       };
+
+      const updatedMessages = [...messages, newMessage];
+
       handleAddMessage(newMessage);
-    } catch (error) {
-      console.error(error);
-      toast.error(
-        "Couldn't get response from AI assistant. Please try again later."
-      );
-    }
-  };
+      setIsGeneratingResponse(true);
 
-  const sendUserMessage = async (content: string) => {
-    const newMessage: Message = {
-      role: 'user',
-      content,
-      id: nanoid(),
-    };
+      await newUserMessage(updatedMessages, newMessage);
 
-    const updatedMessages = [...messages, newMessage];
+      setIsGeneratingResponse(false);
+    },
+    [handleAddMessage, messages, newUserMessage]
+  );
 
-    handleAddMessage(newMessage);
-    setLoading(true);
+  const regenerateResponse = useCallback(
+    async (id: string) => {
+      const replyTo = getAssistantMessageReplyToFromId(id);
 
-    await getAssistantResponse(notebookId, updatedMessages, newMessage.id);
+      if (!replyTo) {
+        return;
+      }
+      const userMessage = getUserMessageFromReplyTo(replyTo);
 
-    setLoading(false);
-  };
+      if (!userMessage) {
+        return;
+      }
 
-  const regenerateResponse = async (id: string) => {
-    const replyTo = getAssistantMessageReplyToFromId(id);
+      handleDeleteMessage(id);
 
-    if (!replyTo) {
-      return;
-    }
-    const userMessage = getUserMessageFromReplyTo(replyTo);
+      const updatedMessages = [...messages, userMessage];
 
-    if (!userMessage) {
-      return;
-    }
-    handleDeleteMessage(id);
-    const updatedMessages = [...messages, userMessage];
-    setLoading(true);
-    await getAssistantResponse(notebookId, updatedMessages, userMessage.id);
-    setLoading(false);
-  };
+      setIsGeneratingResponse(true);
+
+      await newUserMessage(updatedMessages, userMessage);
+
+      setIsGeneratingResponse(false);
+    },
+    [
+      getAssistantMessageReplyToFromId,
+      getUserMessageFromReplyTo,
+      handleDeleteMessage,
+      messages,
+      newUserMessage,
+    ]
+  );
 
   return {
     messages,
     sendUserMessage,
     regenerateResponse,
-    loading,
+    isGeneratingResponse,
   };
 };

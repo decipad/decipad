@@ -9,11 +9,21 @@ import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { clone } from './utils/clone';
 import { randomChangesToEditors } from './utils/random-changes';
 import { EditorController } from '@decipad/notebook-tabs';
-import { timeout } from '@decipad/utils';
 
 waitForExpect.defaults.interval = 500;
 const replicaCount = 5;
 const randomChangeCountPerReplica = 50;
+
+let mockCounter = 0;
+jest.mock('nanoid', () => {
+  return {
+    nanoid: () => {
+      // eslint-disable-next-line no-plusplus
+      const id = mockCounter++;
+      return id.toString();
+    },
+  };
+});
 
 test('sync many', (ctx) => {
   const editors: DocSyncEditor[] = [];
@@ -90,6 +100,7 @@ test('sync many', (ctx) => {
       const editor = createDocSyncEditor(pad.id, {
         protocolVersion: 2,
         controller: new EditorController(pad.id, []),
+        // initialState: EMPTY_INITIAL_NOTEBOOK,
       });
       editors.push(editor);
     }
@@ -104,26 +115,35 @@ test('sync many', (ctx) => {
           })
       )
     );
+
+    editors[0].editorController.Loaded('test');
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
 
-    for (const e of editors) {
-      e.editorController.Loaded('test');
-      expect(e.editorController.SubEditors).toHaveLength(1);
-    }
-
-    // Lets wait for the loaded state to go through.
-    await timeout(5000);
+    await waitForExpect(
+      () => {
+        for (const editor of editors) {
+          expect(editor.editorController.children).toHaveLength(2);
+        }
+      },
+      20000,
+      5000
+    );
 
     await randomChangesToEditors(
       editors.map((e) => e.editorController.SubEditors[0]),
       randomChangeCountPerReplica
     );
 
+    const firstEditor = editors[0].editorController.children;
+    expect(firstEditor.filter((e) => e.type === 'title')).toHaveLength(1);
+    expect(firstEditor.filter((e) => e.type === 'tab')).toHaveLength(1);
+
     await waitForExpect(() => {
-      const expectedContents = clone(editors[0].editorController.children);
+      const expectedContents = clone(firstEditor);
+
       expect(editors.length).toBe(replicaCount);
 
       for (const editor2 of editors.slice(1)) {

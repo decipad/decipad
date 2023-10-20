@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { BlockDependents } from '@decipad/computer';
+import type { BlockDependents } from '@decipad/remote-computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
@@ -13,6 +13,7 @@ import {
   Plus,
   Show,
   Sparkles,
+  Switch,
 } from '../../icons';
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { componentCssVars, cssVar, p12Medium } from '../../primitives';
@@ -77,6 +78,7 @@ interface BlockDragHandleProps {
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;
+  readonly isMultipleSelection?: boolean;
   readonly showEyeLabel?: boolean;
   readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
@@ -97,6 +99,7 @@ export const BlockDragHandle = ({
   children,
   menuOpen = false,
   isHidden = false,
+  isMultipleSelection = false,
   onShowHide = noop,
   showEyeLabel = false,
   onMouseDown,
@@ -183,7 +186,7 @@ export const BlockDragHandle = ({
           <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
             Duplicate
           </MenuItem>
-          {onCopyHref && (
+          {onCopyHref && !isMultipleSelection && (
             <MenuItem icon={<Link />} onSelect={onCopyHref}>
               Copy reference
             </MenuItem>
@@ -191,7 +194,7 @@ export const BlockDragHandle = ({
           {onMoveToTab && tabs.length > 0 && (
             <MenuList
               itemTrigger={
-                <TriggerMenuItem icon={<Link />}>Move to tab</TriggerMenuItem>
+                <TriggerMenuItem icon={<Switch />}>Move to tab</TriggerMenuItem>
               }
             >
               {tabs.map((t) => (
@@ -206,7 +209,7 @@ export const BlockDragHandle = ({
             </MenuList>
           )}
           {children}
-          {aiButton}
+          {!isMultipleSelection ? aiButton : null}
           <MenuItem disabled>
             <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>
