@@ -91,7 +91,6 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
       return {
         chats: {},
         feedback: {},
-        ratedResponses: [],
         addMessage: (notebookId: string) => (message: Message) => {
           set((state) => {
             if (!state.chats[notebookId]) {
@@ -187,6 +186,11 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
     },
     {
       name: 'ai-chat-history',
+      partialize(state) {
+        return Object.fromEntries(
+          Object.entries(state).filter(([key]) => !['feedback'].includes(key))
+        );
+      },
       storage: createJSONStorage(() => storage),
     }
   )

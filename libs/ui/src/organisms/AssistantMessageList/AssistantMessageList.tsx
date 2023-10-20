@@ -35,6 +35,14 @@ const listStyles = css({
   width: 632,
 });
 
+const buttonContainerStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+  padding: '12px 20px',
+  width: '100%',
+});
+
 const buttonStyles = css(p14Medium, {
   height: 28,
   padding: '1px 8px 0px',
@@ -51,9 +59,15 @@ const buttonStyles = css(p14Medium, {
   '&:active': {
     boxShadow: `0px 0px 0px 2px ${cssVar('backgroundDefault')}`,
   },
+
+  '&:disabled': {
+    opacity: 0.5,
+    cursor: 'not-allowed',
+    pointerEvents: 'none',
+  },
 });
 
-const tinyButtonStyles = css(p13Medium, {
+const secondaryButtonStyles = css(p13Medium, {
   height: 24,
   width: 'auto',
   display: 'flex',
@@ -80,25 +94,70 @@ const tinyButtonStyles = css(p13Medium, {
   '&:active': {
     backgroundColor: cssVar('backgroundHeavy'),
   },
+
+  '&:disabled': {
+    opacity: 0.5,
+    cursor: 'not-allowed',
+    pointerEvents: 'none',
+  },
 });
 
 type AssistantMessageListProps = {
   readonly messages: Message[];
   readonly isProcessing: boolean;
+  readonly canRegenerateResponse: boolean;
+  readonly canSubmitFeedback: boolean;
   readonly handleRegenerateResponse: () => void;
-  readonly handleSendFeedback: (
-    rating: 'like' | 'dislike'
-  ) => (message: string) => void;
+  readonly handleSendPositiveFeedback: (message: string) => void;
+  readonly handleSendNegativeFeedback: (message: string) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
   isProcessing,
+  canRegenerateResponse,
+  canSubmitFeedback,
   handleRegenerateResponse,
-  handleSendFeedback,
+  handleSendPositiveFeedback,
+  handleSendNegativeFeedback,
 }) => {
   return (
     <div css={wrapperStyles}>
+      <div css={buttonContainerStyles}>
+        <button
+          onClick={handleRegenerateResponse}
+          disabled={isProcessing || !canRegenerateResponse}
+          css={buttonStyles}
+        >
+          Regenerate
+        </button>
+        <AssistantFeedbackPopUp
+          onSubmit={handleSendPositiveFeedback}
+          trigger={
+            <button
+              css={secondaryButtonStyles}
+              disabled={isProcessing || !canSubmitFeedback}
+              data-testid="like-button"
+            >
+              <ThumbsUp />
+              <span>Like</span>
+            </button>
+          }
+        />
+        <AssistantFeedbackPopUp
+          onSubmit={handleSendNegativeFeedback}
+          trigger={
+            <button
+              css={secondaryButtonStyles}
+              disabled={isProcessing || !canSubmitFeedback}
+              data-testid="dislike-button"
+            >
+              <ThumbsDown />
+              <span>Dislike</span>
+            </button>
+          }
+        />
+      </div>
       <div css={listStyles} data-testid="assistant-message-list">
         {messages.map((message) => {
           const { id, role, status } = message;
@@ -122,39 +181,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
           return null;
         })}
       </div>
-      {!isProcessing && (
-        <div css={{ position: 'absolute' }}>
-          <button onClick={handleRegenerateResponse} css={buttonStyles}>
-            Regenerate
-          </button>
-          <AssistantFeedbackPopUp
-            onSubmit={handleSendFeedback('like')}
-            trigger={
-              <button
-                css={tinyButtonStyles}
-                data-selected={true}
-                data-testid="like-button"
-              >
-                <ThumbsUp />
-                <span>Like</span>
-              </button>
-            }
-          />
-          <AssistantFeedbackPopUp
-            onSubmit={handleSendFeedback('dislike')}
-            trigger={
-              <button
-                css={tinyButtonStyles}
-                data-selected={true}
-                data-testid="dislike-button"
-              >
-                <ThumbsDown />
-                <span>Dislike</span>
-              </button>
-            }
-          />
-        </div>
-      )}
     </div>
   );
 };

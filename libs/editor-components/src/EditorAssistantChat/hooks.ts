@@ -17,6 +17,7 @@ export const useAssistantChat = (
 ) => {
   const [
     chats,
+    feedback,
     addMessage,
     deleteMessage,
     updateMessage,
@@ -26,6 +27,7 @@ export const useAssistantChat = (
     updateFeedbackElaspedTime,
   ] = useAIChatHistory((state) => [
     state.chats,
+    state.feedback,
     state.addMessage,
     state.deleteMessage,
     state.updateMessage,
@@ -76,6 +78,35 @@ export const useAssistantChat = (
   const setLatestAssistantMessage = useCallback((message: AssistantMessage) => {
     latestAssistantMessage.current = message;
   }, []);
+
+  const canRegenerateResponse = useMemo(() => {
+    if (latestAssistantMessage.current) {
+      const replyTo = getAssistantMessageReplyToFromId(
+        latestAssistantMessage.current.id
+      );
+
+      if (!replyTo) {
+        return false;
+      }
+      const userMessage = getUserMessageFromReplyTo(replyTo);
+
+      if (!userMessage) {
+        return false;
+      }
+
+      return true;
+    }
+    return false;
+  }, [
+    getAssistantMessageReplyToFromId,
+    getUserMessageFromReplyTo,
+    latestAssistantMessage,
+  ]);
+
+  const canSubmitFeedback = useMemo(
+    () => Object.keys(feedback).length > 0,
+    [feedback]
+  );
 
   const updateLatestAssistantMessage = useCallback(
     (message: Partial<AssistantMessage>) => {
@@ -186,6 +217,8 @@ export const useAssistantChat = (
     submitFeedback,
     sendUserMessage,
     regenerateResponse,
+    canRegenerateResponse,
+    canSubmitFeedback,
     isGeneratingResponse,
     isGeneratingChanges,
   };
