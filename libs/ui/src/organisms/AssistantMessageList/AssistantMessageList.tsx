@@ -131,32 +131,36 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
         >
           Regenerate
         </button>
-        <AssistantFeedbackPopUp
-          onSubmit={handleSendPositiveFeedback}
-          trigger={
-            <button
-              css={secondaryButtonStyles}
-              disabled={isProcessing || !canSubmitFeedback}
-              data-testid="like-button"
-            >
-              <ThumbsUp />
-              <span>Like</span>
-            </button>
-          }
-        />
-        <AssistantFeedbackPopUp
-          onSubmit={handleSendNegativeFeedback}
-          trigger={
-            <button
-              css={secondaryButtonStyles}
-              disabled={isProcessing || !canSubmitFeedback}
-              data-testid="dislike-button"
-            >
-              <ThumbsDown />
-              <span>Dislike</span>
-            </button>
-          }
-        />
+        {canSubmitFeedback && (
+          <>
+            <AssistantFeedbackPopUp
+              onSubmit={handleSendPositiveFeedback}
+              trigger={
+                <button
+                  css={secondaryButtonStyles}
+                  disabled={isProcessing}
+                  data-testid="like-button"
+                >
+                  <ThumbsUp />
+                  <span>Like</span>
+                </button>
+              }
+            />
+            <AssistantFeedbackPopUp
+              onSubmit={handleSendNegativeFeedback}
+              trigger={
+                <button
+                  css={secondaryButtonStyles}
+                  disabled={isProcessing}
+                  data-testid="dislike-button"
+                >
+                  <ThumbsDown />
+                  <span>Dislike</span>
+                </button>
+              }
+            />
+          </>
+        )}
       </div>
       <div css={listStyles} data-testid="assistant-message-list">
         {messages.map((message) => {
