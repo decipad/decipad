@@ -310,7 +310,7 @@ export class EditorController {
 
       if (op.type === 'insert_node') {
         this.InsertOperations.push(op);
-        if (IsTitle(op.node) && this.children[0].id === PLACEHOLDER_ID) {
+        if (IsTitle(op.node)) {
           this.InsertTitle(op as TInsertNodeOperation<TitleElement>);
         } else if (IsTab(op.node)) {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
