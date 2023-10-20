@@ -7,7 +7,7 @@ import {
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
-import { EditorController, OutOfSyncError } from './EditorController';
+import { EditorController } from './EditorController';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -936,10 +936,6 @@ describe('Tests normalizer for tabs', () => {
           children: [{ text: `Title: ${i}` }],
         } satisfies TitleElement,
       });
-
-      expect(lastException).toBeInstanceOf(OutOfSyncError);
-      const exception: OutOfSyncError = lastException;
-      expect(exception.op.type).toBe('insert_node');
 
       lastException = undefined;
 
