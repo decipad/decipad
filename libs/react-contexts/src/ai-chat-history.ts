@@ -59,6 +59,7 @@ type Chat = {
 };
 
 export type FeedbackData = {
+  prompt: string;
   notebook: string;
   operations: string;
   summary: string;

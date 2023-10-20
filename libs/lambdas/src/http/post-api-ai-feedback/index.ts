@@ -12,6 +12,7 @@ export interface FeedbackObject {
   rating: 'like' | 'dislike';
   message: string;
   feedback: {
+    prompt: string;
     summary: string;
     notebook: string;
     operations: string;
@@ -47,10 +48,11 @@ export const handler = handle(async (event) => {
     // Format for Discord
     const discordMessage = [
       `**Rating**: ${ratingToEmoji[rating]}`,
+      `**Initial Prompt**: ${feedback.prompt}`,
       `**Feedback Message**: ${message}`,
       `**Changes Summary**: ${feedback.summary}`,
       `**Operations**: \`\`\`${feedback.operations}\`\`\``,
-      `Notebook Before Operations State Below`,
+      `Notebook before operations file attached.`,
     ].join('\n');
 
     return discordMessage;

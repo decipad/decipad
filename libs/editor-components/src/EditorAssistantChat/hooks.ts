@@ -197,6 +197,7 @@ export const useAssistantChat = (
         );
 
         const newFeedbackData: FeedbackData = {
+          prompt: (userMessage as UserMessage).content,
           notebook: JSON.stringify(controller.children),
           operations: JSON.stringify(changes.operations),
           summary: JSON.stringify(changes.summary),
