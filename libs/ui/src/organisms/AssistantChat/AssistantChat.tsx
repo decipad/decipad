@@ -22,18 +22,24 @@ const wrapperStyles = css({
 
 type AssistantChatProps = {
   readonly messages: Message[];
+  readonly submitFeedback: (
+    rating: 'like' | 'dislike'
+  ) => (message: string) => void;
   readonly sendMessage: (content: string) => void;
-  readonly regenerateResponse: (id: string) => void;
+  readonly regenerateResponse: () => void;
   readonly clearChat: () => void;
   readonly isGeneratingResponse: boolean;
+  readonly isGeneratingChanges: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
+  submitFeedback,
   sendMessage,
   regenerateResponse,
   clearChat,
   isGeneratingResponse,
+  isGeneratingChanges,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -41,6 +47,8 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       <AssistantMessageList
         messages={messages}
         handleRegenerateResponse={regenerateResponse}
+        handleSendFeedback={submitFeedback}
+        isProcessing={isGeneratingResponse || isGeneratingChanges}
       />
       <AssistantMessageInput
         onSubmit={sendMessage}

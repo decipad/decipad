@@ -18,27 +18,27 @@ const storage: StateStorage = {
 };
 
 // TODO: rename type property to status
-export type AIResponseType = 'success' | 'pending' | 'error';
+export type AIResponseStatus = 'success' | 'pending' | 'error';
 
 export type UserMessage = {
   readonly id: string;
   readonly role: 'user';
   readonly content: string;
-  readonly type?: never;
+  readonly status?: never;
   readonly replyTo?: never;
 };
 
 type BaseAssistantMessage = {
   readonly id: string;
   readonly role: 'assistant';
-  readonly type: AIResponseType;
+  readonly status: AIResponseStatus;
   readonly replyTo: string;
 };
 
 type FunctionCallAssistantMessage = {
   readonly id: string;
   readonly role: 'assistant';
-  readonly type: AIResponseType;
+  readonly status: AIResponseStatus;
   readonly replyTo: string;
   readonly function_call: {
     arguments: {};
@@ -64,17 +64,13 @@ export type ElapsedEventTime = {
   [event: string]: number;
 };
 
-export type FeedbackData = {
+export type Feedback = {
   prompt?: string;
   notebook?: NotebookValue;
   operations?: TOperation[];
   summary?: string;
   error?: string;
   elapsed?: ElapsedEventTime;
-};
-
-type Feedback = {
-  readonly [messageId: string]: FeedbackData;
 };
 
 export interface AIChatHistoryType {
@@ -84,14 +80,9 @@ export interface AIChatHistoryType {
   readonly updateMessage: (notebookId: string) => (message: Message) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
   readonly clearMessages: (notebookId: string) => () => void;
-  readonly updateFeedbackData: (
-    messageId: string
-  ) => (feedbackData: FeedbackData) => void;
-  readonly updateFeedbackElaspedTime: (
-    messageId: string
-  ) => (elapsed: ElapsedEventTime) => void;
-  readonly clearNotebookFeedbackData: (notebookId: string) => () => void;
-  readonly deleteFeedbackData: (messageId: string) => () => void;
+  readonly updateFeedback: (feedback: Feedback) => void;
+  readonly updateFeedbackElaspedTime: (elapsed: ElapsedEventTime) => void;
+  readonly clearFeedback: () => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryType>()(
@@ -162,65 +153,33 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
             };
           });
         },
-        updateFeedbackData:
-          (messageId: string) => (feedbackItem: Partial<FeedbackData>) => {
-            set((state) => {
-              return {
-                feedback: {
-                  ...state.feedback,
-                  [messageId]: {
-                    ...(state.feedback[messageId] || {}),
-                    ...feedbackItem,
-                  },
-                },
-              };
-            });
-          },
-        updateFeedbackElaspedTime:
-          (messageId: string) => (elapsed: ElapsedEventTime) => {
-            set((state) => {
-              const feedbackItem = state.feedback[messageId];
-              if (!feedbackItem) {
-                return state;
-              }
-              return {
-                feedback: {
-                  ...state.feedback,
-                  [messageId]: {
-                    ...feedbackItem,
-                    elapsed: {
-                      ...(feedbackItem.elapsed || {}),
-                      ...elapsed,
-                    },
-                  },
-                },
-              };
-            });
-          },
-        deleteFeedbackData: (messageId: string) => () => {
+        updateFeedback: (feedback: Partial<Feedback>) => {
           set((state) => {
-            const { [messageId]: _, ...rest } = state.feedback;
             return {
-              feedback: rest,
+              feedback: {
+                ...state.feedback,
+                ...feedback,
+              },
             };
           });
         },
-        clearNotebookFeedbackData: (notebookId: string) => () => {
+        updateFeedbackElaspedTime: (elapsed: ElapsedEventTime) => {
           set((state) => {
-            const messages = state.chats[notebookId];
-            if (!messages) {
-              return state;
-            }
-            const feedbackIds = messages
-              .filter((message) => message.role === 'assistant')
-              .map((message) => message.id);
-            const { feedback } = state;
-            const newFeedback = { ...feedback };
-            feedbackIds.forEach((id) => {
-              delete newFeedback[id];
-            });
             return {
-              feedback: newFeedback,
+              feedback: {
+                ...state.feedback,
+                elapsed: {
+                  ...state.feedback.elapsed,
+                  ...elapsed,
+                },
+              },
+            };
+          });
+        },
+        clearFeedback: () => {
+          set(() => {
+            return {
+              feedback: {},
             };
           });
         },

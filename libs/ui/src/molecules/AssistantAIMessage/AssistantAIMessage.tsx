@@ -1,22 +1,18 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
+import { DeciAI, Duplicate } from '../../icons';
 import {
   componentCssVars,
   cssVar,
   p13Medium,
-  p14Medium,
   p14Regular,
 } from '../../primitives';
 
-import { AIResponseType, FeedbackData } from '@decipad/react-contexts';
+import { AIResponseStatus } from '@decipad/react-contexts';
 import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
-import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 import { Tooltip } from '../../atoms';
-import { useCallback, useMemo } from 'react';
-import { useToast } from '@decipad/toast';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -92,24 +88,6 @@ const buttonContainerStyles = css({
   width: '100%',
 });
 
-const buttonStyles = css(p14Medium, {
-  height: 28,
-  padding: '1px 8px 0px',
-  borderRadius: 4,
-  backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
-  color: componentCssVars('AIAssistantTextColor'),
-  cursor: 'pointer',
-
-  '&:hover': {
-    backgroundColor: componentCssVars('AIAssistantBackgroundHoverColor'),
-    color: componentCssVars('AIAssistantTextColor'),
-  },
-
-  '&:active': {
-    boxShadow: `0px 0px 0px 2px ${cssVar('backgroundDefault')}`,
-  },
-});
-
 const tinyButtonStyles = css(p13Medium, {
   height: 24,
   width: 'auto',
@@ -141,96 +119,25 @@ const tinyButtonStyles = css(p13Medium, {
 
 type AssistantAIMessageProps = {
   readonly text: string;
-  readonly type: AIResponseType;
-  readonly canRegenerate?: boolean;
-  readonly onFeedbackSubmit: () => void;
-  readonly feedback: FeedbackData;
-  readonly handleRegenerateResponse: () => void;
+  readonly status: AIResponseStatus;
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
-  type,
-  feedback,
-  onFeedbackSubmit,
-  canRegenerate,
-  handleRegenerateResponse,
+  status,
 }) => {
-  const toast = useToast();
-  const handleSendFeedback = useCallback(
-    (rating: 'like' | 'dislike') => async (message: string) => {
-      try {
-        await fetch('/api/ai/feedback', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            rating,
-            message,
-            feedback,
-          }),
-        });
-        toast.success('Feedback sent');
-      } catch (error) {
-        console.error(error);
-        toast.error('Failed to send feedback');
-      } finally {
-        onFeedbackSubmit();
-      }
-    },
-    [feedback, onFeedbackSubmit, toast]
-  );
-
-  const hasFeedbackData = useMemo(() => !!feedback, [feedback]);
-
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
         <DeciAI />
       </div>
       <div css={contentStyles}>
-        {type === 'pending' && <div css={loadingContentStyles}>{text}</div>}
-        {type === 'error' && <div css={errorContentStyles}>{text}</div>}
-        {type === 'success' && <AssistantMessageMarkdown text={text} />}
-        {type !== 'pending' && (
+        {status === 'pending' && <div css={loadingContentStyles}>{text}</div>}
+        {status === 'error' && <div css={errorContentStyles}>{text}</div>}
+        {status === 'success' && <AssistantMessageMarkdown text={text} />}
+        {status !== 'pending' && (
           <div css={buttonContainerStyles}>
-            {canRegenerate && (
-              <button onClick={handleRegenerateResponse} css={buttonStyles}>
-                Regenerate
-              </button>
-            )}
-            {hasFeedbackData && (
-              <>
-                <AssistantFeedbackPopUp
-                  onSubmit={handleSendFeedback('like')}
-                  trigger={
-                    <button
-                      css={tinyButtonStyles}
-                      data-selected={true}
-                      data-testid="like-button"
-                    >
-                      <ThumbsUp />
-                      <span>Like</span>
-                    </button>
-                  }
-                />
-                <AssistantFeedbackPopUp
-                  onSubmit={handleSendFeedback('dislike')}
-                  trigger={
-                    <button
-                      css={tinyButtonStyles}
-                      data-selected={true}
-                      data-testid="dislike-button"
-                    >
-                      <ThumbsDown />
-                      <span>Dislike</span>
-                    </button>
-                  }
-                />
-              </>
-            )}
-            {type !== 'error' && (
+            {status !== 'error' && (
               <Tooltip
                 trigger={
                   <button

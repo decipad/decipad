@@ -1,6 +1,6 @@
 import {
   ElapsedEventTime,
-  type FeedbackData,
+  type Feedback,
   type ReplyAssistantMessage,
 } from '@decipad/react-contexts';
 import type { TOperation } from '@udecode/plate';
@@ -14,7 +14,7 @@ import { NotebookAssistantEventProgress } from './useNotebookAssistantTypes';
 export interface NotebookAssistantHelperOptions {
   notebookId: string;
   updateMessage: (message: Partial<ReplyAssistantMessage>) => unknown;
-  updateFeedbackData: (feedbackData: Partial<FeedbackData>) => unknown;
+  updateFeedback: (feedbackData: Partial<Feedback>) => unknown;
   updateFeedbackElaspedTime: (elapsed: ElapsedEventTime) => unknown;
   controller: EditorController;
   onceDone: () => unknown;
@@ -23,7 +23,7 @@ export interface NotebookAssistantHelperOptions {
 export const useNotebookAssistantHelper = ({
   notebookId,
   updateMessage,
-  updateFeedbackData,
+  updateFeedback,
   updateFeedbackElaspedTime,
   controller,
   onceDone,
@@ -36,33 +36,33 @@ export const useNotebookAssistantHelper = ({
   const onError = useCallback(
     (error: string) => {
       toast(error, 'error');
-      updateFeedbackData({
+      updateFeedback({
         error,
       });
       updateMessage({
         content: 'Error generating response',
-        type: 'error',
+        status: 'error',
       });
       setHaveFatalError(true);
     },
-    [toast, updateMessage, updateFeedbackData]
+    [toast, updateMessage, updateFeedback]
   );
 
   const onPrompt = useCallback(
     (prompt: string) => {
-      updateFeedbackData({
+      updateFeedback({
         prompt,
       });
       setAppliedOperations(false);
       setHaveSummary(false);
     },
-    [updateFeedbackData]
+    [updateFeedback]
   );
 
   const onOperations = useCallback(
     (ops: TOperation[]) => {
       const toastId = toast.info('Applying changes...', { autoDismiss: false });
-      updateFeedbackData({
+      updateFeedback({
         operations: ops,
       });
       // Disable normalizer
@@ -85,14 +85,14 @@ export const useNotebookAssistantHelper = ({
       toast.delete(toastId);
       setAppliedOperations(true);
     },
-    [controller, toast, updateFeedbackData]
+    [controller, toast, updateFeedback]
   );
 
   const onProgress = useCallback(
     (event: NotebookAssistantEventProgress, elapsed: number) => {
       updateMessage({
         content: `${humanizeMotebookAssistantProgressMessage(event)}...`,
-        type: 'pending',
+        status: 'pending',
       });
       updateFeedbackElaspedTime({
         [event.action]: elapsed,
@@ -103,16 +103,16 @@ export const useNotebookAssistantHelper = ({
 
   const onSummary = useCallback(
     (summary: string) => {
-      updateFeedbackData({
+      updateFeedback({
         summary,
       });
       updateMessage({
         content: summary,
-        type: 'success',
+        status: 'success',
       });
       setHaveSummary(true);
     },
-    [updateMessage, updateFeedbackData]
+    [updateMessage, updateFeedback]
   );
 
   useEffect(() => {

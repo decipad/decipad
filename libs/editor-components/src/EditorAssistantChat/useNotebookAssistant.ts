@@ -23,6 +23,7 @@ export interface UseNotebookAssistantOptions {
 
 export interface UseNotebookAssistantResult {
   sendPrompt: (prompt: string) => void;
+  isGeneratingChanges: boolean;
 }
 
 const RECONNECT_MS = 3000;
@@ -207,5 +208,6 @@ export const useNotebookAssistant = (
 
   return {
     sendPrompt: start,
+    isGeneratingChanges: started,
   };
 };

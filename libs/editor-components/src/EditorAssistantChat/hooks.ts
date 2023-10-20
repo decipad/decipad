@@ -3,8 +3,6 @@ import {
   type Message,
   useAIChatHistory,
   AssistantMessage,
-  FeedbackData,
-  ElapsedEventTime,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 
@@ -23,8 +21,8 @@ export const useAssistantChat = (
     deleteMessage,
     updateMessage,
     clearMessages,
-    clearNotebookFeedbackData,
-    updateFeedbackData,
+    clearFeedback,
+    updateFeedback,
     updateFeedbackElaspedTime,
   ] = useAIChatHistory((state) => [
     state.chats,
@@ -32,8 +30,8 @@ export const useAssistantChat = (
     state.deleteMessage,
     state.updateMessage,
     state.clearMessages,
-    state.clearNotebookFeedbackData,
-    state.updateFeedbackData,
+    state.clearFeedback,
+    state.updateFeedback,
     state.updateFeedbackElaspedTime,
   ]);
 
@@ -41,13 +39,14 @@ export const useAssistantChat = (
 
   const clearChat = () => {
     clearMessages(notebookId)();
-    clearNotebookFeedbackData(notebookId)();
+    clearFeedback();
   };
   const handleAddMessage = addMessage(notebookId);
   const handleUpdateMessage = updateMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
 
   const [isGeneratingResponse, setIsGeneratingResponse] = useState(false);
+
   const toast = useToast();
 
   const getAssistantMessageReplyToFromId = useCallback(
@@ -95,63 +94,28 @@ export const useAssistantChat = (
     [handleUpdateMessage, latestAssistantMessage]
   );
 
-  const updateLatestAssistantMessageFeedback = useCallback(
-    (data: Partial<FeedbackData>) => {
-      if (latestAssistantMessage.current) {
-        const updateMessageFeedback = updateFeedbackData(
-          latestAssistantMessage.current.id
-        );
-        updateMessageFeedback(data);
-      } else {
-        // eslint-disable-next-line no-console
-        console.debug('no latest response');
-      }
-    },
-    [updateFeedbackData, latestAssistantMessage]
-  );
-
-  const updateLatestAssistantMessageFeedbackElapsedTime = useCallback(
-    (elapsed: ElapsedEventTime) => {
-      if (latestAssistantMessage.current) {
-        const updateMessageFeedbackElapsedTime = updateFeedbackElaspedTime(
-          latestAssistantMessage.current.id
-        );
-        updateMessageFeedbackElapsedTime(elapsed);
-      } else {
-        // eslint-disable-next-line no-console
-        console.debug('no latest response');
-      }
-    },
-    [updateFeedbackElaspedTime, latestAssistantMessage]
-  );
-
   const [gettingChangesToastId, setGettingChangesToastId] = useState<
     string | undefined
   >();
 
-  const { sendPrompt } = useNotebookAssistantHelper({
+  const { sendPrompt, isGeneratingChanges } = useNotebookAssistantHelper({
     notebookId,
     controller,
 
     updateMessage: updateLatestAssistantMessage,
-    updateFeedbackData: updateLatestAssistantMessageFeedback,
-    updateFeedbackElaspedTime: updateLatestAssistantMessageFeedbackElapsedTime,
+    updateFeedback,
+    updateFeedbackElaspedTime,
     onceDone: useCallback(() => {
       if (gettingChangesToastId) {
-        updateLatestAssistantMessageFeedback({
+        updateFeedback({
           notebook: controller.children,
         });
         toast.delete(gettingChangesToastId);
       }
-    }, [
-      gettingChangesToastId,
-      toast,
-      updateLatestAssistantMessageFeedback,
-      controller.children,
-    ]),
+    }, [gettingChangesToastId, toast, updateFeedback, controller.children]),
   });
 
-  const { newUserMessage } = useChatAssistantHelper({
+  const { newUserMessage, submitFeedback } = useChatAssistantHelper({
     addMessage: handleAddMessage,
     chatId: notebookId,
     sendPrompt,
@@ -180,9 +144,11 @@ export const useAssistantChat = (
     [handleAddMessage, messages, newUserMessage]
   );
 
-  const regenerateResponse = useCallback(
-    async (id: string) => {
-      const replyTo = getAssistantMessageReplyToFromId(id);
+  const regenerateResponse = useCallback(async () => {
+    if (latestAssistantMessage.current) {
+      const replyTo = getAssistantMessageReplyToFromId(
+        latestAssistantMessage.current.id
+      );
 
       if (!replyTo) {
         return;
@@ -193,7 +159,7 @@ export const useAssistantChat = (
         return;
       }
 
-      handleDeleteMessage(id);
+      handleDeleteMessage(latestAssistantMessage.current.id);
 
       const updatedMessages = [...messages, userMessage];
 
@@ -202,21 +168,25 @@ export const useAssistantChat = (
       await newUserMessage(updatedMessages, userMessage);
 
       setIsGeneratingResponse(false);
-    },
-    [
-      getAssistantMessageReplyToFromId,
-      getUserMessageFromReplyTo,
-      handleDeleteMessage,
-      messages,
-      newUserMessage,
-    ]
-  );
+    } else {
+      // eslint-disable-next-line no-console
+      console.debug('no latest response');
+    }
+  }, [
+    getAssistantMessageReplyToFromId,
+    getUserMessageFromReplyTo,
+    handleDeleteMessage,
+    messages,
+    newUserMessage,
+  ]);
 
   return {
     messages,
     clearChat,
+    submitFeedback,
     sendUserMessage,
     regenerateResponse,
     isGeneratingResponse,
+    isGeneratingChanges,
   };
 };

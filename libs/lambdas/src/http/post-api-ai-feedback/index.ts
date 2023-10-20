@@ -7,12 +7,12 @@ import { thirdParty } from '@decipad/backend-config';
 import fs from 'fs';
 import fetch from 'node-fetch';
 import FormData from 'form-data';
-import { ElapsedEventTime, FeedbackData } from '@decipad/react-contexts';
+import { ElapsedEventTime, Feedback } from '@decipad/react-contexts';
 
 export interface FeedbackObject {
   rating: 'like' | 'dislike';
   message: string;
-  feedback: FeedbackData;
+  feedback: Feedback;
 }
 
 // Discord API base URL
@@ -55,7 +55,7 @@ export const handler = handle(async (event) => {
         return [];
       }
       return Object.entries(elapsed).map(([ev, time]) => {
-        return `${ev}: \`${time}ms\` (${(
+        return `- ${ev}: \`${time}ms\` (${(
           (time / getTotalElapsedTime(elapsed)) *
           100
         ).toFixed(2)}%)`;
@@ -65,37 +65,87 @@ export const handler = handle(async (event) => {
     const discordMessage = [
       `New feedback submitted :tada:`,
       `**Rating**: ${ratingToEmoji[rating]}`,
-      `**Feedback Message**: ${message}`,
+      `**Feedback Message**:`,
+      `> ${message}`,
       `**Initial Prompt**: ${feedback.prompt}`,
       `**Errors**: ${feedback.error || 'No errors :white_check_mark:'}`,
+      `**Changes Summary**:`,
+      `> ${feedback.summary}`,
       `**Elapsed Time**:`,
       createElapsedTimeStrings(feedback.elapsed).join('\n'),
-      `**Changes Summary**: ${feedback.summary}`,
-      `**Operations**: \`\`\`${JSON.stringify(
-        feedback.operations,
-        null,
-        2
-      )}\`\`\``,
-      `Notebook attached below :arrow_down:`,
+      '---',
+      `Operations & notebook attached below :arrow_down:`,
     ].join('\n');
 
     return discordMessage;
   }
 
-  async function sendMessageWithAttachmentsToWebhook(
-    data: FeedbackObject,
+  async function sendMessage(data: FeedbackObject, webhookUrl: string) {
+    const formData = new FormData();
+    formData.append('content', transformToDiscordMessage(data));
+
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      body: formData,
+      headers: formData.getHeaders(),
+    });
+
+    if (!response.ok) {
+      const responseBody = await response.text();
+      console.error(
+        `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
+      );
+      Boom.internal(
+        `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
+      );
+    }
+  }
+
+  async function sendOperationsAttachment(
+    operations: FeedbackObject['feedback']['operations'],
+    webhookUrl: string
+  ) {
+    const operationsPath = 'operations.json';
+
+    fs.writeFileSync(
+      operationsPath,
+      JSON.stringify(operations, null, 2),
+      'utf8'
+    );
+
+    const formData = new FormData();
+    formData.append('file', fs.createReadStream(operationsPath), {
+      filename: 'operations.json',
+    });
+
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      body: formData,
+      headers: formData.getHeaders(),
+    });
+
+    if (!response.ok) {
+      const responseBody = await response.text();
+      console.error(
+        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
+      );
+      Boom.internal(
+        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
+      );
+    }
+
+    fs.unlinkSync(operationsPath);
+  }
+
+  async function sendNotebookAttachment(
+    notebook: FeedbackObject['feedback']['notebook'],
     webhookUrl: string
   ) {
     const notebookPath = 'notebook.json';
 
-    const notebookJson = JSON.stringify(data.feedback.notebook, null, 2);
-
-    console.log('RESPONSE_LENGTH', transformToDiscordMessage(data).length);
-
-    fs.writeFileSync(notebookPath, notebookJson, 'utf8');
+    fs.writeFileSync(notebookPath, JSON.stringify(notebook, null, 2), 'utf8');
 
     const formData = new FormData();
-    formData.append('content', transformToDiscordMessage(data));
     formData.append('file', fs.createReadStream(notebookPath), {
       filename: 'notebook.json',
     });
@@ -109,31 +159,34 @@ export const handler = handle(async (event) => {
     if (!response.ok) {
       const responseBody = await response.text();
       console.error(
-        `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
+        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
       );
-      throw new Error(
-        `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
+      Boom.internal(
+        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
       );
     }
 
     fs.unlinkSync(notebookPath);
   }
 
+  const sendData = async (data: FeedbackObject, url: string) => {
+    await sendMessage(data, url);
+    await sendOperationsAttachment(data.feedback.operations, url);
+    await sendNotebookAttachment(data.feedback.notebook, url);
+  };
+
   try {
     const data: FeedbackObject = JSON.parse(body);
-    await sendMessageWithAttachmentsToWebhook(
-      data,
-      `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`
-    );
+
+    await sendData(data, `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`);
+    return {
+      statusCode: 200,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message: 'Feedback sent successfully' }),
+    };
   } catch (e) {
     throw Boom.internal('Unable to send message to Discord');
   }
-
-  return {
-    statusCode: 200,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ message: 'Feedback sent successfully' }),
-  };
 });
