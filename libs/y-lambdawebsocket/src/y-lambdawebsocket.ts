@@ -187,10 +187,10 @@ const isRetryableError = (err: unknown) =>
 const justSend = (connId: string, payload: string) =>
   ws.send({ id: connId, payload });
 
-const onSendError = async (err: unknown) => {
-  if (err instanceof Error && isSeriousError(err)) {
+const onSendError = async (err: unknown, isFinal = true) => {
+  if (isFinal && err instanceof Error && isSeriousError(err)) {
     // eslint-disable-next-line no-console
-    console.error('Error in y-lambdawebsocket trySend', err);
+    console.error('Error in y-lambdawebsocket send', err);
     await captureException(err);
   }
 };

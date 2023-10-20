@@ -12,7 +12,7 @@ type FunctionQueue = {
 };
 
 export interface FnQueueOptions {
-  onError?: (err: unknown) => unknown;
+  onError?: (err: unknown, finalRetry: boolean) => unknown;
   maxRetries?: number;
   isRetryable?: (err: unknown) => boolean;
 }
@@ -34,27 +34,23 @@ export function fnQueue({
     fn: AsyncFunction<T>,
     previousRetryCount = 0
   ): Promise<T> {
-    try {
-      return Promise.resolve(fn()).catch((err) => {
-        onError(err);
-        if (previousRetryCount < maxRetries && isRetryable(err)) {
-          return callFn(fn, previousRetryCount + 1);
-        }
-        throw err;
-      });
-      // return await fn();
-    } catch (err) {
-      onError(err);
-      if (!isTesting) {
-        console.debug('fnQueue: sync error', err);
-      }
+    const handleError = (err: unknown) => {
       if (previousRetryCount < maxRetries && isRetryable(err)) {
+        onError(err, false);
         if (!isTesting) {
           console.log('going to retry');
         }
         return callFn(fn, previousRetryCount + 1);
       }
+      onError(err, true);
       throw err;
+    };
+
+    try {
+      return Promise.resolve(fn()).catch(handleError);
+      // return await fn();
+    } catch (err) {
+      return handleError(err);
     }
   }
 
@@ -73,7 +69,7 @@ export function fnQueue({
       try {
         await processOne();
       } catch (err) {
-        await onError(err);
+        await onError(err, true);
       } finally {
         processing -= 1;
       }
