@@ -330,7 +330,7 @@ export function date(
 const pad = (x: bigint | string) => String(x).padStart(2, '0');
 
 export function stringifyDate(
-  date: bigint | undefined | symbol,
+  date: bigint | number | undefined | symbol,
   specificity: Time.Specificity
 ): string {
   if (date == null || typeof date === 'symbol' || Number.isNaN(date)) {
