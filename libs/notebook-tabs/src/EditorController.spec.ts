@@ -1153,10 +1153,10 @@ describe('Resilience of existing notebooks with broken structure', () => {
         Object {
           "children": Array [
             Object {
-              "text": "Welcome to Decipad!",
+              "text": "title",
             },
           ],
-          "id": "20",
+          "id": "titleid",
           "type": "title",
         },
         Object {
@@ -1167,7 +1167,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "21",
+              "id": "20",
               "type": "p",
             },
           ],
