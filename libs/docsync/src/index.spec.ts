@@ -9,11 +9,17 @@ import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { clone } from './utils/clone';
 import { randomChangesToEditors } from './utils/random-changes';
 import { EditorController } from '@decipad/notebook-tabs';
-import { timeout } from '@decipad/utils';
 
 waitForExpect.defaults.interval = 500;
 const replicaCount = 5;
 const randomChangeCountPerReplica = 50;
+
+/**
+ * This translates to a notebook with: [Title, EmptyTab].
+ * Its more reliable to use initialState than to wait for all notebooks to sync.
+ */
+const EMPTY_INITIAL_NOTEBOOK =
+  'ARSn2Yc8AAcBAAEnAKfZhzwACGNoaWxkcmVuAAcAp9mHPAEBJwCn2Yc8AgR0ZXh0AgQAp9mHPAMTV2VsY29tZSB0byBEZWNpcGFkISgAp9mHPAAEdHlwZQF3BXRpdGxlKACn2Yc8AAJpZAF3FVpyMmQtcTBlVk5ONmhFQ3BhT3hmdIen2Yc8AAEnAKfZhzwZCGNoaWxkcmVuAAcAp9mHPBoBJwCn2Yc8GwhjaGlsZHJlbgAHAKfZhzwcAScAp9mHPB0EdGV4dAIoAKfZhzwbBHR5cGUBdwFwKACn2Yc8GwJpZAF3FVlsbVhlYWhMaVNTM1M5eF9xcmcwVCgAp9mHPBkEdHlwZQF3A3RhYigAp9mHPBkCaWQBdxVKVGJyQ09Tend6TDVUU2t5WDItb0YoAKfZhzwZBG5hbWUBdwdOZXcgVGFiKACn2Yc8GQRpY29uAXcHUmVjZWlwdCgAp9mHPBkIaXNIaWRkZW4BeQA=';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -101,6 +107,7 @@ test('sync many', (ctx) => {
       const editor = createDocSyncEditor(pad.id, {
         protocolVersion: 2,
         controller: new EditorController(pad.id, []),
+        initialState: EMPTY_INITIAL_NOTEBOOK,
       });
       editors.push(editor);
     }
@@ -115,48 +122,10 @@ test('sync many', (ctx) => {
           })
       )
     );
-
-    // We load only one of the editors, because if they all load, then they all try and insert
-    // their starting notebook (title and tab), which would mean many multiple insertions.
-    editors[0].editorController.Loaded('test');
-    expect(editors[0].editorController.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "text": "Welcome to Decipad!",
-            },
-          ],
-          "id": "11",
-          "type": "title",
-        },
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "id": "13",
-              "type": "p",
-            },
-          ],
-          "icon": "Receipt",
-          "id": "12",
-          "isHidden": false,
-          "name": "New tab",
-          "type": "tab",
-        },
-      ]
-    `);
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
-
-    // Lets wait for the loaded state to go through.
-    await timeout(5000);
 
     await randomChangesToEditors(
       editors.map((e) => e.editorController.SubEditors[0]),

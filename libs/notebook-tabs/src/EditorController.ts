@@ -408,8 +408,10 @@ export class EditorController {
    */
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
-    // eslint-disable-next-line no-console
-    console.debug(`Editor Controller: %c${op.type}`, 'color: green', op);
+    if (!(process.env.NODE_ENV === 'test' && !process.env.DEBUG)) {
+      // eslint-disable-next-line no-console
+      console.debug(`Editor Controller: %c${op.type}`, 'color: green', op);
+    }
 
     if (op.TO_REMOTE || op.IS_LOCAL || op.type === 'set_selection') {
       return;
