@@ -321,13 +321,7 @@ export class EditorController {
         } else if (IsTab(op.node)) {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
         } else {
-          // We must now salvage the docsync state, by sending docsync a remove instruction
-          captureExceptionWrapper(
-            new OutOfSyncError(
-              'Tried to insert a non tab/title top level element.',
-              op
-            )
-          );
+          console.warn('Potential error inserting, ', op);
         }
       } else if (op.type === 'set_node') {
         this.SetTabProps(op);
@@ -751,7 +745,7 @@ export class EditorController {
    * @param _skipInitialDoc used for testing
    */
   public Loaded(_initialDoc?: 'test' | 'none', isNewNotebook?: boolean): void {
-    this.InsertOperations.sort((a, b) => b.path[0] - a.path[0]);
+    this.InsertOperations.sort((a, b) => a.path[0] - b.path[0]);
     const oldNodesLength = this.InsertOperations.filter((op) =>
       IsOldOperation(op)
     ).length;
@@ -842,7 +836,7 @@ export class EditorController {
 
     const editor = this.SubEditors[0];
 
-    editor.insertNodes(oldNodes, { at: [editor.children.length] });
+    editor.insertNodes(oldNodes.reverse(), { at: [editor.children.length] });
 
     for (let i = 1; i < this.children.length; i++) {
       const node = this.children[i];
