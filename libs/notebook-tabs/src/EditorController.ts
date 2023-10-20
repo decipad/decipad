@@ -45,12 +45,6 @@ import {
   TranslatePathUp,
 } from './TranslatePaths';
 import { IsOldOperation, IsTab, IsTitle, NoSelectOperations } from './utils';
-import { captureException } from '@sentry/browser';
-
-function captureExceptionWrapper<T extends Error>(error: T) {
-  console.error(error);
-  captureException(error);
-}
 
 const INITIAL_TAB_NAME = 'New Tab';
 const INITIAL_TITLE = 'Welcome to Decipad!';
@@ -328,21 +322,9 @@ export class EditorController {
       } else if (op.type === 'remove_node') {
         if (IsTab(op.node)) {
           this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
-        } else {
-          // There isn't much we can do here.
-          captureExceptionWrapper(
-            new OutOfSyncError(
-              'Should not remove anything else on top level',
-              op
-            )
-          );
         }
       } else if (op.type === 'move_node') {
         this.MoveTab(op);
-      } else {
-        captureExceptionWrapper(
-          new OutOfSyncError('No more top level operations ', op)
-        );
       }
 
       this.onChange();
@@ -352,12 +334,6 @@ export class EditorController {
   }
 
   private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
-    if (op.path[0] !== 0) {
-      captureExceptionWrapper(
-        new OutOfSyncError('Tried to insert title in non-0 path', op)
-      );
-    }
-
     this.TitleEditor.withoutNormalizing(() => {
       this.TitleEditor.children = [op.node];
     });
@@ -368,15 +344,6 @@ export class EditorController {
   }
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
-    if (op.path[0] === 0) {
-      captureExceptionWrapper(
-        new OutOfSyncError(
-          'Tried to insert a tab at 0th index (only title)',
-          op
-        )
-      );
-    }
-
     const [editor, child] = this.CreateSubEditor(
       op.node.id,
       op.node.name,
@@ -396,12 +363,6 @@ export class EditorController {
 
   private MoveTab(op: TMoveNodeOperation): void {
     if (op.path[0] === 0 || op.newPath[0] === 0) {
-      captureExceptionWrapper(
-        new OutOfSyncError(
-          'You cannot move a tab to be in 0th index (where title should be)',
-          op
-        )
-      );
       return;
     }
 
@@ -418,16 +379,8 @@ export class EditorController {
 
   private SetTabProps(op: TSetNodeOperation): void {
     const tabIndex = op.path[0];
-    if (tabIndex === 0) {
-      captureExceptionWrapper(
-        new OutOfSyncError('Tried to set node on the title node', op)
-      );
-    }
 
     const tab = this.children[tabIndex];
-    if (tab.type !== 'tab') {
-      captureExceptionWrapper(new OutOfSyncError('Should always be a tab', op));
-    }
 
     this.children[tabIndex] = {
       ...tab,
@@ -716,14 +669,12 @@ export class EditorController {
   public MoveTabs(fromTabId: string, toTabId: string): void {
     const fromIndex = this.children.findIndex((e) => e.id === fromTabId);
     if (fromIndex === -1) {
-      captureExceptionWrapper(new Error('Tried to move a non-existing tab'));
-      return;
+      throw new Error('Tried to move a non-existing tab');
     }
 
     const toIndex = this.children.findIndex((e) => e.id === toTabId);
     if (toIndex === -1) {
-      captureExceptionWrapper(new Error('Tried to move a non-existing tab'));
-      return;
+      throw new Error('Tried to move a non-existing tab');
     }
 
     this.apply({

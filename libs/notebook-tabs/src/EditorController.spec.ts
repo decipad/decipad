@@ -19,13 +19,6 @@ jest.mock('nanoid', () => {
   };
 });
 
-let lastException: any;
-jest.mock('@sentry/browser', () => ({
-  captureException: (args: any) => {
-    lastException = args;
-  },
-}));
-
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
@@ -937,8 +930,6 @@ describe('Tests normalizer for tabs', () => {
         } satisfies TitleElement,
       });
 
-      lastException = undefined;
-
       controller.apply({
         type: 'insert_node',
         path: [i + 1],
@@ -951,8 +942,6 @@ describe('Tests normalizer for tabs', () => {
           children: [],
         } satisfies TabElement,
       });
-
-      expect(lastException).toBeUndefined();
     }
 
     // 25 tabs + 1 title.
