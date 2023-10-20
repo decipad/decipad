@@ -1,4 +1,7 @@
-import type { ReplyAssistantMessage } from '@decipad/react-contexts';
+import {
+  type FeedbackData,
+  type ReplyAssistantMessage,
+} from '@decipad/react-contexts';
 import type { TOperation } from '@udecode/plate';
 import { useCallback, useEffect, useState } from 'react';
 import { useNotebookAssistant } from './useNotebookAssistant';
@@ -8,6 +11,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 export interface NotebookAssistantHelperOptions {
   notebookId: string;
   updateMessage: (message: Partial<ReplyAssistantMessage>) => unknown;
+  updateFeedbackData: (feedbackData: Partial<FeedbackData>) => unknown;
   controller: EditorController;
   onceDone: () => unknown;
 }
@@ -15,6 +19,7 @@ export interface NotebookAssistantHelperOptions {
 export const useNotebookAssistantHelper = ({
   notebookId,
   updateMessage,
+  updateFeedbackData,
   controller,
   onceDone,
 }: NotebookAssistantHelperOptions) => {
@@ -26,19 +31,35 @@ export const useNotebookAssistantHelper = ({
   const onError = useCallback(
     (error: string) => {
       toast(error, 'error');
+      updateFeedbackData({
+        error,
+      });
       updateMessage({
         content: 'Error generating response',
         type: 'error',
       });
       setHaveFatalError(true);
     },
-    [toast, updateMessage]
+    [toast, updateMessage, updateFeedbackData]
+  );
+
+  const onPrompt = useCallback(
+    (prompt: string) => {
+      updateFeedbackData({
+        prompt,
+      });
+      setAppliedOperations(false);
+      setHaveSummary(false);
+    },
+    [updateFeedbackData]
   );
 
   const onOperations = useCallback(
     (ops: TOperation[]) => {
       const toastId = toast.info('Applying changes...', { autoDismiss: false });
-
+      updateFeedbackData({
+        operations: ops,
+      });
       // Disable normalizer
       if (ops.length > 0) {
         controller.WithoutNormalizing(() => {
@@ -59,7 +80,7 @@ export const useNotebookAssistantHelper = ({
       toast.delete(toastId);
       setAppliedOperations(true);
     },
-    [controller, toast]
+    [controller, toast, updateFeedbackData]
   );
 
   const onProgress = useCallback(
@@ -74,13 +95,16 @@ export const useNotebookAssistantHelper = ({
 
   const onSummary = useCallback(
     (summary: string) => {
+      updateFeedbackData({
+        summary,
+      });
       updateMessage({
         content: summary,
         type: 'success',
       });
       setHaveSummary(true);
     },
-    [updateMessage]
+    [updateMessage, updateFeedbackData]
   );
 
   useEffect(() => {
@@ -93,6 +117,7 @@ export const useNotebookAssistantHelper = ({
     onProgress,
     onError,
     onOperations,
+    onPrompt,
     onSummary,
   });
 };

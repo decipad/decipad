@@ -160,7 +160,7 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   const handleSendFeedback = useCallback(
     (rating: 'like' | 'dislike') => async (message: string) => {
       try {
-        const response = await fetch('/api/ai/feedback', {
+        await fetch('/api/ai/feedback', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -171,7 +171,6 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
             feedback,
           }),
         });
-        console.log(response);
         toast.success('Feedback sent');
       } catch (error) {
         console.error(error);

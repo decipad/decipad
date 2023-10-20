@@ -7,16 +7,12 @@ import { thirdParty } from '@decipad/backend-config';
 import fs from 'fs';
 import fetch from 'node-fetch';
 import FormData from 'form-data';
+import { FeedbackData } from '@decipad/react-contexts';
 
 export interface FeedbackObject {
   rating: 'like' | 'dislike';
   message: string;
-  feedback: {
-    prompt: string;
-    summary: string;
-    notebook: string;
-    operations: string;
-  };
+  feedback: FeedbackData;
 }
 
 // Discord API base URL
@@ -45,14 +41,20 @@ export const handler = handle(async (event) => {
       dislike: ':thumbsdown:',
     };
 
-    // Format for Discord
     const discordMessage = [
+      `New feedback submitted :tada:`,
       `**Rating**: ${ratingToEmoji[rating]}`,
-      `**Initial Prompt**: ${feedback.prompt}`,
       `**Feedback Message**: ${message}`,
+      `**Initial Prompt**: ${feedback.prompt}`,
+      `**Errors**: ${feedback.error || 'No errors :white_check_mark:'}`,
+      `**Elapsed Time**: ${JSON.stringify(feedback.elapsed, null, 2)}`,
       `**Changes Summary**: ${feedback.summary}`,
-      `**Operations**: \`\`\`${feedback.operations}\`\`\``,
-      `Notebook before operations file attached.`,
+      `**Operations**: \`\`\`${JSON.stringify(
+        feedback.operations,
+        null,
+        2
+      )}\`\`\``,
+      `Notebook attached below :arrow_down:`,
     ].join('\n');
 
     return discordMessage;
@@ -64,7 +66,9 @@ export const handler = handle(async (event) => {
   ) {
     const notebookPath = 'notebook.json';
 
-    fs.writeFileSync(notebookPath, data.feedback.notebook, 'utf8');
+    const notebookJson = JSON.stringify(data.feedback.notebook, null, 2);
+
+    fs.writeFileSync(notebookPath, notebookJson, 'utf8');
 
     const formData = new FormData();
     formData.append('content', transformToDiscordMessage(data));

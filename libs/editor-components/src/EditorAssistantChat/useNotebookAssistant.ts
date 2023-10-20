@@ -10,6 +10,7 @@ import { humanizeMotebookAssistantProgressMessage } from './notebookAssistantPro
 export interface UseNotebookAssistantOptions {
   onEvent?: (event: NotebookAssistantEvent) => unknown;
   onProgress?: (progress: string) => unknown;
+  onPrompt?: (prompt: string) => unknown;
   onOperations: (operations: TOperation[]) => unknown;
   onSummary: (summary: string) => unknown;
   onError: (error: string) => unknown;
@@ -44,6 +45,7 @@ export const useNotebookAssistant = (
   {
     onEvent = noop,
     onProgress = noop,
+    onPrompt = noop,
     onOperations,
     onSummary,
     onError,
@@ -126,6 +128,8 @@ export const useNotebookAssistant = (
       }
       disconnecting.current = false;
       connecting.current = true;
+      let lastMessageTime = Date.now();
+
       (async () => {
         const websocket = new WebSocket(
           await wsAddress(notebookId),
@@ -138,7 +142,11 @@ export const useNotebookAssistant = (
         });
 
         websocket.addEventListener('message', (ev) => {
+          const now = Date.now();
+          const elapsed = now - lastMessageTime;
+
           handleMessage(ev.data);
+          lastMessageTime = Date.now();
         });
 
         websocket.addEventListener('close', () => {
@@ -170,9 +178,10 @@ export const useNotebookAssistant = (
     (prompt: string) => {
       setStarted(true);
       connect(prompt);
+      onPrompt(prompt);
       console.debug('sent prompt', prompt);
     },
-    [connect]
+    [connect, onPrompt]
   );
 
   useEffect(() => {

@@ -2,6 +2,8 @@ import { StateStorage, createJSONStorage, persist } from 'zustand/middleware';
 import { create } from 'zustand';
 
 import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
+import { NotebookValue } from '@decipad/editor-types';
+import { TOperation } from '@udecode/plate';
 
 const storage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
@@ -58,11 +60,17 @@ type Chat = {
   readonly [notebookId: string]: Message[];
 };
 
+export type ElapsedEventTime = {
+  [event: string]: number;
+};
+
 export type FeedbackData = {
-  prompt: string;
-  notebook: string;
-  operations: string;
-  summary: string;
+  prompt?: string;
+  notebook?: NotebookValue;
+  operations?: TOperation[];
+  summary?: string;
+  error?: string;
+  elapsed?: ElapsedEventTime;
 };
 
 type Feedback = {
@@ -76,9 +84,10 @@ export interface AIChatHistoryType {
   readonly updateMessage: (notebookId: string) => (message: Message) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
   readonly clearMessages: (notebookId: string) => () => void;
-  readonly addFeedbackData: (
+  readonly updateFeedbackData: (
     messageId: string
   ) => (feedbackData: FeedbackData) => void;
+  readonly clearNotebookFeedbackData: (notebookId: string) => () => void;
   readonly deleteFeedbackData: (messageId: string) => () => void;
 }
 
@@ -150,13 +159,16 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
             };
           });
         },
-        addFeedbackData:
-          (messageId: string) => (feedbackItem: FeedbackData) => {
+        updateFeedbackData:
+          (messageId: string) => (feedbackItem: Partial<FeedbackData>) => {
             set((state) => {
               return {
                 feedback: {
                   ...state.feedback,
-                  [messageId]: feedbackItem,
+                  [messageId]: {
+                    ...(state.feedback[messageId] || {}),
+                    ...feedbackItem,
+                  },
                 },
               };
             });
@@ -166,6 +178,25 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
             const { [messageId]: _, ...rest } = state.feedback;
             return {
               feedback: rest,
+            };
+          });
+        },
+        clearNotebookFeedbackData: (notebookId: string) => () => {
+          set((state) => {
+            const messages = state.chats[notebookId];
+            if (!messages) {
+              return state;
+            }
+            const feedbackIds = messages
+              .filter((message) => message.role === 'assistant')
+              .map((message) => message.id);
+            const { feedback } = state;
+            const newFeedback = { ...feedback };
+            feedbackIds.forEach((id) => {
+              delete newFeedback[id];
+            });
+            return {
+              feedback: newFeedback,
             };
           });
         },

@@ -3,6 +3,7 @@ import {
   type Message,
   useAIChatHistory,
   AssistantMessage,
+  FeedbackData,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 
@@ -21,19 +22,24 @@ export const useAssistantChat = (
     deleteMessage,
     updateMessage,
     clearMessages,
-    addFeedbackData,
+    clearNotebookFeedbackData,
+    updateFeedbackData,
   ] = useAIChatHistory((state) => [
     state.chats,
     state.addMessage,
     state.deleteMessage,
     state.updateMessage,
     state.clearMessages,
-    state.addFeedbackData,
+    state.clearNotebookFeedbackData,
+    state.updateFeedbackData,
   ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
-  const clearChat = clearMessages(notebookId);
+  const clearChat = () => {
+    clearMessages(notebookId);
+    clearNotebookFeedbackData(notebookId);
+  };
   const handleAddMessage = addMessage(notebookId);
   const handleUpdateMessage = updateMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
@@ -86,6 +92,21 @@ export const useAssistantChat = (
     [handleUpdateMessage, latestAssistantMessage]
   );
 
+  const updateLatestAssistantMessageFeedback = useCallback(
+    (data: Partial<FeedbackData>) => {
+      if (latestAssistantMessage.current) {
+        const updateMessageFeedback = updateFeedbackData(
+          latestAssistantMessage.current.id
+        );
+        updateMessageFeedback(data);
+      } else {
+        // eslint-disable-next-line no-console
+        console.debug('no latest response');
+      }
+    },
+    [updateFeedbackData, latestAssistantMessage]
+  );
+
   const [gettingChangesToastId, setGettingChangesToastId] = useState<
     string | undefined
   >();
@@ -93,12 +114,22 @@ export const useAssistantChat = (
   const { sendPrompt } = useNotebookAssistantHelper({
     notebookId,
     controller,
+
     updateMessage: updateLatestAssistantMessage,
+    updateFeedbackData: updateLatestAssistantMessageFeedback,
     onceDone: useCallback(() => {
       if (gettingChangesToastId) {
+        updateLatestAssistantMessageFeedback({
+          notebook: controller.children,
+        });
         toast.delete(gettingChangesToastId);
       }
-    }, [gettingChangesToastId, toast]),
+    }, [
+      gettingChangesToastId,
+      toast,
+      updateLatestAssistantMessageFeedback,
+      controller.children,
+    ]),
   });
 
   const { newUserMessage } = useChatAssistantHelper({
