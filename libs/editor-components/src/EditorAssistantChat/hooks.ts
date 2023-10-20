@@ -4,6 +4,7 @@ import {
   useAIChatHistory,
   AssistantMessage,
   FeedbackData,
+  ElapsedEventTime,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 
@@ -24,6 +25,7 @@ export const useAssistantChat = (
     clearMessages,
     clearNotebookFeedbackData,
     updateFeedbackData,
+    updateFeedbackElaspedTime,
   ] = useAIChatHistory((state) => [
     state.chats,
     state.addMessage,
@@ -32,13 +34,14 @@ export const useAssistantChat = (
     state.clearMessages,
     state.clearNotebookFeedbackData,
     state.updateFeedbackData,
+    state.updateFeedbackElaspedTime,
   ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
   const clearChat = () => {
-    clearMessages(notebookId);
-    clearNotebookFeedbackData(notebookId);
+    clearMessages(notebookId)();
+    clearNotebookFeedbackData(notebookId)();
   };
   const handleAddMessage = addMessage(notebookId);
   const handleUpdateMessage = updateMessage(notebookId);
@@ -107,6 +110,21 @@ export const useAssistantChat = (
     [updateFeedbackData, latestAssistantMessage]
   );
 
+  const updateLatestAssistantMessageFeedbackElapsedTime = useCallback(
+    (elapsed: ElapsedEventTime) => {
+      if (latestAssistantMessage.current) {
+        const updateMessageFeedbackElapsedTime = updateFeedbackElaspedTime(
+          latestAssistantMessage.current.id
+        );
+        updateMessageFeedbackElapsedTime(elapsed);
+      } else {
+        // eslint-disable-next-line no-console
+        console.debug('no latest response');
+      }
+    },
+    [updateFeedbackElaspedTime, latestAssistantMessage]
+  );
+
   const [gettingChangesToastId, setGettingChangesToastId] = useState<
     string | undefined
   >();
@@ -117,6 +135,7 @@ export const useAssistantChat = (
 
     updateMessage: updateLatestAssistantMessage,
     updateFeedbackData: updateLatestAssistantMessageFeedback,
+    updateFeedbackElaspedTime: updateLatestAssistantMessageFeedbackElapsedTime,
     onceDone: useCallback(() => {
       if (gettingChangesToastId) {
         updateLatestAssistantMessageFeedback({

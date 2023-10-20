@@ -7,7 +7,7 @@ import { thirdParty } from '@decipad/backend-config';
 import fs from 'fs';
 import fetch from 'node-fetch';
 import FormData from 'form-data';
-import { FeedbackData } from '@decipad/react-contexts';
+import { ElapsedEventTime, FeedbackData } from '@decipad/react-contexts';
 
 export interface FeedbackObject {
   rating: 'like' | 'dislike';
@@ -41,13 +41,35 @@ export const handler = handle(async (event) => {
       dislike: ':thumbsdown:',
     };
 
+    const getTotalElapsedTime = (elapsed: ElapsedEventTime | undefined) => {
+      if (!elapsed) {
+        return 0;
+      }
+      return Object.values(elapsed).reduce((acc, curr) => acc + curr, 0);
+    };
+
+    const createElapsedTimeStrings = (
+      elapsed: ElapsedEventTime | undefined
+    ) => {
+      if (!elapsed) {
+        return [];
+      }
+      return Object.entries(elapsed).map(([ev, time]) => {
+        return `${ev}: \`${time}ms\` (${(
+          (time / getTotalElapsedTime(elapsed)) *
+          100
+        ).toFixed(2)}%)`;
+      });
+    };
+
     const discordMessage = [
       `New feedback submitted :tada:`,
       `**Rating**: ${ratingToEmoji[rating]}`,
       `**Feedback Message**: ${message}`,
       `**Initial Prompt**: ${feedback.prompt}`,
       `**Errors**: ${feedback.error || 'No errors :white_check_mark:'}`,
-      `**Elapsed Time**: ${JSON.stringify(feedback.elapsed, null, 2)}`,
+      `**Elapsed Time**:`,
+      createElapsedTimeStrings(feedback.elapsed).join('\n'),
       `**Changes Summary**: ${feedback.summary}`,
       `**Operations**: \`\`\`${JSON.stringify(
         feedback.operations,
@@ -67,6 +89,8 @@ export const handler = handle(async (event) => {
     const notebookPath = 'notebook.json';
 
     const notebookJson = JSON.stringify(data.feedback.notebook, null, 2);
+
+    console.log('RESPONSE_LENGTH', transformToDiscordMessage(data).length);
 
     fs.writeFileSync(notebookPath, notebookJson, 'utf8');
 

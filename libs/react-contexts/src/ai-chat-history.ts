@@ -87,6 +87,9 @@ export interface AIChatHistoryType {
   readonly updateFeedbackData: (
     messageId: string
   ) => (feedbackData: FeedbackData) => void;
+  readonly updateFeedbackElaspedTime: (
+    messageId: string
+  ) => (elapsed: ElapsedEventTime) => void;
   readonly clearNotebookFeedbackData: (notebookId: string) => () => void;
   readonly deleteFeedbackData: (messageId: string) => () => void;
 }
@@ -168,6 +171,27 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
                   [messageId]: {
                     ...(state.feedback[messageId] || {}),
                     ...feedbackItem,
+                  },
+                },
+              };
+            });
+          },
+        updateFeedbackElaspedTime:
+          (messageId: string) => (elapsed: ElapsedEventTime) => {
+            set((state) => {
+              const feedbackItem = state.feedback[messageId];
+              if (!feedbackItem) {
+                return state;
+              }
+              return {
+                feedback: {
+                  ...state.feedback,
+                  [messageId]: {
+                    ...feedbackItem,
+                    elapsed: {
+                      ...(feedbackItem.elapsed || {}),
+                      ...elapsed,
+                    },
                   },
                 },
               };

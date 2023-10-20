@@ -1,4 +1,5 @@
 import {
+  ElapsedEventTime,
   type FeedbackData,
   type ReplyAssistantMessage,
 } from '@decipad/react-contexts';
@@ -7,11 +8,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNotebookAssistant } from './useNotebookAssistant';
 import { useToast } from '@decipad/toast';
 import { EditorController } from '@decipad/notebook-tabs';
+import { humanizeMotebookAssistantProgressMessage } from './notebookAssistantProgressMessages';
+import { NotebookAssistantEventProgress } from './useNotebookAssistantTypes';
 
 export interface NotebookAssistantHelperOptions {
   notebookId: string;
   updateMessage: (message: Partial<ReplyAssistantMessage>) => unknown;
   updateFeedbackData: (feedbackData: Partial<FeedbackData>) => unknown;
+  updateFeedbackElaspedTime: (elapsed: ElapsedEventTime) => unknown;
   controller: EditorController;
   onceDone: () => unknown;
 }
@@ -20,6 +24,7 @@ export const useNotebookAssistantHelper = ({
   notebookId,
   updateMessage,
   updateFeedbackData,
+  updateFeedbackElaspedTime,
   controller,
   onceDone,
 }: NotebookAssistantHelperOptions) => {
@@ -84,13 +89,16 @@ export const useNotebookAssistantHelper = ({
   );
 
   const onProgress = useCallback(
-    (progress: string) => {
+    (event: NotebookAssistantEventProgress, elapsed: number) => {
       updateMessage({
-        content: `${progress}...`,
+        content: `${humanizeMotebookAssistantProgressMessage(event)}...`,
         type: 'pending',
       });
+      updateFeedbackElaspedTime({
+        [event.action]: elapsed,
+      });
     },
-    [updateMessage]
+    [updateMessage, updateFeedbackElaspedTime]
   );
 
   const onSummary = useCallback(
