@@ -333,7 +333,7 @@ export function stringifyDate(
   date: bigint | undefined | symbol,
   specificity: Time.Specificity
 ): string {
-  if (date == null || typeof date === 'symbol') {
+  if (date == null || typeof date === 'symbol' || Number.isNaN(date)) {
     return UNKNOWN_ASSTRING;
   }
   const segments = dateToArray(date);
