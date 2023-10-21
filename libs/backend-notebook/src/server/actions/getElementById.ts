@@ -1,11 +1,11 @@
 import { findNode } from '@udecode/plate';
 import type { ActionHandler } from '.';
-import Boom from '@hapi/boom';
+import { notFound } from '@hapi/boom';
 
-export const getElementById: ActionHandler = (editor, { id }) => {
-  const node = findNode(editor, { match: { id } })?.[0];
+export const getElementById: ActionHandler = (editor, { elementId }) => {
+  const node = findNode(editor, { match: { id: elementId } })?.[0];
   if (!node) {
-    throw Boom.notFound(`Could not find an element with id ${id}`);
+    throw notFound(`Could not find an element with id ${elementId}`);
   }
   return node;
 };

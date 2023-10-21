@@ -24,7 +24,7 @@ export interface PlotParams {
 }
 
 export interface BackendNotebook {
-  getElementById: (id: string) => AnyElement | undefined;
+  getElementById: (elementId: string) => AnyElement | undefined;
   removeElement: (elementId: string) => void;
   appendElement: (el: AnyElement) => void; // internal
 
