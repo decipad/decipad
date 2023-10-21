@@ -1,4 +1,3 @@
-import type { Path } from 'slate';
 import type { AnyElement, TableHeaderElement } from '@decipad/editor-types';
 
 export interface AppendResult {
@@ -25,7 +24,7 @@ export interface PlotParams {
 }
 
 export interface BackendNotebook {
-  getElementById: (path: Path) => AnyElement | undefined;
+  getElementById: (id: string) => AnyElement | undefined;
   removeElement: (elementId: string) => void;
   appendElement: (el: AnyElement) => void; // internal
 

@@ -17,7 +17,7 @@ import type { UndoManager } from 'yjs';
 import type { Observable, Subject } from 'rxjs';
 import type { EventInterceptor } from './event-interception';
 import type { MyValue } from './value';
-import type { ElementKind } from '.';
+import type { ElementKind, NotebookValue } from '.';
 
 /**
  * Node
@@ -59,6 +59,8 @@ export type MyEditor = PlateEditor<MyValue> & {
 } & ObserverElements &
   UndoEditor;
 export type MyReactEditor = TReactEditor<MyValue>;
+
+export type RootEditor = PlateEditor<NotebookValue>;
 
 /**
  * Element
