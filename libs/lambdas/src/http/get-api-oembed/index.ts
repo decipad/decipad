@@ -22,18 +22,11 @@ export const handler = handle(async (req): Promise<HttpResponse> => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      type: 'rich',
+      type: 'link',
       version: '1.0',
       title,
       provider_name: 'Decipad',
       provider_url: 'https://decipad.com',
-      html: `
-        <iframe
-          src="${encodeURIComponent(req.queryStringParameters.url)}"
-          width="100%"
-          height="400px"
-        ></iframe>
-      `,
     }),
   };
 });
