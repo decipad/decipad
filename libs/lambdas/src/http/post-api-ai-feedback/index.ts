@@ -131,7 +131,7 @@ export const handler = handle(async (event) => {
         );
         throw Boom.internal(
           `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-        );
+        ).reformat(true);
       }
 
       fs.unlinkSync(operationsPath);
@@ -168,7 +168,7 @@ export const handler = handle(async (event) => {
         );
         throw Boom.internal(
           `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-        );
+        ).reformat(true);
       }
 
       fs.unlinkSync(notebookPath);
