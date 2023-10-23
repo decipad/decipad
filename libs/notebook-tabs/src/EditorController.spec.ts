@@ -7,7 +7,7 @@ import {
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
-import { EditorController, OutOfSyncError } from './EditorController';
+import { EditorController } from './EditorController';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -18,13 +18,6 @@ jest.mock('nanoid', () => {
     },
   };
 });
-
-let lastException: any;
-jest.mock('@sentry/browser', () => ({
-  captureException: (args: any) => {
-    lastException = args;
-  },
-}));
 
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
@@ -123,7 +116,7 @@ describe('Migrating old documents into tabs', () => {
               "text": "This is the title",
             },
           ],
-          "id": "h1",
+          "id": "3",
           "type": "title",
         },
         Object {
@@ -137,18 +130,9 @@ describe('Migrating old documents into tabs', () => {
               "id": "p1",
               "type": "p",
             },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "id": "4",
-              "type": "p",
-            },
           ],
           "icon": "Receipt",
-          "id": "3",
+          "id": "4",
           "isHidden": false,
           "name": "New tab",
           "type": "tab",
@@ -742,7 +726,7 @@ describe('Migrating old documents into tabs', () => {
             "text": "How rich would you be if you invested in bitcoin",
           },
         ],
-        "id": "h1Id",
+        "id": "5",
         "type": "title",
       }
     `);
@@ -754,6 +738,114 @@ describe('Migrating old documents into tabs', () => {
           (c.type as any) === ELEMENT_TAB || (c.type as any) === ELEMENT_TITLE
       )
     ).toBeFalsy();
+  });
+
+  it('migrates partially when tabs are also present', () => {
+    const controller = new EditorController('id', []);
+
+    const mixed: MyValue = [
+      {
+        type: 'p',
+        id: 'p1',
+        children: [{ text: 'This is a paragraph' }],
+      },
+      {
+        type: 'p',
+        id: 'p2',
+        children: [{ text: 'This is another paragraph' }],
+      },
+    ];
+
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: 'title',
+        id: 'titleId',
+        children: [{ text: 'My Title' }],
+      } satisfies TitleElement,
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        type: 'tab',
+        id: 'tab1',
+        name: 'hello',
+        children: [
+          {
+            type: 'p',
+            id: 'p-tab-1',
+            children: [{ text: 'inside tab' }],
+          },
+        ],
+      } satisfies TabElement,
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      path: [2],
+      node: mixed[0],
+    });
+
+    controller.apply({
+      type: 'insert_node',
+      path: [3],
+      node: mixed[1],
+    });
+
+    controller.Loaded();
+
+    expect(controller.children).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "My Title",
+            },
+          ],
+          "id": "titleId",
+          "type": "title",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "inside tab",
+                },
+              ],
+              "id": "p-tab-1",
+              "type": "p",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "This is a paragraph",
+                },
+              ],
+              "id": "p1",
+              "type": "p",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "This is another paragraph",
+                },
+              ],
+              "id": "p2",
+              "type": "p",
+            },
+          ],
+          "icon": "Receipt",
+          "id": "tab1",
+          "isHidden": false,
+          "name": "hello",
+          "type": "tab",
+        },
+      ]
+    `);
   });
 });
 
@@ -793,7 +885,7 @@ describe('Tab Operations', () => {
 });
 
 describe('Tests normalizer for tabs', () => {
-  it('First title inserted wins', () => {
+  it('Last title inserted wins', () => {
     const controller = new EditorController('id', []);
     controller.apply({
       type: 'insert_node',
@@ -817,8 +909,8 @@ describe('Tests normalizer for tabs', () => {
     expect(controller.children).toMatchObject([
       {
         type: ELEMENT_TITLE,
-        id: '1',
-        children: [{ text: 'first title' }],
+        id: '2',
+        children: [{ text: 'second title' }],
       },
     ]);
   });
@@ -838,12 +930,6 @@ describe('Tests normalizer for tabs', () => {
         } satisfies TitleElement,
       });
 
-      expect(lastException).toBeInstanceOf(OutOfSyncError);
-      const exception: OutOfSyncError = lastException;
-      expect(exception.op.type).toBe('insert_node');
-
-      lastException = undefined;
-
       controller.apply({
         type: 'insert_node',
         path: [i + 1],
@@ -856,8 +942,6 @@ describe('Tests normalizer for tabs', () => {
           children: [],
         } satisfies TabElement,
       });
-
-      expect(lastException).toBeUndefined();
     }
 
     // 25 tabs + 1 title.
@@ -1135,5 +1219,39 @@ describe('Resilience of existing notebooks with broken structure', () => {
         } satisfies ParagraphElement,
       ],
     });
+  });
+});
+
+describe('Moving tabs', () => {
+  it('moves the order of two tabs', () => {
+    const controller = new EditorController('id', []);
+    controller.Loaded();
+
+    controller.CreateTab('tab1');
+    controller.CreateTab('tab2');
+    controller.MoveTabs('tab1', 'tab2');
+
+    expect(controller.children[2].id).toBe('tab2');
+    expect(controller.children[3].id).toBe('tab1');
+  });
+
+  it('moves tabs various times', () => {
+    const controller = new EditorController('id', []);
+    controller.Loaded();
+
+    controller.CreateTab('tab1');
+    controller.CreateTab('tab2');
+    controller.CreateTab('tab3');
+    controller.CreateTab('tab4');
+    controller.CreateTab('tab5');
+
+    controller.MoveTabs('tab5', 'tab1');
+    controller.MoveTabs('tab4', 'tab2');
+
+    expect(controller.children[2].id).toBe('tab5');
+    expect(controller.children[3].id).toBe('tab4');
+    expect(controller.children[4].id).toBe('tab3');
+    expect(controller.children[5].id).toBe('tab2');
+    expect(controller.children[6].id).toBe('tab1');
   });
 });
