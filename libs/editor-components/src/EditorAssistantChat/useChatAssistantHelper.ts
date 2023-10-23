@@ -39,7 +39,7 @@ export const useChatAssistantHelper = ({
   const submitFeedback = useCallback(
     (rating: 'like' | 'dislike') => async (message: string) => {
       try {
-        await fetch('/api/ai/feedback', {
+        const response = await fetch('/api/ai/feedback', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -50,12 +50,18 @@ export const useChatAssistantHelper = ({
             feedback,
           }),
         });
+
+        if (response.status !== 200) {
+          const err = await response.json();
+          throw new Error(err.message);
+        }
+
         toast.success('Feedback sent');
       } catch (error) {
         console.error(error);
         toast.error('Failed to send feedback');
       } finally {
-        clearFeedback();
+        // clearFeedback();
       }
     },
     [feedback, clearFeedback, toast]
@@ -94,7 +100,6 @@ export const useChatAssistantHelper = ({
       if (response.status !== 200) {
         const err = await response.json();
 
-        // TODO: remove this when we have a proper error handling
         if (err.name === 'Error') {
           throw new Error(err.message);
         }

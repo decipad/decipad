@@ -25,7 +25,7 @@ export const handler = handle(async (event) => {
 
   let { body } = event;
   if (!body) {
-    throw Boom.notAcceptable('missing body');
+    throw Boom.notAcceptable('Missing request body');
   }
   if (event.isBase64Encoded) {
     body = Buffer.from(body, 'base64').toString('utf-8');
@@ -80,7 +80,11 @@ export const handler = handle(async (event) => {
 
   async function sendMessage(data: FeedbackObject, webhookUrl: string) {
     const formData = new FormData();
-    formData.append('content', transformToDiscordMessage(data));
+    try {
+      formData.append('content', transformToDiscordMessage(data));
+    } catch (e) {
+      throw Boom.internal(`Failed to create message`);
+    }
 
     const response = await fetch(webhookUrl, {
       method: 'POST',
@@ -105,11 +109,13 @@ export const handler = handle(async (event) => {
   ) {
     const operationsPath = 'operations.json';
 
-    fs.writeFileSync(
-      operationsPath,
-      JSON.stringify(operations, null, 2),
-      'utf8'
-    );
+    try {
+      const operationsString = JSON.stringify(operations, null, 2);
+
+      fs.writeFileSync(operationsPath, operationsString, 'utf8');
+    } catch (e) {
+      throw Boom.internal(`Failed to write operations to file`);
+    }
 
     const formData = new FormData();
     formData.append('file', fs.createReadStream(operationsPath), {
@@ -141,7 +147,13 @@ export const handler = handle(async (event) => {
   ) {
     const notebookPath = 'notebook.json';
 
-    fs.writeFileSync(notebookPath, JSON.stringify(notebook, null, 2), 'utf8');
+    try {
+      const notebookString = JSON.stringify(notebook, null, 2);
+
+      fs.writeFileSync(notebookPath, notebookString, 'utf8');
+    } catch (e) {
+      throw Boom.internal(`Failed to write notebook to file`);
+    }
 
     const formData = new FormData();
     formData.append('file', fs.createReadStream(notebookPath), {
@@ -168,19 +180,14 @@ export const handler = handle(async (event) => {
   }
 
   const sendData = async (data: FeedbackObject, url: string) => {
-    try {
-      await sendMessage(data, url);
-      await sendOperationsAttachment(data.feedback.operations, url);
-      await sendNotebookAttachment(data.feedback.notebook, url);
-    } catch (e) {
-      console.error(e);
-      throw Boom.internal('Unable to send message to Discord:', e);
-    }
+    await sendMessage(data, url);
+    await sendOperationsAttachment(data.feedback.operations, url);
+    await sendNotebookAttachment(data.feedback.notebook, url);
   };
 
   const data: FeedbackObject = JSON.parse(body);
-
   await sendData(data, `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`);
+
   return {
     statusCode: 200,
     headers: {
