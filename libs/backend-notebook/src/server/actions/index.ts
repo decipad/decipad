@@ -10,6 +10,8 @@ import { appendTable } from './appendTable';
 import { insertTableColumn } from './insertTableColumn';
 import { removeTableColumn } from './removeTableColumn';
 import { insertTableRow } from './insertTableRow';
+import { removeTableRow } from './removeTableRow';
+import { updateTableCell } from './updateTableCell';
 
 export type ActionHandler<
   TParams extends Record<string, unknown> = Record<string, unknown>,
@@ -42,4 +44,6 @@ export const actions: Partial<Actions> = {
   insertTableColumn,
   removeTableColumn,
   insertTableRow,
+  removeTableRow,
+  updateTableCell,
 };

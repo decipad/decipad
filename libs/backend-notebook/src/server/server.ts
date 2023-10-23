@@ -2,7 +2,7 @@ import { notAcceptable } from '@hapi/boom';
 import { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import stringify from 'json-stringify-safe';
 import { getRemoteComputer } from '@decipad/remote-computer';
-import { actions } from './actions';
+import { actions } from './actions/actions';
 import { getEditor } from './editor/getEditor';
 
 export const server = async (
