@@ -12,6 +12,7 @@ export type CatalogItemVar = {
   type: 'var';
   name: string;
   blockId: string;
+  activeTab?: boolean;
 };
 
 export type CatalogItem = CatalogHeadingItem | CatalogItemVar;

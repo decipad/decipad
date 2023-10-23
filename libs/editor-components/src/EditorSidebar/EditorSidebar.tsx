@@ -48,6 +48,8 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
     catalogDebounceTimeMs,
     useCallback(
       (_items: AutocompleteName[]) => {
+        console.log('items', _items);
+
         return catalog ? catalog(selectCatalogNames(_items).map(toVar)) : [];
       },
       [catalog]

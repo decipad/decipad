@@ -29,14 +29,23 @@ const insertInOrder = (
 
 const catalogItem =
   (editor: MyEditor) =>
-  (curr: CatalogItems, name: CatalogItemVar): CatalogItems => {
+  (curr: CatalogItems, _name: CatalogItemVar): CatalogItems => {
     const entry = findNode(editor, {
       at: [],
-      match: { id: name.blockId },
+      match: { id: _name.blockId },
     });
+
     if (!entry) {
+      const name = {
+        ..._name,
+        activeTab: false,
+      };
       return [...curr, name];
     }
+    const name = {
+      ..._name,
+      activeTab: true,
+    };
     const parent = findParent(editor, entry as NodeEntry<MyValue[number]>);
     if (!parent) {
       return [...curr, name];

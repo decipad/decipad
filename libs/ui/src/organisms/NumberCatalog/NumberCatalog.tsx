@@ -9,6 +9,7 @@ export type NumberCatalogItemType = {
   name: string;
   blockId: string;
   type: 'h2' | 'h3' | 'var';
+  activeTab?: boolean;
 };
 
 interface NumberCatalogProps {
@@ -36,6 +37,7 @@ export const NumberCatalog = ({
             key={item.blockId}
             name={item.name}
             blockId={item.blockId}
+            activeTab={item.activeTab}
             onDragStart={onDragStart}
             onDragEnd={onDragEnd}
           />
