@@ -4,7 +4,7 @@ import {
   EditorObserverMessage,
   ELEMENT_COLUMNS,
 } from '@decipad/editor-types';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useEditorController } from '@decipad/notebook-tabs';
 
 export type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
@@ -48,11 +48,18 @@ export function useElementObserver<T extends ElementKind>(
 
 type Element<T extends ElementKind> = Extract<MyElement, { type: T }>;
 
+/**
+ * Hook to get all the elements across all tabs of a specific kind.
+ * @note useCallback on the predicate
+ */
 export function useElements<T extends ElementKind>(
   elementType: T,
   predicate: (e: Element<T>) => boolean
 ) {
   const [elements, setElements] = useState<Array<Element<T>>>([]);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const refPredicate = useMemo(() => predicate, [elementType]);
 
   const controller = useEditorController();
 
@@ -65,20 +72,20 @@ export function useElements<T extends ElementKind>(
             c.type === ELEMENT_COLUMNS
         )
         .flatMap((c) => c.children)
-        .filter((c): c is Element<typeof c.type> => c.type === elementType)
-        .filter(predicate) as Array<Element<T>>;
+        .filter((c) => c.type === elementType)
+        .filter(refPredicate as any) as Array<Element<T>>;
 
       el.push(...elementsInColumns);
 
       el.push(
         ...(editor.children
-          .filter((c): c is Element<typeof c.type> => c.type === elementType)
-          .filter(predicate) as Array<Element<T>>)
+          .filter((c) => c.type === elementType)
+          .filter(refPredicate as any) as Array<Element<T>>)
       );
     }
 
     setElements(el);
-  }, [controller.SubEditors, elementType, predicate]);
+  }, [controller.SubEditors, elementType, refPredicate]);
 
   useElementObserver(callback, elementType);
 
