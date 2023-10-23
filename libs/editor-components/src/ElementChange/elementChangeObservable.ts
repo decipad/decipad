@@ -1,10 +1,10 @@
 import {
   ElementKind,
-  MyEditor,
   MyElement,
   EditorObserverMessage,
+  ELEMENT_COLUMNS,
 } from '@decipad/editor-types';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useEditorController } from '@decipad/notebook-tabs';
 
 export type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
@@ -23,7 +23,6 @@ export type CallbackObserver<T extends ElementKind> = (
  */
 export function useElementObserver<T extends ElementKind>(
   callback: CallbackObserver<T>,
-  editor: MyEditor,
   elementType: T,
   elementId?: string
 ): void {
@@ -44,5 +43,44 @@ export function useElementObserver<T extends ElementKind>(
     return () => {
       observer$.unsubscribe();
     };
-  }, [callback, controller.ElementObserver, editor, elementId, elementType]);
+  }, [callback, controller.ElementObserver, elementId, elementType]);
+}
+
+type Element<T extends ElementKind> = Extract<MyElement, { type: T }>;
+
+export function useElements<T extends ElementKind>(
+  elementType: T,
+  predicate: (e: Element<T>) => boolean
+) {
+  const [elements, setElements] = useState<Array<Element<T>>>([]);
+
+  const controller = useEditorController();
+
+  const callback = useCallback(() => {
+    const el: Array<Element<T>> = [];
+    for (const editor of controller.SubEditors) {
+      const elementsInColumns = editor.children
+        .filter(
+          (c): c is Element<typeof ELEMENT_COLUMNS> =>
+            c.type === ELEMENT_COLUMNS
+        )
+        .flatMap((c) => c.children)
+        .filter((c): c is Element<typeof c.type> => c.type === elementType)
+        .filter(predicate) as Array<Element<T>>;
+
+      el.push(...elementsInColumns);
+
+      el.push(
+        ...(editor.children
+          .filter((c): c is Element<typeof c.type> => c.type === elementType)
+          .filter(predicate) as Array<Element<T>>)
+      );
+    }
+
+    setElements(el);
+  }, [controller.SubEditors, elementType, predicate]);
+
+  useElementObserver(callback, elementType);
+
+  return elements;
 }

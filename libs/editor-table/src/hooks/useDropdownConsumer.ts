@@ -53,7 +53,7 @@ export const useDropdownConsumer = ({
     setDropdownOptions([...dropdown.children[1].options]);
   }, [cellType, editor]);
 
-  useElementObserver(dropdownObserverCallback, editor, ELEMENT_VARIABLE_DEF);
+  useElementObserver(dropdownObserverCallback, ELEMENT_VARIABLE_DEF);
 
   return {
     dropdownResult: materializedDropdownResult,
