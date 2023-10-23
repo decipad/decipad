@@ -13,9 +13,14 @@ import {
   usePlateEditorState,
   usePlateSelectors,
 } from '@udecode/plate';
-import { MyValue, NotebookValue } from './value';
-import { MyEditor, RootEditor } from './nodes';
-import type { MyOverrideByKey, MyPlatePlugin } from './plate';
+import type { MyValue, NotebookValue } from './value';
+import type { MyEditor, RootEditor } from './nodes';
+import type {
+  MyOverrideByKey,
+  MyPlatePlugin,
+  RootPlatePlugin,
+  RootOverrideByKey,
+} from './plate';
 
 /**
  * Plate store, Slate context
@@ -63,4 +68,16 @@ export const createTAutoformatPlugin = (
     AutoformatPlugin<MyValue, MyEditor>,
     MyValue,
     MyEditor
+  >(override, overrideByKey);
+
+export const createTRootAutoformatPlugin = (
+  override?: Partial<
+    RootPlatePlugin<AutoformatPlugin<NotebookValue, RootEditor>>
+  >,
+  overrideByKey?: RootOverrideByKey
+) =>
+  createAutoformatPlugin<
+    AutoformatPlugin<NotebookValue, RootEditor>,
+    NotebookValue,
+    RootEditor
   >(override, overrideByKey);

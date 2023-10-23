@@ -1,7 +1,7 @@
 import { notAcceptable } from '@hapi/boom';
 import { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import { actions } from './actions';
-import { getEditor } from './getEditor';
+import { getEditor } from './editor/getEditor';
 import stringify from 'json-stringify-safe';
 
 export const server = async (

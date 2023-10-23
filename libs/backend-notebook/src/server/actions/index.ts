@@ -3,6 +3,8 @@ import { PromiseOrType } from '@decipad/utils';
 import { BackendNotebook } from '../../types';
 import { getElementById } from './getElementById';
 import { removeElement } from './removeElement';
+import { appendElement } from './appendElement';
+import { appendText } from './appendText';
 
 export type ActionHandler = (
   editor: RootEditor,
@@ -14,4 +16,6 @@ export type ActionName = keyof BackendNotebook;
 export const actions: Partial<Record<ActionName, ActionHandler>> = {
   getElementById,
   removeElement,
+  appendElement,
+  appendText,
 };

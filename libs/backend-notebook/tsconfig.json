@@ -7,6 +7,7 @@
   "references": [
     { "path": "../backend-notebook-content" },
     { "path": "../editor-types" },
+    { "path": "../editor-config" },
     { "path": "../backendtypes" }
   ]
 }
