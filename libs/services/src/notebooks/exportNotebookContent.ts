@@ -1,11 +1,11 @@
-import { Document } from '@decipad/editor-types';
+import { NotebookValue } from '@decipad/editor-types';
 import { DynamodbPersistence } from '@decipad/y-dynamodb';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 
 export const exportNotebookContent = (
   id: string,
   remoteUpdates?: string
-): Promise<Document> => {
+): Promise<NotebookValue> => {
   return new Promise((resolve, reject) => {
     try {
       const doc = new YDoc();
@@ -16,7 +16,7 @@ export const exportNotebookContent = (
           applyUpdate(doc, update, 'remote');
         }
         try {
-          resolve({ children: doc.getArray().toJSON() } as Document);
+          resolve(doc.getArray().toJSON() as NotebookValue);
         } catch (err2) {
           reject(err2);
         }

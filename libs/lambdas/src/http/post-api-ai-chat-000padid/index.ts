@@ -7,6 +7,7 @@ import handle from '../handle';
 import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { valuesToMarkdown } from '@decipad/editor-utils';
+import { TabElement } from '@decipad/editor-types';
 
 const notebooks = resource('notebook');
 
@@ -46,9 +47,23 @@ export const handler = handle(async (event) => {
 
   const doc = await exportNotebookContent(padId);
 
-  let markdown: string;
+  let stringifiedDoc: string;
   try {
-    markdown = valuesToMarkdown(doc.children);
+    const [title, ...tabs] = doc;
+
+    stringifiedDoc = `{
+  title: ${JSON.stringify(title)},
+  tabs: [
+    ${tabs
+      .map((tab: TabElement): string => {
+        return `    {
+      name: ${tab.name},
+      content: \`${valuesToMarkdown(tab.children)}\`
+    }`;
+      })
+      .join('\n')}
+  ]
+}`;
   } catch (e) {
     throw Boom.internal('Unable to parse document');
   }
@@ -72,7 +87,7 @@ export const handler = handle(async (event) => {
 
   messages.unshift({
     role: 'user',
-    content: markdown,
+    content: stringifiedDoc,
   });
   messages.unshift(systemMessageParam);
 
