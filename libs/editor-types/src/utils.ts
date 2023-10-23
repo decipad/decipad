@@ -14,10 +14,9 @@ import {
   usePlateSelectors,
   Value,
   TEditor,
-  PlateEditor,
 } from '@udecode/plate';
 import type { MyValue, NotebookValue } from './value';
-import type { MyEditor, RootEditor } from './nodes';
+import type { MyEditor, MyGenericEditor, RootEditor } from './nodes';
 import type {
   MyOverrideByKey,
   MyPlatePlugin,
@@ -62,7 +61,7 @@ export const createTPlateRootEditor = (
 export const createTPluginFactory = <
   P = PluginOptions,
   V extends Value = MyValue,
-  E extends PlateEditor<V> = PlateEditor<V>
+  E extends MyGenericEditor<V> = MyGenericEditor<V>
 >(
   defaultPlugin: PlatePlugin<NoInfer<P>, V, E>
 ) => createPluginFactory(defaultPlugin);

@@ -10,12 +10,19 @@ import {
   LiveConnectionVarNameElement,
   LiveDataSetVarNameElement,
   LiveQueryElement,
+  MyGenericEditor,
 } from '@decipad/editor-types';
 import {
   assertElementType,
   normalizeIdentifierElement,
 } from '@decipad/editor-utils';
-import { getChildren, insertNodes, removeNodes } from '@udecode/plate';
+import {
+  getChildren,
+  insertNodes,
+  removeNodes,
+  Value,
+  ENodeEntry,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import {
   createNormalizerPlugin,
@@ -32,47 +39,54 @@ const LazyLiveConnection = lazyElementComponent(
     )
 );
 
-export const createLiveConnectionPlugin = createTPluginFactory({
-  key: ELEMENT_LIVE_CONNECTION,
-  isElement: true,
-  component: LazyLiveConnection,
-  plugins: [
-    {
-      key: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
-      isElement: true,
-      component: LiveConnectionVarName,
-    },
-    createNormalizerPlugin({
-      name: 'LIVE_CONNECTION_NORMALIZER',
-      elementType: ELEMENT_LIVE_CONNECTION,
-      plugin:
-        (editor) =>
-        ([element, path]): NormalizerReturnValue => {
-          assertElementType(element, ELEMENT_LIVE_CONNECTION);
-          if (element.children.length < 1) {
-            return () =>
-              insertNodes<LiveConnectionVarNameElement>(
-                editor,
-                {
-                  id: nanoid(),
-                  type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
-                  children: [{ text: '' }],
-                },
-                { at: [...path, 1] }
-              );
-          }
-          return false;
-        },
-    }),
-    createNormalizerPlugin({
-      name: 'NORMALIZE_LIVE_CONN_VAR_NAME',
-      elementType: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
-      plugin: (editor) => (entry) => {
-        return normalizeIdentifierElement(editor, getChildren(entry)[0]);
+export const createLiveConnectionPlugin = <
+  TV extends Value,
+  TE extends MyGenericEditor<TV>
+>() =>
+  createTPluginFactory<object, TV, TE>({
+    key: ELEMENT_LIVE_CONNECTION,
+    isElement: true,
+    component: LazyLiveConnection,
+    plugins: [
+      {
+        key: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+        isElement: true,
+        component: LiveConnectionVarName,
       },
-    }),
-  ],
-});
+      createNormalizerPlugin({
+        name: 'LIVE_CONNECTION_NORMALIZER',
+        elementType: ELEMENT_LIVE_CONNECTION,
+        plugin:
+          (editor) =>
+          ([element, path]): NormalizerReturnValue => {
+            assertElementType(element, ELEMENT_LIVE_CONNECTION);
+            if (element.children.length < 1) {
+              return () =>
+                insertNodes<LiveConnectionVarNameElement>(
+                  editor,
+                  {
+                    id: nanoid(),
+                    type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+                    children: [{ text: '' }],
+                  },
+                  { at: [...path, 1] }
+                );
+            }
+            return false;
+          },
+      }),
+      createNormalizerPlugin({
+        name: 'NORMALIZE_LIVE_CONN_VAR_NAME',
+        elementType: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+        plugin: (editor) => (entry) => {
+          return normalizeIdentifierElement<TV, TE>(
+            editor,
+            getChildren(entry)[0] as ENodeEntry<TV>
+          );
+        },
+      }),
+    ],
+  });
 
 export const createLiveDataSetPlugin = createTPluginFactory({
   key: ELEMENT_LIVE_DATASET,

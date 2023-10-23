@@ -1,4 +1,6 @@
 import {
+  EElement,
+  ENodeEntry,
   PlateEditor,
   TDescendant,
   TEditor,
@@ -15,7 +17,6 @@ import {
   createTPluginFactory,
   getMyEditor,
   MyElement,
-  MyNodeEntry,
   MyPlatePlugin,
   MyWithOverride,
 } from '@decipad/editor-types';
@@ -25,9 +26,9 @@ export type NormalizerNormaliser = () => void;
 
 export type NormalizerReturnValue = false | NormalizerNormaliser;
 
-export type NormalizerPlugin<TE extends TEditor> = (
+export type NormalizerPlugin<TV extends Value, TE extends TEditor<TV>> = (
   editor: TE
-) => (entry: MyNodeEntry) => NormalizerReturnValue;
+) => (entry: ENodeEntry<TV>) => NormalizerReturnValue;
 
 const isTesting = !!process.env.JEST_WORKER_ID;
 
@@ -36,10 +37,10 @@ export interface NormalizerPluginProps<
   TE extends TEditor<TV>
 > {
   name: string;
-  elementType?: MyElement['type'] | Array<MyElement['type']>;
+  elementType?: MyElement['type'] | Array<EElement<TV>['type']>;
   acceptableElementProperties?: string[];
   acceptableSubElements?: string[];
-  plugin?: NormalizerPlugin<TE>;
+  plugin?: NormalizerPlugin<TV, TE>;
 }
 
 type NormalizerOverrideProps<TV extends Value, TE extends TEditor<TV>> = Omit<
@@ -81,7 +82,7 @@ const withRemoveUnacceptableElementProperties = <
       false
     );
   };
-  return (entry: TNodeEntry<TElement>): boolean => {
+  return (entry: TNodeEntry): boolean => {
     const [node, path] = entry;
     const propertiesToRemove: string[] = [];
     if (acceptable) {
@@ -134,7 +135,7 @@ const withNormalizerOverride = <
         acceptableSubElements
       );
 
-    const acceptedTypes: Array<MyElement['type']> | undefined =
+    const acceptedTypes: Array<EElement<TV>['type']> | undefined =
       elementType == null || Array.isArray(elementType)
         ? elementType
         : [elementType];
@@ -170,7 +171,10 @@ const withNormalizerOverride = <
               // no match, break early
               return nextNormalizer(entry);
             }
-            if (removeUnacceptableElementProperties(entry)) {
+            if (
+              isElement(entry[0]) &&
+              removeUnacceptableElementProperties(entry)
+            ) {
               return;
             }
           }

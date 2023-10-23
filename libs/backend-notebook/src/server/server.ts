@@ -15,7 +15,7 @@ export const server = async (
     throw notAcceptable(`Unknown function ${action}`);
   }
   const computer = await getRemoteComputer();
-  const editor = await getEditor(notebookId, { computer });
+  const editor = await getEditor({ notebookId, computer });
   const result = await handle(editor, params);
   return {
     statusCode: 200,

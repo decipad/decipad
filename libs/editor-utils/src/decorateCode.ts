@@ -21,6 +21,7 @@ import {
   CodeLineElement,
   CodeLineV2ElementCode,
   TableColumnFormulaElement,
+  MyValue,
 } from '@decipad/editor-types';
 import { BasePoint, Path, Range } from 'slate';
 import { RemoteComputer, parseStatement } from '@decipad/remote-computer';
@@ -84,7 +85,10 @@ export interface AutocompleteDecorationProps {
   [DECORATE_AUTO_COMPLETE_MENU]: true;
 }
 
-export const decorateCode = <TV extends Value, TE extends PlateEditor<TV>>(
+export const decorateCode = <
+  TV extends Value = MyValue,
+  TE extends PlateEditor<TV> = PlateEditor<TV>
+>(
   computer: RemoteComputer,
   elementType:
     | typeof ELEMENT_CODE_LINE
@@ -231,7 +235,10 @@ export const decorateCode = <TV extends Value, TE extends PlateEditor<TV>>(
   );
 
 /** Get the node representing "this" element. To be fed into the Computer and avoid recursive references. */
-export const getRootNodeId = <TV extends Value, TE extends PlateEditor<TV>>(
+export const getRootNodeId = <
+  TV extends Value = MyValue,
+  TE extends PlateEditor<TV> = PlateEditor<TV>
+>(
   editor: TE,
   [node, path]: ENodeEntry<TV>
 ) => {
