@@ -4,6 +4,7 @@ import { NotebookTopbar } from './NotebookTopbar';
 import { noop } from '@decipad/utils';
 
 const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
+  permissionType: null,
   sidebarOpen: true,
   canRedo: true,
   canUndo: true,
@@ -24,7 +25,7 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
     onDuplicateNotebook: noop as any,
     onUnarchiveNotebook: noop,
     onUnpublishNotebook: noop as any,
-    onDownloadNotebookHistory: noop,
+    onDownloadNotebookHistory: noop as any,
   },
   notebookAccessActions: {
     onChangeAccess: noop as any,
