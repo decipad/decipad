@@ -262,60 +262,62 @@ const Tab: FC<TabProps> = ({
       isHidden={isHidden}
       data-testid="tab-button"
     >
-      <TabContent onClick={isReadOnly ? onClick : handleClickRename}>
-        {isReadOnly ? (
-          <TabIcon>
-            <Icon />
-          </TabIcon>
-        ) : isHidden ? (
-          <TabIcon>
-            <Hide />
-          </TabIcon>
-        ) : (
-          <IconPopover
-            iconOnly
-            color="Catskill"
+      <TabButton onClick={isReadOnly ? onClick : handleClickRename}>
+        <TabContent>
+          {isReadOnly ? (
+            <TabIcon>
+              <Icon />
+            </TabIcon>
+          ) : isHidden ? (
+            <TabIcon>
+              <Hide />
+            </TabIcon>
+          ) : (
+            <IconPopover
+              iconOnly
+              color="Catskill"
+              trigger={
+                <TabIcon>
+                  <Icon />
+                </TabIcon>
+              }
+              onChangeIcon={onChangeIcon}
+              onChangeColor={noop}
+            />
+          )}
+          <TabName data-testid="tab-name">{name}</TabName>
+        </TabContent>
+        {isActive && !isReadOnly && (
+          <MenuList
+            root
+            dropdown
             trigger={
-              <TabIcon>
-                <Icon />
-              </TabIcon>
+              <IconWrapper data-testid="tab-options-button">
+                <Caret variant={open ? 'up' : 'down'} />
+              </IconWrapper>
             }
-            onChangeIcon={onChangeIcon}
-            onChangeColor={noop}
-          />
-        )}
-        <TabName data-testid="tab-name">{name}</TabName>
-      </TabContent>
-      {isActive && !isReadOnly && (
-        <MenuList
-          root
-          dropdown
-          trigger={
-            <IconWrapper data-testid="tab-options-button">
-              <Caret variant={open ? 'up' : 'down'} />
-            </IconWrapper>
-          }
-          open={open}
-          onChangeOpen={setOpen}
-          dataTestid="tab-options-menu"
-        >
-          <MenuItem icon={<Edit />} onSelect={onRename}>
-            Rename Tab
-          </MenuItem>
-          <MenuItem
-            icon={isHidden ? <Show /> : <Hide />}
-            onSelect={onToggleShowHide}
+            open={open}
+            onChangeOpen={setOpen}
+            dataTestid="tab-options-menu"
           >
-            {isHidden ? 'Show To Reader' : 'Hide From Reader'}
-          </MenuItem>
-          <MenuItem disabled>
-            <hr css={{ color: cssVar('backgroundDefault') }} />
-          </MenuItem>
-          <MenuItem icon={<Trash />} onSelect={onDelete}>
-            Delete Tab
-          </MenuItem>
-        </MenuList>
-      )}
+            <MenuItem icon={<Edit />} onSelect={onRename}>
+              Rename Tab
+            </MenuItem>
+            <MenuItem
+              icon={isHidden ? <Show /> : <Hide />}
+              onSelect={onToggleShowHide}
+            >
+              {isHidden ? 'Show To Reader' : 'Hide From Reader'}
+            </MenuItem>
+            <MenuItem disabled>
+              <hr css={{ color: cssVar('backgroundDefault') }} />
+            </MenuItem>
+            <MenuItem icon={<Trash />} onSelect={onDelete}>
+              Delete Tab
+            </MenuItem>
+          </MenuList>
+        )}
+      </TabButton>
     </TabWrapper>
   );
 };
@@ -415,12 +417,6 @@ const TabWrapper = styled(TabsPrimitive.Trigger)<{
   position: 'relative',
   minWidth: '80px',
   height: '40px',
-  display: 'flex',
-  gap: '4px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: '0px 8px',
-  cursor: 'pointer',
 
   ...(props.isHidden &&
     !props.isActive && {
@@ -463,6 +459,20 @@ const TabWrapper = styled(TabsPrimitive.Trigger)<{
   }),
 }));
 
+const TabButton = styled.button({
+  height: '100%',
+  width: '100%',
+  display: 'flex',
+  gap: '4px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  padding: '0px 8px',
+  cursor: 'pointer',
+  border: 'none',
+  backgroundColor: 'transparent',
+  outline: 'none',
+});
+
 const TabIcon = styled.div({
   width: '20px',
   height: '20px',
@@ -485,21 +495,12 @@ const TabName = styled.span({
   minWidth: '40px',
 });
 
-const TabContent = styled.button({
+const TabContent = styled.div({
   display: 'flex',
   alignItems: 'flex-end',
   margin: '0px 28px 0px 4px',
   minWidth: '64px',
   gap: '4px',
-
-  '&::before': {
-    content: '""',
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
 });
 
 const TabForm = styled.form({
