@@ -1,20 +1,20 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 import stringify from 'json-stringify-safe';
-import {
+import type { Subject } from 'rxjs';
+import type {
   ChatCompletionCreateParamsNonStreaming,
   ChatCompletionMessage,
 } from 'openai/resources/chat';
 import {
-  AnyElement,
   ELEMENT_TABLE,
   ELEMENT_VARIABLE_DEF,
   RootDocument,
 } from '@decipad/editor-types';
 import { getDefined } from '../../../utils/src';
 import { codeAssistant } from '@decipad/backend-code-assistant';
-import { verbalizeDoc } from '@decipad/doc-verbalizer';
-import { debug } from '../debug';
+import { VerbalizedElement, verbalizeDoc } from '@decipad/doc-verbalizer';
+import { createSubDebug } from '../debug';
 import { introTemplate, afterBlocksTemplate, schema } from '../config';
 import { getOpenAI } from '../utils/openAi';
 import { createComputationalSummary } from '../utils/createComputationalSummary';
@@ -22,9 +22,15 @@ import { parseJSONResponse } from '../utils/parseJSONResponse';
 import { applyCommands } from '../utils/applyCommands';
 import { commandSchema } from '../config/commandSchema';
 import { getRelevantBlockIds } from '../utils/getRelevantBlockIds';
-import { getElements } from '../utils/getElements';
-import { instructionSummaries, getInstructions } from '../config/instructions';
+import {
+  instructionSummaries,
+  getInstructions,
+  InstructionConstituent,
+  tagsForInstructions,
+} from '../config/instructions';
 import { parseInstructionConstituents } from '../utils/parseInstructionConstituents';
+import { getAllTags } from '../utils/getAllTags';
+import type { NotebookAssistantEvent } from '../types';
 
 export interface SuggestNewContentReply {
   newDocument: RootDocument;
@@ -33,6 +39,13 @@ export interface SuggestNewContentReply {
 
 // TODO: we still have issues when individualizing elements from deeply nested structures
 const problematicBlockTypes = new Set([ELEMENT_VARIABLE_DEF, ELEMENT_TABLE]);
+const dataViewKeywords = [
+  'summarize',
+  'summarise',
+  'summary',
+  'pivot',
+  'analyze',
+];
 
 const completionRequestOptions = {
   timeout: 120 * 1000,
@@ -40,13 +53,26 @@ const completionRequestOptions = {
 
 export const suggestNewContentToFulfillRequest = async (
   content: RootDocument,
-  request: string
-): Promise<SuggestNewContentReply> => {
+  request: string,
+  events: Subject<NotebookAssistantEvent>,
+  connectionId: string
+) => {
+  const debug = createSubDebug(connectionId);
   debug('suggestNewContentToFulfillRequest', content, request);
   const openAi = getOpenAI();
 
   const verbalizedDocument = verbalizeDoc(content);
   const intro = (await introTemplate.invoke({})).toString();
+
+  const nudges = (): string => {
+    const text = request.toLocaleLowerCase();
+
+    // data view nudge
+    if (dataViewKeywords.find((keyword) => text.includes(keyword))) {
+      return `It looks like the user is asking to summarize data. Request instructions for data views if true.\n`;
+    }
+    return '';
+  };
 
   let messages: ChatCompletionMessage[] = [
     {
@@ -79,9 +105,14 @@ ${JSON.stringify(instructionSummaries, null, '\t')}
 Which instructions would you need to fulfil my request?
 Only reply with a single JSON array with the keys, nothing else.
 Example of a reply: \`["code-lines", "table-formulas"]\`.
-No comments.`,
+${nudges()}No comments.`,
     },
   ];
+
+  events.next({
+    type: 'progress',
+    action: 'sent initial instructions',
+  });
 
   let maxIterations = 10;
 
@@ -89,12 +120,14 @@ No comments.`,
   let relevantBlockIds: undefined | string[];
   let shouldJumpOverSpecificElementIds = false;
   let specificElementIds: undefined | string[];
+  let instructionConstituents: undefined | InstructionConstituent[];
   let changesSummary: undefined | string;
   let failedCode = false;
   let triedCode = false;
   let sentFinalInstructions = false;
   let sentChangesSummaryInstructions = false;
   let instructions: undefined | string;
+  let dataViewMode = false;
 
   let finalDoc: RootDocument | undefined;
 
@@ -103,7 +136,11 @@ No comments.`,
 
   const generateChatCompletion = async () => {
     const makeFunctionsAvailable =
-      sentFinalInstructions && !triedCode && !failedCode;
+      sentFinalInstructions &&
+      !triedCode &&
+      !failedCode &&
+      !sentChangesSummaryInstructions &&
+      !dataViewMode;
     const createOptions: ChatCompletionCreateParamsNonStreaming = {
       messages,
       model: openAi.model,
@@ -140,14 +177,21 @@ No comments.`,
 
   const parseInstructions = () => {
     try {
-      instructions = getInstructions(
-        parseInstructionConstituents(
-          getDefined(
-            reply.content,
-            'no reply content for parsing instruction keys'
-          )
+      instructionConstituents = parseInstructionConstituents(
+        getDefined(
+          reply.content,
+          'no reply content for parsing instruction keys'
         )
       );
+      dataViewMode =
+        instructionConstituents.includes('data-views') ||
+        instructionConstituents.includes('plots');
+      debug('instruction constituents:', instructionConstituents);
+      instructions = getInstructions(instructionConstituents);
+      events.next({
+        type: 'progress',
+        action: 'have instruction index',
+      });
     } catch (err) {
       messages.push({
         role: 'user',
@@ -167,6 +211,10 @@ Reply in JSON only, no comments. Don't apologize.`,
       Only reply with a single JSON array, nothing else.
       No comments.`,
     });
+    events.next({
+      type: 'progress',
+      action: 'asked for block ids',
+    });
   };
 
   const parseRelevantBlockIds = async () => {
@@ -178,6 +226,10 @@ Reply in JSON only, no comments. Don't apologize.`,
           'no reply content for parsing relevant block ids'
         )
       );
+      events.next({
+        type: 'progress',
+        action: 'have block ids',
+      });
     } catch (err) {
       messages.push({
         role: 'user',
@@ -187,21 +239,53 @@ Reply in JSON only, no comments. Don't apologize.`,
     }
   };
 
-  const isProblematicBlock = (element: AnyElement): boolean => {
-    return problematicBlockTypes.has(element.type);
+  const createRelevantDocumentSchema = () => {
+    const tags = instructionConstituents
+      ? instructionConstituents.flatMap((inst) => tagsForInstructions[inst])
+      : [];
+    return schema(getAllTags(verbalizedDocument).concat(tags));
+  };
+
+  const isProblematicBlock = (element: VerbalizedElement): boolean => {
+    return problematicBlockTypes.has(element.element.type);
+  };
+
+  const relevantBlocksText = (
+    verbalizedElements: VerbalizedElement[]
+  ): string => {
+    const strictDataViewMode =
+      dataViewMode &&
+      verbalizedElements.length === 1 &&
+      verbalizedElements[0].element.type === 'table';
+
+    if (strictDataViewMode) {
+      return `Here is the table you need for your data view:
+
+${verbalizedElements[0].verbalized}
+
+Important: This table's id is "${verbalizedElements[0].element.id}"`;
+    }
+    const elements = verbalizedElements.map((el) => el.element);
+
+    return `Here is the list of blocks from my document that you may need to see, change or remove:
+
+\`\`\`json
+${stringify(elements, null, '\t')}
+\`\`\``;
   };
 
   const sendRelevantBlocks = async () => {
-    const relevantBlocks = verbalizedDocument.verbalized
-      .filter((v) => getDefined(relevantBlockIds).includes(v.element.id))
-      .map((v) => v.element);
+    const relevantBlocks = verbalizedDocument.verbalized.filter((v) =>
+      getDefined(relevantBlockIds).includes(v.element.id)
+    );
+
     if (relevantBlocks.find(isProblematicBlock)) {
       shouldJumpOverSpecificElementIds = true;
 
       const newInstructions = (
         await afterBlocksTemplate.invoke({
           instructions: getDefined(instructions, 'no instructions'),
-          schema,
+          schema: createRelevantDocumentSchema(),
           commandSchema,
         })
       ).toString();
@@ -230,14 +314,22 @@ No comments.
     }
     messages.push({
       role: 'user',
-      content: `Here is the list of blocks from my document that you may need to change or remove:
-
-\`\`\`json
-${stringify(relevantBlocks, null, '\t')}
-\`\`\`
+      content: `${relevantBlocksText(relevantBlocks)}
 
 ${finalInstructions}`,
     });
+
+    if (shouldJumpOverSpecificElementIds) {
+      events.next({
+        type: 'progress',
+        action: 'sent relevant instructions',
+      });
+    } else {
+      events.next({
+        type: 'progress',
+        action: 'asked for internal element ids',
+      });
+    }
   };
 
   const parseSpecificElementIds = async () => {
@@ -249,6 +341,10 @@ ${finalInstructions}`,
           'no reply content for parsing specific element ids'
         )
       );
+      events.next({
+        type: 'progress',
+        action: 'have specific element ids',
+      });
     } catch (err) {
       messages.push({
         role: 'user',
@@ -262,21 +358,27 @@ Please reply in JSON only, no comments. Don't apologize.`,
     const newInstructions = (
       await afterBlocksTemplate.invoke({
         instructions: getDefined(instructions, 'no instructions'),
-        schema,
+        schema: createRelevantDocumentSchema(),
         commandSchema,
       })
     ).toString();
     messages.push({ role: 'system', content: newInstructions });
 
-    const relevantElements = getElements(content, new Set(specificElementIds));
+    const relevantElements = verbalizedDocument.verbalized.filter((v) =>
+      getDefined(specificElementIds).includes(v.element.id)
+    );
     messages.push({
       role: 'user',
-      content: `Here is the list of elements from my document that you may need to change or remove:
+      content: `Here is the list of elements from my document that you may need to see, change or remove:
 
 \`\`\`json
-${stringify(relevantElements, null, '\t')}
+${relevantBlocksText(relevantElements)}
 \`\`\`
 `,
+    });
+    events.next({
+      type: 'progress',
+      action: 'sent the relevant elements',
     });
   };
 
@@ -289,10 +391,18 @@ ${stringify(relevantElements, null, '\t')}
 Only reply with a single JSON array, nothing else.
 No comments.`,
     });
+    events.next({
+      type: 'progress',
+      action: 'sent relevant blocks',
+    });
   };
 
   const makeFunctionCall = async () => {
     if (reply?.function_call?.name === 'generate_decilang_code') {
+      events.next({
+        type: 'progress',
+        action: 'generating decipad language code',
+      });
       triedCode = true;
       const codePrompt = (
         parseJSONResponse(reply.function_call.arguments) as {
@@ -311,6 +421,11 @@ No comments.`,
           content: codeSnippet,
           name: reply.function_call.name,
         } as ChatCompletionMessage);
+
+        events.next({
+          type: 'progress',
+          action: 'have decipad language code',
+        });
       } else {
         failedCode = true;
         debug('code was not valid');
@@ -338,7 +453,7 @@ No comments.`,
 
     try {
       finalDoc = applyCommands(content, response);
-      debug('finalDoc', finalDoc);
+      debug('finalDoc', stringify(finalDoc, null, '\t'));
     } catch (err) {
       messages.push({
         role: 'user',
@@ -354,7 +469,11 @@ No comments.`,
   const sendChangesSummaryInstructions = () => {
     messages.push({
       role: 'user',
-      content: `Summarize the changes you have done to my document in simple text, no jargon.`,
+      content: `Summarize the changes you have done to my document in simple text, no jargon, no ids.`,
+    });
+    events.next({
+      type: 'progress',
+      action: 'asked to summarize changes',
     });
   };
 
@@ -363,12 +482,20 @@ No comments.`,
       throw new Error('Reply with a summary of changes in markdown.');
     }
     changesSummary = reply.content;
+    events.next({
+      type: 'progress',
+      action: 'have summary of changes',
+    });
   };
 
   while (maxIterations > 0 && (!finalDoc || !changesSummary)) {
     maxIterations -= 1;
     debug(`------------------- ITERATION -${maxIterations}`, messages);
     const result = await generateChatCompletion();
+    events.next({
+      type: 'progress',
+      action: 'have response from the agent',
+    });
     reply = result.choices[0].message;
     messages.push(reply);
     debug('Reply:', reply);
@@ -410,6 +537,11 @@ No comments.`,
         // try again
         continue;
       }
+      events.next({
+        type: 'progress',
+        action: 'have new version of the document',
+      });
+      events.next({ type: 'new-doc', newDoc: finalDoc });
     }
 
     debug('FINAL DOC %j', finalDoc);
@@ -419,17 +551,17 @@ No comments.`,
       sendChangesSummaryInstructions();
       continue;
     }
-    if (!changesSummary) {
+    if (changesSummary == null) {
       await parseChangesSummary();
-    }
-
-    if (finalDoc && changesSummary) {
-      return {
-        newDocument: finalDoc,
-        summary: changesSummary,
-      };
+      if (changesSummary != null) {
+        events.next({ type: 'summary', summary: changesSummary });
+      }
+      continue;
     }
   }
 
-  throw new Error('could not generate reply');
+  if (changesSummary == null || finalDoc == null) {
+    throw new Error('could not generate reply');
+  }
+  events.next({ type: 'end' });
 };
