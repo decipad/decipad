@@ -4,8 +4,15 @@ import { notAcceptable } from '@hapi/boom';
 import type { ActionHandler } from '.';
 import { appendPath } from '../../utils/appendPath';
 import { nanoid } from 'nanoid';
+import { ActionParams, ActionResult } from '.';
 
-export const appendText: ActionHandler = (editor, { markdownText }) => {
+type AppendTextParams = ActionParams<'appendText'>;
+type AppendTextResult = ActionResult<'appendText'>;
+
+export const appendText: ActionHandler<AppendTextParams, AppendTextResult> = (
+  editor,
+  { markdownText }
+) => {
   if (typeof markdownText !== 'string') {
     throw notAcceptable('markdown text should be a string');
   }
@@ -17,4 +24,9 @@ export const appendText: ActionHandler = (editor, { markdownText }) => {
       children: [{ text: blockText.trim() }],
     }));
   insertNodes(editor, blocks, { at: appendPath(editor) });
+
+  return blocks.map((b) => ({
+    createdElementId: b.id,
+    createdElementType: b.type,
+  }));
 };

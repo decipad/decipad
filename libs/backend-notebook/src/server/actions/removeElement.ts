@@ -1,7 +1,14 @@
 import { removeNodes } from '@udecode/plate';
 import type { ActionHandler } from '.';
 import { matchElementId } from '../../utils/matchElementId';
+import { ActionParams, ActionResult } from '.';
 
-export const removeElement: ActionHandler = (editor, { elementId }) => {
+type RemoveElementParams = ActionParams<'removeElement'>;
+type RemoveElementResult = ActionResult<'removeElement'>;
+
+export const removeElement: ActionHandler<
+  RemoveElementParams,
+  RemoveElementResult
+> = (editor, { elementId }) => {
   removeNodes(editor, { match: matchElementId(elementId as string) });
 };
