@@ -29,7 +29,7 @@ export function useElementObserver<T extends ElementKind>(
   const controller = useEditorController();
 
   useEffect(() => {
-    const observer = controller.ElementObserver.CreateElementObserver(
+    const observer = controller?.ElementObserver.CreateElementObserver(
       elementType,
       elementId
     );
@@ -43,7 +43,7 @@ export function useElementObserver<T extends ElementKind>(
     return () => {
       observer$.unsubscribe();
     };
-  }, [callback, controller.ElementObserver, elementId, elementType]);
+  }, [callback, controller?.ElementObserver, elementId, elementType]);
 }
 
 type Element<T extends ElementKind> = Extract<MyElement, { type: T }>;
@@ -65,7 +65,7 @@ export function useElements<T extends ElementKind>(
 
   const callback = useCallback(() => {
     const el: Array<Element<T>> = [];
-    for (const editor of controller.SubEditors) {
+    for (const editor of controller?.SubEditors ?? []) {
       const elementsInColumns = editor.children
         .filter(
           (c): c is Element<typeof ELEMENT_COLUMNS> =>
@@ -85,7 +85,7 @@ export function useElements<T extends ElementKind>(
     }
 
     setElements(el);
-  }, [controller.SubEditors, elementType, refPredicate]);
+  }, [controller?.SubEditors, elementType, refPredicate]);
 
   useElementObserver(callback, elementType);
 

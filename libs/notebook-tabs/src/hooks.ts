@@ -46,10 +46,6 @@ export function useActiveEditor(
     : controller.SubEditors[0];
 }
 
-export function useEditorController(): EditorController {
-  const controller = useContext(ControllerProvider);
-  if (!controller) {
-    throw new Error('Used controller before initialization');
-  }
-  return controller;
+export function useEditorController(): EditorController | undefined {
+  return useContext(ControllerProvider);
 }
