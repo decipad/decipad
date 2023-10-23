@@ -61,7 +61,7 @@ export const useChatAssistantHelper = ({
         console.error(error);
         toast.error('Failed to send feedback');
       } finally {
-        // clearFeedback();
+        clearFeedback();
       }
     },
     [feedback, clearFeedback, toast]

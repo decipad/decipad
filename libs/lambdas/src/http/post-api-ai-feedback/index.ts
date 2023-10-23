@@ -20,6 +20,51 @@ const DISCORD_API_URL = 'https://discord.com/api/webhooks';
 const CHANNEL_TOKEN = thirdParty().discord.channelToken;
 const CHANNEL_ID = thirdParty().discord.channelId;
 
+const transformToDiscordMessage = (data: FeedbackObject) => {
+  const { rating, message, feedback } = data;
+
+  const ratingToEmoji = {
+    like: ':thumbsup:',
+    dislike: ':thumbsdown:',
+  };
+
+  const getTotalElapsedTime = (elapsed: ElapsedEventTime | undefined) => {
+    if (!elapsed) {
+      return 0;
+    }
+    return Object.values(elapsed).reduce((acc, curr) => acc + curr, 0);
+  };
+
+  const createElapsedTimeStrings = (elapsed: ElapsedEventTime | undefined) => {
+    if (!elapsed) {
+      return [];
+    }
+    return Object.entries(elapsed).map(([ev, time]) => {
+      return `- ${ev}: \`${time}ms\` (${(
+        (time / getTotalElapsedTime(elapsed)) *
+        100
+      ).toFixed(2)}%)`;
+    });
+  };
+
+  const discordMessage = [
+    `New feedback submitted :tada:`,
+    `**Rating**: ${ratingToEmoji[rating]}`,
+    `**Feedback Message**:`,
+    `> ${message}`,
+    `**Initial Prompt**: ${feedback.prompt}`,
+    `**Errors**: ${feedback.error || 'No errors :white_check_mark:'}`,
+    `**Changes Summary**:`,
+    `> ${feedback.summary}`,
+    `**Elapsed Time**:`,
+    createElapsedTimeStrings(feedback.elapsed).join('\n'),
+    '---',
+    `Operations & notebook attached below :arrow_down:`,
+  ].join('\n');
+
+  return discordMessage;
+};
+
 export const handler = handle(async (event) => {
   await expectAuthenticated(event);
 
@@ -31,60 +76,10 @@ export const handler = handle(async (event) => {
     body = Buffer.from(body, 'base64').toString('utf-8');
   }
 
-  function transformToDiscordMessage(data: FeedbackObject): string {
-    const { rating, message, feedback } = data;
-
-    const ratingToEmoji = {
-      like: ':thumbsup:',
-      dislike: ':thumbsdown:',
-    };
-
-    const getTotalElapsedTime = (elapsed: ElapsedEventTime | undefined) => {
-      if (!elapsed) {
-        return 0;
-      }
-      return Object.values(elapsed).reduce((acc, curr) => acc + curr, 0);
-    };
-
-    const createElapsedTimeStrings = (
-      elapsed: ElapsedEventTime | undefined
-    ) => {
-      if (!elapsed) {
-        return [];
-      }
-      return Object.entries(elapsed).map(([ev, time]) => {
-        return `- ${ev}: \`${time}ms\` (${(
-          (time / getTotalElapsedTime(elapsed)) *
-          100
-        ).toFixed(2)}%)`;
-      });
-    };
-
-    const discordMessage = [
-      `New feedback submitted :tada:`,
-      `**Rating**: ${ratingToEmoji[rating]}`,
-      `**Feedback Message**:`,
-      `> ${message}`,
-      `**Initial Prompt**: ${feedback.prompt}`,
-      `**Errors**: ${feedback.error || 'No errors :white_check_mark:'}`,
-      `**Changes Summary**:`,
-      `> ${feedback.summary}`,
-      `**Elapsed Time**:`,
-      createElapsedTimeStrings(feedback.elapsed).join('\n'),
-      '---',
-      `Operations & notebook attached below :arrow_down:`,
-    ].join('\n');
-
-    return discordMessage;
-  }
-
   async function sendMessage(data: FeedbackObject, webhookUrl: string) {
     const formData = new FormData();
-    try {
-      formData.append('content', transformToDiscordMessage(data));
-    } catch (e) {
-      throw Boom.internal(`Failed to create message`);
-    }
+
+    formData.append('content', transformToDiscordMessage(data));
 
     const response = await fetch(webhookUrl, {
       method: 'POST',
@@ -97,7 +92,7 @@ export const handler = handle(async (event) => {
       console.error(
         `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
       );
-      throw Boom.internal(
+      throw new Error(
         `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
       );
     }
@@ -107,84 +102,96 @@ export const handler = handle(async (event) => {
     operations: FeedbackObject['feedback']['operations'],
     webhookUrl: string
   ) {
+    const operationsPath = 'operations.json';
+    const operationsString = JSON.stringify(operations, null, 2);
+
     try {
-      const operationsPath = 'operations.json';
-      const operationsString = JSON.stringify(operations, null, 2);
-
       fs.writeFileSync(operationsPath, operationsString, 'utf8');
-
-      const formData = new FormData();
-      formData.append('file', fs.createReadStream(operationsPath), {
-        filename: 'operations.json',
-      });
-
-      const response = await fetch(webhookUrl, {
-        method: 'POST',
-        body: formData,
-        headers: formData.getHeaders(),
-      });
-
-      if (!response.ok) {
-        const responseBody = await response.text();
-        console.error(
-          `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-        );
-        throw Boom.internal(
-          `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-        ).reformat(true);
-      }
-
-      fs.unlinkSync(operationsPath);
     } catch (e) {
-      throw Boom.internal(`Failed to write operations to file`).reformat(true);
+      throw new Error(`Failed to write operations to file`);
     }
+
+    const formData = new FormData();
+    formData.append('file', fs.createReadStream(operationsPath), {
+      filename: 'operations.json',
+    });
+
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      body: formData,
+      headers: formData.getHeaders(),
+    });
+
+    if (!response.ok) {
+      const responseBody = await response.text();
+      console.error(
+        `Failed to send operations attachment. Status: ${response.status}. Body: ${responseBody}`
+      );
+      throw new Error(
+        `Failed to send operations attachment. Status: ${response.status}. Body: ${responseBody}`
+      );
+    }
+
+    fs.unlinkSync(operationsPath);
   }
 
   async function sendNotebookAttachment(
     notebook: FeedbackObject['feedback']['notebook'],
     webhookUrl: string
   ) {
+    const notebookPath = 'notebook.json';
+    const notebookString = JSON.stringify(notebook, null, 2);
+
     try {
-      const notebookPath = 'notebook.json';
-      const notebookString = JSON.stringify(notebook, null, 2);
-
       fs.writeFileSync(notebookPath, notebookString, 'utf8');
-
-      const formData = new FormData();
-      formData.append('file', fs.createReadStream(notebookPath), {
-        filename: 'notebook.json',
-      });
-
-      const response = await fetch(webhookUrl, {
-        method: 'POST',
-        body: formData,
-        headers: formData.getHeaders(),
-      });
-
-      if (!response.ok) {
-        const responseBody = await response.text();
-        console.error(
-          `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-        );
-        throw Boom.internal(
-          `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-        ).reformat(true);
-      }
-
-      fs.unlinkSync(notebookPath);
     } catch (e) {
-      throw Boom.internal(`Failed to write notebook to file`).reformat(true);
+      throw new Error(`Failed to write notebook to file`);
     }
+
+    const formData = new FormData();
+    formData.append('file', fs.createReadStream(notebookPath), {
+      filename: 'notebook.json',
+    });
+
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      body: formData,
+      headers: formData.getHeaders(),
+    });
+
+    if (!response.ok) {
+      const responseBody = await response.text();
+      console.error(
+        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
+      );
+      throw new Error(
+        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
+      );
+    }
+
+    fs.unlinkSync(notebookPath);
   }
 
-  const sendData = async (data: FeedbackObject, url: string) => {
-    await sendMessage(data, url);
-    await sendOperationsAttachment(data.feedback.operations, url);
-    await sendNotebookAttachment(data.feedback.notebook, url);
-  };
-
   const data: FeedbackObject = JSON.parse(body);
-  await sendData(data, `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`);
+  const url = `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`;
+
+  try {
+    await sendMessage(data, url);
+  } catch (e) {
+    throw Boom.internal(`Failed to send discord message:`, e);
+  }
+
+  try {
+    await sendOperationsAttachment(data.feedback.operations, url);
+  } catch (e) {
+    throw Boom.internal(`Failed to send operations:`, e);
+  }
+
+  try {
+    await sendNotebookAttachment(data.feedback.notebook, url);
+  } catch (e) {
+    throw Boom.internal(`Failed to send notebook:`, e);
+  }
 
   return {
     statusCode: 200,
