@@ -260,10 +260,9 @@ const Tab: FC<TabProps> = ({
       value={id}
       isActive={isActive}
       isHidden={isHidden}
-      onClick={isReadOnly ? onClick : handleClickRename}
       data-testid="tab-button"
     >
-      <TabContent>
+      <TabContent onClick={isReadOnly ? onClick : handleClickRename}>
         {isReadOnly ? (
           <TabIcon>
             <Icon />
@@ -486,12 +485,21 @@ const TabName = styled.span({
   minWidth: '40px',
 });
 
-const TabContent = styled.div({
+const TabContent = styled.button({
   display: 'flex',
   alignItems: 'flex-end',
   margin: '0px 28px 0px 4px',
   minWidth: '64px',
   gap: '4px',
+
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
 });
 
 const TabForm = styled.form({
