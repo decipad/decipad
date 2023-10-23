@@ -125,9 +125,8 @@ export const NotebookTabs: FC<TabsProps> = ({
         setEditableTabId(undefined);
         return;
       }
-
-      onRenameTab(id, value);
       setEditableTabId(undefined);
+      onRenameTab(id, value);
     },
     [onRenameTab, toast]
   );
@@ -238,8 +237,8 @@ const Tab: FC<TabProps> = ({
 
   const handleClickRename = useCallback(
     (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-      event.preventDefault();
       event.stopPropagation();
+      event.preventDefault();
 
       switch (event.detail) {
         case 1:
@@ -261,63 +260,66 @@ const Tab: FC<TabProps> = ({
       isActive={isActive}
       isHidden={isHidden}
       data-testid="tab-button"
+      onClick={isReadOnly ? onClick : handleClickRename}
     >
-      <TabButton onClick={isReadOnly ? onClick : handleClickRename}>
-        <TabContent>
-          {isReadOnly ? (
-            <TabIcon>
-              <Icon />
-            </TabIcon>
-          ) : isHidden ? (
-            <TabIcon>
-              <Hide />
-            </TabIcon>
-          ) : (
-            <IconPopover
-              iconOnly
-              color="Catskill"
-              trigger={
-                <TabIcon>
-                  <Icon />
-                </TabIcon>
-              }
-              onChangeIcon={onChangeIcon}
-              onChangeColor={noop}
-            />
-          )}
-          <TabName data-testid="tab-name">{name}</TabName>
-        </TabContent>
-        {isActive && !isReadOnly && (
-          <MenuList
-            root
-            dropdown
+      <TabContent>
+        {isReadOnly ? (
+          <TabIcon>
+            <Icon />
+          </TabIcon>
+        ) : isHidden ? (
+          <TabIcon>
+            <Hide />
+          </TabIcon>
+        ) : (
+          <IconPopover
+            iconOnly
+            color="Catskill"
             trigger={
-              <IconWrapper data-testid="tab-options-button">
-                <Caret variant={open ? 'up' : 'down'} />
-              </IconWrapper>
+              <TabIcon>
+                <Icon />
+              </TabIcon>
             }
-            open={open}
-            onChangeOpen={setOpen}
-            dataTestid="tab-options-menu"
-          >
-            <MenuItem icon={<Edit />} onSelect={onRename}>
-              Rename Tab
-            </MenuItem>
-            <MenuItem
-              icon={isHidden ? <Show /> : <Hide />}
-              onSelect={onToggleShowHide}
-            >
-              {isHidden ? 'Show To Reader' : 'Hide From Reader'}
-            </MenuItem>
-            <MenuItem disabled>
-              <hr css={{ color: cssVar('backgroundDefault') }} />
-            </MenuItem>
-            <MenuItem icon={<Trash />} onSelect={onDelete}>
-              Delete Tab
-            </MenuItem>
-          </MenuList>
+            onChangeIcon={onChangeIcon}
+            onChangeColor={noop}
+          />
         )}
-      </TabButton>
+        <TabName data-testid="tab-name">{name}</TabName>
+      </TabContent>
+      {isActive && !isReadOnly && (
+        <MenuList
+          root
+          dropdown
+          trigger={
+            <IconWrapper data-testid="tab-options-button">
+              <Caret variant={open ? 'up' : 'down'} />
+            </IconWrapper>
+          }
+          open={open}
+          onChangeOpen={setOpen}
+          dataTestid="tab-options-menu"
+        >
+          <MenuItem icon={<Edit />} onSelect={onRename}>
+            Rename Tab
+          </MenuItem>
+          <MenuItem
+            icon={isHidden ? <Show /> : <Hide />}
+            onSelect={onToggleShowHide}
+          >
+            {isHidden ? 'Show To Reader' : 'Hide From Reader'}
+          </MenuItem>
+          <MenuItem disabled>
+            <hr css={{ color: cssVar('backgroundDefault') }} />
+          </MenuItem>
+          <MenuItem
+            icon={<Trash />}
+            onSelect={onDelete}
+            onClick={(event) => event.stopPropagation()}
+          >
+            Delete Tab
+          </MenuItem>
+        </MenuList>
+      )}
     </TabWrapper>
   );
 };
@@ -417,6 +419,12 @@ const TabWrapper = styled(TabsPrimitive.Trigger)<{
   position: 'relative',
   minWidth: '80px',
   height: '40px',
+  display: 'flex',
+  gap: '4px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  padding: '0px 8px',
+  cursor: 'pointer',
 
   ...(props.isHidden &&
     !props.isActive && {
@@ -458,20 +466,6 @@ const TabWrapper = styled(TabsPrimitive.Trigger)<{
     },
   }),
 }));
-
-const TabButton = styled.button({
-  height: '100%',
-  width: '100%',
-  display: 'flex',
-  gap: '4px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: '0px 8px',
-  cursor: 'pointer',
-  border: 'none',
-  backgroundColor: 'transparent',
-  outline: 'none',
-});
 
 const TabIcon = styled.div({
   width: '20px',
