@@ -14,7 +14,6 @@ export const useTableHeaderCellDropdownNames = (
 ) => {
   const editor = useTEditorRef();
 
-  // TODO: change this.
   const dropdownElements = useElements(
     ELEMENT_VARIABLE_DEF,
     useCallback((el) => el.variant === 'dropdown', [])
