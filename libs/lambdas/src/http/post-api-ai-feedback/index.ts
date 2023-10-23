@@ -15,10 +15,8 @@ export interface FeedbackObject {
   feedback: Feedback;
 }
 
-// Discord API base URL
 const DISCORD_API_URL = 'https://discord.com/api/webhooks';
 
-// Your bot token and the channel ID
 const CHANNEL_TOKEN = thirdParty().discord.channelToken;
 const CHANNEL_ID = thirdParty().discord.channelId;
 
