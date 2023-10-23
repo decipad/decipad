@@ -227,7 +227,7 @@ export const plugins = ({
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
 
-      createElementChangePlugin(),
+      // createElementChangePlugin(),
     ],
     {
       components: components(computer),

@@ -7,8 +7,9 @@ import {
 } from '@decipad/editor-types';
 import { getNode, getNodeAncestors, isEditor, isElement } from '@udecode/plate';
 import { useEffect } from 'react';
-import { Observable, Subject, filter, finalize } from 'rxjs';
+import { Observable, filter, finalize } from 'rxjs';
 import { onSubscribe } from '@decipad/utils';
+import { EditorController } from '@decipad/notebook-tabs';
 
 export type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
   Extract<MyElement, { type: T }>
@@ -112,8 +113,13 @@ export function ElementObserverFactory<T extends ElementKind>(
   return newObserver;
 }
 
-export function elementChangeFunction(editor: MyEditor): MyEditor {
+export function elementChangeFunction(
+  controller: EditorController,
+  editor: MyEditor
+): MyEditor {
   const { apply } = editor;
+
+  /*
   if (!editor.changeObserver$) {
     // eslint-disable-next-line no-param-reassign
     editor.changeObserver$ = new Subject<EditorObserverMessage>();
@@ -134,6 +140,7 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
       { observer: Observable<EditorObserverMessage>; subsribers: number }
     >();
   }
+  */
 
   // eslint-disable-next-line no-param-reassign
   editor.apply = (op) => {
