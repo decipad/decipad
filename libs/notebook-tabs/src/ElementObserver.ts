@@ -125,6 +125,10 @@ export class ElementObserver {
         }
       }),
       filter((value): value is SpecificObserver<T> => {
+        // To make typechecking happy.
+        if (!('type' in value.element)) return false;
+        if (!('id' in value.element)) return false;
+
         if (elementId) {
           return (
             value.element.type === elementType && value.element.id === elementId
