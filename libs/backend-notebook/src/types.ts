@@ -44,10 +44,7 @@ export interface BackendNotebook {
     tableId: string;
     columnName: string;
   }) => TableHeaderElement;
-  removeTableColumn: (params: {
-    tableId: string;
-    columnName: string;
-  }) => TableHeaderElement;
+  removeTableColumn: (params: { tableId: string; columnName: string }) => void;
   insertTableRow: (params: { tableId: string; row: string[] }) => void;
   removeTableRow: (params: { tableId: string; rowIndex: number }) => void;
   updateTableCell: (params: {
