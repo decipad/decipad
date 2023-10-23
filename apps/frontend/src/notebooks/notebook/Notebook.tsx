@@ -181,9 +181,6 @@ const NewTabs: FC<{
       }}
       onRenameTab={controller.RenameTab.bind(controller)}
       onDeleteTab={(id) => {
-        // No deleting the last tab
-        if (tabs.length <= 1) return;
-
         controller.RemoveTab(id);
         if (id !== tab) return;
 

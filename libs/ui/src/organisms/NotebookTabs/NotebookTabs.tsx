@@ -13,13 +13,15 @@ import { UserIconKey } from '@decipad/editor-types';
 
 import { noop } from '@decipad/utils';
 
+type UITab = {
+  id: string;
+  name: string;
+  icon?: UserIconKey;
+  isHidden?: boolean;
+};
+
 export interface TabsProps {
-  readonly tabs: Array<{
-    id: string;
-    name: string;
-    icon?: UserIconKey;
-    isHidden?: boolean;
-  }>;
+  readonly tabs: UITab[];
   readonly isReadOnly: boolean;
   readonly activeTabId: string | undefined;
   readonly onClick: (id: string) => void;
@@ -101,16 +103,38 @@ export const NotebookTabs: FC<TabsProps> = ({
     [onChangeInputResize]
   );
 
+  const onShowHide = useCallback(
+    (id: string) => () => {
+      if (tabs.length < 2) {
+        toast.warning('Cannot hide the last tab');
+        return;
+      }
+
+      if (tabs.filter((tab) => tab.id !== id).every((tab) => tab.isHidden)) {
+        toast.warning('Cannot hide the last visible tab');
+        return;
+      }
+
+      onToggleShowHide(id);
+    },
+    [onToggleShowHide, tabs, toast]
+  );
+
   const onDelete = useCallback(
-    (id: string, isLast: boolean) => () => {
-      if (isLast) {
-        toast.warning('You cannot delete the last tab');
+    (id: string) => () => {
+      if (tabs.length < 2) {
+        toast.warning('Cannot delete the last tab');
+        return;
+      }
+
+      if (tabs.filter((tab) => tab.id !== id).every((tab) => tab.isHidden)) {
+        toast.warning('Cannot delete the last visible tab');
         return;
       }
 
       onDeleteTab(id);
     },
-    [onDeleteTab, toast]
+    [onDeleteTab, toast, tabs]
   );
 
   const onChangeIcon = useCallback(
@@ -203,8 +227,8 @@ export const NotebookTabs: FC<TabsProps> = ({
                 onClick={() => onClick(id)}
                 onChangeIcon={onChangeIcon(id)}
                 onRename={() => setEditableTabId(id)}
-                onDelete={onDelete(id, tabs.length === 1)}
-                onToggleShowHide={() => onToggleShowHide(id)}
+                onDelete={onDelete(id)}
+                onToggleShowHide={onShowHide(id)}
               />
             );
           })}
