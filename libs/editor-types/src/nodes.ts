@@ -11,6 +11,7 @@ import type {
   PlateEditor,
   TOperation,
   TReactEditor,
+  Value,
 } from '@udecode/plate';
 import type { RefObject } from 'react';
 import type { UndoManager } from 'yjs';
@@ -52,15 +53,17 @@ export interface ObserverElements {
   changeObserver$?: Subject<EditorObserverMessage>;
 }
 
-export type MyEditor = PlateEditor<MyValue> & {
+export type MyGenericEditor<TV extends Value> = PlateEditor<TV> & {
   isDragging?: boolean;
   interceptEvent?: EventInterceptor;
   previewRef?: RefObject<HTMLDivElement>;
 } & ObserverElements &
   UndoEditor;
+
+export type MyEditor = MyGenericEditor<MyValue>;
 export type MyReactEditor = TReactEditor<MyValue>;
 
-export type RootEditor = PlateEditor<NotebookValue>;
+export type RootEditor = MyGenericEditor<NotebookValue>;
 
 /**
  * Element

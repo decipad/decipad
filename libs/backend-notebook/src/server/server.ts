@@ -1,8 +1,9 @@
 import { notAcceptable } from '@hapi/boom';
 import { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
+import stringify from 'json-stringify-safe';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import { actions } from './actions';
 import { getEditor } from './editor/getEditor';
-import stringify from 'json-stringify-safe';
 
 export const server = async (
   notebookId: string,
@@ -13,7 +14,8 @@ export const server = async (
   if (!handle) {
     throw notAcceptable(`Unknown function ${action}`);
   }
-  const editor = await getEditor(notebookId);
+  const computer = await getRemoteComputer();
+  const editor = await getEditor(notebookId, { computer });
   const result = await handle(editor, params);
   return {
     statusCode: 200,

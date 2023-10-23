@@ -12,6 +12,9 @@ import {
   usePlateEditorRef,
   usePlateEditorState,
   usePlateSelectors,
+  Value,
+  TEditor,
+  PlateEditor,
 } from '@udecode/plate';
 import type { MyValue, NotebookValue } from './value';
 import type { MyEditor, RootEditor } from './nodes';
@@ -26,8 +29,12 @@ import type {
  * Plate store, Slate context
  */
 
-export const getMyEditor = (editor: MyEditor) =>
-  getTEditor<MyValue, MyEditor>(editor);
+export const getMyEditor = <
+  TV extends Value,
+  TE extends TEditor<TV> = TEditor<TV>
+>(
+  editor: TE
+) => getTEditor<TV, TE>(editor);
 
 export const useTEditorRef = () => useEditorRef<MyValue, MyEditor>();
 
@@ -52,8 +59,12 @@ export const createTPlateRootEditor = (
   options: CreatePlateEditorOptions<NotebookValue, RootEditor> = {}
 ) => createPlateEditor<NotebookValue, RootEditor>(options);
 
-export const createTPluginFactory = <P = PluginOptions>(
-  defaultPlugin: PlatePlugin<NoInfer<P>, MyValue, MyEditor>
+export const createTPluginFactory = <
+  P = PluginOptions,
+  V extends Value = MyValue,
+  E extends PlateEditor<V> = PlateEditor<V>
+>(
+  defaultPlugin: PlatePlugin<NoInfer<P>, V, E>
 ) => createPluginFactory(defaultPlugin);
 
 /**

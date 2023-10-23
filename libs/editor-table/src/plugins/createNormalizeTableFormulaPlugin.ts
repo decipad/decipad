@@ -11,7 +11,7 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { assertElementType, insertNodes } from '@decipad/editor-utils';
-import { hasNode, deleteText } from '@udecode/plate';
+import { hasNode, deleteText, Value, PlateEditor } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 
 export const normalizeTableFormula =
@@ -76,8 +76,13 @@ export const normalizeTableFormula =
     return false;
   };
 
-export const createNormalizeTableFormulaPlugin = (computer: RemoteComputer) =>
-  createNormalizerPlugin({
+export const createNormalizeTableFormulaPlugin = <
+  TV extends Value,
+  TE extends PlateEditor<TV>
+>(
+  computer: RemoteComputer
+) =>
+  createNormalizerPlugin<TV, TE>({
     name: 'NORMALIZE_TABLE_FORMULA_PLUGIN',
     elementType: ELEMENT_TABLE,
     plugin: normalizeTableFormula(computer),
