@@ -2,6 +2,7 @@
 import { useRef, useEffect } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
+import styled from '@emotion/styled';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const {
@@ -46,7 +47,7 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   );
 
   return useRenderAboveTextEditor(
-    <input
+    <StyledInput
       size={Math.max(value.length - 2, 5)}
       ref={inputRef}
       type="text"
@@ -57,3 +58,7 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     props
   );
 };
+
+const StyledInput = styled.input({
+  background: 'transparent',
+});
