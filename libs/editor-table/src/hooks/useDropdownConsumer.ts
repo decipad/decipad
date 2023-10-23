@@ -37,25 +37,21 @@ export const useDropdownConsumer = ({
 
   const dropdownObserverCallback = useCallback<
     CallbackObserver<typeof ELEMENT_VARIABLE_DEF>
-  >(
-    (v) => {
-      console.log(v);
-      if (cellType?.kind !== 'dropdown') return;
+  >(() => {
+    if (cellType?.kind !== 'dropdown') return;
 
-      const dropdown = editor.children.find(
-        (child): child is VariableDropdownElement => {
-          return child.id === cellType.id;
-        }
-      );
+    const dropdown = editor.children.find(
+      (child): child is VariableDropdownElement => {
+        return child.id === cellType.id;
+      }
+    );
 
-      if (!dropdown) return;
+    if (!dropdown) return;
 
-      if (dropdown.variant !== 'dropdown') return;
+    if (dropdown.variant !== 'dropdown') return;
 
-      setDropdownOptions([...dropdown.children[1].options]);
-    },
-    [cellType, editor]
-  );
+    setDropdownOptions([...dropdown.children[1].options]);
+  }, [cellType, editor]);
 
   useElementObserver(dropdownObserverCallback, editor, ELEMENT_VARIABLE_DEF);
 

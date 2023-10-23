@@ -96,7 +96,7 @@ export class EditorController {
   private CreateSnapshot: () => void;
   private InsertOperations: Array<TInsertNodeOperation>;
 
-  private ElementObserver: ElementObserver;
+  public ElementObserver: ElementObserver;
 
   /**
    * Constructor initalizes a basic slate text editor, and

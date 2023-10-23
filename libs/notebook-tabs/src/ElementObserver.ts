@@ -20,16 +20,16 @@ export type CallbackObserver<T extends ElementKind> = (
  * Listens to changes on an apply function.
  */
 export class ElementObserver {
-  private elementObserverPool: Map<
+  public elementObserverPool: Map<
     ElementKind,
     { observer: Observable<EditorObserverMessage>; subsribers: number }
   >;
 
-  private specificElementObserverPool: Map<
+  public specificElementObserverPool: Map<
     string,
     { observer: Observable<EditorObserverMessage>; subsribers: number }
   >;
-  private changeObserver$: Subject<EditorObserverMessage>;
+  public changeObserver$: Subject<EditorObserverMessage>;
 
   constructor() {
     this.elementObserverPool = new Map();
@@ -45,7 +45,7 @@ export class ElementObserver {
     const { apply } = editor;
 
     // eslint-disable-next-line no-param-reassign
-    editor.apply = function ElementOverserverOverride(op) {
+    editor.apply = (op) => {
       apply(op);
 
       if (
@@ -82,7 +82,7 @@ export class ElementObserver {
 
         for (const [node] of ancestors) {
           if (!isEditor(node)) {
-            editor.changeObserver$?.next({
+            this.changeObserver$.next({
               opType: op.type,
               element: node,
             });
@@ -92,6 +92,14 @@ export class ElementObserver {
     };
   }
 
+  /** Used to listen to changes on an element type, with support for narrowing down to a specific ID.
+   * Note: The changes occur synchronously and AFTER they have been applied.
+   *
+   * Use with care, if you create an observer, and don't properly subscribe and unsubribe, this will
+   * cause a memory leak. Use @see `useElementObserver` above if you want a managed life cycle for a react component
+   *
+   * @param @elementId provide this field if you want to listen to a specific element, with specific ID.
+   */
   public CreateElementObserver<T extends ElementKind>(
     elementType: T,
     elementId?: string
@@ -102,8 +110,8 @@ export class ElementObserver {
 
     const mapKey = elementId ?? elementType;
 
-    if (elementId && observerPool.has(elementType)) {
-      return observerPool.get(elementType)!.observer as Observable<
+    if (observerPool.has(mapKey)) {
+      return observerPool.get(mapKey)!.observer as Observable<
         SpecificObserver<typeof elementType>
       >;
     }
