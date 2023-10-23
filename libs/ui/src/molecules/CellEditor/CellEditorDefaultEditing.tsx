@@ -47,7 +47,7 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
 
   return useRenderAboveTextEditor(
     <input
-      size={Math.max(value.length, 5)}
+      size={Math.max(value.length - 2, 5)}
       ref={inputRef}
       type="text"
       value={value}
