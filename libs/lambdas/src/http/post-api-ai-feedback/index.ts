@@ -93,7 +93,7 @@ export const handler = handle(async (event) => {
       console.error(
         `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
       );
-      Boom.internal(
+      throw Boom.internal(
         `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
       );
     }
@@ -127,7 +127,7 @@ export const handler = handle(async (event) => {
       console.error(
         `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
       );
-      Boom.internal(
+      throw Boom.internal(
         `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
       );
     }
@@ -159,7 +159,7 @@ export const handler = handle(async (event) => {
       console.error(
         `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
       );
-      Boom.internal(
+      throw Boom.internal(
         `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
       );
     }
@@ -168,23 +168,24 @@ export const handler = handle(async (event) => {
   }
 
   const sendData = async (data: FeedbackObject, url: string) => {
-    await sendMessage(data, url);
-    await sendOperationsAttachment(data.feedback.operations, url);
-    await sendNotebookAttachment(data.feedback.notebook, url);
+    try {
+      await sendMessage(data, url);
+      await sendOperationsAttachment(data.feedback.operations, url);
+      await sendNotebookAttachment(data.feedback.notebook, url);
+    } catch (e) {
+      console.error(e);
+      throw Boom.internal('Unable to send message to Discord:', e);
+    }
   };
 
-  try {
-    const data: FeedbackObject = JSON.parse(body);
+  const data: FeedbackObject = JSON.parse(body);
 
-    await sendData(data, `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`);
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ message: 'Feedback sent successfully' }),
-    };
-  } catch (e) {
-    throw Boom.internal('Unable to send message to Discord');
-  }
+  await sendData(data, `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`);
+  return {
+    statusCode: 200,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ message: 'Feedback sent' }),
+  };
 });
