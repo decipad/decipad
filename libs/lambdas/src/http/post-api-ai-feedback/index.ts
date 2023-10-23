@@ -102,7 +102,7 @@ export const handler = handle(async (event) => {
     operations: FeedbackObject['feedback']['operations'],
     webhookUrl: string
   ) {
-    const operationsPath = 'operations.json';
+    const operationsPath = '/tmp/operations.json';
     const operationsString = JSON.stringify(operations, null, 2);
 
     try {
@@ -139,7 +139,7 @@ export const handler = handle(async (event) => {
     notebook: FeedbackObject['feedback']['notebook'],
     webhookUrl: string
   ) {
-    const notebookPath = 'notebook.json';
+    const notebookPath = '/tmp/notebook.json';
     const notebookString = JSON.stringify(notebook, null, 2);
 
     try {
