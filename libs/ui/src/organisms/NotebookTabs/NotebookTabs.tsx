@@ -237,7 +237,7 @@ const Tab: FC<TabProps> = ({
   const Icon = icons[icon];
 
   const handleClickRename = useCallback(
-    (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
       event.preventDefault();
       event.stopPropagation();
 
@@ -260,9 +260,10 @@ const Tab: FC<TabProps> = ({
       value={id}
       isActive={isActive}
       isHidden={isHidden}
+      onClick={isReadOnly ? onClick : handleClickRename}
       data-testid="tab-button"
     >
-      <TabContent onClick={isReadOnly ? onClick : handleClickRename}>
+      <TabContent>
         {isReadOnly ? (
           <TabIcon>
             <Icon />
