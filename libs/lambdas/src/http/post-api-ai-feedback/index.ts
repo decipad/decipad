@@ -107,76 +107,74 @@ export const handler = handle(async (event) => {
     operations: FeedbackObject['feedback']['operations'],
     webhookUrl: string
   ) {
-    const operationsPath = 'operations.json';
-
     try {
+      const operationsPath = 'operations.json';
       const operationsString = JSON.stringify(operations, null, 2);
 
       fs.writeFileSync(operationsPath, operationsString, 'utf8');
+
+      const formData = new FormData();
+      formData.append('file', fs.createReadStream(operationsPath), {
+        filename: 'operations.json',
+      });
+
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        body: formData,
+        headers: formData.getHeaders(),
+      });
+
+      if (!response.ok) {
+        const responseBody = await response.text();
+        console.error(
+          `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
+        );
+        throw Boom.internal(
+          `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
+        );
+      }
+
+      fs.unlinkSync(operationsPath);
     } catch (e) {
       throw Boom.internal(`Failed to write operations to file`);
     }
-
-    const formData = new FormData();
-    formData.append('file', fs.createReadStream(operationsPath), {
-      filename: 'operations.json',
-    });
-
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      body: formData,
-      headers: formData.getHeaders(),
-    });
-
-    if (!response.ok) {
-      const responseBody = await response.text();
-      console.error(
-        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-      );
-      throw Boom.internal(
-        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-      );
-    }
-
-    fs.unlinkSync(operationsPath);
   }
 
   async function sendNotebookAttachment(
     notebook: FeedbackObject['feedback']['notebook'],
     webhookUrl: string
   ) {
-    const notebookPath = 'notebook.json';
-
     try {
+      const notebookPath = 'notebook.json';
       const notebookString = JSON.stringify(notebook, null, 2);
 
       fs.writeFileSync(notebookPath, notebookString, 'utf8');
+
+      const formData = new FormData();
+      formData.append('file', fs.createReadStream(notebookPath), {
+        filename: 'notebook.json',
+      });
+
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        body: formData,
+        headers: formData.getHeaders(),
+      });
+
+      if (!response.ok) {
+        const responseBody = await response.text();
+        console.error(
+          `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
+        );
+        throw Boom.internal(
+          `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
+        );
+      }
+
+      fs.unlinkSync(notebookPath);
     } catch (e) {
       throw Boom.internal(`Failed to write notebook to file`);
     }
-
-    const formData = new FormData();
-    formData.append('file', fs.createReadStream(notebookPath), {
-      filename: 'notebook.json',
-    });
-
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      body: formData,
-      headers: formData.getHeaders(),
-    });
-
-    if (!response.ok) {
-      const responseBody = await response.text();
-      console.error(
-        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-      );
-      throw Boom.internal(
-        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-      );
-    }
-
-    fs.unlinkSync(notebookPath);
   }
 
   const sendData = async (data: FeedbackObject, url: string) => {
