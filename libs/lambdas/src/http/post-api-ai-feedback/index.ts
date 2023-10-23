@@ -136,7 +136,7 @@ export const handler = handle(async (event) => {
 
       fs.unlinkSync(operationsPath);
     } catch (e) {
-      throw Boom.internal(`Failed to write operations to file`);
+      throw Boom.internal(`Failed to write operations to file`).reformat(true);
     }
   }
 
@@ -173,7 +173,7 @@ export const handler = handle(async (event) => {
 
       fs.unlinkSync(notebookPath);
     } catch (e) {
-      throw Boom.internal(`Failed to write notebook to file`);
+      throw Boom.internal(`Failed to write notebook to file`).reformat(true);
     }
   }
 
