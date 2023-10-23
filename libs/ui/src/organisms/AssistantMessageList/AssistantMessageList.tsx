@@ -8,6 +8,7 @@ import {
 } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { AssistantIntegrationMessage } from '../../molecules/AssistantIntegrationMessage/AssistantIntegrationMessage';
 
 const wrapperStyles = css(
   {
@@ -69,6 +70,21 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
             'content' in message &&
             'function_call' in message
           ) {
+            const m = message as FunctionCallAssistantMessage;
+            if (m.function_call.name !== 'fetch_external_data') return;
+            return (
+              <AssistantIntegrationMessage
+                key={id}
+                type={type}
+                envVarNames={m.function_call.arguments.envVars}
+                text={m.function_call.arguments.function_body}
+                rating={responseRating}
+                canRegenerate={index === array.length - 1}
+                handleLikeResponse={() => handleLikeResponse(id)}
+                handleDislikeResponse={() => handleDislikeResponse(id)}
+                handleRegenerateResponse={() => handleRegenerateResponse(id)}
+              />
+            );
           }
           return (
             <AssistantAIMessage

@@ -1,12 +1,19 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Tooltip, p14Regular } from '@decipad/ui';
+import { CodeEditor, Tooltip, p14Regular } from '@decipad/ui';
 import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
 import { componentCssVars, cssVar, p14Medium } from '../../primitives';
 
-import { AIResponseRating, AIResponseType } from '@decipad/react-contexts';
-import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
+import {
+  AIResponseRating,
+  AIResponseType,
+  ExecutionContext,
+  TExecution,
+} from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
+import { useCallback, useContext, useState } from 'react';
+import { useWorker } from '@decipad/editor-integrations';
+import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -125,7 +132,7 @@ const iconButtonStyles = css(p14Medium, {
 
 type AssistantAIMessageProps = {
   readonly text: string;
-  reaodnly envVars: string[];
+  readonly envVarNames: string[];
   readonly type: AIResponseType;
   readonly rating?: AIResponseRating;
   readonly canRegenerate?: boolean;
@@ -139,11 +146,72 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
   type,
   rating,
   canRegenerate,
-
+  envVarNames,
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
 }) => {
+  const [code, setCode] = useState(type === 'success' ? text : undefined);
+  const [envVars, setEnvVars] = useState<[string, string][]>(
+    envVarNames.map((name) => [name, ''])
+  );
+  const [resultPreview, setResultPreview] = useState<string | undefined>(
+    undefined
+  );
+  const { onExecute, info } = useContext(ExecutionContext);
+  const [log, setLog] = useState<TExecution<boolean>[]>(
+    [] as TExecution<boolean>[]
+  );
+
+  const msgStream = useCallback(
+    (msg: WorkerMessageType) => {
+      console.log('msg', msg);
+      // error
+      if (typeof msg.result !== 'string') {
+        // onExecute({ status: 'error', err: msg.result });
+        return;
+      }
+
+      try {
+        setResultPreview(msg.result);
+
+        // onExecute({ status: 'success', ok: true });
+      } catch (err) {
+        setResultPreview(undefined);
+        console.error(err);
+      }
+    },
+    [onExecute, setResultPreview]
+  );
+
+  const errorStream = useCallback(
+    (msg: ErrorMessageType) => {
+      console.error('err', msg);
+      // Print the logs
+      for (const workerLog of msg.logs) {
+        onExecute({ status: 'log', log: workerLog });
+      }
+      setResultPreview(undefined);
+      // onExecute({ status: 'error', err: msg.result });
+    },
+    [onExecute, setResultPreview]
+  );
+
+  const worker = useWorker(msgStream, errorStream);
+
+  const runCode = useCallback(() => {
+    try {
+      const codeWithEnvVars = `const process = { env: { ${envVars
+        .map(([k, v]) => `"${k}": ${JSON.stringify(v)}`)
+        .join(', ')} }};\n\n${code}`;
+
+      worker?.execute(codeWithEnvVars);
+    } catch (err) {
+      console.error(err);
+      setResultPreview(undefined);
+    }
+  }, [worker, code, setResultPreview, onExecute]);
+
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
@@ -152,7 +220,43 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
       <div css={contentStyles}>
         {type === 'pending' && <div css={loadingContentStyles}>{text}</div>}
         {type === 'error' && <div css={errorContentStyles}>{text}</div>}
-        {type === 'success' && <AssistantMessageMarkdown text={text} />}
+        {type === 'success' && code && (
+          <>
+            <CodeEditor
+              code={code}
+              setCode={(sourcecode) => setCode(sourcecode)}
+              lang="javascript"
+              log={log}
+              setLog={setLog}
+            />
+            {envVars.map(([name, value]) => {
+              return (
+                <label>
+                  {name}:{' '}
+                  <input
+                    type="text"
+                    value={value}
+                    onChange={(e) =>
+                      setEnvVars((prev) => {
+                        return prev.map(([n, v]): [string, string] => {
+                          return n === name ? [n, e.target.value] : [n, v];
+                        });
+                      })
+                    }
+                  />
+                  <br />
+                </label>
+              );
+            })}
+            <button
+              onClick={() => {
+                runCode();
+              }}
+            >
+              Run
+            </button>
+          </>
+        )}
         {type !== 'pending' && (
           <div css={buttonContainerStyles}>
             {canRegenerate && (

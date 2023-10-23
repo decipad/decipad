@@ -5,10 +5,7 @@ import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
-import {
-  ChatCompletionMessageParam,
-  ChatCompletionCreateParams,
-} from 'openai/resources/chat';
+import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { valuesToMarkdown } from '@decipad/editor-utils';
 import { getEnvVarsFromJs } from './getEnvVarsFromJS';
@@ -157,34 +154,44 @@ export const handler = handle(async (event) => {
     max_tokens: 2500,
   });
 
-  const { message } = completion.choices[0];
+  let { message } = completion.choices[0];
 
-  let parsedMessage: MessageFunctions;
+  if (!message) {
+    throw Boom.internal(`Failed to generate a response`);
+  }
+
+  let parsedFunctionCall: MessageFunctions;
   if (message.function_call) {
     try {
-      parsedMessage = {
+      parsedFunctionCall = {
         name: message.function_call.name as MessageFunctions['name'],
         arguments: JSON.parse(message.function_call.arguments),
       };
 
-      switch (parsedMessage.name) {
+      switch (parsedFunctionCall.name) {
         case 'make_changes': {
+          parsedFunctionCall.arguments = {};
           break;
         }
 
         case 'fetch_external_data': {
-          parsedMessage.arguments.envVars = getEnvVarsFromJs(
-            parsedMessage.arguments.function_body
+          parsedFunctionCall.arguments.envVars = getEnvVarsFromJs(
+            parsedFunctionCall.arguments.function_body
           );
+          break;
         }
       }
+
+      return {
+        statusCode: 200,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ...message, function_call: parsedFunctionCall }),
+      };
     } catch (_) {
       throw Boom.internal('Generated invalid function.');
     }
-  }
-
-  if (!message) {
-    throw Boom.internal(`Failed to generate a response`);
   }
 
   return {

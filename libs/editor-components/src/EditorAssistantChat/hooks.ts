@@ -167,14 +167,12 @@ export const useAssistantChat = (
         return;
       }
 
-      const { name: functionName, arguments: args } = result.function_call;
-      switch (functionName) {
+      const { function_call } = result;
+      switch (function_call.name) {
         case 'fetch_external_data': {
           handleUpdateMessage({
             ...newResponse,
-            content: `\`\`\`\n${args.function_body}\n\`\`\`\n\n${Array.from(
-              args.envVars
-            ).join('\n')}`,
+            function_call: result.function_call,
             type: 'success',
           });
           return;
