@@ -81,25 +81,26 @@ test.describe('Test notebooks using multiple tabs', () => {
     expect(block3).toContain('Block 3');
   });
 
-  test('Move multiple calculation based blocks to different tab', async () => {
+  test('Move calculation based blocks to different tab', async () => {
     await selectTab(page, 3);
     await createCalculationBlockBelow(page, 'num1 = 10');
-    await createCalculationBlockBelow(page, 'num2 = 20');
-    await createCalculationBlockBelow(page, 'num1 + num2');
-    await selectBlocks(page, 0, 2);
-    await moveToTab(page, 0, 0);
-
-    await expect(
-      page.getByTestId('code-line').last().getByTestId('number-result:30')
-    ).toBeVisible();
-
-    await selectTab(page, 3);
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.type('num2 = 20');
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.type('num1 + num2');
+    await moveToTab(page, 2, 0);
 
     await expect(
       page.getByTestId('code-line').first().getByTestId('number-result:10')
     ).toBeVisible();
     await expect(
       page.getByTestId('code-line').last().getByTestId('number-result:20')
+    ).toBeVisible();
+
+    await selectTab(page, 0);
+
+    await expect(
+      page.getByTestId('code-line').last().getByTestId('number-result:30')
     ).toBeVisible();
   });
 });

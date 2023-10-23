@@ -321,7 +321,7 @@ export async function moveToTab(
     .locator(`[data-testid="drag-handle"] >> nth=${blockIndex}`)
     .click();
   await page.getByRole('menuitem', { name: 'Move to tab' }).click();
-  await page.getByTestId(`tab-move-${tabIndex}`).click();
+  await page.getByTestId(`move-to-tab-${tabIndex}`).click();
 }
 
 export async function selectBlocks(
