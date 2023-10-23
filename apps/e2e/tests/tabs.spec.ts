@@ -41,7 +41,7 @@ test.describe('Test notebooks using multiple tabs', () => {
       getTabName(page, 3),
     ]);
 
-    expect(tab).toContain('Tab');
+    expect(tab).toContain('New Tab');
     expect(tab1).toContain('Tab 1');
     expect(tab2).toContain('Tab 2');
     expect(tab3).toContain('Tab 3');
