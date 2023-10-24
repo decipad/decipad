@@ -103,7 +103,7 @@ export const NumberCatalogItem = ({
           {name}
           <span
             css={css(p14Medium, {
-              color: cssVar('textSubdued'),
+              color: cssVar('textDisabled'),
             })}
           >
             {displayResultType(result.result)}
