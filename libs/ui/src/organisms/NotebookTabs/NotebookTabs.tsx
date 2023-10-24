@@ -112,9 +112,16 @@ export const NotebookTabs: FC<TabsProps> = ({
 
   const isLastVisibleTab = useCallback(
     (id: string) => {
-      return tabs.filter((tab) => tab.id !== id).some((tab) => !tab.isHidden);
+      return tabs.filter((tab) => tab.id !== id).every((tab) => tab.isHidden);
     },
     [tabs]
+  );
+
+  const getCanHideDelete = useCallback(
+    (id: string) => {
+      return !(isLastTab(id) || isLastVisibleTab(id));
+    },
+    [isLastTab, isLastVisibleTab]
   );
 
   const onShowHide = useCallback(
@@ -238,7 +245,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                 isReadOnly={isReadOnly}
                 isHidden={isHidden ?? false}
                 isActive={id === activeTabId}
-                canHideDelete={isLastTab(id) || isLastVisibleTab(id)}
+                canHideDelete={getCanHideDelete(id)}
                 onClick={() => onClick(id)}
                 onChangeIcon={onChangeIcon(id)}
                 onRename={() => setEditableTabId(id)}
@@ -367,7 +374,7 @@ const Tab: FC<TabProps> = ({
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
             onSelect={onToggleShowHide}
-            disabled={canHideDelete}
+            disabled={!canHideDelete}
           >
             {isHidden ? 'Show to reader' : 'Hide from reader'}
           </MenuItem>
@@ -377,7 +384,7 @@ const Tab: FC<TabProps> = ({
           <MenuItem
             icon={<Trash />}
             onSelect={onDelete}
-            disabled={canHideDelete}
+            disabled={!canHideDelete}
           >
             Delete tab
           </MenuItem>
