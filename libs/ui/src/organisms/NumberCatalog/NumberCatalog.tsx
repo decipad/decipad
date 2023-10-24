@@ -101,6 +101,6 @@ const groupStyles = css({
 });
 
 const groupHeadingStyles = css(p14Medium, {
-  color: cssVar('textDisabled'),
+  color: cssVar('textSubdued'),
   padding: '4px 8px',
 });

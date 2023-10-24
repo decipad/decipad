@@ -42,7 +42,7 @@ export const NumberCatalogHeading = ({
               whiteSpace: 'nowrap',
               textOverflow: 'ellipsis',
               overflow: 'hidden',
-              color: cssVar('textDisabled'),
+              color: cssVar('textSubdued'),
               minWidth: 0,
             })}
           >
