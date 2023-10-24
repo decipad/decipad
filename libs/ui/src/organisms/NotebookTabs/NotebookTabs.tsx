@@ -93,6 +93,14 @@ export const NotebookTabs: FC<TabsProps> = ({
     setHasScroll(containerHasScroll());
   }, [containerHasScroll, tabs]);
 
+  const onInputFocus = useCallback(
+    (event: React.FocusEvent<HTMLInputElement>) => {
+      event.target.select();
+      onChangeInputResize(event);
+    },
+    [onChangeInputResize]
+  );
+
   const onDelete = useCallback(
     (id: string, isLast: boolean) => () => {
       if (isLast) {
@@ -113,23 +121,34 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
 
   const onSubmitEdit = useCallback(
-    (id: string) => (event: React.FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      const { value } = event.currentTarget.tabName as HTMLInputElement;
-      if (value == null) {
+    (id: string) => {
+      if (!inputContent) {
         return;
       }
+
+      const value = inputContent.trim();
 
       if (value === '') {
         toast.warning('Tab name cannot be empty');
         setEditableTabId(undefined);
         return;
       }
-
-      onRenameTab(id, value);
       setEditableTabId(undefined);
+      onRenameTab(id, value);
     },
-    [onRenameTab, toast]
+    [onRenameTab, toast, inputContent]
+  );
+
+  const handleEnterKey = useCallback(
+    (id: string) => (event: React.KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        event.stopPropagation();
+
+        onSubmitEdit(id);
+      }
+    },
+    [onSubmitEdit]
   );
 
   return (
@@ -146,17 +165,18 @@ export const NotebookTabs: FC<TabsProps> = ({
                   key={id}
                   isActive={true}
                 >
-                  <TabForm onSubmit={onSubmitEdit(id)}>
+                  <TabForm>
                     <HiddenResizeSpan ref={resizeSpanRef}>
                       {inputContent}
                     </HiddenResizeSpan>
                     <TabInput
                       onChange={onChangeInputResize}
-                      onFocus={onChangeInputResize}
+                      onFocus={onInputFocus}
                       style={{
                         width: inputWidth,
                       }}
-                      onBlur={() => setEditableTabId(undefined)}
+                      onKeyDown={handleEnterKey(id)}
+                      onBlur={() => onSubmitEdit(id)}
                       type="text"
                       name="tabName"
                       defaultValue={name}
@@ -237,9 +257,9 @@ const Tab: FC<TabProps> = ({
   const Icon = icons[icon];
 
   const handleClickRename = useCallback(
-    (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-      event.preventDefault();
+    (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
       event.stopPropagation();
+      event.preventDefault();
 
       switch (event.detail) {
         case 1:
@@ -261,8 +281,9 @@ const Tab: FC<TabProps> = ({
       isActive={isActive}
       isHidden={isHidden}
       data-testid="tab-button"
+      onClick={isReadOnly ? onClick : handleClickRename}
     >
-      <TabContent onClick={isReadOnly ? onClick : handleClickRename}>
+      <TabContent>
         {isReadOnly ? (
           <TabIcon>
             <Icon />
@@ -286,7 +307,7 @@ const Tab: FC<TabProps> = ({
         )}
         <TabName data-testid="tab-name">{name}</TabName>
       </TabContent>
-      {isActive && !isReadOnly && (
+      {!isReadOnly && (
         <MenuList
           root
           dropdown
@@ -300,18 +321,22 @@ const Tab: FC<TabProps> = ({
           dataTestid="tab-options-menu"
         >
           <MenuItem icon={<Edit />} onSelect={onRename}>
-            Rename Tab
+            Rename tab
           </MenuItem>
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
             onSelect={onToggleShowHide}
           >
-            {isHidden ? 'Show To Reader' : 'Hide From Reader'}
+            {isHidden ? 'Show to reader' : 'Hide from reader'}
           </MenuItem>
           <MenuItem disabled>
             <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>
-          <MenuItem icon={<Trash />} onSelect={onDelete}>
+          <MenuItem
+            icon={<Trash />}
+            onSelect={onDelete}
+            onClick={(event) => event.stopPropagation()}
+          >
             Delete Tab
           </MenuItem>
         </MenuList>
@@ -493,7 +518,7 @@ const TabContent = styled.div({
   gap: '4px',
 });
 
-const TabForm = styled.form({
+const TabForm = styled.div({
   position: 'relative',
   minWidth: '52px',
   margin: '0px 44px 0px 8px',
