@@ -8,6 +8,7 @@ import {
 } from '../utils/page/Table';
 import { Timeouts } from '../utils/src/timeout';
 import { createCalculationBlockBelow } from '../utils/page/Block';
+import waitForExpect from 'wait-for-expect';
 
 test.describe('Custom function Table', () => {
   test.describe.configure({ mode: 'serial' });
@@ -69,7 +70,10 @@ test.describe('Custom function Table', () => {
   });
 
   test('checks for errors', async () => {
-    expect(await page.getByTestId('code-line-warning').count()).toBe(0);
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      expect(await page.getByTestId('code-line-warning').count()).toBe(0);
+    });
   });
 
   test('reload page', async () => {

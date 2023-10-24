@@ -4,6 +4,7 @@ import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
 import os from 'os';
 import path from 'path';
+import waitForExpect from 'wait-for-expect';
 
 interface Pad {
   anchor: ElementHandle;
@@ -22,7 +23,10 @@ export async function navigateToWorkspacePage(page: Page) {
   if (!isOnWorkspacePage(page)) {
     await page.goto('/');
   }
-  await expect(page.getByTestId('workspace-hero-title')).toBeVisible();
+  // eslint-disable-next-line playwright/valid-expect
+  await waitForExpect(async () => {
+    await expect(page.getByTestId('workspace-hero-title')).toBeVisible();
+  });
 }
 
 export async function getPadList(page: Page): Promise<PadList> {

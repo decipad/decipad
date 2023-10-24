@@ -27,8 +27,9 @@ export const editorTitleLocator = (): string => {
 };
 
 export async function waitForEditorToLoad(page: Page) {
-  await page.getByTestId('notebook-title').click();
-
+  await page.getByTestId('notebook-title').click({
+    timeout: Timeouts.maxSelectorWaitTime,
+  });
   if (!isOnPlayground(page)) {
     if (await page.isVisible('text=/clear all/i')) {
       await page.click('text=/clear all/i');
@@ -42,7 +43,7 @@ export async function waitForEditorToLoad(page: Page) {
 }
 
 export async function waitForNotebookToLoad(page: Page) {
-  await page.waitForSelector(editorTitleLocator(), {
+  await page.getByTestId('notebook-title').click({
     timeout: Timeouts.maxSelectorWaitTime,
   });
 }
