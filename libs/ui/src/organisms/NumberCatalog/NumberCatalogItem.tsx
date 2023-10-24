@@ -12,7 +12,6 @@ import { CodeResult } from '../CodeResult/CodeResult';
 interface NumberProps {
   name: string;
   blockId: string;
-  activeTab?: boolean;
   onDragStart?: SmartRefDragCallback;
   onDragEnd?: (e: React.DragEvent) => void;
 }
@@ -20,7 +19,6 @@ interface NumberProps {
 export const NumberCatalogItem = ({
   name,
   blockId,
-  activeTab,
   onDragStart,
   onDragEnd,
 }: NumberProps) => {
@@ -103,7 +101,6 @@ export const NumberCatalogItem = ({
           })}
         >
           {name}
-          {activeTab && ' (active)'}
           <span
             css={css(p14Medium, {
               color: cssVar('textSubdued'),

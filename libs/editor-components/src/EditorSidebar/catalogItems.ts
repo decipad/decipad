@@ -36,15 +36,15 @@ const catalogItem =
     });
 
     if (!entry) {
-      const name = {
+      const name: CatalogItemVar = {
         ..._name,
-        activeTab: false,
+        currentTab: false,
       };
       return [...curr, name];
     }
-    const name = {
+    const name: CatalogItemVar = {
       ..._name,
-      activeTab: true,
+      currentTab: true,
     };
     const parent = findParent(editor, entry as NodeEntry<MyValue[number]>);
     if (!parent) {
@@ -67,6 +67,7 @@ const catalogItem =
           blockId: parentNode.id,
           name: getNodeString(adoptiveParent),
           path: parentPath,
+          currentTab: true,
         },
         name
       );
