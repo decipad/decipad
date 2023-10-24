@@ -103,38 +103,52 @@ export const NotebookTabs: FC<TabsProps> = ({
     [onChangeInputResize]
   );
 
+  const isLastTab = useCallback(
+    (id: string) => {
+      return tabs.filter((tab) => tab.id !== id).length === 0;
+    },
+    [tabs]
+  );
+
+  const isLastVisibleTab = useCallback(
+    (id: string) => {
+      return tabs.filter((tab) => tab.id !== id).some((tab) => !tab.isHidden);
+    },
+    [tabs]
+  );
+
   const onShowHide = useCallback(
     (id: string) => () => {
-      if (tabs.length < 2) {
+      if (isLastTab(id)) {
         toast.warning('Cannot hide the last tab');
         return;
       }
 
-      if (tabs.filter((tab) => tab.id !== id).every((tab) => tab.isHidden)) {
+      if (isLastVisibleTab(id)) {
         toast.warning('Cannot hide the last visible tab');
         return;
       }
 
       onToggleShowHide(id);
     },
-    [onToggleShowHide, tabs, toast]
+    [onToggleShowHide, toast, isLastTab, isLastVisibleTab]
   );
 
   const onDelete = useCallback(
     (id: string) => () => {
-      if (tabs.length < 2) {
+      if (isLastTab(id)) {
         toast.warning('Cannot delete the last tab');
         return;
       }
 
-      if (tabs.filter((tab) => tab.id !== id).every((tab) => tab.isHidden)) {
+      if (isLastVisibleTab(id)) {
         toast.warning('Cannot delete the last visible tab');
         return;
       }
 
       onDeleteTab(id);
     },
-    [onDeleteTab, toast, tabs]
+    [onDeleteTab, toast, isLastTab, isLastVisibleTab]
   );
 
   const onChangeIcon = useCallback(
@@ -224,6 +238,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                 isReadOnly={isReadOnly}
                 isHidden={isHidden ?? false}
                 isActive={id === activeTabId}
+                canHideDelete={isLastTab(id) || isLastVisibleTab(id)}
                 onClick={() => onClick(id)}
                 onChangeIcon={onChangeIcon(id)}
                 onRename={() => setEditableTabId(id)}
@@ -257,6 +272,7 @@ interface TabProps {
   isHidden: boolean;
   isActive: boolean;
   isReadOnly: boolean;
+  canHideDelete: boolean;
   onClick: () => void;
   onRename: () => void;
   onDelete: () => void;
@@ -270,6 +286,7 @@ const Tab: FC<TabProps> = ({
   name,
   icon,
   id,
+  canHideDelete,
   isHidden,
   onClick,
   onRename,
@@ -350,13 +367,18 @@ const Tab: FC<TabProps> = ({
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
             onSelect={onToggleShowHide}
+            disabled={canHideDelete}
           >
             {isHidden ? 'Show to reader' : 'Hide from reader'}
           </MenuItem>
           <MenuItem disabled>
             <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>
-          <MenuItem icon={<Trash />} onSelect={onDelete}>
+          <MenuItem
+            icon={<Trash />}
+            onSelect={onDelete}
+            disabled={canHideDelete}
+          >
             Delete tab
           </MenuItem>
         </MenuList>
