@@ -197,7 +197,9 @@ const NewTabs: FC<{
         // We must navigate elsewhere
         const newSelectedTabIndex = tabs.at(tabIndex - 1) ?? tabs.at(0);
 
-        nav(`${notebooks({}).notebook({ notebook }).$}/${newSelectedTabIndex?.id}`);
+        nav(
+          `${notebooks({}).notebook({ notebook }).$}/${newSelectedTabIndex?.id}`
+        );
       }}
       onChangeIcon={controller.ChangeTabIcon.bind(controller)}
       onToggleShowHide={controller.ToggleShowHideTab.bind(controller)}
