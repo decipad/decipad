@@ -12,8 +12,20 @@ export const getElementById: Action<'getElementById'> = {
       schemaName: 'AnyElement',
     },
   },
-  validateParams: (params): params is ActionParams<'changeText'> =>
+  parameters: [
+    {
+      name: 'elementId',
+      in: 'query',
+      description: 'the id of the element you want to retrieve',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+  ],
+  validateParams: (params): params is ActionParams<'getElementById'> =>
     typeof params.elementId === 'string',
+  requiresNotebook: true,
   handler: (editor, { elementId }) => {
     if (typeof elementId !== 'string') {
       throw notAcceptable('elementId should be a string');

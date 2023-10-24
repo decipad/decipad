@@ -9,8 +9,20 @@ export const removeElement: Action<'removeElement'> = {
       description: 'OK',
     },
   },
+  parameters: [
+    {
+      name: 'elementId',
+      in: 'query',
+      description: 'the id of the element you want to remove',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+  ],
   validateParams: (params): params is ActionParams<'removeElement'> =>
     typeof params.elementId === 'string',
+  requiresNotebook: true,
   handler: (editor, { elementId }) => {
     removeNodes(editor, { match: matchElementId(elementId as string) });
   },

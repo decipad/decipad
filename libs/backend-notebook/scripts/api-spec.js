@@ -85,9 +85,29 @@ const spec = (paths, schemas) => ({
   },
 });
 
+const buildRequestBody = (requestBody) => {
+  if (requestBody) {
+    return {
+      content: {
+        'application/json': requestBody,
+      },
+    };
+  }
+};
+
 const buildActionPath = (actionName, actionDef) => {
   // eslint-disable-next-line no-console
-  console.log(actionName, actionDef);
+  return {
+    [`/api/notebook/${actionName}`]: {
+      post: {
+        summary: actionDef.summary,
+        description: actionDef.description,
+        operationId: actionName,
+        responses: actionDef.responses,
+        requestBody: buildRequestBody(actionDef.requestBody),
+      },
+    },
+  };
 };
 
 const { actions } = require('../build/index');
@@ -115,7 +135,7 @@ const buildSchema = (actionName, actionDef, schemas) => {
 const buildSchemas = () => {
   const schemas = {};
   // eslint-disable-next-line guard-for-in
-  for (const actionName in Object.keys(actions)) {
+  for (const actionName of Object.keys(actions)) {
     buildSchema(actionName, actions[actionName], schemas);
   }
   return schemas;

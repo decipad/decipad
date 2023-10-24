@@ -5,14 +5,27 @@ import type { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
 
 export const appendElement: Action<'appendElement'> = {
-  summary: 'Appends any element to the end of the document',
+  summary: 'Appends any element to the end of the notebook',
+  requestBody: {
+    schema: {
+      type: 'object',
+      properties: {
+        element: {
+          $ref: '#/components/schemas/AnyElement',
+        },
+      },
+      required: ['element'],
+    },
+  },
+  parameters: [],
+  validateParams: (params): params is ActionParams<'appendElement'> =>
+    isElement(params.element),
   responses: {
     '200': {
       description: 'OK',
     },
   },
-  validateParams: (params): params is ActionParams<'appendElement'> =>
-    isElement(params.element),
+  requiresNotebook: true,
   handler: (editor, { element }) => {
     if (!isElement(element) || !topLevelBlockKinds.includes(element.type)) {
       throw notAcceptable('Invalid element');

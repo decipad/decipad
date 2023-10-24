@@ -18,10 +18,32 @@ export const setTableColumnFormula: Action<'setTableColumnFormula'> = {
       description: 'OK',
     },
   },
+  parameters: [],
+  requestBody: {
+    schema: {
+      type: 'object',
+      properties: {
+        tableId: {
+          description: 'the id of the table you want to change',
+          type: 'string',
+        },
+        columnName: {
+          description: 'the name of the column you want to change',
+          type: 'string',
+        },
+        formula: {
+          description: 'the formula for that column in Decipad language',
+          type: 'string',
+        },
+      },
+      required: ['tableId', 'columnName', 'formula'],
+    },
+  },
   validateParams: (params): params is ActionParams<'setTableColumnFormula'> =>
     typeof params.tableId === 'string' &&
     typeof params.columnName === 'string' &&
     typeof params.formula === 'string',
+  requiresNotebook: true,
   handler: (editor, { tableId, columnName, formula }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const headerIndex = getTableColumnIndexByName(table, columnName);

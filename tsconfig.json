@@ -160,7 +160,8 @@
       "@decipad/backend-notebook-content": [
         "libs/backend-notebook-content/src/index.ts"
       ],
-      "@decipad/doc-verbalizer": ["libs/doc-verbalizer/src/index.ts"]
+      "@decipad/doc-verbalizer": ["libs/doc-verbalizer/src/index.ts"],
+      "@decipad/backend-notebook": ["libs/backend-notebook/src/index.ts"]
     }
   },
   "files": [],

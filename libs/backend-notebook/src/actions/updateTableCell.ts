@@ -10,11 +10,37 @@ export const updateTableCell: Action<'updateTableCell'> = {
       description: 'OK',
     },
   },
+  parameters: [],
+  requestBody: {
+    schema: {
+      type: 'object',
+      properties: {
+        tableId: {
+          description: 'the id of the table you want to change',
+          type: 'string',
+        },
+        columnName: {
+          description: 'the name of the column you want to change',
+          type: 'string',
+        },
+        rowIndex: {
+          description: 'the index of the row you want to change. starts at 0',
+          type: 'integer',
+        },
+        newCellContent: {
+          description: 'the new content of the cell',
+          type: 'string',
+        },
+      },
+      required: ['tableId', 'columnName', 'rowIndex', 'newCellContent'],
+    },
+  },
   validateParams: (params): params is ActionParams<'updateTableCell'> =>
     typeof params.tableId === 'string' &&
     typeof params.columnName === 'string' &&
     typeof params.rowIndex === 'number' &&
     typeof params.newCellContent === 'string',
+  requiresNotebook: true,
   handler: (editor, { tableId, columnName, rowIndex, newCellContent }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const headerIndex = getTableColumnIndexByName(table, columnName);

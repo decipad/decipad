@@ -10,8 +10,26 @@ export const changeText: Action<'changeText'> = {
       description: 'OK',
     },
   },
+  parameters: [],
+  requestBody: {
+    schema: {
+      type: 'object',
+      properties: {
+        elementId: {
+          description: 'the id of the text element you want to change',
+          type: 'string',
+        },
+        newText: {
+          description: 'the new content of the text element',
+          type: 'string',
+        },
+      },
+      required: ['elementId', 'newText'],
+    },
+  },
   validateParams: (params): params is ActionParams<'changeText'> =>
     typeof params.elementId === 'string' && typeof params.newText === 'string',
+  requiresNotebook: true,
   handler: (editor, { elementId, newText }) => {
     if (typeof elementId !== 'string') {
       throw notAcceptable('elementId should be a string');

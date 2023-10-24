@@ -15,10 +15,34 @@ import { appendPath } from '../utils/appendPath';
 
 export const appendEmptyTable: Action<'appendEmptyTable'> = {
   summary: 'appends an empty table to the end of the notebook',
+  parameters: [],
   responses: {
     '200': {
       description: 'OK',
       schemaName: 'AppendResult',
+    },
+  },
+  requestBody: {
+    schema: {
+      type: 'object',
+      properties: {
+        tableName: {
+          description: 'the name of the table you want to append',
+          type: 'string',
+        },
+        columnNames: {
+          description: 'the name of the table you want to append',
+          type: 'array',
+          items: {
+            type: 'string',
+          },
+        },
+        rowCount: {
+          description: 'the number of rows for this new table',
+          type: 'integer',
+        },
+      },
+      required: ['tableName', 'columnNames', 'rowCount'],
     },
   },
   validateParams: (params): params is ActionParams<'appendEmptyTable'> =>
@@ -26,7 +50,7 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
     Array.isArray(params.columnNames) &&
     params.columnNames.every((colName) => typeof colName === 'string') &&
     typeof params.rowCount === 'number',
-
+  requiresNotebook: true,
   handler: (editor, { tableName, columnNames, rowCount }) => {
     const table: TableElement = {
       type: ELEMENT_TABLE,
