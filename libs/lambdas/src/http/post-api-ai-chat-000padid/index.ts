@@ -7,7 +7,7 @@ import handle from '../handle';
 import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { valuesToMarkdown } from '@decipad/editor-utils';
-import { TabElement } from '@decipad/editor-types';
+import { RootDocument } from '@decipad/editor-types';
 
 const notebooks = resource('notebook');
 
@@ -45,17 +45,18 @@ export const handler = handle(async (event) => {
     minimumPermissionType: 'READ',
   });
 
-  const doc = await exportNotebookContent(padId);
+  // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
+  const doc = await exportNotebookContent<RootDocument>(padId);
 
   let stringifiedDoc: string;
   try {
-    const [title, ...tabs] = doc;
+    const [title, ...tabs] = doc.children;
 
     stringifiedDoc = `{
   title: ${JSON.stringify(title)},
   tabs: [
     ${tabs
-      .map((tab: TabElement): string => {
+      .map((tab): string => {
         return `    {
       name: ${tab.name},
       content: \`${valuesToMarkdown(tab.children)}\`
