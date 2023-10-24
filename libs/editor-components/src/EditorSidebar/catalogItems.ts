@@ -29,7 +29,10 @@ const insertInOrder = (
 
 const catalogItem =
   (editor: MyEditor) =>
-  (curr: CatalogItems, _name: CatalogItemVar): CatalogItems => {
+  (
+    curr: CatalogItems,
+    _name: Omit<CatalogItemVar, 'currentTab'>
+  ): CatalogItems => {
     const entry = findNode(editor, {
       at: [],
       match: { id: _name.blockId },
@@ -85,5 +88,5 @@ const catalogItem =
 
 export const catalogItems =
   (editor: MyEditor) =>
-  (names: CatalogItemVar[]): CatalogItems =>
+  (names: Omit<CatalogItemVar, 'currentTab'>[]): CatalogItems =>
     names.reduce<CatalogItems>(catalogItem(editor), []);
