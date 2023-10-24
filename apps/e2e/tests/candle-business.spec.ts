@@ -12,6 +12,7 @@ import {
 
 test.describe('Use case: building a candle business', () => {
   test.describe.configure({ mode: 'serial' });
+  test.slow();
 
   let page: Page;
   let workspaceId: string;

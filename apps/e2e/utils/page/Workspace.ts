@@ -1,10 +1,9 @@
-import { BrowserContext, ElementHandle, Page } from '@playwright/test';
+import { expect, ElementHandle, Page } from '@playwright/test';
 import Zip from 'adm-zip';
 import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
 import os from 'os';
 import path from 'path';
-import { withTestUser, Timeouts } from '../src';
 
 interface Pad {
   anchor: ElementHandle;
@@ -23,18 +22,7 @@ export async function navigateToWorkspacePage(page: Page) {
   if (!isOnWorkspacePage(page)) {
     await page.goto('/');
   }
-  await page.waitForSelector('text=/Workspace/i', {
-    timeout: Timeouts.maxSelectorWaitTime,
-  });
-}
-
-interface SetupProps {
-  page: Page;
-  context: BrowserContext;
-}
-
-export async function setUp({ page, context }: SetupProps) {
-  await withTestUser({ page, context });
+  await expect(page.getByTestId('workspace-hero-title')).toBeVisible();
 }
 
 export async function getPadList(page: Page): Promise<PadList> {

@@ -1,8 +1,16 @@
 import { Flag } from '@decipad/feature-flags';
 import { BrowserContext, Page } from '@playwright/test';
-import { Timeouts, genericTestEmail, withTestUser } from '../src';
+import {
+  Timeouts,
+  genericTestEmail,
+  withTestUser,
+  createWorkspace,
+  importNotebook,
+} from '../src';
 import { isOnPlayground, navigateToPlayground } from './Playground';
-import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
+import { navigateToWorkspacePage } from './Workspace';
+import stringify from 'json-stringify-safe';
+import emptyNotebook from '../../__fixtures__/010-empty-notebook.json';
 
 interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
@@ -19,12 +27,7 @@ export const editorTitleLocator = (): string => {
 };
 
 export async function waitForEditorToLoad(page: Page) {
-  await page.waitForSelector(editorTitleLocator(), {
-    timeout: Timeouts.maxSelectorWaitTime,
-  });
-  await page.locator(editorTitleLocator()).click({
-    timeout: Timeouts.maxSelectorWaitTime,
-  });
+  await page.getByTestId('notebook-title').click();
 
   if (!isOnPlayground(page)) {
     if (await page.isVisible('text=/clear all/i')) {
@@ -49,9 +52,8 @@ interface SetupProps {
   context: BrowserContext;
 }
 
-function isOnNotebook(page: Page | URL): boolean {
-  const url = page instanceof URL ? page : new URL(page.url());
-  return url.pathname.match(/\/n\//) !== null;
+export async function navigateToNotebook(page: Page, notebookId: string) {
+  await page.goto(`/n/pad-title:${notebookId}`);
 }
 
 export async function setUp(
@@ -68,11 +70,6 @@ export async function setUp(
     ? await withTestUser({ page, context })
     : genericTestEmail();
 
-  await navigateToWorkspacePage(page);
-  if (createAndNavigateToNewPad) {
-    await Promise.all([page.waitForURL(isOnNotebook), clickNewPadButton(page)]);
-    await waitForEditorToLoad(page);
-  }
   if (featureFlags) {
     const url = new URL(page.url());
     for (const [flagName, value] of Object.entries(featureFlags)) {
@@ -81,13 +78,19 @@ export async function setUp(
     page.goto(url.toString());
     await waitForEditorToLoad(page);
   }
+
   if (createAndNavigateToNewPad) {
-    await page.waitForSelector('[data-slate-editor] h1');
+    const workspaceId = await createWorkspace(page);
+    const notebookId = await importNotebook(
+      workspaceId,
+      Buffer.from(stringify(emptyNotebook), 'utf-8').toString('base64'),
+      page
+    );
+    await navigateToNotebook(page, notebookId);
+    await waitForEditorToLoad(page);
   } else {
     // workspace
-    await page.waitForSelector('text=/Workspace/i', {
-      timeout: Timeouts.maxSelectorWaitTime,
-    });
+    await navigateToWorkspacePage(page);
   }
 
   return newUser;
@@ -125,8 +128,4 @@ export async function ControlPlus(page: Page, key: string) {
   const isMac = process.platform === 'darwin';
   const modifier = isMac ? 'Meta' : 'Control';
   await page.keyboard.press(`${modifier}+Key${key.toLocaleUpperCase()}`);
-}
-
-export async function navigateToNotebook(page: Page, notebookId: string) {
-  await page.goto(`/n/pad-title:${notebookId}`);
 }

@@ -1,5 +1,6 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
-import { ellipsisSelector, setUp } from '../utils/page/Workspace';
+import { ellipsisSelector } from '../utils/page/Workspace';
+import { withTestUser } from '../utils/src';
 
 test.describe('Workspace flows', () => {
   test.describe.configure({ mode: 'serial' });
@@ -9,8 +10,7 @@ test.describe('Workspace flows', () => {
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = page.context();
-
-    await setUp({ page, context });
+    await withTestUser({ page, context });
   });
 
   test('Archive & delete a notebook', async () => {
