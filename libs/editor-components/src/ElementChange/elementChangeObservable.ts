@@ -56,12 +56,11 @@ export function useElements<T extends ElementKind>(
   elementType: T,
   predicate: (e: Element<T>) => boolean
 ) {
-  const [elements, setElements] = useState<Array<Element<T>>>([]);
-
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const refPredicate = useMemo(() => predicate, [elementType]);
-
   const controller = useEditorController();
+
+  const [elements, setElements] = useState<Array<Element<T>>>([]);
 
   const callback = useCallback(() => {
     const el: Array<Element<T>> = [];
@@ -84,10 +83,16 @@ export function useElements<T extends ElementKind>(
       );
     }
 
-    setElements(el);
+    // Performance optimisation to reduce initial renders.
+    setElements((oldElements) => {
+      if (el.length === 0 && oldElements.length === 0) {
+        return oldElements;
+      }
+      return el;
+    });
   }, [controller?.SubEditors, elementType, refPredicate]);
 
   useElementObserver(callback, elementType);
 
-  return elements;
+  return useMemo(() => elements, [elements]);
 }
