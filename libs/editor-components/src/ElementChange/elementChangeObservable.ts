@@ -50,7 +50,8 @@ type Element<T extends ElementKind> = Extract<MyElement, { type: T }>;
 
 /**
  * Hook to get all the elements across all tabs of a specific kind.
- * @note useCallback on the predicate
+ *
+ * Taking in a predicate to run against top level elements on the notebook.
  */
 export function useElements<T extends ElementKind>(
   elementType: T,
@@ -64,7 +65,9 @@ export function useElements<T extends ElementKind>(
 
   const callback = useCallback(() => {
     const el: Array<Element<T>> = [];
+    // Iterate over SubEditors AKA tabs.
     for (const editor of controller?.SubEditors ?? []) {
+      // We first must check the columns (as they can contain elements too).
       const elementsInColumns = editor.children
         .filter(
           (c): c is Element<typeof ELEMENT_COLUMNS> =>
