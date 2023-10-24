@@ -1,6 +1,5 @@
 import { StateStorage, createJSONStorage, persist } from 'zustand/middleware';
 import { create } from 'zustand';
-import { AIChatMessageFunctions } from '@decipad/lambdas';
 
 import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
 
@@ -46,6 +45,22 @@ type BaseAssistantMessage = {
   readonly type: AIResponseType;
   readonly replyTo: string;
 };
+
+type MakeChanges = {
+  name: 'make_changes';
+  arguments: {};
+};
+
+type FetchExternalData = {
+  name: 'fetch_external_data';
+  // HACK adding envVars even though we don't expect it back from the API
+  arguments: {
+    function_body: string;
+    envVars: string[];
+  };
+};
+
+export type AIChatMessageFunctions = MakeChanges | FetchExternalData;
 
 export type FunctionCallAssistantMessage = BaseAssistantMessage & {
   readonly function_call: AIChatMessageFunctions;

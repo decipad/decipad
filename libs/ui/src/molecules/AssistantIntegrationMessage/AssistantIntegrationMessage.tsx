@@ -1,8 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { CodeEditor, Tooltip, p14Regular } from '@decipad/ui';
-import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
-import { componentCssVars, cssVar, p14Medium } from '../../primitives';
-
 import {
   AIResponseRating,
   AIResponseType,
@@ -12,8 +9,10 @@ import {
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
 import { useCallback, useContext, useState } from 'react';
-import { useWorker } from '@decipad/editor-integrations';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
+import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
+import { componentCssVars, cssVar, p14Medium } from '../../primitives';
+import { useWorker } from './useWorker';
 
 const wrapperStyles = css({
   display: 'flex',

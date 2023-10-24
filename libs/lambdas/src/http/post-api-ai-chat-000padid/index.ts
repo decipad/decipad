@@ -4,11 +4,30 @@ import Boom from '@hapi/boom';
 import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
-import handle from '../handle';
+import { parser } from '@lezer/javascript';
 import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { valuesToMarkdown } from '@decipad/editor-utils';
-import { getEnvVarsFromJs } from './getEnvVarsFromJS';
+import handle from '../handle';
+
+export const getEnvVarsFromJs = (js: string) => {
+  const ast = parser.parse(js);
+  const cursor = ast.cursor();
+
+  const names = new Set<string>();
+  do {
+    const cursorText = js.substring(cursor.from, cursor.to);
+    if (cursor.name !== 'MemberExpression' || cursorText !== 'process.env')
+      continue;
+    cursor.nextSibling();
+    cursor.nextSibling();
+    const envVarString = js.substring(cursor.from, cursor.to);
+
+    names.add(envVarString);
+  } while (cursor.next());
+
+  return Array.from(names);
+};
 
 const notebooks = resource('notebook');
 
