@@ -32,6 +32,7 @@ test.describe('Sharing pad with email', () => {
     await page
       .getByTestId('notebook-list-item')
       .getByText('Welcome to Decipad')
+      .first()
       .click();
 
     await page.getByTestId('notebook-title').fill('');

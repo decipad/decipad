@@ -25,7 +25,12 @@ test.describe('Duplicating a notebook', () => {
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = page.context();
-    await setUp({ page, context });
+    await setUp(
+      { page, context },
+      {
+        randomUser: true,
+      }
+    );
     await waitForEditorToLoad(page);
   });
 
@@ -58,13 +63,11 @@ test.describe('Duplicating a notebook', () => {
   test('Can reload', async () => {
     await page.reload();
     await waitForEditorToLoad(page);
-    await expect(page.locator(editorLocator())).toBeVisible();
-    await navigateToWorkspacePage(page);
+    await expect(page.locator(editorLocator()).first()).toBeVisible();
   });
 
   test('Check if notebook has 4 paragraphs', async () => {
-    await page.getByText('pad title here').waitFor();
-    await page.getByText('pad title here').click();
+    await page.getByText('pad title here').first().click();
     await expect(page.getByText('this is the third paragraph')).toBeVisible();
     await expect(page.getByTestId('paragraph-wrapper')).toHaveCount(4);
     await navigateToWorkspacePage(page);

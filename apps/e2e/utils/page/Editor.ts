@@ -1,13 +1,13 @@
 import { Flag } from '@decipad/feature-flags';
 import { BrowserContext, Page } from '@playwright/test';
-import { Timeouts, withTestUser } from '../src';
-import { signOut } from './Home';
+import { Timeouts, genericTestEmail, withTestUser } from '../src';
 import { isOnPlayground, navigateToPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
   featureFlags?: Partial<Record<Flag, boolean>>;
+  randomUser?: boolean;
 }
 
 export const editorLocator = (): string => {
@@ -58,9 +58,16 @@ export async function setUp(
   { page, context }: SetupProps,
   options: SetupOptions = {}
 ) {
-  await signOut(page);
-  const { createAndNavigateToNewPad = true, featureFlags } = options;
-  const newUser = await withTestUser({ page, context });
+  const {
+    createAndNavigateToNewPad = true,
+    featureFlags,
+    randomUser = false,
+  } = options;
+
+  const newUser = randomUser
+    ? await withTestUser({ page, context })
+    : genericTestEmail();
+
   await navigateToWorkspacePage(page);
   if (createAndNavigateToNewPad) {
     await Promise.all([page.waitForURL(isOnNotebook), clickNewPadButton(page)]);
@@ -78,7 +85,9 @@ export async function setUp(
     await page.waitForSelector('[data-slate-editor] h1');
   } else {
     // workspace
-    await page.waitForSelector('.notebookList > li');
+    await page.waitForSelector('text=/Workspace/i', {
+      timeout: Timeouts.maxSelectorWaitTime,
+    });
   }
 
   return newUser;

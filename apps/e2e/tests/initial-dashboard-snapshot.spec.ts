@@ -23,7 +23,10 @@ test.describe('Dashboard snapshot', () => {
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = await page.context();
-    await setUp({ page, context }, { createAndNavigateToNewPad: false });
+    await setUp(
+      { page, context },
+      { createAndNavigateToNewPad: false, randomUser: true }
+    );
   });
 
   test.afterAll(async () => {
@@ -113,7 +116,10 @@ test.describe('Dashboard operations', () => {
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = await page.context();
-    await setUp({ page, context }, { createAndNavigateToNewPad: false });
+    await setUp(
+      { page, context },
+      { createAndNavigateToNewPad: false, randomUser: true }
+    );
   });
 
   test.afterAll(async () => {

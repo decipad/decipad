@@ -52,9 +52,16 @@ const config: PlaywrightTestConfig = {
   /* Configure projects for major browsers */
   projects: [
     {
+      name: 'login-test-user',
+      testDir: './utils/src',
+      testMatch: 'login-test-user.ts',
+    },
+    {
       name: 'chromium',
+      dependencies: ['login-test-user'],
       use: {
         ...devices['Desktop Chrome'],
+        storageState: './login-test-user-StorageState.json',
         trace: 'retain-on-failure',
         contextOptions: {
           // chromium-specific permissions

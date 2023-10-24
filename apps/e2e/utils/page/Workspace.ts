@@ -26,7 +26,6 @@ export async function navigateToWorkspacePage(page: Page) {
   await page.waitForSelector('text=/Workspace/i', {
     timeout: Timeouts.maxSelectorWaitTime,
   });
-  await page.waitForSelector('.notebookList > li');
 }
 
 interface SetupProps {
@@ -35,9 +34,7 @@ interface SetupProps {
 }
 
 export async function setUp({ page, context }: SetupProps) {
-  await page.goto('/api/auth/signout');
   await withTestUser({ page, context });
-  await navigateToWorkspacePage(page);
 }
 
 export async function getPadList(page: Page): Promise<PadList> {

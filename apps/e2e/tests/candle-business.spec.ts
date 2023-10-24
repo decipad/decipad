@@ -1,7 +1,7 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import stringify from 'json-stringify-safe';
 import startingACandleBusiness from '../__fixtures__/starting-a-candle-business.json';
-import { setUp, waitForEditorToLoad } from '../utils/page/Editor';
+import { waitForEditorToLoad } from '../utils/page/Editor';
 import { fetchTable } from '../utils/page/ManyTables';
 import {
   createWorkspace,
@@ -14,20 +14,11 @@ test.describe('Use case: building a candle business', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
-  let context: BrowserContext;
   let workspaceId: string;
   let notebookId: string;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = page.context();
-
-    await setUp(
-      { page, context },
-      {
-        createAndNavigateToNewPad: false,
-      }
-    );
     workspaceId = await createWorkspace(page);
   });
 

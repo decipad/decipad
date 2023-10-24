@@ -142,6 +142,7 @@ test.describe('Loading and snapshot of big notebook', () => {
   // TODO: ENG-1891 fix this test
   // eslint-disable-next-line playwright/no-skipped-test
   test('navigates to published notebook link incognito', async () => {
+    incognito.clearCookies();
     publishedNotebookPage = (await incognito.newPage()) as Page;
 
     await navigateToNotebook(publishedNotebookPage, notebookId);

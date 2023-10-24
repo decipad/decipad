@@ -16,6 +16,7 @@ test.describe('Section creation', () => {
       { page, context },
       {
         createAndNavigateToNewPad: false,
+        randomUser: true,
       }
     );
   });
