@@ -65,15 +65,13 @@ test.describe.skip('Basic Table Interactions + Collisions', () => {
   test('fills first table', async () => {
     // first column
     await writeInTable(page, 'Imports', 1, 0, 'NewTableName');
-    expect(await getFromTable(page, 1, 0, false, 'NewTableName')).toBe(
-      'Imports'
-    );
+    expect(await getFromTable(page, 1, 0, 'NewTableName')).toBe('Imports');
     await writeInTable(page, 'Hydro, wind and solar', 2, 0, 'NewTableName');
     await writeInTable(page, 'Bioenergy', 3, 0, 'NewTableName');
 
     // second column
     await writeInTable(page, '0.68%', 1, 1, 'NewTableName');
-    expect(await getFromTable(page, 1, 1, false, 'NewTableName')).toBe('0.68%');
+    expect(await getFromTable(page, 1, 1, 'NewTableName')).toBe('0.68%');
     await writeInTable(page, '3.02%', 2, 1, 'NewTableName');
     await writeInTable(page, '9.32%', 3, 1, 'NewTableName');
   });

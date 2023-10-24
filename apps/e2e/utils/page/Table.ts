@@ -21,7 +21,14 @@ export function tableCellLocator(line: number, col = 0) {
 }
 
 export function tableCellTextLocator(line: number, col = 0) {
-  return `${tableCellLocator(line, col)} span[data-slate-string="true"]`;
+  const cellLocator = tableCellLocator(line, col);
+
+  // Only header cells contain string spans
+  if (line === 0) {
+    return `${cellLocator} span[data-slate-string]`;
+  }
+
+  return cellLocator;
 }
 
 export function getTableOrPage(page: Page, tableName?: string) {
@@ -39,17 +46,14 @@ export async function getFromTable(
   line: number,
   // eslint-disable-next-line default-param-last
   col = 0,
-  // eslint-disable-next-line default-param-last
-  formula = false,
   tableName?: string
 ) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
-  return getTableOrPage(page, tableName)
-    .locator(
-      formula ? tableCellLocator(line, col) : tableCellTextLocator(line, col)
-    )
+  const textContent = await getTableOrPage(page, tableName)
+    .locator(tableCellTextLocator(line, col))
     .textContent();
+  return textContent?.trim();
 }
 
 export async function clickCell(
@@ -357,4 +361,47 @@ export async function swapTableColumns(
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(1_000);
   await page.mouse.up();
+}
+
+export async function pasteTabularDataIntoTable(
+  page: Page,
+  line: number,
+  col: number,
+  // Must not contain inter-element whitespace
+  tableHtml: string
+) {
+  await clickCell(page, line, col);
+
+  const cellElement = await page
+    .locator(tableCellLocator(line, col))
+    .elementHandle();
+
+  await page.evaluate(
+    // eslint-disable-next-line no-shadow
+    ({ cellElement, tableHtml }) => {
+      const beforeInputEvent = new Event('beforeinput', {
+        bubbles: true,
+        cancelable: true,
+      });
+
+      Object.assign(beforeInputEvent, {
+        inputType: 'insertText',
+        dataTransfer: {
+          getData: (type: string) => {
+            if (type === 'text/html') {
+              return tableHtml;
+            }
+
+            return '';
+          },
+          types: ['text/plain', 'text/html'],
+          constructor: { name: 'DataTransfer' },
+        },
+        getTargetRanges: () => [],
+      });
+
+      cellElement!.dispatchEvent(beforeInputEvent);
+    },
+    { cellElement, tableHtml }
+  );
 }

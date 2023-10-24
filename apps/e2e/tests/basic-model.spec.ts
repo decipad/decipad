@@ -101,11 +101,11 @@ test.describe('Creating a basic model', () => {
     // check second row values are correct
     const [index, year, totalInvested, totalMoney, totalProfit] =
       await Promise.all([
-        getFromTable(page, 2, 0, false),
-        getFromTable(page, 2, 1, false),
-        getFromTable(page, 2, 2, true),
-        getFromTable(page, 2, 3, true),
-        getFromTable(page, 2, 4, true),
+        getFromTable(page, 2, 0),
+        getFromTable(page, 2, 1),
+        getFromTable(page, 2, 2),
+        getFromTable(page, 2, 3),
+        getFromTable(page, 2, 4),
       ]);
 
     expect(sanitise(index)).toBe('2');
@@ -122,11 +122,11 @@ test.describe('Creating a basic model', () => {
 
     const [totalInvested, index, totalMoney, year, totalProfit] =
       await Promise.all([
-        getFromTable(page, 2, 0, true),
-        getFromTable(page, 2, 1, false),
-        getFromTable(page, 2, 2, true),
-        getFromTable(page, 2, 3, false),
-        getFromTable(page, 2, 4, true),
+        getFromTable(page, 2, 0),
+        getFromTable(page, 2, 1),
+        getFromTable(page, 2, 2),
+        getFromTable(page, 2, 3),
+        getFromTable(page, 2, 4),
       ]);
 
     expect(sanitise(totalInvested)).toBe('£1,200');
