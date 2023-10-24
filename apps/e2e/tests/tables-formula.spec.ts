@@ -1,4 +1,4 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import notebookSource from '../__fixtures__/006-notebook-formula-tables.json';
 import { navigateToNotebook, waitForEditorToLoad } from '../utils/page/Editor';
 import { createWorkspace, importNotebook } from '../utils/src';
@@ -14,10 +14,8 @@ test.describe('Testing tables created from formulas', () => {
   let notebookId: string;
   let workspaceId: string;
   let page: Page;
-  let context: BrowserContext;
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
     workspaceId = await createWorkspace(page);
     notebookId = await importNotebook(
       workspaceId,
