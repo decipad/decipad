@@ -158,6 +158,14 @@ export const NotebookTabs: FC<TabsProps> = ({
     [onDeleteTab, toast, isLastTab, isLastVisibleTab]
   );
 
+  const onChangeName = useCallback(
+    (id: string) => () => {
+      onClick(id);
+      setEditableTabId(id);
+    },
+    [onClick]
+  );
+
   const onChangeIcon = useCallback(
     (id: string) => (icon: UserIconKey) => {
       _onChangeIcon(id, icon);
@@ -248,7 +256,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                 canHideDelete={getCanHideDelete(id)}
                 onClick={() => onClick(id)}
                 onChangeIcon={onChangeIcon(id)}
-                onRename={() => setEditableTabId(id)}
+                onRename={onChangeName(id)}
                 onDelete={onDelete(id)}
                 onToggleShowHide={onShowHide(id)}
               />
