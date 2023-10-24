@@ -38,5 +38,5 @@ export const handler: APIGatewayProxyHandlerV2 = handle(async (event) => {
   const { action } = event.pathParameters ?? {};
   const body = parseBody(event);
 
-  return server(notebookId, action, { ...rest, ...body }, user);
+  return server(notebookId, action as any, { ...rest, ...body }, user);
 });

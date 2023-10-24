@@ -1,6 +1,14 @@
 import { create as createNotebook } from '@decipad/services/notebooks';
 import { ensurePrivateWorkspaceForUser } from '@decipad/services/workspaces';
+import { create as createNotebookContent } from '@decipad/services/pad-content';
 import { Action, ActionParams } from './types';
+import {
+  ELEMENT_PARAGRAPH,
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
+  NotebookValue,
+} from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
 
 export const removeElement: Action<'createNotebook'> = {
   summary: 'removes an existing element from the notebook',
@@ -30,10 +38,39 @@ export const removeElement: Action<'createNotebook'> = {
     },
   ],
   validateParams: (params): params is ActionParams<'createNotebook'> =>
-    typeof params.elementId === 'string',
+    typeof params.title === 'string',
   requiresNotebook: false,
-  handler: ({ elementId }, user) => {
+  handler: async ({ title }, user) => {
     const workspace = await ensurePrivateWorkspaceForUser(user);
-    createNotebook(workspace.id);
+    const notebook = await createNotebook(
+      workspace.id,
+      {
+        name: title,
+      },
+      user
+    );
+    await createNotebookContent<NotebookValue>(notebook.id, [
+      {
+        type: ELEMENT_TITLE,
+        id: nanoid(),
+        children: [{ text: title }],
+      },
+      {
+        type: ELEMENT_TAB,
+        id: nanoid(),
+        name: 'First tab',
+        children: [
+          {
+            type: ELEMENT_PARAGRAPH,
+            id: nanoid(),
+            children: [{ text: '' }],
+          },
+        ],
+      },
+    ]);
+
+    return {
+      createdNotebookId: notebook.id,
+    };
   },
 };

@@ -1,17 +1,17 @@
 import { notAcceptable } from '@hapi/boom';
-import { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
+import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import stringify from 'json-stringify-safe';
 import { getRemoteComputer } from '@decipad/remote-computer';
-import type { UserRecord } from '@decipad/backendtypes';
+import type { User } from '@decipad/backendtypes';
 import { actions } from '../actions';
 import { getEditor } from './editor/getEditor';
-import { Action } from '../actions/types';
+import type { Action } from '../actions/types';
 
 export const server = async (
   notebookId: string | undefined,
   actionName: keyof typeof actions,
-  params: Record<string, string | undefined>,
-  user: UserRecord
+  params: Record<string, unknown>,
+  user: User
 ): Promise<APIGatewayProxyStructuredResultV2> => {
   const action = actions[actionName] as Action<typeof actionName>;
   if (!action) {

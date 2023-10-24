@@ -85,6 +85,25 @@ const spec = (paths, schemas) => ({
   },
 });
 
+const commonResponses = {}; // TODO: fill this
+
+const buildResponses = (responses) => ({
+  ...commonResponses,
+  ...Object.fromEntries(
+    Object.entries(responses).map(([responseName, response]) => {
+      const r = {
+        ...response,
+      };
+      if (response.schemaName) {
+        r.schema = {
+          $ref: `#/components/schemas/${response.schemaName}`,
+        };
+      }
+      return [responseName, r];
+    })
+  ),
+});
+
 const buildRequestBody = (requestBody) => {
   if (requestBody) {
     return {
@@ -103,7 +122,7 @@ const buildActionPath = (actionName, actionDef) => {
         summary: actionDef.summary,
         description: actionDef.description,
         operationId: actionName,
-        responses: actionDef.responses,
+        responses: buildResponses(actionDef.responses),
         requestBody: buildRequestBody(actionDef.requestBody),
       },
     },
