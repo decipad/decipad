@@ -18,5 +18,14 @@ PUBLIC_TARGET_DIR=../../apps/backend/public
 PLUGIN_TARGET_DIR=${PUBLIC_TARGET_DIR}/.well-known
 mkdir -p $PLUGIN_TARGET_DIR
 
+
+cat public/ai-plugin.json | sed "s/\[DOMAIN\]/$ESCAPED_DOMAIN/g" > ${PLUGIN_TARGET_DIR}/ai-plugin.json
+./scripts/api-spec.js > ${PUBLIC_TARGET_DIR}/openapi.yaml
+
+PUBLIC_TARGET_DIR=../../apps/frontend/public
+PLUGIN_TARGET_DIR=${PUBLIC_TARGET_DIR}/.well-known
+mkdir -p $PLUGIN_TARGET_DIR
+
+
 cat public/ai-plugin.json | sed "s/\[DOMAIN\]/$ESCAPED_DOMAIN/g" > ${PLUGIN_TARGET_DIR}/ai-plugin.json
 ./scripts/api-spec.js > ${PUBLIC_TARGET_DIR}/openapi.yaml

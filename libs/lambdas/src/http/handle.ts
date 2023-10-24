@@ -12,7 +12,11 @@ import { Handler } from '@decipad/backendtypes';
 import { captureException, trace } from '@decipad/backend-trace';
 import { debug } from '../debug';
 
-export default (handler: Handler) => {
+interface HandlerOptions {
+  cors?: boolean;
+}
+
+export default (handler: Handler, options: HandlerOptions = {}) => {
   return trace(
     async (
       req: APIGatewayProxyEvent | ScheduledEvent
@@ -70,7 +74,7 @@ export default (handler: Handler) => {
         );
         return {
           statusCode: err.output.statusCode,
-          headers: getErrorHeaders(err.output.headers),
+          headers: getErrorHeaders(err.output.headers, options),
           body: stringify(err.output.payload),
         };
       }
@@ -100,12 +104,26 @@ function okStatusCodeFor(req: APIGatewayProxyEvent) {
   return 200;
 }
 
-function getErrorHeaders(headers: Record<string, any>): Record<string, string> {
+function getErrorHeaders(
+  headers: Record<string, any>,
+  { cors }: { cors?: boolean } = {}
+): Record<string, string> {
   const retEntries = new Map<string, string>();
   for (const [key, value] of Object.entries(headers)) {
     if (typeof value === 'string') {
       retEntries.set(key, value);
     }
   }
-  return Object.fromEntries(retEntries.entries());
+  const headersObj = Object.fromEntries(retEntries.entries());
+  if (cors) {
+    Object.assign(headersObj, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
+      'Access-Control-Allow-Headers': '*',
+    });
+  }
+  return {
+    ...headersObj,
+    'Content-Type': 'application/json',
+  };
 }

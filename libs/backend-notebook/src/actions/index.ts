@@ -9,9 +9,11 @@ import { removeTableColumn } from './removeTableColumn';
 import { insertTableRow } from './insertTableRow';
 import { removeTableRow } from './removeTableRow';
 import { updateTableCell } from './updateTableCell';
+import { createNotebook } from './createNotebook';
 import type { Actions } from './types';
 
 export const actions: Partial<Actions> = {
+  createNotebook,
   getElementById,
   removeElement,
   appendElement,

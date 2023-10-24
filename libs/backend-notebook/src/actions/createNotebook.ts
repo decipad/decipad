@@ -1,4 +1,4 @@
-import { create as createNotebook } from '@decipad/services/notebooks';
+import { create as createNotebookRecord } from '@decipad/services/notebooks';
 import { ensurePrivateWorkspaceForUser } from '@decipad/services/workspaces';
 import { create as createNotebookContent } from '@decipad/services/pad-content';
 import { Action, ActionParams } from './types';
@@ -10,7 +10,7 @@ import {
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 
-export const removeElement: Action<'createNotebook'> = {
+export const createNotebook: Action<'createNotebook'> = {
   summary: 'removes an existing element from the notebook',
   responses: {
     '200': {
@@ -22,7 +22,6 @@ export const removeElement: Action<'createNotebook'> = {
             type: 'string',
           },
         },
-        required: ['createdNotebookId'],
       },
     },
   },
@@ -42,7 +41,7 @@ export const removeElement: Action<'createNotebook'> = {
   requiresNotebook: false,
   handler: async ({ title }, user) => {
     const workspace = await ensurePrivateWorkspaceForUser(user);
-    const notebook = await createNotebook(
+    const notebook = await createNotebookRecord(
       workspace.id,
       {
         name: title,

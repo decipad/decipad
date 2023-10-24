@@ -9,8 +9,6 @@ if (!domain) {
   process.exit(1);
 }
 
-const apiBase = `${domain}/api/notebook`;
-
 const spec = (paths, schemas) => ({
   openapi: '3.0.1',
   info: {
@@ -21,7 +19,7 @@ const spec = (paths, schemas) => ({
   },
   servers: [
     {
-      url: apiBase,
+      url: domain,
     },
   ],
   paths,
@@ -41,7 +39,15 @@ const spec = (paths, schemas) => ({
       AppendResults: {
         type: 'array',
         items: {
-          $ref: '#/components/schemas/AppendResult',
+          type: 'object',
+          properties: {
+            createdElementId: {
+              type: 'string',
+            },
+            createdElementType: {
+              type: 'string',
+            },
+          },
         },
       },
       AnyElement: {
@@ -64,7 +70,9 @@ const spec = (paths, schemas) => ({
           cellType: {
             type: 'object',
             properties: {
-              kind: 'string',
+              kind: {
+                type: 'string',
+              },
             },
           },
           children: {
@@ -91,12 +99,20 @@ const buildResponses = (responses) => ({
   ...commonResponses,
   ...Object.fromEntries(
     Object.entries(responses).map(([responseName, response]) => {
+      const { schema, schemaName, ...rest } = response;
+      const finalSchema = schemaName
+        ? {
+            $ref: `#/components/schemas/${response.schemaName}`,
+          }
+        : schema;
       const r = {
-        ...response,
+        ...rest,
       };
-      if (response.schemaName) {
-        r.schema = {
-          $ref: `#/components/schemas/${response.schemaName}`,
+      if (finalSchema) {
+        r.content = {
+          'application/json': {
+            schema: finalSchema,
+          },
         };
       }
       return [responseName, r];
@@ -116,25 +132,34 @@ const buildRequestBody = (requestBody) => {
 
 const buildActionPath = (actionName, actionDef) => {
   // eslint-disable-next-line no-console
-  return {
-    [`/api/notebook/${actionName}`]: {
-      post: {
-        summary: actionDef.summary,
-        description: actionDef.description,
-        operationId: actionName,
-        responses: buildResponses(actionDef.responses),
-        requestBody: buildRequestBody(actionDef.requestBody),
-      },
-    },
+  const action = {
+    summary: actionDef.summary,
+    description: actionDef.description || actionDef.summary,
+    operationId: actionName,
+    responses: buildResponses(actionDef.responses),
   };
+  if (actionDef.requestBody) {
+    action.requestBody = buildRequestBody(actionDef.requestBody);
+  }
+  if (Array.isArray(actionDef.parameters) && actionDef.parameters.length > 0) {
+    action.parameters = actionDef.parameters;
+  }
+  return [
+    `/api/notebook/${actionName}`,
+    {
+      post: action,
+    },
+  ];
 };
 
 const { actions } = require('../build/index');
 
 const buildPaths = () => {
   const actionNames = Object.keys(actions);
-  return actionNames.map((actionName) =>
-    buildActionPath(actionName, actions[actionName])
+  return Object.fromEntries(
+    actionNames.map((actionName) =>
+      buildActionPath(actionName, actions[actionName])
+    )
   );
 };
 
