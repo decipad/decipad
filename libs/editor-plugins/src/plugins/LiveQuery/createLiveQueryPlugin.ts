@@ -16,6 +16,7 @@ import {
   insertNodes,
   nanoid,
   Value,
+  ENodeEntry,
 } from '@udecode/plate';
 import { lazyElementComponent } from '../../utils/lazyElement';
 import { LiveQueryVarName } from './components/LiveQueryVarName';
@@ -36,7 +37,7 @@ export const createLiveQueryPlugin = <
   TV extends Value,
   TE extends MyGenericEditor<TV>
 >() =>
-  createTPluginFactory({
+  createTPluginFactory<object, TV, TE>({
     key: ELEMENT_LIVE_QUERY,
     isElement: true,
     component: LazyLiveQuery,
@@ -51,7 +52,7 @@ export const createLiveQueryPlugin = <
         isElement: true,
         component: LiveQueryQuery,
       },
-      createNormalizerPlugin({
+      createNormalizerPlugin<TV, TE>({
         name: 'NORMALIZE_LIVE_QUERY_PLUGIN',
         elementType: ELEMENT_LIVE_QUERY,
         plugin:
@@ -96,12 +97,15 @@ export const createLiveQueryPlugin = <
             return false;
           },
       }),
-      createSoftBreakLiveQueryPluginFactory<TV, TE>(),
+      createSoftBreakLiveQueryPluginFactory<TV, TE>() as any,
       createNormalizerPlugin({
         name: 'NORMALIZE_LIVE_QUERY_VAR_NAME',
         elementType: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
         plugin: (editor) => (entry) => {
-          return normalizeIdentifierElement(editor, getChildren(entry)[0]);
+          return normalizeIdentifierElement<TV, TE>(
+            editor,
+            getChildren(entry)[0] as ENodeEntry<TV>
+          );
         },
       }),
     ],

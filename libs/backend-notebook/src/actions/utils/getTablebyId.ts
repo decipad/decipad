@@ -1,6 +1,6 @@
 import { TNodeEntry, findNode } from '@udecode/plate';
 import { notFound, notAcceptable } from '@hapi/boom';
-import { matchElementId } from '../../../utils/matchElementId';
+import { matchElementId } from '../../utils/matchElementId';
 import {
   AnyElement,
   ELEMENT_TABLE,

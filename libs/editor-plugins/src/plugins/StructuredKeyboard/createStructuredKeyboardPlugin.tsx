@@ -4,7 +4,6 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_STRUCTURED_VARNAME,
-  MyEditor,
   MyValue,
 } from '@decipad/editor-types';
 import {

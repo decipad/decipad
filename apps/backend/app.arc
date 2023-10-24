@@ -52,6 +52,7 @@ post /api/discord
 get /api/ws
 get /api/import/url
 get /api/clear
+post /api/notebook/:action
 
 # Server-side rendering
 get /n/:notebookid
