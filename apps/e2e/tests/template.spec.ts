@@ -14,7 +14,7 @@ import { PlaywrightManagerFactory } from './manager';
  */
 
 // eslint-disable-next-line playwright/no-skipped-test
-test.describe.skip('Testinggg', () => {
+test.describe('Testinggg', () => {
   test('does some stuff', async ({ page }) => {
     // Every test will need to grab its own copy.
     const manager = await PlaywrightManagerFactory(page);

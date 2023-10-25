@@ -24,7 +24,7 @@ export class PlaywrightManager {
   }
 
   public async Setup(): Promise<void> {
-    this.page.goto('/');
+    await this.page.goto('/');
   }
 
   /**
@@ -32,7 +32,7 @@ export class PlaywrightManager {
    */
   public async GoToWorkspace(): Promise<void> {
     const isOnWorkspace = await this.IsOnWorkspace();
-    if (isOnWorkspace) {
+    if (!isOnWorkspace) {
       await this.page.goto('/');
     }
     await this.page.waitForSelector(Selectors.NotebookList);
