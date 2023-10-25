@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { SlashCommand } from '@decipad/editor-types';
 
 const Selectors = {
   SpecificNotebook(title: string) {
@@ -7,6 +8,7 @@ const Selectors = {
   NotebookTitle: '[data-slate-editor] h1',
   NotebookList: '.notebookList > li',
   NewNotebookTestId: 'new-notebook',
+  LastParagraph: '',
 } as const;
 
 /**
@@ -62,4 +64,6 @@ export class PlaywrightManager {
     const url = this.page.url();
     return url.match(/\/w\//) !== null;
   }
+
+  public async UseSlashCommands(command: SlashCommand): Promise<void> {}
 }
