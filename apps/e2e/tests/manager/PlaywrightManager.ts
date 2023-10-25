@@ -10,7 +10,7 @@ const Selectors = {
   NotebookTitle: '[data-slate-editor] h1',
   NotebookList: '.notebookList > li',
   NewNotebookTestId: 'new-notebook',
-  LastParagraphId: 'paragraph-content',
+  ParagraphsId: 'paragraph-content',
 } as const;
 
 /**
@@ -36,7 +36,7 @@ export class PlaywrightManager {
   }
 
   public async SelectLastParagraph(): Promise<void> {
-    await this.page.getByTestId(Selectors.LastParagraphId).click();
+    await this.page.getByTestId(Selectors.ParagraphsId).click();
   }
 
   /**
@@ -86,7 +86,7 @@ export class PlaywrightManager {
    * Goes to the last paragraph and uses the slash command
    */
   public async UseSlashCommands(command: SlashCommand): Promise<void> {
-    await this.page.getByTestId(Selectors.LastParagraphId).last().click();
+    await this.page.getByTestId(Selectors.ParagraphsId).last().click();
     await this.page.keyboard.type(`/${command}`);
     await this.page.getByTestId(`menu-item-${command}`).click();
   }
