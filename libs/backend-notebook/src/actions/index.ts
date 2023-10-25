@@ -7,6 +7,7 @@ import { appendEmptyTable } from './appendEmptyTable';
 import { appendFilledTable } from './appendFilledTable';
 import { insertEmptyTableColumn } from './insertEmptyTableColumn';
 import { insertFilledTableColumn } from './insertFilledTableColumn';
+import { insertFormulaTableColumn } from './insertFormulaTableColumn';
 import { removeTableColumn } from './removeTableColumn';
 import { insertTableRow } from './insertTableRow';
 import { removeTableRow } from './removeTableRow';
@@ -26,6 +27,7 @@ export const actions: Partial<Actions> = {
   appendFilledTable,
   insertEmptyTableColumn,
   insertFilledTableColumn,
+  insertFormulaTableColumn,
   removeTableColumn,
   insertTableRow,
   removeTableRow,

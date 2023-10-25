@@ -55,6 +55,11 @@ export interface BackendNotebook {
     tableId: string;
     columnName: string;
   }) => CreateResult;
+  insertFormulaTableColumn: (params: {
+    tableId: string;
+    columnName: string;
+    formula: string;
+  }) => CreateResult;
   insertFilledTableColumn: (params: {
     tableId: string;
     columnName: string;

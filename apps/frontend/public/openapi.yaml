@@ -321,6 +321,42 @@ paths:
                     type: string
               required:
                 - prompt
+  /api/notebook/insertFormulaTableColumn:
+    post:
+      summary: inserts am empty column in an existing table
+      description: inserts am empty column in an existing table
+      operationId: insertFormulaTableColumn
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateResult"
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tableId:
+                  description: the id of the table element
+                  type: string
+                columnName:
+                  description: the name of the column
+                  type: string
+                formula:
+                  description: the Decipad language formula for this new column
+                  type: string
+              required:
+                - prompt
   /api/notebook/removeTableColumn:
     post:
       summary: removes a column from a table
