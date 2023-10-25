@@ -128,19 +128,26 @@ class AdvancedCalculationManager implements BlockManager {
 class StructuredInputManager implements BlockManager {
   public manager: PlaywrightManager;
   public Locator: Locator;
+  public LocatorFormula: Locator;
 
   constructor(manager: PlaywrightManager) {
     this.manager = manager;
     this.Locator = manager.page.getByTestId('codeline-varname');
+    this.LocatorFormula = manager.page.getByTestId('codeline-code');
   }
 
   public async Create(name: string, decilang: string): Promise<void> {
     await this.manager.UseSlashCommands('structured-input');
     await this.manager.page.keyboard.press('Tab');
     await this.manager.page.keyboard.type(decilang);
-
+    await this.Locator.last().click();
     await this.Locator.last().dblclick();
     await this.manager.page.keyboard.type(name);
+  }
+
+  public async GetNthText(nth: number): Promise<string | undefined> {
+    const content = await this.LocatorFormula.nth(nth).allTextContents();
+    return cleanText(content.join());
   }
 }
 

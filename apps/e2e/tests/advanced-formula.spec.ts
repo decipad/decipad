@@ -1,6 +1,6 @@
 import { Page, expect, test } from '@playwright/test';
 import { PlaywrightManagerFactory } from './manager';
-import { snapshot } from '../utils/src';
+import { getClearText, snapshot, Timeouts } from '../utils/src';
 
 test.describe('structured input and calculations @calculation-blocks', () => {
   test.afterEach(async ({ page }) => {
@@ -117,6 +117,7 @@ test.describe('structured input and calculations @calculation-blocks', () => {
   }) => {
     const manager = await PlaywrightManagerFactory(page);
     await manager.CreateAndNavNewNotebook();
+    let generatedVarName: string;
 
     await test.step('Calculates 1 + 1', async () => {
       await manager.StructuredInput.Create('MyVariable', '1 + 1');
@@ -126,6 +127,9 @@ test.describe('structured input and calculations @calculation-blocks', () => {
           .last()
           .getByTestId('code-line-result:2')
       ).toBeVisible();
+      expect(
+        await page.getByTestId('codeline-varname').textContent()
+      ).toContain('MyVariable');
     });
 
     await test.step('Ensures variable name is unique', async () => {
@@ -144,6 +148,104 @@ test.describe('structured input and calculations @calculation-blocks', () => {
       ).toBeVisible();
       await page.getByTestId('number-result:≈3.14').hover();
       await expect(page.getByText('3.141592653589793')).toBeVisible();
+    });
+
+    await test.step('Ensures variable name is not empty', async () => {
+      await page.getByTestId('codeline-varname').first().dblclick();
+      await page.keyboard.press('Backspace');
+      const innerText = await page.evaluate(
+        getClearText,
+        await page.getByTestId('codeline-varname').first().innerHTML()
+      );
+
+      expect(innerText).not.toContain('IrrationalNumber');
+
+      // Blur it so it auto-fills some name into it
+      await page.keyboard.press('Tab');
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.computerDelay);
+
+      generatedVarName = await page.evaluate(
+        getClearText,
+        await page.getByTestId('codeline-varname').first().innerHTML()
+      );
+
+      expect(
+        await page.getByTestId('codeline-varname').first().textContent()
+      ).toMatch(/[a-zA-Z_$][a-zA-Z0-9_$]*/);
+    });
+
+    await test.step('supports smartrefs', async () => {
+      await manager.StructuredInput.Create(
+        'Name3',
+        `100 + ${generatedVarName} `
+      );
+      await page.getByTestId('number-result:102').first().waitFor();
+      await expect(page.getByTestId('smart-ref')).toHaveText(generatedVarName);
+    });
+
+    await test.step('lets you delete smartrefs', async () => {
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('ArrowRight');
+
+      // Smartref selected
+      await expect(page.getByTestId('smart-ref')).toBeVisible();
+      await page.keyboard.press('Backspace');
+      await page.keyboard.press('Backspace');
+      await page.keyboard.press('Backspace');
+
+      // check Smartref was deleted
+      await expect(page.getByTestId('smart-ref')).toBeHidden();
+    });
+
+    await test.step('lets you drag results into code lines and paragraphs', async () => {
+      await manager.StructuredInput.Create('DragMe', '555 + 5');
+      await manager.StructuredInput.Create('DropMe', '2');
+      await page.getByTestId('number-result:560').first().waitFor();
+
+      const original = page
+        .getByRole('textbox')
+        .getByTestId('number-result:560');
+
+      await original.dragTo(page.getByTestId('codeline-code').nth(-1));
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.computerDelay);
+
+      // Drag origin and drop target have 2 * DragMe ! yay
+      expect(
+        (
+          await page
+            .getByRole('textbox')
+            .getByTestId('number-result:1,120')
+            .all()
+        ).length
+      ).toBe(1);
+
+      // Drag into a paragraph -> creates a magic number
+      await original.dragTo(page.getByTestId('paragraph-wrapper').last());
+
+      await expect(
+        page.getByTestId('paragraph-wrapper').getByTestId('number-result:560')
+      ).toBeVisible();
+    });
+
+    await test.step('applies unit from unit picker', async () => {
+      await manager.StructuredInput.Create('Units', '100');
+
+      await page.getByTestId('unit-picker-button').nth(-1).click();
+      await page.getByTestId('unit-picker-percentage').click();
+
+      expect(await manager.StructuredInput.GetNthText(-1)).toContain('100%');
+    });
+
+    await test.step('changing unit changes the text of the codeline', async () => {
+      await page.getByTestId('unit-picker-button').nth(-1).click();
+      await page.getByTestId('unit-picker-Weight').click();
+      await page.getByTestId('unit-picker-Weight-kilogram').click();
+
+      expect(await manager.StructuredInput.GetNthText(-1)).toContain(
+        'kilogram'
+      );
     });
   });
 });
