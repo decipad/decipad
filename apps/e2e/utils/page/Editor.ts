@@ -1,5 +1,5 @@
 import { Flag } from '@decipad/feature-flags';
-import { BrowserContext, Page } from '@playwright/test';
+import { expect, BrowserContext, Page } from '@playwright/test';
 import {
   Timeouts,
   genericTestEmail,
@@ -27,9 +27,10 @@ export const editorTitleLocator = (): string => {
 };
 
 export async function waitForEditorToLoad(page: Page) {
-  await page.getByTestId('notebook-title').click({
-    timeout: Timeouts.maxSelectorWaitTime,
-  });
+  await expect(async () => {
+    await expect(page.getByTestId('notebook-title')).toBeVisible();
+  }).toPass();
+  await page.getByTestId('notebook-title').click();
   if (!isOnPlayground(page)) {
     if (await page.isVisible('text=/clear all/i')) {
       await page.click('text=/clear all/i');
@@ -43,9 +44,9 @@ export async function waitForEditorToLoad(page: Page) {
 }
 
 export async function waitForNotebookToLoad(page: Page) {
-  await page.getByTestId('notebook-title').click({
-    timeout: Timeouts.maxSelectorWaitTime,
-  });
+  await expect(async () => {
+    await expect(page.getByTestId('notebook-title')).toBeVisible();
+  }).toPass();
 }
 
 interface SetupProps {
