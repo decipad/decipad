@@ -9,7 +9,6 @@ import {
   snapshot,
   Timeouts,
 } from '../utils/src';
-import waitForExpect from 'wait-for-expect';
 
 test.describe('Use case: building a candle business', () => {
   test.describe.configure({ mode: 'serial' });
@@ -42,8 +41,7 @@ test.describe('Use case: building a candle business', () => {
     await waitForEditorToLoad(page);
     await expect(page).toHaveTitle('🕯Starting a Candle Business | Decipad');
 
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
+    await expect(async () => {
       expect(await fetchTable(page, '[id="ddTJXSKZzWh56A8NMCZmM"]')).toBe(
         `.------------------------------------------------.
 |                    Revenue                     |
@@ -58,10 +56,7 @@ test.describe('Use case: building a candle business', () => {
 | 2027 | 5,378 units | $25 per unit | ≈$134.45K  |
 '------------------------------------------------'`
       );
-    });
 
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
       expect(await fetchTable(page, '[id="HFm_s7Zp8559ZZsUzDnbH"]')).toBe(
         `.---------------------------------------------.
 |                  COGSTable                  |
@@ -76,10 +71,7 @@ test.describe('Use case: building a candle business', () => {
 | 2027 | $5 per unit | 5,378 units | ≈$26.89K |
 '---------------------------------------------'`
       );
-    });
 
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
       expect(await fetchTable(page, '[id="hOM1pr8pzdFI19V4lubQD"]')).toBe(
         `.--------------------------------------------.
 |                GrossMargin                 |
@@ -94,15 +86,9 @@ test.describe('Use case: building a candle business', () => {
 | 2027 | ≈$134.45K  | ≈$26.89K | ≈$107.56K   |
 '--------------------------------------------'`
       );
-    });
 
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
-      await page.waitForSelector('[data-testid="number-result:$6,913.8"]');
-    });
-
-    expect(await fetchTable(page, '[id="NOnNrYjbMXL7-mNf0_HYD"]')).toBe(
-      `.--------------------------------------------------------------------.
+      expect(await fetchTable(page, '[id="NOnNrYjbMXL7-mNf0_HYD"]')).toBe(
+        `.--------------------------------------------------------------------.
 |                                OPEX                                |
 |--------------------------------------------------------------------|
 | Year |  LaborItem  |    Units    |  Labor   | Marketing |  Total   |
@@ -114,10 +100,8 @@ test.describe('Use case: building a candle business', () => {
 | 2026 | $6 per unit | 3,841 units | ≈$23.05K | ≈$19.21K  | ≈$42.25K |
 | 2027 | $6 per unit | 5,378 units | ≈$32.27K | ≈$26.89K  | ≈$59.16K |
 '--------------------------------------------------------------------'`
-    );
+      );
 
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
       expect(await fetchTable(page, '[id="-farwyIZskJw6c8lgrotZ"]')).toBe(
         `.--------------------------------------------------------------.
 |                             EBIT                             |
@@ -132,10 +116,6 @@ test.describe('Use case: building a candle business', () => {
 | 2027 | ≈$134.45K  | ≈$107.56K   | ≈$59.16K | ≈$48.4K         |
 '--------------------------------------------------------------'`
       );
-    });
-
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
       expect(await fetchTable(page, '[id="Kqjhk4bqXwF7Y4lKcLZIH"]')).toBe(
         `.----------------------------.
 |            Tax             |
@@ -150,10 +130,7 @@ test.describe('Use case: building a candle business', () => {
 | 2027 | ≈$48.4K  | $9,680.4 |
 '----------------------------'`
       );
-    });
 
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
       expect(await fetchTable(page, '[id="dx3xX7M8CauTJALImf5vt"]')).toBe(
         `.------------------------------------------------------------.
 |                       NetIncomeTable                       |
@@ -168,11 +145,7 @@ test.describe('Use case: building a candle business', () => {
 | 2027 | ≈$134.45K  | ≈$48.4K         | $9,680.4 | ≈$38.72K  |
 '------------------------------------------------------------'`
       );
-    });
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
-      await page.waitForSelector('[data-testid="number-result:$6,913.8"]');
-    });
+    }).toPass();
   });
 
   test('load embed version of the notebook', async () => {

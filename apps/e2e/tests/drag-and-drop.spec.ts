@@ -1,6 +1,5 @@
 import { BrowserContext, Page, test, expect } from '@playwright/test';
 import { setUp } from '../utils/page/Editor';
-import waitForExpect from 'wait-for-expect';
 
 test.describe('Section creation', () => {
   test.describe.configure({ mode: 'serial' });
@@ -36,10 +35,9 @@ test.describe('Section creation', () => {
   });
 
   test('Searching on the search bar and dragging the notebook', async () => {
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
+    await expect(async () => {
       await expect(page.getByTestId('workspace-hero-title')).toBeVisible();
-    });
+    }).toPass();
     await page.getByTestId('search-bar').click();
     await page
       .getByTestId('search-bar')

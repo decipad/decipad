@@ -1,6 +1,5 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 import arc from '@architect/functions';
-import waitForExpect from 'wait-for-expect';
 import { focusOnBody, setUp } from '../utils/page/Editor';
 import { createCalculationBlockBelow } from '../utils/page/Block';
 
@@ -88,8 +87,7 @@ test.describe.fixme('Sharing pad with email', () => {
     const data = await arc.tables();
 
     let authLink: string | undefined;
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
+    await expect(async () => {
       const verificationRequests = (
         await data.verificationrequests.query({
           IndexName: 'byIdentifier',
@@ -107,7 +105,7 @@ test.describe.fixme('Sharing pad with email', () => {
       authLink = `${origin}/api/auth/callback/email?callbackUrl=%2Fn%2Fwelcome&token=${encodeURIComponent(
         verificationRequest.openTokenForTestsOnly ?? ''
       )}&email=${encodeURIComponent(verificationRequest.identifier)}`;
-    });
+    }).toPass();
 
     expect(authLink).toBeDefined();
     publishedNotebookPage.goto(authLink!);
@@ -130,8 +128,7 @@ test.describe.fixme('Sharing pad with email', () => {
     const data = await arc.tables();
 
     let authLink: string | undefined;
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
+    await expect(async () => {
       const verificationRequests = (
         await data.verificationrequests.query({
           IndexName: 'byIdentifier',
@@ -149,7 +146,7 @@ test.describe.fixme('Sharing pad with email', () => {
       authLink = `${origin}/api/auth/callback/email?callbackUrl=%2Fn%2Fwelcome&token=${encodeURIComponent(
         verificationRequest.openTokenForTestsOnly ?? ''
       )}&email=${encodeURIComponent(verificationRequest.identifier)}`;
-    });
+    }).toPass();
 
     expect(authLink).toBeDefined();
     publishedNotebookPage.goto(authLink!);
