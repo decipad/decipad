@@ -20,5 +20,13 @@ test.describe.skip('Testinggg', () => {
     const manager = await PlaywrightManagerFactory(page);
     await manager.CreateAndNavNewNotebook();
     await manager.GoToWorkspace();
+
+    await test.step('This is how to do test steps', async () => {
+      await manager.CreateAndNavNewNotebook();
+    });
+
+    await test.step('Like this you dont kill parallelism', async () => {
+      await manager.CreateAndNavNewNotebook();
+    });
   });
 });
