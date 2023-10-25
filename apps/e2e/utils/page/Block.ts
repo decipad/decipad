@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { Timeouts, cleanText } from '../src';
 import { ControlPlus, keyPress } from './Editor';
 
@@ -199,12 +199,13 @@ export async function createCalculationBlockBelow(
   page: Page,
   decilang: string
 ) {
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.typing);
-
+  const checkIncremented = await page.getByTestId('code-line').count();
   await createWithSlashCommand(page, '/advanced');
-
-  await page.waitForSelector('[data-testid="code-line"]');
+  await expect(async () => {
+    await expect(await page.getByTestId('code-line').count()).toBe(
+      checkIncremented + 1
+    );
+  }).toPass();
 
   await page.keyboard.type(decilang);
 
@@ -310,4 +311,47 @@ export async function getResult(page: Page, n: number) {
   await locator.waitFor();
 
   return locator;
+}
+
+export async function moveToTab(
+  page: Page,
+  blockIndex: number,
+  tabIndex: number
+) {
+  await page
+    .locator(`[data-testid="drag-handle"] >> nth=${blockIndex}`)
+    .click();
+  await page.getByRole('menuitem', { name: 'Move to tab' }).click();
+  await page.getByTestId(`move-to-tab-${tabIndex}`).click();
+}
+
+export async function selectBlocks(
+  page: Page,
+  startBlock: number,
+  endBlock: number
+) {
+  const [startBoxLocation, endBoxLocation] = await Promise.all([
+    page
+      .locator(`[data-testid="drag-handle"] >> nth=${startBlock}`)
+      .boundingBox(),
+    page
+      .locator(`[data-testid="drag-handle"] >> nth=${endBlock}`)
+      .boundingBox(),
+  ]);
+
+  const width = page.viewportSize()?.width;
+  const startMousePosition = {
+    x: startBoxLocation!.x / 2,
+    y: startBoxLocation!.y,
+  };
+
+  const endMouseLocation = {
+    x: endBoxLocation!.x + width! / 2,
+    y: endBoxLocation!.y,
+  };
+
+  await page.mouse.move(startMousePosition.x, startMousePosition.y);
+  await page.mouse.down();
+  await page.mouse.move(endMouseLocation.x, endMouseLocation.y);
+  await page.mouse.up();
 }

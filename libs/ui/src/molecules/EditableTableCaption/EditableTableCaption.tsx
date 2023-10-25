@@ -57,7 +57,6 @@ const tableTitleWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
-  textAlign: 'center',
 });
 
 const tableIconSizeStyles = css({
@@ -90,7 +89,6 @@ const placeholderStyles = css({
 
 const wrapperStyle = css({
   display: 'flex',
-  textAlign: 'center',
   height: '100%',
 });
 
@@ -187,10 +185,14 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           </div>
           <div
             role="textbox"
-            aria-placeholder={empty ? 'Name your table' : ''}
             aria-roledescription="table name"
             css={[
               placeholderStyles,
+              empty && {
+                ':after': {
+                  content: '"Name your table"',
+                },
+              },
               {
                 color: color
                   ? getThemeColor(color).Text.Default
