@@ -5,8 +5,7 @@
   "description_for_human": "Create and mainpulate Decipad documents.",
   "description_for_model": "Create and mainpulate Decipad documents.",
   "auth": {
-    "type": "service_http",
-    "authorization_type": "bearer"
+    "type": "none"
   },
   "api": {
     "type": "openapi",

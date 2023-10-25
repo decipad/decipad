@@ -13,7 +13,7 @@ paths:
       description: removes an existing element from the notebook
       operationId: createNotebook
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
@@ -22,10 +22,19 @@ paths:
                 properties:
                   createdNotebookId:
                     type: string
+                  createdNotebookURL:
+                    type: string
       parameters:
         - name: title
           in: query
           description: the title of the notebook you want to create
+          required: true
+          schema:
+            type: string
+        - &a1
+          name: notebookId
+          in: query
+          description: the notebook id
           required: true
           schema:
             type: string
@@ -35,12 +44,12 @@ paths:
       description: fetches an element from the notebook with the given id
       operationId: getElementById
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AnyElement"
+                $ref: '#/components/schemas/AnyElement'
       parameters:
         - name: elementId
           in: query
@@ -48,13 +57,14 @@ paths:
           required: true
           schema:
             type: string
+        - *a1
   /api/notebook/removeElement:
     post:
       summary: removes an existing element from the notebook
       description: removes an existing element from the notebook
       operationId: removeElement
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: elementId
@@ -63,14 +73,17 @@ paths:
           required: true
           schema:
             type: string
+        - *a1
   /api/notebook/appendElement:
     post:
       summary: Appends any element to the end of the notebook
       description: Appends any element to the end of the notebook
       operationId: appendElement
       responses:
-        "200":
+        '200':
           description: OK
+      parameters:
+        - *a1
       requestBody:
         content:
           application/json:
@@ -78,22 +91,25 @@ paths:
               type: object
               properties:
                 element:
-                  $ref: "#/components/schemas/AnyElement"
+                  $ref: '#/components/schemas/AnyElement'
               required:
                 - element
   /api/notebook/appendText:
     post:
       summary: Appends markdown text to the end of the notebook
-      description: splits the markdown into separate elements and inserts them one at
+      description:
+        splits the markdown into separate elements and inserts them one at
         a time in the notebook
       operationId: appendText
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AppendResults"
+                $ref: '#/components/schemas/AppendResults'
+      parameters:
+        - *a1
       requestBody:
         content:
           application/json:
@@ -111,8 +127,10 @@ paths:
       description: Changes the text in a text element
       operationId: changeText
       responses:
-        "200":
+        '200':
           description: OK
+      parameters:
+        - *a1
       requestBody:
         content:
           application/json:
@@ -134,12 +152,14 @@ paths:
       description: appends an empty table to the end of the notebook
       operationId: appendEmptyTable
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AppendResult"
+                $ref: '#/components/schemas/AppendResult'
+      parameters:
+        - *a1
       requestBody:
         content:
           application/json:
@@ -167,12 +187,12 @@ paths:
       description: inserts am empty column in an existing table
       operationId: insertTableColumn
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TableHeaderElement"
+                $ref: '#/components/schemas/TableHeaderElement'
       parameters:
         - name: tableId
           in: query
@@ -186,13 +206,14 @@ paths:
           required: true
           schema:
             type: string
+        - *a1
   /api/notebook/removeTableColumn:
     post:
       summary: removes a column from a table
       description: removes a column from a table
       operationId: removeTableColumn
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: tableId
@@ -207,14 +228,17 @@ paths:
           required: true
           schema:
             type: string
+        - *a1
   /api/notebook/insertTableRow:
     post:
       summary: inserts a row in an existing table
       description: inserts a row in an existing table
       operationId: insertTableRow
       responses:
-        "200":
+        '200':
           description: OK
+      parameters:
+        - *a1
       requestBody:
         content:
           application/json:
@@ -238,7 +262,7 @@ paths:
       description: removes a row from a table
       operationId: removeTableRow
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: tableId
@@ -253,14 +277,17 @@ paths:
           required: true
           schema:
             type: number
+        - *a1
   /api/notebook/updateTableCell:
     post:
       summary: updates the content of a cell on a table
       description: updates the content of a cell on a table
       operationId: updateTableCell
       responses:
-        "200":
+        '200':
           description: OK
+      parameters:
+        - *a1
       requestBody:
         content:
           application/json:

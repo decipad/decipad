@@ -120,6 +120,24 @@ const buildResponses = (responses) => ({
   ),
 });
 
+const notebookIdParameter = {
+  name: 'notebookId',
+  in: 'query',
+  description: 'the notebook id',
+  required: true,
+  schema: {
+    type: 'string',
+  },
+};
+
+const buildActionParameters = (_parameters, requiresNotebook) => {
+  const parameters = [..._parameters];
+  if (requiresNotebook) {
+    parameters.push(notebookIdParameter);
+  }
+  return parameters;
+};
+
 const buildRequestBody = (requestBody) => {
   if (requestBody) {
     return {
@@ -137,12 +155,13 @@ const buildActionPath = (actionName, actionDef) => {
     description: actionDef.description || actionDef.summary,
     operationId: actionName,
     responses: buildResponses(actionDef.responses),
+    parameters: buildActionParameters(
+      actionDef.parameters ?? [],
+      actionDef.requiresNotebook
+    ),
   };
   if (actionDef.requestBody) {
     action.requestBody = buildRequestBody(actionDef.requestBody);
-  }
-  if (Array.isArray(actionDef.parameters) && actionDef.parameters.length > 0) {
-    action.parameters = actionDef.parameters;
   }
   return [
     `/api/notebook/${actionName}`,

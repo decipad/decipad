@@ -14,13 +14,16 @@ const parseBody = (event: APIGatewayProxyEventV2): Record<string, unknown> => {
         : Buffer.from(event.body, 'utf-8')
     ).toString('utf-8');
 
+    console.log('BODY', body);
+
     let parsedBody;
     try {
       parsedBody = JSON.parse(body);
     } catch (err) {
       throw notAcceptable('Error parsing JSON body');
     }
-    if (parsedBody && typeof body !== 'object') {
+    if (parsedBody && typeof parsedBody !== 'object') {
+      console.log('parsed body %j', parsedBody);
       throw notAcceptable('JSON body should be an object');
     }
 
