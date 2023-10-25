@@ -17,7 +17,6 @@ const storage: StateStorage = {
   },
 };
 
-// TODO: rename type property to status
 export type AIResponseStatus = 'success' | 'pending' | 'error';
 
 export type UserMessage = {
