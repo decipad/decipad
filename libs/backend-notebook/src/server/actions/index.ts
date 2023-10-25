@@ -12,6 +12,8 @@ import { removeTableColumn } from './removeTableColumn';
 import { insertTableRow } from './insertTableRow';
 import { removeTableRow } from './removeTableRow';
 import { updateTableCell } from './updateTableCell';
+import { setTableColumnFormula } from './setTableColumnFormula';
+import { unsetTableColumnFormula } from './unsetTableColumnFormula';
 
 export type ActionHandler<
   TParams extends Record<string, unknown> = Record<string, unknown>,
@@ -46,4 +48,6 @@ export const actions: Partial<Actions> = {
   insertTableRow,
   removeTableRow,
   updateTableCell,
+  setTableColumnFormula,
+  unsetTableColumnFormula,
 };
