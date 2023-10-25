@@ -18,7 +18,7 @@ import { createNavigationPlugin } from './createNavigationPlugin';
 let editor: TEditor;
 beforeEach(() => {
   editor = createTPlateEditor({
-    plugins: [createNavigationPlugin()],
+    plugins: [createNavigationPlugin() as any],
   });
 });
 

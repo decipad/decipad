@@ -9,6 +9,11 @@
     { "path": "../editor-types" },
     { "path": "../editor-config" },
     { "path": "../backendtypes" },
-    { "path": "../remote-computer" }
+    { "path": "../remote-computer" },
+    { "path": "../services" },
+    { "path": "../backend-config" },
+    { "path": "../slate-yjs" },
+    { "path": "../notebook-tabs" },
+    { "path": "../y-dynamodb" }
   ]
 }

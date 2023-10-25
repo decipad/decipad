@@ -1,4 +1,5 @@
 import {
+  ENodeEntry,
   getChildren,
   getNodeString,
   insertText,
@@ -15,7 +16,6 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TR,
-  MyNodeEntry,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
@@ -148,15 +148,15 @@ const normalizeSeriesColumns = <TV extends Value, TE extends PlateEditor<TV>>(
 
 export const normalizeTableFormulaAndSeries =
   <TV extends Value, TE extends PlateEditor<TV>>(editor: TE) =>
-  (entry: MyNodeEntry): NormalizerReturnValue => {
+  (entry: ENodeEntry<TV>): NormalizerReturnValue => {
     const [node, path] = entry;
     if (!isElement(node) || node.type !== ELEMENT_TABLE) {
       return false;
     }
     if (node.type === ELEMENT_TABLE) {
       return (
-        normalizeFormulaColumns<TV, TE>(editor, [node, path]) ||
-        normalizeSeriesColumns<TV, TE>(editor, [node, path])
+        normalizeFormulaColumns<TV, TE>(editor, [node as TableElement, path]) ||
+        normalizeSeriesColumns<TV, TE>(editor, [node as TableElement, path])
       );
     }
     return false;

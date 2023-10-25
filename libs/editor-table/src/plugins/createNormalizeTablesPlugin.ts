@@ -5,12 +5,13 @@ import {
 import {
   ELEMENT_TABLE,
   DEPRECATED_ELEMENT_TABLE_INPUT,
-  MyNodeEntry,
   DeprecatedTableInputElement,
+  TableElement,
 } from '@decipad/editor-types';
 import {
   deleteText,
   EElementOrText,
+  ENodeEntry,
   isElement,
   PlateEditor,
   TNodeEntry,
@@ -43,7 +44,7 @@ export const createNormalizeTablesPlugin = <
     name: 'NORMALIZE_TABLES_PLUGIN',
     plugin:
       (editor: TE) =>
-      (entry: MyNodeEntry): NormalizerReturnValue => {
+      (entry: ENodeEntry<TV>): NormalizerReturnValue => {
         const [node, path] = entry;
         if (
           !isElement(node) ||
@@ -53,10 +54,16 @@ export const createNormalizeTablesPlugin = <
           return false;
         }
         if (node.type === DEPRECATED_ELEMENT_TABLE_INPUT) {
-          return normalizeTableInput<TV, TE>(editor, [node, path]);
+          return normalizeTableInput<TV, TE>(editor, [
+            node as DeprecatedTableInputElement,
+            path,
+          ]);
         }
         if (node.type === ELEMENT_TABLE) {
-          return normalizeTable<TV, TE>(editor, computer, [node, path]);
+          return normalizeTable<TV, TE>(editor, computer, [
+            node as TableElement,
+            path,
+          ]);
         }
 
         return false;

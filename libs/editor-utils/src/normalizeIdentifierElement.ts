@@ -1,11 +1,11 @@
 import { identifierRegExpGlobal } from '@decipad/computer';
 import { ENodeEntry, getNodeString, insertText, Value } from '@udecode/plate';
-import { MyGenericEditor } from '@decipad/editor-types';
+import { MyGenericEditor, MyValue } from '@decipad/editor-types';
 import { Path } from 'slate';
 
 export const normalizeIdentifierElement = <
-  TV extends Value,
-  TE extends MyGenericEditor<TV>
+  TV extends Value = MyValue,
+  TE extends MyGenericEditor<TV> = MyGenericEditor<TV>
 >(
   editor: TE,
   [node, path]: ENodeEntry<TV>,

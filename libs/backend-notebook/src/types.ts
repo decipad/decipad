@@ -1,5 +1,9 @@
 import type { AnyElement, TableHeaderElement } from '@decipad/editor-types';
 
+interface CreateNotebookResult {
+  createdNotebookId: string;
+  createdNotebookURL: string;
+}
 export interface AppendResult {
   createdElementId: string;
   createdElementType: string;
@@ -24,6 +28,7 @@ export interface PlotParams {
 }
 
 export interface BackendNotebook {
+  createNotebook: (params: { title: string }) => CreateNotebookResult;
   getElementById: (params: { elementId: string }) => AnyElement;
   removeElement: (params: { elementId: string }) => void;
   appendElement: (params: { element: AnyElement }) => void; // internal
@@ -35,10 +40,15 @@ export interface BackendNotebook {
   changeText: (params: { elementId: string; newText: string }) => void;
 
   // tables
-  appendTable: (params: {
+  appendEmptyTable: (params: {
     tableName: string;
     columnNames: string[];
     rowCount: number;
+  }) => AppendResult;
+  appendFilledTable: (params: {
+    tableName: string;
+    columnNames: string[];
+    rowsData: string[][];
   }) => AppendResult;
   insertTableColumn: (params: {
     tableId: string;

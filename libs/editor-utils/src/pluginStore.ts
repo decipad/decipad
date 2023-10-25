@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-multi-assign */
-import { MyGenericEditor } from '@decipad/editor-types';
+import { MyGenericEditor, MyValue } from '@decipad/editor-types';
 import { Value } from '@udecode/plate';
 
 const pluginStoreSymbol = Symbol('PLUGIN_STORE');
@@ -40,8 +40,8 @@ const getPluginStore = <T>(
 
 export const pluginStore = <
   T,
-  TV extends Value,
-  TE extends MyGenericEditor<TV>
+  TV extends Value = MyValue,
+  TE extends MyGenericEditor<TV> = MyGenericEditor<TV>
 >(
   editor: TE,
   pluginKey: string,

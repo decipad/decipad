@@ -29,7 +29,7 @@ export const createNavigationPlugin = <
   TV extends Value = MyValue,
   TE extends PlateEditor<TV> = PlateEditor<TV>
 >() =>
-  createOnKeyDownPluginFactory({
+  createOnKeyDownPluginFactory<TV, TE>({
     name: 'NAVIGATION_PLUGIN',
     plugin: (editor: TE) => (event) => {
       const { selection } = editor;
