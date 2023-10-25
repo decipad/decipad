@@ -237,17 +237,14 @@ const resolvers = {
       )(pad);
 
       if (
-        !workspaceResource ||
-        !(await isAuthorized(workspaceResource, context, 'READ'))
+        workspaceResource &&
+        pad.workspace_id &&
+        (await isAuthorized(workspaceResource, context, 'READ'))
       ) {
-        // small hack to avoid setting the name of the workspace as nullable and changing several files
-        return { id: pad.workspace_id, name: '' };
-      }
-      if (pad.workspace_id) {
         return data.workspaces.get({ id: pad.workspace_id });
       }
       // small hack to avoid setting the name of the workspace as nullable and changing several files
-      return { id: pad.workspace_id, name: '' };
+      return { id: pad.workspace_id ?? 'fakeid', name: '' };
     },
 
     async section(

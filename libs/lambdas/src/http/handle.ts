@@ -1,6 +1,6 @@
 import { inspect } from 'util';
 import stringify from 'json-stringify-safe';
-import { boomify } from '@hapi/boom';
+import { Payload, boomify } from '@hapi/boom';
 import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
@@ -15,6 +15,16 @@ import { debug } from '../debug';
 interface HandlerOptions {
   cors?: boolean;
 }
+
+const allowedErrorKeys = new Set<keyof Payload>([
+  'statusCode',
+  'error',
+  'message',
+]);
+const sanitizeErrorPayload = (payload: Payload): Payload =>
+  Object.fromEntries(
+    Object.entries(payload).filter(([key]) => allowedErrorKeys.has(key))
+  ) as Payload;
 
 export default (handler: Handler, options: HandlerOptions = {}) => {
   return trace(
@@ -63,20 +73,22 @@ export default (handler: Handler, options: HandlerOptions = {}) => {
           console.error((_err as Error).stack);
           console.log(_err);
           await captureException(err);
-          throw err; // throw error for wrapper to log and handle
+        } else {
+          console.error(
+            chalk.yellow(
+              `User error caught while processing request:\n${inspect(
+                req
+              )}\nErr:\n${inspect(err)}`
+            )
+          );
         }
-        console.error(
-          chalk.yellow(
-            `User error caught while processing request:\n${inspect(
-              req
-            )}\nErr:\n${inspect(err)}`
-          )
-        );
-        return {
+        const reply = {
           statusCode: err.output.statusCode,
           headers: getErrorHeaders(err.output.headers, options),
-          body: stringify(err.output.payload),
+          body: stringify(sanitizeErrorPayload(err.output.payload)),
         };
+        console.error('Replying with', reply);
+        return reply;
       }
     }
   );

@@ -1,7 +1,8 @@
-import { insertText } from '@udecode/plate';
-import { Action, ActionParams } from './types';
+import { hasNode, insertText, withoutNormalizing } from '@udecode/plate';
+import { Action, ActionParams, NotebookActionHandler } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getTableColumnIndexByName } from './utils/getTableColumnIndexByName';
+import { insertTableRow } from './insertTableRow';
 
 export const updateTableCell: Action<'updateTableCell'> = {
   summary: 'updates the content of a cell on a table',
@@ -45,6 +46,15 @@ export const updateTableCell: Action<'updateTableCell'> = {
     const [table, tablePath] = getTableById(editor, tableId);
     const headerIndex = getTableColumnIndexByName(table, columnName);
     const updateCellIndex = [...tablePath, rowIndex + 2, headerIndex];
-    insertText(editor, newCellContent, { at: updateCellIndex });
+    withoutNormalizing(editor, () => {
+      while (!hasNode(editor, updateCellIndex)) {
+        const tableColumnCount = table.children[1].children.length;
+        (insertTableRow.handler as NotebookActionHandler)(editor, {
+          tableId,
+          row: Array.from({ length: tableColumnCount }).map(() => ''),
+        });
+      }
+      insertText(editor, newCellContent, { at: updateCellIndex });
+    });
   },
 };

@@ -38,6 +38,8 @@ export const server = async (
   } else {
     result = await action.handler(params);
   }
+  // eslint-disable-next-line no-console
+  console.log('result:', result);
   return {
     statusCode: 200,
     body: stringify(result),

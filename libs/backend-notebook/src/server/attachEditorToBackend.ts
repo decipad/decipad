@@ -13,7 +13,9 @@ export const attachEditorToBackend = async (
   const shared = doc.getArray<SyncElement>();
   const yjsEditor = withYjs(editor, shared);
   const resource = `/pads/${editor.NotebookId}`;
-  const persistence = new DynamodbPersistence(resource, doc);
+  const persistence = new DynamodbPersistence(resource, doc, undefined, false, {
+    saveOnUpdate: true,
+  });
   const comms = new LambdaWebsocketProvider(resource, undefined, doc, {
     protocolVersion: 2,
   });
