@@ -10,6 +10,7 @@
     { "path": "../editor-config" },
     { "path": "../backendtypes" },
     { "path": "../remote-computer" },
-    { "path": "../services" }
+    { "path": "../services" },
+    { "path": "../backend-config" }
   ]
 }

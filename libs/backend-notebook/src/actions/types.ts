@@ -1,17 +1,16 @@
 import { RootEditor } from '@decipad/editor-types';
 import { PromiseOrType } from '@decipad/utils';
-import { User } from '@decipad/backendtypes';
 import { BackendNotebook } from '../types';
 
 export type NotebookActionHandler<
   TParams extends Record<string, unknown> = Record<string, unknown>,
   TRet = unknown
-> = (editor: RootEditor, params: TParams, user: User) => PromiseOrType<TRet>;
+> = (editor: RootEditor, params: TParams) => PromiseOrType<TRet>;
 
 export type NotebooklessActionHandler<
   TParams extends Record<string, unknown> = Record<string, unknown>,
   TRet = unknown
-> = (params: TParams, user: User) => PromiseOrType<TRet>;
+> = (params: TParams) => PromiseOrType<TRet>;
 
 export type ActionParams<
   TActionName extends keyof BackendNotebook,

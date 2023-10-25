@@ -2,7 +2,6 @@ import { notAcceptable } from '@hapi/boom';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import stringify from 'json-stringify-safe';
 import { getRemoteComputer } from '@decipad/remote-computer';
-import type { User } from '@decipad/backendtypes';
 import { actions } from '../actions';
 import { getEditor } from './editor/getEditor';
 import type { Action } from '../actions/types';
@@ -10,8 +9,7 @@ import type { Action } from '../actions/types';
 export const server = async (
   notebookId: string | undefined,
   actionName: keyof typeof actions,
-  params: Record<string, unknown>,
-  user: User
+  params: Record<string, unknown>
 ): Promise<APIGatewayProxyStructuredResultV2> => {
   const action = actions[actionName] as Action<typeof actionName>;
   if (!action) {
@@ -28,9 +26,9 @@ export const server = async (
       throw notAcceptable('need notebookId in query string parameter');
     }
     const editor = await getEditor({ notebookId, computer });
-    result = await action.handler(editor, params, user);
+    result = await action.handler(editor, params);
   } else {
-    result = await action.handler(params, user);
+    result = await action.handler(params);
   }
   return {
     statusCode: 200,

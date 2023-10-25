@@ -3,9 +3,8 @@ import type {
   APIGatewayProxyHandlerV2,
   APIGatewayProxyEventV2,
 } from 'aws-lambda';
-import Boom, { notAcceptable } from '@hapi/boom';
+import { notAcceptable } from '@hapi/boom';
 import handle from '../handle';
-import { getAuthenticatedUser } from '@decipad/services/authentication';
 
 const parseBody = (event: APIGatewayProxyEventV2): Record<string, unknown> => {
   if (event.body) {
@@ -48,20 +47,14 @@ export const handler: APIGatewayProxyHandlerV2 = handle(
       console.log('Replying', response);
       return response;
     }
-    const user = await getAuthenticatedUser(event);
-    if (!user) {
-      throw Boom.forbidden('Needs authentication');
-    }
     const { notebookId, ...rest } = event.queryStringParameters ?? {};
     const { action } = event.pathParameters ?? {};
     const body = parseBody(event);
 
-    const response = await server(
-      notebookId,
-      action as any,
-      { ...rest, ...body },
-      user
-    );
+    const response = await server(notebookId, action as any, {
+      ...rest,
+      ...body,
+    });
     response.headers = {
       ...response.headers,
       ...corsHeaders,

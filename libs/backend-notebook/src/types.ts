@@ -2,6 +2,7 @@ import type { AnyElement, TableHeaderElement } from '@decipad/editor-types';
 
 interface CreateNotebookResult {
   createdNotebookId: string;
+  createdNotebookURL: string;
 }
 export interface AppendResult {
   createdElementId: string;

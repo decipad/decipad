@@ -1,6 +1,6 @@
 import { create as createNotebookRecord } from '@decipad/services/notebooks';
-import { ensurePrivateWorkspaceForUser } from '@decipad/services/workspaces';
 import { create as createNotebookContent } from '@decipad/services/pad-content';
+import { app } from '@decipad/backend-config';
 import { Action, ActionParams } from './types';
 import {
   ELEMENT_PARAGRAPH,
@@ -9,6 +9,7 @@ import {
   NotebookValue,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
+import slug from 'slug';
 
 export const createNotebook: Action<'createNotebook'> = {
   summary: 'removes an existing element from the notebook',
@@ -19,6 +20,9 @@ export const createNotebook: Action<'createNotebook'> = {
         type: 'object',
         properties: {
           createdNotebookId: {
+            type: 'string',
+          },
+          createdNotebookURL: {
             type: 'string',
           },
         },
@@ -39,15 +43,11 @@ export const createNotebook: Action<'createNotebook'> = {
   validateParams: (params): params is ActionParams<'createNotebook'> =>
     typeof params.title === 'string',
   requiresNotebook: false,
-  handler: async ({ title }, user) => {
-    const workspace = await ensurePrivateWorkspaceForUser(user);
-    const notebook = await createNotebookRecord(
-      workspace.id,
-      {
-        name: title,
-      },
-      user
-    );
+  handler: async ({ title }) => {
+    const notebook = await createNotebookRecord(undefined, {
+      name: title,
+      isPublic: true,
+    });
     await createNotebookContent<NotebookValue>(notebook.id, [
       {
         type: ELEMENT_TITLE,
@@ -70,6 +70,9 @@ export const createNotebook: Action<'createNotebook'> = {
 
     return {
       createdNotebookId: notebook.id,
+      createdNotebookURL: `${app().urlBase}/n/${encodeURIComponent(
+        `${slug(title)}:${notebook.id}`
+      )}`,
     };
   },
 };
