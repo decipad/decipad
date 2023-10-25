@@ -62,6 +62,25 @@ Instead assume unknown variables are environment variables:
 
   "const response = await fetch(\`https://api.stripe.com/v1/customers/$\{process.env.customerId}\`, {\\n  method: \'GET\',\\n  headers: {\\n    \'Authorization\': \`Bearer $\{process.env.stripeApiKey}\`\\n  }\\n});\\n\\n\\nreturn response.json();"
 
+You should return either a string, number, boolean, or table-like object. If the data is suitable for tabulation then you should process the data so that it is of the form:
+
+{ 
+  key1: [value1a, value1b],
+  key2: [value2a, value2b],
+}
+
+Rather than
+
+[
+  {
+    key1: value1a,
+    key2: value2a,
+  },
+  {
+    key1: value1b,
+    key2: value2b,
+  }
+]
 `;
 
 const makeChangesSchema = {

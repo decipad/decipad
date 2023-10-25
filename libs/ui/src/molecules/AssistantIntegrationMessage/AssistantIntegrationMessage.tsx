@@ -6,6 +6,7 @@ import {
   Tooltip,
   p14Regular,
 } from '@decipad/ui';
+import { Result } from '@decipad/computer';
 import {
   AIResponseRating,
   AIResponseType,
@@ -25,6 +26,11 @@ import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
 import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
 import { componentCssVars, cssVar, p14Medium } from '../../primitives';
 import { useWorker } from './useWorker';
+import { ResultPreview } from './ResultPreview';
+import {
+  columnTypeCoercionsToRec,
+  importFromUnknownJson,
+} from '@decipad/import';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -182,6 +188,22 @@ const CodePanel = ({ code, setCode }: CodePanelProps) => {
   );
 };
 
+type Preview =
+  | {
+      status: 'not asked';
+    }
+  | {
+      status: 'loading';
+    }
+  | {
+      status: 'error';
+      msg: string;
+    }
+  | {
+      status: 'success';
+      result: Result.Result;
+    };
+
 type AssistantAIMessageProps = {
   readonly text: string;
   readonly notebookId: string;
@@ -198,20 +220,15 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
   text,
   notebookId,
   type,
-  rating,
-  canRegenerate,
   envVarNames,
-  handleLikeResponse,
-  handleDislikeResponse,
-  handleRegenerateResponse,
 }) => {
   const [code, setCode] = useState(type === 'success' ? text : undefined);
   const [envVars, setEnvVars] = useState<[string, string][]>(
     envVarNames.map((name) => [name, ''])
   );
-  const [_resultPreview, setResultPreview] = useState<string | undefined>(
-    undefined
-  );
+  const [resultPreview, setResultPreview] = useState<Preview>({
+    status: 'not asked',
+  });
   const { onExecute } = useContext(ExecutionContext);
 
   const msgStream = useCallback(
@@ -219,18 +236,16 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
       console.log('msg', msg);
       // error
       if (typeof msg.result !== 'string') {
-        // onExecute({ status: 'error', err: msg.result });
+        setResultPreview({ status: 'error', msg: msg.result.message });
         return;
       }
 
-      try {
-        setResultPreview(msg.result);
+      const res = importFromUnknownJson(msg.result, {
+        columnTypeCoercions: columnTypeCoercionsToRec([]),
+      });
+      console.log('result', res);
 
-        // onExecute({ status: 'success', ok: true });
-      } catch (err) {
-        setResultPreview(undefined);
-        console.error(err);
-      }
+      setResultPreview({ status: 'success', result: res });
     },
     [onExecute, setResultPreview]
   );
@@ -242,7 +257,7 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
       for (const workerLog of msg.logs) {
         onExecute({ status: 'log', log: workerLog });
       }
-      setResultPreview(undefined);
+      setResultPreview({ status: 'error', msg: msg.result.message });
       // onExecute({ status: 'error', err: msg.result });
     },
     [onExecute, setResultPreview]
@@ -251,18 +266,13 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
   const worker = useWorker(msgStream, errorStream, notebookId);
 
   const runCode = useCallback(() => {
-    try {
-      const codeWithEnvVars = `const process = { env: { ${envVars
-        .map(([k, v]) => `"${k}": ${JSON.stringify(v)}`)
-        .join(', ')} }};\n\n${code}`;
+    setResultPreview({ status: 'loading' });
+    const codeWithEnvVars = `const process = { env: { ${envVars
+      .map(([k, v]) => `"${k}": ${JSON.stringify(v)}`)
+      .join(', ')} }};\n\n${code}`;
 
-      console.log(codeWithEnvVars);
-      worker?.execute(codeWithEnvVars);
-    } catch (err) {
-      console.error(err);
-      setResultPreview(undefined);
-    }
-  }, [worker, code, setResultPreview, onExecute]);
+    worker?.execute(codeWithEnvVars);
+  }, [worker, code, setResultPreview, onExecute, envVars]);
 
   return (
     <div css={wrapperStyles}>
@@ -299,63 +309,25 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
               onClick={() => {
                 runCode();
               }}
+              disabled={resultPreview.status === 'loading'}
             >
-              Run
+              Fetch Data
             </Button>
+            {resultPreview.status === 'loading' && (
+              <div css={loadingContentStyles}>Fetching results</div>
+            )}
+            {resultPreview.status === 'error' && (
+              <div css={errorContentStyles}>{resultPreview.msg}</div>
+            )}
+            {resultPreview.status === 'success' && code && (
+              <ResultPreview
+                result={resultPreview.result}
+                name="whatever"
+                setName={() => {}}
+                setTypeMapping={() => {}}
+              />
+            )}
           </>
-        )}
-        {type !== 'pending' && (
-          <div css={buttonContainerStyles}>
-            {canRegenerate && (
-              <button onClick={handleRegenerateResponse} css={buttonStyles}>
-                Regenerate
-              </button>
-            )}
-            <Tooltip
-              trigger={
-                <button
-                  onClick={handleLikeResponse}
-                  css={iconButtonStyles}
-                  data-selected={rating === 'like'}
-                  data-testid="like-button"
-                >
-                  <ThumbsUp />
-                </button>
-              }
-            >
-              Like response
-            </Tooltip>
-            <Tooltip
-              trigger={
-                <button
-                  onClick={handleDislikeResponse}
-                  css={iconButtonStyles}
-                  data-selected={rating === 'dislike'}
-                  data-testid="dislike-button"
-                >
-                  <ThumbsDown />
-                </button>
-              }
-            >
-              Dislike response
-            </Tooltip>
-            {type !== 'error' && (
-              <Tooltip
-                trigger={
-                  <button
-                    onClick={() => copyToClipboard(text)}
-                    css={iconButtonStyles}
-                    data-selected={rating === 'dislike'}
-                    data-testid="copy-button"
-                  >
-                    <Duplicate />
-                  </button>
-                }
-              >
-                Copy response to clipboard
-              </Tooltip>
-            )}
-          </div>
         )}
       </div>
     </div>
