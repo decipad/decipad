@@ -27,7 +27,6 @@ const props: ComponentProps<typeof NotebookTopbar> = {
   onClearAll: noop,
   isEmbed: false,
   toggleSidebar: noop,
-  onRevertChanges: noop,
   notebookMeta: undefined,
   notebookMetaActions: {
     onChangeStatus: noop,
