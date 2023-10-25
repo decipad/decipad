@@ -1,9 +1,10 @@
-import test from '@playwright/test';
+import { test as setup } from '@playwright/test';
 import { app, auth } from '@decipad/backend-config';
 import { withTestUser } from '.';
 import { genericTestEmail } from './users';
+import { STORAGE_STATE } from '../../playwright.config';
 
-test('login test user', async ({ page, context }) => {
+setup('login test user', async ({ page, context }) => {
   context.clearCookies();
   const loginUrl = `${app().urlBase}/api/auth/${
     auth().testUserSecret
@@ -15,7 +16,5 @@ test('login test user', async ({ page, context }) => {
   });
   await page.goto(loginUrl);
   await page.waitForURL(/\/w\//);
-  await page
-    .context()
-    .storageState({ path: './login-test-user-StorageState.json' });
+  await page.context().storageState({ path: STORAGE_STATE });
 });

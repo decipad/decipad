@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "next-auth.session-token",
+      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..3hrP5rMtbMJcw_uz.UrGAmb-NFn-ugYxWzXW0o_zhL88_VXP2H0QLymP9n0WqF2J4eQubBdKqO9ww8XSGmrpojyFMg0iCW2Q_Uwy7iM9vLuaVAf71WyRexRu18wtDoIR-ub5h6_GohzhMgmVS8edltyt-1gWBmcn7wLdUYTXqV-K1Eg.whVeqrtg_N3oS6lEiWuuyQ",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1700828287.535215,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "nextauth.message",
+          "value": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1698236287}"
+        }
+      ]
+    }
+  ]
+}

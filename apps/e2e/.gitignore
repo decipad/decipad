@@ -2,4 +2,4 @@ node_modules/
 /test-results/
 /playwright-report/
 /playwright/.cache/
-login-test-user-StorageState.json
+/utils/src/users.json
