@@ -1,8 +1,8 @@
-import { insertNodes } from '@udecode/plate';
+import { getNode, hasNode, insertNodes, isElement } from '@udecode/plate';
 import { notAcceptable } from '@hapi/boom';
 import { nanoid } from 'nanoid';
-import { ELEMENT_PARAGRAPH, ParagraphElement } from '@decipad/editor-types';
-import { Action, ActionParams } from './types';
+import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
+import { Action, ActionParams, ActionResult } from './types';
 import { appendPath } from '../utils/appendPath';
 
 export const appendText: Action<'appendText'> = {
@@ -35,18 +35,38 @@ export const appendText: Action<'appendText'> = {
     if (typeof markdownText !== 'string') {
       throw notAcceptable('markdown text should be a string');
     }
-    const blocks: ParagraphElement[] = markdownText
-      .split('\n\n')
-      .map((blockText) => ({
-        type: ELEMENT_PARAGRAPH,
-        id: nanoid(),
-        children: [{ text: blockText.trim() }],
-      }));
-    insertNodes(editor, blocks, { at: appendPath(editor) });
+    const blocks = markdownText.split('\n\n');
+    const newBlockPaths = [];
 
-    return blocks.map((b) => ({
-      createdElementId: b.id,
-      createdElementType: b.type,
-    }));
+    for (const block of blocks) {
+      const path = appendPath(editor);
+      newBlockPaths.push(path);
+      insertNodes(
+        editor,
+        [
+          {
+            type: ELEMENT_PARAGRAPH,
+            id: nanoid(),
+            children: [{ text: block }],
+          },
+        ],
+        { at: path }
+      );
+    }
+
+    return newBlockPaths
+      .map((path) => {
+        if (hasNode(editor, path)) {
+          const node = getNode(editor, path);
+          if (isElement(node)) {
+            return {
+              createdElementId: node.id,
+              createdElementType: node.type,
+            };
+          }
+        }
+        return undefined;
+      })
+      .filter(Boolean) as ActionResult<'appendText'>;
   },
 };
