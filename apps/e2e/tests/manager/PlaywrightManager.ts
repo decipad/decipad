@@ -22,11 +22,21 @@ export class PlaywrightManager {
   public page: Page;
 
   public AdvancedCalc: AdvancedCalculationManager;
+  public StructuredInput: StructuredInputManager;
 
   constructor(page: Page) {
     this.page = page;
 
     this.AdvancedCalc = new AdvancedCalculationManager(this);
+    this.StructuredInput = new StructuredInputManager(this);
+  }
+
+  public async Setup(): Promise<void> {
+    await this.page.goto('/');
+  }
+
+  public async SelectLastParagraph(): Promise<void> {
+    await this.page.getByTestId(Selectors.LastParagraphId).click();
   }
 
   /**
@@ -91,12 +101,13 @@ export class PlaywrightManager {
 
 interface BlockManager {
   manager: PlaywrightManager;
+  Locator: Locator;
   Create: (...args: Array<string>) => void;
 }
 
 class AdvancedCalculationManager implements BlockManager {
   public manager: PlaywrightManager;
-  private Locator: Locator;
+  public Locator: Locator;
 
   constructor(manager: PlaywrightManager) {
     this.manager = manager;
@@ -112,4 +123,29 @@ class AdvancedCalculationManager implements BlockManager {
     const content = await this.Locator.nth(nth).allTextContents();
     return cleanText(content.join());
   }
+}
+
+class StructuredInputManager implements BlockManager {
+  public manager: PlaywrightManager;
+  public Locator: Locator;
+
+  constructor(manager: PlaywrightManager) {
+    this.manager = manager;
+    this.Locator = manager.page.getByTestId('codeline-varname');
+  }
+
+  public async Create(name: string, decilang: string): Promise<void> {
+    await this.manager.UseSlashCommands('structured-input');
+    await this.manager.page.keyboard.press('Tab');
+    await this.manager.page.keyboard.type(decilang);
+
+    await this.Locator.last().dblclick();
+    await this.manager.page.keyboard.type(name);
+  }
+}
+
+export async function PlaywrightManagerFactory(page: Page) {
+  const manager = new PlaywrightManager(page);
+  await manager.Setup();
+  return manager;
 }
