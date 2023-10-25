@@ -31,13 +31,6 @@ paths:
           required: true
           schema:
             type: string
-        - &a1
-          name: notebookId
-          in: query
-          description: the notebook id
-          required: true
-          schema:
-            type: string
   /api/notebook/getElementById:
     post:
       summary: fetches an element from the notebook with the given id
@@ -57,7 +50,13 @@ paths:
           required: true
           schema:
             type: string
-        - *a1
+        - &a1
+          name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
   /api/notebook/removeElement:
     post:
       summary: removes an existing element from the notebook
@@ -167,13 +166,16 @@ paths:
               type: object
               properties:
                 tableName:
-                  description: the name of the table you want to append
+                  description:
+                    the name of the table you want to append. Should have no spaces or
+                    special characters.
                   type: string
                 columnNames:
                   description: the name of the table you want to append
                   type: array
                   items:
                     type: string
+                    description: Column name. Should have no spaces or special characters.
                 rowCount:
                   description: the number of rows for this new table
                   type: integer

@@ -27,7 +27,8 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
       type: 'object',
       properties: {
         tableName: {
-          description: 'the name of the table you want to append',
+          description:
+            'the name of the table you want to append. Should have no spaces or special characters.',
           type: 'string',
         },
         columnNames: {
@@ -35,6 +36,8 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
           type: 'array',
           items: {
             type: 'string',
+            description:
+              'Column name. Should have no spaces or special characters.',
           },
         },
         rowCount: {

@@ -1,6 +1,6 @@
-import { insertNodes, isElement } from '@udecode/plate';
+import { EElementOrText, insertNodes, isElement } from '@udecode/plate';
 import { notAcceptable } from '@hapi/boom';
-import { topLevelBlockKinds, type AnyElement } from '@decipad/editor-types';
+import { topLevelBlockKinds, MyValue } from '@decipad/editor-types';
 import type { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
 
@@ -30,6 +30,8 @@ export const appendElement: Action<'appendElement'> = {
     if (!isElement(element) || !topLevelBlockKinds.includes(element.type)) {
       throw notAcceptable('Invalid element');
     }
-    insertNodes(editor, [element as AnyElement], { at: appendPath(editor) });
+    insertNodes(editor, [element as EElementOrText<MyValue>], {
+      at: appendPath(editor),
+    });
   },
 };

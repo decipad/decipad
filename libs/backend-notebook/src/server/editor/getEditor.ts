@@ -1,6 +1,5 @@
-import { createTPlateRootEditor, type RootEditor } from '@decipad/editor-types';
 import type { RemoteComputer } from '@decipad/remote-computer';
-import { getNotebookContent } from '@decipad/backend-notebook-content';
+import { EditorController } from '@decipad/notebook-tabs';
 import { editorPlugins } from './editorPlugins';
 
 interface GetEditorOptions {
@@ -11,11 +10,5 @@ interface GetEditorOptions {
 export const getEditor = async ({
   notebookId,
   computer,
-}: GetEditorOptions): Promise<RootEditor> => {
-  const doc = await getNotebookContent(notebookId);
-  const editor: RootEditor = createTPlateRootEditor({
-    plugins: editorPlugins({ computer }),
-  });
-  editor.children = doc.children;
-  return editor;
-};
+}: GetEditorOptions): Promise<EditorController> =>
+  new EditorController(notebookId, editorPlugins({ computer }));

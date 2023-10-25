@@ -1,7 +1,4 @@
-import {
-  createTRootAutoformatPlugin,
-  type RootPlatePlugin,
-} from '@decipad/editor-types';
+import { createTAutoformatPlugin, MyPlatePlugin } from '@decipad/editor-types';
 import { autoformatTextBlockRules } from '@decipad/editor-config';
 import type { RemoteComputer } from '@decipad/remote-computer';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -12,8 +9,8 @@ interface EditorPluginsOptions {
 
 export const editorPlugins = ({
   computer,
-}: EditorPluginsOptions): RootPlatePlugin[] => [
-  createTRootAutoformatPlugin({
+}: EditorPluginsOptions): MyPlatePlugin[] => [
+  createTAutoformatPlugin({
     options: { rules: autoformatTextBlockRules() },
   }),
   createTablePlugin(computer),

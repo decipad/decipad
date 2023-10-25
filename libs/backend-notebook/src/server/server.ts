@@ -5,6 +5,7 @@ import { getRemoteComputer } from '@decipad/remote-computer';
 import { actions } from '../actions';
 import { getEditor } from './editor/getEditor';
 import type { Action } from '../actions/types';
+import { attachEditorToBackend } from './attachEditorToBackend';
 
 export const server = async (
   notebookId: string | undefined,
@@ -23,10 +24,17 @@ export const server = async (
   let result: ReturnType<typeof action.handler>;
   if (action.requiresNotebook) {
     if (!notebookId || typeof notebookId !== 'string') {
-      throw notAcceptable('need notebookId in query string parameter');
+      throw notAcceptable('need notebookId parameter in query string');
     }
     const editor = await getEditor({ notebookId, computer });
-    result = await action.handler(editor, params);
+    const [, detach] = await attachEditorToBackend(editor);
+    let subEditor = editor.SubEditors[0];
+    if (!subEditor) {
+      editor.CreateTab();
+      [subEditor] = editor.SubEditors;
+    }
+    result = await action.handler(subEditor, params);
+    await detach();
   } else {
     result = await action.handler(params);
   }
