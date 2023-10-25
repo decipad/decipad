@@ -110,6 +110,12 @@ test.describe('structured input and calculations @calculation-blocks', () => {
         page.getByTestId('code-line').getByTestId('number-result:15')
       ).toBeVisible();
     });
+
+    await test.step(`can't reuse variable names`, async () => {
+      await manager.AdvancedCalc.Create('variable  = 2');
+      await manager.AdvancedCalc.Create('variable  = 5');
+      await expect(page.getByTestId('code-line-warning')).toBeVisible();
+    });
   });
 
   test('numbers and formula blocks (Structured Input) @formulas', async ({
