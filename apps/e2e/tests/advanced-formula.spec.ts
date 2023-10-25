@@ -253,5 +253,17 @@ test.describe('structured input and calculations @calculation-blocks', () => {
         'kilogram'
       );
     });
+
+    await test.step('check custom unit conversion', async () => {
+      await manager.StructuredInput.Create('Euro', '$1.5');
+      await manager.StructuredInput.Create('DolarToEuro', '$5 in Euro');
+
+      await expect(
+        page
+          .getByTestId('codeline-code')
+          .last()
+          .getByTestId('number-result:≈3.33 €')
+      ).toBeVisible();
+    });
   });
 });
