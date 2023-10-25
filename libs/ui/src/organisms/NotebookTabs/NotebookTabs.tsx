@@ -13,13 +13,15 @@ import { UserIconKey } from '@decipad/editor-types';
 
 import { noop } from '@decipad/utils';
 
+type UITab = {
+  id: string;
+  name: string;
+  icon?: UserIconKey;
+  isHidden?: boolean;
+};
+
 export interface TabsProps {
-  readonly tabs: Array<{
-    id: string;
-    name: string;
-    icon?: UserIconKey;
-    isHidden?: boolean;
-  }>;
+  readonly tabs: UITab[];
   readonly isReadOnly: boolean;
   readonly activeTabId: string | undefined;
   readonly onClick: (id: string) => void;
@@ -101,16 +103,67 @@ export const NotebookTabs: FC<TabsProps> = ({
     [onChangeInputResize]
   );
 
+  const isLastTab = useCallback(
+    (id: string) => {
+      return tabs.filter((tab) => tab.id !== id).length === 0;
+    },
+    [tabs]
+  );
+
+  const isLastVisibleTab = useCallback(
+    (id: string) => {
+      return tabs.filter((tab) => tab.id !== id).every((tab) => tab.isHidden);
+    },
+    [tabs]
+  );
+
+  const getCanHideDelete = useCallback(
+    (id: string) => {
+      return !(isLastTab(id) || isLastVisibleTab(id));
+    },
+    [isLastTab, isLastVisibleTab]
+  );
+
+  const onShowHide = useCallback(
+    (id: string) => () => {
+      if (isLastTab(id)) {
+        toast.warning('Cannot hide the last tab');
+        return;
+      }
+
+      if (isLastVisibleTab(id)) {
+        toast.warning('Cannot hide the last visible tab');
+        return;
+      }
+
+      onToggleShowHide(id);
+    },
+    [onToggleShowHide, toast, isLastTab, isLastVisibleTab]
+  );
+
   const onDelete = useCallback(
-    (id: string, isLast: boolean) => () => {
-      if (isLast) {
-        toast.warning('You cannot delete the last tab');
+    (id: string) => () => {
+      if (isLastTab(id)) {
+        toast.warning('Cannot delete the last tab');
+        return;
+      }
+
+      if (isLastVisibleTab(id)) {
+        toast.warning('Cannot delete the last visible tab');
         return;
       }
 
       onDeleteTab(id);
     },
-    [onDeleteTab, toast]
+    [onDeleteTab, toast, isLastTab, isLastVisibleTab]
+  );
+
+  const onChangeName = useCallback(
+    (id: string) => () => {
+      onClick(id);
+      setEditableTabId(id);
+    },
+    [onClick]
   );
 
   const onChangeIcon = useCallback(
@@ -133,20 +186,25 @@ export const NotebookTabs: FC<TabsProps> = ({
         setEditableTabId(undefined);
         return;
       }
-
-      onRenameTab(id, value);
       setEditableTabId(undefined);
+      onRenameTab(id, value);
     },
     [onRenameTab, toast, inputContent]
   );
 
-  const handleEnterKey = useCallback(
+  const handleKeyPress = useCallback(
     (id: string) => (event: React.KeyboardEvent) => {
       if (event.key === 'Enter') {
         event.preventDefault();
         event.stopPropagation();
 
         onSubmitEdit(id);
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+
+        setEditableTabId(undefined);
       }
     },
     [onSubmitEdit]
@@ -176,7 +234,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                       style={{
                         width: inputWidth,
                       }}
-                      onKeyDown={handleEnterKey(id)}
+                      onKeyDown={handleKeyPress(id)}
                       onBlur={() => onSubmitEdit(id)}
                       type="text"
                       name="tabName"
@@ -200,11 +258,12 @@ export const NotebookTabs: FC<TabsProps> = ({
                 isReadOnly={isReadOnly}
                 isHidden={isHidden ?? false}
                 isActive={id === activeTabId}
+                canHideDelete={getCanHideDelete(id)}
                 onClick={() => onClick(id)}
                 onChangeIcon={onChangeIcon(id)}
-                onRename={() => setEditableTabId(id)}
-                onDelete={onDelete(id, tabs.length === 1)}
-                onToggleShowHide={() => onToggleShowHide(id)}
+                onRename={onChangeName(id)}
+                onDelete={onDelete(id)}
+                onToggleShowHide={onShowHide(id)}
               />
             );
           })}
@@ -233,6 +292,7 @@ interface TabProps {
   isHidden: boolean;
   isActive: boolean;
   isReadOnly: boolean;
+  canHideDelete: boolean;
   onClick: () => void;
   onRename: () => void;
   onDelete: () => void;
@@ -246,6 +306,7 @@ const Tab: FC<TabProps> = ({
   name,
   icon,
   id,
+  canHideDelete,
   isHidden,
   onClick,
   onRename,
@@ -258,9 +319,9 @@ const Tab: FC<TabProps> = ({
   const Icon = icons[icon];
 
   const handleClickRename = useCallback(
-    (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-      event.preventDefault();
+    (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
       event.stopPropagation();
+      event.preventDefault();
 
       switch (event.detail) {
         case 1:
@@ -282,8 +343,9 @@ const Tab: FC<TabProps> = ({
       isActive={isActive}
       isHidden={isHidden}
       data-testid="tab-button"
+      onClick={isReadOnly ? onClick : handleClickRename}
     >
-      <TabContent onClick={isReadOnly ? onClick : handleClickRename}>
+      <TabContent>
         {isReadOnly ? (
           <TabIcon>
             <Icon />
@@ -326,14 +388,20 @@ const Tab: FC<TabProps> = ({
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
             onSelect={onToggleShowHide}
+            disabled={!canHideDelete}
           >
             {isHidden ? 'Show to reader' : 'Hide from reader'}
           </MenuItem>
           <MenuItem disabled>
             <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>
-          <MenuItem icon={<Trash />} onSelect={onDelete}>
-            Delete tab
+          <MenuItem
+            icon={<Trash />}
+            onSelect={onDelete}
+            disabled={!canHideDelete}
+            onClick={(event) => event.stopPropagation()}
+          >
+            Delete Tab
           </MenuItem>
         </MenuList>
       )}

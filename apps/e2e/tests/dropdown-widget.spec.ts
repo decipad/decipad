@@ -1,5 +1,5 @@
-import { expect, Page, test } from '@playwright/test';
-import { goToPlayground, waitForEditorToLoad } from '../utils/page/Editor';
+import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { setUp, waitForEditorToLoad } from '../utils/page/Editor';
 import {
   clickCell,
   createTable,
@@ -7,16 +7,18 @@ import {
   tableCellLocator,
 } from '../utils/page/Table';
 import { createDropdownBelow } from '../utils/page/Block';
-import waitForExpect from 'wait-for-expect';
 
 test.describe('Dropdown widget', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
+  let context: BrowserContext;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    await goToPlayground(page);
+    context = await page.context();
+
+    await setUp({ page, context });
     await waitForEditorToLoad(page);
   });
 
@@ -159,8 +161,7 @@ test.describe('Dropdown widget', () => {
       .locator('[aria-roledescription="dropdownOption"] >> nth=1')
       .waitFor({ state: 'visible', timeout: 5000 });
 
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
+    await expect(async () => {
       const items = await Promise.all(
         (
           await page.locator('[aria-roledescription="dropdownOption"]').all()
@@ -170,7 +171,7 @@ test.describe('Dropdown widget', () => {
       expect(items[1]).toBe('One');
       expect(items[2]).toBe('Two');
       expect(items[3]).toBe('Three');
-    });
+    }).toPass();
 
     await page
       .locator('[aria-roledescription="dropdownOption"] >> nth=1')
