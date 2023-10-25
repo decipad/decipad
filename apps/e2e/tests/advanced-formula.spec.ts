@@ -1,86 +1,72 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
-import {
-  createCalculationBlockBelow,
-  getCodeLineContent,
-} from '../utils/page/Block';
-import { setUp } from '../utils/page/Editor';
-import { getCaretPosition } from '../utils/src';
+import { expect, test } from '@playwright/test';
+import { PlaywrightManager } from './manager';
 
-test.describe('Calculation Blocks', () => {
-  test.describe.configure({ mode: 'serial' });
-
-  let page: Page;
-  let context: BrowserContext;
-
-  let lineNo = 0;
-
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
-    await setUp(
-      { page, context },
-      {
-        createAndNavigateToNewPad: true,
-      }
-    );
-  });
-
-  test.afterAll(async () => {
+test.describe('Structured input and calculations', () => {
+  test.afterEach(async ({ page }) => {
     await page.close();
   });
 
-  test('Calculates 1 + 1', async () => {
-    await createCalculationBlockBelow(page, '1 + 1');
-    await expect(
-      page.getByTestId('code-line').last().getByTestId('number-result:2')
-    ).toBeVisible();
-  });
+  test('Advanced calculation blocks (old codelines)', async ({ page }) => {
+    let lineNo = 0;
 
-  test('Enter does a soft break inside parentesis', async () => {
-    const lineText = '(10 + 2)';
-    await page.keyboard.press('ArrowDown');
-    await createCalculationBlockBelow(page, lineText);
-    lineNo += 1;
+    const manager = new PlaywrightManager(page);
+    await manager.CreateAndNavNewNotebook();
 
-    const lineBefore = await getCodeLineContent(page, lineNo);
-    expect(lineBefore).toBe(lineText);
+    await test.step('Calculates 1 + 1', async () => {
+      await manager.AdvancedCalc.Create('1 + 1');
+      await expect(
+        page.getByTestId('code-line').last().getByTestId('number-result:2')
+      ).toBeVisible();
+    });
 
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('Enter');
+    await test.step('Enter does a soft break inside parentesis', async () => {
+      const lineText = '(10 + 2)';
+      await page.keyboard.press('ArrowDown');
+      await manager.AdvancedCalc.Create(lineText);
+      lineNo += 1;
 
-    const [left, right] = [lineText.slice(0, -2), lineText.slice(-2)];
-    const brokenLine = `${left}\n${right}`;
-    const lineAfter = await getCodeLineContent(page, lineNo);
-    expect(lineAfter).toBe(brokenLine);
-  });
+      const lineBefore = await manager.AdvancedCalc.GetNthText(lineNo);
+      expect(lineBefore).toContain(lineText);
 
-  test('Enter moves caret to the end', async () => {
-    const lineText = '3 + 7';
-    await page.keyboard.press('ArrowDown');
-    await createCalculationBlockBelow(page, lineText);
-    lineNo += 1;
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('Enter');
 
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('ArrowLeft');
-    const caretBefore = await getCaretPosition(page);
+      const [left, right] = [lineText.slice(0, -2), lineText.slice(-2)];
+      const brokenLine = `${left}\n${right}`;
 
-    await page.keyboard.press('Enter');
+      const lineAfter = await manager.AdvancedCalc.GetNthText(lineNo);
+      expect(lineAfter).toContain(brokenLine);
+    });
 
-    const caretAfter = await getCaretPosition(page);
-    expect(caretBefore).toBeDefined();
-    expect(caretAfter).toBe(caretBefore! + 2);
-  });
+    await test.step('Enter moves caret to the end', async () => {
+      const lineText = '3 + 7';
+      await page.keyboard.press('ArrowDown');
+      await manager.AdvancedCalc.Create(lineText);
+      lineNo += 1;
 
-  test('Shift+Enter moves caret to a new code line below', async () => {
-    const lineText = 'a = 10';
-    await page.keyboard.press('ArrowDown');
-    await createCalculationBlockBelow(page, lineText);
-    lineNo += 1;
+      await page.keyboard.press('ArrowLeft');
+      await page.keyboard.press('ArrowLeft');
 
-    await page.keyboard.press('Shift+Enter');
-    lineNo += 1;
+      const caretBefore = await manager.GetCaretPosition();
 
-    await expect(page.getByTestId('code-line')).toHaveCount(lineNo + 1);
+      await page.keyboard.press('Enter');
+
+      const caretAfter = await manager.GetCaretPosition();
+      expect(caretBefore).toBeDefined();
+      expect(caretAfter).toBe(caretBefore! + 2);
+    });
+
+    await test.step('Shift+Enter moves caret to a new code line below', async () => {
+      const lineText = 'a = 10';
+      await page.keyboard.press('ArrowDown');
+      await manager.AdvancedCalc.Create(lineText);
+      lineNo += 1;
+
+      await page.keyboard.press('Shift+Enter');
+      lineNo += 1;
+
+      await expect(page.getByTestId('code-line')).toHaveCount(lineNo + 1);
+    });
   });
 });

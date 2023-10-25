@@ -1,5 +1,7 @@
-import { Page } from '@playwright/test';
+/* eslint-disable no-use-before-define */
+import { Locator, Page } from '@playwright/test';
 import { SlashCommand } from '../../../../libs/editor-types/src/index';
+import { cleanText } from 'apps/e2e/utils/src';
 
 const Selectors = {
   SpecificNotebook(title: string) {
@@ -8,7 +10,7 @@ const Selectors = {
   NotebookTitle: '[data-slate-editor] h1',
   NotebookList: '.notebookList > li',
   NewNotebookTestId: 'new-notebook',
-  LastParagraph: '',
+  LastParagraphId: 'paragraph-content',
 } as const;
 
 /**
@@ -19,12 +21,12 @@ const Selectors = {
 export class PlaywrightManager {
   public page: Page;
 
+  public AdvancedCalc: AdvancedCalculationManager;
+
   constructor(page: Page) {
     this.page = page;
-  }
 
-  public async Setup(): Promise<void> {
-    await this.page.goto('/');
+    this.AdvancedCalc = new AdvancedCalculationManager(this);
   }
 
   /**
@@ -74,17 +76,40 @@ export class PlaywrightManager {
    * Goes to the last paragraph and uses the slash command
    */
   public async UseSlashCommands(command: SlashCommand): Promise<void> {
-    await this.page.locator(Selectors.LastParagraph).click();
-    await this.page.keyboard.type(command);
-    await this.page.keyboard.press('Enter');
+    await this.page.getByTestId(Selectors.LastParagraphId).last().click();
+    await this.page.keyboard.type(`/${command}`);
+    await this.page.getByTestId(`menu-item-${command}`).click();
+  }
+
+  /**
+   * Returns the current offset of the cursor position.
+   */
+  public async GetCaretPosition(): Promise<number | undefined> {
+    return this.page.evaluate('window.getSelection()?.anchorOffset');
   }
 }
 
-export async function PlaywrightManagerFactory(
-  page: Page
-): Promise<PlaywrightManager> {
-  const manager = new PlaywrightManager(page);
-  await manager.Setup();
+interface BlockManager {
+  manager: PlaywrightManager;
+  Create: (...args: Array<string>) => void;
+}
 
-  return manager;
+class AdvancedCalculationManager implements BlockManager {
+  public manager: PlaywrightManager;
+  private Locator: Locator;
+
+  constructor(manager: PlaywrightManager) {
+    this.manager = manager;
+    this.Locator = manager.page.getByTestId('code-line');
+  }
+
+  public async Create(decilang: string): Promise<void> {
+    await this.manager.UseSlashCommands('calculation-block');
+    await this.manager.page.keyboard.type(decilang);
+  }
+
+  public async GetNthText(nth: number): Promise<string | undefined> {
+    const content = await this.Locator.nth(nth).allTextContents();
+    return cleanText(content.join());
+  }
 }
