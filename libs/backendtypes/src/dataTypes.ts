@@ -138,6 +138,7 @@ export type PadInput = {
   archived?: boolean;
   isTemplate?: number;
   isPublic?: boolean;
+  isPublicWritable?: boolean;
 };
 
 export type SectionInput = {
@@ -331,6 +332,7 @@ export interface PadRecord extends TableRecordBase {
   name: string;
   workspace_id?: ID;
   isPublic?: boolean;
+  isPublicWritable?: boolean;
   icon?: string;
   createdAt: number;
   section_id?: string;

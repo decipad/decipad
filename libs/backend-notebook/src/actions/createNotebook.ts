@@ -47,6 +47,7 @@ export const createNotebook: Action<'createNotebook'> = {
     const notebook = await createNotebookRecord(undefined, {
       name: title,
       isPublic: true,
+      isPublicWritable: true,
     });
     await createNotebookContent<NotebookValue>(notebook.id, [
       {

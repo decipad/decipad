@@ -219,7 +219,12 @@ const resolvers = {
 
       // allow the user to have read permission if the notebook is public
       const effectivePermission =
-        maxPermission ?? (parent.isPublic ? 'READ' : undefined);
+        maxPermission ??
+        (parent.isPublic
+          ? parent.isPublicWritable
+            ? 'WRITE'
+            : 'READ'
+          : undefined);
 
       context.readingModePermission = effectivePermission === 'READ';
       return effectivePermission;
