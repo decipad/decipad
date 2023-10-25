@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { SlashCommand } from '@decipad/editor-types';
+import { SlashCommand } from '../../../../libs/editor-types/src/index';
 
 const Selectors = {
   SpecificNotebook(title: string) {
@@ -17,10 +17,12 @@ const Selectors = {
  *
  */
 export class PlaywrightManager {
-  readonly page: Page;
+  public page: Page;
 
   constructor(page: Page) {
     this.page = page;
+
+    // TODO: Login logic
   }
 
   /**
@@ -65,5 +67,12 @@ export class PlaywrightManager {
     return url.match(/\/w\//) !== null;
   }
 
-  public async UseSlashCommands(command: SlashCommand): Promise<void> {}
+  /**
+   * Goes to the last paragraph and uses the slash command
+   */
+  public async UseSlashCommands(command: SlashCommand): Promise<void> {
+    await this.page.locator(Selectors.LastParagraph).click();
+    await this.page.keyboard.type(command);
+    await this.page.keyboard.press('Enter');
+  }
 }
