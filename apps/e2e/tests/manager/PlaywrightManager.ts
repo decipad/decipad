@@ -21,15 +21,18 @@ export class PlaywrightManager {
 
   constructor(page: Page) {
     this.page = page;
+  }
 
-    // TODO: Login logic
+  public async Setup(): Promise<void> {
+    this.page.goto('/');
   }
 
   /**
    * Goes to default workspace.
    */
   public async GoToWorkspace(): Promise<void> {
-    if (!this.IsOnWorkspace()) {
+    const isOnWorkspace = await this.IsOnWorkspace();
+    if (isOnWorkspace) {
       await this.page.goto('/');
     }
     await this.page.waitForSelector(Selectors.NotebookList);
@@ -75,4 +78,13 @@ export class PlaywrightManager {
     await this.page.keyboard.type(command);
     await this.page.keyboard.press('Enter');
   }
+}
+
+export async function PlaywrightManagerFactory(
+  page: Page
+): Promise<PlaywrightManager> {
+  const manager = new PlaywrightManager(page);
+  await manager.Setup();
+
+  return manager;
 }
