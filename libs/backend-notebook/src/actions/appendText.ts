@@ -25,7 +25,7 @@ export const appendText: Action<'appendText'> = {
   responses: {
     '200': {
       description: 'OK',
-      schemaName: 'AppendResults',
+      schemaName: 'CreateResults',
     },
   },
   validateParams: (params): params is ActionParams<'appendText'> =>

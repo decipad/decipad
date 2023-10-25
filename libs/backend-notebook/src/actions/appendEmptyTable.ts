@@ -1,4 +1,4 @@
-import { insertNodes } from '@udecode/plate';
+import { getNodeString, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import {
   ELEMENT_TABLE,
@@ -19,7 +19,7 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
   responses: {
     '200': {
       description: 'OK',
-      schemaName: 'AppendResult',
+      schemaName: 'CreateResult',
     },
   },
   requestBody: {
@@ -103,6 +103,9 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
     return {
       createdElementId: table.id,
       createdElementType: table.type,
+      createdElementName: getNodeString(
+        table.children[0].children[0].children[0]
+      ),
     };
   },
 };

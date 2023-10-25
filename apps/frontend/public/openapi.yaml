@@ -13,7 +13,7 @@ paths:
       description: removes an existing element from the notebook
       operationId: createNotebook
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
@@ -37,12 +37,12 @@ paths:
       description: fetches an element from the notebook with the given id
       operationId: getElementById
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AnyElement'
+                $ref: "#/components/schemas/AnyElement"
       parameters:
         - name: elementId
           in: query
@@ -50,8 +50,7 @@ paths:
           required: true
           schema:
             type: string
-        - &a1
-          name: notebookId
+        - name: notebookId
           in: query
           description: the notebook id
           required: true
@@ -63,7 +62,7 @@ paths:
       description: removes an existing element from the notebook
       operationId: removeElement
       responses:
-        '200':
+        "200":
           description: OK
       parameters:
         - name: elementId
@@ -72,17 +71,27 @@ paths:
           required: true
           schema:
             type: string
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
   /api/notebook/appendElement:
     post:
       summary: Appends any element to the end of the notebook
       description: Appends any element to the end of the notebook
       operationId: appendElement
       responses:
-        '200':
+        "200":
           description: OK
       parameters:
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -90,25 +99,29 @@ paths:
               type: object
               properties:
                 element:
-                  $ref: '#/components/schemas/AnyElement'
+                  $ref: "#/components/schemas/AnyElement"
               required:
                 - element
   /api/notebook/appendText:
     post:
       summary: Appends markdown text to the end of the notebook
-      description:
-        splits the markdown into separate elements and inserts them one at
+      description: splits the markdown into separate elements and inserts them one at
         a time in the notebook
       operationId: appendText
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AppendResults'
+                $ref: "#/components/schemas/CreateResults"
       parameters:
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -126,10 +139,15 @@ paths:
       description: Changes the text in a text element
       operationId: changeText
       responses:
-        '200':
+        "200":
           description: OK
       parameters:
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -151,14 +169,19 @@ paths:
       description: appends an empty table to the end of the notebook
       operationId: appendEmptyTable
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AppendResult'
+                $ref: "#/components/schemas/CreateResult"
       parameters:
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -166,8 +189,7 @@ paths:
               type: object
               properties:
                 tableName:
-                  description:
-                    the name of the table you want to append. Should have no spaces or
+                  description: the name of the table you want to append. Should have no spaces or
                     special characters.
                   type: string
                 columnNames:
@@ -189,14 +211,19 @@ paths:
       description: appends a filled table to the end of the notebook
       operationId: appendFilledTable
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AppendResult'
+                $ref: "#/components/schemas/CreateResult"
       parameters:
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -204,12 +231,11 @@ paths:
               type: object
               properties:
                 tableName:
-                  description:
-                    the name of the table you want to append. Should have no spaces or
+                  description: the name of the table you want to append. Should have no spaces or
                     special characters.
                   type: string
                 columnNames:
-                  description: the name of the table you want to append
+                  description: the column names for the table
                   type: array
                   items:
                     type: string
@@ -226,18 +252,18 @@ paths:
                 - tableName
                 - columnNames
                 - rowsData
-  /api/notebook/insertTableColumn:
+  /api/notebook/insertEmptyTableColumn:
     post:
       summary: inserts am empty column in an existing table
       description: inserts am empty column in an existing table
-      operationId: insertTableColumn
+      operationId: insertEmptyTableColumn
       responses:
-        '200':
+        "200":
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TableHeaderElement'
+                $ref: "#/components/schemas/CreateResult"
       parameters:
         - name: tableId
           in: query
@@ -251,14 +277,57 @@ paths:
           required: true
           schema:
             type: string
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+  /api/notebook/insertFilledTableColumn:
+    post:
+      summary: inserts a column in an existing table and fills it
+      description: inserts a column in an existing table and fills it
+      operationId: insertFilledTableColumn
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateResult"
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tableId:
+                  description: the id of the table element
+                  type: string
+                columnName:
+                  description: the name of the column
+                  type: string
+                cells:
+                  description: the data for the column
+                  type: array
+                  items:
+                    type: string
+              required:
+                - prompt
   /api/notebook/removeTableColumn:
     post:
       summary: removes a column from a table
       description: removes a column from a table
       operationId: removeTableColumn
       responses:
-        '200':
+        "200":
           description: OK
       parameters:
         - name: tableId
@@ -273,17 +342,27 @@ paths:
           required: true
           schema:
             type: string
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
   /api/notebook/insertTableRow:
     post:
       summary: inserts a row in an existing table
       description: inserts a row in an existing table
       operationId: insertTableRow
       responses:
-        '200':
+        "200":
           description: OK
       parameters:
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -307,7 +386,7 @@ paths:
       description: removes a row from a table
       operationId: removeTableRow
       responses:
-        '200':
+        "200":
           description: OK
       parameters:
         - name: tableId
@@ -322,17 +401,27 @@ paths:
           required: true
           schema:
             type: number
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
   /api/notebook/updateTableCell:
     post:
       summary: updates the content of a cell on a table
       description: updates the content of a cell on a table
       operationId: updateTableCell
       responses:
-        '200':
+        "200":
           description: OK
       parameters:
-        - *a1
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -356,16 +445,44 @@ paths:
                 - columnName
                 - rowIndex
                 - newCellContent
+  /api/notebook/generateFormula:
+    post:
+      summary: gnerates a Decipad language formula from a prompt
+      description: gnerates a Decipad language formula from a prompt
+      operationId: generateFormula
+      responses:
+        "200":
+          description: OK
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prompt:
+                  description: natural language description of the formula to generate
+                  type: string
+              required:
+                - prompt
 components:
   schemas:
-    AppendResult:
+    CreateResult:
       type: object
       properties:
         createdElementId:
           type: string
         createdElementType:
           type: string
-    AppendResults:
+        createdElementName:
+          type: string
+    CreateResults:
       type: array
       items:
         type: object
@@ -374,6 +491,8 @@ components:
             type: string
           createdElementType:
             type: string
+          createdElementName:
+            type: string
     AnyElement:
       type: object
       properties:
@@ -381,20 +500,3 @@ components:
           type: string
         type:
           type: string
-    TableHeaderElement:
-      type: object
-      properties:
-        type:
-          type: string
-        cellType:
-          type: object
-          properties:
-            kind:
-              type: string
-        children:
-          type: array
-          items:
-            type: object
-            properties:
-              text:
-                type: string

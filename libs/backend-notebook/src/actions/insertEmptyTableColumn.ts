@@ -1,15 +1,16 @@
-import { insertNodes } from '@udecode/plate';
+import { insertNodes, getNode, getNodeString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { ELEMENT_TH, TableHeaderElement } from '@decipad/editor-types';
+import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
 import { getTableById } from './utils/getTablebyId';
 
-export const insertTableColumn: Action<'insertTableColumn'> = {
+export const insertEmptyTableColumn: Action<'insertEmptyTableColumn'> = {
   summary: 'inserts am empty column in an existing table',
   responses: {
     '200': {
       description: 'OK',
-      schemaName: 'TableHeaderElement',
+      schemaName: 'CreateResult',
     },
   },
   parameters: [
@@ -32,7 +33,7 @@ export const insertTableColumn: Action<'insertTableColumn'> = {
       },
     },
   ],
-  validateParams: (params): params is ActionParams<'insertTableColumn'> =>
+  validateParams: (params): params is ActionParams<'insertEmptyTableColumn'> =>
     typeof params.tableId === 'string' && typeof params.columnName === 'string',
   requiresNotebook: true,
   handler: (editor, { tableId, columnName }) => {
@@ -50,6 +51,13 @@ export const insertTableColumn: Action<'insertTableColumn'> = {
     };
 
     insertNodes(editor, [newHeader], { at: insertHeaderPath });
-    return newHeader;
+    const actualElement = getDefined(
+      getNode<TableHeaderElement>(editor, insertHeaderPath)
+    );
+    return {
+      createdElementId: actualElement.id,
+      createdElementType: actualElement.type,
+      createdElementName: getNodeString(actualElement),
+    };
   },
 };

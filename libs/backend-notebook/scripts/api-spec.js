@@ -25,7 +25,7 @@ const spec = (paths, schemas) => ({
   paths,
   components: {
     schemas: {
-      AppendResult: {
+      CreateResult: {
         type: 'object',
         properties: {
           createdElementId: {
@@ -34,9 +34,12 @@ const spec = (paths, schemas) => ({
           createdElementType: {
             type: 'string',
           },
+          createdElementName: {
+            type: 'string',
+          },
         },
       },
-      AppendResults: {
+      CreateResults: {
         type: 'array',
         items: {
           type: 'object',
@@ -45,6 +48,9 @@ const spec = (paths, schemas) => ({
               type: 'string',
             },
             createdElementType: {
+              type: 'string',
+            },
+            createdElementName: {
               type: 'string',
             },
           },
@@ -58,33 +64,6 @@ const spec = (paths, schemas) => ({
           },
           type: {
             type: 'string',
-          },
-        },
-      },
-      TableHeaderElement: {
-        type: 'object',
-        properties: {
-          type: {
-            type: 'string',
-          },
-          cellType: {
-            type: 'object',
-            properties: {
-              kind: {
-                type: 'string',
-              },
-            },
-          },
-          children: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                text: {
-                  type: 'string',
-                },
-              },
-            },
           },
         },
       },
@@ -204,4 +183,9 @@ const buildSchemas = () => {
   return schemas;
 };
 
-process.stdout.write(stringify(spec(buildPaths(), buildSchemas())));
+// pass it through JSON to remove any remaining artifacts from the object
+const finalSpec = JSON.parse(
+  JSON.stringify(spec(buildPaths(), buildSchemas()))
+);
+
+process.stdout.write(stringify(finalSpec));

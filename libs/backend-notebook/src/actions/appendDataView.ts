@@ -9,7 +9,7 @@ import {
 import { nanoid } from 'nanoid';
 import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
-import { insertNodes } from '@udecode/plate';
+import { getNodeString, insertNodes } from '@udecode/plate';
 
 export const appendDataView: Action<'appendDataView'> = {
   summary: 'appends a data view (pivot table) to the document',
@@ -83,6 +83,7 @@ export const appendDataView: Action<'appendDataView'> = {
     return {
       createdElementId: newDataView.id,
       createdElementType: newDataView.type,
+      createdElementName: getNodeString(newDataView.children[0]),
     };
   },
 };

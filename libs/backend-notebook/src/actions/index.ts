@@ -5,13 +5,15 @@ import { appendText } from './appendText';
 import { changeText } from './changeText';
 import { appendEmptyTable } from './appendEmptyTable';
 import { appendFilledTable } from './appendFilledTable';
-import { insertTableColumn } from './insertTableColumn';
+import { insertEmptyTableColumn } from './insertEmptyTableColumn';
+import { insertFilledTableColumn } from './insertFilledTableColumn';
 import { removeTableColumn } from './removeTableColumn';
 import { insertTableRow } from './insertTableRow';
 import { removeTableRow } from './removeTableRow';
 import { updateTableCell } from './updateTableCell';
 import { createNotebook } from './createNotebook';
 import type { Actions } from './types';
+import { generateFormula } from './generateFormula';
 
 export const actions: Partial<Actions> = {
   createNotebook,
@@ -22,9 +24,11 @@ export const actions: Partial<Actions> = {
   changeText,
   appendEmptyTable,
   appendFilledTable,
-  insertTableColumn,
+  insertEmptyTableColumn,
+  insertFilledTableColumn,
   removeTableColumn,
   insertTableRow,
   removeTableRow,
   updateTableCell,
+  generateFormula,
 };

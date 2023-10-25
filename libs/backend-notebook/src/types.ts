@@ -1,12 +1,13 @@
-import type { AnyElement, TableHeaderElement } from '@decipad/editor-types';
+import type { AnyElement } from '@decipad/editor-types';
 
 interface CreateNotebookResult {
   createdNotebookId: string;
   createdNotebookURL: string;
 }
-export interface AppendResult {
+export interface CreateResult {
   createdElementId: string;
   createdElementType: string;
+  createdElementName: string;
 }
 
 export interface PlotParams {
@@ -36,7 +37,7 @@ export interface BackendNotebook {
   // manipulate elements
 
   // text
-  appendText: (params: { markdownText: string }) => AppendResult[];
+  appendText: (params: { markdownText: string }) => CreateResult[];
   changeText: (params: { elementId: string; newText: string }) => void;
 
   // tables
@@ -44,16 +45,21 @@ export interface BackendNotebook {
     tableName: string;
     columnNames: string[];
     rowCount: number;
-  }) => AppendResult;
+  }) => CreateResult;
   appendFilledTable: (params: {
     tableName: string;
     columnNames: string[];
     rowsData: string[][];
-  }) => AppendResult;
-  insertTableColumn: (params: {
+  }) => CreateResult;
+  insertEmptyTableColumn: (params: {
     tableId: string;
     columnName: string;
-  }) => TableHeaderElement;
+  }) => CreateResult;
+  insertFilledTableColumn: (params: {
+    tableId: string;
+    columnName: string;
+    cells: string[];
+  }) => CreateResult;
   removeTableColumn: (params: { tableId: string; columnName: string }) => void;
   insertTableRow: (params: { tableId: string; row: string[] }) => void;
   removeTableRow: (params: { tableId: string; rowIndex: number }) => void;
@@ -77,7 +83,7 @@ export interface BackendNotebook {
   appendDataView: (params: {
     sourceTableName: string;
     columnNames: string[];
-  }) => AppendResult;
+  }) => CreateResult;
   addColumnToDataView: (params: {
     dataviewId: string;
     columnName: string;
@@ -95,9 +101,12 @@ export interface BackendNotebook {
   appendPlot: (params: {
     sourceTableName: string;
     plotParams: Partial<PlotParams>;
-  }) => AppendResult;
+  }) => CreateResult;
   setPlotParams: (params: {
     plotId: string;
     newPlotParams: Partial<PlotParams>;
   }) => void;
+
+  // formulas
+  generateFormula: (params: { prompt: string }) => string;
 }
