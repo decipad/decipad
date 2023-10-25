@@ -100,16 +100,11 @@ export const VariableDef: PlateComponent = ({
             type === 'smart-selection' ? 'smart-selection' : type?.kind || '',
         },
       });
-
       // Used for dropdown widget
       if (type === 'smart-selection') {
         onChangeSmartSelection(
           !(element as VariableDropdownElement).children[1].smartSelection
         );
-        onChangeTypeMutator({
-          kind: element.coerceToType?.kind,
-          unit: null,
-        });
       } else {
         // When dropdown widget changes to text ot input, it is no longer a smart selection
         if (element.variant === 'dropdown') {

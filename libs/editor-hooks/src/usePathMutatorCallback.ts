@@ -20,7 +20,6 @@ export const usePathMutatorCallback = <
   useEffect(() => {
     pathRef.current = path;
   }, [path]);
-
   return useCallback(
     (newValue: E[PropName], reason?: string) => {
       if (!pathRef.current) {
