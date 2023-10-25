@@ -1,5 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { CodeEditor, Tooltip, p14Regular } from '@decipad/ui';
+import {
+  Button,
+  CodeEditor,
+  InputField,
+  Tooltip,
+  p14Regular,
+} from '@decipad/ui';
 import {
   AIResponseRating,
   AIResponseType,
@@ -8,7 +14,13 @@ import {
 } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
-import { useCallback, useContext, useState } from 'react';
+import {
+  Dispatch,
+  SetStateAction,
+  useCallback,
+  useContext,
+  useState,
+} from 'react';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
 import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
 import { componentCssVars, cssVar, p14Medium } from '../../primitives';
@@ -129,6 +141,47 @@ const iconButtonStyles = css(p14Medium, {
   },
 });
 
+const codePanelStyles = css({
+  background: cssVar('backgroundSubdued'),
+  padding: '10px 10px',
+  width: 220,
+  display: 'flex',
+  justifyContent: 'space-between',
+  borderRadius: 8,
+  marginBottom: 10,
+});
+
+type CodePanelProps = {
+  code: string;
+  setCode: Dispatch<SetStateAction<string | undefined>>;
+};
+
+const CodePanel = ({ code, setCode }: CodePanelProps) => {
+  const [codeVisible, setCodeVisible] = useState(false);
+  const [log, setLog] = useState<TExecution<boolean>[]>(
+    [] as TExecution<boolean>[]
+  );
+  return (
+    <>
+      <div css={codePanelStyles}>
+        Fetch request
+        <button onClick={() => setCodeVisible((v) => !v)}>
+          {codeVisible ? 'Hide code' : 'Show code'}
+        </button>
+      </div>
+      {codeVisible ? (
+        <CodeEditor
+          code={code}
+          setCode={(sourcecode) => setCode(sourcecode)}
+          lang="javascript"
+          log={log}
+          setLog={setLog}
+        />
+      ) : null}
+    </>
+  );
+};
+
 type AssistantAIMessageProps = {
   readonly text: string;
   readonly notebookId: string;
@@ -160,9 +213,6 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
     undefined
   );
   const { onExecute } = useContext(ExecutionContext);
-  const [log, setLog] = useState<TExecution<boolean>[]>(
-    [] as TExecution<boolean>[]
-  );
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -224,24 +274,18 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
         {type === 'error' && <div css={errorContentStyles}>{text}</div>}
         {type === 'success' && code && (
           <>
-            <CodeEditor
-              code={code}
-              setCode={(sourcecode) => setCode(sourcecode)}
-              lang="javascript"
-              log={log}
-              setLog={setLog}
-            />
+            <CodePanel code={code} setCode={setCode} />
             {envVars.map(([name, value]) => {
               return (
                 <label>
                   {name}:{' '}
-                  <input
+                  <InputField
                     type="text"
                     value={value}
-                    onChange={(e) =>
+                    onChange={(newValue) =>
                       setEnvVars((prev) => {
                         return prev.map(([n, v]): [string, string] => {
-                          return n === name ? [n, e.target.value] : [n, v];
+                          return n === name ? [n, newValue] : [n, v];
                         });
                       })
                     }
@@ -250,13 +294,14 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
                 </label>
               );
             })}
-            <button
+            <Button
+              type="primaryBrand"
               onClick={() => {
                 runCode();
               }}
             >
               Run
-            </button>
+            </Button>
           </>
         )}
         {type !== 'pending' && (
