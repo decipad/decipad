@@ -131,6 +131,7 @@ const iconButtonStyles = css(p14Medium, {
 
 type AssistantAIMessageProps = {
   readonly text: string;
+  readonly notebookId: string;
   readonly envVarNames: string[];
   readonly type: AIResponseType;
   readonly rating?: AIResponseRating;
@@ -142,6 +143,7 @@ type AssistantAIMessageProps = {
 
 export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
   text,
+  notebookId,
   type,
   rating,
   canRegenerate,
@@ -154,10 +156,10 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
   const [envVars, setEnvVars] = useState<[string, string][]>(
     envVarNames.map((name) => [name, ''])
   );
-  const [resultPreview, setResultPreview] = useState<string | undefined>(
+  const [_resultPreview, setResultPreview] = useState<string | undefined>(
     undefined
   );
-  const { onExecute, info } = useContext(ExecutionContext);
+  const { onExecute } = useContext(ExecutionContext);
   const [log, setLog] = useState<TExecution<boolean>[]>(
     [] as TExecution<boolean>[]
   );
@@ -196,7 +198,7 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
     [onExecute, setResultPreview]
   );
 
-  const worker = useWorker(msgStream, errorStream);
+  const worker = useWorker(msgStream, errorStream, notebookId);
 
   const runCode = useCallback(() => {
     try {
@@ -204,6 +206,7 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
         .map(([k, v]) => `"${k}": ${JSON.stringify(v)}`)
         .join(', ')} }};\n\n${code}`;
 
+      console.log(codeWithEnvVars);
       worker?.execute(codeWithEnvVars);
     } catch (err) {
       console.error(err);

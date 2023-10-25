@@ -1,7 +1,6 @@
 import { BackendUrl } from '@decipad/utils';
 import { SafeJs } from '@decipad/safejs';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNotebookId } from '@decipad/react-contexts';
 
 type SafeJsParams = ConstructorParameters<typeof SafeJs>;
 
@@ -12,13 +11,13 @@ type SafeJsParams = ConstructorParameters<typeof SafeJs>;
 export function useWorker(
   msgCallback: SafeJsParams[0],
   errorCallback: SafeJsParams[1],
-  initOptions?: SafeJsParams[2],
-  noteBookId?: string
+  noteBookId: string,
+  initOptions?: SafeJsParams[2]
 ): SafeJs | undefined {
   // Use a ref and worker to keep track of prop changes.
   const workerRef = useRef<SafeJs | undefined>(undefined);
   const [worker, setWorker] = useState<SafeJs | undefined>(undefined);
-  const notebookId = noteBookId || useNotebookId();
+  const notebookId = noteBookId;
 
   const workerOptions = useMemo(
     () => ({

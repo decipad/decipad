@@ -31,6 +31,7 @@ const listStyles = css({
 
 type AssistantMessageListProps = {
   readonly messages: Message[];
+  readonly notebookId: string;
   readonly handleLikeResponse: (id: string) => void;
   readonly handleDislikeResponse: (id: string) => void;
   readonly handleRegenerateResponse: (id: string) => void;
@@ -38,6 +39,7 @@ type AssistantMessageListProps = {
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
+  notebookId,
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
@@ -75,6 +77,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
             return (
               <AssistantIntegrationMessage
                 key={id}
+                notebookId={notebookId}
                 type={type}
                 envVarNames={m.function_call.arguments.envVars}
                 text={m.function_call.arguments.function_body}
