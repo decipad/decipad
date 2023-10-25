@@ -27,6 +27,7 @@ export interface TabsProps {
   readonly onClick: (id: string) => void;
   readonly onCreateTab: () => string;
   readonly onRenameTab: (tabId: string, name: string) => void;
+  readonly onMoveTab: (tabId: string, index: number) => void;
   readonly onDeleteTab: (tabId: string) => void;
   readonly onChangeIcon: (tabId: string, icon: UserIconKey) => void;
   readonly onToggleShowHide: (tabId: string) => void;
@@ -40,6 +41,7 @@ export const NotebookTabs: FC<TabsProps> = ({
   onCreateTab,
   onRenameTab,
   onDeleteTab,
+  onMoveTab,
   onChangeIcon: _onChangeIcon,
   onToggleShowHide,
 }) => {
@@ -158,6 +160,27 @@ export const NotebookTabs: FC<TabsProps> = ({
     [onDeleteTab, toast, isLastTab, isLastVisibleTab]
   );
 
+  const onMove = useCallback(
+    (id: string) => (direction: 'start' | 'left' | 'right' | 'end') => {
+      const index = tabs.findIndex((tab) => tab.id === id);
+      switch (direction) {
+        case 'start':
+          onMoveTab(id, 0);
+          break;
+        case 'left':
+          onMoveTab(id, index - 1);
+          break;
+        case 'right':
+          onMoveTab(id, index + 1);
+          break;
+        case 'end':
+          onMoveTab(id, tabs.length - 1);
+          break;
+      }
+    },
+    [tabs, onMoveTab]
+  );
+
   const onChangeName = useCallback(
     (id: string) => () => {
       onClick(id);
@@ -263,6 +286,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                 onChangeIcon={onChangeIcon(id)}
                 onRename={onChangeName(id)}
                 onDelete={onDelete(id)}
+                onMove={onMove(id)}
                 onToggleShowHide={onShowHide(id)}
               />
             );
@@ -296,6 +320,7 @@ interface TabProps {
   onClick: () => void;
   onRename: () => void;
   onDelete: () => void;
+  onMove: (direction: 'start' | 'left' | 'right' | 'end') => void;
   onChangeIcon: (icon: UserIconKey) => void;
   onToggleShowHide: () => void;
 }
@@ -308,6 +333,7 @@ const Tab: FC<TabProps> = ({
   id,
   canHideDelete,
   isHidden,
+  onMove,
   onClick,
   onRename,
   onDelete,
@@ -384,6 +410,18 @@ const Tab: FC<TabProps> = ({
         >
           <MenuItem icon={<Edit />} onSelect={onRename}>
             Rename tab
+          </MenuItem>
+          <MenuItem icon={<Edit />} onSelect={() => onMove('start')}>
+            Move start
+          </MenuItem>
+          <MenuItem icon={<Edit />} onSelect={() => onMove('left')}>
+            Move left
+          </MenuItem>
+          <MenuItem icon={<Edit />} onSelect={() => onMove('right')}>
+            Move right
+          </MenuItem>
+          <MenuItem icon={<Edit />} onSelect={() => onMove('end')}>
+            Move end
           </MenuItem>
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
