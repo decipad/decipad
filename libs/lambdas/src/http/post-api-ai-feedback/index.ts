@@ -8,6 +8,7 @@ import fs from 'fs';
 import fetch from 'node-fetch';
 import FormData from 'form-data';
 import { ElapsedEventTime, Feedback } from '@decipad/react-contexts';
+import { nanoid } from 'nanoid';
 
 export interface FeedbackObject {
   rating: 'like' | 'dislike';
@@ -100,19 +101,20 @@ export const handler = handle(async (event) => {
 
   async function sendOperationsAttachment(
     operations: FeedbackObject['feedback']['operations'],
-    webhookUrl: string
+    webhookUrl: string,
+    fileId: string
   ) {
-    const operationsPath = '/tmp/operations.json';
-    const operationsString = JSON.stringify(operations, null, 2);
+    const filePath = `/tmp/operations-${fileId}.json`;
+    const fileContent = JSON.stringify(operations, null, 2);
 
     try {
-      fs.writeFileSync(operationsPath, operationsString, 'utf8');
+      fs.writeFileSync(filePath, fileContent, 'utf8');
     } catch (e) {
       throw new Error(`Failed to write operations to file`);
     }
 
     const formData = new FormData();
-    formData.append('file', fs.createReadStream(operationsPath), {
+    formData.append('file', fs.createReadStream(filePath), {
       filename: 'operations.json',
     });
 
@@ -132,24 +134,25 @@ export const handler = handle(async (event) => {
       );
     }
 
-    fs.unlinkSync(operationsPath);
+    fs.unlinkSync(filePath);
   }
 
   async function sendNotebookAttachment(
     notebook: FeedbackObject['feedback']['notebook'],
-    webhookUrl: string
+    webhookUrl: string,
+    fileId: string
   ) {
-    const notebookPath = '/tmp/notebook.json';
-    const notebookString = JSON.stringify(notebook, null, 2);
+    const filePath = `/tmp/notebook-${fileId}.json`;
+    const fileContent = JSON.stringify(notebook, null, 2);
 
     try {
-      fs.writeFileSync(notebookPath, notebookString, 'utf8');
+      fs.writeFileSync(filePath, fileContent, 'utf8');
     } catch (e) {
       throw new Error(`Failed to write notebook to file`);
     }
 
     const formData = new FormData();
-    formData.append('file', fs.createReadStream(notebookPath), {
+    formData.append('file', fs.createReadStream(filePath), {
       filename: 'notebook.json',
     });
 
@@ -169,11 +172,12 @@ export const handler = handle(async (event) => {
       );
     }
 
-    fs.unlinkSync(notebookPath);
+    fs.unlinkSync(filePath);
   }
 
   const data: FeedbackObject = JSON.parse(body);
   const url = `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`;
+  const fileId = nanoid();
 
   try {
     await sendMessage(data, url);
@@ -182,13 +186,13 @@ export const handler = handle(async (event) => {
   }
 
   try {
-    await sendOperationsAttachment(data.feedback.operations, url);
+    await sendOperationsAttachment(data.feedback.operations, url, fileId);
   } catch (e) {
     throw Boom.internal(`Failed to send operations:`, e);
   }
 
   try {
-    await sendNotebookAttachment(data.feedback.notebook, url);
+    await sendNotebookAttachment(data.feedback.notebook, url, fileId);
   } catch (e) {
     throw Boom.internal(`Failed to send notebook:`, e);
   }
