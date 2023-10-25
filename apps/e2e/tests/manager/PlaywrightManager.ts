@@ -1,7 +1,7 @@
 /* eslint-disable no-use-before-define */
 import { Locator, Page } from '@playwright/test';
 import { SlashCommand } from '../../../../libs/editor-types/src/index';
-import { cleanText } from 'apps/e2e/utils/src';
+import { cleanText, Timeouts } from '../../utils/src';
 
 const Selectors = {
   SpecificNotebook(title: string) {
@@ -88,6 +88,8 @@ export class PlaywrightManager {
   public async UseSlashCommands(command: SlashCommand): Promise<void> {
     await this.page.getByTestId(Selectors.ParagraphsId).last().click();
     await this.page.keyboard.type(`/${command}`);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.typing);
     await this.page.getByTestId(`menu-item-${command}`).click();
   }
 

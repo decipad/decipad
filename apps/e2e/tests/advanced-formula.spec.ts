@@ -186,7 +186,7 @@ test.describe('structured input and calculations @calculation-blocks', () => {
         'Name3',
         `100 + ${generatedVarName} `
       );
-      await page.getByTestId('number-result:102').first().waitFor();
+      await expect(page.getByTestId('number-result:102')).toBeVisible();
       await expect(page.getByTestId('smart-ref')).toHaveText(generatedVarName);
     });
 
