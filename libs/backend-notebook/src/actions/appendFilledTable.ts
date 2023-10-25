@@ -32,7 +32,7 @@ export const appendFilledTable: Action<'appendFilledTable'> = {
           type: 'string',
         },
         columnNames: {
-          description: 'the name of the table you want to append',
+          description: 'the column names for the table',
           type: 'array',
           items: {
             type: 'string',
