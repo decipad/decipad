@@ -183,6 +183,49 @@ paths:
                 - tableName
                 - columnNames
                 - rowCount
+  /api/notebook/appendFilledTable:
+    post:
+      summary: appends a filled table to the end of the notebook
+      description: appends a filled table to the end of the notebook
+      operationId: appendFilledTable
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppendResult'
+      parameters:
+        - *a1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tableName:
+                  description:
+                    the name of the table you want to append. Should have no spaces or
+                    special characters.
+                  type: string
+                columnNames:
+                  description: the name of the table you want to append
+                  type: array
+                  items:
+                    type: string
+                    description: Column name. Should have no spaces or special characters.
+                rowsData:
+                  description: the data for each row in an array for each row.
+                  type: array
+                  items:
+                    type: array
+                    description: the data for a row
+                    items:
+                      type: string
+              required:
+                - tableName
+                - columnNames
+                - rowsData
   /api/notebook/insertTableColumn:
     post:
       summary: inserts am empty column in an existing table

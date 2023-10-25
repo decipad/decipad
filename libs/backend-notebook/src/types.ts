@@ -45,6 +45,11 @@ export interface BackendNotebook {
     columnNames: string[];
     rowCount: number;
   }) => AppendResult;
+  appendFilledTable: (params: {
+    tableName: string;
+    columnNames: string[];
+    rowsData: string[][];
+  }) => AppendResult;
   insertTableColumn: (params: {
     tableId: string;
     columnName: string;
