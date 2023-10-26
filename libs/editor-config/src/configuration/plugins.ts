@@ -66,6 +66,7 @@ import {
   MyEditor,
   MyValue,
   createTAutoformatPlugin,
+  MyPlatePlugin,
 } from '@decipad/editor-types';
 import { noopPromise } from '@decipad/editor-utils';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
@@ -80,6 +81,7 @@ import {
   createPlugins,
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
+  createDeserializeMdPlugin,
 } from '@udecode/plate';
 import { createDndPlugin } from '@udecode/plate-dnd';
 import { createJuicePlugin } from '@udecode/plate-juice';
@@ -225,6 +227,9 @@ export const plugins = ({
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
+
+      // Paste markdown
+      createDeserializeMdPlugin() as MyPlatePlugin,
     ],
     {
       components: components(computer),

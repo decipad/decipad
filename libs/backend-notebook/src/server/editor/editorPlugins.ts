@@ -1,6 +1,7 @@
 import { MyPlatePlugin } from '@decipad/editor-types';
 import type { RemoteComputer } from '@decipad/remote-computer';
 import { createTablePlugin } from '@decipad/editor-table';
+import { createDeserializeMdPlugin } from '@udecode/plate';
 
 interface EditorPluginsOptions {
   computer: RemoteComputer;
@@ -8,4 +9,7 @@ interface EditorPluginsOptions {
 
 export const editorPlugins = ({
   computer,
-}: EditorPluginsOptions): MyPlatePlugin[] => [createTablePlugin(computer)];
+}: EditorPluginsOptions): MyPlatePlugin[] => [
+  createTablePlugin(computer),
+  createDeserializeMdPlugin() as MyPlatePlugin,
+];

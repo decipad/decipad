@@ -1,8 +1,7 @@
-import { getNode, hasNode, insertNodes, isElement } from '@udecode/plate';
-import { notAcceptable } from '@hapi/boom';
+import { deserializeMd, insertNodes } from '@udecode/plate';
+import { Action, ActionParams } from './types';
+import { MyElement } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
-import { Action, ActionParams, ActionResult } from './types';
 import { appendPath } from '../utils/appendPath';
 
 export const appendText: Action<'appendText'> = {
@@ -32,41 +31,42 @@ export const appendText: Action<'appendText'> = {
     typeof params.markdownText === 'string',
   requiresNotebook: true,
   handler: (editor, { markdownText }) => {
-    if (typeof markdownText !== 'string') {
-      throw notAcceptable('markdown text should be a string');
-    }
-    const blocks = markdownText.split('\n\n');
-    const newBlockPaths = [];
+    const tree = deserializeMd(editor, markdownText) as MyElement[];
 
-    for (const block of blocks) {
-      const path = appendPath(editor);
-      newBlockPaths.push(path);
-      insertNodes(
-        editor,
-        [
-          {
-            type: ELEMENT_PARAGRAPH,
-            id: nanoid(),
-            children: [{ text: block }],
-          },
-        ],
-        { at: path }
-      );
+    if (!Array.isArray(tree)) {
+      throw new Error('Expected tree to be array');
     }
 
-    return newBlockPaths
-      .map((path) => {
-        if (hasNode(editor, path)) {
-          const node = getNode(editor, path);
-          if (isElement(node)) {
-            return {
-              createdElementId: node.id,
-              createdElementType: node.type,
-            };
-          }
-        }
-        return undefined;
-      })
-      .filter(Boolean) as ActionResult<'appendText'>;
+    const response = [];
+
+    for (const element of tree) {
+      const newElement = {
+        ...element,
+        id: nanoid(),
+      };
+      insertNodes(editor, [newElement], { at: appendPath(editor) });
+      response.push({
+        createdElementId: newElement.id,
+        createdElementType: newElement.type,
+        createdElementName: newElement.id,
+      });
+    }
+
+    return response;
+
+    // return newBlockPaths
+    //   .map((path) => {
+    //     if (hasNode(editor, path)) {
+    //       const node = getNode(editor, path);
+    //       if (isElement(node)) {
+    //         return {
+    //           createdElementId: node.id,
+    //           createdElementType: node.type,
+    //         };
+    //       }
+    //     }
+    //     return undefined;
+    //   })
+    //   .filter(Boolean) as ActionResult<'appendText'>;
   },
 };
