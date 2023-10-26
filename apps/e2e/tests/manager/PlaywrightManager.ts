@@ -103,6 +103,27 @@ export class PlaywrightManager {
   public async GetCaretPosition(): Promise<number | undefined> {
     return this.page.evaluate('window.getSelection()?.anchorOffset');
   }
+
+  /**
+   * Returns contents of formula inspector
+   */
+  public async getFormulaInspectorContent(): Promise<string | undefined> {
+    const content = await (
+      await this.page.waitForSelector(`[data-testid=potential-formula]`)
+    ).textContent();
+    return content?.replace(/\u2060/gi, '');
+  }
+
+  /**
+   * Returns contents of infline result (magic number)
+   */
+  public async getMagicNumberContent(): Promise<string | undefined> {
+    const content = await (
+      await this.page.waitForSelector(`[data-testid=magic-number]`)
+    ).textContent();
+    // TODO: we don't use zero-width spaces in magic numbers, so we can remove this
+    return content?.replace(/\u2060/gi, '');
+  }
 }
 
 interface BlockManager {
