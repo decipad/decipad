@@ -97,7 +97,7 @@ export const createLiveQueryPlugin = <
             return false;
           },
       }),
-      createSoftBreakLiveQueryPluginFactory<TV, TE>() as any,
+      createSoftBreakLiveQueryPluginFactory<TV, TE>()(),
       createNormalizerPlugin({
         name: 'NORMALIZE_LIVE_QUERY_VAR_NAME',
         elementType: ELEMENT_LIVE_QUERY_VARIABLE_NAME,

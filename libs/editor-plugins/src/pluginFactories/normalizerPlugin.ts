@@ -171,10 +171,7 @@ const withNormalizerOverride = <
               // no match, break early
               return nextNormalizer(entry);
             }
-            if (
-              isElement(entry[0]) &&
-              removeUnacceptableElementProperties(entry)
-            ) {
+            if (removeUnacceptableElementProperties(entry)) {
               return;
             }
           }
