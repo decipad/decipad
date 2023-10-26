@@ -36,7 +36,7 @@ export class PlaywrightManager {
   }
 
   public async SelectLastParagraph(): Promise<void> {
-    await this.page.getByTestId(Selectors.ParagraphsId).click();
+    await this.page.getByTestId(Selectors.ParagraphsId).last().click();
   }
 
   /**
