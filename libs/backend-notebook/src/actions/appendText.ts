@@ -53,20 +53,5 @@ export const appendText: Action<'appendText'> = {
     }
 
     return response;
-
-    // return newBlockPaths
-    //   .map((path) => {
-    //     if (hasNode(editor, path)) {
-    //       const node = getNode(editor, path);
-    //       if (isElement(node)) {
-    //         return {
-    //           createdElementId: node.id,
-    //           createdElementType: node.type,
-    //         };
-    //       }
-    //     }
-    //     return undefined;
-    //   })
-    //   .filter(Boolean) as ActionResult<'appendText'>;
   },
 };
