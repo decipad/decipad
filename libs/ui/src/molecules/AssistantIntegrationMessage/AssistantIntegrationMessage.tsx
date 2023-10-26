@@ -233,7 +233,6 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
-      console.log('msg', msg);
       // error
       if (typeof msg.result !== 'string') {
         setResultPreview({ status: 'error', msg: msg.result.message });
