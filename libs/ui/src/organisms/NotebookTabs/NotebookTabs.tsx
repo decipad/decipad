@@ -3,9 +3,21 @@ import styled from '@emotion/styled';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cssVar, p13Bold, p13Medium } from '../../primitives';
 import { IconPopover, MenuList } from '../../molecules';
-import { Caret, Edit, Hide, Plus, Show, Trash } from '../../icons';
+import {
+  AlignArrowLeftAlt,
+  AlignArrowRightAlt,
+  ArrowLeft,
+  ArrowRight,
+  Caret,
+  Edit,
+  Hide,
+  Plus,
+  Show,
+  Switch,
+  Trash,
+} from '../../icons';
 import * as icons from '../../icons';
-import { MenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { useToast } from '@decipad/toast';
 import { deciTabsOverflowXStyles } from '../../styles/scrollbars';
@@ -124,6 +136,18 @@ export const NotebookTabs: FC<TabsProps> = ({
       return !(isLastTab(id) || isLastVisibleTab(id));
     },
     [isLastTab, isLastVisibleTab]
+  );
+
+  const getCanMove = useCallback(
+    (id: string) => (direction: 'left' | 'right') => {
+      switch (direction) {
+        case 'left':
+          return tabs.findIndex((tab) => tab.id === id) > 0;
+        case 'right':
+          return tabs.findIndex((tab) => tab.id === id) < tabs.length - 1;
+      }
+    },
+    [tabs]
   );
 
   const onShowHide = useCallback(
@@ -282,6 +306,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                 isHidden={isHidden ?? false}
                 isActive={id === activeTabId}
                 canHideDelete={getCanHideDelete(id)}
+                canMove={getCanMove(id)}
                 onClick={() => onClick(id)}
                 onChangeIcon={onChangeIcon(id)}
                 onRename={onChangeName(id)}
@@ -317,6 +342,7 @@ interface TabProps {
   isActive: boolean;
   isReadOnly: boolean;
   canHideDelete: boolean;
+  canMove: (direction: 'left' | 'right') => boolean;
   onClick: () => void;
   onRename: () => void;
   onDelete: () => void;
@@ -332,6 +358,7 @@ const Tab: FC<TabProps> = ({
   icon,
   id,
   canHideDelete,
+  canMove,
   isHidden,
   onMove,
   onClick,
@@ -411,18 +438,47 @@ const Tab: FC<TabProps> = ({
           <MenuItem icon={<Edit />} onSelect={onRename}>
             Rename tab
           </MenuItem>
-          <MenuItem icon={<Edit />} onSelect={() => onMove('start')}>
-            Move start
-          </MenuItem>
-          <MenuItem icon={<Edit />} onSelect={() => onMove('left')}>
-            Move left
-          </MenuItem>
-          <MenuItem icon={<Edit />} onSelect={() => onMove('right')}>
-            Move right
-          </MenuItem>
-          <MenuItem icon={<Edit />} onSelect={() => onMove('end')}>
-            Move end
-          </MenuItem>
+
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem
+                disabled={!(canMove('left') || canMove('right'))}
+                icon={<Switch />}
+              >
+                Move tab
+              </TriggerMenuItem>
+            }
+          >
+            <MenuItem
+              icon={<ArrowLeft />}
+              onSelect={() => onMove('left')}
+              disabled={!canMove('left')}
+            >
+              <div css={{ minWidth: '64px' }}>Left</div>
+            </MenuItem>
+            <MenuItem
+              icon={<ArrowRight />}
+              onSelect={() => onMove('right')}
+              disabled={!canMove('right')}
+            >
+              <div css={{ minWidth: '64px' }}>Right</div>
+            </MenuItem>
+            <MenuItem
+              icon={<AlignArrowLeftAlt />}
+              onSelect={() => onMove('start')}
+              disabled={!canMove('left')}
+            >
+              <div css={{ minWidth: '64px' }}>To the start</div>
+            </MenuItem>
+            <MenuItem
+              icon={<AlignArrowRightAlt />}
+              onSelect={() => onMove('end')}
+              disabled={!canMove('right')}
+            >
+              <div css={{ minWidth: '64px' }}>To the end</div>
+            </MenuItem>
+          </MenuList>
+
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
             onSelect={onToggleShowHide}
