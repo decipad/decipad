@@ -13,7 +13,7 @@ paths:
       description: removes an existing element from the notebook
       operationId: createNotebook
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
@@ -37,12 +37,12 @@ paths:
       description: fetches an element from the notebook with the given id
       operationId: getElementById
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/AnyElement"
+                $ref: '#/components/schemas/AnyElement'
       parameters:
         - name: elementId
           in: query
@@ -62,7 +62,7 @@ paths:
       description: removes an existing element from the notebook
       operationId: removeElement
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: elementId
@@ -83,7 +83,7 @@ paths:
       description: Appends any element to the end of the notebook
       operationId: appendElement
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: notebookId
@@ -99,22 +99,23 @@ paths:
               type: object
               properties:
                 element:
-                  $ref: "#/components/schemas/AnyElement"
+                  $ref: '#/components/schemas/AnyElement'
               required:
                 - element
   /api/notebook/appendText:
     post:
       summary: Appends markdown text to the end of the notebook
-      description: splits the markdown into separate elements and inserts them one at
+      description:
+        splits the markdown into separate elements and inserts them one at
         a time in the notebook
       operationId: appendText
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateResults"
+                $ref: '#/components/schemas/CreateResults'
       parameters:
         - name: notebookId
           in: query
@@ -139,7 +140,7 @@ paths:
       description: Changes the text in a text element
       operationId: changeText
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: notebookId
@@ -169,12 +170,12 @@ paths:
       description: appends an empty table to the end of the notebook
       operationId: appendEmptyTable
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateResult"
+                $ref: '#/components/schemas/CreateResult'
       parameters:
         - name: notebookId
           in: query
@@ -189,7 +190,8 @@ paths:
               type: object
               properties:
                 tableName:
-                  description: the name of the table you want to append. Should have no spaces or
+                  description:
+                    the name of the table you want to append. Should have no spaces or
                     special characters.
                   type: string
                 columnNames:
@@ -211,12 +213,12 @@ paths:
       description: appends a filled table to the end of the notebook
       operationId: appendFilledTable
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateResult"
+                $ref: '#/components/schemas/CreateResult'
       parameters:
         - name: notebookId
           in: query
@@ -231,7 +233,8 @@ paths:
               type: object
               properties:
                 tableName:
-                  description: the name of the table you want to append. Should have no spaces or
+                  description:
+                    the name of the table you want to append. Should have no spaces or
                     special characters.
                   type: string
                 columnNames:
@@ -258,12 +261,12 @@ paths:
       description: inserts am empty column in an existing table
       operationId: insertEmptyTableColumn
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateResult"
+                $ref: '#/components/schemas/CreateResult'
       parameters:
         - name: tableId
           in: query
@@ -289,12 +292,12 @@ paths:
       description: inserts a column in an existing table and fills it
       operationId: insertFilledTableColumn
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateResult"
+                $ref: '#/components/schemas/CreateResult'
       parameters:
         - name: notebookId
           in: query
@@ -327,12 +330,12 @@ paths:
       description: inserts am empty column in an existing table
       operationId: insertFormulaTableColumn
       responses:
-        "200":
+        '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateResult"
+                $ref: '#/components/schemas/CreateResult'
       parameters:
         - name: notebookId
           in: query
@@ -363,7 +366,7 @@ paths:
       description: removes a column from a table
       operationId: removeTableColumn
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: tableId
@@ -390,7 +393,7 @@ paths:
       description: inserts a row in an existing table
       operationId: insertTableRow
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: notebookId
@@ -422,7 +425,7 @@ paths:
       description: removes a row from a table
       operationId: removeTableRow
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: tableId
@@ -449,7 +452,7 @@ paths:
       description: updates the content of a cell on a table
       operationId: updateTableCell
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: notebookId
@@ -487,7 +490,7 @@ paths:
       description: gnerates a Decipad language formula from a prompt
       operationId: generateFormula
       responses:
-        "200":
+        '200':
           description: OK
       parameters:
         - name: notebookId
@@ -507,6 +510,49 @@ paths:
                   type: string
               required:
                 - prompt
+  /api/notebook/appendDataView:
+    post:
+      summary:
+        appends a data view (pivot table) that summarizes and analyzes the data
+        on a given table
+      description:
+        appends a data view (pivot table) that summarizes and analyzes the
+        data on a given table
+      operationId: appendDataView
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateResult'
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tableId:
+                  description: the id of the table you want to use in the data view
+                  type: string
+                columnNames:
+                  description:
+                    the names of the columns from the table you want to use to the data
+                    view
+                  type: array
+                  items:
+                    type: string
+                    description: Column name
+              required:
+                - tableId
+                - columnNames
 components:
   schemas:
     CreateResult:

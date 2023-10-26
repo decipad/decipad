@@ -86,7 +86,7 @@ export interface BackendNotebook {
 
   // data views
   appendDataView: (params: {
-    sourceTableName: string;
+    tableId: string;
     columnNames: string[];
   }) => CreateResult;
   addColumnToDataView: (params: {

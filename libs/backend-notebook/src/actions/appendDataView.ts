@@ -10,14 +10,16 @@ import { nanoid } from 'nanoid';
 import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
 import { getNodeString, insertNodes } from '@udecode/plate';
+import { getTableById } from './utils/getTablebyId';
 
 export const appendDataView: Action<'appendDataView'> = {
-  summary: 'appends a data view (pivot table) to the document',
+  summary:
+    'appends a data view (pivot table) that summarizes and analyzes the data on a given table',
   parameters: [],
   responses: {
     '200': {
       description: 'OK',
-      schemaName: 'AppendResult',
+      schemaName: 'CreateResult',
     },
   },
   requiresNotebook: true,
@@ -25,8 +27,8 @@ export const appendDataView: Action<'appendDataView'> = {
     schema: {
       type: 'object',
       properties: {
-        tableName: {
-          description: 'the name of the table you want to use in the data view',
+        tableId: {
+          description: 'the id of the table you want to use in the data view',
           type: 'string',
         },
         columnNames: {
@@ -39,17 +41,20 @@ export const appendDataView: Action<'appendDataView'> = {
           },
         },
       },
-      required: ['tableName', 'columnNames'],
+      required: ['tableId', 'columnNames'],
     },
   },
   validateParams: (params): params is ActionParams<'appendDataView'> =>
-    typeof params.tableName === 'string' &&
+    typeof params.tableId === 'string' &&
     Array.isArray(params.columnNames) &&
     params.columnNames.every((colName) => typeof colName === 'string'),
-  handler: (editor, { sourceTableName, columnNames }) => {
+  handler: (editor, { tableId, columnNames }) => {
+    const [table] = getTableById(editor, tableId);
+    const tableName = getNodeString(table.children[0].children[0]);
     const newDataView: DataViewElement = {
       type: ELEMENT_DATA_VIEW,
       id: nanoid(),
+      varName: tableId,
       children: [
         {
           type: ELEMENT_DATA_VIEW_CAPTION,
@@ -58,7 +63,7 @@ export const appendDataView: Action<'appendDataView'> = {
             {
               type: ELEMENT_DATA_VIEW_NAME,
               id: nanoid(),
-              children: [{ text: `Data View for ${sourceTableName}` }],
+              children: [{ text: `Data View for ${tableName}` }],
             },
           ],
         },

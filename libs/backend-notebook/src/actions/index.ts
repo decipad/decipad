@@ -15,6 +15,7 @@ import { updateTableCell } from './updateTableCell';
 import { createNotebook } from './createNotebook';
 import type { Actions } from './types';
 import { generateFormula } from './generateFormula';
+import { appendDataView } from './appendDataView';
 
 export const actions: Partial<Actions> = {
   createNotebook,
@@ -33,4 +34,5 @@ export const actions: Partial<Actions> = {
   removeTableRow,
   updateTableCell,
   generateFormula,
+  appendDataView,
 };
