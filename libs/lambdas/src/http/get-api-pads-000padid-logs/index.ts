@@ -29,8 +29,8 @@ async function checkAccess(user: User | undefined) {
 export const handler = handle(async (event) => {
   const padId = getDefined(getDefined(event.pathParameters).padid);
 
-  // const [{ user }] = await expectAuthenticated(event);
-  // await checkAccess(user);
+  const [{ user }] = await expectAuthenticated(event);
+  await checkAccess(user);
 
   const id = event.queryStringParameters?.id;
 
