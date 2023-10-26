@@ -1,5 +1,5 @@
 /* eslint-disable no-use-before-define */
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { SlashCommand } from '../../../../libs/editor-types/src/index';
 import { cleanText, Timeouts } from '../../utils/src';
 
@@ -86,10 +86,14 @@ export class PlaywrightManager {
    * Goes to the last paragraph and uses the slash command
    */
   public async UseSlashCommands(command: SlashCommand): Promise<void> {
+    // somethimes the first click misses
     await this.page.getByTestId(Selectors.ParagraphsId).last().click();
+    await this.page.getByTestId(Selectors.ParagraphsId).last().click();
+    // check paragraph is ready
+    await expect(this.page.getByText('for new blocks')).toBeVisible();
     await this.page.keyboard.type(`/${command}`);
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await this.page.waitForTimeout(Timeouts.typing);
+    // checks menu had openned
+    await this.page.waitForSelector('[data-slate-editor] [role="menuitem"]');
     await this.page.getByTestId(`menu-item-${command}`).click();
   }
 
@@ -139,7 +143,15 @@ class StructuredInputManager implements BlockManager {
   }
 
   public async Create(name: string, decilang: string): Promise<void> {
+    const countStructuredInputs = await this.Locator.count();
     await this.manager.UseSlashCommands('structured-input');
+    await expect(async () => {
+      expect(await this.Locator.count()).toBe(countStructuredInputs + 1);
+    }).toPass({
+      timeout: 1000,
+    });
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.manager.page.waitForTimeout(Timeouts.typing);
     await this.manager.page.keyboard.press('Tab');
     await this.manager.page.keyboard.type(decilang);
     await this.Locator.last().click();

@@ -1,0 +1,95 @@
+import { expect, test } from '@playwright/test';
+import { PlaywrightManagerFactory } from './manager';
+import { Timeouts } from '../utils/src';
+
+test.describe('structured input and calculations @calculation-blocks', () => {
+  test.afterEach(async ({ page }) => {
+    await page.close();
+  });
+
+  test('import images @imports', async ({ page }) => {
+    const manager = await PlaywrightManagerFactory(page);
+    await manager.CreateAndNavNewNotebook();
+    await test.step('Importing image through file explorer', async () => {
+      await manager.UseSlashCommands('upload-image');
+      const fileChooserPromise = page.waitForEvent('filechooser');
+      await page.getByText('Choose file').click();
+      const fileChooser = await fileChooserPromise;
+      await fileChooser.setFiles('./__fixtures__/images/download.png');
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.computerDelay);
+      await expect(
+        page.getByTestId('notebook-image-block').locator('img')
+      ).toBeVisible();
+    });
+
+    await test.step('delete image imported via file', async () => {
+      await page.getByTestId('drag-handle').nth(1).click();
+      await page.getByRole('menuitem', { name: 'Delete Delete' }).click();
+      await expect(
+        page.getByTestId('notebook-image-block').locator('img')
+      ).toBeHidden();
+    });
+
+    await test.step('Importing image via link', async () => {
+      await manager.UseSlashCommands('upload-image');
+      await page.getByTestId('link-file-tab').click();
+      await page
+        .getByTestId('upload-link-input')
+        .fill(
+          'https://app.decipad.com/docs/assets/images/image_collab-1be976675d57684cb0a1223a5d6551ff.png'
+        );
+      await page.getByTestId('link-button').click();
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.computerDelay);
+      await expect(
+        page.getByTestId('notebook-image-block').locator('img')
+      ).toBeVisible();
+    });
+  });
+
+  test('import CSVs @imports', async ({ page }) => {
+    const manager = await PlaywrightManagerFactory(page);
+    await manager.CreateAndNavNewNotebook();
+
+    await test.step('Importing csv link through csv panel', async () => {
+      await manager.UseSlashCommands('upload-csv');
+      await page.getByRole('button', { name: 'Choose file' }).first().click();
+      await page.getByTestId('link-file-tab').click();
+      await page
+        .getByTestId('upload-link-input')
+        .fill(
+          'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv'
+        );
+      await page.getByTestId('link-button').click();
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.computerDelay);
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation')
+      ).toBeHidden();
+    });
+
+    await test.step('Importing csv file through csv panel', async () => {
+      await manager.UseSlashCommands('upload-csv');
+      await page.getByTestId('upload-file-tab').click();
+      await page.getByRole('button', { name: 'Choose file' }).click();
+      const fileChooserPromise = page.waitForEvent('filechooser');
+      await page.getByText('Choose file').click();
+      const fileChooser = await fileChooserPromise;
+      await fileChooser.setFiles('./__fixtures__/csv/accounts.csv');
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.computerDelay);
+      await expect(
+        page.getByTestId('live-code').getByTestId('loading-animation')
+      ).toBeHidden();
+      await page
+        .getByTestId('integration-block')
+        .filter({ hasText: /accounts_c/ })
+        .getByTestId('segment-button-trigger')
+        .click();
+      await expect(
+        page.getByText('7109 rows, previewing rows 1 to 10')
+      ).toBeVisible();
+    });
+  });
+});
