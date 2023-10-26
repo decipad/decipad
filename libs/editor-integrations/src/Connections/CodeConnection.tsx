@@ -311,6 +311,13 @@ export const CodeConnection: FC<ConnectionProps> = ({
         const res = importFromUnknownJson(jsonMsg, {
           columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
         });
+        console.log('typeMapping', typeMapping);
+        console.log(
+          'columnTypeCoercionsToRec',
+          columnTypeCoercionsToRec(typeMapping)
+        );
+        console.log('jsonMsg', jsonMsg);
+        console.log('res', res);
         setResultPreview(res);
 
         onExecute({ status: 'success', ok: true });

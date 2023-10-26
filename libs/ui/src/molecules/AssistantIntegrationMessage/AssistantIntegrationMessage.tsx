@@ -240,10 +240,9 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
         return;
       }
 
-      const res = importFromUnknownJson(msg.result, {
-        columnTypeCoercions: columnTypeCoercionsToRec([]),
+      const res = importFromUnknownJson(JSON.parse(msg.result), {
+        columnTypeCoercions: columnTypeCoercionsToRec({}),
       });
-      console.log('result', res);
 
       setResultPreview({ status: 'success', result: res });
     },
