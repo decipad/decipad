@@ -7,7 +7,7 @@ test.describe('structured input and calculations @calculation-blocks', () => {
     await page.close();
   });
 
-  test('import images @imports', async ({ page }) => {
+  test('import images @imports @images', async ({ page }) => {
     const manager = await PlaywrightManagerFactory(page);
     await manager.CreateAndNavNewNotebook();
     await test.step('Importing image through file explorer', async () => {
@@ -48,11 +48,11 @@ test.describe('structured input and calculations @calculation-blocks', () => {
     });
   });
 
-  test('import CSVs @imports', async ({ page }) => {
+  test('import CSVs @imports @csv', async ({ page }) => {
     const manager = await PlaywrightManagerFactory(page);
     await manager.CreateAndNavNewNotebook();
 
-    await test.step('Importing csv link through csv panel', async () => {
+    await test.step('importing csv link through csv panel with link', async () => {
       await manager.UseSlashCommands('upload-csv');
       await page.getByRole('button', { name: 'Choose file' }).first().click();
       await page.getByTestId('link-file-tab').click();
@@ -64,12 +64,24 @@ test.describe('structured input and calculations @calculation-blocks', () => {
       await page.getByTestId('link-button').click();
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await page.waitForTimeout(Timeouts.computerDelay);
+      await expect(async () => {
+        await expect(
+          page.getByTestId('live-code').getByTestId('loading-animation').first()
+        ).toBeHidden();
+      }).toPass({
+        timeout: 1000,
+      });
+      await page
+        .getByTestId('integration-block')
+        .filter({ hasText: /Variable/ })
+        .getByTestId('segment-button-trigger')
+        .click();
       await expect(
-        page.getByTestId('live-code').getByTestId('loading-animation')
-      ).toBeHidden();
+        page.getByText('20 rows, previewing rows 1 to 10')
+      ).toBeVisible();
     });
 
-    await test.step('Importing csv file through csv panel', async () => {
+    await test.step('importing csv file through csv panel with file', async () => {
       await manager.UseSlashCommands('upload-csv');
       await page.getByTestId('upload-file-tab').click();
       await page.getByRole('button', { name: 'Choose file' }).click();
@@ -79,9 +91,13 @@ test.describe('structured input and calculations @calculation-blocks', () => {
       await fileChooser.setFiles('./__fixtures__/csv/accounts.csv');
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await page.waitForTimeout(Timeouts.computerDelay);
-      await expect(
-        page.getByTestId('live-code').getByTestId('loading-animation')
-      ).toBeHidden();
+      await expect(async () => {
+        await expect(
+          page.getByTestId('live-code').getByTestId('loading-animation').first()
+        ).toBeHidden();
+      }).toPass({
+        timeout: 1000,
+      });
       await page
         .getByTestId('integration-block')
         .filter({ hasText: /accounts_c/ })

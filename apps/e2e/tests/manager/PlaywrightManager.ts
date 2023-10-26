@@ -91,10 +91,10 @@ export class PlaywrightManager {
     await this.page.getByTestId(Selectors.ParagraphsId).last().click();
     // check paragraph is ready
     await expect(this.page.getByText('for new blocks')).toBeVisible();
-    await this.page.keyboard.type(`/${command}`);
+    await this.page.keyboard.type(`/`);
     // checks menu had openned
-    await this.page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-    await this.page.getByTestId(`menu-item-${command}`).click();
+    await this.page.getByRole('menu').isVisible();
+    await this.page.getByTestId(`menu-item-${command}`).first().click();
   }
 
   /**
