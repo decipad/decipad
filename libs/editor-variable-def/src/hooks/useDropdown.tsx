@@ -135,11 +135,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         elementChangeColumn(
           element.selectedColumn === option.item ? undefined : option.item
         );
-        onChangeTypeMutator(
-          option.blockType?.kind === 'date'
-            ? { kind: 'number', unit: null }
-            : option.blockType
-        );
+        onChangeTypeMutator(option.blockType);
       } else {
         if (selected === option.item) {
           changeOptions('Select');
