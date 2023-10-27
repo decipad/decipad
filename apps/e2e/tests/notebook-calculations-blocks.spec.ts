@@ -237,6 +237,21 @@ test.describe('structured input and calculations @calculation-blocks', () => {
       ).toBeVisible();
     });
 
+    await test.step('Renames smart-ref and name is reflected', async () => {
+      await page.getByTestId('smart-ref').getByText('DragMe').waitFor();
+
+      await page.getByText('DragMe').first().dblclick();
+
+      await page.keyboard.type('DragMeRenamed');
+
+      // How can we make this better...
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.computerDelay);
+
+      await expect(page.getByText('DragMe', { exact: true })).toHaveCount(0);
+      await expect(page.getByText('DragMeRenamed')).toHaveCount(2);
+    });
+
     await test.step('applies unit from unit picker', async () => {
       await manager.StructuredInput.Create('Units', '100');
 
