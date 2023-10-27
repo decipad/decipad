@@ -7,18 +7,23 @@ export function useCursors() {
   const translatedCursors = useMemo(() => {
     const ids = {};
     for (const [id, value] of Object.entries(cursors)) {
+      const selection = {
+        anchor: {
+          path: value.selection.anchor.path.slice(1),
+          offset: value.selection.anchor.offset,
+        },
+        focus: {
+          path: value.selection.focus.path.slice(1),
+          offset: value.selection.focus.offset,
+        },
+      };
+
       ids[id] = {
         ...value,
-        key: id,
-        selection: {
-          anchor: {
-            path: value.selection.anchor.path.slice(1),
-            offset: value.selection.anchor.offset,
-          },
-          focus: {
-            path: value.selection.focus.path.slice(1),
-            offset: value.selection.focus.offset,
-          },
+        selection,
+        data: {
+          ...value.data,
+          ...selection,
         },
       };
     }

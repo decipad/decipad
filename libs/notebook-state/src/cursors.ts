@@ -1,5 +1,4 @@
 import { BaseSelection } from 'slate';
-import { jsonify } from 'libs/slate-yjs/src/utils/jsonify';
 import { CursorEditor } from '@decipad/slate-yjs';
 import {
   OpaqueColor,
@@ -15,6 +14,7 @@ import debounce from 'lodash.debounce';
 import { cursorStore } from '@decipad/react-contexts';
 
 type CursorData = {
+  key: number;
   selection: NonNullable<BaseSelection>;
   data: {
     style: {
@@ -55,11 +55,13 @@ function getCursorData(
     const color = cursorColor(id);
 
     clientIds[id] = {
+      key: Number(id),
       selection: {
         anchor: value.anchor,
         focus: value.focus,
       },
       data: {
+        ...value,
         style: {
           _backgroundColor: color,
           backgroundColor: color.rgb,
