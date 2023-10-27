@@ -11,6 +11,7 @@ const Selectors = {
   NotebookList: '.notebookList > li',
   NewNotebookTestId: 'new-notebook',
   ParagraphsId: 'paragraph-content',
+  StructuredInUnitPickerId: '',
 } as const;
 
 /**
@@ -156,11 +157,13 @@ class StructuredInputManager implements BlockManager {
   public manager: PlaywrightManager;
   public Locator: Locator;
   public LocatorFormula: Locator;
+  public UnitPicker: Locator;
 
   constructor(manager: PlaywrightManager) {
     this.manager = manager;
     this.Locator = manager.page.getByTestId('codeline-varname');
     this.LocatorFormula = manager.page.getByTestId('codeline-code');
+    this.UnitPicker = manager.page.getByTestId('unit-picker-button');
   }
 
   public async Create(name: string, decilang: string): Promise<void> {

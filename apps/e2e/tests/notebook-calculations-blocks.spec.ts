@@ -267,6 +267,21 @@ test.describe('structured input and calculations @calculation-blocks', () => {
           .getByTestId('number-result:≈3.33 €')
       ).toBeVisible();
     });
+
+    await test.step('Custom units', async () => {
+      await manager.StructuredInput.Create('MyApples', '50');
+      await manager.StructuredInput.UnitPicker.last().click();
+      await manager.page.getByPlaceholder('add custom unit').click();
+      await manager.page.keyboard.type('apples');
+      await manager.page.getByText('Add new').click();
+
+      await expect(
+        page
+          .getByTestId('codeline-code')
+          .last()
+          .getByTestId('number-result:50 apples')
+      ).toBeVisible();
+    });
   });
 
   test('inline formula inspector @formulas @inline-numbers', async ({
