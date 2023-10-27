@@ -316,9 +316,6 @@ test.describe('structured input and calculations @calculation-blocks', () => {
 
       const resultEl = await getResult(page, lineNo);
       resultEl.dragTo(lastParagraphNode);
-
-      // eslint-disable-next-line playwright/no-wait-for-timeout
-      await page.waitForTimeout(10000);
     });
 
     await test.step('second instance editable by click', async () => {
@@ -336,9 +333,6 @@ test.describe('structured input and calculations @calculation-blocks', () => {
         const potentialFormula = await manager.getMagicNumberContent();
         expect(potentialFormula).toEqual('5');
       }).toPass();
-
-      // eslint-disable-next-line playwright/no-wait-for-timeout
-      await page.waitForTimeout(10000);
     });
   });
 });
