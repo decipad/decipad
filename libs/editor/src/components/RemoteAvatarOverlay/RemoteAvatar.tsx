@@ -28,6 +28,7 @@ export const RemoteAvatar: FC<RemoteAvatarProps> = ({
   cursor,
   containerRef,
 }) => {
+  console.log(cursor);
   const {
     data: { user },
     selection,

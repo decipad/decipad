@@ -2,6 +2,7 @@ import { createStore } from '@udecode/plate';
 
 export const cursorStore = createStore('cursor')({
   cursors: {},
+  remoteCursors: {},
 }).extendActions((set) => ({
   reset() {
     set.cursors({});

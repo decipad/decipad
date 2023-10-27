@@ -15,7 +15,6 @@ import debounce from 'lodash.debounce';
 import { cursorStore } from '@decipad/react-contexts';
 
 type CursorData = {
-  key: number;
   selection: NonNullable<BaseSelection>;
   data: {
     style: {
@@ -46,40 +45,31 @@ const DEBOUNCE_MS = 1000;
 function getCursorData(
   data: Map<number, { [key: string]: any }>,
   currentClientId: number
-): Array<CursorData> {
-  const clientIds: Record<string, boolean> = {};
+): Record<string, CursorData> {
+  const clientIds: Record<string, CursorData> = {};
 
-  return Array.from(data)
-    .filter(([clientId]) => {
-      if (clientIds[clientId]) {
-        return false;
-      }
+  for (const [id, value] of data.entries()) {
+    if (id === currentClientId) continue;
+    if (!value.anchor || !value.focus) continue;
 
-      clientIds[clientId] = true;
+    const color = cursorColor(id);
 
-      return clientId !== currentClientId;
-    })
-    .map(([clientID, awareness]) => {
-      const { anchor, focus } = awareness;
-      const color = cursorColor(clientID);
-
-      return {
-        key: clientID,
-        selection: {
-          anchor,
-          focus,
+    clientIds[id] = {
+      selection: {
+        anchor: value.anchor,
+        focus: value.focus,
+      },
+      data: {
+        style: {
+          _backgroundColor: color,
+          backgroundColor: color.rgb,
+          width: 3,
         },
-        data: {
-          ...jsonify(awareness),
-          style: {
-            _backgroundColor: color,
-            backgroundColor: color.rgb,
-            width: 3,
-          },
-        },
-      };
-    })
-    .filter((cursor) => cursor.selection.anchor && cursor.selection.focus);
+      },
+    };
+  }
+
+  return clientIds;
 }
 
 export function CursorAwarenessSchedule(editor: CursorEditor) {
@@ -92,7 +82,7 @@ export function CursorAwarenessSchedule(editor: CursorEditor) {
           editor.sharedType.doc?.clientID ?? 0
         );
 
-        cursorStore.set.cursors(newCursorData);
+        cursorStore.set.remoteCursors(newCursorData);
       }, DEBOUNCE_MS)
     );
   }, RETRY_INTERVAL_MS);
