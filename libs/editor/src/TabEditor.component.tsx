@@ -48,12 +48,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     return <>Loading...</>;
   }
 
-  // if we are in write mode and tab doesn't exist, then we navigate to the first tab
-  if (!readOnly && !tabExists) {
-    nav(`${notebooks({}).notebook({ notebook, tab: defaultTabId }).$}`);
-    return <>Loading...</>;
-  }
-
   // leaving this until tabs reach production
   // selects 0 index tab if tab is not provided
   const subEditorIndex =
