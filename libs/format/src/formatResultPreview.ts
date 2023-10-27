@@ -32,7 +32,8 @@ export function formatResultPreview({ type, value }: Result.Result): string {
     }
 
     case 'date': {
-      return formatResult(DEFAULT_LOCALE, value, type);
+      const newValue = formatResult(DEFAULT_LOCALE, value, type);
+      return `date(${newValue})`;
     }
 
     case 'column': {

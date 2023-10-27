@@ -28,6 +28,10 @@ export const usePathMutatorCallback = <
       const mutation = {
         [propName]: newValue,
       };
+
+      if (propName === 'coerceToType') {
+        console.log('new Value: ', newValue);
+      }
       try {
         if (!isTesting) {
           console.debug(

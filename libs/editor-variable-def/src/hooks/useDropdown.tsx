@@ -56,7 +56,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
 
   const onChangeTypeMutator = usePathMutatorCallback(
     editor,
-    path?.slice(-1), // the parent (VariableDef)
+    path?.slice(0, 1), // the parent (VariableDef)
     'coerceToType',
     'VariableDef'
   );
@@ -135,7 +135,11 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         elementChangeColumn(
           element.selectedColumn === option.item ? undefined : option.item
         );
-        onChangeTypeMutator(option.blockType);
+        onChangeTypeMutator(
+          option.blockType?.kind === 'date'
+            ? { kind: 'number', unit: null }
+            : option.blockType
+        );
       } else {
         if (selected === option.item) {
           changeOptions('Select');
