@@ -141,7 +141,7 @@ export const VariableDef: PlateComponent = ({
   const turnIntoProps = useTurnIntoProps(element);
 
   const { color = defaultColor } = element.children[0];
-  console.log('element: ', element);
+
   return (
     <DraggableBlock
       blockKind="interactive"
