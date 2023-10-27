@@ -47,6 +47,8 @@ The first message from the user is a markdown document that is the context for a
 
 const functionBodyDescription = `Code for a the body of an async JavaScript function that uses the fetch API to get data and returns an array of dictionaries.
 
+You don't have access to any dependencies. Do not import any.
+
 Variables like IDs and API keys are provided as environment variables, so you can get them from process.env.
 
 If the user does not provide details about parameters, don't ask them to provide the details. DO NOT use example values like "Item 1", use an environment variable instead.

@@ -90,6 +90,7 @@ export const useAssistantChat = (
   const applyChanges = useCallback(
     (operations: TOperation[]) => {
       const toastId = toast.info('Applying changes...', { autoDismiss: false });
+      console.log(operations);
 
       // Disable normalizer
       if (operations.length > 0) {
@@ -269,5 +270,6 @@ export const useAssistantChat = (
     sendUserMessage,
     regenerateResponse,
     isGeneratingResponse,
+    applyChanges,
   };
 };

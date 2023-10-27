@@ -28,6 +28,18 @@ export function getNewIntegration(
       const codeStore = useCodeConnectionStore.getState();
       const store = useConnectionStore.getState();
 
+      console.log({
+        id: nanoid(),
+        type: ELEMENT_INTEGRATION,
+        children: [{ text: varName }],
+        typeMappings: store.resultTypeMapping,
+        integrationType: {
+          type: 'codeconnection',
+          code: codeStore.code,
+          latestResult: codeStore.latestResult,
+          timeOfLastRun: codeStore.timeOfLastRun,
+        },
+      });
       return {
         id: nanoid(),
         type: ELEMENT_INTEGRATION,

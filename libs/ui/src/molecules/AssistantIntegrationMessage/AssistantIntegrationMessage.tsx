@@ -1,12 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import {
-  Button,
-  CodeEditor,
-  InputField,
-  Tooltip,
-  p14Regular,
-} from '@decipad/ui';
-import { Result } from '@decipad/computer';
+import { Button, CodeEditor, InputField, p14Regular } from '@decipad/ui';
 import {
   AIResponseRating,
   AIResponseType,
@@ -14,7 +7,6 @@ import {
   TExecution,
 } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import copyToClipboard from 'copy-to-clipboard';
 import {
   Dispatch,
   SetStateAction,
@@ -23,14 +15,21 @@ import {
   useState,
 } from 'react';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
-import { DeciAI, Duplicate, ThumbsDown, ThumbsUp } from '../../icons';
-import { componentCssVars, cssVar, p14Medium } from '../../primitives';
+import { DeciAI } from '../../icons';
+import { componentCssVars, cssVar } from '../../primitives';
 import { useWorker } from './useWorker';
 import { ResultPreview } from './ResultPreview';
 import {
   columnTypeCoercionsToRec,
   importFromUnknownJson,
 } from '@decipad/import';
+import {
+  ELEMENT_INTEGRATION,
+  IntegrationTypes,
+  useTEditorRef,
+} from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
+import { TOperation, insertNodes, setSelection } from '@udecode/plate';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -98,55 +97,6 @@ const loadingContentStyles = css(p14Regular, {
   color: cssVar('textSubdued'),
 });
 
-const buttonContainerStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  padding: '6px',
-  width: '100%',
-});
-
-const buttonStyles = css(p14Medium, {
-  height: 28,
-  padding: '1px 8px 0px',
-  borderRadius: 4,
-  backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
-  color: componentCssVars('AIAssistantTextColor'),
-  cursor: 'pointer',
-
-  '&:hover': {
-    backgroundColor: componentCssVars('AIAssistantBackgroundHoverColor'),
-    color: componentCssVars('AIAssistantTextColor'),
-  },
-
-  '&:active': {
-    boxShadow: `0px 0px 0px 2px ${cssVar('backgroundDefault')}`,
-  },
-});
-
-const iconButtonStyles = css(p14Medium, {
-  height: 24,
-  width: 24,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  borderRadius: 4,
-  cursor: 'pointer',
-
-  '& > svg': {
-    width: 16,
-    height: 16,
-  },
-
-  '&:hover': {
-    backgroundColor: cssVar('backgroundDefault'),
-  },
-
-  '&:active': {
-    backgroundColor: cssVar('backgroundHeavy'),
-  },
-});
-
 const codePanelStyles = css({
   background: cssVar('backgroundSubdued'),
   padding: '10px 10px',
@@ -201,7 +151,7 @@ type Preview =
     }
   | {
       status: 'success';
-      result: Result.Result;
+      result: string;
     };
 
 type AssistantAIMessageProps = {
@@ -214,6 +164,13 @@ type AssistantAIMessageProps = {
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
   readonly handleRegenerateResponse: () => void;
+  readonly applyChanges: (ops: TOperation[]) => void;
+};
+
+const jsonToResult = (json: string) => {
+  return importFromUnknownJson(JSON.parse(json), {
+    columnTypeCoercions: columnTypeCoercionsToRec({}),
+  });
 };
 
 export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
@@ -226,26 +183,30 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
   const [envVars, setEnvVars] = useState<[string, string][]>(
     envVarNames.map((name) => [name, ''])
   );
-  const [resultPreview, setResultPreview] = useState<Preview>({
+  const [resultJSON, setResultJSON] = useState<Preview>({
     status: 'not asked',
   });
+  const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
   const { onExecute } = useContext(ExecutionContext);
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
       // error
       if (typeof msg.result !== 'string') {
-        setResultPreview({ status: 'error', msg: msg.result.message });
+        setResultJSON({ status: 'error', msg: msg.result.message });
         return;
       }
 
-      const res = importFromUnknownJson(JSON.parse(msg.result), {
-        columnTypeCoercions: columnTypeCoercionsToRec({}),
-      });
-
-      setResultPreview({ status: 'success', result: res });
+      // Check we have valid JSON, then save the JSON anyway.
+      try {
+        JSON.parse(msg.result);
+      } catch (e) {
+        setResultJSON({ status: 'error', msg: 'Unable to parse JSON.' });
+      }
+      setTimeofLastRun(new Date().toISOString());
+      setResultJSON({ status: 'success', result: msg.result });
     },
-    [onExecute, setResultPreview]
+    [onExecute, setResultJSON]
   );
 
   const errorStream = useCallback(
@@ -255,22 +216,56 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
       for (const workerLog of msg.logs) {
         onExecute({ status: 'log', log: workerLog });
       }
-      setResultPreview({ status: 'error', msg: msg.result.message });
+      setResultJSON({ status: 'error', msg: msg.result.message });
       // onExecute({ status: 'error', err: msg.result });
     },
-    [onExecute, setResultPreview]
+    [onExecute, setResultJSON]
   );
 
   const worker = useWorker(msgStream, errorStream, notebookId);
 
   const runCode = useCallback(() => {
-    setResultPreview({ status: 'loading' });
+    setResultJSON({ status: 'loading' });
     const codeWithEnvVars = `const process = { env: { ${envVars
       .map(([k, v]) => `"${k}": ${JSON.stringify(v)}`)
       .join(', ')} }};\n\n${code}`;
 
     worker?.execute(codeWithEnvVars);
-  }, [worker, code, setResultPreview, onExecute, envVars]);
+  }, [worker, code, setResultJSON, onExecute, envVars]);
+
+  const editor = useTEditorRef();
+
+  const insertIntegration = useCallback(() => {
+    if (!code) throw new Error('no code');
+    if (resultJSON.status !== 'success') throw new Error('no results');
+    // Using getState because I don't want the hook to refresh when store is changing.
+    const newIntegration: IntegrationTypes.IntegrationBlock = {
+      id: nanoid(),
+      type: ELEMENT_INTEGRATION,
+      children: [{ text: 'SomethingOrOther' }],
+      typeMappings: [],
+      integrationType: {
+        type: 'codeconnection',
+        code: code,
+        latestResult: resultJSON.result,
+        timeOfLastRun: timeOfLastRun,
+      },
+    };
+
+    // const x: TOperation = {
+    //   type: 'insert_node';
+    //   path: TPath;
+    //   node: N;
+    // }
+
+    // 1 is the first thing after h1, shouldn't happen but
+    const path = editor.selection?.anchor.path[0] || 1;
+    insertNodes(editor, newIntegration, {
+      at: [path],
+    });
+    const anchor = { offset: 0, path: [path, 0] };
+    setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
+  }, [editor]);
 
   return (
     <div css={wrapperStyles}>
@@ -307,19 +302,19 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
               onClick={() => {
                 runCode();
               }}
-              disabled={resultPreview.status === 'loading'}
+              disabled={resultJSON.status === 'loading'}
             >
               Fetch Data
             </Button>
-            {resultPreview.status === 'loading' && (
+            {resultJSON.status === 'loading' && (
               <div css={loadingContentStyles}>Fetching results</div>
             )}
-            {resultPreview.status === 'error' && (
-              <div css={errorContentStyles}>{resultPreview.msg}</div>
+            {resultJSON.status === 'error' && (
+              <div css={errorContentStyles}>{resultJSON.msg}</div>
             )}
-            {resultPreview.status === 'success' && code && (
+            {resultJSON.status === 'success' && code && (
               <ResultPreview
-                result={resultPreview.result}
+                result={jsonToResult(resultJSON.result)}
                 name="whatever"
                 setName={() => {}}
                 setTypeMapping={() => {}}

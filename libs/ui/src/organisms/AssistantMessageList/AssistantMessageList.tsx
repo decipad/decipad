@@ -9,6 +9,7 @@ import {
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { AssistantIntegrationMessage } from '../../molecules/AssistantIntegrationMessage/AssistantIntegrationMessage';
+import { TOperation } from '@udecode/plate';
 
 const wrapperStyles = css(
   {
@@ -35,6 +36,7 @@ type AssistantMessageListProps = {
   readonly handleLikeResponse: (id: string) => void;
   readonly handleDislikeResponse: (id: string) => void;
   readonly handleRegenerateResponse: (id: string) => void;
+  readonly applyChanges: (ops: TOperation[]) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
@@ -43,6 +45,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleLikeResponse,
   handleDislikeResponse,
   handleRegenerateResponse,
+  applyChanges,
 }) => {
   const ratedResponses = useAIChatHistory((state) => state.ratedResponses);
 
@@ -86,6 +89,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 handleLikeResponse={() => handleLikeResponse(id)}
                 handleDislikeResponse={() => handleDislikeResponse(id)}
                 handleRegenerateResponse={() => handleRegenerateResponse(id)}
+                applyChanges={applyChanges}
               />
             );
           }
