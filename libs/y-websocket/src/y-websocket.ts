@@ -446,7 +446,7 @@ class WebsocketProvider
     const changedClients = added
       .concat(updated)
       .concat(removed)
-      .filter((c) => c !== this.awareness.clientID);
+      .filter((c) => c === this.awareness.clientID);
     this.outAwarenessUpdates = this.outAwarenessUpdates.concat(changedClients);
     this.debouncedBroadcastAwarenessUpdateMessage();
   }
