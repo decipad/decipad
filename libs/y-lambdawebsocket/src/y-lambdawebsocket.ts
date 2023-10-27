@@ -307,7 +307,10 @@ export class LambdaWebsocketProvider extends Observable<string> {
   private _awarenessUpdateHandler(changes: AwarenessUpdate) {
     this.mux.push(async () => {
       const { added, updated, removed } = changes;
-      const changedClients = added.concat(updated).concat(removed);
+      const changedClients = added
+        .filter((u) => u !== this.awareness.clientID)
+        .concat(updated.filter((u) => u !== this.awareness.clientID))
+        .concat(removed.filter((u) => u !== this.awareness.clientID));
       const encoder = encoding.createEncoder();
       encoding.writeVarUint(encoder, messageAwareness);
       encoding.writeVarUint8Array(
