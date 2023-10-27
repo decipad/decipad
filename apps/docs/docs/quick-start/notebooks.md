@@ -94,14 +94,21 @@ On Decipad everything is a block, that you can combine to present and analyze yo
 
 Organize your notebook blocks into separate tabs.
 
+ <div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
+   <iframe src="https://www.loom.com/embed/14016c3eead24523ac0b123dc9411627?sid=54999995-483b-4968-9158-0059631b86a7?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
+ </div>
+
+ <br />
+
 1. **Add Tabs:**
-   Click the `Add tab` button at the bottom of your notebooks. Choose a new name for your tab and press enter to confirm. To remove a tab, select the desired tab, click the dropdown next to its name, and choose `Delete tab`.
+   Click the `Add tab` button at the bottom of your notebooks. Choose a new name for your tab and press enter to confirm. To delete a tab, select it, click the dropdown next to its name, and choose `Delete tab`. To update the tab's icon, click on it and choose a new one. You can also reorder your tabs using `Move tab` in the dropdown menu.
 
 2. **Move Blocks Between Tabs:**
    Select the block or blocks you want to move. Click the `⸬` button that appears on the left of the block selection. Choose `Move to tab` and select the new tab.
 
 3. **Hide Tabs from Notebooks Readers**
    Select the tab you want to hide. Click the dropdown next to its name. Choose `Hide from readers`. This will hide the tab for collaborators with the "Reader" role, the published view, and when the document is embedded.
+
 
 ## Upload Files: Images & CSVs
 
