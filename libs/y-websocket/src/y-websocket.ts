@@ -444,9 +444,9 @@ class WebsocketProvider
   private _awarenessUpdateHandler(changes: AwarenessUpdate) {
     const { added, updated, removed } = changes;
     const changedClients = added
-      .filter((u) => u !== this.awareness.clientID)
-      .concat(updated.filter((u) => u !== this.awareness.clientID))
-      .concat(removed.filter((u) => u !== this.awareness.clientID));
+      .concat(updated)
+      .concat(removed)
+      .filter((c) => c !== this.awareness.clientID);
     this.outAwarenessUpdates = this.outAwarenessUpdates.concat(changedClients);
     this.debouncedBroadcastAwarenessUpdateMessage();
   }
