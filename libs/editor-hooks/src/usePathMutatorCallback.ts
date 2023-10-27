@@ -20,6 +20,7 @@ export const usePathMutatorCallback = <
   useEffect(() => {
     pathRef.current = path;
   }, [path]);
+
   return useCallback(
     (newValue: E[PropName], reason?: string) => {
       if (!pathRef.current) {
@@ -28,10 +29,6 @@ export const usePathMutatorCallback = <
       const mutation = {
         [propName]: newValue,
       };
-
-      if (propName === 'coerceToType') {
-        console.log('new Value: ', newValue);
-      }
       try {
         if (!isTesting) {
           console.debug(
