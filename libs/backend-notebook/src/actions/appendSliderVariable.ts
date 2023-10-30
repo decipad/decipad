@@ -72,8 +72,6 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
               text: variableName,
             },
           ],
-          icon: '',
-          color: '',
         },
         {
           type: ELEMENT_EXPRESSION,

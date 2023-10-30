@@ -58,8 +58,8 @@ paths:
             type: string
   /api/notebook/removeElement:
     post:
-      summary: removes an existing element from the notebook
-      description: removes an existing element from the notebook
+      summary: removes an entire existing element from the notebook
+      description: removes an entire existing element from the notebook
       operationId: removeElement
       responses:
         '200':
@@ -164,6 +164,80 @@ paths:
               required:
                 - elementId
                 - newText
+  /api/notebook/appendCodeLine:
+    post:
+      summary: appends a code line to the notebook
+      description: appends a code line to the notebook
+      operationId: appendCodeLine
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateResult'
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                variableName:
+                  description:
+                    the name of the variable to create. Should be unique and have no
+                    spaces or weird characters.
+                  type: string
+                codeExpression:
+                  description: decipad language code expression for this variable
+                  type: string
+              required:
+                - variableName
+                - codeExpression
+  /api/notebook/updateCodeLine:
+    post:
+      summary: changes an existing code line in the notebook
+      description: changes an existing code line in the notebook
+      operationId: updateCodeLine
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateResult'
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                codeLineId:
+                  description: the id of the code line you need to change
+                  type: string
+                newVariableName:
+                  description: the new variable name if it needs changing, or the current one.
+                  type: string
+                newCodeExpression:
+                  description: the new decipad language code expression for this variable
+                  type: string
+              required:
+                - codeLineId
+                - newVariableName
+                - newCodeExpression
   /api/notebook/appendEmptyTable:
     post:
       summary: appends an empty table to the end of the notebook
@@ -553,6 +627,54 @@ paths:
               required:
                 - tableId
                 - columnNames
+  /api/notebook/appendSliderVariable:
+    post:
+      summary: appends a slider component
+      description:
+        appends a slider component into the notebook. The user will be able
+        to change that value by playing with the slider. The value of the slider
+        can be used in code using the given variable name.
+      operationId: appendSliderVariable
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateResult'
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                variableName:
+                  description:
+                    the name of the variable for this slider. Should be unique and have
+                    no spaces or weird characters.
+                  type: string
+                initialValue:
+                  description: the initial value for this slider
+                  type: number
+                min:
+                  description: the minimum value this slider accepts
+                  type: number
+                max:
+                  description: the maximum value this slider accepts
+                  type: number
+                step:
+                  description: the step at which the user can change the value
+                  type: number
+              required:
+                - variableName
+                - initialValue
 components:
   schemas:
     CreateResult:
