@@ -7,6 +7,7 @@ import { debug } from '../debug';
 import { getCode } from '../utils/getCode';
 import { getLanguageDocSnippets } from '../utils/getLanguageDocSnippets';
 import { instructions, intro } from './texts';
+import { validateCode } from './validateCode';
 
 const fineTunedModelForDecilangCode =
   'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap';
@@ -94,6 +95,16 @@ No comments.`,
   if (content) {
     try {
       const code = getCode(content);
+      if (code && props.notebook) {
+        const validation = await validateCode(code, props.notebook);
+        if (!validation.valid) {
+          messages.push(assistantMessage);
+          messages.push({
+            role: 'user',
+            content: `${validation.error}\nPlease fix this.`,
+          });
+        }
+      }
       debug('final reply:', code);
       return code;
     } catch (err) {
