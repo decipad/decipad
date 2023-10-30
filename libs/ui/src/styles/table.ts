@@ -37,7 +37,7 @@ export const importTableDragHandleStyles = css({
   borderRadius: '4px',
 
   ':focus, :active': {
-    boxShadow: `0 0 0 1.5px ${componentCssVars('TableFocusColor')}`,
+    boxShadow: `0 0 0 1px ${componentCssVars('TableFocusColor')}`,
   },
 });
 
