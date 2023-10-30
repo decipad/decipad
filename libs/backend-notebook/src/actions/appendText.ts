@@ -47,7 +47,7 @@ export const appendText: Action<'appendText'> = {
       };
       const newElementPath = appendPath(editor);
       insertNodes(editor, [newElement], { at: newElementPath });
-      const actualElement = getDefined(
+      const actualElement: MyElement | undefined = getDefined(
         getNode<MyElement>(editor, newElementPath)
       );
       if (!isElement(actualElement)) {

@@ -18,6 +18,7 @@ import { generateFormula } from './generateFormula';
 import { appendDataView } from './appendDataView';
 import { appendCodeLine } from './appendCodeLine';
 import { updateCodeLine } from './updateCodeLine';
+import { appendSliderVariable } from './appendSliderVariable';
 
 export const actions: Partial<Actions> = {
   createNotebook,
@@ -39,4 +40,5 @@ export const actions: Partial<Actions> = {
   updateTableCell,
   generateFormula,
   appendDataView,
+  appendSliderVariable,
 };

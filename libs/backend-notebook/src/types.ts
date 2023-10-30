@@ -125,4 +125,13 @@ export interface BackendNotebook {
 
   // formulas
   generateFormula: (params: { prompt: string }) => string;
+
+  // sliders
+  appendSliderVariable: (params: {
+    variableName: string;
+    max?: number;
+    min?: number;
+    step?: number;
+    initialValue: number;
+  }) => CreateResult;
 }
