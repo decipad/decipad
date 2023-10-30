@@ -744,7 +744,7 @@ export class EditorController {
       return;
     }
 
-    const goodTitleIndex = this.InsertOperations.findIndex((op) =>
+    const goodTitleIndex = this.InsertOperations.findLastIndex((op) =>
       IsTitle(op.node)
     );
 
