@@ -1,3 +1,4 @@
+import { MyEditor } from '@decipad/editor-types';
 import { EditorBlock, EditorTitle } from '@decipad/ui';
 import { FC, KeyboardEvent, useMemo } from 'react';
 import { BaseEditor, BaseText, Descendant, Text } from 'slate';
@@ -10,6 +11,7 @@ interface TitleEditorProps {
   readOnly: boolean;
   onUndo: () => void;
   onRedo: () => void;
+  mainEditor: MyEditor;
 }
 
 export const TitleEditor: FC<TitleEditorProps> = ({
@@ -17,6 +19,7 @@ export const TitleEditor: FC<TitleEditorProps> = ({
   editor,
   initialValue,
   readOnly,
+  mainEditor,
 }) => {
   const onKeyDown = useMemo(() => onKeyDownCurried(editor), [editor]);
 
@@ -45,6 +48,7 @@ export const TitleEditor: FC<TitleEditorProps> = ({
                 placeholder={
                   leaf.text.length === 0 ? 'My Notebook Title' : undefined
                 }
+                mainEditor={mainEditor}
               >
                 {props.children}
               </EditorTitle>

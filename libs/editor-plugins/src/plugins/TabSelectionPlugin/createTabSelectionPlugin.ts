@@ -13,8 +13,6 @@ export const createTabSelectionPlugin = createOnKeyDownPluginFactory({
   plugin: (editor) => (event) => {
     const { selection } = editor;
     let nextNode: TNodeEntry<ENode<MyValue>> | undefined;
-    console.log('event', event.key);
-    console.log('selection', selection);
 
     if (!event.shiftKey && event.key === 'Tab') {
       nextNode = getNextNode(editor, {
@@ -26,12 +24,11 @@ export const createTabSelectionPlugin = createOnKeyDownPluginFactory({
       });
     }
 
-    console.log('nextNode', nextNode);
-
     if (!nextNode) return;
 
     event.preventDefault();
     const [, path] = nextNode;
+    console.log('final selection', getStartPoint(editor, path));
     editor.setSelection({
       anchor: getStartPoint(editor, path),
       focus: getStartPoint(editor, path),

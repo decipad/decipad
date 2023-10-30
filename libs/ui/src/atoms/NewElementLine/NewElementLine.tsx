@@ -128,10 +128,6 @@ export const NewElementLine = ({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onClick={onClick}
-      onFocus={(ev) => {
-        console.log('event', ev);
-        consoel.log('editor', mysql);
-      }}
     >
       <div
         css={[

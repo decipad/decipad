@@ -2,6 +2,7 @@ import {
   ELEMENT_H1,
   PlateComponent,
   useTEditorRef,
+  MyEditor,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
@@ -10,7 +11,12 @@ import { isElementEmpty } from '@udecode/plate';
 
 // TODO Title should probably not be a part of the editor in the first place
 
-export const Title: PlateComponent = ({ attributes, children, element }) => {
+export const Title: PlateComponent = ({
+  attributes,
+  children,
+  element,
+  mainEditor,
+}) => {
   assertElementType(element, ELEMENT_H1);
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
@@ -32,6 +38,7 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
                 ? 'My notebook'
                 : undefined
             }
+            mainEditor={mainEditor}
           >
             {children}
           </EditorTitle>
