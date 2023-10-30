@@ -40,6 +40,12 @@ export interface BackendNotebook {
   appendText: (params: { markdownText: string }) => CreateResult[];
   changeText: (params: { elementId: string; newText: string }) => void;
 
+  // code lines
+  appendCodeLine: (params: {
+    variableName: string;
+    codeExpression: string;
+  }) => CreateResult;
+
   // tables
   appendEmptyTable: (params: {
     tableName: string;

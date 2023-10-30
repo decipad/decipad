@@ -1,7 +1,8 @@
-import { deserializeMd, insertNodes } from '@udecode/plate';
-import { Action, ActionParams } from './types';
-import { MyElement } from '@decipad/editor-types';
+import { deserializeMd, insertNodes, getNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { MyElement } from '@decipad/editor-types';
+import { getDefined } from '@decipad/utils';
+import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
 
 export const appendText: Action<'appendText'> = {
@@ -44,11 +45,15 @@ export const appendText: Action<'appendText'> = {
         ...element,
         id: nanoid(),
       };
-      insertNodes(editor, [newElement], { at: appendPath(editor) });
+      const newElementPath = appendPath(editor);
+      insertNodes(editor, [newElement], { at: newElementPath });
+      const actualElement = getDefined(
+        getNode<MyElement>(editor, newElementPath)
+      );
       response.push({
-        createdElementId: newElement.id,
-        createdElementType: newElement.type,
-        createdElementName: newElement.id,
+        createdElementId: actualElement.id,
+        createdElementType: actualElement.type,
+        createdElementName: actualElement.id,
       });
     }
 

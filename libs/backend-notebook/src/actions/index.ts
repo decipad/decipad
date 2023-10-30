@@ -16,6 +16,7 @@ import { createNotebook } from './createNotebook';
 import type { Actions } from './types';
 import { generateFormula } from './generateFormula';
 import { appendDataView } from './appendDataView';
+import { appendCodeLine } from './appendCodeLine';
 
 export const actions: Partial<Actions> = {
   createNotebook,
@@ -24,6 +25,7 @@ export const actions: Partial<Actions> = {
   appendElement,
   appendText,
   changeText,
+  appendCodeLine,
   appendEmptyTable,
   appendFilledTable,
   insertEmptyTableColumn,
