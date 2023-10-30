@@ -8,6 +8,7 @@ export interface CreateResult {
   createdElementId: string;
   createdElementType: string;
   createdElementName: string;
+  createdSubElements?: Array<CreateResult>;
 }
 
 export interface PlotParams {
