@@ -44,6 +44,9 @@
     },
     {
       "path": "../../libs/doc-verbalizer"
+    },
+    {
+      "path": "../../libs/editor-language-elements"
     }
   ]
 }
