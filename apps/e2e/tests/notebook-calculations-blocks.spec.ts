@@ -283,11 +283,18 @@ test.describe('structured input and calculations @calculation-blocks', () => {
       ).toBeVisible();
     });
 
-    await test.step('Custom units', async () => {
+    await test.step('custom units', async () => {
       await manager.StructuredInput.Create('MyApples', '50');
       await manager.StructuredInput.UnitPicker.last().click();
       await manager.page.getByPlaceholder('add custom unit').click();
+
+      // ensure the button is disabled if the user doesn't enter any unit
+      await expect(page.getByTestId('advanced_unit_button')).toBeDisabled();
       await manager.page.keyboard.type('apples');
+
+      // ensure the button is enabled if the user enters a valid unit
+      await expect(page.getByTestId('advanced_unit_button')).toBeEnabled();
+
       await manager.page.getByText('Add new').click();
 
       await expect(
