@@ -39,6 +39,7 @@ import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
+import { useNotebookStates } from './searchNotebooks';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
@@ -70,6 +71,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
 
   const { data: session } = useSession();
   const toast = useToast();
+
+  useNotebookStates();
 
   const [result] = useGetWorkspacesQuery();
 
