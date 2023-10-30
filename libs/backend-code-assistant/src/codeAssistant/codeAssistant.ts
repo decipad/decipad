@@ -98,11 +98,7 @@ No comments.`,
       if (code && props.notebook) {
         const validation = await validateCode(code, props.notebook);
         if (!validation.valid) {
-          messages.push(assistantMessage);
-          messages.push({
-            role: 'user',
-            content: `${validation.error}\nPlease fix this.`,
-          });
+          throw new Error(validation.error);
         }
       }
       debug('final reply:', code);
