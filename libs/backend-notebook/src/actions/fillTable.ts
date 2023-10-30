@@ -35,7 +35,7 @@ export const fillTable: Action<'fillTable'> = {
           },
         },
       },
-      required: ['tableId', 'rows'],
+      required: ['tableId', 'rowsData'],
     },
   },
   validateParams: (params): params is ActionParams<'fillTable'> =>

@@ -64,6 +64,11 @@ export interface BackendNotebook {
     rowsData: string[][];
   }) => CreateResult;
   fillTable: (params: { tableId: string; rowsData: string[][] }) => void;
+  fillColumn: (params: {
+    tableId: string;
+    columnName: string;
+    columnData: string[];
+  }) => void;
   insertEmptyTableColumn: (params: {
     tableId: string;
     columnName: string;
