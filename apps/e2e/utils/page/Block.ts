@@ -1,23 +1,35 @@
-import { Locator, Page } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { Timeouts, cleanText } from '../src';
 import { ControlPlus, keyPress } from './Editor';
+
+export async function createWithSlashCommand(
+  page: Page,
+  command: string,
+  // For disambiguation
+  menuItem?: string
+) {
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
+
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.typing);
+
+  await page.keyboard.insertText(command);
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.typing);
+
+  if (menuItem) {
+    await page.click(`[data-testid="menu-item-${menuItem}"]`);
+  } else {
+    await page.keyboard.press('Enter');
+  }
+}
 
 export async function createNumberInputBelow(
   page: Page,
   identifier: string,
   value: string
 ) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/number');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('number input')
-    .click();
+  await createWithSlashCommand(page, '/number');
 
   await page.dblclick(
     '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
@@ -39,13 +51,7 @@ export async function createInputBelow(
   identifier: string,
   value: number | string
 ) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/input');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page.click('[data-testid="menu-item-input"]');
+  await createWithSlashCommand(page, '/input', 'input');
 
   await page
     .locator('[data-testid="widget-caption"] >> text=/Input/')
@@ -56,7 +62,7 @@ export async function createInputBelow(
 
   await page.keyboard.type(identifier);
 
-  await page.click('div [data-testid="input-widget-name"]');
+  await page.click('div [data-testid="input-widget-name"] >> nth=-1');
   await keyPress(page, 'ArrowDown');
   // erase 100$, then focus goes to title, we come back down
   await keyPress(page, 'End');
@@ -69,18 +75,7 @@ export async function createInputBelow(
 }
 
 export async function createDropdownBelow(page: Page, identifier: string) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/dropdown');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('Dropdown')
-    .nth(1)
-    .click();
+  await createWithSlashCommand(page, '/dropdown');
 
   await page.getByText('Dropdown', { exact: true }).last().dblclick();
 
@@ -90,124 +85,37 @@ export async function createDropdownBelow(page: Page, identifier: string) {
 }
 
 export async function createResultBelow(page: Page) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/result');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('result')
-    .nth(1)
-    .click();
+  await createWithSlashCommand(page, '/result');
 
   page.locator('[data-testid="widget-caption"] >> text=/Unnammed/').last();
 }
 
 export async function createDataViewBelow(page: Page) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/data view');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('data view')
-    .nth(0)
-    .click();
+  await createWithSlashCommand(page, '/data view');
 }
 
 export async function createPieChartBelow(page: Page) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/pie chart');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('chart')
-    .nth(0)
-    .click();
+  await createWithSlashCommand(page, '/pie chart');
 }
 
 export async function createLineChartBelow(page: Page) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/line chart');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('chart')
-    .nth(0)
-    .click();
+  await createWithSlashCommand(page, '/line chart');
 }
 
 export async function createBarChartBelow(page: Page) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/bar chart');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('chart')
-    .nth(0)
-    .click();
+  await createWithSlashCommand(page, '/bar chart');
 }
 
 export async function createAreaChartBelow(page: Page) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/area chart');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('chart')
-    .nth(0)
-    .click();
+  await createWithSlashCommand(page, '/area chart');
 }
 
 export async function createScatterChartBelow(page: Page) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/scatter plot');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('plot')
-    .nth(0)
-    .click();
+  await createWithSlashCommand(page, '/scatter chart');
 }
 
 export async function createToggleBelow(page: Page, identifier: string) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/toggle');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('toggle')
-    .click();
+  await createWithSlashCommand(page, '/toggle');
 
   await page
     .locator('[data-testid="widget-caption"] >> text=/Input/')
@@ -222,15 +130,10 @@ export async function createToggleBelow(page: Page, identifier: string) {
 export async function createSliderBelow(
   page: Page,
   identifier: string,
-  value: number | string
+  value: number | string,
+  options?: { min?: number; max?: number; step?: number }
 ) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/slider');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page.locator('role=menuitem', { hasText: 'slider' }).nth(0).click();
+  await createWithSlashCommand(page, '/slider');
 
   await page
     .locator('[data-testid="widget-caption"] >> text=/Slider/')
@@ -241,7 +144,7 @@ export async function createSliderBelow(
 
   await page.keyboard.type(identifier);
 
-  await page.click('div [data-testid="input-widget-name"]');
+  await page.click('div [data-testid="input-widget-name"] >> nth=-1');
   await keyPress(page, 'ArrowDown');
   // erase 100$, then focus goes to title, we come back down
   await keyPress(page, 'End');
@@ -251,16 +154,36 @@ export async function createSliderBelow(
   await keyPress(page, 'Backspace');
 
   await page.keyboard.type(value.toString());
+
+  if (options) {
+    await page
+      .locator('[data-testid="widget-editor"] button >> nth=-1')
+      .click();
+
+    if (options.min) {
+      await page
+        .locator('[role = "menu"] input >> nth=0')
+        .fill(String(options.min));
+    }
+
+    if (options.max) {
+      await page
+        .locator('[role = "menu"] input >> nth=1')
+        .fill(String(options.max));
+    }
+
+    if (options.step) {
+      await page
+        .locator('[role = "menu"] input >> nth=2')
+        .fill(String(options.step));
+    }
+
+    page.keyboard.press('Escape');
+  }
 }
 
 export async function createDateBelow(page: Page, identifier: string) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page.keyboard.insertText('/date');
-
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
-
-  await page.locator('role=menuitem', { hasText: 'date' }).nth(0).click();
+  await createWithSlashCommand(page, '/date');
 
   await page
     .locator('[data-testid="widget-caption"] >> text=/Input/')
@@ -276,26 +199,13 @@ export async function createCalculationBlockBelow(
   page: Page,
   decilang: string
 ) {
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.typing);
-  await page
-    .locator('[data-testid="paragraph-wrapper"] >> nth=-1')
-    .click({ timeout: Timeouts.maxSelectorWaitTime });
-
-  await page
-    .locator(
-      '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
-    )
-    .click();
-
-  await page.keyboard.insertText('/advanced');
-
-  await page
-    .locator('article')
-    .getByRole('menuitem')
-    .getByText('advanced')
-    .click();
-  await page.waitForSelector('[data-testid="code-line"]');
+  const checkIncremented = await page.getByTestId('code-line').count();
+  await createWithSlashCommand(page, '/advanced');
+  await expect(async () => {
+    await expect(await page.getByTestId('code-line').count()).toBe(
+      checkIncremented + 1
+    );
+  }).toPass();
 
   await page.keyboard.type(decilang);
 
@@ -325,10 +235,12 @@ export async function createCodeLineV2Below(
     '[data-slate-editor] [data-testid="codeline-varname"]'
   );
 
-  // Click the varname (we default to the code itself)
-  await page.dblclick(
+  // Select the varname (we default to the code itself)
+  await page.click(
     '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
   );
+
+  await ControlPlus(page, 'a');
 
   await page.keyboard.type(variableName);
 
@@ -342,16 +254,20 @@ export async function createCodeLineV2Below(
 }
 
 export async function createCSVBelow(page: Page) {
+  await createWithSlashCommand(page, '/csv', 'upload-csv');
+}
+
+export async function createEmbedBelow(page: Page) {
   await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
-  await page.keyboard.insertText('/csv');
+  await page.keyboard.insertText('/embed');
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
   await page
     .locator('article')
     .getByRole('menuitem')
-    .getByText('CSV')
+    .getByText('embed')
     .nth(0)
     .click();
 }
@@ -395,4 +311,47 @@ export async function getResult(page: Page, n: number) {
   await locator.waitFor();
 
   return locator;
+}
+
+export async function moveToTab(
+  page: Page,
+  blockIndex: number,
+  tabIndex: number
+) {
+  await page
+    .locator(`[data-testid="drag-handle"] >> nth=${blockIndex}`)
+    .click();
+  await page.getByRole('menuitem', { name: 'Move to tab' }).click();
+  await page.getByTestId(`move-to-tab-${tabIndex}`).click();
+}
+
+export async function selectBlocks(
+  page: Page,
+  startBlock: number,
+  endBlock: number
+) {
+  const [startBoxLocation, endBoxLocation] = await Promise.all([
+    page
+      .locator(`[data-testid="drag-handle"] >> nth=${startBlock}`)
+      .boundingBox(),
+    page
+      .locator(`[data-testid="drag-handle"] >> nth=${endBlock}`)
+      .boundingBox(),
+  ]);
+
+  const width = page.viewportSize()?.width;
+  const startMousePosition = {
+    x: startBoxLocation!.x / 2,
+    y: startBoxLocation!.y,
+  };
+
+  const endMouseLocation = {
+    x: endBoxLocation!.x + width! / 2,
+    y: endBoxLocation!.y,
+  };
+
+  await page.mouse.move(startMousePosition.x, startMousePosition.y);
+  await page.mouse.down();
+  await page.mouse.move(endMouseLocation.x, endMouseLocation.y);
+  await page.mouse.up();
 }

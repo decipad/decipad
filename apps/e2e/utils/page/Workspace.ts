@@ -1,10 +1,9 @@
-import { BrowserContext, ElementHandle, Page } from '@playwright/test';
+import { expect, ElementHandle, Page } from '@playwright/test';
 import Zip from 'adm-zip';
 import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
 import os from 'os';
 import path from 'path';
-import { withTestUser } from '../src/with-test-user';
 
 interface Pad {
   anchor: ElementHandle;
@@ -23,18 +22,10 @@ export async function navigateToWorkspacePage(page: Page) {
   if (!isOnWorkspacePage(page)) {
     await page.goto('/');
   }
-  await page.waitForSelector('.notebookList > li');
-}
 
-interface SetupProps {
-  page: Page;
-  context: BrowserContext;
-}
-
-export async function setUp({ page, context }: SetupProps) {
-  await page.goto('/api/auth/signout');
-  await withTestUser({ page, context });
-  await navigateToWorkspacePage(page);
+  await expect(async () => {
+    await expect(page.getByTestId('workspace-hero-title')).toBeVisible();
+  }).toPass();
 }
 
 export async function getPadList(page: Page): Promise<PadList> {
@@ -76,7 +67,7 @@ function waitForDownload(page: Page): Promise<Buffer> {
 }
 
 export async function clickNewPadButton(page: Page) {
-  await page.locator('text=/New Notebook/').click();
+  await page.getByTestId('new-notebook').click();
 }
 
 export const ellipsisSelector = (n: number): string => {
@@ -91,12 +82,19 @@ export async function removePad(page: Page, index = 0) {
   await Promise.all([page.waitForRequest('/graphql'), removeButton.click()]);
 }
 
-export async function duplicatePad(page: Page, index = 0) {
+export async function duplicatePad(page: Page, index = 0, workspace = '') {
   await page.click(ellipsisSelector(index));
-  const duplicateButton = (await page.waitForSelector(
-    'div[role="menuitem"] span:has-text("Duplicate")'
-  ))!;
-  await Promise.all([page.waitForRequest('/graphql'), duplicateButton.click()]);
+  await page.getByText('Duplicate').click();
+  // accounts with multiple workspaces have an extra menu to select where to copy
+  if (workspace !== '') {
+    const selectDuplicateWorkspace = page
+      .locator(`div[role="menuitem"] span:has-text("${workspace}")`)
+      .first();
+    await Promise.all([
+      page.waitForRequest('/graphql'),
+      selectDuplicateWorkspace.click(),
+    ]);
+  }
 }
 
 export async function exportPad(page: Page, index = 0): Promise<string> {

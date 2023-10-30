@@ -2,17 +2,28 @@
 /* eslint-disable jest/no-done-callback */
 /* eslint-disable jest/expect-expect */
 import { Pad } from '@decipad/backendtypes';
-import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
 import fetch from 'jest-fetch-mock';
 import waitForExpect from 'wait-for-expect';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 import { testWithSandbox as test } from '../../backend-test-sandbox/src';
 import { clone } from './utils/clone';
 import { randomChangesToEditors } from './utils/random-changes';
+import { EditorController } from '@decipad/notebook-tabs';
 
 waitForExpect.defaults.interval = 500;
-const replicaCount = 3;
+const replicaCount = 5;
 const randomChangeCountPerReplica = 50;
+
+let mockCounter = 0;
+jest.mock('nanoid', () => {
+  return {
+    nanoid: () => {
+      // eslint-disable-next-line no-plusplus
+      const id = mockCounter++;
+      return id.toString();
+    },
+  };
+});
 
 test('sync many', (ctx) => {
   const editors: DocSyncEditor[] = [];
@@ -88,7 +99,8 @@ test('sync many', (ctx) => {
     for (let i = 0; i < replicaCount; i += 1) {
       const editor = createDocSyncEditor(pad.id, {
         protocolVersion: 2,
-        editor: createTPlateEditor(),
+        controller: new EditorController(pad.id, []),
+        // initialState: EMPTY_INITIAL_NOTEBOOK,
       });
       editors.push(editor);
     }
@@ -97,26 +109,49 @@ test('sync many', (ctx) => {
       editors.map(
         (editor) =>
           new Promise<void>((resolve) => {
-            editor.onConnected(resolve);
+            editor.onConnected(() => {
+              resolve();
+            });
           })
       )
     );
+
+    editors[0].editorController.Loaded('test');
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
     expect(editors.length).toBeGreaterThan(0);
+
+    await waitForExpect(
+      () => {
+        for (const editor of editors) {
+          expect(editor.editorController.children).toHaveLength(2);
+        }
+      },
+      20000,
+      5000
+    );
+
     await randomChangesToEditors(
-      editors as unknown as Array<MyEditor>,
+      editors.map((e) => e.editorController.SubEditors[0]),
       randomChangeCountPerReplica
     );
 
+    const firstEditor = editors[0].editorController.children;
+    expect(firstEditor.filter((e) => e.type === 'title')).toHaveLength(1);
+    expect(firstEditor.filter((e) => e.type === 'tab')).toHaveLength(1);
+
     await waitForExpect(() => {
-      const expectedContents = clone(editors[0].children);
+      const expectedContents = clone(firstEditor);
+
       expect(editors.length).toBe(replicaCount);
+
       for (const editor2 of editors.slice(1)) {
-        expect(editor2.children).toMatchObject(expectedContents);
+        expect(editor2.editorController.children).toMatchObject(
+          expectedContents
+        );
       }
-    }, 50000);
-    expect(editors[0].children.length).toBeGreaterThan(0);
-  }, 60000);
+    }, 10000);
+    expect(editors[0].editorController.children.length).toBeGreaterThan(0);
+  }, 20000);
 });

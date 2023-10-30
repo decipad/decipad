@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Result } from '@decipad/computer';
+import type { Result } from '@decipad/remote-computer';
 import { AnyElement } from '@decipad/editor-types';
 import {
   useEditorStylesContext,
@@ -89,12 +89,11 @@ const codeLineStyles = (
     ...(variant === 'standalone'
       ? {
           display: 'grid',
-          gridGap: '0 16px',
           // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
           gridTemplate: `
   "code            inline-res  " 1fr
   "expanded-res    expanded-res" auto
-  /minmax(0, 80%) 1fr
+  /minmax(0, 100%) 1fr
 `,
         }
       : {

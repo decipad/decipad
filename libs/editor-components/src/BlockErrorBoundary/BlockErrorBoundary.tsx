@@ -5,6 +5,7 @@ import { ErrorBlock } from '@decipad/ui';
 import { useNodePath } from '@decipad/editor-hooks';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
 import * as Sentry from '@sentry/react';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 
 interface FallbackProps {
   error: Error;
@@ -16,12 +17,17 @@ const DefaultFallback: FC<FallbackProps> = ({
   error,
   element,
   resetErrorBoundary,
-}: FallbackProps) => {
+}) => {
   console.error(error);
   const editor = useTEditorRef();
+  const isReadOnly = useIsEditorReadOnly();
 
   const delPath = useNodePath(element);
   if (delPath == null) return <ErrorBlock type="complete-error" />;
+
+  if (isReadOnly) {
+    return null;
+  }
 
   return (
     <ErrorBlock
@@ -52,9 +58,9 @@ export function BlockErrorBoundary({
   const onError = useCallback(
     (err: Error, info: ErrorInfo) => {
       const { message } = err;
-      console.error(err);
       // eslint-disable-next-line no-param-reassign
       err.message = `Block crash (${element?.type ?? 'unknown'}): ${message}`;
+      console.error('BlockErrorBoundary error caught', err);
       Sentry.captureException(err, {
         level: 'fatal',
         extra: {

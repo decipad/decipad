@@ -57,7 +57,6 @@ const tableTitleWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
-  textAlign: 'center',
 });
 
 const tableIconSizeStyles = css({
@@ -90,7 +89,6 @@ const placeholderStyles = css({
 
 const wrapperStyle = css({
   display: 'flex',
-  textAlign: 'center',
   height: '100%',
 });
 
@@ -143,7 +141,8 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   } = useContext(TableStyleContext);
 
   const Icon = icons[icon];
-  const [caption, ...tableFormulaEditors] = Children.toArray(children);
+  const childArray = Children.toArray(children);
+  const [caption, ...tableFormulaEditors] = childArray;
 
   return (
     <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
@@ -186,10 +185,14 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           </div>
           <div
             role="textbox"
-            aria-placeholder={empty ? 'Name your table' : ''}
             aria-roledescription="table name"
             css={[
               placeholderStyles,
+              empty && {
+                ':after': {
+                  content: '"Name your table"',
+                },
+              },
               {
                 color: color
                   ? getThemeColor(color).Text.Default
@@ -259,9 +262,11 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           tableFormulaEditors.length
         )}
       >
-        <FormulasDrawer readOnly={readOnly}>
-          {tableFormulaEditors}
-        </FormulasDrawer>
+        {tableFormulaEditors.length > 0 && (
+          <FormulasDrawer readOnly={readOnly}>
+            {tableFormulaEditors}
+          </FormulasDrawer>
+        )}
       </div>
     </div>
   );

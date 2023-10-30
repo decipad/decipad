@@ -136,6 +136,9 @@ export type PadInput = {
   status?: string;
   section_id?: string;
   archived?: boolean;
+  isTemplate?: number;
+  isPublic?: boolean;
+  isPublicWritable?: boolean;
 };
 
 export type SectionInput = {
@@ -327,12 +330,14 @@ export type PadAccessRecord = {
 
 export interface PadRecord extends TableRecordBase {
   name: string;
-  workspace_id: ID;
+  workspace_id?: ID;
   isPublic?: boolean;
+  isPublicWritable?: boolean;
   icon?: string;
   createdAt: number;
   section_id?: string;
   archived?: boolean;
+  isTemplate?: number;
 }
 
 export interface SectionRecord extends TableRecordBase {
@@ -356,7 +361,7 @@ export interface TagRecord extends TableRecordBase {
 export interface UserTaggedResourceRecord extends TableRecordBase {
   user_id: ID;
   tag: string;
-  workspace_id: ID;
+  workspace_id?: ID;
   resource_uri: string;
 }
 export interface UserTagRecord extends TableRecordBase {
@@ -449,7 +454,7 @@ export interface ConnectionRecord extends TableRecordBase {
   authorizationType?: string;
   gqlstate?: string;
   versionName?: string;
-  protocol?: number;
+  protocol?: number | string;
   expiresAt?: number;
 }
 
@@ -633,7 +638,7 @@ export type TableName = keyof ConcreteDataTable;
 export interface DynamoDbQuery {
   IndexName?: string;
   KeyConditionExpression?: string;
-  ExpressionAttributeValues?: Record<string, string | boolean>;
+  ExpressionAttributeValues?: Record<string, string | boolean | number>;
   ExpressionAttributeNames?: Record<string, string>;
   ExclusiveStartKey?: string;
   FilterExpression?: string;

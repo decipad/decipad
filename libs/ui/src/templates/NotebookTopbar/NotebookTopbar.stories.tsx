@@ -4,6 +4,7 @@ import { NotebookTopbar } from './NotebookTopbar';
 import { noop } from '@decipad/utils';
 
 const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
+  permissionType: null,
   sidebarOpen: true,
   canRedo: true,
   canUndo: true,
@@ -14,6 +15,7 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   isEmbed: false,
   toggleSidebar: noop,
   notebookMeta: undefined,
+  onRevertChanges: noop,
   notebookMetaActions: {
     onChangeStatus: noop,
     onMoveToSection: noop,
@@ -24,7 +26,7 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
     onDuplicateNotebook: noop as any,
     onUnarchiveNotebook: noop,
     onUnpublishNotebook: noop as any,
-    onDownloadNotebookHistory: noop,
+    onDownloadNotebookHistory: noop as any,
   },
   notebookAccessActions: {
     onChangeAccess: noop as any,
@@ -33,6 +35,8 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   },
   userWorkspaces: [],
   hasUnpublishedChanges: false,
+  toggleAIMode: noop,
+  aiMode: false,
 };
 export default {
   title: 'Templates / Notebook / Top Bar / Topbar',

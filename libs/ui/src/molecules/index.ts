@@ -6,6 +6,14 @@ export {
 } from './AccountSettingsForm/AccountSettingsForm';
 export { AddTableRowButton } from './AddTableRowButton/AddTableRowButton';
 export { Aggregation } from './Aggregation/Aggregation';
+export { AIModeSwitch } from './AIModeSwitch/AIModeSwitch';
+export { AssistantAIMessage } from './AssistantAIMessage/AssistantAIMessage';
+export { AssistantChatHeader } from './AssistantChatHeader/AssistantChatHeader';
+export { AssistantNotebookMessage } from './AssistantNotebookMessage/AssistantNotebookMessage';
+export { AssistantUserMessage } from './AssistantUserMessage/AssistantUserMessage';
+export { AssistantFeedbackPopUp } from './AssistantFeedbackPopUp/AssistantFeedbackPopUp';
+export { AssistantMessageMarkdown } from './AssistantMessageMarkdown/AssistantMessageMarkdown';
+export { AssistantMessageInput } from './AssistantMessageInput/AssistantMessageInput';
 export { AuthContent } from './AuthContent/AuthContent';
 export { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup/AutoCompleteMenuGroup';
 export { BetaBadge } from './BetaBadge/BetaBadge';
@@ -35,7 +43,6 @@ export { FeatureFlagsSwitcher } from './FeatureFlagsSwitcher/FeatureFlagsSwitche
 export { FilterBubbles } from './FilterBubbles/FilterBubbles';
 export { FloatingLink } from './FloatingLink/FloatingLink';
 export { FormulaTableData } from './FormulaTableData/FormulaTableData';
-export { HelpButton } from './HelpButton/HelpButton';
 export { IconPopover } from './IconPopover/IconPopover';
 export { ImportTableFirstRowControls } from './ImportTableFirstRowControls/ImportTableFirstRowControls';
 export { InlineCodeError } from './InlineCodeError/InlineCodeError';

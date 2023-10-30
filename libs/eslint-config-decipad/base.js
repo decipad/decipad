@@ -26,6 +26,7 @@ module.exports = {
   rules: {
     'require-await': 'off',
     'import/prefer-default-export': 'off',
+    'no-plusplus': 'off',
     'import/extensions': [
       'error',
       'ignorePackages',
@@ -76,6 +77,11 @@ module.exports = {
             message: 'Use @decipad/number instead of @decipad/fraction',
           },
           {
+            name: '@decipad/computer',
+            message:
+              'Use @decipad/remote-computer instead of @decipad/computer',
+          },
+          {
             name: 'fraction.js',
             message: 'Use @decipad/number instead of fraction.js',
           },
@@ -91,6 +97,10 @@ module.exports = {
             name: 'lodash',
             message:
               'Use @decipad/utils or specific lodash functions like lodash.maxby',
+          },
+          {
+            name: 'react-use-intercom',
+            message: 'Use useIntercom from @decipad/react-utils instead',
           },
         ],
       },

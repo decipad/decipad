@@ -1,8 +1,11 @@
 /* eslint-disable prefer-destructuring */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
-import { useStripeCollaborationRules } from '@decipad/react-utils';
-import { workspaces } from '@decipad/routing';
+import {
+  useCanUseDom,
+  useStripeCollaborationRules,
+} from '@decipad/react-utils';
+import { workspaces, docs } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -21,11 +24,16 @@ import {
   SidebarOpen,
 } from '../../icons';
 import {
+  AIModeSwitch,
   NotebookAvatars,
   NotebookPath,
   NotebookStatusDropdown,
 } from '../../molecules';
-import { NotebookOptions, NotebookPublishingPopUp } from '../../organisms';
+import {
+  HelpMenu,
+  NotebookOptions,
+  NotebookPublishingPopUp,
+} from '../../organisms';
 import {
   componentCssVars,
   cssVar,
@@ -36,17 +44,18 @@ import {
   tinyPhone,
 } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
-import { PermissionType } from '../../types';
 import { Anchor, TColorStatus } from '../../utils';
 import * as Styled from './styles';
 import {
   NotebookMetaDataFragment,
   NotebookWorkspacesDataFragment,
+  PermissionType,
 } from '@decipad/graphql-client';
 import {
   NotebookAccessActionsReturn,
   NotebookMetaActionsReturn,
 } from '@decipad/interfaces';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css({
@@ -109,8 +118,8 @@ const VerticalDivider = () => (
 );
 
 export type NotebookTopbarProps = {
-  readonly isSharedNotebook?: boolean;
-  readonly onRevertChanges?: () => void;
+  readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
+  readonly onRevertChanges: () => void;
   readonly onRemove?: (userId: string) => Promise<void>;
   readonly onInvite?: (
     email: string,
@@ -125,6 +134,10 @@ export type NotebookTopbarProps = {
   // Sidebar
   readonly sidebarOpen: boolean;
   readonly toggleSidebar: () => void;
+
+  // AI Assistant
+  readonly aiMode: boolean;
+  readonly toggleAIMode: () => void;
 
   // Undo buttons
   readonly canUndo: boolean;
@@ -150,9 +163,11 @@ export type NotebookTopbarProps = {
 
 // eslint-disable-next-line complexity
 export const NotebookTopbar = ({
-  isSharedNotebook,
+  permissionType,
   toggleSidebar,
   sidebarOpen,
+  toggleAIMode,
+  aiMode,
   isNewNotebook,
   hasUnpublishedChanges,
 
@@ -174,6 +189,7 @@ export const NotebookTopbar = ({
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
 
+  const isSharedNotebook = !permissionType;
   const notebookId = notebookMeta?.id ?? '';
   const workspace = notebookMeta?.workspace;
   const usersWithAccess = notebookMeta?.access.users ?? [];
@@ -193,6 +209,8 @@ export const NotebookTopbar = ({
   // --------------------------------------------------
 
   const { status: sessionStatus } = useSession();
+  const canUseDom = useCanUseDom();
+
   const isAdmin = permission === 'ADMIN';
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
 
@@ -295,7 +313,9 @@ export const NotebookTopbar = ({
   );
 
   const [isDuplicating, setIsDuplicating] = useState(false);
-  const [showClearAll, setShowClearAll] = useState(true);
+  const [showClearAll, setShowClearAll] = useState(
+    isFlagEnabled('POPULATED_NEW_NOTEBOOK')
+  );
 
   const changeStatus = useCallback(
     (s: TColorStatus) => {
@@ -328,7 +348,7 @@ export const NotebookTopbar = ({
           <Styled.LeftContainer>
             {workspaceAccess || isSharedNotebook ? (
               <Styled.IconWrap>
-                <IconButton onClick={onBack}>
+                <IconButton onClick={onBack} testId="go-to-workspace">
                   <LeftArrowShort />
                 </IconButton>
               </Styled.IconWrap>
@@ -341,6 +361,7 @@ export const NotebookTopbar = ({
             )}
             <Styled.TitleContainer>
               <NotebookOptions
+                permissionType={permissionType}
                 notebookId={notebookId}
                 isArchived={isArchived}
                 workspaces={userWorkspaces}
@@ -385,18 +406,21 @@ export const NotebookTopbar = ({
         ) : (
           readModeTopbar
         )}
+        {isWriter && !isEmbed && isFlagEnabled('AI_ASSISTANT_CHAT') && (
+          <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
+        )}
         {/* Right side */}
         {isEmbed ? (
           undoButtons
         ) : (
           <div css={rightSideStyles}>
-            {isWriter && (
-              <div
-                css={{
-                  display: 'flex',
-                  gap: '5px',
-                }}
-              >
+            <div
+              css={{
+                display: 'flex',
+                gap: '5px',
+              }}
+            >
+              {isWriter && (
                 <div css={[linksStyles, !isEmbed && hideForSmallScreenStyles]}>
                   <em css={topbarButtonStyles}>
                     <Anchor
@@ -421,11 +445,21 @@ export const NotebookTopbar = ({
                     </Anchor>
                   </em>
                 </div>
-
+              )}
+              {canUseDom && sessionStatus === 'authenticated' && !isEmbed && (
+                <div>
+                  <HelpMenu
+                    discordUrl="http://discord.gg/decipad"
+                    docsUrl={docs({}).$}
+                    releaseUrl={docs({}).page({ name: 'releases' }).$}
+                  />
+                </div>
+              )}
+              {isWriter && (
                 <div
                   css={{
                     [smallScreenQuery]: {
-                      visibility: 'hidden',
+                      display: 'none',
                     },
                   }}
                 >
@@ -446,8 +480,8 @@ export const NotebookTopbar = ({
                     ]}
                   />
                 </div>
-              </div>
-            )}
+              )}
+            </div>
             {isWriter && <VerticalDivider />}
             {sessionStatus === 'authenticated' ? (
               isWriter && !isServerSideRendering() ? null : (
@@ -524,7 +558,7 @@ export const NotebookTopbar = ({
                   onChange={notebookAccessActions.onChangeAccess}
                   onRemove={notebookAccessActions.onRemoveAccess}
                 />
-              ) : (
+              ) : isPublished || permissionType !== PermissionType.Read ? (
                 <Button
                   disabled={isDuplicating}
                   type="primaryBrand"
@@ -533,7 +567,7 @@ export const NotebookTopbar = ({
                 >
                   {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
                 </Button>
-              )
+              ) : null
             ) : (
               <Button
                 href="/"

@@ -1,6 +1,6 @@
 /* eslint-disable import/newline-after-import */
 /* eslint-disable import/first */
-import { SerializedType } from '@decipad/computer';
+import type { SerializedType } from '@decipad/remote-computer';
 import * as elementKindsModule from './element-kinds';
 import * as markKinds from './mark-kinds';
 
@@ -20,6 +20,8 @@ export * from './table';
 export * from './utils';
 export * from './value';
 export * from './subscription-plans';
+export * from './icons';
+export * from './slashCommands';
 export { markKinds };
 
 import type { TableCellType } from './table';

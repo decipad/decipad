@@ -1,5 +1,4 @@
 import { expect, Page, test } from '@playwright/test';
-import waitForExpect from 'wait-for-expect';
 import { getResult } from '../utils/page/Block';
 import {
   goToPlayground,
@@ -43,7 +42,7 @@ test.describe('Formula highlighting', () => {
   const lineNo = -1;
 
   test('highlights a number while typing', async () => {
-    await keyPress(page, 'Enter');
+    await page.click('[data-testid="paragraph-content"]');
     await page.keyboard.type('We have bought 3');
     const potentialFormula = await getHighlightContent(page);
     expect(potentialFormula).toEqual('3');
@@ -58,11 +57,10 @@ test.describe('Formula highlighting', () => {
     await page.keyboard.type('+1');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
+    await expect(async () => {
       const potentialFormula = await getMagicNumberContent(page);
       expect(potentialFormula).toEqual('4');
-    });
+    }).toPass();
   });
 
   test('you can continue typing after pressing ENTER', async () => {
@@ -98,11 +96,10 @@ test.describe('Formula highlighting', () => {
     await page.keyboard.type('+1');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
+    await expect(async () => {
       const potentialFormula = await getMagicNumberContent(page);
       expect(potentialFormula).toEqual('5');
-    });
+    }).toPass();
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(10000);

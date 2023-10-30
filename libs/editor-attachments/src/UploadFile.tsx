@@ -1,6 +1,6 @@
 import { insertLiveConnection } from '@decipad/editor-components';
 import { MyEditor, useTEditorRef } from '@decipad/editor-types';
-import { insertImageBelow } from '@decipad/editor-utils';
+import { insertEmbedBelow, insertImageBelow } from '@decipad/editor-utils';
 import {
   useAttachFileToNotebookMutation,
   useGetCreateAttachmentFormMutation,
@@ -15,7 +15,7 @@ import { FC, useCallback } from 'react';
 import { Path } from 'slate';
 import { attachGenericFile } from './attachGeneric';
 
-export const UploadFile: FC = () => {
+export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
   const computer = useComputer();
   const { dialogOpen, fileType, setDialogOpen, resetStore } =
     useFileUploadStore();
@@ -25,6 +25,8 @@ export const UploadFile: FC = () => {
       switch (fileType) {
         case 'image':
           return insertImageBelow(editor, path, url);
+        case 'embed':
+          return insertEmbedBelow(editor, path, url);
         case 'data':
           return insertLiveConnection({
             computer,
@@ -62,13 +64,13 @@ export const UploadFile: FC = () => {
 
   const insertFromComputer = useCallback(
     async (file: File) => {
-      const targetURL = arcEndpoint(editor?.id as string);
+      const targetURL = arcEndpoint(notebookId);
       const response = await axios.post(targetURL, file);
       const url = response.data;
 
       insertByUrl(url, file.name);
     },
-    [arcEndpoint, editor?.id, insertByUrl]
+    [arcEndpoint, insertByUrl, notebookId]
   );
 
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
@@ -95,7 +97,7 @@ export const UploadFile: FC = () => {
     (fileInfo: File | string, uploadType: string) => {
       switch (fileType) {
         case 'image': {
-          if (uploadType === 'embed' && typeof fileInfo === 'string') {
+          if (uploadType === 'link' && typeof fileInfo === 'string') {
             insertByUrl(fileInfo);
           } else if (fileInfo instanceof File) {
             insertFromComputer(fileInfo);
@@ -104,16 +106,24 @@ export const UploadFile: FC = () => {
           }
           break;
         }
+        case 'embed': {
+          if (uploadType === 'link' && typeof fileInfo === 'string') {
+            insertByUrl(fileInfo);
+          } else {
+            throw new Error('This cannot happen');
+          }
+          break;
+        }
         case 'data': {
           // live connection note
-          if (uploadType === 'embed' && typeof fileInfo === 'string') {
+          if (uploadType === 'link' && typeof fileInfo === 'string') {
             insertByUrl(fileInfo);
           } else if (fileInfo instanceof File) {
             const form = async (): Promise<
               [URL, FormData, string] | undefined
             > => {
               const result = await getCreateAttachmentForm({
-                notebookId: editor?.id,
+                notebookId,
                 fileType: fileInfo.type,
                 fileName: fileInfo.name,
               });
@@ -162,8 +172,8 @@ export const UploadFile: FC = () => {
       insertFromComputer,
       onAttached,
       getCreateAttachmentForm,
-      editor?.id,
       toast,
+      notebookId,
     ]
   );
 

@@ -1,9 +1,11 @@
 import {
-  Computer,
+  RemoteComputer,
   STATEMENT_SEP_TOKEN_TYPE,
   tokenize,
-} from '@decipad/computer';
+} from '@decipad/remote-computer';
 import {
+  PlateEditor,
+  Value,
   getBlockAbove,
   getChildren,
   getNodeString,
@@ -13,15 +15,18 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_CODE_LINE,
   ELEMENT_SMART_REF,
-  MyEditor,
   CodeLineV2Element,
   CodeLineElement,
+  MyValue,
 } from '@decipad/editor-types';
 import { Path } from 'slate';
 
-export const filterStatementSeparator = (
-  editor: MyEditor,
-  computer: Computer
+export const filterStatementSeparator = <
+  TV extends Value = MyValue,
+  TE extends PlateEditor<TV> = PlateEditor<TV>
+>(
+  editor: TE,
+  computer: RemoteComputer
 ): boolean => {
   const anchor = editor.selection?.anchor?.offset ?? 0;
   const focus = editor.selection?.focus?.offset ?? 0;

@@ -1,20 +1,20 @@
-import { getNodeString } from '@udecode/plate';
-import { AnyElement, ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { ELEMENT_VARIABLE_DEF } from '../../../editor-types/src';
 import stringify from 'json-stringify-safe';
+import { assertElementType } from '../utils/assertElementType';
+import { Verbalizer } from './types';
 
-export const defVerbalizer = (element: AnyElement): string => {
+export const defVerbalizer: Verbalizer = (element, verbalize) => {
   assertElementType(element, ELEMENT_VARIABLE_DEF);
 
-  const varName = getNodeString(element.children[0]);
-  const expression = getNodeString(element.children[1]);
+  const varName = verbalize(element.children[0]);
+  const expression = verbalize(element.children[1]);
 
   switch (element.variant) {
     case 'slider': {
       const { max, min, step } = element.children[2];
-      return `Slider that exposes a variable named \`${varName}\`, has the value of ${stringify(
+      return `Slider with variable named \`${varName}\`, value of ${stringify(
         expression
-      )}, has a minimum allowed value of ${min}, a maximum allowed value of ${max} and a step of ${step}.`;
+      )}, minimum = ${min}, maximum = ${max}, step = ${step}.`;
     }
     case 'toggle':
     case 'expression': {

@@ -1,4 +1,7 @@
 import stringify from 'json-stringify-safe';
+import assert from 'assert';
+import { unauthorized } from '@hapi/boom';
+import { Doc as YDoc, applyUpdate } from 'yjs';
 import {
   GraphqlContext,
   ID,
@@ -16,20 +19,26 @@ import {
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
-import assert from 'assert';
 import {
-  getNotebookInitialState,
   getNotebooksSharedWith,
   getWorkspaceNotebooks,
 } from '@decipad/services/notebooks';
 import { resource } from '@decipad/backend-resources';
+import { toSlateDoc } from '@decipad/slate-yjs';
+import { searchTemplates } from '@decipad/backend-search';
+import { getNotebookInitialState } from '@decipad/backend-notebook-content';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
+  isSuperAdmin,
   requireUser,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
-import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
+import {
+  createOrUpdateSnapshot,
+  createSnapshot,
+  getSnapshots,
+} from './snapshots';
 import { duplicatePad } from './duplicatePad';
 import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
@@ -84,6 +93,31 @@ const resolvers = {
         page,
       });
     },
+
+    async searchTemplates(
+      _: unknown,
+      { search, page }: { search: string; page: PageInput },
+      context: GraphqlContext
+    ): Promise<PagedResult<PadRecord>> {
+      await requireUser(context);
+
+      const { maxItems, cursor: cursorString = '0' } = page;
+      const cursor = parseInt(cursorString, 10);
+      const results = await searchTemplates(search, {
+        startIndex: cursor,
+        maxResults: maxItems + 1,
+      });
+
+      const userResultSize =
+        results.length > maxItems ? maxItems : results.length;
+
+      return {
+        cursor: String(cursor + results.length),
+        hasNextPage: userResultSize < results.length,
+        count: userResultSize,
+        items: results.slice(0, userResultSize),
+      };
+    },
   },
 
   Mutation: {
@@ -107,7 +141,16 @@ const resolvers = {
         context
       );
     },
-    updatePad: padResource.update,
+    async updatePad(
+      parent: unknown,
+      opts: { id: ID; workspaceId: ID; pad: PadInput; sectionId: ID },
+      context: GraphqlContext
+    ) {
+      if (opts.pad.isTemplate && !(await isSuperAdmin(context))) {
+        throw unauthorized();
+      }
+      return padResource.update(parent, opts, context);
+    },
     removePad: padResource.remove,
     sharePadWithRole: padResource.shareWithRole,
     unsharePadWithRole: padResource.unshareWithRole,
@@ -120,6 +163,7 @@ const resolvers = {
     duplicatePad,
     setPadPublic,
     createOrUpdateSnapshot,
+    createSnapshot,
     movePad,
     importPad: async (
       parent: unknown,
@@ -161,11 +205,11 @@ const resolvers = {
         params,
         context
       );
-      const workspacePermission = await isAuthorized(
-        getDefined(notebook.parentResourceUriFromRecord)(parent),
-        context,
-        'WRITE'
+      const workspaceRes = getDefined(notebook.parentResourceUriFromRecord)(
+        parent
       );
+      const workspacePermission =
+        workspaceRes && (await isAuthorized(workspaceRes, context, 'WRITE'));
 
       const maxPermission = maximumPermissionIn(
         [notebookPermission, workspacePermission].filter(
@@ -175,7 +219,12 @@ const resolvers = {
 
       // allow the user to have read permission if the notebook is public
       const effectivePermission =
-        maxPermission ?? (parent.isPublic ? 'READ' : undefined);
+        maxPermission ??
+        (parent.isPublic
+          ? parent.isPublicWritable
+            ? 'WRITE'
+            : 'READ'
+          : undefined);
 
       context.readingModePermission = effectivePermission === 'READ';
       return effectivePermission;
@@ -191,13 +240,16 @@ const resolvers = {
       const workspaceResource = getDefined(
         notebook.parentResourceUriFromRecord
       )(pad);
-      const workspace = await data.workspaces.get({ id: pad.workspace_id });
 
-      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
-        // small hack to avoid setting the name of the workspace as nullable and changing several files
-        return { id: pad.workspace_id, name: '' };
+      if (
+        workspaceResource &&
+        pad.workspace_id &&
+        (await isAuthorized(workspaceResource, context, 'READ'))
+      ) {
+        return data.workspaces.get({ id: pad.workspace_id });
       }
-      return workspace;
+      // small hack to avoid setting the name of the workspace as nullable and changing several files
+      return { id: pad.workspace_id ?? 'fakeid', name: '' };
     },
 
     async section(
@@ -256,6 +308,14 @@ const resolvers = {
       return getSnapshots({
         notebookId: pad.id,
       });
+    },
+
+    async document(pad: PadRecord) {
+      const initialState = await getNotebookInitialState(pad.id);
+      const doc = new YDoc();
+      applyUpdate(doc, initialState);
+
+      return JSON.stringify({ children: toSlateDoc(doc.getArray()) });
     },
   },
 

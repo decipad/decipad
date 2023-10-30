@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { isTable, isTableColumn, Result } from '@decipad/computer';
+import { isTable, isTableColumn, Result } from '@decipad/remote-computer';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import { useComputer } from '@decipad/react-contexts';
@@ -139,7 +139,7 @@ export const numberCatalogListItemStyles = css(p14Medium, {
   minHeight: 0,
   '&:hover': {
     backgroundColor: cssVar('backgroundDefault'),
-    'span:first-child': {
+    'span:first-of-type': {
       opacity: 1,
     },
 

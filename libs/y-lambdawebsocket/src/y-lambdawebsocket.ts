@@ -147,10 +147,12 @@ const broadcastMessage = async (
   }
   const from = provider.connId;
   const data = await tables();
-  // are we still alive?
-  const me = await data.connections.get({ id: from });
-  if (!me) {
-    return;
+  if (from) {
+    // are we still alive?
+    const me = await data.connections.get({ id: from });
+    if (!me) {
+      return;
+    }
   }
 
   const conns = (
@@ -165,37 +167,50 @@ const broadcastMessage = async (
 
   await pSeries(
     conns
-      .filter((conn) => conn.id !== from)
+      .filter((conn) => !from || conn.id !== from) // remove self
       .map((conn) => () => trySend(conn.id, message))
   );
 };
 
-const nonSeriousErrors = ['Gone', 'LimitExceeded'];
+const errorIs = (err: unknown, errMessage: string): boolean =>
+  err instanceof Error &&
+  ((err as ErrorWithCode)?.code?.includes(errMessage) ||
+    (err as Error).message.includes(errMessage) ||
+    err.name.includes(errMessage));
 
+const nonSeriousErrors = ['Gone', 'LimitExceeded'];
 const isSeriousError = (err: Error) =>
-  !nonSeriousErrors.some(
-    (errMessage) =>
-      (err as ErrorWithCode)?.code?.includes(errMessage) ||
-      (err as Error).message.includes(errMessage) ||
-      err.name.includes(errMessage)
-  );
+  !nonSeriousErrors.some((errMessage) => errorIs(err, errMessage));
+
+const retryableErrors = ['LimitExceeded', 'InvalidSignature'];
+const isRetryableError = (err: unknown) =>
+  retryableErrors.some((errMessage) => errorIs(err, errMessage));
+
+const justSend = (connId: string, payload: string) =>
+  ws.send({ id: connId, payload });
+
+const onSendError = async (err: unknown, isFinal = true) => {
+  if (isFinal && err instanceof Error && isSeriousError(err)) {
+    // eslint-disable-next-line no-console
+    console.error('Error in y-lambdawebsocket send', err);
+    await captureException(err);
+  }
+};
 
 export const trySend = async (
   connId: string,
   payload: string
 ): Promise<void> => {
   try {
-    await ws.send({ id: connId, payload });
+    await justSend(connId, payload);
   } catch (err) {
-    if (err instanceof Error && isSeriousError(err)) {
-      await captureException(err);
-    }
+    onSendError(err);
   }
 };
 
 export class LambdaWebsocketProvider extends Observable<string> {
   name: string;
-  connId: string;
+  connId?: string;
   protocolVersion: number;
   doc: YDoc;
   awareness: awarenessProtocol.Awareness;
@@ -206,7 +221,11 @@ export class LambdaWebsocketProvider extends Observable<string> {
   wsUnsuccessfulReconnects = 0;
   messageHandlers: MessageHandler[];
   mux = fnQueue();
-  sendQueue = fnQueue();
+  sendQueue = fnQueue({
+    isRetryable: isRetryableError,
+    maxRetries: 1,
+    onError: onSendError,
+  });
 
   senderSubscription: Subscription;
   sender: MessageSender;
@@ -216,7 +235,12 @@ export class LambdaWebsocketProvider extends Observable<string> {
   private _selfAwareness = false;
   private _synced = false;
 
-  constructor(name: string, connId: string, doc: YDoc, options: Options = {}) {
+  constructor(
+    name: string,
+    connId: string | undefined,
+    doc: YDoc,
+    options: Options = {}
+  ) {
     super();
     this.name = name;
     this.connId = connId;
@@ -254,10 +278,10 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   private async lowLevelSend(message: string, to = this.connId): Promise<void> {
-    if (this.destroyed) {
+    if (this.destroyed || !to) {
       return;
     }
-    this.sendQueue.push(() => trySend(to, message));
+    this.sendQueue.push(() => justSend(to, message));
   }
 
   private send(message: Buffer) {

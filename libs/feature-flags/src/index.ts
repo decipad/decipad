@@ -18,6 +18,10 @@ export const availableFlags = [
   'NOTION_CONNECTIONS',
   // Count the number of times TableCell renders
   'COUNT_TABLE_CELL_RENDERS',
+  // Tabs (bottom bar).
+  'TABS',
+  // Enable AI assistant
+  'AI_ASSISTANT_CHAT',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -64,7 +68,8 @@ export const getQueryStringOverrides = (): Flags => {
 
 // Overrides will always have the highest priority
 let overrides: Flags = {
-  POPULATED_NEW_NOTEBOOK: true,
+  TABS: true,
+  POPULATED_NEW_NOTEBOOK: false,
   SILLY_NAMES: false,
 };
 

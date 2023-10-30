@@ -1,5 +1,6 @@
 import { captureException } from '@sentry/browser';
 import { useEffect, useState } from 'react';
+import { ChatCompletionMessageParam } from 'openai/resources/chat';
 
 export type RemoteData<T> =
   | {
@@ -28,6 +29,10 @@ export type Endpoints = {
     response: {
       completion: string;
     };
+  };
+  chat: {
+    body: ChatCompletionMessageParam[];
+    response: ChatCompletionMessageParam;
   };
   'rewrite-paragraph': {
     body: {
@@ -123,7 +128,7 @@ export const useRdFetch = <Name extends keyof Endpoints>(endpoint: Name) => {
         setRd({ status: 'success', result });
       })
       .catch((error) => {
-        console.error('an error has happened', error);
+        console.error('AI hooks: an error has happened', error);
         captureException(error);
         setRd({ status: 'error', error });
       });

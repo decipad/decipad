@@ -1,9 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { BlockDependents } from '@decipad/computer';
+import type { BlockDependents } from '@decipad/remote-computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
-import { MenuItem, Tooltip } from '../../atoms';
+import { MenuItem, Tooltip, TriggerMenuItem } from '../../atoms';
 import {
   Delete,
   DragHandle,
@@ -13,12 +13,15 @@ import {
   Plus,
   Show,
   Sparkles,
+  Switch,
 } from '../../icons';
+import * as icons from '../../icons';
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { componentCssVars, cssVar, p12Medium } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { TabElement } from '@decipad/editor-types';
 
 const gridStyles = once(() =>
   css({
@@ -76,6 +79,7 @@ interface BlockDragHandleProps {
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;
+  readonly isMultipleSelection?: boolean;
   readonly showEyeLabel?: boolean;
   readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
@@ -83,6 +87,8 @@ interface BlockDragHandleProps {
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
+  readonly onMoveToTab?: (tabId: string) => void;
+  readonly tabs?: Array<TabElement>;
   readonly aiPanel?: {
     text: string;
     visible: boolean;
@@ -94,14 +100,17 @@ export const BlockDragHandle = ({
   children,
   menuOpen = false,
   isHidden = false,
+  isMultipleSelection = false,
   onShowHide = noop,
   showEyeLabel = false,
   onMouseDown,
   showAddBlock = true,
   onChangeMenuOpen = noop,
+  tabs = [],
   onPlus = noop,
   onDelete = noop,
   onDuplicate = noop,
+  onMoveToTab,
   onCopyHref,
   dependenciesForBlock,
   aiPanel,
@@ -178,13 +187,34 @@ export const BlockDragHandle = ({
           <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
             Duplicate
           </MenuItem>
-          {onCopyHref && (
+          {onCopyHref && !isMultipleSelection && (
             <MenuItem icon={<Link />} onSelect={onCopyHref}>
               Copy reference
             </MenuItem>
           )}
+          {onMoveToTab && tabs.length > 0 && (
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem icon={<Switch />}>Move to tab</TriggerMenuItem>
+              }
+            >
+              {tabs.map((t, i) => {
+                const TabIcon = icons[t.icon || 'Receipt'];
+                return (
+                  <MenuItem
+                    key={t.id}
+                    icon={<TabIcon />}
+                    onSelect={() => onMoveToTab(t.id)}
+                    testid={`move-to-tab-${i}`}
+                  >
+                    <div css={{ minWidth: '132px' }}>{t.name}</div>
+                  </MenuItem>
+                );
+              })}
+            </MenuList>
+          )}
           {children}
-          {aiButton}
+          {!isMultipleSelection ? aiButton : null}
           <MenuItem disabled>
             <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>

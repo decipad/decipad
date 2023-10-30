@@ -1,9 +1,9 @@
 import {
-  Computer,
+  getRemoteComputer,
   materializeOneResult,
   runCode,
   serializeResult,
-} from '@decipad/computer';
+} from '@decipad/remote-computer';
 import { timeout } from '@decipad/utils';
 import { BehaviorSubject } from 'rxjs';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
@@ -13,7 +13,7 @@ setupDeciNumberSnapshotSerializer();
 
 it('can push a new table into the computer', async () => {
   // We need a first request for the computer to function
-  const computer = new Computer({ initialProgram: [] });
+  const computer = getRemoteComputer({ initialProgram: [] });
 
   const { type, value } = await runCode(
     'Table1 = { Column1 = [1], Column2 = [2] }\nTable1'
@@ -25,7 +25,7 @@ it('can push a new table into the computer', async () => {
     'Table1',
     serializeResult(type, value)
   );
-  await timeout(0);
+  await timeout(100);
 
   expect(
     await Promise.all(
@@ -88,7 +88,7 @@ it('can push a new table into the computer', async () => {
 
   // Garbage collect
   pushResultToComputer(computer, 'blockid', 'Table1', undefined);
-  await timeout(0);
+  await timeout(100);
 
   // Assert on the computer's internal state to make sure we've GC'd the things we need to
   expect(

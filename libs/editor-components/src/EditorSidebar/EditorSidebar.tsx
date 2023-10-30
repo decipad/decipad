@@ -1,29 +1,29 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { AutocompleteName } from '@decipad/computer';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
-import {
-  useComputer,
-  useDeciEditorContextProvider,
-  useNotebookMetaData,
-} from '@decipad/react-contexts';
+import { useComputer, useNotebookMetaData } from '@decipad/react-contexts';
 import {
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
 } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useContext, useMemo, useState } from 'react';
 import { execute } from '../utils/slashCommands';
 import { useOnDragEnd } from '../utils/useDnd';
 import { catalogItems } from './catalogItems';
 import { selectCatalogNames } from './selectCatalogNames';
 import { toVar } from './toVar';
-import { CatalogItems } from './types';
+import { MyEditor, SlashCommand } from '@decipad/editor-types';
+import { groupByTab } from './groupByTab';
 
 const catalogDebounceTimeMs = 1_000;
 
-export function EditorSidebar() {
-  const editor = useDeciEditorContextProvider();
+interface EditorSidebarProps {
+  editor: MyEditor;
+}
+
+export const EditorSidebar: FC<EditorSidebarProps> = ({ editor }) => {
   const notebookMetaData = useNotebookMetaData();
 
   const onDragStart = useMemo(
@@ -57,7 +57,7 @@ export function EditorSidebar() {
         execute({
           editor,
           path: elementPath.slice(0, 1),
-          command,
+          command: command as SlashCommand,
           deleteBlock: false,
           getAvailableIdentifier:
             computer.getAvailableIdentifier.bind(computer),
@@ -73,15 +73,19 @@ export function EditorSidebar() {
   );
 
   const [search, setSearch] = useState('');
-  const [filteredItems, setFilteredItems] = useState<CatalogItems>([]);
 
-  useEffect(() => {
-    // Filter the items array based on the filter value
-    const filtered = items.filter((item) =>
-      item.name.toLowerCase().includes(search.toLowerCase())
-    );
-    setFilteredItems(filtered);
-  }, [items, search]);
+  const filteredItems = useMemo(
+    () =>
+      items.filter((item) =>
+        item.name.toLowerCase().includes(search.toLowerCase())
+      ),
+    [items, search]
+  );
+
+  const groupedItems = useMemo(
+    () => groupByTab(filteredItems),
+    [filteredItems]
+  );
 
   return (
     <ErrorBoundary fallback={<></>}>
@@ -92,7 +96,7 @@ export function EditorSidebar() {
         {...notebookMetaData}
       >
         <UINumberCatalog
-          items={filteredItems}
+          items={groupedItems}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
         />
@@ -104,4 +108,4 @@ export function EditorSidebar() {
       </UIEditorSidebar>
     </ErrorBoundary>
   );
-}
+};

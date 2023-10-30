@@ -1,11 +1,12 @@
 import { useContext } from 'react';
 /* eslint-disable react-hooks/rules-of-hooks */
 import { ClientEventsContext } from '@decipad/client-events';
-import { Computer } from '@decipad/computer';
+import { RemoteComputer } from '@decipad/remote-computer';
 import { Paragraph } from '@decipad/editor-components';
 import {
   ELEMENT_PARAGRAPH,
   PlateComponent,
+  SlashCommand,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { ImportFromLinkMenu, SlashCommandsMenu } from '@decipad/ui';
@@ -17,7 +18,7 @@ import { useInteractiveMenu } from './useInteractiveMenu';
 import { useSlashMenu } from './useSlashMenu';
 
 export const InteractiveParagraph =
-  (computer: Computer): PlateComponent =>
+  (computer: RemoteComputer): PlateComponent =>
   ({ children, ...props }) => {
     const paragraphElement = props.element;
     assertElementType(paragraphElement, ELEMENT_PARAGRAPH);
@@ -56,7 +57,7 @@ export const InteractiveParagraph =
                     editor,
                     path: elementPath.slice(0, 1),
                     deleteFragment,
-                    command,
+                    command: command as SlashCommand,
                     getAvailableIdentifier:
                       computer.getAvailableIdentifier.bind(computer),
                   });

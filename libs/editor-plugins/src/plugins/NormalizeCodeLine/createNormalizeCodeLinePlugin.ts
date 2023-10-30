@@ -1,13 +1,16 @@
 /* eslint-disable no-param-reassign */
-import { Computer } from '@decipad/computer';
+import { RemoteComputer } from '@decipad/remote-computer';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_SMART_REF,
   MyEditor,
+  MyGenericEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import {
+  ENodeEntry,
+  Value,
   deleteText,
   getNodeChildren,
   insertText,
@@ -23,10 +26,13 @@ import {
 } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-export const normalizeCodeChildren = (
-  _computer: Computer,
-  editor: MyEditor,
-  [_node, path]: MyNodeEntry
+export const normalizeCodeChildren = <
+  TV extends Value,
+  TE extends MyGenericEditor<TV>
+>(
+  _computer: RemoteComputer,
+  editor: TE,
+  [_node, path]: ENodeEntry<TV>
 ): NormalizerReturnValue => {
   const children = Array.from(getNodeChildren(editor, path));
   for (const lineChild of children) {
@@ -121,7 +127,7 @@ export const normalizeCodeChildren = (
 };
 
 const normalizeCodeLine =
-  (computer: Computer) =>
+  (computer: RemoteComputer) =>
   (editor: MyEditor) =>
   (entry: MyNodeEntry): NormalizerReturnValue => {
     assertElementType(entry[0], ELEMENT_CODE_LINE);
@@ -129,7 +135,7 @@ const normalizeCodeLine =
     return normalizeCodeChildren(computer, editor, entry);
   };
 
-export const createNormalizeCodeLinePlugin = (computer: Computer) =>
+export const createNormalizeCodeLinePlugin = (computer: RemoteComputer) =>
   createNormalizerPlugin({
     name: 'NORMALIZE_CODE_LINE_PLUGIN',
     elementType: ELEMENT_CODE_LINE,

@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { AutocompleteName } from '@decipad/computer';
+import type { AutocompleteName } from '@decipad/remote-computer';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
@@ -10,11 +10,8 @@ import { Move, Transpose } from '../../icons';
 import { VariableNameSelector } from '../../molecules';
 import { p14Regular, smallScreenQuery } from '../../primitives';
 import { Height, editorLayout, scrollbars } from '../../styles';
-import {
-  AvailableSwatchColor,
-  TableStyleContext,
-  UserIconKey,
-} from '../../utils';
+import { AvailableSwatchColor, TableStyleContext } from '../../utils';
+import { UserIconKey } from '@decipad/editor-types';
 
 const dataViewWrapperStyles = css({
   display: 'flex',

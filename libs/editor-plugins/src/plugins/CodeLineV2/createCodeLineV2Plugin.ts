@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/computer';
+import { RemoteComputer } from '@decipad/remote-computer';
 import {
   createEventInterceptorPluginFactory,
   createStructuredKeyboard,
@@ -8,6 +8,7 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_STRUCTURED_VARNAME,
   MyPlatePlugin,
+  MyValue,
 } from '@decipad/editor-types';
 import { decorateCode } from '@decipad/editor-utils';
 import {
@@ -20,25 +21,36 @@ import {
   createNormalizeCodeLineV2Plugin,
   createNormalizeCodeLineVarnamePlugin,
 } from './normalization';
+import { PlateEditor, Value } from '@udecode/plate';
 
-const createCodeLineRootPlugin = (_computer: Computer) => ({
+const createCodeLineRootPlugin = (_computer: RemoteComputer) => ({
   key: ELEMENT_CODE_LINE_V2,
   isElement: true,
   component: CodeLineV2,
 });
-const createCodeLineVarnamePlugin = (_computer: Computer) => ({
+const createCodeLineVarnamePlugin = (_computer: RemoteComputer) => ({
   key: ELEMENT_STRUCTURED_VARNAME,
   isElement: true,
   component: CodeLineV2Varname,
 });
-const createCodeLineCodeTextPlugin = (computer: Computer) => ({
+const createCodeLineCodeTextPlugin = <
+  TV extends Value = MyValue,
+  TE extends PlateEditor<TV> = PlateEditor<TV>
+>(
+  computer: RemoteComputer
+) => ({
   key: ELEMENT_CODE_LINE_V2_CODE,
   isElement: true,
   component: CodeLineV2Code,
-  decorate: decorateCode(computer, ELEMENT_CODE_LINE_V2_CODE),
+  decorate: decorateCode<TV, TE>(computer, ELEMENT_CODE_LINE_V2_CODE),
 });
 
-export const createCodeLineV2Plugin = (computer: Computer): MyPlatePlugin => ({
+export const createCodeLineV2Plugin = <
+  TV extends Value = MyValue,
+  TE extends PlateEditor<TV> = PlateEditor<TV>
+>(
+  computer: RemoteComputer
+): MyPlatePlugin => ({
   key: 'CODE_LINE_V2_ROOT',
   plugins: [
     createCodeLineRootPlugin(computer),
@@ -47,7 +59,7 @@ export const createCodeLineV2Plugin = (computer: Computer): MyPlatePlugin => ({
     createNormalizeCodeLineV2Plugin(),
     createNormalizeCodeLineCodePlugin(computer),
     createNormalizeCodeLineVarnamePlugin(),
-    createStructuredKeyboard(computer),
+    createStructuredKeyboard<TV, TE>(computer) as any,
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_CODE_LINE_V2',
       elementTypes: [ELEMENT_CODE_LINE_V2],
