@@ -1,4 +1,4 @@
-import { deserializeMd, insertNodes, getNode } from '@udecode/plate';
+import { deserializeMd, insertNodes, getNode, isElement } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { MyElement } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
@@ -50,6 +50,9 @@ export const appendText: Action<'appendText'> = {
       const actualElement = getDefined(
         getNode<MyElement>(editor, newElementPath)
       );
+      if (!isElement(actualElement)) {
+        throw new Error('inserted element should have been an element');
+      }
       response.push({
         createdElementId: actualElement.id,
         createdElementType: actualElement.type,

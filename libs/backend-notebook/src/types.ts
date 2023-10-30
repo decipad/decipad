@@ -45,6 +45,11 @@ export interface BackendNotebook {
     variableName: string;
     codeExpression: string;
   }) => CreateResult;
+  updateCodeLine: (params: {
+    codeLineId: string;
+    newVariableName: string;
+    newCodeExpression: string;
+  }) => void;
 
   // tables
   appendEmptyTable: (params: {
