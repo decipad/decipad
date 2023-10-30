@@ -56,6 +56,7 @@ import {
   NotebookMetaActionsReturn,
 } from '@decipad/interfaces';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { deciOverflowXStyles } from '../../styles/scrollbars';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css({
@@ -65,8 +66,15 @@ const topBarWrapperStyles = (isEmbed: boolean) =>
     rowGap: '8px',
     width: '100%',
     height: '100%',
-
     padding: isEmbed ? '0' : '16px 0',
+
+    [smallScreenQuery]: {
+      ...deciOverflowXStyles,
+
+      '& > div': {
+        width: 'auto',
+      },
+    },
   });
 
 const rightSideStyles = css({
@@ -338,6 +346,7 @@ export const NotebookTopbar = ({
         css={{
           width: '100%',
           height: '32px',
+          gap: '8px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
