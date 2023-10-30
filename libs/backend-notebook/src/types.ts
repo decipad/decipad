@@ -69,6 +69,11 @@ export interface BackendNotebook {
     columnName: string;
     columnData: string[];
   }) => void;
+  fillRow: (params: {
+    tableId: string;
+    rowIndex: number;
+    rowData: string[];
+  }) => void;
   insertEmptyTableColumn: (params: {
     tableId: string;
     columnName: string;

@@ -21,6 +21,7 @@ import { updateCodeLine } from './updateCodeLine';
 import { appendSliderVariable } from './appendSliderVariable';
 import { fillTable } from './fillTable';
 import { fillColumn } from './fillColumn';
+import { fillRow } from './fillRow';
 
 export const actions: Partial<Actions> = {
   createNotebook,
@@ -35,6 +36,7 @@ export const actions: Partial<Actions> = {
   appendFilledTable,
   fillTable,
   fillColumn,
+  fillRow,
   insertEmptyTableColumn,
   insertFilledTableColumn,
   insertFormulaTableColumn,

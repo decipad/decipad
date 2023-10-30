@@ -5,7 +5,7 @@ import { getTableById } from './utils/getTablebyId';
 import { nanoid } from 'nanoid';
 
 export const insertTableRow: Action<'insertTableRow'> = {
-  summary: 'inserts a row to the end of an existing table',
+  summary: 'appends a row to the end of an existing table',
   responses: {
     '200': {
       description: 'OK',

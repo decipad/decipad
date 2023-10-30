@@ -1,9 +1,10 @@
-import { deserializeMd, insertNodes, getNode, isElement } from '@udecode/plate';
+import { deserializeMd, insertNodes, getNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { MyElement } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
+import { assertElementType } from '@decipad/editor-utils';
 
 export const appendText: Action<'appendText'> = {
   summary: 'Appends markdown text to the end of the notebook',
@@ -50,9 +51,7 @@ export const appendText: Action<'appendText'> = {
       const actualElement: MyElement | undefined = getDefined(
         getNode<MyElement>(editor, newElementPath)
       );
-      if (!isElement(actualElement)) {
-        throw new Error('inserted element should have been an element');
-      }
+      assertElementType(actualElement, element.type);
       response.push({
         createdElementId: actualElement.id,
         createdElementType: actualElement.type,
