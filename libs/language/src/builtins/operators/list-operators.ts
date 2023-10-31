@@ -127,6 +127,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
     example: 'stepgrowth(SalaryYears.Amount)',
     formulaGroup: 'Columns',
   },
+  lag: {
+    aliasFor: 'stepgrowth',
+  },
   grow: {
     argCount: 3,
     argCardinalities: [1, 1, 2],
