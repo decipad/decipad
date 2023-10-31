@@ -122,11 +122,13 @@ export const useLiveConnection = (
     }
   }, [blockId, computer, result, variableName]);
 
+  /*
   useEffect(() => {
     return () => {
       pushResultToComputer(computer, blockId, variableName, undefined);
     };
   }, [computer, blockId, variableName]);
+  */
 
   const clearCacheAndRetry = useCallback(() => {
     clearCache();

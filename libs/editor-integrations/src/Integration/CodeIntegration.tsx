@@ -40,11 +40,13 @@ export const CodeIntegration = function CodeIntegration({
     }
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
+  /*
   useEffect(() => {
     return () => {
       pushResultToComputer(computer, id, varName, undefined);
     };
   }, [computer, id, varName]);
+  */
 
   const worker = useWorker(
     useCallback(
