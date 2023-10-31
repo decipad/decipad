@@ -1,9 +1,3 @@
-// -notebook-icon
-// -notebook-tabs
-// -notebooks-help
-// -notebook-topbar-actions
-// notebook-sidebar
-
 import { expect, Page, BrowserContext, test } from '@playwright/test';
 import { PlaywrightManagerFactory } from './manager';
 import { snapshot, Timeouts, withTestUser } from '../utils/src';
