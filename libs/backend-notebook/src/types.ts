@@ -112,7 +112,14 @@ export interface BackendNotebook {
     tableId: string;
     columns: Array<{
       name: string;
-      aggregation: 'average' | 'max' | 'median' | 'min' | 'span' | 'sum';
+      aggregation:
+        | 'average'
+        | 'max'
+        | 'median'
+        | 'min'
+        | 'span'
+        | 'sum'
+        | 'stddev';
       round: string;
     }>;
   }) => CreateResult;

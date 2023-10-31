@@ -45,7 +45,15 @@ export const appendDataView: Action<'appendDataView'> = {
               aggregation: {
                 type: 'string',
                 description: 'Optional. Aggregates the data from the column',
-                enum: ['average', 'max', 'median', 'min', 'span', 'sum'],
+                enum: [
+                  'average',
+                  'max',
+                  'median',
+                  'min',
+                  'span',
+                  'sum',
+                  'stddev',
+                ],
               },
               round: {
                 type: 'string',
