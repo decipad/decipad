@@ -32,6 +32,7 @@ type AssistantChatProps = {
   readonly canSubmitFeedback: boolean;
   readonly isGeneratingResponse: boolean;
   readonly isGeneratingChanges: boolean;
+  readonly addFile: (file: File) => void;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -44,6 +45,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   canSubmitFeedback,
   isGeneratingResponse,
   isGeneratingChanges,
+  addFile,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -61,6 +63,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
 
       <AssistantMessageInput
         onSubmit={sendMessage}
+        addFile={addFile}
         isLocked={isGeneratingResponse}
       />
     </div>

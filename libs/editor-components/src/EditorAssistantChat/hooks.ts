@@ -15,6 +15,7 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
+  const [files, setFiles] = useState<File[]>([]);
   const [
     chats,
     feedback,
@@ -211,6 +212,22 @@ export const useAssistantChat = (
     newUserMessage,
   ]);
 
+  const addFile = useCallback(
+    (file: File) => {
+      const newMessage: Message = {
+        role: 'user',
+        content: `The user uploaded a new file: ${JSON.stringify({
+          file_name: file.name,
+          file_type: file.type,
+        })}`,
+        id: nanoid(),
+      };
+      handleAddMessage(newMessage);
+      setFiles((prev) => [...prev, file]);
+    },
+    [setFiles]
+  );
+
   return {
     messages,
     clearChat,
@@ -221,5 +238,6 @@ export const useAssistantChat = (
     canSubmitFeedback,
     isGeneratingResponse,
     isGeneratingChanges,
+    addFile,
   };
 };

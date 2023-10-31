@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from 'react';
 
 import { Send } from '../../icons';
 import { css } from '@emotion/react';
@@ -13,7 +13,7 @@ const wrapperStyles = css({
 
 export const containerStyles = css({
   display: 'grid',
-  gridTemplateColumns: 'auto 24px',
+  gridTemplateColumns: '24px auto 24px',
   gap: 8,
   minHeight: 40,
   width: '100%',
@@ -38,6 +38,10 @@ const inputStyles = css(p14Medium, {
   '&::placeholder': {
     color: cssVar('textSubdued'),
   },
+});
+
+const fileStyles = css({
+  display: 'none',
 });
 
 const submitButtonStyles = css({
@@ -80,14 +84,17 @@ const submitButtonStyles = css({
 type AssistantMessageInputProps = {
   readonly isLocked: boolean;
   readonly onSubmit: (text: string) => void;
+  readonly addFile: (file: File) => void;
 };
 
 export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   isLocked,
   onSubmit,
+  addFile,
 }) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isDisabled = isLocked || value === '';
 
@@ -135,9 +142,31 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
     handleSubmit();
   };
 
+  const triggerFileInput = useCallback(() => {
+    if (fileInputRef.current === null) return;
+
+    fileInputRef.current.click();
+  }, [fileInputRef]);
+
+  const handleFileChange = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      addFile(file);
+    },
+    []
+  );
+
   return (
     <form css={wrapperStyles} onSubmit={handleForm}>
       <div css={containerStyles}>
+        <input
+          type="file"
+          css={fileStyles}
+          onChange={handleFileChange}
+          ref={fileInputRef}
+        />
+        <button onClick={triggerFileInput}>+</button>
         <textarea
           ref={inputRef}
           value={value}

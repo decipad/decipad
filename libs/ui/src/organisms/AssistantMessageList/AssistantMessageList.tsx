@@ -173,13 +173,27 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
           }
 
           if (role === 'assistant' && 'content' in message) {
-            return (
-              <AssistantAIMessage
-                key={id}
-                status={status}
-                text={message.content}
-              />
-            );
+            let text: string;
+            if ('function_call' in message) {
+              switch (message.function_call.name) {
+                case 'analysis': {
+                  text = message.function_call.arguments.analysis;
+                  break;
+                }
+                case 'run_js_code': {
+                  text = message.function_call.arguments.code;
+                  break;
+                }
+                case 'observation': {
+                  text = message.function_call.arguments.observation;
+                  break;
+                }
+              }
+              text = `${message.function_call.name}: ${text}`;
+            } else {
+              text = message.content;
+            }
+            return <AssistantAIMessage key={id} status={status} text={text} />;
           }
 
           return null;

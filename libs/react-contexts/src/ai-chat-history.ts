@@ -31,18 +31,35 @@ type BaseAssistantMessage = {
   readonly id: string;
   readonly role: 'assistant';
   readonly status: AIResponseStatus;
-  readonly replyTo: string;
+  readonly replyTo?: string;
 };
 
 type FunctionCallAssistantMessage = {
   readonly id: string;
   readonly role: 'assistant';
+  readonly content?: string;
   readonly status: AIResponseStatus;
   readonly replyTo: string;
-  readonly function_call: {
-    arguments: {};
-    name: 'make_changes';
-  };
+  readonly function_call:
+    | {
+        name: 'analysis';
+        arguments: {
+          analysis: string;
+        };
+      }
+    | {
+        name: 'run_js_code';
+        arguments: {
+          code: string;
+        };
+      }
+    | {
+        name: 'observation';
+        arguments: {
+          observation: string;
+          finished: boolean;
+        };
+      };
 };
 
 export type ReplyAssistantMessage = BaseAssistantMessage & {
@@ -53,7 +70,16 @@ export type AssistantMessage =
   | FunctionCallAssistantMessage
   | ReplyAssistantMessage;
 
-export type Message = UserMessage | AssistantMessage;
+export type FunctionMessage = {
+  readonly role: 'function';
+  readonly name: 'run_js_code';
+  readonly content: string;
+  readonly id: string;
+  readonly status?: undefined;
+  readonly replyTo?: undefined;
+};
+
+export type Message = UserMessage | FunctionMessage | AssistantMessage;
 
 type Chat = {
   readonly [notebookId: string]: Message[];

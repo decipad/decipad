@@ -5,9 +5,6 @@ import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
 import { ChatCompletionMessageParam } from 'openai/resources/chat';
-import { exportNotebookContent } from '@decipad/services/notebooks';
-import { valuesToMarkdown } from '@decipad/editor-utils';
-import { RootDocument } from '@decipad/editor-types';
 
 const notebooks = resource('notebook');
 
@@ -15,15 +12,66 @@ const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
 
-const systemPrompt = `You are an assistant who helps the user by making changes to their document.
+const systemPrompt = `You are an AI programming assistant who only knows JavaScript.
+Follow the user's requirements carefully & to the letter.
+Keep your answers short and impersonal.
+Use Markdown formatting in your answers.
+You operate in a loop of analysis, run_js_code, observation.
+First think step-by-step - use an analysis message to describe your plan for what to build in pseudocode, written out in great detail. Your analysis should live in the content of this message.
+Do not include code snippets in the analysis or observation message.
+Your code runs in a browser environment and have access to the usual browser APIs.
+Files uploaded by the user are stored in the Cache API.`;
 
-If you are unclear about the user's instructions you should ask a follow-up question to clarify.
-
-If it sounds like the user is asking for a change to the document, and you understand what they are asking for, then call the \`make_changes\` function.
-
-The first message from the user is a markdown document that is the context for all future requests.
-
-Do not call any function other than \`make_changes\``;
+const functions = [
+  {
+    name: 'analysis',
+    description:
+      'Call this function to show that your message is an analysis message. Do your analysis in the content of this message.',
+    parameters: {
+      type: 'object',
+      properties: {
+        analysis: {
+          type: 'string',
+          description: 'A detailed description of your plan.',
+        },
+      },
+    },
+  },
+  {
+    name: 'run_js_code',
+    description: 'Call this function to run JavaScript code.',
+    parameters: {
+      type: 'object',
+      properties: {
+        code: {
+          type: 'string',
+          description: 'The JavaScript code you want to run.',
+        },
+      },
+      required: ['code'],
+    },
+  },
+  {
+    name: 'observation',
+    description:
+      'Call this function to show that your message is an observation message.',
+    parameters: {
+      type: 'object',
+      properties: {
+        observation: {
+          type: 'string',
+          description: 'A description of what you observed.',
+        },
+        finished: {
+          type: 'boolean',
+          description:
+            'Signifies that the analysis, run_js_code, observation loop is finished.',
+        },
+      },
+    },
+    required: ['message', 'finished'],
+  },
+];
 
 const systemMessageParam: ChatCompletionMessageParam = {
   role: 'system',
@@ -45,30 +93,6 @@ export const handler = handle(async (event) => {
     minimumPermissionType: 'READ',
   });
 
-  // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
-  const doc = await exportNotebookContent<RootDocument>(padId);
-
-  let stringifiedDoc: string;
-  try {
-    const [title, ...tabs] = doc.children;
-
-    stringifiedDoc = `{
-  title: ${JSON.stringify(title)},
-  tabs: [
-    ${tabs
-      .map((tab): string => {
-        return `    {
-      name: ${tab.name},
-      content: \`${valuesToMarkdown(tab.children)}\`
-    }`;
-      })
-      .join('\n')}
-  ]
-}`;
-  } catch (e) {
-    throw Boom.internal('Unable to parse document');
-  }
-
   const { body: requestBodyRaw } = event;
   let requestBodyString: string;
 
@@ -86,31 +110,17 @@ export const handler = handle(async (event) => {
     throw Boom.internal('Request body not valid JSON.');
   }
 
-  messages.unshift({
-    role: 'user',
-    content: stringifiedDoc,
-  });
   messages.unshift(systemMessageParam);
 
   const completion = await openai.chat.completions.create({
-    model: 'gpt-3.5-turbo-0613',
+    model: 'gpt-4-0613',
     messages,
-    functions: [
-      {
-        name: 'make_changes',
-        description:
-          "Call this function to proceed with making changes to the user's document.",
-        parameters: {
-          type: 'object',
-          properties: {},
-          required: [],
-        },
-      },
-    ],
-    temperature: 0.3,
+    functions,
+    temperature: 0.2,
     max_tokens: 2500,
   });
 
+  console.log(JSON.stringify(completion, null, 2));
   const { message } = completion.choices[0];
   if (!message) {
     throw Boom.internal(`Failed to generate a response`);

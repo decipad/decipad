@@ -6,7 +6,24 @@ import {
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { nanoid } from 'nanoid';
+import { parse } from 'path';
 import { useCallback } from 'react';
+
+const parseFunctionCallMessageArgs = (
+  m: AssistantMessage
+): AssistantMessage => {
+  if ('function_call' in m) {
+    return {
+      ...m,
+      function_call: {
+        ...m.function_call,
+        arguments: JSON.parse(m.function_call.arguments as any as string),
+      },
+    };
+  } else {
+    return m;
+  }
+};
 
 export interface ChatAssistantHelperOptions {
   chatId: string;
@@ -67,18 +84,8 @@ export const useChatAssistantHelper = ({
     [feedback, clearFeedback, toast]
   );
 
-  const newUserMessage = useCallback(
-    async (messages: Message[], m: Message) => {
-      const newResponse: AssistantMessage = {
-        content: 'Generating response...',
-        role: 'assistant',
-        status: 'pending',
-        id: nanoid(),
-        replyTo: m.id,
-      };
-      addMessage(newResponse);
-      setLatestAssistantMessage(newResponse);
-
+  const getNextMessage = useCallback(
+    async (messages: Message[]): Promise<Message> => {
       const response = await fetch(`/api/ai/chat/${chatId}`, {
         method: 'POST',
         headers: {
@@ -92,7 +99,16 @@ export const useChatAssistantHelper = ({
               status: _status,
               ...rest
             } = message;
-            return rest;
+
+            return 'function_call' in rest
+              ? {
+                  ...rest,
+                  function_call: {
+                    ...rest.function_call,
+                    arguments: JSON.stringify(rest.function_call.arguments),
+                  },
+                }
+              : rest;
           })
         ),
       });
@@ -106,6 +122,27 @@ export const useChatAssistantHelper = ({
       }
 
       const chatAssistantResponse: Message = await response.json();
+      return 'function_call' in chatAssistantResponse
+        ? parseFunctionCallMessageArgs(chatAssistantResponse)
+        : chatAssistantResponse;
+    },
+    [chatId]
+  );
+
+  const newUserMessage = useCallback(
+    async (messages: Message[], m: Message) => {
+      const newResponse: AssistantMessage = {
+        content: 'Generating response...',
+        role: 'assistant',
+        status: 'pending',
+        id: nanoid(),
+        replyTo: m.id,
+      };
+      addMessage(newResponse);
+      setLatestAssistantMessage(newResponse);
+
+      const chatAssistantResponse = await getNextMessage(messages);
+
       try {
         if (!('function_call' in chatAssistantResponse)) {
           updateLatestAssistantMessage({
@@ -115,18 +152,52 @@ export const useChatAssistantHelper = ({
           return;
         }
 
+        let latestMessages: Message[] = [...messages, chatAssistantResponse];
+        let cont = true;
         updateLatestAssistantMessage({
-          content: 'Got it. Let me update the document for you...',
-          status: 'pending',
+          content: '',
+          status: 'success',
         });
+        do {
+          const latestResponse = latestMessages[latestMessages.length - 1];
+          addMessage(latestResponse);
 
-        setGettingChangesToastId(
-          toast.info('Getting changes...', {
-            autoDismiss: false,
-          })
-        );
+          // handle case where last message has 'role' == function
 
-        sendPrompt((m as UserMessage).content);
+          if (!('function_call' in latestResponse)) {
+            break;
+          }
+          const { name, arguments: args } = latestResponse.function_call;
+          switch (name) {
+            case 'analysis': {
+              console.log('analysis', messages);
+              // resubmit
+              const codeResponse = await getNextMessage(latestMessages);
+              latestMessages.push(codeResponse);
+              break;
+            }
+            case 'run_js_code': {
+              console.log('run code', messages);
+              // run the code
+              cont = false;
+              // add user message with addMessage
+              // send code to ChatGPT as a function
+              break;
+            }
+            case 'observation': {
+              console.log('observation', messages);
+              if (latestResponse.function_call.arguments.finished !== true) {
+                cont = false;
+              }
+              // start over again
+              const promptResponse = await getNextMessage(latestMessages);
+              latestMessages.push(promptResponse);
+              break;
+            }
+          }
+        } while (cont);
+
+        // sendPrompt((m as UserMessage).content);
       } catch (err) {
         console.error(err);
         updateLatestAssistantMessage({
