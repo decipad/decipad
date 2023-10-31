@@ -21,6 +21,7 @@ import { Realm, RuntimeError, evaluate } from '../interpreter';
 import { shouldEvaluate } from './shouldEvaluate';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { sortValue } from '../interpreter/sortValue';
+import { requiresWholeColumn } from './requiresWholeColumn';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -56,9 +57,10 @@ export const evaluateTableColumn = async (
   rowCount?: number
 ): Promise<ColumnLikeValue> => {
   if (
-    refersToOtherColumnsByName(column, tableColumns) ||
-    usesRecursion(column) ||
-    usesOrdinalReference(column)
+    (refersToOtherColumnsByName(column, tableColumns) ||
+      usesRecursion(column) ||
+      usesOrdinalReference(column)) &&
+    !requiresWholeColumn(column)
   ) {
     return evaluateTableColumnIteratively(
       realm,
