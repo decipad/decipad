@@ -127,8 +127,8 @@ export interface BackendNotebook {
 
   // plots
   appendPlot: (params: {
-    sourceTableName: string;
-    plotParams: Partial<PlotParams>;
+    tableId: string;
+    plotParams: PlotParams;
   }) => CreateResult;
   setPlotParams: (params: {
     plotId: string;
