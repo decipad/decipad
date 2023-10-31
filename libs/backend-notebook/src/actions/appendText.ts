@@ -1,6 +1,6 @@
 import { deserializeMd, insertNodes, getNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { MyElement } from '@decipad/editor-types';
+import { AnyElement, MyElement } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
@@ -51,7 +51,7 @@ export const appendText: Action<'appendText'> = {
       const actualElement: MyElement | undefined = getDefined(
         getNode<MyElement>(editor, newElementPath)
       );
-      assertElementType(actualElement, (element as typeof actualElement)?.type);
+      assertElementType(actualElement, (element as AnyElement)?.type);
       response.push({
         createdElementId: actualElement.id,
         createdElementType: actualElement.type,

@@ -42,10 +42,10 @@ export const changeText: Action<'changeText'> = {
     if (!entry) {
       throw notFound(`Could not find an element with id ${elementId}`);
     }
-    const [node] = entry;
+    const [node, path] = entry;
     if (!isElement(node)) {
       throw notAcceptable(`node with id ${elementId} is not an element`);
     }
-    replaceText(editor, entry, newText);
+    replaceText(editor, [node, path], newText);
   },
 };
