@@ -256,11 +256,19 @@ export const useAssistantChat = (
       if (!userMessage) return;
       if (!('content' in userMessage)) return;
 
+      /*
       sendPrompt(
-        `The user has asked for the following message: '${userMessage.content}'. Could you provide the changes`
+        `The user has asked for the following message: '${userMessage.content}'.
+        I have created the following variables:
+        ${nodes.map(
+          (n) =>
+            `${n.children[0].children[0].text} = ${n.children[1].children[0].text}`
+        )}
+        Create the relevant calculations, if there are any.`
       );
+      */
     },
-    [activeEditor, getUserMessageFromReplyTo, sendPrompt]
+    [activeEditor, getUserMessageFromReplyTo]
   );
 
   return {
