@@ -107,6 +107,16 @@ export const useChatAssistantHelper = ({
 
       const chatAssistantResponse: Message = await response.json();
       try {
+        if ('function_call' in chatAssistantResponse) {
+          const { function_call } = chatAssistantResponse;
+
+          updateLatestAssistantMessage({
+            content: JSON.stringify(function_call, null, '\t'),
+            status: 'success',
+          });
+          return;
+        }
+
         if (!('function_call' in chatAssistantResponse)) {
           updateLatestAssistantMessage({
             content: chatAssistantResponse.content,
