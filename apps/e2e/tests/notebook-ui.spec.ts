@@ -1,13 +1,18 @@
 // -notebook-icon
-// notebook-tabs
+// -notebook-tabs
 // -notebooks-help
 // -notebook-topbar-actions
 // notebook-sidebar
 
-import { expect, Page, test } from '@playwright/test';
+import { expect, Page, BrowserContext, test } from '@playwright/test';
 import { PlaywrightManagerFactory } from './manager';
-import { snapshot } from '../utils/src';
-import { focusOnBody, ControlPlus } from '../utils/page/Editor';
+import { snapshot, Timeouts, withTestUser } from '../utils/src';
+import {
+  focusOnBody,
+  ControlPlus,
+  waitForEditorToLoad,
+} from '../utils/page/Editor';
+import { clickNewPadButton } from '../utils/page/Workspace';
 
 test.describe('notebook ui interactions @notebook @ui', () => {
   test.afterEach(async ({ page }) => {
@@ -235,6 +240,53 @@ test.describe('notebook ui interactions @notebook @ui', () => {
         'this is the first paragraph on the first tab'
       );
       await expect(await page.getByTestId('tab-button').count()).toBe(1);
+    });
+  });
+
+  test('sidebar in publish views @sidebar', async ({ page, browser }) => {
+    const manager = await PlaywrightManagerFactory(page);
+    await manager.CreateAndNavNewNotebook();
+    let sharedPageLocation: string | null;
+    let randomUser: BrowserContext;
+    let randomPage: Page;
+
+    await test.step('publish notebook', async () => {
+      await page.getByRole('button', { name: 'Share' }).click();
+      await page.getByTestId('publish-tab').click();
+      await page.locator('[aria-roledescription="enable publishing"]').click();
+      // eslint-disable-next-line playwright/no-networkidle
+      await page.waitForLoadState('networkidle');
+      await page.getByTestId('copy-published-link').click();
+      const clipboardText = (
+        (await page.evaluate('navigator.clipboard.readText()')) as string
+      ).toString();
+      expect(clipboardText).toContain('Welcome-to-Decipad');
+      sharedPageLocation = clipboardText;
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.syncDelay);
+    });
+
+    await test.step('[another user] navigates to published notebook link', async () => {
+      randomUser = await browser.newContext();
+      randomUser.clearCookies();
+      randomPage = await randomUser.newPage();
+      await withTestUser({ context: randomUser, page: randomPage });
+    });
+
+    await test.step('[another user] create notebook and open sidebar', async () => {
+      await clickNewPadButton(randomPage);
+      await waitForEditorToLoad(randomPage);
+      await expect(randomPage.getByTestId('editor-sidebar')).toBeHidden();
+      await randomPage
+        .getByTestId('segment-button-trigger-top-bar-sidebar')
+        .click();
+      await expect(randomPage.getByTestId('editor-sidebar')).toBeVisible();
+    });
+
+    await test.step('[another user] check sidebar open in a published notebook from another user', async () => {
+      await randomPage.goto(sharedPageLocation!);
+      await waitForEditorToLoad(randomPage);
+      await expect(randomPage.getByTestId('editor-sidebar')).toBeHidden();
     });
   });
 });
