@@ -91,6 +91,12 @@ export interface IngestComputeRequestResponse {
   program: ComputerProgram;
 }
 
+const unknownResult: Result.Result = {
+  type: {
+    kind: 'pending',
+  },
+  value: Result.Unknown,
+};
 export class Computer {
   private locale = 'en-US';
   private latestProgram: ComputerProgram = emptyComputerProgram();
@@ -589,6 +595,24 @@ export class Computer {
       distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
+
+  expressionResultFromText$$ = listenerHelper(
+    (decilang: string): BehaviorSubject<Result.Result> => {
+      const exp = parseExpressionOrThrow(decilang, true);
+
+      const subject = new BehaviorSubject(unknownResult);
+      const sub = this.results
+        .pipe(switchMap(async () => this.expressionResult(exp)))
+        .subscribe((r) => {
+          subject.next(r);
+        });
+      subject.unsubscribe = () => {
+        sub.unsubscribe();
+      };
+      return subject;
+    },
+    identity
+  );
 
   private computationQueue = fnQueue();
   private async enqueueComputation<T>(

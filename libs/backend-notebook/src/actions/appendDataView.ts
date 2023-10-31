@@ -1,5 +1,6 @@
 import {
   DataViewElement,
+  DataViewHeader,
   ELEMENT_DATA_VIEW,
   ELEMENT_DATA_VIEW_CAPTION,
   ELEMENT_DATA_VIEW_NAME,
@@ -11,6 +12,10 @@ import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
 import { getNodeString, insertNodes } from '@udecode/plate';
 import { getTableById } from './utils/getTablebyId';
+import { fixColumnName } from './utils/fixColumnName';
+import { getColumnType } from './utils/getColumnType';
+import { getRemoteComputer } from '@decipad/remote-computer';
+import { editorToProgram } from '@decipad/editor-language-elements';
 
 export const appendDataView: Action<'appendDataView'> = {
   summary:
@@ -71,9 +76,33 @@ export const appendDataView: Action<'appendDataView'> = {
     typeof params.tableId === 'string' &&
     Array.isArray(params.columns) &&
     params.columns.every((col) => col != null && typeof col === 'object'),
-  handler: (editor, { tableId, columns }) => {
+  handler: async (editor, { tableId, columns: _columns }) => {
     const [table] = getTableById(editor, tableId);
+    const computer = getRemoteComputer();
+    const program = await editorToProgram(editor, editor.children, computer);
+    computer.pushCompute({
+      program,
+    });
+
     const tableName = getNodeString(table.children[0].children[0]);
+    const columns = _columns.map((column) => ({
+      ...column,
+      name: fixColumnName(column.name),
+    }));
+
+    const headers: DataViewHeader[] = await Promise.all(
+      columns.map(async ({ name: columnName, aggregation, round }) => ({
+        type: ELEMENT_DATA_VIEW_TH,
+        id: nanoid(),
+        cellType: await getColumnType(computer, table, columnName),
+        aggregation,
+        rounding: round,
+        name: columnName,
+        label: columnName,
+        children: [{ text: '' }],
+      }))
+    );
+
     const newDataView: DataViewElement = {
       type: ELEMENT_DATA_VIEW,
       id: nanoid(),
@@ -93,18 +122,7 @@ export const appendDataView: Action<'appendDataView'> = {
         {
           type: ELEMENT_DATA_VIEW_TR,
           id: nanoid(),
-          children: columns.map(({ name: columnName, aggregation, round }) => ({
-            type: ELEMENT_DATA_VIEW_TH,
-            id: nanoid(),
-            cellType: {
-              kind: 'anything',
-            },
-            aggregation,
-            round,
-            name: columnName,
-            label: columnName,
-            children: [{ text: '' }],
-          })),
+          children: headers,
         },
       ],
     };

@@ -133,6 +133,7 @@ export interface RemoteComputer {
       | 'type-error'
     >
   >;
+  expressionResultFromText$$: ListenerHelper<[decilang: string], Result.Result>;
   getVarResult$: ListenerHelper<
     [varName: string],
     IdentifiedError | IdentifiedResult | undefined
