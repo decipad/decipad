@@ -9,6 +9,7 @@ import {
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
+import { ComponentProps } from 'react';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -32,6 +33,9 @@ type AssistantChatProps = {
   readonly canSubmitFeedback: boolean;
   readonly isGeneratingResponse: boolean;
   readonly isGeneratingChanges: boolean;
+  readonly insertNewValues: ComponentProps<
+    typeof AssistantMessageList
+  >['insertNewValues'];
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -44,6 +48,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   canSubmitFeedback,
   isGeneratingResponse,
   isGeneratingChanges,
+  insertNewValues,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -57,6 +62,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         isProcessing={isGeneratingResponse || isGeneratingChanges}
         canRegenerateResponse={canRegenerateResponse}
         canSubmitFeedback={canSubmitFeedback}
+        insertNewValues={insertNewValues}
       />
 
       <AssistantMessageInput

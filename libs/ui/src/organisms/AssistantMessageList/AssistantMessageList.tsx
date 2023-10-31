@@ -15,6 +15,7 @@ import {
   AssistantFeedbackPopUp,
   AssistantUserMessage,
 } from '../../molecules';
+import { ComponentProps } from 'react';
 
 const wrapperStyles = css(
   {
@@ -110,6 +111,9 @@ type AssistantMessageListProps = {
   readonly handleRegenerateResponse: () => void;
   readonly handleSendPositiveFeedback: (message: string) => void;
   readonly handleSendNegativeFeedback: (message: string) => void;
+  readonly insertNewValues: ComponentProps<
+    typeof AssistantAIMessage
+  >['insertNewValues'];
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
@@ -120,6 +124,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleRegenerateResponse,
   handleSendPositiveFeedback,
   handleSendNegativeFeedback,
+  insertNewValues,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -164,7 +169,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
       </div>
       <div css={listStyles} data-testid="assistant-message-list">
         {messages.map((message) => {
-          const { id, role, status } = message;
+          const { id, role, status, userInputs } = message;
 
           if (role === 'user') {
             return (
@@ -178,6 +183,8 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 key={id}
                 status={status}
                 text={message.content}
+                userInputs={userInputs}
+                insertNewValues={insertNewValues}
               />
             );
           }

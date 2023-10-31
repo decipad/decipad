@@ -21,6 +21,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     canSubmitFeedback,
     isGeneratingResponse,
     isGeneratingChanges,
+    insertNewValues,
   } = useAssistantChat(notebookId, controller);
 
   return (
@@ -34,6 +35,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       isGeneratingResponse={isGeneratingResponse}
       isGeneratingChanges={isGeneratingChanges}
       clearChat={clearChat}
+      insertNewValues={insertNewValues}
     />
   );
 };

@@ -53,6 +53,7 @@ const fullWidth = css({
 });
 
 type FieldType =
+  | 'number'
   | 'text'
   | 'search'
   | 'email'

@@ -1,6 +1,15 @@
 import { Remark } from 'react-remark';
 import { code, cssVar, p14Regular, p16Bold } from '../../primitives';
 import { css } from '@emotion/react';
+import styled from '@emotion/styled';
+import { Button } from '../../atoms';
+import {
+  FormEvent,
+  FormEventHandler,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 const contentStyles = css(p14Regular, {
   position: 'relative',
@@ -70,14 +79,76 @@ const contentStyles = css(p14Regular, {
 
 type AssistantMessageMarkdownProps = {
   readonly text: string;
+  readonly userInputs?: Map<
+    string,
+    { unit: string; value: string | null; isInteractive: boolean }
+  >;
+  submit: (values: Record<string, string>) => void;
 };
 
 export const AssistantMessageMarkdown: React.FC<
   AssistantMessageMarkdownProps
-> = ({ text }) => {
+> = ({ text, userInputs, submit }) => {
   return (
     <div css={contentStyles}>
       <Remark>{text}</Remark>
+      {userInputs instanceof Map && userInputs.size > 0 && (
+        <UserInputs userInputs={userInputs} submit={submit} />
+      )}
     </div>
   );
 };
+
+const UserInputs: React.FC<{
+  userInputs: NonNullable<AssistantMessageMarkdownProps['userInputs']>;
+  submit: AssistantMessageMarkdownProps['submit'];
+}> = ({ userInputs, submit }) => {
+  const [values, setValues] = useState<Record<string, string>>({});
+
+  function onSubmit(e: FormEvent<HTMLFormElement>): void {
+    e.preventDefault();
+    submit(values);
+  }
+  console.log(Array.from(userInputs.entries()));
+
+  return (
+    <StyledInputList onSubmit={onSubmit}>
+      {Array.from(userInputs.entries()).map(([variableName, attributes]) => (
+        <div key={variableName}>
+          <label htmlFor={variableName}>{variableName}</label>
+          <input
+            id={variableName}
+            name={variableName}
+            type="number"
+            value={values[variableName] ?? ''}
+            onChange={(e) =>
+              setValues((v) => ({ ...v, [variableName]: e.target.value }))
+            }
+          />
+          <span>{attributes.unit}</span>
+          <span>{attributes.isInteractive}</span>
+        </div>
+      ))}
+      <button type="submit">Submit</button>
+    </StyledInputList>
+  );
+};
+
+const StyledInputList = styled.form({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  div: {
+    display: 'flex',
+    gap: '4px',
+  },
+  label: {
+    textTransform: 'capitalize',
+  },
+  input: {
+    border: `1px solid ${cssVar('borderDefault')}`,
+    backgroundColor: cssVar('backgroundMain'),
+    padding: '12px',
+    ...p14Regular,
+  },
+});

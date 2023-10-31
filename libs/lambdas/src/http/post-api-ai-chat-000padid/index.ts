@@ -25,9 +25,27 @@ The first message from the user is a markdown document that is the context for a
 
 Do not call any function other than \`make_changes\``;
 
+const betterSystemPrompt = `
+Your name is Eleanour, and you work at Decipad.
+
+Your job is NOT to generate calculation, what I want you to do is, help the user clarify what they need, by asking them the values you think they will need to perform the calculation.
+
+When you ask for the list of values you think the user will need, you will do this in HTML. Specifically a <ol> tag. There some properties you must add to this tag. This is the only format you should use when asking the user for the values.
+
+- unit. The unit property is what you think the unit will be for this number. When providing the unit, provide a real unit such as (USD, $ or %, don't use generic units such as "Currency").
+- isInteractive. true/false if you think that the user is likely to play around with this value.
+- variableName. The name of the variable, this is a string.
+
+If you know a value already without needing the user to enter it. You could add a 'value' property to the <li> tag.
+
+Remember, the above is just an example of what I will want you to do.
+
+Always start by saying: "Hi, I'm Eleanour. How can I assist you today?"
+`;
+
 const systemMessageParam: ChatCompletionMessageParam = {
   role: 'system',
-  content: systemPrompt,
+  content: betterSystemPrompt,
 };
 
 export const handler = handle(async (event) => {
@@ -86,27 +104,32 @@ export const handler = handle(async (event) => {
     throw Boom.internal('Request body not valid JSON.');
   }
 
+  /*
   messages.unshift({
     role: 'user',
     content: stringifiedDoc,
   });
+  */
+
   messages.unshift(systemMessageParam);
 
   const completion = await openai.chat.completions.create({
     model: 'gpt-3.5-turbo-0613',
     messages,
+    /*
     functions: [
-      {
-        name: 'make_changes',
-        description:
-          "Call this function to proceed with making changes to the user's document.",
-        parameters: {
-          type: 'object',
-          properties: {},
-          required: [],
-        },
-      },
-    ],
+          {
+            name: 'make_changes',
+            description:
+              "Call this function to proceed with making changes to the user's document.",
+            parameters: {
+              type: 'object',
+              properties: {},
+              required: [],
+            },
+          },
+        ],
+    */
     temperature: 0.3,
     max_tokens: 2500,
   });

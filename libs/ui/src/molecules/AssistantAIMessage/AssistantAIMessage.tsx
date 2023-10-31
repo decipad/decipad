@@ -13,6 +13,7 @@ import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantM
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
 import { Tooltip } from '../../atoms';
+import { ComponentProps } from 'react';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -120,11 +121,20 @@ const tinyButtonStyles = css(p13Medium, {
 type AssistantAIMessageProps = {
   readonly text: string;
   readonly status: AIResponseStatus;
+  readonly userInputs?: Map<
+    string,
+    { unit: string; value: string | null; isInteractive: boolean }
+  >;
+  readonly insertNewValues: ComponentProps<
+    typeof AssistantMessageMarkdown
+  >['submit'];
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
   text,
   status,
+  userInputs = new Map(),
+  insertNewValues,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -134,7 +144,13 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
       <div css={contentStyles}>
         {status === 'pending' && <div css={loadingContentStyles}>{text}</div>}
         {status === 'error' && <div css={errorContentStyles}>{text}</div>}
-        {status === 'success' && <AssistantMessageMarkdown text={text} />}
+        {status === 'success' && (
+          <AssistantMessageMarkdown
+            text={text}
+            userInputs={userInputs}
+            submit={insertNewValues}
+          />
+        )}
         {status !== 'pending' && (
           <div css={buttonContainerStyles}>
             {status !== 'error' && (
