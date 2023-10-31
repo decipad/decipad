@@ -83,7 +83,8 @@ type AssistantMessageMarkdownProps = {
     string,
     { unit: string; value: string | null; isInteractive: boolean }
   >;
-  submit: (values: Record<string, string>) => void;
+  // varName -> [value, unit]
+  submit: (values: Record<string, [string, string]>) => void;
 };
 
 export const AssistantMessageMarkdown: React.FC<
@@ -103,7 +104,7 @@ const UserInputs: React.FC<{
   userInputs: NonNullable<AssistantMessageMarkdownProps['userInputs']>;
   submit: AssistantMessageMarkdownProps['submit'];
 }> = ({ userInputs, submit }) => {
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<Record<string, [string, string]>>({});
 
   function onSubmit(e: FormEvent<HTMLFormElement>): void {
     e.preventDefault();
@@ -120,9 +121,12 @@ const UserInputs: React.FC<{
             id={variableName}
             name={variableName}
             type="number"
-            value={values[variableName] ?? ''}
+            value={values[variableName]?.at(0) ?? ''}
             onChange={(e) =>
-              setValues((v) => ({ ...v, [variableName]: e.target.value }))
+              setValues((v) => ({
+                ...v,
+                [variableName]: [e.target.value, attributes.unit],
+              }))
             }
           />
           <span>{attributes.unit}</span>

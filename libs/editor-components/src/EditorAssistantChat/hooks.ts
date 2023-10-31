@@ -262,7 +262,7 @@ export const useAssistantChat = (
   const activeEditor = useActiveEditor(controller);
 
   const insertNewValues = useCallback(
-    (values: Record<string, string>) => {
+    (values: Record<string, [string, string]>) => {
       if (!activeEditor) {
         console.error('no active editor');
         return;
@@ -270,7 +270,7 @@ export const useAssistantChat = (
 
       const nodes = [];
 
-      for (const [varName, content] of Object.entries(values)) {
+      for (const [varName, [content, unit]] of Object.entries(values)) {
         nodes.push({
           id: nanoid(),
           type: 'code_line_v2',
@@ -283,7 +283,7 @@ export const useAssistantChat = (
             {
               id: nanoid(),
               type: 'code_line_v2_code',
-              children: [{ text: content }],
+              children: [{ text: `${content} ${unit}` }],
             },
           ],
         });

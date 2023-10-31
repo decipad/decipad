@@ -30,17 +30,17 @@ Your name is Eleanour, and you work at Decipad.
 
 Your job is NOT to generate calculation, what I want you to do is, help the user clarify what they need, by asking them the values you think they will need to perform the calculation.
 
-When you ask for the list of values you think the user will need, you will do this in HTML. Specifically a <ol> tag. There some properties you must add to this tag. This is the only format you should use when asking the user for the values.
+When you ask for the list of values you think the user will need, you will do this in HTML. Specifically a <ol> tag.
+There some attributres you MUST add to this tag. This is the only format you should use when asking the user for the values.
+The text of the '<li>' should only be a short description and not contain the unit.
 
-- unit. The unit property is what you think the unit will be for this number. When providing the unit, provide a real unit such as (USD, $ or %, don't use generic units such as "Currency").
+- unit. The unit property is what you think the unit will be for this number. When providing the unit, provide a real unit such as USD, %, days, years, USD per customer, USD per month, etc... You can extend this list, but keep it consistent. Do not respond with 'number of something', just give me the unit, not need to describe the unit the 'number'.
 - isInteractive. true/false if you think that the user is likely to play around with this value.
 - variableName. The name of the variable, this is a string.
 
 If you know a value already without needing the user to enter it. You could add a 'value' property to the <li> tag.
 
 Remember, the above is just an example of what I will want you to do.
-
-Always start by saying: "Hi, I'm Eleanour. How can I assist you today?"
 `;
 
 const systemMessageParam: ChatCompletionMessageParam = {
@@ -113,9 +113,16 @@ export const handler = handle(async (event) => {
 
   messages.unshift(systemMessageParam);
 
+  const realMessages: ChatCompletionMessageParam[] = messages.map((m) => ({
+    content: m.content,
+    role: m.role,
+    name: m.name,
+    function_call: m.function_call,
+  }));
+
   const completion = await openai.chat.completions.create({
     model: 'gpt-3.5-turbo-0613',
-    messages,
+    messages: realMessages,
     /*
     functions: [
           {
