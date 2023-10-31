@@ -31,24 +31,39 @@ export const appendDataView: Action<'appendDataView'> = {
           description: 'the id of the table you want to use in the data view',
           type: 'string',
         },
-        columnNames: {
+        columns: {
           description:
-            'the names of the columns from the table you want to use to the data view',
+            'the columns from the table you want to use to the data view',
           type: 'array',
           items: {
-            type: 'string',
-            description: 'Column name',
+            type: 'object',
+            properties: {
+              name: {
+                type: 'string',
+                description: 'Column name',
+              },
+              aggregation: {
+                type: 'string',
+                description: 'Optional. Aggregates the data from the column',
+                enum: ['average', 'max', 'median', 'min', 'span', 'sum'],
+              },
+              round: {
+                type: 'string',
+                description:
+                  'Optional. The number of decimal places it rounds to. Use negative numbers to round to decimal points. Example: to round to the thousanth use "-3". When using dates you can round to "quarter", "year", "month" or "day"',
+              },
+            },
           },
         },
       },
-      required: ['tableId', 'columnNames'],
+      required: ['tableId', 'columns'],
     },
   },
   validateParams: (params): params is ActionParams<'appendDataView'> =>
     typeof params.tableId === 'string' &&
-    Array.isArray(params.columnNames) &&
-    params.columnNames.every((colName) => typeof colName === 'string'),
-  handler: (editor, { tableId, columnNames }) => {
+    Array.isArray(params.columns) &&
+    params.columns.every((col) => col != null && typeof col === 'object'),
+  handler: (editor, { tableId, columns }) => {
     const [table] = getTableById(editor, tableId);
     const tableName = getNodeString(table.children[0].children[0]);
     const newDataView: DataViewElement = {
@@ -70,12 +85,14 @@ export const appendDataView: Action<'appendDataView'> = {
         {
           type: ELEMENT_DATA_VIEW_TR,
           id: nanoid(),
-          children: columnNames.map((columnName) => ({
+          children: columns.map(({ name: columnName, aggregation, round }) => ({
             type: ELEMENT_DATA_VIEW_TH,
             id: nanoid(),
             cellType: {
               kind: 'anything',
             },
+            aggregation,
+            round,
             name: columnName,
             label: columnName,
             children: [{ text: '' }],

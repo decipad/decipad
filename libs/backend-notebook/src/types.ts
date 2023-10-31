@@ -110,7 +110,11 @@ export interface BackendNotebook {
   // data views
   appendDataView: (params: {
     tableId: string;
-    columnNames: string[];
+    columns: Array<{
+      name: string;
+      aggregation: 'average' | 'max' | 'median' | 'min' | 'span' | 'sum';
+      round: string;
+    }>;
   }) => CreateResult;
   addColumnToDataView: (params: {
     dataviewId: string;
