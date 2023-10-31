@@ -114,9 +114,10 @@ export const tokenRules = {
       // Adding control characters to comply with https://json.org
       /* eslint-disable-next-line no-control-regex */
       match: regexHack(
-        '"(?:\\\\["bfnrt/\\\\]|\\\\u[a-fA-F0-9]{4}|[^\n"\\\\])*"'
+        '["\'](?:\\\\["bfnrt/\\\\]|\\\\u[a-fA-F0-9]{4}|[^\n\'"\\\\])*["\']'
       ),
-      value: (validJsonString: string) => JSON.parse(validJsonString),
+      value: (validJsonString: string) =>
+        JSON.parse(validJsonString.replaceAll("'", '"')),
     },
     // Moo crashes by default, but we can give it an error token to return us
     error,
