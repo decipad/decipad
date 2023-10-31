@@ -1,14 +1,15 @@
 // -notebook-icon
 // notebook-tabs
-// notebooks-help
+// -notebooks-help
 // -notebook-topbar-actions
 // notebook-sidebar
 
 import { expect, Page, test } from '@playwright/test';
 import { PlaywrightManagerFactory } from './manager';
 import { snapshot } from '../utils/src';
+import { focusOnBody, ControlPlus } from '../utils/page/Editor';
 
-test.describe('notebook ui interactions @ui', () => {
+test.describe('notebook ui interactions @notebook @ui', () => {
   test.afterEach(async ({ page }) => {
     await page.close();
   });
@@ -138,7 +139,7 @@ test.describe('notebook ui interactions @ui', () => {
     });
   });
 
-  test('notebook help button', async ({ page, context }) => {
+  test('notebook help button @support', async ({ page, context }) => {
     const manager = await PlaywrightManagerFactory(page);
     await manager.CreateAndNavNewNotebook();
 
@@ -166,6 +167,74 @@ test.describe('notebook ui interactions @ui', () => {
         await page.getByTestId('discord-link').click(),
       ]);
       expect(newPage.url()).toMatch('https://discord.com/invite/decipad');
+    });
+  });
+
+  test('basic tabs funcionality @tabs', async ({ page }) => {
+    const manager = await PlaywrightManagerFactory(page);
+    await manager.CreateAndNavNewNotebook();
+
+    await test.step('check new notebook first tab', async () => {
+      await focusOnBody(page);
+      await page.keyboard.type('this is the first paragraph on the first tab');
+      await expect(page.getByTestId('paragraph-wrapper').nth(0)).toHaveText(
+        'this is the first paragraph on the first tab'
+      );
+      await expect(page.getByTestId('tab-name')).toHaveText('New Tab');
+    });
+
+    await test.step('rename first tab', async () => {
+      await page.getByTestId('tab-options-button').click();
+      await expect(page.getByTestId('tab-options-menu')).toBeVisible();
+      await page
+        .getByTestId('tab-options-menu')
+        .getByText('Rename Tab')
+        .click();
+      ControlPlus(page, 'a');
+      await page.keyboard.press('Backspace');
+      await page.keyboard.insertText('First Tab');
+      await page.keyboard.press('Enter');
+    });
+
+    await test.step('add second tab', async () => {
+      await page.getByTestId('add-tab-button').click();
+      await page.keyboard.press('Enter');
+      await expect(await page.getByTestId('tab-button').count()).toBe(2);
+    });
+
+    await test.step('check second tab does not have text and adds new paragraph', async () => {
+      await focusOnBody(page);
+      await expect(page.getByTestId('paragraph-content')).toHaveText('');
+      await expect(page.getByTestId('paragraph-wrapper').nth(0)).not.toHaveText(
+        'this is the first paragraph on the first tab'
+      );
+      await page.keyboard.type('this is the first paragraph on the second tab');
+      await expect(page.getByTestId('paragraph-wrapper').nth(0)).toHaveText(
+        'this is the first paragraph on the second tab'
+      );
+    });
+
+    await test.step('check first tab still has original text', async () => {
+      await page.getByTestId('tab-button').first().click();
+      await expect(page.getByTestId('paragraph-wrapper').nth(0)).toHaveText(
+        'this is the first paragraph on the first tab'
+      );
+    });
+
+    await test.step('delete second tab', async () => {
+      // goes to second tab named New Tab
+      await page.getByTestId('tab-button').getByText('New Tab').click();
+      await page.getByTestId('tab-options-button').nth(1).click();
+      await expect(page.getByTestId('tab-options-menu')).toBeVisible();
+      await expect(page.getByTestId('paragraph-wrapper').nth(0)).toHaveText(
+        'this is the first paragraph on the second tab'
+      );
+      await page.getByTestId('tab-options-menu').getByText('Delete').click();
+      // check it goes to first tab after delition second tab
+      await expect(page.getByTestId('paragraph-wrapper').nth(0)).toHaveText(
+        'this is the first paragraph on the first tab'
+      );
+      await expect(await page.getByTestId('tab-button').count()).toBe(1);
     });
   });
 });
