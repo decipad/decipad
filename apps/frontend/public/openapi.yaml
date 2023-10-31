@@ -329,10 +329,119 @@ paths:
                 - tableName
                 - columnNames
                 - rowsData
+  /api/notebook/fillTable:
+    post:
+      summary: fills the table data
+      description: fills the table data
+      operationId: fillTable
+      responses:
+        '200':
+          description: OK
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tableId:
+                  description: the id of the table you want to fill
+                  type: string
+                rowsData:
+                  description: the content of the table, row by row
+                  type: array
+                  items:
+                    description: a row of data
+                    type: array
+                    items:
+                      description: a cell
+                      type: string
+              required:
+                - tableId
+                - rowsData
+  /api/notebook/fillColumn:
+    post:
+      summary: fills the data on a column of the given table
+      description: fills the data on a column of the given table
+      operationId: fillColumn
+      responses:
+        '200':
+          description: OK
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tableId:
+                  description: the id of the table you want to fill
+                  type: string
+                columnName:
+                  description: the name of the column you want to fill
+                  type: string
+                columnData:
+                  description: the content of the column
+                  type: array
+                  items:
+                    description: a cell
+                    type: string
+              required:
+                - tableId
+                - columnName
+                - columnData
+  /api/notebook/fillRow:
+    post:
+      summary: updates the data on a table row
+      description: updates the data on a table row
+      operationId: fillRow
+      responses:
+        '200':
+          description: OK
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tableId:
+                  description: the id of the table you want to append a new row into
+                  type: string
+                rowIndex:
+                  description: the index of the row you want to change. starts at 0
+                  type: integer
+                rowData:
+                  description: the content of that row
+                  type: array
+                  items:
+                    type: string
+              required:
+                - tableId
+                - rowIndex
+                - rowData
   /api/notebook/insertEmptyTableColumn:
     post:
-      summary: inserts am empty column in an existing table
-      description: inserts am empty column in an existing table
+      summary: inserts an empty column in an existing table
+      description: inserts an empty column in an existing table
       operationId: insertEmptyTableColumn
       responses:
         '200':
@@ -350,7 +459,9 @@ paths:
             type: string
         - name: columnName
           in: query
-          description: the name of the new column
+          description:
+            the name of the new column. Must contain no spaces or weird
+            characters
           required: true
           schema:
             type: string
@@ -389,7 +500,7 @@ paths:
                   description: the id of the table element
                   type: string
                 columnName:
-                  description: the name of the column
+                  description: the name of the column. Must contain no spaces or weird characters
                   type: string
                 cells:
                   description: the data for the column
@@ -400,8 +511,8 @@ paths:
                 - prompt
   /api/notebook/insertFormulaTableColumn:
     post:
-      summary: inserts am empty column in an existing table
-      description: inserts am empty column in an existing table
+      summary: inserts a calculated column to an existing table
+      description: inserts a calculated column to an existing table
       operationId: insertFormulaTableColumn
       responses:
         '200':
@@ -427,7 +538,9 @@ paths:
                   description: the id of the table element
                   type: string
                 columnName:
-                  description: the name of the column
+                  description:
+                    the name of the new column. Must contain no spaces or weird
+                    characters
                   type: string
                 formula:
                   description: the Decipad language formula for this new column
@@ -463,8 +576,8 @@ paths:
             type: string
   /api/notebook/insertTableRow:
     post:
-      summary: inserts a row in an existing table
-      description: inserts a row in an existing table
+      summary: appends a row to the end of an existing table
+      description: appends a row to the end of an existing table
       operationId: insertTableRow
       responses:
         '200':
@@ -483,7 +596,7 @@ paths:
               type: object
               properties:
                 tableId:
-                  description: the id of the table you want to insert a new row into
+                  description: the id of the table you want to append a new row into
                   type: string
                 row:
                   description: the content of that row
@@ -616,17 +729,36 @@ paths:
                 tableId:
                   description: the id of the table you want to use in the data view
                   type: string
-                columnNames:
-                  description:
-                    the names of the columns from the table you want to use to the data
-                    view
+                columns:
+                  description: the columns from the table you want to use to the data view
                   type: array
                   items:
-                    type: string
-                    description: Column name
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                        description: Column name
+                      aggregation:
+                        type: string
+                        description: Optional. Aggregates the data from the column
+                        enum:
+                          - average
+                          - max
+                          - median
+                          - min
+                          - span
+                          - sum
+                          - stddev
+                      round:
+                        type: string
+                        description:
+                          'Optional. The number of decimal places it rounds to. Use negative
+                          numbers to round to decimal points. Example: to round
+                          to the thousanth use "-3". When using dates you can
+                          round to "quarter", "year", "month" or "day"'
               required:
                 - tableId
-                - columnNames
+                - columns
   /api/notebook/appendSliderVariable:
     post:
       summary: appends a slider component
@@ -675,6 +807,122 @@ paths:
               required:
                 - variableName
                 - initialValue
+  /api/notebook/appendPlot:
+    post:
+      summary: appends a plot (or graph) to the notebook
+      description:
+        plots or graphs can be cartesian or pie charts (plot type "arc").
+        Cartesian chart types can be bar, line, area, tick or point.
+      operationId: appendPlot
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateResult'
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tableId:
+                  description: the id of the source table for this plot
+                  type: string
+                plotParams:
+                  description: parameters for the plot
+                  type: object
+                  properties:
+                    plotType:
+                      type: string
+                      enum:
+                        - bar
+                        - circle
+                        - square
+                        - tick
+                        - line
+                        - area
+                        - point
+                        - arc
+                    xColumnName:
+                      type: string
+                    yColumnName:
+                      type: string
+                    sizeColumnName:
+                      type: string
+                    colorColumnName:
+                      type: string
+                    thetaColumnName:
+                      type: string
+                    y2ColumnName:
+                      type: string
+              required:
+                - tableId
+                - plotParams
+  /api/notebook/setPlotParams:
+    post:
+      summary: changes some of the parameters for a plot
+      description: changes some of the parameters for a plot
+      operationId: setPlotParams
+      responses:
+        '200':
+          description: OK
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                plotId:
+                  description: the id of the plot element to change
+                  type: string
+                newPlotParams:
+                  description:
+                    the parameters to change on the plot. Only include those that need
+                    to change
+                  type: object
+                  properties:
+                    plotType:
+                      type: string
+                      enum:
+                        - bar
+                        - circle
+                        - square
+                        - tick
+                        - line
+                        - area
+                        - point
+                        - arc
+                    xColumnName:
+                      type: string
+                    yColumnName:
+                      type: string
+                    sizeColumnName:
+                      type: string
+                    colorColumnName:
+                      type: string
+                    thetaColumnName:
+                      type: string
+                    y2ColumnName:
+                      type: string
+              required:
+                - plotId
+                - plotParams
 components:
   schemas:
     CreateResult:

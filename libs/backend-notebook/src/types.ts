@@ -157,4 +157,11 @@ export interface BackendNotebook {
     step?: number;
     initialValue: number;
   }) => CreateResult;
+
+  // dropdown
+  appendChoice: (params: {
+    variableName: string;
+    options: Array<{ name: string; value: string }>;
+    selectedName?: string;
+  }) => CreateResult;
 }

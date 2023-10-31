@@ -1,4 +1,11 @@
-import { getNodeString, isElement, findNode, insertText } from '@udecode/plate';
+import {
+  getNodeString,
+  isElement,
+  findNode,
+  insertText,
+  withoutNormalizing,
+  deleteText,
+} from '@udecode/plate';
 import { ELEMENT_CODE_LINE_V2, type AnyElement } from '@decipad/editor-types';
 import { notFound, notAcceptable } from '@hapi/boom';
 import type { Action, ActionParams } from './types';
@@ -52,13 +59,17 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
       throw notAcceptable(`element with id ${codeLineId} is not a code line`);
     }
 
-    if (getNodeString(codeLine.children[0]) !== newVariableName) {
-      const varNamePath = [...codeLinePath, 0];
-      insertText(editor, newVariableName, { at: varNamePath });
-    }
-    if (getNodeString(codeLine.children[1]) !== newCodeExpression) {
-      const expressionPath = [...codeLinePath, 1];
-      insertText(editor, newCodeExpression, { at: expressionPath });
-    }
+    withoutNormalizing(editor, () => {
+      if (getNodeString(codeLine.children[0]) !== newVariableName) {
+        const varNamePath = [...codeLinePath, 0];
+        deleteText(editor, { at: varNamePath });
+        insertText(editor, newVariableName, { at: varNamePath });
+      }
+      if (getNodeString(codeLine.children[1]) !== newCodeExpression) {
+        const expressionPath = [...codeLinePath, 1];
+        deleteText(editor, { at: expressionPath });
+        insertText(editor, newCodeExpression, { at: expressionPath });
+      }
+    });
   },
 };

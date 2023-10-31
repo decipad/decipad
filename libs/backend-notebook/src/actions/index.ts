@@ -24,6 +24,7 @@ import { fillColumn } from './fillColumn';
 import { fillRow } from './fillRow';
 import { appendPlot } from './appendPlot';
 import { setPlotParams } from './setPlotParams';
+import { appendChoice } from './appendChoice';
 
 export const actions: Partial<Actions> = {
   createNotebook,
@@ -51,4 +52,5 @@ export const actions: Partial<Actions> = {
   appendSliderVariable,
   appendPlot,
   setPlotParams,
+  appendChoice,
 };

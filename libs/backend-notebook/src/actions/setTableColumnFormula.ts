@@ -1,4 +1,5 @@
 import {
+  deleteText,
   insertNodes,
   insertText,
   setNodes,
@@ -72,6 +73,7 @@ export const setTableColumnFormula: Action<'setTableColumnFormula'> = {
         });
       } else {
         // change the formula
+        deleteText(editor, { at: [...tablePath, 0, formulaIndex] });
         insertText(editor, formula, { at: [...tablePath, 0, formulaIndex] });
       }
       setNodes<TableHeaderElement>(

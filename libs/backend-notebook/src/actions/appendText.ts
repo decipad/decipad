@@ -51,7 +51,7 @@ export const appendText: Action<'appendText'> = {
       const actualElement: MyElement | undefined = getDefined(
         getNode<MyElement>(editor, newElementPath)
       );
-      assertElementType(actualElement, element.type);
+      assertElementType(actualElement, (element as typeof actualElement)?.type);
       response.push({
         createdElementId: actualElement.id,
         createdElementType: actualElement.type,

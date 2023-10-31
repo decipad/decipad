@@ -45,7 +45,7 @@ export const updateTableCell: Action<'updateTableCell'> = {
   handler: (editor, { tableId, columnName, rowIndex, newCellContent }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const headerIndex = getTableColumnIndexByName(table, columnName);
-    const updateCellIndex = [...tablePath, rowIndex + 2, headerIndex];
+    const updateCellIndex = [...tablePath, rowIndex + 2, headerIndex, 0];
     withoutNormalizing(editor, () => {
       while (!hasNode(editor, updateCellIndex)) {
         const tableColumnCount = table.children[1].children.length;

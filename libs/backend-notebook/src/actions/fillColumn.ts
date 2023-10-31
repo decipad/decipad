@@ -1,4 +1,10 @@
-import { hasNode, insertNodes, insertText } from '@udecode/plate';
+import {
+  deleteText,
+  hasNode,
+  insertNodes,
+  insertText,
+  withoutNormalizing,
+} from '@udecode/plate';
 import { Action, ActionParams } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { ELEMENT_TD, MyEditor, TableCellElement } from '@decipad/editor-types';
@@ -47,18 +53,21 @@ export const fillColumn: Action<'fillColumn'> = {
     const [table, tablePath] = getTableById(editor, tableId);
     const columnIndex = getTableColumnIndexByName(table, columnName);
 
-    columnData.forEach((cell, rowIndex) => {
-      const cellPath = [...tablePath, rowIndex + 2, columnIndex];
-      if (!hasNode(editor, cellPath)) {
-        const newCell: TableCellElement = {
-          id: nanoid(),
-          type: ELEMENT_TD,
-          children: [{ text: cell }],
-        };
-        insertNodes(editor, [newCell], { at: cellPath });
-      } else {
-        insertText(editor, cell, { at: cellPath });
-      }
+    withoutNormalizing(editor, () => {
+      columnData.forEach((cell, rowIndex) => {
+        const cellPath = [...tablePath, rowIndex + 2, columnIndex];
+        if (!hasNode(editor, cellPath)) {
+          const newCell: TableCellElement = {
+            id: nanoid(),
+            type: ELEMENT_TD,
+            children: [{ text: cell }],
+          };
+          insertNodes(editor, [newCell], { at: cellPath });
+        } else {
+          deleteText(editor, { at: cellPath });
+          insertText(editor, cell, { at: cellPath });
+        }
+      });
     });
   },
 };

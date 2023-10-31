@@ -1,4 +1,10 @@
-import { findNode, isElement, insertText } from '@udecode/plate';
+import {
+  findNode,
+  isElement,
+  insertText,
+  withoutNormalizing,
+  deleteText,
+} from '@udecode/plate';
 import { notAcceptable, notFound } from '@hapi/boom';
 import { matchElementId } from '../utils/matchElementId';
 import { Action, ActionParams } from './types';
@@ -44,6 +50,9 @@ export const changeText: Action<'changeText'> = {
     if (!isElement(entry[0])) {
       throw notAcceptable(`node with id ${elementId} is not an element`);
     }
-    insertText(editor, newText, { at: entry[1] });
+    withoutNormalizing(editor, () => {
+      deleteText(editor, { at: entry[1] });
+      insertText(editor, newText, { at: entry[1] });
+    });
   },
 };

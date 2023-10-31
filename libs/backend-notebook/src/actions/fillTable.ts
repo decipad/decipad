@@ -1,4 +1,10 @@
-import { hasNode, insertNodes, insertText } from '@udecode/plate';
+import {
+  deleteText,
+  hasNode,
+  insertNodes,
+  insertText,
+  withoutNormalizing,
+} from '@udecode/plate';
 import { Action, ActionParams, RequiresNotebookAction } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { notAcceptable } from '@hapi/boom';
@@ -50,32 +56,35 @@ export const fillTable: Action<'fillTable'> = {
     const [table, tablePath] = getTableById(editor, tableId);
     const columnCount = table.children[1].children.length;
 
-    rowsData.forEach((row, rowIndex) => {
-      if (row.length > columnCount) {
-        throw notAcceptable(`this table only has ${columnCount} columns`);
-      }
-      const rowPath = [...tablePath, rowIndex + 2];
-      if (!hasNode(editor, rowPath)) {
-        (insertTableRow as RequiresNotebookAction<'insertTableRow'>).handler(
-          editor,
-          {
-            tableId,
-            row,
-          }
-        );
-      }
-      row.forEach((cell, columnIndex) => {
-        const cellPath = [...rowPath, columnIndex];
-        if (!hasNode(editor, cellPath)) {
-          const newCell: TableCellElement = {
-            id: nanoid(),
-            type: ELEMENT_TD,
-            children: [{ text: cell }],
-          };
-          insertNodes(editor, [newCell], { at: cellPath });
-        } else {
-          insertText(editor, cell, { at: cellPath });
+    withoutNormalizing(editor, () => {
+      rowsData.forEach((row, rowIndex) => {
+        if (row.length > columnCount) {
+          throw notAcceptable(`this table only has ${columnCount} columns`);
         }
+        const rowPath = [...tablePath, rowIndex + 2];
+        if (!hasNode(editor, rowPath)) {
+          (insertTableRow as RequiresNotebookAction<'insertTableRow'>).handler(
+            editor,
+            {
+              tableId,
+              row,
+            }
+          );
+        }
+        row.forEach((cell, columnIndex) => {
+          const cellPath = [...rowPath, columnIndex];
+          if (!hasNode(editor, cellPath)) {
+            const newCell: TableCellElement = {
+              id: nanoid(),
+              type: ELEMENT_TD,
+              children: [{ text: cell }],
+            };
+            insertNodes(editor, [newCell], { at: cellPath });
+          } else {
+            deleteText(editor, { at: cellPath });
+            insertText(editor, cell, { at: cellPath });
+          }
+        });
       });
     });
   },
