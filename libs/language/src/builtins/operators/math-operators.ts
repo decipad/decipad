@@ -148,7 +148,7 @@ const stddev = async ([value]: Value[]): Promise<Value> => {
   if (!isColumnLike(value)) {
     return Promise.resolve(NumberValue.fromValue(ZERO));
   }
-  const mean = coherceToFraction((await average([value])).getData());
+  const mean = coherceToFraction(await (await average([value])).getData());
   let acc = ZERO;
   let count = 0;
   for await (const val of value.values()) {
@@ -281,6 +281,9 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     syntax: 'stddev(Table.Column)',
     formulaGroup: 'Columns',
     example: 'stddev(Prices.Discount)',
+  },
+  variance: {
+    aliasFor: 'stddev',
   },
   sqrt: {
     argCount: 1,

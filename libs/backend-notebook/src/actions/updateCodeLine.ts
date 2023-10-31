@@ -2,14 +2,19 @@ import {
   getNodeString,
   isElement,
   findNode,
-  insertText,
   withoutNormalizing,
-  deleteText,
+  TNodeEntry,
 } from '@udecode/plate';
 import { ELEMENT_CODE_LINE_V2, type AnyElement } from '@decipad/editor-types';
 import { notFound, notAcceptable } from '@hapi/boom';
 import type { Action, ActionParams } from './types';
 import { matchElementId } from '../utils/matchElementId';
+import { replaceText } from './utils/replaceText';
+import { Path } from 'slate';
+import {
+  StructuredVarnameElement,
+  CodeLineV2ElementCode,
+} from '../../../editor-types/src/value';
 
 export const updateCodeLine: Action<'updateCodeLine'> = {
   summary: 'changes an existing code line in the notebook',
@@ -61,14 +66,20 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
 
     withoutNormalizing(editor, () => {
       if (getNodeString(codeLine.children[0]) !== newVariableName) {
-        const varNamePath = [...codeLinePath, 0];
-        deleteText(editor, { at: varNamePath });
-        insertText(editor, newVariableName, { at: varNamePath });
+        const varNamePath: Path = [...codeLinePath, 0];
+        const varNameEntry: TNodeEntry<StructuredVarnameElement> = [
+          codeLine.children[0],
+          varNamePath,
+        ];
+        replaceText(editor, varNameEntry, newVariableName);
       }
       if (getNodeString(codeLine.children[1]) !== newCodeExpression) {
         const expressionPath = [...codeLinePath, 1];
-        deleteText(editor, { at: expressionPath });
-        insertText(editor, newCodeExpression, { at: expressionPath });
+        const expressionEntry: TNodeEntry<CodeLineV2ElementCode> = [
+          codeLine.children[1],
+          expressionPath,
+        ];
+        replaceText(editor, expressionEntry, newCodeExpression);
       }
     });
   },

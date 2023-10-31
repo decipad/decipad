@@ -1,8 +1,8 @@
 import {
-  deleteText,
+  TNodeEntry,
+  getNode,
   hasNode,
   insertNodes,
-  insertText,
   withoutNormalizing,
 } from '@udecode/plate';
 import { Action, ActionParams, RequiresNotebookAction } from './types';
@@ -11,6 +11,8 @@ import { notAcceptable } from '@hapi/boom';
 import { insertTableRow } from './insertTableRow';
 import { ELEMENT_TD, MyEditor, TableCellElement } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
+import { replaceText } from './utils/replaceText';
+import { getDefined } from '@decipad/utils';
 
 export const fillTable: Action<'fillTable'> = {
   summary: 'fills the table data',
@@ -81,8 +83,11 @@ export const fillTable: Action<'fillTable'> = {
             };
             insertNodes(editor, [newCell], { at: cellPath });
           } else {
-            deleteText(editor, { at: cellPath });
-            insertText(editor, cell, { at: cellPath });
+            const entry = [
+              getDefined(getNode(editor, cellPath)),
+              cellPath,
+            ] as TNodeEntry<TableCellElement>;
+            replaceText(editor, entry, cell);
           }
         });
       });

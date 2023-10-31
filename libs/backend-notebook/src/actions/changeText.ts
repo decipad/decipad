@@ -1,13 +1,8 @@
-import {
-  findNode,
-  isElement,
-  insertText,
-  withoutNormalizing,
-  deleteText,
-} from '@udecode/plate';
+import { findNode, isElement } from '@udecode/plate';
 import { notAcceptable, notFound } from '@hapi/boom';
 import { matchElementId } from '../utils/matchElementId';
 import { Action, ActionParams } from './types';
+import { replaceText } from './utils/replaceText';
 
 export const changeText: Action<'changeText'> = {
   summary: 'Changes the text in a text element',
@@ -47,12 +42,10 @@ export const changeText: Action<'changeText'> = {
     if (!entry) {
       throw notFound(`Could not find an element with id ${elementId}`);
     }
-    if (!isElement(entry[0])) {
+    const [node] = entry;
+    if (!isElement(node)) {
       throw notAcceptable(`node with id ${elementId} is not an element`);
     }
-    withoutNormalizing(editor, () => {
-      deleteText(editor, { at: entry[1] });
-      insertText(editor, newText, { at: entry[1] });
-    });
+    replaceText(editor, entry, newText);
   },
 };
