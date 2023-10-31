@@ -35,7 +35,7 @@ export const VariableDef: InteractiveLanguageElement = {
         element.variant === 'expression' ||
         element.variant === 'date' ||
         element.variant === 'toggle' ||
-        (element.variant === 'dropdown' && !isSmartSelection)
+        element.variant === 'dropdown' //&& !isSmartSelection)
       ) {
         const { type, coerced } = await inferType(computer, expression, {
           type: element.coerceToType,
@@ -59,9 +59,9 @@ export const VariableDef: InteractiveLanguageElement = {
         }
       }
 
-      if (element.variant === 'dropdown' && isSmartSelection) {
-        return parseDropdown(computer, element);
-      }
+      // if (element.variant === 'dropdown' && isSmartSelection) {
+      //   return parseDropdown(computer, element);
+      // }
 
       return parseElementAsVariableAssignment(id, variableName, expression);
     }
