@@ -1,7 +1,8 @@
 import { ELEMENT_PLOT, PlotElement, TableElement } from '@decipad/editor-types';
-import { PlotParams } from '../../types';
 import { getNodeString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { getExprRef } from '@decipad/remote-computer';
+import { PlotParams } from '../../types';
 
 export const getPlotParams = (
   plotParams: Partial<PlotParams>,
@@ -17,7 +18,7 @@ export const getPlotParams = (
     type: ELEMENT_PLOT,
     id: nanoid(),
     markType: plotType,
-    sourceVarName: table.id,
+    sourceVarName: getExprRef(table.id),
   };
   if (plotType === 'arc') {
     return {
