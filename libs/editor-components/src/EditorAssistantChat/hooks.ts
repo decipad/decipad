@@ -11,13 +11,15 @@ import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
 import { useChatAssistantHelper } from './useChatAssistantHelper';
-import { CodeLineV2Element } from '@decipad/editor-types';
 import { insertNodes } from '@udecode/plate';
 
 function parseList(content: string): InteractiveAssistantMessage['userInputs'] {
   const map: InteractiveAssistantMessage['userInputs'] = new Map();
   if (content.indexOf('<ol>') !== -1) {
-    const list = content.slice(content.indexOf('<ol>'));
+    const list = content.slice(
+      content.indexOf('<ol>'),
+      content.indexOf('</ol>') + '</ol>'.length
+    );
     const parser = new DOMParser();
     const x = parser.parseFromString(list, 'text/html');
     const lists = x.querySelectorAll('li');
@@ -270,7 +272,10 @@ export const useAssistantChat = (
 
       const nodes = [];
 
-      for (const [varName, [content, unit]] of Object.entries(values)) {
+      const BAD_UNIT = new Set('number');
+
+      for (const [varName, [content, _unit]] of Object.entries(values)) {
+        const unit = BAD_UNIT.has(_unit.trim()) ? '' : _unit;
         nodes.push({
           id: nanoid(),
           type: 'code_line_v2',

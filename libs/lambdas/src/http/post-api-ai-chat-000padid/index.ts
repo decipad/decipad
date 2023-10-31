@@ -34,7 +34,8 @@ When you ask for the list of values you think the user will need, you will do th
 There some attributres you MUST add to this tag. This is the only format you should use when asking the user for the values.
 The text of the '<li>' should only be a short description and not contain the unit.
 
-- unit. The unit property is what you think the unit will be for this number. When providing the unit, provide a real unit such as USD, %, days, years, USD per customer, USD per month, etc... You can extend this list, but keep it consistent. Do not respond with 'number of something', just give me the unit, not need to describe the unit the 'number'.
+- unit. The unit property is what you think the unit will be for this number. Units we support include (USD, euros, miles, meters, months, USD per month, USD per customer, and many more).
+
 - isInteractive. true/false if you think that the user is likely to play around with this value.
 - variableName. The name of the variable, this is a string.
 
