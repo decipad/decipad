@@ -34,17 +34,6 @@ type BaseAssistantMessage = {
   readonly replyTo: string;
 };
 
-export type InteractiveAssistantMessage = {
-  readonly id: string;
-  readonly role: 'assistant';
-  readonly status: 'success';
-  readonly replyTo: string;
-  readonly userInputs: Map<
-    string,
-    { unit: string; value: string | null; isInteractive: boolean }
-  >;
-};
-
 type FunctionCallAssistantMessage = {
   readonly id: string;
   readonly role: 'assistant';
@@ -61,7 +50,6 @@ export type ReplyAssistantMessage = BaseAssistantMessage & {
 };
 
 export type AssistantMessage =
-  | InteractiveAssistantMessage
   | FunctionCallAssistantMessage
   | ReplyAssistantMessage;
 

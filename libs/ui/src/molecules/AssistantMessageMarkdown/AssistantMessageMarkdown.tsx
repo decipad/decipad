@@ -2,14 +2,7 @@ import { Remark } from 'react-remark';
 import { code, cssVar, p14Regular, p16Bold } from '../../primitives';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { Button } from '../../atoms';
-import {
-  FormEvent,
-  FormEventHandler,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { FormEvent, useState } from 'react';
 
 const contentStyles = css(p14Regular, {
   position: 'relative',
@@ -77,23 +70,47 @@ const contentStyles = css(p14Regular, {
   },
 });
 
+type ValueMap = Map<string, [string | null, string]>;
+
+function parseList(content: string): ValueMap {
+  const map = new Map<string, [string | null, string]>();
+  if (content.indexOf('<ol>') !== -1) {
+    const list = content.slice(
+      content.indexOf('<ol>'),
+      content.indexOf('</ol>') + '</ol>'.length
+    );
+    const parser = new DOMParser();
+    const x = parser.parseFromString(list, 'text/html');
+    const lists = x.querySelectorAll('li');
+    if (lists) {
+      for (const l of lists) {
+        const unit = l.getAttribute('unit') ?? '';
+        const variableName = l.getAttribute('variableName') ?? '';
+        const value = l.getAttribute('value') ?? '';
+        map.set(variableName, [value, unit]);
+      }
+    }
+  }
+
+  return map;
+}
+
 type AssistantMessageMarkdownProps = {
   readonly text: string;
-  readonly userInputs?: Map<
-    string,
-    { unit: string; value: string | null; isInteractive: boolean }
-  >;
   // varName -> [value, unit]
   submit: (values: Record<string, [string, string]>) => void;
 };
 
 export const AssistantMessageMarkdown: React.FC<
   AssistantMessageMarkdownProps
-> = ({ text, userInputs, submit }) => {
+> = ({ text, submit }) => {
+  console.log(text);
+  const userInputs = parseList(text);
+
   return (
     <div css={contentStyles}>
       <Remark>{text}</Remark>
-      {userInputs instanceof Map && userInputs.size > 0 && (
+      {userInputs.size > 0 && (
         <UserInputs userInputs={userInputs} submit={submit} />
       )}
     </div>
@@ -101,36 +118,43 @@ export const AssistantMessageMarkdown: React.FC<
 };
 
 const UserInputs: React.FC<{
-  userInputs: NonNullable<AssistantMessageMarkdownProps['userInputs']>;
+  userInputs: ValueMap;
   submit: AssistantMessageMarkdownProps['submit'];
 }> = ({ userInputs, submit }) => {
-  const [values, setValues] = useState<Record<string, [string, string]>>({});
+  const [values, setValues] = useState<Record<string, [string, string]>>(() => {
+    const startingValues: Record<string, [string, string]> = {};
+    for (const [name, [val, unit]] of userInputs.entries()) {
+      startingValues[name] = [val, unit];
+    }
+    return startingValues;
+  });
 
   function onSubmit(e: FormEvent<HTMLFormElement>): void {
     e.preventDefault();
     submit(values);
   }
+
   console.log(Array.from(userInputs.entries()));
+  console.log(values);
 
   return (
     <StyledInputList onSubmit={onSubmit}>
-      {Array.from(userInputs.entries()).map(([variableName, attributes]) => (
+      {Object.entries(values).map(([variableName, [value, unit]]) => (
         <div key={variableName}>
           <label htmlFor={variableName}>{variableName}</label>
           <input
             id={variableName}
             name={variableName}
             type="number"
-            value={values[variableName]?.at(0) ?? ''}
+            value={value}
             onChange={(e) =>
               setValues((v) => ({
                 ...v,
-                [variableName]: [e.target.value, attributes.unit],
+                [variableName]: [e.target.value, unit],
               }))
             }
           />
-          <span>{attributes.unit}</span>
-          <span>{attributes.isInteractive}</span>
+          <span>{unit}</span>
         </div>
       ))}
       <button type="submit">Submit</button>

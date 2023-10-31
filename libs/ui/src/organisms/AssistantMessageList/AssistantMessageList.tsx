@@ -169,7 +169,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
       </div>
       <div css={listStyles} data-testid="assistant-message-list">
         {messages.map((message) => {
-          const { id, role, status, userInputs } = message;
+          const { id, role, status } = message;
 
           if (role === 'user') {
             return (
@@ -183,7 +183,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 key={id}
                 status={status}
                 text={message.content}
-                userInputs={userInputs}
                 insertNewValues={insertNewValues}
               />
             );
