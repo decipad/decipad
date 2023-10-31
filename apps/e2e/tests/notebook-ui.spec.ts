@@ -4,8 +4,9 @@
 // -notebook-topbar-actions
 // notebook-sidebar
 
-import { expect, test } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 import { PlaywrightManagerFactory } from './manager';
+import { snapshot } from '../utils/src';
 
 test.describe('notebook ui interactions @ui', () => {
   test.afterEach(async ({ page }) => {
@@ -100,6 +101,40 @@ test.describe('notebook ui interactions @ui', () => {
       const notebookFile = await downloadPromise;
       const err = await notebookFile.failure();
       expect(err).toBeNull();
+    });
+  });
+
+  test('notebook icon', async ({ page }) => {
+    const manager = await PlaywrightManagerFactory(page);
+    await manager.CreateAndNavNewNotebook();
+
+    await test.step('renders the initial color and icon', async () => {
+      const notebookIconButton = page.getByTestId('notebook-icon');
+
+      await expect(notebookIconButton.locator('title')).toHaveText(
+        'Decipad Logo'
+      );
+      const initialColor = await notebookIconButton.evaluate((el) => {
+        return getComputedStyle(el).backgroundColor;
+      });
+
+      expect(initialColor).toBe('rgb(245, 247, 250)'); // grey100
+    });
+
+    await test.step('changes notebook icon', async () => {
+      await page.locator('button[aria-haspopup="dialog"]').click();
+      await page.getByTestId('icon-picker-Moon').click();
+
+      await expect(
+        page.locator('button[aria-haspopup="dialog"] title')
+      ).toHaveText('Moon');
+    });
+
+    await test.step('changes the color of the notebook icon', async () => {
+      await page.locator('button[aria-haspopup="dialog"]').click();
+      await page.getByTestId('icon-color-picker-Sulu').click();
+      await expect(page.getByText('Pick a style')).toBeVisible();
+      await snapshot(page as Page, 'Notebook: Icon selection');
     });
   });
 });
