@@ -1,9 +1,14 @@
 import { Session } from 'next-auth';
 import { Awareness } from 'y-protocols/awareness';
-import { applyUpdate, Doc as YDoc } from 'yjs';
+import { applyUpdate, Doc, Doc as YDoc } from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
-import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
+import {
+  SyncElement,
+  toSlateDoc,
+  withCursor,
+  withYjs,
+} from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { EditorController } from '@decipad/notebook-tabs';
 import {
@@ -18,6 +23,19 @@ const tokenTimeoutMs = 60 * 1000;
 
 // AAA= is state for a completely empty Yjs document.
 const EMPTY_STATE = 'AAA=';
+
+declare global {
+  interface Window {
+    yjsToJson: (text: string) => void;
+  }
+}
+
+window.yjsToJson = (text: string) => {
+  const data = Buffer.from(text, 'base64');
+  const yjsDoc = new Doc();
+  applyUpdate(yjsDoc, data);
+  return { children: toSlateDoc(yjsDoc.getArray()) };
+};
 
 interface DocSyncConnectionParams {
   url: string;
