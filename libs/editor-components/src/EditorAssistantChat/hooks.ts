@@ -226,7 +226,11 @@ export const useAssistantChat = (
       const BAD_UNIT = new Set('number');
 
       for (const [varName, [content, _unit]] of Object.entries(values)) {
-        const unit = BAD_UNIT.has(_unit.trim()) ? '' : _unit;
+        const unit = BAD_UNIT.has(_unit.trim())
+          ? ''
+          : _unit.trim() === 'percent' || _unit.trim() === 'percentage'
+          ? '%'
+          : _unit;
         nodes.push({
           id: nanoid(),
           type: 'code_line_v2',
