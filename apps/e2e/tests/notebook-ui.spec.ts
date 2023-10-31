@@ -1,4 +1,4 @@
-// notebook-icon
+// -notebook-icon
 // notebook-tabs
 // notebooks-help
 // -notebook-topbar-actions
@@ -135,6 +135,37 @@ test.describe('notebook ui interactions @ui', () => {
       await page.getByTestId('icon-color-picker-Sulu').click();
       await expect(page.getByText('Pick a style')).toBeVisible();
       await snapshot(page as Page, 'Notebook: Icon selection');
+    });
+  });
+
+  test('notebook help button', async ({ page, context }) => {
+    const manager = await PlaywrightManagerFactory(page);
+    await manager.CreateAndNavNewNotebook();
+
+    await test.step('checks releses', async () => {
+      await page.getByTestId('segment-button-trigger-top-bar-help').click();
+      const [newPage] = await Promise.all([
+        context.waitForEvent('page'),
+        await page.getByTestId('releases-link').click(),
+      ]);
+      expect(newPage.url()).toMatch(/.*\/docs\/releases/);
+    });
+    await test.step('checks docs', async () => {
+      await page.getByTestId('segment-button-trigger-top-bar-help').click();
+      const [newPage] = await Promise.all([
+        context.waitForEvent('page'),
+        await page.getByTestId('docs-link').click(),
+      ]);
+      expect(newPage.url()).toMatch(/.*\/docs/);
+    });
+
+    await test.step('join discord link works', async () => {
+      await page.getByTestId('segment-button-trigger-top-bar-help').click();
+      const [newPage] = await Promise.all([
+        context.waitForEvent('page'),
+        await page.getByTestId('discord-link').click(),
+      ]);
+      expect(newPage.url()).toMatch('https://discord.com/invite/decipad');
     });
   });
 });
