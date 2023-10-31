@@ -23,6 +23,7 @@ import { fillTable } from './fillTable';
 import { fillColumn } from './fillColumn';
 import { fillRow } from './fillRow';
 import { appendPlot } from './appendPlot';
+import { setPlotParams } from './setPlotParams';
 
 export const actions: Partial<Actions> = {
   createNotebook,
@@ -49,4 +50,5 @@ export const actions: Partial<Actions> = {
   appendDataView,
   appendSliderVariable,
   appendPlot,
+  setPlotParams,
 };
