@@ -104,7 +104,6 @@ type AssistantMessageMarkdownProps = {
 export const AssistantMessageMarkdown: React.FC<
   AssistantMessageMarkdownProps
 > = ({ text, submit }) => {
-  console.log(text);
   const userInputs = parseList(text);
 
   return (
@@ -124,7 +123,7 @@ const UserInputs: React.FC<{
   const [values, setValues] = useState<Record<string, [string, string]>>(() => {
     const startingValues: Record<string, [string, string]> = {};
     for (const [name, [val, unit]] of userInputs.entries()) {
-      startingValues[name] = [val, unit];
+      startingValues[name] = [val ?? '', unit];
     }
     return startingValues;
   });
@@ -134,19 +133,21 @@ const UserInputs: React.FC<{
     submit(values);
   }
 
-  console.log(Array.from(userInputs.entries()));
-  console.log(values);
-
   return (
     <StyledInputList onSubmit={onSubmit}>
       {Object.entries(values).map(([variableName, [value, unit]]) => (
         <div key={variableName}>
-          <label htmlFor={variableName}>{variableName}</label>
+          <aside>
+            <label htmlFor={variableName}>{variableName}</label>
+          </aside>
+          <span>=</span>
           <input
             id={variableName}
             name={variableName}
             type="number"
+            placeholder="0"
             value={value}
+            required
             onChange={(e) =>
               setValues((v) => ({
                 ...v,
@@ -154,10 +155,12 @@ const UserInputs: React.FC<{
               }))
             }
           />
-          <span>{unit}</span>
+          <figure>{unit}</figure>
         </div>
       ))}
-      <button type="submit">Submit</button>
+      <footer>
+        <button type="submit">Submit</button>
+      </footer>
     </StyledInputList>
   );
 };
@@ -165,18 +168,56 @@ const UserInputs: React.FC<{
 const StyledInputList = styled.form({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
   div: {
     display: 'flex',
     gap: '4px',
+    padding: '8px',
+    alignItems: 'center',
+    border: `1px solid ${cssVar('borderDefault')}`,
+  },
+  'div:first-of-type': {
+    borderRadius: '12px 12px 0px 0px',
+  },
+  'div:last-of-type': {
+    borderRadius: '0px 0px 12px 12px',
+  },
+  aside: {
+    width: '150px',
+    display: 'flex',
   },
   label: {
+    flexGrow: '0',
     textTransform: 'capitalize',
+    height: '24px',
+    padding: '6px 8px',
+    alignItems: 'center',
+    gap: '4px',
+    display: 'flex',
+    backgroundColor: cssVar('backgroundHeavy'),
+    borderRadius: '5px',
+    color: cssVar('textTitle'),
+  },
+  figure: {
+    marginLeft: 'auto',
   },
   input: {
-    border: `1px solid ${cssVar('borderDefault')}`,
     backgroundColor: cssVar('backgroundMain'),
     padding: '12px',
+    height: '24px',
     ...p14Regular,
+  },
+  footer: {
+    paddingTop: '8px',
+    width: '100%',
+    button: {
+      display: 'flex',
+      height: '24px',
+      padding: '4px 8px',
+      alignItems: 'center',
+      gap: '4px',
+      borderRadius: '5px',
+      backgroundColor: cssVar('textSubdued'),
+      color: cssVar('backgroundHeavy'),
+    },
   },
 });
