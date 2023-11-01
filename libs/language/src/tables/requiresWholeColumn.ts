@@ -27,7 +27,6 @@ export const requiresWholeColumn = (expr: AST.Expression): boolean => {
       if (builtIn.aliasFor) {
         return visitFunctionCall(fakeFunctionCall(fnCall, builtIn.aliasFor));
       }
-      console.log('builtin:', builtIn);
       if (builtIn.coerceToColumn) {
         requires = true;
       }

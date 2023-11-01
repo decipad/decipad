@@ -83,6 +83,7 @@ const powHandler = (d, _l, reject) => {
 expression    -> tiered                                 {% id %}
 expression    -> match                                  {% id %}
 expression    -> overExp                                {% id %}
+expression    -> lookup                                 {% id %}
 
 overExp       -> asExp                                  {% id %}
 overExp       -> overExp _ "over" _ genericIdentifier   {%
@@ -185,7 +186,7 @@ noSlashMulOp    -> notFracImpMulOp _ nonSlashDivMulOperator _ notFracImpMulOp {%
 noSlashMulOp    -> slashOp _ nonSlashDivMulOperator _ notFracImpMulOp         {% basicBinop %}
 noSlashMulOp    -> noSlashMulOp _ divMulOperator _ notFracImpMulOp            {% basicBinop %}
 
-# We can allow `notNum (/ notNum)+`, `num / notNum` here, but must be careful to avoid 
+# We can allow `notNum (/ notNum)+`, `num / notNum` here, but must be careful to avoid
 # `num / num` as that is handled as a fraction.
 slashOp            -> notNumImpMulOp _ slashOperator _ notFracImpMulOp    {% basicBinop %}
 slashOp            -> number _ slashOperator _ notNumPowOp                {% basicBinop %}
@@ -281,6 +282,7 @@ noNumPrimary       -> (ref | functionCall | parenthesizedExpression | select) _ 
                                                             ]
                                                           }, d)
                                                         %}
+
 
 # This acts like a precedence black hole, where a composed expression can
 # become a primary expression

@@ -482,13 +482,13 @@ let ParserRules = [
   {
     name: 'matrixMatchers',
     symbols: [
-      { literal: '[' },
+      { literal: '{' },
       '_',
       'matrixMatchersInner',
       '_',
       'matrixMatchers$ebnf$1',
       '_',
-      { literal: ']' },
+      { literal: '}' },
     ],
     postprocess: (d) => {
       return addArrayLoc(
@@ -1615,6 +1615,7 @@ let ParserRules = [
   { name: 'expression', symbols: ['tiered'], postprocess: id },
   { name: 'expression', symbols: ['match'], postprocess: id },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
+  { name: 'expression', symbols: ['lookup'], postprocess: id },
   { name: 'overExp', symbols: ['asExp'], postprocess: id },
   {
     name: 'overExp',
@@ -2333,6 +2334,41 @@ let ParserRules = [
         {
           type: 'argument-list',
           args: [d[2], ...d[3].map(([_ws, _comma, _ws2, arg]) => arg)],
+        },
+        d
+      ),
+  },
+  {
+    name: 'lookup',
+    symbols: [
+      'expression',
+      '_',
+      { literal: '[' },
+      '_',
+      'expression',
+      '_',
+      { literal: ']' },
+    ],
+    postprocess: (d) =>
+      addArrayLoc(
+        {
+          type: 'function-call',
+          args: [
+            addLoc(
+              {
+                type: 'funcref',
+                args: ['lookup'],
+              },
+              d[0]
+            ),
+            addLoc(
+              {
+                type: 'argument-list',
+                args: [d[0], d[4]],
+              },
+              d[2]
+            ),
+          ],
         },
         d
       ),
