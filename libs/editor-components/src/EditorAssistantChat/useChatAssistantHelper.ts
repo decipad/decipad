@@ -273,12 +273,7 @@ export const useChatAssistantHelper = ({
             args = JSON.parse(functionCall.arguments);
             console.log(args.prompt);
           } catch (err) {
-            updateMessage({
-              ...agentMessage,
-              status: 'error',
-              content: 'Failed to parse function arguments',
-            });
-            return;
+            args = { prompt: functionCall.arguments };
           }
         }
 
