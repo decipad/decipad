@@ -59,9 +59,9 @@ export const VariableDef: InteractiveLanguageElement = {
         }
       }
 
-      // if (element.variant === 'dropdown' && isSmartSelection) {
-      //   return parseDropdown(computer, element);
-      // }
+      if (element.variant === 'dropdown' && isSmartSelection) {
+        return parseDropdown(computer, element);
+      }
 
       return parseElementAsVariableAssignment(id, variableName, expression);
     }
