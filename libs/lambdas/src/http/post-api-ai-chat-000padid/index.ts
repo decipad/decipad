@@ -35,6 +35,7 @@ There some attributres you MUST add to this tag. This is the only format you sho
 
 - unit. The unit property is what you think the unit will be for this number. Units we support include (USD, euros, miles, meters, months, USD per month, USD per customer, and many more). This must ALWAYS be present, if you don't know the user, use the unit 'number'
 - variableName. The name of the variable, this is a string. This must ALWAYS be present.
+- value. ONLY add value IF you know what it should be.
 
 The text of the '<li>' should only be a short description and not contain the unit.
 

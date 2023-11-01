@@ -11,6 +11,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 import { insertNodes } from '@udecode/plate';
+import { DisplayElement, VariableSliderElement } from '@decipad/editor-types';
 
 function setListValues(
   content: string,
@@ -292,20 +293,32 @@ export const useAssistantChat = (
           : _unit;
         nodes.push({
           id: nanoid(),
-          type: 'code_line_v2',
+          type: 'def',
+          variant: 'slider',
           children: [
             {
               id: nanoid(),
-              type: 'structured_varname',
+              type: 'caption',
               children: [{ text: varName }],
+              icon: 'Deci',
+              color: 'Catskill',
             },
             {
               id: nanoid(),
-              type: 'code_line_v2_code',
+              type: 'exp',
               children: [{ text: `${content} ${unit}` }],
             },
+            {
+              id: nanoid(),
+              type: 'slider',
+              min: Math.round(Math.max(0, Number(content) / 10)).toString(),
+              max: Math.round(Math.max(100, Number(content) * 10)).toString(),
+              step: Math.round(Math.max(1, Number(content) / 100)).toString(),
+              value: '',
+              children: [{ text: '' }],
+            },
           ],
-        });
+        } satisfies VariableSliderElement);
       }
 
       const message = messages.find((m) => m.id === id);
@@ -313,10 +326,12 @@ export const useAssistantChat = (
         throw new Error('Must find message');
 
       const calculations = getCalculations(message.content);
+      const displayWidgets = [];
       if (calculations) {
         for (const [varName, content] of Object.entries(calculations)) {
+          const calcId = nanoid();
           nodes.push({
-            id: nanoid(),
+            id: calcId,
             type: 'code_line_v2',
             children: [
               {
@@ -331,6 +346,12 @@ export const useAssistantChat = (
               },
             ],
           });
+          displayWidgets.push({
+            id: nanoid(),
+            type: 'display',
+            blockId: calcId,
+            children: [{ text: '' }],
+          } satisfies DisplayElement);
         }
       }
 
@@ -343,7 +364,7 @@ export const useAssistantChat = (
 
       handleUpdateMessage(newMessage);
 
-      insertNodes(activeEditor, nodes, {
+      insertNodes(activeEditor, [...nodes, ...displayWidgets], {
         at: [activeEditor.children.length],
       });
       /*
