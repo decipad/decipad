@@ -14,6 +14,7 @@ import {
 } from '@decipad/editor-types';
 import { ELEMENT_PARAGRAPH, insertNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { addCalculation, addParagraph, addVariable } from './functions';
 
 export interface ChatAssistantHelperOptions {
   chatId: string;
@@ -140,78 +141,13 @@ export const useChatAssistantHelper = ({
 
         switch (functionCall.name) {
           case 'add_variable':
-            insertNodes(
-              editor,
-              [
-                {
-                  type: ELEMENT_CODE_LINE_V2,
-                  children: [
-                    {
-                      type: ELEMENT_STRUCTURED_VARNAME,
-                      children: [
-                        {
-                          text: args.label.split(' ').join(''),
-                        },
-                      ],
-                    },
-                    {
-                      type: ELEMENT_CODE_LINE_V2_CODE,
-                      children: [
-                        {
-                          text: `${args.value} ${args.unit || ''}`,
-                        },
-                      ],
-                    },
-                  ],
-                },
-              ],
-              { at: [editor.children.length] }
-            );
+            addVariable(args, editor);
             break;
           case 'add_calculation':
-            insertNodes(
-              editor,
-              [
-                {
-                  type: ELEMENT_CODE_LINE_V2,
-                  children: [
-                    {
-                      type: ELEMENT_STRUCTURED_VARNAME,
-                      children: [
-                        {
-                          text: args.label.split(' ').join(''),
-                        },
-                      ],
-                    },
-                    {
-                      type: ELEMENT_CODE_LINE_V2_CODE,
-                      children: [
-                        {
-                          text: args.math_statement,
-                        },
-                      ],
-                    },
-                  ],
-                },
-              ],
-              { at: [editor.children.length] }
-            );
+            addCalculation(args, editor);
             break;
           case 'add_paragraph':
-            insertNodes(
-              editor,
-              [
-                {
-                  type: ELEMENT_PARAGRAPH,
-                  children: [
-                    {
-                      text: args.label,
-                    },
-                  ],
-                },
-              ],
-              { at: [editor.children.length] }
-            );
+            addParagraph(args, editor);
             break;
           default:
             break;
@@ -232,7 +168,14 @@ export const useChatAssistantHelper = ({
         });
       }
     },
-    [chatId, addMessage, controller.SubEditors]
+    [
+      chatId,
+      functionSystemPrompt,
+      functionTemperature,
+      useFunctionPreprompt,
+      controller.SubEditors,
+      addMessage,
+    ]
   );
 
   const messageConversationAgent = useCallback(
