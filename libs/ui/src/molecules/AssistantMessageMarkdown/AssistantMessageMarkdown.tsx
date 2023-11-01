@@ -1,8 +1,10 @@
+/* eslint-disable prefer-destructuring */
 import { Remark } from 'react-remark';
 import { code, cssVar, p14Regular, p16Bold } from '../../primitives';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { FormEvent, useState } from 'react';
+import { createContext } from 'vm';
 
 const contentStyles = css(p14Regular, {
   position: 'relative',
@@ -96,30 +98,32 @@ function parseList(content: string): ValueMap {
 }
 
 type AssistantMessageMarkdownProps = {
+  readonly id: string;
   readonly text: string;
   // varName -> [value, unit]
-  submit: (values: Record<string, [string, string]>) => void;
+  submit: (id: string, values: Record<string, [string, string]>) => void;
 };
 
 export const AssistantMessageMarkdown: React.FC<
   AssistantMessageMarkdownProps
-> = ({ text, submit }) => {
+> = ({ id, text, submit }) => {
   const userInputs = parseList(text);
 
   return (
     <div css={contentStyles}>
       <Remark>{text}</Remark>
       {userInputs.size > 0 && (
-        <UserInputs userInputs={userInputs} submit={submit} />
+        <UserInputs id={id} userInputs={userInputs} submit={submit} />
       )}
     </div>
   );
 };
 
 const UserInputs: React.FC<{
+  id: string;
   userInputs: ValueMap;
   submit: AssistantMessageMarkdownProps['submit'];
-}> = ({ userInputs, submit }) => {
+}> = ({ id, userInputs, submit }) => {
   const [values, setValues] = useState<Record<string, [string, string]>>(() => {
     const startingValues: Record<string, [string, string]> = {};
     for (const [name, [val, unit]] of userInputs.entries()) {
@@ -130,7 +134,7 @@ const UserInputs: React.FC<{
 
   function onSubmit(e: FormEvent<HTMLFormElement>): void {
     e.preventDefault();
-    submit(values);
+    submit(id, values);
   }
 
   return (

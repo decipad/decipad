@@ -12,6 +12,44 @@ import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 import { insertNodes } from '@udecode/plate';
 
+function setListValues(
+  content: string,
+  values: Record<string, [string, string]>
+): string {
+  if (content.indexOf('<ol>') === -1) throw new Error('should find <ol>');
+  const list = content.slice(
+    content.indexOf('<ol>'),
+    content.indexOf('</ol>') + '</ol>'.length
+  );
+  const parser = new DOMParser();
+  const x = parser.parseFromString(list, 'text/html');
+  const lists = x.querySelectorAll('li');
+  if (lists.length !== Object.keys(values).length)
+    throw new Error('should match length');
+
+  const entries = Object.entries(values);
+
+  for (let i = 0; i < lists.length; i++) {
+    const v = entries.find(
+      ([k]) => lists[i].getAttribute('variableName')! === k
+    );
+    if (!v) throw new Error('should always find');
+    lists[i].value = Number(v[1][0]);
+  }
+
+  const completeLists = Array.from(lists.values())
+    .map(
+      (l) =>
+        `<li value="${l.value}" unit="${l.getAttribute(
+          'unit'
+        )!}" variableName="${l.getAttribute('variableName')!}">${
+          l.innerText
+        }</li>`
+    )
+    .join('\n');
+  return `<ol>${completeLists}</ol>`;
+}
+
 export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
@@ -215,7 +253,7 @@ export const useAssistantChat = (
   const activeEditor = useActiveEditor(controller);
 
   const insertNewValues = useCallback(
-    (values: Record<string, [string, string]>) => {
+    (id: string, values: Record<string, [string, string]>) => {
       if (!activeEditor) {
         console.error('no active editor');
         return;
@@ -223,7 +261,7 @@ export const useAssistantChat = (
 
       const nodes = [];
 
-      const BAD_UNIT = new Set('number');
+      const BAD_UNIT = new Set(['number']);
 
       for (const [varName, [content, _unit]] of Object.entries(values)) {
         const unit = BAD_UNIT.has(_unit.trim())
@@ -248,7 +286,22 @@ export const useAssistantChat = (
           ],
         });
       }
-      insertNodes(activeEditor, nodes);
+      insertNodes(activeEditor, nodes, {
+        at: [activeEditor.children.length],
+      });
+
+      const message = messages.find((m) => m.id === id);
+      debugger;
+      if (!message || !('content' in message))
+        throw new Error('Must find message');
+      const newContent = setListValues(message.content, values);
+
+      const newMessage = {
+        ...message,
+        content: `${message.content}\n${newContent}`,
+      };
+
+      handleUpdateMessage(newMessage);
 
       const userMessage = getUserMessageFromReplyTo(
         latestAssistantMessage.current?.replyTo ?? ''

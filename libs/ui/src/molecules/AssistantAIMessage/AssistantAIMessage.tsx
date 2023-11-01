@@ -119,21 +119,18 @@ const tinyButtonStyles = css(p13Medium, {
 });
 
 type AssistantAIMessageProps = {
+  readonly id: string;
   readonly text: string;
   readonly status: AIResponseStatus;
-  readonly userInputs?: Map<
-    string,
-    { unit: string; value: string | null; isInteractive: boolean }
-  >;
   readonly insertNewValues: ComponentProps<
     typeof AssistantMessageMarkdown
   >['submit'];
 };
 
 export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
+  id,
   text,
   status,
-  userInputs = new Map(),
   insertNewValues,
 }) => {
   return (
@@ -146,8 +143,8 @@ export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
         {status === 'error' && <div css={errorContentStyles}>{text}</div>}
         {status === 'success' && (
           <AssistantMessageMarkdown
+            id={id}
             text={text}
-            userInputs={userInputs}
             submit={insertNewValues}
           />
         )}

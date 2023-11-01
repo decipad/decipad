@@ -181,6 +181,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
             return (
               <AssistantAIMessage
                 key={id}
+                id={id}
                 status={status}
                 text={message.content}
                 insertNewValues={insertNewValues}
