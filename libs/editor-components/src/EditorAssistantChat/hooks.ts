@@ -50,6 +50,24 @@ function setListValues(
   return `<ol>${completeLists}</ol>`;
 }
 
+function getCalculations(content: string): Record<string, string> | undefined {
+  if (content.indexOf('<figure>') === -1) return undefined;
+  const list = content.slice(
+    content.indexOf('<figure>'),
+    content.indexOf('</figure>') + '</figure>'.length
+  );
+  const parser = new DOMParser();
+  const x = parser.parseFromString(list, 'text/html');
+  const paragraphs = x.querySelectorAll('p');
+
+  const calcs: Record<string, string> = {};
+  for (const p of paragraphs) {
+    calcs[p.getAttribute('variableName')!] = p.innerHTML;
+  }
+
+  return calcs;
+}
+
 export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
@@ -286,14 +304,33 @@ export const useAssistantChat = (
           ],
         });
       }
-      insertNodes(activeEditor, nodes, {
-        at: [activeEditor.children.length],
-      });
 
       const message = messages.find((m) => m.id === id);
-      debugger;
       if (!message || !('content' in message))
         throw new Error('Must find message');
+
+      const calculations = getCalculations(message.content);
+      if (calculations) {
+        for (const [varName, content] of Object.entries(calculations)) {
+          nodes.push({
+            id: nanoid(),
+            type: 'code_line_v2',
+            children: [
+              {
+                id: nanoid(),
+                type: 'structured_varname',
+                children: [{ text: varName }],
+              },
+              {
+                id: nanoid(),
+                type: 'code_line_v2_code',
+                children: [{ text: content }],
+              },
+            ],
+          });
+        }
+      }
+
       const newContent = setListValues(message.content, values);
 
       const newMessage = {
@@ -303,11 +340,16 @@ export const useAssistantChat = (
 
       handleUpdateMessage(newMessage);
 
+      insertNodes(activeEditor, nodes, {
+        at: [activeEditor.children.length],
+      });
+      /*
       const userMessage = getUserMessageFromReplyTo(
         latestAssistantMessage.current?.replyTo ?? ''
       );
       if (!userMessage) return;
       if (!('content' in userMessage)) return;
+      */
 
       /*
       sendPrompt(
@@ -321,7 +363,7 @@ export const useAssistantChat = (
       );
       */
     },
-    [activeEditor, getUserMessageFromReplyTo]
+    [activeEditor, handleUpdateMessage, messages]
   );
 
   return {

@@ -38,6 +38,8 @@ There some attributres you MUST add to this tag. This is the only format you sho
 
 The text of the '<li>' should only be a short description and not contain the unit.
 
+You must also provide <figure> tags which contain the calculations you think are required to complete the users requested calculation. The calculations must be done using the "variableName" attributes you used earlier.
+
 Here is an example of correct output.
 
 <ol>
@@ -45,7 +47,16 @@ Here is an example of correct output.
   <li variableName="NumberOfCustomers" unit="number">Number of customers</li>
 </ol>
 
+<figure>
+  <figcaption>Calculations:</figcaption>
+  <p variableName="revenue">PricePerCustomer * NumberOfCustomers</p>
+</figure>
+
 Remember, the above is just an example of what I will want you to do.
+
+To recap, you must ALWAYS do two things:
+- Return the correct list <ol>
+- Return some calculations <figure>
 `;
 
 const systemMessageParam: ChatCompletionMessageParam = {
