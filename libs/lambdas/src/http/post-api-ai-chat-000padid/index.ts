@@ -8,12 +8,9 @@ import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
 import { functions } from './functions';
-import {
-  CONVERSATION_SYSTEM_PROMPT,
-  FUNCTION_SYSTEM_PROMPT,
-} from './system-prompt';
+
 import { valuesToMarkdown } from '@decipad/editor-utils';
-import { CONVERSATION_PREPROMPT } from './preprompt';
+import { CONVERSATION_PREPROMPT, FUNCTION_PREPROMPT } from './preprompt';
 
 const notebooks = resource('notebook');
 
@@ -70,9 +67,12 @@ ${valuesToMarkdown(tab.children)}
     throw Boom.notFound(`Missing request body`);
   }
 
-  const { messages, agent } = JSON.parse(requestBodyString);
+  const { messages, agent, prompt } = JSON.parse(requestBodyString);
 
-  const conversationAgent = async (ms: ChatCompletionMessageParam[]): any => {
+  const conversationAgent = async (
+    ms: ChatCompletionMessageParam[],
+    sysp: string
+  ): any => {
     console.log('conversation agent called');
 
     CONVERSATION_PREPROMPT.reverse().forEach((message) => {
@@ -84,7 +84,7 @@ ${valuesToMarkdown(tab.children)}
     });
     messages.unshift({
       role: 'system',
-      content: CONVERSATION_SYSTEM_PROMPT,
+      content: sysp,
     });
 
     console.log(messages);
@@ -132,16 +132,22 @@ ${valuesToMarkdown(tab.children)}
     }
   };
 
-  const functionAgent = async (ms: ChatCompletionMessageParam[]): any => {
+  const functionAgent = async (
+    ms: ChatCompletionMessageParam[],
+    sysp: string
+  ): any => {
     console.log('function agent called');
 
+    FUNCTION_PREPROMPT.reverse().forEach((message) => {
+      messages.unshift(message);
+    });
     messages.unshift({
       role: 'user',
       content: stringifiedDoc,
     });
     messages.unshift({
       role: 'system',
-      content: FUNCTION_SYSTEM_PROMPT,
+      content: sysp,
     });
 
     console.log(messages);
@@ -174,9 +180,9 @@ ${valuesToMarkdown(tab.children)}
 
   switch (agent) {
     case 'conversation':
-      return conversationAgent(messages);
+      return conversationAgent(messages, prompt);
     case 'function':
-      return functionAgent(messages);
+      return functionAgent(messages, prompt);
     default:
       throw Boom.notFound(`Unknown agent ${agent}`);
   }

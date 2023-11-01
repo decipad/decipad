@@ -40,4 +40,66 @@ export const CONVERSATION_PREPROMPT = [
       name: 'make_changes',
     },
   },
+  {
+    role: 'user',
+    content: `Okay, thanks! Let's move to other topic.`,
+  },
+];
+
+export const FUNCTION_PREPROMPT = [
+  {
+    role: 'user',
+    content: 'Can you add this to my notebook?',
+  },
+  {
+    role: 'assistant',
+    content: null,
+    function_call: {
+      arguments:
+        '{"prompt": "Add the following to the notebook: Income = 6000$, Tax = 20%, IncomeAfterTax = Income * Tax"}',
+      name: 'make_changes',
+    },
+  },
+  {
+    role: 'assistant',
+    content: null,
+    function_call: {
+      name: 'add_variable',
+      arguments: '{"label": "Income", "value": "6000", "unit": "$"}',
+    },
+  },
+  {
+    role: 'assistant',
+    content: null,
+    function_call: {
+      name: 'add_variable',
+      arguments: '{"label": "Tax", "value": "20", "unit": "%"}',
+    },
+  },
+  {
+    role: 'assistant',
+    content: null,
+    function_call: {
+      name: 'add_calculation',
+      arguments:
+        '{"label": "IncomeAfterTax", "math_statement": "Income * Tax"}',
+    },
+  },
+  {
+    role: 'assistant',
+    content: null,
+    function_call: {
+      name: 'add_paragraph',
+      arguments:
+        '{"text": "This is a simple calculation for income after tax."}',
+    },
+  },
+  {
+    role: 'assistant',
+    content: `I made all required changes to your notebook. Do you want to do anything else?`,
+  },
+  {
+    role: 'user',
+    content: `Great, thanks!`,
+  },
 ];

@@ -2,6 +2,7 @@ import {
   AssistantMessage,
   Message,
   UserMessage,
+  useAIChatHistory,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useCallback } from 'react';
@@ -41,6 +42,10 @@ export const useChatAssistantHelper = ({
 }: ChatAssistantHelperOptions): ChatAssistantHelperResult => {
   const toast = useToast();
 
+  const [conversationSystemPrompt, functionSystemPrompt] = useAIChatHistory(
+    (state) => [state.conversationSystemPrompt, state.functionSystemPrompt]
+  );
+
   const messageFunctionAgent = useCallback(
     async (messages: Message[], userMessage: UserMessage) => {
       const response = await fetch(`/api/ai/chat/${chatId}`, {
@@ -60,6 +65,7 @@ export const useChatAssistantHelper = ({
             return rest;
           }),
           agent: 'function',
+          prompt: functionSystemPrompt,
         }),
       });
 
@@ -243,6 +249,7 @@ export const useChatAssistantHelper = ({
             return rest;
           }),
           agent: 'conversation',
+          prompt: conversationSystemPrompt,
         }),
       });
 
