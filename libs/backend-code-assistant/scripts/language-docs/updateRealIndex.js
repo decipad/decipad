@@ -110,7 +110,7 @@ const createClient = async () => {
     path: join(__dirname, '..', '..', '.env'),
   });
   if (error) {
-    throw error;
+    console.warn('error loading .env: ', error.message);
   }
   const { indexLanguageDocs } = require('./indexLanguageDocs');
   const client = await createClient();
