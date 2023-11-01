@@ -28,7 +28,7 @@ const contentStyles = css(p14Regular, {
   pre: {
     ...code,
     padding: 6,
-    margin: 0,
+    margin: '6px 0px',
     width: '100%',
     backgroundColor: cssVar('backgroundHeavy'),
     boxShadow: `0px 1px 0px 1px ${cssVar('borderDefault')}`,

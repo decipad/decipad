@@ -112,7 +112,9 @@ export const useChatAssistantHelper = ({
         addMessage({
           role: 'user',
           type: 'action',
-          content: `Adding changes: ${functionCall.name} with ${args}`,
+          content: `Adding changes: ${functionCall.name} with ${JSON.stringify(
+            args
+          )}`,
           id: nanoid(),
         });
 
@@ -216,16 +218,21 @@ export const useChatAssistantHelper = ({
   const messageConversationAgent = useCallback(
     async (
       messages: Message[],
+      userMessage: UserMessage,
       agentMessage: AssistantMessage,
       attempt: number = 0
     ) => {
+      const messagesToSend = messages.filter(
+        (message) => !(message.type === 'action')
+      );
+
       const response = await fetch(`/api/ai/chat/${chatId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          messages: messages.map((message) => {
+          messages: messagesToSend.map((message) => {
             const {
               id: _id,
               replyTo: _replyTo,
@@ -278,6 +285,7 @@ export const useChatAssistantHelper = ({
         }
 
         if (functionCall.name === 'make_changes' && args.prompt) {
+          deleteMessage(agentMessage.id);
           const newUserMessage: UserMessage = {
             role: 'user',
             type: 'action',
@@ -287,7 +295,12 @@ export const useChatAssistantHelper = ({
           addMessage(newUserMessage);
           messageFunctionAgent(messages, newUserMessage);
         } else if (attempt < 3) {
-          return messageConversationAgent(messages, agentMessage, attempt + 1);
+          return messageConversationAgent(
+            messagesToSend,
+            userMessage,
+            agentMessage,
+            attempt + 1
+          );
         } else {
           updateMessage({
             ...agentMessage,
@@ -303,7 +316,7 @@ export const useChatAssistantHelper = ({
         });
       }
     },
-    [addMessage, updateMessage, chatId]
+    [addMessage, updateMessage, deleteMessage, messageFunctionAgent, chatId]
   );
 
   const getChatAgentResponse = useCallback(
@@ -314,7 +327,7 @@ export const useChatAssistantHelper = ({
       agentToUse: 'conversation' | 'function' = 'conversation'
     ) => {
       try {
-        await messageConversationAgent(messages, agentMessage);
+        await messageConversationAgent(messages, userMessage, agentMessage);
       } catch (err) {
         console.error(err);
         toast.error(

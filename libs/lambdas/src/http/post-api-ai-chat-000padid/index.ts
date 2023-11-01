@@ -13,6 +13,7 @@ import {
   FUNCTION_SYSTEM_PROMPT,
 } from './system-prompt';
 import { valuesToMarkdown } from '@decipad/editor-utils';
+import { CONVERSATION_PREPROMPT } from './preprompt';
 
 const notebooks = resource('notebook');
 
@@ -73,6 +74,10 @@ ${valuesToMarkdown(tab.children)}
 
   const conversationAgent = async (ms: ChatCompletionMessageParam[]): any => {
     console.log('conversation agent called');
+
+    CONVERSATION_PREPROMPT.reverse().forEach((message) => {
+      messages.unshift(message);
+    });
     messages.unshift({
       role: 'assistant',
       content: `Here is the notebook we'll be referring to: ${stringifiedDoc}`,
@@ -88,7 +93,7 @@ ${valuesToMarkdown(tab.children)}
       const completion = await openai.chat.completions.create({
         model: 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap',
         messages: ms,
-        temperature: 0.5,
+        temperature: 0.7,
         functions: [
           {
             name: 'make_changes',
@@ -129,6 +134,7 @@ ${valuesToMarkdown(tab.children)}
 
   const functionAgent = async (ms: ChatCompletionMessageParam[]): any => {
     console.log('function agent called');
+
     messages.unshift({
       role: 'user',
       content: stringifiedDoc,
@@ -145,8 +151,8 @@ ${valuesToMarkdown(tab.children)}
         model: 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap',
         messages: ms,
         functions,
-        temperature: 0.2,
-        max_tokens: 500,
+        temperature: 0.4,
+        max_tokens: 200,
       });
 
       const { message } = completion.choices[0];
