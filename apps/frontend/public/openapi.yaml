@@ -673,12 +673,42 @@ paths:
                 - newCellContent
   /api/notebook/generateFormula:
     post:
-      summary: gnerates a Decipad language formula from a prompt
-      description: gnerates a Decipad language formula from a prompt
+      summary: generates a Decipad language formula from a prompt
+      description: generates a Decipad language formula from a prompt
       operationId: generateFormula
       responses:
         '200':
           description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  errorLocation:
+                    type: object
+                    properties:
+                      line:
+                        type: number
+                      column:
+                        type: number
+                  blocks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - expression
+                            - assignment
+                        expressionCode:
+                          type: string
+                        varname:
+                          type: string
+                        value:
+                          type: string
       parameters:
         - name: notebookId
           in: query

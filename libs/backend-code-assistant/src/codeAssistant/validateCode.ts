@@ -17,7 +17,7 @@ export const validateCode = async (
     program,
   });
   return new Promise((resolve) => {
-    computer.expressionResultFromText$(code).subscribe((result) => {
+    computer.blockResultFromText$(code).subscribe((result) => {
       if (result.type.kind === 'type-error') {
         resolve({
           valid: false,

@@ -1,4 +1,5 @@
 import type { AnyElement } from '@decipad/editor-types';
+import { SplitCodeResult } from 'libs/backend-code-assistant/src/codeAssistant/splitCode';
 
 interface CreateNotebookResult {
   createdNotebookId: string;
@@ -147,7 +148,7 @@ export interface BackendNotebook {
   }) => void;
 
   // formulas
-  generateFormula: (params: { prompt: string }) => string;
+  generateFormula: (params: { prompt: string }) => SplitCodeResult;
 
   // sliders
   appendSliderVariable: (params: {

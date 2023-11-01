@@ -21,6 +21,8 @@ import {
   materializeOneResult,
   parseExpression,
   parseExpressionOrThrow,
+  runCode,
+  serializeResult,
   serializeType,
 } from '@decipad/language';
 import DeciNumber from '@decipad/number';
@@ -91,12 +93,6 @@ export interface IngestComputeRequestResponse {
   program: ComputerProgram;
 }
 
-const unknownResult: Result.Result = {
-  type: {
-    kind: 'pending',
-  },
-  value: Result.Unknown,
-};
 export class Computer {
   private locale = 'en-US';
   private latestProgram: ComputerProgram = emptyComputerProgram();
@@ -596,23 +592,18 @@ export class Computer {
     );
   }
 
-  expressionResultFromText$$ = listenerHelper(
-    (decilang: string): BehaviorSubject<Result.Result> => {
-      const exp = parseExpressionOrThrow(decilang, true);
-
-      const subject = new BehaviorSubject(unknownResult);
-      const sub = this.results
-        .pipe(switchMap(async () => this.expressionResult(exp)))
-        .subscribe((r) => {
-          subject.next(r);
+  blockResultFromText$(decilang: string) {
+    return this.results.pipe(
+      switchMap(async () => {
+        return runCode(decilang, {
+          ctx: this.computationRealm.inferContext,
+          realm: this.computationRealm.interpreterRealm,
         });
-      subject.unsubscribe = () => {
-        sub.unsubscribe();
-      };
-      return subject;
-    },
-    identity
-  );
+      }),
+      map((result) => serializeResult(result.type, result.value)),
+      distinctUntilChanged((cur, next) => dequal(cur, next))
+    );
+  }
 
   private computationQueue = fnQueue();
   private async enqueueComputation<T>(

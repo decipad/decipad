@@ -60,11 +60,11 @@ interface RunAstOptions {
   doNotMaterialiseResults?: boolean;
 }
 
-interface RunAstResult {
+export interface RunAstResult {
   type: Type;
   value: OneResult;
 }
-type RunAstAndGetContextResult = RunAstResult & {
+export type RunAstAndGetContextResult = RunAstResult & {
   context: Context;
   realm: Realm;
 };

@@ -8,6 +8,7 @@ import { getCode } from '../utils/getCode';
 import { getLanguageDocSnippets } from '../utils/getLanguageDocSnippets';
 import { instructions, intro } from './texts';
 import { validateCode } from './validateCode';
+import { SplitCodeResult, splitCode } from './splitCode';
 
 const fineTunedModelForDecilangCode =
   'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap';
@@ -18,6 +19,7 @@ export interface CodeAssistantOptions {
   prompt: string;
   _messages?: ChatCompletionMessage[];
   attempt?: number;
+  previousAttemptResult?: SplitCodeResult | undefined;
 }
 
 const maxLanguageDocSnippetCount = 2;
@@ -25,11 +27,12 @@ const maxAttempts = 4;
 
 export const codeAssistant = async (
   props: CodeAssistantOptions
-): Promise<string | undefined> => {
+): Promise<SplitCodeResult | undefined> => {
   debug('codeAssistant', JSON.stringify(props, null, '\t'));
+  let code = props.previousAttemptResult;
   const { summary: _summary, notebook, prompt, _messages, attempt = 1 } = props;
   if (attempt === maxAttempts) {
-    return undefined;
+    return code;
   }
   const summary =
     _summary != null
@@ -94,15 +97,16 @@ No comments.`,
   debug('reply:', content);
   if (content) {
     try {
-      const code = getCode(content);
-      if (code && props.notebook) {
-        const validation = await validateCode(code, props.notebook);
+      const codeString = getCode(content);
+      debug(`getCode returned codeStringcode}`);
+      if (codeString && props.notebook) {
+        code = splitCode(codeString);
+        const validation = await validateCode(codeString, props.notebook);
         if (!validation.valid) {
           throw new Error(validation.error);
         }
+        return code;
       }
-      debug('final reply:', code);
-      return code;
     } catch (err) {
       messages.push(assistantMessage);
       messages.push({
@@ -113,8 +117,9 @@ No comments.`,
         ...props,
         _messages: messages,
         attempt: attempt + 1,
+        previousAttemptResult: code,
       });
     }
   }
-  return undefined;
+  return code;
 };
