@@ -355,14 +355,17 @@ export const useAssistantChat = (
         }
       }
 
+      // need to rethink this part.
       const newContent = setListValues(message.content, values);
 
+      /*
       const newMessage = {
         ...message,
         content: `${message.content}\n${newContent}`,
       };
 
       handleUpdateMessage(newMessage);
+      */
 
       insertNodes(activeEditor, [...nodes, ...displayWidgets], {
         at: [activeEditor.children.length],

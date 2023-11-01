@@ -1,3 +1,6 @@
+/* eslint-disable prefer-regex-literals */
+/* eslint-disable prefer-template */
+/* eslint-disable operator-assignment */
 /* eslint-disable prefer-destructuring */
 import { Remark } from 'react-remark';
 import { code, cssVar, p14Regular, p16Bold } from '../../primitives';
@@ -73,27 +76,36 @@ const contentStyles = css(p14Regular, {
 
 type ValueMap = Map<string, [string | null, string]>;
 
-function parseList(content: string): ValueMap {
+function parseList(content: string): [ValueMap, Map<string, string>] {
   const map = new Map<string, [string | null, string]>();
-  if (content.indexOf('<ol>') !== -1) {
-    const list = content.slice(
-      content.indexOf('<ol>'),
-      content.indexOf('</ol>') + '</ol>'.length
-    );
-    const parser = new DOMParser();
-    const x = parser.parseFromString(list, 'text/html');
-    const lists = x.querySelectorAll('li');
-    if (lists) {
-      for (const l of lists) {
-        const unit = l.getAttribute('unit') ?? '';
-        const variableName = l.getAttribute('variableName') ?? '';
-        const value = l.getAttribute('value') ?? '';
-        map.set(variableName, [value, unit]);
-      }
-    }
+  const calculations = new Map<string, string>();
+
+  const parser = new DOMParser();
+  const x = parser.parseFromString(content, 'text/html');
+
+  const lists = x.querySelectorAll('li');
+  if (!lists) return [map, calculations];
+
+  for (const l of lists) {
+    let unit = l.getAttribute('unit') ?? '';
+    const variableName = l.getAttribute('variableName') ?? '';
+    const value = l.getAttribute('value') ?? '';
+
+    if (variableName.includes('Monthly') && !unit.includes('per month'))
+      unit = unit + ' per month';
+    if (variableName.includes('Yearly') && !unit.includes('per year'))
+      unit = unit + ' per year';
+
+    map.set(variableName, [value, unit]);
   }
 
-  return map;
+  const calcs = x.querySelectorAll('p');
+  for (const calc of calcs) {
+    const varName = calc.getAttribute('variableName') ?? '';
+    calculations.set(varName, calc.innerText);
+  }
+
+  return [map, calculations];
 }
 
 type AssistantMessageMarkdownProps = {
@@ -106,13 +118,18 @@ type AssistantMessageMarkdownProps = {
 export const AssistantMessageMarkdown: React.FC<
   AssistantMessageMarkdownProps
 > = ({ id, text, submit }) => {
-  const userInputs = parseList(text);
+  const [userInputs, calcs] = parseList(text);
 
   return (
     <div css={contentStyles}>
       <Remark>{text}</Remark>
       {userInputs.size > 0 && (
-        <UserInputs id={id} userInputs={userInputs} submit={submit} />
+        <UserInputs
+          id={id}
+          userInputs={userInputs}
+          submit={submit}
+          calcs={calcs}
+        />
       )}
     </div>
   );
@@ -121,8 +138,9 @@ export const AssistantMessageMarkdown: React.FC<
 const UserInputs: React.FC<{
   id: string;
   userInputs: ValueMap;
+  calcs: Map<string, string>;
   submit: AssistantMessageMarkdownProps['submit'];
-}> = ({ id, userInputs, submit }) => {
+}> = ({ id, userInputs, calcs, submit }) => {
   const [values, setValues] = useState<Record<string, [string, string]>>(() => {
     const startingValues: Record<string, [string, string]> = {};
     for (const [name, [val, unit]] of userInputs.entries()) {
@@ -137,34 +155,49 @@ const UserInputs: React.FC<{
   }
 
   return (
-    <StyledInputList onSubmit={onSubmit}>
-      {Object.entries(values).map(([variableName, [value, unit]]) => (
-        <div key={variableName}>
-          <aside>
-            <label htmlFor={variableName}>{variableName}</label>
-          </aside>
-          <span>=</span>
-          <input
-            id={variableName}
-            name={variableName}
-            type="number"
-            placeholder="0"
-            value={value}
-            required
-            onChange={(e) =>
-              setValues((v) => ({
-                ...v,
-                [variableName]: [e.target.value, unit],
-              }))
-            }
-          />
-          <figure>{unit}</figure>
-        </div>
-      ))}
-      <footer>
-        <button type="submit">Submit</button>
-      </footer>
-    </StyledInputList>
+    <>
+      <StyledInputList onSubmit={onSubmit}>
+        {Object.entries(values).map(([variableName, [value, unit]]) => (
+          <div key={variableName}>
+            <aside>
+              <label htmlFor={variableName}>{variableName}</label>
+            </aside>
+            <span>=</span>
+            <input
+              id={variableName}
+              name={variableName}
+              type="number"
+              placeholder="0"
+              value={value}
+              required
+              onChange={(e) =>
+                setValues((v) => ({
+                  ...v,
+                  [variableName]: [e.target.value, unit],
+                }))
+              }
+            />
+            <figure>{unit}</figure>
+          </div>
+        ))}
+        <footer>
+          <button type="submit">Submit</button>
+        </footer>
+      </StyledInputList>
+
+      <p>Here are the calculations I will insert</p>
+
+      <StyledInputList>
+        {Array.from(calcs.entries()).map(([varName, calc]) => (
+          <div key={varName}>
+            <aside>
+              <label>{varName}</label>
+            </aside>
+            <span>= {calc}</span>
+          </div>
+        ))}
+      </StyledInputList>
+    </>
   );
 };
 
@@ -185,7 +218,7 @@ const StyledInputList = styled.form({
     borderRadius: '0px 0px 12px 12px',
   },
   aside: {
-    width: '150px',
+    width: '200px',
     display: 'flex',
   },
   label: {
