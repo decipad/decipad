@@ -812,6 +812,19 @@ let ParserRules = [
     },
   },
   {
+    name: 'string',
+    symbols: [tokenizer.has('altstring') ? { type: 'altstring' } : altstring],
+    postprocess: ([string]) => {
+      return addLoc(
+        {
+          type: 'literal',
+          args: ['string', string.value],
+        },
+        string
+      );
+    },
+  },
+  {
     name: 'date',
     symbols: [
       tokenizer.has('beginDate') ? { type: 'beginDate' } : beginDate,
