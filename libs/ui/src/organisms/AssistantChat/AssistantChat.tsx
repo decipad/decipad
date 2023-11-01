@@ -9,6 +9,7 @@ import {
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
+import { noop } from '@decipad/utils';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -22,26 +23,16 @@ const wrapperStyles = css({
 
 type AssistantChatProps = {
   readonly messages: Message[];
-  readonly submitFeedback: (
-    rating: 'like' | 'dislike'
-  ) => (message: string) => void;
   readonly sendMessage: (content: string) => void;
-  readonly regenerateResponse: () => void;
   readonly clearChat: () => void;
-  readonly canRegenerateResponse: boolean;
-  readonly canSubmitFeedback: boolean;
   readonly isGeneratingResponse: boolean;
   readonly isGeneratingChanges: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
-  submitFeedback,
   sendMessage,
-  regenerateResponse,
   clearChat,
-  canRegenerateResponse,
-  canSubmitFeedback,
   isGeneratingResponse,
   isGeneratingChanges,
 }) => {
@@ -51,12 +42,12 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
 
       <AssistantMessageList
         messages={messages}
-        handleRegenerateResponse={regenerateResponse}
-        handleSendPositiveFeedback={submitFeedback('like')}
-        handleSendNegativeFeedback={submitFeedback('dislike')}
+        handleRegenerateResponse={noop}
+        handleSendPositiveFeedback={noop}
+        handleSendNegativeFeedback={noop}
         isProcessing={isGeneratingResponse || isGeneratingChanges}
-        canRegenerateResponse={canRegenerateResponse}
-        canSubmitFeedback={canSubmitFeedback}
+        canRegenerateResponse={false}
+        canSubmitFeedback={false}
       />
 
       <AssistantMessageInput

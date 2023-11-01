@@ -13,6 +13,7 @@ import {
 import {
   AssistantAIMessage,
   AssistantFeedbackPopUp,
+  AssistantNotebookMessage,
   AssistantUserMessage,
 } from '../../molecules';
 
@@ -167,6 +168,14 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
           const { id, role, status } = message;
 
           if (role === 'user') {
+            if (message.type === 'action') {
+              return (
+                <AssistantNotebookMessage
+                  key={id}
+                  text={message.content || ''}
+                />
+              );
+            }
             return (
               <AssistantUserMessage key={id} text={message.content || ''} />
             );

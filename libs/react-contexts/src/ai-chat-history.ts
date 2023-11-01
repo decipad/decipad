@@ -24,6 +24,7 @@ export type UserMessage = {
   readonly role: 'user';
   readonly content: string;
   readonly status?: never;
+  readonly type?: 'text' | 'action';
   readonly replyTo?: never;
 };
 
@@ -31,6 +32,7 @@ type BaseAssistantMessage = {
   readonly id: string;
   readonly role: 'assistant';
   readonly status: AIResponseStatus;
+  readonly type?: never;
   readonly replyTo: string;
 };
 
@@ -39,9 +41,10 @@ type FunctionCallAssistantMessage = {
   readonly role: 'assistant';
   readonly status: AIResponseStatus;
   readonly replyTo: string;
+  readonly type?: never;
   readonly function_call: {
-    arguments: {};
-    name: 'make_changes';
+    arguments: string;
+    name: string;
   };
 };
 

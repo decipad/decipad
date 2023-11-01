@@ -4,10 +4,9 @@ import {
   useAIChatHistory,
   AssistantMessage,
 } from '@decipad/react-contexts';
-import { useToast } from '@decipad/toast';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 
@@ -15,144 +14,39 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
-  const [
-    chats,
-    feedback,
-    addMessage,
-    deleteMessage,
-    updateMessage,
-    clearMessages,
-    clearFeedback,
-    updateFeedback,
-    updateFeedbackElaspedTime,
-  ] = useAIChatHistory((state) => [
-    state.chats,
-    state.feedback,
-    state.addMessage,
-    state.deleteMessage,
-    state.updateMessage,
-    state.clearMessages,
-    state.clearFeedback,
-    state.updateFeedback,
-    state.updateFeedbackElaspedTime,
-  ]);
+  const [chats, addMessage, updateMessage, deleteMessage, clearMessages] =
+    useAIChatHistory((state) => [
+      state.chats,
+      state.addMessage,
+      state.updateMessage,
+      state.deleteMessage,
+      state.clearMessages,
+    ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
-  const clearChat = () => {
-    clearMessages(notebookId)();
-    clearFeedback();
-  };
+  const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
   const handleUpdateMessage = updateMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
 
   const [isGeneratingResponse, setIsGeneratingResponse] = useState(false);
 
-  const toast = useToast();
-
-  const getAssistantMessageReplyToFromId = useCallback(
-    (id: string) => {
-      const assistantMessage = messages.find((message) => message.id === id);
-      if (!assistantMessage) {
-        return null;
-      }
-      return assistantMessage.replyTo;
-    },
-    [messages]
-  );
-
-  const getUserMessageFromReplyTo = useCallback(
-    (replyTo: string) => {
-      const userMessage = messages.find((message) => message.id === replyTo);
-      if (!userMessage) {
-        return null;
-      }
-      return userMessage;
-    },
-    [messages]
-  );
-
-  const latestAssistantMessage = useRef<AssistantMessage | undefined>();
-
-  const setLatestAssistantMessage = useCallback((message: AssistantMessage) => {
-    latestAssistantMessage.current = message;
-  }, []);
-
-  const canRegenerateResponse = useMemo(() => {
-    if (latestAssistantMessage.current) {
-      const replyTo = getAssistantMessageReplyToFromId(
-        latestAssistantMessage.current.id
-      );
-
-      if (!replyTo) {
-        return false;
-      }
-      const userMessage = getUserMessageFromReplyTo(replyTo);
-
-      if (!userMessage) {
-        return false;
-      }
-
-      return true;
-    }
-    return false;
-  }, [
-    getAssistantMessageReplyToFromId,
-    getUserMessageFromReplyTo,
-    latestAssistantMessage,
-  ]);
-
-  const canSubmitFeedback = useMemo(
-    () => Object.keys(feedback).length > 0,
-    [feedback]
-  );
-
-  const updateLatestAssistantMessage = useCallback(
-    (message: Partial<AssistantMessage>) => {
-      if (latestAssistantMessage.current) {
-        const newLatestResponse = {
-          ...latestAssistantMessage.current,
-          ...message,
-        };
-        handleUpdateMessage(newLatestResponse);
-        latestAssistantMessage.current = newLatestResponse;
-      } else {
-        // eslint-disable-next-line no-console
-        console.debug('no latest response');
-      }
-    },
-    [handleUpdateMessage, latestAssistantMessage]
-  );
-
-  const [gettingChangesToastId, setGettingChangesToastId] = useState<
-    string | undefined
-  >();
-
   const { sendPrompt, isGeneratingChanges } = useNotebookAssistantHelper({
     notebookId,
     controller,
-
-    updateMessage: updateLatestAssistantMessage,
-    updateFeedback,
-    updateFeedbackElaspedTime,
     onceDone: useCallback(() => {
-      if (gettingChangesToastId) {
-        updateFeedback({
-          notebook: controller.children,
-        });
-        toast.delete(gettingChangesToastId);
-      }
-    }, [gettingChangesToastId, toast, updateFeedback, controller.children]),
+      console.debug('once done');
+    }, []),
   });
 
-  const { newUserMessage, submitFeedback } = useChatAssistantHelper({
+  const { getChatAgentResponse } = useChatAssistantHelper({
     addMessage: handleAddMessage,
+    updateMessage: handleUpdateMessage,
+    deleteMessage: handleDeleteMessage,
     chatId: notebookId,
     sendPrompt,
-    setGettingChangesToastId,
-    setLatestAssistantMessage,
-    updateLatestAssistantMessage,
+    controller,
   });
 
   const sendUserMessage = useCallback(
@@ -168,57 +62,27 @@ export const useAssistantChat = (
       handleAddMessage(newMessage);
       setIsGeneratingResponse(true);
 
-      await newUserMessage(updatedMessages, newMessage);
+      const newResponse: AssistantMessage = {
+        content: 'Generating response...',
+        role: 'assistant',
+        status: 'pending',
+        id: nanoid(),
+        replyTo: newMessage.id,
+      };
+
+      handleAddMessage(newResponse);
+
+      await getChatAgentResponse(updatedMessages, newMessage, newResponse);
 
       setIsGeneratingResponse(false);
     },
-    [handleAddMessage, messages, newUserMessage]
+    [handleAddMessage, messages, getChatAgentResponse]
   );
-
-  const regenerateResponse = useCallback(async () => {
-    if (latestAssistantMessage.current) {
-      const replyTo = getAssistantMessageReplyToFromId(
-        latestAssistantMessage.current.id
-      );
-
-      if (!replyTo) {
-        return;
-      }
-      const userMessage = getUserMessageFromReplyTo(replyTo);
-
-      if (!userMessage) {
-        return;
-      }
-
-      handleDeleteMessage(latestAssistantMessage.current.id);
-
-      const updatedMessages = [...messages, userMessage];
-
-      setIsGeneratingResponse(true);
-
-      await newUserMessage(updatedMessages, userMessage);
-
-      setIsGeneratingResponse(false);
-    } else {
-      // eslint-disable-next-line no-console
-      console.debug('no latest response');
-    }
-  }, [
-    getAssistantMessageReplyToFromId,
-    getUserMessageFromReplyTo,
-    handleDeleteMessage,
-    messages,
-    newUserMessage,
-  ]);
 
   return {
     messages,
     clearChat,
-    submitFeedback,
     sendUserMessage,
-    regenerateResponse,
-    canRegenerateResponse,
-    canSubmitFeedback,
     isGeneratingResponse,
     isGeneratingChanges,
   };

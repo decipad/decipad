@@ -1,32 +1,16 @@
 export const functions = [
   {
-    name: 'give_summary',
-    description:
-      "Call this function if you don't have any functions to call and just want to give a summary of the user's document",
+    name: 'summarize',
+    description: 'Summarize actions taken',
     parameters: {
       type: 'object',
       properties: {
-        summary: {
+        text: {
           type: 'string',
-          description: 'The summary to give the user',
+          description: 'The text to summarize',
         },
       },
-      required: ['summary'],
-    },
-  },
-  {
-    name: 'answer_question',
-    description:
-      "Call this function if you don't have any functions to call and need to answer a question the user asked",
-    parameters: {
-      type: 'object',
-      properties: {
-        answer: {
-          type: 'string',
-          description: 'The answer to the question the user asked',
-        },
-      },
-      required: ['answer'],
+      required: ['text'],
     },
   },
   {
@@ -65,7 +49,8 @@ export const functions = [
         },
         math_statement: {
           type: 'string',
-          description: 'The mathematical statement to calculate',
+          description:
+            'The mathematical statement to calculate in Decipad language',
         },
       },
       required: ['label', 'math_statement'],
@@ -102,9 +87,9 @@ export const functions = [
     },
   },
   {
-    name: 'update_document',
+    name: 'change_element',
     description:
-      "Call this function to update existing elements in the user's document or create new ones",
+      "Call this function to update, change and delete existing elements in the user's document",
     parameters: {
       type: 'object',
       properties: {
