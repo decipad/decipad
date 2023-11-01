@@ -42,9 +42,21 @@ export const useChatAssistantHelper = ({
 }: ChatAssistantHelperOptions): ChatAssistantHelperResult => {
   const toast = useToast();
 
-  const [conversationSystemPrompt, functionSystemPrompt] = useAIChatHistory(
-    (state) => [state.conversationSystemPrompt, state.functionSystemPrompt]
-  );
+  const [
+    conversationSystemPrompt,
+    functionSystemPrompt,
+    conversationTemperature,
+    functionTemperature,
+    useConversationPreprompt,
+    useFunctionPreprompt,
+  ] = useAIChatHistory((state) => [
+    state.conversationSystemPrompt,
+    state.functionSystemPrompt,
+    state.conversationTemperature,
+    state.functionTemperature,
+    state.useConversationPreprompt,
+    state.useFunctionPreprompt,
+  ]);
 
   const messageFunctionAgent = useCallback(
     async (messages: Message[], userMessage: UserMessage) => {
@@ -66,6 +78,8 @@ export const useChatAssistantHelper = ({
           }),
           agent: 'function',
           prompt: functionSystemPrompt,
+          temperature: functionTemperature,
+          usePreprompt: useFunctionPreprompt,
         }),
       });
 
@@ -250,6 +264,8 @@ export const useChatAssistantHelper = ({
           }),
           agent: 'conversation',
           prompt: conversationSystemPrompt,
+          temperature: conversationTemperature,
+          usePreprompt: useConversationPreprompt,
         }),
       });
 

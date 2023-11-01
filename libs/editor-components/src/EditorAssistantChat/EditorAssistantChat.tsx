@@ -30,11 +30,27 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     functionSystemPrompt,
     updateConversationSystemPrompt,
     updateFunctionSystemPrompt,
+    conversationTemperature,
+    functionTemperature,
+    updateConversationTemperature,
+    updateFunctionTemperature,
+    useConversationPreprompt,
+    useFunctionPreprompt,
+    updateUseConversationPreprompt,
+    updateUseFunctionPreprompt,
   ] = useAIChatHistory((state) => [
     state.conversationSystemPrompt,
     state.functionSystemPrompt,
     state.updateConversationSystemPrompt,
     state.updateFunctionSystemPrompt,
+    state.conversationTemperature,
+    state.functionTemperature,
+    state.updateConversationTemperature,
+    state.updateFunctionTemperature,
+    state.useConversationPreprompt,
+    state.useFunctionPreprompt,
+    state.updateUseConversationPreprompt,
+    state.updateUseFunctionPreprompt,
   ]);
 
   const [isPrompting, setIsPrompting] = useState(true);
@@ -89,6 +105,21 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
             value={conversationSystemPrompt}
             onChange={(e) => updateConversationSystemPrompt(e.target.value)}
           />
+          <input
+            type="number"
+            value={conversationTemperature}
+            onChange={(e) =>
+              updateConversationTemperature(Number(e.target.value))
+            }
+          />
+          <label htmlFor="useConversationPreprompt">
+            Use Conversation Preprompt
+          </label>
+          <input
+            type="checkbox"
+            checked={useConversationPreprompt}
+            onChange={(e) => updateUseConversationPreprompt(e.target.checked)}
+          />
           <label htmlFor="functionSystemPrompt">Function System Prompt</label>
           <textarea
             css={{ border: '1px solid #ccc' }}
@@ -96,6 +127,17 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
             rows={10}
             value={functionSystemPrompt}
             onChange={(e) => updateFunctionSystemPrompt(e.target.value)}
+          />
+          <input
+            type="number"
+            value={functionTemperature}
+            onChange={(e) => updateFunctionTemperature(Number(e.target.value))}
+          />
+          <label htmlFor="useFunctionPreprompt">Use Function Preprompt</label>
+          <input
+            type="checkbox"
+            checked={useFunctionPreprompt}
+            onChange={(e) => updateUseFunctionPreprompt(e.target.checked)}
           />
           <button onClick={resetPrompt}>Reset</button>
         </div>

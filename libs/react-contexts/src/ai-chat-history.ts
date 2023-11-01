@@ -109,8 +109,16 @@ export interface AIChatHistoryType {
   readonly chats: Chat;
   readonly feedback: Feedback;
   readonly conversationSystemPrompt: string;
+  readonly conversationTemperature: number;
+  readonly useConversationPreprompt: boolean;
   readonly functionSystemPrompt: string;
+  readonly functionTemperature: number;
+  readonly useFunctionPreprompt: boolean;
   readonly updateConversationSystemPrompt: (prompt: string) => void;
+  readonly updateConversationTemperature: (temperature: number) => void;
+  readonly updateUseConversationPreprompt: (use: boolean) => void;
+  readonly updateFunctionTemperature: (temperature: number) => void;
+  readonly updateUseFunctionPreprompt: (use: boolean) => void;
   readonly updateFunctionSystemPrompt: (prompt: string) => void;
   readonly addMessage: (notebookId: string) => (message: Message) => void;
   readonly updateMessage: (notebookId: string) => (message: Message) => void;
@@ -128,7 +136,11 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
         chats: {},
         feedback: {},
         conversationSystemPrompt: CONVERSATION_SYSTEM_PROMPT,
+        conversationTemperature: 0.7,
+        useConversationPreprompt: true,
         functionSystemPrompt: FUNCTION_SYSTEM_PROMPT,
+        functionTemperature: 0.4,
+        useFunctionPreprompt: true,
         updateConversationSystemPrompt: (prompt: string) => {
           set(() => {
             return {
@@ -140,6 +152,34 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
           set(() => {
             return {
               functionSystemPrompt: prompt,
+            };
+          });
+        },
+        updateConversationTemperature: (temperature: number) => {
+          set(() => {
+            return {
+              conversationTemperature: temperature,
+            };
+          });
+        },
+        updateFunctionTemperature: (temperature: number) => {
+          set(() => {
+            return {
+              functionTemperature: temperature,
+            };
+          });
+        },
+        updateUseConversationPreprompt: (use: boolean) => {
+          set(() => {
+            return {
+              useConversationPreprompt: use,
+            };
+          });
+        },
+        updateUseFunctionPreprompt: (use: boolean) => {
+          set(() => {
+            return {
+              useFunctionPreprompt: use,
             };
           });
         },

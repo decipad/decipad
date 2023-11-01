@@ -67,17 +67,22 @@ ${valuesToMarkdown(tab.children)}
     throw Boom.notFound(`Missing request body`);
   }
 
-  const { messages, agent, prompt } = JSON.parse(requestBodyString);
+  const { messages, agent, prompt, temperature, usePreprompt } =
+    JSON.parse(requestBodyString);
 
   const conversationAgent = async (
     ms: ChatCompletionMessageParam[],
-    sysp: string
+    sysp: string,
+    tp: number,
+    upp: boolean
   ): any => {
     console.log('conversation agent called');
 
-    CONVERSATION_PREPROMPT.reverse().forEach((message) => {
-      messages.unshift(message);
-    });
+    if (upp) {
+      CONVERSATION_PREPROMPT.reverse().forEach((message) => {
+        messages.unshift(message);
+      });
+    }
     messages.unshift({
       role: 'assistant',
       content: `Here is the notebook we'll be referring to: ${stringifiedDoc}`,
@@ -93,7 +98,7 @@ ${valuesToMarkdown(tab.children)}
       const completion = await openai.chat.completions.create({
         model: 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap',
         messages: ms,
-        temperature: 0.7,
+        temperature: tp,
         functions: [
           {
             name: 'make_changes',
@@ -134,13 +139,17 @@ ${valuesToMarkdown(tab.children)}
 
   const functionAgent = async (
     ms: ChatCompletionMessageParam[],
-    sysp: string
+    sysp: string,
+    tp: number,
+    upp: boolean
   ): any => {
     console.log('function agent called');
 
-    FUNCTION_PREPROMPT.reverse().forEach((message) => {
-      messages.unshift(message);
-    });
+    if (upp) {
+      FUNCTION_PREPROMPT.reverse().forEach((message) => {
+        messages.unshift(message);
+      });
+    }
     messages.unshift({
       role: 'user',
       content: stringifiedDoc,
@@ -157,7 +166,7 @@ ${valuesToMarkdown(tab.children)}
         model: 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap',
         messages: ms,
         functions,
-        temperature: 0.4,
+        temperature: tp,
         max_tokens: 200,
       });
 
@@ -180,9 +189,9 @@ ${valuesToMarkdown(tab.children)}
 
   switch (agent) {
     case 'conversation':
-      return conversationAgent(messages, prompt);
+      return conversationAgent(messages, prompt, temperature, usePreprompt);
     case 'function':
-      return functionAgent(messages, prompt);
+      return functionAgent(messages, prompt, temperature, usePreprompt);
     default:
       throw Boom.notFound(`Unknown agent ${agent}`);
   }
