@@ -62,7 +62,10 @@ function getCalculations(content: string): Record<string, string> | undefined {
 
   const calcs: Record<string, string> = {};
   for (const p of paragraphs) {
-    calcs[p.getAttribute('variableName')!] = p.innerHTML;
+    const varName = p.getAttribute('variableName');
+    if (varName) {
+      calcs[varName] = p.innerHTML;
+    }
   }
 
   return calcs;
