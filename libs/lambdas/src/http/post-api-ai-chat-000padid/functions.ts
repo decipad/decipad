@@ -57,15 +57,15 @@ export const functions = [
     },
   },
   {
-    name: 'variable_to_slider',
+    name: 'variable_to_input_widget',
     description:
-      'Call this function to turn a variable into a slider that the user can adjust',
+      'Call this function to turn a variable into an input_widget that the user can adjust',
     parameters: {
       type: 'object',
       properties: {
         variable_name: {
           type: 'string',
-          description: 'The name of the variable to turn into a slider',
+          description: 'The name of the variable to turn into an input widget',
         },
       },
       required: ['variable_name'],
