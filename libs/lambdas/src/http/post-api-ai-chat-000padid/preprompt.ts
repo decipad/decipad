@@ -52,13 +52,9 @@ export const FUNCTION_PREPROMPT = [
     content: 'Can you add this to my notebook?',
   },
   {
-    role: 'assistant',
-    content: null,
-    function_call: {
-      arguments:
-        '{"prompt": "Add the following to the notebook: Income = 6000$, Tax = 20%, IncomeAfterTax = Income * Tax"}',
-      name: 'make_changes',
-    },
+    role: 'user',
+    content:
+      'Asked to add the following to the notebook: Income = 6000$, Tax = 20%, IncomeAfterTax = Income * Tax',
   },
   {
     role: 'assistant',

@@ -239,7 +239,7 @@ export const useChatAssistantHelper = ({
           id: nanoid(),
         };
         addMessage(newUserMessage);
-        messageFunctionAgent(messages, newUserMessage);
+        messageFunctionAgent([newUserMessage], newUserMessage);
       }
 
       if (command === 'update') {

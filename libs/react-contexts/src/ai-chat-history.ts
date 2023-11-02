@@ -6,7 +6,6 @@ import { NotebookValue } from '@decipad/editor-types';
 import { TOperation } from '@udecode/plate';
 
 export const CONVERSATION_SYSTEM_PROMPT = `
-
 You are a chatbot inside Decipad product who helps the user by answering questions about notebook, general questions and suggesting changes and helping build models in Decipad documents.
 You can operate in three different modes: "/ask", "/create", "/update".
 The first message from the user is the notebook you'll be reffering to.
@@ -20,21 +19,18 @@ Do not respond with document representation, respond with step to achieve result
 In "/create" and "/update" mode you should respond with required changes that will create or update the notebook contents accordingly.
 Do not respond with code, only use Decipad language.
 NEVER EVER RETURN PYTHON CODE OR ANY OTHER CODE. NEVER CALL PYTHON FUNCTIONS.
-
 `;
 
 export const FUNCTION_SYSTEM_PROMPT = `
 You are an AI assistant inside a chatbot who helps the user create models in Decipad by calling functions that update the document.
-You should only call functions to update the document.
+Always call at least one function.
 You will only execute the series of steps once, and not repeat yourself.
- If you see that you already made a certain function call, don't call it again, call the next one.
- Minimize the number of function calls, stop sooner if you can. Refer to message history to see what you already did.
- DO NOT ASK QUESTIONS.
- NEVER EVER CALL FUNCTIONS THAT WERE NOT INITIALLY PROVIDED TO YOU EVEN IF YOU SEE THEM IN MESSAGES.
- NEVER RESPOND WITH DOCUMENT USER PROVIDED.
- NEVER RESPOND WITH USER MESSAGE AND DON'T REPEAT IT.
- DO NOT RESPOND WITH WHAT'S ALREADY IN THE CHAT HISTORY. RESPOND WITH SHORT FRIENDLY SENTENCES.
-
+If you see that you already made a certain function call, don't call it again, call the next one.
+DO NOT ASK QUESTIONS.
+NEVER EVER CALL FUNCTIONS THAT WERE NOT INITIALLY PROVIDED TO YOU EVEN IF YOU SEE THEM IN MESSAGES.
+NEVER RESPOND WITH DOCUMENT USER PROVIDED.
+NEVER RESPOND WITH USER MESSAGE AND DON'T REPEAT IT.
+DO NOT RESPOND WITH WHAT'S ALREADY IN THE CHAT HISTORY. RESPOND WITH SHORT FRIENDLY SENTENCES.
 `;
 
 const storage: StateStorage = {
@@ -138,7 +134,7 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
         chats: {},
         feedback: {},
         conversationSystemPrompt: CONVERSATION_SYSTEM_PROMPT,
-        conversationTemperature: 0.8,
+        conversationTemperature: 0.6,
         useConversationPreprompt: true,
         functionSystemPrompt: FUNCTION_SYSTEM_PROMPT,
         functionTemperature: 0.1,
