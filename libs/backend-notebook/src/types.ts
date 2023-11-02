@@ -1,5 +1,5 @@
+import { SplitCodeResult } from '@decipad/backend-code-assistant';
 import type { AnyElement } from '@decipad/editor-types';
-import { SplitCodeResult } from 'libs/backend-code-assistant/src/codeAssistant/splitCode';
 
 interface CreateNotebookResult {
   createdNotebookId: string;
@@ -162,7 +162,7 @@ export interface BackendNotebook {
   // dropdown
   appendChoice: (params: {
     variableName: string;
-    options: Array<{ name: string; value: string }>;
+    options: Array<string>;
     selectedName?: string;
   }) => CreateResult;
 }

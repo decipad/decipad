@@ -1628,7 +1628,6 @@ let ParserRules = [
   { name: 'expression', symbols: ['tiered'], postprocess: id },
   { name: 'expression', symbols: ['match'], postprocess: id },
   { name: 'expression', symbols: ['overExp'], postprocess: id },
-  { name: 'expression', symbols: ['lookup'], postprocess: id },
   { name: 'overExp', symbols: ['asExp'], postprocess: id },
   {
     name: 'overExp',
@@ -1930,17 +1929,19 @@ let ParserRules = [
       );
     },
   },
-  { name: 'noNumPrimary$subexpression$2', symbols: ['ref'] },
-  { name: 'noNumPrimary$subexpression$2', symbols: ['functionCall'] },
+  { name: 'noNumPrimary', symbols: ['propertyAccess'], postprocess: id },
+  { name: 'propertyAccess$subexpression$1', symbols: ['ref'] },
+  { name: 'propertyAccess$subexpression$1', symbols: ['functionCall'] },
   {
-    name: 'noNumPrimary$subexpression$2',
+    name: 'propertyAccess$subexpression$1',
     symbols: ['parenthesizedExpression'],
   },
-  { name: 'noNumPrimary$subexpression$2', symbols: ['select'] },
+  { name: 'propertyAccess$subexpression$1', symbols: ['select'] },
+  { name: 'propertyAccess$subexpression$1', symbols: ['lookup'] },
   {
-    name: 'noNumPrimary',
+    name: 'propertyAccess',
     symbols: [
-      'noNumPrimary$subexpression$2',
+      'propertyAccess$subexpression$1',
       '_',
       { literal: '.' },
       '_',
@@ -1964,6 +1965,7 @@ let ParserRules = [
         d
       ),
   },
+  { name: 'propertyAccess', symbols: ['lookup'], postprocess: id },
   {
     name: 'parenthesizedExpression',
     symbols: [{ literal: '(' }, '_', 'expression', '_', { literal: ')' }],
@@ -2354,7 +2356,7 @@ let ParserRules = [
   {
     name: 'lookup',
     symbols: [
-      'expression',
+      'ref',
       '_',
       { literal: '[' },
       '_',

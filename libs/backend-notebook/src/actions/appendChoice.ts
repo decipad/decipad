@@ -39,15 +39,7 @@ export const appendChoice: Action<'appendChoice'> = {
           type: 'array',
           items: {
             description: 'one available option.',
-            type: 'object',
-            properties: {
-              name: {
-                type: 'string',
-              },
-              value: {
-                type: 'string',
-              },
-            },
+            type: 'string',
           },
         },
         selectedName: {
@@ -62,18 +54,15 @@ export const appendChoice: Action<'appendChoice'> = {
   validateParams: (params): params is ActionParams<'appendChoice'> =>
     typeof params.variableName === 'string' &&
     Array.isArray(params.options) &&
-    params.options.every(
-      (param) =>
-        param != null &&
-        typeof param === 'object' &&
-        'name' in param &&
-        'value' in param
-    ),
+    params.options.every((param) => param != null && typeof param === 'string'),
   handler: (editor, { variableName, options, selectedName = '' }) => {
     const newDropdown: VariableDropdownElement = {
       type: ELEMENT_VARIABLE_DEF,
       variant: 'dropdown',
       id: nanoid(),
+      coerceToType: {
+        kind: 'string',
+      },
       children: [
         {
           type: ELEMENT_CAPTION,
@@ -88,8 +77,8 @@ export const appendChoice: Action<'appendChoice'> = {
           type: ELEMENT_DROPDOWN,
           id: nanoid(),
           options: options.map((option) => ({
-            id: option.name,
-            value: option.value,
+            id: nanoid(),
+            value: option,
           })),
           children: [
             {

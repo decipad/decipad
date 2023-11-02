@@ -83,7 +83,6 @@ const powHandler = (d, _l, reject) => {
 expression    -> tiered                                 {% id %}
 expression    -> match                                  {% id %}
 expression    -> overExp                                {% id %}
-expression    -> lookup                                 {% id %}
 
 overExp       -> asExp                                  {% id %}
 overExp       -> overExp _ "over" _ genericIdentifier   {%
@@ -269,7 +268,9 @@ noNumPrimary       -> ("!" | "not") _ expression        {%
                                                         }
                                                         %}
 
-noNumPrimary       -> (ref | functionCall | parenthesizedExpression | select) _ "." _ %identifier {%
+noNumPrimary       -> propertyAccess                    {% id %}
+
+propertyAccess     -> (ref | functionCall | parenthesizedExpression | select | lookup) _ "." _ %identifier {%
                                                         (d) =>
                                                           addArrayLoc({
                                                             type: 'property-access',
@@ -282,6 +283,7 @@ noNumPrimary       -> (ref | functionCall | parenthesizedExpression | select) _ 
                                                             ]
                                                           }, d)
                                                         %}
+propertyAccess     -> lookup                            {% id %}
 
 
 # This acts like a precedence black hole, where a composed expression can

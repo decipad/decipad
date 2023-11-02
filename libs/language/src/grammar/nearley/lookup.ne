@@ -1,5 +1,5 @@
 ## lookup with "[expression]"
-lookup        -> expression _ "[" _ expression _ "]" {%
+lookup        -> ref _ "[" _ expression _ "]" {%
                                                       (d) => addArrayLoc({
                                                           type: 'function-call',
                                                           args: [

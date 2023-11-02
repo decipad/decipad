@@ -1,30 +1,5 @@
 import { AST, parseBlock } from '@decipad/remote-computer';
-
-interface ExpressionCodeResult {
-  type: 'expression';
-  expressionCode: string;
-}
-
-interface AssignmentCodeResult {
-  type: 'assignment';
-  varname: string;
-  value: string;
-}
-
-type CodeResult = ExpressionCodeResult | AssignmentCodeResult;
-
-export type SplitCodeResult =
-  | {
-      error: string;
-      errorLocation: {
-        line?: number;
-        column?: number;
-      };
-    }
-  | {
-      error: undefined;
-      blocks: CodeResult[];
-    };
+import { CodeResult, SplitCodeResult } from '../types';
 
 const getOneCodeResult = (
   statement: AST.Statement,
@@ -54,7 +29,7 @@ const getOneCodeResult = (
   };
 };
 
-export const splitCode = (code: string): SplitCodeResult => {
+export const splitCodeUsingGrammar = (code: string): SplitCodeResult => {
   const block = parseBlock(code);
 
   const { error } = block;

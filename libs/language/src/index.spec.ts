@@ -3526,6 +3526,58 @@ describe('lookup syntactic sugar', () => {
       }
     `);
   });
+
+  it('works inside an if', async () => {
+    expect(
+      await runCode(`
+      Table = {
+        Col1 = [1, 2, 3, 4],
+        Col2 = [5, 6, 7, 8]
+      }
+      BoolVar = true
+
+      if BoolVar then Table[Table.Col1 == 3].Col2 else -1
+    `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 7n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
 });
 
 describe('filter on columns', () => {

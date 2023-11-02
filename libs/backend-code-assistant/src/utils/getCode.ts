@@ -1,9 +1,5 @@
-import { parseStatement, Parser } from '@decipad/remote-computer';
 import { debug } from '../debug';
 import { unwrapCodeContent } from './unwrapCodeContent';
-
-const formErrorMessage = (error: Parser.ParserError): string =>
-  `Parse error at line ${error.line}, char ${error.column}: ${error.message}`;
 
 const removeResultArtifacts = (code: string) =>
   code
@@ -17,14 +13,7 @@ const internalGetCode = (wrappedContent: string): string | undefined => {
   }
   const content = removeResultArtifacts(unwrapCodeContent(wrappedContent));
   debug('unwrapped content:', content);
-  const parsed = parseStatement(content);
-  if (parsed.solution) {
-    return content;
-  }
-  if (parsed.error) {
-    throw new Error(formErrorMessage(parsed.error));
-  }
-  return undefined;
+  return content;
 };
 
 const perhapsUnwrapInlineMarkers = (
@@ -39,5 +28,13 @@ const perhapsUnwrapInlineMarkers = (
   return content;
 };
 
-export const getCode = (wrappedContent: string): string | undefined =>
-  perhapsUnwrapInlineMarkers(internalGetCode(wrappedContent));
+export const getCode = (
+  wrappedContent: string,
+  removeUnncessaryEscapeChars = false
+): string | undefined => {
+  const result = perhapsUnwrapInlineMarkers(internalGetCode(wrappedContent));
+  if (result && removeUnncessaryEscapeChars) {
+    return result.replaceAll('\\', '');
+  }
+  return result;
+};
