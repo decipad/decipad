@@ -9,7 +9,12 @@ import { useCallback } from 'react';
 import { EditorController } from '@decipad/notebook-tabs';
 
 import { nanoid } from 'nanoid';
-import { addCalculation, addParagraph, addVariable } from './functions';
+import {
+  addCalculation,
+  addParagraph,
+  addVariable,
+  turnVarToInputWidget,
+} from './functions';
 
 export interface ChatAssistantHelperOptions {
   chatId: string;
@@ -128,6 +133,9 @@ export const useChatAssistantHelper = ({
             break;
           case 'add_paragraph':
             addParagraph(args, editor);
+            break;
+          case 'variable_to_input_widget':
+            turnVarToInputWidget(args, editor);
             break;
           default:
             break;
