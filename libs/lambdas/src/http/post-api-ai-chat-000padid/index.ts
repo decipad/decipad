@@ -96,23 +96,6 @@ ${valuesToMarkdown(tab.children)}
           : 'gpt-3.5-turbo-0613',
         messages: ms,
         temperature: aiConfig.askModeTemperature,
-        functions: [
-          {
-            name: 'make_changes',
-            description: 'Call this function to make changes to the document',
-            parameters: {
-              type: 'object',
-              properties: {
-                prompt: {
-                  type: 'string',
-                  description:
-                    'Detailed prompt describing what changes need to be made',
-                },
-              },
-              required: ['prompt'],
-            },
-          },
-        ],
         max_tokens: 500,
       });
 
