@@ -58,6 +58,21 @@ export const functions = [
     },
   },
   {
+    name: 'input_widget_to_slider',
+    description:
+      'Call this function to turn an input widget into a slider that the user can adjust',
+    parameters: {
+      type: 'object',
+      properties: {
+        variable_name: {
+          type: 'string',
+          description: 'The name of the input widget to turn into a slider',
+        },
+      },
+      required: ['variable_name'],
+    },
+  },
+  {
     name: 'add_paragraph',
     description:
       "Call this function to add a paragraph of text to the user's document",

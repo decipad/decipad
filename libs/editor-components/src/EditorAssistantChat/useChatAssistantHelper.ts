@@ -15,6 +15,7 @@ import {
   addTable,
   addVariable,
   turnVarToInputWidget,
+  turnVarToSlider,
 } from './functions';
 
 export interface ChatAssistantHelperOptions {
@@ -140,6 +141,9 @@ export const useChatAssistantHelper = ({
             break;
           case 'add_table':
             addTable(args, editor);
+            break;
+          case 'input_widget_to_slider':
+            turnVarToSlider(args, editor);
             break;
           default:
             break;

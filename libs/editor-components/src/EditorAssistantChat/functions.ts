@@ -3,6 +3,7 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_EXPRESSION,
+  ELEMENT_SLIDER,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -17,7 +18,6 @@ import {
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
-// import { useComputer } from '@decipad/react-contexts';
 import {
   ELEMENT_PARAGRAPH,
   focusEditor,
@@ -26,10 +26,12 @@ import {
   getNodeString,
   withoutNormalizing,
   removeNodes,
+  setNodes,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 
 export const addVariable = (args: any, editor: MyEditor) => {
+  const path = editor.children.length;
   insertNodes(
     editor,
     [
@@ -55,11 +57,13 @@ export const addVariable = (args: any, editor: MyEditor) => {
         ],
       },
     ],
-    { at: [editor.children.length] }
+    { at: [path] }
   );
+  removeNodes(editor, { at: [path - 1] });
 };
 
 export const addCalculation = (args: any, editor: MyEditor) => {
+  const path = editor.children.length;
   insertNodes(
     editor,
     [
@@ -85,11 +89,13 @@ export const addCalculation = (args: any, editor: MyEditor) => {
         ],
       },
     ],
-    { at: [editor.children.length] }
+    { at: [path] }
   );
+  removeNodes(editor, { at: [path - 1] });
 };
 
 export const addParagraph = (args: any, editor: MyEditor) => {
+  const path = editor.children.length;
   insertNodes(
     editor,
     [
@@ -102,8 +108,26 @@ export const addParagraph = (args: any, editor: MyEditor) => {
         ],
       },
     ],
-    { at: [editor.children.length] }
+    { at: [path] }
   );
+  removeNodes(editor, { at: [path - 1] });
+};
+
+export const turnVarToSlider = (args: any, editor: MyEditor) => {
+  // sorry... :see_no_evil :face_with_pecking_eye emojis
+  const element = editor.children.find(
+    (child) =>
+      child.type === ELEMENT_VARIABLE_DEF &&
+      child.children[0].children[0].text === args.variable_name
+  );
+  if (element) {
+    const path = findNodePath(editor, element);
+    setNodes(
+      editor,
+      { variant: ELEMENT_SLIDER, coerceToType: element.coerceToType },
+      { at: path }
+    );
+  }
 };
 
 export const addTable = (args: any, editor: MyEditor) => {
@@ -166,17 +190,7 @@ export const turnVarToInputWidget = (args: any, editor: MyEditor) => {
       child.type === ELEMENT_CODE_LINE_V2 &&
       child.children[0].children[0].text === args.variable_name
   );
-  console.log('element: ', element);
   if (element && element.children[1]) {
-    // const coercedKind =
-    // variant === 'toggle'
-    //   ? 'boolean'
-    //   : variant === 'expression'
-    //   ? 'number'
-    //   : variant;
-
-    // const date =
-    //   parseableType.kind === 'date' ? parseableType.dateGranularity : 'day';
     const path = findNodePath(editor, element);
     const expression = getNodeString(element.children[1]);
 
