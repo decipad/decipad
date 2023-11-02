@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Send } from '../../icons';
 import { css } from '@emotion/react';
-import { cssVar, p14Medium } from '../../primitives';
+import { componentCssVars, cssVar, p14Medium } from '../../primitives';
+import { useAIChatHistory } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -10,6 +11,39 @@ const wrapperStyles = css({
   width: '100%',
   borderTop: `1px solid ${cssVar('borderDefault')}`,
 });
+
+export const modeButtonContainerStyles = css({
+  display: 'flex',
+  gap: 8,
+  marginBottom: 12,
+});
+
+export const modeButtonStyles = (isSelected = false) =>
+  css(p14Medium, {
+    height: 28,
+    padding: '1px 8px 0px',
+    borderRadius: 4,
+    backgroundColor: isSelected
+      ? componentCssVars('AIAssistantBackgroundColor')
+      : cssVar('backgroundDefault'),
+    color: isSelected
+      ? componentCssVars('AIAssistantTextColor')
+      : cssVar('textSubdued'),
+    cursor: 'pointer',
+
+    '&:hover': {
+      backgroundColor: isSelected
+        ? componentCssVars('AIAssistantBackgroundHoverColor')
+        : cssVar('backgroundHeavy'),
+      color: isSelected
+        ? componentCssVars('AIAssistantTextColor')
+        : cssVar('textDefault'),
+    },
+
+    '&:active': {
+      boxShadow: `0px 0px 0px 2px ${cssVar('backgroundDefault')}`,
+    },
+  });
 
 export const containerStyles = css({
   display: 'grid',
@@ -89,6 +123,11 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
+  const [selectedMode, setSelectedMode] = useAIChatHistory((state) => [
+    state.selectedMode,
+    state.setSelectedMode,
+  ]);
+
   const isDisabled = isLocked || value === '';
 
   const resetInput = () => {
@@ -137,6 +176,26 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
 
   return (
     <form css={wrapperStyles} onSubmit={handleForm}>
+      <div css={modeButtonContainerStyles}>
+        <button
+          css={modeButtonStyles(selectedMode === 'ask')}
+          onClick={() => setSelectedMode('ask')}
+        >
+          Explain
+        </button>
+        <button
+          css={modeButtonStyles(selectedMode === 'create')}
+          onClick={() => setSelectedMode('create')}
+        >
+          Model
+        </button>
+        <button
+          css={modeButtonStyles(selectedMode === 'assist')}
+          onClick={() => setSelectedMode('assist')}
+        >
+          Assist
+        </button>
+      </div>
       <div css={containerStyles}>
         <textarea
           ref={inputRef}

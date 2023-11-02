@@ -86,6 +86,7 @@ export type Feedback = {
 export interface AIChatHistoryType {
   readonly chats: Chat;
   readonly feedback: Feedback;
+  readonly selectedMode: 'ask' | 'create' | 'assist';
   readonly aiConfig: {
     readonly askModePrompt: string;
     readonly createModePrompt: string;
@@ -96,6 +97,7 @@ export interface AIChatHistoryType {
     readonly useAskModePretrainedModel: boolean;
     readonly useCreateModePretrainedModel: boolean;
   };
+  readonly setSelectedMode: (mode: AIChatHistoryType['selectedMode']) => void;
   readonly updateAIConfig: (config: AIChatHistoryType['aiConfig']) => void;
   readonly addMessage: (notebookId: string) => (message: Message) => void;
   readonly updateMessage: (notebookId: string) => (message: Message) => void;
@@ -112,6 +114,7 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
       return {
         chats: {},
         feedback: {},
+        selectedMode: 'ask',
         aiConfig: {
           askModePrompt: ASK_MODE_SP,
           createModePrompt: CREATE_MODE_SP,
@@ -121,6 +124,13 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
           useCreateModePreprompt: true,
           useAskModePretrainedModel: true,
           useCreateModePretrainedModel: true,
+        },
+        setSelectedMode: (mode: AIChatHistoryType['selectedMode']) => {
+          set(() => {
+            return {
+              selectedMode: mode,
+            };
+          });
         },
         updateAIConfig: (config: AIChatHistoryType['aiConfig']) => {
           set(() => {

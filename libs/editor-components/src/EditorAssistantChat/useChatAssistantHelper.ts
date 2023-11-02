@@ -28,9 +28,9 @@ export interface ChatAssistantHelperOptions {
 export interface ChatAssistantHelperResult {
   getChatAgentResponse: (
     allMessages: Message[],
-    userMessage: Message,
-    assistantMessage: Message,
-    command: 'ask' | 'create' | 'update'
+    userMessage: UserMessage,
+    agentMessage: AssistantMessage,
+    command: 'ask' | 'create' | 'assist'
   ) => void;
 }
 
@@ -207,26 +207,25 @@ export const useChatAssistantHelper = ({
   const getChatAgentResponse = useCallback(
     async (
       messages: Message[],
-      userMessage: Message,
+      userMessage: UserMessage,
       agentMessage: AssistantMessage,
-      command: 'ask' | 'create' | 'update' = 'ask'
+      command: 'ask' | 'create' | 'assist' = 'ask'
     ) => {
       try {
         if (command === 'create') {
           deleteMessage(agentMessage.id);
           await messageCreateAgent(messages, userMessage as UserMessage);
+          addMessage({
+            role: 'assistant',
+            id: nanoid(),
+            content: 'What else can I help you with?',
+            status: 'success',
+            replyTo: userMessage.id,
+          });
         }
         if (command === 'ask') {
           await messageConversationAgent(messages, agentMessage);
         }
-
-        addMessage({
-          role: 'assistant',
-          id: nanoid(),
-          content: 'What else can I help you with?',
-          status: 'success',
-          replyTo: userMessage.id,
-        });
       } catch (err) {
         console.error(err);
         toast.error(

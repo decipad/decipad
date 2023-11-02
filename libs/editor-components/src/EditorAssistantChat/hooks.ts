@@ -14,14 +14,21 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
-  const [chats, addMessage, updateMessage, deleteMessage, clearMessages] =
-    useAIChatHistory((state) => [
-      state.chats,
-      state.addMessage,
-      state.updateMessage,
-      state.deleteMessage,
-      state.clearMessages,
-    ]);
+  const [
+    chats,
+    selectedMode,
+    addMessage,
+    updateMessage,
+    deleteMessage,
+    clearMessages,
+  ] = useAIChatHistory((state) => [
+    state.chats,
+    state.selectedMode,
+    state.addMessage,
+    state.updateMessage,
+    state.deleteMessage,
+    state.clearMessages,
+  ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
@@ -49,16 +56,6 @@ export const useAssistantChat = (
     controller,
   });
 
-  const getCommand = (s: string) => {
-    const commands = ['ask', 'create', 'update'];
-    for (const command of commands) {
-      if (s.startsWith(`/${command}`)) {
-        return command;
-      }
-    }
-    return 'ask';
-  };
-
   const sendUserMessage = useCallback(
     async (content: string) => {
       const newMessage: UserMessage = {
@@ -70,7 +67,7 @@ export const useAssistantChat = (
       const newCommandMessage: UserMessage = {
         role: 'user',
         type: 'action',
-        content: `Entered /${getCommand(content)} mode`,
+        content: `Assistant entered ${selectedMode} mode`,
         id: nanoid(),
       };
 
@@ -95,12 +92,12 @@ export const useAssistantChat = (
         updatedMessages,
         newMessage,
         newResponse,
-        getCommand(content)
+        selectedMode
       );
 
       setIsGeneratingResponse(false);
     },
-    [handleAddMessage, messages, getChatAgentResponse]
+    [handleAddMessage, messages, getChatAgentResponse, selectedMode]
   );
 
   return {

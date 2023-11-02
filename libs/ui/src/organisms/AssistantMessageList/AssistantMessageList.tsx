@@ -126,6 +126,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     <div css={wrapperStyles}>
       <div css={buttonContainerStyles}>
         <button
+          hidden
           onClick={handleRegenerateResponse}
           disabled={isProcessing || !canRegenerateResponse}
           css={buttonStyles}

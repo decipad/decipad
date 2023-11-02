@@ -69,7 +69,7 @@ ${valuesToMarkdown(tab.children)}
 
   const { messages, agent, aiConfig } = JSON.parse(requestBodyString);
 
-  const conversationAgent = async (ms: ChatCompletionMessageParam[]): any => {
+  const conversationAgent = async (ms: ChatCompletionMessageParam[]) => {
     console.log('ask agent called');
     console.log(aiConfig);
 
@@ -117,7 +117,7 @@ ${valuesToMarkdown(tab.children)}
     }
   };
 
-  const functionAgent = async (ms: ChatCompletionMessageParam[]): any => {
+  const functionAgent = async (ms: ChatCompletionMessageParam[]) => {
     console.log('create agent called');
     console.log(aiConfig);
 
