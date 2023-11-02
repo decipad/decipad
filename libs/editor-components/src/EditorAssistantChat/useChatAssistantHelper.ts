@@ -14,6 +14,7 @@ import {
   addParagraph,
   addVariable,
   turnVarToInputWidget,
+  turnVarToSlider,
 } from './functions';
 
 export interface ChatAssistantHelperOptions {
@@ -136,6 +137,9 @@ export const useChatAssistantHelper = ({
             break;
           case 'variable_to_input_widget':
             turnVarToInputWidget(args, editor);
+            break;
+          case 'input_widget_to_slider':
+            turnVarToSlider(args, editor);
             break;
           default:
             break;

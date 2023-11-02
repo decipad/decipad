@@ -3,13 +3,13 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_EXPRESSION,
+  ELEMENT_SLIDER,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_VARIABLE_DEF,
   MyEditor,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
-// import { useComputer } from '@decipad/react-contexts';
 import {
   ELEMENT_PARAGRAPH,
   focusEditor,
@@ -18,6 +18,7 @@ import {
   getNodeString,
   withoutNormalizing,
   removeNodes,
+  setNodes,
 } from '@udecode/plate';
 
 export const addVariable = (args: any, editor: MyEditor) => {
@@ -101,6 +102,24 @@ export const addParagraph = (args: any, editor: MyEditor) => {
     { at: [path] }
   );
   removeNodes(editor, { at: [path - 1] });
+};
+
+export const turnVarToSlider = (args: any, editor: MyEditor) => {
+  // sorry... :see_no_evil :face_with_pecking_eye emojis
+  const element = editor.children.find(
+    (child) =>
+      child.type === ELEMENT_VARIABLE_DEF &&
+      child.children[0].children[0].text === args.variable_name
+  );
+  console.log('>>>>>>> turnVarToSlider: ', element);
+  if (element) {
+    const path = findNodePath(editor, element);
+    setNodes(
+      editor,
+      { variant: ELEMENT_SLIDER, coerceToType: element.coerceToType },
+      { at: path }
+    );
+  }
 };
 
 export const turnVarToInputWidget = (args: any, editor: MyEditor) => {
