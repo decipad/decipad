@@ -3,22 +3,18 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_EXPRESSION,
-  ELEMENT_SLIDER,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_VARIABLE_DEF,
   MyEditor,
-  MyElement,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
-//import { useComputer } from '@decipad/react-contexts';
+// import { useComputer } from '@decipad/react-contexts';
 import {
   ELEMENT_PARAGRAPH,
   focusEditor,
   insertNodes,
-  setNodes,
   findNodePath,
-  findNode,
   getNodeString,
   withoutNormalizing,
   removeNodes,
@@ -92,7 +88,7 @@ export const addParagraph = (args: any, editor: MyEditor) => {
         type: ELEMENT_PARAGRAPH,
         children: [
           {
-            text: args.label,
+            text: args.text,
           },
         ],
       },

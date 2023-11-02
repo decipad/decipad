@@ -142,6 +142,7 @@ export const useChatAssistantHelper = ({
         }
         return messageCreateAgent(
           messages.concat(chatAssistantResponse),
+
           userMessage
         );
       }
@@ -212,11 +213,20 @@ export const useChatAssistantHelper = ({
     ) => {
       try {
         if (command === 'create') {
-          return messageCreateAgent(messages, userMessage as UserMessage);
+          deleteMessage(agentMessage.id);
+          await messageCreateAgent(messages, userMessage as UserMessage);
         }
         if (command === 'ask') {
           await messageConversationAgent(messages, agentMessage);
         }
+
+        addMessage({
+          role: 'assistant',
+          id: nanoid(),
+          content: 'What else can I help you with?',
+          status: 'success',
+          replyTo: userMessage.id,
+        });
       } catch (err) {
         console.error(err);
         toast.error(
@@ -224,7 +234,13 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [messageConversationAgent, messageCreateAgent, toast]
+    [
+      messageConversationAgent,
+      deleteMessage,
+      addMessage,
+      messageCreateAgent,
+      toast,
+    ]
   );
 
   return {
