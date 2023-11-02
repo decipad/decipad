@@ -173,19 +173,6 @@ export const useChatAssistantHelper = ({
         const compiled = await compileJS(js, files, vars);
         res = await asyncSafeJs(compiled);
 
-        let exfiltratedVars: { [name: string]: any } = {};
-        try {
-          const temp = JSON.parse(res.logs[res.logs.length - 1]) as {
-            [name: string]: string;
-          };
-          for (const [name, value] of Object.entries(temp)) {
-            exfiltratedVars[name] = JSON.parse(value);
-          }
-        } catch (e) {
-          console.log("couldn't parse exfiltrated vars");
-        }
-        setVars((vars) => ({ ...vars, ...exfiltratedVars }));
-
         res.logs = res.logs.slice(0, res.logs.length - 1);
 
         const resultMessage: UserMessage = {

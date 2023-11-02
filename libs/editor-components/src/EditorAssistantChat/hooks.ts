@@ -214,12 +214,16 @@ export const useAssistantChat = (
 
   const addFile = useCallback(
     async (file: File) => {
+      const columnHeaders = (await file.text()).split('\n')[0];
+
       const newMessage: Message = {
         role: 'user',
         content: `The user uploaded a new file: ${JSON.stringify({
           file_name: file.name,
           file_type: file.type,
-        })}`,
+        })}
+
+Column headers: ${columnHeaders}`,
         id: nanoid(),
       };
       handleAddMessage(newMessage);

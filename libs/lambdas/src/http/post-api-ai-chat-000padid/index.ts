@@ -18,6 +18,7 @@ Follow the user's requirements carefully & to the letter.
 First think step-by-step - describe your plan for what to build.
 Then immediately output the code in a single code block, this must be in the same message as your Thought.
 When the codeblock is evaluated only the last expression will be returned to you, so you MUST make sure the last line is the expression you want to return.
+Codeblocks do not have access to variables declared in previous codeblocks! Each codeblock is a fresh environment, so you must start over again.
 Minimize any other prose.
 Use Markdown formatting in your answers.
 Make sure to include the programming language name at the start of the Markdown code blocks.
@@ -68,7 +69,7 @@ export const handler = handle(async (event) => {
   messages.unshift(systemMessageParam);
 
   const completion = await openai.chat.completions.create({
-    model: 'gpt-4-0613',
+    model: 'gpt-3.5-turbo-0613',
     messages,
     stop: ['__END__', 'EVALUATE'],
     temperature: 0.2,

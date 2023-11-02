@@ -82,31 +82,12 @@ ${varDictString};
 ${end}`;
 };
 
-function fileToString(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = (event: ProgressEvent<FileReader>) => {
-      // Resolve the promise with the file content as a string
-      resolve(event.target?.result as string);
-    };
-
-    reader.onerror = (error) => {
-      // Reject the promise on error
-      reject(error);
-    };
-
-    // Read the file as text
-    reader.readAsText(file);
-  });
-}
-
 const stringifyFiles = async (files: File[]) => {
   const fileStrings: string[] = [];
   for (const file of files) {
     fileStrings.push(`{
       name: '${file.name}',
-      content: "${encodeURI(await fileToString(file))}",
+      content: "${encodeURI(await file.text())}",
       type: '${file.type}',
     }`);
   }
@@ -119,8 +100,6 @@ export const compileJS = async (
   vars: { [name: string]: any }
 ) => {
   const withReturn = addReturn(code);
-
-  const withExfiltratedVars = exfiltrateVariables(withReturn);
 
   return `const files = [${await stringifyFiles(files)}];
 
@@ -136,5 +115,5 @@ const getUserFile = (fileName) => {
   return decodeURI(f.content);
 }
 
-${withExfiltratedVars}`;
+${withReturn}`;
 };
