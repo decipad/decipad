@@ -169,7 +169,7 @@ export const useAssistantChat = (
       handleAddMessage(newMessage);
       setIsGeneratingResponse(true);
 
-      await newUserMessage(updatedMessages, newMessage);
+      await newUserMessage(updatedMessages, newMessage, files);
 
       setIsGeneratingResponse(false);
     },
@@ -197,7 +197,7 @@ export const useAssistantChat = (
 
       setIsGeneratingResponse(true);
 
-      await newUserMessage(updatedMessages, userMessage);
+      await newUserMessage(updatedMessages, userMessage, files);
 
       setIsGeneratingResponse(false);
     } else {
@@ -213,7 +213,7 @@ export const useAssistantChat = (
   ]);
 
   const addFile = useCallback(
-    (file: File) => {
+    async (file: File) => {
       const newMessage: Message = {
         role: 'user',
         content: `The user uploaded a new file: ${JSON.stringify({
@@ -238,6 +238,7 @@ export const useAssistantChat = (
     canSubmitFeedback,
     isGeneratingResponse,
     isGeneratingChanges,
+    files,
     addFile,
   };
 };

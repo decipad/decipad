@@ -13,65 +13,20 @@ const openai = new OpenAI({
 });
 
 const systemPrompt = `You are an AI programming assistant who only knows JavaScript.
+You run in a loop of Thought, Code, Evaluate, Observation.
 Follow the user's requirements carefully & to the letter.
-Keep your answers short and impersonal.
+First think step-by-step - describe your plan for what to build.
+Then immediately output the code in a single code block, this must be in the same message as your Thought.
+When the codeblock is evaluated only the last expression will be returned to you, so you MUST make sure the last line is the expression you want to return.
+Minimize any other prose.
 Use Markdown formatting in your answers.
-You operate in a loop of analysis, run_js_code, observation.
-First think step-by-step - use an analysis message to describe your plan for what to build in pseudocode, written out in great detail. Your analysis should live in the content of this message.
-Do not include code snippets in the analysis or observation message.
+Make sure to include the programming language name at the start of the Markdown code blocks.
+Avoid wrapping the whole response in triple backticks.
+After a codeblock you must write EVALUATE on a new line.
+You must then make observations on the result, if it is correct say so and show that you are finished by saying __END__ on a new line.
+If the result does not look correct try to understand what you did wrong, think through a new approach or a fix, and output this as a codeblock.
 Your code runs in a browser environment and have access to the usual browser APIs.
-Files uploaded by the user are stored in the Cache API.`;
-
-const functions = [
-  {
-    name: 'analysis',
-    description:
-      'Call this function to show that your message is an analysis message. Do your analysis in the content of this message.',
-    parameters: {
-      type: 'object',
-      properties: {
-        analysis: {
-          type: 'string',
-          description: 'A detailed description of your plan.',
-        },
-      },
-    },
-  },
-  {
-    name: 'run_js_code',
-    description: 'Call this function to run JavaScript code.',
-    parameters: {
-      type: 'object',
-      properties: {
-        code: {
-          type: 'string',
-          description: 'The JavaScript code you want to run.',
-        },
-      },
-      required: ['code'],
-    },
-  },
-  {
-    name: 'observation',
-    description:
-      'Call this function to show that your message is an observation message.',
-    parameters: {
-      type: 'object',
-      properties: {
-        observation: {
-          type: 'string',
-          description: 'A description of what you observed.',
-        },
-        finished: {
-          type: 'boolean',
-          description:
-            'Signifies that the analysis, run_js_code, observation loop is finished.',
-        },
-      },
-    },
-    required: ['message', 'finished'],
-  },
-];
+You can access user-uploaded files with the \`getUserFile\` function, which takes a filename and returns the file contents as a string.`;
 
 const systemMessageParam: ChatCompletionMessageParam = {
   role: 'system',
@@ -115,7 +70,7 @@ export const handler = handle(async (event) => {
   const completion = await openai.chat.completions.create({
     model: 'gpt-4-0613',
     messages,
-    functions,
+    stop: ['__END__', 'EVALUATE'],
     temperature: 0.2,
     max_tokens: 2500,
   });
