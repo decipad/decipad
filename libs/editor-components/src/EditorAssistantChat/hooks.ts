@@ -10,8 +10,13 @@ import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
 import { useChatAssistantHelper } from './useChatAssistantHelper';
-import { insertNodes } from '@udecode/plate';
-import { DisplayElement, VariableSliderElement } from '@decipad/editor-types';
+import { insertNodes, insertText } from '@udecode/plate';
+import {
+  DisplayElement,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_VARIABLE_DEF,
+  VariableSliderElement,
+} from '@decipad/editor-types';
 
 function setListValues(
   content: string,
@@ -291,6 +296,20 @@ export const useAssistantChat = (
           ? '%'
           : _unit;
 
+        // Check it exists in the editor.
+        const sliderIndex = activeEditor.children.findIndex(
+          (c) =>
+            c.type === ELEMENT_VARIABLE_DEF &&
+            c.variant === 'slider' &&
+            c.children[0].children[0].text === varName
+        );
+        if (sliderIndex !== -1 && activeEditor) {
+          insertText(activeEditor, `${content} ${unit}`, {
+            at: [sliderIndex, 1],
+          });
+          continue;
+        }
+
         const sliderId = nanoid();
 
         nodes.push({
@@ -331,6 +350,19 @@ export const useAssistantChat = (
       const displayWidgets = [];
       if (calculations) {
         for (const [varName, content] of Object.entries(calculations)) {
+          // Check it exists in the editor.
+          const codelineIndex = activeEditor.children.findIndex(
+            (c) =>
+              c.type === ELEMENT_CODE_LINE_V2 &&
+              c.children[0].children[0].text === varName
+          );
+          if (codelineIndex !== -1 && activeEditor) {
+            insertText(activeEditor, content, {
+              at: [codelineIndex, 1],
+            });
+            continue;
+          }
+
           const calcId = nanoid();
           nodes.push({
             id: calcId,
