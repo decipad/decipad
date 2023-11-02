@@ -49,7 +49,7 @@ export const CONVERSATION_PREPROMPT = [
 export const FUNCTION_PREPROMPT = [
   {
     role: 'user',
-    content: 'Can you add this to my notebook?',
+    content: '/create Can you add this to my notebook?',
   },
   {
     role: 'user',

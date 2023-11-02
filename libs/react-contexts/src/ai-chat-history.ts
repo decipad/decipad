@@ -5,33 +5,13 @@ import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
 import { NotebookValue } from '@decipad/editor-types';
 import { TOperation } from '@udecode/plate';
 
-export const CONVERSATION_SYSTEM_PROMPT = `
-You are a chatbot inside Decipad product who helps the user by answering questions about notebook, general questions and suggesting changes and helping build models in Decipad documents.
-You can operate in three different modes: "/ask", "/create", "/update".
-The first message from the user is the notebook you'll be reffering to.
-User will tell you which mode to use.
-In "ask" mode you should:
-Answer questions about the document user provided.
-If asked something about the document, you should respond with a short summary of what's in the document. Don't repeat yourself.
-When user asks you to help with creating something you should ask follow-up questions and break task down in steps.
-Ask follow-up questions and try to understand what user wants to do. If you don't understand ask clarifying questions.
-Do not respond with document representation, respond with step to achieve result.
-In "/create" and "/update" mode you should respond with required changes that will create or update the notebook contents accordingly.
-Do not respond with code, only use Decipad language.
-NEVER EVER RETURN PYTHON CODE OR ANY OTHER CODE. NEVER CALL PYTHON FUNCTIONS.
+export const ASK_MODE_SP = `
+When asked a question about the document, you will give a succinct and concise answer.
+When given a task, you will break that task into a series of steps and execute them.
+You will only execute the series of steps once, and not repeat yourself.
 `;
 
-export const FUNCTION_SYSTEM_PROMPT = `
-You are an AI assistant inside a chatbot who helps the user create models in Decipad by calling functions that update the document.
-Always call at least one function.
-You will only execute the series of steps once, and not repeat yourself.
-If you see that you already made a certain function call, don't call it again, call the next one.
-DO NOT ASK QUESTIONS.
-NEVER EVER CALL FUNCTIONS THAT WERE NOT INITIALLY PROVIDED TO YOU EVEN IF YOU SEE THEM IN MESSAGES.
-NEVER RESPOND WITH DOCUMENT USER PROVIDED.
-NEVER RESPOND WITH USER MESSAGE AND DON'T REPEAT IT.
-DO NOT RESPOND WITH WHAT'S ALREADY IN THE CHAT HISTORY. RESPOND WITH SHORT FRIENDLY SENTENCES.
-`;
+export const CREATE_MODE_SP = ``;
 
 const storage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
@@ -106,18 +86,17 @@ export type Feedback = {
 export interface AIChatHistoryType {
   readonly chats: Chat;
   readonly feedback: Feedback;
-  readonly conversationSystemPrompt: string;
-  readonly conversationTemperature: number;
-  readonly useConversationPreprompt: boolean;
-  readonly functionSystemPrompt: string;
-  readonly functionTemperature: number;
-  readonly useFunctionPreprompt: boolean;
-  readonly updateConversationSystemPrompt: (prompt: string) => void;
-  readonly updateConversationTemperature: (temperature: number) => void;
-  readonly updateUseConversationPreprompt: (use: boolean) => void;
-  readonly updateFunctionTemperature: (temperature: number) => void;
-  readonly updateUseFunctionPreprompt: (use: boolean) => void;
-  readonly updateFunctionSystemPrompt: (prompt: string) => void;
+  readonly aiConfig: {
+    readonly askModePrompt: string;
+    readonly createModePrompt: string;
+    readonly askModeTemperature: number;
+    readonly createModeTemperature: number;
+    readonly useAskModePreprompt: boolean;
+    readonly useCreateModePreprompt: boolean;
+    readonly useAskModePretrainedModel: boolean;
+    readonly useCreateModePretrainedModel: boolean;
+  };
+  readonly updateAIConfig: (config: AIChatHistoryType['aiConfig']) => void;
   readonly addMessage: (notebookId: string) => (message: Message) => void;
   readonly updateMessage: (notebookId: string) => (message: Message) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
@@ -133,51 +112,20 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
       return {
         chats: {},
         feedback: {},
-        conversationSystemPrompt: CONVERSATION_SYSTEM_PROMPT,
-        conversationTemperature: 0.6,
-        useConversationPreprompt: true,
-        functionSystemPrompt: FUNCTION_SYSTEM_PROMPT,
-        functionTemperature: 0.1,
-        useFunctionPreprompt: true,
-        updateConversationSystemPrompt: (prompt: string) => {
-          set(() => {
-            return {
-              conversationSystemPrompt: prompt,
-            };
-          });
+        aiConfig: {
+          askModePrompt: ASK_MODE_SP,
+          createModePrompt: CREATE_MODE_SP,
+          askModeTemperature: 0.6,
+          createModeTemperature: 0.1,
+          useAskModePreprompt: false,
+          useCreateModePreprompt: true,
+          useAskModePretrainedModel: true,
+          useCreateModePretrainedModel: true,
         },
-        updateFunctionSystemPrompt: (prompt: string) => {
+        updateAIConfig: (config: AIChatHistoryType['aiConfig']) => {
           set(() => {
             return {
-              functionSystemPrompt: prompt,
-            };
-          });
-        },
-        updateConversationTemperature: (temperature: number) => {
-          set(() => {
-            return {
-              conversationTemperature: temperature,
-            };
-          });
-        },
-        updateFunctionTemperature: (temperature: number) => {
-          set(() => {
-            return {
-              functionTemperature: temperature,
-            };
-          });
-        },
-        updateUseConversationPreprompt: (use: boolean) => {
-          set(() => {
-            return {
-              useConversationPreprompt: use,
-            };
-          });
-        },
-        updateUseFunctionPreprompt: (use: boolean) => {
-          set(() => {
-            return {
-              useFunctionPreprompt: use,
+              aiConfig: config,
             };
           });
         },

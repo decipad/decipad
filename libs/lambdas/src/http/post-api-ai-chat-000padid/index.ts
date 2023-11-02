@@ -67,18 +67,13 @@ ${valuesToMarkdown(tab.children)}
     throw Boom.notFound(`Missing request body`);
   }
 
-  const { messages, agent, prompt, temperature, usePreprompt } =
-    JSON.parse(requestBodyString);
+  const { messages, agent, aiConfig } = JSON.parse(requestBodyString);
 
-  const conversationAgent = async (
-    ms: ChatCompletionMessageParam[],
-    sysp: string,
-    tp: number,
-    upp: boolean
-  ): any => {
-    console.log('conversation agent called');
+  const conversationAgent = async (ms: ChatCompletionMessageParam[]): any => {
+    console.log('ask agent called');
+    console.log(aiConfig);
 
-    if (upp) {
+    if (aiConfig.useAskModePreprompt) {
       CONVERSATION_PREPROMPT.reverse().forEach((message) => {
         messages.unshift(message);
       });
@@ -89,16 +84,18 @@ ${valuesToMarkdown(tab.children)}
     });
     messages.unshift({
       role: 'system',
-      content: sysp,
+      content: aiConfig.askModePrompt,
     });
 
     console.log(messages);
 
     try {
       const completion = await openai.chat.completions.create({
-        model: 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap',
+        model: aiConfig.useAskModePretrainedModel
+          ? 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap'
+          : 'gpt-3.5-turbo-0613',
         messages: ms,
-        temperature: tp,
+        temperature: aiConfig.askModeTemperature,
         functions: [
           {
             name: 'make_changes',
@@ -137,36 +134,34 @@ ${valuesToMarkdown(tab.children)}
     }
   };
 
-  const functionAgent = async (
-    ms: ChatCompletionMessageParam[],
-    sysp: string,
-    tp: number,
-    upp: boolean
-  ): any => {
-    console.log('function agent called');
+  const functionAgent = async (ms: ChatCompletionMessageParam[]): any => {
+    console.log('create agent called');
+    console.log(aiConfig);
 
-    if (upp) {
+    if (aiConfig.useCreateModePreprompt) {
       FUNCTION_PREPROMPT.reverse().forEach((message) => {
         messages.unshift(message);
       });
     }
     messages.unshift({
       role: 'user',
-      content: stringifiedDoc,
+      content: `This is the existing document: ${stringifiedDoc}`,
     });
     messages.unshift({
       role: 'system',
-      content: sysp,
+      content: aiConfig.createModePrompt,
     });
 
     console.log(messages);
 
     try {
       const completion = await openai.chat.completions.create({
-        model: 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap',
+        model: aiConfig.useCreateModePretrainedModel
+          ? 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap'
+          : 'gpt-3.5-turbo-0613',
         messages: ms,
         functions,
-        temperature: tp,
+        temperature: aiConfig.createModeTemperature,
         max_tokens: 200,
       });
 
@@ -188,10 +183,10 @@ ${valuesToMarkdown(tab.children)}
   };
 
   switch (agent) {
-    case 'conversation':
-      return conversationAgent(messages, prompt, temperature, usePreprompt);
-    case 'function':
-      return functionAgent(messages, prompt, temperature, usePreprompt);
+    case 'ask':
+      return conversationAgent(messages);
+    case 'create':
+      return functionAgent(messages);
     default:
       throw Boom.notFound(`Unknown agent ${agent}`);
   }
