@@ -282,8 +282,6 @@ export const useAssistantChat = (
       }
 
       const nodes = [];
-      let newLi = '';
-
       const BAD_UNIT = new Set(['number']);
 
       for (const [varName, [content, _unit]] of Object.entries(values)) {
@@ -294,8 +292,6 @@ export const useAssistantChat = (
           : _unit;
 
         const sliderId = nanoid();
-
-        newLi += `<li variableName="${varName}" value="${content}" unit="${unit}"></li>`;
 
         nodes.push({
           id: sliderId,
@@ -361,11 +357,6 @@ export const useAssistantChat = (
           } satisfies DisplayElement);
         }
       }
-
-      debugger;
-
-      // need to rethink this part.
-      const newContent = setListValues(message.content, values);
 
       /*
       const newMessage = {

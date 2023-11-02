@@ -162,7 +162,6 @@ const UserInputs: React.FC<{
   useEffect(() => {}, [values, computer, varNames.blockResults, activeEditor]);
 
   function changeValue(varName: string, value: string, unit: string) {
-    debugger;
     if (!activeEditor) return;
     const varNameRes = computer.getVarResult$.get(varName);
     if (!varNameRes || varNameRes.id.length === 0) return;
