@@ -17,6 +17,7 @@ import {
   turnVarToInputWidget,
   turnVarToSlider,
 } from './functions';
+import { functionsToText } from './friendly-actions';
 
 export interface ChatAssistantHelperOptions {
   chatId: string;
@@ -120,9 +121,7 @@ export const useChatAssistantHelper = ({
         addMessage({
           role: 'user',
           type: 'action',
-          content: `Adding changes: ${functionCall.name} with ${JSON.stringify(
-            args
-          )}`,
+          content: functionsToText[functionCall.name] ?? 'Done something',
           id: nanoid(),
         });
 
@@ -159,7 +158,7 @@ export const useChatAssistantHelper = ({
         addMessage({
           role: 'assistant',
           id: nanoid(),
-          content: chatAssistantResponse.content,
+          content: 'All done! What else can I help you with?',
           status: 'success',
           replyTo: userMessage.id,
         });
@@ -223,13 +222,6 @@ export const useChatAssistantHelper = ({
         if (command === 'create') {
           deleteMessage(agentMessage.id);
           await messageCreateAgent(messages, userMessage as UserMessage);
-          addMessage({
-            role: 'assistant',
-            id: nanoid(),
-            content: 'What else can I help you with?',
-            status: 'success',
-            replyTo: userMessage.id,
-          });
         }
         if (command === 'ask') {
           await messageConversationAgent(messages, agentMessage);
@@ -241,13 +233,7 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [
-      messageConversationAgent,
-      deleteMessage,
-      addMessage,
-      messageCreateAgent,
-      toast,
-    ]
+    [messageConversationAgent, deleteMessage, messageCreateAgent, toast]
   );
 
   return {
