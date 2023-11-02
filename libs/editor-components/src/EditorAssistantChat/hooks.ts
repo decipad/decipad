@@ -282,6 +282,7 @@ export const useAssistantChat = (
       }
 
       const nodes = [];
+      let newLi = '';
 
       const BAD_UNIT = new Set(['number']);
 
@@ -291,8 +292,13 @@ export const useAssistantChat = (
           : _unit.trim() === 'percent' || _unit.trim() === 'percentage'
           ? '%'
           : _unit;
+
+        const sliderId = nanoid();
+
+        newLi += `<li variableName="${varName}" value="${content}" unit="${unit}"></li>`;
+
         nodes.push({
-          id: nanoid(),
+          id: sliderId,
           type: 'def',
           variant: 'slider',
           children: [
@@ -346,6 +352,7 @@ export const useAssistantChat = (
               },
             ],
           });
+
           displayWidgets.push({
             id: nanoid(),
             type: 'display',
@@ -354,6 +361,8 @@ export const useAssistantChat = (
           } satisfies DisplayElement);
         }
       }
+
+      debugger;
 
       // need to rethink this part.
       const newContent = setListValues(message.content, values);

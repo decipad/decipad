@@ -6,7 +6,11 @@ import { Remark } from 'react-remark';
 import { code, cssVar, p14Regular, p16Bold } from '../../primitives';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
+import { ELEMENT_VARIABLE_DEF } from '@decipad/editor-types';
+import { useComputer } from '@decipad/react-contexts';
+import { useActiveEditor, useEditorController } from '@decipad/notebook-tabs';
+import { insertText } from '@udecode/plate';
 
 const contentStyles = css(p14Regular, {
   position: 'relative',
@@ -141,6 +145,12 @@ const UserInputs: React.FC<{
   calcs: Map<string, string>;
   submit: AssistantMessageMarkdownProps['submit'];
 }> = ({ id, userInputs, calcs, submit }) => {
+  const controller = useEditorController();
+  const activeEditor = useActiveEditor(controller);
+
+  const computer = useComputer();
+  const varNames = computer.results$.use();
+
   const [values, setValues] = useState<Record<string, [string, string]>>(() => {
     const startingValues: Record<string, [string, string]> = {};
     for (const [name, [val, unit]] of userInputs.entries()) {
@@ -148,6 +158,29 @@ const UserInputs: React.FC<{
     }
     return startingValues;
   });
+
+  useEffect(() => {}, [values, computer, varNames.blockResults, activeEditor]);
+
+  function changeValue(varName: string, value: string, unit: string) {
+    debugger;
+    if (!activeEditor) return;
+    const varNameRes = computer.getVarResult$.get(varName);
+    if (!varNameRes || varNameRes.id.length === 0) return;
+    const blockId = varNameRes.id;
+
+    const blockIndex = activeEditor.children.findIndex(
+      (c) => c.id === blockId
+    )!;
+    const block = activeEditor.children[blockIndex];
+
+    if (block.type === ELEMENT_VARIABLE_DEF && block.variant === 'slider') {
+      activeEditor.withoutNormalizing(() => {
+        insertText(activeEditor, value + unit, {
+          at: [blockIndex, 1],
+        });
+      });
+    }
+  }
 
   function onSubmit(e: FormEvent<HTMLFormElement>): void {
     e.preventDefault();
@@ -170,12 +203,13 @@ const UserInputs: React.FC<{
               placeholder="0"
               value={value}
               required
-              onChange={(e) =>
+              onChange={(e) => {
+                changeValue(variableName, e.target.value, unit);
                 setValues((v) => ({
                   ...v,
                   [variableName]: [e.target.value, unit],
-                }))
-              }
+                }));
+              }}
             />
             <figure>{unit}</figure>
           </div>
