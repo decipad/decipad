@@ -80,7 +80,7 @@ const contentStyles = css(p14Regular, {
 
 type ValueMap = Map<string, [string | null, string]>;
 
-const perUnitRegex = new RegExp('Per[A-z]*(?:Per|$)');
+const perUnitRegex = new RegExp('Per[A-Z][A-z]*(?:Per|$)');
 const numberOfRegex = new RegExp('NumberOf[A-z]*');
 
 function parseList(content: string): [ValueMap, Map<string, string>] {
