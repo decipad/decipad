@@ -111,7 +111,6 @@ export const turnVarToSlider = (args: any, editor: MyEditor) => {
       child.type === ELEMENT_VARIABLE_DEF &&
       child.children[0].children[0].text === args.variable_name
   );
-  console.log('>>>>>>> turnVarToSlider: ', element);
   if (element) {
     const path = findNodePath(editor, element);
     setNodes(
