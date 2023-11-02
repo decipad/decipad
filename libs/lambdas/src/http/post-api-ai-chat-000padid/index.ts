@@ -44,6 +44,8 @@ You must also provide <figure> tags which contain the calculations you think are
 
 Here is an example of correct output.
 
+Of course I can help! Here is a list of variables we need in order to calculate your revenue.
+
 <ol>
   <li variableName="PricePerCustomer" unit="USD">Price per customer</li>
   <li variableName="NumberOfCustomers" unit="number">Number of customers</li>
