@@ -80,6 +80,9 @@ const contentStyles = css(p14Regular, {
 
 type ValueMap = Map<string, [string | null, string]>;
 
+const perUnitRegex = new RegExp('Per[A-Z][a-z]*');
+const numberOfRegex = new RegExp('NumberOf[A-Z][a-z]*');
+
 function parseList(content: string): [ValueMap, Map<string, string>] {
   const map = new Map<string, [string | null, string]>();
   const calculations = new Map<string, string>();
@@ -95,10 +98,24 @@ function parseList(content: string): [ValueMap, Map<string, string>] {
     const variableName = l.getAttribute('variableName') ?? '';
     const value = l.getAttribute('value') ?? '';
 
+    if (unit === 'number') unit = '';
+
     if (variableName.includes('Monthly') && !unit.includes('per month'))
       unit = unit + ' per month';
     if (variableName.includes('Yearly') && !unit.includes('per year'))
       unit = unit + ' per year';
+
+    const perMatch = perUnitRegex.exec(variableName);
+    if (perMatch) {
+      const y = perMatch[0].split('Per')[1];
+      unit += ' per ' + y;
+    }
+
+    const numberOfMatch = numberOfRegex.exec(variableName);
+    if (numberOfMatch) {
+      const y = numberOfMatch[0].split('NumberOf')[1];
+      unit += ' ' + y;
+    }
 
     map.set(variableName, [value, unit]);
   }
@@ -173,8 +190,14 @@ const UserInputs: React.FC<{
     const block = activeEditor.children[blockIndex];
 
     if (block.type === ELEMENT_VARIABLE_DEF && block.variant === 'slider') {
+      const BAD_UNIT = new Set(['number']);
+      const betterUnit = BAD_UNIT.has(unit.trim())
+        ? ''
+        : unit.trim() === 'percent' || unit.trim() === 'percentage'
+        ? '%'
+        : unit;
       activeEditor.withoutNormalizing(() => {
-        insertText(activeEditor, value + unit, {
+        insertText(activeEditor, value + betterUnit, {
           at: [blockIndex, 1],
         });
       });

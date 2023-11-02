@@ -7,7 +7,7 @@ import {
 import { useToast } from '@decipad/toast';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 import { insertNodes } from '@udecode/plate';
@@ -282,9 +282,9 @@ export const useAssistantChat = (
       }
 
       const nodes = [];
-      const BAD_UNIT = new Set(['number']);
 
       for (const [varName, [content, _unit]] of Object.entries(values)) {
+        const BAD_UNIT = new Set(['number']);
         const unit = BAD_UNIT.has(_unit.trim())
           ? ''
           : _unit.trim() === 'percent' || _unit.trim() === 'percentage'

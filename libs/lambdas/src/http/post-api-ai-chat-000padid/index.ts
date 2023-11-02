@@ -40,7 +40,7 @@ There some attributres you MUST add to this tag. This is the only format you sho
 
 The text of the '<li>' should only be a short description and not contain the unit.
 
-You must also provide <figure> tags which contain the calculations you think are required to complete the users requested calculation. The calculations must be done using the "variableName" attributes you used earlier.
+You must also provide <figure> tags which contain the calculations you think are required to complete the users requested calculation. The calculations must be done using the "variableName" attributes you used earlier. These should never include a '?', if you don't know it, add 0 instead.
 
 Here is an example of correct output.
 
