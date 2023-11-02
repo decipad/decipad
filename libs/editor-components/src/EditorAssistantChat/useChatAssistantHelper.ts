@@ -29,7 +29,8 @@ export interface ChatAssistantHelperResult {
   getChatAgentResponse: (
     allMessages: Message[],
     userMessage: Message,
-    assistantMessage: Message
+    assistantMessage: Message,
+    command: 'ask' | 'create' | 'update'
   ) => void;
 }
 
@@ -183,19 +184,16 @@ export const useChatAssistantHelper = ({
       messages: Message[],
       userMessage: UserMessage,
       agentMessage: AssistantMessage,
+      command: 'ask' | 'create' | 'update' = 'ask',
       attempt: number = 0
     ) => {
-      const messagesToSend = messages.filter(
-        (message) => !(message.type === 'action')
-      );
-
       const response = await fetch(`/api/ai/chat/${chatId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          messages: messagesToSend.map((message) => {
+          messages: messages.map((message) => {
             const {
               id: _id,
               replyTo: _replyTo,
@@ -220,61 +218,31 @@ export const useChatAssistantHelper = ({
         }
       }
 
-      const chatAssistantResponse: Message = await response.json();
+      const chatAssistantResponse = await response.json();
 
       console.log(chatAssistantResponse);
 
-      if ('function_call' in chatAssistantResponse) {
-        const { function_call: functionCall } = chatAssistantResponse;
-        functionCall.arguments = functionCall.arguments.replace(
-          /(\r\n|\n|\r)/gm,
-          ''
-        );
+      if (command === 'ask') {
+        updateMessage({
+          ...agentMessage,
+          status: 'success',
+          content: chatAssistantResponse.content,
+        });
+      }
 
-        let args: any = {};
+      if (command === 'create') {
+        deleteMessage(agentMessage.id);
+        const newUserMessage: UserMessage = {
+          role: 'user',
+          type: 'action',
+          content: `Asked to create: ${chatAssistantResponse.content}`,
+          id: nanoid(),
+        };
+        addMessage(newUserMessage);
+        messageFunctionAgent(messages, newUserMessage);
+      }
 
-        try {
-          args = JSON.parse(functionCall.arguments);
-          console.log(args.prompt);
-        } catch (err) {
-          console.log(err);
-          try {
-            functionCall.arguments = functionCall.arguments.replace(
-              /prompt/g,
-              '"prompt"'
-            );
-            args = JSON.parse(functionCall.arguments);
-            console.log(args.prompt);
-          } catch (err) {
-            args = { prompt: functionCall.arguments };
-          }
-        }
-
-        if (functionCall.name === 'make_changes' && args.prompt) {
-          deleteMessage(agentMessage.id);
-          const newUserMessage: UserMessage = {
-            role: 'user',
-            type: 'action',
-            content: `Asked to: ${args.prompt}`,
-            id: nanoid(),
-          };
-          addMessage(newUserMessage);
-          messageFunctionAgent(messages, newUserMessage);
-        } else if (attempt < 3) {
-          return messageConversationAgent(
-            messagesToSend,
-            userMessage,
-            agentMessage,
-            attempt + 1
-          );
-        } else {
-          updateMessage({
-            ...agentMessage,
-            status: 'error',
-            content: 'Could not understand user prompt',
-          });
-        }
-      } else {
+      if (command === 'update') {
         updateMessage({
           ...agentMessage,
           status: 'success',
@@ -282,7 +250,16 @@ export const useChatAssistantHelper = ({
         });
       }
     },
-    [addMessage, updateMessage, deleteMessage, messageFunctionAgent, chatId]
+    [
+      chatId,
+      conversationSystemPrompt,
+      conversationTemperature,
+      useConversationPreprompt,
+      updateMessage,
+      deleteMessage,
+      addMessage,
+      messageFunctionAgent,
+    ]
   );
 
   const getChatAgentResponse = useCallback(
@@ -290,10 +267,15 @@ export const useChatAssistantHelper = ({
       messages: Message[],
       userMessage: Message,
       agentMessage: AssistantMessage,
-      agentToUse: 'conversation' | 'function' = 'conversation'
+      command: 'ask' | 'create' | 'update' = 'ask'
     ) => {
       try {
-        await messageConversationAgent(messages, userMessage, agentMessage);
+        await messageConversationAgent(
+          messages,
+          userMessage,
+          agentMessage,
+          command
+        );
       } catch (err) {
         console.error(err);
         toast.error(

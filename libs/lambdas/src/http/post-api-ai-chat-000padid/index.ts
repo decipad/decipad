@@ -84,7 +84,7 @@ ${valuesToMarkdown(tab.children)}
       });
     }
     messages.unshift({
-      role: 'assistant',
+      role: 'user',
       content: `Here is the notebook we'll be referring to: ${stringifiedDoc}`,
     });
     messages.unshift({

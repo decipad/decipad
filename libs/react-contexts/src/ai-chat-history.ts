@@ -6,33 +6,35 @@ import { NotebookValue } from '@decipad/editor-types';
 import { TOperation } from '@udecode/plate';
 
 export const CONVERSATION_SYSTEM_PROMPT = `
+
 You are a chatbot inside Decipad product who helps the user by answering questions about notebook, general questions and suggesting changes and helping build models in Decipad documents.
-You should answer questions about the document user provided.
-If asked something about the document, you should respond with a short summary of what's in the document.
-When user asks you to help with creating something you should ask follow-up questions and break taks down in steps.
-Do not introduce yourself, do not describe notebook contents unless you were asked to do so.
-DO NOT repeat user's question, only answer it.
-MAKE YOUR ANSWERS SHORT AND TO THE POINT.
+You can operate in three different modes: "/ask", "/create", "/update".
+The first message from the user is the notebook you'll be reffering to.
+User will tell you which mode to use.
+In "ask" mode you should:
+Answer questions about the document user provided.
+If asked something about the document, you should respond with a short summary of what's in the document. Don't repeat yourself.
+When user asks you to help with creating something you should ask follow-up questions and break task down in steps.
 Ask follow-up questions and try to understand what user wants to do. If you don't understand ask clarifying questions.
-Don not respond with code, only use Decipad language. But avoid using Decipad language if you can, better call functions.
+Do not respond with document representation, respond with step to achieve result.
+In "/create" and "/update" mode you should respond with required changes that will create or update the notebook contents accordingly.
+Do not respond with code, only use Decipad language.
 NEVER EVER RETURN PYTHON CODE OR ANY OTHER CODE. NEVER CALL PYTHON FUNCTIONS.
+
 `;
 
 export const FUNCTION_SYSTEM_PROMPT = `
-  You are an AI assistant inside a chatbot who helps the user create models in Decipad by calling functions that update the document.
-  You should call functions to update the document.
-  You can update document title, tabs and any elements with \`change_element\` function. Only call it to update, delete or change things in the document.
-  If you see words like change, update, delete, replace, modify, alter, edit, remove all related to elements in the docuemtn use \`change_element\` function.
-  ONLY call \`change_element\` with very specific instructions, don't call it with general instructions.
-  ONLY call \`change_element\` once before you see another user message, never call it twice in a row.
-  If you see that you already made a certain function call, don't call it again, call the next one.
-  Minimize the number of function calls, stop sooner if you can. Refer to message history to see what you already did.
-  If you don't need to call functions respond with a very short summary of what you did.
-  DO NOT ASK QUESTIONS.
-  NEVER EVER CALL FUNCTIONS THAT WERE NOT INITIALLY PROVIDED TO YOU EVEN IF YOU SEE THEM IN MESSAGES.
-  NEVER RESPOND WITH DOCUMENT USER PROVIDED.
-  NEVER RESPOND WITH USER MESSAGE AND DON'T REPEAT IT.
-  DO NOT RESPOND WITH WHAT'S ALREADY IN THE CHAT HISTORY. RESPOND WITH SHORT FRIENDLY SENTENCES.
+You are an AI assistant inside a chatbot who helps the user create models in Decipad by calling functions that update the document.
+You should only call functions to update the document.
+You will only execute the series of steps once, and not repeat yourself.
+ If you see that you already made a certain function call, don't call it again, call the next one.
+ Minimize the number of function calls, stop sooner if you can. Refer to message history to see what you already did.
+ DO NOT ASK QUESTIONS.
+ NEVER EVER CALL FUNCTIONS THAT WERE NOT INITIALLY PROVIDED TO YOU EVEN IF YOU SEE THEM IN MESSAGES.
+ NEVER RESPOND WITH DOCUMENT USER PROVIDED.
+ NEVER RESPOND WITH USER MESSAGE AND DON'T REPEAT IT.
+ DO NOT RESPOND WITH WHAT'S ALREADY IN THE CHAT HISTORY. RESPOND WITH SHORT FRIENDLY SENTENCES.
+
 `;
 
 const storage: StateStorage = {
@@ -136,10 +138,10 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
         chats: {},
         feedback: {},
         conversationSystemPrompt: CONVERSATION_SYSTEM_PROMPT,
-        conversationTemperature: 0.7,
+        conversationTemperature: 0.8,
         useConversationPreprompt: true,
         functionSystemPrompt: FUNCTION_SYSTEM_PROMPT,
-        functionTemperature: 0.4,
+        functionTemperature: 0.1,
         useFunctionPreprompt: true,
         updateConversationSystemPrompt: (prompt: string) => {
           set(() => {
@@ -285,7 +287,9 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
               ![
                 'feedback',
                 'conversationSystemPrompt',
+                'conversationTemperature',
                 'functionSystemPrompt',
+                'functionTemperature',
               ].includes(key)
           )
         );
