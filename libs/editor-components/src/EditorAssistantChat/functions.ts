@@ -4,8 +4,16 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_EXPRESSION,
   ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_TABLE,
+  ELEMENT_TABLE_CAPTION,
+  ELEMENT_TABLE_VARIABLE_NAME,
+  ELEMENT_TD,
+  ELEMENT_TH,
+  ELEMENT_TR,
   ELEMENT_VARIABLE_DEF,
   MyEditor,
+  TableElement,
+  TableRowElement,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
@@ -19,6 +27,7 @@ import {
   withoutNormalizing,
   removeNodes,
 } from '@udecode/plate';
+import { nanoid } from 'nanoid';
 
 export const addVariable = (args: any, editor: MyEditor) => {
   insertNodes(
@@ -95,6 +104,59 @@ export const addParagraph = (args: any, editor: MyEditor) => {
     ],
     { at: [editor.children.length] }
   );
+};
+
+export const addTable = (args: any, editor: MyEditor) => {
+  const table: TableElement = {
+    type: ELEMENT_TABLE,
+    id: nanoid(),
+    children: [
+      {
+        type: ELEMENT_TABLE_CAPTION,
+        id: nanoid(),
+        children: [
+          {
+            type: ELEMENT_TABLE_VARIABLE_NAME,
+            id: nanoid(),
+            children: [{ text: args.label ?? '' }],
+          },
+        ],
+      },
+      {
+        type: ELEMENT_TR,
+        id: nanoid(),
+        children: args.columns.map((value: string) => ({
+          type: ELEMENT_TH,
+          id: nanoid(),
+          cellType: {
+            kind: 'anything',
+          },
+          children: [
+            {
+              text: value ?? '',
+            },
+          ],
+        })),
+      },
+      ...args.rows.map(
+        (row: string[]): TableRowElement => ({
+          type: ELEMENT_TR,
+          id: nanoid(),
+          children: row.map((value: string) => ({
+            type: ELEMENT_TD,
+            id: nanoid(),
+            children: [{ text: value ?? '' }],
+          })),
+        })
+      ),
+    ],
+  };
+
+  withoutNormalizing(editor, () => {
+    insertNodes(editor, [table], {
+      at: [editor.children.length],
+    });
+  });
 };
 
 export const turnVarToInputWidget = (args: any, editor: MyEditor) => {

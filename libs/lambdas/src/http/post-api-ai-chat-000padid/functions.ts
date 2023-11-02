@@ -72,4 +72,36 @@ export const functions = [
       required: ['text'],
     },
   },
+  {
+    name: 'add_table',
+    description: "Call this function to add a table to the user's document",
+    parameters: {
+      type: 'object',
+      properties: {
+        label: {
+          type: 'string',
+          description: 'A name for the table',
+        },
+        columns: {
+          type: 'array',
+          items: {
+            type: 'string',
+          },
+          description: 'The th column names of the table',
+        },
+        rows: {
+          type: 'array',
+          items: {
+            type: 'array',
+            items: {
+              type: 'string',
+            },
+          },
+          description:
+            'The rows of the table, where each row is an array of column values',
+        },
+      },
+      required: ['label', 'columns', 'rows'],
+    },
+  },
 ];

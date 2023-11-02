@@ -12,6 +12,7 @@ import { nanoid } from 'nanoid';
 import {
   addCalculation,
   addParagraph,
+  addTable,
   addVariable,
   turnVarToInputWidget,
 } from './functions';
@@ -136,6 +137,9 @@ export const useChatAssistantHelper = ({
             break;
           case 'variable_to_input_widget':
             turnVarToInputWidget(args, editor);
+            break;
+          case 'add_table':
+            addTable(args, editor);
             break;
           default:
             break;
