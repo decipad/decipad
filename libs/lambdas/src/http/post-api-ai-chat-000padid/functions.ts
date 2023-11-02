@@ -1,19 +1,5 @@
 export const functions = [
   {
-    name: 'summarize',
-    description: 'Summarize actions taken',
-    parameters: {
-      type: 'object',
-      properties: {
-        text: {
-          type: 'string',
-          description: 'The text to summarize',
-        },
-      },
-      required: ['text'],
-    },
-  },
-  {
     name: 'add_variable',
     description:
       "Call this function if you want to add a single variable to the user's document",
@@ -84,21 +70,6 @@ export const functions = [
         },
       },
       required: ['text'],
-    },
-  },
-  {
-    name: 'change_element',
-    description:
-      "Call this function to update, change and delete existing elements in the user's document",
-    parameters: {
-      type: 'object',
-      properties: {
-        prompt: {
-          type: 'string',
-          description: 'The prompt to use to make changes the document',
-        },
-      },
-      required: ['prompt'],
     },
   },
 ];

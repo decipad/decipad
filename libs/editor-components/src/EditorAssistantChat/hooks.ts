@@ -1,8 +1,8 @@
 import type { EditorController } from '@decipad/notebook-tabs';
 import {
-  type Message,
   useAIChatHistory,
   AssistantMessage,
+  UserMessage,
 } from '@decipad/react-contexts';
 
 import { nanoid } from 'nanoid';
@@ -49,17 +49,36 @@ export const useAssistantChat = (
     controller,
   });
 
+  const getCommand = (s: string) => {
+    const commands = ['ask', 'create', 'update'];
+    for (const command of commands) {
+      if (s.startsWith(`/${command}`)) {
+        return command;
+      }
+    }
+    return 'ask';
+  };
+
   const sendUserMessage = useCallback(
     async (content: string) => {
-      const newMessage: Message = {
+      const newMessage: UserMessage = {
         role: 'user',
         content,
         id: nanoid(),
       };
 
-      const updatedMessages = [...messages, newMessage];
+      const newCommandMessage: UserMessage = {
+        role: 'user',
+        type: 'action',
+        content: `Entered /${getCommand(content)} mode`,
+        id: nanoid(),
+      };
+
+      const updatedMessages = [...messages, newMessage, newCommandMessage];
 
       handleAddMessage(newMessage);
+      handleAddMessage(newCommandMessage);
+
       setIsGeneratingResponse(true);
 
       const newResponse: AssistantMessage = {
@@ -72,7 +91,12 @@ export const useAssistantChat = (
 
       handleAddMessage(newResponse);
 
-      await getChatAgentResponse(updatedMessages, newMessage, newResponse);
+      await getChatAgentResponse(
+        updatedMessages,
+        newMessage,
+        newResponse,
+        getCommand(content)
+      );
 
       setIsGeneratingResponse(false);
     },
