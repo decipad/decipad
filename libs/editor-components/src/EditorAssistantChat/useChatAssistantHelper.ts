@@ -114,15 +114,7 @@ export const useChatAssistantHelper = ({
               ...rest
             } = message;
 
-            return 'function_call' in rest
-              ? {
-                  ...rest,
-                  function_call: {
-                    ...rest.function_call,
-                    arguments: JSON.stringify(rest.function_call.arguments),
-                  },
-                }
-              : rest;
+            return rest;
           })
         ),
       });
@@ -136,9 +128,7 @@ export const useChatAssistantHelper = ({
       }
 
       const chatAssistantResponse: Message = await response.json();
-      return 'function_call' in chatAssistantResponse
-        ? parseFunctionCallMessageArgs(chatAssistantResponse)
-        : chatAssistantResponse;
+      return chatAssistantResponse;
     },
     [chatId]
   );
@@ -173,7 +163,7 @@ export const useChatAssistantHelper = ({
         const compiled = await compileJS(js, files, vars);
         res = await asyncSafeJs(compiled);
 
-        res.logs = res.logs.slice(0, res.logs.length - 1);
+        // res.logs = res.logs.slice(0, res.logs.length - 1);
 
         const resultMessage: UserMessage = {
           role: 'user',
@@ -189,12 +179,13 @@ ${typeof res.result === 'string' ? 'Result' : 'Error'}: ${
         addMessage(resultMessage);
 
         latestMessages.push(resultMessage);
-        const observationResponse = await getNextMessage(latestMessages);
+        const observationResponse = (await getNextMessage(
+          latestMessages
+        )) as AssistantMessage;
         // Message will be empty if it's happy with the answer
         if (observationResponse.content?.trim()) {
-          addMessage(observationResponse);
+          addMessage({ ...observationResponse, status: 'success' });
         }
-
         return;
       } catch (err) {
         console.error(err);
