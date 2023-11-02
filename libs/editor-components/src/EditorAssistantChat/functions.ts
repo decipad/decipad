@@ -21,6 +21,7 @@ import {
 } from '@udecode/plate';
 
 export const addVariable = (args: any, editor: MyEditor) => {
+  const path = editor.children.length;
   insertNodes(
     editor,
     [
@@ -46,11 +47,13 @@ export const addVariable = (args: any, editor: MyEditor) => {
         ],
       },
     ],
-    { at: [editor.children.length] }
+    { at: [path] }
   );
+  removeNodes(editor, { at: [path - 1] });
 };
 
 export const addCalculation = (args: any, editor: MyEditor) => {
+  const path = editor.children.length;
   insertNodes(
     editor,
     [
@@ -76,11 +79,13 @@ export const addCalculation = (args: any, editor: MyEditor) => {
         ],
       },
     ],
-    { at: [editor.children.length] }
+    { at: [path] }
   );
+  removeNodes(editor, { at: [path - 1] });
 };
 
 export const addParagraph = (args: any, editor: MyEditor) => {
+  const path = editor.children.length;
   insertNodes(
     editor,
     [
@@ -93,8 +98,9 @@ export const addParagraph = (args: any, editor: MyEditor) => {
         ],
       },
     ],
-    { at: [editor.children.length] }
+    { at: [path] }
   );
+  removeNodes(editor, { at: [path - 1] });
 };
 
 export const turnVarToInputWidget = (args: any, editor: MyEditor) => {
@@ -104,17 +110,7 @@ export const turnVarToInputWidget = (args: any, editor: MyEditor) => {
       child.type === ELEMENT_CODE_LINE_V2 &&
       child.children[0].children[0].text === args.variable_name
   );
-  console.log('element: ', element);
   if (element && element.children[1]) {
-    // const coercedKind =
-    // variant === 'toggle'
-    //   ? 'boolean'
-    //   : variant === 'expression'
-    //   ? 'number'
-    //   : variant;
-
-    // const date =
-    //   parseableType.kind === 'date' ? parseableType.dateGranularity : 'day';
     const path = findNodePath(editor, element);
     const expression = getNodeString(element.children[1]);
 
