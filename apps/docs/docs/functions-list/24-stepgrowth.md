@@ -16,7 +16,7 @@ grow(500, 10%, Years)
 ==> [ 500, 550, 605, 665.5 ]
 ```
 
-# Lag / Step Growth
+# Step Growth
 
 This formula gives you the increments (or decrements) between values in a sequence or list.
 
@@ -26,6 +26,6 @@ BooksRead = {
   Total = [15, 12, 25, 20]
 }
 
-lag(BooksRead.Total)
+stepgrowth(BooksRead.Total)
 ==> [ 15, -3, 13, -5 ]
 ```
