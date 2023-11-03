@@ -422,7 +422,7 @@ export const useAssistantChat = (
       );
       */
     },
-    [activeEditor, handleUpdateMessage, messages]
+    [activeEditor, messages]
   );
 
   return {

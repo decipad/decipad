@@ -191,6 +191,16 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
 
           return null;
         })}
+        {messages.length === 0 && (
+          <AssistantAIMessage
+            key="initial"
+            id={'bruh'}
+            status="success"
+            text={`Hello, I'm Eleanor and I can help you with all things Decipad! Ask me for help with any calculations.
+Whether you are planning for a mortgage, or your retirement, I'm here to help.`}
+            insertNewValues={() => {}}
+          />
+        )}
       </div>
     </div>
   );
