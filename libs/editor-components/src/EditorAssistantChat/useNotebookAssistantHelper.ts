@@ -5,10 +5,15 @@ import { useToast } from '@decipad/toast';
 import { EditorController } from '@decipad/notebook-tabs';
 import { humanizeMotebookAssistantProgressMessage } from './notebookAssistantProgressMessages';
 import { NotebookAssistantEventProgress } from './useNotebookAssistantTypes';
+import { Message } from '@decipad/react-contexts';
+import { nanoid } from 'nanoid';
 
 export interface NotebookAssistantHelperOptions {
   notebookId: string;
   controller: EditorController;
+  addMessage: (message: Message) => unknown;
+  updateMessage: (message: Message) => unknown;
+  deleteMessage: (messageId: string) => unknown;
   onceDone: () => unknown;
 }
 
@@ -16,6 +21,9 @@ export const useNotebookAssistantHelper = ({
   notebookId,
   controller,
   onceDone,
+  addMessage,
+  updateMessage,
+  deleteMessage,
 }: NotebookAssistantHelperOptions) => {
   const toast = useToast();
   const [haveFatalError, setHaveFatalError] = useState(false);
@@ -61,16 +69,31 @@ export const useNotebookAssistantHelper = ({
     [controller, toast]
   );
 
-  const onProgress = useCallback((event: NotebookAssistantEventProgress) => {
-    console.log(`${humanizeMotebookAssistantProgressMessage(event)}...`);
-  }, []);
+  const onProgress = useCallback(
+    (event: NotebookAssistantEventProgress) => {
+      addMessage({
+        id: nanoid(),
+        role: 'user',
+        type: 'action',
+        content: humanizeMotebookAssistantProgressMessage(event),
+      });
+      console.log(`${humanizeMotebookAssistantProgressMessage(event)}...`);
+    },
+    [addMessage]
+  );
 
   const onSummary = useCallback(
     (summary: string) => {
-      toast.success(summary);
+      addMessage({
+        role: 'assistant',
+        id: nanoid(),
+        content: summary,
+        status: 'success',
+        replyTo: '',
+      });
       setHaveSummary(true);
     },
-    [toast]
+    [addMessage]
   );
 
   useEffect(() => {
@@ -79,7 +102,7 @@ export const useNotebookAssistantHelper = ({
     }
   }, [appliedOperations, haveFatalError, haveSummary, onceDone]);
 
-  return useNotebookAssistant(notebookId, {
+  return useNotebookAssistant(notebookId, updateMessage, {
     onProgress,
     onError,
     onOperations,

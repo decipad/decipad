@@ -42,6 +42,9 @@ export const useAssistantChat = (
   const { sendPrompt, isGeneratingChanges } = useNotebookAssistantHelper({
     notebookId,
     controller,
+    addMessage: handleAddMessage,
+    updateMessage: handleUpdateMessage,
+    deleteMessage: handleDeleteMessage,
     onceDone: useCallback(() => {
       console.debug('once done');
     }, []),

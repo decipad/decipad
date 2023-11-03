@@ -24,7 +24,7 @@ export interface ChatAssistantHelperOptions {
   addMessage: (message: Message) => unknown;
   updateMessage: (message: Message) => unknown;
   deleteMessage: (messageId: string) => unknown;
-  sendPrompt: (prompt: string) => unknown;
+  sendPrompt: (prompt: string, agentMessage: AssistantMessage) => unknown;
   controller: EditorController;
 }
 
@@ -226,6 +226,9 @@ export const useChatAssistantHelper = ({
         if (command === 'ask') {
           await messageConversationAgent(messages, agentMessage);
         }
+        if (command === 'assist') {
+          sendPrompt(userMessage.content, agentMessage);
+        }
       } catch (err) {
         console.error(err);
         toast.error(
@@ -233,7 +236,13 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [messageConversationAgent, deleteMessage, messageCreateAgent, toast]
+    [
+      sendPrompt,
+      messageConversationAgent,
+      deleteMessage,
+      messageCreateAgent,
+      toast,
+    ]
   );
 
   return {
