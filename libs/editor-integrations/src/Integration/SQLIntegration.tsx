@@ -32,14 +32,6 @@ export const SQLIntegration: FC<ConcreteIntegrationBlock<'mysql'>> = ({
     }
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
-  /*
-  useEffect(() => {
-    return () => {
-      pushResultToComputer(computer, id, varName, undefined);
-    };
-  }, [computer, id, varName]);
-  */
-
   // REFACTOR: Depending on store and codeStore is inefficient and clunky.
   useEffect(() => {
     const sub = observable?.subscribe((action) => {

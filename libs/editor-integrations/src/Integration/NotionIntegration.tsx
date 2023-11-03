@@ -43,14 +43,6 @@ export const NotionIntegration = function CodeIntegration({
     }
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
-  /*
-  useEffect(() => {
-    return () => {
-      pushResultToComputer(computer, id, varName, undefined);
-    };
-  }, [computer, id, varName]);
-  */
-
   useEffect(() => {
     const sub = observable?.subscribe((action) => {
       switch (action) {
