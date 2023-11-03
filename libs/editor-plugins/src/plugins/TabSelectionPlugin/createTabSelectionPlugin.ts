@@ -25,10 +25,8 @@ export const createTabSelectionPlugin = createOnKeyDownPluginFactory({
     }
 
     if (!nextNode) return;
-
     event.preventDefault();
     const [, path] = nextNode;
-    console.log('final selection', getStartPoint(editor, path));
     editor.setSelection({
       anchor: getStartPoint(editor, path),
       focus: getStartPoint(editor, path),

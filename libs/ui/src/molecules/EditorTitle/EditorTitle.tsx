@@ -1,10 +1,10 @@
 /* eslint-disable jsx-a11y/role-supports-aria-props */
 
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useRef } from 'react';
 import { css } from '@emotion/react';
 import { Divider } from '../../atoms';
 import { cssVar, display } from '../../primitives';
-import { MyEditor, useTEditorRef } from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
 import { ReactEditor } from 'slate-react';
 
 interface EditorTitleProps {
@@ -23,6 +23,7 @@ export const EditorTitle: FC<EditorTitleProps> = ({
   placeholder,
   mainEditor,
 }) => {
+  const title = useRef<HTMLHeadingElement>(null);
   return (
     <div css={wrapperStyles} tabIndex={-1}>
       <div tabIndex={-1}>
@@ -31,8 +32,12 @@ export const EditorTitle: FC<EditorTitleProps> = ({
           aria-placeholder={placeholder}
           data-testid="editor-title"
           tabIndex={0}
+          ref={title}
+          onClick={(e) => {
+            // make onKeyDown fire first time
+            title.current?.focus();
+          }}
           onKeyDown={(e) => {
-            console.log('hit');
             if (!e.shiftKey && e.key === 'Tab') {
               e.preventDefault();
               ReactEditor.focus(mainEditor as any);
