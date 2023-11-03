@@ -8,32 +8,6 @@ import { Action, ActionParams } from './types';
 import { notImplemented } from '@hapi/boom';
 import { nanoid } from 'nanoid';
 
-// interface ExpressionCodeResult {
-//   type: 'expression';
-//   expressionCode: string;
-// }
-
-// interface AssignmentCodeResult {
-//   type: 'assignment';
-//   varname: string;
-//   value: string;
-// }
-
-// type CodeResult = ExpressionCodeResult | AssignmentCodeResult;
-
-// export type SplitCodeResult =
-//   | {
-//       error: string;
-//       errorLocation: {
-//         line?: number;
-//         column?: number;
-//       };
-//     }
-//   | {
-//       error: undefined;
-//       blocks: CodeResult[];
-//     };
-
 export const generateFormula: Action<'generateFormula'> = {
   summary: 'generates Decipad language code from a prompt',
   responses: {
