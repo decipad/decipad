@@ -102,7 +102,7 @@ export const useNotebookAssistantHelper = ({
     }
   }, [appliedOperations, haveFatalError, haveSummary, onceDone]);
 
-  return useNotebookAssistant(notebookId, updateMessage, {
+  return useNotebookAssistant(notebookId, deleteMessage, {
     onProgress,
     onError,
     onOperations,

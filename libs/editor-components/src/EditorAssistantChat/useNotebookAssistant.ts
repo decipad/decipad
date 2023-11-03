@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetch } from '@decipad/fetch';
 import { noop } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
-import { AssistantMessage, Message } from '@decipad/react-contexts';
+import { AssistantMessage } from '@decipad/react-contexts';
 
 export interface UseNotebookAssistantOptions {
   onEvent?: (event: NotebookAssistantEvent) => unknown;
@@ -49,7 +49,7 @@ async function fetchToken(): Promise<string> {
 
 export const useNotebookAssistant = (
   notebookId: string,
-  updateMessage: (message: Message) => unknown,
+  deleteMessage: (messageId: string) => unknown,
   {
     onEvent = noop,
     onProgress = noop,
@@ -186,15 +186,11 @@ export const useNotebookAssistant = (
     (prompt: string, agentMessage: AssistantMessage) => {
       setStarted(true);
       connect(prompt);
-      updateMessage({
-        ...agentMessage,
-        status: 'success',
-        content: 'Started assistant',
-      });
+      deleteMessage(agentMessage.id);
       onPrompt(prompt);
       console.debug('sent prompt', prompt);
     },
-    [connect, onPrompt, updateMessage]
+    [connect, onPrompt, deleteMessage]
   );
 
   useEffect(() => {

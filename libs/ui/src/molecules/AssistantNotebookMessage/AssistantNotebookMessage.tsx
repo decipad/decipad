@@ -1,24 +1,24 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
 import { css } from '@emotion/react';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { Sparkles } from '../../icons';
 
 const wrapperStyles = css({
   display: 'flex',
-  padding: '8px',
-  marginLeft: 8,
+  padding: '4px 8px',
+  marginLeft: 32,
   gap: 2,
 });
 
 const iconStyles = css({
-  width: 24,
-  height: 24,
+  width: 20,
+  height: 20,
   flexShrink: 0,
 
   svg: {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
 
     path: {
       stroke: cssVar('textSubdued'),
@@ -26,7 +26,7 @@ const iconStyles = css({
   },
 });
 
-const contentStyles = css(p14Medium, {
+const contentStyles = css(p13Medium, {
   width: '100%',
   lineHeight: '20px',
   color: cssVar('textSubdued'),
