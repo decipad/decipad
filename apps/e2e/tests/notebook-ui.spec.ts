@@ -236,6 +236,13 @@ test('basic tabs funcionality @tabs', async ({ page, notebook }) => {
     ]);
   });
 
+  await test.step('change Tab 5 icon', async () => {
+    await notebook.hideTab('Tab 5');
+    await notebook.showTab('Tab 5');
+    await notebook.changeTabIcon('Tab 5', 'Announcement');
+    await notebook.changeTabIcon('Tab 5', 'Receipt', { withMenu: true });
+  });
+
   await test.step('rename first tab to Tab 1', async () => {
     await notebook.selectTab('New Tab');
     await notebook.renameTab('New Tab', 'Tab 1');

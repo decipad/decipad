@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page, expect } from '@playwright/test';
 
 export class Notebook {
   readonly page: Page;
@@ -59,5 +59,79 @@ export class Notebook {
       tabsArray.push(await tabElement.innerText());
 
     return tabsArray;
+  }
+  /**
+   * Make Tab hidden to notebook readers
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.hideTab('Tab 5');
+   * ```
+   *
+   */
+  async hideTab(selector: string | number) {
+    await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
+    await this.getTab(selector).getByTestId('tab-options-button').click();
+    await this.page
+      .getByTestId('tab-options-menu')
+      .getByText('Hide from reader')
+      .click();
+    await expect(this.getTab(selector).getByTestId('tab-icon')).toBeHidden();
+    await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeVisible();
+  }
+
+  /**
+   * Make Tab visible to notebook readers
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.showTab('Tab 5');
+   * ```
+   *
+   */
+  async showTab(selector: string | number) {
+    await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeVisible();
+    await this.getTab(selector).getByTestId('tab-options-button').click();
+    await expect(
+      this.page.getByRole('menuitem', { name: /Change icon/ })
+    ).toBeDisabled();
+    await this.page
+      .getByTestId('tab-options-menu')
+      .getByText('Show to reader')
+      .click();
+    await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeHidden();
+    await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
+  }
+
+  /**
+   * Changes Tab Icon
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.changeTabIcon('Tab 5', 'Announcement');
+   * await notebook.changeTabIcon('Tab 5', 'Receipt', { withMenu: true });
+   * ```
+   *
+   */
+  async changeTabIcon(
+    selector: string | number,
+    icon: string,
+    options: { withMenu?: boolean } = { withMenu: false }
+  ) {
+    if (options.withMenu) {
+      await this.getTab(selector).getByTestId('tab-options-button').click();
+      await this.page.getByRole('menuitem', { name: /Change icon/ }).click();
+    } else {
+      await this.getTab(selector).getByTestId('tab-icon').click();
+    }
+    await this.page.getByTestId(`icon-picker-${icon}`).click();
+    await expect(
+      this.getTab(selector)
+        .getByTestId('tab-icon')
+        .getByRole('img', { name: icon })
+    ).toBeVisible();
   }
 }
