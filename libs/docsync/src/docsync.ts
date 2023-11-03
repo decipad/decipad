@@ -30,12 +30,15 @@ declare global {
   }
 }
 
-window.yjsToJson = (text: string) => {
-  const data = Buffer.from(text, 'base64');
-  const yjsDoc = new Doc();
-  applyUpdate(yjsDoc, data);
-  return { children: toSlateDoc(yjsDoc.getArray()) };
-};
+// A few helper functions to help customer support recover notebooks.
+if (window.location.host === 'dev.decipad.com') {
+  window.yjsToJson = (text: string) => {
+    const data = Buffer.from(text, 'base64');
+    const yjsDoc = new Doc();
+    applyUpdate(yjsDoc, data);
+    return { children: toSlateDoc(yjsDoc.getArray()) };
+  };
+}
 
 interface DocSyncConnectionParams {
   url: string;
