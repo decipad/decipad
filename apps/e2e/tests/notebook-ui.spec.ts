@@ -240,7 +240,7 @@ test('basic tabs funcionality @tabs', async ({ page, notebook }) => {
     await notebook.hideTab('Tab 5');
     await notebook.showTab('Tab 5');
     await notebook.changeTabIcon('Tab 5', 'Announcement');
-    await notebook.changeTabIcon('Tab 5', 'Receipt', { withMenu: true });
+    await notebook.changeTabIcon('Tab 5', 'Receipt', { usingMenu: true });
   });
 
   await test.step('rename first tab to Tab 1', async () => {
@@ -357,6 +357,37 @@ test('basic tabs funcionality @tabs', async ({ page, notebook }) => {
       page.getByTestId('code-line').last().getByTestId('number-result:30')
     ).toBeHidden();
 
+    expect(await notebook.getTabNames()).toEqual([
+      'Tab 1',
+      'Tab 2',
+      'Tab 3',
+      'Tab 4',
+    ]);
+  });
+
+  await test.step('move tab 4', async () => {
+    await notebook.moveTab('Tab 4', 'Left');
+    expect(await notebook.getTabNames()).toEqual([
+      'Tab 1',
+      'Tab 2',
+      'Tab 4',
+      'Tab 3',
+    ]);
+    await notebook.moveTab('Tab 4', 'Right');
+    expect(await notebook.getTabNames()).toEqual([
+      'Tab 1',
+      'Tab 2',
+      'Tab 3',
+      'Tab 4',
+    ]);
+    await notebook.moveTab('Tab 4', 'To the start');
+    expect(await notebook.getTabNames()).toEqual([
+      'Tab 4',
+      'Tab 1',
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await notebook.moveTab('Tab 4', 'To the end');
     expect(await notebook.getTabNames()).toEqual([
       'Tab 1',
       'Tab 2',
