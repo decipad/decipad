@@ -211,6 +211,52 @@ export const useChatAssistantHelper = ({
     [chatId, aiConfig, updateMessage]
   );
 
+  const messageAssistAgent = useCallback(
+    async (messages: Message[], agentMessage: AssistantMessage) => {
+      const hiddenUserMessage = {
+        role: 'user',
+        content:
+          'Respond only with a short prompt stating what changes you need to make starting with "Change..."',
+      };
+      const sendMessages = messages.concat(hiddenUserMessage);
+      const response = await fetch(`/api/ai/chat/${chatId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messages: sendMessages.map((message) => {
+            const {
+              id: _id,
+              replyTo: _replyTo,
+              status: _status,
+              type: _type,
+              ...rest
+            } = message;
+            return rest;
+          }),
+          agent: 'ask',
+          aiConfig,
+        }),
+      });
+
+      if (response.status !== 200) {
+        const err = await response.json();
+
+        if (err.name === 'Error') {
+          throw new Error(err.message);
+        }
+      }
+
+      const chatAssistantResponse = await response.json();
+
+      console.log(chatAssistantResponse);
+
+      sendPrompt(chatAssistantResponse.content, agentMessage);
+    },
+    [chatId, aiConfig, sendPrompt]
+  );
+
   const getChatAgentResponse = useCallback(
     async (
       messages: Message[],
@@ -227,7 +273,7 @@ export const useChatAssistantHelper = ({
           await messageConversationAgent(messages, agentMessage);
         }
         if (command === 'assist') {
-          sendPrompt(userMessage.content, agentMessage);
+          await messageAssistAgent(messages, agentMessage);
         }
       } catch (err) {
         console.error(err);
@@ -237,10 +283,10 @@ export const useChatAssistantHelper = ({
       }
     },
     [
-      sendPrompt,
       messageConversationAgent,
       deleteMessage,
       messageCreateAgent,
+      messageAssistAgent,
       toast,
     ]
   );
