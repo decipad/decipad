@@ -8,7 +8,7 @@
   "author": "N1N",
   "license": "Proprietary",
   "dependencies": {
-    "@architect/architect": "10.14.0",
+    "@architect/architect": "10.16.1",
     "@architect/destroy": "decipad/destroy",
     "@apollo/server": "4.9.0",
     "aws-sdk": "2.1480.0",
