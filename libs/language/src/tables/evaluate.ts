@@ -22,10 +22,11 @@ import { shouldEvaluate } from './shouldEvaluate';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { sortValue } from '../interpreter/sortValue';
 import { requiresWholeColumn } from './requiresWholeColumn';
+import { isPrevious } from '../utils/isPrevious';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
-  getIdentifierString(expr.args[0]) === 'previous';
+  isPrevious(getIdentifierString(expr.args[0]));
 
 export const usesRecursion = (expr: AST.Expression) => {
   let result = false;

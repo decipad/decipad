@@ -107,7 +107,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     syntax: 'countif(Table.Column > 100)',
     formulaGroup: 'Columns',
   },
-  lag: {
+  stepgrowth: {
     argCount: 1,
     argCardinalities: [2],
     noAutoconvert: true,
@@ -125,12 +125,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'column<number>:A -> A',
     explanation:
       'Calculates the increments between consecutive values in a column.',
-    syntax: 'lag(Table.Column)',
-    example: 'lag(SalaryYears.Amount)',
+    syntax: 'stepgrowth(Table.Column)',
+    example: 'stepgrowth(SalaryYears.Amount)',
     formulaGroup: 'Columns',
-  },
-  stepgrowth: {
-    aliasFor: 'lag',
   },
   grow: {
     argCount: 3,
