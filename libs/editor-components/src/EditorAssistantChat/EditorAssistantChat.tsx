@@ -1,7 +1,7 @@
 import { AssistantChat } from '@decipad/ui';
 import { useAssistantChat } from './hooks';
 import { EditorController } from '@decipad/notebook-tabs';
-import { useAIChatHistory } from '@decipad/react-contexts';
+import { useAIChatHistory, useComputer } from '@decipad/react-contexts';
 import { useState } from 'react';
 
 type EditorAssistantChatProps = {
@@ -13,13 +13,14 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
   controller,
 }) => {
+  const computer = useComputer();
   const {
     messages,
     clearChat,
     sendUserMessage,
     isGeneratingResponse,
     isGeneratingChanges,
-  } = useAssistantChat(notebookId, controller);
+  } = useAssistantChat(notebookId, controller, computer);
 
   const [aiConfig, updateAIConfig] = useAIChatHistory((state) => [
     state.aiConfig,

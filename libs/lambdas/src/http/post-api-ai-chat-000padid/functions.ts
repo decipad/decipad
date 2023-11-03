@@ -73,6 +73,24 @@ export const functions = [
     },
   },
   {
+    name: 'upload_file_by_url',
+    description: 'Call this function to upload a file from url',
+    parameters: {
+      type: 'object',
+      properties: {
+        file_type: {
+          type: 'string',
+          description: 'The type of the file',
+        },
+        url: {
+          type: 'string',
+          description: 'The url of the file',
+        },
+      },
+      required: ['file_type', 'url'],
+    },
+  },
+  {
     name: 'add_paragraph',
     description:
       "Call this function to add a paragraph of text to the user's document",

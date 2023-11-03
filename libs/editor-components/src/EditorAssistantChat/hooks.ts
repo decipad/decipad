@@ -9,10 +9,12 @@ import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useState } from 'react';
 import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
 import { useChatAssistantHelper } from './useChatAssistantHelper';
+import { Computer } from '@decipad/computer';
 
 export const useAssistantChat = (
   notebookId: string,
-  controller: EditorController
+  controller: EditorController,
+  computer: Computer
 ) => {
   const [
     chats,
@@ -57,6 +59,7 @@ export const useAssistantChat = (
     chatId: notebookId,
     sendPrompt,
     controller,
+    computer,
   });
 
   const sendUserMessage = useCallback(
@@ -90,7 +93,7 @@ export const useAssistantChat = (
       };
 
       handleAddMessage(newResponse);
-
+      console.log('selectedMode: ', selectedMode);
       await getChatAgentResponse(
         updatedMessages,
         newMessage,

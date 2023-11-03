@@ -16,8 +16,10 @@ import {
   addVariable,
   turnVarToInputWidget,
   turnVarToSlider,
+  uploadFileByUrl,
 } from './functions';
 import { functionsToText } from './friendly-actions';
+import { Computer } from '@decipad/computer';
 
 export interface ChatAssistantHelperOptions {
   chatId: string;
@@ -26,6 +28,7 @@ export interface ChatAssistantHelperOptions {
   deleteMessage: (messageId: string) => unknown;
   sendPrompt: (prompt: string, agentMessage: AssistantMessage) => unknown;
   controller: EditorController;
+  computer?: Computer;
 }
 
 export interface ChatAssistantHelperResult {
@@ -44,6 +47,7 @@ export const useChatAssistantHelper = ({
   deleteMessage,
   sendPrompt,
   controller,
+  computer,
 }: ChatAssistantHelperOptions): ChatAssistantHelperResult => {
   const toast = useToast();
 
@@ -144,6 +148,11 @@ export const useChatAssistantHelper = ({
           case 'input_widget_to_slider':
             turnVarToSlider(args, editor);
             break;
+          case 'upload_file_by_url':
+            if (computer) {
+              uploadFileByUrl(args, editor, computer);
+            }
+            break;
           default:
             break;
         }
@@ -164,7 +173,7 @@ export const useChatAssistantHelper = ({
         });
       }
     },
-    [chatId, aiConfig, controller.SubEditors, addMessage]
+    [chatId, aiConfig, controller.SubEditors, addMessage, computer]
   );
 
   const messageConversationAgent = useCallback(

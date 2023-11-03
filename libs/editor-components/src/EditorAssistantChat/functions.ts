@@ -1,3 +1,4 @@
+import { Computer } from '@decipad/computer';
 import {
   ELEMENT_CAPTION,
   ELEMENT_CODE_LINE_V2,
@@ -17,7 +18,12 @@ import {
   TableRowElement,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
-import { requirePathBelowBlock } from '@decipad/editor-utils';
+import {
+  insertEmbedBelow,
+  insertImageBelow,
+  requirePathBelowBlock,
+} from '@decipad/editor-utils';
+import { noop } from '@decipad/utils';
 import {
   ELEMENT_PARAGRAPH,
   focusEditor,
@@ -29,6 +35,7 @@ import {
   setNodes,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { insertLiveConnection } from '../InteractiveParagraph/insertLiveConnection';
 
 export const addVariable = (args: any, editor: MyEditor) => {
   const path = editor.children.length;
@@ -39,6 +46,7 @@ export const addVariable = (args: any, editor: MyEditor) => {
         type: ELEMENT_CODE_LINE_V2,
         children: [
           {
+            id: nanoid(),
             type: ELEMENT_STRUCTURED_VARNAME,
             children: [
               {
@@ -68,9 +76,11 @@ export const addCalculation = (args: any, editor: MyEditor) => {
     editor,
     [
       {
+        id: nanoid(),
         type: ELEMENT_CODE_LINE_V2,
         children: [
           {
+            id: nanoid(),
             type: ELEMENT_STRUCTURED_VARNAME,
             children: [
               {
@@ -100,6 +110,7 @@ export const addParagraph = (args: any, editor: MyEditor) => {
     editor,
     [
       {
+        id: nanoid(),
         type: ELEMENT_PARAGRAPH,
         children: [
           {
@@ -194,31 +205,58 @@ export const turnVarToInputWidget = (args: any, editor: MyEditor) => {
     const path = findNodePath(editor, element);
     const expression = getNodeString(element.children[1]);
 
-    withoutNormalizing(editor, () => {
-      insertNodes(
+    if (path) {
+      withoutNormalizing(editor, () => {
+        insertNodes(
+          editor,
+          [
+            {
+              id: element.blockId,
+              type: ELEMENT_VARIABLE_DEF,
+              variant: 'expression',
+              coerceToType: element.coerceToType,
+              children: [
+                {
+                  type: ELEMENT_CAPTION,
+                  children: [{ text: args.variable_name }],
+                },
+                {
+                  type: ELEMENT_EXPRESSION,
+                  children: [{ text: expression }],
+                },
+              ],
+            } as VariableDefinitionElement,
+          ],
+          { at: requirePathBelowBlock(editor, path) }
+        );
+        removeNodes(editor, { at: path });
+        focusEditor(editor);
+      });
+    }
+  }
+};
+
+export const uploadFileByUrl = (
+  args: any,
+  editor: MyEditor,
+  computer: Computer
+) => {
+  const path = [editor.children.length];
+  switch (args.file_type) {
+    case 'image':
+      return insertImageBelow(editor, path, args.url);
+    case 'embed':
+      return insertEmbedBelow(editor, path, args.url);
+    case 'data':
+      return insertLiveConnection({
+        computer,
         editor,
-        [
-          {
-            id: element.blockId,
-            type: ELEMENT_VARIABLE_DEF,
-            variant: 'expression',
-            coerceToType: element.coerceToType,
-            children: [
-              {
-                type: ELEMENT_CAPTION,
-                children: [{ text: args.variable_name }],
-              },
-              {
-                type: ELEMENT_EXPRESSION,
-                children: [{ text: expression }],
-              },
-            ],
-          } as VariableDefinitionElement,
-        ],
-        { at: requirePathBelowBlock(editor, path) } // TODO: fix TS errors
-      );
-      removeNodes(editor, { at: path });
-      focusEditor(editor);
-    });
+        url: args.url,
+        path,
+        source: 'csv',
+      });
+    default:
+      // not implemented yet
+      return noop;
   }
 };
