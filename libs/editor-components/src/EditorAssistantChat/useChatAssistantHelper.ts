@@ -135,58 +135,66 @@ export const useChatAssistantHelper = ({
 
   const newUserMessage = useCallback(
     async (messages: Message[], m: Message, files: File[]) => {
-      const newResponse: AssistantMessage = {
-        content: 'Generating response...',
-        role: 'assistant',
-        status: 'pending',
-        id: nanoid(),
-        replyTo: m.id,
-      };
-      addMessage(newResponse);
-      setLatestAssistantMessage(newResponse);
-
-      const chatAssistantResponse = await getNextMessage(messages);
-
       try {
-        const { content } = chatAssistantResponse;
-        updateLatestAssistantMessage({
-          content: content,
-          status: 'success',
-        });
-        if (!content) return;
-        const js = extractEndingJSCodeBlock(content);
-        if (!js) return;
+        const loopMessages: Message[] = [];
 
-        let latestMessages: Message[] = [...messages, chatAssistantResponse];
-
-        let res: ResultMessageType | ErrorMessageType;
-        const compiled = await compileJS(js, files, vars);
-        res = await asyncSafeJs(compiled);
-
-        // res.logs = res.logs.slice(0, res.logs.length - 1);
-
-        const resultMessage: UserMessage = {
-          role: 'user',
-          id: nanoid(),
-          content: `${res.logs.map((l) => `console.log: ${l}`).join('\n')}
+        do {
+          // set response to pending
+          const pendingResponse: AssistantMessage = {
+            content: 'Generating response...',
+            role: 'assistant',
+            status: 'pending',
+            id: nanoid(),
+            replyTo: m.id,
+          };
+          addMessage(pendingResponse);
+          // not sure this is needed
+          setLatestAssistantMessage(pendingResponse);
+          // get a response
+          const chatAssistantResponse = await getNextMessage([
+            ...messages,
+            ...loopMessages,
+          ]);
+          loopMessages.push(chatAssistantResponse);
+          // set message to response
+          const { content } = chatAssistantResponse;
+          updateLatestAssistantMessage({
+            content: content,
+            status: 'success',
+          });
+          // check message for JS
+          const js = extractEndingJSCodeBlock(content as string);
+          // if no JS then break
+          if (!js) break;
+          // run JS
+          let res: ResultMessageType | ErrorMessageType;
+          const compiled = await compileJS(js, files, vars);
+          res = await asyncSafeJs(compiled);
+          console.log(res);
+          // send user result message
+          const resultMessage: UserMessage = {
+            role: 'user',
+            id: nanoid(),
+            content: `${res.logs.map((l) => `console.log: ${l}`).join('\n')}
 
 ${typeof res.result === 'string' ? 'Result' : 'Error'}: ${
-            typeof res.result === 'string'
-              ? JSON.stringify(JSON.parse(res.result))
-              : res.result.message
-          }`,
-        };
-        addMessage(resultMessage);
+              typeof res.result === 'string'
+                ? JSON.stringify(JSON.parse(res.result))
+                : res.result.message
+            }`,
+          };
+          addMessage(resultMessage);
+          // go back to start
+        } while (true);
 
-        latestMessages.push(resultMessage);
-        const observationResponse = (await getNextMessage(
-          latestMessages
-        )) as AssistantMessage;
-        // Message will be empty if it's happy with the answer
-        if (observationResponse.content?.trim()) {
-          addMessage({ ...observationResponse, status: 'success' });
-        }
-        return;
+        // const observationResponse = (await getNextMessage(
+        //   latestMessages
+        // )) as AssistantMessage;
+        // // Message will be empty if it's happy with the answer
+        // if (observationResponse.content?.trim()) {
+        //   addMessage({ ...observationResponse, status: 'success' });
+        // }
+        // return;
       } catch (err) {
         console.error(err);
         updateLatestAssistantMessage({

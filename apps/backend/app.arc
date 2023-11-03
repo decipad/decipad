@@ -472,5 +472,5 @@ nasa-gcn/architect-functions-search
 
 @aws
 region eu-west-2
-timeout 60
+timeout 120
 runtime nodejs18.x

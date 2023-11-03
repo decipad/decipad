@@ -70,7 +70,7 @@ export const handler = handle(async (event) => {
   messages.unshift(systemMessageParam);
 
   const completion = await openai.chat.completions.create({
-    model: 'gpt-3.5-turbo-0613',
+    model: 'gpt-4',
     messages,
     stop: ['EVALUATE'],
     temperature: 0.2,
