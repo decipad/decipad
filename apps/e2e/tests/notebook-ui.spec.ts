@@ -1,17 +1,9 @@
-import { expect, Page, BrowserContext, test } from '@playwright/test';
+import { expect, Page, BrowserContext, test } from './manager/decipad-tests';
 import { PlaywrightManagerFactory } from './manager';
 import { snapshot, Timeouts, withTestUser } from '../utils/src';
 import { focusOnBody, waitForEditorToLoad } from '../utils/page/Editor';
 import { clickNewPadButton } from '../utils/page/Workspace';
 
-import {
-  getTabName,
-  selectTab,
-  renameTab,
-  deleteTab,
-  getTabNames,
-  createTabs,
-} from 'apps/e2e/utils/page/Tab';
 import {
   createCalculationBlockBelow,
   moveToTab,
@@ -227,15 +219,15 @@ test.describe('notebook ui interactions @notebook @ui', () => {
   });
 });
 
-test('basic tabs funcionality @tabs', async ({ page }) => {
+test('basic tabs funcionality @tabs', async ({ page, notebook }) => {
   const manager = await PlaywrightManagerFactory(page);
   await manager.CreateAndNavNewNotebook();
 
   await test.step('create 4 new tabs tabs called Tab #', async () => {
-    await createTabs(page, ['Tab 2', 'Tab 3', 'Tab 4', 'Tab 5']);
+    await notebook.createTabs(['Tab 2', 'Tab 3', 'Tab 4', 'Tab 5']);
 
-    // total tabs = initial tab + 4 created
-    expect(await getTabNames(page)).toEqual([
+    // 5 total tabs = initial tab + 4 created
+    expect(await notebook.getTabNames()).toEqual([
       'New Tab',
       'Tab 2',
       'Tab 3',
@@ -245,10 +237,10 @@ test('basic tabs funcionality @tabs', async ({ page }) => {
   });
 
   await test.step('rename first tab to Tab 1', async () => {
-    await selectTab(page, 'New Tab');
-    await renameTab(page, 'New Tab', 'Tab 1');
-    await expect(await getTabName(page, 0)).toContain('Tab 1');
-    expect(await getTabNames(page)).toEqual([
+    await notebook.selectTab('New Tab');
+    await notebook.renameTab('New Tab', 'Tab 1');
+    await expect(await notebook.getTabName(0)).toContain('Tab 1');
+    expect(await notebook.getTabNames()).toEqual([
       'Tab 1',
       'Tab 2',
       'Tab 3',
@@ -284,18 +276,18 @@ test('basic tabs funcionality @tabs', async ({ page }) => {
   });
 
   await test.step('check Tab 2 is empty', async () => {
-    await selectTab(page, 'Tab 2');
+    await notebook.selectTab('Tab 2');
     await focusOnBody(page);
     await expect(page.getByTestId('paragraph-content')).toHaveText('');
     await expect(await page.getByText(/Block \d+/).count()).toBe(0);
-    await selectTab(page, 'Tab 1');
+    await notebook.selectTab('Tab 1');
     await expect(await page.getByText(/Block \d+/).count()).toBe(4);
   });
 
   await test.step('move single paragraph from Tab 1 to Tab 2', async () => {
-    await selectTab(page, 'Tab 1');
+    await notebook.selectTab('Tab 1');
     await moveToTab(page, 0, 'Tab 2');
-    await selectTab(page, 'Tab 2');
+    await notebook.selectTab('Tab 2');
     const block1 = await page
       .getByTestId('paragraph-content')
       .nth(0)
@@ -304,10 +296,10 @@ test('basic tabs funcionality @tabs', async ({ page }) => {
   });
 
   await test.step('move multiple blocks from Tab 1 to Tab 3', async () => {
-    await selectTab(page, 'Tab 1');
+    await notebook.selectTab('Tab 1');
     await selectBlocks(page, 0, 2);
     await moveToTab(page, 0, 'Tab 3');
-    await selectTab(page, 'Tab 3');
+    await notebook.selectTab('Tab 3');
 
     expect(await page.getByRole('blockquote').innerText()).toContain('Block 2');
     expect(await page.getByRole('heading').innerText()).toContain('Block 3');
@@ -317,7 +309,7 @@ test('basic tabs funcionality @tabs', async ({ page }) => {
   });
 
   await test.step('create advanced calculations in Tab 4 to move to Tab 5', async () => {
-    await selectTab(page, 'Tab 4');
+    await notebook.selectTab('Tab 4');
     await createCalculationBlockBelow(page, 'num1 = 10');
     await page.keyboard.press('Shift+Enter');
     await page.keyboard.type('num2 = 20');
@@ -332,7 +324,7 @@ test('basic tabs funcionality @tabs', async ({ page }) => {
       page.getByTestId('code-line').last().getByTestId('number-result:20')
     ).toBeVisible();
 
-    await selectTab(page, 'Tab 5');
+    await notebook.selectTab('Tab 5');
 
     await expect(
       page.getByTestId('code-line').last().getByTestId('number-result:30')
@@ -345,8 +337,8 @@ test('basic tabs funcionality @tabs', async ({ page }) => {
       page.getByTestId('code-line').last().getByTestId('number-result:20')
     ).toBeHidden();
 
-    await selectTab(page, 'Tab 5');
-    deleteTab(page, 'Tab 5');
+    await notebook.selectTab('Tab 5');
+    await notebook.deleteTab('Tab 5');
 
     // check something from Tab 4 is visible since Tab 5 has been deleted and Tab 4 has been selected in its place
     await expect(
@@ -358,7 +350,7 @@ test('basic tabs funcionality @tabs', async ({ page }) => {
       page.getByTestId('code-line').last().getByTestId('number-result:30')
     ).toBeHidden();
 
-    expect(await getTabNames(page)).toEqual([
+    expect(await notebook.getTabNames()).toEqual([
       'Tab 1',
       'Tab 2',
       'Tab 3',
