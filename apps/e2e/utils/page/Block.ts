@@ -316,13 +316,14 @@ export async function getResult(page: Page, n: number) {
 export async function moveToTab(
   page: Page,
   blockIndex: number,
-  tabIndex: number
+  tabName: string
 ) {
-  await page
-    .locator(`[data-testid="drag-handle"] >> nth=${blockIndex}`)
-    .click();
+  await page.getByTestId('drag-handle').nth(blockIndex).click();
   await page.getByRole('menuitem', { name: 'Move to tab' }).click();
-  await page.getByTestId(`move-to-tab-${tabIndex}`).click();
+  await page
+    .getByTestId(/move-to-tab/)
+    .filter({ hasText: tabName })
+    .click();
 }
 
 export async function selectBlocks(
