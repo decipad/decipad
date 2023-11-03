@@ -38,7 +38,14 @@ export const CodeIntegration = function CodeIntegration({
     if (result) {
       pushResultToComputer(computer, id, varName, result);
     }
-  }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
+  }, [
+    computer,
+    blockOptions.latestResult,
+    id,
+    varName,
+    typeMappings,
+    observable,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -58,6 +65,12 @@ export const CodeIntegration = function CodeIntegration({
     ),
     useCallback((e) => console.error(e), [])
   );
+
+  useEffect(() => {
+    if (blockOptions.latestResult.length < 1) {
+      worker?.execute(blockOptions.code, deciVars);
+    }
+  }, [blockOptions.code, blockOptions.latestResult.length, deciVars, worker]);
 
   // REFACTOR: Depending on store and codeStore is inefficient and clunky.
   useEffect(() => {

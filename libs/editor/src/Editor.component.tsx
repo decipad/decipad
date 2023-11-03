@@ -23,6 +23,8 @@ import { DndPreview } from './components/DndPreview/DndPreview';
 import { useAutoAnimate } from './hooks';
 import { useWriteLock } from './utils/useWriteLock';
 import { Scrubber } from 'slate';
+import { IntegrationBlock } from 'libs/editor-types/src/integrations';
+import { nanoid } from 'nanoid';
 
 export interface EditorProps {
   notebookId: string;
@@ -75,7 +77,30 @@ const InsidePlate = ({
  */
 export const Editor = (props: EditorProps) => {
   const { editor, readOnly, workspaceId, notebookId } = props;
-
+  window.insertIntegration = (symbol: string) => {
+    if (!editor) return;
+    editor.insertNode({
+      type: 'integration-block',
+      children: [{ text: 'hello' }],
+      id: nanoid(),
+      integrationType: {
+        type: 'codeconnection',
+        code: `
+          const res = await fetch(
+            "https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${symbol}&apikey=FE38VNZG9JYSR0Y2"
+          );
+          const data = (await res.json())['Global Quote'];
+          const results = {};
+          for (const key in data) {
+            results[key.split('. ')[1]] = data[key];
+          }
+          return results;`,
+        timeOfLastRun: null,
+        latestResult: '',
+      },
+      typeMappings: [],
+    } satisfies IntegrationBlock);
+  };
   // Cursor remote presence
   // useCursors(editor);
 

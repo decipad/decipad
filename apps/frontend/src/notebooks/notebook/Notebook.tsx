@@ -54,6 +54,7 @@ import {
   useTabs,
 } from '@decipad/notebook-tabs';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useStocks } from 'apps/frontend/src/notebooks/notebook/IGStuff';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -90,7 +91,7 @@ export const NewNotebook: FC = () => {
     embed: _embed,
   } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
-
+  useStocks();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
   const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
   const [error, setError] = useState<Error | undefined>(undefined);
