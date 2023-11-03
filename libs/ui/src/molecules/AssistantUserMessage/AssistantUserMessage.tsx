@@ -5,6 +5,7 @@ import { User } from '@decipad/interfaces';
 import { useSession } from 'next-auth/react';
 import { css } from '@emotion/react';
 import { cssVar } from '../../primitives';
+import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -51,7 +52,7 @@ export const AssistantUserMessage: React.FC<AssistantUserMessageProps> = ({
         <Avatar name={name} imageHash={image} useSecondLetter={false} />
       </div>
       <div css={contentStyles}>
-        <p>{text}</p>
+        <AssistantMessageMarkdown text={text} />
       </div>
     </div>
   );
