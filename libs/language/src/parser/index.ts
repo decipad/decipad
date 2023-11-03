@@ -39,7 +39,6 @@ export function parseBlock(
         solution: addCacheKeys ? annotateWithCacheKeys(solution) : solution,
       };
     } catch (err) {
-      console.error(err);
       return {
         error: fromParseError(err as Error),
       };
