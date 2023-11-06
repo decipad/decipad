@@ -46,7 +46,6 @@ export class Notebook {
    *  await notebook.createTab();
    *  await notebook.createTab('Tab 5');
    * ```
-   *
    */
   async createTab(name: string | null = null) {
     await this.newTab.click();
@@ -65,7 +64,6 @@ export class Notebook {
    * ```js
    *  await notebook.createTabs(['Tab 2', 'Tab 3', 'Tab 4', 'Tab 5']);
    * ```
-   *
    */
   async createTabs(names: string[]) {
     for (const tabName of names) await this.createTab(tabName);
@@ -79,7 +77,6 @@ export class Notebook {
    * ```js
    *  this.getTab('Tab 4').dblclick();
    * ```
-   *
    */
   private getTab(selector: string | number) {
     return typeof selector === 'string'
@@ -95,7 +92,6 @@ export class Notebook {
    *  await notebook.renameTab('New Tab', 'Tab 1');
    *  await notebook.renameTab('New Tab', 'Tab 1', { usingMenu: true });
    * ```
-   *
    */
   async renameTab(
     oldTab: string | number,
@@ -120,7 +116,6 @@ export class Notebook {
    * ```js
    *  await notebook.getTabName(0)
    * ```
-   *
    */
   async getTabName(index = 0) {
     return this.page.getByTestId('tab-name').nth(index).textContent();
@@ -135,7 +130,6 @@ export class Notebook {
    *  await notebook.selectTab('Tab 5');
    *  await notebook.selectTab(0);
    * ```
-   *
    */
   async selectTab(selector: string | number) {
     await this.getTab(selector).click();
@@ -150,7 +144,6 @@ export class Notebook {
    *  await notebook.deleteTab('Tab 5');
    *  await notebook.deleteTab(0);
    * ```
-   *
    */
   async deleteTab(selector: string | number) {
     await this.getTab(selector).getByTestId('tab-options-button').click();
@@ -192,7 +185,6 @@ export class Notebook {
    * ```js
    * await notebook.hideTab('Tab 5');
    * ```
-   *
    */
   async hideTab(selector: string | number) {
     await expect(this.getTab(selector).getByTestId('tab-icon')).toBeVisible();
@@ -213,7 +205,6 @@ export class Notebook {
    * ```js
    * await notebook.showTab('Tab 5');
    * ```
-   *
    */
   async showTab(selector: string | number) {
     await expect(this.getTab(selector).getByTestId('tab-hidden')).toBeVisible();
@@ -238,7 +229,6 @@ export class Notebook {
    * await notebook.changeTabIcon('Tab 5', 'Announcement');
    * await notebook.changeTabIcon('Tab 5', 'Receipt', { withMenu: true });
    * ```
-   *
    */
   async changeTabIcon(
     selector: string | number,
@@ -267,7 +257,6 @@ export class Notebook {
    * ```js
    * await notebook.moveTab('Tab 4', 'Left');
    * ```
-   *
    */
   async moveTab(
     selector: string | number,
@@ -291,7 +280,6 @@ export class Notebook {
    * ```js
    * await notebook.moveToTab(0, 'Tab 3');
    * ```
-   *
    */
   async moveToTab(blockIndex: number, tabName: string) {
     await this.page.getByTestId('drag-handle').nth(blockIndex).click();
@@ -310,7 +298,6 @@ export class Notebook {
    * ```js
    * await notebook.checkSidebarIsOpen();
    * ```
-   *
    */
   async checkSidebarIsOpen() {
     await expect(this.page.getByTestId('editor-sidebar')).toBeVisible();
@@ -324,7 +311,6 @@ export class Notebook {
    * ```js
    * await notebook.openSidebar();
    * ```
-   *
    */
   async openSidebar() {
     if (await this.page.getByTestId('editor-sidebar').isHidden()) {
@@ -343,7 +329,6 @@ export class Notebook {
    * ```js
    * await notebook.checkSidebarIsClosed();
    * ```
-   *
    */
   async checkSidebarIsClosed() {
     await expect(this.page.getByTestId('editor-sidebar')).toBeHidden();
@@ -357,7 +342,6 @@ export class Notebook {
    * ```js
    * await notebook.closeSidebar();
    * ```
-   *
    */
   async closeSidebar() {
     if (await this.page.getByTestId('editor-sidebar').isVisible()) {
@@ -376,7 +360,6 @@ export class Notebook {
    * ```js
    * await notebook.openNumberCatalog();
    * ```
-   *
    */
   async openNumberCatalog() {
     this.openSidebar();
@@ -391,7 +374,6 @@ export class Notebook {
    * ```js
    * await notebook.checkNotebookTitle('Welcome to Decipad!');
    * ```
-   *
    */
   async checkNotebookTitle(title: string) {
     await expect(this.notebookTitle).toHaveText(title);
@@ -405,7 +387,6 @@ export class Notebook {
    * ```js
    * await notebook.addBlockShashCommand('table');
    * ```
-   *
    */
   async addBlockShashCommand(command: SlashCommand) {
     // somethimes the first click misses
@@ -427,7 +408,6 @@ export class Notebook {
    * ```js
    * await notebook.addBlockSidebar('table');
    * ```
-   *
    */
   async addBlockSidebar(command: SlashCommand) {
     // check if sidebar was close initially
@@ -454,7 +434,6 @@ export class Notebook {
    * ```js
    * await notebook.addBlockPlusBlockCommand('table');
    * ```
-   *
    */
   async addBlockPlusBlockCommand(command: SlashCommand) {
     await this.notebookPlusBlockCommand.last().click();
@@ -472,7 +451,6 @@ export class Notebook {
    * await notebook.addBlock('table', 'sidebar');
    * await notebook.addBlock('table', 'slashmenu');
    * ```
-   *
    */
   async addBlock(
     command: SlashCommand,
@@ -498,7 +476,6 @@ export class Notebook {
    * ```js
    * await notebook.addAdvancedFormula('num1 = 10');
    * ```
-   *
    */
   async addAdvancedFormula(expression: string) {
     const checkIncremented = await this.page.getByTestId('code-line').count();
@@ -517,11 +494,29 @@ export class Notebook {
     await this.page.waitForTimeout(Timeouts.computerDelay);
   }
 
+  /**
+   * Get advanced formula contents.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.getAdvancedFormulaContents(-1)
+   * ```
+   */
   async getAdvancedFormulaContents(nth: number) {
     const content = await this.advancedFomulaBlock.nth(nth).allTextContents();
     return cleanText(content.join());
   }
 
+  /**
+   * Get formula contents.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.getFormulaContents(-1)
+   * ```
+   */
   async getFormulaContents(nth: number) {
     const content = await this.formulaBlockCode.nth(nth).allTextContents();
     return cleanText(content.join());
@@ -529,6 +524,12 @@ export class Notebook {
 
   /**
    * Returns the current offset of the cursor position.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.getCaretPosition();
+   * ```
    */
   async getCaretPosition(): Promise<number | undefined> {
     return this.page.evaluate('window.getSelection()?.anchorOffset');
@@ -542,7 +543,6 @@ export class Notebook {
    * ```js
    * await notebook.addTable();
    * ```
-   *
    */
   async addTable() {
     this.addBlock('table');
@@ -556,7 +556,6 @@ export class Notebook {
    * ```js
    * await notebook.addChart();
    * ```
-   *
    */
   async addChart(
     type:
@@ -577,7 +576,6 @@ export class Notebook {
    * ```js
    * await notebook.addBlockquote();
    * ```
-   *
    */
   async addBlockquote() {
     this.addBlock('blockquote');
@@ -591,7 +589,6 @@ export class Notebook {
    * ```js
    * await notebook.addCallout();
    * ```
-   *
    */
   async addCallout() {
     this.addBlock('callout');
@@ -605,7 +602,6 @@ export class Notebook {
    * ```js
    * await notebook.addDataView();
    * ```
-   *
    */
   async addDataView() {
     this.addBlock('data-view');
@@ -619,7 +615,6 @@ export class Notebook {
    * ```js
    * await notebook.addDatePickerWidget();
    * ```
-   *
    */
   async addDatePickerWidget() {
     this.addBlock('datepicker');
@@ -633,7 +628,6 @@ export class Notebook {
    * ```js
    * await notebook.addDisplayWidget();
    * ```
-   *
    */
   async addDisplayWidget() {
     this.addBlock('display');
@@ -647,7 +641,6 @@ export class Notebook {
    * ```js
    * await notebook.addDivider();
    * ```
-   *
    */
   async addDivider() {
     this.addBlock('divider');
@@ -661,7 +654,6 @@ export class Notebook {
    * ```js
    * await notebook.addDropdownWidget();
    * ```
-   *
    */
   async addDropdownWidget() {
     this.addBlock('dropdown');
@@ -675,7 +667,6 @@ export class Notebook {
    * ```js
    * await notebook.addHeadding();
    * ```
-   *
    */
   async addHeadding() {
     this.addBlock('heading1');
@@ -689,7 +680,6 @@ export class Notebook {
    * ```js
    * await notebook.addSubHeadding();
    * ```
-   *
    */
   async addSubHeadding() {
     this.addBlock('heading2');
@@ -703,7 +693,6 @@ export class Notebook {
    * ```js
    * await notebook.addInputWidget();
    * ```
-   *
    */
   async addInputWidget() {
     this.addBlock('input');
@@ -717,7 +706,6 @@ export class Notebook {
    * ```js
    * await notebook.openImageUploader();
    * ```
-   *
    */
   async openImageUploader() {
     this.addBlock('upload-image');
@@ -731,7 +719,6 @@ export class Notebook {
    * ```js
    * await notebook.openEmbedUploader();
    * ```
-   *
    */
   async openEmbedUploader() {
     this.addBlock('upload-embed');
@@ -745,7 +732,6 @@ export class Notebook {
    * ```js
    * await notebook.openCSVUploader();
    * ```
-   *
    */
   async openCSVUploader() {
     this.addBlock('upload-csv');
@@ -759,7 +745,6 @@ export class Notebook {
    * ```js
    * await notebook.addSketch();
    * ```
-   *
    */
   async addSketch() {
     this.addBlock('sketch');
@@ -773,7 +758,6 @@ export class Notebook {
    * ```js
    * await notebook.addSliderWidget();
    * ```
-   *
    */
   async addSliderWidget() {
     this.addBlock('slider');
@@ -787,7 +771,6 @@ export class Notebook {
    * ```js
    * await notebook.addToggleWidget();
    * ```
-   *
    */
   async addToggleWidget() {
     this.addBlock('toggle');
@@ -801,7 +784,6 @@ export class Notebook {
    * ```js
    * await notebook.addFormula();
    * ```
-   *
    */
   async addFormula(variableName?: string, formulaExpression?: string) {
     const countStructuredInputs = await this.formulaBlock.count();
@@ -832,7 +814,6 @@ export class Notebook {
    * ```js
    * await notebook.addNumber();
    * ```
-   *
    */
   async addNumber() {
     this.addBlock('structured-input');
@@ -846,7 +827,6 @@ export class Notebook {
    * ```js
    * await notebook.waitForEditorToLoad();
    * ```
-   *
    */
   async waitForEditorToLoad() {
     await expect(async () => {
@@ -863,7 +843,6 @@ export class Notebook {
    * ```js
    * await notebook.publishNotebook();
    * ```
-   *
    */
   async publishNotebook() {
     await this.page.getByRole('button', { name: 'Share' }).click();
@@ -892,7 +871,6 @@ export class Notebook {
    * await notebook.focusOnBody();
    * await notebook.focusOnBody(5);
    * ```
-   *
    */
   async focusOnBody(paragraphNumber = 0) {
     const p = await this.page.waitForSelector(
@@ -909,7 +887,6 @@ export class Notebook {
    * ```js
    * await notebook.selectBlocks(0, 2);
    * ```
-   *
    */
   async selectBlocks(startBlock: number, endBlock: number) {
     const [startBoxLocation, endBoxLocation] = await Promise.all([
@@ -950,7 +927,6 @@ export class Notebook {
    * ```js
    * await notebook.getFormulaInspectorContent();
    * ```
-   *
    */
   async getFormulaInspectorContent(): Promise<string | undefined> {
     const content = await (
@@ -966,7 +942,6 @@ export class Notebook {
    * ```js
    * await notebook.getMagicNumberContent();
    * ```
-   *
    */
   async getMagicNumberContent(): Promise<string | undefined> {
     const content = await (
