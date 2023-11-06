@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 import { SlashCommand } from '../../../../libs/editor-types/src/index';
-import { Timeouts } from '../../utils/src';
+import { cleanText, Timeouts } from '../../utils/src';
 
 export class Notebook {
   readonly page: Page;
@@ -10,6 +10,9 @@ export class Notebook {
   readonly notebookParagraph: Locator;
   readonly notebookPlusBlockCommand: Locator;
   readonly formulaBlock: Locator;
+  readonly advancedFomulaBlock: Locator;
+  readonly formulaBlockUnitPicker: Locator;
+  readonly FormulaBlockCode: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -19,6 +22,9 @@ export class Notebook {
     this.notebookParagraph = page.getByTestId('paragraph-content');
     this.notebookPlusBlockCommand = page.getByTestId('plus-block-button');
     this.formulaBlock = page.getByTestId('codeline-varname');
+    this.advancedFomulaBlock = page.getByTestId('code-line');
+    this.formulaBlockUnitPicker = page.getByTestId('unit-picker-button');
+    this.FormulaBlockCode = page.getByTestId('codeline-code');
   }
 
   /**
@@ -501,6 +507,23 @@ export class Notebook {
     await this.page.waitForTimeout(Timeouts.computerDelay);
   }
 
+  async getAdvancedFormulaContents(nth: number) {
+    const content = await this.advancedFomulaBlock.nth(nth).allTextContents();
+    return cleanText(content.join());
+  }
+
+  async getFormulaContents(nth: number) {
+    const content = await this.FormulaBlockCode.nth(nth).allTextContents();
+    return cleanText(content.join());
+  }
+
+  /**
+   * Returns the current offset of the cursor position.
+   */
+  async getCaretPosition(): Promise<number | undefined> {
+    return this.page.evaluate('window.getSelection()?.anchorOffset');
+  }
+
   /**
    * Add table block.
    *
@@ -866,5 +889,26 @@ export class Notebook {
 
   async selectLastParagraph() {
     await this.notebookParagraph.last().click();
+  }
+
+  /**
+   * Returns contents of formula inspector
+   */
+  async getFormulaInspectorContent(): Promise<string | undefined> {
+    const content = await (
+      await this.page.waitForSelector(`[data-testid=potential-formula]`)
+    ).textContent();
+    return content?.replace(/\u2060/gi, '');
+  }
+
+  /**
+   * Returns contents of infline result (magic number)
+   */
+  async getMagicNumberContent(): Promise<string | undefined> {
+    const content = await (
+      await this.page.waitForSelector(`[data-testid=magic-number]`)
+    ).textContent();
+    // TODO: we don't use zero-width spaces in magic numbers, so we can remove this
+    return content?.replace(/\u2060/gi, '');
   }
 }
