@@ -17,7 +17,7 @@ test.describe.skip('Testinggg', () => {
   test('does some stuff', async ({ testUser }) => {
     // Every test will need to grab its own copy.
     await testUser.createAndNavNewNotebook();
-    const { page, notebook } = testUser;
+    const { notebook } = testUser;
 
     await test.step('Like this you dont kill parallelism', async () => {
       await notebook.addAdvancedFormula('1+1');
