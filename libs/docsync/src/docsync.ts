@@ -31,7 +31,10 @@ declare global {
 }
 
 // A few helper functions to help customer support recover notebooks.
-if (window.location.host === 'dev.decipad.com') {
+if (
+  typeof window !== 'undefined' &&
+  window.location.host === 'dev.decipad.com'
+) {
   window.yjsToJson = (text: string) => {
     const data = Buffer.from(text, 'base64');
     const yjsDoc = new Doc();
