@@ -7,17 +7,12 @@ import { openColTypeMenu } from '../utils/page/Table';
 test.describe('notebook ui interactions @notebook @ui', () => {
   test('notebook actions topbar', async ({ testUser }) => {
     await testUser.createAndNavNewNotebook();
-    const { page } = testUser;
+    const { page, notebook } = testUser;
 
     await test.step('Changes the status of the notebook', async () => {
-      const actions = page.getByTestId('notebook-actions');
-      const notebookStatus = page.getByTestId('notebook-status');
+      await expect(notebook.notebookStatus).toHaveText('Draft');
 
-      await expect(actions).toBeVisible();
-      await expect(notebookStatus).toBeVisible();
-      await expect(notebookStatus).toHaveText('Draft');
-
-      await actions.click();
+      await notebook.notebookActions.click();
 
       const changeStatus = page.locator('text="Change Status"');
 
@@ -29,18 +24,13 @@ test.describe('notebook ui interactions @notebook @ui', () => {
       // They hide after you click the review option.
       await expect(changeStatus).toBeHidden();
       await expect(review).toBeHidden();
-      await expect(notebookStatus).toHaveText('review');
+      await expect(notebook.notebookStatus).toHaveText('review');
     });
 
     await test.step('Change status again', async () => {
-      const actions = page.getByTestId('notebook-actions');
-      const notebookStatus = page.getByTestId('notebook-status');
+      await expect(notebook.notebookStatus).toHaveText('review');
 
-      await expect(actions).toBeVisible();
-      await expect(notebookStatus).toBeVisible();
-      await expect(notebookStatus).toHaveText('review');
-
-      await actions.click();
+      await notebook.notebookActions.click();
 
       const changeStatus = page.locator('text="Change Status"');
 
@@ -52,13 +42,11 @@ test.describe('notebook ui interactions @notebook @ui', () => {
       // They hide after you click the review option.
       await expect(changeStatus).toBeHidden();
       await expect(review).toBeHidden();
-      await expect(notebookStatus).toHaveText('done');
+      await expect(notebook.notebookStatus).toHaveText('done');
     });
 
     await test.step('Can archive and unarchive notebook', async () => {
-      const actions = page.getByTestId('notebook-actions');
-
-      await actions.click();
+      await notebook.notebookActions.click();
       const archive = page.locator('[role="menuitem"]:has-text("Archive")');
 
       await archive.click();
@@ -68,14 +56,14 @@ test.describe('notebook ui interactions @notebook @ui', () => {
       );
       await expect(archiveMessage).toBeVisible();
 
-      await actions.click();
+      await notebook.notebookActions.click();
 
       const putBack = page.locator('[role="menuitem"]:has-text("Put back")');
       await expect(putBack).toBeVisible();
       await expect(archive).toBeHidden();
       await putBack.click();
 
-      await actions.click();
+      await notebook.notebookActions.click();
       await expect(putBack).toBeHidden();
       await expect(archive).toBeVisible();
       // Make sure to close it!
@@ -83,9 +71,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
 
     await test.step('Can download notebook', async () => {
-      const actions = page.getByTestId('notebook-actions');
-
-      await actions.click();
+      await notebook.notebookActions.click();
       const download = page.locator('[role="menuitem"]:has-text("Download")');
 
       const downloadPromise = page.waitForEvent('download');
@@ -98,15 +84,13 @@ test.describe('notebook ui interactions @notebook @ui', () => {
 
   test('notebook icon', async ({ testUser }) => {
     await testUser.createAndNavNewNotebook();
-    const { page } = testUser;
+    const { page, notebook } = testUser;
 
     await test.step('renders the initial color and icon', async () => {
-      const notebookIconButton = page.getByTestId('notebook-icon');
-
-      await expect(notebookIconButton.locator('title')).toHaveText(
+      await expect(notebook.notebookIconButton.locator('title')).toHaveText(
         'Decipad Logo'
       );
-      const initialColor = await notebookIconButton.evaluate((el) => {
+      const initialColor = await notebook.notebookIconButton.evaluate((el) => {
         return getComputedStyle(el).backgroundColor;
       });
 
@@ -132,10 +116,10 @@ test.describe('notebook ui interactions @notebook @ui', () => {
 
   test('notebook help button @support', async ({ testUser }) => {
     await testUser.createAndNavNewNotebook();
-    const { page } = testUser;
+    const { page, notebook } = testUser;
 
     await test.step('checks releses', async () => {
-      await page.getByTestId('segment-button-trigger-top-bar-help').click();
+      await notebook.notebookHelpButton.click();
       const [newPage] = await Promise.all([
         page.context().waitForEvent('page'),
         await page.getByTestId('releases-link').click(),
@@ -144,7 +128,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
 
     await test.step('checks docs', async () => {
-      await page.getByTestId('segment-button-trigger-top-bar-help').click();
+      await notebook.notebookHelpButton.click();
       const [newPage] = await Promise.all([
         page.context().waitForEvent('page'),
         await page.getByTestId('docs-link').click(),
@@ -153,7 +137,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
 
     await test.step('join discord link works', async () => {
-      await page.getByTestId('segment-button-trigger-top-bar-help').click();
+      await notebook.notebookHelpButton.click();
       const [newPage] = await Promise.all([
         page.context().waitForEvent('page'),
         await page.getByTestId('discord-link').click(),
@@ -273,7 +257,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     await test.step('check Tab 2 is empty', async () => {
       await notebook.selectTab('Tab 2');
       await notebook.focusOnBody();
-      await expect(page.getByTestId('paragraph-content')).toHaveText('');
+      await expect(notebook.notebookParagraph).toHaveText('');
       await expect(await page.getByText(/Block \d+/).count()).toBe(0);
       await notebook.selectTab('Tab 1');
       await expect(await page.getByText(/Block \d+/).count()).toBe(4);
@@ -283,10 +267,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
       await notebook.selectTab('Tab 1');
       await notebook.moveToTab(0, 'Tab 2');
       await notebook.selectTab('Tab 2');
-      const block1 = await page
-        .getByTestId('paragraph-content')
-        .nth(0)
-        .innerText();
+      const block1 = await notebook.notebookParagraph.nth(0).innerText();
       expect(block1).toContain('Block 1');
     });
 

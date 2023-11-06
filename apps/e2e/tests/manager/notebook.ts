@@ -12,7 +12,11 @@ export class Notebook {
   readonly formulaBlock: Locator;
   readonly advancedFomulaBlock: Locator;
   readonly formulaBlockUnitPicker: Locator;
-  readonly FormulaBlockCode: Locator;
+  readonly formulaBlockCode: Locator;
+  readonly notebookActions: Locator;
+  readonly notebookStatus: Locator;
+  readonly notebookIconButton: Locator;
+  readonly notebookHelpButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -24,7 +28,13 @@ export class Notebook {
     this.formulaBlock = page.getByTestId('codeline-varname');
     this.advancedFomulaBlock = page.getByTestId('code-line');
     this.formulaBlockUnitPicker = page.getByTestId('unit-picker-button');
-    this.FormulaBlockCode = page.getByTestId('codeline-code');
+    this.formulaBlockCode = page.getByTestId('codeline-code');
+    this.notebookActions = page.getByTestId('notebook-actions');
+    this.notebookStatus = page.getByTestId('notebook-status');
+    this.notebookIconButton = page.getByTestId('notebook-icon');
+    this.notebookHelpButton = page.getByTestId(
+      'segment-button-trigger-top-bar-help'
+    );
   }
 
   /**
@@ -513,7 +523,7 @@ export class Notebook {
   }
 
   async getFormulaContents(nth: number) {
-    const content = await this.FormulaBlockCode.nth(nth).allTextContents();
+    const content = await this.formulaBlockCode.nth(nth).allTextContents();
     return cleanText(content.join());
   }
 
