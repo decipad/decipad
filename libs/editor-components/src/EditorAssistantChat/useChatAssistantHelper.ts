@@ -109,7 +109,7 @@ export const useChatAssistantHelper = ({
             );
             args = JSON.parse(functionCall.arguments);
             console.log(args.prompt);
-          } catch (err) {
+          } catch (_) {
             addMessage({
               role: 'assistant',
               status: 'error',
