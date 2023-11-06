@@ -366,7 +366,7 @@ export class Notebook {
   }
 
   /**
-   * Check notebook title
+   * Check notebook title.
    *
    * **Usage**
    *
@@ -380,7 +380,7 @@ export class Notebook {
   }
 
   /**
-   * Add notebook block with slash command
+   * Add notebook block with slash command.
    *
    * **Usage**
    *
@@ -402,7 +402,7 @@ export class Notebook {
   }
 
   /**
-   * Add notebook block with sidebar
+   * Add notebook block with sidebar.
    *
    * **Usage**
    *
@@ -429,7 +429,7 @@ export class Notebook {
   }
 
   /**
-   * Add notebook block with plus menu
+   * Add notebook block with plus menu.
    *
    * **Usage**
    *
@@ -445,7 +445,7 @@ export class Notebook {
   }
 
   /**
-   * Add notebook block
+   * Add notebook block.
    *
    * **Usage**
    *
@@ -473,7 +473,7 @@ export class Notebook {
   }
 
   /**
-   * Add notebook block
+   * Add advanced formula block.
    *
    * **Usage**
    *
@@ -497,5 +497,250 @@ export class Notebook {
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.computerDelay);
+  }
+
+  /**
+   * Add table block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addTable();
+   * ```
+   *
+   */
+  async addTable() {
+    this.addBlock('table');
+  }
+
+  /**
+   * Add Chart block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addChart();
+   * ```
+   *
+   */
+  async addChart(
+    type:
+      | 'area-chart'
+      | 'bar-chart'
+      | 'line-chart'
+      | 'pie-chart'
+      | 'scatter-plot' = 'area-chart'
+  ) {
+    this.addBlock(type);
+  }
+
+  /**
+   * Add Blockquote block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addBlockquote();
+   * ```
+   *
+   */
+  async addBlockquote() {
+    this.addBlock('blockquote');
+  }
+
+  /**
+   * Add Callout block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addCallout();
+   * ```
+   *
+   */
+  async addCallout() {
+    this.addBlock('callout');
+  }
+
+  /**
+   * Add Data View block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addDataView();
+   * ```
+   *
+   */
+  async addDataView() {
+    this.addBlock('data-view');
+  }
+
+  /**
+   * Add Date Picker Widget.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addDatePickerWidget();
+   * ```
+   *
+   */
+  async addDatePickerWidget() {
+    this.addBlock('datepicker');
+  }
+
+  /**
+   * Add Display Widget.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addDisplayWidget();
+   * ```
+   *
+   */
+  async addDisplayWidget() {
+    this.addBlock('display');
+  }
+
+  /**
+   * Add Notebook Divider.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addDivider();
+   * ```
+   *
+   */
+  async addDivider() {
+    this.addBlock('divider');
+  }
+
+  /**
+   * Add Dropdown Widget.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addDropdownWidget();
+   * ```
+   *
+   */
+  async addDropdownWidget() {
+    this.addBlock('dropdown');
+  }
+
+  /**
+   * Add Heading Block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addHeadding();
+   * ```
+   *
+   */
+  async addHeadding() {
+    this.addBlock('heading1');
+  }
+
+  /**
+   * Add Sub Heading Block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addHeadding();
+   * ```
+   *
+   */
+  async addSubHeadding() {
+    this.addBlock('heading2');
+  }
+
+  /**
+   * Add Input Widget.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addHeadding();
+   * ```
+   *
+   */
+  async addInputWidget() {
+    this.addBlock('input');
+  }
+
+  /**
+   * Add Sketch Block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addHeadding();
+   * ```
+   *
+   */
+  async addSketch() {
+    this.addBlock('sketch');
+  }
+
+  /**
+   * Add Slider Widget.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addSlider();
+   * ```
+   *
+   */
+  async addSliderWidget() {
+    this.addBlock('slider');
+  }
+
+  /**
+   * Add Toogle Widget.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addToggleWidget();
+   * ```
+   *
+   */
+  async addToggleWidget() {
+    this.addBlock('toggle');
+  }
+
+  /**
+   * Add Formula Block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addFormula();
+   * ```
+   *
+   */
+  async addFormula() {
+    this.addBlock('structured-code-line');
+  }
+
+  /**
+   * Add Number Block.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addNumber();
+   * ```
+   *
+   */
+  async addNumber() {
+    this.addBlock('structured-input');
   }
 }
