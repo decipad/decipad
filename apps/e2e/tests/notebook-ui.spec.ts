@@ -182,8 +182,11 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
 
     await test.step('[another user] check sidebar open in a published notebook from another user', async () => {
+      // initial notebook
       await randomFreeUser.createAndNavNewNotebook();
       await randomFreeUser.notebook.openSidebar();
+
+      // visit published notebook
       await randomFreeUser.page.goto(sharedPageLocation!);
       await randomFreeUser.notebook.waitForEditorToLoad();
       await randomFreeUser.notebook.checkSidebarIsClosed();
