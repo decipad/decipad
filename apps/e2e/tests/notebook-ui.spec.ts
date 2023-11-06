@@ -427,12 +427,3 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
   });
 });
-
-test('basic', async ({ page, notebook }) => {
-  const manager = await PlaywrightManagerFactory(page);
-  await manager.CreateAndNavNewNotebook();
-
-  await test.step('a', async () => {
-    await notebook.addBlock('table');
-  });
-});
