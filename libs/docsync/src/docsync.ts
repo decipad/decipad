@@ -158,12 +158,8 @@ export function createDocSyncEditor(
           applyUpdate(doc, update);
 
           const isInitialState = initialState === EMPTY_STATE;
-          setTimeout(() => {
-            if (!destroyed) {
-              controller.Loaded(undefined, isInitialState);
-              syncEditor.setLoadedRemotely();
-            }
-          }, 0);
+          controller.Loaded(undefined, isInitialState);
+          syncEditor.setLoadedRemotely();
         } catch (err) {
           // eslint-disable-next-line no-console
           console.error('Error applying initial update', err);
@@ -176,11 +172,7 @@ export function createDocSyncEditor(
   if (store) {
     store.once('synced', onceSynced);
   } else {
-    setTimeout(() => {
-      if (!destroyed) {
-        onceSynced();
-      }
-    }, 0);
+    onceSynced();
   }
 
   // Cursor editor

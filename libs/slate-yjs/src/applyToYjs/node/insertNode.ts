@@ -16,8 +16,8 @@ export default function insertNode(
   op: TInsertNodeOperation
 ): SharedType {
   const [parent, index] = getParent(doc, op.path);
-
   const children = SyncNode.getChildren(parent);
+
   if (SyncNode.getText(parent) !== undefined || !children) {
     throw new TypeError("Can't insert node into text node");
   }
