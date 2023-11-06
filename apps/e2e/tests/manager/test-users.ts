@@ -64,4 +64,8 @@ export class User {
     await this.newNotebook.click();
     await this.page.waitForSelector('[data-slate-editor] h1');
   }
+
+  async navigateToNotebook(notebookId: string) {
+    await this.page.goto(`/n/pad-title:${notebookId}`);
+  }
 }

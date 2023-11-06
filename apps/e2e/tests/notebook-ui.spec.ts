@@ -1,16 +1,8 @@
 import { expect, Page, test } from './manager/decipad-tests';
 import { snapshot, createWorkspace, importNotebook } from '../utils/src';
-import {
-  focusOnBody,
-  waitForEditorToLoad,
-  navigateToNotebook,
-} from '../utils/page/Editor';
 import notebookSource from '../__fixtures__/009-number-catalogue-test.json';
-import { openColTypeMenu } from '../utils/page/Table';
 import stringify from 'json-stringify-safe';
-import { PlaywrightManagerFactory } from './manager';
-
-import { selectBlocks } from 'apps/e2e/utils/page/Block';
+import { openColTypeMenu } from '../utils/page/Table';
 
 test.describe('notebook ui interactions @notebook @ui', () => {
   test('notebook actions topbar', async ({ testUser }) => {
@@ -138,14 +130,14 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
   });
 
-  test('notebook help button @support', async ({ page, context }) => {
-    const manager = await PlaywrightManagerFactory(page);
-    await manager.CreateAndNavNewNotebook();
+  test('notebook help button @support', async ({ testUser }) => {
+    await testUser.createAndNavNewNotebook();
+    const { page } = testUser;
 
     await test.step('checks releses', async () => {
       await page.getByTestId('segment-button-trigger-top-bar-help').click();
       const [newPage] = await Promise.all([
-        context.waitForEvent('page'),
+        page.context().waitForEvent('page'),
         await page.getByTestId('releases-link').click(),
       ]);
       expect(newPage.url()).toMatch(/.*\/docs\/releases/);
@@ -154,7 +146,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     await test.step('checks docs', async () => {
       await page.getByTestId('segment-button-trigger-top-bar-help').click();
       const [newPage] = await Promise.all([
-        context.waitForEvent('page'),
+        page.context().waitForEvent('page'),
         await page.getByTestId('docs-link').click(),
       ]);
       expect(newPage.url()).toMatch(/.*\/docs/);
@@ -163,7 +155,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     await test.step('join discord link works', async () => {
       await page.getByTestId('segment-button-trigger-top-bar-help').click();
       const [newPage] = await Promise.all([
-        context.waitForEvent('page'),
+        page.context().waitForEvent('page'),
         await page.getByTestId('discord-link').click(),
       ]);
       expect(newPage.url()).toMatch('https://discord.com/invite/decipad');
@@ -203,9 +195,9 @@ test.describe('notebook ui interactions @notebook @ui', () => {
       page
     );
 
-    await navigateToNotebook(page, notebookId);
+    await testUser.navigateToNotebook(notebookId);
     // some time for the notebook to render
-    await waitForEditorToLoad(page);
+    await notebook.waitForEditorToLoad();
     await notebook.checkNotebookTitle('Number Catalog Test');
     await notebook.openNumberCatalog();
 
@@ -253,7 +245,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
 
     await test.step('add text paragraphs to Tab 1', async () => {
-      await focusOnBody(page);
+      await notebook.focusOnBody();
 
       // paragraph
       await page.keyboard.type(`Block 1`);
@@ -280,7 +272,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
 
     await test.step('check Tab 2 is empty', async () => {
       await notebook.selectTab('Tab 2');
-      await focusOnBody(page);
+      await notebook.focusOnBody();
       await expect(page.getByTestId('paragraph-content')).toHaveText('');
       await expect(await page.getByText(/Block \d+/).count()).toBe(0);
       await notebook.selectTab('Tab 1');
@@ -300,7 +292,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
 
     await test.step('move multiple blocks from Tab 1 to Tab 3', async () => {
       await notebook.selectTab('Tab 1');
-      await selectBlocks(page, 0, 2);
+      await notebook.selectBlocks(0, 2);
       await notebook.moveToTab(0, 'Tab 3');
       await notebook.selectTab('Tab 3');
 

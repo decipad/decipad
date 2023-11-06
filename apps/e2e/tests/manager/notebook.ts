@@ -9,6 +9,7 @@ export class Notebook {
   readonly notebookTitle: Locator;
   readonly notebookParagraph: Locator;
   readonly notebookPlusBlockCommand: Locator;
+  readonly formulaBlock: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -17,6 +18,7 @@ export class Notebook {
     this.notebookTitle = page.getByTestId('notebook-title');
     this.notebookParagraph = page.getByTestId('paragraph-content');
     this.notebookPlusBlockCommand = page.getByTestId('plus-block-button');
+    this.formulaBlock = page.getByTestId('codeline-varname');
   }
 
   /**
@@ -652,7 +654,7 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await notebook.addHeadding();
+   * await notebook.addSubHeadding();
    * ```
    *
    */
@@ -666,7 +668,7 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await notebook.addHeadding();
+   * await notebook.addInputWidget();
    * ```
    *
    */
@@ -675,12 +677,54 @@ export class Notebook {
   }
 
   /**
+   * Open Image uploader.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.openImageUploader();
+   * ```
+   *
+   */
+  async openImageUploader() {
+    this.addBlock('upload-image');
+  }
+
+  /**
+   * Open Embed uploader.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.openEmbedUploader();
+   * ```
+   *
+   */
+  async openEmbedUploader() {
+    this.addBlock('upload-embed');
+  }
+
+  /**
+   * Open CSV uploader.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.openCSVUploader();
+   * ```
+   *
+   */
+  async openCSVUploader() {
+    this.addBlock('upload-csv');
+  }
+
+  /**
    * Add Sketch Block.
    *
    * **Usage**
    *
    * ```js
-   * await notebook.addHeadding();
+   * await notebook.addSketch();
    * ```
    *
    */
@@ -694,7 +738,7 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await notebook.addSlider();
+   * await notebook.addSliderWidget();
    * ```
    *
    */
@@ -726,8 +770,25 @@ export class Notebook {
    * ```
    *
    */
-  async addFormula() {
+  async addFormula(variableName?: string, formulaExpression?: string) {
+    const countStructuredInputs = await this.formulaBlock.count();
     this.addBlock('structured-code-line');
+    await expect(async () => {
+      expect(await this.formulaBlock.count()).toBe(countStructuredInputs + 1);
+    }).toPass({
+      timeout: 1000,
+    });
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.typing);
+    await this.page.keyboard.press('Tab');
+    if (formulaExpression) {
+      await this.page.keyboard.type(formulaExpression);
+    }
+    await this.formulaBlock.last().click();
+    await this.formulaBlock.last().dblclick();
+    if (variableName) {
+      await this.page.keyboard.type(variableName);
+    }
   }
 
   /**
@@ -767,5 +828,43 @@ export class Notebook {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
+  }
+
+  async focusOnBody(paragraphNumber = 0) {
+    const p = await this.page.waitForSelector(
+      `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
+    );
+    await p.click();
+  }
+
+  async selectBlocks(startBlock: number, endBlock: number) {
+    const [startBoxLocation, endBoxLocation] = await Promise.all([
+      this.page
+        .locator(`[data-testid="drag-handle"] >> nth=${startBlock}`)
+        .boundingBox(),
+      this.page
+        .locator(`[data-testid="drag-handle"] >> nth=${endBlock}`)
+        .boundingBox(),
+    ]);
+
+    const width = this.page.viewportSize()?.width;
+    const startMousePosition = {
+      x: startBoxLocation!.x / 2,
+      y: startBoxLocation!.y,
+    };
+
+    const endMouseLocation = {
+      x: endBoxLocation!.x + width! / 2,
+      y: endBoxLocation!.y,
+    };
+
+    await this.page.mouse.move(startMousePosition.x, startMousePosition.y);
+    await this.page.mouse.down();
+    await this.page.mouse.move(endMouseLocation.x, endMouseLocation.y);
+    await this.page.mouse.up();
+  }
+
+  async selectLastParagraph() {
+    await this.notebookParagraph.last().click();
   }
 }
