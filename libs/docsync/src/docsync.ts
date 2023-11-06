@@ -1,6 +1,6 @@
 import { Session } from 'next-auth';
 import { Awareness } from 'y-protocols/awareness';
-import { applyUpdate, Doc, Doc as YDoc } from 'yjs';
+import { applyUpdate, Doc as YDoc } from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
 import {
@@ -37,7 +37,7 @@ if (
 ) {
   window.yjsToJson = (text: string) => {
     const data = Buffer.from(text, 'base64');
-    const yjsDoc = new Doc();
+    const yjsDoc = new YDoc();
     applyUpdate(yjsDoc, data);
     return { children: toSlateDoc(yjsDoc.getArray()) };
   };
