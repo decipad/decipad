@@ -743,4 +743,29 @@ export class Notebook {
   async addNumber() {
     this.addBlock('structured-input');
   }
+
+  async waitForEditorToLoad() {
+    await expect(async () => {
+      await expect(this.notebookTitle).toBeVisible();
+    }).toPass();
+    await this.notebookTitle.click();
+  }
+
+  async publishNotebook() {
+    await this.page.getByRole('button', { name: 'Share' }).click();
+    await this.page.getByTestId('publish-tab').click();
+    await this.page
+      .locator('[aria-roledescription="enable publishing"]')
+      .click();
+    // eslint-disable-next-line playwright/no-networkidle
+    await this.page.waitForLoadState('networkidle');
+    await this.page.getByTestId('copy-published-link').click();
+    const clipboardText = (
+      (await this.page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+    expect(clipboardText).toContain('Welcome-to-Decipad');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+    return clipboardText;
+  }
 }

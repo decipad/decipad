@@ -1,0 +1,67 @@
+import { type Locator, type Page } from '@playwright/test';
+import { app, auth } from '@decipad/backend-config';
+import { Notebook } from './notebook';
+
+function randomNumber(max = 100000) {
+  return Math.round(Math.random() * max);
+}
+
+export function randomEmail(): string {
+  return `T${randomNumber()}-${Date.now()}@decipadusers.test`;
+}
+
+export function premiumEmail(): string {
+  return `T${randomNumber()}-${Date.now()}@n1n.co`;
+}
+
+export function genericTestEmail(): string {
+  return `generic-test-user@decipad.com`;
+}
+
+export class User {
+  page: Page;
+  email: string;
+  public notebook: Notebook;
+  newNotebook: Locator;
+
+  constructor(page: Page) {
+    this.page = page;
+    this.email = 'generic-test-user@decipad.com';
+    this.notebook = new Notebook(this.page);
+    this.newNotebook = this.page.getByTestId('new-notebook');
+  }
+
+  async goToWorkspace() {
+    await this.page.goto('/');
+  }
+
+  async setupFree() {
+    await this.goToWorkspace();
+  }
+
+  async setupWithEmail(email: string) {
+    this.email = email;
+    const loginUrl = `${app().urlBase}/api/auth/${
+      auth().testUserSecret
+    }?email=${encodeURIComponent(email)}`;
+    await this.page.goto(loginUrl);
+    await this.page.waitForURL(/\/w\//);
+  }
+
+  async setupRandomFreeUser(email: string = randomEmail()) {
+    this.setupWithEmail(email);
+  }
+
+  async setupRandomPremiumUser(email: string = premiumEmail()) {
+    this.setupWithEmail(email);
+  }
+
+  /**
+   * Creates and navigates to a new notebook.
+   */
+  async createAndNavNewNotebook() {
+    await this.goToWorkspace();
+    await this.newNotebook.click();
+    await this.page.waitForSelector('[data-slate-editor] h1');
+  }
+}

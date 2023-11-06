@@ -1,32 +1,21 @@
-import { expect, Page, BrowserContext, test } from './manager/decipad-tests';
-import { PlaywrightManagerFactory } from './manager';
-import {
-  snapshot,
-  Timeouts,
-  withTestUser,
-  createWorkspace,
-  importNotebook,
-} from '../utils/src';
+import { expect, Page, test } from './manager/decipad-tests';
+import { snapshot, createWorkspace, importNotebook } from '../utils/src';
 import {
   focusOnBody,
   waitForEditorToLoad,
   navigateToNotebook,
 } from '../utils/page/Editor';
-import { clickNewPadButton } from '../utils/page/Workspace';
 import notebookSource from '../__fixtures__/009-number-catalogue-test.json';
 import { openColTypeMenu } from '../utils/page/Table';
 import stringify from 'json-stringify-safe';
+import { PlaywrightManagerFactory } from './manager';
 
 import { selectBlocks } from 'apps/e2e/utils/page/Block';
 
 test.describe('notebook ui interactions @notebook @ui', () => {
-  test.afterEach(async ({ page }) => {
-    await page.close();
-  });
-
-  test('notebook actions topbar', async ({ page }) => {
-    const manager = await PlaywrightManagerFactory(page);
-    await manager.CreateAndNavNewNotebook();
+  test('notebook actions topbar', async ({ testUser }) => {
+    await testUser.createAndNavNewNotebook();
+    const { page } = testUser;
 
     await test.step('Changes the status of the notebook', async () => {
       const actions = page.getByTestId('notebook-actions');
@@ -115,9 +104,9 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
   });
 
-  test('notebook icon', async ({ page }) => {
-    const manager = await PlaywrightManagerFactory(page);
-    await manager.CreateAndNavNewNotebook();
+  test('notebook icon', async ({ testUser }) => {
+    await testUser.createAndNavNewNotebook();
+    const { page } = testUser;
 
     await test.step('renders the initial color and icon', async () => {
       const notebookIconButton = page.getByTestId('notebook-icon');
@@ -161,6 +150,7 @@ test.describe('notebook ui interactions @notebook @ui', () => {
       ]);
       expect(newPage.url()).toMatch(/.*\/docs\/releases/);
     });
+
     await test.step('checks docs', async () => {
       await page.getByTestId('segment-button-trigger-top-bar-help').click();
       const [newPage] = await Promise.all([
@@ -180,54 +170,29 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     });
   });
 
-  test('sidebar in publish views @sidebar', async ({ page, browser }) => {
-    const manager = await PlaywrightManagerFactory(page);
-    await manager.CreateAndNavNewNotebook();
-    let sharedPageLocation: string | null;
-    let randomUser: BrowserContext;
-    let randomPage: Page;
+  test('sidebar in publish views @sidebar', async ({
+    randomFreeUser,
+    testUser,
+  }) => {
+    let sharedPageLocation: string;
 
     await test.step('publish notebook', async () => {
-      await page.getByRole('button', { name: 'Share' }).click();
-      await page.getByTestId('publish-tab').click();
-      await page.locator('[aria-roledescription="enable publishing"]').click();
-      // eslint-disable-next-line playwright/no-networkidle
-      await page.waitForLoadState('networkidle');
-      await page.getByTestId('copy-published-link').click();
-      const clipboardText = (
-        (await page.evaluate('navigator.clipboard.readText()')) as string
-      ).toString();
-      expect(clipboardText).toContain('Welcome-to-Decipad');
-      sharedPageLocation = clipboardText;
-      // eslint-disable-next-line playwright/no-wait-for-timeout
-      await page.waitForTimeout(Timeouts.syncDelay);
-    });
-
-    await test.step('[another user] navigates to published notebook link', async () => {
-      randomUser = await browser.newContext();
-      randomUser.clearCookies();
-      randomPage = await randomUser.newPage();
-      await withTestUser({ context: randomUser, page: randomPage });
-    });
-
-    await test.step('[another user] create notebook and open sidebar', async () => {
-      await clickNewPadButton(randomPage);
-      await waitForEditorToLoad(randomPage);
-      await expect(randomPage.getByTestId('editor-sidebar')).toBeHidden();
-      await randomPage
-        .getByTestId('segment-button-trigger-top-bar-sidebar')
-        .click();
-      await expect(randomPage.getByTestId('editor-sidebar')).toBeVisible();
+      await testUser.createAndNavNewNotebook();
+      sharedPageLocation = await testUser.notebook.publishNotebook();
     });
 
     await test.step('[another user] check sidebar open in a published notebook from another user', async () => {
-      await randomPage.goto(sharedPageLocation!);
-      await waitForEditorToLoad(randomPage);
-      await expect(randomPage.getByTestId('editor-sidebar')).toBeHidden();
+      await randomFreeUser.createAndNavNewNotebook();
+      await randomFreeUser.notebook.openSidebar();
+      await randomFreeUser.page.goto(sharedPageLocation!);
+      await randomFreeUser.notebook.waitForEditorToLoad();
+      await randomFreeUser.notebook.checkSidebarIsClosed();
     });
   });
 
-  test('number catalog snapshot @sidebar', async ({ page, notebook }) => {
+  test('number catalog snapshot @sidebar', async ({ testUser }) => {
+    await testUser.createAndNavNewNotebook();
+    const { page, notebook } = testUser;
     const workspaceId = await createWorkspace(page);
     const notebookId = await importNotebook(
       workspaceId,
@@ -247,9 +212,9 @@ test.describe('notebook ui interactions @notebook @ui', () => {
     await snapshot(page as Page, 'Notebook: Number Catalog');
   });
 
-  test('basic tabs funcionality @tabs', async ({ page, notebook }) => {
-    const manager = await PlaywrightManagerFactory(page);
-    await manager.CreateAndNavNewNotebook();
+  test('basic tabs funcionality @tabs', async ({ testUser }) => {
+    await testUser.createAndNavNewNotebook();
+    const { page, notebook } = testUser;
 
     await test.step('create 4 new tabs tabs called Tab #', async () => {
       await notebook.createTabs(['Tab 2', 'Tab 3', 'Tab 4', 'Tab 5']);
