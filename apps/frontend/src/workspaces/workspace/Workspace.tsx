@@ -39,6 +39,7 @@ import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
+import { getInitialNotebookState } from '@decipad/docsync';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
@@ -167,6 +168,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     const args: Parameters<typeof createNotebook>[0] = {
       workspaceId,
       sectionId,
+      initialState: getInitialNotebookState(),
       name: 'Welcome to Decipad!',
     };
 
