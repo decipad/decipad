@@ -828,6 +828,16 @@ export class Notebook {
     this.addBlock('structured-input');
   }
 
+  /**
+   * Wait for Notebook Editor to load.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.waitForEditorToLoad();
+   * ```
+   *
+   */
   async waitForEditorToLoad() {
     await expect(async () => {
       await expect(this.notebookTitle).toBeVisible();
@@ -835,6 +845,16 @@ export class Notebook {
     await this.notebookTitle.click();
   }
 
+  /**
+   * Publish current notebook.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.publishNotebook();
+   * ```
+   *
+   */
   async publishNotebook() {
     await this.page.getByRole('button', { name: 'Share' }).click();
     await this.page.getByTestId('publish-tab').click();
@@ -853,6 +873,17 @@ export class Notebook {
     return clipboardText;
   }
 
+  /**
+   * Click on pragraph to focus on notebook body.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.focusOnBody();
+   * await notebook.focusOnBody(5);
+   * ```
+   *
+   */
   async focusOnBody(paragraphNumber = 0) {
     const p = await this.page.waitForSelector(
       `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
@@ -860,6 +891,16 @@ export class Notebook {
     await p.click();
   }
 
+  /**
+   * Select multiple notebook blocks.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.selectBlocks(0, 2);
+   * ```
+   *
+   */
   async selectBlocks(startBlock: number, endBlock: number) {
     const [startBoxLocation, endBoxLocation] = await Promise.all([
       this.page
@@ -892,7 +933,14 @@ export class Notebook {
   }
 
   /**
-   * Returns contents of formula inspector
+   * Returns contents of formula inspector.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.getFormulaInspectorContent();
+   * ```
+   *
    */
   async getFormulaInspectorContent(): Promise<string | undefined> {
     const content = await (
@@ -900,9 +948,15 @@ export class Notebook {
     ).textContent();
     return content?.replace(/\u2060/gi, '');
   }
-
   /**
-   * Returns contents of infline result (magic number)
+   *Returns contents of infline result (magic number)
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.getMagicNumberContent();
+   * ```
+   *
    */
   async getMagicNumberContent(): Promise<string | undefined> {
     const content = await (
