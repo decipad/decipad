@@ -45,6 +45,7 @@ import {
   TranslatePathUp,
 } from './TranslatePaths';
 import { IsOldOperation, IsTab, IsTitle, NoSelectOperations } from './utils';
+import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
 
 const INITIAL_TAB_NAME = 'New Tab';
@@ -414,7 +415,11 @@ export class EditorController {
   public apply(op: TOperation): void {
     if (!(process.env.NODE_ENV === 'test' && !process.env.DEBUG)) {
       // eslint-disable-next-line no-console
-      console.debug(`Editor Controller: %c${op.type}`, 'color: green', op);
+      console.debug(
+        `Editor Controller: %c${op.type}`,
+        'color: green',
+        stringify(op)
+      );
     }
 
     if (op.TO_REMOTE || op.IS_LOCAL || op.type === 'set_selection') {
@@ -713,8 +718,16 @@ export class EditorController {
       this.CreateSnapshot();
     }
 
-    if (this.SubEditors.length === 0 && oldNodesLength === 0 && isNewNotebook) {
+    if (
+      this.SubEditors.length === 0 &&
+      this.InsertOperations.length === 0 &&
+      isNewNotebook
+    ) {
       // This means its a brand new notebook.
+      // - No sub editors created.
+      // - No invertions added
+      // - Initial state says its new notebook.
+
       this.IsNewNotebook = true;
 
       if (_initialDoc == null) {
@@ -731,9 +744,18 @@ export class EditorController {
       return;
     }
 
-    const goodTitleIndex = this.InsertOperations.findIndex((op) =>
-      IsTitle(op.node)
-    );
+    let goodTitleIndex = -1;
+
+    // All become `findLastIndex` isn't fully supported :(
+    for (
+      let i = this.InsertOperations.length - 1;
+      i >= 0 && goodTitleIndex === -1;
+      i--
+    ) {
+      if (IsTitle(this.InsertOperations[i].node)) {
+        goodTitleIndex = i;
+      }
+    }
 
     // Extract the one good title (if any)
     if (goodTitleIndex !== -1) {

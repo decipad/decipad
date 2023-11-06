@@ -161,7 +161,10 @@ const NewTabs: FC<{
 
   const nav = useNavigate();
 
-  if (tabs.length === 1 && isReadOnly) {
+  const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
+
+  // if we are in read mode and there is only one tab and it is hidden, then we don't render the tabs
+  if (tabs.filter((t) => !t.isHidden).length === 1 && isReadOnly) {
     return null;
   }
 
@@ -174,7 +177,7 @@ const NewTabs: FC<{
         isHidden,
       }))}
       isReadOnly={isReadOnly}
-      activeTabId={tab ?? tabs[0]?.id}
+      activeTabId={tab ?? defaultTabId}
       onClick={(id) => {
         nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
       }}
@@ -200,6 +203,29 @@ const NewTabs: FC<{
         nav(
           `${notebooks({}).notebook({ notebook }).$}/${newSelectedTabIndex?.id}`
         );
+      }}
+      onMoveTab={(id, index) => {
+        const tabIndex = tabs.findIndex((t) => t.id === id);
+
+        // check if tab exists
+        if (tabIndex === -1) return;
+        // check if tab is already in the correct position
+        if (tabIndex === index) return;
+
+        // check if index is not out of bounds
+        if (index < 0 || index > tabs.length - 1) return;
+
+        // how many operations we perform to get to the desired index
+        const steps = Math.abs(index - tabIndex);
+        // -1 -> left, 1 -> right
+        const direction = Math.sign(index - tabIndex);
+
+        for (let i = 1; i <= steps; i += 1) {
+          const swapTab = tabs[tabIndex + i * direction];
+
+          if (!swapTab) return;
+          controller.MoveTabs(id, swapTab.id);
+        }
       }}
       onChangeIcon={controller.ChangeTabIcon.bind(controller)}
       onToggleShowHide={controller.ToggleShowHideTab.bind(controller)}
