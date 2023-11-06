@@ -5,6 +5,7 @@ export default gql`
     name: String
     icon: String
     status: String
+    initialState: String
     archived: Boolean
     section_id: String
     tags: [String!]

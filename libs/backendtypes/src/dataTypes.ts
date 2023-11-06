@@ -135,6 +135,7 @@ export type PadInput = {
   icon?: string;
   status?: string;
   section_id?: string;
+  initialState?: string;
   archived?: boolean;
   isTemplate?: number;
   isPublic?: boolean;

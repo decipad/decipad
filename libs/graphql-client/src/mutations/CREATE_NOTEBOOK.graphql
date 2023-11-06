@@ -1,7 +1,12 @@
-mutation CreateNotebook($workspaceId: ID!, $name: String!, $sectionId: ID) {
+mutation CreateNotebook(
+  $workspaceId: ID!
+  $name: String!
+  $sectionId: ID
+  $initialState: String
+) {
   createPad(
     workspaceId: $workspaceId
-    pad: { name: $name }
+    pad: { name: $name, initialState: $initialState }
     sectionId: $sectionId
   ) {
     ...EditorNotebook

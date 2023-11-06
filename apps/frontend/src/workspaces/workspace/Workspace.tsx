@@ -164,20 +164,20 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   }
 
   const handleCreateNotebook = async () => {
-    const args = {
+    const args: Parameters<typeof createNotebook>[0] = {
       workspaceId,
       sectionId,
       name: 'Welcome to Decipad!',
     };
 
     const createdNotebookData = await createNotebook(args);
-    if (createdNotebookData != null) {
-      navigate(
-        notebooks({}).notebook({
-          notebook: createdNotebookData.createPad,
-        }).$
-      );
-    }
+    if (createdNotebookData == null) return;
+
+    navigate(
+      notebooks({}).notebook({
+        notebook: createdNotebookData.createPad,
+      }).$
+    );
   };
   const sidebarWrapper = (
     <Frame

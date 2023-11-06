@@ -4039,6 +4039,18 @@
             "deprecationReason": null
           },
           {
+            "name": "initialState",
+            "description": null,
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "isTemplate",
             "description": null,
             "type": {

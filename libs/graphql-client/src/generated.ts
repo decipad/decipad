@@ -555,6 +555,7 @@ export type PadConnectionParams = {
 export type PadInput = {
   archived?: InputMaybe<Scalars['Boolean']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
+  initialState?: InputMaybe<Scalars['String']['input']>;
   isTemplate?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   section_id?: InputMaybe<Scalars['String']['input']>;
@@ -994,6 +995,7 @@ export type CreateNotebookMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   name: Scalars['String']['input'];
   sectionId?: InputMaybe<Scalars['ID']['input']>;
+  initialState?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -1644,8 +1646,12 @@ export function useCreateLogsMutation() {
   return Urql.useMutation<CreateLogsMutation, CreateLogsMutationVariables>(CreateLogsDocument);
 };
 export const CreateNotebookDocument = gql`
-    mutation CreateNotebook($workspaceId: ID!, $name: String!, $sectionId: ID) {
-  createPad(workspaceId: $workspaceId, pad: {name: $name}, sectionId: $sectionId) {
+    mutation CreateNotebook($workspaceId: ID!, $name: String!, $sectionId: ID, $initialState: String) {
+  createPad(
+    workspaceId: $workspaceId
+    pad: {name: $name, initialState: $initialState}
+    sectionId: $sectionId
+  ) {
     ...EditorNotebook
     ...WorkspaceNotebook
   }
