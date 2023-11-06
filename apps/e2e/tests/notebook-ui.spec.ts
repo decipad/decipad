@@ -6,7 +6,6 @@ import { clickNewPadButton } from '../utils/page/Workspace';
 
 import {
   createCalculationBlockBelow,
-  moveToTab,
   selectBlocks,
 } from 'apps/e2e/utils/page/Block';
 
@@ -293,7 +292,7 @@ test('basic tabs funcionality @tabs', async ({ page, notebook }) => {
 
   await test.step('move single paragraph from Tab 1 to Tab 2', async () => {
     await notebook.selectTab('Tab 1');
-    await moveToTab(page, 0, 'Tab 2');
+    await notebook.moveToTab(0, 'Tab 2');
     await notebook.selectTab('Tab 2');
     const block1 = await page
       .getByTestId('paragraph-content')
@@ -305,7 +304,7 @@ test('basic tabs funcionality @tabs', async ({ page, notebook }) => {
   await test.step('move multiple blocks from Tab 1 to Tab 3', async () => {
     await notebook.selectTab('Tab 1');
     await selectBlocks(page, 0, 2);
-    await moveToTab(page, 0, 'Tab 3');
+    await notebook.moveToTab(0, 'Tab 3');
     await notebook.selectTab('Tab 3');
 
     expect(await page.getByRole('blockquote').innerText()).toContain('Block 2');
@@ -322,7 +321,7 @@ test('basic tabs funcionality @tabs', async ({ page, notebook }) => {
     await page.keyboard.type('num2 = 20');
     await page.keyboard.press('Shift+Enter');
     await page.keyboard.type('num1 + num2');
-    await moveToTab(page, 2, 'Tab 5');
+    await notebook.moveToTab(2, 'Tab 5');
 
     await expect(
       page.getByTestId('code-line').first().getByTestId('number-result:10')

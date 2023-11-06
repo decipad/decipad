@@ -256,4 +256,23 @@ export class Notebook {
       .getByRole('menuitem', { name: new RegExp(`${option}$`) })
       .click();
   }
+
+  /**
+   * Move selected blocks to another tab
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.moveToTab(0, 'Tab 3');
+   * ```
+   *
+   */
+  async moveToTab(blockIndex: number, tabName: string) {
+    await this.page.getByTestId('drag-handle').nth(blockIndex).click();
+    await this.page.getByRole('menuitem', { name: 'Move to tab' }).click();
+    await this.page
+      .getByTestId(/move-to-tab/)
+      .filter({ hasText: tabName })
+      .click();
+  }
 }
