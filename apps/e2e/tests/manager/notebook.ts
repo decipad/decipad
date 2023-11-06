@@ -1,14 +1,22 @@
 import { type Locator, type Page, expect } from '@playwright/test';
+import { SlashCommand } from '../../../../libs/editor-types/src/index';
+import { Timeouts } from '../../utils/src';
 
 export class Notebook {
   readonly page: Page;
   readonly newTab: Locator;
   readonly tabOptionsMenu: Locator;
+  readonly notebookTitle: Locator;
+  readonly notebookParagraph: Locator;
+  readonly notebookPlusBlockCommand: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.newTab = page.getByTestId('add-tab-button');
     this.tabOptionsMenu = page.getByTestId('tab-options-menu');
+    this.notebookTitle = page.getByTestId('notebook-title');
+    this.notebookParagraph = page.getByTestId('paragraph-content');
+    this.notebookPlusBlockCommand = page.getByTestId('plus-block-button');
   }
 
   /**
@@ -258,7 +266,7 @@ export class Notebook {
   }
 
   /**
-   * Move selected blocks to another tab
+   * Move selected blocks to another tab.
    *
    * **Usage**
    *
@@ -274,5 +282,220 @@ export class Notebook {
       .getByTestId(/move-to-tab/)
       .filter({ hasText: tabName })
       .click();
+  }
+
+  /**
+   * Cleck Sidebar is open.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.checkSidebarIsOpen();
+   * ```
+   *
+   */
+  async checkSidebarIsOpen() {
+    await expect(this.page.getByTestId('editor-sidebar')).toBeVisible();
+  }
+
+  /**
+   * Open sidebar.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.openSidebar();
+   * ```
+   *
+   */
+  async openSidebar() {
+    if (await this.page.getByTestId('editor-sidebar').isHidden()) {
+      await this.page
+        .getByTestId('segment-button-trigger-top-bar-sidebar')
+        .click();
+      this.checkSidebarIsOpen();
+    }
+  }
+
+  /**
+   * Cleck Sidebar is closed.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.checkSidebarIsClosed();
+   * ```
+   *
+   */
+  async checkSidebarIsClosed() {
+    await expect(this.page.getByTestId('editor-sidebar')).toBeHidden();
+  }
+
+  /**
+   * Close Sidebar.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.closeSidebar();
+   * ```
+   *
+   */
+  async closeSidebar() {
+    if (await this.page.getByTestId('editor-sidebar').isVisible()) {
+      await this.page
+        .getByTestId('segment-button-trigger-top-bar-sidebar')
+        .click();
+      await this.checkSidebarIsClosed();
+    }
+  }
+
+  /**
+   * Open Number Catalog.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.openNumberCatalog();
+   * ```
+   *
+   */
+  async openNumberCatalog() {
+    this.openSidebar();
+    await this.page.getByTestId('sidebar-Data').click();
+  }
+
+  /**
+   * Check notebook title
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.checkNotebookTitle('Welcome to Decipad!');
+   * ```
+   *
+   */
+  async checkNotebookTitle(title: string) {
+    await expect(this.notebookTitle).toHaveText(title);
+  }
+
+  /**
+   * Add notebook block with slash command
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addBlockShashCommand('table');
+   * ```
+   *
+   */
+  async addBlockShashCommand(command: SlashCommand) {
+    // somethimes the first click misses
+    await this.notebookParagraph.last().click();
+    await this.notebookParagraph.last().click();
+    // check paragraph is ready
+    await expect(this.page.getByText('for new blocks')).toBeVisible();
+    await this.page.keyboard.type(`/`);
+    // checks menu had openned
+    await this.page.getByRole('menu').isVisible();
+    await this.page.getByTestId(`menu-item-${command}`).first().click();
+  }
+
+  /**
+   * Add notebook block with sidebar
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addBlockSidebar('table');
+   * ```
+   *
+   */
+  async addBlockSidebar(command: SlashCommand) {
+    // check if sidebar was close initially
+    const isSidebarHidden = await this.page
+      .getByTestId('editor-sidebar')
+      .isHidden();
+    if (isSidebarHidden) {
+      await this.openSidebar();
+    }
+    // adds block to page
+    await this.page.getByTestId(`menu-item-${command}`).first().click();
+
+    // close sidebar if is was closed initially
+    if (isSidebarHidden) {
+      await this.closeSidebar();
+    }
+  }
+
+  /**
+   * Add notebook block with plus menu
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addBlockPlusBlockCommand('table');
+   * ```
+   *
+   */
+  async addBlockPlusBlockCommand(command: SlashCommand) {
+    await this.notebookPlusBlockCommand.last().click();
+    await this.page.getByRole('menu').isVisible();
+    await this.page.getByTestId(`menu-item-${command}`).first().click();
+  }
+
+  /**
+   * Add notebook block
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addBlock('table');
+   * await notebook.addBlock('table', 'sidebar');
+   * await notebook.addBlock('table', 'slashmenu');
+   * ```
+   *
+   */
+  async addBlock(
+    command: SlashCommand,
+    menu: 'slashmenu' | 'sidebar' | 'plusblockmenu' = 'slashmenu'
+  ) {
+    switch (menu) {
+      case 'sidebar':
+        await this.addBlockSidebar(command);
+        break;
+      case 'plusblockmenu':
+        await this.addBlockPlusBlockCommand(command);
+        break;
+      default:
+        await this.addBlockShashCommand(command);
+    }
+  }
+
+  /**
+   * Add notebook block
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.addAdvancedFormula('num1 = 10');
+   * ```
+   *
+   */
+  async addAdvancedFormula(expression: string) {
+    const checkIncremented = await this.page.getByTestId('code-line').count();
+    this.addBlock('calculation-block');
+    await expect(async () => {
+      await expect(await this.page.getByTestId('code-line').count()).toBe(
+        checkIncremented + 1
+      );
+    }).toPass();
+
+    await this.page.keyboard.type(expression);
+
+    await this.page.waitForSelector('[data-testid="code-line"] >> nth=-1');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.computerDelay);
   }
 }
