@@ -99,7 +99,7 @@ export const useChatAssistantHelper = ({
 
         try {
           args = JSON.parse(functionCall.arguments);
-          console.log(args.prompt);
+          console.log(args);
         } catch (err) {
           console.log(err);
           try {

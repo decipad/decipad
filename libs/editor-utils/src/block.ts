@@ -149,8 +149,6 @@ export const insertImageBelow = (
   url: string,
   alt = ''
 ): void => {
-  console.log('path: ', path);
-  console.log('url: ', url);
   insertNodes<TElement>(
     editor,
     [

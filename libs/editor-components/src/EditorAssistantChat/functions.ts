@@ -55,6 +55,7 @@ export const addVariable = (args: any, editor: MyEditor) => {
             ],
           },
           {
+            id: nanoid(),
             type: ELEMENT_CODE_LINE_V2_CODE,
             children: [
               {
@@ -89,6 +90,7 @@ export const addCalculation = (args: any, editor: MyEditor) => {
             ],
           },
           {
+            id: nanoid(),
             type: ELEMENT_CODE_LINE_V2_CODE,
             children: [
               {
@@ -241,7 +243,7 @@ export const uploadFileByUrl = (
   editor: MyEditor,
   computer: Computer
 ) => {
-  const path = [editor.children.length];
+  const path = [editor.children.length - 1];
   switch (args.file_type) {
     case 'image':
       return insertImageBelow(editor, path, args.url);
