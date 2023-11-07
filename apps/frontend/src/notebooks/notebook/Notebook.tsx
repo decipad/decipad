@@ -474,7 +474,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       permissionType={permission}
       hasUnpublishedChanges={hasUnpublishedChanges}
       notebookMeta={meta.data?.getPadById}
-      // TODO pass user's workspaces rather than notebook's
       userWorkspaces={allWorkspaces}
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
