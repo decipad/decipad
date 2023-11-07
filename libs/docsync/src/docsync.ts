@@ -22,6 +22,11 @@ import { supports } from '@decipad/support';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 import { nanoid } from 'nanoid';
+import {
+  ELEMENT_PARAGRAPH,
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
+} from '@decipad/editor-types';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -38,7 +43,7 @@ export function getInitialNotebookState() {
         type: 'insert_node',
         path: [0],
         node: {
-          type: 'title',
+          type: ELEMENT_TITLE,
           id: nanoid(),
           children: [{ text: 'Welcome to Decipad!' }],
         },
@@ -47,10 +52,14 @@ export function getInitialNotebookState() {
         type: 'insert_node',
         path: [1],
         node: {
-          type: 'tab',
-          id: 'tab',
+          type: ELEMENT_TAB,
+          id: nanoid(),
           children: [
-            { type: 'p', id: nanoid(), children: [{ text: 'from tony' }] },
+            {
+              type: ELEMENT_PARAGRAPH,
+              id: nanoid(),
+              children: [{ text: 'from tony' }],
+            },
           ],
         },
       },
