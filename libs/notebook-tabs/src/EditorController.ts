@@ -43,7 +43,6 @@ import {
   TranslatePathUp,
 } from './TranslatePaths';
 import { IsOldOperation, IsTab, IsTitle, NoSelectOperations } from './utils';
-import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
 
 const INITIAL_TAB_NAME = 'New Tab';
@@ -381,6 +380,9 @@ export class EditorController {
       this.children[op.newPath[0]],
       this.children[op.path[0]],
     ];
+
+    // Update UI, and remote users.
+    this.Notifier.next('new-tab');
   }
 
   private SetTabProps(op: TSetNodeOperation): void {
@@ -595,9 +597,6 @@ export class EditorController {
       path: [fromIndex],
       newPath: [toIndex],
     });
-
-    // Notify so that `useTabs` hook can update UI.
-    this.Notifier.next('new-tab');
   }
 
   /**
