@@ -4,7 +4,7 @@ import { applyUpdate, Doc as YDoc } from 'yjs';
 import * as Y from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
-
+import * as idb from 'lib0/indexeddb';
 import {
   applySlateOps,
   SyncElement,
@@ -58,6 +58,18 @@ export function getInitialNotebookState() {
   );
 
   return Buffer.from(Y.encodeStateAsUpdate(ydoc));
+}
+
+export async function InitNewDocument(docId: string): Promise<void> {
+  const initialState = getInitialNotebookState();
+
+  const db = await idb.openDB(docId, (myDb) =>
+    idb.createStores(myDb, [['updates', { autoIncrement: true }]])
+  );
+
+  const [updatesStore] = idb.transact(db, ['updates'], 'readwrite');
+
+  await idb.addAutoKey(updatesStore, initialState);
 }
 
 interface DocSyncConnectionParams {
