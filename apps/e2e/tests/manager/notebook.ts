@@ -17,6 +17,8 @@ export class Notebook {
   readonly notebookStatus: Locator;
   readonly notebookIconButton: Locator;
   readonly notebookHelpButton: Locator;
+  readonly archiveNotebook: Locator;
+  readonly restoreArchiveNotebook: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -35,6 +37,10 @@ export class Notebook {
     this.notebookHelpButton = page.getByTestId(
       'segment-button-trigger-top-bar-help'
     );
+    this.archiveNotebook = page.getByRole('menuitem', { name: 'Archive' });
+    this.restoreArchiveNotebook = page.getByRole('menuitem', {
+      name: 'Put Back',
+    });
   }
 
   /**
@@ -949,5 +955,59 @@ export class Notebook {
     ).textContent();
     // TODO: we don't use zero-width spaces in magic numbers, so we can remove this
     return content?.replace(/\u2060/gi, '');
+  }
+  /**
+   *Returns contents of infline result (magic number)
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.changeStatus('Review');
+   * ```
+   */
+  async changeStatus(newSatus: 'Draft' | 'Review' | 'Approval' | 'Done') {
+    await this.notebookActions.click();
+    await this.page.getByRole('menuitem', { name: 'Change Status' }).click();
+    await this.page.getByRole('menuitem', { name: newSatus }).click();
+    // check menu closed
+    await expect(
+      this.page.getByRole('menuitem', { name: 'Change Status' })
+    ).toBeHidden();
+  }
+  /**
+   * Achive notebook using options menu.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.archive();
+   * ```
+   */
+  async archive() {
+    await this.notebookActions.click();
+    await this.archiveNotebook.click();
+    await expect(
+      this.page.locator('text="Successfully archived notebook."')
+    ).toBeVisible();
+  }
+  /**
+   * Remove from notebook from.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.unarchive();
+   * ```
+   */
+  async unarchive() {
+    await this.notebookActions.click();
+    await expect(this.archiveNotebook).toBeHidden();
+    await this.restoreArchiveNotebook.click();
+
+    // check menu updated
+    await this.notebookActions.click();
+    await expect(this.restoreArchiveNotebook).toBeHidden();
+    await expect(this.archiveNotebook).toBeVisible();
+    await this.page.mouse.click(0, 0);
   }
 }

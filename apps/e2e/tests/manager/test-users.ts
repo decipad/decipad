@@ -57,7 +57,13 @@ export class User {
   }
 
   /**
-   * Creates and navigates to a new notebook.
+   *Creates and navigates to a new notebook.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await testUser.createAndNavNewNotebook();
+   * ```
    */
   async createAndNavNewNotebook() {
     await this.goToWorkspace();

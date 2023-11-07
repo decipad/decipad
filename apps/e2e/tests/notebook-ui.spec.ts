@@ -6,71 +6,23 @@ import { openColTypeMenu } from '../utils/page/Table';
 
 test.describe('notebook ui interactions @notebook @ui', () => {
   test('notebook actions topbar', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
+    await testUser.createAndNavNewNotebook();
 
-    await test.step('Changes the status of the notebook', async () => {
+    await test.step('change notebook status', async () => {
       await expect(notebook.notebookStatus).toHaveText('Draft');
-
-      await notebook.notebookActions.click();
-
-      const changeStatus = page.locator('text="Change Status"');
-
-      await changeStatus.click();
-
-      const review = page.locator('[role="menuitem"]:has-text("Review")');
-      await review.click();
-
-      // They hide after you click the review option.
-      await expect(changeStatus).toBeHidden();
-      await expect(review).toBeHidden();
+      await notebook.changeStatus('Review');
       await expect(notebook.notebookStatus).toHaveText('review');
-    });
-
-    await test.step('Change status again', async () => {
-      await expect(notebook.notebookStatus).toHaveText('review');
-
-      await notebook.notebookActions.click();
-
-      const changeStatus = page.locator('text="Change Status"');
-
-      await changeStatus.click();
-
-      const review = page.locator('[role="menuitem"]:has-text("Done")');
-      await review.click();
-
-      // They hide after you click the review option.
-      await expect(changeStatus).toBeHidden();
-      await expect(review).toBeHidden();
+      await notebook.changeStatus('Done');
       await expect(notebook.notebookStatus).toHaveText('done');
     });
 
-    await test.step('Can archive and unarchive notebook', async () => {
-      await notebook.notebookActions.click();
-      const archive = page.locator('[role="menuitem"]:has-text("Archive")');
-
-      await archive.click();
-
-      const archiveMessage = page.locator(
-        'text="Successfully archived notebook."'
-      );
-      await expect(archiveMessage).toBeVisible();
-
-      await notebook.notebookActions.click();
-
-      const putBack = page.locator('[role="menuitem"]:has-text("Put back")');
-      await expect(putBack).toBeVisible();
-      await expect(archive).toBeHidden();
-      await putBack.click();
-
-      await notebook.notebookActions.click();
-      await expect(putBack).toBeHidden();
-      await expect(archive).toBeVisible();
-      // Make sure to close it!
-      await page.mouse.click(0, 0);
+    await test.step('can archive and unarchive notebook', async () => {
+      await notebook.archive();
+      await notebook.unarchive();
     });
 
-    await test.step('Can download notebook', async () => {
+    await test.step('can download notebook', async () => {
       await notebook.notebookActions.click();
       const download = page.locator('[role="menuitem"]:has-text("Download")');
 
