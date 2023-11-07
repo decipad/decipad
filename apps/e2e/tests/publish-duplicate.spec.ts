@@ -401,8 +401,11 @@ test('check collaborator duplicate mulpliple workspaces', async ({
   testUser,
   randomFreeUser,
 }) => {
-  const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
-    randomFreeUser;
+  const {
+    page: randomFreeUserPage,
+    notebook: randomFreeUserNotebook,
+    workspace: randomFreeUserWorkspace,
+  } = randomFreeUser;
   const { page: testUserPage, notebook: testUserNotebook } = testUser;
   const currentDate = new Date().getTime();
   const notebookTitle = currentDate.toString();
@@ -410,37 +413,16 @@ test('check collaborator duplicate mulpliple workspaces', async ({
   let newWorkspaceURL = '';
   const NewWorkspaceName = 'New workspace';
 
-  await test.step('create notebook', async () => {
+  await test.step('create notebook and invite [randomFreeUser] to collaborate', async () => {
     await testUserNotebook.updateNotebookTitle(notebookTitle);
     notebookURL = testUserPage.url();
+    await testUserNotebook.inviteNotebookCollaborator(randomFreeUser.email);
   });
 
-  await test.step('invite to collaborate', async () => {
-    await testUserPage.getByTestId('publish-button').click();
-    await testUserPage
-      .getByPlaceholder('Enter email address')
-      .fill(randomFreeUser.email);
-    await testUserPage.keyboard.press('Tab');
-    await testUserPage.getByTestId('send-invitation').click();
-  });
-
-  await test.step('create new workspace', async () => {
-    await randomFreeUserPage.getByTestId('workspace-selector-button').click();
-    await randomFreeUserPage.getByTestId('create-workspace-button').click();
-    await randomFreeUserPage.getByPlaceholder('Team workspace').click();
-    await randomFreeUserPage
-      .getByPlaceholder('Team workspace')
-      .fill(NewWorkspaceName);
-    await randomFreeUserPage
-      .getByRole('button', { name: 'Create Workspace' })
-      .click();
-    await expect(
-      randomFreeUserPage.getByTestId('workspace-hero-title')
-    ).toHaveText(`Welcome to${NewWorkspaceName}`);
-    newWorkspaceURL = randomFreeUserPage.url();
-  });
-
-  await test.step('invite to collaborate', async () => {
+  await test.step('[randomFreeUser] create new workspace to duplicate shared notebook', async () => {
+    newWorkspaceURL = await randomFreeUserWorkspace.newWorkspace(
+      NewWorkspaceName
+    );
     await randomFreeUserPage.goto(notebookURL);
     await randomFreeUserNotebook.checkNotebookTitle(notebookTitle);
     await randomFreeUserNotebook.duplicate(NewWorkspaceName);

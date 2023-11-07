@@ -1,6 +1,7 @@
 import { type Locator, type Page, chromium } from '@playwright/test';
 import { app, auth } from '@decipad/backend-config';
 import { Notebook } from './notebook';
+import { Workspace } from './workspace';
 import stringify from 'json-stringify-safe';
 
 function randomNumber(max = 100000) {
@@ -24,17 +25,14 @@ export class User {
   email: string;
   newNotebook: Locator;
   public notebook: Notebook;
-  /*
-   * Id of initial workspace.
-   */
-  public workspace: string;
+  public workspace: Workspace;
 
   constructor(page: Page) {
     this.page = page;
     this.email = 'generic-test-user@decipad.com';
     this.notebook = new Notebook(this.page);
     this.newNotebook = this.page.getByTestId('new-notebook');
-    this.workspace = '';
+    this.workspace = new Workspace(this.page);
   }
 
   async goToWorkspace() {
@@ -42,7 +40,7 @@ export class User {
     await this.page.waitForURL(/\/w\/(.+)/);
     const workspaceID = this.page.url().match(/\/w\/(.+)/);
     if (workspaceID) {
-      this.workspace = workspaceID[1].toString();
+      this.workspace.updateDefaultWorkspaceID(workspaceID[1].toString());
     }
   }
 
@@ -86,7 +84,10 @@ export class User {
     await this.page.goto(`/n/pad-title:${notebookId}`);
   }
 
-  async importNotebook(source: object, workspaceId: string = this.workspace) {
+  async importNotebook(
+    source: object,
+    workspaceId: string = this.workspace.baseWorkspaceID
+  ) {
     const sourceString = Buffer.from(stringify(source), 'utf-8').toString(
       'base64'
     );

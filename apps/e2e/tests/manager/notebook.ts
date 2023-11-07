@@ -1077,4 +1077,19 @@ export class Notebook {
     await expect(this.archiveNotebook).toBeVisible();
     await this.page.mouse.click(0, 0);
   }
+  /**
+   * Invite collaborator to notebook
+   *
+   * **Usage**
+   *
+   * ```js
+   * await inviteNotebookCollaborator('test-email@gmal.com')
+   * ```
+   */
+  async inviteNotebookCollaborator(email: string) {
+    await this.page.getByRole('button', { name: 'Share' }).click();
+    await this.page.getByPlaceholder('Enter email address').fill(email);
+    await this.page.keyboard.press('Tab');
+    await this.page.getByTestId('send-invitation').click();
+  }
 }
