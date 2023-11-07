@@ -352,7 +352,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const accessActions = useNotebookAccessActions();
 
   const [result] = useGetWorkspacesQuery();
-  const { data: workspaceData, fetching: isFetching } = result;
+  const { data: workspaceData } = result;
 
   const allWorkspaces = useMemo(
     () =>
@@ -467,7 +467,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     return <TopbarPlaceholder />;
   }
 
-  console.log('all workspaces', allWorkspaces);
   return (
     <NotebookTopbar
       onRevertChanges={revertChanges}

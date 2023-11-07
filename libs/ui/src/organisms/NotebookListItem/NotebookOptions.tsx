@@ -63,12 +63,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
 
   creationDate,
   notebookStatus,
-  workspaceId,
 }) => {
-  console.log(
-    'NotebookOptions',
-    workspaces.map((w) => w.id)
-  );
   const [isOpen, setIsOpen] = useState(false);
 
   return (
