@@ -1,4 +1,3 @@
-import { Computer } from '@decipad/computer';
 import {
   ELEMENT_CAPTION,
   ELEMENT_CODE_LINE_V2,
@@ -36,6 +35,7 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { insertLiveConnection } from '../InteractiveParagraph/insertLiveConnection';
+import { RemoteComputer } from '@decipad/remote-computer';
 
 export const addVariable = (args: any, editor: MyEditor) => {
   const path = editor.children.length;
@@ -241,7 +241,7 @@ export const turnVarToInputWidget = (args: any, editor: MyEditor) => {
 export const uploadFileByUrl = (
   args: any,
   editor: MyEditor,
-  computer: Computer
+  computer: RemoteComputer
 ) => {
   const path = [editor.children.length - 1];
   switch (args.file_type) {

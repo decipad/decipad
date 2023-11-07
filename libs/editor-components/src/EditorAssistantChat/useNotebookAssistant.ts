@@ -3,12 +3,11 @@ import { TOperation } from '@udecode/plate';
 import {
   NotebookAssistantEvent,
   NotebookAssistantEventProgress,
-} from './useNotebookAssistantTypes';
+} from './types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetch } from '@decipad/fetch';
 import { noop } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
-import { AssistantMessage } from '@decipad/react-contexts';
 
 export interface UseNotebookAssistantOptions {
   onEvent?: (event: NotebookAssistantEvent) => unknown;
@@ -20,11 +19,6 @@ export interface UseNotebookAssistantOptions {
   onOperations: (operations: TOperation[]) => unknown;
   onSummary: (summary: string) => unknown;
   onError: (error: string) => unknown;
-}
-
-export interface UseNotebookAssistantResult {
-  sendPrompt: (prompt: string, agentMessage: AssistantMessage) => void;
-  isGeneratingChanges: boolean;
 }
 
 const RECONNECT_MS = 3000;
@@ -49,7 +43,6 @@ async function fetchToken(): Promise<string> {
 
 export const useNotebookAssistant = (
   notebookId: string,
-  deleteMessage: (messageId: string) => unknown,
   {
     onEvent = noop,
     onProgress = noop,
@@ -58,7 +51,7 @@ export const useNotebookAssistant = (
     onSummary,
     onError,
   }: UseNotebookAssistantOptions
-): UseNotebookAssistantResult => {
+) => {
   const [started, setStarted] = useState(false);
   const connecting = useRef(false);
   const connected = useRef(false);
@@ -183,14 +176,14 @@ export const useNotebookAssistant = (
   );
 
   const start = useCallback(
-    (prompt: string, agentMessage: AssistantMessage) => {
+    (prompt: string) => {
       setStarted(true);
       connect(prompt);
-      deleteMessage(agentMessage.id);
+
       onPrompt(prompt);
       console.debug('sent prompt', prompt);
     },
-    [connect, onPrompt, deleteMessage]
+    [connect, onPrompt]
   );
 
   useEffect(() => {
@@ -211,6 +204,5 @@ export const useNotebookAssistant = (
 
   return {
     sendPrompt: start,
-    isGeneratingChanges: started,
   };
 };

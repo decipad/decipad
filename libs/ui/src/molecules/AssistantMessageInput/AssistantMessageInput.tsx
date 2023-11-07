@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Send } from '../../icons';
 import { css } from '@emotion/react';
 import { componentCssVars, cssVar, p14Medium } from '../../primitives';
-import { useAIChatHistory } from '@decipad/react-contexts';
+import { useAISettings } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -123,9 +123,9 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const [selectedMode, setSelectedMode] = useAIChatHistory((state) => [
-    state.selectedMode,
-    state.setSelectedMode,
+  const [aiMode, setAIMode] = useAISettings((state) => [
+    state.aiMode,
+    state.setAIMode,
   ]);
 
   const isDisabled = isLocked || value === '';
@@ -178,20 +178,20 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
     <form css={wrapperStyles} onSubmit={handleForm}>
       <div css={modeButtonContainerStyles}>
         <button
-          css={modeButtonStyles(selectedMode === 'ask')}
-          onClick={() => setSelectedMode('ask')}
+          css={modeButtonStyles(aiMode === 'ask')}
+          onClick={() => setAIMode('ask')}
         >
           Explain
         </button>
         <button
-          css={modeButtonStyles(selectedMode === 'create')}
-          onClick={() => setSelectedMode('create')}
+          css={modeButtonStyles(aiMode === 'create')}
+          onClick={() => setAIMode('create')}
         >
           Model
         </button>
         <button
-          css={modeButtonStyles(selectedMode === 'assist')}
-          onClick={() => setSelectedMode('assist')}
+          css={modeButtonStyles(aiMode === 'assist')}
+          onClick={() => setAIMode('assist')}
         >
           Assist
         </button>

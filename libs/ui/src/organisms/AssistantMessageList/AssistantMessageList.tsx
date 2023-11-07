@@ -166,10 +166,16 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
       </div>
       <div css={listStyles} data-testid="assistant-message-list">
         {messages.map((message) => {
-          const { id, role, status } = message;
+          const { id, role, type } = message;
 
           if (role === 'user') {
-            if (message.type === 'action') {
+            return (
+              <AssistantUserMessage key={id} text={message.content || ''} />
+            );
+          }
+
+          if (role === 'assistant') {
+            if (message.type === 'event') {
               return (
                 <AssistantNotebookMessage
                   key={id}
@@ -178,16 +184,10 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               );
             }
             return (
-              <AssistantUserMessage key={id} text={message.content || ''} />
-            );
-          }
-
-          if (role === 'assistant' && 'content' in message) {
-            return (
               <AssistantAIMessage
                 key={id}
-                status={status}
-                text={message.content}
+                status={type === 'error' ? 'error' : 'success'}
+                text={message.content || ''}
               />
             );
           }

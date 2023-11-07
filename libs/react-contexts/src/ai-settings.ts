@@ -1,0 +1,109 @@
+import { persist } from 'zustand/middleware';
+import { create } from 'zustand';
+
+export const DEFAULT_ASK_MODE_SYSTEM_PROMPT = `
+When asked a question about the document, you will give a succinct and concise answer.
+When given a task, you will break that task into a series of steps and execute them.
+You will only execute the series of steps once, and not repeat yourself.
+`;
+
+export const DEFAULT_CREATE_MODE_SYSTEM_PROMPT = `
+`;
+
+export const DEFAULT_AI_CONFIG = {
+  askMode: {
+    systemPrompt: DEFAULT_ASK_MODE_SYSTEM_PROMPT,
+    temperature: 0.7,
+    usePretrainedModel: false,
+  },
+  createMode: {
+    systemPrompt: DEFAULT_CREATE_MODE_SYSTEM_PROMPT,
+    temperature: 0.1,
+    usePretrainedModel: false,
+  },
+  assistMode: {
+    systemPrompt: DEFAULT_ASK_MODE_SYSTEM_PROMPT,
+    temperature: 0.6,
+    usePretrainedModel: false,
+  },
+};
+
+export type AIMode = 'ask' | 'create' | 'assist';
+
+export type AIModeConfig = {
+  readonly systemPrompt: string;
+  readonly temperature: number;
+  readonly usePretrainedModel: boolean;
+};
+
+export type AIConfig = {
+  readonly askMode: AIModeConfig;
+  readonly createMode: AIModeConfig;
+  readonly assistMode: AIModeConfig;
+};
+
+export interface AISettingsStoreType {
+  readonly aiMode: AIMode;
+  readonly generatingChatResponse: boolean;
+  readonly generatingNotebookChanges: boolean;
+  readonly aiConfig: AIConfig;
+  readonly setAIMode: (mode: AIMode) => void;
+  readonly setGeneratingChatResponse: (value: boolean) => void;
+  readonly setGeneratingNotebookChanges: (value: boolean) => void;
+  readonly setAIConfig: (config: Partial<AIConfig>) => void;
+  readonly resetAIConfig: () => void;
+}
+
+export const useAISettings = create<AISettingsStoreType>()(
+  persist(
+    (set) => {
+      return {
+        aiMode: 'ask',
+        aiConfig: DEFAULT_AI_CONFIG,
+        generatingChatResponse: false,
+        generatingNotebookChanges: false,
+        setAIMode: (mode: AIMode) => {
+          set(() => {
+            return {
+              aiMode: mode,
+            };
+          });
+        },
+        setGeneratingChatResponse: (value: boolean) => {
+          set(() => {
+            return {
+              generatingChatResponse: value,
+            };
+          });
+        },
+        setGeneratingNotebookChanges: (value: boolean) => {
+          set(() => {
+            return {
+              generatingNotebookChanges: value,
+            };
+          });
+        },
+        setAIConfig: (config: Partial<AIConfig>) => {
+          set((state) => {
+            return {
+              aiConfig: {
+                ...state.aiConfig,
+                ...config,
+              },
+            };
+          });
+        },
+        resetAIConfig: () => {
+          set(() => {
+            return {
+              aiConfig: DEFAULT_AI_CONFIG,
+            };
+          });
+        },
+      };
+    },
+    {
+      name: 'ai-settings',
+    }
+  )
+);

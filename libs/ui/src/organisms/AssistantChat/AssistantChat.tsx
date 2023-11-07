@@ -25,16 +25,12 @@ type AssistantChatProps = {
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
   readonly clearChat: () => void;
-  readonly isGeneratingResponse: boolean;
-  readonly isGeneratingChanges: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   sendMessage,
   clearChat,
-  isGeneratingResponse,
-  isGeneratingChanges,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -45,15 +41,12 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         handleRegenerateResponse={noop}
         handleSendPositiveFeedback={noop}
         handleSendNegativeFeedback={noop}
-        isProcessing={isGeneratingResponse || isGeneratingChanges}
+        isProcessing={false}
         canRegenerateResponse={false}
         canSubmitFeedback={false}
       />
 
-      <AssistantMessageInput
-        onSubmit={sendMessage}
-        isLocked={isGeneratingResponse}
-      />
+      <AssistantMessageInput onSubmit={sendMessage} isLocked={false} />
     </div>
   );
 };

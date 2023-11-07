@@ -3,77 +3,72 @@ import {
   useAIChatHistory,
   AssistantMessage,
   UserMessage,
+  useAISettings,
 } from '@decipad/react-contexts';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
 import { useChatAssistantHelper } from './useChatAssistantHelper';
-import { Computer } from '@decipad/computer';
+import { FRIENDLY_AI_MODE_NAMES } from './helpers';
 
 export const useAssistantChat = (
   notebookId: string,
-  controller: EditorController,
-  computer: Computer
+  controller: EditorController
 ) => {
   const [
     chats,
-    selectedMode,
     addMessage,
-    updateMessage,
+    updateAssistantMessage,
     deleteMessage,
     clearMessages,
   ] = useAIChatHistory((state) => [
     state.chats,
-    state.selectedMode,
     state.addMessage,
-    state.updateMessage,
+    state.updateAssistantMessage,
     state.deleteMessage,
     state.clearMessages,
+  ]);
+
+  const [aiMode, setGeneratingChatResponse] = useAISettings((state) => [
+    state.aiMode,
+    state.setGeneratingChatResponse,
   ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
   const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
-  const handleUpdateMessage = updateMessage(notebookId);
+  const handleUpdateAssistantMessage = updateAssistantMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
 
-  const [isGeneratingResponse, setIsGeneratingResponse] = useState(false);
-
-  const { sendPrompt, isGeneratingChanges } = useNotebookAssistantHelper({
+  const { sendPrompt } = useNotebookAssistantHelper({
     notebookId,
     controller,
     addMessage: handleAddMessage,
-    updateMessage: handleUpdateMessage,
     deleteMessage: handleDeleteMessage,
-    onceDone: useCallback(() => {
-      console.debug('once done');
-    }, []),
+    onceDone: useCallback(() => {}, []),
   });
 
   const { getChatAgentResponse } = useChatAssistantHelper({
-    addMessage: handleAddMessage,
-    updateMessage: handleUpdateMessage,
-    deleteMessage: handleDeleteMessage,
-    chatId: notebookId,
+    notebookId,
     sendPrompt,
     controller,
-    computer,
   });
 
   const sendUserMessage = useCallback(
-    async (content: string) => {
+    async (message: string) => {
       const newMessage: UserMessage = {
         role: 'user',
-        content,
+        content: message,
         id: nanoid(),
       };
 
-      const newCommandMessage: UserMessage = {
-        role: 'user',
-        type: 'action',
-        content: `Assistant entered ${selectedMode} mode`,
+      const newCommandMessage: AssistantMessage = {
+        role: 'assistant',
+        content: `Assistant entered ${FRIENDLY_AI_MODE_NAMES[aiMode]} mode`,
+        type: 'event',
+        replyTo: newMessage.id,
         id: nanoid(),
       };
 
@@ -82,35 +77,39 @@ export const useAssistantChat = (
       handleAddMessage(newMessage);
       handleAddMessage(newCommandMessage);
 
-      setIsGeneratingResponse(true);
+      setGeneratingChatResponse(true);
 
       const newResponse: AssistantMessage = {
-        content: 'Generating response...',
+        content: 'Started generating response...',
         role: 'assistant',
-        status: 'pending',
+        type: 'event',
         id: nanoid(),
         replyTo: newMessage.id,
       };
 
       handleAddMessage(newResponse);
-      console.log('selectedMode: ', selectedMode);
+
       await getChatAgentResponse(
         updatedMessages,
         newMessage,
         newResponse,
-        selectedMode
+        aiMode
       );
 
-      setIsGeneratingResponse(false);
+      setGeneratingChatResponse(false);
     },
-    [handleAddMessage, messages, getChatAgentResponse, selectedMode]
+    [
+      handleAddMessage,
+      messages,
+      getChatAgentResponse,
+      aiMode,
+      setGeneratingChatResponse,
+    ]
   );
 
   return {
     messages,
     clearChat,
     sendUserMessage,
-    isGeneratingResponse,
-    isGeneratingChanges,
   };
 };

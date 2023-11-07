@@ -4,13 +4,12 @@ import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
-import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
 import { functions } from './functions';
 
 import { valuesToMarkdown } from '@decipad/editor-utils';
-import { CONVERSATION_PREPROMPT, FUNCTION_PREPROMPT } from './preprompt';
+import { AgentAPIPayload } from 'libs/editor-components/src/EditorAssistantChat/types';
 
 const notebooks = resource('notebook');
 
@@ -59,6 +58,8 @@ ${valuesToMarkdown(tab.children)}
   const { body: requestBodyRaw } = event;
   let requestBodyString: string;
 
+  console.log(requestBodyRaw);
+
   if (event.isBase64Encoded && requestBodyRaw) {
     requestBodyString = Buffer.from(requestBodyRaw, 'base64').toString('utf8');
   } else if (requestBodyRaw) {
@@ -67,84 +68,33 @@ ${valuesToMarkdown(tab.children)}
     throw Boom.notFound(`Missing request body`);
   }
 
-  const { messages, agent, aiConfig } = JSON.parse(requestBodyString);
+  const payload: AgentAPIPayload = JSON.parse(requestBodyString);
 
-  const conversationAgent = async (ms: ChatCompletionMessageParam[]) => {
-    console.log('ask agent called');
-    console.log(aiConfig);
+  const { messages, agent, config } = payload;
 
-    if (aiConfig.useAskModePreprompt) {
-      CONVERSATION_PREPROMPT.reverse().forEach((message) => {
-        messages.unshift(message);
-      });
-    }
-    messages.unshift({
-      role: 'user',
-      content: `Here is the notebook we'll be referring to: ${stringifiedDoc}`,
-    });
-    messages.unshift({
-      role: 'system',
-      content: aiConfig.askModePrompt,
-    });
+  const callAgent = async () => {
+    console.log(`${agent} agent called`);
+    console.log(config);
 
-    console.log(messages);
-
-    try {
-      const completion = await openai.chat.completions.create({
-        model: aiConfig.useAskModePretrainedModel
-          ? 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap'
-          : 'gpt-3.5-turbo-0613',
-        messages: ms,
-        temperature: aiConfig.askModeTemperature,
-        max_tokens: 500,
-      });
-
-      const { message } = completion.choices[0];
-
-      console.log("conversation agent's response");
-      console.log(message);
-
-      return {
-        statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(message),
-      };
-    } catch (e) {
-      console.log(e);
-      throw Boom.internal(e.message);
-    }
-  };
-
-  const functionAgent = async (ms: ChatCompletionMessageParam[]) => {
-    console.log('create agent called');
-    console.log(aiConfig);
-
-    if (aiConfig.useCreateModePreprompt) {
-      FUNCTION_PREPROMPT.reverse().forEach((message) => {
-        messages.unshift(message);
-      });
-    }
     messages.unshift({
       role: 'user',
       content: `This is the existing document: ${stringifiedDoc}`,
     });
     messages.unshift({
       role: 'system',
-      content: aiConfig.createModePrompt,
+      content: config.systemPrompt,
     });
 
     console.log(messages);
 
     try {
       const completion = await openai.chat.completions.create({
-        model: aiConfig.useCreateModePretrainedModel
+        model: config.usePretrainedModel
           ? 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap'
           : 'gpt-3.5-turbo-0613',
-        messages: ms,
-        functions,
-        temperature: aiConfig.createModeTemperature,
+        messages,
+        functions: agent === 'create' ? functions : undefined,
+        temperature: config.temperature,
         max_tokens: 200,
       });
 
@@ -159,18 +109,11 @@ ${valuesToMarkdown(tab.children)}
         },
         body: JSON.stringify(message),
       };
-    } catch (e) {
+    } catch (e: any) {
       console.log(e);
       throw Boom.internal(e.message);
     }
   };
 
-  switch (agent) {
-    case 'ask':
-      return conversationAgent(messages);
-    case 'create':
-      return functionAgent(messages);
-    default:
-      throw Boom.notFound(`Unknown agent ${agent}`);
-  }
+  return callAgent();
 });
