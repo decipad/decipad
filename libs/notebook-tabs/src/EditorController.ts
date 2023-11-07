@@ -462,7 +462,7 @@ export class EditorController {
     });
   }
 
-  public CreateTab(_tabId?: string, _skipParagraph?: true): string {
+  public CreateTab(_tabId?: string, _skipParagraph?: boolean): string {
     const id = _tabId ?? nanoid();
     this.apply({
       type: 'insert_node',
@@ -659,6 +659,9 @@ export class EditorController {
       }
     }
 
+    // No title was found.
+    //
+    // This could mean we are migrating an old notebook, or our notebook is broken.
     if (goodTitleIndex === -1) {
       const oldTitleNode = oldNodes.find((node) => node.type === ELEMENT_H1) as
         | H1Element
@@ -685,12 +688,15 @@ export class EditorController {
 
     if (this.children.length <= 1) {
       // We don't have any tabs, just a title.
-      this.CreateTab(undefined, true);
+      // We dont insert a paragraph if we are migrating.
+      this.CreateTab(undefined, oldNodes.length > 0);
     }
 
-    const editor = this.SubEditors[0];
-
-    editor.insertNodes(oldNodes.reverse(), { at: [editor.children.length] });
+    if (oldNodes.length > 0) {
+      // We still have to add the old nodes back.
+      const editor = this.SubEditors[0];
+      editor.insertNodes(oldNodes.reverse(), { at: [editor.children.length] });
+    }
 
     for (let i = 1; i < this.children.length; i++) {
       const node = this.children[i];

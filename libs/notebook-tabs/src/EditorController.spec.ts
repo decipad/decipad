@@ -1043,31 +1043,21 @@ describe('Resilience of existing notebooks with broken structure', () => {
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
         Object {
+          "children": Array [],
+          "icon": "Deci",
+          "id": "8",
+          "isHidden": false,
+          "name": "Tab",
+          "type": "tab",
+        },
+        Object {
           "children": Array [
             Object {
               "text": "Welcome to Decipad!",
             },
           ],
-          "id": "8",
+          "id": "placeholder_id",
           "type": "title",
-        },
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "id": "9",
-              "type": "p",
-            },
-          ],
-          "icon": "Deci",
-          "id": "1",
-          "isHidden": false,
-          "name": "Tab",
-          "type": "tab",
         },
       ]
     `);
@@ -1107,12 +1097,12 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "11",
+              "id": "10",
               "type": "p",
             },
           ],
           "icon": "Receipt",
-          "id": "10",
+          "id": "9",
           "isHidden": false,
           "name": "New tab",
           "type": "tab",
@@ -1133,7 +1123,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "text": "Welcome to Decipad!",
             },
           ],
-          "id": "12",
+          "id": "11",
           "type": "title",
         },
         Object {
@@ -1144,12 +1134,12 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "14",
+              "id": "13",
               "type": "p",
             },
           ],
           "icon": "Receipt",
-          "id": "13",
+          "id": "12",
           "isHidden": false,
           "name": "New tab",
           "type": "tab",
@@ -1187,31 +1177,21 @@ describe('Resilience of existing notebooks with broken structure', () => {
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
         Object {
+          "children": Array [],
+          "icon": "Receipt",
+          "id": "titleid",
+          "isHidden": false,
+          "name": "tabname",
+          "type": "tab",
+        },
+        Object {
           "children": Array [
             Object {
               "text": "title",
             },
           ],
-          "id": "titleid",
+          "id": "placeholder_id",
           "type": "title",
-        },
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "id": "15",
-              "type": "p",
-            },
-          ],
-          "icon": "Receipt",
-          "id": "tabid",
-          "isHidden": false,
-          "name": "tabname",
-          "type": "tab",
         },
       ]
     `);
@@ -1556,33 +1536,6 @@ describe('Order of operations', () => {
             Object {
               "children": Array [
                 Object {
-                  "text": "",
-                },
-              ],
-              "id": "3",
-              "type": "p",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "id": "3",
-              "type": "p",
-            },
-          ],
-          "icon": "Receipt",
-          "id": "2",
-          "isHidden": false,
-          "name": "New Tab",
-          "type": "tab",
-        },
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
                   "text": "This is the content",
                 },
               ],
@@ -1605,6 +1558,33 @@ describe('Order of operations', () => {
           "name": "New Tab",
           "type": "tab",
         },
+        Object {
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "3",
+              "type": "p",
+            },
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "3",
+              "type": "p",
+            },
+          ],
+          "icon": "Receipt",
+          "id": "2",
+          "isHidden": false,
+          "name": "New Tab",
+          "type": "tab",
+        },
       ]
     `);
   });
@@ -1619,7 +1599,7 @@ describe('Order of operations', () => {
  * However, editor controller doesnt quite understand this, so we must make
  * it understand.
  */
-describe.only('Moving tabs by removing and inserting', () => {
+describe('Moving tabs by removing and inserting', () => {
   it('moves tabs', () => {
     const controller = new EditorController('id', []);
     createTestDoc(controller, 'my-tab');
