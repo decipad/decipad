@@ -23,16 +23,23 @@ export class User {
   email: string;
   public notebook: Notebook;
   newNotebook: Locator;
+  public workspace: string;
 
   constructor(page: Page) {
     this.page = page;
     this.email = 'generic-test-user@decipad.com';
     this.notebook = new Notebook(this.page);
     this.newNotebook = this.page.getByTestId('new-notebook');
+    this.workspace = '';
   }
 
   async goToWorkspace() {
     await this.page.goto('/');
+    await this.page.waitForURL(/\/w\/(.+)/);
+    const workspaceID = this.page.url().match(/\/w\/(.+)/);
+    if (workspaceID) {
+      this.workspace = workspaceID[1].toString();
+    }
   }
 
   async setupFree() {
@@ -45,7 +52,6 @@ export class User {
       auth().testUserSecret
     }?email=${encodeURIComponent(email)}`;
     await this.page.goto(loginUrl);
-    await this.page.waitForURL(/\/w\//);
   }
 
   async setupRandomFreeUser(email: string = randomEmail()) {

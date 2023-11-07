@@ -3,7 +3,6 @@ import { snapshot, Timeouts } from '../utils/src';
 
 test.describe('notebook basic interactions @editor', () => {
   test('notebook undo', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     await test.step('undo keyboard shortcuts', async () => {
@@ -23,7 +22,6 @@ test.describe('notebook basic interactions @editor', () => {
   });
 
   test(`validate multiple clicks don't crash editor`, async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     await notebook.focusOnBody();
@@ -39,7 +37,6 @@ test.describe('notebook basic interactions @editor', () => {
   });
 
   test('can create a heading', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     await notebook.focusOnBody();
@@ -55,7 +52,6 @@ test.describe('notebook basic interactions @editor', () => {
   });
 
   test('inserts a link using markdown syntax', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     await notebook.focusOnBody();
@@ -65,7 +61,6 @@ test.describe('notebook basic interactions @editor', () => {
   });
 
   test('inserts a magic number', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     await notebook.focusOnBody();
@@ -81,7 +76,6 @@ test.describe('notebook basic interactions @editor', () => {
   });
 
   test('writing in the editor', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     await test.step('starts empty', async () => {

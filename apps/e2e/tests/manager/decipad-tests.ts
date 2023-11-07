@@ -1,10 +1,8 @@
 import { test as base } from '@playwright/test';
-import { Notebook } from './notebook';
 import { User } from './test-users';
 import { STORAGE_STATE } from '../../playwright.config';
 
 type DecipadFixtures = {
-  notebook: Notebook;
   premiumUser: User;
   testUser: User;
   unregisteredUser: User;
@@ -13,9 +11,6 @@ type DecipadFixtures = {
 };
 
 export const test = base.extend<DecipadFixtures>({
-  notebook: async ({ page }, use) => {
-    await use(new Notebook(page));
-  },
   premiumUser: async ({ browser }, use) => {
     const context = await browser.newContext({ storageState: STORAGE_STATE });
     const adminPage = new User(await context.newPage());
@@ -25,6 +20,7 @@ export const test = base.extend<DecipadFixtures>({
   testUser: async ({ browser }, use) => {
     const context = await browser.newContext({ storageState: STORAGE_STATE });
     const userPage = new User(await context.newPage());
+    await userPage.createAndNavNewNotebook();
     await use(userPage);
     await context.close();
   },

@@ -7,7 +7,6 @@ test.describe('structured input and calculations @calculation-blocks', () => {
   test('advanced calculation blocks (old codelines) @advanced-formulas', async ({
     testUser,
   }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     await test.step('calculates 1 + 1', async () => {
@@ -120,7 +119,6 @@ test.describe('structured input and calculations @calculation-blocks', () => {
   test('numbers and formula blocks (Structured Input) @formulas', async ({
     testUser,
   }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
     let generatedVarName: string;
 
@@ -301,7 +299,6 @@ test.describe('structured input and calculations @calculation-blocks', () => {
   test('inline formula inspector @formulas @inline-numbers', async ({
     testUser,
   }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     const lineNo = -1;

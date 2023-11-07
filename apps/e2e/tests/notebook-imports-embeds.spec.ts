@@ -3,7 +3,6 @@ import { Timeouts } from '../utils/src';
 
 test.describe('structured input and calculations @calculation-blocks', () => {
   test('import images @imports @images', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
 
     await test.step('Importing image through file explorer', async () => {
@@ -45,7 +44,6 @@ test.describe('structured input and calculations @calculation-blocks', () => {
   });
 
   test('import CSVs @imports @csv', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
     await test.step('importing csv link through csv panel with link', async () => {
       await notebook.openCSVUploader();
@@ -105,7 +103,6 @@ test.describe('structured input and calculations @calculation-blocks', () => {
   });
 
   test('embed on deipad @embeds', async ({ testUser }) => {
-    await testUser.createAndNavNewNotebook();
     const { page, notebook } = testUser;
     await test.step('embed from loom', async () => {
       await notebook.openEmbedUploader();

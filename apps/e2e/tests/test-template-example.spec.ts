@@ -16,7 +16,6 @@ import { test } from './manager/decipad-tests';
 test.describe.skip('Testinggg', () => {
   test('does some stuff', async ({ testUser }) => {
     // Every test will need to grab its own copy.
-    await testUser.createAndNavNewNotebook();
     const { notebook } = testUser;
 
     await test.step('Like this you dont kill parallelism', async () => {

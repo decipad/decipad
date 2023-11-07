@@ -1,4 +1,4 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { BrowserContext, expect, Page, test } from './manager/decipad-tests';
 import {
   focusOnBody,
   keyPress,
