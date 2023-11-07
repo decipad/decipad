@@ -1,7 +1,6 @@
-import { expect, Page, test } from './manager/decipad-tests';
-import { snapshot, importNotebook } from '../utils/src';
+import { expect, test } from './manager/decipad-tests';
+import { snapshot } from '../utils/src';
 import notebookSource from '../__fixtures__/009-number-catalogue-test.json';
-import stringify from 'json-stringify-safe';
 import { openColTypeMenu } from '../utils/page/Table';
 
 test('notebook actions topbar @notebook', async ({ testUser }) => {
@@ -58,7 +57,7 @@ test('notebook icon @notebook', async ({ testUser }) => {
     await page.locator('button[aria-haspopup="dialog"]').click();
     await page.getByTestId('icon-color-picker-Sulu').click();
     await expect(page.getByText('Pick a style')).toBeVisible();
-    await snapshot(page as Page, 'Notebook: Icon selection');
+    await snapshot(page, 'Notebook: Icon selection');
   });
 });
 
@@ -115,21 +114,14 @@ test('sidebar in publish views @sidebar', async ({
 
 test('number catalog snapshot @sidebar', async ({ testUser }) => {
   const { page, notebook } = testUser;
-  const notebookId = await importNotebook(
-    testUser.workspace,
-    Buffer.from(stringify(notebookSource), 'utf-8').toString('base64'),
-    page
-  );
-  await testUser.navigateToNotebook(notebookId);
-  // some time for the notebook to render
-  await notebook.waitForEditorToLoad();
+  await testUser.importNotebook(notebookSource);
   await notebook.checkNotebookTitle('Number Catalog Test');
   await notebook.openNumberCatalog();
 
   // Opening table column menu to save on percy snapshots
   await openColTypeMenu(page, 1, 'TableVariableName');
 
-  await snapshot(page as Page, 'Notebook: Number Catalog');
+  await snapshot(page, 'Notebook: Number Catalog');
 });
 
 test('basic tabs funcionality @tabs', async ({ testUser }) => {

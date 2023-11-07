@@ -1,6 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 import { app, auth } from '@decipad/backend-config';
 import { Notebook } from './notebook';
+import stringify from 'json-stringify-safe';
 
 function randomNumber(max = 100000) {
   return Math.round(Math.random() * max);
@@ -79,5 +80,34 @@ export class User {
 
   async navigateToNotebook(notebookId: string) {
     await this.page.goto(`/n/pad-title:${notebookId}`);
+  }
+
+  async importNotebook(source: object, workspaceId: string = this.workspace) {
+    const sourceString = Buffer.from(stringify(source), 'utf-8').toString(
+      'base64'
+    );
+    const req = {
+      data: stringify({
+        query:
+          'mutation ImportNotebook($workspaceId: ID!, $sourceString: String!) {\n' +
+          '  importPad(workspaceId: $workspaceId, source: $sourceString) {\n' +
+          '    id\n' +
+          '  }\n' +
+          '}\n',
+        operationName: 'ImportNotebook',
+        variables: { workspaceId, sourceString },
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    };
+    const resp = await (await this.page.request.post('/graphql', req)).json();
+    if (resp.errors?.length) {
+      throw new Error(resp.errors[0].message);
+    }
+    const notebookId = resp.data.importPad.id;
+    await this.navigateToNotebook(notebookId);
+    await this.notebook.waitForEditorToLoad();
+    return notebookId;
   }
 }
