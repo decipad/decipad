@@ -18,7 +18,7 @@ export default function translateTextEvent(
   invariant(isText(targetText), 'Cannot apply text event to non-text node');
 
   let offset = 0;
-  let { text } = targetText;
+  let text = targetText.text as string;
   const ops: TTextOperation[] = [];
 
   event.changes.delta.forEach((delta) => {

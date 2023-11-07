@@ -14,6 +14,28 @@ waitForExpect.defaults.interval = 500;
 const replicaCount = 5;
 const randomChangeCountPerReplica = 50;
 
+function createTestDoc(controller: EditorController, tabId?: string): void {
+  controller.apply({
+    type: 'insert_node',
+    path: [0],
+    node: {
+      type: 'title',
+      id: 'my-title',
+      children: [{ text: 'Test Document' }],
+    },
+  });
+
+  controller.apply({
+    type: 'insert_node',
+    path: [1],
+    node: {
+      type: 'tab',
+      id: tabId ?? 'my-tab',
+      children: [{ type: 'p', id: 'my-p', children: [{ text: '' }] }],
+    },
+  });
+}
+
 let mockCounter = 0;
 jest.mock('nanoid', () => {
   return {
@@ -100,7 +122,6 @@ test('sync many', (ctx) => {
       const editor = createDocSyncEditor(pad.id, {
         protocolVersion: 2,
         controller: new EditorController(pad.id, []),
-        // initialState: EMPTY_INITIAL_NOTEBOOK,
       });
       editors.push(editor);
     }
@@ -116,7 +137,9 @@ test('sync many', (ctx) => {
       )
     );
 
-    editors[0].editorController.Loaded('test');
+    createTestDoc(editors[0].editorController);
+
+    editors[0].editorController.Loaded();
   });
 
   it('makes random changes to the editors and pad contents converge', async () => {
