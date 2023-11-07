@@ -8,6 +8,7 @@ import * as idb from 'lib0/indexeddb';
 import {
   applySlateOps,
   SyncElement,
+  toSlateDoc,
   withCursor,
   withYjs,
 } from '@decipad/slate-yjs';
@@ -70,6 +71,25 @@ export async function InitNewDocument(docId: string): Promise<void> {
   const [updatesStore] = idb.transact(db, ['updates'], 'readwrite');
 
   await idb.addAutoKey(updatesStore, initialState);
+}
+
+declare global {
+  interface Window {
+    yjsToJson: (text: string) => void;
+  }
+}
+
+// A few helper functions to help customer support recover notebooks.
+if (
+  typeof window !== 'undefined' &&
+  window.location.host === 'dev.decipad.com'
+) {
+  window.yjsToJson = (text: string) => {
+    const data = Buffer.from(text, 'base64');
+    const yjsDoc = new YDoc();
+    applyUpdate(yjsDoc, data);
+    return { children: toSlateDoc(yjsDoc.getArray()) };
+  };
 }
 
 interface DocSyncConnectionParams {
