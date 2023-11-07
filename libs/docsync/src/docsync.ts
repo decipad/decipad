@@ -49,7 +49,7 @@ export function getInitialNotebookState() {
           type: 'tab',
           id: 'tab',
           children: [
-            { type: 'p', id: nanoid(), children: [{ text: 'from test' }] },
+            { type: 'p', id: nanoid(), children: [{ text: 'from tony' }] },
           ],
         },
       },
@@ -125,9 +125,7 @@ export function createDocSyncEditor(
   getSession: () => Session | undefined = () => undefined
 ) {
   const doc = new YDoc();
-  const store = supports('indexeddb')
-    ? new IndexeddbPersistence(docId, doc, { readOnly })
-    : undefined;
+  const store = new IndexeddbPersistence(docId, doc, { readOnly });
   const initialTokenTime = Date.now();
 
   const isInitialTokenStale = () =>
@@ -176,38 +174,26 @@ export function createDocSyncEditor(
   let synced = false;
 
   const onceSynced = () => {
-    if (synced) {
+    if (synced || !connect || destroyed) {
       return;
     }
     synced = true;
-    if (connect && !destroyed) {
-      if (initialState != null) {
-        try {
-          const update = Buffer.from(initialState, 'base64');
-          applyUpdate(doc, update);
+    if (initialState != null) {
+      try {
+        const update = Buffer.from(initialState, 'base64');
+        applyUpdate(doc, update);
 
-          if (!destroyed) {
-            controller.Loaded();
-            syncEditor.setLoadedRemotely();
-          }
-        } catch (err) {
-          // eslint-disable-next-line no-console
-          console.error('Error applying initial update', err);
-        }
+        controller.Loaded();
+        syncEditor.setLoadedRemotely();
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('Error applying initial update', err);
       }
-      wsp?.connect();
     }
+    wsp?.connect();
   };
 
-  if (store) {
-    store.once('synced', onceSynced);
-  } else {
-    setTimeout(() => {
-      if (!destroyed) {
-        onceSynced();
-      }
-    }, 0);
-  }
+  store.once('synced', onceSynced);
 
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, awareness, getSession);
@@ -217,7 +203,7 @@ export function createDocSyncEditor(
   const { destroy } = syncEditor;
   syncEditor.destroy = () => {
     destroyed = true;
-    store?.destroy();
+    store.destroy();
     wsp?.destroy();
     destroy.call(syncEditor);
   };

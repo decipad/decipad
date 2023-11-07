@@ -21,15 +21,15 @@ supportBigIntToJSON();
 export function docSyncEditor(
   editor: CursorEditor,
   doc: YDoc,
-  store?: IndexeddbPersistence,
+  store: IndexeddbPersistence,
   ws?: TWebSocketProvider
 ): DocSyncEditor {
   const events = new EventEmitter();
 
-  store?.on('synced', function onStoreSynced() {
+  store.on('synced', function onStoreSynced() {
     events.emit('loaded', 'local');
   });
-  store?.on(
+  store.on(
     'saved',
     function onStoreSaved(_provider: IndexeddbPersistence, isLocal?: boolean) {
       const source: SyncSource = isLocal ? 'local' : 'remote';
@@ -75,11 +75,7 @@ export function docSyncEditor(
       }
     });
   };
-  if (store) {
-    store.once('synced', onceStoreSynced);
-  } else {
-    onceStoreSynced();
-  }
+  store.once('synced', onceStoreSynced);
 
   let destroyed = false;
   events.once('destroyed', () => {
@@ -114,7 +110,7 @@ export function docSyncEditor(
       events.emit('destroyed');
       events.removeAllListeners();
       doc.destroy();
-      store?.destroy();
+      store.destroy();
       ws?.destroy();
       destroy.call(editor);
     },
@@ -131,7 +127,7 @@ export function docSyncEditor(
       return isSavedRemotely;
     },
     removeLocalChanges() {
-      return store?.remove() || Promise.resolve();
+      return store.remove();
     },
     setLoadedRemotely() {
       events.emit('loaded', 'remote');
@@ -139,10 +135,8 @@ export function docSyncEditor(
     isDocSyncEnabled: true,
     isLoadedLocally: false,
     isLoadedRemotely: false,
-    markVersion: (version: string) =>
-      store?.markVersion(version) || Promise.resolve(),
-    sameVersion: (version: string) =>
-      store?.sameVersion(version) || Promise.resolve(false),
+    markVersion: (version: string) => store.markVersion(version),
+    sameVersion: (version: string) => store.sameVersion(version),
     equals: (checksumRemote: string) => {
       const canonicalizedObj = canonicalize(toSlateDoc(doc.getArray()));
       const checksumLocal = md5(canonicalizedObj);
