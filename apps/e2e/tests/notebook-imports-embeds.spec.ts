@@ -100,6 +100,16 @@ test.describe('structured input and calculations @calculation-blocks', () => {
         page.getByText('7109 rows, previewing rows 1 to 10')
       ).toBeVisible();
     });
+
+    await test.step('delete csvs', async () => {
+      await page.locator(`[data-testid="drag-handle"] >> nth=1`).click();
+      await page.getByRole('menuitem', { name: /Delete/ }).click();
+      await page.locator(`[data-testid="drag-handle"] >> nth=2`).click();
+      await page.getByRole('menuitem', { name: /Delete/ }).click();
+      await page.reload();
+      await notebook.waitForEditorToLoad();
+      await expect(page.getByTestId('integration-block')).toBeHidden();
+    });
   });
 
   test('embed on deipad @embeds', async ({ testUser }) => {
