@@ -8,7 +8,6 @@ import { fetch } from '@decipad/fetch';
 import {
   applySlateOps,
   SyncElement,
-  toSyncElement,
   withCursor,
   withYjs,
 } from '@decipad/slate-yjs';
@@ -58,13 +57,8 @@ export function getInitialNotebookState() {
     slateYjsSymbol
   );
 
-  const state = Y.encodeStateAsUpdate(ydoc);
-  const base64 = Buffer.from(state).toString('base64');
-  return base64;
+  return Buffer.from(Y.encodeStateAsUpdate(ydoc));
 }
-
-// AAA= is state for a completely empty Yjs document.
-const EMPTY_STATE = 'AAA=';
 
 interface DocSyncConnectionParams {
   url: string;
@@ -180,13 +174,10 @@ export function createDocSyncEditor(
           const update = Buffer.from(initialState, 'base64');
           applyUpdate(doc, update);
 
-          const isInitialState = initialState === EMPTY_STATE;
-          setTimeout(() => {
-            if (!destroyed) {
-              controller.Loaded(undefined, isInitialState);
-              syncEditor.setLoadedRemotely();
-            }
-          }, 0);
+          if (!destroyed) {
+            controller.Loaded();
+            syncEditor.setLoadedRemotely();
+          }
         } catch (err) {
           // eslint-disable-next-line no-console
           console.error('Error applying initial update', err);

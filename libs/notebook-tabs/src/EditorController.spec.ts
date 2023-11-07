@@ -19,6 +19,28 @@ jest.mock('nanoid', () => {
   };
 });
 
+function createTestDoc(controller: EditorController): void {
+  controller.apply({
+    type: 'insert_node',
+    path: [0],
+    node: {
+      type: 'title',
+      id: 'my-title',
+      children: [{ text: 'Test Document' }],
+    },
+  });
+
+  controller.apply({
+    type: 'insert_node',
+    path: [1],
+    node: {
+      type: 'tab',
+      id: 'my-tab',
+      children: [{ type: 'p', id: 'my-p', children: [{ text: '' }] }],
+    },
+  });
+}
+
 describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
@@ -116,7 +138,7 @@ describe('Migrating old documents into tabs', () => {
               "text": "This is the title",
             },
           ],
-          "id": "3",
+          "id": "0",
           "type": "title",
         },
         Object {
@@ -132,7 +154,7 @@ describe('Migrating old documents into tabs', () => {
             },
           ],
           "icon": "Receipt",
-          "id": "4",
+          "id": "1",
           "isHidden": false,
           "name": "New tab",
           "type": "tab",
@@ -726,7 +748,7 @@ describe('Migrating old documents into tabs', () => {
             "text": "How rich would you be if you invested in bitcoin",
           },
         ],
-        "id": "5",
+        "id": "2",
         "type": "title",
       }
     `);
@@ -851,7 +873,8 @@ describe('Migrating old documents into tabs', () => {
 
 describe('Tab Operations', () => {
   const controller = new EditorController('id', []);
-  controller.Loaded(undefined, true);
+  createTestDoc(controller);
+  controller.Loaded();
 
   it('Meets initial conditions -> title, tab', () => {
     expect(controller.children).toHaveLength(2);
@@ -917,7 +940,8 @@ describe('Tests normalizer for tabs', () => {
 
   it('Spams insert titles and tabs', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded(undefined, true);
+    createTestDoc(controller);
+    controller.Loaded();
 
     for (let i = 2; i < 52; i += 2) {
       controller.apply({
@@ -956,7 +980,8 @@ describe('Tests normalizer for tabs', () => {
 
   it('Initial loading states', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded('test', true);
+    createTestDoc(controller);
+    controller.Loaded();
 
     expect(controller.children).toHaveLength(2);
     expect(controller.children).toMatchInlineSnapshot(`
@@ -964,18 +989,28 @@ describe('Tests normalizer for tabs', () => {
         Object {
           "children": Array [
             Object {
-              "text": "",
+              "text": "Test Document",
             },
           ],
-          "id": "test_title",
+          "id": "my-title",
           "type": "title",
         },
         Object {
-          "children": Array [],
+          "children": Array [
+            Object {
+              "children": Array [
+                Object {
+                  "text": "",
+                },
+              ],
+              "id": "my-p",
+              "type": "p",
+            },
+          ],
           "icon": "Receipt",
-          "id": "test_tab",
+          "id": "my-tab",
           "isHidden": false,
-          "name": "test_tab_name",
+          "name": "New Tab",
           "type": "tab",
         },
       ]
@@ -1012,7 +1047,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "text": "Welcome to Decipad!",
             },
           ],
-          "id": "13",
+          "id": "8",
           "type": "title",
         },
         Object {
@@ -1023,7 +1058,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "14",
+              "id": "9",
               "type": "p",
             },
           ],
@@ -1071,12 +1106,12 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "16",
+              "id": "11",
               "type": "p",
             },
           ],
           "icon": "Receipt",
-          "id": "15",
+          "id": "10",
           "isHidden": false,
           "name": "New tab",
           "type": "tab",
@@ -1097,7 +1132,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
               "text": "Welcome to Decipad!",
             },
           ],
-          "id": "17",
+          "id": "12",
           "type": "title",
         },
         Object {
@@ -1108,12 +1143,12 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "19",
+              "id": "14",
               "type": "p",
             },
           ],
           "icon": "Receipt",
-          "id": "18",
+          "id": "13",
           "isHidden": false,
           "name": "New tab",
           "type": "tab",
@@ -1167,7 +1202,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
                   "text": "",
                 },
               ],
-              "id": "20",
+              "id": "15",
               "type": "p",
             },
           ],
