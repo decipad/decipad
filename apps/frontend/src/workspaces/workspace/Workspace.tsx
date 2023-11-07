@@ -40,6 +40,7 @@ import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
 import { getInitialNotebookState } from '@decipad/docsync';
+import * as idb from 'lib0/indexeddb';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
@@ -168,18 +169,31 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     const args: Parameters<typeof createNotebook>[0] = {
       workspaceId,
       sectionId,
-      initialState: getInitialNotebookState(),
       name: 'Welcome to Decipad!',
     };
 
     const createdNotebookData = await createNotebook(args);
     if (createdNotebookData == null) return;
 
-    navigate(
-      notebooks({}).notebook({
-        notebook: createdNotebookData.createPad,
-      }).$
-    );
+    const initialState = getInitialNotebookState();
+    idb
+      .openDB(createdNotebookData.createPad.id, (db) =>
+        idb.createStores(db, [['updates', { autoIncrement: true }]])
+      )
+      .then((db) => {
+        const [updatesStore] = idb.transact(db, ['updates'], 'readwrite');
+
+        idb
+          .addAutoKey(updatesStore, Buffer.from(initialState, 'base64'))
+          .then(() => {
+            debugger;
+            navigate(
+              notebooks({}).notebook({
+                notebook: createdNotebookData.createPad,
+              }).$
+            );
+          });
+      });
   };
   const sidebarWrapper = (
     <Frame

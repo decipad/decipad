@@ -4,7 +4,14 @@ import { applyUpdate, Doc as YDoc } from 'yjs';
 import * as Y from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
-import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
+
+import {
+  applySlateOps,
+  SyncElement,
+  toSyncElement,
+  withCursor,
+  withYjs,
+} from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { EditorController } from '@decipad/notebook-tabs';
 import {
@@ -18,26 +25,38 @@ import { nanoid } from 'nanoid';
 
 const tokenTimeoutMs = 60 * 1000;
 
+export const slateYjsSymbol = Symbol('slate-yjs');
+
 export function getInitialNotebookState() {
   const ydoc = new YDoc();
-  const x = ydoc.getArray();
+  const x = ydoc.getArray<SyncElement>();
 
-  x.insert(0, [
-    {
-      type: 'title',
-      id: nanoid(),
-      children: [{ text: 'Welcome to Decipad!' }],
-    },
-  ]);
-  x.insert(1, [
-    {
-      type: 'tab',
-      id: 'tab',
-      children: [
-        { type: 'p', id: nanoid(), children: [{ text: 'from test' }] },
-      ],
-    },
-  ]);
+  applySlateOps(
+    x,
+    [
+      {
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: 'title',
+          id: nanoid(),
+          children: [{ text: 'Welcome to Decipad!' }],
+        },
+      },
+      {
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: 'tab',
+          id: 'tab',
+          children: [
+            { type: 'p', id: nanoid(), children: [{ text: 'from test' }] },
+          ],
+        },
+      },
+    ],
+    slateYjsSymbol
+  );
 
   const state = Y.encodeStateAsUpdate(ydoc);
   const base64 = Buffer.from(state).toString('base64');
