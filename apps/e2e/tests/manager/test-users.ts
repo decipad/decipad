@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page, chromium } from '@playwright/test';
 import { app, auth } from '@decipad/backend-config';
 import { Notebook } from './notebook';
 import stringify from 'json-stringify-safe';
@@ -75,6 +75,7 @@ export class User {
    * await testUser.createAndNavNewNotebook();
    * ```
    */
+  // todo: move this to workspace pom
   async createAndNavNewNotebook() {
     await this.goToWorkspace();
     await this.newNotebook.click();
@@ -112,5 +113,23 @@ export class User {
     await this.navigateToNotebook(notebookId);
     await this.notebook.waitForEditorToLoad();
     return notebookId;
+  }
+
+  /*
+   * Open new browser with new user.
+   *
+   * **Usage**
+   * ```js
+   * const { page: testUserPage, notebook: testUserNotebook } = await randomFreeUser.new();
+   * ```
+   */
+
+  async new(email: string = randomEmail()) {
+    const browser = await chromium.launch();
+    const context = await browser.newContext();
+    const userPage = new User(await context.newPage());
+    await this.setupWithEmail(email);
+    await userPage.createAndNavNewNotebook();
+    return userPage;
   }
 }
