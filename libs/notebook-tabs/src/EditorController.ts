@@ -595,6 +595,7 @@ export class EditorController {
     }
 
     this.apply({
+      IS_LOCAL: true,
       type: 'move_node',
       path: [fromIndex],
       newPath: [toIndex],
