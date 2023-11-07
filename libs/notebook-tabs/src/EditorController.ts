@@ -356,8 +356,10 @@ export class EditorController {
       op.node.isHidden
     );
 
-    this.SubEditors.push(editor);
-    this.children.push(child);
+    const tabIndex = op.path[0];
+
+    this.SubEditors.splice(tabIndex, 0, editor);
+    this.children.splice(tabIndex, 0, child);
 
     editor.withoutNormalizing(() => {
       editor.children = op.node.children;

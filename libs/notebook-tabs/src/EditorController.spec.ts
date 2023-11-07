@@ -8,6 +8,7 @@ import {
   TitleElement,
 } from '@decipad/editor-types';
 import { EditorController } from './EditorController';
+import cloneDeep from 'lodash.clonedeep';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -19,7 +20,7 @@ jest.mock('nanoid', () => {
   };
 });
 
-function createTestDoc(controller: EditorController): void {
+function createTestDoc(controller: EditorController, tabId?: string): void {
   controller.apply({
     type: 'insert_node',
     path: [0],
@@ -35,7 +36,7 @@ function createTestDoc(controller: EditorController): void {
     path: [1],
     node: {
       type: 'tab',
-      id: 'my-tab',
+      id: tabId ?? 'my-tab',
       children: [{ type: 'p', id: 'my-p', children: [{ text: '' }] }],
     },
   });
@@ -1606,5 +1607,47 @@ describe('Order of operations', () => {
         },
       ]
     `);
+  });
+});
+
+/** Story time.
+ *
+ * Yjs does `move_node` operations by removing and inserting nodes.
+ * This makes sense, because an object has no notion of 'move', just
+ * removing and inserting
+ *
+ * However, editor controller doesnt quite understand this, so we must make
+ * it understand.
+ */
+describe.only('Moving tabs by removing and inserting', () => {
+  it('moves tabs', () => {
+    const controller = new EditorController('id', []);
+    createTestDoc(controller, 'my-tab');
+    controller.Loaded();
+    controller.CreateTab('my-new-tab');
+
+    expect(controller.children).toHaveLength(3);
+
+    const secondTab = cloneDeep(controller.children[2]);
+    expect(secondTab.id).toBe('my-new-tab');
+    expect(controller.children[1].id).toBe('my-tab');
+
+    // Move Right -> Left
+    // We should end up with 'my-new-tab' -> 'my-tab' (IDs)
+
+    controller.apply({
+      type: 'insert_node',
+      path: [1],
+      node: secondTab,
+    });
+
+    controller.apply({
+      type: 'remove_node',
+      path: [3],
+      node: controller.children[3],
+    });
+
+    expect(controller.children[1].id).toBe('my-new-tab');
+    expect(controller.children[2].id).toBe('my-tab');
   });
 });
