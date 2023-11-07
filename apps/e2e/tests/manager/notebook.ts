@@ -813,6 +813,22 @@ export class Notebook {
   }
 
   /**
+   * FIX: Add parapraph.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.waitForEditorToLoad();
+   * ```
+   */
+  async addParapraph(text: string) {
+    await this.focusOnBody(-1);
+    const paragraphNumber = await this.notebookParagraph.count();
+    await this.page.keyboard.type(text);
+    await expect(this.notebookParagraph.nth(paragraphNumber)).toHaveText(text);
+  }
+
+  /**
    * Add Number Block.
    *
    * **Usage**
@@ -858,6 +874,9 @@ export class Notebook {
       .click();
     // eslint-disable-next-line playwright/no-networkidle
     await this.page.waitForLoadState('networkidle');
+    await expect(
+      this.page.getByText('Anyone with link can view')
+    ).toBeVisible();
     await this.page.getByTestId('copy-published-link').click();
     const clipboardText = (
       (await this.page.evaluate('navigator.clipboard.readText()')) as string
@@ -883,6 +902,7 @@ export class Notebook {
       `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
     );
     await p.click();
+    return this.page.getByTestId('paragraph-wrapper').count();
   }
 
   /**

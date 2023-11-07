@@ -8,7 +8,7 @@ function randomNumber(max = 100000) {
 }
 
 export function randomEmail(): string {
-  return `T${randomNumber()}-${Date.now()}@decipadusers.test`;
+  return `T${randomNumber()}-${Date.now()}@decipad.com`;
 }
 
 export function premiumEmail(): string {
@@ -22,8 +22,11 @@ export function genericTestEmail(): string {
 export class User {
   page: Page;
   email: string;
-  public notebook: Notebook;
   newNotebook: Locator;
+  public notebook: Notebook;
+  /*
+   * Id of initial workspace.
+   */
   public workspace: string;
 
   constructor(page: Page) {
@@ -56,11 +59,11 @@ export class User {
   }
 
   async setupRandomFreeUser(email: string = randomEmail()) {
-    this.setupWithEmail(email);
+    await this.setupWithEmail(email);
   }
 
   async setupRandomPremiumUser(email: string = premiumEmail()) {
-    this.setupWithEmail(email);
+    await this.setupWithEmail(email);
   }
 
   /**

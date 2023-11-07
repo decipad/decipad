@@ -27,19 +27,20 @@ export const test = base.extend<DecipadFixtures>({
   randomFreeUser: async ({ browser }, use) => {
     const context = await browser.newContext();
     const userPage = new User(await context.newPage());
-    userPage.setupRandomFreeUser();
+    await userPage.setupRandomFreeUser();
     await use(userPage);
     await context.close();
   },
   randomPremiumUser: async ({ browser }, use) => {
     const context = await browser.newContext();
     const userPage = new User(await context.newPage());
-    userPage.setupRandomPremiumUser();
+    await userPage.setupRandomPremiumUser();
     await use(userPage);
     await context.close();
   },
   unregisteredUser: async ({ browser }, use) => {
     const context = await browser.newContext();
+    await context.clearCookies();
     const userPage = new User(await context.newPage());
     await use(userPage);
     await context.close();
