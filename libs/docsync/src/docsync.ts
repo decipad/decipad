@@ -3,9 +3,11 @@ import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
+
 import {
+  applySlateOps,
   SyncElement,
-  toSlateDoc,
+  toSyncElement,
   withCursor,
   withYjs,
 } from '@decipad/slate-yjs';
@@ -20,6 +22,44 @@ import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 
 const tokenTimeoutMs = 60 * 1000;
+
+export const slateYjsSymbol = Symbol('slate-yjs');
+
+export function getInitialNotebookState() {
+  const ydoc = new YDoc();
+  const x = ydoc.getArray<SyncElement>();
+
+  applySlateOps(
+    x,
+    [
+      {
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: 'title',
+          id: nanoid(),
+          children: [{ text: 'Welcome to Decipad!' }],
+        },
+      },
+      {
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: 'tab',
+          id: 'tab',
+          children: [
+            { type: 'p', id: nanoid(), children: [{ text: 'from test' }] },
+          ],
+        },
+      },
+    ],
+    slateYjsSymbol
+  );
+
+  const state = Y.encodeStateAsUpdate(ydoc);
+  const base64 = Buffer.from(state).toString('base64');
+  return base64;
+}
 
 // AAA= is state for a completely empty Yjs document.
 const EMPTY_STATE = 'AAA=';
