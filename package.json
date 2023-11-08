@@ -10,7 +10,7 @@
     "libs/ui"
   ],
   "engines": {
-    "node": ">=v18.16.0"
+    "node": ">=20.9.0"
   },
   "scripts": {
     "start": "yarn serve:all",
@@ -408,7 +408,7 @@
     "@types/mdast": "4.0.0",
     "@types/moo": "0.5.5",
     "@types/nearley": "2.11.2",
-    "@types/node": "18.14.2",
+    "@types/node": "20.9.0",
     "@types/oauth": "0.9.1",
     "@types/pluralize": "0.0.29",
     "@types/react": "18.0.28",
