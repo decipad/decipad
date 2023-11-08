@@ -7,6 +7,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   if (event.rawPath === '/monday-app-association.json') {
     const filePath = path.join(
       __dirname,
+      '../../../../',
       'apps/frontend/public/third-parties/monday-app-association.json'
     );
 
