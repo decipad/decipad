@@ -1,4 +1,4 @@
-name: Run collaboration somke test
+name: Run collaboration smoke test
 
 on:
   push:
