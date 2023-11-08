@@ -99,6 +99,7 @@ export const duplicatePad = async (
   previousPad.isPublic = false;
   previousPad.archived = false;
 
+  // TODO: Cannot copy entire notebook content if no permissions.
   const clonedPad = await createPad2(workspaceId, previousPad, user);
 
   const replaceList = await duplicateNotebookAttachments(
