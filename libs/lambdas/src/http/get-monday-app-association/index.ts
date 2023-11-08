@@ -7,7 +7,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   if (event.rawPath === '/monday-app-association.json') {
     const filePath = path.join(
       __dirname,
-      'apps/frontend/public/monday-app-association.json'
+      'apps/frontend/public/third-parties/monday-app-association.json'
     );
 
     try {
@@ -19,7 +19,8 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
         },
         body: JSON.stringify(JSON.parse(data)),
       };
-    } catch (err) {
+    } catch (error) {
+      console.log(error);
       return {
         statusCode: 500,
         body: 'Error reading JSON file',
