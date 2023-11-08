@@ -44,7 +44,9 @@ test('publish notebook, check logged out reader + logged in duplication', async 
   });
 
   await test.step('share notebook', async () => {
-    sharedPageLocation = await testUser.notebook.publishNotebook();
+    sharedPageLocation = await testUser.notebook.publishNotebook(
+      'Welcome-to-Decipad'
+    );
   });
 
   await test.step('[unregisteredUser] navigates to published notebook link', async () => {
