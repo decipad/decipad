@@ -1,18 +1,18 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { EditorController } from './EditorController';
 import { MyEditor, TabElement } from '@decipad/editor-types';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
+import { RootEditorController } from './types';
 
-export const ControllerProvider = createContext<EditorController | undefined>(
-  undefined
-);
+export const ControllerProvider = createContext<
+  RootEditorController | undefined
+>(undefined);
 
 /**
  * Reactive hook that returns the existing tabs.
  */
 export function useTabs(
-  controller: EditorController | undefined
+  controller: RootEditorController | undefined
 ): Array<TabElement> {
   const [, setRender] = useState(0);
 
@@ -35,17 +35,15 @@ export function useTabs(
  * Returns the `MyEditor` object the user is currently looking at.
  */
 export function useActiveEditor(
-  controller: EditorController | undefined
+  controller: RootEditorController | undefined
 ): MyEditor | undefined {
   const { tab } = useRouteParams(notebooks({}).notebook);
 
   if (!controller) return undefined;
 
-  return tab
-    ? controller.SubEditors.find((e) => e.id === tab)
-    : controller.SubEditors[0];
+  return controller.getTabEditor(tab);
 }
 
-export function useEditorController(): EditorController | undefined {
+export function useEditorController(): RootEditorController | undefined {
   return useContext(ControllerProvider);
 }

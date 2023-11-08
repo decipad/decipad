@@ -1,4 +1,4 @@
-import type { MyEditor, MyElement } from '@decipad/editor-types';
+import type { AnyElement, MyEditor } from '@decipad/editor-types';
 import type { Program, RemoteComputer } from '@decipad/remote-computer';
 import { isElement } from '@udecode/plate';
 
@@ -29,7 +29,7 @@ export const interactiveElementTypes = new Set(
 export const elementToLanguageBlocks = async (
   editor: MyEditor,
   computer: RemoteComputer,
-  element: MyElement
+  element: AnyElement
 ): Promise<Program | null> => {
   const interactiveElement = interactiveElementsByType.get(element.type);
   if (!interactiveElement) {

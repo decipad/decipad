@@ -51,11 +51,11 @@ describe('Sub editors behavior', () => {
       } satisfies TabElement,
     });
 
-    expect(controller.SubEditors).toHaveLength(1);
+    expect(Array.from(controller.getAllTabEditors())).toHaveLength(1);
     expect(controller.children).toHaveLength(2);
 
     const child = controller.children[1];
-    const editor = controller.SubEditors[0];
+    const editor = controller.getAllTabEditors()[0];
 
     expect(editor.children === child.children).toBeTruthy();
     editor.select({
@@ -104,8 +104,6 @@ describe('Migrating old documents into tabs', () => {
       path: [1],
       node: easyNotebook[1],
     });
-
-    controller.Loaded();
 
     expect(controller.children).toHaveLength(2);
     expect(controller.children).toMatchInlineSnapshot(`
@@ -713,8 +711,6 @@ describe('Migrating old documents into tabs', () => {
       });
     }
 
-    controller.Loaded();
-
     expect(controller.children).toHaveLength(2);
     expect(controller.children[0].type).toBe(ELEMENT_TITLE);
     expect(controller.children[1].type).toBe(ELEMENT_TAB);
@@ -795,8 +791,6 @@ describe('Migrating old documents into tabs', () => {
       node: mixed[1],
     });
 
-    controller.Loaded();
-
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
         Object {
@@ -851,7 +845,6 @@ describe('Migrating old documents into tabs', () => {
 
 describe('Tab Operations', () => {
   const controller = new EditorController('id', []);
-  controller.Loaded(undefined, true);
 
   it('Meets initial conditions -> title, tab', () => {
     expect(controller.children).toHaveLength(2);
@@ -859,7 +852,7 @@ describe('Tab Operations', () => {
 
   it('Renames the first tab', () => {
     const { id } = controller.children[1];
-    controller.RenameTab(id, 'My Name!');
+    controller.renameTab(id, 'My Name!');
     expect(controller.children[1]).toMatchObject({
       type: ELEMENT_TAB,
       id,
@@ -869,18 +862,20 @@ describe('Tab Operations', () => {
   });
 
   it('Adds a new tab', () => {
-    controller.CreateTab();
+    controller.insertTab();
     expect(controller.children).toHaveLength(3);
   });
 
   it('Removes a tab', () => {
-    const id = controller.CreateTab();
+    const id = controller.insertTab();
     expect(controller.children).toHaveLength(4);
-    controller.RemoveTab(id);
+    controller.removeTab(id);
     expect(controller.children).toHaveLength(3);
 
     expect(controller.children.find((c) => c.id === id)).toBeUndefined();
-    expect(controller.SubEditors.find((c) => c.id === id)).toBeUndefined();
+    expect(
+      controller.getAllTabEditors().find((c) => c.id === id)
+    ).toBeUndefined();
   });
 });
 
@@ -917,7 +912,6 @@ describe('Tests normalizer for tabs', () => {
 
   it('Spams insert titles and tabs', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded(undefined, true);
 
     for (let i = 2; i < 52; i += 2) {
       controller.apply({
@@ -956,7 +950,6 @@ describe('Tests normalizer for tabs', () => {
 
   it('Initial loading states', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded('test', true);
 
     expect(controller.children).toHaveLength(2);
     expect(controller.children).toMatchInlineSnapshot(`
@@ -980,8 +973,6 @@ describe('Tests normalizer for tabs', () => {
         },
       ]
     `);
-
-    expect(controller.IsLoaded).toBeTruthy();
   });
 });
 
@@ -1001,8 +992,6 @@ describe('Resilience of existing notebooks with broken structure', () => {
       } satisfies TabElement,
       path: [0],
     });
-
-    controller.Loaded();
 
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
@@ -1050,8 +1039,6 @@ describe('Resilience of existing notebooks with broken structure', () => {
       path: [0],
     });
 
-    controller.Loaded();
-
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
         Object {
@@ -1087,7 +1074,6 @@ describe('Resilience of existing notebooks with broken structure', () => {
 
   it('inserts both a title and tab is neither are found', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded();
 
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
@@ -1146,8 +1132,6 @@ describe('Resilience of existing notebooks with broken structure', () => {
       path: [1],
     });
 
-    controller.Loaded();
-
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
         Object {
@@ -1205,8 +1189,6 @@ describe('Resilience of existing notebooks with broken structure', () => {
       path: [1],
     });
 
-    controller.Loaded();
-
     expect(controller.children[1]).toMatchObject({
       id: 'tabid',
       type: 'tab',
@@ -1225,11 +1207,9 @@ describe('Resilience of existing notebooks with broken structure', () => {
 describe('Moving tabs', () => {
   it('moves the order of two tabs', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded();
-
-    controller.CreateTab('tab1');
-    controller.CreateTab('tab2');
-    controller.MoveTabs('tab1', 'tab2');
+    controller.insertTab('tab1');
+    controller.insertTab('tab2');
+    controller.moveTabs('tab1', 'tab2');
 
     expect(controller.children[2].id).toBe('tab2');
     expect(controller.children[3].id).toBe('tab1');
@@ -1237,16 +1217,15 @@ describe('Moving tabs', () => {
 
   it('moves tabs various times', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded();
 
-    controller.CreateTab('tab1');
-    controller.CreateTab('tab2');
-    controller.CreateTab('tab3');
-    controller.CreateTab('tab4');
-    controller.CreateTab('tab5');
+    controller.insertTab('tab1');
+    controller.insertTab('tab2');
+    controller.insertTab('tab3');
+    controller.insertTab('tab4');
+    controller.insertTab('tab5');
 
-    controller.MoveTabs('tab5', 'tab1');
-    controller.MoveTabs('tab4', 'tab2');
+    controller.moveTabs('tab5', 'tab1');
+    controller.moveTabs('tab4', 'tab2');
 
     expect(controller.children[2].id).toBe('tab5');
     expect(controller.children[3].id).toBe('tab4');
@@ -1341,8 +1320,6 @@ describe('Order of operations', () => {
         ],
       } satisfies TabElement,
     });
-
-    controller.Loaded();
 
     expect(applyOps).toMatchInlineSnapshot(`
       Array [

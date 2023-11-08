@@ -1,4 +1,4 @@
-import { ELEMENT_CODE_LINE, MyEditor, MyElement } from '@decipad/editor-types';
+import { AnyElement, ELEMENT_CODE_LINE, MyEditor } from '@decipad/editor-types';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { getCodeLineSource } from '@decipad/editor-utils';
 import { InteractiveLanguageElement } from '../types';
@@ -8,7 +8,7 @@ import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeI
 export const getUnparsedBlockFromCodeLine = (
   _editor: MyEditor,
   _computer: RemoteComputer,
-  block: MyElement
+  block: AnyElement
 ) => {
   if (block.type === ELEMENT_CODE_LINE) {
     return parseElementAsSourceCode(block.id, getCodeLineSource(block));

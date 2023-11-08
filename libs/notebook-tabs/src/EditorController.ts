@@ -5,7 +5,9 @@
 import { nanoid } from 'nanoid';
 import { Subject } from 'rxjs';
 import {
+  EElement,
   ELEMENT_PARAGRAPH,
+  ENode,
   TEditor,
   TInsertNodeOperation,
   TMoveNodeOperation,
@@ -13,6 +15,8 @@ import {
   TRemoveNodeOperation,
   TSelection,
   TSetNodeOperation,
+  getNode,
+  isElement,
   removeNodes,
   withoutNormalizing,
 } from '@udecode/plate';
@@ -22,11 +26,13 @@ import {
   MyPlatePlugin,
   MyTabEditor,
   NotebookValue,
-  RootEditor,
   TabElement,
   TitleElement,
   UserIconKey,
   createTPlateEditor,
+  MyEditor,
+  AnyElement,
+  MyNode,
 } from '@decipad/editor-types';
 import {
   translateOpDown,
@@ -38,6 +44,9 @@ import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
 import { createTitleEditor } from './TitleEditor';
 import { ReactEditor } from 'slate-react';
+import { Path } from 'slate';
+import { RootEditorController } from './types';
+import { getDefined } from '@decipad/utils';
 
 const INITIAL_TAB_NAME = 'New Tab';
 const INITIAL_TAB_ICON: UserIconKey = 'Receipt';
@@ -67,9 +76,9 @@ export class OutOfSyncError extends Error {
  * Important, the `children` object is shared between the controller and the sub editors.
  * This means its shared state (but should not be changed by this class).
  */
-export class EditorController implements RootEditor {
+export class EditorController implements RootEditorController {
   public id: string;
-  public events;
+  public events: RootEditorController['events'];
   public elementObserver;
 
   private titleEditor: TEditor<NotebookValue> & ReactEditor;
@@ -98,6 +107,22 @@ export class EditorController implements RootEditor {
 
   public selectTab(tabIndex: number) {
     this.selectedTab = tabIndex;
+  }
+
+  public getTabEditor(tabId?: string): MyEditor {
+    const tabIndex = this.tabEditors.findIndex(({ id }) => id === tabId);
+    return this.tabEditors[tabIndex >= 0 ? tabIndex : 0];
+  }
+
+  public getTabEditorAt(tabIndex: number): MyEditor {
+    return getDefined(
+      this.tabEditors[tabIndex],
+      `no tab editor at index ${tabIndex}`
+    );
+  }
+
+  public getAllTabEditors(): Array<MyEditor> {
+    return this.tabEditors;
   }
 
   // TEditor methods
@@ -223,6 +248,34 @@ export class EditorController implements RootEditor {
     editor.tabName = tabName;
 
     return [editor as MyTabEditor, child];
+  }
+
+  // getNode re-implementation because Plate getNode requires an entire editor and we are too lazy for that
+  getNode(path: Path): ENode<NotebookValue> | null {
+    return getNode(this as unknown as TEditor, path);
+  }
+  findNodeById(id: string) {
+    return this.findNode((node) => isElement(node) && node.id === id);
+  }
+  findNode(
+    match: (node: ENode<NotebookValue>) => boolean,
+    base: EditorController | EElement<NotebookValue> = this
+  ): AnyElement | null {
+    const matchingChild = (base.children as MyNode[]).find((child) =>
+      match(child as ENode<NotebookValue>)
+    );
+    if (matchingChild && isElement(matchingChild)) {
+      return matchingChild;
+    }
+    for (const child of base.children) {
+      if (isElement(child)) {
+        const hasMatch = this.findNode(match, child);
+        if (hasMatch) {
+          return hasMatch;
+        }
+      }
+    }
+    return null;
   }
 
   // ======== Slate Editor Stubs ========
@@ -388,7 +441,7 @@ export class EditorController implements RootEditor {
   }
 
   // Tabs
-  public insertTab(_tabId?: string, _skipParagraph?: true): string {
+  public insertTab(_tabId?: string, _skipParagraph = true): string {
     const id = _tabId ?? nanoid();
     this.apply({
       type: 'insert_node',
@@ -509,7 +562,7 @@ export class EditorController implements RootEditor {
    * Swaps the position of two tabs with the given IDs
    * @throws if the IDs are not found.
    */
-  public MoveTabs(fromTabId: string, toTabId: string): void {
+  public moveTabs(fromTabId: string, toTabId: string): void {
     const fromIndex = this.children.findIndex((e) => e.id === fromTabId);
     if (fromIndex === -1) {
       throw new Error('Tried to move a non-existing tab');

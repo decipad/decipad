@@ -1,12 +1,12 @@
 import { RemoteComputer, Program } from '@decipad/remote-computer';
-import { MyEditor, MyElement } from '@decipad/editor-types';
+import { AnyElement, MyEditor } from '@decipad/editor-types';
 import { PromiseOrType } from '@decipad/utils';
 
 export type InteractiveLanguageElement = {
   getParsedBlockFromElement?: (
     editor: MyEditor,
     computer: RemoteComputer,
-    element: MyElement
+    element: AnyElement
   ) => PromiseOrType<Program>;
   type: string | string[];
   isStructural?: boolean;

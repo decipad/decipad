@@ -69,7 +69,7 @@ export const useMoveToTab = (): MoveTabCallback => {
 
       if (!controller) return;
 
-      const editor = controller.SubEditors[tabIndex];
+      const editor = controller.getTabEditorAt(tabIndex);
       insertNodes(editor, node, { at: [editor.children.length - 1] });
     },
     [controller, tabs]
