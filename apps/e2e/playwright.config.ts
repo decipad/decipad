@@ -61,8 +61,24 @@ const config: PlaywrightTestConfig = {
       testDir: './utils/src',
     },
     {
-      name: 'chromium',
+      name: 'smoke',
       dependencies: ['setup'],
+      testDir: './tests/smoke',
+      testMatch: '**/**/*.smoke.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: STORAGE_STATE,
+        trace: 'retain-on-failure',
+        contextOptions: {
+          // chromium-specific permissions
+          permissions: ['clipboard-read', 'clipboard-write'],
+        },
+      },
+    },
+    {
+      name: 'e2e',
+      dependencies: ['setup'],
+      testMatch: '**/*.spec.ts',
       use: {
         ...devices['Desktop Chrome'],
         storageState: STORAGE_STATE,
