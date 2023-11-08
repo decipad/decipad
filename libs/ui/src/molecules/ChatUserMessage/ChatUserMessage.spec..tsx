@@ -1,9 +1,17 @@
 import { render } from '@testing-library/react';
 import { SessionProvider } from 'next-auth/react';
 
-import { AssistantUserMessage } from './AssistantUserMessage';
+import { ChatUserMessage } from './ChatUserMessage';
+import { UserMessage } from '@decipad/react-contexts';
 
 it('renders text in message', () => {
+  const newMessage: UserMessage = {
+    id: '1',
+    role: 'user',
+    type: 'message',
+    content: 'Hello',
+    timestamp: Date.now(),
+  };
   const { getByText } = render(
     <SessionProvider
       session={{
@@ -11,7 +19,7 @@ it('renders text in message', () => {
         expires: new Date(Date.now() + 100000000).toISOString(),
       }}
     >
-      <AssistantUserMessage text="Hello" />
+      <ChatUserMessage message={newMessage} />
     </SessionProvider>
   );
   expect(getByText('Hello')).toBeVisible();

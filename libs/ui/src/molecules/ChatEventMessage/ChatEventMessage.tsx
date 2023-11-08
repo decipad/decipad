@@ -3,6 +3,7 @@
 import { css } from '@emotion/react';
 import { cssVar, p13Medium } from '../../primitives';
 import { Sparkles } from '../../icons';
+import { EventMessage } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -34,19 +35,18 @@ const contentStyles = css(p13Medium, {
   padding: 0,
 });
 
-type AssistantNotebookMessageProps = {
-  readonly text: string;
+type Props = {
+  readonly message: EventMessage;
 };
 
-export const AssistantNotebookMessage: React.FC<
-  AssistantNotebookMessageProps
-> = ({ text }) => {
+export const ChatEventMessage: React.FC<Props> = ({ message }) => {
+  const { content } = message;
   return (
     <div css={wrapperStyles}>
       <div css={iconStyles}>
         <Sparkles />
       </div>
-      <p css={contentStyles}>{text}</p>
+      <p css={contentStyles}>{content}</p>
     </div>
   );
 };

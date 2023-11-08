@@ -8,8 +8,8 @@ import {
   p14Regular,
 } from '../../primitives';
 
-import { AIResponseStatus } from '@decipad/react-contexts';
-import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
+import { AssistantMessage } from '@decipad/react-contexts';
+import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
 import { Tooltip } from '../../atoms';
@@ -61,25 +61,6 @@ const contentStyles = css(p14Regular, {
   },
 });
 
-const errorContentStyles = css(p14Regular, {
-  position: 'relative',
-  width: '100%',
-  lineHeight: '20px',
-  padding: '6px 12px',
-  borderRadius: 8,
-  backgroundColor: cssVar('stateDangerBackground'),
-  color: cssVar('stateDangerText'),
-});
-
-const loadingContentStyles = css(p14Regular, {
-  position: 'relative',
-  width: '100%',
-  lineHeight: '20px',
-  padding: '6px',
-  borderRadius: 8,
-  color: cssVar('textSubdued'),
-});
-
 const buttonContainerStyles = css({
   display: 'flex',
   alignItems: 'center',
@@ -117,44 +98,36 @@ const tinyButtonStyles = css(p13Medium, {
   },
 });
 
-type AssistantAIMessageProps = {
-  readonly text: string;
-  readonly status: AIResponseStatus;
+type Props = {
+  readonly message: AssistantMessage;
 };
 
-export const AssistantAIMessage: React.FC<AssistantAIMessageProps> = ({
-  text,
-  status,
-}) => {
+export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
+  const { content, timestamp } = message;
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
         <DeciAI />
       </div>
       <div css={contentStyles}>
-        {status === 'pending' && <div css={loadingContentStyles}>{text}</div>}
-        {status === 'error' && <div css={errorContentStyles}>{text}</div>}
-        {status === 'success' && <AssistantMessageMarkdown text={text} />}
-        {status !== 'pending' && (
-          <div css={buttonContainerStyles}>
-            {status !== 'error' && (
-              <Tooltip
-                trigger={
-                  <button
-                    onClick={() => copyToClipboard(text)}
-                    css={tinyButtonStyles}
-                    data-testid="copy-button"
-                  >
-                    <Duplicate />
-                    <span>Copy</span>
-                  </button>
-                }
+        <ChatMarkdownRenderer content={content || ''} />
+        {timestamp}
+        <div css={buttonContainerStyles}>
+          <Tooltip
+            trigger={
+              <button
+                onClick={() => copyToClipboard(content || '')}
+                css={tinyButtonStyles}
+                data-testid="copy-button"
               >
-                Copy response to clipboard
-              </Tooltip>
-            )}
-          </div>
-        )}
+                <Duplicate />
+                <span>Copy</span>
+              </button>
+            }
+          >
+            Copy response to clipboard
+          </Tooltip>
+        </div>
       </div>
     </div>
   );

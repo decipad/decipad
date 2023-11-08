@@ -15,16 +15,19 @@ export const DEFAULT_AI_CONFIG = {
     systemPrompt: DEFAULT_ASK_MODE_SYSTEM_PROMPT,
     temperature: 0.7,
     usePretrainedModel: false,
+    maxTokens: 500,
   },
   createMode: {
     systemPrompt: DEFAULT_CREATE_MODE_SYSTEM_PROMPT,
     temperature: 0.1,
     usePretrainedModel: false,
+    maxTokens: 120,
   },
   assistMode: {
     systemPrompt: DEFAULT_ASK_MODE_SYSTEM_PROMPT,
     temperature: 0.6,
     usePretrainedModel: false,
+    maxTokens: 200,
   },
 };
 
@@ -34,6 +37,7 @@ export type AIModeConfig = {
   readonly systemPrompt: string;
   readonly temperature: number;
   readonly usePretrainedModel: boolean;
+  readonly maxTokens: number;
 };
 
 export type AIConfig = {

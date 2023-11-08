@@ -1,9 +1,9 @@
 import type { EditorController } from '@decipad/notebook-tabs';
 import {
   useAIChatHistory,
-  AssistantMessage,
   UserMessage,
   useAISettings,
+  EventMessage,
 } from '@decipad/react-contexts';
 
 import { nanoid } from 'nanoid';
@@ -16,19 +16,14 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
-  const [
-    chats,
-    addMessage,
-    updateAssistantMessage,
-    deleteMessage,
-    clearMessages,
-  ] = useAIChatHistory((state) => [
-    state.chats,
-    state.addMessage,
-    state.updateAssistantMessage,
-    state.deleteMessage,
-    state.clearMessages,
-  ]);
+  const [chats, addMessage, deleteMessage, clearMessages] = useAIChatHistory(
+    (state) => [
+      state.chats,
+      state.addMessage,
+      state.deleteMessage,
+      state.clearMessages,
+    ]
+  );
 
   const [aiMode, setGeneratingChatResponse] = useAISettings((state) => [
     state.aiMode,
@@ -39,7 +34,7 @@ export const useAssistantChat = (
 
   const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
-  const handleUpdateAssistantMessage = updateAssistantMessage(notebookId);
+
   const handleDeleteMessage = deleteMessage(notebookId);
 
   const { sendPrompt } = useNotebookAssistantHelper({
@@ -59,12 +54,13 @@ export const useAssistantChat = (
   const sendUserMessage = useCallback(
     async (message: string) => {
       const newMessage: UserMessage = {
+        type: 'message',
         role: 'user',
         content: message,
         id: nanoid(),
       };
 
-      const newCommandMessage: AssistantMessage = {
+      const newCommandMessage: EventMessage = {
         role: 'assistant',
         content: `Assistant entered ${FRIENDLY_AI_MODE_NAMES[aiMode]} mode`,
         type: 'event',
@@ -79,22 +75,7 @@ export const useAssistantChat = (
 
       setGeneratingChatResponse(true);
 
-      const newResponse: AssistantMessage = {
-        content: 'Started generating response...',
-        role: 'assistant',
-        type: 'event',
-        id: nanoid(),
-        replyTo: newMessage.id,
-      };
-
-      handleAddMessage(newResponse);
-
-      await getChatAgentResponse(
-        updatedMessages,
-        newMessage,
-        newResponse,
-        aiMode
-      );
+      await getChatAgentResponse(updatedMessages, newMessage, aiMode);
 
       setGeneratingChatResponse(false);
     },

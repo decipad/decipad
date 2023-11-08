@@ -1,8 +1,9 @@
 import {
   AIMode,
-  AssistantMessage,
+  EventMessage,
   Message,
   UserMessage,
+  useAIChatHistory,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useCallback } from 'react';
@@ -10,6 +11,7 @@ import { EditorController } from '@decipad/notebook-tabs';
 import { useModelAgent } from './useModelAgent';
 import { useConversationAgent } from './useConversationAgent';
 import { useAssistAgent } from './useAssistAgent';
+import { nanoid } from 'nanoid';
 
 export interface ChatAssistantHelperOptions {
   notebookId: string;
@@ -23,6 +25,10 @@ export const useChatAssistantHelper = ({
   controller,
 }: ChatAssistantHelperOptions) => {
   const toast = useToast();
+
+  const addMessage = useAIChatHistory((state) => state.addMessage);
+
+  const handleAddMessage = addMessage(notebookId);
 
   const { initCreateAgent } = useModelAgent({
     notebookId,
@@ -42,12 +48,23 @@ export const useChatAssistantHelper = ({
     async (
       messages: Message[],
       userMessage: UserMessage,
-      agentMessage: AssistantMessage,
       command: AIMode = 'ask'
     ) => {
+      const newGroupId = nanoid();
+
+      const newResponse: EventMessage = {
+        content: 'Started generating response...',
+        role: 'assistant',
+        type: 'event',
+        id: nanoid(),
+        groupId: newGroupId,
+        replyTo: userMessage.id,
+      };
+
+      handleAddMessage(newResponse);
       try {
         if (command === 'create') {
-          await initCreateAgent(messages, userMessage);
+          await initCreateAgent(messages, userMessage, newGroupId);
         }
         if (command === 'ask') {
           await initConversationAgent(messages, userMessage);
@@ -62,7 +79,13 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [initAssistAgent, initConversationAgent, initCreateAgent, toast]
+    [
+      initAssistAgent,
+      initConversationAgent,
+      initCreateAgent,
+      toast,
+      handleAddMessage,
+    ]
   );
 
   return {

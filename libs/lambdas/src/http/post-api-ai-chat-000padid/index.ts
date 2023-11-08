@@ -10,12 +10,15 @@ import { functions } from './functions';
 
 import { valuesToMarkdown } from '@decipad/editor-utils';
 import { AgentAPIPayload } from 'libs/editor-components/src/EditorAssistantChat/types';
+import { AIMode } from '@decipad/react-contexts';
 
 const notebooks = resource('notebook');
 
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
+
+const isCreateMode = (mode: AIMode) => mode === 'create';
 
 export const handler = handle(async (event) => {
   const [{ user }] = await expectAuthenticated(event);
@@ -73,9 +76,6 @@ ${valuesToMarkdown(tab.children)}
   const { messages, agent, config } = payload;
 
   const callAgent = async () => {
-    console.log(`${agent} agent called`);
-    console.log(config);
-
     messages.unshift({
       role: 'user',
       content: `This is the existing document: ${stringifiedDoc}`,
@@ -85,22 +85,18 @@ ${valuesToMarkdown(tab.children)}
       content: config.systemPrompt,
     });
 
-    console.log(messages);
-
     try {
       const completion = await openai.chat.completions.create({
         model: config.usePretrainedModel
           ? 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap'
           : 'gpt-3.5-turbo-0613',
         messages,
-        functions: agent === 'create' ? functions : undefined,
+        functions: isCreateMode(agent) ? functions : undefined,
         temperature: config.temperature,
-        max_tokens: 200,
+        max_tokens: config.maxTokens,
       });
 
       const { message } = completion.choices[0];
-
-      console.log(message);
 
       return {
         statusCode: 200,

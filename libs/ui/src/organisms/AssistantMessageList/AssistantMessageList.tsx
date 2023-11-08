@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { Message } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { ThumbsDown, ThumbsUp } from '../../icons';
@@ -11,11 +10,13 @@ import {
   p14Medium,
 } from '../../primitives';
 import {
-  AssistantAIMessage,
+  ChatAssistantMessage,
   AssistantFeedbackPopUp,
-  AssistantNotebookMessage,
-  AssistantUserMessage,
+  ChatUserMessage,
+  ChatEventMessage,
 } from '../../molecules';
+import { EventMessage, Message } from '@decipad/react-contexts';
+import { useMemo } from 'react';
 
 const wrapperStyles = css(
   {
@@ -25,6 +26,7 @@ const wrapperStyles = css(
     height: '100%',
     display: 'flex',
     flexDirection: 'column-reverse',
+    justifyContent: 'flex-end',
   },
   deciOverflowYStyles
 );
@@ -113,6 +115,8 @@ type AssistantMessageListProps = {
   readonly handleSendNegativeFeedback: (message: string) => void;
 };
 
+type GroupedOrSingleMessage = Message | EventMessage[];
+
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
   isProcessing,
@@ -122,6 +126,38 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleSendPositiveFeedback,
   handleSendNegativeFeedback,
 }) => {
+  // We use this to group events by group id
+  const formatMessages = (data: Message[]): GroupedOrSingleMessage[] => {
+    const formattedMessages: GroupedOrSingleMessage[] = [];
+    const groupMapping: { [key: string]: EventMessage[] } = {};
+
+    for (const item of data) {
+      if (item.groupId) {
+        if (!groupMapping[item.groupId]) {
+          groupMapping[item.groupId] = [];
+        }
+        groupMapping[item.groupId].push(item);
+      }
+    }
+
+    for (const item of data) {
+      if (item.groupId) {
+        // If this item's group has not been added to formattedMessages yet, add it
+        if (groupMapping[item.groupId]) {
+          formattedMessages.push(groupMapping[item.groupId]);
+          delete groupMapping[item.groupId]; // Remove reference to avoid duplicates
+        }
+      } else {
+        // If no groupId, just push the item itself
+        formattedMessages.push(item);
+      }
+    }
+
+    return formattedMessages;
+  };
+
+  const formattedMessages = useMemo(() => formatMessages(messages), [messages]);
+
   return (
     <div css={wrapperStyles}>
       <div css={buttonContainerStyles}>
@@ -165,34 +201,37 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
         )}
       </div>
       <div css={listStyles} data-testid="assistant-message-list">
-        {messages.map((message) => {
-          const { id, role, type } = message;
+        {JSON.stringify(messages)}
+        {formattedMessages.map((entry) => {
+          if (!Array.isArray(entry)) {
+            const { id, role, type } = entry;
 
-          if (role === 'user') {
-            return (
-              <AssistantUserMessage key={id} text={message.content || ''} />
-            );
-          }
+            if (type === 'message') {
+              if (role === 'user') {
+                return <ChatUserMessage key={id} message={entry} />;
+              }
 
-          if (role === 'assistant') {
-            if (message.type === 'event') {
-              return (
-                <AssistantNotebookMessage
-                  key={id}
-                  text={message.content || ''}
-                />
-              );
+              if (role === 'assistant') {
+                return <ChatAssistantMessage key={id} message={entry} />;
+              }
+
+              return null;
             }
-            return (
-              <AssistantAIMessage
-                key={id}
-                status={type === 'error' ? 'error' : 'success'}
-                text={message.content || ''}
-              />
-            );
+            if (type === 'event') {
+              return <ChatEventMessage key={id} message={entry} />;
+            }
+            if (type === 'error') {
+              return 'Error';
+            }
+            return null;
           }
-
-          return null;
+          return (
+            <div key={entry[0].groupId} css={{ border: '1px solid red' }}>
+              {entry.map((event) => (
+                <ChatEventMessage key={event.id} message={event} />
+              ))}
+            </div>
+          );
         })}
       </div>
     </div>

@@ -16,37 +16,54 @@ const storage: StateStorage = {
   },
 };
 
-export type AssistantResponseType = 'message' | 'event' | 'error';
+export type MessageType = 'message' | 'event' | 'error';
 
 export interface BaseMessage extends ChatCompletionMessage {
   readonly id: string;
-  readonly type?: AssistantResponseType;
+  readonly type: MessageType;
+  readonly groupId?: string;
   readonly replyTo?: string | null;
+  readonly timestamp?: number;
 }
 
 export interface UserMessage extends BaseMessage {
   readonly role: 'user';
   readonly content: string;
-  readonly type?: never;
+  readonly type: 'message';
   readonly replyTo?: never;
+  readonly groupId?: never;
   readonly function_call?: never;
 }
 
-export interface AssistantMessage extends BaseMessage {
-  readonly role: 'assistant';
+export interface EventMessage extends BaseMessage {
+  readonly role: 'assistant' | 'function';
   readonly content: string | null;
-  readonly type: AssistantResponseType;
+  readonly type: 'event';
   readonly replyTo: string | null;
+  readonly groupId?: string;
 }
 
-export interface FunctionMessage extends BaseMessage {
-  readonly role: 'function';
-  readonly content: null;
-  readonly type?: never;
+export interface ErrorMessage extends BaseMessage {
+  readonly role: 'user' | 'assistant' | 'function';
+  readonly content: string | null;
+  readonly type: 'error';
   readonly replyTo?: never;
+  readonly groupId?: never;
 }
 
-export type Message = UserMessage | AssistantMessage | FunctionMessage;
+export interface AssistantMessage extends BaseMessage {
+  readonly role: 'assistant' | 'function';
+  readonly content: string | null;
+  readonly type: 'message';
+  readonly replyTo: string | null;
+  readonly groupId?: never;
+}
+
+export type Message =
+  | UserMessage
+  | AssistantMessage
+  | EventMessage
+  | ErrorMessage;
 
 type Chat = {
   readonly [notebookId: string]: Message[];
@@ -55,9 +72,6 @@ type Chat = {
 export interface AIChatHistoryStoreType {
   readonly chats: Chat;
   readonly addMessage: (notebookId: string) => (message: Message) => void;
-  readonly updateAssistantMessage: (
-    notebookId: string
-  ) => (id: string, message: Partial<AssistantMessage>) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
   readonly clearMessages: (notebookId: string) => () => void;
 }
@@ -72,27 +86,14 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
             return {
               chats: {
                 ...state.chats,
-                [notebookId]: [...(state.chats[notebookId] || []), message],
+                [notebookId]: [
+                  ...(state.chats[notebookId] || []),
+                  { ...message, timestamp: Date.now() },
+                ],
               },
             };
           });
         },
-        updateAssistantMessage:
-          (notebookId: string) =>
-          (id: string, message: Partial<AssistantMessage>) => {
-            set((state) => {
-              return {
-                chats: {
-                  ...state.chats,
-                  [notebookId]: state.chats[notebookId].map((m) =>
-                    m.id === id && m.role === 'assistant'
-                      ? { ...m, ...message }
-                      : m
-                  ),
-                },
-              };
-            });
-          },
         deleteMessage: (notebookId: string) => (messageId: string) => {
           set((state) => {
             return {

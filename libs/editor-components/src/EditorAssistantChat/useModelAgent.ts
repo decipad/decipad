@@ -1,5 +1,5 @@
 import {
-  AssistantMessage,
+  EventMessage,
   Message,
   UserMessage,
   useAIChatHistory,
@@ -42,7 +42,11 @@ export const useModelAgent = ({
   const agentConfig = aiConfig.createMode;
 
   const initCreateAgent = useCallback(
-    async (messages: Message[], userMessage: UserMessage) => {
+    async (
+      messages: Message[],
+      userMessage: UserMessage,
+      eventGroupId: string
+    ) => {
       const body: AgentAPIPayload = {
         messages: messages.map((message) => {
           const { id: _id, replyTo: _replyTo, type: _type, ...rest } = message;
@@ -96,7 +100,6 @@ export const useModelAgent = ({
               type: 'error',
               content: `Failed to parse function arguments inside`,
               id: nanoid(),
-              replyTo: userMessage.id,
             });
           }
         }
@@ -109,6 +112,7 @@ export const useModelAgent = ({
           type: 'event',
           content: humanizeFunctionName(functionCall.name),
           id: nanoid(),
+          groupId: eventGroupId,
           replyTo: userMessage.id,
         });
 
@@ -138,7 +142,7 @@ export const useModelAgent = ({
             break;
         }
 
-        const syntheticMessage: AssistantMessage = {
+        const syntheticMessage: EventMessage = {
           ...message,
           id: nanoid(),
           role: 'assistant',
@@ -147,7 +151,11 @@ export const useModelAgent = ({
         };
 
         // Recursively call the agent again until we get a response without a function call
-        return initCreateAgent(messages.concat(syntheticMessage), userMessage);
+        return initCreateAgent(
+          messages.concat(syntheticMessage),
+          userMessage,
+          eventGroupId
+        );
       }
 
       if (!('function_call' in message)) {

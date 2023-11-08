@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { Message } from '@decipad/react-contexts';
 import {
   AssistantChatHeader,
   AssistantMessageInput,
@@ -10,6 +9,7 @@ import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
 import { noop } from '@decipad/utils';
+import { Message } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
   position: 'relative',

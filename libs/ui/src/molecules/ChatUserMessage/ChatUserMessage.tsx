@@ -5,7 +5,8 @@ import { User } from '@decipad/interfaces';
 import { useSession } from 'next-auth/react';
 import { css } from '@emotion/react';
 import { cssVar } from '../../primitives';
-import { AssistantMessageMarkdown } from '../AssistantMessageMarkdown/AssistantMessageMarkdown';
+import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
+import { UserMessage } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -35,16 +36,16 @@ const contentStyles = css(p14Regular, {
   },
 });
 
-type AssistantUserMessageProps = {
-  readonly text: string;
+type Props = {
+  readonly message: UserMessage;
 };
 
-export const AssistantUserMessage: React.FC<AssistantUserMessageProps> = ({
-  text,
-}) => {
+export const ChatUserMessage: React.FC<Props> = ({ message }) => {
   const { data: session } = useSession();
   const user = session?.user as User;
   const { name, image } = user;
+
+  const { content, timestamp } = message;
 
   return (
     <div css={wrapperStyles}>
@@ -52,7 +53,8 @@ export const AssistantUserMessage: React.FC<AssistantUserMessageProps> = ({
         <Avatar name={name} imageHash={image} useSecondLetter={false} />
       </div>
       <div css={contentStyles}>
-        <AssistantMessageMarkdown text={text} />
+        <ChatMarkdownRenderer content={content} />
+        {timestamp}
       </div>
     </div>
   );

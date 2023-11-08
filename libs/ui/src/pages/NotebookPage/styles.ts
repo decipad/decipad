@@ -36,8 +36,8 @@ export const AppWrapper = styled.div<IsEmbed>((props) => ({
     height: 'unset',
   }),
 
-  'header:first-of-type': {
-    height: '76px',
+  '& > header': {
+    height: '64px',
     width: '100%',
     padding: '0 32px',
     backgroundColor: cssVar('backgroundAccent'),
@@ -146,7 +146,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   },
   [tabletScreenQuery]: {
     position: 'fixed',
-    height: 'calc(100vh - 82px)',
+    // this is an offset to account for the header and bottom margin
+    height: 'calc(100vh - 88px)',
     border: `solid 1px ${cssVar('borderDefault')}`,
     borderRight: 'none',
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
