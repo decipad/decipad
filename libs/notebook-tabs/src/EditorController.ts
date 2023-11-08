@@ -319,8 +319,8 @@ export class EditorController {
           this.InsertTitle(op as TInsertNodeOperation<TitleElement>);
         } else if (IsTab(op.node)) {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
-        } else {
-          console.warn('Potential error inserting, ', op);
+        } else if (!IsOldOperation(op)) {
+          console.warn('Error inserting erronous node onto top-level', op);
         }
       } else if (op.type === 'set_node') {
         this.SetTabProps(op);
@@ -413,7 +413,6 @@ export class EditorController {
    * - Inserting/Renaming/Deleting Tabs.
    * - Applying operatons from docsync to individual editors
    */
-  // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
     if (!(process.env.NODE_ENV === 'test' && !process.env.DEBUG)) {
       // eslint-disable-next-line no-console
@@ -605,7 +604,9 @@ export class EditorController {
    * To be used after docsync does all the initial `apply` calls.
    *
    * It will perform a migration is one is needed, or create an initial notebook
-   * if this notebook is indeed new.
+   * if this notebook is new.
+   *
+   * It will also fix notebooks in weird states (multiple titles, no tabs, tabs out of order, etc...)
    */
   public Loaded(): void {
     this.InsertOperations.sort((a, b) => a.path[0] - b.path[0]);
