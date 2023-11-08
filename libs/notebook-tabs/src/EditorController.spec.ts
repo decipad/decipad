@@ -1179,7 +1179,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
         Object {
           "children": Array [],
           "icon": "Receipt",
-          "id": "titleid",
+          "id": "14",
           "isHidden": false,
           "name": "tabname",
           "type": "tab",
@@ -1506,10 +1506,10 @@ describe('Order of operations', () => {
           "node": Object {
             "children": Array [
               Object {
-                "text": "Welcome to Decipad!",
+                "text": "New title",
               },
             ],
-            "id": "1",
+            "id": "4",
             "type": "title",
           },
           "path": Array [

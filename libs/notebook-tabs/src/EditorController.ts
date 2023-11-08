@@ -620,21 +620,24 @@ export class EditorController {
       this.CreateSnapshot();
     }
 
-    let goodTitleIndex = -1;
+    let goodTitleIndex;
 
     // All become `findLastIndex` isn't fully supported :(
-    for (
-      let i = this.InsertOperations.length - 1;
-      i >= 0 && goodTitleIndex === -1;
-      i--
-    ) {
+    for (let i = this.InsertOperations.length - 1; i >= 0; i--) {
       if (IsTitle(this.InsertOperations[i].node)) {
-        goodTitleIndex = i;
+        goodTitleIndex = this.InsertOperations[i];
+        break;
       }
     }
 
+    let titleSorted = false;
     // Extract the one good title (if any)
-    if (goodTitleIndex !== -1) {
+    if (
+      goodTitleIndex &&
+      goodTitleIndex.path.length === 1 &&
+      goodTitleIndex.path[0] === 0
+    ) {
+      titleSorted = true;
       this.InsertOperations.splice(goodTitleIndex, 1);
     }
 
@@ -663,28 +666,44 @@ export class EditorController {
     // No title was found.
     //
     // This could mean we are migrating an old notebook, or our notebook is broken.
-    if (goodTitleIndex === -1) {
+    if (!titleSorted) {
       const oldTitleNode = oldNodes.find((node) => node.type === ELEMENT_H1) as
         | H1Element
         | undefined;
 
       oldNodes = oldNodes.filter((node) => node.type !== ELEMENT_H1);
 
-      this.apply({
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: ELEMENT_TITLE,
-          id: nanoid(),
-          children: [
-            {
-              text: oldTitleNode
-                ? oldTitleNode.children[0].text
-                : INITIAL_TITLE,
-            },
-          ],
-        },
-      });
+      if (goodTitleIndex) {
+        this.apply({
+          type: 'insert_node',
+          path: [0],
+          node: {
+            type: ELEMENT_TITLE,
+            id: nanoid(),
+            children: [
+              {
+                text: goodTitleIndex.node.children[0].text,
+              },
+            ],
+          },
+        });
+      } else {
+        this.apply({
+          type: 'insert_node',
+          path: [0],
+          node: {
+            type: ELEMENT_TITLE,
+            id: nanoid(),
+            children: [
+              {
+                text: oldTitleNode
+                  ? oldTitleNode.children[0].text
+                  : INITIAL_TITLE,
+              },
+            ],
+          },
+        });
+      }
     }
 
     if (this.children.length <= 1) {
