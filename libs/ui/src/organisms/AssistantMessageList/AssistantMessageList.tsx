@@ -202,6 +202,36 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
       </div>
       <div css={listStyles} data-testid="assistant-message-list">
         {JSON.stringify(messages)}
+        <ChatEventMessage
+          key={'asdasd'}
+          message={{
+            id: 'asd',
+            content: 'Hello there',
+            role: 'assistant',
+            type: 'event',
+            replyTo: 'asdasd',
+          }}
+        />
+        <ChatEventMessage
+          key={'asdasd'}
+          message={{
+            id: 'asd',
+            content: 'Hello there',
+            role: 'assistant',
+            type: 'event',
+            replyTo: 'asdasd',
+          }}
+        />
+        <ChatEventMessage
+          key={'asdasd'}
+          message={{
+            id: 'asd',
+            content: 'Hello there',
+            role: 'assistant',
+            type: 'event',
+            replyTo: 'asdasd',
+          }}
+        />
         {formattedMessages.map((entry) => {
           if (!Array.isArray(entry)) {
             const { id, role, type } = entry;
