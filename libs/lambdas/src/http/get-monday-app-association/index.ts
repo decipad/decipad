@@ -1,9 +1,9 @@
 import path from 'path';
 import fs from 'fs';
+import handle from '../handle';
 
-export const handler = async (req) => {
-  console.log('>>>>>>>>>>>>>>>>>>>>> req: ', req);
-  if (req.rawPath === '/get-monday-app-association.json') {
+export const handler = handle(async (event) => {
+  if (event.rawPath === '/get-monday-app-association.json') {
     const filePath = path.join(
       __dirname,
       'apps/frontend/public/monday-app-association.json'
@@ -30,4 +30,4 @@ export const handler = async (req) => {
     statusCode: 404,
     body: 'JSON file not found',
   };
-};
+});
