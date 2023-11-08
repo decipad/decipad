@@ -11,6 +11,7 @@ import {
   TEditor,
   TInsertNodeOperation,
   TMoveNodeOperation,
+  TNode,
   TNodeEntry,
   TOperation,
   TRemoveNodeOperation,
@@ -48,7 +49,9 @@ import { ReactEditor } from 'slate-react';
 import { Path } from 'slate';
 import { RootEditorController, RootEditorNormalizer } from './types';
 import { getDefined } from '@decipad/utils';
+import { getRootEditorNormalizers } from './normalizers';
 
+const MAX_NORMALIZE_ITERATIONS = 10_000;
 const INITIAL_TAB_NAME = 'New Tab';
 const INITIAL_TAB_ICON: UserIconKey = 'Receipt';
 
@@ -169,8 +172,17 @@ export class EditorController implements RootEditorController {
     return null;
   }
 
-  public normalizeNode(entry: TNodeEntry<ENode<NotebookValue>>) {
-    this.plugins;
+  public normalizeNode(entry: TNodeEntry<TNode>) {
+    for (const normalize of this.normalizers) {
+      try {
+        if (normalize(this, entry)) {
+          return true;
+        }
+      } catch (err) {
+        console.error('Error caught in normalizer for root editor', err);
+      }
+    }
+    return false;
   }
 
   /**
@@ -201,33 +213,18 @@ export class EditorController implements RootEditorController {
     const { apply, onChange } = editor;
 
     editor.apply = (op) => {
-      // this is ugly O(n), everytime we have an apply...
-      // should create a map at least, but more upkeep.
-
+      if (op.FROM_ROOT) {
+        apply(op);
+        return;
+      }
       const index = this.children.findIndex((c) => c.id === tabId);
-      if (index === -1) throw new Error('Could not find editor');
+      if (index === -1)
+        throw new Error(`Could not find tab editor with id ${tabId}`);
 
       const translatedOp = translateOpUp(index, op);
+
       translatedOp.IS_LOCAL = true;
-
-      /**
-       * For computer updates, we need to apply remove_nodes after the controllers apply
-       */
-      if (op.type !== 'remove_node') {
-        apply(op);
-      }
-
-      if (op.type !== 'set_selection') {
-        this.events.next('any-change');
-      }
-
-      if (!op.IS_LOCAL_SYNTHETIC) {
-        this.apply(translatedOp);
-      }
-
-      if (op.type === 'remove_node') {
-        apply(op);
-      }
+      this.apply(translatedOp);
     };
 
     this.elementObserver.OverrideApply(editor);
@@ -310,6 +307,7 @@ export class EditorController implements RootEditorController {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
         } else {
           console.warn('Potential error inserting, ', op);
+          return false;
         }
       } else if (op.type === 'set_node') {
         this.SetTabProps(op);
@@ -405,7 +403,7 @@ export class EditorController implements RootEditorController {
       );
     }
 
-    if (op.TO_REMOTE || op.IS_LOCAL || op.type === 'set_selection') {
+    if (op.IS_LOCAL || op.type === 'set_selection') {
       return;
     }
 
@@ -418,17 +416,36 @@ export class EditorController implements RootEditorController {
       return;
     }
 
-    // Remote events that need to be applied to individual editors.
-    const [tab, subOp] = translateOpDown(op);
+    // insert_node p [1] => [1, 1]
+    const [tabIndex, translatedOp] = translateOpDown(op);
+    translatedOp.FROM_ROOT = true;
+    this.tabEditors[tabIndex].apply(translatedOp);
 
-    // -1 because we have a title editor.
-    // So remote events say that [0, ...] is a modification to the title.
-    this.tabEditors[tab - 1].apply(subOp);
+    this.normalizeAll();
   }
 
   public onChange(): void {
     // do nothing
   }
+
+  private normalizeAll(iteration = 0) {
+    if (iteration >= MAX_NORMALIZE_ITERATIONS) {
+      throw new Error('Max normalize itereations reached');
+    }
+    let changesHappened = false;
+    let childIndex = -1;
+    for (const child of this.children) {
+      childIndex += 1;
+      if (this.normalizeNode([child, [childIndex]])) {
+        changesHappened = true;
+        break;
+      }
+    }
+    if (changesHappened) {
+      this.normalizeAll(iteration + 1);
+    }
+  }
+
   // ====== End Slate Editor Stubs ======
 
   /**
