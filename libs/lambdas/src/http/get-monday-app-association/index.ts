@@ -1,9 +1,10 @@
 import path from 'path';
 import fs from 'fs';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import handle from '../handle';
 
-export const handler = handle(async (event) => {
-  if (event.rawPath === '/get-monday-app-association.json') {
+export const handler = handle(async (event: APIGatewayProxyEventV2) => {
+  if (event.rawPath === '/monday-app-association.json') {
     const filePath = path.join(
       __dirname,
       'apps/frontend/public/monday-app-association.json'
