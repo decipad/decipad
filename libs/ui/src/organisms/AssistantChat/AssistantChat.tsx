@@ -7,7 +7,7 @@ import {
   AssistantMessageList,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { TOperation } from '@udecode/plate';
+import { TDescendant } from '@udecode/plate';
 
 import { cssVar } from '../../primitives';
 
@@ -29,7 +29,7 @@ type AssistantChatProps = {
   readonly clearMessages: () => void;
   readonly rateResponse: (id: string, rating: AIResponseRating) => void;
   readonly isGeneratingResponse: boolean;
-  readonly applyChanges: (ops: TOperation[]) => void;
+  readonly insertNode: (ops: TDescendant) => void;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -40,7 +40,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   clearMessages,
   rateResponse,
   isGeneratingResponse,
-  applyChanges,
+  insertNode,
 }) => {
   const likeResponse = (id: string) => {
     rateResponse(id, 'like');
@@ -59,7 +59,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         handleLikeResponse={likeResponse}
         handleDislikeResponse={dislikeResponse}
         handleRegenerateResponse={regenerateResponse}
-        applyChanges={applyChanges}
+        insertNode={insertNode}
       />
       <AssistantMessageInput
         onSubmit={sendMessage}

@@ -29,7 +29,12 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { TOperation, insertNodes, setSelection } from '@udecode/plate';
+import {
+  TDescendant,
+  TOperation,
+  insertNodes,
+  setSelection,
+} from '@udecode/plate';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -164,7 +169,7 @@ type AssistantAIMessageProps = {
   readonly handleLikeResponse: () => void;
   readonly handleDislikeResponse: () => void;
   readonly handleRegenerateResponse: () => void;
-  readonly applyChanges: (ops: TOperation[]) => void;
+  readonly insertNode: (ops: TDescendant) => void;
 };
 
 const jsonToResult = (json: string) => {
@@ -178,6 +183,7 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
   notebookId,
   type,
   envVarNames,
+  insertNode,
 }) => {
   const [code, setCode] = useState(type === 'success' ? text : undefined);
   const [envVars, setEnvVars] = useState<[string, string][]>(
@@ -233,8 +239,6 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
     worker?.execute(codeWithEnvVars);
   }, [worker, code, setResultJSON, onExecute, envVars]);
 
-  const editor = useTEditorRef();
-
   const insertIntegration = useCallback(() => {
     if (!code) throw new Error('no code');
     if (resultJSON.status !== 'success') throw new Error('no results');
@@ -251,21 +255,8 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
         timeOfLastRun: timeOfLastRun,
       },
     };
-
-    // const x: TOperation = {
-    //   type: 'insert_node';
-    //   path: TPath;
-    //   node: N;
-    // }
-
-    // 1 is the first thing after h1, shouldn't happen but
-    const path = editor.selection?.anchor.path[0] || 1;
-    insertNodes(editor, newIntegration, {
-      at: [path],
-    });
-    const anchor = { offset: 0, path: [path, 0] };
-    setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
-  }, [editor]);
+    insertNode(newIntegration);
+  }, []);
 
   return (
     <div css={wrapperStyles}>
@@ -305,6 +296,15 @@ export const AssistantIntegrationMessage: React.FC<AssistantAIMessageProps> = ({
               disabled={resultJSON.status === 'loading'}
             >
               Fetch Data
+            </Button>
+            <Button
+              type="primaryBrand"
+              onClick={() => {
+                insertIntegration();
+              }}
+              disabled={resultJSON.status === 'loading'}
+            >
+              Insert Integration
             </Button>
             {resultJSON.status === 'loading' && (
               <div css={loadingContentStyles}>Fetching results</div>

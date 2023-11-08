@@ -2,14 +2,19 @@ import {
   GetSuggestedNotebookChangesDocument,
   GetSuggestedNotebookChangesQuery,
 } from '@decipad/graphql-client';
-import { EditorController } from '@decipad/notebook-tabs';
+import { EditorController, useActiveEditor } from '@decipad/notebook-tabs';
 import {
   Message,
   UserMessage,
   useAIChatHistory,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
-import { TOperation } from '@udecode/plate';
+import {
+  TDescendant,
+  TOperation,
+  insertNodes,
+  setSelection,
+} from '@udecode/plate';
 
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useState } from 'react';
@@ -87,29 +92,19 @@ export const useAssistantChat = (
     [client, notebookId]
   );
 
-  const applyChanges = useCallback(
-    (operations: TOperation[]) => {
-      const toastId = toast.info('Applying changes...', { autoDismiss: false });
-      console.log(operations);
-
-      // Disable normalizer
-      if (operations.length > 0) {
-        controller.WithoutNormalizing(() => {
-          for (const op of operations) {
-            try {
-              // We apply the changes as if they are "remote".
-              // So we need this to avoid a cycle.
-              (op as any).IS_LOCAL_SYNTHETIC = true;
-              controller.apply(op as TOperation);
-            } catch (err) {
-              toast.error('Error applying changes');
-              console.error('error applying: ', op, err);
-              throw err;
-            }
-          }
-        });
+  const editor = useActiveEditor(controller);
+  const insertNode = useCallback(
+    (node: TDescendant) => {
+      if (!editor) {
+        toast.error('No editor found');
+        return;
       }
-      toast.delete(toastId);
+      const path = editor.selection?.anchor.path[0] || 1;
+      insertNodes(editor, node, {
+        at: [path],
+      });
+      const anchor = { offset: 0, path: [path, 0] };
+      setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
     },
     [controller, toast]
   );
@@ -194,9 +189,31 @@ export const useAssistantChat = (
             const changes = await getAssistantChanges(
               (userMessage as UserMessage).content
             );
+            const operations = changes.operations;
 
             if (changes?.operations) {
-              applyChanges(changes.operations as TOperation[]);
+              const toastId = toast.info('Applying changes...', {
+                autoDismiss: false,
+              });
+
+              // Disable normalizer
+              if (operations && operations.length > 0) {
+                controller.WithoutNormalizing(() => {
+                  for (const op of operations) {
+                    try {
+                      // We apply the changes as if they are "remote".
+                      // So we need this to avoid a cycle.
+                      (op as any).IS_LOCAL_SYNTHETIC = true;
+                      controller.apply(op as TOperation);
+                    } catch (err) {
+                      toast.error('Error applying changes');
+                      console.error('error applying: ', op, err);
+                      throw err;
+                    }
+                  }
+                });
+              }
+              toast.delete(toastId);
             }
             if (changes?.summary) {
               handleUpdateMessage({
@@ -270,6 +287,6 @@ export const useAssistantChat = (
     sendUserMessage,
     regenerateResponse,
     isGeneratingResponse,
-    applyChanges,
+    insertNode,
   };
 };

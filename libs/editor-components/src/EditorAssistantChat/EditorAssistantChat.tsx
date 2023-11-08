@@ -22,7 +22,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     sendUserMessage,
     regenerateResponse,
     isGeneratingResponse,
-    applyChanges,
+    insertNode,
   } = useAssistantChat(notebookId, controller);
 
   return (
@@ -34,7 +34,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       isGeneratingResponse={isGeneratingResponse}
       clearMessages={clearMessages(notebookId)}
       rateResponse={rateResponse(notebookId)}
-      applyChanges={applyChanges}
+      insertNode={insertNode}
     />
   );
 };
