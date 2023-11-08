@@ -6,7 +6,15 @@ import {
 } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
+import {
+  Children,
+  FC,
+  ReactNode,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
 import { Create } from '../../icons';
@@ -19,6 +27,14 @@ import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { TableWidth } from '../Table/Table';
 import { UserIconKey } from '@decipad/editor-types';
+import {
+  findNodePath,
+  PlateEditor,
+  toSlateNode,
+  usePlateEditorRef,
+  setSelection,
+} from '@udecode/plate';
+import { Path } from 'slate';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = cssVar('editorWidth');
@@ -158,6 +174,36 @@ interface EditorTableProps {
   readonly smartRow?: ReactNode;
 }
 
+const getTableCellForEvent = (
+  editor: PlateEditor,
+  { target }: { target: EventTarget }
+) => {
+  let currentNode: Node | null = target as Node;
+
+  // Get the first Slate element ancestor of the event target
+  while (currentNode) {
+    if (
+      currentNode instanceof HTMLElement &&
+      currentNode.dataset.slateNode === 'element'
+    ) {
+      break;
+    }
+
+    currentNode = currentNode.parentNode;
+  }
+
+  if (!currentNode) return null;
+
+  const slateNode = toSlateNode(editor, currentNode);
+  if (!slateNode) return null;
+
+  const slatePath = findNodePath(editor, slateNode);
+  if (!slatePath) return null;
+
+  // Return the path of the text node inside the Slate element
+  return slatePath.concat([0]);
+};
+
 export const EditorTable: FC<EditorTableProps> = ({
   id,
   onAddRow,
@@ -181,6 +227,7 @@ export const EditorTable: FC<EditorTableProps> = ({
 
   useDndPreviewSelectors().previewText();
 
+  const editor = usePlateEditorRef();
   const { color: defaultColor } = useEditorStylesContext();
   const readOnly = useIsEditorReadOnly();
 
@@ -209,8 +256,40 @@ export const EditorTable: FC<EditorTableProps> = ({
   );
 
   const [mouseOver, setMouseOver] = useState(false);
+  const anchorPathRef = useRef<Path | null>(null);
+
   const onMouseEnter = useCallback(() => setMouseOver(true), []);
   const onMouseLeave = useCallback(() => setMouseOver(false), []);
+
+  const onMouseDown = useCallback(
+    (event: React.MouseEvent) => {
+      const cellPath = getTableCellForEvent(editor, event);
+      anchorPathRef.current = cellPath;
+
+      document.addEventListener('mouseup', () => {
+        anchorPathRef.current = null;
+      });
+    },
+    [editor]
+  );
+
+  const onMouseMove = useCallback(
+    (event: React.MouseEvent) => {
+      const anchorPath = anchorPathRef.current;
+      if (!anchorPath) return;
+
+      const focusCellPath = getTableCellForEvent(editor, event);
+      if (!focusCellPath) return;
+
+      setSelection(editor, {
+        anchor: { path: anchorPath, offset: 0 },
+        focus: { path: focusCellPath, offset: 0 },
+      });
+
+      event.preventDefault();
+    },
+    [editor]
+  );
 
   const onAddColumnClick = useEventNoEffect(onAddColumn);
 
@@ -232,6 +311,8 @@ export const EditorTable: FC<EditorTableProps> = ({
                 : tableWrapperDraggingStyles,
               tableWrapperDefaultStyles,
             ]}
+            onMouseDown={onMouseDown}
+            onMouseMove={onMouseMove}
           >
             {!isDragging && (
               <div css={tableOverflowStyles} contentEditable={false} />
