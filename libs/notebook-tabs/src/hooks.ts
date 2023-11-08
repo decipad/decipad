@@ -18,7 +18,7 @@ export function useTabs(
 
   useEffect(() => {
     if (!controller) return;
-    const sub = controller.Notifier.subscribe((v) => {
+    const sub = controller.events.subscribe((v) => {
       if (v !== 'new-tab' && v !== 'remove-tab') return;
       setRender((r) => r + 1);
     });

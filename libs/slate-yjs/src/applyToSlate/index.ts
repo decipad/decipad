@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { TOperation } from '@udecode/plate';
+import { TEditor, TOperation } from '@udecode/plate';
 import * as Y from 'yjs';
-import { YjsEditor } from '@decipad/slate-yjs';
 import { captureException } from '@sentry/browser';
 import translateArrayEvent from './arrayEvent';
 import translateMapEvent from './mapEvent';
@@ -13,7 +12,7 @@ import translateTextEvent from './textEvent';
  * @param event
  */
 export function translateYjsEvent(
-  editor: YjsEditor,
+  editor: TEditor,
   event: Y.YEvent<any>
 ): TOperation[] {
   if (event instanceof Y.YArrayEvent) {
@@ -34,14 +33,11 @@ export function translateYjsEvent(
 /**
  * Applies multiple yjs events to a slate editor.
  */
-export function applyYjsEvents(
-  editor: YjsEditor,
-  events: Y.YEvent<any>[]
-): void {
+export function applyYjsEvents(editor: TEditor, events: Y.YEvent<any>[]): void {
   events.forEach((event) => {
     try {
       // change here probs
-      translateYjsEvent(editor, event).forEach(editor.editorController.apply);
+      translateYjsEvent(editor, event).forEach(editor.apply.bind(editor));
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('Error applying yjs event', event, err);

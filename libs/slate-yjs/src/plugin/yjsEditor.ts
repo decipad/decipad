@@ -1,34 +1,28 @@
 /* eslint-disable unused-imports/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-param-reassign */
-import { noop } from '@decipad/utils';
 import {
   isHistoryEditor,
+  TEditor,
   TOperation,
   withoutSavingHistory,
 } from '@udecode/plate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
+import type { TYjsEditor } from './types';
 import { applyYjsEvents } from '../applyToSlate';
 import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
-import type { EditorController } from '@decipad/notebook-tabs';
 
-export interface YjsEditor {
-  editorController: EditorController;
-  sharedType: SharedType;
-  destroy: () => void;
-}
-
-const IS_REMOTE: WeakSet<YjsEditor> = new WeakSet();
-const LOCAL_OPERATIONS: WeakMap<YjsEditor, Set<TOperation>> = new WeakMap();
-const SHARED_TYPES: WeakMap<YjsEditor, SharedType> = new WeakMap();
+const IS_REMOTE: WeakSet<TEditor> = new WeakSet();
+const LOCAL_OPERATIONS: WeakMap<TEditor, Set<TOperation>> = new WeakMap();
+const SHARED_TYPES: WeakMap<TEditor, SharedType> = new WeakMap();
 
 export const YjsEditor = {
   /**
    * Returns whether the editor currently is applying remote changes.
    */
-  sharedType: (editor: YjsEditor): SharedType => {
+  sharedType: (editor: TEditor): SharedType => {
     const sharedType = SHARED_TYPES.get(editor);
     invariant(sharedType, 'YjsEditor without attached shared type');
     return sharedType;
@@ -37,14 +31,14 @@ export const YjsEditor = {
   /**
    * Returns whether the editor currently is applying remote changes.
    */
-  isRemote: (editor: YjsEditor): boolean => {
+  isRemote: (editor: TEditor): boolean => {
     return IS_REMOTE.has(editor);
   },
 
   /**
    * Performs an action as a remote operation.
    */
-  asRemote: (editor: YjsEditor, fn: () => void): void => {
+  asRemote: (editor: TEditor, fn: () => void): void => {
     const wasRemote = YjsEditor.isRemote(editor);
     IS_REMOTE.add(editor);
 
@@ -54,7 +48,7 @@ export const YjsEditor = {
       IS_REMOTE.delete(editor);
     }
   },
-  asLocal: <T>(editor: YjsEditor, fn: () => T): T => {
+  asLocal: <T>(editor: TEditor, fn: () => T): T => {
     const wasRemote = YjsEditor.isRemote(editor);
     if (wasRemote) {
       IS_REMOTE.delete(editor);
@@ -70,13 +64,13 @@ export const YjsEditor = {
   },
 };
 
-function localOperations(editor: YjsEditor): Set<TOperation> {
+function localOperations(editor: TEditor): Set<TOperation> {
   const operations = LOCAL_OPERATIONS.get(editor);
   invariant(operations, 'YjsEditor without attached local operations');
   return operations;
 }
 
-function trackLocalOperations(editor: YjsEditor, operation: TOperation): void {
+function trackLocalOperations(editor: TEditor, operation: TOperation): void {
   if (!YjsEditor.isRemote(editor)) {
     localOperations(editor).add(operation);
   }
@@ -85,7 +79,7 @@ function trackLocalOperations(editor: YjsEditor, operation: TOperation): void {
 /**
  * Applies a slate operations to the bound shared type.
  */
-function applyLocalOperations(editor: YjsEditor): void {
+function applyLocalOperations(editor: TEditor): void {
   const ops = localOperations(editor);
   const editorLocalOperations = Array.from(ops).flat();
 
@@ -105,7 +99,7 @@ function applyLocalOperations(editor: YjsEditor): void {
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const yjsApply = (editor: YjsEditor, events: Y.YEvent<any>[]) =>
+const yjsApply = (editor: TEditor, events: Y.YEvent<any>[]) =>
   YjsEditor.asRemote(editor, () => {
     try {
       applyYjsEvents(
@@ -120,17 +114,17 @@ const yjsApply = (editor: YjsEditor, events: Y.YEvent<any>[]) =>
   });
 
 function applyRemoteYjsEvents(
-  _editor: YjsEditor,
+  editor: TEditor,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   events: Y.YEvent<any>[]
 ): void {
   try {
-    if (isHistoryEditor(_editor)) {
-      withoutSavingHistory(_editor, () => {
-        yjsApply(_editor, events);
+    if (isHistoryEditor(editor)) {
+      withoutSavingHistory(editor, () => {
+        yjsApply(editor, events);
       });
     } else {
-      yjsApply(_editor, events);
+      yjsApply(editor, events);
     }
   } catch (err) {
     // eslint-disable-next-line no-console
@@ -138,42 +132,37 @@ function applyRemoteYjsEvents(
   }
 }
 
-export function withYjs(
-  editorController: EditorController,
-  sharedType: SharedType
-): YjsEditor {
-  const yjs: YjsEditor = {
-    editorController,
-    sharedType,
-    destroy: noop,
-  };
-
-  SHARED_TYPES.set(yjs, sharedType);
-  LOCAL_OPERATIONS.set(yjs, new Set());
+export function withYjs(editor: TEditor, sharedType: SharedType): TYjsEditor {
+  SHARED_TYPES.set(editor, sharedType);
+  LOCAL_OPERATIONS.set(editor, new Set());
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const observer = (events: Y.YEvent<any>[]) =>
-    applyRemoteYjsEvents(yjs, events);
+    applyRemoteYjsEvents(editor, events);
   sharedType.observeDeep(observer);
 
-  const { apply, onChange } = editorController;
+  const { apply: _apply, onChange: _onChange } = editor;
+  const apply = _apply.bind(editor);
+  const onChange = _onChange.bind(editor);
 
-  editorController.apply = (op) => {
-    trackLocalOperations(yjs, op);
-    apply.bind(editorController)(op);
+  editor.apply = (op) => {
+    trackLocalOperations(editor, op);
+    apply(op);
   };
 
-  editorController.onChange = () => {
-    applyLocalOperations(yjs);
-    onChange.bind(editorController)();
+  editor.onChange = () => {
+    applyLocalOperations(editor);
+    onChange();
   };
 
-  yjs.destroy = () => {
-    editorController.apply = apply;
-    editorController.onChange = onChange;
+  editor.destroy = () => {
+    editor.apply = apply;
+    editor.onChange = onChange;
 
     sharedType.unobserveDeep(observer);
   };
 
-  return yjs;
+  editor.sharedType = sharedType;
+
+  return editor as TYjsEditor;
 }

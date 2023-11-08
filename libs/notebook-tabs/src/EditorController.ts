@@ -2,56 +2,45 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable no-plusplus */
-import cloneDeep from 'lodash.clonedeep';
-import { BaseEditor, BaseSelection, Path, Text, createEditor } from 'slate';
 import { nanoid } from 'nanoid';
 import { Subject } from 'rxjs';
-import { ReactEditor, withReact } from 'slate-react';
 import {
-  ELEMENT_H1,
   ELEMENT_PARAGRAPH,
-  TDescendant,
   TEditor,
   TInsertNodeOperation,
   TMoveNodeOperation,
   TOperation,
   TRemoveNodeOperation,
+  TSelection,
   TSetNodeOperation,
-  getNode,
-  insertNodes,
   removeNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import {
   ELEMENT_TAB,
   ELEMENT_TITLE,
-  H1Element,
-  MyEditor,
-  MyElement,
   MyPlatePlugin,
+  MyTabEditor,
   NotebookValue,
-  ParagraphElement,
+  RootEditor,
   TabElement,
   TitleElement,
   UserIconKey,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import starterNotebook from './InitialNotebook';
-import { noop } from '@decipad/utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
-  TranslateOpDown,
-  TranslateOpUp,
-  TranslatePathUp,
+  translateOpDown,
+  translateOpUp,
+  translatePathUp,
 } from './TranslatePaths';
-import { IsOldOperation, IsTab, IsTitle, NoSelectOperations } from './utils';
+import { IsTab, IsTitle, NoSelectOperations } from './utils';
 import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
+import { createTitleEditor } from './TitleEditor';
+import { ReactEditor } from 'slate-react';
 
 const INITIAL_TAB_NAME = 'New Tab';
-const INITIAL_TITLE = 'Welcome to Decipad!';
 const INITIAL_TAB_ICON: UserIconKey = 'Receipt';
-const PLACEHOLDER_ID = 'placeholder_id';
 
 /**
  * Helper error class to make errors more visible on sentry.
@@ -78,110 +67,83 @@ export class OutOfSyncError extends Error {
  * Important, the `children` object is shared between the controller and the sub editors.
  * This means its shared state (but should not be changed by this class).
  */
-export class EditorController {
-  public children: NotebookValue;
-  public SubEditors: Array<MyEditor>;
-  public NotebookId: string;
+export class EditorController implements RootEditor {
+  public id: string;
+  public events;
+  public elementObserver;
 
-  public Notifier: Subject<
-    'new-tab' | 'any-change' | 'remove-tab' | 'undo' | 'redo'
-  >;
+  private titleEditor: TEditor<NotebookValue> & ReactEditor;
+  private tabEditors: Array<MyTabEditor> = [];
+  private selectedTab = 0;
 
-  public TitleEditor: BaseEditor & ReactEditor;
-
-  public IsNewNotebook: boolean;
-  public IsLoaded: boolean;
-
-  private EditorPlugins: Array<MyPlatePlugin>;
-
-  private CreateSnapshot: () => void;
+  private editorPlugins: Array<MyPlatePlugin>;
   private InsertOperations: Array<TInsertNodeOperation>;
-
-  public ElementObserver: ElementObserver;
 
   /**
    * Constructor initalizes a basic slate text editor, and
    * adds the first children element, linked to the title element.
    */
-  constructor(
-    id: string,
-    editorPlugins: Array<MyPlatePlugin>,
-    createSnapshot: () => void = noop
-  ) {
-    this.children = [] as unknown as [TitleElement];
-    this.CreateSnapshot = createSnapshot;
+  constructor(id: string, editorPlugins: Array<MyPlatePlugin>) {
+    this.id = id;
 
-    this.SubEditors = [];
-    this.NotebookId = id;
-    this.EditorPlugins = editorPlugins;
+    this.editorPlugins = editorPlugins;
 
-    this.Notifier = new Subject();
+    this.events = new Subject();
 
-    this.IsNewNotebook = false;
-    this.IsLoaded = false;
-
-    this.TitleEditor = this.CreateTitleEditor();
-
+    this.titleEditor = createTitleEditor();
     this.InsertOperations = [];
 
-    this.ElementObserver = new ElementObserver();
+    this.elementObserver = new ElementObserver();
+  }
+
+  public selectTab(tabIndex: number) {
+    this.selectedTab = tabIndex;
+  }
+
+  // TEditor methods
+  public get children(): NotebookValue {
+    return [
+      this.titleEditor.children[0],
+      ...this.tabEditors.map(
+        (subEditor, subEditorIndex): TabElement => ({
+          type: ELEMENT_TAB,
+          id: `tab-${subEditorIndex}`,
+          children: subEditor.children,
+          name: subEditor.tabName,
+        })
+      ),
+    ];
+  }
+
+  public get selection(): TSelection {
+    const editor = this.tabEditors[this.selectedTab];
+    if (editor) {
+      const subEditorSelection = editor.selection;
+      if (subEditorSelection) {
+        return {
+          anchor: {
+            ...subEditorSelection.anchor,
+            path: translatePathUp(
+              this.selectedTab,
+              subEditorSelection.anchor.path
+            ),
+          },
+          focus: {
+            ...subEditorSelection.focus,
+            path: translatePathUp(
+              this.selectedTab,
+              subEditorSelection.focus.path
+            ),
+          },
+        };
+      }
+    }
+    return null;
   }
 
   /**
-   * Called alongside the contructor to create the title editor.
+   * Called alongside the constructor to create the title editor.
    */
-  private CreateTitleEditor(): BaseEditor & ReactEditor {
-    const editor = withReact(createEditor());
-
-    const { apply, onChange, normalizeNode } = editor;
-
-    editor.apply = (e) => {
-      // Prevents most slate operations,
-      // as its just a textbox on steroids.
-      if (
-        e.type === 'insert_text' ||
-        e.type === 'remove_text' ||
-        e.type === 'set_selection'
-      ) {
-        apply(e);
-        if (e.type !== 'set_selection') {
-          (e as any).IS_LOCAL = true;
-          this.apply(e as TOperation);
-        }
-      }
-    };
-
-    editor.onChange = () => {
-      this.onChange();
-      onChange();
-    };
-
-    editor.normalizeNode = (entry) => {
-      const [node, path] = entry;
-      if (path[0] !== 0) {
-        editor.removeNodes({ at: path });
-        return;
-      }
-
-      if (Text.isText(node) && path[1] !== 0) {
-        editor.removeNodes({ at: path });
-        return;
-      }
-      normalizeNode(entry);
-    };
-
-    const titleEl: TitleElement = {
-      type: ELEMENT_TITLE,
-      id: PLACEHOLDER_ID,
-      get children() {
-        return (editor.children[0] as TitleElement)?.children;
-      },
-    };
-
-    this.children.unshift(titleEl);
-
-    return editor;
-  }
 
   /**
    * Creates a sub editor (using plate), and returns the plate editor,
@@ -192,7 +154,7 @@ export class EditorController {
     _tabName?: string,
     _tabIcon?: UserIconKey,
     _tabIsHidden?: boolean
-  ): [MyEditor, TabElement] {
+  ): [MyTabEditor, TabElement] {
     const tabId = _tabId ?? nanoid();
     const tabName = _tabName ?? INITIAL_TAB_NAME;
     const tabIcon = _tabIcon ?? INITIAL_TAB_ICON;
@@ -200,7 +162,7 @@ export class EditorController {
 
     const editor = createTPlateEditor({
       id: tabId,
-      plugins: this.EditorPlugins,
+      plugins: this.editorPlugins,
       disableCorePlugins: { history: true },
     });
 
@@ -211,9 +173,9 @@ export class EditorController {
       // should create a map at least, but more upkeep.
 
       const index = this.children.findIndex((c) => c.id === tabId);
-      if (index === -1) throw new Error('Chould not find editor');
+      if (index === -1) throw new Error('Could not find editor');
 
-      const translatedOp = TranslateOpUp(index, op);
+      const translatedOp = translateOpUp(index, op);
       translatedOp.IS_LOCAL = true;
 
       /**
@@ -224,7 +186,7 @@ export class EditorController {
       }
 
       if (op.type !== 'set_selection') {
-        this.Notifier.next('any-change');
+        this.events.next('any-change');
       }
 
       if (!op.IS_LOCAL_SYNTHETIC) {
@@ -236,7 +198,7 @@ export class EditorController {
       }
     };
 
-    this.ElementObserver.OverrideApply(editor);
+    this.elementObserver.OverrideApply(editor);
 
     editor.onChange = () => {
       this.onChange();
@@ -258,54 +220,18 @@ export class EditorController {
       },
     };
 
-    return [editor, child];
+    editor.tabName = tabName;
+
+    return [editor as MyTabEditor, child];
   }
 
   // ======== Slate Editor Stubs ========
 
-  /**
-   * Hacky. Editor Controller is not an editor itself.
-   * so we need some wrapper for plate functions.
-   *
-   * @see https://github.com/udecode/plate/blob/main/packages/slate/src/interfaces/node/getNode.ts
-   * It only requires 'children', which we do have.
-   */
-  public GetNode(path: Path): MyElement | null {
-    return getNode<MyElement>(this as unknown as TEditor, path);
-  }
-
-  /**
-   * Gives the selection of the first editor that has a selection
-   * (This only ever be one editor)
-   * It transforms the path of the selection to put it in context of the EditorController.
-   *
-   * @returns selection or null if none can be found
-   * (ie): the user is not selected on the editor.
-   */
-  public GetSelection(): BaseSelection | null {
-    for (let i = 0; i < this.SubEditors.length; i++) {
-      const editor = this.SubEditors[i];
-      if (editor.selection != null) {
-        const selection = cloneDeep(editor.selection);
-
-        selection.focus.path = TranslatePathUp(i, selection.focus.path);
-        // selection.anchor.path = this.TranslatePathUp(i, selection.anchor.path);
-
-        return selection;
-      }
-    }
-    return null;
-  }
-
-  public WithoutNormalizing(callback: () => void): void {
-    let myCallback = callback;
-    for (const editor of this.SubEditors) {
-      // JS Moment. you need to create a variable inside the loop,
-      // otherwise it will point to unexpected places.
-      const copyOfCallback = myCallback;
-      myCallback = () => withoutNormalizing(editor, copyOfCallback);
-    }
-    myCallback();
+  public withoutNormalizing(cb: () => void): void {
+    this.tabEditors.reduce(
+      (callback, subEditor) => () => withoutNormalizing(subEditor, callback),
+      cb
+    );
   }
 
   /**
@@ -342,31 +268,26 @@ export class EditorController {
   }
 
   private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
-    this.TitleEditor.withoutNormalizing(() => {
-      this.TitleEditor.children = [op.node];
-    });
-
-    // Make sure we are in sync
-    this.children[0].id = op.node.id;
-    this.TitleEditor.onChange();
+    this.titleEditor.apply(translateOpDown(op)[1]);
   }
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
-    const [editor, child] = this.CreateSubEditor(
+    const [editor] = this.CreateSubEditor(
       op.node.id,
       op.node.name,
       op.node.icon,
       op.node.isHidden
     );
 
-    this.SubEditors.push(editor);
-    this.children.push(child);
+    const tabIndex = op.path[0];
+
+    this.tabEditors.splice(tabIndex, 0, editor);
 
     editor.withoutNormalizing(() => {
       editor.children = op.node.children;
     });
 
-    this.Notifier.next('new-tab');
+    this.events.next('new-tab');
   }
 
   private MoveTab(op: TMoveNodeOperation): void {
@@ -374,9 +295,9 @@ export class EditorController {
       return;
     }
 
-    [this.SubEditors[op.path[0] - 1], this.SubEditors[op.newPath[0] - 1]] = [
-      this.SubEditors[op.newPath[0] - 1],
-      this.SubEditors[op.path[0] - 1],
+    [this.tabEditors[op.path[0] - 1], this.tabEditors[op.newPath[0] - 1]] = [
+      this.tabEditors[op.newPath[0] - 1],
+      this.tabEditors[op.path[0] - 1],
     ];
 
     [this.children[op.path[0]], this.children[op.newPath[0]]] = [
@@ -392,14 +313,14 @@ export class EditorController {
         this.children[tabIndex][key] = (op.newProperties as any)[key];
       }
     }
-    this.Notifier.next('new-tab');
+    this.events.next('new-tab');
   }
 
   private RemoveTabOp(op: TRemoveNodeOperation<TabElement>): void {
     const index = op.path[0];
     this.children.splice(index, 1);
-    this.SubEditors.splice(index - 1, 1);
-    this.Notifier.next('remove-tab');
+    this.tabEditors.splice(index - 1, 1);
+    this.events.next('remove-tab');
   }
 
   /**
@@ -413,6 +334,8 @@ export class EditorController {
    */
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
+    // eslint-disable-next-line no-console
+    console.trace(op);
     if (!(process.env.NODE_ENV === 'test' && !process.env.DEBUG)) {
       // eslint-disable-next-line no-console
       console.debug(
@@ -431,16 +354,16 @@ export class EditorController {
 
     // Remote event to the title (no need to translate down)
     if (op.path[0] === 0) {
-      this.TitleEditor.apply(op);
+      this.titleEditor.apply(op);
       return;
     }
 
     // Remote events that need to be applied to individual editors.
-    const [tab, subOp] = TranslateOpDown(op);
+    const [tab, subOp] = translateOpDown(op);
 
-    // -1 because now we have a title editor.
+    // -1 because we have a title editor.
     // So remote events say that [0, ...] is a modification to the title.
-    this.SubEditors[tab - 1].apply(subOp);
+    this.tabEditors[tab - 1].apply(subOp);
   }
 
   public onChange(): void {
@@ -449,102 +372,10 @@ export class EditorController {
   // ====== End Slate Editor Stubs ======
 
   /**
-   * Inital document here.
-   */
-  private EnsureInitialDoc(): void {
-    this.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: nanoid(),
-        children: [{ text: INITIAL_TITLE }],
-      } satisfies TitleElement,
-    });
-
-    this.apply({
-      type: 'insert_node',
-      path: [1],
-      node: {
-        type: ELEMENT_TAB,
-        id: nanoid(),
-        name: INITIAL_TAB_NAME,
-        children: starterNotebook as any,
-        icon: INITIAL_TAB_ICON,
-        isHidden: false,
-      } satisfies TabElement,
-    });
-  }
-
-  /**
-   * Used for testing.
-   * Inserts a title and an empty tab.
-   */
-  private EnsureInitialTestDoc(): void {
-    this.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: 'test_title',
-        children: [{ text: '' }],
-      } satisfies TitleElement,
-    });
-
-    this.apply({
-      type: 'insert_node',
-      path: [1],
-      node: {
-        type: ELEMENT_TAB,
-        id: 'test_tab',
-        name: 'test_tab_name',
-        icon: 'Receipt',
-        isHidden: false,
-        children: [],
-      } satisfies TabElement,
-    });
-  }
-
-  /**
-   * Used for testing.
-   * Inserts a title and an empty tab.
-   */
-  private EnsureEmptyDoc(): void {
-    this.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: nanoid(),
-        children: [{ text: INITIAL_TITLE }],
-      } satisfies TitleElement,
-    });
-
-    this.apply({
-      type: 'insert_node',
-      path: [1],
-      node: {
-        type: ELEMENT_TAB,
-        id: nanoid(),
-        name: INITIAL_TAB_NAME,
-        children: [
-          {
-            type: ELEMENT_PARAGRAPH,
-            id: nanoid(),
-            children: [{ text: '' }],
-          },
-        ],
-        icon: INITIAL_TAB_ICON,
-        isHidden: false,
-      } satisfies TabElement,
-    });
-  }
-
-  /**
    * Removes all the content from the first tab.
    */
-  public ClearAll() {
-    const editor = this.SubEditors[0];
+  public clearAllInFirstTab() {
+    const editor = this.tabEditors[0];
 
     // Children length changes as we remove nodes.
     const childLength = editor.children.length;
@@ -556,7 +387,8 @@ export class EditorController {
     });
   }
 
-  public CreateTab(_tabId?: string, _skipParagraph?: true): string {
+  // Tabs
+  public insertTab(_tabId?: string, _skipParagraph?: true): string {
     const id = _tabId ?? nanoid();
     this.apply({
       type: 'insert_node',
@@ -579,7 +411,7 @@ export class EditorController {
     return id;
   }
 
-  public RemoveTab(tabId: string): void {
+  public removeTab(tabId: string): void {
     const index = this.children.findIndex((c) => c.id === tabId);
 
     if (index === -1) {
@@ -598,7 +430,7 @@ export class EditorController {
     } as unknown as TOperation);
   }
 
-  public RenameTab(id: string, name: string): void {
+  public renameTab(id: string, name: string): void {
     const index = this.children.findIndex((e) => e.id === id);
     if (index === -1) {
       throw new Error('Could not find this tab');
@@ -623,7 +455,7 @@ export class EditorController {
     this.apply(renameMethod);
   }
 
-  public ChangeTabIcon(id: string, icon: UserIconKey): void {
+  public changeTabIcon(id: string, icon: UserIconKey): void {
     const index = this.children.findIndex((e) => e.id === id);
     if (index === -1) {
       throw new Error('Could not find this tab');
@@ -648,7 +480,7 @@ export class EditorController {
     this.apply(changeIcon);
   }
 
-  public ToggleShowHideTab(id: string): void {
+  public toggleShowHideTab(id: string): void {
     const index = this.children.findIndex((e) => e.id === id);
     if (index === -1) {
       throw new Error('Could not find this tab');
@@ -695,152 +527,6 @@ export class EditorController {
     });
 
     // Notify so that `useTabs` hook can update UI.
-    this.Notifier.next('new-tab');
-  }
-
-  /**
-   * To be used after docsync does all the initial `apply` calls.
-   *
-   * It will perform a migration is one is needed, or create an initial notebook
-   * if this notebook is indeed new.
-   *
-   * @param _skipInitialDoc used for testing
-   */
-  public Loaded(_initialDoc?: 'test' | 'none', isNewNotebook?: boolean): void {
-    this.InsertOperations.sort((a, b) => a.path[0] - b.path[0]);
-    const oldNodesLength = this.InsertOperations.filter((op) =>
-      IsOldOperation(op)
-    ).length;
-
-    if (oldNodesLength > 0) {
-      // If we find an old notebook structure.
-      // Lets snapshot just in case we break anything.
-      this.CreateSnapshot();
-    }
-
-    if (
-      this.SubEditors.length === 0 &&
-      this.InsertOperations.length === 0 &&
-      isNewNotebook
-    ) {
-      // This means its a brand new notebook.
-      // - No sub editors created.
-      // - No invertions added
-      // - Initial state says its new notebook.
-
-      this.IsNewNotebook = true;
-
-      if (_initialDoc == null) {
-        if (isFlagEnabled('POPULATED_NEW_NOTEBOOK')) {
-          this.EnsureInitialDoc();
-        } else {
-          this.EnsureEmptyDoc();
-        }
-      } else if (_initialDoc === 'test') {
-        this.EnsureInitialTestDoc();
-      }
-
-      this.IsLoaded = true;
-      return;
-    }
-
-    let goodTitleIndex = -1;
-
-    // All become `findLastIndex` isn't fully supported :(
-    for (
-      let i = this.InsertOperations.length - 1;
-      i >= 0 && goodTitleIndex === -1;
-      i--
-    ) {
-      if (IsTitle(this.InsertOperations[i].node)) {
-        goodTitleIndex = i;
-      }
-    }
-
-    // Extract the one good title (if any)
-    if (goodTitleIndex !== -1) {
-      this.InsertOperations.splice(goodTitleIndex, 1);
-    }
-
-    let oldNodes: Array<TDescendant> = [];
-
-    // Then good title is not present. We remove everything that isn't a tab.
-    for (let i = this.InsertOperations.length - 1; i >= 0; i--) {
-      const op = this.InsertOperations[i];
-      const { node, path } = op;
-
-      if (IsOldOperation(op)) {
-        oldNodes.push(op.node);
-      }
-
-      if (!IsTab(node)) {
-        this.apply({
-          TO_REMOTE: true,
-          type: 'remove_node',
-          path: [path[0]],
-          node,
-        });
-        this.onChange();
-      }
-    }
-
-    if (goodTitleIndex === -1) {
-      const oldTitleNode = oldNodes.find((node) => node.type === ELEMENT_H1) as
-        | H1Element
-        | undefined;
-
-      oldNodes = oldNodes.filter((node) => node.type !== ELEMENT_H1);
-
-      this.apply({
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: ELEMENT_TITLE,
-          id: nanoid(),
-          children: [
-            {
-              text: oldTitleNode
-                ? oldTitleNode.children[0].text
-                : INITIAL_TITLE,
-            },
-          ],
-        },
-      });
-    }
-
-    if (this.children.length <= 1) {
-      // We don't have any tabs, just a title.
-      this.CreateTab(undefined, true);
-    }
-
-    const editor = this.SubEditors[0];
-
-    editor.insertNodes(oldNodes.reverse(), { at: [editor.children.length] });
-
-    for (let i = 1; i < this.children.length; i++) {
-      const node = this.children[i];
-      if (node.children.length === 0) {
-        insertNodes(
-          this.SubEditors[i - 1],
-          {
-            type: ELEMENT_PARAGRAPH,
-            id: nanoid(),
-            children: [{ text: '' }],
-          } satisfies ParagraphElement,
-          { at: [0] }
-        );
-        continue;
-      }
-    }
-
-    this.IsLoaded = true;
-  }
-
-  public Undo(): void {
-    this.Notifier.next('undo');
-  }
-
-  public Redo(): void {
-    this.Notifier.next('redo');
+    this.events.next('new-tab');
   }
 }

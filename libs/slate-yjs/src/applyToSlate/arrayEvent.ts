@@ -1,8 +1,13 @@
 import stringify from 'json-stringify-safe';
-import { isText, TDescendant, TNodeOperation } from '@udecode/plate';
+import {
+  getNode,
+  isText,
+  TDescendant,
+  TEditor,
+  TNodeOperation,
+} from '@udecode/plate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
-import { YjsEditor } from '@decipad/slate-yjs';
 import { SyncElement } from '../model';
 import { toSlateNode, toSlatePath } from '../utils/convert';
 
@@ -10,11 +15,11 @@ import { toSlateNode, toSlatePath } from '../utils/convert';
  * Translates a Yjs array event into a slate operations.
  */
 export default function translateArrayEvent(
-  editor: YjsEditor,
+  editor: TEditor,
   event: Y.YArrayEvent<SyncElement>
 ): TNodeOperation[] {
   const targetPath = toSlatePath(event.path);
-  const targetElement = editor.editorController.GetNode(targetPath);
+  const targetElement = getNode(editor, targetPath);
   if (!targetElement) return [];
 
   invariant(!isText(targetElement), 'Cannot apply array event to text node');

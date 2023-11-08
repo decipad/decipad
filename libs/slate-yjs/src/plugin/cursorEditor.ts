@@ -1,31 +1,25 @@
 /* eslint-disable no-param-reassign */
 import invariant from 'tiny-invariant';
-import { Awareness } from 'y-protocols/awareness';
+import { type Awareness } from 'y-protocols/awareness';
 import debounce from 'lodash.debounce';
-import { Session } from 'next-auth';
-import { YjsEditor } from './yjsEditor';
+import { type Session } from 'next-auth';
 import { jsonify } from '../utils/jsonify';
-import { noop } from '@decipad/utils';
+import type { TYjsEditor, TCursorEditor } from './types';
 
-export interface CursorEditor extends YjsEditor {
-  awareness: Awareness;
-  destroy: () => void;
-}
-
-const AWARENESS: WeakMap<CursorEditor, Awareness> = new WeakMap();
+const AWARENESS: WeakMap<TCursorEditor, Awareness> = new WeakMap();
 
 const cursorChangeDebounceMs = 2_000;
 
 export const CursorEditor = {
-  awareness(editor: CursorEditor): Awareness {
+  awareness(editor: TCursorEditor): Awareness {
     const awareness = AWARENESS.get(editor);
     invariant(awareness, 'CursorEditor without attached awareness');
     return awareness;
   },
 
-  updateCursor: (editor: CursorEditor, session: Session | undefined): void => {
+  updateCursor: (editor: TCursorEditor, session: Session | undefined): void => {
     try {
-      const selection = editor.editorController.GetSelection();
+      const { selection } = editor.editor;
 
       const { anchor } = selection ?? {};
       const { focus } = selection ?? {};
@@ -51,39 +45,33 @@ export const CursorEditor = {
 };
 
 export function withCursor(
-  editor: YjsEditor,
+  editor: TYjsEditor,
   awareness: Awareness,
   getSession: () => Session | undefined
-): CursorEditor {
-  const cursorEditor: CursorEditor = {
-    ...editor,
-    awareness,
-    destroy: noop,
-  };
-
-  AWARENESS.set(cursorEditor, awareness);
-
-  const { onChange } = editor.editorController;
+): TCursorEditor {
+  const { onChange } = editor.editor;
   const { destroy } = editor;
 
   const debouncedOnChange = debounce(() => {
     try {
-      CursorEditor.updateCursor(cursorEditor, getSession());
+      CursorEditor.updateCursor(editor as TCursorEditor, getSession());
     } catch (err) {
       // do nothing, not important
     }
   }, cursorChangeDebounceMs);
 
-  editor.editorController.onChange = () => {
+  editor.editor.onChange = () => {
     debouncedOnChange();
 
-    onChange.bind(editor.editorController)();
+    onChange.bind(editor.editor)();
   };
 
   editor.destroy = () => {
-    editor.editorController.onChange = onChange.bind(editor.editorController);
-    destroy.call(cursorEditor);
+    editor.editor.onChange = onChange.bind(editor.editor);
+    destroy.call(editor);
   };
+  editor.awareness = awareness;
+  AWARENESS.set(editor as TCursorEditor, awareness);
 
-  return cursorEditor;
+  return editor as TCursorEditor;
 }

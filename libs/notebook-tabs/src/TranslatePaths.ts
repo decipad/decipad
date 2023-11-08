@@ -6,7 +6,7 @@ import { Path } from 'slate';
  * Take a sub editor operation, and add tabIndex to it to create a
  * global operation docsync can use.
  */
-export function TranslateOpUp(tabIndex: number, _op: TOperation): TOperation {
+export function translateOpUp(tabIndex: number, _op: TOperation): TOperation {
   if (tabIndex < 0) {
     throw new Error('You should only provide index values');
   }
@@ -35,7 +35,7 @@ export function TranslateOpUp(tabIndex: number, _op: TOperation): TOperation {
  * Take a docsync operation, and return which sub editor it should
  * be applied to, as well as the operation translated
  */
-export function TranslateOpDown(_op: TOperation): [number, TOperation] {
+export function translateOpDown(_op: TOperation): [number, TOperation] {
   const op = cloneDeep(_op);
   if (op.type === 'set_selection') {
     const tabIndex = op.properties?.focus?.path.shift();
@@ -59,13 +59,13 @@ export function TranslateOpDown(_op: TOperation): [number, TOperation] {
   return [tabIndex, op];
 }
 
-export function TranslatePathUp(tabIndex: number, _path: Path): Path {
+export function translatePathUp(tabIndex: number, _path: Path): Path {
   const path = cloneDeep(_path);
   path.unshift(tabIndex);
   return path;
 }
 
-export function TranslatePathDown(_path: Path): [number, Path] {
+export function translatePathDown(_path: Path): [number, Path] {
   const path = cloneDeep(_path);
   if (path.length === 0) {
     throw new Error('Path should have at least one element');

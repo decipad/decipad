@@ -60,6 +60,9 @@ export type MyGenericEditor<TV extends Value> = PlateEditor<TV> & {
 } & UndoEditor;
 
 export type MyEditor = MyGenericEditor<MyValue>;
+export type MyTabEditor = MyEditor & {
+  readonly tabName: string;
+};
 export type MyReactEditor = TReactEditor<MyValue>;
 
 export type RootEditor = MyGenericEditor<NotebookValue>;
