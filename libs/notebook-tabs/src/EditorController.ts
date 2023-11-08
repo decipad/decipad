@@ -11,6 +11,7 @@ import {
   TEditor,
   TInsertNodeOperation,
   TMoveNodeOperation,
+  TNodeEntry,
   TOperation,
   TRemoveNodeOperation,
   TSelection,
@@ -45,7 +46,7 @@ import { ElementObserver } from './ElementObserver';
 import { createTitleEditor } from './TitleEditor';
 import { ReactEditor } from 'slate-react';
 import { Path } from 'slate';
-import { RootEditorController } from './types';
+import { RootEditorController, RootEditorNormalizer } from './types';
 import { getDefined } from '@decipad/utils';
 
 const INITIAL_TAB_NAME = 'New Tab';
@@ -87,6 +88,8 @@ export class EditorController implements RootEditorController {
 
   private editorPlugins: Array<MyPlatePlugin>;
   private InsertOperations: Array<TInsertNodeOperation>;
+
+  private normalizers: RootEditorNormalizer[] = getRootEditorNormalizers();
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -164,6 +167,10 @@ export class EditorController implements RootEditorController {
       }
     }
     return null;
+  }
+
+  public normalizeNode(entry: TNodeEntry<ENode<NotebookValue>>) {
+    this.plugins;
   }
 
   /**

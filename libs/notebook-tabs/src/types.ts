@@ -1,4 +1,4 @@
-import type { EElement, ENode, TEditor } from '@udecode/plate';
+import type { EElement, ENode, TEditor, TNodeEntry } from '@udecode/plate';
 import { MyEditor, NotebookValue, UserIconKey } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
 import { ElementObserver } from './ElementObserver';
@@ -47,6 +47,10 @@ type RootEditorExtensions = ObservableRootEditor &
 
 export type RootEditorController = Pick<
   TEditor<NotebookValue>,
-  'selection' | 'children' | 'onChange' | 'apply' | 'id'
+  'selection' | 'children' | 'onChange' | 'apply' | 'id' | 'normalizeNode'
 > &
   RootEditorExtensions;
+
+export type RootEditorNormalizer = (
+  entry: TNodeEntry<ENode<NotebookValue>>
+) => boolean;
