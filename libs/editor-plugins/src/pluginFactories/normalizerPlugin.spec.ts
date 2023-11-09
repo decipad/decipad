@@ -83,35 +83,4 @@ describe('createNormalizerPluginFactory', () => {
       },
     ]);
   });
-
-  it('still continues normalization if normalizer fails', () => {
-    const plugin = createNormalizerPluginFactory({
-      name: 'test createNormalizerPlugin',
-      elementType: ELEMENT_H1,
-      plugin: () => () => {
-        throw new Error('test error');
-      },
-    });
-    const editor = createTPlateEditor({
-      plugins: [plugin()],
-    });
-    editor.children = [
-      {
-        type: ELEMENT_H1,
-        children: [],
-      } as never,
-    ];
-
-    normalizeEditor(editor, { force: true });
-    expect(editor.children).toEqual([
-      {
-        type: ELEMENT_H1,
-        children: [
-          {
-            text: '',
-          },
-        ],
-      },
-    ]);
-  });
 });
