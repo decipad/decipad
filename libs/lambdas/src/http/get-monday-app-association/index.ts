@@ -33,7 +33,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
       debug(error);
       return {
         statusCode: 500,
-        body: `Error reading JSON file: ${error}`,
+        body: `Error reading JSON file: ${error}\n${__dirname}`,
       };
     }
   }
