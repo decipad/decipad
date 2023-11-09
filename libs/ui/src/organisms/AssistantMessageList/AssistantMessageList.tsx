@@ -16,7 +16,7 @@ import {
   ChatEventMessage,
 } from '../../molecules';
 import { EventMessage, Message } from '@decipad/react-contexts';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 const wrapperStyles = css(
   {
@@ -126,6 +126,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleSendPositiveFeedback,
   handleSendNegativeFeedback,
 }) => {
+  const [myEvents, setMyEvents] = useState<EventMessage[]>([]);
   // We use this to group events by group id
   const formatMessages = (data: Message[]): GroupedOrSingleMessage[] => {
     const formattedMessages: GroupedOrSingleMessage[] = [];
@@ -156,7 +157,24 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     return formattedMessages;
   };
 
-  const formattedMessages = useMemo(() => formatMessages(messages), [messages]);
+  const formattedMessages = useMemo(
+    () => formatMessages([...messages, ...myEvents]),
+    [messages, myEvents]
+  );
+
+  const spawnEventMessage = () => {
+    const newEventMessage: EventMessage = {
+      id: Math.random().toString(),
+      groupId: '123',
+      type: 'event',
+      role: 'assistant',
+      replyTo: null,
+      content: `This is an event message: ${Math.random().toString()}`,
+      timestamp: Date.now(),
+    };
+
+    setMyEvents((prev: EventMessage[]) => [...prev, newEventMessage]);
+  };
 
   return (
     <div css={wrapperStyles}>
@@ -168,6 +186,9 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
           css={buttonStyles}
         >
           Regenerate
+        </button>
+        <button onClick={spawnEventMessage} css={buttonStyles}>
+          New Event
         </button>
         {canSubmitFeedback && (
           <>
@@ -201,37 +222,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
         )}
       </div>
       <div css={listStyles} data-testid="assistant-message-list">
-        {JSON.stringify(messages)}
-        <ChatEventMessage
-          key={'asdasd'}
-          message={{
-            id: 'asd',
-            content: 'Hello there',
-            role: 'assistant',
-            type: 'event',
-            replyTo: 'asdasd',
-          }}
-        />
-        <ChatEventMessage
-          key={'asdasd'}
-          message={{
-            id: 'asd',
-            content: 'Hello there',
-            role: 'assistant',
-            type: 'event',
-            replyTo: 'asdasd',
-          }}
-        />
-        <ChatEventMessage
-          key={'asdasd'}
-          message={{
-            id: 'asd',
-            content: 'Hello there',
-            role: 'assistant',
-            type: 'event',
-            replyTo: 'asdasd',
-          }}
-        />
         {formattedMessages.map((entry) => {
           if (!Array.isArray(entry)) {
             const { id, role, type } = entry;
