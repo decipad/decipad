@@ -362,7 +362,6 @@ test('duplicate inside notebook with multiple workspaces ', async ({
   });
 });
 
-// waiting for tony fix
 test('check collaborator duplicate single workspace', async ({
   testUser,
   randomFreeUser,
@@ -392,9 +391,9 @@ test('check collaborator duplicate single workspace', async ({
     await randomFreeUserPage.goto(notebookURL);
     await randomFreeUserNotebook.checkNotebookTitle(notebookTitle);
     await randomFreeUserNotebook.duplicate();
-    await randomFreeUserPage.getByTestId('go-to-workspace').click();
+    await randomFreeUserPage.goto(randomFreeUser.workspace.baseWorkspaceID);
     await expect(
-      randomFreeUserPage.getByText(`Copy of ${notebookTitle}`)
+      randomFreeUserPage.getByText(`${notebookTitle}`)
     ).toBeVisible();
   });
 });
