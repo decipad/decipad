@@ -81,7 +81,6 @@ function onKeyDownCurried(
   mainEditor?: MyEditor
 ): (e: KeyboardEvent<HTMLDivElement>) => void {
   return (e) => {
-    console.log('fire');
     if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
       // Select All
       e.preventDefault();
