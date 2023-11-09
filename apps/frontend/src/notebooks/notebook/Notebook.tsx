@@ -176,6 +176,7 @@ const NewTabs: FC<{
         icon,
         isHidden,
       }))}
+      isEmbed={Boolean(embed)}
       isReadOnly={isReadOnly}
       activeTabId={tab ?? defaultTabId}
       onClick={(id) => {
