@@ -1,6 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import styled from '@emotion/styled';
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { cssVar, p13Bold, p13Medium } from '../../primitives';
 import { IconPopover, MenuList } from '../../molecules';
 import {
@@ -8,6 +16,7 @@ import {
   AlignArrowRightAlt,
   ArrowLeft,
   ArrowRight,
+  Brush,
   Caret,
   Edit,
   Hide,
@@ -24,6 +33,7 @@ import { deciTabsOverflowXStyles } from '../../styles/scrollbars';
 import { UserIconKey } from '@decipad/editor-types';
 
 import { noop } from '@decipad/utils';
+import { ClientEventsContext } from '@decipad/client-events';
 
 type UITab = {
   id: string;
@@ -61,7 +71,13 @@ export const NotebookTabs: FC<TabsProps> = ({
     undefined
   );
 
+  const filteredTabs = useMemo(() => {
+    return isReadOnly ? tabs.filter((tab) => !tab.isHidden) : tabs;
+  }, [tabs, isReadOnly]);
+
   const toast = useToast();
+
+  const clientEvent = useContext(ClientEventsContext);
 
   // Used to set the width of the input to the length of the tab name
   const resizeSpanRef = useRef<HTMLSpanElement>(null);
@@ -239,6 +255,15 @@ export const NotebookTabs: FC<TabsProps> = ({
     [onRenameTab, toast, inputContent]
   );
 
+  const handleAddTab = useCallback(() => {
+    clientEvent({
+      type: 'action',
+      action: 'create new tab',
+    });
+    const id = onCreateTab();
+    setEditableTabId(id);
+  }, [onCreateTab, clientEvent]);
+
   const handleKeyPress = useCallback(
     (id: string) => (event: React.KeyboardEvent) => {
       if (event.key === 'Enter') {
@@ -258,10 +283,13 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
 
   return (
-    <TabsWrapper hasScroll={hasScroll} isFirstTab={tabs[0].id === activeTabId}>
+    <TabsWrapper
+      hasScroll={hasScroll}
+      isFirstTab={filteredTabs[0].id === activeTabId}
+    >
       <TabsScrollWrapper ref={containerRef}>
         <TabsContainer>
-          {tabs.map(({ id, name, icon, isHidden }) => {
+          {filteredTabs.map(({ id, name, icon, isHidden }) => {
             if (id === editableTabId) {
               return (
                 <TabWrapper
@@ -319,10 +347,7 @@ export const NotebookTabs: FC<TabsProps> = ({
           <NewTabButton
             hidden={isReadOnly}
             disabled={isReadOnly}
-            onClick={() => {
-              const id = onCreateTab();
-              setEditableTabId(id);
-            }}
+            onClick={handleAddTab}
             data-testid="add-tab-button"
           >
             <Plus />
@@ -368,6 +393,7 @@ const Tab: FC<TabProps> = ({
   onToggleShowHide,
 }) => {
   const [open, setOpen] = useState(false);
+  const iconRef = useRef<HTMLDivElement>(null);
 
   const Icon = icons[icon];
 
@@ -389,6 +415,13 @@ const Tab: FC<TabProps> = ({
     [onClick, onRename]
   );
 
+  const handleOpenIconPopover = useCallback(() => {
+    // This is needed to make sure the popover opens after the click event
+    setTimeout(() => {
+      iconRef.current?.click();
+    }, 0);
+  }, []);
+
   return (
     <TabWrapper
       hidden={isReadOnly && isHidden}
@@ -400,11 +433,11 @@ const Tab: FC<TabProps> = ({
     >
       <TabContent>
         {isReadOnly ? (
-          <TabIcon>
+          <TabIcon data-testid="tab-icon">
             <Icon />
           </TabIcon>
         ) : isHidden ? (
-          <TabIcon>
+          <TabIcon data-testid="tab-hidden">
             <Hide />
           </TabIcon>
         ) : (
@@ -412,7 +445,7 @@ const Tab: FC<TabProps> = ({
             iconOnly
             color="Catskill"
             trigger={
-              <TabIcon>
+              <TabIcon data-testid="tab-icon" ref={iconRef}>
                 <Icon />
               </TabIcon>
             }
@@ -479,6 +512,14 @@ const Tab: FC<TabProps> = ({
             </MenuItem>
           </MenuList>
 
+          <MenuItem
+            icon={<Brush />}
+            onSelect={handleOpenIconPopover}
+            onClick={(event) => event.stopPropagation()}
+            disabled={isHidden}
+          >
+            Change icon
+          </MenuItem>
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
             onSelect={onToggleShowHide}

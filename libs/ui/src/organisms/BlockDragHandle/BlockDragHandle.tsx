@@ -154,7 +154,12 @@ export const BlockDragHandle = ({
   );
 
   const plusButton = (
-    <button tabIndex={-1} onClick={useEventNoEffect(onPlus)} css={plusStyle}>
+    <button
+      tabIndex={-1}
+      onClick={useEventNoEffect(onPlus)}
+      css={plusStyle}
+      data-testid="plus-block-button"
+    >
       <Plus />
     </button>
   );
