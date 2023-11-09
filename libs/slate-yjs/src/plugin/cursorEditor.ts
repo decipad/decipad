@@ -4,7 +4,14 @@ import { type Awareness } from 'y-protocols/awareness';
 import debounce from 'lodash.debounce';
 import { type Session } from 'next-auth';
 import { jsonify } from '../utils/jsonify';
-import type { TYjsEditor, TCursorEditor } from './types';
+import { MinimalRootEditor } from '@decipad/editor-types';
+import type {
+  TYjsEditor as GTYjsEditor,
+  TCursorEditor as GTCursorEditor,
+} from './types';
+
+type TYjsEditor = GTYjsEditor<MinimalRootEditor>;
+type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
 
 const AWARENESS: WeakMap<TCursorEditor, Awareness> = new WeakMap();
 
@@ -19,7 +26,7 @@ export const CursorEditor = {
 
   updateCursor: (editor: TCursorEditor, session: Session | undefined): void => {
     try {
-      const { selection } = editor.editor;
+      const { selection } = editor;
 
       const { anchor } = selection ?? {};
       const { focus } = selection ?? {};
@@ -54,7 +61,10 @@ export function withCursor(
 
   const debouncedOnChange = debounce(() => {
     try {
-      CursorEditor.updateCursor(editor as TCursorEditor, getSession());
+      CursorEditor.updateCursor(
+        editor as unknown as TCursorEditor,
+        getSession()
+      );
     } catch (err) {
       // do nothing, not important
     }
@@ -70,8 +80,11 @@ export function withCursor(
     editor.editor.onChange = onChange.bind(editor.editor);
     destroy.call(editor);
   };
-  editor.awareness = awareness;
-  AWARENESS.set(editor as TCursorEditor, awareness);
 
-  return editor as TCursorEditor;
+  const cursorEditor = editor as unknown as TCursorEditor;
+
+  cursorEditor.awareness = awareness;
+  AWARENESS.set(cursorEditor, awareness);
+
+  return cursorEditor;
 }

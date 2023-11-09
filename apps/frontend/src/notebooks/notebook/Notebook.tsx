@@ -13,6 +13,7 @@ import {
 } from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
+  ControllerProvider,
   EditorChangeContextProvider,
   useCurrentWorkspaceStore,
   useNotebookMetaData,
@@ -47,12 +48,6 @@ import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import { useNavigate } from 'react-router-dom';
-import {
-  ControllerProvider,
-  EditorController,
-  useActiveEditor,
-  useTabs,
-} from '@decipad/notebook-tabs';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const loadEditor = () => {
@@ -104,7 +99,7 @@ export const NewNotebook: FC = () => {
 
   return (
     <DocsyncEditorProvider.Provider value={docsync}>
-      <ControllerProvider.Provider value={docsync?.editorController}>
+      <ControllerProvider.Provider value={docsync}>
         <ComputerContextProvider computer={computer}>
           <NotebookPage
             notebook={

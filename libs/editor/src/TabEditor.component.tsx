@@ -7,12 +7,13 @@ import { EditorIdContext } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
 import { useNavigate } from 'react-router-dom';
+import { MinimalRootEditor } from '@decipad/editor-types';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
   'editor' | 'tabIndex' | 'titleEditor'
 > & {
-  controller: EditorController;
+  controller: MinimalRootEditor;
 };
 
 /**
@@ -79,8 +80,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
             editor={controller.TitleEditor}
             initialValue={controller.TitleEditor.children}
             readOnly={readOnly}
-            onUndo={controller.Undo}
-            onRedo={controller.Redo}
+            onUndo={controller.undo}
+            onRedo={controller.redo}
           />
         }
       />

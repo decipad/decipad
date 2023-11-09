@@ -1,6 +1,11 @@
-import { TCursorEditor, TYjsEditor } from '@decipad/slate-yjs';
+import { MinimalRootEditor } from '@decipad/editor-types';
+import {
+  type TCursorEditor as GTCursorEditor,
+  type TYjsEditor as GTYjsEditor,
+} from '@decipad/slate-yjs';
 import { BehaviorSubject } from 'rxjs';
 import { Array as YArray, Text as YText, Map as YMap, UndoManager } from 'yjs';
+import { MinimalRootEditorWithEventsAndTabs } from '../../editor-types/src/nodes';
 
 export type Doc = YArray<RootElement>;
 
@@ -21,8 +26,12 @@ interface UndoEditor {
   undoManager?: UndoManager;
 }
 
+type TYjsEditor = GTYjsEditor<MinimalRootEditor>;
+type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
+
 export type DocSyncEditor = TYjsEditor &
   TCursorEditor &
+  MinimalRootEditorWithEventsAndTabs &
   UndoEditor & {
     withoutCapturingUndo?: (cb: () => void) => void;
     isReadOnly?: boolean;

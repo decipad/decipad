@@ -1,14 +1,14 @@
-import type { TEditor } from '@udecode/plate';
 import type { SharedType } from '../model';
 import type { Awareness } from 'y-protocols/awareness';
+import { MinimalRootEditor } from '@decipad/editor-types';
 
-export interface TYjsEditor extends TEditor {
+export type TYjsEditor<TEditor extends MinimalRootEditor> = TEditor & {
   editor: TEditor;
   sharedType: SharedType;
   destroy: () => void;
-}
+};
 
-export interface TCursorEditor extends TYjsEditor {
+export type TCursorEditor<TEditor extends MinimalRootEditor> = TEditor & {
   awareness: Awareness;
   destroy: () => void;
-}
+};

@@ -3,26 +3,29 @@
 /* eslint-disable no-param-reassign */
 import {
   isHistoryEditor,
-  TEditor,
   TOperation,
   withoutSavingHistory,
 } from '@udecode/plate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
+import { MinimalRootEditor } from '@decipad/editor-types';
 import type { TYjsEditor } from './types';
 import { applyYjsEvents } from '../applyToSlate';
 import applySlateOps from '../applyToYjs';
 import { SharedType, slateYjsSymbol } from '../model';
 
-const IS_REMOTE: WeakSet<TEditor> = new WeakSet();
-const LOCAL_OPERATIONS: WeakMap<TEditor, Set<TOperation>> = new WeakMap();
-const SHARED_TYPES: WeakMap<TEditor, SharedType> = new WeakMap();
+const IS_REMOTE: WeakSet<MinimalRootEditor> = new WeakSet();
+const LOCAL_OPERATIONS: WeakMap<
+  MinimalRootEditor,
+  Set<TOperation>
+> = new WeakMap();
+const SHARED_TYPES: WeakMap<MinimalRootEditor, SharedType> = new WeakMap();
 
 export const YjsEditor = {
   /**
    * Returns whether the editor currently is applying remote changes.
    */
-  sharedType: (editor: TEditor): SharedType => {
+  sharedType: (editor: MinimalRootEditor): SharedType => {
     const sharedType = SHARED_TYPES.get(editor);
     invariant(sharedType, 'YjsEditor without attached shared type');
     return sharedType;
@@ -31,14 +34,14 @@ export const YjsEditor = {
   /**
    * Returns whether the editor currently is applying remote changes.
    */
-  isRemote: (editor: TEditor): boolean => {
+  isRemote: (editor: MinimalRootEditor): boolean => {
     return IS_REMOTE.has(editor);
   },
 
   /**
    * Performs an action as a remote operation.
    */
-  asRemote: (editor: TEditor, fn: () => void): void => {
+  asRemote: (editor: MinimalRootEditor, fn: () => void): void => {
     const wasRemote = YjsEditor.isRemote(editor);
     IS_REMOTE.add(editor);
 
@@ -48,7 +51,7 @@ export const YjsEditor = {
       IS_REMOTE.delete(editor);
     }
   },
-  asLocal: <T>(editor: TEditor, fn: () => T): T => {
+  asLocal: <T>(editor: MinimalRootEditor, fn: () => T): T => {
     const wasRemote = YjsEditor.isRemote(editor);
     if (wasRemote) {
       IS_REMOTE.delete(editor);
@@ -64,13 +67,16 @@ export const YjsEditor = {
   },
 };
 
-function localOperations(editor: TEditor): Set<TOperation> {
+function localOperations(editor: MinimalRootEditor): Set<TOperation> {
   const operations = LOCAL_OPERATIONS.get(editor);
   invariant(operations, 'YjsEditor without attached local operations');
   return operations;
 }
 
-function trackLocalOperations(editor: TEditor, operation: TOperation): void {
+function trackLocalOperations(
+  editor: MinimalRootEditor,
+  operation: TOperation
+): void {
   if (!YjsEditor.isRemote(editor)) {
     localOperations(editor).add(operation);
   }
@@ -79,7 +85,7 @@ function trackLocalOperations(editor: TEditor, operation: TOperation): void {
 /**
  * Applies a slate operations to the bound shared type.
  */
-function applyLocalOperations(editor: TEditor): void {
+function applyLocalOperations(editor: MinimalRootEditor): void {
   const ops = localOperations(editor);
   const editorLocalOperations = Array.from(ops).flat();
 
@@ -99,7 +105,7 @@ function applyLocalOperations(editor: TEditor): void {
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const yjsApply = (editor: TEditor, events: Y.YEvent<any>[]) =>
+const yjsApply = (editor: MinimalRootEditor, events: Y.YEvent<any>[]) =>
   YjsEditor.asRemote(editor, () => {
     try {
       applyYjsEvents(
@@ -114,7 +120,7 @@ const yjsApply = (editor: TEditor, events: Y.YEvent<any>[]) =>
   });
 
 function applyRemoteYjsEvents(
-  editor: TEditor,
+  editor: MinimalRootEditor,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   events: Y.YEvent<any>[]
 ): void {
@@ -132,7 +138,10 @@ function applyRemoteYjsEvents(
   }
 }
 
-export function withYjs(editor: TEditor, sharedType: SharedType): TYjsEditor {
+export function withYjs<TEditor extends MinimalRootEditor>(
+  editor: TEditor,
+  sharedType: SharedType
+): TYjsEditor<TEditor> {
   SHARED_TYPES.set(editor, sharedType);
   LOCAL_OPERATIONS.set(editor, new Set());
 
@@ -162,7 +171,7 @@ export function withYjs(editor: TEditor, sharedType: SharedType): TYjsEditor {
     sharedType.unobserveDeep(observer);
   };
 
-  editor.sharedType = sharedType;
+  (editor as TYjsEditor<TEditor>).sharedType = sharedType;
 
-  return editor as TYjsEditor;
+  return editor as TYjsEditor<TEditor>;
 }

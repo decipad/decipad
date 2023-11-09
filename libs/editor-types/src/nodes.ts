@@ -1,4 +1,4 @@
-import type {
+import {
   EDescendant,
   EElement,
   EElementEntry,
@@ -12,13 +12,17 @@ import type {
   TOperation,
   TReactEditor,
   Value,
+  TEditor,
+  TNode,
 } from '@udecode/plate';
 import type { RefObject } from 'react';
 import type { UndoManager } from 'yjs';
 import type { Observable, Subject } from 'rxjs';
+import { Path } from 'slate';
 import type { EventInterceptor } from './event-interception';
 import type { MyValue } from './value';
 import type { ElementKind, NotebookValue } from '.';
+import { ElementObserver } from './element-observer';
 
 /**
  * Node
@@ -44,11 +48,11 @@ export interface EditorObserverMessage<T extends MyElement = MyElement> {
 export interface ObserverElements {
   elementObserverPool?: Map<
     ElementKind,
-    { observer: Observable<EditorObserverMessage>; subsribers: number }
+    { observer: Observable<EditorObserverMessage>; subscribers: number }
   >;
   specificElementObserverPool?: Map<
     string,
-    { observer: Observable<EditorObserverMessage>; subsribers: number }
+    { observer: Observable<EditorObserverMessage>; subscribers: number }
   >;
   changeObserver$?: Subject<EditorObserverMessage>;
 }
@@ -66,6 +70,34 @@ export type MyTabEditor = MyEditor & {
 export type MyReactEditor = TReactEditor<MyValue>;
 
 export type RootEditor = MyGenericEditor<NotebookValue>;
+
+export type MinimalRootEditor = Pick<
+  TEditor<NotebookValue>,
+  | 'selection'
+  | 'children'
+  | 'onChange'
+  | 'apply'
+  | 'id'
+  | 'destroy'
+  | 'withoutNormalizing'
+> & {
+  getNode: (path: Path) => TNode | null;
+};
+
+interface WithElementObserver {
+  observer: ElementObserver;
+}
+
+export type MinimalRootEditorWithEventsAndObserver = MinimalRootEditor &
+  WithElementObserver & {
+    events: Subject<'new-tab' | 'any-change' | 'remove-tab' | 'undo' | 'redo'>;
+  };
+
+export type MinimalRootEditorWithEventsAndTabs =
+  MinimalRootEditorWithEventsAndObserver & {
+    getTabEditor: (tabId?: string) => MyEditor;
+    getTabEditorAt: (tabIndex: number) => MyEditor;
+  };
 
 /**
  * Element

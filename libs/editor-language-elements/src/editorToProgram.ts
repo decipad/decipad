@@ -1,4 +1,4 @@
-import { AnyElement, MyEditor } from '@decipad/editor-types';
+import { AnyElement, MinimalRootEditor, MyEditor } from '@decipad/editor-types';
 import type { RemoteComputer, Program } from '@decipad/remote-computer';
 import {
   elementToLanguageBlocks,
@@ -8,7 +8,7 @@ import {
 export { interactiveElementTypes };
 
 export const editorToProgram = async (
-  editor: MyEditor,
+  editor: MinimalRootEditor | MyEditor,
   blocks: Iterable<AnyElement>,
   computer: RemoteComputer
 ): Promise<Program> => {

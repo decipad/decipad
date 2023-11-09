@@ -1,6 +1,7 @@
-import { getNode, isText, TEditor, TTextOperation } from '@udecode/plate';
+import { isText, TTextOperation } from '@udecode/plate';
 import invariant from 'tiny-invariant';
 import * as Y from 'yjs';
+import { MinimalRootEditor } from '@decipad/editor-types';
 import { toSlatePath } from '../utils/convert';
 
 /**
@@ -9,11 +10,11 @@ import { toSlatePath } from '../utils/convert';
  * @param event
  */
 export default function translateTextEvent(
-  editor: TEditor,
+  editor: MinimalRootEditor,
   event: Y.YTextEvent
 ): TTextOperation[] {
   const targetPath = toSlatePath(event.path);
-  const targetText = getNode(editor, targetPath);
+  const targetText = editor.getNode(targetPath);
   invariant(isText(targetText), 'Cannot apply text event to non-text node');
 
   let offset = 0;

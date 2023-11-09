@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { TEditor, TOperation } from '@udecode/plate';
+import { TOperation } from '@udecode/plate';
 import * as Y from 'yjs';
 import { captureException } from '@sentry/browser';
+import { MinimalRootEditor } from '@decipad/editor-types';
 import translateArrayEvent from './arrayEvent';
 import translateMapEvent from './mapEvent';
 import translateTextEvent from './textEvent';
@@ -12,7 +13,7 @@ import translateTextEvent from './textEvent';
  * @param event
  */
 export function translateYjsEvent(
-  editor: TEditor,
+  editor: MinimalRootEditor,
   event: Y.YEvent<any>
 ): TOperation[] {
   if (event instanceof Y.YArrayEvent) {
@@ -33,7 +34,10 @@ export function translateYjsEvent(
 /**
  * Applies multiple yjs events to a slate editor.
  */
-export function applyYjsEvents(editor: TEditor, events: Y.YEvent<any>[]): void {
+export function applyYjsEvents(
+  editor: MinimalRootEditor,
+  events: Y.YEvent<any>[]
+): void {
   events.forEach((event) => {
     try {
       // change here probs

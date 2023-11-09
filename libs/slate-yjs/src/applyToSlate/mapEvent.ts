@@ -1,5 +1,6 @@
-import { TEditor, TNodeOperation, getNode } from '@udecode/plate';
+import { TNodeOperation } from '@udecode/plate';
 import * as Y from 'yjs';
+import { MinimalRootEditor } from '@decipad/editor-types';
 import { SyncElement } from '../model';
 import { toSlatePath } from '../utils/convert';
 
@@ -9,11 +10,11 @@ import { toSlatePath } from '../utils/convert';
  * @param event
  */
 export default function translateMapEvent(
-  editor: TEditor,
+  editor: MinimalRootEditor,
   event: Y.YMapEvent<unknown>
 ): TNodeOperation[] {
   const targetPath = toSlatePath(event.path);
-  const targetElement = getNode(editor, targetPath);
+  const targetElement = editor.getNode(targetPath);
   if (!targetElement) return [];
   const targetSyncElement = event.target as SyncElement;
 

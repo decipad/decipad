@@ -10,19 +10,16 @@ import {
   withYjs,
 } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
-import { EditorController } from '@decipad/notebook-tabs';
 import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
 import { supports } from '@decipad/support';
+import { MinimalRootEditor } from '@decipad/editor-types';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 
 const tokenTimeoutMs = 60 * 1000;
-
-// AAA= is state for a completely empty Yjs document.
-const EMPTY_STATE = 'AAA=';
 
 declare global {
   interface Window {
@@ -49,7 +46,7 @@ interface DocSyncConnectionParams {
 }
 
 export interface DocSyncOptions {
-  controller: EditorController;
+  editor: MinimalRootEditor;
   readOnly?: boolean;
   authSecret?: string;
   WebSocketPolyfill?: typeof WebSocket;
@@ -82,7 +79,7 @@ async function wsAddress(docId: string): Promise<string> {
 export function createDocSyncEditor(
   docId: string,
   {
-    controller,
+    editor,
     readOnly = false,
     authSecret,
     onError,
@@ -141,7 +138,7 @@ export function createDocSyncEditor(
 
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
-  const yjsEditor = withYjs(controller, shared);
+  const yjsEditor = withYjs(editor, shared);
 
   let destroyed = false;
   let synced = false;
@@ -157,10 +154,8 @@ export function createDocSyncEditor(
           const update = Buffer.from(initialState, 'base64');
           applyUpdate(doc, update);
 
-          const isInitialState = initialState === EMPTY_STATE;
           setTimeout(() => {
             if (!destroyed) {
-              controller.Loaded(undefined, isInitialState);
               syncEditor.setLoadedRemotely();
             }
           }, 0);

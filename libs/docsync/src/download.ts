@@ -1,5 +1,6 @@
 import stringify from 'json-stringify-safe';
-import { TEditor, getNodeString } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate';
+import { MinimalRootEditor } from '@decipad/editor-types';
 
 const forceDownload = (fileName: string, file: Blob) => {
   // Create blob link to download
@@ -18,10 +19,10 @@ const forceDownload = (fileName: string, file: Blob) => {
   link.parentNode?.removeChild(link);
 };
 
-const getNotebookTitle = (editor: TEditor): string =>
+const getNotebookTitle = (editor: MinimalRootEditor): string =>
   getNodeString(editor.children[0]) || 'notebook';
 
-export const download = (editor: TEditor) => {
+export const download = (editor: MinimalRootEditor) => {
   const doc = stringify(
     {
       children: editor.children,
@@ -30,7 +31,7 @@ export const download = (editor: TEditor) => {
     '\t'
   );
   forceDownload(
-    `${getNotebookTitle(editor)}-${editor.NotebookId}.json`,
+    `${getNotebookTitle(editor)}-${editor.id}.json`,
     new Blob([doc])
   );
 };

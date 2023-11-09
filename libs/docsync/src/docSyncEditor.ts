@@ -1,4 +1,7 @@
-import { type TCursorEditor, toSlateDoc } from '@decipad/slate-yjs';
+import {
+  type TCursorEditor as GTCursorEditor,
+  toSlateDoc,
+} from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { TWebSocketProvider } from '@decipad/y-websocket';
 import EventEmitter from 'events';
@@ -15,8 +18,11 @@ import {
   OnConnectedCallback,
 } from './types';
 import { download } from './download';
+import { MinimalRootEditor } from '@decipad/editor-types';
 
 supportBigIntToJSON();
+
+type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
 
 export function docSyncEditor(
   editor: TCursorEditor,

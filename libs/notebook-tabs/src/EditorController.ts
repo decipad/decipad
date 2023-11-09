@@ -8,15 +8,15 @@ import {
   EElement,
   ELEMENT_PARAGRAPH,
   ENode,
+  PlateEditor,
   TEditor,
   TInsertNodeOperation,
   TMoveNodeOperation,
-  TNode,
-  TNodeEntry,
   TOperation,
   TRemoveNodeOperation,
   TSelection,
   TSetNodeOperation,
+  createPlateEditor,
   getNode,
   isElement,
   removeNodes,
@@ -34,8 +34,8 @@ import {
   createTPlateEditor,
   MyEditor,
   AnyElement,
-  MyNode,
 } from '@decipad/editor-types';
+import { assertEqual, getDefined } from '@decipad/utils';
 import {
   translateOpDown,
   translateOpUp,
@@ -47,13 +47,13 @@ import { ElementObserver } from './ElementObserver';
 import { createTitleEditor } from './TitleEditor';
 import { ReactEditor } from 'slate-react';
 import { Path } from 'slate';
-import { RootEditorController, RootEditorNormalizer } from './types';
-import { getDefined } from '@decipad/utils';
-import { getRootEditorNormalizers } from './normalizers';
+import { RootEditorController } from './types';
+import { getMirrorEditorNormalizers } from './plugins/index';
 
-const MAX_NORMALIZE_ITERATIONS = 10_000;
 const INITIAL_TAB_NAME = 'New Tab';
 const INITIAL_TAB_ICON: UserIconKey = 'Receipt';
+
+const isTesting = !!process.env.JEST_WORKER_ID;
 
 /**
  * Helper error class to make errors more visible on sentry.
@@ -92,23 +92,37 @@ export class EditorController implements RootEditorController {
   private editorPlugins: Array<MyPlatePlugin>;
   private InsertOperations: Array<TInsertNodeOperation>;
 
-  private normalizers: RootEditorNormalizer[] = getRootEditorNormalizers();
+  private mirrorEditor: PlateEditor<NotebookValue>;
 
   /**
    * Constructor initalizes a basic slate text editor, and
    * adds the first children element, linked to the title element.
    */
-  constructor(id: string, editorPlugins: Array<MyPlatePlugin>) {
+  constructor(id: string, editorPlugins: Array<MyPlatePlugin> = []) {
     this.id = id;
 
     this.editorPlugins = editorPlugins;
-
     this.events = new Subject();
-
     this.titleEditor = createTitleEditor();
     this.InsertOperations = [];
-
     this.elementObserver = new ElementObserver();
+    this.mirrorEditor = this.createMirrorEditor();
+  }
+
+  private createMirrorEditor(): PlateEditor<NotebookValue> {
+    const mirrorEditor = createPlateEditor<NotebookValue>({
+      plugins: getMirrorEditorNormalizers(),
+    });
+    const { apply } = this.mirrorEditor;
+    mirrorEditor.apply = (op) => {
+      if (op.FROM_ROOT) {
+        apply(op);
+      } else {
+        op.FROM_MIRROR = true;
+        this.apply(op);
+      }
+    };
+    return mirrorEditor;
   }
 
   public selectTab(tabIndex: number) {
@@ -172,87 +186,9 @@ export class EditorController implements RootEditorController {
     return null;
   }
 
-  public normalizeNode(entry: TNodeEntry<TNode>) {
-    for (const normalize of this.normalizers) {
-      try {
-        if (normalize(this, entry)) {
-          return true;
-        }
-      } catch (err) {
-        console.error('Error caught in normalizer for root editor', err);
-      }
-    }
-    return false;
-  }
-
   /**
    * Called alongside the constructor to create the title editor.
    */
-
-  /**
-   * Creates a sub editor (using plate), and returns the plate editor,
-   * and the tab element for the root children.
-   */
-  private CreateSubEditor(
-    _tabId?: string,
-    _tabName?: string,
-    _tabIcon?: UserIconKey,
-    _tabIsHidden?: boolean
-  ): [MyTabEditor, TabElement] {
-    const tabId = _tabId ?? nanoid();
-    const tabName = _tabName ?? INITIAL_TAB_NAME;
-    const tabIcon = _tabIcon ?? INITIAL_TAB_ICON;
-    const tabIsHidden = _tabIsHidden ?? false;
-
-    const editor = createTPlateEditor({
-      id: tabId,
-      plugins: this.editorPlugins,
-      disableCorePlugins: { history: true },
-    });
-
-    const { apply, onChange } = editor;
-
-    editor.apply = (op) => {
-      if (op.FROM_ROOT) {
-        apply(op);
-        return;
-      }
-      const index = this.children.findIndex((c) => c.id === tabId);
-      if (index === -1)
-        throw new Error(`Could not find tab editor with id ${tabId}`);
-
-      const translatedOp = translateOpUp(index, op);
-
-      translatedOp.IS_LOCAL = true;
-      this.apply(translatedOp);
-    };
-
-    this.elementObserver.OverrideApply(editor);
-
-    editor.onChange = () => {
-      this.onChange();
-      onChange();
-    };
-
-    // Define getter such that we always return the current reference to
-    // editor.children.
-    // We do this because Slate uses Immer and the reference to `editor.children`,
-    // is not predictable.
-    const child: TabElement = {
-      type: ELEMENT_TAB,
-      id: tabId,
-      name: tabName,
-      icon: tabIcon,
-      isHidden: tabIsHidden,
-      get children() {
-        return editor!.children;
-      },
-    };
-
-    editor.tabName = tabName;
-
-    return [editor as MyTabEditor, child];
-  }
 
   // getNode re-implementation because Plate getNode requires an entire editor and we are too lazy for that
   getNode(path: Path): ENode<NotebookValue> | null {
@@ -263,19 +199,23 @@ export class EditorController implements RootEditorController {
   }
   findNode(
     match: (node: ENode<NotebookValue>) => boolean,
-    base: EditorController | EElement<NotebookValue> = this
+    base: RootEditorController | EElement<NotebookValue> = this
   ): AnyElement | null {
-    const matchingChild = (base.children as MyNode[]).find((child) =>
-      match(child as ENode<NotebookValue>)
-    );
+    const matchingChild = isElement(base)
+      ? (base.children as ENode<NotebookValue>[]).find((child) =>
+          match(child as ENode<NotebookValue>)
+        )
+      : null;
     if (matchingChild && isElement(matchingChild)) {
-      return matchingChild;
+      return matchingChild as AnyElement;
     }
-    for (const child of base.children) {
-      if (isElement(child)) {
-        const hasMatch = this.findNode(match, child);
-        if (hasMatch) {
-          return hasMatch;
+    if (isElement(base)) {
+      for (const child of base.children) {
+        if (isElement(child)) {
+          const hasMatch = this.findNode(match, child);
+          if (hasMatch) {
+            return hasMatch;
+          }
         }
       }
     }
@@ -330,7 +270,7 @@ export class EditorController implements RootEditorController {
   }
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
-    const [editor] = this.CreateSubEditor(
+    const [editor] = this.createSubEditor(
       op.node.id,
       op.node.name,
       op.node.icon,
@@ -421,28 +361,20 @@ export class EditorController implements RootEditorController {
     translatedOp.FROM_ROOT = true;
     this.tabEditors[tabIndex].apply(translatedOp);
 
-    this.normalizeAll();
+    if (!op.FROM_MIRROR) {
+      this.mirrorEditor.apply(op);
+    }
+
+    this.afterApply();
   }
 
   public onChange(): void {
     // do nothing
   }
 
-  private normalizeAll(iteration = 0) {
-    if (iteration >= MAX_NORMALIZE_ITERATIONS) {
-      throw new Error('Max normalize itereations reached');
-    }
-    let changesHappened = false;
-    let childIndex = -1;
-    for (const child of this.children) {
-      childIndex += 1;
-      if (this.normalizeNode([child, [childIndex]])) {
-        changesHappened = true;
-        break;
-      }
-    }
-    if (changesHappened) {
-      this.normalizeAll(iteration + 1);
+  private afterApply() {
+    if (isTesting) {
+      assertEqual(this.children, this.mirrorEditor.children);
     }
   }
 
@@ -605,5 +537,75 @@ export class EditorController implements RootEditorController {
 
     // Notify so that `useTabs` hook can update UI.
     this.events.next('new-tab');
+  }
+
+  /**
+   * Creates a sub editor (using plate), and returns the plate editor,
+   * and the tab element for the root children.
+   */
+  private createSubEditor(
+    _tabId?: string,
+    _tabName?: string,
+    _tabIcon?: UserIconKey,
+    _tabIsHidden?: boolean
+  ): [MyTabEditor, TabElement] {
+    const tabId = _tabId ?? nanoid();
+    const tabName = _tabName ?? INITIAL_TAB_NAME;
+    const tabIcon = _tabIcon ?? INITIAL_TAB_ICON;
+    const tabIsHidden = _tabIsHidden ?? false;
+
+    const editor = createTPlateEditor({
+      id: tabId,
+      plugins: this.editorPlugins,
+      disableCorePlugins: { history: true },
+    });
+
+    const { apply, onChange } = editor;
+
+    editor.apply = (op) => {
+      if (op.FROM_ROOT) {
+        apply(op);
+        return;
+      }
+      const index = this.children.findIndex((c) => c.id === tabId);
+      if (index === -1)
+        throw new Error(`Could not find tab editor with id ${tabId}`);
+
+      const translatedOp = translateOpUp(index, op);
+
+      translatedOp.IS_LOCAL = true;
+      this.apply(translatedOp);
+    };
+
+    this.elementObserver.OverrideApply(editor);
+
+    editor.onChange = () => {
+      this.onChange();
+      onChange();
+    };
+
+    // Define getter such that we always return the current reference to
+    // editor.children.
+    // We do this because Slate uses Immer and the reference to `editor.children`,
+    // is not predictable.
+    const child: TabElement = {
+      type: ELEMENT_TAB,
+      id: tabId,
+      name: tabName,
+      icon: tabIcon,
+      isHidden: tabIsHidden,
+      get children() {
+        return editor!.children;
+      },
+    };
+
+    editor.tabName = tabName;
+
+    return [editor as MyTabEditor, child];
+  }
+
+  // destroy
+  public destroy() {
+    // do nothing
   }
 }

@@ -1,10 +1,4 @@
-import type {
-  EElement,
-  ENode,
-  TEditor,
-  TNode,
-  TNodeEntry,
-} from '@udecode/plate';
+import type { EElement, ENode, TEditor } from '@udecode/plate';
 import { MyEditor, NotebookValue, UserIconKey } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
 import { ElementObserver } from './ElementObserver';
@@ -44,25 +38,15 @@ interface GetAndFindNodeEditor {
   findNodeById: (id: string) => EElement<NotebookValue> | null;
 }
 
-interface NormalizableEditor {
-  normalizeNode: (entry: TNodeEntry<TNode>) => boolean;
-}
-
 type RootEditorExtensions = ObservableRootEditor &
   TabEditable &
   TabSelectable &
   WithoutNormalizingRootEditor &
   GetAndFindNodeEditor &
-  ClearableEditor &
-  NormalizableEditor;
+  ClearableEditor;
 
 export type RootEditorController = Pick<
   TEditor<NotebookValue>,
-  'selection' | 'children' | 'onChange' | 'apply' | 'id'
+  'selection' | 'children' | 'onChange' | 'apply' | 'id' | 'destroy'
 > &
   RootEditorExtensions;
-
-export type RootEditorNormalizer = (
-  editor: RootEditorController,
-  entry: TNodeEntry<TNode>
-) => boolean;

@@ -4,8 +4,13 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 
-import { MyElement, NotebookValue, TabElement } from '@decipad/editor-types';
-import { Computer, Program, ProgramBlock } from '@decipad/computer';
+import {
+  MyElement,
+  NotebookValue,
+  TabElement,
+  AnyElement,
+} from '@decipad/editor-types';
+import { RemoteComputer, ProgramBlock } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import debounce from 'lodash.debounce';
 import { EElement, TOperation, isElement } from '@udecode/plate';
@@ -15,7 +20,7 @@ import { RootEditorController } from './types';
 
 export class BlockProcessor {
   private rootEditor: RootEditorController;
-  private Computer: Computer;
+  private Computer: RemoteComputer;
 
   private ProgramCache: Map<string, ProgramBlock>;
   public DirtyBlocksSet: Map<string, EElement<NotebookValue>>;
@@ -27,7 +32,7 @@ export class BlockProcessor {
 
   constructor(
     rootEditor: RootEditorController,
-    computer: Computer,
+    computer: RemoteComputer,
     debounceEditorChangesMs: number
   ) {
     this.rootEditor = rootEditor;
@@ -71,16 +76,11 @@ export class BlockProcessor {
   private async Compute() {
     this.RemoveDirtyBlocks();
 
-    const wholeProgram: Program = [];
-
-    for (const editor of this.rootEditor.getAllTabEditors()) {
-      const programUpdates = await editorToProgram(
-        editor,
-        this.DirtyBlocksSet.values(),
-        this.Computer
-      );
-      wholeProgram.push(...programUpdates);
-    }
+    const wholeProgram = await editorToProgram(
+      this.rootEditor,
+      this.DirtyBlocksSet.values() as Iterable<AnyElement>,
+      this.Computer
+    );
 
     for (const update of wholeProgram) {
       this.ProgramCache.set(update.id, update);

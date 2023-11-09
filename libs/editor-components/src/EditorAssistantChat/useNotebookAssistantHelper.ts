@@ -67,7 +67,7 @@ export const useNotebookAssistantHelper = ({
       });
       // Disable normalizer
       if (ops.length > 0) {
-        controller.WithoutNormalizing(() => {
+        controller.withoutNormalizing(() => {
           for (const op of ops) {
             try {
               // We apply the changes as if they are "remote".
