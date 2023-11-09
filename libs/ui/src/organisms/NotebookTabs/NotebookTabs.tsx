@@ -555,7 +555,7 @@ const TabsWrapper = styled(TabsPrimitive.Root)<{
   position: 'relative',
   zIndex: 10,
   display: 'flex',
-  flex: props.isEmbed ? '0 0 52px' : '0 0 40px',
+  flex: props.isEmbed ? '0 0 40px' : '0 0 52px',
   width: '100%',
   backgroundColor: cssVar('backgroundAccent'),
 
