@@ -11,7 +11,7 @@ import { isElementEmpty } from '@udecode/plate';
 
 // TODO Title should probably not be a part of the editor in the first place
 
-export const Title: PlateComponent = ({
+export const Title: PlateComponent<{ mainEditor: MyEditor }> = ({
   attributes,
   children,
   element,

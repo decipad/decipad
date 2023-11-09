@@ -15,7 +15,7 @@ interface EditorTitleProps {
    * when there is content in the children that it could overlap with.
    */
   readonly placeholder?: string;
-  mainEditor: MyEditor;
+  mainEditor?: MyEditor;
 }
 
 export const EditorTitle: FC<EditorTitleProps> = ({
@@ -38,7 +38,7 @@ export const EditorTitle: FC<EditorTitleProps> = ({
             title.current?.focus();
           }}
           onKeyDown={(e) => {
-            if (!e.shiftKey && e.key === 'Tab') {
+            if (!e.shiftKey && e.key === 'Tab' && mainEditor) {
               e.preventDefault();
               ReactEditor.focus(mainEditor as any);
               mainEditor.setSelection({

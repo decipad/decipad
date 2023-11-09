@@ -47,12 +47,16 @@ import {
   MARK_STRIKETHROUGH,
   MARK_UNDERLINE,
   MarkKind,
+  MyEditor,
   PlateComponent,
 } from '@decipad/editor-types';
 import type { RemoteComputer } from '@decipad/remote-computer';
 
 export type PlateComponents = Partial<
-  Record<ElementKind | MarkKind, PlateComponent>
+  Record<
+    ElementKind | MarkKind,
+    PlateComponent | PlateComponent<{ mainEditor: MyEditor }>
+  >
 >;
 
 export const components = (computer: RemoteComputer): PlateComponents => ({

@@ -11,7 +11,7 @@ interface TitleEditorProps {
   readOnly: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  mainEditor: MyEditor;
+  mainEditor?: MyEditor;
 }
 
 export const TitleEditor: FC<TitleEditorProps> = ({
