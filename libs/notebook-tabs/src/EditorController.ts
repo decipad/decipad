@@ -41,8 +41,9 @@ import {
   translateOpDown,
   translateOpUp,
   translatePathUp,
+  childIndexForOp,
 } from './TranslatePaths';
-import { IsTab, IsTitle, NoSelectOperations } from './utils';
+import { IsTab, IsTitle } from './utils';
 import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
 import { createTitleEditor } from './TitleEditor';
@@ -50,9 +51,9 @@ import { ReactEditor } from 'slate-react';
 import { Path } from 'slate';
 import { RootEditorController } from './types';
 import { getMirrorEditorNormalizers } from './plugins/index';
+import { debug } from './debug';
 
 const INITIAL_TAB_NAME = 'New Tab';
-const INITIAL_TAB_ICON: UserIconKey = 'Receipt';
 
 const isTesting = !!process.env.JEST_WORKER_ID;
 
@@ -114,8 +115,12 @@ export class EditorController implements RootEditorController {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: getMirrorEditorNormalizers(),
     });
-    const { apply } = this.mirrorEditor;
+    const { apply } = mirrorEditor;
     mirrorEditor.apply = (op) => {
+      if (op.type === 'set_selection') {
+        return;
+      }
+
       if (op.FROM_ROOT) {
         apply(op);
       } else {
@@ -155,11 +160,13 @@ export class EditorController implements RootEditorController {
     return [
       this.titleEditor.children[0],
       ...this.tabEditors.map(
-        (subEditor, subEditorIndex): TabElement => ({
+        (subEditor): TabElement => ({
           type: ELEMENT_TAB,
-          id: `tab-${subEditorIndex}`,
+          id: subEditor.id,
           children: subEditor.children,
           name: subEditor.tabName,
+          icon: subEditor.icon,
+          isHidden: subEditor.isHidden,
         })
       ),
     ];
@@ -189,6 +196,10 @@ export class EditorController implements RootEditorController {
       }
     }
     return null;
+  }
+
+  public onChange() {
+    // do nothing
   }
 
   /**
@@ -230,18 +241,20 @@ export class EditorController implements RootEditorController {
   // ======== Slate Editor Stubs ========
 
   public withoutNormalizing(cb: () => void): void {
-    this.tabEditors.reduce(
-      (callback, subEditor) => () => withoutNormalizing(subEditor, callback),
-      cb
-    );
+    withoutNormalizing(this.mirrorEditor, () => {
+      this.tabEditors.reduce(
+        (callback, subEditor) => () => withoutNormalizing(subEditor, callback),
+        cb
+      )();
+    });
   }
 
   /**
    * Helps declutter the `apply` function.
    * Various error throwing, and its crutial this part works perfectly.
    */
-  private HandleTopLevelOps(op: NoSelectOperations): boolean {
-    if (op.path.length === 1) {
+  private HandleTopLevelOps(op: TOperation): boolean {
+    if (op.type !== 'set_selection' && op.path.length === 1) {
       // Must be a top level operation.
 
       if (op.type === 'insert_node') {
@@ -287,10 +300,13 @@ export class EditorController implements RootEditorController {
   }
 
   private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
-    this.titleEditor.apply(translateOpDown(op)[1]);
+    debug('InsertTitle', op);
+    this.titleEditor.apply(op);
+    debug('title editor after apply', this.titleEditor.children);
   }
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
+    debug('InsertTab', op);
     const [editor] = this.createSubEditor(
       op.node.id,
       op.node.name,
@@ -298,9 +314,13 @@ export class EditorController implements RootEditorController {
       op.node.isHidden
     );
 
-    const tabIndex = op.path[0];
+    const tabIndex = op.path[0] - 1;
+
+    debug('InsertTitle: tab index:', tabIndex);
 
     this.tabEditors.splice(tabIndex, 0, editor);
+
+    debug('InsertTitle: tab editor count:', this.tabEditors.length);
 
     editor.withoutNormalizing(() => {
       editor.children = op.node.children;
@@ -353,48 +373,53 @@ export class EditorController implements RootEditorController {
    */
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
-    // eslint-disable-next-line no-console
-    console.trace(op);
-    if (!(process.env.NODE_ENV === 'test' && !process.env.DEBUG)) {
-      // eslint-disable-next-line no-console
-      console.debug(
-        `Editor Controller: %c${op.type}`,
-        'color: green',
-        stringify(op)
-      );
+    debug(
+      `Editor Controller: %c${op.type}`,
+      'color: green',
+      stringify(op, null, '\t')
+    );
+    if (op.FROM_ROOT) {
+      return;
     }
+    op.FROM_ROOT = true;
     if (!op.FROM_MIRROR) {
       this.mirrorEditor.apply(op);
     }
 
-    if (op.IS_LOCAL || op.type === 'set_selection') {
-      return;
-    }
-
     const isTopLevel = this.HandleTopLevelOps(op);
-    if (isTopLevel) return;
-
-    // Remote event to the title (no need to translate down)
-    if (op.path[0] === 0) {
-      this.titleEditor.apply(op);
+    if (isTopLevel) {
+      debug('----- 2');
+      this.afterApply();
       return;
     }
 
-    // insert_node p [1] => [1, 1]
+    const childIndex = childIndexForOp(op);
+    // Remote event to the title (no need to translate down)
+    if (childIndex === 0) {
+      this.titleEditor.apply(op);
+      this.afterApply();
+      debug('----- 3');
+      return;
+    }
+
     const [tabIndex, translatedOp] = translateOpDown(op);
     translatedOp.FROM_ROOT = true;
-    this.tabEditors[tabIndex].apply(translatedOp);
+    debug(`going to apply to tab editor ${tabIndex}`);
+    const tabEditorIndex = tabIndex - 1;
+    getDefined(
+      this.tabEditors[tabEditorIndex],
+      `Could not find editor at index ${tabEditorIndex}`
+    ).apply(translatedOp);
 
     this.afterApply();
-  }
 
-  public onChange(): void {
-    // do nothing
+    debug('----- 4');
   }
 
   private afterApply() {
     if (isTesting) {
       assertEqual(this.children, this.mirrorEditor.children);
+      debug('mirror is reflecting well');
     }
   }
 
@@ -566,13 +591,11 @@ export class EditorController implements RootEditorController {
   private createSubEditor(
     _tabId?: string,
     _tabName?: string,
-    _tabIcon?: UserIconKey,
-    _tabIsHidden?: boolean
+    tabIcon?: UserIconKey,
+    tabIsHidden?: boolean
   ): [MyTabEditor, TabElement] {
     const tabId = _tabId ?? nanoid();
     const tabName = _tabName ?? INITIAL_TAB_NAME;
-    const tabIcon = _tabIcon ?? INITIAL_TAB_ICON;
-    const tabIsHidden = _tabIsHidden ?? false;
 
     const editor = createTPlateEditor({
       id: tabId,
@@ -583,13 +606,18 @@ export class EditorController implements RootEditorController {
     const { apply, onChange } = editor;
 
     editor.apply = (op) => {
+      debug(`subeditor(${tabId}) apply op`, stringify(op, null, '\t'));
       if (op.FROM_ROOT) {
         apply(op);
+        debug('applied to subeditor');
         return;
       }
       const index = this.children.findIndex((c) => c.id === tabId);
-      if (index === -1)
+      if (index === -1) {
+        debug('CHILDREN:', stringify(this.children, null, '\t'));
         throw new Error(`Could not find tab editor with id ${tabId}`);
+      }
+      debug('sub editor index is', index);
 
       const translatedOp = translateOpUp(index, op);
 
@@ -620,6 +648,8 @@ export class EditorController implements RootEditorController {
     };
 
     editor.tabName = tabName;
+    editor.icon = tabIcon;
+    editor.isHidden = tabIsHidden;
 
     return [editor as MyTabEditor, child];
   }

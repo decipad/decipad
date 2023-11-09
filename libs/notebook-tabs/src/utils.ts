@@ -4,10 +4,7 @@ import {
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
-import { TOperation, TSelectionOperation } from '@udecode/plate';
 import { Element, Text } from 'slate';
-
-export type NoSelectOperations = Exclude<TOperation, TSelectionOperation>;
 
 export function IsTitle(node: unknown): node is TitleElement {
   return (

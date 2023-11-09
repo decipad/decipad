@@ -125,13 +125,15 @@ function applyRemoteYjsEvents(
   events: Y.YEvent<any>[]
 ): void {
   try {
-    if (isHistoryEditor(editor)) {
-      withoutSavingHistory(editor, () => {
+    editor.withoutNormalizing(() => {
+      if (isHistoryEditor(editor)) {
+        withoutSavingHistory(editor, () => {
+          yjsApply(editor, events);
+        });
+      } else {
         yjsApply(editor, events);
-      });
-    } else {
-      yjsApply(editor, events);
-    }
+      }
+    });
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error('Error applying remote events', err, events);

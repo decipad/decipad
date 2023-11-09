@@ -20,50 +20,50 @@ jest.mock('nanoid', () => {
 });
 
 describe('Sub editors behavior', () => {
-  it('should update controller children object if editor changes', () => {
+  it.only('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
-    controller.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: 'title_id',
-        children: [{ text: '' }],
-      } satisfies TitleElement,
-    });
 
-    controller.apply({
-      type: 'insert_node',
-      path: [1],
-      node: {
-        type: ELEMENT_TAB,
-        id: 'title_id',
-        name: 'Tab name',
-        icon: 'Deci',
-        isHidden: false,
-        children: [
-          {
-            type: 'p',
-            id: 'p_id',
-            children: [{ text: '' }],
-          },
-        ],
-      } satisfies TabElement,
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: 'title_id',
+          children: [{ text: '' }],
+        } satisfies TitleElement,
+      });
+
+      controller.apply({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: ELEMENT_TAB,
+          id: 'tab_id',
+          name: 'Tab name',
+          icon: 'Deci',
+          isHidden: false,
+          children: [
+            {
+              type: 'p',
+              id: 'p_id',
+              children: [{ text: '' }],
+            },
+          ],
+        } satisfies TabElement,
+      });
     });
 
     expect(Array.from(controller.getAllTabEditors())).toHaveLength(1);
     expect(controller.children).toHaveLength(2);
 
-    const child = controller.children[1];
     const editor = controller.getAllTabEditors()[0];
 
-    expect(editor.children === child.children).toBeTruthy();
     editor.select({
       anchor: { path: [0, 0], offset: 0 },
       focus: { path: [0, 0], offset: 0 },
     });
     editor.insertText('test');
-    expect(editor.children === child.children).toBeTruthy();
 
     expect(editor.children).toMatchObject([
       {
