@@ -18,11 +18,12 @@ import {
 import type { RefObject } from 'react';
 import type { UndoManager } from 'yjs';
 import type { Observable, Subject } from 'rxjs';
-import { Path } from 'slate';
+import { BaseEditor, Path } from 'slate';
 import type { EventInterceptor } from './event-interception';
 import type { MyValue } from './value';
-import type { ElementKind, NotebookValue } from '.';
+import type { ElementKind, NotebookValue, UserIconKey } from '.';
 import { ElementObserver } from './element-observer';
+import { ReactEditor } from 'slate-react';
 
 /**
  * Node
@@ -88,17 +89,43 @@ interface WithElementObserver {
   observer: ElementObserver;
 }
 
+interface WithTitleEditor {
+  getTitleEditor: () => BaseEditor & ReactEditor;
+}
+interface WithTabs {
+  insertTab: (tabId?: string, skipParagraph?: boolean) => string;
+  renameTab: (tabId: string, name: string) => void;
+  removeTab: (tabId: string) => void;
+  moveTabs: (fromId: string, toId: string) => void;
+  changeTabIcon: (fromId: string, icon: UserIconKey) => void;
+  toggleShowHideTab: (tabId: string) => void;
+  getTabEditor: (tabId?: string) => MyEditor;
+  getTabEditorIndex: (tabId?: string) => number;
+  getTabEditorAt: (tabIndex: number) => MyEditor;
+}
+
+interface WithEvents {
+  events: Subject<'new-tab' | 'any-change' | 'remove-tab' | 'undo' | 'redo'>;
+}
+
+export interface WithUndo {
+  undo: () => void;
+  redo: () => void;
+  clearAll: () => void;
+}
+
 export type MinimalRootEditorWithEventsAndObserver = MinimalRootEditor &
-  WithElementObserver & {
-    events: Subject<'new-tab' | 'any-change' | 'remove-tab' | 'undo' | 'redo'>;
-  };
+  WithElementObserver &
+  WithEvents;
 
 export type MinimalRootEditorWithEventsAndTabs =
-  MinimalRootEditorWithEventsAndObserver & {
-    getTabEditor: (tabId?: string) => MyEditor;
-    getTabEditorAt: (tabIndex: number) => MyEditor;
-  };
+  MinimalRootEditorWithEventsAndObserver & WithTabs;
 
+export type MinimalRootEditorWithEventsAndTabsAndUndo =
+  MinimalRootEditorWithEventsAndTabs & WithUndo;
+
+export type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor =
+  MinimalRootEditorWithEventsAndTabsAndUndo & WithTitleEditor;
 /**
  * Element
  */

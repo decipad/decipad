@@ -35,7 +35,7 @@ export function translateOpUp(tabIndex: number, _op: TOperation): TOperation {
  * Take a docsync operation, and return which sub editor it should
  * be applied to, as well as the operation translated
  */
-export function translateOpDown(_op: TOperation): [number, TOperation] {
+export function translateOpDown<T extends TOperation>(_op: T): [number, T] {
   const op = cloneDeep(_op);
   if (op.type === 'set_selection') {
     const tabIndex = op.properties?.focus?.path.shift();

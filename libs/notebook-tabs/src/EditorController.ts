@@ -9,6 +9,7 @@ import {
   ELEMENT_PARAGRAPH,
   ENode,
   PlateEditor,
+  TDescendant,
   TEditor,
   TInsertNodeOperation,
   TMoveNodeOperation,
@@ -129,8 +130,12 @@ export class EditorController implements RootEditorController {
     this.selectedTab = tabIndex;
   }
 
+  public getTabEditorIndex(tabId?: string): number {
+    return this.tabEditors.findIndex(({ id }) => id === tabId);
+  }
+
   public getTabEditor(tabId?: string): MyEditor {
-    const tabIndex = this.tabEditors.findIndex(({ id }) => id === tabId);
+    const tabIndex = this.getTabEditorIndex(tabId);
     return this.tabEditors[tabIndex >= 0 ? tabIndex : 0];
   }
 
@@ -256,7 +261,23 @@ export class EditorController implements RootEditorController {
           this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
         }
       } else if (op.type === 'move_node') {
-        this.MoveTab(op);
+        if (op.path.length === 1 && op.newPath.length === 1) {
+          this.MoveTab(op);
+        } else {
+          // we are moving an element from outside of the tabs into one of the tabs
+          // we must first get the element to move (which should already be in the mirror editor) and then
+          // insert it in the proper path at the destination tab.
+          const elementToMove = getDefined(
+            getNode(this.mirrorEditor, op.newPath)
+          ) as TDescendant;
+          const [tabIndex, translatedOp] = translateOpDown(op);
+          translatedOp.FROM_ROOT = true;
+          this.tabEditors[tabIndex].apply({
+            type: 'insert_node',
+            path: translatedOp.newPath,
+            node: elementToMove,
+          });
+        }
       }
 
       this.onChange();
@@ -342,6 +363,9 @@ export class EditorController implements RootEditorController {
         stringify(op)
       );
     }
+    if (!op.FROM_MIRROR) {
+      this.mirrorEditor.apply(op);
+    }
 
     if (op.IS_LOCAL || op.type === 'set_selection') {
       return;
@@ -360,10 +384,6 @@ export class EditorController implements RootEditorController {
     const [tabIndex, translatedOp] = translateOpDown(op);
     translatedOp.FROM_ROOT = true;
     this.tabEditors[tabIndex].apply(translatedOp);
-
-    if (!op.FROM_MIRROR) {
-      this.mirrorEditor.apply(op);
-    }
 
     this.afterApply();
   }

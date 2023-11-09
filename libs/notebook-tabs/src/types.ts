@@ -20,6 +20,7 @@ interface TabEditable {
   toggleShowHideTab: (tabId: string) => void;
   changeTabIcon: (tabId: string, icon: UserIconKey) => void;
   getTabEditor: (tabId?: string) => MyEditor;
+  getTabEditorIndex: (tabId?: string) => number;
   getTabEditorAt: (tabIndex: number) => MyEditor;
   getAllTabEditors: () => Array<MyEditor>;
   moveTabs: (fromTabId: string, toTabId: string) => void;

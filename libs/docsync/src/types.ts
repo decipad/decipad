@@ -5,7 +5,7 @@ import {
 } from '@decipad/slate-yjs';
 import { BehaviorSubject } from 'rxjs';
 import { Array as YArray, Text as YText, Map as YMap, UndoManager } from 'yjs';
-import { MinimalRootEditorWithEventsAndTabs } from '../../editor-types/src/nodes';
+import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '../../editor-types/src/nodes';
 
 export type Doc = YArray<RootElement>;
 
@@ -31,7 +31,7 @@ type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
 
 export type DocSyncEditor = TYjsEditor &
   TCursorEditor &
-  MinimalRootEditorWithEventsAndTabs &
+  MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor &
   UndoEditor & {
     withoutCapturingUndo?: (cb: () => void) => void;
     isReadOnly?: boolean;

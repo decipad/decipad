@@ -5,7 +5,7 @@ import {
   NotebookValue,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { IsTab } from '../utils';
+import { IsTab, IsTitle } from '../utils';
 
 export const createStructureNormalizer = createTPluginFactory<
   {},
@@ -45,11 +45,19 @@ export const createStructureNormalizer = createTPluginFactory<
 
       for (const [childIndex, child] of editor.children.slice(1).entries()) {
         if (!IsTab(child)) {
-          editor.apply({
-            type: 'remove_node',
-            path: [childIndex + 1],
-            node: child,
-          });
+          if (IsTitle(child)) {
+            editor.apply({
+              type: 'remove_node',
+              path: [childIndex + 1],
+              node: child,
+            });
+          } else {
+            editor.apply({
+              type: 'move_node',
+              path: [childIndex + 1],
+              newPath: [1, editor.children[1].children.length],
+            });
+          }
           return;
         }
       }
