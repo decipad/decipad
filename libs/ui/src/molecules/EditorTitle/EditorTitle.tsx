@@ -33,7 +33,7 @@ export const EditorTitle: FC<EditorTitleProps> = ({
           data-testid="editor-title"
           tabIndex={0}
           ref={title}
-          onClick={(e) => {
+          onClick={() => {
             // make onKeyDown fire first time
             title.current?.focus();
           }}
