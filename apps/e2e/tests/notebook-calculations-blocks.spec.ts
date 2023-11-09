@@ -179,7 +179,6 @@ test.describe('structured input and calculations @calculation-blocks', () => {
     });
 
     await test.step('use tab to move between blocks', async () => {
-      await page.pause();
       for (let i = 0; i < 2; i++) {
         await page.keyboard.press('Tab');
       }
