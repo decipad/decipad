@@ -2,6 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import handle from '../handle';
+import { debug } from '../../debug';
 
 export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   if (event.rawPath === '/monday-app-association.json') {
@@ -29,10 +30,10 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
         body: JSON.stringify(JSON.parse(data)),
       };
     } catch (error) {
-      console.log(error);
+      debug(error);
       return {
         statusCode: 500,
-        body: 'Error reading JSON file',
+        body: `Error reading JSON file: ${error}`,
       };
     }
   }
