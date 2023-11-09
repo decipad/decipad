@@ -124,7 +124,7 @@ export const NewNotebook: FC = () => {
             }
             sidebar={<NewSidebar docsync={docsync} />}
             tabs={
-              !isEmbed && docsync?.editorController && isFlagEnabled('TABS') ? (
+              docsync?.editorController && isFlagEnabled('TABS') ? (
                 <NewTabs
                   notebookId={notebookId}
                   controller={docsync.editorController}
