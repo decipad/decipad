@@ -21,7 +21,10 @@ export const TitleEditor: FC<TitleEditorProps> = ({
   readOnly,
   mainEditor,
 }) => {
-  const onKeyDown = useMemo(() => onKeyDownCurried(editor), [editor]);
+  const onKeyDown = useMemo(
+    () => onKeyDownCurried(editor, mainEditor),
+    [editor, mainEditor]
+  );
 
   return (
     <Slate key={tab} editor={editor} initialValue={initialValue}>
@@ -48,7 +51,6 @@ export const TitleEditor: FC<TitleEditorProps> = ({
                 placeholder={
                   leaf.text.length === 0 ? 'My Notebook Title' : undefined
                 }
-                mainEditor={mainEditor}
               >
                 {props.children}
               </EditorTitle>
@@ -75,14 +77,25 @@ function getLeaf(props: RenderElementProps): BaseText {
 }
 
 function onKeyDownCurried(
-  editor: BaseEditor & ReactEditor
+  editor: BaseEditor & ReactEditor,
+  mainEditor?: MyEditor
 ): (e: KeyboardEvent<HTMLDivElement>) => void {
   return (e) => {
+    console.log('fire');
     if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
       // Select All
       e.preventDefault();
       e.stopPropagation();
       editor.select([0, 0]);
+    }
+
+    if (mainEditor && !e.shiftKey && e.key === 'Tab') {
+      e.preventDefault();
+      ReactEditor.focus(mainEditor as any);
+      mainEditor.setSelection({
+        anchor: { path: [0, 0], offset: 0 },
+        focus: { path: [0, 0], offset: 0 },
+      });
     }
   };
 }
