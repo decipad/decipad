@@ -5,7 +5,7 @@ import {
   NotebookValue,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { IsTab, IsTitle } from '../utils';
+import { IsTab } from '../utils';
 
 export const createStructureNormalizer = createTPluginFactory<
   {},
@@ -16,48 +16,44 @@ export const createStructureNormalizer = createTPluginFactory<
     const { normalizeNode } = editor;
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry) => {
-      const title = editor.children[0];
-      if (!title) {
-        editor.apply({
-          type: 'insert_node',
-          path: [0],
-          node: {
-            type: ELEMENT_TITLE,
-            id: nanoid(),
-            children: [{ text: 'Welcome to Decipad!' }],
-          },
-        });
-        return;
+      const [node, path] = entry;
+
+      if (path.length === 0) {
+        const title = editor.children[0];
+        if (!title) {
+          editor.apply({
+            type: 'insert_node',
+            path: [0],
+            node: {
+              type: ELEMENT_TITLE,
+              id: nanoid(),
+              children: [{ text: 'Welcome to Decipad!' }],
+            },
+          });
+          return;
+        }
+
+        if (editor.children.length < 2) {
+          editor.apply({
+            type: 'insert_node',
+            path: [1],
+            node: {
+              type: ELEMENT_TAB,
+              name: 'First tab',
+              children: [],
+            },
+          });
+          return;
+        }
       }
 
-      if (editor.children.length < 2) {
-        editor.apply({
-          type: 'insert_node',
-          path: [1],
-          node: {
-            type: ELEMENT_TAB,
-            name: 'First tab',
-            children: [],
-          },
-        });
-        return;
-      }
-
-      for (const [childIndex, child] of editor.children.slice(1).entries()) {
-        if (!IsTab(child)) {
-          if (IsTitle(child)) {
-            editor.apply({
-              type: 'remove_node',
-              path: [childIndex + 1],
-              node: child,
-            });
-          } else {
-            editor.apply({
-              type: 'move_node',
-              path: [childIndex + 1],
-              newPath: [1, editor.children[1].children.length],
-            });
-          }
+      if (path.length === 1 && path[0] > 0) {
+        if (!IsTab(node)) {
+          editor.apply({
+            type: 'move_node',
+            path,
+            newPath: [1, editor.children[1].children.length],
+          });
           return;
         }
       }
