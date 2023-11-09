@@ -41,6 +41,7 @@ post /api/pads/:padid/images
 any /api/pads/:padid/export
 get /api/pads/:padid/logs
 get /api/pads/:padid/backups/export
+post /api/pads/:padid/backups
 get /api/pads/:padid
 post /api/pads/:padid/fetch
 post /api/discord
