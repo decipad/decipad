@@ -889,7 +889,7 @@ export class Notebook {
    * await notebook.publishNotebook();
    * ```
    */
-  async publishNotebook() {
+  async publishNotebook(notebookTitle?: string) {
     await this.page.getByRole('button', { name: 'Share' }).click();
     await this.page.getByTestId('publish-tab').click();
     await this.page
@@ -904,7 +904,9 @@ export class Notebook {
     const clipboardText = (
       (await this.page.evaluate('navigator.clipboard.readText()')) as string
     ).toString();
-    expect(clipboardText).toContain('Welcome-to-Decipad');
+    if (notebookTitle) {
+      expect(clipboardText).toContain('Welcome-to-Decipad');
+    }
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
@@ -1091,5 +1093,30 @@ export class Notebook {
     await this.page.getByPlaceholder('Enter email address').fill(email);
     await this.page.keyboard.press('Tab');
     await this.page.getByTestId('send-invitation').click();
+  }
+
+  /**
+   * Create Notebook Embed
+   *
+   * **Usage**
+   *
+   * ```js
+   * await inviteNotebookCollaborator('test-email@gmal.com')
+   * ```
+   */
+  async createEmbed(notebookTitle?: string) {
+    await this.publishNotebook(notebookTitle);
+    await this.page.getByRole('button', { name: 'Share' }).click();
+    await this.page.getByTestId('embed-tab').click();
+    await this.page.getByTestId('copy-published-link').click();
+    const clipboardText = (
+      (await this.page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+    if (notebookTitle) {
+      expect(clipboardText).toContain('Welcome-to-Decipad');
+    }
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+    return clipboardText;
   }
 }

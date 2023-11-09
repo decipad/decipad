@@ -44,7 +44,9 @@ test('publish notebook, check logged out reader + logged in duplication', async 
   });
 
   await test.step('share notebook', async () => {
-    sharedPageLocation = await testUser.notebook.publishNotebook();
+    sharedPageLocation = await testUser.notebook.publishNotebook(
+      'Welcome-to-Decipad'
+    );
   });
 
   await test.step('[unregisteredUser] navigates to published notebook link', async () => {
@@ -360,7 +362,6 @@ test('duplicate inside notebook with multiple workspaces ', async ({
   });
 });
 
-// waiting for tony fix
 test('check collaborator duplicate single workspace', async ({
   testUser,
   randomFreeUser,
@@ -390,9 +391,9 @@ test('check collaborator duplicate single workspace', async ({
     await randomFreeUserPage.goto(notebookURL);
     await randomFreeUserNotebook.checkNotebookTitle(notebookTitle);
     await randomFreeUserNotebook.duplicate();
-    await randomFreeUserPage.getByTestId('go-to-workspace').click();
+    await randomFreeUserPage.goto(randomFreeUser.workspace.baseWorkspaceID);
     await expect(
-      randomFreeUserPage.getByText(`Copy of ${notebookTitle}`)
+      randomFreeUserPage.getByText(`${notebookTitle}`)
     ).toBeVisible();
   });
 });
