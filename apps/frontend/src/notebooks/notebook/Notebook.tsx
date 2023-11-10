@@ -9,6 +9,7 @@ import {
   EditorNotebookFragment,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
+  useGetWorkspacesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
@@ -18,7 +19,7 @@ import {
   useCurrentWorkspaceStore,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
-import { notebooks, useRouteParams } from '@decipad/routing';
+import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import {
   EditorPlaceholder,
@@ -37,6 +38,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from 'react';
 import { Subject, interval, debounce } from 'rxjs';
@@ -173,7 +175,7 @@ const NewTabs: FC<{
       isReadOnly={isReadOnly}
       activeTabId={tab ?? defaultTabId}
       onClick={(id) => {
-        nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
+        nav(notebooks({}).notebook({ notebook, tab: id, embed }).$);
       }}
       onCreateTab={() => {
         const id = controller.insertTab();
@@ -195,7 +197,11 @@ const NewTabs: FC<{
         const newSelectedTabIndex = tabs.at(tabIndex - 1) ?? tabs.at(0);
 
         nav(
-          `${notebooks({}).notebook({ notebook }).$}/${newSelectedTabIndex?.id}`
+          notebooks({}).notebook({
+            notebook,
+            tab: newSelectedTabIndex?.id,
+            embed,
+          }).$
         );
       }}
       onMoveTab={(id, index) => {
@@ -343,6 +349,20 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
 
+  const [result] = useGetWorkspacesQuery();
+  const { data: workspaceData } = result;
+
+  const allWorkspaces = useMemo(
+    () =>
+      workspaceData?.workspaces?.map((workspace) => ({
+        ...workspace,
+        href: workspaces({}).workspace({
+          workspaceId: workspace.id,
+        }).$,
+      })) ?? [],
+    [workspaceData?.workspaces]
+  );
+
   const sidebarData = useNotebookMetaData((state) => ({
     sidebarOpen: state.sidebarOpen,
     toggleSidebar: state.toggleSidebar,
@@ -446,7 +466,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       permissionType={permission}
       hasUnpublishedChanges={hasUnpublishedChanges}
       notebookMeta={meta.data?.getPadById}
-      userWorkspaces={meta.data?.workspaces ?? []}
+      userWorkspaces={allWorkspaces}
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
       isNewNotebook={false}
