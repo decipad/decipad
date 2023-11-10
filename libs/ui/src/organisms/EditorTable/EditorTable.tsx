@@ -6,15 +6,7 @@ import {
 } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import {
-  Children,
-  FC,
-  ReactNode,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
 import { Create } from '../../icons';
@@ -34,7 +26,6 @@ import {
   usePlateEditorRef,
   setSelection,
 } from '@udecode/plate';
-import { Path } from 'slate';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = cssVar('editorWidth');
@@ -256,7 +247,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   );
 
   const [mouseOver, setMouseOver] = useState(false);
-  const anchorPathRef = useRef<Path | null>(null);
+  const [mouseDown, setMouseDown] = useState(false);
 
   const onMouseEnter = useCallback(() => setMouseOver(true), []);
   const onMouseLeave = useCallback(() => setMouseOver(false), []);
@@ -264,10 +255,20 @@ export const EditorTable: FC<EditorTableProps> = ({
   const onMouseDown = useCallback(
     (event: React.MouseEvent) => {
       const cellPath = getTableCellForEvent(editor, event);
-      anchorPathRef.current = cellPath;
+      if (!cellPath) return;
+
+      setMouseDown(true);
+
+      // Mouse down sets anchor and focus
+      setSelection(editor, {
+        anchor: { path: cellPath, offset: 0 },
+        focus: { path: cellPath, offset: 0 },
+      });
+
+      event.preventDefault();
 
       document.addEventListener('mouseup', () => {
-        anchorPathRef.current = null;
+        setMouseDown(false);
       });
     },
     [editor]
@@ -275,20 +276,19 @@ export const EditorTable: FC<EditorTableProps> = ({
 
   const onMouseMove = useCallback(
     (event: React.MouseEvent) => {
-      const anchorPath = anchorPathRef.current;
-      if (!anchorPath) return;
+      if (!mouseDown) return;
 
       const focusCellPath = getTableCellForEvent(editor, event);
       if (!focusCellPath) return;
 
+      // Mouse move sets focus
       setSelection(editor, {
-        anchor: { path: anchorPath, offset: 0 },
         focus: { path: focusCellPath, offset: 0 },
       });
 
       event.preventDefault();
     },
-    [editor]
+    [editor, mouseDown]
   );
 
   const onAddColumnClick = useEventNoEffect(onAddColumn);
