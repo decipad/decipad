@@ -301,10 +301,13 @@ export class EditorController implements RootEditorController {
       const [childIndex] = op.path;
 
       if (op.type === 'insert_node') {
+        if (IsTab(op.node)) {
+          this.InsertTab(op as TInsertNodeOperation<TabElement>);
+          return true;
+        }
         if (childIndex === 0) {
           this.InsertTitle(op as TInsertNodeOperation<AnyElement>);
-        } else if (IsTab(op.node)) {
-          this.InsertTab(op as TInsertNodeOperation<TabElement>);
+          return true;
         }
       } else if (op.type === 'set_node') {
         this.SetElementProps(op);

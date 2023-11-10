@@ -43,23 +43,6 @@ export const createTitleNormalizer = createTPluginFactory<{}, NotebookValue>({
               ],
             },
           });
-          // const rootBlock = getNode(editor, [path[0]]);
-          // // we have a foreign element that should not
-          // // be in the first position.
-          // // we should send it to the end of the document
-          // // so that the user does not loose any data.
-          // const sourceNodePath = path.slice(0, 2);
-          // const targetPath = [editor.children.length];
-          // console.log('MOVING 123', {
-          //   type: 'move_node',
-          //   path: sourceNodePath,
-          //   newPath: targetPath,
-          // });
-          // editor.apply({
-          //   type: 'move_node',
-          //   path: sourceNodePath,
-          //   newPath: targetPath,
-          // });
           return;
         }
       }

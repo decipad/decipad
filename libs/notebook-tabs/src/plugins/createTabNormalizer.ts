@@ -18,7 +18,9 @@ export const createTabNormalizer = createTPluginFactory<{}, NotebookValue>({
     editor.normalizeNode = (entry) => {
       const [node, path] = entry;
       if (isElement(node) && node.type === ELEMENT_TAB) {
+        let madeChanges = false;
         if (node.children.length === 0) {
+          madeChanges = true;
           editor.apply({
             type: 'insert_node',
             path: [...path, 0],
@@ -27,9 +29,9 @@ export const createTabNormalizer = createTPluginFactory<{}, NotebookValue>({
               children: [{ text: '' }],
             },
           });
-          return;
         }
         if (isText(node.children[0])) {
+          madeChanges = true;
           withoutNormalizing(editor, () => {
             editor.apply({
               type: 'remove_node',
@@ -45,6 +47,9 @@ export const createTabNormalizer = createTPluginFactory<{}, NotebookValue>({
               },
             });
           });
+        }
+        if (madeChanges) {
+          return;
         }
       }
       return normalizeNode(entry);
