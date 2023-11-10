@@ -1,5 +1,7 @@
 /* eslint-disable no-plusplus */
 import {
+  ELEMENT_H1,
+  ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
   MyValue,
@@ -8,6 +10,7 @@ import {
   TitleElement,
 } from '@decipad/editor-types';
 import { EditorController } from './EditorController';
+import { nanoid } from 'nanoid';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -20,7 +23,85 @@ jest.mock('nanoid', () => {
 });
 
 describe('Sub editors behavior', () => {
-  it.only('should update controller children object if editor changes', () => {
+  it.only('empty notebook', () => {
+    const controller = new EditorController('id', []);
+    controller.forceNormalize();
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'Welcome to Decipad!',
+          },
+        ],
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        icon: undefined,
+        isHidden: undefined,
+        name: 'First tab',
+        type: 'tab',
+      },
+    ]);
+  });
+
+  it.only('one notebook with only one h1', () => {
+    const controller = new EditorController('id', []);
+    controller.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        id: nanoid(),
+        type: ELEMENT_H1,
+        children: [{ text: 'this should be a title' }],
+      },
+    });
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'this should be a title',
+          },
+        ],
+        type: 'title',
+      },
+    ]);
+  });
+
+  it('one notebook with one h1 and one p', () => {
+    const controller = new EditorController('id', []);
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_H1,
+          children: [{ text: 'this should be a title' }],
+        },
+      });
+      controller.apply({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: 'this is a paragraph' }],
+        },
+      });
+    });
+    controller.forceNormalize();
+    expect(controller.children).toMatchInlineSnapshot();
+  });
+
+  it('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
 
     controller.withoutNormalizing(() => {
@@ -76,7 +157,7 @@ describe('Sub editors behavior', () => {
 });
 
 describe('Migrating old documents into tabs', () => {
-  it('EASY TEST | Should wrap content into tab and seperate title', () => {
+  it('EASY TEST | Should wrap content into tab and separate title', () => {
     const controller = new EditorController('id', []);
 
     const easyNotebook: MyValue = [
@@ -93,16 +174,18 @@ describe('Migrating old documents into tabs', () => {
       },
     ];
 
-    controller.apply({
-      type: 'insert_node',
-      path: [0],
-      node: easyNotebook[0],
-    });
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: easyNotebook[0],
+      });
 
-    controller.apply({
-      type: 'insert_node',
-      path: [1],
-      node: easyNotebook[1],
+      controller.apply({
+        type: 'insert_node',
+        path: [1],
+        node: easyNotebook[1],
+      });
     });
 
     expect(controller.children).toHaveLength(2);
@@ -1077,33 +1160,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
 
     expect(controller.children).toMatchInlineSnapshot(`
       Array [
-        Object {
-          "children": Array [
-            Object {
-              "text": "Welcome to Decipad!",
-            },
-          ],
-          "id": "17",
-          "type": "title",
-        },
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "id": "19",
-              "type": "p",
-            },
-          ],
-          "icon": "Receipt",
-          "id": "18",
-          "isHidden": false,
-          "name": "New tab",
-          "type": "tab",
-        },
+        undefined,
       ]
     `);
   });

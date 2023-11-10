@@ -3,6 +3,7 @@ import cloneDeep from 'lodash.clonedeep';
 import { Path } from 'slate';
 import { debug } from './debug';
 import stringify from 'json-stringify-safe';
+import { getDefined } from '@decipad/utils';
 
 /**
  * Take a sub editor operation, and add tabIndex to it to create a
@@ -40,11 +41,15 @@ export const childIndexForOp = (op: TOperation): number | undefined => {
   return op.path[0];
 };
 
+export type OpDownTranslator = <T extends TOperation>(op: T) => [number, T];
+
 /**
  * Take a docsync operation, and return which sub editor it should
  * be applied to, as well as the operation translated
  */
-export function translateOpDown<T extends TOperation>(_op: T): [number, T] {
+export const translateOpDown: OpDownTranslator = <T extends TOperation>(
+  _op: T
+): [number, T] => {
   const op = cloneDeep(_op);
   if (op.type === 'set_selection') {
     const tabIndex = childIndexForOp(op);
@@ -65,11 +70,12 @@ export function translateOpDown<T extends TOperation>(_op: T): [number, T] {
   if (tabIndex == null) throw new Error('Path length cannot be 0');
 
   if (op.type === 'move_node') {
-    op.newPath.shift();
+    const destinationPath = getDefined(op.newPath.shift());
+    return [destinationPath, op];
   }
 
   return [tabIndex, op];
-}
+};
 
 export function translatePathUp(tabIndex: number, _path: Path): Path {
   const path = cloneDeep(_path);

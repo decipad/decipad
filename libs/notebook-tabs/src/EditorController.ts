@@ -13,13 +13,16 @@ import {
   TEditor,
   TInsertNodeOperation,
   TMoveNodeOperation,
+  TNodeEntry,
   TOperation,
   TRemoveNodeOperation,
   TSelection,
   TSetNodeOperation,
   createPlateEditor,
   getNode,
+  isEditorNormalizing,
   isElement,
+  normalizeEditor,
   removeNodes,
   withoutNormalizing,
 } from '@udecode/plate';
@@ -30,7 +33,6 @@ import {
   MyTabEditor,
   NotebookValue,
   TabElement,
-  TitleElement,
   UserIconKey,
   createTPlateEditor,
   MyEditor,
@@ -43,7 +45,7 @@ import {
   translatePathUp,
   childIndexForOp,
 } from './TranslatePaths';
-import { IsTab, IsTitle } from './utils';
+import { IsTab } from './utils';
 import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
 import { createTitleEditor } from './TitleEditor';
@@ -92,7 +94,6 @@ export class EditorController implements RootEditorController {
   private selectedTab = 0;
 
   private editorPlugins: Array<MyPlatePlugin>;
-  private InsertOperations: Array<TInsertNodeOperation>;
 
   private mirrorEditor: PlateEditor<NotebookValue>;
 
@@ -105,25 +106,60 @@ export class EditorController implements RootEditorController {
 
     this.editorPlugins = editorPlugins;
     this.events = new Subject();
-    this.titleEditor = createTitleEditor();
-    this.InsertOperations = [];
+    this.titleEditor = this.createTitleEditor();
     this.elementObserver = new ElementObserver();
     this.mirrorEditor = this.createMirrorEditor();
+  }
+
+  private createTitleEditor() {
+    const titleEditor = createTitleEditor();
+    const { onChange } = titleEditor;
+    titleEditor.onChange = () => {
+      onChange();
+      this.onChange();
+    };
+    const { apply, normalizeNode } = titleEditor;
+    titleEditor.normalizeNode = (entry: TNodeEntry) => {
+      debug('title editor normalizeNode', entry);
+      normalizeNode(entry);
+    };
+    titleEditor.apply = (op: TOperation) => {
+      debug('title editor apply', op);
+      debug('title editor children before apply', titleEditor.children);
+      if (op.type === 'set_node') {
+        debug(
+          'title editor apply: set_node: found target node',
+          titleEditor.children.find((child) => child === op.properties)
+        );
+      }
+      debug('applying op to title editor', op);
+      apply(op);
+    };
+    return titleEditor;
   }
 
   private createMirrorEditor(): PlateEditor<NotebookValue> {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: getMirrorEditorNormalizers(),
     });
-    const { apply } = mirrorEditor;
+    const { apply, normalizeNode } = mirrorEditor;
+    mirrorEditor.normalizeNode = (entry) => {
+      debug('mirror editor before normalize', mirrorEditor.children);
+      normalizeNode(entry);
+      debug('mirror editor after normalize', mirrorEditor.children);
+    };
     mirrorEditor.apply = (op) => {
+      debug('mirrorEditor.apply', op);
+      debug('mirrorEditor.apply before apply', mirrorEditor.children);
       if (op.type === 'set_selection') {
         return;
       }
 
-      if (op.FROM_ROOT) {
+      if (!op.FROM_MIRROR) {
         apply(op);
-      } else {
+      }
+      debug('mirror editor after apply', mirrorEditor.children);
+      if (!op.FROM_ROOT) {
         op.FROM_MIRROR = true;
         this.apply(op);
       }
@@ -199,7 +235,10 @@ export class EditorController implements RootEditorController {
   }
 
   public onChange() {
-    // do nothing
+    if (isTesting && isEditorNormalizing(this.mirrorEditor)) {
+      assertEqual(this.children, this.mirrorEditor.children);
+      debug('mirror is reflecting well');
+    }
   }
 
   /**
@@ -253,22 +292,19 @@ export class EditorController implements RootEditorController {
    * Helps declutter the `apply` function.
    * Various error throwing, and its crutial this part works perfectly.
    */
-  private HandleTopLevelOps(op: TOperation): boolean {
+  private handleTopLevelOps(op: TOperation): boolean {
     if (op.type !== 'set_selection' && op.path.length === 1) {
       // Must be a top level operation.
+      const [childIndex] = op.path;
 
       if (op.type === 'insert_node') {
-        this.InsertOperations.push(op);
-        if (IsTitle(op.node)) {
-          this.InsertTitle(op as TInsertNodeOperation<TitleElement>);
+        if (childIndex === 0) {
+          this.InsertTitle(op as TInsertNodeOperation<AnyElement>);
         } else if (IsTab(op.node)) {
           this.InsertTab(op as TInsertNodeOperation<TabElement>);
-        } else {
-          console.warn('Potential error inserting, ', op);
-          return false;
         }
       } else if (op.type === 'set_node') {
-        this.SetTabProps(op);
+        this.SetElementProps(op);
       } else if (op.type === 'remove_node') {
         if (IsTab(op.node)) {
           this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
@@ -283,9 +319,11 @@ export class EditorController implements RootEditorController {
           const elementToMove = getDefined(
             getNode(this.mirrorEditor, op.newPath)
           ) as TDescendant;
+          debug('mirror', this.mirrorEditor.children);
+          debug('element to move:', elementToMove);
           const [tabIndex, translatedOp] = translateOpDown(op);
           translatedOp.FROM_ROOT = true;
-          this.tabEditors[tabIndex].apply({
+          this.tabEditors[tabIndex - 1].apply({
             type: 'insert_node',
             path: translatedOp.newPath,
             node: elementToMove,
@@ -293,15 +331,17 @@ export class EditorController implements RootEditorController {
         }
       }
 
-      this.onChange();
       return true;
     }
     return false;
   }
 
-  private InsertTitle(op: TInsertNodeOperation<TitleElement>): void {
+  private InsertTitle(op: TInsertNodeOperation<AnyElement>): void {
     debug('InsertTitle', op);
-    this.titleEditor.apply(op);
+    debug('title editor children before apply', this.titleEditor.children);
+    this.withoutNormalizing(() => {
+      this.titleEditor.apply(op);
+    });
     debug('title editor after apply', this.titleEditor.children);
   }
 
@@ -314,16 +354,21 @@ export class EditorController implements RootEditorController {
       op.node.isHidden
     );
 
-    const tabIndex = op.path[0] - 1;
+    const [childIndex, insertSubOp] = translateOpDown(op);
+    const tabIndex = childIndex - 1;
 
     debug('InsertTitle: tab index:', tabIndex);
 
     this.tabEditors.splice(tabIndex, 0, editor);
 
-    debug('InsertTitle: tab editor count:', this.tabEditors.length);
-
-    editor.withoutNormalizing(() => {
-      editor.children = op.node.children;
+    this.withoutNormalizing(() => {
+      insertSubOp.node.children.forEach((subChild, subChildIndex) => {
+        editor.apply({
+          ...insertSubOp,
+          path: [...insertSubOp.path, subChildIndex],
+          node: subChild,
+        });
+      });
     });
 
     this.events.next('new-tab');
@@ -345,19 +390,53 @@ export class EditorController implements RootEditorController {
     ];
   }
 
-  private SetTabProps(op: TSetNodeOperation): void {
-    const tabIndex = op.path[0];
-    for (const key in op.newProperties) {
-      if (key in this.children[tabIndex]) {
-        this.children[tabIndex][key] = (op.newProperties as any)[key];
+  private getTargetEditor(path: Path): [TEditor, boolean] {
+    debug('getTargetEditor', path);
+    if (path.length < 1) {
+      throw new Error('Could not get target editor from empty path');
+    }
+    const [rootChildIndex] = path;
+    if (rootChildIndex === 0) {
+      return [this.titleEditor, true];
+    }
+    const tabEditor = this.tabEditors[rootChildIndex - 1];
+    if (!tabEditor) {
+      throw new Error(
+        `Could not get tab editor for child index ${rootChildIndex}`
+      );
+    }
+    return [tabEditor, false];
+  }
+
+  private SetElementProps(op: TSetNodeOperation): void {
+    debug('SetElementProps', op);
+    const [targetEditor, isTitleEditor] = this.getTargetEditor(op.path);
+    const subOp = isTitleEditor ? op : translateOpDown(op)[1];
+    debug('SetElementProps subOp', subOp);
+    debug('SetElementProps target editor children', targetEditor.children);
+    this.withoutNormalizing(() => {
+      targetEditor.apply(subOp);
+    });
+
+    if (!isTitleEditor) {
+      const tabIndex = op.path[0] - 1;
+      const tab = this.tabEditors[tabIndex];
+      if (tab) {
+        for (const [key, value] of Object.entries(op.newProperties)) {
+          switch (key) {
+            case 'tabName':
+            case 'icon':
+            case 'isHidden':
+              tab[key as keyof typeof tab] = value;
+          }
+        }
+        this.events.next('new-tab');
       }
     }
-    this.events.next('new-tab');
   }
 
   private RemoveTabOp(op: TRemoveNodeOperation<TabElement>): void {
     const index = op.path[0];
-    this.children.splice(index, 1);
     this.tabEditors.splice(index - 1, 1);
     this.events.next('remove-tab');
   }
@@ -369,7 +448,7 @@ export class EditorController implements RootEditorController {
    * Concerns:
    * - Migrating old nodes into an `OldNodes` object.
    * - Inserting/Renaming/Deleting Tabs.
-   * - Applying operatons from docsync to individual editors
+   * - Applying operations from docsync to individual editors
    */
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
@@ -381,46 +460,32 @@ export class EditorController implements RootEditorController {
     if (op.FROM_ROOT) {
       return;
     }
+
+    const isTopLevel = this.handleTopLevelOps(op);
+    if (!isTopLevel) {
+      const childIndex = childIndexForOp(op);
+      // Remote event to the title (no need to translate down)
+      if (childIndex === 0) {
+        this.titleEditor.apply(op);
+        debug('----- 3');
+      } else {
+        const [tabIndex, translatedOp] = translateOpDown(op);
+        translatedOp.FROM_ROOT = true;
+        debug(`going to apply to tab editor ${tabIndex}`);
+        const tabEditorIndex = tabIndex - 1;
+        getDefined(
+          this.tabEditors[tabEditorIndex],
+          `Could not find editor at index ${tabEditorIndex}`
+        ).apply(translatedOp);
+      }
+    }
+
     op.FROM_ROOT = true;
     if (!op.FROM_MIRROR) {
       this.mirrorEditor.apply(op);
     }
 
-    const isTopLevel = this.HandleTopLevelOps(op);
-    if (isTopLevel) {
-      debug('----- 2');
-      this.afterApply();
-      return;
-    }
-
-    const childIndex = childIndexForOp(op);
-    // Remote event to the title (no need to translate down)
-    if (childIndex === 0) {
-      this.titleEditor.apply(op);
-      this.afterApply();
-      debug('----- 3');
-      return;
-    }
-
-    const [tabIndex, translatedOp] = translateOpDown(op);
-    translatedOp.FROM_ROOT = true;
-    debug(`going to apply to tab editor ${tabIndex}`);
-    const tabEditorIndex = tabIndex - 1;
-    getDefined(
-      this.tabEditors[tabEditorIndex],
-      `Could not find editor at index ${tabEditorIndex}`
-    ).apply(translatedOp);
-
-    this.afterApply();
-
     debug('----- 4');
-  }
-
-  private afterApply() {
-    if (isTesting) {
-      assertEqual(this.children, this.mirrorEditor.children);
-      debug('mirror is reflecting well');
-    }
   }
 
   // ====== End Slate Editor Stubs ======
@@ -612,14 +677,14 @@ export class EditorController implements RootEditorController {
         debug('applied to subeditor');
         return;
       }
-      const index = this.children.findIndex((c) => c.id === tabId);
-      if (index === -1) {
+      const tabIndex = this.tabEditors.findIndex((e) => e.id === tabId);
+      if (tabIndex === -1) {
         debug('CHILDREN:', stringify(this.children, null, '\t'));
         throw new Error(`Could not find tab editor with id ${tabId}`);
       }
-      debug('sub editor index is', index);
+      debug('sub editor index is', tabIndex);
 
-      const translatedOp = translateOpUp(index, op);
+      const translatedOp = translateOpUp(tabIndex + 1, op);
 
       translatedOp.IS_LOCAL = true;
       this.apply(translatedOp);
@@ -657,5 +722,11 @@ export class EditorController implements RootEditorController {
   // destroy
   public destroy() {
     // do nothing
+  }
+
+  // for tests only
+
+  public forceNormalize() {
+    normalizeEditor(this.mirrorEditor, { force: true });
   }
 }

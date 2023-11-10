@@ -3,6 +3,7 @@ import {
   ELEMENT_TITLE,
   createTPluginFactory,
   NotebookValue,
+  ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { IsTab } from '../utils';
@@ -30,10 +31,33 @@ export const createStructureNormalizer = createTPluginFactory<
               children: [{ text: 'Welcome to Decipad!' }],
             },
           });
-          return;
+          if (editor.children.length < 2) {
+            editor.apply({
+              type: 'insert_node',
+              path: [1],
+              node: {
+                id: nanoid(),
+                type: ELEMENT_TAB,
+                name: 'First tab',
+                icon: undefined,
+                isHidden: undefined,
+                children: [
+                  {
+                    type: ELEMENT_PARAGRAPH,
+                    children: [{ text: '' }],
+                  },
+                ],
+              },
+            });
+            return;
+          }
         }
+      }
 
-        if (editor.children.length < 2) {
+      if (path.length === 1 && path[0] > 0) {
+        let tabChildIndex = editor.children.findIndex(IsTab);
+        const foundTabChildAtFirst = tabChildIndex >= 0;
+        if (!foundTabChildAtFirst) {
           editor.apply({
             type: 'insert_node',
             path: [1],
@@ -43,16 +67,18 @@ export const createStructureNormalizer = createTPluginFactory<
               children: [],
             },
           });
-          return;
+          tabChildIndex = 1;
         }
-      }
-
-      if (path.length === 1 && path[0] > 0) {
         if (!IsTab(node)) {
           editor.apply({
             type: 'move_node',
-            path,
-            newPath: [1, editor.children[1].children.length],
+            path: [path[0] + 1],
+            newPath: [
+              tabChildIndex,
+              foundTabChildAtFirst
+                ? editor.children[tabChildIndex].children.length
+                : 0,
+            ],
           });
           return;
         }

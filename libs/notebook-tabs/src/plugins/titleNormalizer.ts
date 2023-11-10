@@ -1,9 +1,12 @@
 import { isElement } from '@udecode/plate';
 import {
   ELEMENT_TITLE,
+  ELEMENT_H1,
   createTPluginFactory,
   NotebookValue,
 } from '@decipad/editor-types';
+import cloneDeep from 'lodash.clonedeep';
+import omit from 'lodash.omit';
 
 export const createTitleNormalizer = createTPluginFactory<{}, NotebookValue>({
   key: 'TITLE_NORMALIZER',
@@ -12,13 +15,28 @@ export const createTitleNormalizer = createTPluginFactory<{}, NotebookValue>({
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry) => {
       const [node, path] = entry;
-      if (isElement(node) && node.type === ELEMENT_TITLE && path[0] !== 0) {
-        editor.apply({
-          type: 'remove_node',
-          path,
-          node,
-        });
-        return;
+      if (isElement(node) && path[0] === 0) {
+        console.log('going to normalize title', entry);
+        if (node.type === ELEMENT_H1) {
+          editor.apply({
+            type: 'set_node',
+            path,
+            properties: omit(cloneDeep(node), 'children'),
+            newProperties: {
+              id: node.id,
+              type: ELEMENT_TITLE,
+            },
+          });
+          return;
+        }
+        if (node.type !== ELEMENT_TITLE) {
+          editor.apply({
+            type: 'remove_node',
+            path,
+            node,
+          });
+          return;
+        }
       }
       return normalizeNode(entry);
     };
