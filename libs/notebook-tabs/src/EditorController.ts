@@ -36,9 +36,7 @@ import {
   UserIconKey,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import starterNotebook from './InitialNotebook';
 import { noop } from '@decipad/utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   TranslateOpDown,
   TranslateOpUp,
@@ -449,97 +447,9 @@ export class EditorController {
   // ====== End Slate Editor Stubs ======
 
   /**
-   * Inital document here.
-   */
-  private EnsureInitialDoc(): void {
-    this.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: nanoid(),
-        children: [{ text: INITIAL_TITLE }],
-      } satisfies TitleElement,
-    });
-
-    this.apply({
-      type: 'insert_node',
-      path: [1],
-      node: {
-        type: ELEMENT_TAB,
-        id: nanoid(),
-        name: INITIAL_TAB_NAME,
-        children: starterNotebook as any,
-        icon: INITIAL_TAB_ICON,
-        isHidden: false,
-      } satisfies TabElement,
-    });
-  }
-
-  /**
    * Used for testing.
    * Inserts a title and an empty tab.
    */
-  private EnsureInitialTestDoc(): void {
-    this.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: 'test_title',
-        children: [{ text: '' }],
-      } satisfies TitleElement,
-    });
-
-    this.apply({
-      type: 'insert_node',
-      path: [1],
-      node: {
-        type: ELEMENT_TAB,
-        id: 'test_tab',
-        name: 'test_tab_name',
-        icon: 'Receipt',
-        isHidden: false,
-        children: [],
-      } satisfies TabElement,
-    });
-  }
-
-  /**
-   * Used for testing.
-   * Inserts a title and an empty tab.
-   */
-  private EnsureEmptyDoc(): void {
-    this.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: nanoid(),
-        children: [{ text: INITIAL_TITLE }],
-      } satisfies TitleElement,
-    });
-
-    this.apply({
-      type: 'insert_node',
-      path: [1],
-      node: {
-        type: ELEMENT_TAB,
-        id: nanoid(),
-        name: INITIAL_TAB_NAME,
-        children: [
-          {
-            type: ELEMENT_PARAGRAPH,
-            id: nanoid(),
-            children: [{ text: '' }],
-          },
-        ],
-        icon: INITIAL_TAB_ICON,
-        isHidden: false,
-      } satisfies TabElement,
-    });
-  }
-
   /**
    * Removes all the content from the first tab.
    */
@@ -706,7 +616,7 @@ export class EditorController {
    *
    * @param _skipInitialDoc used for testing
    */
-  public Loaded(_initialDoc?: 'test' | 'none', isNewNotebook?: boolean): void {
+  public Loaded(): void {
     this.InsertOperations.sort((a, b) => a.path[0] - b.path[0]);
     const oldNodesLength = this.InsertOperations.filter((op) =>
       IsOldOperation(op)
@@ -716,32 +626,6 @@ export class EditorController {
       // If we find an old notebook structure.
       // Lets snapshot just in case we break anything.
       this.CreateSnapshot();
-    }
-
-    if (
-      this.SubEditors.length === 0 &&
-      this.InsertOperations.length === 0 &&
-      isNewNotebook
-    ) {
-      // This means its a brand new notebook.
-      // - No sub editors created.
-      // - No invertions added
-      // - Initial state says its new notebook.
-
-      this.IsNewNotebook = true;
-
-      if (_initialDoc == null) {
-        if (isFlagEnabled('POPULATED_NEW_NOTEBOOK')) {
-          this.EnsureInitialDoc();
-        } else {
-          this.EnsureEmptyDoc();
-        }
-      } else if (_initialDoc === 'test') {
-        this.EnsureInitialTestDoc();
-      }
-
-      this.IsLoaded = true;
-      return;
     }
 
     let goodTitleIndex = -1;

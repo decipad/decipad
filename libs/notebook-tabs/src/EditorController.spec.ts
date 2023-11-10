@@ -851,7 +851,7 @@ describe('Migrating old documents into tabs', () => {
 
 describe('Tab Operations', () => {
   const controller = new EditorController('id', []);
-  controller.Loaded(undefined, true);
+  controller.Loaded();
 
   it('Meets initial conditions -> title, tab', () => {
     expect(controller.children).toHaveLength(2);
@@ -917,7 +917,7 @@ describe('Tests normalizer for tabs', () => {
 
   it('Spams insert titles and tabs', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded(undefined, true);
+    controller.Loaded();
 
     for (let i = 2; i < 52; i += 2) {
       controller.apply({
@@ -956,7 +956,7 @@ describe('Tests normalizer for tabs', () => {
 
   it('Initial loading states', () => {
     const controller = new EditorController('id', []);
-    controller.Loaded('test', true);
+    controller.Loaded();
 
     expect(controller.children).toHaveLength(2);
     expect(controller.children).toMatchInlineSnapshot(`
