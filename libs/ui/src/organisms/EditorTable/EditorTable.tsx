@@ -25,7 +25,14 @@ import {
   toSlateNode,
   usePlateEditorRef,
   setSelection,
+  getAboveNode,
+  ELEMENT_TABLE,
+  useElement,
+  ELEMENT_TD,
+  TElement,
+  focusEditor,
 } from '@udecode/plate';
+import {Point} from 'slate';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = cssVar('editorWidth');
@@ -195,6 +202,29 @@ const getTableCellForEvent = (
   return slatePath.concat([0]);
 };
 
+const isPointInCellOfCurrentTable = (
+  editor: PlateEditor,
+  currentTable: TElement,
+  at?: Point
+) => {
+  if (!at) return false;
+
+  // Make sure the point is inside some cell
+  if (!getAboveNode(editor, { at, match: { type: ELEMENT_TD } }))
+    return false;
+
+  // Make sure the cell is inside the current table
+  const tableEntry = getAboveNode(editor, {
+    at: editor.selection?.anchor,
+    match: { type: ELEMENT_TABLE },
+  });
+
+  if (!tableEntry) return false;
+
+  const [anchorTableNode] = tableEntry;
+  return anchorTableNode === currentTable;
+};
+
 export const EditorTable: FC<EditorTableProps> = ({
   id,
   onAddRow,
@@ -219,6 +249,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   useDndPreviewSelectors().previewText();
 
   const editor = usePlateEditorRef();
+  const element = useElement();
   const { color: defaultColor } = useEditorStylesContext();
   const readOnly = useIsEditorReadOnly();
 
@@ -259,19 +290,33 @@ export const EditorTable: FC<EditorTableProps> = ({
 
       setMouseDown(true);
 
-      // Mouse down sets anchor and focus
+      /**
+       * Mouse down sets anchor (unless shift key) and focus. Also set the
+       * anchor if not already in the current table.
+       */
+      const shouldSetAnchor = !event.shiftKey || !isPointInCellOfCurrentTable(editor, element, editor.selection?.anchor);
+
+      const newAnchor = shouldSetAnchor
+        ? { path: cellPath, offset: 0 }
+        : editor.selection?.anchor;
+
+      /**
+       * Prevent default to avoid incorrect selection behaviour; manually
+       * focus the editor since this is also prevented.
+       */
+      event.preventDefault();
+      focusEditor(editor, []);
+
       setSelection(editor, {
-        anchor: { path: cellPath, offset: 0 },
+        anchor: newAnchor,
         focus: { path: cellPath, offset: 0 },
       });
-
-      event.preventDefault();
 
       document.addEventListener('mouseup', () => {
         setMouseDown(false);
       });
     },
-    [editor]
+    [editor, element]
   );
 
   const onMouseMove = useCallback(
