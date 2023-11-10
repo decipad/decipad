@@ -192,6 +192,10 @@ export class EditorController implements RootEditorController {
     return this.tabEditors;
   }
 
+  public getTitleEditor() {
+    return this.titleEditor;
+  }
+
   // TEditor methods
   public get children(): NotebookValue {
     return [

@@ -2,7 +2,8 @@ import type { EElement, ENode, TEditor } from '@udecode/plate';
 import { MyEditor, NotebookValue, UserIconKey } from '@decipad/editor-types';
 import { Subject } from 'rxjs';
 import { ElementObserver } from './ElementObserver';
-import { Path } from 'slate';
+import { BaseEditor, Path } from 'slate';
+import { ReactEditor } from 'slate-react';
 
 interface ObservableRootEditor {
   events: Subject<'new-tab' | 'any-change' | 'remove-tab' | 'undo' | 'redo'>;
@@ -26,6 +27,10 @@ interface TabEditable {
   moveTabs: (fromTabId: string, toTabId: string) => void;
 }
 
+interface TitleEditable {
+  getTitleEditor: () => BaseEditor & ReactEditor;
+}
+
 interface WithoutNormalizingRootEditor {
   withoutNormalizing: (cb: () => void) => void;
 }
@@ -40,6 +45,7 @@ interface GetAndFindNodeEditor {
 }
 
 type RootEditorExtensions = ObservableRootEditor &
+  TitleEditable &
   TabEditable &
   TabSelectable &
   WithoutNormalizingRootEditor &

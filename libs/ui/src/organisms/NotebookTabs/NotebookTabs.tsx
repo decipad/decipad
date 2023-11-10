@@ -285,7 +285,7 @@ export const NotebookTabs: FC<TabsProps> = ({
   return (
     <TabsWrapper
       hasScroll={hasScroll}
-      isFirstTab={filteredTabs[0].id === activeTabId}
+      isFirstTab={filteredTabs[0]?.id === activeTabId}
     >
       <TabsScrollWrapper ref={containerRef}>
         <TabsContainer>

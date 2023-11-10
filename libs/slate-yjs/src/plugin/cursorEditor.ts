@@ -56,8 +56,7 @@ export function withCursor(
   awareness: Awareness,
   getSession: () => Session | undefined
 ): TCursorEditor {
-  const { onChange } = editor.editor;
-  const { destroy } = editor;
+  const { onChange, destroy } = editor;
 
   const debouncedOnChange = debounce(() => {
     try {
@@ -70,14 +69,14 @@ export function withCursor(
     }
   }, cursorChangeDebounceMs);
 
-  editor.editor.onChange = () => {
+  editor.onChange = () => {
     debouncedOnChange();
 
-    onChange.bind(editor.editor)();
+    onChange.bind(editor)();
   };
 
   editor.destroy = () => {
-    editor.editor.onChange = onChange.bind(editor.editor);
+    editor.onChange = onChange.bind(editor);
     destroy.call(editor);
   };
 
