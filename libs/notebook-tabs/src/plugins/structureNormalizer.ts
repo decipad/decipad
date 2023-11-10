@@ -7,6 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { IsTab } from '../utils';
+import { withoutNormalizing } from '@udecode/plate';
 
 export const createStructureNormalizer = createTPluginFactory<
   {},
@@ -57,41 +58,42 @@ export const createStructureNormalizer = createTPluginFactory<
         if (!IsTab(node)) {
           let tabChildIndex = editor.children.findIndex(IsTab);
           const foundTabChildAtFirst = tabChildIndex >= 0;
-          if (!foundTabChildAtFirst) {
+          withoutNormalizing(editor, () => {
+            if (!foundTabChildAtFirst) {
+              editor.apply({
+                type: 'insert_node',
+                path: [1],
+                node: {
+                  id: nanoid(),
+                  type: ELEMENT_TAB,
+                  icon: undefined,
+                  isHidden: undefined,
+                  name: 'First tab',
+                  children: [
+                    {
+                      id: nanoid(),
+                      type: ELEMENT_PARAGRAPH,
+                      children: [{ text: '' }],
+                    },
+                  ],
+                },
+              });
+              tabChildIndex = 1;
+            }
             editor.apply({
-              type: 'insert_node',
-              path: [1],
-              node: {
-                id: nanoid(),
-                type: ELEMENT_TAB,
-                icon: undefined,
-                isHidden: undefined,
-                name: 'First tab',
-                children: [
-                  {
-                    id: nanoid(),
-                    type: ELEMENT_PARAGRAPH,
-                    children: [{ text: '' }],
-                  },
-                ],
-              },
+              type: 'move_node',
+              path: [path[0] + 1],
+              newPath: [
+                tabChildIndex,
+                foundTabChildAtFirst
+                  ? editor.children[tabChildIndex].children.length
+                  : 0,
+              ],
             });
-            tabChildIndex = 1;
-          }
-          editor.apply({
-            type: 'move_node',
-            path: [path[0] + 1],
-            newPath: [
-              tabChildIndex,
-              foundTabChildAtFirst
-                ? editor.children[tabChildIndex].children.length
-                : 0,
-            ],
           });
           return;
         }
       }
-
       return normalizeNode(entry);
     };
     return editor;

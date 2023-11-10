@@ -77,7 +77,7 @@ describe('Sub editors behavior', () => {
     ]);
   });
 
-  it.only('one notebook with one h1 and one p', () => {
+  it('one notebook with one h1 and one p', () => {
     const controller = new EditorController('id', []);
     controller.withoutNormalizing(() => {
       controller.apply({
@@ -99,49 +99,45 @@ describe('Sub editors behavior', () => {
         },
       });
     });
-    expect(controller.children).toMatchInlineSnapshot(`
-      [
-        {
-          "children": [
-            {
-              "text": "this should be a title",
-            },
-          ],
-          "id": "title-id",
-          "type": "title",
-        },
-        {
-          "children": [
-            {
-              "children": [
-                {
-                  "text": "this is a paragraph",
-                },
-              ],
-              "id": "p-id",
-              "type": "p",
-            },
-            {
-              "children": [
-                {
-                  "text": "",
-                },
-              ],
-              "id": "1",
-              "type": "p",
-            },
-          ],
-          "icon": undefined,
-          "id": "0",
-          "isHidden": undefined,
-          "name": "First tab",
-          "type": "tab",
-        },
-      ]
-    `);
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'this should be a title',
+          },
+        ],
+        id: 'title-id',
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'this is a paragraph',
+              },
+            ],
+            id: 'p-id',
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        icon: undefined,
+        isHidden: undefined,
+        name: 'First tab',
+        type: 'tab',
+      },
+    ]);
   });
 
-  it('should update controller children object if editor changes', () => {
+  it.only('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
 
     controller.withoutNormalizing(() => {

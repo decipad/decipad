@@ -112,11 +112,6 @@ export class EditorController implements RootEditorController {
 
   private createTitleEditor(): TitleEditor {
     const titleEditor = createTitleEditor();
-    const { onChange } = titleEditor;
-    titleEditor.onChange = () => {
-      onChange();
-      this.onChange();
-    };
     const { apply, normalizeNode } = titleEditor;
     titleEditor.normalizeNode = (entry) => {
       debug('title editor normalizeNode', entry);
@@ -141,7 +136,7 @@ export class EditorController implements RootEditorController {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: getMirrorEditorNormalizers(),
     });
-    const { apply, normalizeNode } = mirrorEditor;
+    const { apply, normalizeNode, onChange } = mirrorEditor;
     mirrorEditor.normalizeNode = (entry) => {
       debug('mirror editor normalize', entry);
       debug('mirror editor before normalize', mirrorEditor.children);
@@ -164,6 +159,12 @@ export class EditorController implements RootEditorController {
         this.apply(op);
       }
     };
+
+    mirrorEditor.onChange = () => {
+      onChange();
+      this.onChange();
+    };
+
     return mirrorEditor;
   }
 
@@ -235,7 +236,9 @@ export class EditorController implements RootEditorController {
   }
 
   public onChange() {
-    if (isTesting && isEditorNormalizing(this.mirrorEditor)) {
+    debug('root editor onChange');
+    if (isTesting && !isEditorNormalizing(this.mirrorEditor)) {
+      debug('going to test mirror editor for equality with root editor');
       assertEqual(this.children, this.mirrorEditor.children);
       debug('mirror is reflecting well');
     }
@@ -367,6 +370,7 @@ export class EditorController implements RootEditorController {
           ...insertSubOp,
           path: [...insertSubOp.path, subChildIndex],
           node: subChild,
+          FROM_ROOT: true,
         });
       });
     });
@@ -668,7 +672,7 @@ export class EditorController implements RootEditorController {
       disableCorePlugins: { history: true },
     });
 
-    const { apply, onChange } = editor;
+    const { apply } = editor;
 
     editor.apply = (op) => {
       debug(`subeditor(${tabId}) apply op`, stringify(op, null, '\t'));
@@ -691,11 +695,6 @@ export class EditorController implements RootEditorController {
     };
 
     this.elementObserver.OverrideApply(editor);
-
-    editor.onChange = () => {
-      this.onChange();
-      onChange();
-    };
 
     // Define getter such that we always return the current reference to
     // editor.children.
