@@ -39,7 +39,7 @@ import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
-import { getInitialNotebookState } from '@decipad/docsync';
+import { InitNewDocument, getInitialNotebookState } from '@decipad/docsync';
 import * as idb from 'lib0/indexeddb';
 
 type WorkspaceProps = {
@@ -175,22 +175,17 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     const createdNotebookData = await createNotebook(args);
     if (createdNotebookData == null) return;
 
-    const initialState = getInitialNotebookState();
-    idb
-      .openDB(createdNotebookData.createPad.id, (db) =>
-        idb.createStores(db, [['updates', { autoIncrement: true }]])
-      )
-      .then((db) => {
-        const [updatesStore] = idb.transact(db, ['updates'], 'readwrite');
-
-        idb.addAutoKey(updatesStore, initialState).then(() => {
-          navigate(
-            notebooks({}).notebook({
-              notebook: createdNotebookData.createPad,
-            }).$
-          );
-        });
-      });
+    try {
+      await InitNewDocument(createdNotebookData.createPad.id);
+      navigate(
+        notebooks({}).notebook({
+          notebook: createdNotebookData.createPad,
+        }).$
+      );
+    } catch (e) {
+      console.error(e);
+      toast('Failed to create new notebook', 'error');
+    }
   };
   const sidebarWrapper = (
     <Frame

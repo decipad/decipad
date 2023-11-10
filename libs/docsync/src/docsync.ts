@@ -3,10 +3,12 @@ import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
-
+import * as idb from 'lib0/indexeddb';
+import * as Y from 'yjs';
 import {
   applySlateOps,
   SyncElement,
+  toSlateDoc,
   withCursor,
   withYjs,
 } from '@decipad/slate-yjs';
@@ -19,6 +21,7 @@ import {
 import { supports } from '@decipad/support';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
+import { nanoid } from 'nanoid';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -58,9 +61,6 @@ export function getInitialNotebookState() {
   return Buffer.from(Y.encodeStateAsUpdate(ydoc));
 }
 
-// AAA= is state for a completely empty Yjs document.
-const EMPTY_STATE = 'AAA=';
-
 declare global {
   interface Window {
     yjsToJson: (text: string) => void;
@@ -78,6 +78,17 @@ if (
     applyUpdate(yjsDoc, data);
     return { children: toSlateDoc(yjsDoc.getArray()) };
   };
+}
+export async function InitNewDocument(docId: string): Promise<void> {
+  const initialState = getInitialNotebookState();
+
+  const db = await idb.openDB(docId, (myDb) =>
+    idb.createStores(myDb, [['updates', { autoIncrement: true }]])
+  );
+
+  const [updatesStore] = idb.transact(db, ['updates'], 'readwrite');
+
+  await idb.addAutoKey(updatesStore, initialState);
 }
 
 interface DocSyncConnectionParams {
