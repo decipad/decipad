@@ -1,11 +1,6 @@
-import { TitleValue } from '@decipad/editor-types';
-import { type TEditor } from '@udecode/plate';
-import { createEditor } from 'slate';
+import { BaseEditor, createEditor } from 'slate';
 import { ReactEditor, withReact } from 'slate-react';
 
-type TitleEditor = TEditor<TitleValue>;
+export type TitleEditor = BaseEditor & ReactEditor;
 
-export const createTitleEditor = (): TitleEditor & ReactEditor => {
-  const editor = withReact(createEditor());
-  return editor as TitleEditor & ReactEditor;
-};
+export const createTitleEditor = (): TitleEditor => withReact(createEditor());

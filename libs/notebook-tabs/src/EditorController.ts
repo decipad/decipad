@@ -13,7 +13,6 @@ import {
   TEditor,
   TInsertNodeOperation,
   TMoveNodeOperation,
-  TNodeEntry,
   TOperation,
   TRemoveNodeOperation,
   TSelection,
@@ -37,6 +36,7 @@ import {
   createTPlateEditor,
   MyEditor,
   AnyElement,
+  TitleElement,
 } from '@decipad/editor-types';
 import { assertEqual, getDefined } from '@decipad/utils';
 import {
@@ -48,9 +48,8 @@ import {
 import { IsTab } from './utils';
 import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
-import { createTitleEditor } from './TitleEditor';
-import { ReactEditor } from 'slate-react';
-import { Path } from 'slate';
+import { TitleEditor, createTitleEditor } from './TitleEditor';
+import { BaseEditor, Path } from 'slate';
 import { RootEditorController } from './types';
 import { getMirrorEditorNormalizers } from './plugins/index';
 import { debug } from './debug';
@@ -89,7 +88,7 @@ export class EditorController implements RootEditorController {
   public events: RootEditorController['events'];
   public elementObserver;
 
-  private titleEditor: TEditor<NotebookValue> & ReactEditor;
+  private titleEditor: TitleEditor;
   private tabEditors: Array<MyTabEditor> = [];
   private selectedTab = 0;
 
@@ -111,7 +110,7 @@ export class EditorController implements RootEditorController {
     this.mirrorEditor = this.createMirrorEditor();
   }
 
-  private createTitleEditor() {
+  private createTitleEditor(): TitleEditor {
     const titleEditor = createTitleEditor();
     const { onChange } = titleEditor;
     titleEditor.onChange = () => {
@@ -119,11 +118,11 @@ export class EditorController implements RootEditorController {
       this.onChange();
     };
     const { apply, normalizeNode } = titleEditor;
-    titleEditor.normalizeNode = (entry: TNodeEntry) => {
+    titleEditor.normalizeNode = (entry) => {
       debug('title editor normalizeNode', entry);
       normalizeNode(entry);
     };
-    titleEditor.apply = (op: TOperation) => {
+    titleEditor.apply = (op) => {
       debug('title editor apply', op);
       debug('title editor children before apply', titleEditor.children);
       if (op.type === 'set_node') {
@@ -194,7 +193,7 @@ export class EditorController implements RootEditorController {
   // TEditor methods
   public get children(): NotebookValue {
     return [
-      this.titleEditor.children[0],
+      this.titleEditor.children[0] as TitleElement,
       ...this.tabEditors.map(
         (subEditor): TabElement => ({
           type: ELEMENT_TAB,
@@ -390,7 +389,7 @@ export class EditorController implements RootEditorController {
     ];
   }
 
-  private getTargetEditor(path: Path): [TEditor, boolean] {
+  private getTargetEditor(path: Path): [TEditor | BaseEditor, boolean] {
     debug('getTargetEditor', path);
     if (path.length < 1) {
       throw new Error('Could not get target editor from empty path');
