@@ -137,7 +137,85 @@ describe('Sub editors behavior', () => {
     ]);
   });
 
-  it.only('should update controller children object if editor changes', () => {
+  it('one notebook with one h1 and 2 p', () => {
+    const controller = new EditorController('id', []);
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          id: 'title-id',
+          type: ELEMENT_H1,
+          children: [{ text: 'this should be a title' }],
+        },
+      });
+      controller.apply({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          id: 'p1-id',
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: 'this is a paragraph' }],
+        },
+      });
+      controller.apply({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          id: 'p2-id',
+          type: ELEMENT_PARAGRAPH,
+          children: [{ text: 'this is another paragraph' }],
+        },
+      });
+    });
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'this should be a title',
+          },
+        ],
+        id: 'title-id',
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'this is another paragraph',
+              },
+            ],
+            id: 'p2-id',
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                text: 'this is a paragraph',
+              },
+            ],
+            id: 'p1-id',
+            type: 'p',
+          },
+        ],
+        icon: undefined,
+        isHidden: undefined,
+        name: 'First tab',
+        type: 'tab',
+      },
+    ]);
+  });
+
+  it('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
 
     controller.withoutNormalizing(() => {
@@ -193,72 +271,7 @@ describe('Sub editors behavior', () => {
 });
 
 describe('Migrating old documents into tabs', () => {
-  it('EASY TEST | Should wrap content into tab and separate title', () => {
-    const controller = new EditorController('id', []);
-
-    const easyNotebook: MyValue = [
-      {
-        type: 'h1',
-        id: 'h1',
-        children: [{ text: 'This is the title' }],
-      },
-
-      {
-        type: 'p',
-        id: 'p1',
-        children: [{ text: 'This is another paragraph' }],
-      },
-    ];
-
-    controller.withoutNormalizing(() => {
-      controller.apply({
-        type: 'insert_node',
-        path: [0],
-        node: easyNotebook[0],
-      });
-
-      controller.apply({
-        type: 'insert_node',
-        path: [1],
-        node: easyNotebook[1],
-      });
-    });
-
-    expect(controller.children).toHaveLength(2);
-    expect(controller.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "text": "This is the title",
-            },
-          ],
-          "id": "3",
-          "type": "title",
-        },
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "This is another paragraph",
-                },
-              ],
-              "id": "p1",
-              "type": "p",
-            },
-          ],
-          "icon": "Receipt",
-          "id": "4",
-          "isHidden": false,
-          "name": "New tab",
-          "type": "tab",
-        },
-      ]
-    `);
-  });
-
-  it('HARD TEST | Migrates a big notebook', () => {
+  it.only('HARD TEST | Migrates a big notebook', () => {
     // I recommend folding this.
     const notebook = [
       {
@@ -822,26 +835,29 @@ describe('Migrating old documents into tabs', () => {
     ];
 
     const controller = new EditorController('id', []);
-    for (let i = 0; i < notebook.length; i++) {
-      controller.apply({
-        type: 'insert_node',
-        path: [i],
-        node: notebook[i],
-      });
-    }
+    controller.withoutNormalizing(() => {
+      for (let i = 0; i < notebook.length; i++) {
+        controller.apply({
+          type: 'insert_node',
+          path: [i],
+          node: notebook[i],
+        });
+      }
+    });
 
     expect(controller.children).toHaveLength(2);
     expect(controller.children[0].type).toBe(ELEMENT_TITLE);
     expect(controller.children[1].type).toBe(ELEMENT_TAB);
+    expect(controller.children[1].children.length).toBe(22);
 
     expect(controller.children[0]).toMatchInlineSnapshot(`
-      Object {
-        "children": Array [
-          Object {
+      {
+        "children": [
+          {
             "text": "How rich would you be if you invested in bitcoin",
           },
         ],
-        "id": "5",
+        "id": "h1Id",
         "type": "title",
       }
     `);

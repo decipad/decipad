@@ -82,7 +82,7 @@ export const createStructureNormalizer = createTPluginFactory<
             }
             editor.apply({
               type: 'move_node',
-              path: [path[0] + 1],
+              path: [path[0] + (foundTabChildAtFirst ? 0 : 1)],
               newPath: [
                 tabChildIndex,
                 foundTabChildAtFirst
