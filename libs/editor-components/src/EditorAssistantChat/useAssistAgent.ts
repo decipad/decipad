@@ -8,6 +8,7 @@ import { useCallback } from 'react';
 import { AgentAPIPayload } from './types';
 import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
+import { mapChatHistoryToGPTChat } from './helpers';
 
 type AssistAgentOptions = {
   notebookId: string;
@@ -29,10 +30,7 @@ export const useAssistAgent = ({
   const initAssistAgent = useCallback(
     async (messages: Message[], userMessage: UserMessage) => {
       const body: AgentAPIPayload = {
-        messages: messages.map((message) => {
-          const { id: _id, replyTo: _replyTo, type: _type, ...rest } = message;
-          return rest;
-        }),
+        messages: mapChatHistoryToGPTChat(messages),
         agent: 'ask',
         config: agentConfig,
       };
@@ -56,10 +54,11 @@ export const useAssistAgent = ({
       const message: ChatCompletionMessage = await response.json();
 
       handleAddMessage({
-        role: 'assistant',
+        type: 'assistant',
         id: nanoid(),
         content: 'All done! What else can I help you with?',
-        type: 'message',
+        status: 'success',
+        timestamp: Date.now(),
         replyTo: userMessage.id,
       });
 

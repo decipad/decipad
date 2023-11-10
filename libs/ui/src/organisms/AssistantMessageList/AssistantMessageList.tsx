@@ -15,8 +15,7 @@ import {
   ChatUserMessage,
   ChatEventMessage,
 } from '../../molecules';
-import { EventMessage, Message } from '@decipad/react-contexts';
-import { useMemo, useState } from 'react';
+import { Message } from '@decipad/react-contexts';
 
 const wrapperStyles = css(
   {
@@ -115,8 +114,6 @@ type AssistantMessageListProps = {
   readonly handleSendNegativeFeedback: (message: string) => void;
 };
 
-type GroupedOrSingleMessage = Message | EventMessage[];
-
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
   isProcessing,
@@ -126,56 +123,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleSendPositiveFeedback,
   handleSendNegativeFeedback,
 }) => {
-  const [myEvents, setMyEvents] = useState<EventMessage[]>([]);
-  // We use this to group events by group id
-  const formatMessages = (data: Message[]): GroupedOrSingleMessage[] => {
-    const formattedMessages: GroupedOrSingleMessage[] = [];
-    const groupMapping: { [key: string]: EventMessage[] } = {};
-
-    for (const item of data) {
-      if (item.groupId) {
-        if (!groupMapping[item.groupId]) {
-          groupMapping[item.groupId] = [];
-        }
-        groupMapping[item.groupId].push(item);
-      }
-    }
-
-    for (const item of data) {
-      if (item.groupId) {
-        // If this item's group has not been added to formattedMessages yet, add it
-        if (groupMapping[item.groupId]) {
-          formattedMessages.push(groupMapping[item.groupId]);
-          delete groupMapping[item.groupId]; // Remove reference to avoid duplicates
-        }
-      } else {
-        // If no groupId, just push the item itself
-        formattedMessages.push(item);
-      }
-    }
-
-    return formattedMessages;
-  };
-
-  const formattedMessages = useMemo(
-    () => formatMessages([...messages, ...myEvents]),
-    [messages, myEvents]
-  );
-
-  const spawnEventMessage = () => {
-    const newEventMessage: EventMessage = {
-      id: Math.random().toString(),
-      groupId: '123',
-      type: 'event',
-      role: 'assistant',
-      replyTo: null,
-      content: `This is an event message: ${Math.random().toString()}`,
-      timestamp: Date.now(),
-    };
-
-    setMyEvents((prev: EventMessage[]) => [...prev, newEventMessage]);
-  };
-
   return (
     <div css={wrapperStyles}>
       <div css={buttonContainerStyles}>
@@ -187,9 +134,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
         >
           Regenerate
         </button>
-        <button onClick={spawnEventMessage} css={buttonStyles}>
-          New Event
-        </button>
+
         {canSubmitFeedback && (
           <>
             <AssistantFeedbackPopUp
@@ -222,36 +167,39 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
         )}
       </div>
       <div css={listStyles} data-testid="assistant-message-list">
-        {formattedMessages.map((entry) => {
-          if (!Array.isArray(entry)) {
-            const { id, role, type } = entry;
+        {messages.map((entry) => {
+          const { id, type } = entry;
 
-            if (type === 'message') {
-              if (role === 'user') {
-                return <ChatUserMessage key={id} message={entry} />;
-              }
-
-              if (role === 'assistant') {
-                return <ChatAssistantMessage key={id} message={entry} />;
-              }
-
-              return null;
-            }
-            if (type === 'event') {
-              return <ChatEventMessage key={id} message={entry} />;
-            }
-            if (type === 'error') {
-              return 'Error';
-            }
-            return null;
+          if (type === 'user') {
+            return <ChatUserMessage key={id} message={entry} />;
           }
-          return (
-            <div key={entry[0].groupId} css={{ border: '1px solid red' }}>
-              {entry.map((event) => (
-                <ChatEventMessage key={event.id} message={event} />
-              ))}
-            </div>
-          );
+
+          if (type === 'assistant') {
+            return <ChatAssistantMessage key={id} message={entry} />;
+          }
+
+          if (type === 'event') {
+            const { events, content } = entry;
+            if (events && events.length > 1) {
+              return (
+                <div
+                  css={{
+                    border: '1px solid red',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                >
+                  {content}
+                  {events.map((event) => {
+                    return <span>{event.content}</span>;
+                  })}
+                </div>
+              );
+            }
+            return <ChatEventMessage key={id} message={entry} />;
+          }
+
+          return null;
         })}
       </div>
     </div>

@@ -1,5 +1,4 @@
 import { StateStorage, createJSONStorage, persist } from 'zustand/middleware';
-import { ChatCompletionMessage } from 'openai/resources';
 import { create } from 'zustand';
 
 import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
@@ -16,54 +15,46 @@ const storage: StateStorage = {
   },
 };
 
-export type MessageType = 'message' | 'event' | 'error';
+export type MessageType = 'user' | 'assistant' | 'event';
+export type MessageStatus = 'pending' | 'success' | 'error';
 
-export interface BaseMessage extends ChatCompletionMessage {
+export interface BaseMessage {
   readonly id: string;
   readonly type: MessageType;
-  readonly groupId?: string;
+  readonly status: MessageStatus;
   readonly replyTo?: string | null;
-  readonly timestamp?: number;
+  readonly timestamp: number;
 }
 
 export interface UserMessage extends BaseMessage {
-  readonly role: 'user';
+  readonly type: 'user';
   readonly content: string;
-  readonly type: 'message';
   readonly replyTo?: never;
-  readonly groupId?: never;
-  readonly function_call?: never;
 }
+
+export type SingleEvent = {
+  readonly content: string;
+  readonly function_call?: unknown;
+  readonly element?: {
+    label: string;
+    id: string;
+  };
+};
 
 export interface EventMessage extends BaseMessage {
-  readonly role: 'assistant' | 'function';
-  readonly content: string | null;
   readonly type: 'event';
-  readonly replyTo: string | null;
-  readonly groupId?: string;
-}
-
-export interface ErrorMessage extends BaseMessage {
-  readonly role: 'user' | 'assistant' | 'function';
   readonly content: string | null;
-  readonly type: 'error';
-  readonly replyTo?: never;
-  readonly groupId?: never;
+  readonly replyTo: string | null;
+  readonly events?: SingleEvent[];
 }
 
 export interface AssistantMessage extends BaseMessage {
-  readonly role: 'assistant' | 'function';
+  readonly type: 'assistant';
   readonly content: string | null;
-  readonly type: 'message';
   readonly replyTo: string | null;
-  readonly groupId?: never;
 }
 
-export type Message =
-  | UserMessage
-  | AssistantMessage
-  | EventMessage
-  | ErrorMessage;
+export type Message = UserMessage | AssistantMessage | EventMessage;
 
 type Chat = {
   readonly [notebookId: string]: Message[];
@@ -74,6 +65,12 @@ export interface AIChatHistoryStoreType {
   readonly addMessage: (notebookId: string) => (message: Message) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
   readonly clearMessages: (notebookId: string) => () => void;
+  readonly updateMessageStatus: (
+    notebookId: string
+  ) => (messageId: string, status: MessageStatus) => void;
+  readonly updateEventMessage: (
+    notebookId: string
+  ) => (messageId: string, event: SingleEvent) => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryStoreType>()(
@@ -106,6 +103,38 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
             };
           });
         },
+        updateMessageStatus:
+          (notebookId: string) =>
+          (messageId: string, status: MessageStatus) => {
+            set((state) => {
+              return {
+                chats: {
+                  ...state.chats,
+                  [notebookId]: state.chats[notebookId].map((m) =>
+                    m.id === messageId ? { ...m, status } : m
+                  ),
+                },
+              };
+            });
+          },
+        updateEventMessage:
+          (notebookId: string) => (messageId: string, event: SingleEvent) => {
+            set((state) => {
+              return {
+                chats: {
+                  ...state.chats,
+                  [notebookId]: state.chats[notebookId].map((m) =>
+                    m.id === messageId && m.type === 'event'
+                      ? {
+                          ...m,
+                          events: [...(m.events || []), event],
+                        }
+                      : m
+                  ),
+                },
+              };
+            });
+          },
         clearMessages: (notebookId: string) => () => {
           set((state) => {
             return {

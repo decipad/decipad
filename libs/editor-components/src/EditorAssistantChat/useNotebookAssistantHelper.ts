@@ -71,7 +71,8 @@ export const useNotebookAssistantHelper = ({
     (event: NotebookAssistantEventProgress) => {
       addMessage({
         id: nanoid(),
-        role: 'assistant',
+        status: 'success',
+        timestamp: Date.now(),
         type: 'event',
         content: humanizeMotebookAssistantProgressMessage(event),
         replyTo: '',
@@ -83,10 +84,12 @@ export const useNotebookAssistantHelper = ({
   const onSummary = useCallback(
     (summary: string) => {
       addMessage({
-        role: 'assistant',
+        type: 'assistant',
         id: nanoid(),
         content: summary,
-        type: 'message',
+        status: 'success',
+        timestamp: Date.now(),
+
         replyTo: '',
       });
       setHaveSummary(true);

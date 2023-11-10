@@ -50,21 +50,24 @@ export const useChatAssistantHelper = ({
       userMessage: UserMessage,
       command: AIMode = 'ask'
     ) => {
-      const newGroupId = nanoid();
-
-      const newResponse: EventMessage = {
-        content: 'Started generating response...',
-        role: 'assistant',
+      const eventMessage: EventMessage = {
+        content: 'New event group',
+        timestamp: Date.now(),
+        status: 'pending',
         type: 'event',
         id: nanoid(),
-        groupId: newGroupId,
+        events: [],
         replyTo: userMessage.id,
       };
 
-      handleAddMessage(newResponse);
+      handleAddMessage(eventMessage);
       try {
         if (command === 'create') {
-          await initCreateAgent(messages, userMessage, newGroupId);
+          await initCreateAgent(
+            [...messages, eventMessage],
+            userMessage,
+            eventMessage
+          );
         }
         if (command === 'ask') {
           await initConversationAgent(messages, userMessage);

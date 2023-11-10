@@ -54,16 +54,18 @@ export const useAssistantChat = (
   const sendUserMessage = useCallback(
     async (message: string) => {
       const newMessage: UserMessage = {
-        type: 'message',
-        role: 'user',
+        type: 'user',
         content: message,
+        status: 'success',
         id: nanoid(),
+        timestamp: Date.now(),
       };
 
       const newCommandMessage: EventMessage = {
-        role: 'assistant',
-        content: `Assistant entered ${FRIENDLY_AI_MODE_NAMES[aiMode]} mode`,
         type: 'event',
+        content: `Assistant entered ${FRIENDLY_AI_MODE_NAMES[aiMode]} mode`,
+        status: 'success',
+        timestamp: Date.now(),
         replyTo: newMessage.id,
         id: nanoid(),
       };

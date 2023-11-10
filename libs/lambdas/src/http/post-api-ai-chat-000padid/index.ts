@@ -85,6 +85,8 @@ ${valuesToMarkdown(tab.children)}
       content: config.systemPrompt,
     });
 
+    console.log(messages);
+
     try {
       const completion = await openai.chat.completions.create({
         model: config.usePretrainedModel

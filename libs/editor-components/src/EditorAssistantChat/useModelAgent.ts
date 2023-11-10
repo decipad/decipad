@@ -11,7 +11,7 @@ import { AgentAPIPayload } from './types';
 import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
 import { EditorController } from '@decipad/notebook-tabs';
-import { humanizeFunctionName } from './helpers';
+import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
 import {
   addCalculation,
   addParagraph,
@@ -33,9 +33,16 @@ export const useModelAgent = ({
 }: ModelAgentOptions) => {
   const aiConfig = useAISettings((state) => state.aiConfig);
 
-  const addMessage = useAIChatHistory((state) => state.addMessage);
+  const [addMessage, updateEventMessage, updateMessageStatus] =
+    useAIChatHistory((state) => [
+      state.addMessage,
+      state.updateEventMessage,
+      state.updateMessageStatus,
+    ]);
 
   const handleAddMessage = addMessage(notebookId);
+  const handleUpdateMessageStatus = updateMessageStatus(notebookId);
+  const handleUpdateEventMessage = updateEventMessage(notebookId);
 
   const computer = useComputer();
 
@@ -45,13 +52,10 @@ export const useModelAgent = ({
     async (
       messages: Message[],
       userMessage: UserMessage,
-      eventGroupId: string
+      eventMessage: EventMessage
     ) => {
       const body: AgentAPIPayload = {
-        messages: messages.map((message) => {
-          const { id: _id, replyTo: _replyTo, type: _type, ...rest } = message;
-          return rest;
-        }),
+        messages: mapChatHistoryToGPTChat(messages),
         agent: 'create',
         config: agentConfig,
       };
@@ -95,25 +99,28 @@ export const useModelAgent = ({
             );
             args = JSON.parse(functionCall.arguments);
           } catch (_) {
-            handleAddMessage({
-              role: 'assistant',
-              type: 'error',
-              content: `Failed to parse function arguments inside`,
-              id: nanoid(),
-            });
+            handleUpdateMessageStatus(eventMessage.id, 'error');
           }
         }
 
         // Using only first tab for now
         const editor = controller.SubEditors[0];
 
-        handleAddMessage({
-          role: 'assistant',
-          type: 'event',
+        const newEvent = {
           content: humanizeFunctionName(functionCall.name),
-          id: nanoid(),
-          groupId: eventGroupId,
-          replyTo: userMessage.id,
+          function_call: functionCall,
+        };
+
+        handleUpdateEventMessage(eventMessage.id, newEvent);
+
+        const updatedMessages = messages.map((msg) => {
+          if (msg.id === eventMessage.id && msg.type === 'event') {
+            return {
+              ...msg,
+              events: [...(msg.events || []), newEvent],
+            };
+          }
+          return msg;
         });
 
         switch (functionCall.name) {
@@ -142,33 +149,30 @@ export const useModelAgent = ({
             break;
         }
 
-        const syntheticMessage: EventMessage = {
-          ...message,
-          id: nanoid(),
-          role: 'assistant',
-          type: 'event',
-          replyTo: userMessage.id,
-        };
-
         // Recursively call the agent again until we get a response without a function call
-        return initCreateAgent(
-          messages.concat(syntheticMessage),
-          userMessage,
-          eventGroupId
-        );
+        return initCreateAgent(updatedMessages, userMessage, eventMessage);
       }
 
       if (!('function_call' in message)) {
         handleAddMessage({
-          role: 'assistant',
+          type: 'assistant',
           id: nanoid(),
           content: 'All done! What else can I help you with?',
-          type: 'message',
+          timestamp: Date.now(),
           replyTo: userMessage.id,
+          status: 'success',
         });
       }
     },
-    [agentConfig, computer, controller, handleAddMessage, notebookId]
+    [
+      agentConfig,
+      computer,
+      controller,
+      handleAddMessage,
+      handleUpdateEventMessage,
+      handleUpdateMessageStatus,
+      notebookId,
+    ]
   );
 
   return {

@@ -1,4 +1,6 @@
+import { Message } from '@decipad/react-contexts';
 import { NotebookAssistantEventProgress } from './types';
+import { ChatCompletionMessage } from 'openai/resources';
 
 export const FRIENDLY_AI_MODE_NAMES = {
   ask: 'conversation',
@@ -9,19 +11,19 @@ export const FRIENDLY_AI_MODE_NAMES = {
 export const humanizeFunctionName = (name: string) => {
   switch (name) {
     case 'add_variable':
-      return 'add a new variable';
+      return 'Added a new variable to notebook';
     case 'add_calculation':
-      return 'add a new calculation';
+      return 'Added a new calculation to notebook';
     case 'add_paragraph':
-      return 'add a new paragraph';
+      return 'Added a new paragraph to notebook';
     case 'variable_to_input_widget':
-      return 'turn a variable into an input widget';
+      return 'Turned variable into an input widget';
     case 'add_table':
-      return 'add a new table';
+      return 'Added a new table to notebook';
     case 'input_widget_to_slider':
-      return 'turn an input widget into a slider';
+      return 'Turned an input widget into a slider';
     case 'upload_file_by_url':
-      return 'upload a file from url';
+      return 'Uploaded a file from URL';
     default:
       return name;
   }
@@ -62,4 +64,47 @@ export const humanizeMotebookAssistantProgressMessage = (
     case 'sent the relevant elements':
       return 'Sent the relevant elements';
   }
+};
+
+export const mapChatHistoryToGPTChat = (
+  data: Message[]
+): ChatCompletionMessage[] => {
+  const newHistory = data
+    .map((message) => {
+      const { type, content } = message;
+      console.log(message);
+      if (type === 'user') {
+        return {
+          role: 'user',
+          content,
+        } as ChatCompletionMessage;
+      }
+      if (type === 'assistant') {
+        return {
+          role: 'assistant',
+          content,
+        } as ChatCompletionMessage;
+      }
+      if (type === 'event') {
+        const { events } = message;
+        if (!events) {
+          return {
+            role: 'assistant',
+            content,
+          } as ChatCompletionMessage;
+        }
+        return events.map((event) => {
+          const { content: eventContent, function_call: functionCall } = event;
+          return {
+            role: 'assistant',
+            content: !functionCall ? eventContent : null,
+            function_call: functionCall,
+          } as ChatCompletionMessage;
+        });
+      }
+      throw new Error('Invalid message type');
+    })
+    .flat();
+  console.log(newHistory);
+  return newHistory;
 };
