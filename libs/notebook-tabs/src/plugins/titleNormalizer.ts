@@ -16,7 +16,6 @@ export const createTitleNormalizer = createTPluginFactory<{}, NotebookValue>({
     editor.normalizeNode = (entry) => {
       const [node, path] = entry;
       if (isElement(node) && path[0] === 0) {
-        console.log('going to normalize title', entry);
         if (node.type === ELEMENT_H1) {
           editor.apply({
             type: 'set_node',
@@ -30,10 +29,16 @@ export const createTitleNormalizer = createTPluginFactory<{}, NotebookValue>({
           return;
         }
         if (node.type !== ELEMENT_TITLE) {
+          // we have a foreign element that should not
+          // be in the first position.
+          // we should send it to the end of the document
+          // so that the user does not loose any data.
+          const sourceNodePath = path.slice(0, 2);
+          const targetPath = [editor.children.length];
           editor.apply({
-            type: 'remove_node',
-            path,
-            node,
+            type: 'move_node',
+            path: sourceNodePath,
+            newPath: targetPath,
           });
           return;
         }

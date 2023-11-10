@@ -66,9 +66,9 @@ export type MyGenericEditor<TV extends Value> = PlateEditor<TV> & {
 
 export type MyEditor = MyGenericEditor<MyValue>;
 export type MyTabEditor = MyEditor & {
-  readonly tabName: string;
-  readonly icon?: UserIconKey;
-  readonly isHidden?: boolean;
+  tabName: string;
+  icon?: UserIconKey;
+  isHidden?: boolean;
 };
 export type MyReactEditor = TReactEditor<MyValue>;
 

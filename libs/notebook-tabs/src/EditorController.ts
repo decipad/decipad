@@ -156,7 +156,7 @@ export class EditorController implements RootEditorController {
       debug('mirror editor after apply', mirrorEditor.children);
       if (!op.FROM_ROOT) {
         op.FROM_MIRROR = true;
-        this.apply(op);
+        this.applyFromMirrorEditor(op);
       }
     };
 
@@ -360,7 +360,7 @@ export class EditorController implements RootEditorController {
     const [childIndex, insertSubOp] = translateOpDown(op);
     const tabIndex = childIndex - 1;
 
-    debug('InsertTitle: tab index:', tabIndex);
+    debug('InsertTab: tab index:', tabIndex);
 
     this.tabEditors.splice(tabIndex, 0, editor);
 
@@ -415,22 +415,37 @@ export class EditorController implements RootEditorController {
   private SetElementProps(op: TSetNodeOperation): void {
     debug('SetElementProps', op);
     const [targetEditor, isTitleEditor] = this.getTargetEditor(op.path);
-    const subOp = isTitleEditor ? op : translateOpDown(op)[1];
-    debug('SetElementProps subOp', subOp);
-    debug('SetElementProps target editor children', targetEditor.children);
-    this.withoutNormalizing(() => {
-      targetEditor.apply(subOp);
-    });
+    if (op.path.length > 0) {
+      const subOp = isTitleEditor ? op : translateOpDown(op)[1];
+      if (subOp.path.length > 0) {
+        debug('SetElementProps subOp', subOp);
+        debug('SetElementProps subOp', subOp);
+        debug('SetElementProps target editor children', targetEditor.children);
+        this.withoutNormalizing(() => {
+          subOp.FROM_ROOT = true;
+          targetEditor.apply(subOp);
+        });
+      }
+    }
 
     if (!isTitleEditor) {
+      debug('SetElementProps: is not title editor');
       const tabIndex = op.path[0] - 1;
       const tab = this.tabEditors[tabIndex];
       if (tab) {
+        debug(
+          'SetElementProps: applying properties on tab',
+          tab,
+          op.newProperties
+        );
         for (const [key, value] of Object.entries(op.newProperties)) {
           switch (key) {
-            case 'tabName':
+            case 'name':
+              tab.tabName = value;
+              break;
             case 'icon':
             case 'isHidden':
+              debug(`SetElementProps setting tab ${key} to ${value}`);
               tab[key as keyof typeof tab] = value;
           }
         }
@@ -443,6 +458,50 @@ export class EditorController implements RootEditorController {
     const index = op.path[0];
     this.tabEditors.splice(index - 1, 1);
     this.events.next('remove-tab');
+  }
+
+  private applyFromMirrorEditor(op: TOperation): void {
+    if (op.type === 'set_selection' || op.path.length === 0) {
+      return;
+    }
+
+    const [childIndex] = op.path;
+    if (childIndex > 0) {
+      if (op.type !== 'move_node') {
+        const targetNode = this.mirrorEditor.children[childIndex];
+        if (!isElement(targetNode) || targetNode.type !== ELEMENT_TAB) {
+          return;
+        }
+        const targetTabIndex = this.mirrorEditor.children
+          .filter(IsTab)
+          .indexOf(targetNode);
+        if (targetTabIndex < 0) {
+          throw new Error(
+            `Could not find tab index for tab at mirror position ${childIndex}`
+          );
+        }
+        return this.apply({
+          ...op,
+          path: [targetTabIndex + 1, ...op.path.slice(1)],
+        });
+      }
+      // op.type === 'move_node'
+      const [targetChildIndex] = op.newPath;
+      const targetNode = this.mirrorEditor.children[targetChildIndex];
+      if (isElement(targetNode) && targetNode.type === ELEMENT_TAB) {
+        const targetTabIndex = this.mirrorEditor.children
+          .filter(IsTab)
+          .indexOf(targetNode);
+        this.apply({
+          ...op,
+          newPath: [targetTabIndex + 1, ...op.newPath.slice(1)],
+        });
+      }
+    }
+    if (childIndex === 0) {
+      debug('applyFromMirrorEditor: direct apply of op', op);
+      this.apply(op);
+    }
   }
 
   /**
@@ -477,10 +536,14 @@ export class EditorController implements RootEditorController {
         translatedOp.FROM_ROOT = true;
         const tabEditorIndex = tabIndex - 1;
         debug(`going to apply to tab editor ${tabEditorIndex}`);
-        getDefined(
-          this.tabEditors[tabEditorIndex],
-          `Could not find editor at index ${tabEditorIndex}`
-        ).apply(translatedOp);
+        const tabEditor = this.tabEditors[tabEditorIndex];
+        if (!tabEditor) {
+          console.error('editor controller apply', op);
+          console.error('tab editors count:', this.tabEditors.length);
+          console.error('children count:', this.children.length);
+          throw new Error(`Could not find editor at index ${tabEditorIndex}`);
+        }
+        tabEditor.apply(translatedOp);
       }
     }
 
@@ -511,7 +574,7 @@ export class EditorController implements RootEditorController {
   }
 
   // Tabs
-  public insertTab(_tabId?: string, _skipParagraph = true): string {
+  public insertTab(_tabId?: string, _skipParagraph = false): string {
     const id = _tabId ?? nanoid();
     this.apply({
       type: 'insert_node',

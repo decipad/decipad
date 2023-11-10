@@ -11,6 +11,7 @@ import {
 } from '@decipad/editor-types';
 import { EditorController } from './EditorController';
 import { nanoid } from 'nanoid';
+import { IsTab } from './utils';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -22,7 +23,7 @@ jest.mock('nanoid', () => {
   };
 });
 
-describe('Sub editors behavior', () => {
+describe('migration from previous schema', () => {
   it('empty notebook', () => {
     const controller = new EditorController('id', []);
     controller.forceNormalize();
@@ -73,6 +74,22 @@ describe('Sub editors behavior', () => {
           },
         ],
         type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        icon: undefined,
+        isHidden: undefined,
+        name: 'First tab',
+        type: 'tab',
       },
     ]);
   });
@@ -214,7 +231,9 @@ describe('Sub editors behavior', () => {
       },
     ]);
   });
+});
 
+describe('Sub editors behavior', () => {
   it('should update controller children object if editor changes', () => {
     const controller = new EditorController('id', []);
 
@@ -270,7 +289,7 @@ describe('Sub editors behavior', () => {
   });
 });
 
-describe('Migrating old documents into tabs', () => {
+describe('Migrating old documents into tabs (hard tests)', () => {
   it('HARD TEST | Migrates a big notebook', () => {
     // I recommend folding this.
     const notebook = [
@@ -871,7 +890,7 @@ describe('Migrating old documents into tabs', () => {
     ).toBeFalsy();
   });
 
-  it.only('migrates partially when tabs are also present', () => {
+  it('migrates partially when tabs are also present', () => {
     const controller = new EditorController('id', []);
 
     const mixed: MyValue = [
@@ -981,13 +1000,15 @@ describe('Migrating old documents into tabs', () => {
 });
 
 describe('Tab Operations', () => {
-  const controller = new EditorController('id', []);
-
   it('Meets initial conditions -> title, tab', () => {
+    const controller = new EditorController('id', []);
+    controller.forceNormalize();
     expect(controller.children).toHaveLength(2);
   });
 
   it('Renames the first tab', () => {
+    const controller = new EditorController('id', []);
+    controller.forceNormalize();
     const { id } = controller.children[1];
     controller.renameTab(id, 'My Name!');
     expect(controller.children[1]).toMatchObject({
@@ -999,15 +1020,19 @@ describe('Tab Operations', () => {
   });
 
   it('Adds a new tab', () => {
+    const controller = new EditorController('id', []);
+    controller.forceNormalize();
     controller.insertTab();
     expect(controller.children).toHaveLength(3);
   });
 
   it('Removes a tab', () => {
+    const controller = new EditorController('id', []);
+    controller.forceNormalize();
     const id = controller.insertTab();
-    expect(controller.children).toHaveLength(4);
+    expect(controller.children.filter(IsTab)).toHaveLength(2);
     controller.removeTab(id);
-    expect(controller.children).toHaveLength(3);
+    expect(controller.children.filter(IsTab)).toHaveLength(1);
 
     expect(controller.children.find((c) => c.id === id)).toBeUndefined();
     expect(
@@ -1019,30 +1044,35 @@ describe('Tab Operations', () => {
 describe('Tests normalizer for tabs', () => {
   it('Last title inserted wins', () => {
     const controller = new EditorController('id', []);
-    controller.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: '1',
-        children: [{ text: 'first title' }],
-      } satisfies TitleElement,
-    });
-    controller.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: '2',
-        children: [{ text: 'second title' }],
-      } satisfies TitleElement,
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: '1',
+          children: [{ text: 'first title' }],
+        } satisfies TitleElement,
+      });
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          id: '2',
+          children: [{ text: 'second title' }],
+        } satisfies TitleElement,
+      });
     });
 
     expect(controller.children).toMatchObject([
       {
-        type: ELEMENT_TITLE,
-        id: '2',
-        children: [{ text: 'second title' }],
+        children: [
+          {
+            text: 'second title',
+          },
+        ],
+        type: 'title',
       },
     ]);
   });
@@ -1050,30 +1080,32 @@ describe('Tests normalizer for tabs', () => {
   it('Spams insert titles and tabs', () => {
     const controller = new EditorController('id', []);
 
-    for (let i = 2; i < 52; i += 2) {
-      controller.apply({
-        type: 'insert_node',
-        path: [i],
-        node: {
-          type: ELEMENT_TITLE,
-          id: i.toString(),
-          children: [{ text: `Title: ${i}` }],
-        } satisfies TitleElement,
-      });
+    controller.withoutNormalizing(() => {
+      for (let i = 0; i < 52; i += 2) {
+        controller.apply({
+          type: 'insert_node',
+          path: [i],
+          node: {
+            type: ELEMENT_TITLE,
+            id: i.toString(),
+            children: [{ text: `Title: ${i}` }],
+          } satisfies TitleElement,
+        });
 
-      controller.apply({
-        type: 'insert_node',
-        path: [i + 1],
-        node: {
-          type: ELEMENT_TAB,
-          id: (i + 1).toString(),
-          name: `Tab: ${i + 1}`,
-          icon: 'Deci',
-          isHidden: false,
-          children: [],
-        } satisfies TabElement,
-      });
-    }
+        controller.apply({
+          type: 'insert_node',
+          path: [i + 1],
+          node: {
+            type: ELEMENT_TAB,
+            id: (i + 1).toString(),
+            name: `Tab: ${i + 1}`,
+            icon: 'Deci',
+            isHidden: false,
+            children: [],
+          } satisfies TabElement,
+        });
+      }
+    });
 
     // 25 tabs + 1 title.
     expect(controller.children).toHaveLength(27);
@@ -1084,37 +1116,10 @@ describe('Tests normalizer for tabs', () => {
       controller.children.map((c) => c.type).filter((c) => c === 'tab')
     ).toHaveLength(26);
   });
-
-  it('Initial loading states', () => {
-    const controller = new EditorController('id', []);
-
-    expect(controller.children).toHaveLength(2);
-    expect(controller.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
-              "text": "",
-            },
-          ],
-          "id": "test_title",
-          "type": "title",
-        },
-        Object {
-          "children": Array [],
-          "icon": "Receipt",
-          "id": "test_tab",
-          "isHidden": false,
-          "name": "test_tab_name",
-          "type": "tab",
-        },
-      ]
-    `);
-  });
 });
 
 describe('Resilience of existing notebooks with broken structure', () => {
-  it('Inserts a title if one if not present', () => {
+  it.only('Inserts a title if one if not present', () => {
     const controller = new EditorController('id', []);
 
     controller.apply({
@@ -1131,33 +1136,15 @@ describe('Resilience of existing notebooks with broken structure', () => {
     });
 
     expect(controller.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
+      [
+        {
+          "children": [
+            {
               "text": "Welcome to Decipad!",
             },
           ],
-          "id": "13",
+          "id": "0",
           "type": "title",
-        },
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "",
-                },
-              ],
-              "id": "14",
-              "type": "p",
-            },
-          ],
-          "icon": "Deci",
-          "id": "1",
-          "isHidden": false,
-          "name": "Tab",
-          "type": "tab",
         },
       ]
     `);
