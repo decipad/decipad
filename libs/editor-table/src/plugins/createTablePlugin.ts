@@ -24,6 +24,7 @@ import { createNormalizeTableFormulaPlugin } from './createNormalizeTableFormula
 // import { createExtraColumnPlaceholderPlugin } from './createExtraColumnPlaceholderPlugin';
 // import { createExtraRowPlaceholderPlugin } from './createExtraRowPlaceholderPlugin';
 import { addColumn, addRow } from '../hooks/index';
+import { createArrowCellNavigationPlugin } from './createArrowCellNavigationPlugin';
 import { createCursorFocusPlugin } from './createCursorFocusPlugin';
 import { createNormalizeTableFormulaAndSeriesCellsPlugin } from './createNormalizeTableFormulaAndSeriesCellsPlugin';
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
@@ -70,7 +71,7 @@ export const createTablePlugin = (
   plugins: [
     createPreventEnterToCreateCellPlugin(),
     createClearCellPlugin(),
-    // createArrowCellNavigationPlugin(),
+    createArrowCellNavigationPlugin(),
     createCursorFocusPlugin(),
     // TODO: enable this
     // createExtraColumnPlaceholderPlugin(),

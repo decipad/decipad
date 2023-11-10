@@ -6,15 +6,12 @@ import isHotkey from 'is-hotkey';
 import {
   findNode,
   moveSelection,
-  onKeyDownTable as onKeyDownTablePlate,
 } from '@udecode/plate';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';
 
 export const onKeyDownTable: MyKeyboardHandler =
-  (editor, plugin) => (event) => {
-    onKeyDownTablePlate(editor, plugin)(event);
-
+  (editor) => (event) => {
     if (isHotkey('shift+enter', event)) {
       const entry = findNode(editor, {
         match: { type: ELEMENT_TABLE_COLUMN_FORMULA },
