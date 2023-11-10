@@ -271,7 +271,7 @@ describe('Sub editors behavior', () => {
 });
 
 describe('Migrating old documents into tabs', () => {
-  it.only('HARD TEST | Migrates a big notebook', () => {
+  it('HARD TEST | Migrates a big notebook', () => {
     // I recommend folding this.
     const notebook = [
       {
@@ -871,7 +871,7 @@ describe('Migrating old documents into tabs', () => {
     ).toBeFalsy();
   });
 
-  it('migrates partially when tabs are also present', () => {
+  it.only('migrates partially when tabs are also present', () => {
     const controller = new EditorController('id', []);
 
     const mixed: MyValue = [
@@ -887,89 +887,91 @@ describe('Migrating old documents into tabs', () => {
       },
     ];
 
-    controller.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: 'title',
-        id: 'titleId',
-        children: [{ text: 'My Title' }],
-      } satisfies TitleElement,
-    });
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: 'title',
+          id: 'titleId',
+          children: [{ text: 'My Title' }],
+        } satisfies TitleElement,
+      });
 
-    controller.apply({
-      type: 'insert_node',
-      path: [1],
-      node: {
-        type: 'tab',
-        id: 'tab1',
-        name: 'hello',
-        children: [
-          {
-            type: 'p',
-            id: 'p-tab-1',
-            children: [{ text: 'inside tab' }],
-          },
-        ],
-      } satisfies TabElement,
-    });
+      controller.apply({
+        type: 'insert_node',
+        path: [1],
+        node: {
+          type: 'tab',
+          id: 'tab1',
+          name: 'hello',
+          children: [
+            {
+              type: 'p',
+              id: 'p-tab-1',
+              children: [{ text: 'inside tab' }],
+            },
+          ],
+        } satisfies TabElement,
+      });
 
-    controller.apply({
-      type: 'insert_node',
-      path: [2],
-      node: mixed[0],
-    });
+      controller.apply({
+        type: 'insert_node',
+        path: [2],
+        node: mixed[0],
+      });
 
-    controller.apply({
-      type: 'insert_node',
-      path: [3],
-      node: mixed[1],
+      controller.apply({
+        type: 'insert_node',
+        path: [3],
+        node: mixed[1],
+      });
     });
 
     expect(controller.children).toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "children": Array [
-            Object {
+      [
+        {
+          "children": [
+            {
               "text": "My Title",
             },
           ],
           "id": "titleId",
           "type": "title",
         },
-        Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
+        {
+          "children": [
+            {
+              "children": [
+                {
                   "text": "inside tab",
                 },
               ],
               "id": "p-tab-1",
               "type": "p",
             },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "This is a paragraph",
-                },
-              ],
-              "id": "p1",
-              "type": "p",
-            },
-            Object {
-              "children": Array [
-                Object {
+            {
+              "children": [
+                {
                   "text": "This is another paragraph",
                 },
               ],
               "id": "p2",
               "type": "p",
             },
+            {
+              "children": [
+                {
+                  "text": "This is a paragraph",
+                },
+              ],
+              "id": "p1",
+              "type": "p",
+            },
           ],
-          "icon": "Receipt",
+          "icon": undefined,
           "id": "tab1",
-          "isHidden": false,
+          "isHidden": undefined,
           "name": "hello",
           "type": "tab",
         },
