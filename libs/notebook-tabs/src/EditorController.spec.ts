@@ -23,7 +23,7 @@ jest.mock('nanoid', () => {
 });
 
 describe('Sub editors behavior', () => {
-  it.only('empty notebook', () => {
+  it('empty notebook', () => {
     const controller = new EditorController('id', []);
     controller.forceNormalize();
     expect(controller.children).toMatchObject([
@@ -54,7 +54,7 @@ describe('Sub editors behavior', () => {
     ]);
   });
 
-  it.only('one notebook with only one h1', () => {
+  it('one notebook with only one h1', () => {
     const controller = new EditorController('id', []);
     controller.apply({
       type: 'insert_node',
@@ -77,13 +77,14 @@ describe('Sub editors behavior', () => {
     ]);
   });
 
-  it('one notebook with one h1 and one p', () => {
+  it.only('one notebook with one h1 and one p', () => {
     const controller = new EditorController('id', []);
     controller.withoutNormalizing(() => {
       controller.apply({
         type: 'insert_node',
         path: [0],
         node: {
+          id: 'title-id',
           type: ELEMENT_H1,
           children: [{ text: 'this should be a title' }],
         },
@@ -92,13 +93,52 @@ describe('Sub editors behavior', () => {
         type: 'insert_node',
         path: [1],
         node: {
+          id: 'p-id',
           type: ELEMENT_PARAGRAPH,
           children: [{ text: 'this is a paragraph' }],
         },
       });
     });
-    controller.forceNormalize();
-    expect(controller.children).toMatchInlineSnapshot();
+    expect(controller.children).toMatchInlineSnapshot(`
+      [
+        {
+          "children": [
+            {
+              "text": "this should be a title",
+            },
+          ],
+          "id": "title-id",
+          "type": "title",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "this is a paragraph",
+                },
+              ],
+              "id": "p-id",
+              "type": "p",
+            },
+            {
+              "children": [
+                {
+                  "text": "",
+                },
+              ],
+              "id": "1",
+              "type": "p",
+            },
+          ],
+          "icon": undefined,
+          "id": "0",
+          "isHidden": undefined,
+          "name": "First tab",
+          "type": "tab",
+        },
+      ]
+    `);
   });
 
   it('should update controller children object if editor changes', () => {

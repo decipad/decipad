@@ -143,6 +143,7 @@ export class EditorController implements RootEditorController {
     });
     const { apply, normalizeNode } = mirrorEditor;
     mirrorEditor.normalizeNode = (entry) => {
+      debug('mirror editor normalize', entry);
       debug('mirror editor before normalize', mirrorEditor.children);
       normalizeNode(entry);
       debug('mirror editor after normalize', mirrorEditor.children);
@@ -318,14 +319,14 @@ export class EditorController implements RootEditorController {
           const elementToMove = getDefined(
             getNode(this.mirrorEditor, op.newPath)
           ) as TDescendant;
-          debug('mirror', this.mirrorEditor.children);
-          debug('element to move:', elementToMove);
+          debug('handleTopLevelOps: mirror', this.mirrorEditor.children);
+          debug('handleTopLevelOps: element to move:', elementToMove);
           const [tabIndex, translatedOp] = translateOpDown(op);
-          translatedOp.FROM_ROOT = true;
           this.tabEditors[tabIndex - 1].apply({
             type: 'insert_node',
             path: translatedOp.newPath,
             node: elementToMove,
+            FROM_ROOT: true,
           });
         }
       }
@@ -470,8 +471,8 @@ export class EditorController implements RootEditorController {
       } else {
         const [tabIndex, translatedOp] = translateOpDown(op);
         translatedOp.FROM_ROOT = true;
-        debug(`going to apply to tab editor ${tabIndex}`);
         const tabEditorIndex = tabIndex - 1;
+        debug(`going to apply to tab editor ${tabEditorIndex}`);
         getDefined(
           this.tabEditors[tabEditorIndex],
           `Could not find editor at index ${tabEditorIndex}`
