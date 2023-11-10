@@ -45,7 +45,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
-    nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
+    nav(notebooks({}).notebook({ notebook, tab: defaultTabId }).$);
     return <>Loading...</>;
   }
 
@@ -56,12 +56,14 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   if (tabEditorIndex === -1) {
     if (tab != null) {
       // We hit an edge case, where we have a link to a tab that was deleted.
-      nav(notebooks({ notebook }).notebook({ notebook, embed }).$);
+      nav(notebooks({ notebook }).notebook({ notebook }).$);
     }
     return <>Loading...</>;
   }
 
   const subEditor = controller.getTabEditorAt(tabEditorIndex);
+
+  const titleEditor = controller.getTitleEditor();
 
   return (
     <EditorIdContext.Provider value={notebookId}>
@@ -76,8 +78,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         titleEditor={
           <TitleEditor
             tab={tab}
-            editor={controller.getTitleEditor()}
-            initialValue={controller.children[0].children}
+            editor={titleEditor}
+            initialValue={titleEditor.children}
             readOnly={readOnly}
             onUndo={controller.undo}
             onRedo={controller.redo}

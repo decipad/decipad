@@ -112,6 +112,7 @@ export class EditorController implements RootEditorController {
 
   private createTitleEditor(): TitleEditor {
     const titleEditor = createTitleEditor();
+    titleEditor.children = [];
     const { apply, normalizeNode } = titleEditor;
     titleEditor.normalizeNode = (entry) => {
       debug('title editor normalizeNode', entry);
@@ -136,16 +137,8 @@ export class EditorController implements RootEditorController {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: getMirrorEditorNormalizers(),
     });
-    const { apply, normalizeNode, onChange } = mirrorEditor;
-    mirrorEditor.normalizeNode = (entry) => {
-      debug('mirror editor normalize', entry);
-      debug('mirror editor before normalize', mirrorEditor.children);
-      normalizeNode(entry);
-      debug('mirror editor after normalize', mirrorEditor.children);
-    };
+    const { apply, onChange } = mirrorEditor;
     mirrorEditor.apply = (op) => {
-      debug('mirrorEditor.apply', op);
-      debug('mirrorEditor.apply before apply', mirrorEditor.children);
       if (op.type === 'set_selection') {
         return;
       }
@@ -153,7 +146,6 @@ export class EditorController implements RootEditorController {
       if (!op.FROM_MIRROR) {
         apply(op);
       }
-      debug('mirror editor after apply', mirrorEditor.children);
       if (!op.FROM_ROOT) {
         op.FROM_MIRROR = true;
         this.applyFromMirrorEditor(op);
@@ -240,11 +232,8 @@ export class EditorController implements RootEditorController {
   }
 
   public onChange() {
-    debug('root editor onChange');
     if (isTesting && !isEditorNormalizing(this.mirrorEditor)) {
-      debug('going to test mirror editor for equality with root editor');
       assertEqual(this.children, this.mirrorEditor.children);
-      debug('mirror is reflecting well');
     }
   }
 
@@ -371,16 +360,14 @@ export class EditorController implements RootEditorController {
 
   private InsertTitle(op: TInsertNodeOperation<AnyElement>): void {
     debug('InsertTitle', op);
-    debug('title editor children before apply', this.titleEditor.children);
     this.withoutNormalizing(() => {
       this.titleEditor.apply(op);
     });
-    debug('title editor after apply', this.titleEditor.children);
   }
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
     debug('InsertTab', op);
-    const [editor] = this.createSubEditor(
+    const editor = this.createSubEditor(
       op.node.id,
       op.node.name,
       op.node.icon,
@@ -389,8 +376,6 @@ export class EditorController implements RootEditorController {
 
     const [childIndex, insertSubOp] = translateOpDown(op);
     const tabIndex = childIndex - 1;
-
-    debug('InsertTab: tab index:', tabIndex);
 
     this.tabEditors.splice(tabIndex, 0, editor);
 
@@ -448,9 +433,6 @@ export class EditorController implements RootEditorController {
     if (op.path.length > 0) {
       const subOp = isTitleEditor ? op : translateOpDown(op)[1];
       if (subOp.path.length > 0) {
-        debug('SetElementProps subOp', subOp);
-        debug('SetElementProps subOp', subOp);
-        debug('SetElementProps target editor children', targetEditor.children);
         this.withoutNormalizing(() => {
           subOp.FROM_ROOT = true;
           targetEditor.apply(subOp);
@@ -459,15 +441,9 @@ export class EditorController implements RootEditorController {
     }
 
     if (!isTitleEditor) {
-      debug('SetElementProps: is not title editor');
       const tabIndex = op.path[0] - 1;
       const tab = this.tabEditors[tabIndex];
       if (tab) {
-        debug(
-          'SetElementProps: applying properties on tab',
-          tab,
-          op.newProperties
-        );
         for (const [key, value] of Object.entries(op.newProperties)) {
           switch (key) {
             case 'name':
@@ -475,7 +451,6 @@ export class EditorController implements RootEditorController {
               break;
             case 'icon':
             case 'isHidden':
-              debug(`SetElementProps setting tab ${key} to ${value}`);
               tab[key as keyof typeof tab] = value;
           }
         }
@@ -529,7 +504,6 @@ export class EditorController implements RootEditorController {
       }
     }
     if (childIndex === 0) {
-      debug('applyFromMirrorEditor: direct apply of op', op);
       this.apply(op);
     }
   }
@@ -560,12 +534,10 @@ export class EditorController implements RootEditorController {
       // Remote event to the title (no need to translate down)
       if (childIndex === 0) {
         this.titleEditor.apply(op);
-        debug('----- 3');
       } else {
         const [tabIndex, translatedOp] = translateOpDown(op);
         translatedOp.FROM_ROOT = true;
         const tabEditorIndex = tabIndex - 1;
-        debug(`going to apply to tab editor ${tabEditorIndex}`);
         const tabEditor = this.tabEditors[tabEditorIndex];
         if (!tabEditor) {
           console.error('editor controller apply', op);
@@ -581,8 +553,6 @@ export class EditorController implements RootEditorController {
     if (!op.FROM_MIRROR) {
       this.mirrorEditor.apply(op);
     }
-
-    debug('----- 4');
   }
 
   // ====== End Slate Editor Stubs ======
@@ -608,7 +578,7 @@ export class EditorController implements RootEditorController {
     const id = _tabId ?? nanoid();
     this.apply({
       type: 'insert_node',
-      path: [this.children.length],
+      path: [this.mirrorEditor.children.length],
       node: {
         type: ELEMENT_TAB,
         name: 'New tab',
@@ -755,7 +725,7 @@ export class EditorController implements RootEditorController {
     _tabName?: string,
     tabIcon?: UserIconKey,
     tabIsHidden?: boolean
-  ): [MyTabEditor, TabElement] {
+  ): MyTabEditor {
     const tabId = _tabId ?? nanoid();
     const tabName = _tabName ?? INITIAL_TAB_NAME;
 
@@ -789,26 +759,11 @@ export class EditorController implements RootEditorController {
 
     this.elementObserver.OverrideApply(editor);
 
-    // Define getter such that we always return the current reference to
-    // editor.children.
-    // We do this because Slate uses Immer and the reference to `editor.children`,
-    // is not predictable.
-    const child: TabElement = {
-      type: ELEMENT_TAB,
-      id: tabId,
-      name: tabName,
-      icon: tabIcon,
-      isHidden: tabIsHidden,
-      get children() {
-        return editor!.children;
-      },
-    };
-
     editor.tabName = tabName;
     editor.icon = tabIcon;
     editor.isHidden = tabIsHidden;
 
-    return [editor as MyTabEditor, child];
+    return editor as MyTabEditor;
   }
 
   // destroy

@@ -39,8 +39,7 @@ import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
-import { InitNewDocument, getInitialNotebookState } from '@decipad/docsync';
-import * as idb from 'lib0/indexeddb';
+import { InitNewDocument } from '@decipad/docsync';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;

@@ -38,14 +38,16 @@ export function applyYjsEvents(
   editor: MinimalRootEditor,
   events: Y.YEvent<any>[]
 ): void {
-  events.forEach((event) => {
-    try {
-      // change here probs
-      translateYjsEvent(editor, event).forEach(editor.apply.bind(editor));
-    } catch (err) {
-      // eslint-disable-next-line no-console
-      console.error('Error applying yjs event', event, err);
-      captureException(err);
-    }
+  editor.withoutNormalizing(() => {
+    events.forEach((event) => {
+      try {
+        // change here probs
+        translateYjsEvent(editor, event).forEach(editor.apply.bind(editor));
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error('Error applying yjs event', event, err);
+        captureException(err);
+      }
+    });
   });
 }

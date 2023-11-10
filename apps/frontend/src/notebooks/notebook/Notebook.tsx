@@ -175,7 +175,7 @@ const NewTabs: FC<{
       isReadOnly={isReadOnly}
       activeTabId={tab ?? defaultTabId}
       onClick={(id) => {
-        nav(notebooks({}).notebook({ notebook, tab: id, embed }).$);
+        nav(notebooks({}).notebook({ notebook, tab: id }).$);
       }}
       onCreateTab={() => {
         const id = controller.insertTab();
@@ -200,7 +200,6 @@ const NewTabs: FC<{
           notebooks({}).notebook({
             notebook,
             tab: newSelectedTabIndex?.id,
-            embed,
           }).$
         );
       }}
