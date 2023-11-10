@@ -251,6 +251,11 @@ docsyncsnapshots
   name String
   data String
 
+userdocsnapshots
+  id *String
+  name String
+  data String
+
 allowlist
   id *String
 

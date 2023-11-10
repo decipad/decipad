@@ -1,8 +1,9 @@
 import { getAuthenticatedUser } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import Boom from '@hapi/boom';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import handle from '../handle';
-import { getDefined } from '@decipad/utils';
+import { s3 as s3Config } from '@decipad/backend-config';
 
 const notebooks = resource('notebook');
 
@@ -12,8 +13,9 @@ export const handler = handle(async (event) => {
     throw Boom.notAcceptable('missing parameters');
   }
   const user = await getAuthenticatedUser(event);
-  // Check that the user is authorised to access this pad
+  console.log(JSON.stringify(event.headers, null, 2));
 
+  // Check that the user is authorised to access this pad
   await notebooks.expectAuthorized({
     user,
     recordId: padId,
@@ -37,11 +39,26 @@ export const handler = handle(async (event) => {
     throw Boom.internal('Request body not valid JSON.');
   }
 
+  // save to S3
+  const { buckets, ...config } = s3Config();
+  const Bucket = buckets.padBackups;
+  const s3 = new S3Client(config);
+
+  const key = `${padId}_${new Date().toISOString()}`;
+  console.log('key', key);
+  const command = new PutObjectCommand({
+    Bucket,
+    Key: key,
+    Body: requestBodyString,
+    ContentType: 'application/x-deci-snapshot',
+  });
+  await s3.send(command);
+
   return {
     statusCode: 200,
     headers: {
       'content-type': 'application/json',
     },
-    body: JSON.stringify(document),
+    body: JSON.stringify({ key, document: document }),
   };
 });
