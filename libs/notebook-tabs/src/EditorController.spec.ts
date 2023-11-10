@@ -1074,6 +1074,30 @@ describe('Tests normalizer for tabs', () => {
         ],
         type: 'title',
       },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'first title',
+              },
+            ],
+            type: 'title',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        icon: undefined,
+        isHidden: undefined,
+        name: 'First tab',
+        type: 'tab',
+      },
     ]);
   });
 
@@ -1118,8 +1142,42 @@ describe('Tests normalizer for tabs', () => {
   });
 });
 
-describe('Resilience of existing notebooks with broken structure', () => {
-  it.only('Inserts a title if one if not present', () => {
+describe.only('Resilience of existing notebooks with broken structure', () => {
+  it.only('Inserts a title if one if not present (1)', () => {
+    const controller = new EditorController('id', []);
+
+    controller.apply({
+      type: 'insert_node',
+      node: {
+        type: ELEMENT_TAB,
+        id: '1',
+        name: 'Tab',
+        icon: 'Deci',
+        isHidden: false,
+        children: [
+          {
+            id: nanoid(),
+            type: ELEMENT_PARAGRAPH,
+            children: [{ text: 'I am a paragraph' }],
+          },
+        ],
+      } satisfies TabElement,
+      path: [0],
+    });
+
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'Welcome to Decipad!',
+          },
+        ],
+        type: 'title',
+      },
+    ]);
+  });
+
+  it('Inserts a title if one if not present', () => {
     const controller = new EditorController('id', []);
 
     controller.apply({

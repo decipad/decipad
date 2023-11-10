@@ -313,25 +313,48 @@ export class EditorController implements RootEditorController {
           this.RemoveTabOp(op as TRemoveNodeOperation<TabElement>);
         }
       } else if (op.type === 'move_node') {
-        if (op.path.length === 1 && op.newPath.length === 1) {
+        const sourceBlock = getNode(this.mirrorEditor, [op.path[0]]);
+        const targetBlock = getNode(this.mirrorEditor, [op.newPath[0]]);
+        if (
+          op.path.length === 1 &&
+          op.newPath.length === 1 &&
+          IsTab(sourceBlock) &&
+          IsTab(targetBlock)
+        ) {
           this.MoveTab(op);
-        } else {
-          // we are moving an element from outside of the tabs into one of the tabs
-          // we must first get the element to move (which should already be in the mirror editor) and then
-          // insert it in the proper path at the destination tab.
-          const elementToMove = getDefined(
+          return true;
+        }
+        if (!IsTab(sourceBlock) && !IsTab(targetBlock)) {
+          return true;
+        }
+        if (sourceBlock === targetBlock) {
+          const [tabIndex, translatedOp] = translateOpDown(op);
+          this.tabEditors[tabIndex - 1].apply(translatedOp);
+          return true;
+        }
+        // moving a node from one tab to another
+        this.withoutNormalizing(() => {
+          const [tabIndex, translatedOp] = translateOpDown(op);
+          const sourceNode = getDefined(
             getNode(this.mirrorEditor, op.newPath)
           ) as TDescendant;
-          debug('handleTopLevelOps: mirror', this.mirrorEditor.children);
-          debug('handleTopLevelOps: element to move:', elementToMove);
-          const [tabIndex, translatedOp] = translateOpDown(op);
-          this.tabEditors[tabIndex - 1].apply({
-            type: 'insert_node',
-            path: translatedOp.newPath,
-            node: elementToMove,
-            FROM_ROOT: true,
-          });
-        }
+          if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
+            this.tabEditors[tabIndex - 1].apply({
+              type: 'remove_node',
+              path: translatedOp.path,
+              node: sourceNode,
+              FROM_ROOT: true,
+            });
+          }
+          if (IsTab(targetBlock)) {
+            this.tabEditors[tabIndex - 1].apply({
+              type: 'insert_node',
+              path: translatedOp.newPath,
+              node: sourceNode,
+              FROM_ROOT: true,
+            });
+          }
+        });
       }
 
       return true;

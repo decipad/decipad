@@ -7,7 +7,7 @@ import {
   AnyElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { IsTab, IsTitle } from '../utils';
+import { IsTab } from '../utils';
 import { ELEMENT_H1, isElement, withoutNormalizing } from '@udecode/plate';
 
 export const createStructureNormalizer = createTPluginFactory<
@@ -69,7 +69,7 @@ export const createStructureNormalizer = createTPluginFactory<
       }
 
       if (path.length === 1 && path[0] > 0) {
-        if (!IsTab(node) && !IsTitle(node)) {
+        if (!IsTab(node)) {
           let tabChildIndex = editor.children.findIndex(IsTab);
           const foundTabChildAtFirst = tabChildIndex >= 0;
           withoutNormalizing(editor, () => {
