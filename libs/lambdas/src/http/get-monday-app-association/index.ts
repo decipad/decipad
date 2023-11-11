@@ -9,7 +9,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     const { buckets, ...config } = s3Config();
     const Bucket = buckets.thirdParties;
     const s3 = new S3Client(config);
-
+    console.log('>>>>>>>>> Bucket: ', Bucket);
     try {
       const command = new GetObjectCommand({
         Bucket,
@@ -31,7 +31,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     } catch (error) {
       return {
         statusCode: 500,
-        body: `Error reading JSON file: ${error}`,
+        body: `Error reading JSON file: ${error} = ${Bucket}`,
       };
     }
   }
