@@ -292,7 +292,7 @@ export class EditorController implements RootEditorController {
     // which can lead to mirror editor from being out of sync
     // (since we need to only send the operation to the mirror editor at the end of a global apply).
     const afterNormalizing: Array<() => void> = [];
-    this.events.subscribe((event) => {
+    const sub = this.events.subscribe((event) => {
       if (event.type === 'new-tab-editor') {
         const { editor } = event;
         const wasNormalizing = isNormalizing(editor as BaseEditor);
@@ -305,6 +305,7 @@ export class EditorController implements RootEditorController {
       }
     });
     withoutNormalizingEditors([this.mirrorEditor, ...this.tabEditors], cb);
+    sub.unsubscribe();
     for (const after of afterNormalizing) {
       // here we return the normalization of any new editor to the previous "isNormalizing" state.
       after();
