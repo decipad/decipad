@@ -19,23 +19,15 @@ on:
       - '.vscode/**'
       - '.yarn/**'
       - 'apps/docs/**'
+env:
+    PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
 
 jobs:
-  # run this job first
-  nonce:
-    runs-on: buildjet-4vcpu-ubuntu-2204
-    outputs:
-      result: ${{ steps.nonce.outputs.result }}
-    steps:
-      - id: nonce
-        run: echo "result=${{ github.run_id }}-$(date '+%s')" >> $GITHUB_OUTPUT
-
   build:
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
-    needs: nonce
     env:
-      PERCY_PARALLEL_NONCE: ${{ needs.nonce.outputs.result }}
+      PERCY_PARALLEL_NONCE: ${{ env.PERCY_PARALLEL_NONCE }}
 
     strategy:
       matrix:
