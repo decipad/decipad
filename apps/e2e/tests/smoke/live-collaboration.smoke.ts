@@ -1,7 +1,7 @@
 import { expect, test as smoketest } from '../manager/decipad-tests';
 
 smoketest(
-  'check live collaboration same notebook @smoke',
+  'check live collaboration same notebook',
   async ({ randomFreeUser }) => {
     const { page: userAPage, notebook: userANotebook } = randomFreeUser;
     const userB = await randomFreeUser.new();
