@@ -19,7 +19,7 @@ on:
       - '.vscode/**'
       - '.yarn/**'
       - 'apps/docs/**'
-  env:
+env:
     PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
 
 jobs:
