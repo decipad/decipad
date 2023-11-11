@@ -25,9 +25,13 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     const s3 = new S3Client(config);
 
     try {
+      // const command = new GetObjectCommand({
+      //   Bucket,
+      //   Key: 'monday-app-association.json',
+      // });
       const command = new GetObjectCommand({
-        Bucket,
-        Key: 'monday-app-association.json',
+        Bucket: 'decipad-staging-attachments',
+        Key: 'pads/_65XZbJWBI7ZYdnPukq2x/pads/WcwqaoPRbPL7zmp79aeH1/image.png/5keltY4nnK1F4YARxnqvE/AE8zKzpzpG2b-d21Gj29h',
       });
 
       const result = await s3.send(command);
