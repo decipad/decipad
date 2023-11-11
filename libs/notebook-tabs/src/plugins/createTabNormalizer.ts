@@ -28,6 +28,7 @@ export const createTabNormalizer = createTPluginFactory<{}, NotebookValue>({
               type: ELEMENT_PARAGRAPH,
               children: [{ text: '' }],
             },
+            PALHAÇO: true,
           });
         }
         if (isText(node.children[0])) {

@@ -91,10 +91,9 @@ export class EditorController implements RootEditorController {
   private titleEditor: TitleEditor;
   private tabEditors: Array<MyTabEditor> = [];
   private selectedTab = 0;
-
   private editorPlugins: Array<MyPlatePlugin>;
-
   private mirrorEditor: PlateEditor<NotebookValue>;
+  private isNormalizing = false;
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -276,12 +275,14 @@ export class EditorController implements RootEditorController {
   // ======== Slate Editor Stubs ========
 
   public withoutNormalizing(cb: () => void): void {
+    this.isNormalizing = true;
     withoutNormalizing(this.mirrorEditor, () => {
       this.tabEditors.reduce(
         (callback, subEditor) => () => withoutNormalizing(subEditor, callback),
         cb
       )();
     });
+    this.isNormalizing = false;
   }
 
   /**
@@ -519,15 +520,22 @@ export class EditorController implements RootEditorController {
    */
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
-    debug(
-      `Editor Controller: %c${op.type}`,
-      'color: green',
-      stringify(op, null, '\t')
-    );
+    try {
+      this.unguardedApply(op);
+    } catch (err) {
+      console.error('Error caught while applying operation', op);
+      console.error(err);
+      throw err;
+    }
+  }
+
+  private unguardedApply(op: TOperation): void {
     if (op.FROM_ROOT) {
       return;
     }
 
+    // eslint-disable-next-line no-console
+    console.debug(`>>>> Editor Controller: %c${op.type}`, 'color: green', op);
     const isTopLevel = this.handleTopLevelOps(op);
     if (!isTopLevel) {
       const childIndex = childIndexForOp(op);
@@ -553,6 +561,7 @@ export class EditorController implements RootEditorController {
     if (!op.FROM_MIRROR) {
       this.mirrorEditor.apply(op);
     }
+    console.debug(`<<<< Editor Controller: %c${op.type}`, 'color: green', op);
   }
 
   // ====== End Slate Editor Stubs ======
@@ -740,7 +749,13 @@ export class EditorController implements RootEditorController {
     editor.apply = (op) => {
       debug(`subeditor(${tabId}) apply op`, stringify(op, null, '\t'));
       if (op.FROM_ROOT) {
-        apply(op);
+        if (this.isNormalizing) {
+          withoutNormalizing(editor, () => {
+            apply(op);
+          });
+        } else {
+          apply(op);
+        }
         debug('applied to subeditor');
         return;
       }

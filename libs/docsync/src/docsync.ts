@@ -3,10 +3,7 @@ import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
-import * as idb from 'lib0/indexeddb';
-import * as Y from 'yjs';
 import {
-  applySlateOps,
   SyncElement,
   toSlateDoc,
   withCursor,
@@ -21,45 +18,10 @@ import { supports } from '@decipad/support';
 import { MinimalRootEditor } from '@decipad/editor-types';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
-import { nanoid } from 'nanoid';
 
 const tokenTimeoutMs = 60 * 1000;
 
 export const slateYjsSymbol = Symbol('slate-yjs');
-
-export function getInitialNotebookState() {
-  const ydoc = new YDoc();
-  const x = ydoc.getArray<SyncElement>();
-
-  applySlateOps(
-    x,
-    [
-      {
-        type: 'insert_node',
-        path: [0],
-        node: {
-          type: 'title',
-          id: nanoid(),
-          children: [{ text: 'Welcome to Decipad!' }],
-        },
-      },
-      {
-        type: 'insert_node',
-        path: [1],
-        node: {
-          type: 'tab',
-          id: 'tab',
-          children: [
-            { type: 'p', id: nanoid(), children: [{ text: 'from test' }] },
-          ],
-        },
-      },
-    ],
-    slateYjsSymbol
-  );
-
-  return Buffer.from(Y.encodeStateAsUpdate(ydoc));
-}
 
 declare global {
   interface Window {
@@ -78,17 +40,6 @@ if (
     applyUpdate(yjsDoc, data);
     return { children: toSlateDoc(yjsDoc.getArray()) };
   };
-}
-export async function InitNewDocument(docId: string): Promise<void> {
-  const initialState = getInitialNotebookState();
-
-  const db = await idb.openDB(docId, (myDb) =>
-    idb.createStores(myDb, [['updates', { autoIncrement: true }]])
-  );
-
-  const [updatesStore] = idb.transact(db, ['updates'], 'readwrite');
-
-  await idb.addAutoKey(updatesStore, initialState);
 }
 
 interface DocSyncConnectionParams {

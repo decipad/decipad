@@ -39,7 +39,7 @@ import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 import EditDataConnectionsModal from './EditDataConnectionsModal';
 import { NotebookList } from './NotebookList';
-import { InitNewDocument } from '@decipad/docsync';
+import { initNewDocument } from '@decipad/docsync';
 
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
@@ -175,7 +175,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     if (createdNotebookData == null) return;
 
     try {
-      await InitNewDocument(createdNotebookData.createPad.id);
+      await initNewDocument(createdNotebookData.createPad.id);
       navigate(
         notebooks({}).notebook({
           notebook: createdNotebookData.createPad,
