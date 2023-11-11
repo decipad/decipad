@@ -287,19 +287,26 @@ export class EditorController implements RootEditorController {
   // ======== Slate Editor Stubs ========
 
   public withoutNormalizing(cb: () => void): void {
+    // Here we subscribe to new editors that may be created while processing an operation.
+    // This allows us to prevent normalization from occurring immediately after the new sub-editor apply,
+    // which can lead to mirror editor from being out of sync
+    // (since we need to only send the operation to the mirror editor at the end of a global apply).
     const afterNormalizing: Array<() => void> = [];
     this.events.subscribe((event) => {
       if (event.type === 'new-tab-editor') {
         const { editor } = event;
         const wasNormalizing = isNormalizing(editor as BaseEditor);
+        // direct normalization prevention for a new editor
         setNormalizing(editor as BaseEditor, false);
         afterNormalizing.push(() => {
+          // to be run after normalization ends, restoring the "isNormalizing" state of the new editor to the previous value
           setNormalizing(editor as BaseEditor, wasNormalizing);
         });
       }
     });
     withoutNormalizingEditors([this.mirrorEditor, ...this.tabEditors], cb);
     for (const after of afterNormalizing) {
+      // here we return the normalization of any new editor to the previous "isNormalizing" state.
       after();
     }
   }
