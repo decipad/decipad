@@ -28,7 +28,7 @@ jobs:
       result: ${{ steps.nonce.outputs.result }}
     steps:
       - id: nonce
-        run: echo "result=${{ github.run_id }}-$(date +%s) >> $GITHUB_OUTPUT"
+        run: echo "result=${{ github.run_id }}-$(date +%s)" >> $GITHUB_OUTPUT
 
   build:
     timeout-minutes: 60
