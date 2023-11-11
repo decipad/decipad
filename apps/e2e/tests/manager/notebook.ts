@@ -689,6 +689,30 @@ export class Notebook {
   }
 
   /**
+   * Get all Dropdown options.
+   *
+   * **Usage**
+   *
+   * ```js
+   * await notebook.getDropdownOptions()
+   * ```
+   * **Example**
+   *
+   * ```js
+   * expect(await notebook.getDropdownOptions()).toEqual(['50%', '75%']);
+   * ```
+   */
+  async getDropdownOptions() {
+    const dropdownOptionsArray: string[] = [];
+    for (const tabElement of await this.page
+      .getByTestId('dropdown-option')
+      .all())
+      dropdownOptionsArray.push(await tabElement.innerText());
+
+    return dropdownOptionsArray;
+  }
+
+  /**
    * Add Heading Block.
    *
    * **Usage**
@@ -816,7 +840,7 @@ export class Notebook {
    */
   async addFormula(variableName?: string, formulaExpression?: string) {
     const countStructuredInputs = await this.formulaBlock.count();
-    this.addBlock('structured-code-line');
+    await this.addBlock('structured-code-line');
     await expect(async () => {
       expect(await this.formulaBlock.count()).toBe(countStructuredInputs + 1);
     }).toPass({
