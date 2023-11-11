@@ -349,28 +349,26 @@ export class EditorController implements RootEditorController {
           return true;
         }
         // moving a node from one tab to another
-        this.withoutNormalizing(() => {
-          const [tabIndex, translatedOp] = translateOpDown(op);
-          const sourceNode = getDefined(
-            getNode(this.mirrorEditor, op.newPath)
-          ) as TDescendant;
-          if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
-            this.tabEditors[tabIndex - 1].apply({
-              type: 'remove_node',
-              path: translatedOp.path,
-              node: sourceNode,
-              FROM_ROOT: true,
-            });
-          }
-          if (IsTab(targetBlock)) {
-            this.tabEditors[tabIndex - 1].apply({
-              type: 'insert_node',
-              path: translatedOp.newPath,
-              node: sourceNode,
-              FROM_ROOT: true,
-            });
-          }
-        });
+        const [tabIndex, translatedOp] = translateOpDown(op);
+        const sourceNode = getDefined(
+          getNode(this.mirrorEditor, op.newPath)
+        ) as TDescendant;
+        if (IsTab(sourceBlock) && translatedOp.path.length > 0) {
+          this.tabEditors[tabIndex - 1].apply({
+            type: 'remove_node',
+            path: translatedOp.path,
+            node: sourceNode,
+            FROM_ROOT: true,
+          });
+        }
+        if (IsTab(targetBlock)) {
+          this.tabEditors[tabIndex - 1].apply({
+            type: 'insert_node',
+            path: translatedOp.newPath,
+            node: sourceNode,
+            FROM_ROOT: true,
+          });
+        }
       }
 
       return true;
@@ -380,9 +378,7 @@ export class EditorController implements RootEditorController {
 
   private InsertTitle(op: TInsertNodeOperation<AnyElement>): void {
     debug('InsertTitle', op);
-    this.withoutNormalizing(() => {
-      this.titleEditor.apply(op);
-    });
+    this.titleEditor.apply(op);
   }
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
@@ -402,14 +398,12 @@ export class EditorController implements RootEditorController {
     // IMPORTANT: This next line must be here so that the new editor does not get normalized before finishing this operation
     this.events.next({ type: 'new-tab-editor', editor });
 
-    this.withoutNormalizing(() => {
-      insertSubOp.node.children.forEach((subChild, subChildIndex) => {
-        editor.apply({
-          ...insertSubOp,
-          path: [...insertSubOp.path, subChildIndex],
-          node: subChild,
-          FROM_ROOT: true,
-        });
+    insertSubOp.node.children.forEach((subChild, subChildIndex) => {
+      editor.apply({
+        ...insertSubOp,
+        path: [...insertSubOp.path, subChildIndex],
+        node: subChild,
+        FROM_ROOT: true,
       });
     });
 
