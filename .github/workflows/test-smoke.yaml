@@ -24,8 +24,6 @@ jobs:
   build:
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
-    env:
-      PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
 
     strategy:
       matrix:
