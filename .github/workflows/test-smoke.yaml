@@ -28,7 +28,7 @@ jobs:
       result: ${{ steps.nonce.outputs.result }}
     steps:
       - id: nonce
-        run: echo "::set-output name=result::${{ github.run_id }}-$(date +%s)"
+        run: echo "result=${{ github.run_id }}-$(date +%s) >> $GITHUB_OUTPUT"
 
   build:
     timeout-minutes: 60
@@ -79,7 +79,7 @@ jobs:
           DECI_VERBOSE: true
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        run: ./scripts/e2e-noshard.sh test --project=smoke
+        run: ./scripts/e2e-noshard.sh --project=smoke
       - uses: actions/upload-artifact@v3
         #if: failure()
         with:
