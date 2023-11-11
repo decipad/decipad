@@ -21,7 +21,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     //   'monday-app-association.json'
     // );
     const { buckets, ...config } = s3Config();
-    const Bucket = buckets.thirdParties;
+    const Bucket = 'decipad-staging-third-parties'; //buckets.thirdParties;
     const s3 = new S3Client(config);
 
     try {
