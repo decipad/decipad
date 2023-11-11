@@ -75,7 +75,7 @@ jobs:
 
       - name: Upload blob report to GitHub Actions Artifacts
         uses: actions/upload-artifact@v3
-        if: always()
+        if: failure()
         with:
           name: all-blob-reports
           path: /home/runner/actions-runner/_work/decipad/decipad/blob-report
@@ -83,7 +83,7 @@ jobs:
 
   merge-reports:
       # Merge reports after playwright-tests, even if some shards have failed
-      if: always()
+      if: failure()
       needs: [build]
 
       runs-on: ubuntu-latest
