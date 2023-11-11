@@ -28,9 +28,10 @@ services_setup
 echo "running E2E tests and snapshots..."
 cd apps/e2e
 if [ -n "${CI:-}" ]; then
-  npx percy exec --parallel -v -- playwright test --retries=3 --shard=$1/$2 --project=chromium
+  npx percy exec --parallel -v -- playwright test --shard=$1/$2 --project=chromium
+  npx playwright merge-reports --reporter html ./all-blob-reports
 else
-  npx playwright test --retries=3 $@
+  npx playwright test $@
 fi
 
 services_teardown
