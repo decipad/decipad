@@ -399,6 +399,7 @@ export class EditorController implements RootEditorController {
 
     this.tabEditors.splice(tabIndex, 0, editor);
 
+    // IMPORTANT: This next line must be here so that the new editor does not get normalized before finishing this operation
     this.events.next({ type: 'new-tab-editor', editor });
 
     this.withoutNormalizing(() => {
