@@ -23,7 +23,6 @@ import {
   isElement,
   normalizeEditor,
   removeNodes,
-  withoutNormalizing,
 } from '@udecode/plate';
 import {
   ELEMENT_TAB,
@@ -49,10 +48,11 @@ import { IsTab } from './utils';
 import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
 import { TitleEditor, createTitleEditor } from './TitleEditor';
-import { BaseEditor, Path } from 'slate';
+import { BaseEditor, Path, isNormalizing, setNormalizing } from 'slate';
 import { RootEditorController } from './types';
 import { getMirrorEditorNormalizers } from './plugins/index';
 import { debug } from './debug';
+import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 
 const INITIAL_TAB_NAME = 'New Tab';
 
@@ -93,7 +93,6 @@ export class EditorController implements RootEditorController {
   private selectedTab = 0;
   private editorPlugins: Array<MyPlatePlugin>;
   private mirrorEditor: PlateEditor<NotebookValue>;
-  private isNormalizing = false;
 
   /**
    * Constructor initalizes a basic slate text editor, and
@@ -137,13 +136,26 @@ export class EditorController implements RootEditorController {
       plugins: getMirrorEditorNormalizers(),
     });
     const { apply, onChange } = mirrorEditor;
+
+    const tryApplyingOpToMirror = (op: TOperation) => {
+      try {
+        apply(op);
+      } catch (err) {
+        console.error('Error applying op to mirror', op);
+        console.error(err);
+        throw err;
+      }
+    };
+
     mirrorEditor.apply = (op) => {
       if (op.type === 'set_selection') {
         return;
       }
 
       if (!op.FROM_MIRROR) {
-        apply(op);
+        debug('>>> APPLYING OP to mirror', op);
+        tryApplyingOpToMirror(op);
+        debug('<<< APPLIED OP to mirror', op);
       }
       if (!op.FROM_ROOT) {
         op.FROM_MIRROR = true;
@@ -275,14 +287,21 @@ export class EditorController implements RootEditorController {
   // ======== Slate Editor Stubs ========
 
   public withoutNormalizing(cb: () => void): void {
-    this.isNormalizing = true;
-    withoutNormalizing(this.mirrorEditor, () => {
-      this.tabEditors.reduce(
-        (callback, subEditor) => () => withoutNormalizing(subEditor, callback),
-        cb
-      )();
+    const afterNormalizing: Array<() => void> = [];
+    this.events.subscribe((event) => {
+      if (event.type === 'new-tab-editor') {
+        const { editor } = event;
+        const wasNormalizing = isNormalizing(editor as BaseEditor);
+        setNormalizing(editor as BaseEditor, false);
+        afterNormalizing.push(() => {
+          setNormalizing(editor as BaseEditor, wasNormalizing);
+        });
+      }
     });
-    this.isNormalizing = false;
+    withoutNormalizingEditors([this.mirrorEditor, ...this.tabEditors], cb);
+    for (const after of afterNormalizing) {
+      after();
+    }
   }
 
   /**
@@ -380,6 +399,8 @@ export class EditorController implements RootEditorController {
 
     this.tabEditors.splice(tabIndex, 0, editor);
 
+    this.events.next({ type: 'new-tab-editor', editor });
+
     this.withoutNormalizing(() => {
       insertSubOp.node.children.forEach((subChild, subChildIndex) => {
         editor.apply({
@@ -391,7 +412,7 @@ export class EditorController implements RootEditorController {
       });
     });
 
-    this.events.next('new-tab');
+    this.events.next({ type: 'new-tab' });
   }
 
   private MoveTab(op: TMoveNodeOperation): void {
@@ -455,7 +476,7 @@ export class EditorController implements RootEditorController {
               tab[key as keyof typeof tab] = value;
           }
         }
-        this.events.next('new-tab');
+        this.events.next({ type: 'new-tab' });
       }
     }
   }
@@ -463,7 +484,7 @@ export class EditorController implements RootEditorController {
   private RemoveTabOp(op: TRemoveNodeOperation<TabElement>): void {
     const index = op.path[0];
     this.tabEditors.splice(index - 1, 1);
-    this.events.next('remove-tab');
+    this.events.next({ type: 'remove-tab' });
   }
 
   private applyFromMirrorEditor(op: TOperation): void {
@@ -521,7 +542,9 @@ export class EditorController implements RootEditorController {
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
     try {
-      this.unguardedApply(op);
+      this.withoutNormalizing(() => {
+        this.unguardedApply(op);
+      });
     } catch (err) {
       console.error('Error caught while applying operation', op);
       console.error(err);
@@ -535,7 +558,7 @@ export class EditorController implements RootEditorController {
     }
 
     // eslint-disable-next-line no-console
-    console.debug(`>>>> Editor Controller: %c${op.type}`, 'color: green', op);
+    debug(`>>>> Editor Controller: %c${op.type}`, 'color: green', op);
     const isTopLevel = this.handleTopLevelOps(op);
     if (!isTopLevel) {
       const childIndex = childIndexForOp(op);
@@ -561,7 +584,7 @@ export class EditorController implements RootEditorController {
     if (!op.FROM_MIRROR) {
       this.mirrorEditor.apply(op);
     }
-    console.debug(`<<<< Editor Controller: %c${op.type}`, 'color: green', op);
+    debug(`<<<< Editor Controller: %c${op.type}`, 'color: green', op);
   }
 
   // ====== End Slate Editor Stubs ======
@@ -722,7 +745,7 @@ export class EditorController implements RootEditorController {
     });
 
     // Notify so that `useTabs` hook can update UI.
-    this.events.next('new-tab');
+    this.events.next({ type: 'new-tab' });
   }
 
   /**
@@ -749,13 +772,7 @@ export class EditorController implements RootEditorController {
     editor.apply = (op) => {
       debug(`subeditor(${tabId}) apply op`, stringify(op, null, '\t'));
       if (op.FROM_ROOT) {
-        if (this.isNormalizing) {
-          withoutNormalizing(editor, () => {
-            apply(op);
-          });
-        } else {
-          apply(op);
-        }
+        apply(op);
         debug('applied to subeditor');
         return;
       }

@@ -106,8 +106,36 @@ interface WithTabs {
   getTabEditorAt: (tabIndex: number) => MyEditor;
 }
 
+export interface ObservableRootEditorNewTabEvent {
+  type: 'new-tab';
+}
+export interface ObservableRootEditorAnyChangeEvent {
+  type: 'any-change';
+}
+export interface ObservableRootEditorRemoveTabEvent {
+  type: 'remove-tab';
+}
+export interface ObservableRootEditorUndoEvent {
+  type: 'undo';
+}
+export interface ObservableRootEditorRedoEvent {
+  type: 'redo';
+}
+export interface ObservableRootEditorNewTabEditorEvent {
+  type: 'new-tab-editor';
+  editor: TEditor;
+}
+
+export type ObservableRootEditorEvent =
+  | ObservableRootEditorNewTabEvent
+  | ObservableRootEditorAnyChangeEvent
+  | ObservableRootEditorRemoveTabEvent
+  | ObservableRootEditorUndoEvent
+  | ObservableRootEditorRedoEvent
+  | ObservableRootEditorNewTabEditorEvent;
+
 interface WithEvents {
-  events: Subject<'new-tab' | 'any-change' | 'remove-tab' | 'undo' | 'redo'>;
+  events: Subject<ObservableRootEditorEvent>;
 }
 
 export interface WithUndo {

@@ -12,6 +12,7 @@ import {
 import { EditorController } from './EditorController';
 import { nanoid } from 'nanoid';
 import { IsTab } from './utils';
+import { createTrailingParagraphPlugin } from './testPlugins';
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -1194,7 +1195,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
   });
 
   // eslint-disable-next-line jest/no-disabled-tests
-  it.skip('Inserts a title if one if not present', () => {
+  it('Inserts a title if one if not present', () => {
     // TODO: WTF is wrong with slate normalizer?
     // It looks like it's insertin a text node and then removing it
     // right after, creating a normalization cycle...
@@ -1213,19 +1214,27 @@ describe('Resilience of existing notebooks with broken structure', () => {
       path: [0],
     });
 
-    expect(controller.children).toMatchInlineSnapshot(`
-      [
-        {
-          "children": [
-            {
-              "text": "Welcome to Decipad!",
-            },
-          ],
-          "id": "0",
-          "type": "title",
-        },
-      ]
-    `);
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'Welcome to Decipad!',
+          },
+        ],
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        icon: 'Deci',
+        isHidden: false,
+        name: 'Tab',
+        type: 'tab',
+      },
+    ]);
   });
 
   it('Inserts a tab if one is not found', () => {
@@ -1410,5 +1419,71 @@ describe('Moving tabs', () => {
     expect(controller.children[4].id).toBe('tab3');
     expect(controller.children[5].id).toBe('tab2');
     expect(controller.children[6].id).toBe('tab1');
+  });
+});
+
+describe('With sub-editor plugins', () => {
+  it('works with a plugin that ensures a paragraph on every sub-editor', () => {
+    const controller = new EditorController('id', [
+      createTrailingParagraphPlugin(),
+    ]);
+
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TITLE,
+          children: [{ text: 'title here' }],
+        },
+      });
+      controller.apply({
+        type: 'insert_node',
+        path: [0],
+        node: {
+          type: ELEMENT_TAB,
+          children: [
+            {
+              type: ELEMENT_PARAGRAPH,
+              children: [{ text: 'my first paragraph' }],
+            },
+          ],
+        },
+      });
+    });
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'Welcome to Decipad!',
+          },
+        ],
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'my first paragraph',
+              },
+            ],
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                text: 'title here',
+              },
+            ],
+            type: 'title',
+          },
+        ],
+        icon: undefined,
+        isHidden: undefined,
+        name: 'New Tab',
+        type: 'tab',
+      },
+    ]);
   });
 });

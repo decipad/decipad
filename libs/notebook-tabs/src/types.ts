@@ -5,8 +5,36 @@ import { ElementObserver } from './ElementObserver';
 import { BaseEditor, Path } from 'slate';
 import { ReactEditor } from 'slate-react';
 
-interface ObservableRootEditor {
-  events: Subject<'new-tab' | 'any-change' | 'remove-tab' | 'undo' | 'redo'>;
+export interface ObservableRootEditorNewTabEvent {
+  type: 'new-tab';
+}
+export interface ObservableRootEditorAnyChangeEvent {
+  type: 'any-change';
+}
+export interface ObservableRootEditorRemoveTabEvent {
+  type: 'remove-tab';
+}
+export interface ObservableRootEditorUndoEvent {
+  type: 'undo';
+}
+export interface ObservableRootEditorRedoEvent {
+  type: 'redo';
+}
+export interface ObservableRootEditorNewTabEditorEvent {
+  type: 'new-tab-editor';
+  editor: TEditor;
+}
+
+export type ObservableRootEditorEvent =
+  | ObservableRootEditorNewTabEvent
+  | ObservableRootEditorAnyChangeEvent
+  | ObservableRootEditorRemoveTabEvent
+  | ObservableRootEditorUndoEvent
+  | ObservableRootEditorRedoEvent
+  | ObservableRootEditorNewTabEditorEvent;
+
+export interface ObservableRootEditor {
+  events: Subject<ObservableRootEditorEvent>;
   elementObserver: ElementObserver;
 }
 
