@@ -29,6 +29,9 @@ echo "running E2E tests and snapshots..."
 cd apps/e2e
 if [ -n "${CI:-}" ]; then
   npx percy exec --parallel -v -- playwright test --project=smoke
+  npx playwright merge-reports --reporter github /home/runner/actions-runner/_work/decipad/decipad/blob-report
+  npx playwright merge-reports --reporter html /home/runner/actions-runner/_work/decipad/decipad/blob-report
+  
 else
   npx playwright test $@
 fi
