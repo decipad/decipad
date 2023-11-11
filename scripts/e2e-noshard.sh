@@ -5,7 +5,6 @@ set -euo pipefail
 export DECI_E2E=1
 export REACT_APP_E2E=1
 export PERCY_PARALLEL_TOTAL=2
-# export PERCY_PARALLEL_NONCE=123456
 
 
 # Load our local nx binary into the PATH, and the lib to start up the services
@@ -29,8 +28,7 @@ echo "running E2E tests and snapshots..."
 cd apps/e2e
 if [ -n "${CI:-}" ]; then
   npx percy exec --parallel -v -- playwright test --project=smoke
-  npx playwright merge-reports --reporter github /home/runner/actions-runner/_work/decipad/decipad/blob-report
-  npx playwright merge-reports --reporter html /home/runner/actions-runner/_work/decipad/decipad/blob-report
+  npx playwright --reporter=html,github /home/runner/actions-runner/_work/decipad/decipad/blob-report
   
 else
   npx playwright test $@

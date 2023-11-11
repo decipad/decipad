@@ -22,6 +22,7 @@ on:
 
 jobs:
   build:
+    name: Run smoke test on collaboration
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
 
