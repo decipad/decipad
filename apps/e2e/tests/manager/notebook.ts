@@ -775,7 +775,7 @@ export class Notebook {
    * **Usage**
    *
    * ```js
-   * await notebook.selectDropdownOption()
+   * await notebook.getResultWidgetValue('Hello')
    * ```
    */
   async getResultWidgetValue(widgetName: string) {
