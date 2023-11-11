@@ -39,7 +39,7 @@ const config: PlaywrightTestConfig = {
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 2 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: process.env.CI ? 'github' : 'html',
+  reporter: process.env.CI ? [['github'], ['html']] : 'html',
 
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
@@ -76,9 +76,10 @@ const config: PlaywrightTestConfig = {
       },
     },
     {
-      name: 'e2e',
+      name: 'chromium',
       dependencies: ['setup'],
       testMatch: '**/*.spec.ts',
+      testIgnore: '**/**/*.smoke.ts',
       use: {
         ...devices['Desktop Chrome'],
         storageState: STORAGE_STATE,
