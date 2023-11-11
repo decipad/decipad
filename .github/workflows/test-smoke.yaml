@@ -1,4 +1,4 @@
-name: Run collaboration smoke test
+name: Run Smoke Tests
 
 on:
   push:
@@ -38,23 +38,23 @@ jobs:
           node-version: 18.x
           cache: yarn
 
-      - name: Install
+      - name: Install Dependencies
         run: yarn install --ignore-engines --ignore=apps/docs
 
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: Configure AWS credentials
+      - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-2
 
-      - name: Build back-end
+      - name: Build Back-End
         run: yarn build:backend
 
-      - name: Run end-to-end and visual regression tests
+      - name: Run e2e & Visual Regression Tests
         env:
           NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
