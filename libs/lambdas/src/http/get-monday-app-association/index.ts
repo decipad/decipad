@@ -1,39 +1,52 @@
-import path from 'path';
-import fs from 'fs';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import handle from '../handle';
 import { debug } from '../../debug';
+import { s3 as s3Config } from '@decipad/backend-config';
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { isReadableStream } from 'is-stream';
 
 export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   if (event.rawPath === '/monday-app-association.json') {
-    const filePath = path.join(
-      __dirname,
-      '..',
-      '..',
-      '..',
-      '..',
-      '..',
-      'apps',
-      'frontend',
-      'public',
-      'third-parties',
-      'monday-app-association.json'
-    );
+    // const filePath = path.join(
+    //   __dirname,
+    //   '..',
+    //   '..',
+    //   '..',
+    //   '..',
+    //   '..',
+    //   'apps',
+    //   'frontend',
+    //   'public',
+    //   'third-parties',
+    //   'monday-app-association.json'
+    // );
+    const { buckets, ...config } = s3Config();
+    const Bucket = buckets.attachments;
+    const s3 = new S3Client(config);
 
     try {
-      const data = fs.readFileSync(filePath, 'utf8');
-      return {
-        statusCode: 200,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(JSON.parse(data)),
-      };
+      const command = new GetObjectCommand({
+        Bucket,
+        Key: 'monday-app-association.json',
+      });
+
+      const result = await s3.send(command);
+      const content = result.Body;
+      if (isReadableStream(content)) {
+        const readableContent = await content.transformToString('utf8');
+        return {
+          statusCode: 200,
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: readableContent,
+        };
+      }
     } catch (error) {
       debug(error);
       return {
         statusCode: 500,
-        body: `Error reading JSON file: ${error}\n${__dirname}`,
+        body: `Error reading JSON file: ${error}`,
       };
     }
   }
