@@ -1,4 +1,4 @@
-name: Run Smoke Tests
+name: 🔬 Run Smoke Tests
 
 on:
   push:
@@ -22,7 +22,7 @@ on:
 
 jobs:
   build:
-    name: Run Smoke Tests
+    name: 🔬 Run Smoke Tests
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
 

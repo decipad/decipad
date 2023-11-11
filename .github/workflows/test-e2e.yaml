@@ -1,4 +1,4 @@
-name: Run E2E Tests
+name: 🔬 Run E2E Tests
 
 on:
   push:
@@ -24,7 +24,7 @@ env:
 
 jobs:
   build:
-    name: Run e2e Tests
+    name: 🔬 Run e2e Tests
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
 
@@ -83,7 +83,7 @@ jobs:
           retention-days: 1
 
   merge-reports:
-      name: Create Report
+      name: 📋 Create Report
       # Merge reports after playwright-tests, even if some shards have failed
       if: failure()
       needs: [build]
