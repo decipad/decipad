@@ -83,7 +83,7 @@ jobs:
           retention-days: 1
 
   merge-reports:
-      name: Merge Reports from shards
+      name: Merge Reports from Shards
       # Merge reports after playwright-tests, even if some shards have failed
       if: failure()
       needs: [build]
@@ -104,8 +104,10 @@ jobs:
           name: all-blob-reports
           path: all-blob-reports
 
-      - name: Merge Reports
-        run: npx playwright merge-reports --reporter=html,github ./all-blob-reports
+      - name: Merge Girhub Report
+        run: npx playwright merge-reports --reporter github ./all-blob-reports
+      - name: Merge into HTML Report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports 
 
       - name: Upload HTML report
         uses: actions/upload-artifact@v3
