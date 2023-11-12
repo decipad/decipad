@@ -3,13 +3,14 @@ import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { s3 as s3Config } from '@decipad/backend-config';
 import handle from '../handle';
+import Boom from '@hapi/boom';
 
 export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   if (event.rawPath === '/monday-app-association.json') {
     const { buckets, ...config } = s3Config();
     const Bucket = buckets.thirdParties;
     const s3 = new S3Client(config);
-    console.log('>>>>>>>>> Bucket: ', Bucket);
+
     try {
       const command = new GetObjectCommand({
         Bucket,
@@ -31,13 +32,10 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     } catch (error) {
       return {
         statusCode: 500,
-        body: `Error reading JSON file: ${error} = ${Bucket}`,
+        body: `Error reading JSON file: ${error}`,
       };
     }
   }
 
-  return {
-    statusCode: 404,
-    body: 'JSON file not found',
-  };
+  throw Boom.notFound('JSON file not found');
 });
