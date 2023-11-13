@@ -245,14 +245,16 @@ smoketest(
         'Tab 3',
         'Tab 4',
       ]);
-      expect(await userBNotebook.getTabNames()).toEqual([
-        'Tab 1',
-        'Tab 2',
-        'Tab 3',
-        'Tab 4',
-      ]);
+      await expect(async () => {
+        expect(await userBNotebook.getTabNames()).toEqual([
+          'Tab 1',
+          'Tab 2',
+          'Tab 3',
+          'Tab 4',
+        ]);
+      }).toPass();
+      userBPage.reload();
     });
-
     // End modeling
 
     await smoketest.step(
