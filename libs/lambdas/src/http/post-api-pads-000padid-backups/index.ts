@@ -4,7 +4,7 @@ import Boom from '@hapi/boom';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import handle from '../handle';
 import { s3 as s3Config } from '@decipad/backend-config';
-import tables, { allScanPages } from '@decipad/tables';
+import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 
 const notebooks = resource('notebook');
@@ -74,22 +74,16 @@ export const handler = handle(async (event) => {
     pad_id: padId,
     user_id: user.id,
     file_name: key,
-    datetime: datetime,
+    datetime,
     session_token: sessionToken,
     user_agent: userAgent || 'unknown',
   });
-
-  const pages = [];
-  for await (const userbackup of allScanPages(data.userbackups)) {
-    pages.push(userbackup);
-  }
-  console.log(pages);
 
   return {
     statusCode: 200,
     headers: {
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ key, document: document }),
+    body: JSON.stringify({ key, document }),
   };
 });

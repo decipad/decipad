@@ -216,29 +216,25 @@ export function createDocSyncEditor(
         // convert uint8Array to string
         const yjsDoc = new YDoc();
         applyUpdate(yjsDoc, arr);
-        const doc = { children: toSlateDoc(yjsDoc.getArray()) };
+        const slateDoc = { children: toSlateDoc(yjsDoc.getArray()) };
 
-        const body = JSON.stringify(doc);
+        const body = JSON.stringify(slateDoc);
         if (body === lastBackedUpDoc) {
           return;
         }
-        try {
-          const res = await fetch(`/api/pads/${docId}/backups`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body,
-          });
-          if (res.status !== 200) {
-            throw new Error(
-              `Error backing up pad: response code was ${res.status}: ${res.statusText}`
-            );
-          }
-          lastBackedUpDoc = body;
-        } catch (e) {
-          console.error(e);
+        const res = await fetch(`/api/pads/${docId}/backups`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body,
+        });
+        if (res.status !== 200) {
+          throw new Error(
+            `Error backing up pad: response code was ${res.status}: ${res.statusText}`
+          );
         }
+        lastBackedUpDoc = body;
       }, 5000);
     }
     if (source === 'remote') {
