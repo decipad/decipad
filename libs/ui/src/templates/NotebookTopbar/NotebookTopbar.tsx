@@ -5,8 +5,6 @@ import {
   useCanUseDom,
   useStripeCollaborationRules,
 } from '@decipad/react-utils';
-import { toSlateDoc } from '@decipad/slate-yjs';
-import { applyUpdate, Doc as YDoc } from 'yjs';
 import { workspaces, docs } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
@@ -15,7 +13,6 @@ import { useSession } from 'next-auth/react';
 import { FC, useCallback, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
-import { getLocalNotebookUpdates } from '@decipad/docsync';
 import {
   Cards,
   Caret,
@@ -59,7 +56,6 @@ import {
   NotebookMetaActionsReturn,
 } from '@decipad/interfaces';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useEditorController } from '@decipad/notebook-tabs';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css({
@@ -209,7 +205,6 @@ export const NotebookTopbar = ({
     ? new Date(notebookMeta.createdAt)
     : new Date();
   const isPublished = Boolean(notebookMeta?.isPublic);
-  const controller = useEditorController();
 
   // --------------------------------------------------
 
@@ -546,35 +541,6 @@ export const NotebookTopbar = ({
               invitedUsers={usersWithAccess}
             />
 
-            <Button
-              type="primaryBrand"
-              onClick={async () => {
-                if (!controller) return;
-                const arr = await getLocalNotebookUpdates(notebookId);
-                if (!arr) return;
-                // convert uint8Array to string
-                const string = new TextDecoder().decode(arr);
-                const data = Buffer.from(string, 'base64');
-                const yjsDoc = new YDoc();
-                applyUpdate(yjsDoc, arr);
-                const doc = { children: toSlateDoc(yjsDoc.getArray()) };
-
-                try {
-                  const res = await fetch(`/api/pads/${notebookId}/backups`, {
-                    method: 'POST',
-                    headers: {
-                      'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(doc),
-                  });
-                  console.log(await res.json());
-                } catch (e) {
-                  console.error(e);
-                }
-              }}
-            >
-              Backup
-            </Button>
             {sessionStatus === 'authenticated' ? (
               (isAdmin || isWriter) && !isServerSideRendering() ? (
                 <NotebookPublishingPopUp
