@@ -15,10 +15,10 @@ import type {
   DimensionExplanation,
   Parseable,
   ParseableDate,
+  ProgramBlock,
 } from '@decipad/computer';
 import { DeciNumberRep } from '@decipad/format';
 import DeciNumber from '@decipad/number';
-import { ProgramBlock } from '../../computer/src/types';
 import { ErrSpec, SerializedType } from '@decipad/language';
 
 export interface ContextStats {
