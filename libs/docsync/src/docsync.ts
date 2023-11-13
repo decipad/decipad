@@ -19,6 +19,7 @@ import { supports } from '@decipad/support';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 import { nanoid } from 'nanoid';
+import { getLocalNotebookUpdates } from './getLocalNotebookUpdates';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -176,7 +177,6 @@ export function createDocSyncEditor(
   };
 
   if (store) {
-    store.once('', () => {});
     store.once('synced', onceSynced);
   } else {
     setTimeout(() => {
@@ -189,10 +189,13 @@ export function createDocSyncEditor(
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, awareness, getSession);
 
+  let interval: ReturnType<typeof setInterval> | undefined;
+  let lastBackedUpDoc: string;
   // Sync editor
   let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
   const { destroy } = syncEditor;
   syncEditor.destroy = () => {
+    clearInterval(interval);
     document.cookie = `docsync_session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
     destroyed = true;
     store?.destroy();
@@ -206,6 +209,38 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: 'remote' | 'local') => {
+    if (source === 'local') {
+      interval = setInterval(async () => {
+        const arr = await getLocalNotebookUpdates(docId);
+        if (!arr) return;
+        // convert uint8Array to string
+        const yjsDoc = new YDoc();
+        applyUpdate(yjsDoc, arr);
+        const doc = { children: toSlateDoc(yjsDoc.getArray()) };
+
+        const body = JSON.stringify(doc);
+        if (body === lastBackedUpDoc) {
+          return;
+        }
+        try {
+          const res = await fetch(`/api/pads/${docId}/backups`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body,
+          });
+          if (res.status !== 200) {
+            throw new Error(
+              `Error backing up pad: response code was ${res.status}: ${res.statusText}`
+            );
+          }
+          lastBackedUpDoc = body;
+        } catch (e) {
+          console.error(e);
+        }
+      }, 5000);
+    }
     if (source === 'remote') {
       syncEditor.isLoadedRemotely = true;
       loadedRemotely = true;
