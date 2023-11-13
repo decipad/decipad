@@ -107,6 +107,7 @@ export const useModelAgent = ({
         const editor = controller.SubEditors[0];
 
         const newEvent = {
+          id: nanoid(),
           content: humanizeFunctionName(functionCall.name),
           function_call: functionCall,
         };

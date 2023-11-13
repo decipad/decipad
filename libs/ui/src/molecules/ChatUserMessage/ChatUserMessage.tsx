@@ -11,29 +11,22 @@ import { UserMessage } from '@decipad/react-contexts';
 const wrapperStyles = css({
   display: 'flex',
   padding: '8px 0px',
-  width: '100%',
-  gap: 8,
+  gap: 4,
 });
 
 const avatarStyles = css({
   width: 28,
   height: 28,
-  margin: '2px 0px',
+  margin: '4px 0px',
   flexShrink: 0,
 });
 
 const contentStyles = css(p14Regular, {
-  width: '100%',
   lineHeight: '20px',
   padding: '2px 6px',
   backgroundColor: cssVar('backgroundDefault'),
   color: cssVar('textHeavy'),
-  borderRadius: 8,
-
-  '& p': {
-    padding: 6,
-    margin: 0,
-  },
+  borderRadius: 12,
 });
 
 type Props = {
@@ -45,7 +38,7 @@ export const ChatUserMessage: React.FC<Props> = ({ message }) => {
   const user = session?.user as User;
   const { name, image } = user;
 
-  const { content, timestamp } = message;
+  const { content } = message;
 
   return (
     <div css={wrapperStyles}>
@@ -54,7 +47,6 @@ export const ChatUserMessage: React.FC<Props> = ({ message }) => {
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />
-        {timestamp}
       </div>
     </div>
   );

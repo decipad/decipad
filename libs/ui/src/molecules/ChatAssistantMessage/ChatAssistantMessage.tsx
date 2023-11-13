@@ -17,8 +17,7 @@ import { Tooltip } from '../../atoms';
 const wrapperStyles = css({
   display: 'flex',
   padding: '8px 0px',
-  width: '100%',
-  gap: 8,
+  gap: 4,
 });
 
 const avatarStyles = css({
@@ -27,7 +26,7 @@ const avatarStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  margin: '2px 0px',
+  margin: '4px 0px',
   flexShrink: 0,
   borderRadius: '50%',
   backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
@@ -48,45 +47,24 @@ const contentStyles = css(p14Regular, {
   lineHeight: '20px',
   padding: '2px 0px',
   color: cssVar('textHeavy'),
-  borderRadius: 8,
-
-  '&::before': {
-    content: '""',
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: -40,
-    width: 40,
-    height: '100%',
-  },
+  borderRadius: 12,
+  display: 'grid',
+  gridTemplateColumns: 'auto 40px',
 });
 
-const buttonContainerStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  padding: '6px',
-  width: '100%',
-});
-
-const tinyButtonStyles = css(p13Medium, {
+const buttonStyles = css(p13Medium, {
   height: 24,
-  width: 'auto',
+  width: 24,
+  margin: 8,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: 4,
-  padding: '0px 8px 0px 6px',
-  borderRadius: 4,
+  borderRadius: 6,
   cursor: 'pointer',
 
-  span: {
-    marginTop: 2,
-  },
-
   '& > svg': {
-    width: 14,
-    height: 14,
+    width: 16,
+    height: 16,
   },
 
   '&:hover': {
@@ -103,7 +81,7 @@ type Props = {
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
-  const { content, timestamp } = message;
+  const { content } = message;
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
@@ -111,23 +89,19 @@ export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content || ''} />
-        {timestamp}
-        <div css={buttonContainerStyles}>
-          <Tooltip
-            trigger={
-              <button
-                onClick={() => copyToClipboard(content || '')}
-                css={tinyButtonStyles}
-                data-testid="copy-button"
-              >
-                <Duplicate />
-                <span>Copy</span>
-              </button>
-            }
-          >
-            Copy response to clipboard
-          </Tooltip>
-        </div>
+        <Tooltip
+          trigger={
+            <button
+              onClick={() => copyToClipboard(content || '')}
+              css={buttonStyles}
+              data-testid="copy-button"
+            >
+              <Duplicate />
+            </button>
+          }
+        >
+          Copy response to clipboard
+        </Tooltip>
       </div>
     </div>
   );

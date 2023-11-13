@@ -33,6 +33,7 @@ export interface UserMessage extends BaseMessage {
 }
 
 export type SingleEvent = {
+  readonly id: string;
   readonly content: string;
   readonly function_call?: unknown;
   readonly element?: {

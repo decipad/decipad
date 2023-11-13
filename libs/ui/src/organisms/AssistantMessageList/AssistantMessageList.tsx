@@ -1,6 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
 import { css } from '@emotion/react';
+import { motion } from 'framer-motion';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { ThumbsDown, ThumbsUp } from '../../icons';
 import {
@@ -25,8 +26,7 @@ const wrapperStyles = css(
     width: 640,
     height: '100%',
     display: 'flex',
-    flexDirection: 'column-reverse',
-    justifyContent: 'flex-end',
+    flexDirection: 'column',
   },
   deciOverflowYStyles
 );
@@ -105,6 +105,10 @@ const secondaryButtonStyles = css(p13Medium, {
   },
 });
 
+const messageWrapperStyles = css({
+  width: '100%',
+});
+
 type AssistantMessageListProps = {
   readonly messages: Message[];
   readonly isProcessing: boolean;
@@ -126,6 +130,70 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
 }) => {
   return (
     <div css={wrapperStyles}>
+      <div css={listStyles} data-testid="assistant-message-list">
+        {messages.map((entry) => {
+          const { id, type } = entry;
+
+          if (type === 'user') {
+            return (
+              <motion.div
+                css={messageWrapperStyles}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.15 }}
+              >
+                <ChatUserMessage key={id} message={entry} />
+              </motion.div>
+            );
+          }
+
+          if (type === 'assistant') {
+            return (
+              <motion.div
+                css={messageWrapperStyles}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.15 }}
+              >
+                <ChatAssistantMessage key={id} message={entry} />
+              </motion.div>
+            );
+          }
+
+          if (type === 'event') {
+            const { events, content, status } = entry;
+            if (events) {
+              return (
+                <motion.div
+                  css={messageWrapperStyles}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.15 }}
+                >
+                  <ChatEventGroupMessage
+                    key={id}
+                    label={content}
+                    status={status}
+                    events={events}
+                  />
+                </motion.div>
+              );
+            }
+            return (
+              <motion.div
+                css={messageWrapperStyles}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.15 }}
+              >
+                <ChatEventMessage key={id} message={entry} />
+              </motion.div>
+            );
+          }
+
+          return null;
+        })}
+      </div>
       <div css={buttonContainerStyles}>
         <button
           hidden
@@ -166,36 +234,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
             />
           </>
         )}
-      </div>
-      <div css={listStyles} data-testid="assistant-message-list">
-        {messages.map((entry) => {
-          const { id, type } = entry;
-
-          if (type === 'user') {
-            return <ChatUserMessage key={id} message={entry} />;
-          }
-
-          if (type === 'assistant') {
-            return <ChatAssistantMessage key={id} message={entry} />;
-          }
-
-          if (type === 'event') {
-            const { events, content, status } = entry;
-            if (events) {
-              return (
-                <ChatEventGroupMessage
-                  key={id}
-                  label={content}
-                  status={status}
-                  events={events}
-                />
-              );
-            }
-            return <ChatEventMessage key={id} message={entry} />;
-          }
-
-          return null;
-        })}
       </div>
     </div>
   );
