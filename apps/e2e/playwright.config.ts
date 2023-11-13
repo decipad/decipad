@@ -62,6 +62,7 @@ const config: PlaywrightTestConfig = {
     },
     {
       name: 'smoke',
+      dependencies: ['setup'],
       testDir: './tests/smoke',
       testMatch: '**/**/*.smoke.ts',
       use: {
