@@ -57,6 +57,7 @@ import {
   createTrailingParagraphPlugin,
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
+  createTabSelectionPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -129,8 +130,8 @@ export const plugins = ({
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),
-      createNormalizeElementIdPlugin(),
-      createDeduplicateElementIdsPlugin(),
+      createNormalizeElementIdPlugin()(),
+      createDeduplicateElementIdsPlugin()(),
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
@@ -172,9 +173,9 @@ export const plugins = ({
       }),
       createAutoFormatCodeLinePlugin(computer)(),
       createImportPlugin(interactions),
-      createLiveConnectionPlugin(),
-      createLiveDataSetPlugin(),
-      createLiveQueryPlugin(),
+      createLiveConnectionPlugin()(),
+      createLiveDataSetPlugin()(),
+      createLiveQueryPlugin()(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -211,7 +212,7 @@ export const plugins = ({
       // shortcuts
       createSelectionShortcutPlugin(),
       createRenderPerformanceStatsPlugin(),
-
+      createTabSelectionPlugin(),
       // selection
       createPersistSelectionPlugin(),
 

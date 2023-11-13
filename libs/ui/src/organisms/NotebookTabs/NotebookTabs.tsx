@@ -1,17 +1,39 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import styled from '@emotion/styled';
-import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { cssVar, p13Bold, p13Medium } from '../../primitives';
 import { IconPopover, MenuList } from '../../molecules';
-import { Caret, Edit, Hide, Plus, Show, Trash } from '../../icons';
+import {
+  AlignArrowLeftAlt,
+  AlignArrowRightAlt,
+  ArrowLeft,
+  ArrowRight,
+  Brush,
+  Caret,
+  Edit,
+  Hide,
+  Plus,
+  Show,
+  Switch,
+  Trash,
+} from '../../icons';
 import * as icons from '../../icons';
-import { MenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { useToast } from '@decipad/toast';
 import { deciTabsOverflowXStyles } from '../../styles/scrollbars';
 import { UserIconKey } from '@decipad/editor-types';
 
 import { noop } from '@decipad/utils';
+import { ClientEventsContext } from '@decipad/client-events';
 
 type UITab = {
   id: string;
@@ -23,10 +45,12 @@ type UITab = {
 export interface TabsProps {
   readonly tabs: UITab[];
   readonly isReadOnly: boolean;
+  readonly isEmbed: boolean;
   readonly activeTabId: string | undefined;
   readonly onClick: (id: string) => void;
   readonly onCreateTab: () => string;
   readonly onRenameTab: (tabId: string, name: string) => void;
+  readonly onMoveTab: (tabId: string, index: number) => void;
   readonly onDeleteTab: (tabId: string) => void;
   readonly onChangeIcon: (tabId: string, icon: UserIconKey) => void;
   readonly onToggleShowHide: (tabId: string) => void;
@@ -36,10 +60,12 @@ export const NotebookTabs: FC<TabsProps> = ({
   tabs,
   activeTabId,
   isReadOnly,
+  isEmbed,
   onClick,
   onCreateTab,
   onRenameTab,
   onDeleteTab,
+  onMoveTab,
   onChangeIcon: _onChangeIcon,
   onToggleShowHide,
 }) => {
@@ -47,7 +73,13 @@ export const NotebookTabs: FC<TabsProps> = ({
     undefined
   );
 
+  const filteredTabs = useMemo(() => {
+    return isReadOnly ? tabs.filter((tab) => !tab.isHidden) : tabs;
+  }, [tabs, isReadOnly]);
+
   const toast = useToast();
+
+  const clientEvent = useContext(ClientEventsContext);
 
   // Used to set the width of the input to the length of the tab name
   const resizeSpanRef = useRef<HTMLSpanElement>(null);
@@ -124,6 +156,18 @@ export const NotebookTabs: FC<TabsProps> = ({
     [isLastTab, isLastVisibleTab]
   );
 
+  const getCanMove = useCallback(
+    (id: string) => (direction: 'left' | 'right') => {
+      switch (direction) {
+        case 'left':
+          return tabs.findIndex((tab) => tab.id === id) > 0;
+        case 'right':
+          return tabs.findIndex((tab) => tab.id === id) < tabs.length - 1;
+      }
+    },
+    [tabs]
+  );
+
   const onShowHide = useCallback(
     (id: string) => () => {
       if (isLastTab(id)) {
@@ -156,6 +200,27 @@ export const NotebookTabs: FC<TabsProps> = ({
       onDeleteTab(id);
     },
     [onDeleteTab, toast, isLastTab, isLastVisibleTab]
+  );
+
+  const onMove = useCallback(
+    (id: string) => (direction: 'start' | 'left' | 'right' | 'end') => {
+      const index = tabs.findIndex((tab) => tab.id === id);
+      switch (direction) {
+        case 'start':
+          onMoveTab(id, 0);
+          break;
+        case 'left':
+          onMoveTab(id, index - 1);
+          break;
+        case 'right':
+          onMoveTab(id, index + 1);
+          break;
+        case 'end':
+          onMoveTab(id, tabs.length - 1);
+          break;
+      }
+    },
+    [tabs, onMoveTab]
   );
 
   const onChangeName = useCallback(
@@ -192,6 +257,15 @@ export const NotebookTabs: FC<TabsProps> = ({
     [onRenameTab, toast, inputContent]
   );
 
+  const handleAddTab = useCallback(() => {
+    clientEvent({
+      type: 'action',
+      action: 'create new tab',
+    });
+    const id = onCreateTab();
+    setEditableTabId(id);
+  }, [onCreateTab, clientEvent]);
+
   const handleKeyPress = useCallback(
     (id: string) => (event: React.KeyboardEvent) => {
       if (event.key === 'Enter') {
@@ -211,10 +285,14 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
 
   return (
-    <TabsWrapper hasScroll={hasScroll} isFirstTab={tabs[0].id === activeTabId}>
+    <TabsWrapper
+      hasScroll={hasScroll}
+      isEmbed={isEmbed}
+      isFirstTab={filteredTabs[0].id === activeTabId}
+    >
       <TabsScrollWrapper ref={containerRef}>
         <TabsContainer>
-          {tabs.map(({ id, name, icon, isHidden }) => {
+          {filteredTabs.map(({ id, name, icon, isHidden }) => {
             if (id === editableTabId) {
               return (
                 <TabWrapper
@@ -259,10 +337,12 @@ export const NotebookTabs: FC<TabsProps> = ({
                 isHidden={isHidden ?? false}
                 isActive={id === activeTabId}
                 canHideDelete={getCanHideDelete(id)}
+                canMove={getCanMove(id)}
                 onClick={() => onClick(id)}
                 onChangeIcon={onChangeIcon(id)}
                 onRename={onChangeName(id)}
                 onDelete={onDelete(id)}
+                onMove={onMove(id)}
                 onToggleShowHide={onShowHide(id)}
               />
             );
@@ -270,10 +350,7 @@ export const NotebookTabs: FC<TabsProps> = ({
           <NewTabButton
             hidden={isReadOnly}
             disabled={isReadOnly}
-            onClick={() => {
-              const id = onCreateTab();
-              setEditableTabId(id);
-            }}
+            onClick={handleAddTab}
             data-testid="add-tab-button"
           >
             <Plus />
@@ -293,9 +370,11 @@ interface TabProps {
   isActive: boolean;
   isReadOnly: boolean;
   canHideDelete: boolean;
+  canMove: (direction: 'left' | 'right') => boolean;
   onClick: () => void;
   onRename: () => void;
   onDelete: () => void;
+  onMove: (direction: 'start' | 'left' | 'right' | 'end') => void;
   onChangeIcon: (icon: UserIconKey) => void;
   onToggleShowHide: () => void;
 }
@@ -307,7 +386,9 @@ const Tab: FC<TabProps> = ({
   icon,
   id,
   canHideDelete,
+  canMove,
   isHidden,
+  onMove,
   onClick,
   onRename,
   onDelete,
@@ -315,6 +396,7 @@ const Tab: FC<TabProps> = ({
   onToggleShowHide,
 }) => {
   const [open, setOpen] = useState(false);
+  const iconRef = useRef<HTMLDivElement>(null);
 
   const Icon = icons[icon];
 
@@ -336,6 +418,13 @@ const Tab: FC<TabProps> = ({
     [onClick, onRename]
   );
 
+  const handleOpenIconPopover = useCallback(() => {
+    // This is needed to make sure the popover opens after the click event
+    setTimeout(() => {
+      iconRef.current?.click();
+    }, 0);
+  }, []);
+
   return (
     <TabWrapper
       hidden={isReadOnly && isHidden}
@@ -347,11 +436,11 @@ const Tab: FC<TabProps> = ({
     >
       <TabContent>
         {isReadOnly ? (
-          <TabIcon>
+          <TabIcon data-testid="tab-icon">
             <Icon />
           </TabIcon>
         ) : isHidden ? (
-          <TabIcon>
+          <TabIcon data-testid="tab-hidden">
             <Hide />
           </TabIcon>
         ) : (
@@ -359,7 +448,7 @@ const Tab: FC<TabProps> = ({
             iconOnly
             color="Catskill"
             trigger={
-              <TabIcon>
+              <TabIcon data-testid="tab-icon" ref={iconRef}>
                 <Icon />
               </TabIcon>
             }
@@ -384,6 +473,55 @@ const Tab: FC<TabProps> = ({
         >
           <MenuItem icon={<Edit />} onSelect={onRename}>
             Rename tab
+          </MenuItem>
+
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem
+                disabled={!(canMove('left') || canMove('right'))}
+                icon={<Switch />}
+              >
+                Move tab
+              </TriggerMenuItem>
+            }
+          >
+            <MenuItem
+              icon={<ArrowLeft />}
+              onSelect={() => onMove('left')}
+              disabled={!canMove('left')}
+            >
+              <div css={{ minWidth: '64px' }}>Left</div>
+            </MenuItem>
+            <MenuItem
+              icon={<ArrowRight />}
+              onSelect={() => onMove('right')}
+              disabled={!canMove('right')}
+            >
+              <div css={{ minWidth: '64px' }}>Right</div>
+            </MenuItem>
+            <MenuItem
+              icon={<AlignArrowLeftAlt />}
+              onSelect={() => onMove('start')}
+              disabled={!canMove('left')}
+            >
+              <div css={{ minWidth: '64px' }}>To the start</div>
+            </MenuItem>
+            <MenuItem
+              icon={<AlignArrowRightAlt />}
+              onSelect={() => onMove('end')}
+              disabled={!canMove('right')}
+            >
+              <div css={{ minWidth: '64px' }}>To the end</div>
+            </MenuItem>
+          </MenuList>
+
+          <MenuItem
+            icon={<Brush />}
+            onSelect={handleOpenIconPopover}
+            onClick={(event) => event.stopPropagation()}
+            disabled={isHidden}
+          >
+            Change icon
           </MenuItem>
           <MenuItem
             icon={isHidden ? <Show /> : <Hide />}
@@ -411,12 +549,13 @@ const Tab: FC<TabProps> = ({
 
 const TabsWrapper = styled(TabsPrimitive.Root)<{
   hasScroll: boolean;
+  isEmbed: boolean;
   isFirstTab: boolean;
 }>((props) => ({
   position: 'relative',
   zIndex: 10,
   display: 'flex',
-  flex: '0 0 52px',
+  flex: props.isEmbed ? '0 0 40px' : '0 0 52px',
   width: '100%',
   backgroundColor: cssVar('backgroundAccent'),
 
@@ -449,7 +588,7 @@ const TabsScrollWrapper = styled.div(
   {
     position: 'relative',
     display: 'flex',
-    height: '52px',
+    height: '100%',
     margin: '0px -1px',
     overflow: 'hidden',
     width: '100%',
