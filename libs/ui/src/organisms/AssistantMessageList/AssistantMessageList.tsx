@@ -14,6 +14,7 @@ import {
   AssistantFeedbackPopUp,
   ChatUserMessage,
   ChatEventMessage,
+  ChatEventGroupMessage,
 } from '../../molecules';
 import { Message } from '@decipad/react-contexts';
 
@@ -179,21 +180,15 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
           }
 
           if (type === 'event') {
-            const { events, content } = entry;
-            if (events && events.length > 1) {
+            const { events, content, status } = entry;
+            if (events) {
               return (
-                <div
-                  css={{
-                    border: '1px solid red',
-                    display: 'flex',
-                    flexDirection: 'column',
-                  }}
-                >
-                  {content}
-                  {events.map((event) => {
-                    return <span>{event.content}</span>;
-                  })}
-                </div>
+                <ChatEventGroupMessage
+                  key={id}
+                  label={content}
+                  status={status}
+                  events={events}
+                />
               );
             }
             return <ChatEventMessage key={id} message={entry} />;

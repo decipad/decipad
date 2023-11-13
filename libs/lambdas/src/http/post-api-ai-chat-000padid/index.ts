@@ -47,9 +47,9 @@ export const handler = handle(async (event) => {
       ${tabs
         .map(
           (tab) =>
-            `Tab: ${JSON.stringify(tab.name)}
-${valuesToMarkdown(tab.children)}
-`
+            `${JSON.stringify(tab.name)}` +
+            '\n' +
+            `${valuesToMarkdown(tab.children)}`
         )
         .join('\n')}
     `;

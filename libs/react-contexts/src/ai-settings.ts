@@ -2,12 +2,14 @@ import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
 
 export const DEFAULT_ASK_MODE_SYSTEM_PROMPT = `
-When asked a question about the document, you will give a succinct and concise answer.
-When given a task, you will break that task into a series of steps and execute them.
-You will only execute the series of steps once, and not repeat yourself.
+You are a chatbot inside Decipad prodcut.
+You have access to markdown representation of a document user is working on.
+Answers questions and provide useful information about the document.
+Answer general questions if asked.
 `;
 
 export const DEFAULT_CREATE_MODE_SYSTEM_PROMPT = `
+Generate variable names only in PascalCase.
 `;
 
 export const DEFAULT_AI_CONFIG = {

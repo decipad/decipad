@@ -10,6 +10,7 @@ export { AIModeSwitch } from './AIModeSwitch/AIModeSwitch';
 export { ChatAssistantMessage } from './ChatAssistantMessage/ChatAssistantMessage';
 export { AssistantChatHeader } from './AssistantChatHeader/AssistantChatHeader';
 export { ChatEventMessage } from './ChatEventMessage/ChatEventMessage';
+export { ChatEventGroupMessage } from './ChatEventGroupMessage/ChatEventGroupMessage';
 export { ChatUserMessage } from './ChatUserMessage/ChatUserMessage';
 export { AssistantFeedbackPopUp } from './AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 export { ChatMarkdownRenderer } from './ChatMarkdownRenderer/ChatMarkdownRenderer';
