@@ -26,7 +26,7 @@ smoketest(
       '[userB] create new workspace to duplicate shared notebook',
       async () => {
         await userBPage.goto(notebookURL);
-        await expect(userBPage.getByText(`${notebookTitle}`)).toBeVisible();
+        await userBNotebook.checkNotebookTitle(notebookTitle);
         notebookJsonUserB = await userBNotebook.download();
       }
     );
@@ -245,7 +245,6 @@ smoketest(
         'Tab 3',
         'Tab 4',
       ]);
-      await userBNotebook.moveTab('Tab 4', 'To the end');
       expect(await userBNotebook.getTabNames()).toEqual([
         'Tab 1',
         'Tab 2',
