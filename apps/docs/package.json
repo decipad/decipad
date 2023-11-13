@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@docusaurus/module-type-aliases": "^3.0.0",
+    "@docusaurus/theme-live-codeblock": "^3.0.0",
     "@tsconfig/docusaurus": "^2.0.0"
   }
 }
