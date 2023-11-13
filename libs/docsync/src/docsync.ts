@@ -18,6 +18,7 @@ import {
 import { supports } from '@decipad/support';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
+import { nanoid } from 'nanoid';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -95,6 +96,7 @@ export function createDocSyncEditor(
   }: DocSyncOptions,
   getSession: () => Session | undefined = () => undefined
 ) {
+  document.cookie = `docsync_session_token=${nanoid()}; path=/;`;
   const doc = new YDoc();
   const store = supports('indexeddb')
     ? new IndexeddbPersistence(docId, doc, { readOnly })
@@ -174,6 +176,7 @@ export function createDocSyncEditor(
   };
 
   if (store) {
+    store.once('', () => {});
     store.once('synced', onceSynced);
   } else {
     setTimeout(() => {
@@ -190,6 +193,7 @@ export function createDocSyncEditor(
   let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
   const { destroy } = syncEditor;
   syncEditor.destroy = () => {
+    document.cookie = `docsync_session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
     destroyed = true;
     store?.destroy();
     wsp?.destroy();

@@ -251,10 +251,14 @@ docsyncsnapshots
   name String
   data String
 
-userdocsnapshots
+userbackups
   id *String
-  name String
-  data String
+  pad_id: String
+  user_id: String
+  file_name String
+  datetime String
+  session_token String
+  user_agent String
 
 allowlist
   id *String
