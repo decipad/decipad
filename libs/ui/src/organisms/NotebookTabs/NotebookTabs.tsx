@@ -45,6 +45,7 @@ type UITab = {
 export interface TabsProps {
   readonly tabs: UITab[];
   readonly isReadOnly: boolean;
+  readonly isEmbed: boolean;
   readonly activeTabId: string | undefined;
   readonly onClick: (id: string) => void;
   readonly onCreateTab: () => string;
@@ -59,6 +60,7 @@ export const NotebookTabs: FC<TabsProps> = ({
   tabs,
   activeTabId,
   isReadOnly,
+  isEmbed,
   onClick,
   onCreateTab,
   onRenameTab,
@@ -70,6 +72,10 @@ export const NotebookTabs: FC<TabsProps> = ({
   const [editableTabId, setEditableTabId] = useState<string | undefined>(
     undefined
   );
+
+  const filteredTabs = useMemo(() => {
+    return isReadOnly ? tabs.filter((tab) => !tab.isHidden) : tabs;
+  }, [tabs, isReadOnly]);
 
   const toast = useToast();
 
@@ -279,10 +285,14 @@ export const NotebookTabs: FC<TabsProps> = ({
   );
 
   return (
-    <TabsWrapper hasScroll={hasScroll} isFirstTab={tabs[0].id === activeTabId}>
+    <TabsWrapper
+      hasScroll={hasScroll}
+      isEmbed={isEmbed}
+      isFirstTab={filteredTabs[0].id === activeTabId}
+    >
       <TabsScrollWrapper ref={containerRef}>
         <TabsContainer>
-          {tabs.map(({ id, name, icon, isHidden }) => {
+          {filteredTabs.map(({ id, name, icon, isHidden }) => {
             if (id === editableTabId) {
               return (
                 <TabWrapper
@@ -426,11 +436,11 @@ const Tab: FC<TabProps> = ({
     >
       <TabContent>
         {isReadOnly ? (
-          <TabIcon>
+          <TabIcon data-testid="tab-icon">
             <Icon />
           </TabIcon>
         ) : isHidden ? (
-          <TabIcon>
+          <TabIcon data-testid="tab-hidden">
             <Hide />
           </TabIcon>
         ) : (
@@ -438,7 +448,7 @@ const Tab: FC<TabProps> = ({
             iconOnly
             color="Catskill"
             trigger={
-              <TabIcon ref={iconRef}>
+              <TabIcon data-testid="tab-icon" ref={iconRef}>
                 <Icon />
               </TabIcon>
             }
@@ -539,12 +549,13 @@ const Tab: FC<TabProps> = ({
 
 const TabsWrapper = styled(TabsPrimitive.Root)<{
   hasScroll: boolean;
+  isEmbed: boolean;
   isFirstTab: boolean;
 }>((props) => ({
   position: 'relative',
   zIndex: 10,
   display: 'flex',
-  flex: '0 0 52px',
+  flex: props.isEmbed ? '0 0 40px' : '0 0 52px',
   width: '100%',
   backgroundColor: cssVar('backgroundAccent'),
 
@@ -577,7 +588,7 @@ const TabsScrollWrapper = styled.div(
   {
     position: 'relative',
     display: 'flex',
-    height: '52px',
+    height: '100%',
     margin: '0px -1px',
     overflow: 'hidden',
     width: '100%',

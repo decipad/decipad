@@ -8,6 +8,7 @@ import { Edit, Trash } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { CellValueType } from '@decipad/editor-types';
+import type { SerializedType } from '@decipad/remote-computer';
 
 const wrapper = css({
   width: '100%',
@@ -67,6 +68,7 @@ export interface SelectItems {
   type?: SelectItemTypes;
   coherceToType?: CellValueType;
   icon?: ReactNode;
+  blockType?: SerializedType;
 }
 
 export type EditItemsOptions = {
@@ -152,6 +154,7 @@ export const SelectItem: FC<SelectItemProps> = ({
       ]}
       onClick={() => onExecute(item)}
       aria-roledescription="dropdownOption"
+      data-testid="dropdown-option"
     >
       <div
         css={{

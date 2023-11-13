@@ -43,11 +43,6 @@ export const AppWrapper = styled.div<IsEmbed>((props) => ({
     backgroundColor: cssVar('backgroundAccent'),
     display: 'flex',
     alignItems: 'center',
-
-    /* Embed conditional styles */
-    ...(props.isEmbed && {
-      order: 2,
-    }),
   },
 }));
 
@@ -72,7 +67,6 @@ export const MainWrapper = styled.main<IsEmbed>((props) => ({
 
   /* Embed conditional styles */
   ...(props.isEmbed && {
-    order: 1,
     padding: '0px',
   }),
 
