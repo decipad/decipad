@@ -39,6 +39,7 @@ export {
   cleanDate,
   convertBetweenUnits,
   convertToMultiplierUnit,
+  createProgramFromMultipleStatements,
   currencyUnits,
   decilang,
   deserializeType,

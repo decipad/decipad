@@ -12,7 +12,7 @@
       "path": "../../libs/ui"
     },
     {
-      "path": "../../libs/computer"
+      "path": "../../libs/remote-computer"
     },
     {
       "path": "../../libs/react-contexts"

@@ -1,5 +1,4 @@
-const lightCodeTheme = require('prism-react-renderer/themes/github').default;
-const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
+const { themes } = require('prism-react-renderer');
 
 const plugins = [
   [
@@ -221,8 +220,8 @@ const config = {
         ],
       },
       prism: {
-        theme: lightCodeTheme,
-        darkTheme: darkCodeTheme,
+        theme: themes.github,
+        darkTheme: themes.dracula,
       },
       algolia: algoliaConfig(),
     }),
