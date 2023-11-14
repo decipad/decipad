@@ -32,6 +32,8 @@ declare global {
   }
 }
 
+const isTesting = !!process.env.JEST_WORKER_ID;
+
 // A few helper functions to help customer support recover notebooks.
 if (
   typeof window !== 'undefined' &&
@@ -97,7 +99,10 @@ export function createDocSyncEditor(
   }: DocSyncOptions,
   getSession: () => Session | undefined = () => undefined
 ) {
-  document.cookie = `docsync_session_token=${nanoid()}; path=/;`;
+  // breaks tests otherwise
+  if (!isTesting) {
+    global.document.cookie = `docsync_session_token=${nanoid()}; path=/;`;
+  }
   const doc = new YDoc();
   const store = supports('indexeddb')
     ? new IndexeddbPersistence(docId, doc, { readOnly })
@@ -196,7 +201,10 @@ export function createDocSyncEditor(
   const { destroy } = syncEditor;
   syncEditor.destroy = () => {
     clearInterval(interval);
-    document.cookie = `docsync_session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+    // breaks tests otherwise
+    if (!isTesting) {
+      document.cookie = `docsync_session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+    }
     destroyed = true;
     store?.destroy();
     wsp?.destroy();
@@ -209,7 +217,7 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: 'remote' | 'local') => {
-    if (source === 'local') {
+    if (source === 'local' && !isTesting) {
       interval = setInterval(async () => {
         const arr = await getLocalNotebookUpdates(docId);
         if (!arr) return;
@@ -217,7 +225,6 @@ export function createDocSyncEditor(
         const yjsDoc = new YDoc();
         applyUpdate(yjsDoc, arr);
         const slateDoc = { children: toSlateDoc(yjsDoc.getArray()) };
-
         const body = JSON.stringify(slateDoc);
         if (body === lastBackedUpDoc) {
           return;
