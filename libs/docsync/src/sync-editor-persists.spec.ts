@@ -76,6 +76,23 @@ describe('pad editor persistence', () => {
       text: title,
     });
 
+    e.apply({
+      type: 'insert_node',
+      path: [1],
+      node: {
+        id: 'tabId',
+        type: 'tab',
+        name: 'My Tab',
+        children: [
+          {
+            id: 'pId',
+            type: 'p',
+            children: [{ text: '' }],
+          },
+        ],
+      },
+    });
+
     await waitForExpect(() => {
       expect(saved).toBe(true);
     });
