@@ -23,8 +23,8 @@ on:
 jobs:
   build:
     name: 🔬 Run Smoke Tests
-    timeout-minutes: 60
-    runs-on: buildjet-4vcpu-ubuntu-2204
+    timeout-minutes: 25
+    runs-on: buildjet-2vcpu-ubuntu-2204
 
     steps:
       - uses: actions/checkout@v4
