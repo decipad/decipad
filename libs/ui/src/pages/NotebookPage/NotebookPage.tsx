@@ -46,7 +46,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         <S.ArticleWrapper
           isEmbed={isEmbed}
           isAssistantOpen={assistantOpen}
-          isSidebarOpen={sidebarOpen}
+          isSidebarOpen={sidebarOpen && !isEmbed}
           ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
@@ -54,7 +54,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           <S.NotebookSpacingWrapper ref={overflowingDiv}>
             {notebook}
           </S.NotebookSpacingWrapper>
-          {!isEmbed && tabs}
+          {tabs}
         </S.ArticleWrapper>
 
         {!isEmbed && (!!sidebar || !!assistant) && (

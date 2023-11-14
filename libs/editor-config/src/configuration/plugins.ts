@@ -1,5 +1,4 @@
 import { ClientEventContextType } from '@decipad/client-events';
-import { createElementChangePlugin } from '@decipad/editor-components';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
@@ -58,6 +57,7 @@ import {
   createTrailingParagraphPlugin,
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
+  createTabSelectionPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -129,8 +129,8 @@ export const plugins = ({
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),
-      createNormalizeElementIdPlugin(),
-      createDeduplicateElementIdsPlugin(),
+      createNormalizeElementIdPlugin()(),
+      createDeduplicateElementIdsPlugin()(),
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
@@ -175,9 +175,9 @@ export const plugins = ({
       }),
       createAutoFormatCodeLinePlugin(computer)(),
       createImportPlugin(interactions),
-      createLiveConnectionPlugin(),
-      createLiveDataSetPlugin(),
-      createLiveQueryPlugin(),
+      createLiveConnectionPlugin()(),
+      createLiveDataSetPlugin()(),
+      createLiveQueryPlugin()(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -214,7 +214,7 @@ export const plugins = ({
       // shortcuts
       createSelectionShortcutPlugin(),
       createRenderPerformanceStatsPlugin(),
-
+      createTabSelectionPlugin(),
       // selection
       createPersistSelectionPlugin(),
 
@@ -228,8 +228,6 @@ export const plugins = ({
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
-
-      createElementChangePlugin(),
     ],
     {
       components: components(computer),

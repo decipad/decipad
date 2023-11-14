@@ -3,13 +3,20 @@ import {
   MyKeyboardHandler,
 } from '@decipad/editor-types';
 import isHotkey from 'is-hotkey';
-import { findNode, moveSelection } from '@udecode/plate-common';
+import {
+  findNode,
+  moveSelection,
+  Value,
+} from '@udecode/plate-common';
+import { onKeyDownTable as onKeyDownTablePlate } from '@udecode/plate-table';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';
-import { onKeyDownTable as onKeyDownTablePlate } from '@udecode/plate-table';
+import { MyValue } from '../../../editor-types/src/value';
 
-export const onKeyDownTable: MyKeyboardHandler =
-  (editor, plugin) => (event) => {
+export const onKeyDownTable =
+  <TV extends Value = MyValue>(): MyKeyboardHandler<object, TV> =>
+  (editor, plugin) =>
+  (event) => {
     onKeyDownTablePlate(editor, plugin)(event);
 
     if (isHotkey('shift+enter', event)) {

@@ -4,6 +4,7 @@ import {
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TR,
   MyEditor,
+  MyValue,
   SmartRefElement,
   TableCaptionElement,
   TableColumnFormulaElement,
@@ -30,7 +31,10 @@ import {
   NormalizerReturnValue,
 } from '../../../pluginFactories';
 
-export const migrateTableTextRefsToSmartRefs = createNormalizerPluginFactory({
+export const migrateTableTextRefsToSmartRefs = createNormalizerPluginFactory<
+  MyValue,
+  MyEditor
+>({
   name: 'MIGRATE_TABLE_TEXT_TO_SMART_REFS',
   elementType: ELEMENT_TABLE,
   plugin:

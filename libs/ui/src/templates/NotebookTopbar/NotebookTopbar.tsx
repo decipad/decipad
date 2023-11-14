@@ -119,7 +119,7 @@ const VerticalDivider = () => (
 
 export type NotebookTopbarProps = {
   readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
-  readonly onRevertChanges?: () => void;
+  readonly onRevertChanges: () => void;
   readonly onRemove?: (userId: string) => Promise<void>;
   readonly onInvite?: (
     email: string,
@@ -304,7 +304,11 @@ export const NotebookTopbar = ({
         </button>
       </div>
       {isEmbed && (
-        <button type="button" onClick={onRevertChanges}>
+        <button
+          type="button"
+          disabled={!canRedo && !canUndo}
+          onClick={onRevertChanges}
+        >
           <CircularArrow />
           <span css={p12Bold}>Clear Changes</span>
         </button>
