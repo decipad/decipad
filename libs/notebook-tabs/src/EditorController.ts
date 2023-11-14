@@ -135,7 +135,7 @@ export class EditorController implements RootEditorController {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: getMirrorEditorNormalizers(),
     });
-    const { apply, onChange } = mirrorEditor;
+    const { apply, onChange, normalize } = mirrorEditor;
 
     const tryApplyingOpToMirror = (op: TOperation) => {
       try {
@@ -145,6 +145,10 @@ export class EditorController implements RootEditorController {
         console.error(err);
         throw err;
       }
+    };
+
+    mirrorEditor.normalize = (...args) => {
+      normalize(...args);
     };
 
     mirrorEditor.apply = (op) => {
@@ -545,9 +549,7 @@ export class EditorController implements RootEditorController {
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
     try {
-      this.withoutNormalizing(() => {
-        this.unguardedApply(op);
-      });
+      this.unguardedApply(op);
     } catch (err) {
       console.error('Error caught while applying operation', op);
       console.error(err);
@@ -770,7 +772,22 @@ export class EditorController implements RootEditorController {
       disableCorePlugins: { history: true },
     });
 
-    const { apply } = editor;
+    const { apply, insertBreak } = editor;
+
+    /*
+     * This was quite the rabbithole.
+     * `insertBreak` is the function called by `slate-react` to split nodes (think pressing enter in paragraph).
+     * It also sets the editor to not normalize, this is important because it _temporarily_ puts the editor in an
+     * invalid state.
+     *
+     * However, mirrorEditor doesnt know that insertBreak was called, it only knows the operations. So we give it a hand
+     * by doing what slate does to the `editor`, and set normalizing to false.
+     */
+    editor.insertBreak = () => {
+      this.mirrorEditor.setNormalizing(false);
+      insertBreak();
+      this.mirrorEditor.setNormalizing(true);
+    };
 
     editor.apply = (op) => {
       debug(`subeditor(${tabId}) apply op`, stringify(op, null, '\t'));

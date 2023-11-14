@@ -1201,17 +1201,19 @@ describe('Resilience of existing notebooks with broken structure', () => {
     // right after, creating a normalization cycle...
     const controller = new EditorController('id', []);
 
-    controller.apply({
-      type: 'insert_node',
-      node: {
-        type: ELEMENT_TAB,
-        id: '1',
-        name: 'Tab',
-        icon: 'Deci',
-        isHidden: false,
-        children: [],
-      } satisfies TabElement,
-      path: [0],
+    controller.withoutNormalizing(() => {
+      controller.apply({
+        type: 'insert_node',
+        node: {
+          type: ELEMENT_TAB,
+          id: '1',
+          name: 'Tab',
+          icon: 'Deci',
+          isHidden: false,
+          children: [],
+        } satisfies TabElement,
+        path: [0],
+      });
     });
 
     expect(controller.children).toMatchObject([
