@@ -5,14 +5,12 @@ import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { slateYjsSymbol } from './docsync';
 
 export async function initNewDocument(docId: string): Promise<void> {
-  console.log('initNewDocument', docId);
   const doc = new YDoc();
   const persistence = new IndexeddbPersistence(docId, doc);
   const x = doc.getArray<SyncElement>();
 
   await persistence.whenSynced;
 
-  console.log('AAA');
   applySlateOps(
     x,
     [
@@ -30,7 +28,7 @@ export async function initNewDocument(docId: string): Promise<void> {
         path: [1],
         node: {
           type: 'tab',
-          id: 'tab',
+          id: nanoid(),
           children: [
             { type: 'p', id: nanoid(), children: [{ text: 'from test' }] },
           ],
@@ -40,9 +38,6 @@ export async function initNewDocument(docId: string): Promise<void> {
     slateYjsSymbol
   );
 
-  console.log('B');
   await persistence.flush();
   doc.destroy();
-
-  console.log('ydoc', x.toJSON());
 }

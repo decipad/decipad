@@ -51,7 +51,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   // leaving this until tabs reach production
   // selects 0 index tab if tab is not provided
-  const tabEditorIndex = controller.getTabEditorIndex(defaultTabId);
+  const tabEditorIndex = controller.getTabEditorIndex(
+    tabExists ? tab : defaultTabId
+  );
 
   if (tabEditorIndex === -1) {
     if (tab != null) {
