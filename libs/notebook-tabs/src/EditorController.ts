@@ -45,13 +45,11 @@ import {
   childIndexForOp,
 } from './TranslatePaths';
 import { IsTab } from './utils';
-import stringify from 'json-stringify-safe';
 import { ElementObserver } from './ElementObserver';
 import { TitleEditor, createTitleEditor } from './TitleEditor';
 import { BaseEditor, Path, isNormalizing, setNormalizing } from 'slate';
 import { RootEditorController } from './types';
 import { getMirrorEditorNormalizers } from './plugins/index';
-import { debug } from './debug';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 
 const INITIAL_TAB_NAME = 'New Tab';
@@ -111,23 +109,6 @@ export class EditorController implements RootEditorController {
   private createTitleEditor(): TitleEditor {
     const titleEditor = createTitleEditor();
     titleEditor.children = [];
-    const { apply, normalizeNode } = titleEditor;
-    titleEditor.normalizeNode = (entry) => {
-      debug('title editor normalizeNode', entry);
-      normalizeNode(entry);
-    };
-    titleEditor.apply = (op) => {
-      debug('title editor apply', op);
-      debug('title editor children before apply', titleEditor.children);
-      if (op.type === 'set_node') {
-        debug(
-          'title editor apply: set_node: found target node',
-          titleEditor.children.find((child) => child === op.properties)
-        );
-      }
-      debug('applying op to title editor', op);
-      apply(op);
-    };
     return titleEditor;
   }
 
@@ -135,7 +116,7 @@ export class EditorController implements RootEditorController {
     const mirrorEditor = createPlateEditor<NotebookValue>({
       plugins: getMirrorEditorNormalizers(),
     });
-    const { apply, onChange, normalize } = mirrorEditor;
+    const { apply, onChange } = mirrorEditor;
 
     const tryApplyingOpToMirror = (op: TOperation) => {
       try {
@@ -147,19 +128,13 @@ export class EditorController implements RootEditorController {
       }
     };
 
-    mirrorEditor.normalize = (...args) => {
-      normalize(...args);
-    };
-
     mirrorEditor.apply = (op) => {
       if (op.type === 'set_selection') {
         return;
       }
 
       if (!op.FROM_MIRROR) {
-        debug('>>> APPLYING OP to mirror', op);
         tryApplyingOpToMirror(op);
-        debug('<<< APPLIED OP to mirror', op);
       }
       if (!op.FROM_ROOT) {
         op.FROM_MIRROR = true;
@@ -389,12 +364,10 @@ export class EditorController implements RootEditorController {
   }
 
   private InsertTitle(op: TInsertNodeOperation<AnyElement>): void {
-    debug('InsertTitle', op);
     this.titleEditor.apply(op);
   }
 
   private InsertTab(op: TInsertNodeOperation<TabElement>): void {
-    debug('InsertTab', op);
     const editor = this.createSubEditor(
       op.node.id,
       op.node.name,
@@ -439,7 +412,6 @@ export class EditorController implements RootEditorController {
   }
 
   private getTargetEditor(path: Path): [TEditor | BaseEditor, boolean] {
-    debug('getTargetEditor', path);
     if (path.length < 1) {
       throw new Error('Could not get target editor from empty path');
     }
@@ -457,7 +429,6 @@ export class EditorController implements RootEditorController {
   }
 
   private SetElementProps(op: TSetNodeOperation): void {
-    debug('SetElementProps', op);
     const [targetEditor, isTitleEditor] = this.getTargetEditor(op.path);
     if (op.path.length > 0) {
       const subOp = isTitleEditor ? op : translateOpDown(op)[1];
@@ -563,7 +534,6 @@ export class EditorController implements RootEditorController {
     }
 
     // eslint-disable-next-line no-console
-    debug(`>>>> Editor Controller: %c${op.type}`, 'color: green', op);
     const isTopLevel = this.handleTopLevelOps(op);
     if (!isTopLevel) {
       const childIndex = childIndexForOp(op);
@@ -589,7 +559,6 @@ export class EditorController implements RootEditorController {
     if (!op.FROM_MIRROR) {
       this.mirrorEditor.apply(op);
     }
-    debug(`<<<< Editor Controller: %c${op.type}`, 'color: green', op);
   }
 
   // ====== End Slate Editor Stubs ======
@@ -790,18 +759,14 @@ export class EditorController implements RootEditorController {
     };
 
     editor.apply = (op) => {
-      debug(`subeditor(${tabId}) apply op`, stringify(op, null, '\t'));
       if (op.FROM_ROOT) {
         apply(op);
-        debug('applied to subeditor');
         return;
       }
       const tabIndex = this.tabEditors.findIndex((e) => e.id === tabId);
       if (tabIndex === -1) {
-        debug('CHILDREN:', stringify(this.children, null, '\t'));
         throw new Error(`Could not find tab editor with id ${tabId}`);
       }
-      debug('sub editor index is', tabIndex);
 
       const translatedOp = translateOpUp(tabIndex + 1, op);
 
