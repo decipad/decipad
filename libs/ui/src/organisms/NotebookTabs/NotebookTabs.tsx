@@ -285,6 +285,7 @@ export const NotebookTabs: FC<TabsProps> = ({
 
   return (
     <TabsWrapper
+      isEmbed={false}
       hasScroll={hasScroll}
       isFirstTab={filteredTabs[0]?.id === activeTabId}
     >
