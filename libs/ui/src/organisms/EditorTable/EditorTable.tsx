@@ -193,7 +193,7 @@ const getTableCellForEvent = (
   if (!currentNode) return null;
 
   const slateNode = toSlateNode(editor, currentNode);
-  if (!slateNode) return null;
+  if (slateNode?.type !== ELEMENT_TD) return null;
 
   const slatePath = findNodePath(editor, slateNode);
   if (!slatePath) return null;
