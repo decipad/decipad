@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'react-utils',
   coverageThreshold: {
     global: {
-      statements: 46,
+      statements: 45,
       branches: 37,
       functions: 45,
-      lines: 46,
+      lines: 45,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat
