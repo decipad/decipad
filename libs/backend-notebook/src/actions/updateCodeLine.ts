@@ -1,19 +1,19 @@
 import {
+  findNode,
   getNodeString,
   isElement,
-  findNode,
-  withoutNormalizing,
   TNodeEntry,
-} from '@udecode/plate';
-import { ELEMENT_CODE_LINE_V2, type AnyElement } from '@decipad/editor-types';
-import { notFound, notAcceptable } from '@hapi/boom';
+  withoutNormalizing,
+} from '@udecode/plate-common';
+import { type AnyElement, ELEMENT_CODE_LINE_V2 } from '@decipad/editor-types';
+import { notAcceptable, notFound } from '@hapi/boom';
 import type { Action, ActionParams } from './types';
 import { matchElementId } from '../utils/matchElementId';
 import { replaceText } from './utils/replaceText';
 import { Path } from 'slate';
 import {
-  StructuredVarnameElement,
   CodeLineV2ElementCode,
+  StructuredVarnameElement,
 } from '../../../editor-types/src/value';
 
 export const updateCodeLine: Action<'updateCodeLine'> = {

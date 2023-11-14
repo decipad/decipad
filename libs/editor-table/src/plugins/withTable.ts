@@ -10,12 +10,7 @@ import {
   MyWithOverride,
   TableHeaderRowElement,
 } from '@decipad/editor-types';
-import {
-  isElement,
-  someNode,
-  TDescendant,
-  Value,
-} from '@udecode/plate-common';
+import { isElement, someNode, TDescendant, Value } from '@udecode/plate-common';
 import {
   withDeleteTable,
   withGetFragmentTable,

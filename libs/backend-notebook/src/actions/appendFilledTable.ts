@@ -1,4 +1,4 @@
-import { getNodeString, insertNodes, getNode } from '@udecode/plate';
+import { getNode, getNodeString, insertNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import {
   ELEMENT_TABLE,

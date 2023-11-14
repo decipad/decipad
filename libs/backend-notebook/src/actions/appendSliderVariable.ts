@@ -1,4 +1,4 @@
-import { getNodeString, insertNodes, getNode } from '@udecode/plate';
+import { getNode, getNodeString, insertNodes } from '@udecode/plate-common';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,

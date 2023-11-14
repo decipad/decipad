@@ -3,11 +3,7 @@ import {
   MyKeyboardHandler,
 } from '@decipad/editor-types';
 import isHotkey from 'is-hotkey';
-import {
-  findNode,
-  moveSelection,
-  Value,
-} from '@udecode/plate-common';
+import { findNode, moveSelection, Value } from '@udecode/plate-common';
 import { onKeyDownTable as onKeyDownTablePlate } from '@udecode/plate-table';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';

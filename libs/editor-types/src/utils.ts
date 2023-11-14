@@ -6,12 +6,12 @@ import {
   type NoInfer,
   type PlatePlugin,
   type PluginOptions,
+  TEditor,
   useEditorRef,
   usePlateEditorRef,
   usePlateEditorState,
   usePlateSelectors,
   Value,
-  TEditor,
 } from '@udecode/plate-common';
 import {
   type AutoformatPlugin,
@@ -22,8 +22,8 @@ import type { MyEditor, MyGenericEditor, RootEditor } from './nodes';
 import type {
   MyOverrideByKey,
   MyPlatePlugin,
-  RootPlatePlugin,
   RootOverrideByKey,
+  RootPlatePlugin,
 } from './plate';
 
 /**
@@ -54,11 +54,11 @@ export const useTPlateSelectors = (id?: string) =>
 
 export const createTPlateEditor = (
   options: CreatePlateEditorOptions<MyValue, MyEditor> = {}
-) => createPlateEditor<MyValue, MyEditor>(options);
+) => createPlateEditor<MyValue, MyEditor>(options) as MyEditor;
 
 export const createTPlateRootEditor = (
   options: CreatePlateEditorOptions<NotebookValue, RootEditor> = {}
-) => createPlateEditor<NotebookValue, RootEditor>(options);
+) => createPlateEditor<NotebookValue, RootEditor>(options) as MyEditor;
 
 export const createTPluginFactory = <
   P = PluginOptions,

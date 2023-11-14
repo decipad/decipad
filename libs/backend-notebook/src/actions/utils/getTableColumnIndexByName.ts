@@ -1,5 +1,5 @@
 import { TableElement } from '@decipad/editor-types';
-import { getNodeString } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate-common';
 import { notAcceptable } from '@hapi/boom';
 
 export const getTableColumnIndexByName = (

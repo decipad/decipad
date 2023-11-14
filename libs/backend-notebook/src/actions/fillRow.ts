@@ -1,4 +1,8 @@
-import { getNodeString, hasNode, withoutNormalizing } from '@udecode/plate';
+import {
+  getNodeString,
+  hasNode,
+  withoutNormalizing,
+} from '@udecode/plate-common';
 import { Action, ActionParams, RequiresNotebookAction } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { notAcceptable } from '@hapi/boom';

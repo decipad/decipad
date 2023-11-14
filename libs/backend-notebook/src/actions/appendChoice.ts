@@ -1,4 +1,4 @@
-import { getNodeString, insertNodes, getNode } from '@udecode/plate';
+import { getNode, getNodeString, insertNodes } from '@udecode/plate-common';
 import {
   ELEMENT_CAPTION,
   ELEMENT_DROPDOWN,
@@ -9,8 +9,8 @@ import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
 import {
-  VariableSliderElement,
   VariableDropdownElement,
+  VariableSliderElement,
 } from '../../../editor-types/src/interactive-elements';
 
 export const appendChoice: Action<'appendChoice'> = {

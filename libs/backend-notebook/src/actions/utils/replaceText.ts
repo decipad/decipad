@@ -1,13 +1,13 @@
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EElement,
-  TNodeEntry,
   insertText,
   isElement,
   isText,
   removeNodes,
+  TNodeEntry,
   withoutNormalizing,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import stringify from 'json-stringify-safe';
 
 export const replaceText = (

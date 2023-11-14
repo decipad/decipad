@@ -1,15 +1,15 @@
 import {
-  insertNodes,
   getNode,
-  withoutNormalizing,
   getNodeString,
-} from '@udecode/plate';
+  insertNodes,
+  withoutNormalizing,
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import {
-  ELEMENT_TH,
   ELEMENT_TD,
-  type TableHeaderElement,
+  ELEMENT_TH,
   type TableCellElement,
+  type TableHeaderElement,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
