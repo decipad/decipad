@@ -1,4 +1,5 @@
 import { DatePickerWrapper } from '@decipad/ui';
+import { Time } from '@decipad/remote-computer';
 import type { CellPlugin } from '../types';
 import { matchCellKind } from '../matchCellKind';
 
@@ -8,13 +9,12 @@ export const datePlugin: CellPlugin = {
     children,
     { cellProps: { value, cellType }, onChange, onConfirm }
   ) => {
-    if (cellType?.kind !== 'date') {
-      throw new Error('expected date');
-    }
+    const granularity: Time.Specificity =
+      cellType?.kind === 'date' ? cellType.date : 'day';
 
     return (
       <DatePickerWrapper
-        granularity={cellType.date}
+        granularity={granularity}
         value={value}
         onChange={(newValue) => {
           onChange(newValue);

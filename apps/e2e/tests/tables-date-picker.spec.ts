@@ -3,11 +3,11 @@ import { focusOnBody, setUp } from '../utils/page/Editor';
 import {
   createTable,
   changeColumnYear,
-  clickCell,
   tableCellLocator,
   changeColumnMonth,
   changeColumnDay,
   addColumn,
+  doubleClickCell,
 } from '../utils/page/Table';
 import { snapshot } from '../utils/src';
 
@@ -45,7 +45,7 @@ test.describe('tests table date pickers', () => {
     line = 1;
     col = 1;
     await changeColumnYear(page, col);
-    await clickCell(page, line, col);
+    await doubleClickCell(page, line, col);
 
     await page.getByText('Today').isVisible();
     await snapshot(page as Page, 'Tables: Year Picker');
@@ -59,7 +59,7 @@ test.describe('tests table date pickers', () => {
     line = 1;
     col = 2;
     await changeColumnMonth(page, col);
-    await clickCell(page, line, col);
+    await doubleClickCell(page, line, col);
 
     await page.getByText('Today').isVisible();
     await snapshot(page as Page, 'Tables: Month Picker');
@@ -75,7 +75,7 @@ test.describe('tests table date pickers', () => {
     col = 3;
     await addColumn(page);
     await changeColumnDay(page, col);
-    await clickCell(page, line, col);
+    await doubleClickCell(page, line, col);
 
     // skipping snapshot since the modal is the same as the date widget
     await page.getByText('Today').click();

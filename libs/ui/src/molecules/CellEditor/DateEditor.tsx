@@ -60,7 +60,7 @@ export const DateEditor: FC<DateEditorProps> = ({
   type,
 }) => {
   const dateFormat = useMemo(
-    () => type && type.kind === 'date' && dateFormatForGranularity(type),
+    () => type && type.kind === 'date' && dateFormatForGranularity(type.date),
     [type]
   );
 
