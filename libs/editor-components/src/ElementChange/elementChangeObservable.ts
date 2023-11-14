@@ -30,7 +30,7 @@ export function useElementObserver<T extends ElementKind>(
   const controller = useEditorController();
 
   useEffect(() => {
-    const observer = controller?.observer.CreateElementObserver(
+    const observer = controller?.elementObserver.CreateElementObserver(
       elementType,
       elementId
     );
@@ -44,7 +44,7 @@ export function useElementObserver<T extends ElementKind>(
     return () => {
       observer$.unsubscribe();
     };
-  }, [callback, controller?.observer, elementId, elementType]);
+  }, [callback, controller?.elementObserver, elementId, elementType]);
 }
 
 type Element<T extends ElementKind> = Extract<MyElement, { type: T }>;

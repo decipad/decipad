@@ -88,7 +88,7 @@ export type MinimalRootEditor = Pick<
 };
 
 interface WithElementObserver {
-  observer: ElementObserver;
+  elementObserver: ElementObserver;
 }
 
 interface WithTitleEditor {
