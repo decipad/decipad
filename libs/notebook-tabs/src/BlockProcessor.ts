@@ -30,11 +30,14 @@ export class BlockProcessor {
 
   public MaybeCompute: () => void;
 
+  private isFirst: boolean;
+
   constructor(
     rootEditor: RootEditorController,
     computer: RemoteComputer,
     debounceEditorChangesMs: number
   ) {
+    this.isFirst = true;
     this.rootEditor = rootEditor;
     this.Computer = computer;
 
@@ -59,6 +62,10 @@ export class BlockProcessor {
     };
 
     rootEditor.onChange = () => {
+      if (this.isFirst) {
+        this.SetAllBlocksDirty();
+        this.isFirst = false;
+      }
       onChange.bind(rootEditor)();
       this.MaybeCompute();
     };
