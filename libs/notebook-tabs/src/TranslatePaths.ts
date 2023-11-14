@@ -61,9 +61,10 @@ export const translateOpDown: OpDownTranslator = <T extends TOperation>(
     }
 
     op.properties?.anchor?.path.shift();
+    op.properties?.focus?.path.shift();
 
-    op.newProperties?.focus?.path.shift();
     op.newProperties?.anchor?.path.shift();
+    op.newProperties?.focus?.path.shift();
 
     return [tabIndex, op];
   }
