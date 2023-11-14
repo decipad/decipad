@@ -3,13 +3,13 @@ import { focusOnBody, setUp, ControlPlus } from '../utils/page/Editor';
 import { createInputBelow, createSliderBelow } from 'apps/e2e/utils/page/Block';
 import {
   addColumn,
-  clickCell,
   createTable,
   focusOnTableColumnFormula,
   getFromTable,
   renameColumn,
   swapTableColumns,
   updateDataType,
+  writeInTable,
 } from 'apps/e2e/utils/page/Table';
 
 const sanitise = (text: string | null) =>
@@ -70,13 +70,11 @@ test.describe('Creating a basic model', () => {
 
     await renameColumn(page, 0, 'Index');
     await updateDataType(page, 0, undefined, 'Sequence', 'Number');
-    await clickCell(page, 1, 0);
-    await page.keyboard.type('1');
+    await writeInTable(page, '1', 1, 0);
 
     await renameColumn(page, 1, 'Year');
     await updateDataType(page, 1, undefined, 'Sequence', 'Date');
-    await clickCell(page, 1, 1);
-    await page.keyboard.type('2023');
+    await writeInTable(page, '2023', 1, 1);
 
     await renameColumn(page, 2, 'TotalInvested');
     await updateDataType(page, 2, undefined, 'Formula');
