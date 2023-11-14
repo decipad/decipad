@@ -13,6 +13,7 @@ import path from 'path';
  */
 
 export const STORAGE_STATE = path.join(__dirname, './utils/src/user.json');
+export const STORAGE_STATE2 = path.join(__dirname, './utils/src/user2.json');
 
 const config: PlaywrightTestConfig = {
   testDir: './tests',

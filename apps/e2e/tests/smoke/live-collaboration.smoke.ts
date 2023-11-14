@@ -2,9 +2,8 @@ import { expect, test as smoketest } from '../manager/decipad-tests';
 
 smoketest(
   'check live collaboration same notebook',
-  async ({ randomFreeUser }) => {
-    const { page: userAPage, notebook: userANotebook } = randomFreeUser;
-    const userB = await randomFreeUser.new();
+  async ({ testUser: userA, anotherTestUser: userB }) => {
+    const { page: userAPage, notebook: userANotebook } = userA;
     const { page: userBPage, notebook: userBNotebook } = userB;
     const currentDate = new Date().getTime();
     const notebookTitle = currentDate.toString();
@@ -15,7 +14,7 @@ smoketest(
     await smoketest.step(
       'create notebook and invite [userB] to collaborate',
       async () => {
-        await randomFreeUser.createAndNavNewNotebook();
+        await userA.createAndNavNewNotebook();
         await userANotebook.updateNotebookTitle(notebookTitle);
         notebookURL = userAPage.url();
         await userANotebook.inviteNotebookCollaborator(userB.email);
