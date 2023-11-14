@@ -30,7 +30,7 @@ mkdir -p apps/backend/public/docs
 cp -rT apps/docs/build/. apps/backend/public/docs
 
 echo "Building the backend..."
-yarn build:backend:ssr
+yarn build:backend
 
 echo "Building the notebook API..."
 DECI_DOMAIN="$DECI_APP_URL_BASE" nx build backend-notebook
