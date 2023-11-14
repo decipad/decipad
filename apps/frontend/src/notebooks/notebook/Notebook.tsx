@@ -147,7 +147,7 @@ const NewTabs: FC<{
   controller: MinimalRootEditorWithEventsAndTabs;
 }> = ({ notebookId, controller }) => {
   const tabs = useTabs();
-  const { notebook, tab } = useRouteParams(notebooks({}).notebook);
+  const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
   const docsync = useContext(DocsyncEditorProvider);
 
   const { isReadOnly } = useNotebookStateAndActions({
