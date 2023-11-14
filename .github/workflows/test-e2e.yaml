@@ -84,7 +84,7 @@ jobs:
         cancel-in-progress: false
       steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: buildjet/setup-node@v3
         with:
           node-version: ${{ matrix.node-version }}
           cache: yarn
