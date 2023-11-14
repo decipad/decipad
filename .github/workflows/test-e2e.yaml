@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 30
     runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
-      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+      group: e2e-${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}
       cancel-in-progress: true
 
     strategy:
