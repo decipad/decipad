@@ -53,6 +53,7 @@ import { getMirrorEditorNormalizers } from './plugins/index';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 
 const INITIAL_TAB_NAME = 'New Tab';
+const TITLE_EDITOR_INDEX = 0;
 
 const isTesting = !!process.env.JEST_WORKER_ID;
 
@@ -109,6 +110,24 @@ export class EditorController implements RootEditorController {
   private createTitleEditor(): TitleEditor {
     const titleEditor = createTitleEditor();
     titleEditor.children = [];
+
+    const { apply, onChange } = titleEditor;
+
+    titleEditor.apply = (_op) => {
+      const op = _op as TOperation;
+      if (op.FROM_ROOT) {
+        apply(op);
+        return;
+      }
+
+      op.IS_LOCAL = true;
+      this.apply(op);
+    };
+
+    titleEditor.onChange = () => {
+      this.onChange();
+      onChange();
+    };
     return titleEditor;
   }
 
@@ -364,6 +383,7 @@ export class EditorController implements RootEditorController {
   }
 
   private InsertTitle(op: TInsertNodeOperation<AnyElement>): void {
+    op.FROM_ROOT = true;
     this.titleEditor.apply(op);
   }
 
@@ -533,12 +553,12 @@ export class EditorController implements RootEditorController {
       return;
     }
 
-    // eslint-disable-next-line no-console
     const isTopLevel = this.handleTopLevelOps(op);
     if (!isTopLevel) {
       const childIndex = childIndexForOp(op);
       // Remote event to the title (no need to translate down)
-      if (childIndex === 0) {
+      if (childIndex === TITLE_EDITOR_INDEX) {
+        op.FROM_ROOT = true;
         this.titleEditor.apply(op);
       } else {
         const [tabIndex, translatedOp] = translateOpDown(op);

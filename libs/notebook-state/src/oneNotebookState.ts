@@ -13,6 +13,7 @@ import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 import { CursorAwarenessSchedule } from './cursors';
 import debounce from 'lodash.debounce';
+import { getNodeString } from '@udecode/plate';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -100,9 +101,9 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       let oldTitle: string = '';
       controller.onChange = () => {
-        const title = controller.children[0];
-        if (title?.children?.[0]?.text !== oldTitle) {
-          oldTitle = title?.children?.[0]?.text;
+        const title = getNodeString(controller.children[0]);
+        if (title !== oldTitle) {
+          oldTitle = title;
           changeTitle(oldTitle);
         }
         onChange();
