@@ -12,14 +12,14 @@ import {
 
 test('publish notebook, check logged out reader + logged in duplication', async ({
   testUser,
-  randomFreeUser,
+  anotherTestUser,
   unregisteredUser,
 }) => {
   let sharedPageLocation: string | null;
   const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
     unregisteredUser;
   const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
-    randomFreeUser;
+    anotherTestUser;
   const { page: testUserPage, notebook: testUserNotebook } = testUser;
   const someText = 'Some text to show in the editor';
   const moreText = 'Should work even with some delay';
@@ -400,13 +400,13 @@ test('check collaborator duplicate single workspace', async ({
 
 test('check collaborator duplicate mulpliple workspaces', async ({
   testUser,
-  randomFreeUser,
+  anotherTestUser,
 }) => {
   const {
     page: randomFreeUserPage,
     notebook: randomFreeUserNotebook,
     workspace: randomFreeUserWorkspace,
-  } = randomFreeUser;
+  } = anotherTestUser;
   const { page: testUserPage, notebook: testUserNotebook } = testUser;
   const currentDate = new Date().getTime();
   const notebookTitle = currentDate.toString();
@@ -417,10 +417,11 @@ test('check collaborator duplicate mulpliple workspaces', async ({
   await test.step('create notebook and invite [randomFreeUser] to collaborate', async () => {
     await testUserNotebook.updateNotebookTitle(notebookTitle);
     notebookURL = testUserPage.url();
-    await testUserNotebook.inviteNotebookCollaborator(randomFreeUser.email);
+    await testUserNotebook.inviteNotebookCollaborator(anotherTestUser.email);
   });
 
   await test.step('[randomFreeUser] create new workspace to duplicate shared notebook', async () => {
+    await anotherTestUser.goToWorkspace();
     newWorkspaceURL = await randomFreeUserWorkspace.newWorkspace(
       NewWorkspaceName
     );
