@@ -10,7 +10,6 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     const { buckets, ...config } = s3Config();
     const Bucket = buckets.thirdParties;
     const s3 = new S3Client(config);
-
     try {
       const command = new GetObjectCommand({
         Bucket,
