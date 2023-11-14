@@ -6,7 +6,8 @@ smoketest(
     const { page: userAPage, notebook: userANotebook } = userA;
     const { page: userBPage, notebook: userBNotebook } = userB;
     const currentDate = new Date().getTime();
-    const notebookTitle = currentDate.toString();
+    const notebookTitle =
+      currentDate.toString() + Math.round(Math.random() * 10000);
     let notebookURL = '';
     let notebookJsonUserA = '';
     let notebookJsonUserB = '';
@@ -252,7 +253,6 @@ smoketest(
           'Tab 4',
         ]);
       }).toPass();
-      userBPage.reload();
     });
     // End modeling
 
