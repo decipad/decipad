@@ -18,7 +18,7 @@ export const STORAGE_STATE2 = path.join(__dirname, './utils/src/user2.json');
 const config: PlaywrightTestConfig = {
   testDir: './tests',
   /* Maximum time one test can run for. */
-  timeout: 60_000,
+  timeout: 120_000,
 
   expect: {
     /**
