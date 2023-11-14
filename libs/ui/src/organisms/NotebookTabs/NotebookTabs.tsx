@@ -60,7 +60,6 @@ export const NotebookTabs: FC<TabsProps> = ({
   tabs,
   activeTabId,
   isReadOnly,
-  isEmbed,
   onClick,
   onCreateTab,
   onRenameTab,
