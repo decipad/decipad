@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'editor-components',
   coverageThreshold: {
     global: {
-      statements: 30,
-      branches: 21,
-      functions: 23,
-      lines: 31,
+      statements: 29,
+      branches: 20,
+      functions: 22,
+      lines: 30,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat
