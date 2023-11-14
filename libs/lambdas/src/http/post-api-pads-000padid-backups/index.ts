@@ -58,7 +58,8 @@ export const handler = handle(async (event) => {
   const Bucket = buckets.padBackups;
   const s3 = new S3Client(config);
 
-  const datetime = new Date().toISOString();
+  const datetimeObject = new Date();
+  const datetime = datetimeObject.toISOString();
   const key = `${padId}_${datetime}`;
   const command = new PutObjectCommand({
     Bucket,
@@ -77,6 +78,7 @@ export const handler = handle(async (event) => {
     datetime,
     session_token: sessionToken,
     user_agent: userAgent || 'unknown',
+    expires_at: datetimeObject.getTime() / 1000 + 90 * 24 * 60 * 60, // 90 days
   });
 
   return {

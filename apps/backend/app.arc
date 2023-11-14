@@ -264,6 +264,7 @@ userbackups
   datetime String
   session_token String
   user_agent String
+  expires_at TTL
 
 allowlist
   id *String

@@ -377,6 +377,7 @@ export interface UserBackup extends TableRecordBase {
   datetime: string;
   session_token: string;
   user_agent: string;
+  expires_at: number;
 }
 
 export interface RoleRecord extends TableRecordBase {
