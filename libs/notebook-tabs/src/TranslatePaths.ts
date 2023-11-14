@@ -36,7 +36,9 @@ export function translateOpUp(tabIndex: number, _op: TOperation): TOperation {
 
 export const childIndexForOp = (op: TOperation): number | undefined => {
   if (op.type === 'set_selection') {
-    return op.newProperties?.focus?.path[0];
+    return (
+      op.newProperties?.focus?.path[0] ?? op.newProperties?.anchor?.path[0]
+    );
   }
   return op.path[0];
 };
