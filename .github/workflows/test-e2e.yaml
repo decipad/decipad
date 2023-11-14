@@ -20,7 +20,7 @@ on:
       - '.yarn/**'
       - 'apps/docs/**'
 env:
-    PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
+  PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
 
 jobs:
   build:
@@ -70,15 +70,15 @@ jobs:
           retention-days: 1
 
   merge-reports:
-      name: 📋 Create Report
-      # Merge reports after playwright-tests, even if some shards have failed
-      if: failure()
-      needs: [build]
+    name: 📋 Create Report
+    # Merge reports after playwright-tests, even if some shards have failed
+    if: failure()
+    needs: [build]
 
-      runs-on: ubuntu-latest
-      steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
           cache: yarn
@@ -95,7 +95,7 @@ jobs:
       - name: Merge Girhub Report
         run: npx playwright merge-reports --reporter github ./all-blob-reports
       - name: Merge into HTML Report
-        run: npx playwright merge-reports --reporter html ./all-blob-reports 
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
 
       - name: Upload HTML Report
         uses: actions/upload-artifact@v3
