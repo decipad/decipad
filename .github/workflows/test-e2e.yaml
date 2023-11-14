@@ -74,7 +74,7 @@ jobs:
 
   merge-reports:
       name: 📋 Create Report
-      # merge reports after playwright-tests, even if some shards have failed
+      # Merge reports after playwright-tests, even if some shards have failed
       if: failure()
       needs: [build]
 
