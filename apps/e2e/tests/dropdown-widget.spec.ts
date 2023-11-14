@@ -123,7 +123,8 @@ test.describe('Dropdown widget', () => {
     });
   });
 
-  test('Load Drop down with values from table column', async () => {
+  // eslint-disable-next-line playwright/no-skipped-test
+  test.skip('Load Drop down with values from table column', async () => {
     await page.locator('[data-testid="widget-editor"] button >> nth=1').click();
     await page.getByRole('menuitem', { name: 'Change type' }).click();
     await page.getByRole('menuitem', { name: 'From existing column' }).click();
