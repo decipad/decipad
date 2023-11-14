@@ -1,22 +1,12 @@
 import { createOnKeyDownPluginFactory } from '@decipad/editor-plugins';
-import {
-  ELEMENT_TD,
-  MyEditor,
-} from '@decipad/editor-types';
+import { ELEMENT_TD, MyEditor } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
-import {
-  getBlockAbove,
-  getNode,
-  TElement,
-} from '@udecode/plate';
+import { getBlockAbove, getNode, TElement } from '@udecode/plate';
 import { Path } from 'slate';
 
 type Edge = 'top' | 'left' | 'bottom' | 'right';
 
-const nextPath = (
-  path: Path,
-  edge: Edge
-): Path => {
+const nextPath = (path: Path, edge: Edge): Path => {
   const vector: [number, number] = (() => {
     if (edge === 'top') return [-1, 0];
     if (edge === 'left') return [0, -1];
@@ -32,10 +22,15 @@ const nextPath = (
   ];
 };
 
-const withoutCurrentKeyboardEvent = (editor: MyEditor, callback: () => void) => {
+const withoutCurrentKeyboardEvent = (
+  editor: MyEditor,
+  callback: () => void
+) => {
   const { currentKeyboardEvent } = editor;
+  // eslint-disable-next-line no-param-reassign
   editor.currentKeyboardEvent = null;
   callback();
+  // eslint-disable-next-line no-param-reassign
   editor.currentKeyboardEvent = currentKeyboardEvent;
 };
 

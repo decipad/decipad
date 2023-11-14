@@ -32,7 +32,7 @@ import {
   TElement,
   focusEditor,
 } from '@udecode/plate';
-import {Point} from 'slate';
+import { Point } from 'slate';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = cssVar('editorWidth');
@@ -210,8 +210,7 @@ const isPointInCellOfCurrentTable = (
   if (!at) return false;
 
   // Make sure the point is inside some cell
-  if (!getAboveNode(editor, { at, match: { type: ELEMENT_TD } }))
-    return false;
+  if (!getAboveNode(editor, { at, match: { type: ELEMENT_TD } })) return false;
 
   // Make sure the cell is inside the current table
   const tableEntry = getAboveNode(editor, {
@@ -294,7 +293,9 @@ export const EditorTable: FC<EditorTableProps> = ({
        * Mouse down sets anchor (unless shift key) and focus. Also set the
        * anchor if not already in the current table.
        */
-      const shouldSetAnchor = !event.shiftKey || !isPointInCellOfCurrentTable(editor, element, editor.selection?.anchor);
+      const shouldSetAnchor =
+        !event.shiftKey ||
+        !isPointInCellOfCurrentTable(editor, element, editor.selection?.anchor);
 
       const newAnchor = shouldSetAnchor
         ? { path: cellPath, offset: 0 }
