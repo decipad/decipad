@@ -44,7 +44,11 @@ export const NotebookStatus: FC<NotebookStatusProps> = ({
       ) : null}
 
       {section ? (
-        <FilterBubbles description={section} icon={<Folder />} />
+        <FilterBubbles
+          description={section}
+          icon={<Folder />}
+          testid="notebook-section-tag"
+        />
       ) : null}
 
       {isArchived && <FilterBubbles description="Archive" icon={<Archive />} />}
