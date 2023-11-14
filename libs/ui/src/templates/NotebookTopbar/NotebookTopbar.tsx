@@ -1,11 +1,21 @@
 /* eslint-disable prefer-destructuring */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import {
+  NotebookMetaDataFragment,
+  NotebookWorkspacesDataFragment,
+  PermissionType,
+} from '@decipad/graphql-client';
+import {
+  NotebookAccessActionsReturn,
+  NotebookMetaActionsReturn,
+} from '@decipad/interfaces';
 import {
   useCanUseDom,
   useStripeCollaborationRules,
 } from '@decipad/react-utils';
-import { workspaces, docs } from '@decipad/routing';
+import { docs, workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -46,16 +56,6 @@ import {
 import { closeButtonStyles } from '../../styles/buttons';
 import { Anchor, TColorStatus } from '../../utils';
 import * as Styled from './styles';
-import {
-  NotebookMetaDataFragment,
-  NotebookWorkspacesDataFragment,
-  PermissionType,
-} from '@decipad/graphql-client';
-import {
-  NotebookAccessActionsReturn,
-  NotebookMetaActionsReturn,
-} from '@decipad/interfaces';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css({
@@ -365,6 +365,7 @@ export const NotebookTopbar = ({
             )}
             <Styled.TitleContainer>
               <NotebookOptions
+                canDelete={false}
                 permissionType={permissionType}
                 notebookId={notebookId}
                 isArchived={isArchived}
@@ -391,7 +392,7 @@ export const NotebookTopbar = ({
                 workspaceId={workspace?.id ?? ''}
               />
               <Styled.Status data-testId="notebook-status">
-                {status}
+                {isArchived ? 'Archive' : status}
               </Styled.Status>
             </Styled.TitleContainer>
             {!(isReadOnly || isEmbed) && undoButtons}
