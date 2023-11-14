@@ -47,13 +47,13 @@ export async function getFromTable(
   // eslint-disable-next-line default-param-last
   col = 0,
   tableName?: string
-) {
+): Promise<string | null> {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
   const textContent = await getTableOrPage(page, tableName)
     .locator(tableCellTextLocator(line, col))
     .textContent();
-  return textContent?.trim();
+  return textContent?.trim() ?? null;
 }
 
 export async function clickCell(
