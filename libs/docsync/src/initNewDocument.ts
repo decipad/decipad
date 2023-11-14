@@ -29,9 +29,7 @@ export async function initNewDocument(docId: string): Promise<void> {
         node: {
           type: 'tab',
           id: nanoid(),
-          children: [
-            { type: 'p', id: nanoid(), children: [{ text: 'from test' }] },
-          ],
+          children: [{ type: 'p', id: nanoid(), children: [{ text: '' }] }],
         },
       },
     ],
