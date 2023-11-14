@@ -26,8 +26,8 @@ jobs:
     timeout-minutes: 25
     runs-on: buildjet-2vcpu-ubuntu-2204
     concurrency:
-      group: 'deploy-pr-${{ github.event.pull_request.number }}'
-      cancel-in-progress: false
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
 
     steps:
       - uses: actions/checkout@v4
