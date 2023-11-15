@@ -761,21 +761,12 @@ export class EditorController implements RootEditorController {
       disableCorePlugins: { history: true },
     });
 
-    const { apply, insertBreak } = editor;
+    const { apply, withoutNormalizing } = editor;
 
-    /*
-     * This was quite the rabbithole.
-     * `insertBreak` is the function called by `slate-react` to split nodes (think pressing enter in paragraph).
-     * It also sets the editor to not normalize, this is important because it _temporarily_ puts the editor in an
-     * invalid state.
-     *
-     * However, mirrorEditor doesnt know that insertBreak was called, it only knows the operations. So we give it a hand
-     * by doing what slate does to the `editor`, and set normalizing to false.
-     */
-    editor.insertBreak = () => {
-      this.mirrorEditor.setNormalizing(false);
-      insertBreak();
-      this.mirrorEditor.setNormalizing(true);
+    editor.withoutNormalizing = (callback) => {
+      this.mirrorEditor.withoutNormalizing(() => {
+        withoutNormalizing(callback);
+      });
     };
 
     editor.apply = (op) => {
