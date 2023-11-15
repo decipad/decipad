@@ -180,6 +180,11 @@ const getTableCellForEvent = (
 
   // Get the first Slate element ancestor of the event target
   while (currentNode) {
+    if (currentNode instanceof HTMLElement && currentNode.tagName === 'INPUT') {
+      // Ignore events on modal cell editor
+      return null;
+    }
+
     if (
       currentNode instanceof HTMLElement &&
       currentNode.dataset.slateNode === 'element'
