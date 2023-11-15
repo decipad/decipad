@@ -1,11 +1,13 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { focusOnBody, setUp } from '../utils/page/Editor';
+import { ControlPlus, focusOnBody, setUp } from '../utils/page/Editor';
 import {
   createTable,
   clickCell,
   isCellSelected,
   getSelectionGrid,
   hoverCell,
+  writeInTable,
+  getFromTable,
 } from '../utils/page/Table';
 
 test.describe('Table Selection', () => {
@@ -192,5 +194,42 @@ test.describe('Table Selection', () => {
       start: { line: 1, col: 1 },
       end: { line: 3, col: 2 },
     });
+  });
+
+  test('selects all', async () => {
+    await writeInTable(page, 'x', 1, 2);
+    expect(await getFromTable(page, 1, 2)).toBe('x');
+
+    /**
+     * +-+-+-+
+     * | | |x| 1
+     * +-+-+-+
+     * | |S| | 2
+     * +-+-+-+
+     * | | | | 3
+     * +-+-+-+
+     *  0 1 2
+     */
+    await clickCell(page, 1, 1);
+
+    /**
+     * +-+-+-+
+     * |A|.|x| 1
+     * +-+-+-+
+     * |.|.|.| 2
+     * +-+-+-+
+     * |.|.|F| 3
+     * +-+-+-+
+     *  0 1 2
+     */
+    await ControlPlus(page, 'a');
+
+    expect(await getSelectionGrid(page)).toEqual({
+      start: { line: 1, col: 0 },
+      end: { line: 3, col: 2 },
+    });
+
+    await page.keyboard.press('Backspace');
+    expect(await getFromTable(page, 1, 2)).toBe('');
   });
 });

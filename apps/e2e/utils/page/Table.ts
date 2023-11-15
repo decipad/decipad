@@ -172,6 +172,10 @@ export async function getSelectionGrid(page: Page, tableName?: string) {
     .locator('[data-selected="true"]')
     .all();
 
+  if (selectedCells.length === 0) {
+    return null;
+  }
+
   const firstSelectedCell = selectedCells[0];
   const lastSelectedCell = selectedCells[selectedCells.length - 1];
 
