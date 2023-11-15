@@ -674,62 +674,6 @@ paths:
                 - columnName
                 - rowIndex
                 - newCellContent
-  /api/notebook/generateFormula:
-    post:
-      summary: generates Decipad language code from a prompt
-      description: generates Decipad language code from a prompt
-      operationId: generateFormula
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                  errorLocation:
-                    type: object
-                    properties:
-                      line:
-                        type: number
-                      column:
-                        type: number
-                  blocks:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type:
-                          type: string
-                          enum:
-                            - expression
-                            - assignment
-                        expressionCode:
-                          type: string
-                        varname:
-                          type: string
-                        value:
-                          type: string
-      parameters:
-        - name: notebookId
-          in: query
-          description: the notebook id
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                prompt:
-                  description: natural language description of the code to generate
-                  type: string
-              required:
-                - prompt
   /api/notebook/appendDataView:
     post:
       summary:
@@ -1002,6 +946,103 @@ paths:
               required:
                 - variableName
                 - options
+  /api/notebook/generateCode:
+    post:
+      summary: generates Decipad language code from a prompt
+      description: generates Decipad language code from a prompt
+      operationId: generateCode
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  errorLocation:
+                    type: object
+                    properties:
+                      line:
+                        type: number
+                      column:
+                        type: number
+                  blocks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type:
+                          type: string
+                          enum:
+                            - expression
+                            - assignment
+                        expressionCode:
+                          type: string
+                        varname:
+                          type: string
+                        value:
+                          type: string
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                prompt:
+                  description: natural language description of the code to generate
+                  type: string
+              required:
+                - prompt
+  /api/notebook/evalCode:
+    post:
+      summary: evaluates a snippet of decipad language code
+      description: evaluates a snippet of decipad language code
+      operationId: evalCode
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  errorLocation:
+                    type: object
+                    properties:
+                      line:
+                        type: number
+                      column:
+                        type: number
+                  result:
+                    type: object
+                    properties:
+                      type:
+                        type: object
+                      value:
+                        type: object
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  description: a bit of decipad language code
+                  type: string
+              required:
+                - code
 components:
   schemas:
     CreateResult:
