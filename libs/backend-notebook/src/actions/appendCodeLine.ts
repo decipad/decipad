@@ -1,14 +1,17 @@
 import { getNodeString, insertNodes, getNode } from '@udecode/plate';
 import {
   CodeLineV2Element,
+  CodeLineElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
+import {} from '../../../editor-types/src/value';
 
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',
@@ -40,37 +43,37 @@ export const appendCodeLine: Action<'appendCodeLine'> = {
   validateParams: (params): params is ActionParams<'appendCodeLine'> =>
     typeof params.variableName === 'string' &&
     typeof params.codeExpression === 'string',
-  handler: (
-    editor,
-    { variableName, codeExpression: initialCodeExpression }
-  ) => {
-    let codeExpression = initialCodeExpression;
+  handler: (editor, { variableName, codeExpression }) => {
+    let newCodeLine: CodeLineElement | CodeLineV2Element;
     if (codeExpression.replaceAll(' ', '').startsWith(`${variableName}=`)) {
-      const splitPoint = codeExpression.indexOf('=');
-      if (splitPoint >= 0) {
-        codeExpression = codeExpression.slice(splitPoint + 1);
-      }
+      // looking at an advanced code block
+      newCodeLine = {
+        type: ELEMENT_CODE_LINE,
+        id: nanoid(),
+        children: [{ text: codeExpression }],
+      };
+    } else {
+      newCodeLine = {
+        type: ELEMENT_CODE_LINE_V2,
+        id: nanoid(),
+        children: [
+          {
+            type: ELEMENT_STRUCTURED_VARNAME,
+            id: nanoid(),
+            children: [
+              {
+                text: variableName,
+              },
+            ],
+          },
+          {
+            type: ELEMENT_CODE_LINE_V2_CODE,
+            id: nanoid(),
+            children: [{ text: codeExpression }],
+          },
+        ],
+      };
     }
-    const newCodeLine: CodeLineV2Element = {
-      type: ELEMENT_CODE_LINE_V2,
-      id: nanoid(),
-      children: [
-        {
-          type: ELEMENT_STRUCTURED_VARNAME,
-          id: nanoid(),
-          children: [
-            {
-              text: variableName,
-            },
-          ],
-        },
-        {
-          type: ELEMENT_CODE_LINE_V2_CODE,
-          id: nanoid(),
-          children: [{ text: codeExpression }],
-        },
-      ],
-    };
 
     const insertCodeLinePath = appendPath(editor);
 
