@@ -1,5 +1,6 @@
+import { outputResult } from '../utils/outputResult';
 import type { Action, ActionParams } from './types';
-import { getRemoteComputer } from '@decipad/remote-computer';
+import { getRemoteComputer, materializeResult } from '@decipad/remote-computer';
 
 export const evalCode: Action<'evalCode'> = {
   summary: 'evaluates a snippet of decipad language code',
@@ -58,10 +59,13 @@ export const evalCode: Action<'evalCode'> = {
     const computer = getRemoteComputer();
 
     return new Promise((resolve) => {
-      const sub = computer.blockResultFromText$(code).subscribe((result) => {
-        sub.unsubscribe();
-        resolve(result);
-      });
+      const sub = computer
+        .blockResultFromText$(code)
+        .subscribe(async (result) => {
+          sub.unsubscribe();
+          const materializedResult = await materializeResult(result);
+          resolve(outputResult(materializedResult));
+        });
     });
   },
 };
