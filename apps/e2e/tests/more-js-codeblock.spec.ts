@@ -44,7 +44,10 @@ test.describe('More JS codeblock checks', () => {
       .getByRole('textbox')
       .locator('div')
       .first()
-      .fill(allSources[5]);
+      // Was
+      //   .fill(allSources[5]);
+      // before commenting out the opentdb.com example
+      .fill(allSources[4]);
 
     await page.getByTestId('text-icon-button:Run').click();
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
