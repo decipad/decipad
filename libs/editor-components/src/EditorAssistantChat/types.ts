@@ -1,7 +1,7 @@
 import { TOperation } from '@udecode/plate';
 import { RootDocument } from '@decipad/editor-types';
 import { AIMode, AIModeConfig } from '@decipad/react-contexts';
-import { ChatCompletionMessage } from 'openai/resources';
+import { ChatCompletionMessageParam } from 'openai/resources';
 
 export interface NotebookAssistantReply {
   operations: TOperation[];
@@ -70,7 +70,7 @@ export type NotebookAssistantEvent =
   | NotebookAssistantEventEnd;
 
 export interface AgentAPIPayload {
-  messages: ChatCompletionMessage[];
+  messages: ChatCompletionMessageParam[];
   agent: AIMode;
   config: AIModeConfig;
 }

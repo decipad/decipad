@@ -7,9 +7,8 @@ import handle from '../handle';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
 import { functions } from './functions';
+import { verbalizeDoc } from '@decipad/doc-verbalizer';
 
-import { valuesToMarkdown } from '@decipad/editor-utils';
-import { AgentAPIPayload } from 'libs/editor-components/src/EditorAssistantChat/types';
 import { AIMode } from '@decipad/react-contexts';
 
 const notebooks = resource('notebook');
@@ -38,30 +37,20 @@ export const handler = handle(async (event) => {
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
   const doc = await exportNotebookContent<RootDocument>(padId);
 
-  let stringifiedDoc: string;
+  let verbalizedDoc: string;
 
   try {
-    const [title, ...tabs] = doc.children;
+    const { verbalized } = verbalizeDoc(doc);
 
-    stringifiedDoc = `Notebook Title: ${JSON.stringify(title.children[0].text)},
-      ${tabs
-        .map(
-          (tab) =>
-            `${JSON.stringify(tab.name)}` +
-            '\n' +
-            `${valuesToMarkdown(tab.children)}`
-        )
-        .join('\n')}
-    `;
-    console.log(stringifiedDoc);
+    verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
+
+    console.log(verbalizeDoc);
   } catch (e) {
     throw Boom.internal('Unable to parse document');
   }
 
   const { body: requestBodyRaw } = event;
   let requestBodyString: string;
-
-  console.log(requestBodyRaw);
 
   if (event.isBase64Encoded && requestBodyRaw) {
     requestBodyString = Buffer.from(requestBodyRaw, 'base64').toString('utf8');
@@ -71,14 +60,17 @@ export const handler = handle(async (event) => {
     throw Boom.notFound(`Missing request body`);
   }
 
-  const payload: AgentAPIPayload = JSON.parse(requestBodyString);
+  const payload = JSON.parse(requestBodyString);
 
   const { messages, agent, config } = payload;
 
   const callAgent = async () => {
     messages.unshift({
       role: 'user',
-      content: `This is the existing document: ${stringifiedDoc}`,
+      content: `
+        This is the existing Decipad notebook:
+        ${verbalizedDoc}
+      `,
     });
     messages.unshift({
       role: 'system',
@@ -91,7 +83,7 @@ export const handler = handle(async (event) => {
       const completion = await openai.chat.completions.create({
         model: config.usePretrainedModel
           ? 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap'
-          : 'gpt-3.5-turbo-0613',
+          : 'gpt-4-1106-preview',
         messages,
         functions: isCreateMode(agent) ? functions : undefined,
         temperature: config.temperature,
