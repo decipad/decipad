@@ -176,11 +176,11 @@ const NewTabs: FC<{
       isReadOnly={isReadOnly}
       activeTabId={tab ?? defaultTabId}
       onClick={(id) => {
-        nav(notebooks({}).notebook({ notebook, tab: id }).$);
+        nav(notebooks({}).notebook({ notebook, tab: id, embed }).$);
       }}
       onCreateTab={() => {
         const id = controller.insertTab();
-        nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
+        nav(`${notebooks({}).notebook({ notebook, embed }).$}/${id}`);
         return id;
       }}
       onRenameTab={controller.renameTab.bind(controller)}
@@ -201,6 +201,7 @@ const NewTabs: FC<{
           notebooks({}).notebook({
             notebook,
             tab: newSelectedTabIndex?.id,
+            embed,
           }).$
         );
       }}
