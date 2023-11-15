@@ -1,5 +1,6 @@
 import { SplitCodeResult } from '@decipad/backend-code-assistant';
 import type { AnyElement } from '@decipad/editor-types';
+import { Result } from '@decipad/remote-computer';
 
 interface CreateNotebookResult {
   createdNotebookId: string;
@@ -147,9 +148,6 @@ export interface BackendNotebook {
     newPlotParams: Partial<PlotParams>;
   }) => void;
 
-  // formulas
-  generateFormula: (params: { prompt: string }) => SplitCodeResult;
-
   // sliders
   appendSliderVariable: (params: {
     variableName: string;
@@ -165,4 +163,8 @@ export interface BackendNotebook {
     options: Array<string>;
     selectedName?: string;
   }) => CreateResult;
+
+  // code
+  generateCode: (params: { prompt: string }) => SplitCodeResult;
+  evalCode: (params: { code: string }) => Result.Result;
 }

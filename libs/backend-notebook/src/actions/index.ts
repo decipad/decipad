@@ -14,7 +14,7 @@ import { removeTableRow } from './removeTableRow';
 import { updateTableCell } from './updateTableCell';
 import { createNotebook } from './createNotebook';
 import type { Actions } from './types';
-import { generateFormula } from './generateFormula';
+import { generateCode } from './generateCode';
 import { appendDataView } from './appendDataView';
 import { appendCodeLine } from './appendCodeLine';
 import { updateCodeLine } from './updateCodeLine';
@@ -47,10 +47,10 @@ export const actions: Partial<Actions> = {
   insertTableRow,
   removeTableRow,
   updateTableCell,
-  generateFormula,
   appendDataView,
   appendSliderVariable,
   appendPlot,
   setPlotParams,
   appendChoice,
+  generateCode,
 };
