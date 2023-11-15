@@ -25,6 +25,7 @@ import { fillRow } from './fillRow';
 import { appendPlot } from './appendPlot';
 import { setPlotParams } from './setPlotParams';
 import { appendChoice } from './appendChoice';
+import { evalCode } from './evalCode';
 
 export const actions: Partial<Actions> = {
   createNotebook,
@@ -53,4 +54,5 @@ export const actions: Partial<Actions> = {
   setPlotParams,
   appendChoice,
   generateCode,
+  evalCode,
 };
