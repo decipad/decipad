@@ -178,7 +178,7 @@ describe('migration from previous schema', () => {
       });
       controller.apply({
         type: 'insert_node',
-        path: [1],
+        path: [2],
         node: {
           id: 'p2-id',
           type: ELEMENT_PARAGRAPH,
@@ -201,6 +201,15 @@ describe('migration from previous schema', () => {
           {
             children: [
               {
+                text: 'this is a paragraph',
+              },
+            ],
+            id: 'p1-id',
+            type: 'p',
+          },
+          {
+            children: [
+              {
                 text: 'this is another paragraph',
               },
             ],
@@ -213,15 +222,7 @@ describe('migration from previous schema', () => {
                 text: '',
               },
             ],
-            type: 'p',
-          },
-          {
-            children: [
-              {
-                text: 'this is a paragraph',
-              },
-            ],
-            id: 'p1-id',
+            id: expect.any(String),
             type: 'p',
           },
         ],
@@ -891,6 +892,10 @@ describe('Migrating old documents into tabs (hard tests)', () => {
     ).toBeFalsy();
   });
 
+  /*
+   * Old nodes will be moved to the top of the tab.
+   * This helps with migrating old notebooks.
+   */
   it('migrates partially when tabs are also present', () => {
     const controller = new EditorController('id', []);
 
@@ -948,55 +953,53 @@ describe('Migrating old documents into tabs (hard tests)', () => {
       });
     });
 
-    expect(controller.children).toMatchInlineSnapshot(`
-      [
-        {
-          "children": [
-            {
-              "text": "My Title",
-            },
-          ],
-          "id": "titleId",
-          "type": "title",
-        },
-        {
-          "children": [
-            {
-              "children": [
-                {
-                  "text": "inside tab",
-                },
-              ],
-              "id": "p-tab-1",
-              "type": "p",
-            },
-            {
-              "children": [
-                {
-                  "text": "This is another paragraph",
-                },
-              ],
-              "id": "p2",
-              "type": "p",
-            },
-            {
-              "children": [
-                {
-                  "text": "This is a paragraph",
-                },
-              ],
-              "id": "p1",
-              "type": "p",
-            },
-          ],
-          "icon": undefined,
-          "id": "tab1",
-          "isHidden": undefined,
-          "name": "hello",
-          "type": "tab",
-        },
-      ]
-    `);
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'My Title',
+          },
+        ],
+        id: 'titleId',
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'This is a paragraph',
+              },
+            ],
+            id: 'p1',
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                text: 'This is another paragraph',
+              },
+            ],
+            id: 'p2',
+            type: 'p',
+          },
+          {
+            children: [
+              {
+                text: 'inside tab',
+              },
+            ],
+            id: 'p-tab-1',
+            type: 'p',
+          },
+        ],
+        icon: undefined,
+        id: 'tab1',
+        isHidden: undefined,
+        name: 'hello',
+        type: 'tab',
+      },
+    ]);
   });
 });
 
@@ -1441,7 +1444,7 @@ describe('With sub-editor plugins', () => {
       });
       controller.apply({
         type: 'insert_node',
-        path: [0],
+        path: [1],
         node: {
           type: ELEMENT_TAB,
           children: [
@@ -1453,11 +1456,12 @@ describe('With sub-editor plugins', () => {
         },
       });
     });
+    controller.getAllTabEditors()[0].normalize();
     expect(controller.children).toMatchObject([
       {
         children: [
           {
-            text: 'Welcome to Decipad!',
+            text: 'title here',
           },
         ],
         type: 'title',
@@ -1475,10 +1479,10 @@ describe('With sub-editor plugins', () => {
           {
             children: [
               {
-                text: 'title here',
+                text: '',
               },
             ],
-            type: 'title',
+            type: 'p',
           },
         ],
         icon: undefined,
