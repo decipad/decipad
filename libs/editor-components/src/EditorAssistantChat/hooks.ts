@@ -63,7 +63,7 @@ export const useAssistantChat = (
 
       const newCommandMessage: EventMessage = {
         type: 'event',
-        content: `Assistant entered ${FRIENDLY_AI_MODE_NAMES[aiMode]} mode`,
+        content: `Started ${FRIENDLY_AI_MODE_NAMES[aiMode]}`,
         status: 'success',
         timestamp: Date.now(),
         replyTo: newMessage.id,

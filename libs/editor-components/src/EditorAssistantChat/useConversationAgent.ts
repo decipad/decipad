@@ -19,14 +19,31 @@ export const useConversationAgent = ({
 }: ConversationAgentOptions) => {
   const aiConfig = useAISettings((state) => state.aiConfig);
 
-  const addMessage = useAIChatHistory((state) => state.addMessage);
+  const [addMessage, updateMessageContent, updateMessageStatus] =
+    useAIChatHistory((state) => [
+      state.addMessage,
+      state.updateMessageContent,
+      state.updateMessageStatus,
+    ]);
 
   const handleAddMessage = addMessage(notebookId);
+  const handleUpdateMessageStatus = updateMessageStatus(notebookId);
+  const handleUpdateMessageContent = updateMessageContent(notebookId);
 
   const agentConfig = aiConfig.askMode;
 
   const initConversationAgent = useCallback(
     async (messages: Message[], userMessage: UserMessage) => {
+      const newResponseId = nanoid();
+      handleAddMessage({
+        type: 'assistant',
+        id: newResponseId,
+        content: null,
+        status: 'pending',
+        timestamp: Date.now(),
+        replyTo: userMessage.id,
+      });
+
       const body: AgentAPIPayload = {
         messages: mapChatHistoryToGPTChat(messages),
         agent: 'ask',
@@ -51,16 +68,19 @@ export const useConversationAgent = ({
 
       const message: ChatCompletionMessage = await response.json();
 
-      handleAddMessage({
-        type: 'assistant',
-        id: nanoid(),
-        content: message.content,
-        status: 'success',
-        timestamp: Date.now(),
-        replyTo: userMessage.id,
-      });
+      handleUpdateMessageContent(
+        newResponseId,
+        message.content || 'No response'
+      );
+      handleUpdateMessageStatus(newResponseId, 'success');
     },
-    [agentConfig, handleAddMessage, notebookId]
+    [
+      agentConfig,
+      handleAddMessage,
+      handleUpdateMessageContent,
+      handleUpdateMessageStatus,
+      notebookId,
+    ]
   );
 
   return {

@@ -55,7 +55,7 @@ const contentStyles = css(p14Regular, {
 const buttonStyles = css(p13Medium, {
   height: 24,
   width: 24,
-  margin: 8,
+  margin: 4,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -81,14 +81,19 @@ type Props = {
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
-  const { content } = message;
+  const { content, status } = message;
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
         <DeciAI />
       </div>
       <div css={contentStyles}>
-        <ChatMarkdownRenderer content={content || ''} />
+        {status === 'pending' && (
+          <ChatMarkdownRenderer content={'Generating response...'} />
+        )}
+        {status !== 'pending' && (
+          <ChatMarkdownRenderer content={content || ''} />
+        )}
         <Tooltip
           trigger={
             <button

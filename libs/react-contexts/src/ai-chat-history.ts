@@ -44,7 +44,7 @@ export type SingleEvent = {
 
 export interface EventMessage extends BaseMessage {
   readonly type: 'event';
-  readonly content: string | null;
+  readonly content?: string;
   readonly replyTo: string | null;
   readonly events?: SingleEvent[];
 }
@@ -69,6 +69,9 @@ export interface AIChatHistoryStoreType {
   readonly updateMessageStatus: (
     notebookId: string
   ) => (messageId: string, status: MessageStatus) => void;
+  readonly updateMessageContent: (
+    notebookId: string
+  ) => (messageId: string, content: string) => void;
   readonly updateEventMessage: (
     notebookId: string
   ) => (messageId: string, event: SingleEvent) => void;
@@ -118,6 +121,20 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
               };
             });
           },
+        updateMessageContent(notebookId) {
+          return (messageId: string, content: string) => {
+            set((state) => {
+              return {
+                chats: {
+                  ...state.chats,
+                  [notebookId]: state.chats[notebookId].map((m) =>
+                    m.id === messageId ? { ...m, content } : m
+                  ),
+                },
+              };
+            });
+          };
+        },
         updateEventMessage:
           (notebookId: string) => (messageId: string, event: SingleEvent) => {
             set((state) => {

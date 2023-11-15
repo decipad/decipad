@@ -72,6 +72,7 @@ export const useModelAgent = ({
         const err = await response.json();
 
         if (err.name === 'Error') {
+          handleUpdateMessageStatus(eventMessage.id, 'error');
           throw new Error(err.message);
         }
       }
@@ -155,6 +156,7 @@ export const useModelAgent = ({
       }
 
       if (!('function_call' in message)) {
+        handleUpdateMessageStatus(eventMessage.id, 'success');
         handleAddMessage({
           type: 'assistant',
           id: nanoid(),

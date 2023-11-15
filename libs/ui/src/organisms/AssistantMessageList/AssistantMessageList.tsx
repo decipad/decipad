@@ -16,6 +16,7 @@ import {
   ChatEventGroupMessage,
 } from '../../molecules';
 import { Message } from '@decipad/react-contexts';
+import { useLayoutEffect, useRef } from 'react';
 
 const wrapperStyles = css(
   {
@@ -126,8 +127,21 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   handleSendPositiveFeedback,
   handleSendNegativeFeedback,
 }) => {
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    const container = chatContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  };
+
+  useLayoutEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
   return (
-    <motion.div css={wrapperStyles} layoutScroll>
+    <motion.div css={wrapperStyles} layoutScroll ref={chatContainerRef}>
       <motion.div css={listStyles} data-testid="assistant-message-list" layout>
         <LayoutGroup>
           {messages.map((entry) => {
@@ -162,7 +176,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
             }
 
             if (type === 'event') {
-              const { events, content, status } = entry;
+              const { events, status } = entry;
               if (events) {
                 return (
                   <motion.div
@@ -174,7 +188,6 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                   >
                     <ChatEventGroupMessage
                       key={id}
-                      label={content}
                       status={status}
                       events={events}
                     />

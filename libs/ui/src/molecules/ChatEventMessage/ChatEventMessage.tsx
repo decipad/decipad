@@ -8,29 +8,37 @@ import { Sparkles } from '../../icons';
 const wrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
-  height: 24,
+  padding: 8,
+  margin: '8px 0px',
   marginLeft: 32,
+  gap: 8,
+  borderRadius: 12,
+  boxShadow: `inset 0px 0px 0px 1px ${cssVar('borderDefault')}`,
 });
 
 const iconStyles = css({
-  width: 24,
-  height: 24,
+  width: 20,
+  height: 20,
   flexShrink: 0,
+  backgroundColor: cssVar('backgroundHeavy'),
+  borderRadius: 4,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
 
   svg: {
-    width: 20,
-    height: 20,
+    width: 16,
+    height: 16,
 
     path: {
-      stroke: cssVar('textDisabled'),
+      stroke: cssVar('textSubdued'),
+      fill: cssVar('textSubdued'),
     },
   },
 });
 
 const contentStyles = css(p13Medium, {
-  width: '100%',
-  lineHeight: '20px',
-  color: cssVar('textDisabled'),
+  color: cssVar('textSubdued'),
   margin: 0,
   padding: 0,
 });
