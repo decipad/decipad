@@ -771,6 +771,7 @@ export class EditorController implements RootEditorController {
 
     editor.apply = (op) => {
       if (op.FROM_ROOT) {
+        this.events.next({ type: 'any-change' });
         apply(op);
         return;
       }
