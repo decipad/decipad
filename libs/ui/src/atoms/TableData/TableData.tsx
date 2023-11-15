@@ -111,6 +111,8 @@ export const TableData = forwardRef(
             },
           },
         ]}
+        // Used in e2e tests
+        data-selected={selected || focused}
         {...props}
       >
         {children}
