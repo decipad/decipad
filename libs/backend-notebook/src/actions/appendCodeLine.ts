@@ -40,7 +40,17 @@ export const appendCodeLine: Action<'appendCodeLine'> = {
   validateParams: (params): params is ActionParams<'appendCodeLine'> =>
     typeof params.variableName === 'string' &&
     typeof params.codeExpression === 'string',
-  handler: (editor, { variableName, codeExpression }) => {
+  handler: (
+    editor,
+    { variableName, codeExpression: initialCodeExpression }
+  ) => {
+    let codeExpression = initialCodeExpression;
+    if (codeExpression.replaceAll(' ', '').startsWith(`${variableName}=`)) {
+      const splitPoint = codeExpression.indexOf('=');
+      if (splitPoint >= 0) {
+        codeExpression = codeExpression.slice(splitPoint + 1);
+      }
+    }
     const newCodeLine: CodeLineV2Element = {
       type: ELEMENT_CODE_LINE_V2,
       id: nanoid(),
