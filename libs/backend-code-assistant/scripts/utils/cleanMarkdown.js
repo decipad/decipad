@@ -24,7 +24,26 @@ const stripImports = (str) => {
     .join('\n');
 };
 
-const preStrip = (str) => stripImports(stripHeader(str));
+const stripImageAnnotation = (str) => {
+  let open = false;
+  return str
+    .split('\n')
+    .filter((line) => {
+      if (line.startsWith('<')) {
+        open = true;
+      }
+      if (open) {
+        if (line.includes('\\>')) {
+          open = false;
+        }
+        return false;
+      }
+      return !open;
+    })
+    .join('\n');
+};
+
+const preStrip = (str) => stripImageAnnotation(stripImports(stripHeader(str)));
 
 const handleCode = (code) => {
   const lines = code.value.split('\n');
