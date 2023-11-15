@@ -2,6 +2,16 @@ import { SplitCodeResult } from '@decipad/backend-code-assistant';
 import type { AnyElement } from '@decipad/editor-types';
 import { Result } from '@decipad/remote-computer';
 
+export interface NotebookError {
+  elementId: string;
+  error: string;
+}
+
+export interface ActionResultWithNotebookError<T> {
+  result: T;
+  notebookErrors: Array<NotebookError>;
+}
+
 interface CreateNotebookResult {
   createdNotebookId: string;
   createdNotebookURL: string;

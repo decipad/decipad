@@ -6,6 +6,11 @@ import { actions } from '../actions';
 import { getEditor } from './editor/getEditor';
 import type { Action } from '../actions/types';
 import { attachEditorToBackend } from './attachEditorToBackend';
+import { ActionResultWithNotebookError } from '../types';
+import { gatherNotebookErrors } from '../utils/gatherNotebookErrors';
+import { timeout } from '@decipad/utils';
+
+type MaybeWrappedInActionResult<T> = T | ActionResultWithNotebookError<T>;
 
 export const server = async (
   notebookId: string | undefined,
@@ -21,7 +26,7 @@ export const server = async (
   if (!action.validateParams(params)) {
     throw notAcceptable('invalid parameters');
   }
-  let result: ReturnType<typeof action.handler>;
+  let result: MaybeWrappedInActionResult<ReturnType<typeof action.handler>>;
   if (action.requiresNotebook) {
     if (!notebookId || typeof notebookId !== 'string') {
       throw notAcceptable('need notebookId parameter in query string');
@@ -34,6 +39,13 @@ export const server = async (
       [subEditor] = editor.SubEditors;
     }
     result = await action.handler(subEditor, params);
+    await timeout(500); // TODO: no hard coded timeout
+    if (action.returnsActionResultWithNotebookError) {
+      result = {
+        result,
+        notebookErrors: await gatherNotebookErrors(computer),
+      };
+    }
     await detach();
   } else {
     result = await action.handler(params);

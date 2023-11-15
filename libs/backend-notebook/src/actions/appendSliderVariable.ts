@@ -23,6 +23,7 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
     },
   },
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   requestBody: {
     schema: {
       type: 'object',

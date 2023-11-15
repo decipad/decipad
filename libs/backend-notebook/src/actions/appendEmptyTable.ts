@@ -56,6 +56,7 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
     params.columnNames.every((colName) => typeof colName === 'string') &&
     typeof params.rowCount === 'number',
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   handler: (editor, { tableName, columnNames, rowCount }) => {
     const table: TableElement = {
       type: ELEMENT_TABLE,

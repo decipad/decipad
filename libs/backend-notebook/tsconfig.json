@@ -17,6 +17,7 @@
     { "path": "../y-dynamodb" },
     { "path": "../backend-code-assistant" },
     { "path": "../utils" },
-    { "path": "../editor-language-elements" }
+    { "path": "../editor-language-elements" },
+    { "path": "../format" }
   ]
 }

@@ -26,6 +26,7 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
     },
   },
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   requestBody: {
     schema: {
       type: 'object',

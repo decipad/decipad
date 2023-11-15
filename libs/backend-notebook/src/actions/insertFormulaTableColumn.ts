@@ -52,6 +52,7 @@ export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
     typeof params.columnName === 'string' &&
     typeof params.formula === 'string',
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   handler: (editor, { tableId, columnName, formula }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const headerRow = table.children[1];

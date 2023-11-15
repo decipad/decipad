@@ -23,6 +23,7 @@ export const appendCodeLine: Action<'appendCodeLine'> = {
     },
   },
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   requestBody: {
     schema: {
       type: 'object',

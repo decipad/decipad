@@ -25,6 +25,7 @@ export const appendChoice: Action<'appendChoice'> = {
     },
   },
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   requestBody: {
     schema: {
       type: 'object',

@@ -51,6 +51,7 @@ export const fillColumn: Action<'fillColumn'> = {
     Array.isArray(params.columnData) &&
     params.columnData.every((cell) => typeof cell === 'string'),
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   handler: (editor: MyEditor, { tableId, columnName, columnData }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const columnIndex = getTableColumnIndexByName(table, columnName);

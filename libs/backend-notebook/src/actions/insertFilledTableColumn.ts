@@ -54,6 +54,7 @@ export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
     Array.isArray(params.cells) &&
     params.cells.every((cell) => typeof cell === 'string'),
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   handler: (editor, { tableId, columnName, cells }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const headerRow = table.children[1];

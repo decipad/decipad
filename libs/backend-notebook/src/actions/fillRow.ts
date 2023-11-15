@@ -42,6 +42,7 @@ export const fillRow: Action<'fillRow'> = {
     Array.isArray(params.rowData) &&
     params.rowData.every((cell) => typeof cell === 'string'),
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   handler: (editor, { tableId, rowIndex, rowData }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const columnCount = table.children[1].children.length;

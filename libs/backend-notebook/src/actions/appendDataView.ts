@@ -28,6 +28,7 @@ export const appendDataView: Action<'appendDataView'> = {
     },
   },
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   requestBody: {
     schema: {
       type: 'object',

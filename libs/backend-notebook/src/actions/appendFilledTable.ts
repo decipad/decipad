@@ -68,6 +68,7 @@ export const appendFilledTable: Action<'appendFilledTable'> = {
         rowData.every((cell) => typeof cell === 'string')
     ),
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   handler: (editor, { tableName, columnNames, rowsData }) => {
     const table: TableElement = {
       type: ELEMENT_TABLE,

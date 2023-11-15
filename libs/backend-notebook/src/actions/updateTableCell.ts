@@ -50,6 +50,7 @@ export const updateTableCell: Action<'updateTableCell'> = {
     typeof params.rowIndex === 'number' &&
     typeof params.newCellContent === 'string',
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   handler: (editor, { tableId, columnName, rowIndex, newCellContent }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const headerIndex = getTableColumnIndexByName(table, columnName);
