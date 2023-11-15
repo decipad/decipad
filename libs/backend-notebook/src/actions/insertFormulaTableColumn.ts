@@ -55,23 +55,32 @@ export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
   handler: (editor, { tableId, columnName, formula }) => {
     const [table, tablePath] = getTableById(editor, tableId);
     const headerRow = table.children[1];
-    const insertHeaderPath = [...tablePath, 1, headerRow.children.length];
+
+    const headerIndex = table.children[1].children.findIndex(
+      (th) => getNodeString(th) === columnName
+    );
+    const columnPath = [...tablePath, 1, headerIndex];
+    let column: TableHeaderElement | null =
+      headerIndex >= 0 ? getNode(editor, columnPath) : null;
 
     withoutNormalizing(editor, () => {
-      const newHeader: TableHeaderElement = {
-        type: ELEMENT_TH,
-        id: nanoid(),
-        cellType: {
-          kind: 'table-formula',
-        },
-        children: [{ text: columnName }],
-      };
-      insertNodes(editor, [newHeader], { at: insertHeaderPath });
-
+      if (column == null) {
+        const insertHeaderPath = [...tablePath, 1, headerRow.children.length];
+        // create a new column
+        column = {
+          type: ELEMENT_TH,
+          id: nanoid(),
+          cellType: {
+            kind: 'table-formula',
+          },
+          children: [{ text: columnName }],
+        };
+        insertNodes(editor, [column], { at: insertHeaderPath });
+      }
       const newFormula: TableColumnFormulaElement = {
         type: ELEMENT_TABLE_COLUMN_FORMULA,
         id: nanoid(),
-        columnId: newHeader.id,
+        columnId: column.id,
         children: [{ text: formula }],
       };
       const newFormulaIndex = table.children[0].children.length;
@@ -79,7 +88,7 @@ export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
       insertNodes(editor, [newFormula], { at: newFormulaPath });
     });
     const actualElement = getDefined(
-      getNode<TableHeaderElement>(editor, insertHeaderPath)
+      getNode<TableHeaderElement>(editor, columnPath)
     );
     return {
       createdElementId: actualElement.id,
