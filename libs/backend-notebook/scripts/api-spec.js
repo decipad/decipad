@@ -72,6 +72,16 @@ Column names and variable names must not have spaces or weird characters in them
   },
 });
 
+const wrapSechemaInActionResultWithNotebookError = (schema) => ({
+  type: 'object',
+  properties: {
+    result: schema,
+    notebookErrors: {
+      type: 'array',
+    },
+  },
+});
+
 const commonResponses = {}; // TODO: fill this
 
 const buildResponses = (
@@ -88,24 +98,7 @@ const buildResponses = (
           }
         : schema;
       const finalFinalSchema = returnsActionResultWithNotebookError
-        ? {
-            type: 'object',
-            properties: {
-              result: finalSchema,
-              notebookErrors: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    elementId: {
-                      type: 'string',
-                    },
-                    error: 'string',
-                  },
-                },
-              },
-            },
-          }
+        ? wrapSechemaInActionResultWithNotebookError(schema)
         : finalSchema;
       const r = {
         ...rest,
