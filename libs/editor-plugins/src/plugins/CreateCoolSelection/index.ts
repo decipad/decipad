@@ -1,5 +1,12 @@
 import { createOnCursorChangePluginFactory } from '../../pluginFactories';
 import { dndStore } from '@decipad/editor-components';
+import { TElement, toDOMNode } from '@udecode/plate';
+import {
+  blockSelectionActions,
+  blockSelectionSelectors,
+  blockSelectionStore,
+} from '@udecode/plate-selection';
+import {} from 'slate';
 
 function range(num1: number, num2: number) {
   const start = Math.min(num1, num2);
@@ -21,13 +28,13 @@ export const CreateCoolSelection = createOnCursorChangePluginFactory(
         selection.focus.path[0],
         selection.anchor.path[0]
       );
-      const ids: string[] = [];
+      const ids: Set<string> = new Set();
 
       for (let i = blockRange[0]; i <= blockRange.at(-1)!; i += 1) {
-        ids.push(editor.children[i].id);
+        ids.add(editor.children[i].id);
       }
-      dndStore.set.draggingIds(new Set(ids));
-      editor.setSelection({});
+      blockSelectionStore.set.selectedIds(ids);
+      editor.deselect();
     }
   }
 );
