@@ -676,8 +676,8 @@ paths:
                 - newCellContent
   /api/notebook/generateFormula:
     post:
-      summary: generates a Decipad language formula from a prompt
-      description: generates a Decipad language formula from a prompt
+      summary: generates Decipad language code from a prompt
+      description: generates Decipad language code from a prompt
       operationId: generateFormula
       responses:
         '200':
@@ -726,7 +726,7 @@ paths:
               type: object
               properties:
                 prompt:
-                  description: natural language description of the formula to generate
+                  description: natural language description of the code to generate
                   type: string
               required:
                 - prompt

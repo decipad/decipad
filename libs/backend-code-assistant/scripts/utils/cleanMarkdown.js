@@ -61,30 +61,32 @@ const handleCode = (code) => {
 exports.cleanMarkdown = async (markdown) => {
   const { remark } = await import('remark');
   const strip = (await import('strip-markdown')).default;
-  return remark()
-    .use(strip, {
-      remove: ['html', ['code', handleCode]],
-      keep: [
-        'heading',
-        'text',
-        'inlineCode',
-        'image',
-        'imageReference',
-        'break',
-        'blockquote',
-        'list',
-        'listItem',
-        'strong',
-        'emphasis',
-        'link',
-        'linkReference',
-        'thematicBreak',
-        'table',
-        'tableCell',
-        'definition',
-        'footnoteReference',
-        'footnoteDefinition',
-      ],
-    })
-    .process(preStrip(markdown));
+  return (
+    await remark()
+      .use(strip, {
+        remove: ['html', ['code', handleCode]],
+        keep: [
+          'heading',
+          'text',
+          'inlineCode',
+          'image',
+          'imageReference',
+          'break',
+          'blockquote',
+          'list',
+          'listItem',
+          'strong',
+          'emphasis',
+          'link',
+          'linkReference',
+          'thematicBreak',
+          'table',
+          'tableCell',
+          'definition',
+          'footnoteReference',
+          'footnoteDefinition',
+        ],
+      })
+      .process(preStrip(markdown))
+  ).value;
 };
