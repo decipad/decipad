@@ -33,6 +33,7 @@ export async function initNewDocument(docId: string): Promise<void> {
           type: 'tab',
           id: nanoid(),
           children: getTabContent(),
+          name: 'Tab',
         },
       },
     ],
