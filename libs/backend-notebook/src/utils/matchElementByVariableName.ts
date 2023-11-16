@@ -9,7 +9,7 @@ import {
 export const matchElementByVariableName =
   (variableName: string) => (node: MyNode) => {
     let varName: string | undefined;
-    if (isElement(node)) {
+    if (isElement(node) && 'type' in node) {
       if (node.type === ELEMENT_CODE_LINE_V2 || node.type === ELEMENT_TABLE) {
         varName = getNodeString(node.children[0]);
       } else if (node.type === ELEMENT_CODE_LINE) {
