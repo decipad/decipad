@@ -1,4 +1,4 @@
-import { MyEditor, MyValue } from '@decipad/editor-types';
+import { AnyElement, MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EElement,
   TNodeEntry,
@@ -12,7 +12,7 @@ import stringify from 'json-stringify-safe';
 
 export const replaceText = (
   editor: MyEditor,
-  entry: TNodeEntry<EElement<MyValue>>,
+  entry: TNodeEntry<EElement<MyValue> | AnyElement>,
   text: string
 ): void => {
   withoutNormalizing(editor, () => {
