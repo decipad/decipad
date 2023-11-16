@@ -54,117 +54,127 @@ export const useModelAgent = ({
       userMessage: UserMessage,
       eventMessage: EventMessage
     ) => {
-      const body: AgentAPIPayload = {
-        messages: mapChatHistoryToGPTChat(messages),
-        agent: 'create',
-        config: agentConfig,
-      };
-
-      const response = await fetch(`/api/ai/chat/${notebookId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
-
-      if (response.status !== 200) {
-        const err = await response.json();
-
-        if (err.name === 'Error') {
-          handleUpdateMessageStatus(eventMessage.id, 'error');
-          throw new Error(err.message);
-        }
-      }
-
-      const message: ChatCompletionMessage = await response.json();
-
-      if (message.function_call) {
-        const { function_call: functionCall } = message;
-
-        // try to parse the arguments
-        functionCall.arguments = functionCall.arguments.replace(
-          /(\r\n|\n|\r)/gm,
-          ''
-        );
-
-        let args: any = {};
-
-        try {
-          args = JSON.parse(functionCall.arguments);
-        } catch (err) {
-          try {
-            functionCall.arguments = functionCall.arguments.replace(
-              /prompt/g,
-              '"prompt"'
-            );
-            args = JSON.parse(functionCall.arguments);
-          } catch (_) {
-            handleUpdateMessageStatus(eventMessage.id, 'error');
-          }
-        }
-
-        // Using only first tab for now
-        const editor = controller.SubEditors[0];
-
-        const newEvent = {
-          id: nanoid(),
-          content: humanizeFunctionName(functionCall.name),
-          function_call: functionCall,
+      try {
+        const body: AgentAPIPayload = {
+          messages: mapChatHistoryToGPTChat(messages),
+          agent: 'create',
+          config: agentConfig,
         };
 
-        handleUpdateEventMessage(eventMessage.id, newEvent);
-
-        const updatedMessages = messages.map((msg) => {
-          if (msg.id === eventMessage.id && msg.type === 'event') {
-            return {
-              ...msg,
-              events: [...(msg.events || []), newEvent],
-            };
-          }
-          return msg;
+        const response = await fetch(`/api/ai/chat/${notebookId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
         });
 
-        switch (functionCall.name) {
-          case 'add_variable':
-            addVariable(args, editor);
-            break;
-          case 'add_calculation':
-            addCalculation(args, editor);
-            break;
-          case 'add_paragraph':
-            addParagraph(args, editor);
-            break;
-          case 'variable_to_input_widget':
-            turnVarToInputWidget(args, editor);
-            break;
-          case 'add_table':
-            addTable(args, editor);
-            break;
-          case 'input_widget_to_slider':
-            turnVarToSlider(args, editor);
-            break;
-          case 'upload_file_by_url':
-            if (computer) {
-              uploadFileByUrl(args, editor, computer);
-            }
-            break;
+        if (response.status !== 200) {
+          const err = await response.json();
+
+          throw new Error(err.message);
         }
 
-        // Recursively call the agent again until we get a response without a function call
-        return initCreateAgent(updatedMessages, userMessage, eventMessage);
-      }
+        const message: ChatCompletionMessage = await response.json();
 
-      if (!('function_call' in message)) {
-        handleUpdateMessageStatus(eventMessage.id, 'success');
+        if (message.function_call) {
+          const { function_call: functionCall } = message;
+
+          // try to parse the arguments
+          functionCall.arguments = functionCall.arguments.replace(
+            /(\r\n|\n|\r)/gm,
+            ''
+          );
+
+          let args: any = {};
+
+          try {
+            args = JSON.parse(functionCall.arguments);
+          } catch (err) {
+            try {
+              functionCall.arguments = functionCall.arguments.replace(
+                /prompt/g,
+                '"prompt"'
+              );
+              args = JSON.parse(functionCall.arguments);
+            } catch (_) {
+              throw new Error('Could not parse arguments');
+            }
+          }
+
+          // Using only first tab for now
+          const editor = controller.SubEditors[0];
+
+          const newEvent = {
+            id: nanoid(),
+            content: humanizeFunctionName(functionCall.name),
+            function_call: functionCall,
+          };
+
+          handleUpdateEventMessage(eventMessage.id, newEvent);
+
+          const updatedMessages = messages.map((msg) => {
+            if (msg.id === eventMessage.id && msg.type === 'event') {
+              return {
+                ...msg,
+                events: [...(msg.events || []), newEvent],
+              };
+            }
+            return msg;
+          });
+
+          switch (functionCall.name) {
+            case 'add_variable':
+              addVariable(args, editor);
+              break;
+            case 'add_calculation':
+              addCalculation(args, editor);
+              break;
+            case 'add_paragraph':
+              addParagraph(args, editor);
+              break;
+            case 'variable_to_input_widget':
+              turnVarToInputWidget(args, editor);
+              break;
+            case 'add_table':
+              addTable(args, editor);
+              break;
+            case 'input_widget_to_slider':
+              turnVarToSlider(args, editor);
+              break;
+            case 'upload_file_by_url':
+              if (computer) {
+                uploadFileByUrl(args, editor, computer);
+              }
+              break;
+          }
+
+          // Recursively call the agent again until we get a response without a function call
+          return initCreateAgent(updatedMessages, userMessage, eventMessage);
+        }
+
+        if (!('function_call' in message)) {
+          handleUpdateMessageStatus(eventMessage.id, 'success');
+          handleAddMessage({
+            type: 'assistant',
+            id: nanoid(),
+            content: 'All done! What else can I help you with?',
+            timestamp: Date.now(),
+            replyTo: userMessage.id,
+            status: 'success',
+          });
+        }
+      } catch (err) {
+        console.error(err);
         handleAddMessage({
-          type: 'assistant',
+          type: 'event',
           id: nanoid(),
-          content: 'All done! What else can I help you with?',
+          content: `Error: ${(err as Error).message}`,
           timestamp: Date.now(),
           replyTo: userMessage.id,
-          status: 'success',
+          status: 'error',
         });
+        handleUpdateMessageStatus(eventMessage.id, 'error');
       }
     },
     [

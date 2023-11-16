@@ -2,8 +2,8 @@
 
 import { css } from '@emotion/react';
 import { cssVar, p13Medium } from '../../primitives';
-import { EventMessage } from '@decipad/react-contexts';
-import { Sparkles } from '../../icons';
+import { EventMessage, MessageStatus } from '@decipad/react-contexts';
+import { Sparkles, Warning } from '../../icons';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -32,7 +32,6 @@ const iconStyles = css({
 
     path: {
       stroke: cssVar('textSubdued'),
-      fill: cssVar('textSubdued'),
     },
   },
 });
@@ -47,14 +46,33 @@ type Props = {
   readonly message: EventMessage;
 };
 
+const messageMeta = (status: MessageStatus) => {
+  switch (status) {
+    case 'pending':
+      return {
+        icon: <Sparkles />,
+      };
+    case 'error':
+      return {
+        icon: <Warning />,
+      };
+    case 'success':
+      return {
+        icon: <Sparkles />,
+      };
+    default:
+      return {
+        icon: <Sparkles />,
+      };
+  }
+};
+
 export const ChatEventMessage: React.FC<Props> = ({ message }) => {
-  const { content } = message;
+  const { content, status } = message;
 
   return (
     <div css={wrapperStyles}>
-      <div css={iconStyles}>
-        <Sparkles />
-      </div>
+      <div css={iconStyles}>{messageMeta(status).icon}</div>
       <p css={contentStyles}>{content}</p>
     </div>
   );

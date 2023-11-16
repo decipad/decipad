@@ -8,7 +8,7 @@ import {
 
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo } from 'react';
-import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
+
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 import { FRIENDLY_AI_MODE_NAMES } from './helpers';
 
@@ -37,17 +37,8 @@ export const useAssistantChat = (
 
   const handleDeleteMessage = deleteMessage(notebookId);
 
-  const { sendPrompt } = useNotebookAssistantHelper({
-    notebookId,
-    controller,
-    addMessage: handleAddMessage,
-    deleteMessage: handleDeleteMessage,
-    onceDone: useCallback(() => {}, []),
-  });
-
   const { getChatAgentResponse } = useChatAssistantHelper({
     notebookId,
-    sendPrompt,
     controller,
   });
 

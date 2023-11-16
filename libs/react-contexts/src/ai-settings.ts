@@ -52,10 +52,12 @@ export interface AISettingsStoreType {
   readonly aiMode: AIMode;
   readonly generatingChatResponse: boolean;
   readonly generatingNotebookChanges: boolean;
+  readonly shouldStopGeneratingChatResponse: boolean;
   readonly aiConfig: AIConfig;
   readonly setAIMode: (mode: AIMode) => void;
   readonly setGeneratingChatResponse: (value: boolean) => void;
   readonly setGeneratingNotebookChanges: (value: boolean) => void;
+  readonly setShouldStopGeneratingChatResponse: (value: boolean) => void;
   readonly setAIConfig: (config: Partial<AIConfig>) => void;
   readonly resetAIConfig: () => void;
 }
@@ -66,6 +68,7 @@ export const useAISettings = create<AISettingsStoreType>()(
       return {
         aiMode: 'ask',
         aiConfig: DEFAULT_AI_CONFIG,
+        shouldStopGeneratingChatResponse: false,
         generatingChatResponse: false,
         generatingNotebookChanges: false,
         setAIMode: (mode: AIMode) => {
@@ -86,6 +89,13 @@ export const useAISettings = create<AISettingsStoreType>()(
           set(() => {
             return {
               generatingNotebookChanges: value,
+            };
+          });
+        },
+        setShouldStopGeneratingChatResponse: (value: boolean) => {
+          set(() => {
+            return {
+              shouldStopGeneratingChatResponse: value,
             };
           });
         },

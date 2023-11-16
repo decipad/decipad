@@ -10,18 +10,16 @@ import { useCallback } from 'react';
 import { EditorController } from '@decipad/notebook-tabs';
 import { useModelAgent } from './useModelAgent';
 import { useConversationAgent } from './useConversationAgent';
-import { useAssistAgent } from './useAssistAgent';
+
 import { nanoid } from 'nanoid';
 
 export interface ChatAssistantHelperOptions {
   notebookId: string;
-  sendPrompt: (prompt: string) => unknown;
   controller: EditorController;
 }
 
 export const useChatAssistantHelper = ({
   notebookId,
-  sendPrompt,
   controller,
 }: ChatAssistantHelperOptions) => {
   const toast = useToast();
@@ -37,11 +35,6 @@ export const useChatAssistantHelper = ({
 
   const { initConversationAgent } = useConversationAgent({
     notebookId,
-  });
-
-  const { initAssistAgent } = useAssistAgent({
-    notebookId,
-    sendPrompt,
   });
 
   const getChatAgentResponse = useCallback(
@@ -71,9 +64,6 @@ export const useChatAssistantHelper = ({
         if (command === 'ask') {
           await initConversationAgent(messages, userMessage);
         }
-        if (command === 'assist') {
-          await initAssistAgent(messages, userMessage);
-        }
       } catch (err) {
         console.error(err);
         toast.error(
@@ -81,13 +71,7 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [
-      initAssistAgent,
-      initConversationAgent,
-      initCreateAgent,
-      toast,
-      handleAddMessage,
-    ]
+    [initConversationAgent, initCreateAgent, toast, handleAddMessage]
   );
 
   return {

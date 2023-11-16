@@ -92,6 +92,10 @@ export const handler = handle(async (event) => {
 
       const { message } = completion.choices[0];
 
+      if (isCreateMode(agent)) {
+        throw Boom.internal('Create mode not implemented');
+      }
+
       return {
         statusCode: 200,
         headers: {

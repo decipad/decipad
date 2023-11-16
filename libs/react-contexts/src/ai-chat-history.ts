@@ -51,7 +51,7 @@ export interface EventMessage extends BaseMessage {
 
 export interface AssistantMessage extends BaseMessage {
   readonly type: 'assistant';
-  readonly content: string | null;
+  readonly content: string;
   readonly replyTo: string | null;
 }
 

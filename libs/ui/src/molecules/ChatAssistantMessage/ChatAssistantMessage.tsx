@@ -81,19 +81,15 @@ type Props = {
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
-  const { content, status } = message;
+  const { content } = message;
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
         <DeciAI />
       </div>
       <div css={contentStyles}>
-        {status === 'pending' && (
-          <ChatMarkdownRenderer content={'Generating response...'} />
-        )}
-        {status !== 'pending' && (
-          <ChatMarkdownRenderer content={content || ''} />
-        )}
+        <ChatMarkdownRenderer content={content} />
+
         <Tooltip
           trigger={
             <button
