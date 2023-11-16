@@ -1,10 +1,8 @@
 import { createOnCursorChangePluginFactory } from '../../pluginFactories';
-import { dndStore } from '@decipad/editor-components';
-import { TElement, toDOMNode } from '@udecode/plate';
 import {
-  blockSelectionActions,
   blockSelectionSelectors,
   blockSelectionStore,
+  copySelectedBlocks,
 } from '@udecode/plate-selection';
 import {} from 'slate';
 
@@ -34,7 +32,10 @@ export const CreateCoolSelection = createOnCursorChangePluginFactory(
         ids.add(editor.children[i].id);
       }
       blockSelectionStore.set.selectedIds(ids);
-      editor.deselect();
+      window.blockSelectionSelectors = blockSelectionSelectors;
+      window.editor = editor;
+      window.copySelectedBlocks = () => copySelectedBlocks(editor);
+      // editor.deselect();
     }
   }
 );
