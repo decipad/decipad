@@ -60,6 +60,7 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
   handler: (editor, { codeLineId, newVariableName, newCodeExpression }) => {
     const entry = findNode<AnyElement>(editor, {
       match: matchElementId(codeLineId),
+      block: true,
     });
     if (!entry || !isElement(entry[0])) {
       throw notFound(`Could not find code line with id ${codeLineId}`);

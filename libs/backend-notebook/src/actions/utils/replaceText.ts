@@ -16,22 +16,18 @@ export const replaceText = (
   text: string
 ): void => {
   withoutNormalizing(editor, () => {
-    let inserted = false;
     const [node, path] = entry;
     if (!isElement(node)) {
       throw new Error(`Expected node to be element and is ${stringify(node)}`);
     }
-    node.children.forEach((child, childIndex) => {
+    node.children.reverse().forEach((child, childIndex) => {
       if (!isText(child)) {
         throw new Error(`child is not text: ${stringify(child)}`);
       }
-      const childPath = [...path, childIndex];
-      if (!inserted) {
-        insertText(editor, text, { at: childPath });
-        inserted = true;
-      } else {
-        removeNodes(editor, { at: childPath });
-      }
+      const childPath = [...path, node.children.length - childIndex - 1];
+
+      removeNodes(editor, { at: childPath });
     });
+    insertText(editor, text, { at: [...path, 0] });
   });
 };

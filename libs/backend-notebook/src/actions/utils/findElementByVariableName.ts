@@ -22,6 +22,7 @@ export const findElementByVariableName = (
   | undefined => {
   const nodeEntry = findNode(editor, {
     match: matchElementByVariableName(variableName),
+    block: true,
   });
   if (nodeEntry) {
     const [node] = nodeEntry;
