@@ -167,8 +167,8 @@ export function withYjs<TEditor extends MinimalRootEditor>(
   };
 
   editor.destroy = () => {
-    editor.apply = apply;
-    editor.onChange = onChange;
+    editor.apply = _apply;
+    editor.onChange = _onChange;
 
     sharedType.unobserveDeep(observer);
   };
