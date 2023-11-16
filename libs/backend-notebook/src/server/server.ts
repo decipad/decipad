@@ -40,7 +40,7 @@ export const server = async (
     }
     try {
       result = await action.handler(subEditor, params);
-      await timeout(500); // TODO: no hard coded timeout
+      await timeout(1000); // TODO: no hard coded timeout
       if (action.returnsActionResultWithNotebookError) {
         result = {
           result,
