@@ -27,6 +27,7 @@ export const findElementByVariableName = (
     const [node] = nodeEntry;
     if (
       isElement(node) &&
+      'type' in node &&
       (node.type === ELEMENT_CODE_LINE ||
         node.type === ELEMENT_CODE_LINE_V2 ||
         node.type === ELEMENT_TABLE)
