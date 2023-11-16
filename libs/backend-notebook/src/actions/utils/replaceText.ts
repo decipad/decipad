@@ -1,5 +1,11 @@
 import { AnyElement, MyEditor, MyValue } from '@decipad/editor-types';
-import { EElement, TNodeEntry, insertText, isElement } from '@udecode/plate';
+import {
+  EElement,
+  TNodeEntry,
+  hasNode,
+  insertText,
+  isElement,
+} from '@udecode/plate';
 import stringify from 'json-stringify-safe';
 
 export const replaceText = (
@@ -11,5 +17,10 @@ export const replaceText = (
   if (!isElement(node)) {
     throw new Error(`Expected node to be element and is ${stringify(node)}`);
   }
-  insertText(editor, text, { at: [...path, 0] });
+  const firstTextPath = [...path, 0];
+  if (hasNode(editor, firstTextPath)) {
+    insertText(editor, text, { at: firstTextPath });
+  } else {
+    insertText(editor, text, { at: path });
+  }
 };
