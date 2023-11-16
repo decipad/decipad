@@ -18,6 +18,7 @@ const openai = new OpenAI({
 });
 
 const isCreateMode = (mode: AIMode) => mode === 'create';
+const isAutoMode = (mode: AIMode) => mode === 'auto';
 
 export const handler = handle(async (event) => {
   const [{ user }] = await expectAuthenticated(event);
@@ -86,15 +87,12 @@ export const handler = handle(async (event) => {
           : 'gpt-4-1106-preview',
         messages,
         functions: isCreateMode(agent) ? functions : undefined,
+        response_format: { type: isAutoMode(agent) ? 'json_object' : 'text' },
         temperature: config.temperature,
         max_tokens: config.maxTokens,
       });
 
       const { message } = completion.choices[0];
-
-      if (isCreateMode(agent)) {
-        throw Boom.internal('Create mode not implemented');
-      }
 
       return {
         statusCode: 200,

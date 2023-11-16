@@ -38,7 +38,7 @@ export const useConversationAgent = ({
       handleAddMessage({
         type: 'assistant',
         id: newResponseId,
-        content: null,
+        content: 'Thinking...',
         status: 'pending',
         timestamp: Date.now(),
         replyTo: userMessage.id,
@@ -61,9 +61,7 @@ export const useConversationAgent = ({
       if (response.status !== 200) {
         const err = await response.json();
 
-        if (err.name === 'Error') {
-          throw new Error(err.message);
-        }
+        throw new Error(err.message);
       }
 
       const message: ChatCompletionMessage = await response.json();

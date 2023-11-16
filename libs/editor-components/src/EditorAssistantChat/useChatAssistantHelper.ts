@@ -12,6 +12,7 @@ import { useModelAgent } from './useModelAgent';
 import { useConversationAgent } from './useConversationAgent';
 
 import { nanoid } from 'nanoid';
+import { useAutoAgent } from './useAutoAgent';
 
 export interface ChatAssistantHelperOptions {
   notebookId: string;
@@ -37,13 +38,21 @@ export const useChatAssistantHelper = ({
     notebookId,
   });
 
+  const { initAutoAgent } = useAutoAgent({
+    notebookId,
+  });
+
   const getChatAgentResponse = useCallback(
     async (
       messages: Message[],
       userMessage: UserMessage,
-      command: AIMode = 'ask'
+      command: AIMode = 'auto'
     ) => {
       try {
+        if (command === 'auto') {
+          const newMode = await initAutoAgent(messages, userMessage);
+          await getChatAgentResponse(messages, userMessage, newMode);
+        }
         if (command === 'create') {
           const eventMessage: EventMessage = {
             timestamp: Date.now(),
@@ -71,7 +80,13 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [initConversationAgent, initCreateAgent, toast, handleAddMessage]
+    [
+      initConversationAgent,
+      initCreateAgent,
+      initAutoAgent,
+      toast,
+      handleAddMessage,
+    ]
   );
 
   return {

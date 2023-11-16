@@ -62,7 +62,7 @@ const messageMeta = (status: MessageStatus) => {
       };
     default:
       return {
-        icon: <Sparkles />,
+        icon: <Warning />,
       };
   }
 };

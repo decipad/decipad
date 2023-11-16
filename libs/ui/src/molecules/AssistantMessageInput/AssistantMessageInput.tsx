@@ -178,6 +178,12 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
     <form css={wrapperStyles} onSubmit={handleForm}>
       <div css={modeButtonContainerStyles}>
         <button
+          css={modeButtonStyles(aiMode === 'auto')}
+          onClick={() => setAIMode('auto')}
+        >
+          Auto mode baybee
+        </button>
+        <button
           css={modeButtonStyles(aiMode === 'ask')}
           onClick={() => setAIMode('ask')}
         >
@@ -188,12 +194,6 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
           onClick={() => setAIMode('create')}
         >
           Model
-        </button>
-        <button
-          css={modeButtonStyles(aiMode === 'assist')}
-          onClick={() => setAIMode('assist')}
-        >
-          Assist
         </button>
       </div>
       <div css={containerStyles}>

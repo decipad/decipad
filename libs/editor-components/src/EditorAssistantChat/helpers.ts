@@ -5,7 +5,7 @@ import { ChatCompletionMessageParam } from 'openai/resources';
 export const FRIENDLY_AI_MODE_NAMES = {
   ask: 'conversation',
   create: 'modelling',
-  assist: 'assistance',
+  auto: 'processing',
 };
 
 export const humanizeFunctionName = (name: string) => {

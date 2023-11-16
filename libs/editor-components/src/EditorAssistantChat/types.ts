@@ -10,3 +10,8 @@ export interface AgentAPIPayload {
 export interface AgentResponse {
   content: string;
 }
+
+export interface ModePossibility {
+  conversation: number;
+  modelling: number;
+}
