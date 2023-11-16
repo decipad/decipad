@@ -11,8 +11,8 @@ import { randomChangesToEditors } from './utils/random-changes';
 import { createTestEditorController } from './testEditorController';
 
 waitForExpect.defaults.interval = 500;
-const replicaCount = 2;
-const randomChangeCountPerReplica = 2;
+const replicaCount = 5;
+const randomChangeCountPerReplica = 50;
 
 let mockCounter = 0;
 jest.mock('nanoid', () => {
@@ -121,9 +121,8 @@ test('sync many', (ctx) => {
 
     await randomChangesToEditors(editors, randomChangeCountPerReplica);
 
-    const firstEditor = editors[0].children;
-
     await waitForExpect(() => {
+      const firstEditor = editors[0].children;
       const expectedContents = clone(firstEditor);
 
       expect(editors.length).toBe(replicaCount);
