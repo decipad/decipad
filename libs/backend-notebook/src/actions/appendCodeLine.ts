@@ -14,6 +14,7 @@ import { appendPath } from '../utils/appendPath';
 import {} from '../../../editor-types/src/value';
 import { updateCodeLine } from './updateCodeLine';
 import { findElementByVariableName } from './utils/findElementByVariableName';
+import { notAcceptable } from '@hapi/boom';
 
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',
@@ -60,7 +61,7 @@ export const appendCodeLine: Action<'appendCodeLine'> = {
         alreadyHasElement.type !== ELEMENT_CODE_LINE_V2 &&
         alreadyHasElement.type !== ELEMENT_CODE_LINE
       ) {
-        throw new Error(
+        throw notAcceptable(
           `A ${alreadyHasElement.type} element with that variable name already exists`
         );
       }
