@@ -38,15 +38,22 @@ export const server = async (
       editor.CreateTab();
       [subEditor] = editor.SubEditors;
     }
-    result = await action.handler(subEditor, params);
-    await timeout(500); // TODO: no hard coded timeout
-    if (action.returnsActionResultWithNotebookError) {
-      result = {
-        result,
-        notebookErrors: await gatherNotebookErrors(computer),
-      };
+    try {
+      result = await action.handler(subEditor, params);
+      await timeout(500); // TODO: no hard coded timeout
+      if (action.returnsActionResultWithNotebookError) {
+        result = {
+          result,
+          notebookErrors: await gatherNotebookErrors(computer),
+        };
+      }
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error(err);
+      throw err;
+    } finally {
+      await detach();
     }
-    await detach();
   } else {
     result = await action.handler(params);
   }
