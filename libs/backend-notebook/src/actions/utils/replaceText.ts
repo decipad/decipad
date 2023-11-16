@@ -19,7 +19,10 @@ export const replaceText = (
     throw new Error(`Expected node to be element and is ${stringify(node)}`);
   }
   withoutNormalizing(editor, () => {
-    deleteText(editor, { at: path });
-    insertText(editor, text, { at: path });
+    node.children.forEach((_child, index) => {
+      const childPath = [...path, index];
+      deleteText(editor, { at: childPath });
+    });
+    insertText(editor, text, { at: [...path, 0] });
   });
 };
