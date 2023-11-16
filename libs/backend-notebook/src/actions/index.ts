@@ -26,9 +26,11 @@ import { appendPlot } from './appendPlot';
 import { setPlotParams } from './setPlotParams';
 import { appendChoice } from './appendChoice';
 import { evalCode } from './evalCode';
+import { describeAllNotebookElements } from './describeAllNotebookElements';
 
 export const actions: Partial<Actions> = {
   createNotebook,
+  describeAllNotebookElements,
   getElementById,
   removeElement,
   appendElement,

@@ -41,8 +41,21 @@ export interface PlotParams {
   y2ColumnName: string;
 }
 
+export type AllNotebookElementsDescriptionResult = Array<{
+  elementId: string;
+  description: string;
+}>;
+
 export interface BackendNotebook {
+  // create notebook
   createNotebook: (params: { title: string }) => CreateNotebookResult;
+
+  // get notebook elements
+  describeAllNotebookElements: (
+    params: Record<string, undefined>
+  ) => AllNotebookElementsDescriptionResult;
+
+  // basic element manipulation
   getElementById: (params: { elementId: string }) => AnyElement;
   removeElement: (params: { elementId: string }) => void;
   appendElement: (params: { element: AnyElement }) => void; // internal

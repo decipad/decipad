@@ -18,6 +18,7 @@
     { "path": "../backend-code-assistant" },
     { "path": "../utils" },
     { "path": "../editor-language-elements" },
-    { "path": "../format" }
+    { "path": "../format" },
+    { "path": "../doc-verbalizer" }
   ]
 }
