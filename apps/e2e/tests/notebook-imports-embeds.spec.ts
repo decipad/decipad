@@ -96,9 +96,11 @@ test.describe('structured input and calculations @calculation-blocks', () => {
         .filter({ hasText: /accounts_c/ })
         .getByTestId('segment-button-trigger')
         .click();
-      await expect(
-        page.getByText('7109 rows, previewing rows 1 to 10')
-      ).toBeVisible();
+      await expect(async () => {
+        await expect(
+          page.getByText('7109 rows, previewing rows 1 to 10')
+        ).toBeVisible();
+      }).toPass();
     });
   });
 
