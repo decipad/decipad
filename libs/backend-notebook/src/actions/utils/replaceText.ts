@@ -2,10 +2,9 @@ import { AnyElement, MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EElement,
   TNodeEntry,
+  deleteText,
   insertText,
   isElement,
-  isText,
-  removeNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import stringify from 'json-stringify-safe';
@@ -20,14 +19,7 @@ export const replaceText = (
     if (!isElement(node)) {
       throw new Error(`Expected node to be element and is ${stringify(node)}`);
     }
-    node.children.reverse().forEach((child, childIndex) => {
-      if (!isText(child)) {
-        throw new Error(`child is not text: ${stringify(child)}`);
-      }
-      const childPath = [...path, node.children.length - childIndex - 1];
-
-      removeNodes(editor, { at: childPath });
-    });
-    insertText(editor, text, { at: [...path, 0] });
+    deleteText(editor, { at: path });
+    insertText(editor, text, { at: path });
   });
 };
