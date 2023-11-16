@@ -27,6 +27,7 @@ import {
   blockSelectionSelectors,
   blockSelectionStore,
   copySelectedBlocks,
+  getSelectedBlocks,
 } from '@udecode/plate-selection';
 
 export interface EditorProps {
@@ -127,7 +128,7 @@ export const Editor = (props: EditorProps) => {
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
           <EditorLayout>
             {props.titleEditor}
-            <div ref={containerRef} onCopy={(e) => onCopy(e, editor)}>
+            <div ref={containerRef}>
               <BlockLengthSynchronizationProvider editor={editor}>
                 <TeleportEditor editor={editor}>
                   <Plate<MyValue>
@@ -141,6 +142,9 @@ export const Editor = (props: EditorProps) => {
                     }
                     disableCorePlugins={{
                       history: true,
+                    }}
+                    editableProps={{
+                      onCopy: (e) => onCopy(e, editor),
                     }}
                   >
                     <InsidePlate {...props} containerRef={containerRef} />
@@ -161,6 +165,9 @@ const onCopy = (e: ClipboardEvent<HTMLDivElement>, editor: MyEditor) => {
   if (blocksSelected) {
     e.preventDefault();
     e.stopPropagation();
+
+    // setTimeout(() => {
     copySelectedBlocks(editor);
+    // }, 0);
   }
 };
