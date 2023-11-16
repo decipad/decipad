@@ -100,7 +100,6 @@ test('sync many', (ctx) => {
       const editor = createDocSyncEditor(pad.id, {
         protocolVersion: 2,
         editor: createTestEditorController(pad.id, []),
-        // initialState: EMPTY_INITIAL_NOTEBOOK,
       });
       editors.push(editor);
     }
