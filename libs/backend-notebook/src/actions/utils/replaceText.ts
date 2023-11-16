@@ -14,11 +14,11 @@ export const replaceText = (
   entry: TNodeEntry<EElement<MyValue> | AnyElement>,
   text: string
 ): void => {
+  const [node, path] = entry;
+  if (!isElement(node)) {
+    throw new Error(`Expected node to be element and is ${stringify(node)}`);
+  }
   withoutNormalizing(editor, () => {
-    const [node, path] = entry;
-    if (!isElement(node)) {
-      throw new Error(`Expected node to be element and is ${stringify(node)}`);
-    }
     deleteText(editor, { at: path });
     insertText(editor, text, { at: path });
   });
