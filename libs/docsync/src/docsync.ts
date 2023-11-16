@@ -32,10 +32,13 @@ declare global {
 }
 
 const isTesting = !!process.env.JEST_WORKER_ID;
-const DEBUG_HOSTS = new Set(['staging.decipad.com', 'localhost']);
 
 // A few helper functions to help customer support recover notebooks.
-if (typeof window !== 'undefined' && DEBUG_HOSTS.has(window.location.host)) {
+if (
+  typeof window !== 'undefined' &&
+  (window.location.host.includes('staging.decipad.com') ||
+    window.location.host.includes('localhost'))
+) {
   window.yjsToJson = (text: string) => {
     const data = Buffer.from(text, 'base64');
     const yjsDoc = new YDoc();
