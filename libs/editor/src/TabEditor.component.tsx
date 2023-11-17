@@ -9,8 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
-import { Button, p14Bold } from '@decipad/ui';
-import { minSlimWidth } from 'libs/ui/src/styles/editor-viewport-breakpoints';
+import { EditorPlaceholder, cssVar, p12Medium, p14Bold } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { captureException } from '@sentry/browser';
 
@@ -55,16 +54,14 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
       captureException('Users notebook is completely empty');
     }
   }, [showRecovery, tabs.length]);
+
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    return (
-      <LoadingDiv>
-        <div>
-          <span css={p14Bold}>Loading...</span>
-        </div>
-      </LoadingDiv>
-    );
+    if (!showRecovery) {
+      return <EditorPlaceholder />;
+    }
+    return <InfiniteLoadingWarning />;
   }
   onLoad();
 
@@ -111,13 +108,29 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   );
 };
 
+const InfiniteLoadingWarning: FC = () => {
+  return (
+    <LoadingDiv>
+      <div>
+        <p css={p14Bold}>Sorry, we think your notebook might be broken.</p>
+        <p css={p12Medium}>
+          Don't worry, we'll do our best to help you recover.
+        </p>
+      </div>
+    </LoadingDiv>
+  );
+};
+
 const LoadingDiv = styled.div({
   width: '100%',
   display: 'flex',
   justifyContent: 'center',
   div: {
+    backgroundColor: cssVar('backgroundHeavy'),
     marginTop: '24px',
-    width: `${minSlimWidth}px`,
+    padding: '8px 12px',
+    width: `400px`,
+    borderRadius: '12px',
     display: 'flex',
     flexDirection: 'column',
     gap: '4px',
