@@ -117,7 +117,6 @@ export const Editor = (props: EditorProps) => {
     window.dispatchEvent(new Event('hashchange'));
   }
 
-  // somewhere here
   return (
     <EditorReadOnlyContext.Provider
       value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
