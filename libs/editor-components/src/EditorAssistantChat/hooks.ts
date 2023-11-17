@@ -3,14 +3,12 @@ import {
   useAIChatHistory,
   UserMessage,
   useAISettings,
-  EventMessage,
 } from '@decipad/react-contexts';
 
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo } from 'react';
 
 import { useChatAssistantHelper } from './useChatAssistantHelper';
-import { FRIENDLY_AI_MODE_NAMES } from './helpers';
 
 export const useAssistantChat = (
   notebookId: string,
@@ -52,19 +50,9 @@ export const useAssistantChat = (
         timestamp: Date.now(),
       };
 
-      const newCommandMessage: EventMessage = {
-        type: 'event',
-        content: `Started ${FRIENDLY_AI_MODE_NAMES[aiMode]}`,
-        status: 'success',
-        timestamp: Date.now(),
-        replyTo: newMessage.id,
-        id: nanoid(),
-      };
-
-      const updatedMessages = [...messages, newMessage, newCommandMessage];
+      const updatedMessages = [...messages, newMessage];
 
       handleAddMessage(newMessage);
-      handleAddMessage(newCommandMessage);
 
       setGeneratingChatResponse(true);
 

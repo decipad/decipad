@@ -3,24 +3,22 @@
 import { css } from '@emotion/react';
 import { cssVar, p13Medium } from '../../primitives';
 import { EventMessage, MessageStatus } from '@decipad/react-contexts';
-import { Sparkles, Warning } from '../../icons';
+import { Sparkles, Spinner, Warning } from '../../icons';
 
 const wrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
-  padding: 8,
-  margin: '8px 0px',
+  padding: '8px 2px',
+  margin: '4px 0px',
   marginLeft: 32,
-  gap: 8,
+  gap: 4,
   borderRadius: 12,
-  boxShadow: `inset 0px 0px 0px 1px ${cssVar('borderDefault')}`,
 });
 
 const iconStyles = css({
   width: 20,
   height: 20,
   flexShrink: 0,
-  backgroundColor: cssVar('backgroundHeavy'),
   borderRadius: 4,
   display: 'flex',
   alignItems: 'center',
@@ -50,7 +48,7 @@ const messageMeta = (status: MessageStatus) => {
   switch (status) {
     case 'pending':
       return {
-        icon: <Sparkles />,
+        icon: <Spinner />,
       };
     case 'error':
       return {

@@ -3,7 +3,7 @@
 import { css } from '@emotion/react';
 import { cssVar, p12Bold, p13Medium, p13Regular } from '../../primitives';
 import { MessageStatus, SingleEvent } from '@decipad/react-contexts';
-import { Caret, Sparkles, Spinner, Warning } from '../../icons';
+import { Caret, Check, Spinner, Warning } from '../../icons';
 import { useLayoutEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -11,7 +11,7 @@ const wrapperStyles = css({
   position: 'relative',
   display: 'flex',
   flexDirection: 'column',
-  margin: '8px 0px',
+  margin: '4px 0px',
   marginLeft: 32,
   gap: '2px',
   padding: 4,
@@ -20,6 +20,7 @@ const wrapperStyles = css({
 // Used to control border skew on transition
 const wrapperBorderStyles = css({
   position: 'absolute',
+  backgroundColor: cssVar('backgroundDefault'),
   top: 0,
   left: 0,
   right: 0,
@@ -33,7 +34,7 @@ const headerStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
   borderRadius: 8,
-  backgroundColor: cssVar('backgroundMain'),
+  backgroundColor: cssVar('backgroundDefault'),
   padding: 4,
   gap: 4,
   zIndex: 2,
@@ -56,8 +57,8 @@ const titleIconStyles = css({
   justifyContent: 'center',
 
   svg: {
-    width: 16,
-    height: 16,
+    width: 14,
+    height: 14,
 
     path: {
       stroke: cssVar('textSubdued'),
@@ -82,12 +83,12 @@ const collapseButtonStyles = css(p12Bold, {
   cursor: 'pointer',
 
   '&:hover': {
-    backgroundColor: cssVar('backgroundDefault'),
+    backgroundColor: cssVar('backgroundHeavy'),
     color: cssVar('textHeavy'),
   },
 
   '&:active': {
-    backgroundColor: cssVar('backgroundDefault'),
+    backgroundColor: cssVar('backgroundHeavy'),
     color: cssVar('textHeavy'),
   },
 });
@@ -198,7 +199,7 @@ const getEventMeta = (status: MessageStatus) => {
     case 'success':
       return {
         label: 'Finished processing',
-        icon: <Sparkles />,
+        icon: <Check />,
       };
     case 'pending':
       return {
@@ -232,9 +233,18 @@ export const ChatEventGroupMessage: React.FC<Props> = ({ status, events }) => {
       <motion.div
         css={wrapperBorderStyles}
         layout
+        transition={
+          collapsed
+            ? {
+                delay: 0.15,
+                duration: 0.09,
+              }
+            : {
+                duration: 0.15,
+              }
+        }
         style={{
           borderRadius: 12,
-          boxShadow: `inset 0px 0px 0px 1px ${cssVar('borderDefault')}`,
         }}
       />
       <motion.div css={headerStyles} layout>
@@ -243,15 +253,17 @@ export const ChatEventGroupMessage: React.FC<Props> = ({ status, events }) => {
 
           <p css={titleLabelStyles}>{getEventMeta(status).label}</p>
         </div>
-        <button
-          css={collapseButtonStyles}
-          onClick={() => setCollapsed(!collapsed)}
-        >
-          <span>{collapsed ? 'Open' : 'Collapse'}</span>
-          <span css={collapseButtonIconStyles}>
-            <Caret variant={collapsed ? 'down' : 'up'} />
-          </span>
-        </button>
+        {events.length > 0 && (
+          <button
+            css={collapseButtonStyles}
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            <span>{collapsed ? 'Open' : 'Collapse'}</span>
+            <span css={collapseButtonIconStyles}>
+              <Caret variant={collapsed ? 'down' : 'up'} />
+            </span>
+          </button>
+        )}
       </motion.div>
       {events.length > 0 && (
         <AnimatePresence initial={false}>

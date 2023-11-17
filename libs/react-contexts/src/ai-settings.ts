@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 export const DEFAULT_ASK_MODE_SYSTEM_PROMPT = `
+Be fun and more human in your responses.
 You are a chatbot inside Decipad prodcut.
 You have access to markdown representation of a document user is working on.
 Ask follow-up questions to get more information about what user is trying to do.
@@ -13,6 +14,7 @@ Answer general questions if asked.
 export const DEFAULT_CREATE_MODE_SYSTEM_PROMPT = `
 Generate variable names only in PascalCase. Example: MyVariableName
 If no function should be called respond with a short message indicating what you have done and asking for future instructions.
+Be fun and more human in your responses if no function should be called.
 `;
 
 export const DEFAULT_AUTO_MODE_SYSTEM_PROMPT = `
@@ -30,7 +32,7 @@ export const DEFAULT_AI_CONFIG = {
     systemPrompt: DEFAULT_ASK_MODE_SYSTEM_PROMPT,
     temperature: 0.7,
     usePretrainedModel: false,
-    maxTokens: 200,
+    maxTokens: 800,
   },
   createMode: {
     systemPrompt: DEFAULT_CREATE_MODE_SYSTEM_PROMPT,

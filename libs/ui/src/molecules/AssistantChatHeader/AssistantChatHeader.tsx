@@ -5,10 +5,9 @@ export const wrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '0px 20px',
-  width: '100%',
-  height: 56,
-  borderBottom: `1px solid ${cssVar('borderDefault')}`,
+  padding: '4px 12px',
+  backgroundColor: cssVar('backgroundDefault'),
+  borderRadius: 12,
 });
 
 export const titleStyles = css(p14Medium, {

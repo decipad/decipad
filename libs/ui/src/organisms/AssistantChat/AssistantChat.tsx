@@ -15,9 +15,11 @@ const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '56px auto max-content',
+  gridTemplateRows: '36px auto max-content',
   height: '100%',
   width: '100%',
+  padding: 16,
+  borderRadius: '16px 0px 0px 16px',
   backgroundColor: cssVar('backgroundMain'),
 });
 

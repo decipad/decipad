@@ -58,19 +58,13 @@ export const MainWrapper = styled.main<IsEmbed>((props) => ({
   display: 'flex',
   justifyContent: 'flex-end',
   backgroundColor: cssVar('backgroundAccent'),
-  padding: '0px 24px 12px',
+  padding: '0px 24px 4px',
   gap: '24px',
-
-  [smallScreenQuery]: {
-    // paddingBottom: isEmbed ? 0 : 65,
-  },
 
   /* Embed conditional styles */
   ...(props.isEmbed && {
     padding: '0px',
   }),
-
-  // !isE2E && { height: isEmbed ? 'fit-content' : '100%' },
 }));
 
 type ArticleWrapperProps = IsEmbed & {
@@ -130,9 +124,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
     : props.isAssistantOpen
     ? ASSISTANT_WIDTH
     : '0px',
-  backgroundColor: cssVar('backgroundMain'),
   height: '100%',
-  borderRadius: '16px 0px 0px 16px',
+  paddingBottom: 12,
   zIndex: 40,
 
   [smallScreenQuery]: {

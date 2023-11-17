@@ -71,7 +71,21 @@ export const useChatAssistantHelper = ({
           );
         }
         if (command === 'ask') {
-          await initConversationAgent(messages, userMessage);
+          const eventMessage: EventMessage = {
+            timestamp: Date.now(),
+            content: 'Generating response...',
+            status: 'pending',
+            type: 'event',
+            id: nanoid(),
+            replyTo: userMessage.id,
+          };
+
+          handleAddMessage(eventMessage);
+          await initConversationAgent(
+            [...messages, eventMessage],
+            userMessage,
+            eventMessage
+          );
         }
       } catch (err) {
         console.error(err);

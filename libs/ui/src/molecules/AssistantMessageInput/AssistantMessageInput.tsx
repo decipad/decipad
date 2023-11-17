@@ -2,48 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Send } from '../../icons';
 import { css } from '@emotion/react';
-import { componentCssVars, cssVar, p14Medium } from '../../primitives';
-import { useAISettings } from '@decipad/react-contexts';
+import { cssVar, p14Medium } from '../../primitives';
 
 const wrapperStyles = css({
   position: 'relative',
-  padding: '16px',
-  width: '100%',
-  borderTop: `1px solid ${cssVar('borderDefault')}`,
 });
-
-export const modeButtonContainerStyles = css({
-  display: 'flex',
-  gap: 8,
-  marginBottom: 12,
-});
-
-export const modeButtonStyles = (isSelected = false) =>
-  css(p14Medium, {
-    height: 28,
-    padding: '1px 8px 0px',
-    borderRadius: 4,
-    backgroundColor: isSelected
-      ? componentCssVars('AIAssistantBackgroundColor')
-      : cssVar('backgroundDefault'),
-    color: isSelected
-      ? componentCssVars('AIAssistantTextColor')
-      : cssVar('textSubdued'),
-    cursor: 'pointer',
-
-    '&:hover': {
-      backgroundColor: isSelected
-        ? componentCssVars('AIAssistantBackgroundHoverColor')
-        : cssVar('backgroundHeavy'),
-      color: isSelected
-        ? componentCssVars('AIAssistantTextColor')
-        : cssVar('textDefault'),
-    },
-
-    '&:active': {
-      boxShadow: `0px 0px 0px 2px ${cssVar('backgroundDefault')}`,
-    },
-  });
 
 export const containerStyles = css({
   display: 'grid',
@@ -52,7 +15,7 @@ export const containerStyles = css({
   minHeight: 40,
   width: '100%',
   backgroundColor: cssVar('backgroundDefault'),
-  borderRadius: 8,
+  borderRadius: 12,
   alignItems: 'center',
   padding: '8px 12px 8px 16px',
 });
@@ -78,6 +41,7 @@ const submitButtonStyles = css({
   height: 24,
   width: 24,
   borderRadius: 6,
+  alignSelf: 'flex-end',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -123,12 +87,7 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const [aiMode, setAIMode] = useAISettings((state) => [
-    state.aiMode,
-    state.setAIMode,
-  ]);
-
-  const isDisabled = isLocked || value === '';
+  const isDisabled = isLocked || value.trim() === '';
 
   const resetInput = () => {
     setValue('');
@@ -176,26 +135,6 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
 
   return (
     <form css={wrapperStyles} onSubmit={handleForm}>
-      <div css={modeButtonContainerStyles}>
-        <button
-          css={modeButtonStyles(aiMode === 'auto')}
-          onClick={() => setAIMode('auto')}
-        >
-          Auto mode baybee
-        </button>
-        <button
-          css={modeButtonStyles(aiMode === 'ask')}
-          onClick={() => setAIMode('ask')}
-        >
-          Explain
-        </button>
-        <button
-          css={modeButtonStyles(aiMode === 'create')}
-          onClick={() => setAIMode('create')}
-        >
-          Model
-        </button>
-      </div>
       <div css={containerStyles}>
         <textarea
           ref={inputRef}

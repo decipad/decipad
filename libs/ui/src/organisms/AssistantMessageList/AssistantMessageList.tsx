@@ -18,11 +18,17 @@ import {
 import { Message } from '@decipad/react-contexts';
 import { useLayoutEffect, useRef } from 'react';
 
-const wrapperStyles = css(
+const wrapperStyles = css({
+  position: 'relative',
+  width: 616,
+  height: '100%',
+});
+
+const containerStyles = css(
   {
-    position: 'relative',
+    position: 'absolute',
     overflowX: 'hidden',
-    width: 640,
+    width: 624,
     height: '100%',
     display: 'flex',
     flexDirection: 'column',
@@ -33,8 +39,8 @@ const wrapperStyles = css(
 const listStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  padding: '8px 16px',
-  width: 632,
+  padding: 8,
+  width: 616,
 });
 
 const buttonContainerStyles = css({
@@ -141,43 +147,18 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   }, [messages]);
 
   return (
-    <motion.div css={wrapperStyles} layoutScroll ref={chatContainerRef}>
-      <motion.div css={listStyles} data-testid="assistant-message-list" layout>
-        <LayoutGroup>
-          {messages.map((entry) => {
-            const { id, type } = entry;
+    <motion.div css={wrapperStyles}>
+      <motion.div css={containerStyles} layoutScroll ref={chatContainerRef}>
+        <motion.div
+          css={listStyles}
+          data-testid="assistant-message-list"
+          layout
+        >
+          <LayoutGroup>
+            {messages.map((entry) => {
+              const { id, type } = entry;
 
-            if (type === 'user') {
-              return (
-                <motion.div
-                  layout="position"
-                  css={messageWrapperStyles}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.15 }}
-                >
-                  <ChatUserMessage key={id} message={entry} />
-                </motion.div>
-              );
-            }
-
-            if (type === 'assistant') {
-              return (
-                <motion.div
-                  layout="position"
-                  css={messageWrapperStyles}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.15 }}
-                >
-                  <ChatAssistantMessage key={id} message={entry} />
-                </motion.div>
-              );
-            }
-
-            if (type === 'event') {
-              const { events, status } = entry;
-              if (events) {
+              if (type === 'user') {
                 return (
                   <motion.div
                     layout="position"
@@ -186,32 +167,62 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                     whileInView={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.15 }}
                   >
-                    <ChatEventGroupMessage
-                      key={id}
-                      status={status}
-                      events={events}
-                    />
+                    <ChatUserMessage key={id} message={entry} />
                   </motion.div>
                 );
               }
-              return (
-                <motion.div
-                  layout="position"
-                  css={messageWrapperStyles}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.15 }}
-                >
-                  <ChatEventMessage key={id} message={entry} />
-                </motion.div>
-              );
-            }
 
-            return null;
-          })}
-        </LayoutGroup>
-      </motion.div>
-      {/* <div css={buttonContainerStyles}>
+              if (type === 'assistant') {
+                return (
+                  <motion.div
+                    layout="position"
+                    css={messageWrapperStyles}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.15 }}
+                  >
+                    <ChatAssistantMessage key={id} message={entry} />
+                  </motion.div>
+                );
+              }
+
+              if (type === 'event') {
+                const { events, status } = entry;
+                if (events) {
+                  return (
+                    <motion.div
+                      layout="position"
+                      css={messageWrapperStyles}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.15 }}
+                    >
+                      <ChatEventGroupMessage
+                        key={id}
+                        status={status}
+                        events={events}
+                      />
+                    </motion.div>
+                  );
+                }
+                return (
+                  <motion.div
+                    layout="position"
+                    css={messageWrapperStyles}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.15 }}
+                  >
+                    <ChatEventMessage key={id} message={entry} />
+                  </motion.div>
+                );
+              }
+
+              return null;
+            })}
+          </LayoutGroup>
+        </motion.div>
+        {/* <div css={buttonContainerStyles}>
         <button
           hidden
           onClick={handleRegenerateResponse}
@@ -252,6 +263,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
           </>
         )}
       </div> */}
+      </motion.div>
     </motion.div>
   );
 };
