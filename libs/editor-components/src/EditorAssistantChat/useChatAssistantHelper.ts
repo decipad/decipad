@@ -7,16 +7,17 @@ import {
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useCallback } from 'react';
-import { EditorController } from '@decipad/notebook-tabs';
+
 import { useModelAgent } from './useModelAgent';
 import { useConversationAgent } from './useConversationAgent';
 
 import { nanoid } from 'nanoid';
 import { useAgentMode } from './useAgentMode';
+import { MinimalRootEditor } from '@decipad/editor-types';
 
 export interface ChatAssistantHelperOptions {
   notebookId: string;
-  controller: EditorController;
+  controller: MinimalRootEditor;
 }
 
 export const useChatAssistantHelper = ({

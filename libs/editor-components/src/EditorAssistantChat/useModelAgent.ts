@@ -10,7 +10,6 @@ import { useCallback } from 'react';
 import { AgentAPIPayload } from './types';
 import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
-import { EditorController } from '@decipad/notebook-tabs';
 import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
 import {
   addCalculation,
@@ -21,9 +20,10 @@ import {
   turnVarToSlider,
   uploadFileByUrl,
 } from './notebook-mutations';
+import { MinimalRootEditor } from '@decipad/editor-types';
 
 type ModelAgentOptions = {
-  controller: EditorController;
+  controller: MinimalRootEditor;
   notebookId: string;
 };
 
@@ -103,7 +103,7 @@ export const useModelAgent = ({
           }
 
           // Using only first tab for now
-          const editor = controller.SubEditors[0];
+          const editor = controller;
 
           const newEvent = {
             id: nanoid(),

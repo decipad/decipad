@@ -519,7 +519,9 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const isEmbed = Boolean(_embed);
 
   if (isAssistantOpen && !isEmbed && docsync) {
-    return <AssistantChat notebookId={notebookId} controller={docsync} />;
+    return (
+      <AssistantChat notebookId={notebookId} controller={docsync.editor} />
+    );
   }
 
   return null;
