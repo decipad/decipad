@@ -8,11 +8,9 @@ import {
   getPointBefore,
   getRange,
   isCollapsed,
-  isVoid,
   moveSelection,
   someNode,
 } from '@udecode/plate';
-import { normalizeInsertNodeText } from './normalizeInsertNodeText';
 import { applyCodeLineSelection } from './applyCodeLineSelection';
 
 export const withCodeLine: MyWithOverride = (editor) => {
