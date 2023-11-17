@@ -178,6 +178,7 @@ export interface BackendNotebook {
     min?: number;
     step?: number;
     initialValue: number;
+    unit?: string;
   }) => CreateResult;
 
   // dropdown

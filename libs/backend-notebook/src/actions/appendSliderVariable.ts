@@ -37,6 +37,11 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
           description: 'the initial value for this slider',
           type: 'number',
         },
+        unit: {
+          description:
+            'the unit of this variable (optional). Example: "units per month" or "USD per unit"',
+          type: 'string',
+        },
         min: {
           description: 'the minimum value this slider accepts',
           type: 'number',
@@ -58,7 +63,7 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
     typeof params.initialValue === 'number',
   handler: (
     editor,
-    { variableName, min = 0, max = 100, initialValue, step = 1 }
+    { variableName, min = 0, max = 100, initialValue, step = 1, unit = '' }
   ) => {
     const newSlider: VariableSliderElement = {
       type: ELEMENT_VARIABLE_DEF,
@@ -79,7 +84,7 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
           id: nanoid(),
           children: [
             {
-              text: initialValue.toString(),
+              text: `${initialValue.toString()} ${unit}`.trim(),
             },
           ],
         },
