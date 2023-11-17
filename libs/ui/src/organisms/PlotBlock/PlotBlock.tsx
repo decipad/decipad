@@ -91,7 +91,21 @@ export const PlotBlock = ({
       <div
         css={[
           { cursor: 'text' },
-          { input: p14Regular },
+          {
+            input: css(p14Regular, {
+              padding: '0',
+              marginTop: 8,
+              width: '100%',
+              borderStyle: 'none',
+              resize: 'none',
+
+              color: 'inherit',
+              overflowY: 'hidden',
+              backgroundColor: 'inherit',
+              textAlign: 'center',
+              ':focus': { '::placeholder': { opacity: 0 } },
+            }),
+          },
           { input: { fontVariantNumeric: 'unset' } },
         ]}
       >
