@@ -53,12 +53,7 @@ export const withCodeLine: MyWithOverride = (editor) => {
 
   // eslint-disable-next-line no-param-reassign
   editor.apply = (op) => {
-    if (op.type === 'insert_node' && !isVoid(editor, op.node)) {
-      normalizeInsertNodeText(editor, op.node);
-    }
-
     applyCodeLineSelection(editor, op);
-
     apply(op);
   };
 
