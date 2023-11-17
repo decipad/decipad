@@ -7,15 +7,17 @@ interface FilterBubblesProps {
   icon: ReactNode;
   description: string;
   iconStyles?: SerializedStyles;
+  testid?: string;
 }
 
 export const FilterBubbles = ({
   icon,
   iconStyles,
   description,
+  testid,
 }: FilterBubblesProps): ReturnType<FC> => {
   return (
-    <span css={tagStyle}>
+    <span css={tagStyle} data-testid={testid}>
       <span css={[tagInlineStyles, iconStyles]}>{icon}</span>
       <span css={[tagInlineStyles, tagInlineTextAdjustmentForFont]}>
         {description}
@@ -32,6 +34,8 @@ const tagStyle = css(p12Medium, {
   gap: '4px',
   maxWidth: 125,
   alignItems: 'center',
+  cursor: 'pointer',
+  userSelect: 'none',
 });
 
 const tagInlineStyles = css({

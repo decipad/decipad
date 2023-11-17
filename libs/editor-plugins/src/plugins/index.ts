@@ -54,3 +54,4 @@ export * from './TypeErrorHighlight';
 export * from './UpdateComputer';
 export * from './UserEvent';
 export * from './CreateCoolSelection';
+export * from './TabSelectionPlugin';
