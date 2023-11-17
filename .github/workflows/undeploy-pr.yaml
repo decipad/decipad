@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 18
           cache: yarn
@@ -32,7 +32,7 @@ jobs:
 
       - name: Undeploy
         run: |
-          export SAM_LOCATION="s3://decipad-backend-sam/${{ github.event.pull_request.number }}.dev.decipad.com"
+          export SAM_LOCATION="s3://decipad-dev-backend-sam/${{ github.event.pull_request.number }}.staging.decipad.com"
 
           ./scripts/aws-delete-stack.sh DecipadBackendStaging${{ github.event.pull_request.number }}
           ./scripts/aws-delete-parameters.sh DecipadBackendStaging${{ github.event.pull_request.number }}
