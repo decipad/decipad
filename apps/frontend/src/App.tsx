@@ -2,7 +2,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCanUseDom, lazyLoad } from '@decipad/react-utils';
 import { notebooks, onboard, playground, workspaces } from '@decipad/routing';
 import { FeatureFlagsSwitcher } from '@decipad/ui';
-import type { FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { createPortal } from 'react-dom';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { Onboard } from './Onboard/Onboard';
@@ -18,20 +18,35 @@ export const loadPlayground = () =>
   import(/* webpackChunkName: "playground" */ './playground/Playground');
 const Playground = lazyLoad(loadPlayground);
 
+const createRedirectToWorkspacesUrl = (searchParams: URLSearchParams) => {
+  const isRedirectFromStripe = !!searchParams.get('fromStripe');
+  const newSearchParams = new URLSearchParams(searchParams);
+  if (isRedirectFromStripe) {
+    newSearchParams.set('fromStripe', 'true');
+  }
+  const searchParamsString = Array.from(newSearchParams.entries())
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+    .join('&');
+  return (
+    workspaces({}).$ + (searchParamsString ? `?${searchParamsString}` : '')
+  );
+};
+
 export const App: FC = () => {
   const canUseDom = useCanUseDom();
 
   const [searchParams] = useSearchParams();
-  const isRedirectFromStripe = !!searchParams.get('fromStripe');
-
-  const redirectTo = isRedirectFromStripe
-    ? `${workspaces({}).$}?fromStripe=true`
-    : workspaces({}).$;
-
+  const redirectToWorkspacesUrl = useMemo(
+    () => createRedirectToWorkspacesUrl(searchParams),
+    [searchParams]
+  );
   return (
     <>
       <Routes>
-        <Route path="/" element={<Navigate replace to={redirectTo} />} />
+        <Route
+          path="/"
+          element={<Navigate replace to={redirectToWorkspacesUrl} />}
+        />
         <Route
           path="/workspaces/:workspaceId/pads/*"
           element={<NotebookRedirect />}

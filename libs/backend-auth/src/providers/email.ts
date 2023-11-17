@@ -3,7 +3,7 @@ import arc from '@architect/functions';
 import { track } from '@decipad/backend-analytics';
 import { auth } from '@decipad/backend-config';
 import tables from '@decipad/tables';
-import { differenceInHours } from 'date-fns';
+import { differenceInMinutes } from 'date-fns';
 import Email from 'next-auth/providers/email';
 import { timestamp } from '@decipad/backend-utils';
 
@@ -49,7 +49,7 @@ async function sendVerificationRequest(
     console.log(url);
   }
 
-  const expires = `${differenceInHours(expiresAt, new Date())} hours`;
+  const expires = `${differenceInMinutes(expiresAt, new Date())} minutes`;
 
   const payload = {
     template: firstTime ? 'auth-magiclink-first' : 'auth-magiclink',
