@@ -1,4 +1,4 @@
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useEffect } from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
@@ -12,6 +12,7 @@ import { useRecoverNotebook } from './hooks';
 import { Button, p14Bold } from '@decipad/ui';
 import { minSlimWidth } from 'libs/ui/src/styles/editor-viewport-breakpoints';
 import styled from '@emotion/styled';
+import { captureException } from '@sentry/browser';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -48,28 +49,19 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   // check if the tab was provided and is hidden
   const tabIsHidden = tabs.find((t) => t.id === tab)?.isHidden;
 
+  useEffect(() => {
+    if (showRecovery && tabs.length === 0) {
+      // The users notebook state is complely empty (no title, not tab, literally nothing).
+      captureException('Users notebook is completely empty');
+    }
+  }, [showRecovery, tabs.length]);
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    if (showRecovery && tabs.length === 0) {
-      // Let's throw. It will get caught by the error page, and hopefully the user
-      // will be able to contact support.
-
-      console.error('Sorry, notebook is in an erronous state. Contact Support');
-      throw new Error(
-        'Sorry, notebook is in an erronous state. Contact Support'
-      );
-    }
     return (
       <LoadingDiv>
         <div>
-          {!showRecovery && <span css={p14Bold}>Loading...</span>}
-          {showRecovery && (
-            <span css={p14Bold}>
-              Something went wrong, please contact support - we'll get you back
-              up and running in no time!
-            </span>
-          )}
+          <span css={p14Bold}>Loading...</span>
         </div>
       </LoadingDiv>
     );
