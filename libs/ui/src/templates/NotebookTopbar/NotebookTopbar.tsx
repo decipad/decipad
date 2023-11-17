@@ -575,7 +575,9 @@ export const NotebookTopbar = ({
               ) : null
             ) : (
               <Button
-                href={`/?redirect=${encodeURIComponent(window.location.href)}`}
+                href={`/?redirectAfterLogin=${encodeURIComponent(
+                  window.location.pathname
+                )}`}
                 // Analytics
                 type={'primaryBrand'}
                 onClick={onTryDecipadClick}
