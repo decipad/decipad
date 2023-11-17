@@ -31,7 +31,8 @@ export const Login: FC = () => {
                 email,
                 redirect: false,
                 callbackUrl:
-                  searchParams.get('redirectAfterLogin') ?? undefined,
+                  searchParams.get('redirectAfterLogin') ??
+                  window.location.href,
               });
               if (resp && resp.ok) {
                 // Aggressively pre-load stuff for user
