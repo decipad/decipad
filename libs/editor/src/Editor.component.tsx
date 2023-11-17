@@ -22,12 +22,10 @@ import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { useAutoAnimate } from './hooks';
 import { useWriteLock } from './utils/useWriteLock';
-import { BaseEditor, Scrubber } from 'slate';
+import { Scrubber } from 'slate';
 import {
   blockSelectionSelectors,
-  blockSelectionStore,
   copySelectedBlocks,
-  getSelectedBlocks,
 } from '@udecode/plate-selection';
 
 export interface EditorProps {
@@ -160,14 +158,11 @@ export const Editor = (props: EditorProps) => {
     </EditorReadOnlyContext.Provider>
   );
 };
-const onCopy = (e: ClipboardEvent<HTMLDivElement>, editor: MyEditor) => {
+const onCopy = (e: Event, editor: MyEditor) => {
   const blocksSelected = blockSelectionSelectors.selectedIds().size > 0;
   if (blocksSelected) {
     e.preventDefault();
     e.stopPropagation();
-
-    // setTimeout(() => {
     copySelectedBlocks(editor);
-    // }, 0);
   }
 };
