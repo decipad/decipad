@@ -11,7 +11,8 @@ Answer general questions if asked.
 `;
 
 export const DEFAULT_CREATE_MODE_SYSTEM_PROMPT = `
-Generate variable names only in PascalCase.
+Generate variable names only in PascalCase. Example: MyVariableName
+If no function should be called respond with a short message indicating what you have done and asking for future instructions.
 `;
 
 export const DEFAULT_AUTO_MODE_SYSTEM_PROMPT = `
@@ -35,7 +36,7 @@ export const DEFAULT_AI_CONFIG = {
     systemPrompt: DEFAULT_CREATE_MODE_SYSTEM_PROMPT,
     temperature: 0.1,
     usePretrainedModel: false,
-    maxTokens: 120,
+    maxTokens: 800,
   },
   autoMode: {
     systemPrompt: DEFAULT_AUTO_MODE_SYSTEM_PROMPT,

@@ -158,7 +158,7 @@ export const useModelAgent = ({
           handleAddMessage({
             type: 'assistant',
             id: nanoid(),
-            content: 'All done! What else can I help you with?',
+            content: message.content || 'All done! What else can I help with?',
             timestamp: Date.now(),
             replyTo: userMessage.id,
             status: 'success',
