@@ -7,7 +7,7 @@ import type { NotebookError } from '../types';
 import { formatError } from '@decipad/format';
 import { EditorController } from '@decipad/notebook-tabs';
 import { fullRootEditorToProgram } from '@decipad/editor-language-elements';
-import { Subscription } from 'rxjs';
+import { Subscription, filter, map } from 'rxjs';
 
 const errorStringFromBlockResult = (
   blockResult: IdentifiedResult | IdentifiedError
@@ -30,6 +30,10 @@ const errorFromBlockResult = (
   error: errorStringFromBlockResult(blockResult),
 });
 
+const isErrorBlockResult = (blockResult: IdentifiedResult | IdentifiedError) =>
+  blockResult.type === 'identified-error' ||
+  blockResult.result.type.kind === 'type-error';
+
 export const gatherNotebookErrors = async (
   editor: EditorController,
   computer: RemoteComputer
@@ -40,17 +44,17 @@ export const gatherNotebookErrors = async (
   });
   let subscription: Subscription | undefined;
   return new Promise<Array<NotebookError>>((resolve) => {
-    subscription = computer.results.subscribe((blockResults) => {
-      resolve(
-        Object.values(blockResults)
-          .filter(
-            (blockResult) =>
-              blockResult.type === 'identified-error' ||
-              blockResult.result.type.kind === 'type-error'
-          )
-          .map((erroredBlockResult) => errorFromBlockResult(erroredBlockResult))
-      );
-    });
+    subscription = computer.results
+      .pipe(
+        filter((notebookResults) => notebookResults.blockResults != null),
+        map((notebookResults) => notebookResults.blockResults),
+        map((blockResults) =>
+          Object.values(blockResults)
+            .filter(isErrorBlockResult)
+            .map(errorFromBlockResult)
+        )
+      )
+      .subscribe(resolve);
   }).finally(() => {
     subscription?.unsubscribe();
   });
