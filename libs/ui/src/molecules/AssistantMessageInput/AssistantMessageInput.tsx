@@ -134,9 +134,10 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   };
 
   return (
-    <form css={wrapperStyles} onSubmit={handleForm}>
+    <form css={wrapperStyles} onSubmit={handleForm} data-testid="message-form">
       <div css={containerStyles}>
         <textarea
+          data-testid="message-input"
           ref={inputRef}
           value={value}
           onChange={(event) => setValue(event.currentTarget.value)}

@@ -12,7 +12,7 @@ import { useModelAgent } from './useModelAgent';
 import { useConversationAgent } from './useConversationAgent';
 
 import { nanoid } from 'nanoid';
-import { useAutoAgent } from './useAutoAgent';
+import { useAgentMode } from './useAgentMode';
 
 export interface ChatAssistantHelperOptions {
   notebookId: string;
@@ -38,7 +38,7 @@ export const useChatAssistantHelper = ({
     notebookId,
   });
 
-  const { initAutoAgent } = useAutoAgent({
+  const { selectAgentMode } = useAgentMode({
     notebookId,
   });
 
@@ -50,7 +50,7 @@ export const useChatAssistantHelper = ({
     ) => {
       try {
         if (command === 'auto') {
-          const newMode = await initAutoAgent(messages, userMessage);
+          const newMode = await selectAgentMode(messages);
           await getChatAgentResponse(messages, userMessage, newMode);
         }
         if (command === 'create') {
@@ -97,7 +97,7 @@ export const useChatAssistantHelper = ({
     [
       initConversationAgent,
       initCreateAgent,
-      initAutoAgent,
+      selectAgentMode,
       toast,
       handleAddMessage,
     ]

@@ -1,25 +1,20 @@
-import {
-  AIMode,
-  Message,
-  UserMessage,
-  useAISettings,
-} from '@decipad/react-contexts';
+import { AIMode, Message, useAISettings } from '@decipad/react-contexts';
 import { useCallback } from 'react';
 import { AgentAPIPayload, ModePossibility } from './types';
 import { ChatCompletionMessage } from 'openai/resources';
 import { mapChatHistoryToGPTChat } from './helpers';
 
-type AutoAgentOptions = {
+type AgentModeOptions = {
   notebookId: string;
 };
 
-export const useAutoAgent = ({ notebookId }: AutoAgentOptions) => {
+export const useAgentMode = ({ notebookId }: AgentModeOptions) => {
   const [aiConfig] = useAISettings((state) => [state.aiConfig]);
 
   const agentConfig = aiConfig.autoMode;
 
-  const initAutoAgent = useCallback(
-    async (messages: Message[], userMessage: UserMessage) => {
+  const selectAgentMode = useCallback(
+    async (messages: Message[]) => {
       const body: AgentAPIPayload = {
         messages: mapChatHistoryToGPTChat(messages),
         agent: 'auto',
@@ -62,6 +57,6 @@ export const useAutoAgent = ({ notebookId }: AutoAgentOptions) => {
   );
 
   return {
-    initAutoAgent,
+    selectAgentMode,
   };
 };
