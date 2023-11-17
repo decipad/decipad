@@ -8,7 +8,6 @@ import {
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
-import { noop } from '@decipad/utils';
 import { Message } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
@@ -27,28 +26,25 @@ type AssistantChatProps = {
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
   readonly clearChat: () => void;
+  readonly isGenerating: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   sendMessage,
   clearChat,
+  isGenerating,
 }) => {
   return (
     <div css={wrapperStyles}>
       <AssistantChatHeader onClear={clearChat} />
 
-      <AssistantMessageList
-        messages={messages}
-        handleRegenerateResponse={noop}
-        handleSendPositiveFeedback={noop}
-        handleSendNegativeFeedback={noop}
-        isProcessing={false}
-        canRegenerateResponse={false}
-        canSubmitFeedback={false}
-      />
+      <AssistantMessageList messages={messages} />
 
-      <AssistantMessageInput onSubmit={sendMessage} isLocked={false} />
+      <AssistantMessageInput
+        onSubmit={sendMessage}
+        isGenerating={isGenerating}
+      />
     </div>
   );
 };

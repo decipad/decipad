@@ -14,14 +14,11 @@ export const useAssistantChat = (
   notebookId: string,
   controller: EditorController
 ) => {
-  const [chats, addMessage, deleteMessage, clearMessages] = useAIChatHistory(
-    (state) => [
-      state.chats,
-      state.addMessage,
-      state.deleteMessage,
-      state.clearMessages,
-    ]
-  );
+  const [chats, addMessage, clearMessages] = useAIChatHistory((state) => [
+    state.chats,
+    state.addMessage,
+    state.clearMessages,
+  ]);
 
   const [aiMode, setGeneratingChatResponse] = useAISettings((state) => [
     state.aiMode,
@@ -32,8 +29,6 @@ export const useAssistantChat = (
 
   const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
-
-  const handleDeleteMessage = deleteMessage(notebookId);
 
   const { getChatAgentResponse } = useChatAssistantHelper({
     notebookId,

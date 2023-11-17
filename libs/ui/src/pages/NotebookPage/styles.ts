@@ -126,6 +126,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
     : '0px',
   height: '100%',
   paddingBottom: 12,
+  borderRadius: '16px 0px 0px 16px',
   zIndex: 40,
 
   [smallScreenQuery]: {
@@ -134,9 +135,10 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   [tabletScreenQuery]: {
     position: 'fixed',
     // this is an offset to account for the header and bottom margin
-    height: 'calc(100vh - 88px)',
+    height: 'calc(100vh - 80px)',
     border: `solid 1px ${cssVar('borderDefault')}`,
     borderRight: 'none',
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+    padding: 0,
   },
 }));

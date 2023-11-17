@@ -76,18 +76,18 @@ const submitButtonStyles = css({
 
 /* eslint decipad/css-prop-named-variable: 0 */
 type AssistantMessageInputProps = {
-  readonly isLocked: boolean;
+  readonly isGenerating: boolean;
   readonly onSubmit: (text: string) => void;
 };
 
 export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
-  isLocked,
+  isGenerating,
   onSubmit,
 }) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const isDisabled = isLocked || value.trim() === '';
+  const isDisabled = isGenerating || value.trim() === '';
 
   const resetInput = () => {
     setValue('');

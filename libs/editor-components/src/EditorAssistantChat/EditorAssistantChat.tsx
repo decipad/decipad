@@ -1,6 +1,7 @@
 import { AssistantChat } from '@decipad/ui';
 import { useAssistantChat } from './hooks';
 import { EditorController } from '@decipad/notebook-tabs';
+import { useAISettings } from '@decipad/react-contexts';
 
 type EditorAssistantChatProps = {
   notebookId: string;
@@ -16,11 +17,16 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     controller
   );
 
+  const generatingChatResponse = useAISettings(
+    (state) => state.generatingChatResponse
+  );
+
   return (
     <AssistantChat
       messages={messages}
       sendMessage={sendUserMessage}
       clearChat={clearChat}
+      isGenerating={generatingChatResponse}
     />
   );
 };
