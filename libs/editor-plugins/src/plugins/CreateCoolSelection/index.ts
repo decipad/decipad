@@ -1,8 +1,7 @@
 import { createOnCursorChangePluginFactory } from '../../pluginFactories';
 import {
-  blockSelectionSelectors,
+  blockSelectionActions,
   blockSelectionStore,
-  copySelectedBlocks,
 } from '@udecode/plate-selection';
 import {} from 'slate';
 
@@ -18,8 +17,9 @@ function range(num1: number, num2: number) {
 
 export const CreateCoolSelection = createOnCursorChangePluginFactory(
   'BLOCK_SELECTION_PLUGIN',
-  (editor) => (event) => {
+  (editor) => () => {
     const { selection } = editor;
+    blockSelectionActions.unselect();
     if (!selection) return;
     if (selection.focus.path[0] !== selection.anchor.path[0]) {
       const blockRange = range(
@@ -32,10 +32,6 @@ export const CreateCoolSelection = createOnCursorChangePluginFactory(
         ids.add(editor.children[i].id);
       }
       blockSelectionStore.set.selectedIds(ids);
-      window.blockSelectionSelectors = blockSelectionSelectors;
-      window.editor = editor;
-      window.copySelectedBlocks = () => copySelectedBlocks(editor);
-      // editor.deselect();
     }
   }
 );
