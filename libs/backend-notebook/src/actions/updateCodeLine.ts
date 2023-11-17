@@ -1,5 +1,4 @@
 import {
-  getNodeString,
   isElement,
   findNode,
   withoutNormalizing,
@@ -19,6 +18,7 @@ import {
   StructuredVarnameElement,
   CodeLineV2ElementCode,
 } from '../../../editor-types/src/value';
+import { getNodeString } from '../utils/getNodeString';
 
 export const updateCodeLine: Action<'updateCodeLine'> = {
   summary: 'changes an existing code line in the notebook',

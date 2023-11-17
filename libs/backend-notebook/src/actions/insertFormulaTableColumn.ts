@@ -1,7 +1,6 @@
 import {
   insertNodes,
   getNode,
-  getNodeString,
   withoutNormalizing,
   TPath,
   insertText,
@@ -18,6 +17,7 @@ import { Action, ActionParams } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { findColumn } from './utils/findColumn';
 import { findTableColumnFormula } from './utils/findTableColumnFormula';
+import { getNodeString } from '../utils/getNodeString';
 
 export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
   summary: 'inserts a calculated column to an existing table',

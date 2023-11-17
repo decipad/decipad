@@ -1,4 +1,4 @@
-import { getNodeString, insertNodes, getNode } from '@udecode/plate';
+import { insertNodes, getNode } from '@udecode/plate';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -10,6 +10,7 @@ import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
 import { VariableSliderElement } from '../../../editor-types/src/interactive-elements';
+import { getNodeString } from '../utils/getNodeString';
 
 export const appendSliderVariable: Action<'appendSliderVariable'> = {
   summary: 'appends a slider component',

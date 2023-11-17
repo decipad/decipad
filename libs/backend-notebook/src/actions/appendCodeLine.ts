@@ -1,4 +1,4 @@
-import { getNodeString, insertNodes, getNode, TPath } from '@udecode/plate';
+import { insertNodes, getNode, TPath } from '@udecode/plate';
 import {
   type CodeLineV2Element,
   type CodeLineElement,
@@ -15,6 +15,7 @@ import {} from '../../../editor-types/src/value';
 import { updateCodeLine } from './updateCodeLine';
 import { findElementByVariableName } from './utils/findElementByVariableName';
 import { notAcceptable } from '@hapi/boom';
+import { getNodeString } from '../utils/getNodeString';
 
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',

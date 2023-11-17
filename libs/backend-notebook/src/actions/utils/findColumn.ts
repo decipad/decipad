@@ -3,7 +3,8 @@ import {
   TableElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { TNodeEntry, getNode, getNodeString } from '@udecode/plate';
+import { TNodeEntry, getNode } from '@udecode/plate';
+import { getNodeString } from '../../utils/getNodeString';
 
 export const findColumn = (
   editor: MyEditor,

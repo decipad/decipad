@@ -1,4 +1,5 @@
-import { isElement, getNodeString } from '@udecode/plate';
+import { isElement } from '@udecode/plate';
+import { getNodeString } from './getNodeString';
 import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE,
