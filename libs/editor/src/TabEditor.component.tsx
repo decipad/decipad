@@ -51,7 +51,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    if (showRecovery) {
+    if (showRecovery && tabs.length === 0) {
       // Let's throw. It will get caught by the error page, and hopefully the user
       // will be able to contact support.
 
