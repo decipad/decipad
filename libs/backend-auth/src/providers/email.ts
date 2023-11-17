@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import arc from '@architect/functions';
 import { track } from '@decipad/backend-analytics';
 import { auth } from '@decipad/backend-config';
@@ -13,14 +14,15 @@ type EmailVerificationRequest = {
   token: string;
 };
 
-export default function EmailProvider() {
-  return Email({
-    server: 'mail.decipad.com',
-    from: 'Decipad <info@decipad.com>',
-    sendVerificationRequest,
-    maxAge: auth().userKeyValidationExpirationSeconds,
-  });
-}
+const getRedirectLink = (originalUrl: string, isFirstLogin: boolean) => {
+  const url = new URL(originalUrl);
+
+  if (isFirstLogin) {
+    url.searchParams.set('callbackUrl', '/n/welcome');
+  }
+
+  return url.toString();
+};
 
 async function sendVerificationRequest(
   verificationRequest: EmailVerificationRequest
@@ -77,12 +79,11 @@ async function sendVerificationRequest(
   });
 }
 
-const getRedirectLink = (originalUrl: string, isFirstLogin: boolean) => {
-  const url = new URL(originalUrl);
-
-  if (isFirstLogin) {
-    url.searchParams.set('callbackUrl', '/n/welcome');
-  }
-
-  return url.toString();
-};
+export default function EmailProvider() {
+  return Email({
+    server: 'mail.decipad.com',
+    from: 'Decipad <info@decipad.com>',
+    sendVerificationRequest,
+    maxAge: auth().userKeyValidationExpirationSeconds,
+  });
+}
