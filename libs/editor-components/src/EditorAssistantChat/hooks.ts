@@ -1,4 +1,3 @@
-import type { EditorController } from '@decipad/notebook-tabs';
 import {
   useAIChatHistory,
   UserMessage,
@@ -9,10 +8,11 @@ import { nanoid } from 'nanoid';
 import { useCallback, useMemo } from 'react';
 
 import { useChatAssistantHelper } from './useChatAssistantHelper';
+import { MinimalRootEditor } from '@decipad/editor-types';
 
 export const useAssistantChat = (
   notebookId: string,
-  controller: EditorController
+  controller: MinimalRootEditor
 ) => {
   const [chats, addMessage, clearMessages] = useAIChatHistory((state) => [
     state.chats,
