@@ -8,6 +8,7 @@ import { useUndo } from './hooks/useUndo';
 import { useNavigate } from 'react-router-dom';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
+import { useRecoverNotebook } from './hooks';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -33,6 +34,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const nav = useNavigate();
 
   useUndo(controller);
+  const [showRecovery, onLoad] = useRecoverNotebook();
 
   // our fallback tab is the first non hidden tab
   const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
@@ -46,8 +48,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    return <>Loading...</>;
+    return <>Loading... {showRecovery && 'bruhhhh'}</>;
   }
+  onLoad();
 
   // leaving this until tabs reach production
   // selects 0 index tab if tab is not provided
