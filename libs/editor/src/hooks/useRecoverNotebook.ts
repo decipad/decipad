@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-const SHOW_RECOVERY_TIME = 5000;
+const SHOW_RECOVERY_TIME = 10_000;
 
 export function useRecoverNotebook(): [boolean, () => void] {
   const [showRecovery, setShowRecovery] = useState(false);

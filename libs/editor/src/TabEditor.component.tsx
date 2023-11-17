@@ -9,6 +9,9 @@ import { useNavigate } from 'react-router-dom';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
+import { Button, p14Bold } from '@decipad/ui';
+import { minSlimWidth } from 'libs/ui/src/styles/editor-viewport-breakpoints';
+import styled from '@emotion/styled';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -48,7 +51,28 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    return <>Loading... {showRecovery && 'bruhhhh'}</>;
+    if (showRecovery) {
+      // Let's throw. It will get caught by the error page, and hopefully the user
+      // will be able to contact support.
+
+      console.error('Sorry, notebook is in an erronous state. Contact Support');
+      throw new Error(
+        'Sorry, notebook is in an erronous state. Contact Support'
+      );
+    }
+    return (
+      <LoadingDiv>
+        <div>
+          {!showRecovery && <span css={p14Bold}>Loading...</span>}
+          {showRecovery && (
+            <span css={p14Bold}>
+              Something went wrong, please contact support - we'll get you back
+              up and running in no time!
+            </span>
+          )}
+        </div>
+      </LoadingDiv>
+    );
   }
   onLoad();
 
@@ -94,3 +118,16 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     </EditorIdContext.Provider>
   );
 };
+
+const LoadingDiv = styled.div({
+  width: '100%',
+  display: 'flex',
+  justifyContent: 'center',
+  div: {
+    marginTop: '24px',
+    width: `${minSlimWidth}px`,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+  },
+});
