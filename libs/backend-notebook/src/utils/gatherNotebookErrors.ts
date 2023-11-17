@@ -5,6 +5,9 @@ import type {
 } from '@decipad/remote-computer';
 import type { NotebookError } from '../types';
 import { formatError } from '@decipad/format';
+import { EditorController } from '@decipad/notebook-tabs';
+import { fullRootEditorToProgram } from '@decipad/editor-language-elements';
+import { Subscription } from 'rxjs';
 
 const errorStringFromBlockResult = (
   blockResult: IdentifiedResult | IdentifiedError
@@ -27,15 +30,28 @@ const errorFromBlockResult = (
   error: errorStringFromBlockResult(blockResult),
 });
 
-export const gatherNotebookErrors = (
+export const gatherNotebookErrors = async (
+  editor: EditorController,
   computer: RemoteComputer
-): Array<NotebookError> => {
-  const { blockResults } = computer.results.value;
-  return Object.values(blockResults)
-    .filter(
-      (blockResult) =>
-        blockResult.type === 'identified-error' ||
-        blockResult.result.type.kind === 'type-error'
-    )
-    .map((erroredBlockResult) => errorFromBlockResult(erroredBlockResult));
+): Promise<Array<NotebookError>> => {
+  const program = await fullRootEditorToProgram(editor, computer);
+  computer.pushCompute({
+    program,
+  });
+  let subscription: Subscription | undefined;
+  return new Promise<Array<NotebookError>>((resolve) => {
+    subscription = computer.results.subscribe((blockResults) => {
+      resolve(
+        Object.values(blockResults)
+          .filter(
+            (blockResult) =>
+              blockResult.type === 'identified-error' ||
+              blockResult.result.type.kind === 'type-error'
+          )
+          .map((erroredBlockResult) => errorFromBlockResult(erroredBlockResult))
+      );
+    });
+  }).finally(() => {
+    subscription?.unsubscribe();
+  });
 };

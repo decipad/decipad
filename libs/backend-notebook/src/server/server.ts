@@ -8,7 +8,6 @@ import type { Action } from '../actions/types';
 import { attachEditorToBackend } from './attachEditorToBackend';
 import { ActionResultWithNotebookError } from '../types';
 import { gatherNotebookErrors } from '../utils/gatherNotebookErrors';
-import { timeout } from '@decipad/utils';
 
 type MaybeWrappedInActionResult<T> = T | ActionResultWithNotebookError<T>;
 
@@ -40,11 +39,10 @@ export const server = async (
     }
     try {
       result = await action.handler(subEditor, params);
-      await timeout(1000); // TODO: no hard coded timeout
       if (action.returnsActionResultWithNotebookError) {
         result = {
           result,
-          notebookErrors: await gatherNotebookErrors(computer),
+          notebookErrors: await gatherNotebookErrors(editor, computer),
         };
       }
     } catch (err) {

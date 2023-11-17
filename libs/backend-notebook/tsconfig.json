@@ -19,6 +19,7 @@
     { "path": "../utils" },
     { "path": "../editor-language-elements" },
     { "path": "../format" },
-    { "path": "../doc-verbalizer" }
+    { "path": "../doc-verbalizer" },
+    { "path": "../editor-language-elements" }
   ]
 }
