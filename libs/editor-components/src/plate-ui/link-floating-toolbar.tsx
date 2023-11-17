@@ -126,6 +126,7 @@ export const LinkFloatingToolbar = () => {
         className={cn(popoverVariants(), 'w-auto p-0')}
         ref={insertRef}
         {...insertProps}
+        style={{ ...insertProps.style, zIndex: 10 }}
       >
         {input}
       </div>
@@ -134,6 +135,7 @@ export const LinkFloatingToolbar = () => {
         className={cn(popoverVariants(), 'w-auto p-0')}
         ref={editRef}
         {...editProps}
+        style={{ ...editProps.style, zIndex: 10 }}
       >
         {editContent}
       </div>
