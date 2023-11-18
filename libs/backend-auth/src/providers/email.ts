@@ -14,22 +14,12 @@ type EmailVerificationRequest = {
   token: string;
 };
 
-const getRedirectLink = (originalUrl: string, isFirstLogin: boolean) => {
-  const url = new URL(originalUrl);
-
-  if (isFirstLogin) {
-    url.searchParams.set('callbackUrl', '/n/welcome');
-  }
-
-  return url.toString();
-};
-
 async function sendVerificationRequest(
   verificationRequest: EmailVerificationRequest
 ) {
   const {
     identifier: email,
-    url: originalUrl,
+    url,
     token,
     expires: expiresAt,
   } = verificationRequest;
@@ -41,8 +31,6 @@ async function sendVerificationRequest(
     const user = await data.users.get({ id: key.user_id });
     firstTime = !user?.first_login;
   }
-
-  const url = getRedirectLink(originalUrl, firstTime);
 
   if (process.env.ARC_ENV !== 'production') {
     console.log('validation link:');
