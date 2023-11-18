@@ -5,7 +5,7 @@ import { createCalculationBlockBelow } from '../utils/page/Block';
 import { Timeouts } from '../utils/src';
 
 // this test looks broken
-test.describe.fixme('Sharing pad with email', () => {
+test.describe('Sharing pad with email', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
@@ -109,7 +109,7 @@ test.describe.fixme('Sharing pad with email', () => {
     }).toPass();
 
     expect(authLink).toBeDefined();
-    publishedNotebookPage.goto(authLink!);
+    await publishedNotebookPage.goto(authLink!);
 
     publishedNotebookPage
       .getByTestId('notebook-title')
