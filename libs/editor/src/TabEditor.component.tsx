@@ -5,7 +5,7 @@ import { notebooks } from '@decipad/routing';
 import { EditorIdContext } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 
@@ -30,7 +30,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 }) => {
   const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs();
-  const nav = useNavigate();
 
   useUndo(controller);
 
@@ -45,8 +44,11 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
-    nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    return <>Loading...</>;
+    return (
+      <Navigate
+        to={notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$}
+      />
+    );
   }
 
   // leaving this until tabs reach production
@@ -58,7 +60,11 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   if (tabEditorIndex === -1) {
     if (tab != null) {
       // We hit an edge case, where we have a link to a tab that was deleted.
-      nav(notebooks({ notebook }).notebook({ notebook, embed }).$);
+      return (
+        <Navigate
+          to={notebooks({ notebook }).notebook({ notebook, embed }).$}
+        />
+      );
     }
     return <>Loading...</>;
   }

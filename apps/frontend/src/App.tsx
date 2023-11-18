@@ -32,21 +32,22 @@ const createRedirectToWorkspacesUrl = (searchParams: URLSearchParams) => {
   );
 };
 
-export const App: FC = () => {
-  const canUseDom = useCanUseDom();
-
+const NavigateToWorkspaces: FC = () => {
   const [searchParams] = useSearchParams();
-  const redirectToWorkspacesUrl = useMemo(
+  const to = useMemo(
     () => createRedirectToWorkspacesUrl(searchParams),
     [searchParams]
   );
+  return <Navigate to={to} replace />;
+};
+
+export const App: FC = () => {
+  const canUseDom = useCanUseDom();
+
   return (
     <>
       <Routes>
-        <Route
-          path="/"
-          element={<Navigate replace to={redirectToWorkspacesUrl} />}
-        />
+        <Route path="/" element={<NavigateToWorkspaces />} />
         <Route
           path="/workspaces/:workspaceId/pads/*"
           element={<NotebookRedirect />}
