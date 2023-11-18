@@ -19,12 +19,12 @@ export const loadPlayground = () =>
 const Playground = lazyLoad(loadPlayground);
 
 const createRedirectToWorkspacesUrl = (searchParams: URLSearchParams) => {
+  const searchParamsEntries = Array.from(searchParams.entries());
   const isRedirectFromStripe = !!searchParams.get('fromStripe');
-  const newSearchParams = new URLSearchParams(searchParams);
   if (isRedirectFromStripe) {
-    newSearchParams.set('fromStripe', 'true');
+    searchParamsEntries.push(['fromStripe', 'true']);
   }
-  const searchParamsString = Array.from(newSearchParams.entries())
+  const searchParamsString = searchParamsEntries
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
     .join('&');
   return (
