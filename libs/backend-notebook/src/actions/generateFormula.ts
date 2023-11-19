@@ -4,7 +4,7 @@ import {
   RootDocument,
 } from '@decipad/editor-types';
 import { codeAssistant } from '@decipad/backend-code-assistant';
-import { Action, ActionParams } from './types';
+import { Action, ActionParams } from '@decipad/notebook-open-api';
 import { notImplemented } from '@hapi/boom';
 import { nanoid } from 'nanoid';
 
