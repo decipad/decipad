@@ -85,3 +85,32 @@ export type Action<k extends ActionName> =
 export type Actions = {
   [k in ActionName]: Action<k>;
 };
+
+export interface BaseCustomAction<Params extends Record<string, unknown>> {
+  summary: string;
+  description?: string;
+  response?: ResponseSpec;
+  parameters: Record<string, Parameter>;
+  validateParams: (params: Record<string, unknown>) => params is Params;
+}
+
+export interface RequiresNotebookCustomAction<
+  CustomActionParams extends Record<string, unknown>,
+  CustomActionResult
+> extends BaseCustomAction<CustomActionParams> {
+  requiresNotebook: true;
+  returnsActionResultWithNotebookError?: boolean;
+  handler: NotebookActionHandler<CustomActionParams, CustomActionResult>;
+}
+
+export interface NoNotebookCustomAction<
+  CustomActionParams extends Record<string, unknown>,
+  CustomActionResult
+> extends BaseCustomAction<CustomActionParams> {
+  requiresNotebook: false;
+  handler: NotebooklessActionHandler<CustomActionParams, CustomActionResult>;
+}
+
+export type CustomAction<Args extends Record<string, unknown>, Ret> =
+  | NoNotebookCustomAction<Args, Ret>
+  | RequiresNotebookCustomAction<Args, Ret>;

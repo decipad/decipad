@@ -1,7 +1,7 @@
 import { create as createNotebookRecord } from '@decipad/services/notebooks';
 import { create as createNotebookContent } from '@decipad/services/pad-content';
 import { app } from '@decipad/backend-config';
-import { Action, ActionParams } from '@decipad/notebook-open-api';
+import { CustomAction } from '@decipad/notebook-open-api';
 import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
@@ -10,8 +10,12 @@ import {
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import slug from 'slug';
+import { ServerSideNotebookApi } from '../types';
 
-export const createNotebook: Action<'createNotebook'> = {
+export const createNotebook: CustomAction<
+  Parameters<ServerSideNotebookApi['createNotebook']>[0],
+  ReturnType<ServerSideNotebookApi['createNotebook']>
+> = {
   summary: 'removes an existing element from the notebook',
   parameters: {
     title: {
@@ -35,7 +39,9 @@ export const createNotebook: Action<'createNotebook'> = {
       },
     },
   },
-  validateParams: (params): params is ActionParams<'createNotebook'> =>
+  validateParams: (
+    params
+  ): params is Parameters<ServerSideNotebookApi['createNotebook']>[0] =>
     typeof params.title === 'string',
   requiresNotebook: false,
   handler: async ({ title }) => {

@@ -6,10 +6,10 @@ import {
   actions,
   Action,
   ActionResultWithNotebookError,
+  callAction,
 } from '@decipad/notebook-open-api';
 import { getEditor } from './editor/getEditor';
 import { attachEditorToBackend } from './attachEditorToBackend';
-import { gatherNotebookErrors } from '../utils/gatherNotebookErrors';
 
 type MaybeWrappedInActionResult<T> = T | ActionResultWithNotebookError<T>;
 
@@ -40,13 +40,13 @@ export const server = async (
       subEditor = editor.getTabEditorAt(0);
     }
     try {
-      result = await action.handler(subEditor, params);
-      if (action.returnsActionResultWithNotebookError) {
-        result = {
-          result,
-          notebookErrors: await gatherNotebookErrors(editor, computer),
-        };
-      }
+      result = await callAction({
+        editor,
+        subEditor,
+        computer,
+        action,
+        params,
+      });
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(err);
