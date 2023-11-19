@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 import arc from '@architect/functions';
 import { track } from '@decipad/backend-analytics';
-import { auth } from '@decipad/backend-config';
+import { app, auth } from '@decipad/backend-config';
 import tables from '@decipad/tables';
 import { differenceInMinutes } from 'date-fns';
 import Email from 'next-auth/providers/email';
@@ -14,12 +14,24 @@ type EmailVerificationRequest = {
   token: string;
 };
 
+const getRedirectLink = (originalUrl: string, isFirstLogin: boolean) => {
+  const url = new URL(originalUrl);
+  const callbackUrl = new URL(
+    url.searchParams.get('callbackUrl') ?? app().urlBase
+  );
+  if (isFirstLogin && callbackUrl.pathname === '/w') {
+    url.searchParams.set('callbackUrl', '/n/welcome');
+  }
+
+  return url.toString();
+};
+
 async function sendVerificationRequest(
   verificationRequest: EmailVerificationRequest
 ) {
   const {
     identifier: email,
-    url,
+    url: originalUrl,
     token,
     expires: expiresAt,
   } = verificationRequest;
@@ -31,6 +43,8 @@ async function sendVerificationRequest(
     const user = await data.users.get({ id: key.user_id });
     firstTime = !user?.first_login;
   }
+
+  const url = getRedirectLink(originalUrl, firstTime);
 
   if (process.env.ARC_ENV !== 'production') {
     console.log('validation link:');
