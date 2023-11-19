@@ -1,5 +1,5 @@
 import { PromiseOrType } from '@decipad/utils';
-import { BackendNotebook } from '../types';
+import { NotebookOpenApi } from '../types';
 import { MyEditor } from '@decipad/editor-types';
 
 export type NotebookActionHandler<
@@ -13,16 +13,16 @@ export type NotebooklessActionHandler<
 > = (params: TParams) => PromiseOrType<TRet>;
 
 export type ActionParams<
-  TActionName extends keyof BackendNotebook,
-  TAction extends BackendNotebook[TActionName] = BackendNotebook[TActionName]
+  TActionName extends keyof NotebookOpenApi,
+  TAction extends NotebookOpenApi[TActionName] = NotebookOpenApi[TActionName]
 > = Parameters<TAction>[0];
 
 export type ActionResult<
-  TActionName extends keyof BackendNotebook,
-  TAction extends BackendNotebook[TActionName] = BackendNotebook[TActionName]
+  TActionName extends keyof NotebookOpenApi,
+  TAction extends NotebookOpenApi[TActionName] = NotebookOpenApi[TActionName]
 > = ReturnType<TAction>;
 
-export type ActionName = keyof BackendNotebook;
+export type ActionName = keyof NotebookOpenApi;
 
 type ResponseCode = '200';
 

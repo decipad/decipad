@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "lib": ["esnext"]
+  },
+  "references": [
+    { "path": "../editor-types" },
+    { "path": "../editor-config" },
+    { "path": "../remote-computer" },
+    { "path": "../services" },
+    { "path": "../slate-yjs" },
+    { "path": "../notebook-tabs" },
+    { "path": "../utils" },
+    { "path": "../editor-language-elements" }
+  ]
+}

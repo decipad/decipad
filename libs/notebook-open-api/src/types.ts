@@ -46,7 +46,7 @@ export type AllNotebookElementsDescriptionResult = Array<{
   description: string;
 }>;
 
-export interface BackendNotebook {
+export interface NotebookOpenApi {
   // create notebook
   createNotebook: (params: { title: string }) => CreateNotebookResult;
 
