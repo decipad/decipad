@@ -10,24 +10,17 @@ export const appendText: Action<'appendText'> = {
   summary: 'Appends markdown text to the end of the notebook',
   description:
     'splits the markdown into separate elements and inserts them one at a time in the notebook',
-  parameters: [],
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        markdownText: {
-          description: 'the name of the table you want to append',
-          type: 'string',
-        },
+  parameters: {
+    markdownText: {
+      description: 'the name of the table you want to append',
+      required: true,
+      schema: {
+        type: 'string',
       },
-      required: ['markdownText'],
     },
   },
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResults',
-    },
+  response: {
+    schemaName: 'CreateResults',
   },
   validateParams: (params): params is ActionParams<'appendText'> =>
     typeof params.markdownText === 'string',

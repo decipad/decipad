@@ -19,32 +19,28 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',
-  parameters: [],
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
+  parameters: {
+    variableName: {
+      description:
+        'the name of the variable to create. Should be unique and have no spaces or weird characters.',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
+    codeExpression: {
+      description: 'decipad language code expression for this variable',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+  },
+  response: {
+    schemaName: 'CreateResult',
   },
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        variableName: {
-          description:
-            'the name of the variable to create. Should be unique and have no spaces or weird characters.',
-          type: 'string',
-        },
-        codeExpression: {
-          description: 'decipad language code expression for this variable',
-          type: 'string',
-        },
-      },
-      required: ['variableName', 'codeExpression'],
-    },
-  },
   validateParams: (params): params is ActionParams<'appendCodeLine'> =>
     typeof params.variableName === 'string' &&
     typeof params.codeExpression === 'string',

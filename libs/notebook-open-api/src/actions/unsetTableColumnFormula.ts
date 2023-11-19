@@ -6,26 +6,20 @@ import { Action, ActionParams } from './types';
 
 export const unsetTableColumnFormula: Action<'unsetTableColumnFormula'> = {
   summary: 'turns a calculated back into a data column',
-  responses: {
-    '200': {
-      description: 'OK',
-    },
-  },
-  parameters: [],
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableId: {
-          description: 'the id of the table you want to change',
-          type: 'string',
-        },
-        columnName: {
-          description: 'the name of the column you want to change',
-          type: 'string',
-        },
+  parameters: {
+    tableId: {
+      description: 'the id of the table you want to change',
+      required: true,
+      schema: {
+        type: 'string',
       },
-      required: ['tableId', 'columnName', 'formula'],
+    },
+    columnName: {
+      description: 'the name of the column you want to change',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
   },
   validateParams: (params): params is ActionParams<'unsetTableColumnFormula'> =>

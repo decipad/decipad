@@ -5,31 +5,22 @@ import { getTableColumnIndexByName } from './utils/getTableColumnIndexByName';
 
 export const removeTableColumn: Action<'removeTableColumn'> = {
   summary: 'removes a column from a table',
-  responses: {
-    200: {
-      description: 'OK',
-    },
-  },
-  parameters: [
-    {
-      name: 'tableId',
-      in: 'query',
+  parameters: {
+    tableId: {
       description: 'the id of the table you want to remove a column from',
       required: true,
       schema: {
         type: 'string',
       },
     },
-    {
-      name: 'columnName',
-      in: 'query',
+    columnName: {
       description: 'the name of the new column you want to remove',
       required: true,
       schema: {
         type: 'string',
       },
     },
-  ],
+  },
   validateParams: (params): params is ActionParams<'removeTableColumn'> =>
     typeof params.tableId === 'string' && typeof params.columnName === 'string',
   requiresNotebook: true,

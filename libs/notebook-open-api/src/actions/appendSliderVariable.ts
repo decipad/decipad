@@ -16,49 +16,49 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
   summary: 'appends a slider component',
   description:
     'appends a slider component into the notebook. The user will be able to change that value by playing with the slider. The value of the slider can be used in code using the given variable name.',
-  parameters: [],
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
-    },
-  },
-  requiresNotebook: true,
-  returnsActionResultWithNotebookError: true,
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        variableName: {
-          description:
-            'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
-          type: 'string',
-        },
-        initialValue: {
-          description: 'the initial value for this slider',
-          type: 'number',
-        },
-        unit: {
-          description:
-            'the unit of this variable (optional). Example: "units per month" or "USD per unit"',
-          type: 'string',
-        },
-        min: {
-          description: 'the minimum value this slider accepts',
-          type: 'number',
-        },
-        max: {
-          description: 'the maximum value this slider accepts',
-          type: 'number',
-        },
-        step: {
-          description: 'the step at which the user can change the value',
-          type: 'number',
-        },
+  parameters: {
+    variableName: {
+      description:
+        'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
+      required: true,
+      schema: {
+        type: 'string',
       },
-      required: ['variableName', 'initialValue'],
+    },
+    initialValue: {
+      description: 'the initial value for this slider',
+      required: true,
+      schema: {
+        type: 'number',
+      },
+    },
+    min: {
+      description: 'the minimum value this slider accepts',
+      required: false,
+      schema: {
+        type: 'number',
+      },
+    },
+    max: {
+      description: 'the maximum value this slider accepts',
+      required: false,
+      schema: {
+        type: 'number',
+      },
+    },
+    step: {
+      description: 'the step at which the user can change the value',
+      required: false,
+      schema: {
+        type: 'number',
+      },
     },
   },
+  response: {
+    schemaName: 'CreateResult',
+  },
+  returnsActionResultWithNotebookError: true,
+  requiresNotebook: true,
   validateParams: (params): params is ActionParams<'appendSliderVariable'> =>
     typeof params.variableName === 'string' &&
     typeof params.initialValue === 'number',

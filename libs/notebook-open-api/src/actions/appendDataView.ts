@@ -21,59 +21,55 @@ import { getNodeString } from '../utils/getNodeString';
 export const appendDataView: Action<'appendDataView'> = {
   summary:
     'appends a data view (pivot table) that summarizes and analyzes the data on a given table',
-  parameters: [],
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
-    },
-  },
-  requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableId: {
-          description: 'the id of the table you want to use in the data view',
-          type: 'string',
-        },
-        columns: {
-          description:
-            'the columns from the table you want to use to the data view',
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              name: {
-                type: 'string',
-                description: 'Column name',
-              },
-              aggregation: {
-                type: 'string',
-                description: 'Optional. Aggregates the data from the column',
-                enum: [
-                  'average',
-                  'max',
-                  'median',
-                  'min',
-                  'span',
-                  'sum',
-                  'stddev',
-                ],
-              },
-              round: {
-                type: 'string',
-                description:
-                  'Optional. The number of decimal places it rounds to. Use negative numbers to round to decimal points. Example: to round to the thousanth use "-3". When using dates you can round to "quarter", "year", "month" or "day"',
-              },
+  parameters: {
+    tableId: {
+      description: 'the id of the table you want to use in the data view',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+    columns: {
+      description:
+        'the columns from the table you want to use to the data view',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            name: {
+              type: 'string',
+              description: 'Column name',
+            },
+            aggregation: {
+              type: 'string',
+              description: 'Optional. Aggregates the data from the column',
+              enum: [
+                'average',
+                'max',
+                'median',
+                'min',
+                'span',
+                'sum',
+                'stddev',
+              ],
+            },
+            round: {
+              type: 'string',
+              description:
+                'Optional. The number of decimal places it rounds to. Use negative numbers to round to decimal points. Example: to round to the thousanth use "-3". When using dates you can round to "quarter", "year", "month" or "day"',
             },
           },
         },
       },
-      required: ['tableId', 'columns'],
     },
   },
+  response: {
+    schemaName: 'CreateResult',
+  },
+  requiresNotebook: true,
   validateParams: (params): params is ActionParams<'appendDataView'> =>
     typeof params.tableId === 'string' &&
     Array.isArray(params.columns) &&

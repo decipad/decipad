@@ -15,34 +15,34 @@ import { notAcceptable } from '@hapi/boom';
 
 export const updateTableCell: Action<'updateTableCell'> = {
   summary: 'updates the content of a cell on a table',
-  responses: {
-    '200': {
-      description: 'OK',
-    },
-  },
-  parameters: [],
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableId: {
-          description: 'the id of the table you want to change',
-          type: 'string',
-        },
-        columnName: {
-          description: 'the name of the column you want to change',
-          type: 'string',
-        },
-        rowIndex: {
-          description: 'the index of the row you want to change. starts at 0',
-          type: 'integer',
-        },
-        newCellContent: {
-          description: 'the new content of the cell',
-          type: 'string',
-        },
+  parameters: {
+    tableId: {
+      description: 'the id of the table you want to change',
+      required: true,
+      schema: {
+        type: 'string',
       },
-      required: ['tableId', 'columnName', 'rowIndex', 'newCellContent'],
+    },
+    columnName: {
+      description: 'the name of the column you want to change',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+    rowIndex: {
+      description: 'the index of the row you want to change. starts at 0',
+      required: true,
+      schema: {
+        type: 'integer',
+      },
+    },
+    newCellContent: {
+      description: 'the new content of the cell',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
   },
   validateParams: (params): params is ActionParams<'updateTableCell'> =>

@@ -8,25 +8,18 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const insertEmptyTableColumn: Action<'insertEmptyTableColumn'> = {
   summary: 'inserts an empty column in an existing table',
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
-    },
+  response: {
+    schemaName: 'CreateResult',
   },
-  parameters: [
-    {
-      name: 'tableId',
-      in: 'query',
+  parameters: {
+    tableId: {
       description: 'the id of the table you want to insert a column into',
       required: true,
       schema: {
         type: 'string',
       },
     },
-    {
-      name: 'columnName',
-      in: 'query',
+    columnName: {
       description:
         'the name of the new column. Must contain no spaces or weird characters',
       required: true,
@@ -34,7 +27,7 @@ export const insertEmptyTableColumn: Action<'insertEmptyTableColumn'> = {
         type: 'string',
       },
     },
-  ],
+  },
   validateParams: (params): params is ActionParams<'insertEmptyTableColumn'> =>
     typeof params.tableId === 'string' && typeof params.columnName === 'string',
   requiresNotebook: true,

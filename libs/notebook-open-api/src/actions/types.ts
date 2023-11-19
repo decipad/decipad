@@ -24,8 +24,6 @@ export type ActionResult<
 
 export type ActionName = keyof NotebookOpenApi;
 
-type ResponseCode = '200';
-
 // eslint-disable-next-line no-use-before-define
 type Schema = InlineSchema | RefSchema;
 
@@ -42,36 +40,27 @@ interface RefSchema {
   $ref: string;
 }
 
-interface VoidResponseSpec {
-  description: string;
-}
+type SchemaResponseSpec =
+  | {
+      schemaName: string;
+    }
+  | {
+      schema: Schema;
+    };
 
-interface SchemaResponseSpec {
-  description: string;
-  schemaName: string;
-  schema?: Schema;
-}
-
-type ResponseSpec = VoidResponseSpec | SchemaResponseSpec;
+type ResponseSpec = SchemaResponseSpec;
 
 interface Parameter {
-  name: string;
-  in: 'query' | 'header' | 'path' | 'cookie';
   description: string;
   required: boolean;
-  schema: Schema;
-}
-
-interface RequestBody {
   schema: Schema;
 }
 
 export interface BaseAction<k extends ActionName> {
   summary: string;
   description?: string;
-  responses: Record<ResponseCode, ResponseSpec>;
-  parameters: Parameter[];
-  requestBody?: RequestBody;
+  response?: ResponseSpec;
+  parameters: Record<string, Parameter>;
   validateParams: (
     params: Record<string, unknown>
   ) => params is ActionParams<k>;

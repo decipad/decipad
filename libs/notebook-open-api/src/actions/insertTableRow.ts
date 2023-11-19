@@ -6,29 +6,23 @@ import { nanoid } from 'nanoid';
 
 export const insertTableRow: Action<'insertTableRow'> = {
   summary: 'appends a row to the end of an existing table',
-  responses: {
-    '200': {
-      description: 'OK',
+  parameters: {
+    tableId: {
+      description: 'the id of the table you want to append a new row into',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
-  },
-  parameters: [],
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableId: {
-          description: 'the id of the table you want to append a new row into',
+    row: {
+      description: 'the content of that row',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
           type: 'string',
         },
-        row: {
-          description: 'the content of that row',
-          type: 'array',
-          items: {
-            type: 'string',
-          },
-        },
       },
-      required: ['tableId', 'row'],
     },
   },
   validateParams: (params): params is ActionParams<'insertTableRow'> =>

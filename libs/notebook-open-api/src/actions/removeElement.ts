@@ -4,22 +4,15 @@ import { matchElementId } from '../utils/matchElementId';
 
 export const removeElement: Action<'removeElement'> = {
   summary: 'removes an entire existing element from the notebook',
-  responses: {
-    '200': {
-      description: 'OK',
-    },
-  },
-  parameters: [
-    {
-      name: 'elementId',
-      in: 'query',
+  parameters: {
+    elementId: {
       description: 'the id of the element you want to remove',
       required: true,
       schema: {
         type: 'string',
       },
     },
-  ],
+  },
   validateParams: (params): params is ActionParams<'removeElement'> =>
     typeof params.elementId === 'string',
   requiresNotebook: true,

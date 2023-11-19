@@ -7,26 +7,20 @@ import { MyValue } from '@decipad/editor-types';
 
 export const changeText: Action<'changeText'> = {
   summary: 'Changes the text in a text element',
-  responses: {
-    '200': {
-      description: 'OK',
-    },
-  },
-  parameters: [],
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        elementId: {
-          description: 'the id of the text element you want to change',
-          type: 'string',
-        },
-        newText: {
-          description: 'the new content of the text element',
-          type: 'string',
-        },
+  parameters: {
+    elementId: {
+      description: 'the id of the text element you want to change',
+      required: true,
+      schema: {
+        type: 'string',
       },
-      required: ['elementId', 'newText'],
+    },
+    newText: {
+      description: 'the new content of the text element',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
   },
   validateParams: (params): params is ActionParams<'changeText'> =>

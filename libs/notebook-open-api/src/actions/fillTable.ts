@@ -16,34 +16,28 @@ import { getDefined } from '@decipad/utils';
 
 export const fillTable: Action<'fillTable'> = {
   summary: 'fills the table data',
-  responses: {
-    '200': {
-      description: 'OK',
+  parameters: {
+    tableId: {
+      description: 'the id of the table you want to fill',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
-  },
-  parameters: [],
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableId: {
-          description: 'the id of the table you want to fill',
-          type: 'string',
-        },
-        rowsData: {
-          description: 'the content of the table, row by row',
+    rowsData: {
+      description: 'the content of the table, row by row',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
+          description: 'a row of data',
           type: 'array',
           items: {
-            description: 'a row of data',
-            type: 'array',
-            items: {
-              description: 'a cell',
-              type: 'string',
-            },
+            description: 'a cell',
+            type: 'string',
           },
         },
       },
-      required: ['tableId', 'rowsData'],
     },
   },
   validateParams: (params): params is ActionParams<'fillTable'> =>

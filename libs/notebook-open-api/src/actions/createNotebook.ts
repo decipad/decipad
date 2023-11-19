@@ -13,33 +13,28 @@ import slug from 'slug';
 
 export const createNotebook: Action<'createNotebook'> = {
   summary: 'removes an existing element from the notebook',
-  responses: {
-    '200': {
-      description: 'OK',
-      schema: {
-        type: 'object',
-        properties: {
-          createdNotebookId: {
-            type: 'string',
-          },
-          createdNotebookURL: {
-            type: 'string',
-          },
-        },
-      },
-    },
-  },
-  parameters: [
-    {
-      name: 'title',
-      in: 'query',
+  parameters: {
+    title: {
       description: 'the title of the notebook you want to create',
       required: true,
       schema: {
         type: 'string',
       },
     },
-  ],
+  },
+  response: {
+    schema: {
+      type: 'object',
+      properties: {
+        createdNotebookId: {
+          type: 'string',
+        },
+        createdNotebookURL: {
+          type: 'string',
+        },
+      },
+    },
+  },
   validateParams: (params): params is ActionParams<'createNotebook'> =>
     typeof params.title === 'string',
   requiresNotebook: false,

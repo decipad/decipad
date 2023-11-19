@@ -18,41 +18,39 @@ export const appendChoice: Action<'appendChoice'> = {
   summary: 'appends a selection box for the user to choose one value',
   description:
     'appends a slider component into the notebook. The value of the selected option can be used in code using the given variable name.',
-  parameters: [],
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
+  parameters: {
+    variableName: {
+      description:
+        'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
-  },
-  requiresNotebook: true,
-  returnsActionResultWithNotebookError: true,
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        variableName: {
-          description:
-            'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
-          type: 'string',
-        },
-        options: {
-          description: 'the options available for the user',
-          type: 'array',
-          items: {
-            description: 'one available option.',
-            type: 'string',
-          },
-        },
-        selectedName: {
-          description:
-            'optional. contains the initially selected name from the given options.',
+    options: {
+      description: 'the options available for the user',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
+          description: 'one available option.',
           type: 'string',
         },
       },
-      required: ['variableName', 'options'],
+    },
+    selectedName: {
+      description:
+        'contains the initially selected name from the given options.',
+      required: false,
+      schema: {
+        type: 'string',
+      },
     },
   },
+  response: {
+    schemaName: 'CreateResult',
+  },
+  requiresNotebook: true,
   validateParams: (params): params is ActionParams<'appendChoice'> =>
     typeof params.variableName === 'string' &&
     Array.isArray(params.options) &&

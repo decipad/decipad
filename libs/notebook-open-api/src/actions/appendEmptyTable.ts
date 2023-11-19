@@ -18,38 +18,37 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const appendEmptyTable: Action<'appendEmptyTable'> = {
   summary: 'appends an empty table to the end of the notebook',
-  parameters: [],
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
+  parameters: {
+    tableName: {
+      description:
+        'the name of the table you want to append. Should have no spaces or special characters.',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
-  },
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableName: {
-          description:
-            'the name of the table you want to append. Should have no spaces or special characters.',
+    columnNames: {
+      description: 'the name of the table you want to append',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
           type: 'string',
-        },
-        columnNames: {
-          description: 'the name of the table you want to append',
-          type: 'array',
-          items: {
-            type: 'string',
-            description:
-              'Column name. Should have no spaces or special characters.',
-          },
-        },
-        rowCount: {
-          description: 'the number of rows for this new table',
-          type: 'integer',
+          description:
+            'Column name. Should have no spaces or special characters.',
         },
       },
-      required: ['tableName', 'columnNames', 'rowCount'],
     },
+    rowCount: {
+      description: 'the number of rows for this new table',
+      required: true,
+      schema: {
+        type: 'integer',
+      },
+    },
+  },
+  response: {
+    schemaName: 'CreateResult',
   },
   validateParams: (params): params is ActionParams<'appendEmptyTable'> =>
     typeof params.tableName === 'string' &&

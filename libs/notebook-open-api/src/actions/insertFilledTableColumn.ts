@@ -13,37 +13,36 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
   summary: 'inserts a column in an existing table and fills it',
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
-    },
+  response: {
+    schemaName: 'CreateResult',
   },
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableId: {
-          description: 'the id of the table element',
+  parameters: {
+    tableId: {
+      description: 'the id of the table element',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+    columnName: {
+      description:
+        'the name of the column. Must contain no spaces or weird characters',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+    cells: {
+      description: 'the data for the column',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
           type: 'string',
-        },
-        columnName: {
-          description:
-            'the name of the column. Must contain no spaces or weird characters',
-          type: 'string',
-        },
-        cells: {
-          description: 'the data for the column',
-          type: 'array',
-          items: {
-            type: 'string',
-          },
         },
       },
-      required: ['prompt'],
     },
   },
-  parameters: [],
   validateParams: (params): params is ActionParams<'insertFilledTableColumn'> =>
     typeof params.tableId === 'string' &&
     typeof params.columnName === 'string' &&

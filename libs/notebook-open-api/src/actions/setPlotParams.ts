@@ -6,64 +6,58 @@ import { setNodes } from '@udecode/plate';
 
 export const setPlotParams: RequiresNotebookAction<'setPlotParams'> = {
   summary: 'changes some of the parameters for a plot',
-  parameters: [],
-  responses: {
-    '200': {
-      description: 'OK',
+  parameters: {
+    plotId: {
+      description: 'the id of the plot element to change',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
-  },
-  requiresNotebook: true,
-  returnsActionResultWithNotebookError: true,
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        plotId: {
-          description: 'the id of the plot element to change',
-          type: 'string',
-        },
-        newPlotParams: {
-          description:
-            'the parameters to change on the plot. Only include those that need to change',
-          type: 'object',
-          properties: {
-            plotType: {
-              type: 'string',
-              enum: [
-                'bar',
-                'circle',
-                'square',
-                'tick',
-                'line',
-                'area',
-                'point',
-                'arc',
-              ],
-            },
-            xColumnName: {
-              type: 'string',
-            },
-            yColumnName: {
-              type: 'string',
-            },
-            sizeColumnName: {
-              type: 'string',
-            },
-            colorColumnName: {
-              type: 'string',
-            },
-            thetaColumnName: {
-              type: 'string',
-            },
-            y2ColumnName: {
-              type: 'string',
-            },
+    newPlotParams: {
+      description:
+        'the parameters to change on the plot. Only include those that need to change',
+      required: true,
+      schema: {
+        type: 'object',
+        properties: {
+          plotType: {
+            type: 'string',
+            enum: [
+              'bar',
+              'circle',
+              'square',
+              'tick',
+              'line',
+              'area',
+              'point',
+              'arc',
+            ],
+          },
+          xColumnName: {
+            type: 'string',
+          },
+          yColumnName: {
+            type: 'string',
+          },
+          sizeColumnName: {
+            type: 'string',
+          },
+          colorColumnName: {
+            type: 'string',
+          },
+          thetaColumnName: {
+            type: 'string',
+          },
+          y2ColumnName: {
+            type: 'string',
           },
         },
       },
-      required: ['plotId', 'plotParams'],
     },
   },
+  returnsActionResultWithNotebookError: true,
+  requiresNotebook: true,
   validateParams: (params): params is ActionParams<'setPlotParams'> =>
     typeof params.plotId === 'string' &&
     params.newPlotParams != null &&

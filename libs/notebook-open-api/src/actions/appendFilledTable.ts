@@ -18,45 +18,44 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const appendFilledTable: Action<'appendFilledTable'> = {
   summary: 'appends a filled table to the end of the notebook',
-  parameters: [],
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
+  parameters: {
+    tableName: {
+      description:
+        'the name of the table you want to append. Should have no spaces or special characters.',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
-  },
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableName: {
-          description:
-            'the name of the table you want to append. Should have no spaces or special characters.',
+    columnNames: {
+      description: 'the column names for the table',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
           type: 'string',
+          description:
+            'Column name. Should have no spaces or special characters.',
         },
-        columnNames: {
-          description: 'the column names for the table',
+      },
+    },
+    rowsData: {
+      description: 'the data for each row in an array for each row.',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
           type: 'array',
+          description: 'the data for a row',
           items: {
             type: 'string',
-            description:
-              'Column name. Should have no spaces or special characters.',
-          },
-        },
-        rowsData: {
-          description: 'the data for each row in an array for each row.',
-          type: 'array',
-          items: {
-            type: 'array',
-            description: 'the data for a row',
-            items: {
-              type: 'string',
-            },
           },
         },
       },
-      required: ['tableName', 'columnNames', 'rowsData'],
     },
+  },
+  response: {
+    schemaName: 'CreateResult',
   },
   validateParams: (params): params is ActionParams<'appendFilledTable'> =>
     typeof params.tableName === 'string' &&

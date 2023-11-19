@@ -6,25 +6,17 @@ import { appendPath } from '../utils/appendPath';
 
 export const appendElement: Action<'appendElement'> = {
   summary: 'Appends any element to the end of the notebook',
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        element: {
-          $ref: '#/components/schemas/AnyElement',
-        },
+  parameters: {
+    element: {
+      description: 'the new element getting appended to the notebook',
+      schema: {
+        $ref: '#/components/schemas/AnyElement',
       },
-      required: ['element'],
+      required: true,
     },
   },
-  parameters: [],
   validateParams: (params): params is ActionParams<'appendElement'> =>
     isElement(params.element),
-  responses: {
-    '200': {
-      description: 'OK',
-    },
-  },
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { element }) => {

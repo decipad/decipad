@@ -22,37 +22,35 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const updateCodeLine: Action<'updateCodeLine'> = {
   summary: 'changes an existing code line in the notebook',
-  parameters: [],
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
-    },
-  },
-  requiresNotebook: true,
-  returnsActionResultWithNotebookError: true,
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        codeLineId: {
-          description: 'the id of the code line you need to change',
-          type: 'string',
-        },
-        newVariableName: {
-          description:
-            'the new variable name if it needs changing, or the current one.',
-          type: 'string',
-        },
-        newCodeExpression: {
-          description:
-            'the new decipad language code expression for this variable',
-          type: 'string',
-        },
+  parameters: {
+    codeLineId: {
+      description: 'the id of the code line you need to change',
+      required: true,
+      schema: {
+        type: 'string',
       },
-      required: ['codeLineId', 'newVariableName', 'newCodeExpression'],
+    },
+    newVariableName: {
+      description:
+        'the new variable name if it needs changing, or the current one.',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+    newCodeExpression: {
+      description: 'the new decipad language code expression for this variable',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
   },
+  response: {
+    schemaName: 'CreateResult',
+  },
+  returnsActionResultWithNotebookError: true,
+  requiresNotebook: true,
   validateParams: (params): params is ActionParams<'updateCodeLine'> =>
     typeof params.codeLineId === 'string' &&
     typeof params.newVariableName === 'string' &&

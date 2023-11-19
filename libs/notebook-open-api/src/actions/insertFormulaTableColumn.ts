@@ -21,32 +21,31 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
   summary: 'inserts a calculated column to an existing table',
-  responses: {
-    '200': {
-      description: 'OK',
-      schemaName: 'CreateResult',
-    },
+  response: {
+    schemaName: 'CreateResult',
   },
-  parameters: [],
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableId: {
-          description: 'the id of the table element',
-          type: 'string',
-        },
-        columnName: {
-          description:
-            'the name of the new column. Must contain no spaces or weird characters',
-          type: 'string',
-        },
-        formula: {
-          description: 'the Decipad language formula for this new column',
-          type: 'string',
-        },
+  parameters: {
+    tableId: {
+      description: 'the id of the table element',
+      required: true,
+      schema: {
+        type: 'string',
       },
-      required: ['prompt'],
+    },
+    columnName: {
+      description:
+        'the name of the new column. Must contain no spaces or weird characters',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+    formula: {
+      description: 'the Decipad language formula for this new column',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
   },
   validateParams: (

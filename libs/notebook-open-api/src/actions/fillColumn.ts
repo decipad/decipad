@@ -16,34 +16,31 @@ import { notAcceptable } from '@hapi/boom';
 
 export const fillColumn: Action<'fillColumn'> = {
   summary: 'fills the data on a column of the given table',
-  responses: {
-    '200': {
-      description: 'OK',
+  parameters: {
+    tableId: {
+      description: 'the id of the table you want to fill',
+      required: true,
+      schema: {
+        type: 'string',
+      },
     },
-  },
-  parameters: [],
-  requestBody: {
-    schema: {
-      type: 'object',
-      properties: {
-        tableId: {
-          description: 'the id of the table you want to fill',
+    columnName: {
+      description: 'the name of the column you want to fill',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
+    columnData: {
+      description: 'the content of the column',
+      required: true,
+      schema: {
+        type: 'array',
+        items: {
+          description: 'a cell',
           type: 'string',
-        },
-        columnName: {
-          description: 'the name of the column you want to fill',
-          type: 'string',
-        },
-        columnData: {
-          description: 'the content of the column',
-          type: 'array',
-          items: {
-            description: 'a cell',
-            type: 'string',
-          },
         },
       },
-      required: ['tableId', 'columnName', 'columnData'],
     },
   },
   validateParams: (params): params is ActionParams<'fillColumn'> =>
