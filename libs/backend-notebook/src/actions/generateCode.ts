@@ -10,55 +10,62 @@ import { nanoid } from 'nanoid';
 
 export const generateCode: Action<'generateCode'> = {
   summary: 'generates Decipad language code from a prompt',
-  parameters: {
-    prompt: {
-      description: 'natural language description of the code to generate',
-      required: true,
+  responses: {
+    '200': {
+      description: 'OK',
       schema: {
-        type: 'string',
+        type: 'object',
+        properties: {
+          error: {
+            type: 'string',
+          },
+          errorLocation: {
+            type: 'object',
+            properties: {
+              line: {
+                type: 'number',
+              },
+              column: {
+                type: 'number',
+              },
+            },
+          },
+          blocks: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                type: {
+                  type: 'string',
+                  enum: ['expression', 'assignment'],
+                },
+                expressionCode: {
+                  type: 'string',
+                },
+                varname: {
+                  type: 'string',
+                },
+                value: {
+                  type: 'string',
+                },
+              },
+            },
+          },
+        },
       },
     },
   },
-  response: {
+  parameters: [],
+  requestBody: {
     schema: {
       type: 'object',
       properties: {
-        error: {
+        prompt: {
+          description: 'natural language description of the code to generate',
           type: 'string',
         },
-        errorLocation: {
-          type: 'object',
-          properties: {
-            line: {
-              type: 'number',
-            },
-            column: {
-              type: 'number',
-            },
-          },
-        },
-        blocks: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              type: {
-                type: 'string',
-                enum: ['expression', 'assignment'],
-              },
-              expressionCode: {
-                type: 'string',
-              },
-              varname: {
-                type: 'string',
-              },
-              value: {
-                type: 'string',
-              },
-            },
-          },
-        },
       },
+      required: ['prompt'],
     },
   },
   validateParams: (params): params is ActionParams<'generateCode'> =>

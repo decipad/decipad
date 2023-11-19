@@ -1,6 +1,6 @@
-import { outputResult } from '../utils/outputResult';
-import type { Action, ActionParams } from './types';
+import type { Action, ActionParams } from '@decipad/notebook-open-api';
 import { getRemoteComputer, materializeResult } from '@decipad/remote-computer';
+import { outputResult } from './utils/outputResult';
 
 export const evalCode: Action<'evalCode'> = {
   summary: 'evaluates a snippet of decipad language code',

@@ -12,9 +12,7 @@ import { removeTableColumn } from './removeTableColumn';
 import { insertTableRow } from './insertTableRow';
 import { removeTableRow } from './removeTableRow';
 import { updateTableCell } from './updateTableCell';
-import { createNotebook } from './createNotebook';
 import type { Actions } from './types';
-import { generateCode } from './generateCode';
 import { appendDataView } from './appendDataView';
 import { appendCodeLine } from './appendCodeLine';
 import { updateCodeLine } from './updateCodeLine';
@@ -25,11 +23,9 @@ import { fillRow } from './fillRow';
 import { appendPlot } from './appendPlot';
 import { setPlotParams } from './setPlotParams';
 import { appendChoice } from './appendChoice';
-import { evalCode } from './evalCode';
 import { describeAllNotebookElements } from './describeAllNotebookElements';
 
 export const actions: Partial<Actions> = {
-  createNotebook,
   describeAllNotebookElements,
   getElementById,
   removeElement,
@@ -55,6 +51,6 @@ export const actions: Partial<Actions> = {
   appendPlot,
   setPlotParams,
   appendChoice,
-  generateCode,
-  evalCode,
 };
+
+export * from './types';

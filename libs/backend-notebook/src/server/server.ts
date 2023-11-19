@@ -2,10 +2,13 @@ import { notAcceptable } from '@hapi/boom';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
 import stringify from 'json-stringify-safe';
 import { getRemoteComputer } from '@decipad/remote-computer';
-import { actions, Action } from '@decipad/notebook-open-api';
+import {
+  actions,
+  Action,
+  ActionResultWithNotebookError,
+} from '@decipad/notebook-open-api';
 import { getEditor } from './editor/getEditor';
 import { attachEditorToBackend } from './attachEditorToBackend';
-import { ActionResultWithNotebookError } from '../types';
 import { gatherNotebookErrors } from '../utils/gatherNotebookErrors';
 
 type MaybeWrappedInActionResult<T> = T | ActionResultWithNotebookError<T>;

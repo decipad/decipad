@@ -1,7 +1,7 @@
 import { create as createNotebookRecord } from '@decipad/services/notebooks';
 import { create as createNotebookContent } from '@decipad/services/pad-content';
 import { app } from '@decipad/backend-config';
-import { Action, ActionParams } from './types';
+import { Action, ActionParams } from '@decipad/notebook-open-api';
 import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,

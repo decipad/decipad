@@ -12,6 +12,7 @@
     { "path": "../slate-yjs" },
     { "path": "../notebook-tabs" },
     { "path": "../utils" },
-    { "path": "../editor-language-elements" }
+    { "path": "../editor-language-elements" },
+    { "path": "../doc-verbalizer" }
   ]
 }

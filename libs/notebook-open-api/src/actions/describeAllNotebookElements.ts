@@ -5,20 +5,17 @@ import { verbalizeDoc } from '@decipad/doc-verbalizer';
 export const describeAllNotebookElements: Action<'describeAllNotebookElements'> =
   {
     summary: 'Retrieves a brief description of all notebook elements',
-    responses: {
-      '200': {
-        description: 'OK',
-        schema: {
-          type: 'object',
-          properties: {
-            description: {
-              type: 'string',
-            },
+    response: {
+      schema: {
+        type: 'object',
+        properties: {
+          description: {
+            type: 'string',
           },
         },
       },
     },
-    parameters: [],
+    parameters: {},
     requiresNotebook: true,
     validateParams: (
       _params

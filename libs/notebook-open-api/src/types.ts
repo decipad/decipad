@@ -1,6 +1,4 @@
-import { SplitCodeResult } from '@decipad/backend-code-assistant';
 import type { AnyElement } from '@decipad/editor-types';
-import { Result } from '@decipad/remote-computer';
 
 export interface NotebookError {
   elementId: string;
@@ -12,10 +10,6 @@ export interface ActionResultWithNotebookError<T> {
   notebookErrors: Array<NotebookError>;
 }
 
-interface CreateNotebookResult {
-  createdNotebookId: string;
-  createdNotebookURL: string;
-}
 export interface CreateResult {
   createdElementId: string;
   createdElementType: string;
@@ -47,9 +41,6 @@ export type AllNotebookElementsDescriptionResult = Array<{
 }>;
 
 export interface NotebookOpenApi {
-  // create notebook
-  createNotebook: (params: { title: string }) => CreateNotebookResult;
-
   // get notebook elements
   describeAllNotebookElements: (
     params: Record<string, undefined>
@@ -187,8 +178,4 @@ export interface NotebookOpenApi {
     options: Array<string>;
     selectedName?: string;
   }) => CreateResult;
-
-  // code
-  generateCode: (params: { prompt: string }) => SplitCodeResult;
-  evalCode: (params: { code: string }) => Result.Result;
 }
