@@ -69,6 +69,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     if (defaultTabId) {
       nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
     }
+    if (showRecovery) {
+      throw new Error('Readonly user in a broken notebook');
+    }
     return <EditorPlaceholder />;
   }
 
