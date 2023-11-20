@@ -49,6 +49,7 @@ export const TableResultCell: FC<TableResultCellProps> = ({
       as="td"
       showPlaceholder={false}
       css={{ ...tableParentStyles }}
+      style={{ backgroundColor: cssVar('backgroundSubdued') }}
       draggable={!!onDragStartCell && allowsForLookup}
     >
       <div

@@ -8,6 +8,7 @@ import {
   innerTablesNoBottomBorderStyles,
   innerTablesNoTopBorderStyles,
   tdBaseStyles,
+  tdHorizontalPadding,
 } from '../../styles/table';
 import { tableRowCounter } from '../../utils';
 import { useMergedRef } from '../../hooks';
@@ -40,8 +41,8 @@ const tdPlaceholderStyles = css({
 });
 
 const editableStyles = css({
-  paddingLeft: '12px',
-  paddingRight: '12px',
+  paddingLeft: tdHorizontalPadding,
+  paddingRight: tdHorizontalPadding,
 });
 
 const formulaResultStyles = css({
