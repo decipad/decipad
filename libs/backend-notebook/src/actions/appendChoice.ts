@@ -1,4 +1,4 @@
-import { getNode, getNodeString, insertNodes } from '@udecode/plate-common';
+import { insertNodes, getNode } from '@udecode/plate-common';
 import {
   ELEMENT_CAPTION,
   ELEMENT_DROPDOWN,
@@ -9,9 +9,10 @@ import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
 import { appendPath } from '../utils/appendPath';
 import {
-  VariableDropdownElement,
   VariableSliderElement,
+  VariableDropdownElement,
 } from '../../../editor-types/src/interactive-elements';
+import { getNodeString } from '../utils/getNodeString';
 
 export const appendChoice: Action<'appendChoice'> = {
   summary: 'appends a selection box for the user to choose one value',
@@ -25,6 +26,7 @@ export const appendChoice: Action<'appendChoice'> = {
     },
   },
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   requestBody: {
     schema: {
       type: 'object',

@@ -1,9 +1,10 @@
-import { getNode, getNodeString, insertNodes } from '@udecode/plate-common';
+import { insertNodes, getNode } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { ELEMENT_TH, TableHeaderElement } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { Action, ActionParams } from './types';
 import { getTableById } from './utils/getTablebyId';
+import { getNodeString } from '../utils/getNodeString';
 
 export const insertEmptyTableColumn: Action<'insertEmptyTableColumn'> = {
   summary: 'inserts an empty column in an existing table',

@@ -1,20 +1,24 @@
 import {
-  findNode,
-  getNodeString,
   isElement,
-  TNodeEntry,
+  findNode,
   withoutNormalizing,
+  TNodeEntry,
 } from '@udecode/plate-common';
-import { type AnyElement, ELEMENT_CODE_LINE_V2 } from '@decipad/editor-types';
-import { notAcceptable, notFound } from '@hapi/boom';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
+  type AnyElement,
+} from '@decipad/editor-types';
+import { notFound, notAcceptable } from '@hapi/boom';
 import type { Action, ActionParams } from './types';
 import { matchElementId } from '../utils/matchElementId';
 import { replaceText } from './utils/replaceText';
 import { Path } from 'slate';
 import {
-  CodeLineV2ElementCode,
   StructuredVarnameElement,
+  CodeLineV2ElementCode,
 } from '../../../editor-types/src/value';
+import { getNodeString } from '../utils/getNodeString';
 
 export const updateCodeLine: Action<'updateCodeLine'> = {
   summary: 'changes an existing code line in the notebook',
@@ -26,6 +30,7 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
     },
   },
   requiresNotebook: true,
+  returnsActionResultWithNotebookError: true,
   requestBody: {
     schema: {
       type: 'object',
@@ -55,13 +60,27 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
   handler: (editor, { codeLineId, newVariableName, newCodeExpression }) => {
     const entry = findNode<AnyElement>(editor, {
       match: matchElementId(codeLineId),
+      block: true,
     });
-    if (!entry) {
+    if (!entry || !isElement(entry[0])) {
       throw notFound(`Could not find code line with id ${codeLineId}`);
     }
     const [codeLine, codeLinePath] = entry;
-    if (!isElement(codeLine) || codeLine.type !== ELEMENT_CODE_LINE_V2) {
+    if (
+      codeLine.type !== ELEMENT_CODE_LINE_V2 &&
+      codeLine.type !== ELEMENT_CODE_LINE
+    ) {
       throw notAcceptable(`element with id ${codeLineId} is not a code line`);
+    }
+
+    if (codeLine.type === ELEMENT_CODE_LINE) {
+      if (
+        newCodeExpression.replaceAll(' ', '').startsWith(`${newVariableName}=`)
+      ) {
+        replaceText(editor, entry, newCodeExpression);
+      } else
+        replaceText(editor, entry, `${newVariableName} = ${newCodeExpression}`);
+      return;
     }
 
     withoutNormalizing(editor, () => {
