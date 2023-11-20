@@ -17,6 +17,7 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
   onConvertToFormula?: () => void;
   path: Path;
   element?: AnyElement;
+  onEditingChange?: (editing: boolean) => void;
   defaultEditorRef?: RefObject<CellEditorDefaultRef>;
 }
 
@@ -28,6 +29,7 @@ export const CellEditor = ({
   onConvertToFormula,
   path,
   element,
+  onEditingChange,
   defaultEditorRef,
 }: CellEditorProps): ReturnType<FC> => {
   const activePlugins = useMemo(() => {
@@ -52,6 +54,7 @@ export const CellEditor = ({
       value,
       onChange: onValueChange,
       onConvertToFormula,
+      onEditingChange,
     };
 
     if (CustomComponent) {
@@ -69,6 +72,7 @@ export const CellEditor = ({
     onValueChange,
     onConvertToFormula,
     CustomComponent,
+    onEditingChange,
     defaultEditorRef,
   ]);
 

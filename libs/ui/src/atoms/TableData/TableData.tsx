@@ -59,6 +59,11 @@ const anchorStyles = css({
   boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
 });
 
+const editingStyles = css({
+  filter: componentCssVars('TableEditingShadowFilter'),
+  zIndex: 1,
+});
+
 // const draggableStyles = css({
 //   ':hover': {
 //     '.drag-handle': {
@@ -75,6 +80,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLTableCellElement> {
   showPlaceholder?: boolean;
   selected?: boolean;
   anchor?: boolean;
+  editing?: boolean;
   rowSpan?: number;
 }
 
@@ -88,6 +94,7 @@ export const TableData = forwardRef(
       showPlaceholder = true,
       selected,
       anchor,
+      editing,
       rowSpan,
       children,
       ...props
@@ -110,6 +117,7 @@ export const TableData = forwardRef(
           isFormulaResult && formulaResultStyles,
           selected && selectedStyles({ isFormulaResult }),
           anchor && anchorStyles,
+          editing && editingStyles,
           // draggable && draggableStyles,
           {
             table: {

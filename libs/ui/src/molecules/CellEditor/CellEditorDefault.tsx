@@ -19,7 +19,7 @@ export interface CellEditorDefaultRef {
 
 export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
   (cellProps, ref) => {
-    const { value: initialValue, onChange } = cellProps;
+    const { value: initialValue, onChange, onEditingChange } = cellProps;
 
     const readOnlyComponent = <CellEditorDefaultReadOnly {...cellProps} />;
 
@@ -48,6 +48,11 @@ export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
       onChange?.(valueRef.current);
       setEditing(false);
     }, [onChange]);
+
+    // Keep onEditingChange up to date
+    useEffect(() => {
+      onEditingChange?.(editing);
+    }, [editing, onEditingChange]);
 
     // Stop editing when focus is lost
     useEffect(() => {

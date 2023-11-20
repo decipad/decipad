@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
@@ -59,6 +59,7 @@ export const TableCell: PlateComponent = ({
   const path = useMemoPath(findNodePath(editor, element)!);
   const width = useTableCellWidth(element);
   const value = getNodeString(element);
+  const [editing, setEditing] = useState(false); // Controlled by CellEditor
   const defaultEditorRef = useRef<CellEditorDefaultRef>(null);
 
   const setValue = useCallback(
@@ -80,6 +81,7 @@ export const TableCell: PlateComponent = ({
       attributes={attributes}
       anchor={anchor}
       selected={selected}
+      editing={editing}
       onDoubleClick={() => {
         defaultEditorRef.current?.startEditing();
       }}
@@ -93,6 +95,7 @@ export const TableCell: PlateComponent = ({
           onConvertToFormula={convertToFormula}
           path={path}
           element={element}
+          onEditingChange={setEditing}
           defaultEditorRef={defaultEditorRef}
         />
       </div>
