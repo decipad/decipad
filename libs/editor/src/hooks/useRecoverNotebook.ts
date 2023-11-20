@@ -15,8 +15,7 @@ export function useRecoverNotebook(): [boolean, () => void] {
       }
     }, SHOW_RECOVERY_TIME);
     savedTimeout.current = timeout;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isOffline]);
 
   const unsetTimer = useCallback(() => {
     if (savedTimeout.current) {
