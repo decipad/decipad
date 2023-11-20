@@ -32,7 +32,9 @@ const envVarNames = [
   'DECI_S3_ACCESS_KEY_ID',
   'DECI_S3_SECRET_ACCESS_KEY',
   'DECI_S3_PADS_BUCKET',
+  'DECI_S3_PAD_BACKUPS_BUCKET',
   'DECI_S3_ATTACHMENTS_BUCKET',
+  'DECI_S3_THIRD_PARTIES_BUCKET',
   'DECI_GOOGLESHEETS_API_KEY',
   'DECI_GOOGLESHEETS_CLIENT_ID',
   'DECI_GOOGLESHEETS_CLIENT_SECRET',
@@ -44,6 +46,7 @@ const envVarNames = [
   'OPENAI_API_KEY',
   'STRIPE_API_KEY',
   'STRIPE_WEBHOOK_SECRET',
+  'STRIPE_SECRET_KEY',
   'REACT_APP_STRIPE_PAYMENT_LINK',
   'REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK',
   'NOTION_TOKEN',
@@ -123,6 +126,22 @@ async function esBuildOptions(env) {
       '.svg': 'file',
       '.png': 'file',
     },
+    treeShaking: true,
+    plugins: [
+      {
+        name: 'perf',
+        setup(build) {
+          build.onStart(() => {
+            console.log('build started');
+            console.time('Esbuild Time:');
+          });
+          build.onEnd((result) => {
+            console.log(`build ended with ${result.errors.length} errors`);
+            console.timeEnd('Esbuild Time:');
+          });
+        },
+      },
+    ],
   };
 }
 
@@ -144,8 +163,7 @@ const buildTraditionalLambdas = async () => {
   } else {
     // console.log('esbuild options: ', buildOptions);
     // console.log('');
-    const result = await esbuild.build(buildOptions);
-    console.log('Built successfully', result);
+    await esbuild.build(buildOptions);
   }
 };
 

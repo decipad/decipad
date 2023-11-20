@@ -1,6 +1,10 @@
 /* eslint-disable no-await-in-loop */
 import { RootDocument } from '@decipad/editor-types';
-import { ChatCompletionMessage } from 'openai/resources/chat';
+import {
+  ChatCompletionAssistantMessageParam,
+  ChatCompletionSystemMessageParam,
+  ChatCompletionUserMessageParam,
+} from 'openai/resources/chat';
 import { getDefined } from '@decipad/utils';
 import { getOpenAI } from '../utils/openAi';
 import { debug } from '../debug';
@@ -10,13 +14,17 @@ import { generateInitialMessages } from './generateInitialMessages';
 import { SplitCodeResult } from '../types';
 
 const fineTunedModelForDecilangCode =
-  'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap';
+  'ft:gpt-3.5-turbo-0613:team-n1n-co::8L7t8n9c';
 
 export interface CodeAssistantOptions {
   summary?: string;
   notebook?: RootDocument;
   prompt: string;
-  _messages?: ChatCompletionMessage[];
+  _messages?: (
+    | ChatCompletionUserMessageParam
+    | ChatCompletionSystemMessageParam
+    | ChatCompletionAssistantMessageParam
+  )[];
   attempt?: number;
   previousAttemptResult?: SplitCodeResult | undefined;
 }
