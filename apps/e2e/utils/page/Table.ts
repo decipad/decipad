@@ -1,5 +1,5 @@
 /* eslint-disable playwright/no-force-option */
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 import { Timeouts } from '../src';
 import { keyPress } from './Editor';
 import { createWithSlashCommand } from './Block';
@@ -29,6 +29,22 @@ export function tableCellTextLocator(line: number, col = 0) {
   }
 
   return cellLocator;
+}
+
+export async function getCellPosition(cellElement: Locator) {
+  return cellElement.evaluate((cell) => {
+    const row = cell.parentElement!;
+    const parent = row.parentElement!;
+
+    const col = Array.from(row.children).indexOf(cell) - 1;
+
+    const line =
+      parent.tagName === 'THEAD'
+        ? 0
+        : Array.from(parent.children).indexOf(row) + 1;
+
+    return { line, col };
+  });
 }
 
 export function getTableOrPage(page: Page, tableName?: string) {
@@ -86,6 +102,21 @@ export async function doubleClickCell(
     .dblclick({ force: true, delay: 100 });
 }
 
+export async function hoverCell(
+  page: Page,
+  line: number,
+  // eslint-disable-next-line default-param-last
+  col = 0,
+  tableName?: string
+) {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+
+  return getTableOrPage(page, tableName)
+    .locator(tableCellLocator(line, col))
+    .hover({ force: true });
+}
+
 export async function clickCalculateFirstColumn(
   page: Page,
   tableName?: string
@@ -114,6 +145,47 @@ export async function writeInTable(
   await page.waitForTimeout(Timeouts.tableDelay);
   await page.keyboard.type(text);
   await page.keyboard.press('Enter');
+}
+
+export async function isCellSelected(
+  page: Page,
+  line: number,
+  // eslint-disable-next-line default-param-last
+  col = 0,
+  tableName?: string
+): Promise<boolean> {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+
+  const dataSelected = await getTableOrPage(page, tableName)
+    .locator(tableCellLocator(line, col))
+    .getAttribute('data-selected');
+
+  return dataSelected === 'true';
+}
+
+export async function getSelectionGrid(page: Page, tableName?: string) {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+
+  const selectedCells = await getTableOrPage(page, tableName)
+    .locator('[data-selected="true"]')
+    .all();
+
+  if (selectedCells.length === 0) {
+    return null;
+  }
+
+  const firstSelectedCell = selectedCells[0];
+  const lastSelectedCell = selectedCells[selectedCells.length - 1];
+
+  const firstCellPosition = await getCellPosition(firstSelectedCell);
+  const lastCellPosition = await getCellPosition(lastSelectedCell);
+
+  return {
+    start: firstCellPosition,
+    end: lastCellPosition,
+  };
 }
 
 export function openRowMenu(page: Page, line: number, tableName?: string) {

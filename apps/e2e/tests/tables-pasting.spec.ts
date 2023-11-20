@@ -90,4 +90,31 @@ test.describe('Table Pasting', () => {
     expect(await getFromTable(page, 4, 2)).toBe('three');
     expect(await getFromTable(page, 4, 3)).toBe('four');
   });
+
+  test('pasting overwrites existing cells', async () => {
+    await pasteTabularDataIntoTable(
+      page,
+      0,
+      0,
+      '<table>' +
+        '<tr><td>a1</td><td>b1</td></tr>' +
+        '<tr><td>c1</td><td>d2</td></tr>' +
+        '</table>'
+    );
+
+    await pasteTabularDataIntoTable(
+      page,
+      0,
+      0,
+      '<table>' +
+        '<tr><td>a2</td><td>b2</td></tr>' +
+        '<tr><td>c2</td><td>d2</td></tr>' +
+        '</table>'
+    );
+
+    expect(await getFromTable(page, 0, 0)).toBe('a2');
+    expect(await getFromTable(page, 0, 1)).toBe('b2');
+    expect(await getFromTable(page, 1, 0)).toBe('c2');
+    expect(await getFromTable(page, 1, 1)).toBe('d2');
+  });
 });

@@ -15,11 +15,11 @@ import {
   someNode,
   withDeleteTable,
   withGetFragmentTable,
-  withInsertFragmentTable,
   withInsertTextTable,
   withSelectionTable,
 } from '@udecode/plate';
 import { createTableCaption } from '../utils/createTableCaption';
+import { withInsertFragmentTable } from './withInsertFragmentTable';
 
 const createEmptyTableHeaderCell = () => ({
   type: ELEMENT_TH,
