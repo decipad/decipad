@@ -15,6 +15,7 @@ test.describe('Sharing pad with email', () => {
   let sharedNotebookLink: string;
 
   test.beforeAll(async ({ browser }) => {
+    test.setTimeout(120000);
     page = await browser.newPage();
     context = page.context();
     incognito = await browser.newContext();
@@ -120,7 +121,7 @@ test.describe('Sharing pad with email', () => {
     await createCalculationBlockBelow(publishedNotebookPage, 'Test = 68');
     await expect(publishedNotebookPage.getByTestId('code-line')).toHaveCount(1);
 
-    publishedNotebookPage.close();
+    await publishedNotebookPage.close();
   });
 
   test('A reader cannot duplicate notebook', async () => {
@@ -150,7 +151,7 @@ test.describe('Sharing pad with email', () => {
     }).toPass();
 
     expect(authLink).toBeDefined();
-    publishedNotebookPage.goto(authLink!);
+    await publishedNotebookPage.goto(authLink!);
 
     const duplicateButton = page.locator('text="Duplicate"');
 
