@@ -9,9 +9,16 @@ import { useNavigate } from 'react-router-dom';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
-import { EditorPlaceholder, cssVar, p12Medium, p14Bold } from '@decipad/ui';
+import {
+  Button,
+  EditorPlaceholder,
+  cssVar,
+  p12Medium,
+  p14Bold,
+} from '@decipad/ui';
 import styled from '@emotion/styled';
 import { captureException } from '@sentry/browser';
+import { useIntercom } from 'react-use-intercom';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -56,9 +63,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   }, [showRecovery, tabs.length]);
 
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
-  if (readOnly && (!tabExists || tabIsHidden)) {
+  if ((readOnly && (!tabExists || tabIsHidden)) || true) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    if (showRecovery) {
+    if (showRecovery || true) {
       return <InfiniteLoadingWarning />;
     }
     return <EditorPlaceholder />;
@@ -112,12 +119,32 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 };
 
 const InfiniteLoadingWarning: FC = () => {
+  const { show, showNewMessage } = useIntercom();
+
   return (
     <LoadingDiv>
       <div>
         <p css={p14Bold}>Sorry, we think your notebook might be broken.</p>
         <p css={p12Medium}>
-          Don't worry, we'll do our best to help you recover.
+          Don't worry, we'll do our best to help you recover. Please contact us
+          on any of the following
+        </p>
+        <section>
+          <Button
+            type="primary"
+            onClick={() => {
+              show();
+              showNewMessage();
+            }}
+          >
+            Contact Live Support
+          </Button>
+          <Button type="primary" href="http://discord.gg/decipad">
+            Join our Discord
+          </Button>
+        </section>
+        <p css={[p12Medium, { marginTop: '4px' }]}>
+          Or email us at: support@decipad.com
         </p>
       </div>
     </LoadingDiv>
@@ -126,6 +153,9 @@ const InfiniteLoadingWarning: FC = () => {
 
 const LoadingDiv = styled.div({
   width: '100%',
+  // so we can be above the editor.
+  position: 'absolute',
+  left: 0,
   display: 'flex',
   justifyContent: 'center',
   div: {
@@ -136,6 +166,12 @@ const LoadingDiv = styled.div({
     borderRadius: '12px',
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
+    gap: '8px',
+    section: {
+      display: 'flex',
+      gap: '8px',
+      justifyItems: 'space-between',
+      alignItems: 'center',
+    },
   },
 });
