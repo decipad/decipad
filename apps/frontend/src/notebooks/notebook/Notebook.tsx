@@ -103,7 +103,7 @@ export const NewNotebook: FC = () => {
   }
 
   return (
-    <DocsyncEditorProvider.Provider value={docsync}>
+    <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
       <ControllerProvider.Provider value={docsync}>
         <ComputerContextProvider computer={computer}>
           <NotebookPage
@@ -267,9 +267,22 @@ const NewEditor: FC<{
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
+  const pageTitle = `${actions.notebook?.name ?? 'New Notebook'} | Decipad`;
+
+  useEffect(() => {
+    // ugly hack to update the document title
+    const intv = setInterval(() => {
+      document.title = pageTitle;
+    }, 1000);
+
+    return () => clearInterval(intv);
+  }, [pageTitle]);
+
   return (
     <>
-      <Helmet title={`${actions.notebook?.name ?? 'New Notebook'} | Decipad`} />
+      <Helmet title={pageTitle}>
+        <meta property="og:title" content={pageTitle} />
+      </Helmet>
       <GlobalThemeStyles color={actions.iconColor} />
       {!isEmbed && (
         <EditorIcon
