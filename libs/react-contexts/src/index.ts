@@ -1,4 +1,6 @@
 export * from './ai-chat-history';
+export * from './ai-feedback';
+export * from './ai-settings';
 export * from './computer';
 export * from './current-workspace-store';
 export * from './cursor-store';
@@ -21,3 +23,4 @@ export * from './file-upload-store';
 export * from './results';
 export * from './theme';
 export * from './notebook-meta-actions';
+export * from './editor-controller';
