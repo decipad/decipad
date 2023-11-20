@@ -1,11 +1,6 @@
-import { isElement } from '@udecode/plate';
-import { getNodeString } from './getNodeString';
-import {
-  ELEMENT_CODE_LINE_V2,
-  ELEMENT_CODE_LINE,
-  ELEMENT_TABLE,
-  type MyNode,
-} from '@decipad/editor-types';
+import { isElement } from "@udecode/plate-common";
+import { getNodeString } from "./getNodeString";
+import { ELEMENT_CODE_LINE, ELEMENT_CODE_LINE_V2, ELEMENT_TABLE, type MyNode } from "@decipad/editor-types";
 
 export const matchElementByVariableName =
   (variableName: string) => (node: MyNode) => {

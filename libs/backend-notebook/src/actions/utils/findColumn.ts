@@ -1,10 +1,6 @@
-import {
-  MyEditor,
-  TableElement,
-  TableHeaderElement,
-} from '@decipad/editor-types';
-import { TNodeEntry, getNode } from '@udecode/plate';
-import { getNodeString } from '../../utils/getNodeString';
+import { MyEditor, TableElement, TableHeaderElement } from "@decipad/editor-types";
+import { getNode, TNodeEntry } from "@udecode/plate-common";
+import { getNodeString } from "../../utils/getNodeString";
 
 export const findColumn = (
   editor: MyEditor,

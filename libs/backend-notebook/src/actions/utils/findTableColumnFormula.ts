@@ -2,10 +2,10 @@ import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   MyEditor,
   TableColumnFormulaElement,
-  TableHeaderElement,
-} from '@decipad/editor-types';
-import { isElementOfType } from '@decipad/editor-utils';
-import { TNodeEntry, findNode } from '@udecode/plate';
+  TableHeaderElement
+} from "@decipad/editor-types";
+import { isElementOfType } from "@decipad/editor-utils";
+import { findNode, TNodeEntry } from "@udecode/plate-common";
 
 export const findTableColumnFormula = (
   editor: MyEditor,
