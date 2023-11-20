@@ -53,6 +53,7 @@ import { useNavigate } from 'react-router-dom';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
+import { Helmet } from 'react-helmet';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -260,13 +261,6 @@ const NewEditor: FC<{
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
-  useEffect(() => {
-    // Hack. We must be the last ones to set the title of the notebook.
-    setTimeout(() => {
-      document.title = `${actions.notebook?.name ?? 'New Notebook'} | Decipad`;
-    }, 0);
-  }, [actions.notebook?.name]);
-
   const onNotebookTitleChange = useNotebookTitleChange(
     actions.notebook?.id ?? 'New Notebook'
   );
@@ -275,6 +269,7 @@ const NewEditor: FC<{
 
   return (
     <>
+      <Helmet title={`${actions.notebook?.name ?? 'New Notebook'} | Decipad`} />
       <GlobalThemeStyles color={actions.iconColor} />
       {!isEmbed && (
         <EditorIcon
