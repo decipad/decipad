@@ -1,11 +1,13 @@
 import { useIsOffline } from '@decipad/editor-utils';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const SHOW_RECOVERY_TIME = 15_000;
 
 export function useRecoverNotebook(): [boolean, () => void] {
   const [showRecovery, setShowRecovery] = useState(false);
-  const savedTimeout = useRef<NodeJS.Timeout | undefined>(undefined);
+  const [savedTimeout, setSavedTimeout] = useState<NodeJS.Timeout | undefined>(
+    undefined
+  );
   const { isOffline } = useIsOffline();
 
   useEffect(() => {
@@ -14,14 +16,18 @@ export function useRecoverNotebook(): [boolean, () => void] {
         setShowRecovery(true);
       }
     }, SHOW_RECOVERY_TIME);
-    savedTimeout.current = timeout;
+    setSavedTimeout(timeout);
+
+    return () => {
+      clearInterval(timeout);
+    };
   }, [isOffline]);
 
   const unsetTimer = useCallback(() => {
-    if (savedTimeout.current) {
-      clearTimeout(savedTimeout.current);
+    if (savedTimeout) {
+      clearTimeout(savedTimeout);
     }
-  }, []);
+  }, [savedTimeout]);
 
   return [showRecovery, unsetTimer];
 }
