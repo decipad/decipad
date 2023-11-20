@@ -16,7 +16,6 @@ import {
   cssVarHex,
   p13Medium,
   p14Bold,
-  transparency,
   transparencyHex,
 } from '@decipad/ui';
 import styled from '@emotion/styled';
@@ -77,8 +76,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     tabExists ? tab : defaultTabId
   );
 
-  if (tabEditorIndex === -1 || true) {
-    if (showRecovery || true) {
+  if (tabEditorIndex === -1) {
+    if (showRecovery) {
       return <InfiniteLoadingWarning />;
     }
 
