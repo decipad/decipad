@@ -13,7 +13,7 @@ import {
   Button,
   EditorPlaceholder,
   cssVar,
-  p12Medium,
+  p13Medium,
   p14Bold,
 } from '@decipad/ui';
 import styled from '@emotion/styled';
@@ -125,9 +125,9 @@ const InfiniteLoadingWarning: FC = () => {
     <LoadingDiv>
       <div>
         <p css={p14Bold}>Sorry, we think your notebook might be broken.</p>
-        <p css={p12Medium}>
+        <p css={p13Medium}>
           Don't worry, we'll do our best to help you recover. Please contact us
-          on any of the following
+          on any of the following:
         </p>
         <section>
           <Button
@@ -143,8 +143,9 @@ const InfiniteLoadingWarning: FC = () => {
             Join our Discord
           </Button>
         </section>
-        <p css={[p12Medium, { marginTop: '4px' }]}>
-          Or email us at: support@decipad.com
+        <p css={[p13Medium, { marginTop: '4px' }]}>
+          Or email us at:{' '}
+          <a href="mailto:support@decipad.com">support@decipad.com</a>
         </p>
       </div>
     </LoadingDiv>
@@ -162,7 +163,8 @@ const LoadingDiv = styled.div({
     backgroundColor: cssVar('backgroundHeavy'),
     marginTop: '24px',
     padding: '8px 12px',
-    width: `400px`,
+    width: '100%',
+    maxWidth: `580px`,
     borderRadius: '12px',
     display: 'flex',
     flexDirection: 'column',
