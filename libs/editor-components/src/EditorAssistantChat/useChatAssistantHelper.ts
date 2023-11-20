@@ -13,16 +13,16 @@ import { useConversationAgent } from './useConversationAgent';
 
 import { nanoid } from 'nanoid';
 import { useAgentMode } from './useAgentMode';
-import { MinimalRootEditor } from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
 
 export interface ChatAssistantHelperOptions {
   notebookId: string;
-  controller: MinimalRootEditor;
+  editor: MyEditor;
 }
 
 export const useChatAssistantHelper = ({
   notebookId,
-  controller,
+  editor,
 }: ChatAssistantHelperOptions) => {
   const toast = useToast();
 
@@ -32,7 +32,7 @@ export const useChatAssistantHelper = ({
 
   const { initCreateAgent } = useModelAgent({
     notebookId,
-    controller,
+    editor,
   });
 
   const { initConversationAgent } = useConversationAgent({

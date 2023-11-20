@@ -8,12 +8,9 @@ import { nanoid } from 'nanoid';
 import { useCallback, useMemo } from 'react';
 
 import { useChatAssistantHelper } from './useChatAssistantHelper';
-import { MinimalRootEditor } from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
 
-export const useAssistantChat = (
-  notebookId: string,
-  controller: MinimalRootEditor
-) => {
+export const useAssistantChat = (notebookId: string, editor: MyEditor) => {
   const [chats, addMessage, clearMessages] = useAIChatHistory((state) => [
     state.chats,
     state.addMessage,
@@ -32,7 +29,7 @@ export const useAssistantChat = (
 
   const { getChatAgentResponse } = useChatAssistantHelper({
     notebookId,
-    controller,
+    editor,
   });
 
   const sendUserMessage = useCallback(

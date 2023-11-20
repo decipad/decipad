@@ -20,17 +20,14 @@ import {
   turnVarToSlider,
   uploadFileByUrl,
 } from './notebook-mutations';
-import { MinimalRootEditor } from '@decipad/editor-types';
+import { MyEditor } from '@decipad/editor-types';
 
 type ModelAgentOptions = {
-  controller: MinimalRootEditor;
+  editor: MyEditor;
   notebookId: string;
 };
 
-export const useModelAgent = ({
-  notebookId,
-  controller,
-}: ModelAgentOptions) => {
+export const useModelAgent = ({ notebookId, editor }: ModelAgentOptions) => {
   const aiConfig = useAISettings((state) => state.aiConfig);
 
   const [addMessage, updateEventMessage, updateMessageStatus] =
@@ -103,7 +100,7 @@ export const useModelAgent = ({
           }
 
           // Using only first tab for now
-          const editor = controller;
+          // const editor = controller;
 
           const newEvent = {
             id: nanoid(),
@@ -180,7 +177,7 @@ export const useModelAgent = ({
     [
       agentConfig,
       computer,
-      controller,
+      editor,
       handleAddMessage,
       handleUpdateEventMessage,
       handleUpdateMessageStatus,
