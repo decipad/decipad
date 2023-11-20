@@ -77,30 +77,13 @@ export const useModelAgent = ({ notebookId, editor }: ModelAgentOptions) => {
         if (message.function_call) {
           const { function_call: functionCall } = message;
 
-          // try to parse the arguments
-          functionCall.arguments = functionCall.arguments.replace(
-            /(\r\n|\n|\r)/gm,
-            ''
-          );
-
           let args: any = {};
 
           try {
             args = JSON.parse(functionCall.arguments);
           } catch (err) {
-            try {
-              functionCall.arguments = functionCall.arguments.replace(
-                /prompt/g,
-                '"prompt"'
-              );
-              args = JSON.parse(functionCall.arguments);
-            } catch (_) {
-              throw new Error('Could not parse arguments');
-            }
+            throw new Error('Could not parse arguments');
           }
-
-          // Using only first tab for now
-          // const editor = controller;
 
           const newEvent = {
             id: nanoid(),

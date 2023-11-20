@@ -2,12 +2,6 @@ import { Message } from '@decipad/react-contexts';
 
 import { ChatCompletionMessageParam } from 'openai/resources';
 
-export const FRIENDLY_AI_MODE_NAMES = {
-  ask: 'conversation',
-  create: 'modelling',
-  auto: 'processing',
-};
-
 export const humanizeFunctionName = (name: string) => {
   switch (name) {
     case 'add_variable':

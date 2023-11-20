@@ -44,8 +44,6 @@ export const handler = handle(async (event) => {
     const { verbalized } = verbalizeDoc(doc);
 
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
-
-    console.log(verbalizeDoc);
   } catch (e) {
     throw Boom.internal('Unable to parse document');
   }
@@ -77,8 +75,6 @@ export const handler = handle(async (event) => {
       role: 'system',
       content: config.systemPrompt,
     });
-
-    console.log(messages);
 
     try {
       const completion = await openai.chat.completions.create({
