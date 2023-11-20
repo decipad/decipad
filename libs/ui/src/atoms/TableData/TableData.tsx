@@ -55,7 +55,7 @@ const selectedStyles = ({ isFormulaResult }: { isFormulaResult: boolean }) =>
       : componentCssVars('TableSelectionBackgroundColor'),
   });
 
-const focusedStyles = css({
+const anchorStyles = css({
   boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
 });
 
@@ -74,7 +74,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLTableCellElement> {
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
   selected?: boolean;
-  focused?: boolean;
+  anchor?: boolean;
   rowSpan?: number;
 }
 
@@ -87,7 +87,7 @@ export const TableData = forwardRef(
       attributes,
       showPlaceholder = true,
       selected,
-      focused,
+      anchor,
       rowSpan,
       children,
       ...props
@@ -109,7 +109,7 @@ export const TableData = forwardRef(
           showPlaceholder && tdPlaceholderStyles,
           isFormulaResult && formulaResultStyles,
           selected && selectedStyles({ isFormulaResult }),
-          focused && focusedStyles,
+          anchor && anchorStyles,
           // draggable && draggableStyles,
           {
             table: {
@@ -122,7 +122,7 @@ export const TableData = forwardRef(
           },
         ]}
         // Used in e2e tests
-        data-selected={selected || focused}
+        data-selected={selected || anchor}
         {...props}
       >
         {children}

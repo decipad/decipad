@@ -8,7 +8,7 @@ import {
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useCellType, useIsCellSelected, useIsCellFocused } from '../../hooks';
+import { useCellType, useCellAnchor, useCellSelected } from '../../hooks';
 import { useMemoPath } from '@decipad/react-utils';
 import { findNodePath, getNodeString } from '@udecode/plate';
 import { setCellText } from '../../utils/setCellText';
@@ -52,8 +52,8 @@ export const TableCell: PlateComponent = ({
   }
 
   const editor = useTEditorRef();
-  const selected = useIsCellSelected(element) ?? false;
-  const focused = useIsCellFocused();
+  const anchor = useCellAnchor();
+  const selected = useCellSelected();
   const { tableFrozen } = useEditorTableContext();
   const cellType = useCellType(element);
   const path = useMemoPath(findNodePath(editor, element)!);
@@ -78,8 +78,8 @@ export const TableCell: PlateComponent = ({
       isUserContent
       isFormulaResult={cellType?.kind === 'table-formula'}
       attributes={attributes}
+      anchor={anchor}
       selected={selected}
-      focused={focused}
       onDoubleClick={() => {
         defaultEditorRef.current?.startEditing();
       }}

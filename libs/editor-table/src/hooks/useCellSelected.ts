@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { TElement } from '@udecode/plate';
+import { useElement } from '@udecode/plate';
 import { useTableStore } from '../contexts/tableStore';
 
-export const useIsCellSelected = (element: TElement) => {
+export const useCellSelected = () => {
+  const element = useElement();
   const selectedCells = useTableStore().get.selectedCells();
 
   return useMemo(
