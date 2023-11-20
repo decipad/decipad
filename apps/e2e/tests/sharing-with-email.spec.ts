@@ -12,6 +12,7 @@ test.describe('Sharing pad with email', () => {
   let context: BrowserContext;
   let incognito: BrowserContext;
   let publishedNotebookPage: Page;
+  let sharedNotebookLink: string;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
@@ -30,14 +31,7 @@ test.describe('Sharing pad with email', () => {
   });
 
   test('invites an unregistered user to a notebook', async () => {
-    await page
-      .getByTestId('notebook-list-item')
-      .getByText('Welcome to Decipad')
-      .first()
-      .click();
-
-    await page.getByTestId('notebook-title').fill('');
-
+    await page.getByTestId('new-notebook').click();
     await focusOnBody(page);
 
     // Is hidden by default
@@ -66,7 +60,9 @@ test.describe('Sharing pad with email', () => {
 
     // eslint-disable-next-line playwright/no-networkidle
     await page.waitForLoadState('networkidle');
-    await expect(page.getByText('invited-lama2@ranch.org')).toBeVisible();
+    await expect(async () => {
+      await expect(page.getByText('invited-lama2@ranch.org')).toBeVisible();
+    }).toPass();
 
     const collaborators = await page
       .getByTestId(/^sharing-list:/)
@@ -80,6 +76,7 @@ test.describe('Sharing pad with email', () => {
     expect(readers).toBe(1);
     const authors = await page.getByTestId('text-icon-button:author').count();
     expect(authors).toBe(1);
+    sharedNotebookLink = page.url();
   });
 
   test('an registered user can collaborate after registration', async () => {
@@ -115,10 +112,13 @@ test.describe('Sharing pad with email', () => {
       .getByTestId('notebook-title')
       .waitFor({ timeout: 60000 });
 
+    await publishedNotebookPage.goto(sharedNotebookLink!);
+    publishedNotebookPage
+      .getByTestId('notebook-title')
+      .waitFor({ timeout: 60000 });
+
     await createCalculationBlockBelow(publishedNotebookPage, 'Test = 68');
-    await expect(
-      publishedNotebookPage.getByTestId('codeline-varname')
-    ).toHaveCount(5);
+    await expect(publishedNotebookPage.getByTestId('code-line')).toHaveCount(1);
 
     publishedNotebookPage.close();
   });
@@ -201,7 +201,10 @@ test.describe('[free account] notebook invite flow', () => {
     await page.getByTestId('send-invitation').click();
     // eslint-disable-next-line playwright/no-networkidle
     await page.waitForLoadState('networkidle');
-    await expect(page.getByText('invited-lama-2@ranch.org')).toBeVisible();
+
+    await expect(async () => {
+      await expect(page.getByText('invited-lama-2@ranch.org')).toBeVisible();
+    }).toPass();
 
     collaborators = await page
       .getByTestId(/^sharing-list:/)
