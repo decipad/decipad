@@ -13,8 +13,11 @@ import {
   Button,
   EditorPlaceholder,
   cssVar,
+  cssVarHex,
   p13Medium,
   p14Bold,
+  transparency,
+  transparencyHex,
 } from '@decipad/ui';
 import styled from '@emotion/styled';
 import { captureException } from '@sentry/browser';
@@ -44,7 +47,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const nav = useNavigate();
 
   useUndo(controller);
-  const [showRecovery, onLoad] = useRecoverNotebook();
+  const showRecovery = useRecoverNotebook();
 
   // our fallback tab is the first non hidden tab
   const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
@@ -65,9 +68,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    if (showRecovery) {
-      return <InfiniteLoadingWarning />;
-    }
     return <EditorPlaceholder />;
   }
 
@@ -77,8 +77,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     tabExists ? tab : defaultTabId
   );
 
-  if (tabEditorIndex === -1) {
-    if (showRecovery) {
+  if (tabEditorIndex === -1 || true) {
+    if (showRecovery || true) {
       return <InfiniteLoadingWarning />;
     }
 
@@ -89,7 +89,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     return <EditorPlaceholder />;
   }
 
-  onLoad();
   const subEditor = controller.getTabEditorAt(tabEditorIndex);
   const titleEditor = controller.getTitleEditor();
 
@@ -122,33 +121,36 @@ const InfiniteLoadingWarning: FC = () => {
   const { show, showNewMessage } = useIntercom();
 
   return (
-    <LoadingDiv>
-      <div>
-        <p css={p14Bold}>Sorry, we think your notebook might be broken.</p>
-        <p css={p13Medium}>
-          Don't worry, we'll do our best to help you recover. Please contact us
-          on any of the following:
-        </p>
-        <section>
-          <Button
-            type="primary"
-            onClick={() => {
-              show();
-              showNewMessage();
-            }}
-          >
-            Contact Live Support
-          </Button>
-          <Button type="primary" href="http://discord.gg/decipad">
-            Join our Discord
-          </Button>
-        </section>
-        <p css={[p13Medium, { marginTop: '4px' }]}>
-          Or email us at:{' '}
-          <a href="mailto:support@decipad.com">support@decipad.com</a>
-        </p>
-      </div>
-    </LoadingDiv>
+    <>
+      <EditorAndTabsOverlay />
+      <LoadingDiv>
+        <div>
+          <p css={p14Bold}>Sorry, we think your notebook might be broken.</p>
+          <p css={p13Medium}>
+            Don't worry, we'll do our best to help you recover. Please contact
+            us on any of the following:
+          </p>
+          <section>
+            <Button
+              type="primary"
+              onClick={() => {
+                show();
+                showNewMessage();
+              }}
+            >
+              Contact Live Support
+            </Button>
+            <Button type="primary" href="http://discord.gg/decipad">
+              Join our Discord
+            </Button>
+          </section>
+          <p css={[p13Medium, { marginTop: '4px' }]}>
+            Or email us at:{' '}
+            <a href="mailto:support@decipad.com">support@decipad.com</a>
+          </p>
+        </div>
+      </LoadingDiv>
+    </>
   );
 };
 
@@ -159,6 +161,7 @@ const LoadingDiv = styled.div({
   left: 0,
   display: 'flex',
   justifyContent: 'center',
+  zIndex: 200,
   div: {
     backgroundColor: cssVar('backgroundHeavy'),
     marginTop: '24px',
@@ -176,4 +179,14 @@ const LoadingDiv = styled.div({
       alignItems: 'center',
     },
   },
+});
+
+const EditorAndTabsOverlay = styled.div({
+  width: '100%',
+  height: '100%',
+  backgroundColor: transparencyHex(cssVarHex('backgroundAccent'), 0.5),
+  position: 'absolute',
+  zIndex: 100,
+  top: 0,
+  left: 0,
 });

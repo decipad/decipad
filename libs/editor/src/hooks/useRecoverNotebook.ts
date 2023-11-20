@@ -1,25 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-const SHOW_RECOVERY_TIME = 20_000;
+const SHOW_RECOVERY_TIME = 15_000;
 
-export function useRecoverNotebook(): [boolean, () => void] {
+export function useRecoverNotebook(): boolean {
   const [showRecovery, setShowRecovery] = useState(false);
-  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setTimeout(() => {
-      if (!loaded) {
-        setShowRecovery(true);
-      }
+      setShowRecovery(true);
     }, SHOW_RECOVERY_TIME);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onLoadCallback = useCallback(() => {
-    if (!loaded) {
-      setLoaded(true);
-    }
-  }, [loaded]);
-
-  return [showRecovery, onLoadCallback];
+  return showRecovery;
 }
