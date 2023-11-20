@@ -19,8 +19,8 @@ import {
   transparencyHex,
 } from '@decipad/ui';
 import styled from '@emotion/styled';
-import { captureException } from '@sentry/browser';
 import { useIntercom } from 'react-use-intercom';
+import { captureException } from '@decipad/computer';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -66,7 +66,13 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   }
 
   if (!tab) {
-    return <>Loading...</>;
+    if (showRecovery) {
+      if (readOnly) {
+        throw new Error('Readonly user, notebook is broken.');
+      }
+      return <InfiniteLoadingWarning />;
+    }
+    return <EditorPlaceholder />;
   }
 
   const subEditor = controller.getTabEditor(tab.id);
@@ -103,6 +109,9 @@ const InfiniteLoadingWarning: FC = () => {
   const [setCanEdit] = useNotebookMetaData((s) => [s.setCanEdit]);
 
   useEffect(() => {
+    captureException(
+      new Error('Infinite notebook loading, users notebook has no content')
+    );
     setCanEdit(false);
   }, [setCanEdit]);
 
