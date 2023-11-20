@@ -43,6 +43,7 @@ export const addVariable = (args: any, editor: MyEditor) => {
     editor,
     [
       {
+        id: nanoid(),
         type: ELEMENT_CODE_LINE_V2,
         children: [
           {

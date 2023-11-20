@@ -50,7 +50,7 @@ export const useModelAgent = ({ notebookId, editor }: ModelAgentOptions) => {
       messages: Message[],
       userMessage: UserMessage,
       eventMessage: EventMessage
-    ) => {
+    ): Promise<void> => {
       try {
         const body: AgentAPIPayload = {
           messages: mapChatHistoryToGPTChat(messages),
