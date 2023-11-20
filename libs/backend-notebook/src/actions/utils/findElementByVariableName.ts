@@ -1,4 +1,4 @@
-import { findNode, isElement, type TNodeEntry } from "@udecode/plate-common";
+import { findNode, isElement, type TNodeEntry } from '@udecode/plate-common';
 import {
   type CodeLineElement,
   type CodeLineV2Element,
@@ -6,9 +6,9 @@ import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_TABLE,
   type MyEditor,
-  type TableElement
-} from "@decipad/editor-types";
-import { matchElementByVariableName } from "../../utils/matchElementByVariableName";
+  type TableElement,
+} from '@decipad/editor-types';
+import { matchElementByVariableName } from '../../utils/matchElementByVariableName';
 
 export const findElementByVariableName = (
   editor: MyEditor,

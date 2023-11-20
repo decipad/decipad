@@ -1,4 +1,8 @@
-import { insertNodes, getNode, withoutNormalizing } from '@udecode/plate-common';
+import {
+  insertNodes,
+  getNode,
+  withoutNormalizing,
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import {
   ELEMENT_TH,
