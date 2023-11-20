@@ -63,9 +63,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   }, [showRecovery, tabs.length]);
 
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
-  if ((readOnly && (!tabExists || tabIsHidden)) || true) {
+  if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    if (showRecovery || true) {
+    if (showRecovery) {
       return <InfiniteLoadingWarning />;
     }
     return <EditorPlaceholder />;
