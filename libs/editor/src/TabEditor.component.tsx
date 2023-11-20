@@ -55,15 +55,15 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     }
   }, [showRecovery, tabs.length]);
 
+  if (showRecovery) {
+    return <InfiniteLoadingWarning />;
+  }
+
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    if (!showRecovery) {
-      return <EditorPlaceholder />;
-    }
-    return <InfiniteLoadingWarning />;
+    return <EditorPlaceholder />;
   }
-  onLoad();
 
   // leaving this until tabs reach production
   // selects 0 index tab if tab is not provided
@@ -79,8 +79,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     return <>Loading...</>;
   }
 
+  onLoad();
   const subEditor = controller.getTabEditorAt(tabEditorIndex);
-
   const titleEditor = controller.getTitleEditor();
 
   return (
