@@ -76,6 +76,7 @@ export const TableCell: PlateComponent = ({
     <TableData
       as="td"
       isUserContent
+      isFormulaResult={cellType?.kind === 'table-formula'}
       attributes={attributes}
       selected={selected}
       focused={focused}

@@ -2,7 +2,7 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, HTMLAttributes, forwardRef } from 'react';
-import { componentCssVars, p12Medium } from '../../primitives';
+import { componentCssVars, cssVar, p12Medium } from '../../primitives';
 import { table } from '../../styles';
 import {
   innerTablesNoBottomBorderStyles,
@@ -44,9 +44,16 @@ const editableStyles = css({
   paddingRight: '12px',
 });
 
-const selectedStyles = css({
-  backgroundColor: componentCssVars('TableSelectionBackgroundColor'),
+const formulaResultStyles = css({
+  backgroundColor: cssVar('backgroundSubdued'),
 });
+
+const selectedStyles = ({ isFormulaResult }: { isFormulaResult: boolean }) =>
+  css({
+    backgroundColor: isFormulaResult
+      ? cssVar('backgroundHeavy')
+      : componentCssVars('TableSelectionBackgroundColor'),
+  });
 
 const focusedStyles = css({
   boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
@@ -63,6 +70,7 @@ const focusedStyles = css({
 export interface TableDataProps extends HTMLAttributes<HTMLTableCellElement> {
   as?: 'td' | 'div';
   isUserContent?: boolean;
+  isFormulaResult?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
   selected?: boolean;
@@ -75,6 +83,7 @@ export const TableData = forwardRef(
     {
       as: Component = 'div',
       isUserContent = false,
+      isFormulaResult = false,
       attributes,
       showPlaceholder = true,
       selected,
@@ -98,7 +107,8 @@ export const TableData = forwardRef(
           isUserContent && editableStyles,
           tdBaseStyles,
           showPlaceholder && tdPlaceholderStyles,
-          selected && selectedStyles,
+          isFormulaResult && formulaResultStyles,
+          selected && selectedStyles({ isFormulaResult }),
           focused && focusedStyles,
           // draggable && draggableStyles,
           {
