@@ -17,8 +17,7 @@ export const CellEditorDefaultReadOnly = (props: CellProps) => {
 
   const transformedValue = useTransformValue(value, props);
   const textAlign = useTextAlign('left', props);
-  const valueElement = transformedValue || <>&nbsp;</>;
-  const renderedValue = useRenderAboveReadOnly(valueElement, props);
+  const renderedValue = useRenderAboveReadOnly(transformedValue, props);
 
   return (
     <div
