@@ -11,7 +11,6 @@ import {
   componentCssVars,
   cssVar,
   DraggableBlock,
-  FigCaption,
   p14Regular,
 } from '@decipad/ui';
 import { MediaPopover } from './media-popover';
@@ -79,7 +78,6 @@ export const ImageElement: ImageComponent = ({
 
   const { focused, selected, align = 'center' } = useMediaState();
   const width = useResizableStore().get.width();
-
   const isSelected = !readOnly && focused && selected;
 
   return (
@@ -135,15 +133,10 @@ export const ImageElement: ImageComponent = ({
               />
             </Resizable>
 
-            <Caption
-              align={align}
-              style={{ width }}
-              options={{ readOnly }}
-              as={FigCaption}
-            >
+            <Caption readOnly={readOnly} align={align} style={{ width }}>
               <CaptionTextarea
-                placeholder="Description of your image..."
                 readOnly={readOnly}
+                placeholder="Description of your image..."
                 css={[p14Regular]}
               />
             </Caption>
