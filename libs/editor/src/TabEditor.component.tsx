@@ -55,13 +55,12 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     }
   }, [showRecovery, tabs.length]);
 
-  if (showRecovery) {
-    return <InfiniteLoadingWarning />;
-  }
-
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
     nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
+    if (showRecovery) {
+      return <InfiniteLoadingWarning />;
+    }
     return <EditorPlaceholder />;
   }
 
@@ -72,11 +71,15 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   );
 
   if (tabEditorIndex === -1) {
+    if (showRecovery) {
+      return <InfiniteLoadingWarning />;
+    }
+
     if (tab != null) {
       // We hit an edge case, where we have a link to a tab that was deleted.
       nav(notebooks({ notebook }).notebook({ notebook, embed }).$);
     }
-    return <>Loading...</>;
+    return <EditorPlaceholder />;
   }
 
   onLoad();
