@@ -66,11 +66,11 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
-    if (defaultTabId) {
-      nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    }
     if (showRecovery) {
       throw new Error('Readonly user in a broken notebook');
+    }
+    if (defaultTabId) {
+      nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
     }
     return <EditorPlaceholder />;
   }
