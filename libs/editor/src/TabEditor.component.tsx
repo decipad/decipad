@@ -1,11 +1,11 @@
-import { ComponentProps, FC, useEffect } from 'react';
+import { ComponentProps, FC, useMemo, useEffect } from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { EditorIdContext, useNotebookMetaData } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
@@ -41,74 +41,51 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
+  const {
+    notebook,
+    tab: tabId,
+    embed,
+  } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs();
-  const nav = useNavigate();
 
   useUndo(controller);
   const showRecovery = useRecoverNotebook();
 
-  // our fallback tab is the first non hidden tab
-  const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs.at(0)?.id;
-
-  // check if the tab was provided and exists
-  const tabExists = !!tabs.find((t) => t.id === tab);
-
-  // check if the tab was provided and is hidden
-  const tabIsHidden = tabs.find((t) => t.id === tab)?.isHidden;
-
-  useEffect(() => {
-    if (showRecovery && tabs.length === 0) {
-      // The users notebook state is complely empty (no title, not tab, literally nothing).
-      captureException('Users notebook is completely empty');
-    }
-  }, [showRecovery, tabs.length]);
-
-  // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
-  if (readOnly && (!tabExists || tabIsHidden)) {
-    if (showRecovery) {
-      throw new Error('Readonly user in a broken notebook');
-    }
-    if (defaultTabId) {
-      nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    }
-    return <EditorPlaceholder />;
-  }
-
-  // leaving this until tabs reach production
-  // selects 0 index tab if tab is not provided
-  const tabEditorIndex = controller.getTabEditorIndex(
-    tabExists ? tab : defaultTabId
+  const tab = useMemo(
+    () =>
+      tabs.filter((t) => !readOnly || !t.isHidden).find((t) => t.id === tabId),
+    [readOnly, tabId, tabs]
   );
 
-  if (tabEditorIndex === -1) {
-    if (showRecovery) {
-      return <InfiniteLoadingWarning />;
-    }
-
-    if (tab != null) {
-      // We hit an edge case, where we have a link to a tab that was deleted.
-      nav(notebooks({ notebook }).notebook({ notebook, embed }).$);
-    }
-    return <EditorPlaceholder />;
+  if (!tab && tabs.length > 0) {
+    return (
+      <Navigate
+        to={notebooks({}).notebook({ notebook, tab: tabs[0].id, embed }).$}
+      />
+    );
   }
 
-  const subEditor = controller.getTabEditorAt(tabEditorIndex);
+  if (!tab) {
+    return <>Loading...</>;
+  }
+
+  const subEditor = controller.getTabEditor(tab.id);
+
   const titleEditor = controller.getTitleEditor();
 
   return (
     <EditorIdContext.Provider value={notebookId}>
       <Editor
-        key={tab}
+        key={tab.id}
         notebookId={notebookId}
         workspaceId={workspaceId}
         readOnly={readOnly}
         loaded={loaded}
         editor={subEditor}
-        tabIndex={tabEditorIndex}
+        tabIndex={tabs.findIndex((t) => t.id === tab.id)}
         titleEditor={
           <TitleEditor
-            tab={tab}
+            tab={tab.id}
             editor={titleEditor}
             initialValue={titleEditor.children}
             readOnly={readOnly}
