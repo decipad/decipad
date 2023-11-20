@@ -2,7 +2,7 @@ import { ComponentProps, FC, useEffect } from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
-import { EditorIdContext } from '@decipad/react-contexts';
+import { EditorIdContext, useNotebookMetaData } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
 import { useNavigate } from 'react-router-dom';
@@ -120,6 +120,11 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
 const InfiniteLoadingWarning: FC = () => {
   const { show, showNewMessage } = useIntercom();
+  const [setCanEdit] = useNotebookMetaData((s) => [s.setCanEdit]);
+
+  useEffect(() => {
+    setCanEdit(false);
+  }, [setCanEdit]);
 
   return (
     <>
