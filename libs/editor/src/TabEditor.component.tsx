@@ -49,7 +49,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const tabs = useTabs();
 
   useUndo(controller);
-  const showRecovery = useRecoverNotebook();
+  const [showRecovery, unsetTimer] = useRecoverNotebook();
 
   const tab = useMemo(
     () =>
@@ -75,8 +75,8 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     return <EditorPlaceholder />;
   }
 
+  unsetTimer();
   const subEditor = controller.getTabEditor(tab.id);
-
   const titleEditor = controller.getTitleEditor();
 
   return (
