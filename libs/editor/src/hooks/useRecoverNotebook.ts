@@ -7,7 +7,9 @@ export function useRecoverNotebook(): boolean {
 
   useEffect(() => {
     setTimeout(() => {
-      setShowRecovery(true);
+      if ('navigator' in globalThis && navigator.onLine) {
+        setShowRecovery(true);
+      }
     }, SHOW_RECOVERY_TIME);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
