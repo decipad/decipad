@@ -20,6 +20,7 @@
     { "path": "../editor-language-elements" },
     { "path": "../format" },
     { "path": "../doc-verbalizer" },
-    { "path": "../editor-language-elements" }
+    { "path": "../editor-language-elements" },
+    { "path": "../notebook-open-api" }
   ]
 }
