@@ -49,7 +49,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const showRecovery = useRecoverNotebook();
 
   // our fallback tab is the first non hidden tab
-  const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
+  const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs.at(0)?.id;
 
   // check if the tab was provided and exists
   const tabExists = !!tabs.find((t) => t.id === tab);
@@ -66,7 +66,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
   if (readOnly && (!tabExists || tabIsHidden)) {
-    nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
+    if (defaultTabId) {
+      nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
+    }
     return <EditorPlaceholder />;
   }
 
