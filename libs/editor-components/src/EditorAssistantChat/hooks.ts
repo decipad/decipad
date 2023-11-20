@@ -95,6 +95,7 @@ export const useAssistantChat = (
   const editor = useActiveEditor(controller);
   const insertNode = useCallback(
     (node: TDescendant) => {
+      console.log('inserting node being called');
       if (!editor) {
         toast.error('No editor found');
         return;

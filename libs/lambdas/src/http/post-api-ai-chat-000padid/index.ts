@@ -4,30 +4,11 @@ import Boom from '@hapi/boom';
 import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
-import { parser } from '@lezer/javascript';
 import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { valuesToMarkdown } from '@decipad/editor-utils';
 import handle from '../handle';
-
-export const getEnvVarsFromJs = (js: string) => {
-  const ast = parser.parse(js);
-  const cursor = ast.cursor();
-
-  const names = new Set<string>();
-  do {
-    const cursorText = js.substring(cursor.from, cursor.to);
-    if (cursor.name !== 'MemberExpression' || cursorText !== 'process.env')
-      continue;
-    cursor.nextSibling();
-    cursor.nextSibling();
-    const envVarString = js.substring(cursor.from, cursor.to);
-
-    names.add(envVarString);
-  } while (cursor.next());
-
-  return Array.from(names);
-};
+import { parseIntegrationFn } from '@decipad/utils';
 
 const notebooks = resource('notebook');
 
@@ -37,7 +18,9 @@ const openai = new OpenAI({
 
 const systemPrompt = `You are an assistant who helps the user by making changes to their document.
 
-If you are unclear about the user's instructions you should ask a follow-up question to clarify.
+If you know which API to call DO NOT ASK THE USER FOR ANY MORE INFORMATION. Just create a function that takes the information you need as parameters.
+
+I REPEAT DO NOT ASK THE USER FOR MORE INFORMATION YOU ARE MAKING A GENERAL, REUSABLE FUNCTION.
 
 If it sounds like the user is asking for a change to the document, and you understand what they are asking for, then call the \`make_changes\` function.
 
@@ -45,24 +28,21 @@ If the user asks to get data from an external source use the \`fetch_external_da
 
 The first message from the user is a markdown document that is the context for all future requests.`;
 
-const functionBodyDescription = `Code for a the body of an async JavaScript function that uses the fetch API to get data and returns an array of dictionaries.
+const functionBodyDescription = `Code for an async JavaScript function that uses the fetch API to get data and returns an array of dictionaries.
 
 You don't have access to any dependencies. Do not import any.
 
-Variables like IDs and API keys are provided as environment variables, so you can get them from process.env.
+Variables that are likely to change between function calls should be function parameters. You should use parameters liberally.
 
-If the user does not provide details about parameters, don't ask them to provide the details. DO NOT use example values like "Item 1", use an environment variable instead.
+Any secret variables like API keys are provided as environment variables, so you can get them from process.env.
 
-Use environment variables for _any_ part of a URL path that might change.
+Do NOT ask the user for anything that could be an environment variable or a parameter, simply use them in your code.
 
-Using the Stripe API, here's an example of what NOT to do:
+Use parameters for _any_ part of a URL path that might change unless it's a secret like an API key.
 
-  "const response = await fetch(\`https://api.stripe.com/v1/customers/CUSTOMER_ID\`, {\\n  method: \'GET\',\\n  headers: {\\n    \'Authorization\': \`Bearer STRIPE_API_KEY\`\\n  }\\n});\\n\\nreturn await response.json();"
+Here is an example of what a function should look like:
 
-
-Instead assume unknown variables are environment variables:
-
-  "const response = await fetch(\`https://api.stripe.com/v1/customers/$\{process.env.customerId}\`, {\\n  method: \'GET\',\\n  headers: {\\n    \'Authorization\': \`Bearer $\{process.env.stripeApiKey}\`\\n  }\\n});\\n\\n\\nreturn response.json();"
+  "const getStripeCustomer = (customer_id) => {\\n  const response = await fetch(\`https://api.stripe.com/v1/customers/$\{customer_id}\`, {\\n    method: \'GET\',\\n    headers: {\\n      "\'Authorization\': \`Bearer $\{process.env.stripeApiKey}\`\\n    }\\n    });\\n\\n\\n  return response.json();\\n}"
 
 You should return either a string, number, boolean, or table-like object. If the data is suitable for tabulation then you should process the data so that it is of the form:
 
@@ -128,7 +108,11 @@ type FetchExternalDataParams = FromSchema<
 type FetchExternalData = {
   name: typeof fetchExternalDataSchema['name'];
   // HACK adding envVars even though we don't expect it back from the API
-  arguments: FetchExternalDataParams & { envVars: string[] };
+  arguments: FetchExternalDataParams & {
+    name: string;
+    envVars: string[];
+    params: string[];
+  };
 };
 
 export type MessageFunctions = MakeChanges | FetchExternalData;
@@ -186,8 +170,7 @@ export const handler = handle(async (event) => {
   messages.unshift(systemMessageParam);
 
   const completion = await openai.chat.completions.create({
-    // model: 'gpt-3.5-turbo-0613',
-    model: 'gpt-4-0613',
+    model: 'gpt-4-1106-preview',
     messages,
     functions: [makeChangesSchema, fetchExternalDataSchema],
     temperature: 0.3,
@@ -215,7 +198,7 @@ export const handler = handle(async (event) => {
         }
 
         case 'fetch_external_data': {
-          parsedFunctionCall.arguments.envVars = getEnvVarsFromJs(
+          parsedFunctionCall.arguments = parseIntegrationFn(
             parsedFunctionCall.arguments.function_body
           );
           break;
@@ -230,6 +213,7 @@ export const handler = handle(async (event) => {
         body: JSON.stringify({ ...message, function_call: parsedFunctionCall }),
       };
     } catch (_) {
+      console.log(message);
       throw Boom.internal('Generated invalid function.');
     }
   }
