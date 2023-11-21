@@ -13,8 +13,9 @@ import { resource } from '@decipad/backend-resources';
 import { isAuthorized, loadUser } from '../authorization';
 import { isLocalDev } from '@decipad/initial-workspace';
 import { byAsc } from '@decipad/utils';
-import { Document, ELEMENT_TITLE } from '@decipad/editor-types';
+import { ELEMENT_TITLE, RootDocument } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
+import Boom from 'boom';
 
 const notebooks = resource('notebook');
 const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
@@ -125,7 +126,7 @@ export const duplicatePad = async (
 async function getNotebookContent(
   userId: string,
   notebookId: string
-): Promise<Document> {
+): Promise<RootDocument> {
   const data = await tables();
 
   /**
