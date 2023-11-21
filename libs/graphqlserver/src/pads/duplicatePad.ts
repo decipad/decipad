@@ -15,7 +15,7 @@ import { isLocalDev } from '@decipad/initial-workspace';
 import { byAsc } from '@decipad/utils';
 import { ELEMENT_TITLE, RootDocument } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import Boom from 'boom';
+import Boom from '@hapi/boom';
 
 const notebooks = resource('notebook');
 const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
