@@ -159,13 +159,13 @@ async function getNotebookContent(
     if (!doc.children[0]) {
       throw Boom.notAcceptable('snapshot is empty');
     }
+    return doc;
   }
 
   const publishedDoc = await getStoredSnapshot(
     notebookId,
     PUBLISHED_SNAPSHOT_NAME
   );
-  console.log(publishedDoc);
 
   if (!publishedDoc || !publishedDoc.doc.children[0]) {
     throw Boom.notAcceptable('Published snapshot is empty');
