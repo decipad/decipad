@@ -20,6 +20,66 @@ import Boom from '@hapi/boom';
 const notebooks = resource('notebook');
 const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
 
+async function getNotebookContent(
+  userId: string,
+  notebookId: string
+): Promise<RootDocument> {
+  const data = await tables();
+
+  /**
+   * Lets check the user actually has permissions for this notebook
+   * Or if the notebook is just published.
+   */
+  const notebookPermission = (
+    await data.permissions.query({
+      IndexName: 'byUserId',
+      KeyConditionExpression:
+        'user_id = :user_id and resource_type = :resource_type',
+      FilterExpression: 'resource_id = :resource_id',
+      ExpressionAttributeValues: {
+        ':user_id': userId,
+        ':resource_type': 'pads',
+        ':resource_id': notebookId,
+      },
+    })
+  ).Items;
+
+  // Can the user duplicate the original notebook
+  // Or should they just be able to duplicate the
+  // published version.
+  const isUserPermitted = notebookPermission.length > 0;
+
+  if (isUserPermitted) {
+    const doc = (await snapshot(notebookId)).value;
+    if (!doc.children[0]) {
+      doc.children[0] = {
+        type: ELEMENT_TITLE,
+        id: nanoid(),
+        children: [{ text: '' }],
+      };
+    }
+    return doc;
+  }
+
+  const publishedDoc = await getStoredSnapshot(
+    notebookId,
+    PUBLISHED_SNAPSHOT_NAME
+  );
+
+  if (!publishedDoc) {
+    throw Boom.notAcceptable('Published snapshot is empty');
+  }
+  if (!publishedDoc.doc.children[0]) {
+    publishedDoc.doc.children[0] = {
+      type: ELEMENT_TITLE,
+      id: nanoid(),
+      children: [{ text: '' }],
+    };
+  }
+
+  return publishedDoc.doc;
+}
+
 export const duplicatePad = async (
   _: unknown,
   {
@@ -122,63 +182,3 @@ export const duplicatePad = async (
     replaceList,
   });
 };
-
-async function getNotebookContent(
-  userId: string,
-  notebookId: string
-): Promise<RootDocument> {
-  const data = await tables();
-
-  /**
-   * Lets check the user actually has permissions for this notebook
-   * Or if the notebook is just published.
-   */
-  const notebookPermission = (
-    await data.permissions.query({
-      IndexName: 'byUserId',
-      KeyConditionExpression:
-        'user_id = :user_id and resource_type = :resource_type',
-      FilterExpression: 'resource_id = :resource_id',
-      ExpressionAttributeValues: {
-        ':user_id': userId,
-        ':resource_type': 'pads',
-        ':resource_id': notebookId,
-      },
-    })
-  ).Items;
-
-  // Can the user duplicate the original notebook
-  // Or should they just be able to duplicate the
-  // published version.
-  const isUserPermitted = notebookPermission.length > 0;
-
-  if (isUserPermitted) {
-    const doc = (await snapshot(notebookId)).value;
-    if (!doc.children[0]) {
-      doc.children[0] = {
-        type: ELEMENT_TITLE,
-        id: nanoid(),
-        children: [{ text: '' }],
-      };
-    }
-    return doc;
-  }
-
-  const publishedDoc = await getStoredSnapshot(
-    notebookId,
-    PUBLISHED_SNAPSHOT_NAME
-  );
-
-  if (!publishedDoc) {
-    throw Boom.notAcceptable('Published snapshot is empty');
-  }
-  if (!publishedDoc.doc.children[0]) {
-    publishedDoc.doc.children[0] = {
-      type: ELEMENT_TITLE,
-      id: nanoid(),
-      children: [{ text: '' }],
-    };
-  }
-
-  return publishedDoc.doc;
-}
