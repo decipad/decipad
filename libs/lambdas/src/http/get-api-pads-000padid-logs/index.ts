@@ -11,7 +11,8 @@ const outputJSON = (json: string) =>
 const outputEntry = (entry: LogRecord): string => {
   return `${new Date((entry.createdAt ?? 0) * 1000).toISOString()}: ${
     entry.source
-  }: ${outputJSON(entry.content)}\n`;
+  }: ${outputJSON(entry.content)}
+`;
 };
 
 async function checkAccess(user: User | undefined) {
@@ -24,6 +25,27 @@ async function checkAccess(user: User | undefined) {
   if (!superAdmin) {
     throw Boom.forbidden('user is not in the superadmins list');
   }
+}
+
+function getTemplate(nextLink: string, content: string): string {
+  return `
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Pad Logs</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    <a href="${nextLink}">Next</a>
+    <pre>
+      <code>
+        ${content}
+      </code>
+    </pre>
+  </body>
+</html>
+`;
 }
 
 export const handler = handle(async (event) => {
@@ -56,20 +78,20 @@ export const handler = handle(async (event) => {
   }
 
   const questionMarkIndex = event.rawPath.indexOf('?');
-  const frontlink = `<a href="${event.rawPath.slice(0, questionMarkIndex)}${
-    lastId != null ? `?id=${lastId}">Next</a>` : ''
-  }`;
+  console.log(event.rawPath);
+
+  const nextLink =
+    questionMarkIndex === -1
+      ? '#'
+      : `${event.rawPath.slice(0, questionMarkIndex)}${
+          lastId != null ? `?id=${lastId}` : ''
+        }`;
 
   return {
     statusCode: 200,
     headers: {
       'content-type': 'text/html',
     },
-    body: `<div>
-      ${frontlink}
-      <div>
-        ${output}
-      </div>
-    </div>`,
+    body: getTemplate(nextLink, output),
   };
 });
