@@ -10,11 +10,11 @@ import {
 } from '@decipad/services/notebooks';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
-import Boom from '@hapi/boom';
 import { isAuthorized, loadUser } from '../authorization';
 import { isLocalDev } from '@decipad/initial-workspace';
 import { byAsc } from '@decipad/utils';
-import { Document } from '@decipad/editor-types';
+import { Document, ELEMENT_TITLE } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
 
 const notebooks = resource('notebook');
 const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
@@ -93,10 +93,7 @@ export const duplicatePad = async (
     minimumPermissionType: 'READ',
   });
 
-  const newName =
-    workspaceId === previousPad.workspace_id
-      ? `Copy of ${previousPad.name}`
-      : previousPad.name;
+  const newName = `Copy of ${previousPad.name}`;
 
   previousPad.name = newName;
   previousPad.isPublic = false;
@@ -157,7 +154,11 @@ async function getNotebookContent(
   if (isUserPermitted) {
     const doc = (await snapshot(notebookId)).value;
     if (!doc.children[0]) {
-      throw Boom.notAcceptable('snapshot is empty');
+      doc.children[0] = {
+        type: ELEMENT_TITLE,
+        id: nanoid(),
+        children: [{ text: '' }],
+      };
     }
     return doc;
   }
@@ -167,8 +168,15 @@ async function getNotebookContent(
     PUBLISHED_SNAPSHOT_NAME
   );
 
-  if (!publishedDoc || !publishedDoc.doc.children[0]) {
+  if (!publishedDoc) {
     throw Boom.notAcceptable('Published snapshot is empty');
+  }
+  if (!publishedDoc.doc.children[0]) {
+    publishedDoc.doc.children[0] = {
+      type: ELEMENT_TITLE,
+      id: nanoid(),
+      children: [{ text: '' }],
+    };
   }
 
   return publishedDoc.doc;
