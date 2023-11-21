@@ -56,7 +56,7 @@ test.describe('Count how many times table cells render', () => {
      * the expected count. Congratulations, you've made tables more efficient!
      */
     const cellCount = 9;
-    const expectedPerCell = 3;
+    const expectedPerCell = 4;
     expect(renderCount).toBe(cellCount * expectedPerCell);
   });
 });

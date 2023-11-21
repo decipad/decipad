@@ -9,6 +9,7 @@ import {
   writeInTable,
   getFromTable,
 } from '../utils/page/Table';
+import { Timeouts } from '../utils/src';
 
 test.describe('Table Selection', () => {
   test.describe.configure({ mode: 'serial' });
@@ -231,5 +232,36 @@ test.describe('Table Selection', () => {
 
     await page.keyboard.press('Backspace');
     expect(await getFromTable(page, 1, 2)).toBe('');
+  });
+
+  test('starts editing on type', async () => {
+    await writeInTable(page, 'Initial value', 1, 0);
+    expect(await getFromTable(page, 1, 0)).toBe('Initial value');
+
+    await clickCell(page, 3, 2);
+    await clickCell(page, 1, 0);
+
+    await page.keyboard.press('T');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
+    await page.keyboard.type('emporary value');
+    await page.keyboard.press('Escape');
+
+    expect(await getFromTable(page, 1, 0)).toBe('Initial value');
+    // TODO: Fix this
+    // expect(await isCellSelected(page, 1, 0)).toBe(true);
+
+    await clickCell(page, 3, 2);
+    await clickCell(page, 1, 0);
+
+    await page.keyboard.press('N');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
+    await page.keyboard.type('ew value');
+    await page.keyboard.press('Enter');
+
+    expect(await getFromTable(page, 1, 0)).toBe('New value');
+    // TODO: Fix this
+    // expect(await isCellSelected(page, 1, 0)).toBe(true);
   });
 });
