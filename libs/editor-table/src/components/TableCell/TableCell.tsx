@@ -17,6 +17,7 @@ import { useEditorTableContext } from '@decipad/react-contexts';
 import { TableData, CellEditor, CellEditorDefaultRef } from '@decipad/ui';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { last } from '@decipad/utils';
+import { useFocused } from 'slate-react';
 
 declare global {
   interface Window {
@@ -54,6 +55,7 @@ export const TableCell: PlateComponent = ({
   const editor = useTEditorRef();
   const anchor = useCellAnchor();
   const selected = useCellSelected();
+  const focused = useFocused();
   const { tableFrozen } = useEditorTableContext();
   const cellType = useCellType(element);
   const path = useMemoPath(findNodePath(editor, element)!);
@@ -72,6 +74,37 @@ export const TableCell: PlateComponent = ({
     const columnIndex = last(path)!;
     changeColumnType(editor, tablePath, { kind: 'table-formula' }, columnIndex);
   }, [editor, path]);
+
+  useEffect(() => {
+    if (!focused || !anchor) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const { key, ctrlKey, metaKey, altKey } = event;
+
+      if (ctrlKey || metaKey || altKey) return;
+
+      // Heuristic: Printable characters tend to have length 1
+      if (key.length !== 1) return;
+
+      if (key === '=') {
+        event.preventDefault();
+        convertToFormula();
+        return;
+      }
+
+      const defaultEditor = defaultEditorRef.current;
+      if (!defaultEditor) return;
+
+      event.preventDefault();
+      defaultEditor.startEditing(key);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [anchor, convertToFormula, focused, setValue]);
 
   return (
     <TableData

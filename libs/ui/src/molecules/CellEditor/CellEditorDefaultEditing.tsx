@@ -15,11 +15,13 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
 
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Auto-focus
+  // Auto-focus end of input
   useEffect(() => {
     setTimeout(() => {
-      inputRef.current?.select();
+      inputRef.current?.focus();
+      inputRef.current?.setSelectionRange(value.length, value.length);
     }, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {

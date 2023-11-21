@@ -14,7 +14,7 @@ import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
 import { CellEditorDefaultEditing } from './CellEditorDefaultEditing';
 
 export interface CellEditorDefaultRef {
-  startEditing: () => void;
+  startEditing: (replacementValue?: string) => void;
 }
 
 export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
@@ -38,10 +38,19 @@ export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
       [_setValue]
     );
 
-    const startEditing = useCallback(
-      () => editable && setEditing(true),
-      [editable]
+    const startEditing: CellEditorDefaultRef['startEditing'] = useCallback(
+      (replacementValue) => {
+        if (!editable) return;
+
+        if (replacementValue !== undefined) {
+          setValue(replacementValue);
+        }
+
+        setEditing(true);
+      },
+      [editable, setValue]
     );
+
     const cancelEdit = useCallback(() => setEditing(false), []);
 
     const confirmEdit = useCallback(() => {
