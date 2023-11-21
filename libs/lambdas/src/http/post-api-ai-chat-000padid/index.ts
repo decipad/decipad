@@ -6,10 +6,10 @@ import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
-import { functions } from './functions';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
 
 import { AIMode } from '@decipad/react-contexts';
+import { generateOpenAIFunctions } from './helpers';
 
 const notebooks = resource('notebook');
 
@@ -34,6 +34,10 @@ export const handler = handle(async (event) => {
     recordId: padId,
     minimumPermissionType: 'READ',
   });
+
+  const newFunctions = generateOpenAIFunctions();
+
+  console.log(JSON.stringify(newFunctions, null, 4));
 
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
   const doc = await exportNotebookContent<RootDocument>(padId);
@@ -76,13 +80,15 @@ export const handler = handle(async (event) => {
       content: config.systemPrompt,
     });
 
+    console.log(JSON.stringify(messages, null, 4));
+
     try {
       const completion = await openai.chat.completions.create({
         model: config.usePretrainedModel
           ? 'ft:gpt-3.5-turbo-0613:team-n1n-co::86fVKLap'
           : 'gpt-4-1106-preview',
         messages,
-        functions: isCreateMode(agent) ? functions : undefined,
+        functions: isCreateMode(agent) ? newFunctions : undefined,
         response_format: { type: isAutoMode(agent) ? 'json_object' : 'text' },
         temperature: config.temperature,
         max_tokens: config.maxTokens,

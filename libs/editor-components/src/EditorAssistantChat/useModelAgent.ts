@@ -1,4 +1,5 @@
 import {
+  ControllerProvider,
   EventMessage,
   Message,
   UserMessage,
@@ -6,28 +7,18 @@ import {
   useAISettings,
   useComputer,
 } from '@decipad/react-contexts';
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { AgentAPIPayload } from './types';
 import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
-import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
-import {
-  addCalculation,
-  addParagraph,
-  addTable,
-  addVariable,
-  turnVarToInputWidget,
-  turnVarToSlider,
-  uploadFileByUrl,
-} from './notebook-mutations';
-import { MyEditor } from '@decipad/editor-types';
+import { mapChatHistoryToGPTChat } from './helpers';
+import { Action, actions, callAction } from '@decipad/notebook-open-api';
 
 type ModelAgentOptions = {
-  editor: MyEditor;
   notebookId: string;
 };
 
-export const useModelAgent = ({ notebookId, editor }: ModelAgentOptions) => {
+export const useModelAgent = ({ notebookId }: ModelAgentOptions) => {
   const aiConfig = useAISettings((state) => state.aiConfig);
 
   const [addMessage, updateEventMessage, updateMessageStatus] =
@@ -42,6 +33,7 @@ export const useModelAgent = ({ notebookId, editor }: ModelAgentOptions) => {
   const handleUpdateEventMessage = updateEventMessage(notebookId);
 
   const computer = useComputer();
+  const controller = useContext(ControllerProvider);
 
   const agentConfig = aiConfig.createMode;
 
@@ -87,46 +79,76 @@ export const useModelAgent = ({ notebookId, editor }: ModelAgentOptions) => {
 
           const newEvent = {
             id: nanoid(),
-            content: humanizeFunctionName(functionCall.name),
+            content: `Called ${functionCall.name}`,
             function_call: functionCall,
           };
 
+          console.log(functionCall);
+
           handleUpdateEventMessage(eventMessage.id, newEvent);
 
-          const updatedMessages = messages.map((msg) => {
-            if (msg.id === eventMessage.id && msg.type === 'event') {
-              return {
-                ...msg,
-                events: [...(msg.events || []), newEvent],
-              };
-            }
-            return msg;
-          });
+          const actionName = functionCall.name as keyof typeof actions;
 
-          switch (functionCall.name) {
-            case 'add_variable':
-              addVariable(args, editor);
-              break;
-            case 'add_calculation':
-              addCalculation(args, editor);
-              break;
-            case 'add_paragraph':
-              addParagraph(args, editor);
-              break;
-            case 'variable_to_input_widget':
-              turnVarToInputWidget(args, editor);
-              break;
-            case 'add_table':
-              addTable(args, editor);
-              break;
-            case 'input_widget_to_slider':
-              turnVarToSlider(args, editor);
-              break;
-            case 'upload_file_by_url':
-              if (computer) {
-                uploadFileByUrl(args, editor, computer);
-              }
-              break;
+          const action = actions[actionName] as Action<typeof actionName>;
+
+          if (!action) {
+            console.error(`Unknown function ${action}`);
+            throw new Error(`Unknown function ${action}`);
+          }
+
+          if (!action.validateParams(args)) {
+            console.error('invalid parameters');
+            throw new Error('invalid parameters');
+          }
+
+          let updatedMessages: Message[] = [];
+
+          if (controller) {
+            let subEditor = controller.getTabEditorAt(0);
+
+            if (!subEditor) {
+              controller.insertTab();
+              subEditor = controller.getTabEditorAt(0);
+            }
+
+            let result: any;
+
+            try {
+              console.log('calling action');
+              console.log(action);
+              console.log(args);
+              result = await callAction({
+                editor: controller,
+                subEditor,
+                computer,
+                action,
+                params: args,
+              });
+              console.log('action finished');
+              console.log(result);
+              const anotherEvent = {
+                id: nanoid(),
+                content: JSON.stringify(result),
+              };
+
+              updatedMessages = messages.map((msg) => {
+                if (msg.id === eventMessage.id && msg.type === 'event') {
+                  return {
+                    ...msg,
+                    events: [...(msg.events || []), newEvent, anotherEvent],
+                  };
+                }
+                return msg;
+              });
+              console.log(result);
+            } catch (err) {
+              // eslint-disable-next-line no-console
+
+              console.error(err);
+              throw new Error(err.message);
+            } finally {
+              console.log(result);
+            }
           }
 
           // Recursively call the agent again until we get a response without a function call
@@ -160,7 +182,7 @@ export const useModelAgent = ({ notebookId, editor }: ModelAgentOptions) => {
     [
       agentConfig,
       computer,
-      editor,
+      controller,
       handleAddMessage,
       handleUpdateEventMessage,
       handleUpdateMessageStatus,

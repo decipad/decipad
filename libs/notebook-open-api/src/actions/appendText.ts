@@ -12,7 +12,7 @@ export const appendText: Action<'appendText'> = {
     'splits the markdown into separate elements and inserts them one at a time in the notebook',
   parameters: {
     markdownText: {
-      description: 'the name of the table you want to append',
+      description: 'the markdown text you want to append',
       required: true,
       schema: {
         type: 'string',

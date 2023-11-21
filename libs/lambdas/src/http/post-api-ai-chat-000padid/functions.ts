@@ -23,17 +23,48 @@ export const functions = [
     },
   },
   {
+    name: 'appendSliderVariable',
+    description: 'appends a slider component',
+    parameters: {
+      type: 'object',
+      properties: {
+        variableName: {
+          type: 'string',
+          description:
+            'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
+        },
+        initialValue: {
+          type: 'number',
+          description: 'the initial value for this slider',
+        },
+        min: {
+          type: 'number',
+          description: 'the minimum value this slider accepts',
+        },
+        max: {
+          type: 'number',
+          description: 'the maximum value this slider accepts',
+        },
+        step: {
+          type: 'number',
+          description: 'the step at which the user can change the value',
+        },
+      },
+      required: ['variableName', 'initialValue'],
+    },
+  },
+  {
     name: 'add_calculation',
     description:
       "Call this function to add a basic mathematical calculation that can use variables to the user's document",
     parameters: {
       type: 'object',
       properties: {
-        label: {
+        variableName: {
           type: 'string',
           description: 'The label of the calculation in PascalCase',
         },
-        math_statement: {
+        codeExpression: {
           type: 'string',
           description:
             'The mathematical statement to calculate in Decipad language',

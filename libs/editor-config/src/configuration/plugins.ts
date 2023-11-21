@@ -75,6 +75,7 @@ import type { RemoteComputer } from '@decipad/remote-computer';
 import {
   createBlockquotePlugin,
   createDeserializeDocxPlugin,
+  createDeserializeMdPlugin,
   createHeadingPlugin,
   createListPlugin,
   createParagraphPlugin,
@@ -152,6 +153,8 @@ export const plugins = ({
       createAttachmentPlugin(),
       createDragOverCursorPlugin(),
       createBlockSelectionPlugin(),
+
+      createDeserializeMdPlugin(),
 
       // media elements
       createSelectOnBackspacePlugin({
