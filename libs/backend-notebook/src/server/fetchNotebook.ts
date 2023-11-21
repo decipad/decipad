@@ -8,7 +8,7 @@ export const fetchNotebook = async (notebookId: string) => {
     throw notFound(`notebook with id ${notebookId} not found`);
   }
 
-  if (!notebook.isPublicWritable && !notebook.isPublic) {
+  if (!notebook.isPublicWritable) {
     throw forbidden('Needs authentication');
   }
 
