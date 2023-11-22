@@ -54,9 +54,7 @@ export default (handler: Handler, options: HandlerOptions = {}) => {
             baggage: req.headers.baggage,
           },
           async () => {
-            const user = await getAuthenticatedUser(
-              req as APIGatewayProxyEvent
-            );
+            const user = await getAuthenticatedUser(req);
             if (user) {
               SentryAWSLambda.setUser({
                 id: user.id,
@@ -64,13 +62,13 @@ export default (handler: Handler, options: HandlerOptions = {}) => {
               });
             }
 
-            let body = await handler(req as APIGatewayProxyEvent);
+            let body = await handler(req);
             if (isFullReturnObject(body)) {
               debug('response', body);
               return body;
             }
 
-            let statusCode = okStatusCodeFor(req as APIGatewayProxyEvent);
+            let statusCode = okStatusCodeFor(req);
             const headers = {
               'content-type': 'application/json; charset=utf-8',
             };
