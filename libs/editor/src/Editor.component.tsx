@@ -14,7 +14,14 @@ import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate-common';
 import { EditorLayout } from 'libs/ui/src/atoms';
-import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
+import {
+  ReactNode,
+  RefObject,
+  useCallback,
+  useContext,
+  useRef,
+  ClipboardEvent,
+} from 'react';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
 import { EditorChangeContext } from '../../react-contexts/src/editor-change';
@@ -157,7 +164,7 @@ export const Editor = (props: EditorProps) => {
     </EditorReadOnlyContext.Provider>
   );
 };
-const onCopy = (e: Event, editor: MyEditor) => {
+const onCopy = (e: ClipboardEvent<HTMLDivElement>, editor: MyEditor) => {
   const blocksSelected = blockSelectionSelectors.selectedIds().size > 0;
   if (blocksSelected) {
     e.preventDefault();
