@@ -173,7 +173,7 @@ export interface NotebookOpenApi {
   }) => CreateResult;
 
   updateSliderVariable: (params: {
-    sliderVariableId: string;
+    elementId: string;
     variableName?: string;
     max?: number;
     min?: number;

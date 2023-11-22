@@ -3,6 +3,7 @@ import {
   findNode,
   withoutNormalizing,
   setNodes,
+  TNodeEntry,
 } from '@udecode/plate-common';
 import {
   ELEMENT_VARIABLE_DEF,
@@ -18,13 +19,14 @@ import { getNodeString } from '../utils/getNodeString';
 import { notFound, notAcceptable } from '@hapi/boom';
 import { matchElementId } from '../utils/matchElementId';
 import { replaceText } from './utils/replaceText';
+import { findElementByVariableName } from './utils/findElementByVariableName';
 
 export const updateSliderVariable: Action<'updateSliderVariable'> = {
   summary: 'changes a slider component',
   description: 'changes an existing slider component.',
   parameters: {
-    sliderVariableId: {
-      description: 'the id of the slider element to change',
+    elementId: {
+      description: 'the id of the slider element to change. mandatory.',
       required: true,
       schema: {
         type: 'string',
@@ -76,24 +78,36 @@ export const updateSliderVariable: Action<'updateSliderVariable'> = {
   },
   returnsActionResultWithNotebookError: true,
   requiresNotebook: true,
-  validateParams: (params): params is ActionParams<'updateSliderVariable'> =>
-    typeof params.sliderVariableId === 'string',
+  validateParams: (_params): _params is ActionParams<'updateSliderVariable'> =>
+    true,
   handler: (
     editor,
-    { sliderVariableId, variableName, min, max, value, step, unit }
+    { elementId, variableName, min, max, value, step, unit }
   ) => {
-    const entry = findNode<AnyElement>(editor, {
-      match: matchElementId(sliderVariableId),
-      block: true,
-    });
+    let entry: TNodeEntry<AnyElement> | undefined;
+    if (elementId) {
+      entry = findNode<AnyElement>(editor, {
+        match: matchElementId(elementId),
+        block: true,
+      });
+    } else if (variableName) {
+      // we try to match by variable name
+      entry = findElementByVariableName(editor, variableName);
+    }
     if (!entry || !isElement(entry[0])) {
-      throw notFound(`Could not find slider with id ${sliderVariableId}`);
+      if (elementId) {
+        throw notFound(`Could not find slider with id ${elementId}`);
+      } else if (variableName) {
+        throw notFound(
+          `Could not find slider for variable name ${variableName}`
+        );
+      } else {
+        throw notAcceptable('You need to pass an element id');
+      }
     }
     const [slider, sliderPath] = entry;
     if (slider.type !== ELEMENT_VARIABLE_DEF || slider.variant !== 'slider') {
-      throw notAcceptable(
-        `element with id ${sliderVariableId} is not a slider`
-      );
+      throw notAcceptable(`element with id ${elementId} is not a slider`);
     }
 
     withoutNormalizing(editor, () => {
