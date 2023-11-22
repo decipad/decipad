@@ -1,4 +1,4 @@
-import { getNodeString, isElement } from '@udecode/plate-common';
+import { isElement } from '@udecode/plate-common';
 import {
   type AnyElement,
   type ColumnsElement,
@@ -10,6 +10,7 @@ import {
 } from '../../editor-types/src';
 import { getVerbalizer } from './verbalizers';
 import { nodeStringVerbalizer } from './verbalizers/nodeStringVerbalizer';
+import { getNodeString } from './utils/getNodeString';
 
 export interface VerbalizedElement {
   element: AnyElement;
