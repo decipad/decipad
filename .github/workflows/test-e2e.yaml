@@ -23,9 +23,6 @@ on:
 jobs:
   build:
     name: 🔬 Run e2e Tests
-    env:
-      PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
-      PERCY_PARALLEL_TOTAL: 2
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
@@ -40,6 +37,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        env:
+          PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
+          PERCY_PARALLEL_TOTAL: 2
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: buildjet/setup-node@v3
