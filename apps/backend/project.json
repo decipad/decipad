@@ -12,14 +12,6 @@
         "cwd": "apps/backend"
       }
     },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/apps/backend"],
-      "options": {
-        "jestConfig": "apps/backend/jest.config.js",
-        "codeCoverage": false
-      }
-    },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
