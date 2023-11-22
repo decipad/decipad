@@ -19,8 +19,6 @@ on:
       - '.vscode/**'
       - '.yarn/**'
       - 'apps/docs/**'
-env:
-  PERCY_PARALLEL_TOTAL: 2
 
 jobs:
   build:
@@ -30,6 +28,9 @@ jobs:
     concurrency:
       group: e2e-${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }} - ${{ matrix.shard }}
       cancel-in-progress: true
+    env:
+        PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
+        PERCY_PARALLEL_TOTAL: 2
 
     strategy:
       matrix:
