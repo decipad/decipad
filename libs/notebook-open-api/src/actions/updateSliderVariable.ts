@@ -23,6 +23,13 @@ export const updateSliderVariable: Action<'updateSliderVariable'> = {
   summary: 'changes a slider component',
   description: 'changes an existing slider component.',
   parameters: {
+    sliderVariableId: {
+      description: 'the id of the slider element to change',
+      required: true,
+      schema: {
+        type: 'string',
+      },
+    },
     variableName: {
       description:
         'the new name of the variable for this slider. Should be unique and have no spaces or weird characters.',
