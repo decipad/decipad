@@ -42,17 +42,17 @@ export const verbalizeElement = (
       if (node.type === ELEMENT_SMART_REF) {
         return node.lastSeenVariableName ?? getNodeString(node);
       }
-      const v = getVerbalizer(node);
+      const v = getVerbalizer(node as AnyElement);
       const result =
         v != null
-          ? v(node, verbalizeOneNode)
+          ? v(node as AnyElement, verbalizeOneNode)
           : node.children.map(verbalizeOneNode).join('');
       return result;
     }
     const result = getNodeString(node);
     return result;
   };
-  const v = getVerbalizer(element);
+  const v = getVerbalizer(element as AnyElement);
   let verbalized: string;
   if (v == null) {
     tags.add(element.type);
