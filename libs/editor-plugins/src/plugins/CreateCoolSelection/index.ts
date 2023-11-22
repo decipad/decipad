@@ -3,7 +3,6 @@ import {
   blockSelectionActions,
   blockSelectionStore,
 } from '@udecode/plate-selection';
-import {} from 'slate';
 
 function range(num1: number, num2: number) {
   const start = Math.min(num1, num2);
@@ -15,12 +14,15 @@ function range(num1: number, num2: number) {
   return result;
 }
 
-export const CreateCoolSelection = createOnCursorChangePluginFactory(
+/**
+ * When selecting text across multiple blocks, select the blocks themselves.
+ */
+export const createCrossBlockSelection = createOnCursorChangePluginFactory(
   'BLOCK_SELECTION_PLUGIN',
   (editor) => () => {
     const { selection } = editor;
-    blockSelectionActions.unselect();
     if (!selection) return;
+    blockSelectionActions.unselect();
     if (selection.focus.path[0] !== selection.anchor.path[0]) {
       const blockRange = range(
         selection.focus.path[0],
