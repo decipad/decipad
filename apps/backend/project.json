@@ -15,7 +15,7 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["apps/backend/tests/**/*.ts"],
+        "lintFilePatterns": ["apps/backend/src/**/*.ts"],
         "maxWarnings": 0
       }
     },

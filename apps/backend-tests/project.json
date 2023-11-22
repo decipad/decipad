@@ -8,7 +8,7 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["apps/backend-tests/tests/**/*.ts"],
+        "lintFilePatterns": ["apps/backend-tests/src/**/*.ts"],
         "maxWarnings": 0
       }
     },
