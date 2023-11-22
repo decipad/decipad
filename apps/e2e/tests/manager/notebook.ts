@@ -28,6 +28,7 @@ export class Notebook {
   readonly restoreArchiveNotebook: Locator;
   readonly duplicateNotebook: Locator;
   readonly topRightDuplicateNotebook: Locator;
+  readonly republishNotification: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -53,6 +54,7 @@ export class Notebook {
     this.restoreArchiveNotebook = page.getByRole('menuitem', {
       name: 'Put Back',
     });
+    this.republishNotification = page.getByTestId('publish-notification');
   }
 
   /**
