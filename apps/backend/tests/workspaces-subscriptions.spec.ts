@@ -1,5 +1,4 @@
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-import { stripeWebhookHandler } from '@decipad/lambdas';
 import { thirdParty } from '@decipad/backend-config';
 import Stripe from 'stripe';
 import { addMonths } from 'date-fns';
@@ -7,6 +6,8 @@ import { Workspace } from '@decipad/backendtypes';
 import { ensureGraphqlResponseIsErrorFree } from './utils/ensureGraphqlResponseIsErrorFree';
 import { APIGatewayProxyEventV2, Context } from 'aws-lambda';
 import { GetWorkspacesDocument } from '@decipad/graphql-client';
+// eslint-disable-next-line import/no-relative-packages
+import { handler as stripeWebhookHandler } from '../../../libs/lambdas/src/http/post-api-stripe-webhook/index';
 
 test('workspaces', (ctx) => {
   const stripeConfig = thirdParty().stripe;
