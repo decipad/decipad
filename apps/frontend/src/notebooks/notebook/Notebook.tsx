@@ -448,6 +448,14 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
 
   useEffect(() => {
+    if (!isPublic) return;
+    if (!isPublic || !docsync || !snapshotVersion) return;
+    if (!docsync.isLoadedLocally || !docsync.isLoadedRemotely) return;
+
+    setHasUnpublishedChanges(!docsync.equals(snapshotVersion));
+  }, [docsync, isPublic, snapshotVersion]);
+
+  useEffect(() => {
     const debouncedSub = docsync?.events.pipe(
       debounce(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
     );
