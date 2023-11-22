@@ -48,6 +48,8 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
 
   const focusCodeLine = useCallback(() => {
     const node = editing?.codeLineNode;
+    // TODO: findNodePath uses `slate-react`.
+    // Have the editor controller handle this.
     const path = node ? findNodePath(editor, node) : null;
 
     if (!path) return;
