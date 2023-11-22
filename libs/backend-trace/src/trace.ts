@@ -80,7 +80,7 @@ export const trace = <
     SentryAWSLambda.continueTrace(
       {
         baggage: event.headers?.baggage,
-        sentryTrace: event.headers?.baggage,
+        sentryTrace: event.headers?.['sentry-trace'],
       },
       () => {
         if (event.headers?.['x-transaction-id']) {
