@@ -27,6 +27,7 @@ export class Notebook {
   readonly downloadNotebook: Locator;
   readonly restoreArchiveNotebook: Locator;
   readonly duplicateNotebook: Locator;
+  readonly topRightDuplicateNotebook: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -48,6 +49,7 @@ export class Notebook {
     this.archiveNotebook = page.getByRole('menuitem', { name: 'Archive' });
     this.downloadNotebook = page.getByRole('menuitem', { name: 'Download' });
     this.duplicateNotebook = page.getByRole('menuitem', { name: 'Duplicate' });
+    this.topRightDuplicateNotebook = page.getByTestId('duplicate-button');
     this.restoreArchiveNotebook = page.getByRole('menuitem', {
       name: 'Put Back',
     });
@@ -900,7 +902,9 @@ export class Notebook {
     await this.focusOnBody(-1);
     const paragraphNumber = await this.notebookParagraph.count();
     await this.page.keyboard.type(text);
-    await expect(this.notebookParagraph.nth(paragraphNumber)).toHaveText(text);
+    await expect(this.notebookParagraph.nth(paragraphNumber - 1)).toHaveText(
+      text
+    );
   }
 
   /**
