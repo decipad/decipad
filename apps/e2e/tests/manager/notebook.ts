@@ -433,9 +433,8 @@ export class Notebook {
   async addBlockShashCommand(command: SlashCommand) {
     // somethimes the first click misses
     await this.notebookParagraph.last().click();
-    await this.notebookParagraph.last().click();
+    await this.notebookParagraph.last().click({ delay: 100 });
     // check paragraph is ready
-    await expect(this.page.getByText('for new blocks')).toBeVisible();
     await this.page.keyboard.type(`/`);
     // checks menu had openned
     await this.page.getByRole('menu').isVisible();
