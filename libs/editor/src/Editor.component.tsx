@@ -14,14 +14,7 @@ import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate-common';
 import { EditorLayout } from 'libs/ui/src/atoms';
-import {
-  ReactNode,
-  RefObject,
-  useCallback,
-  useContext,
-  useRef,
-  ClipboardEvent,
-} from 'react';
+import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
 import { EditorChangeContext } from '../../react-contexts/src/editor-change';
@@ -30,10 +23,7 @@ import { DndPreview } from './components/DndPreview/DndPreview';
 import { useAutoAnimate } from './hooks';
 import { useWriteLock } from './utils/useWriteLock';
 import { Scrubber } from 'slate';
-import {
-  blockSelectionSelectors,
-  copySelectedBlocks,
-} from '@udecode/plate-selection';
+import { editorOnCopy } from './utils/editorOnCopy';
 
 export interface EditorProps {
   notebookId: string;
@@ -148,7 +138,7 @@ export const Editor = (props: EditorProps) => {
                       history: true,
                     }}
                     editableProps={{
-                      onCopy: (e) => onCopy(e, editor),
+                      onCopy: (e) => editorOnCopy(e, editor),
                     }}
                   >
                     <InsidePlate {...props} containerRef={containerRef} />
@@ -163,12 +153,4 @@ export const Editor = (props: EditorProps) => {
       </LoadingFilter>
     </EditorReadOnlyContext.Provider>
   );
-};
-const onCopy = (e: ClipboardEvent<HTMLDivElement>, editor: MyEditor) => {
-  const blocksSelected = blockSelectionSelectors.selectedIds().size > 0;
-  if (blocksSelected) {
-    e.preventDefault();
-    e.stopPropagation();
-    copySelectedBlocks(editor);
-  }
 };
