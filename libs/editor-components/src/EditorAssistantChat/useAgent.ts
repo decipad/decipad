@@ -60,25 +60,18 @@ const updateDoc = (
 };
 
 export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
-  const [
-    addMessage,
-    deleteMessage,
-    updateEventMessage,
-    updateMessageStatus,
-    updateMessageContent,
-  ] = useAIChatHistory((state) => [
-    state.addMessage,
-    state.deleteMessage,
-    state.updateEventMessage,
-    state.updateMessageStatus,
-    state.updateMessageContent,
-  ]);
+  const [addMessage, deleteMessage, updateEventMessage, updateMessageStatus] =
+    useAIChatHistory((state) => [
+      state.addMessage,
+      state.deleteMessage,
+      state.updateEventMessage,
+      state.updateMessageStatus,
+    ]);
 
   const handleAddMessage = addMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
   const handleUpdateMessageStatus = updateMessageStatus(notebookId);
   const handleUpdateEventMessage = updateEventMessage(notebookId);
-  const handleUpdateMessageContent = updateMessageContent(notebookId);
 
   const computer = useComputer();
 
@@ -146,18 +139,16 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
             updateDoc(functionCall.name, args, editor, computer);
             // Recursively call the agent again until we get a response without a function call
             return initAgent(updatedMessages, userMessage, eventMessage);
-          } else {
-            handleUpdateMessageStatus(eventMessage.id, 'success');
-            handleAddMessage({
-              type: 'assistant',
-              id: nanoid(),
-              content:
-                message.content || 'All done! What else can I help with?',
-              timestamp: Date.now(),
-              replyTo: userMessage.id,
-              status: 'success',
-            });
           }
+          handleUpdateMessageStatus(eventMessage.id, 'success');
+          handleAddMessage({
+            type: 'assistant',
+            id: nanoid(),
+            content: message.content || 'All done! What else can I help with?',
+            timestamp: Date.now(),
+            replyTo: userMessage.id,
+            status: 'success',
+          });
         } else {
           handleDeleteMessage(eventMessage.id);
 
@@ -196,6 +187,7 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
       handleUpdateEventMessage,
       handleUpdateMessageStatus,
       notebookId,
+      handleDeleteMessage,
     ]
   );
 
