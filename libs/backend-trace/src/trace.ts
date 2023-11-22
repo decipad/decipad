@@ -76,10 +76,7 @@ export const trace = <
   handle: Handler<TReq, TRes>,
   options: TraceOptions = {}
 ): Handler<TReq, TRes> => {
-  if (initTrace(options)) {
-    return handleErrors(handle);
-  }
-  return (event, context, callback) => {
+  const handler: Handler<TReq, TRes> = (event, context, callback) => {
     if (event.headers?.['x-transaction-id']) {
       configureScope((scope) => {
         scope.setTag('transaction_id', event.headers['x-transaction-id']);
@@ -87,4 +84,8 @@ export const trace = <
     }
     return handle(event, context, callback);
   };
+  if (initTrace(options)) {
+    return handleErrors(handler);
+  }
+  return handler;
 };

@@ -5,7 +5,6 @@ import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
   APIGatewayProxyStructuredResultV2,
-  Handler as RootHandler,
   ScheduledEvent,
 } from 'aws-lambda';
 import chalk from 'chalk';
@@ -29,14 +28,17 @@ const sanitizeErrorPayload = (payload: Payload): Payload =>
     Object.entries(payload).filter(([key]) => allowedErrorKeys.has(key))
   ) as Payload;
 
-const wrapHandler = (handler: Handler, options: HandlerOptions = {}) => {
+export default (handler: Handler, options: HandlerOptions = {}) => {
   return trace(
     async (
-      req: APIGatewayProxyEvent | ScheduledEvent
+      _req: APIGatewayProxyEvent | ScheduledEvent
     ): Promise<APIGatewayProxyResultV2> => {
-      debug('request', req);
+      debug('request', _req);
       try {
-        if ('detail-type' in req && req['detail-type'] === 'Scheduled Event') {
+        if (
+          'detail-type' in _req &&
+          _req['detail-type'] === 'Scheduled Event'
+        ) {
           return {
             statusCode: 200,
             headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -44,7 +46,9 @@ const wrapHandler = (handler: Handler, options: HandlerOptions = {}) => {
           };
         }
 
-        const user = await getAuthenticatedUser(req as APIGatewayProxyEvent);
+        const req = _req as APIGatewayProxyEvent;
+
+        const user = await getAuthenticatedUser(req);
         if (user) {
           SentryAWSLambda.setUser({
             id: user.id,
@@ -52,13 +56,13 @@ const wrapHandler = (handler: Handler, options: HandlerOptions = {}) => {
           });
         }
 
-        let body = await handler(req as APIGatewayProxyEvent);
+        let body = await handler(req, user);
         if (isFullReturnObject(body)) {
           debug('response', body);
           return body;
         }
 
-        let statusCode = okStatusCodeFor(req as APIGatewayProxyEvent);
+        let statusCode = okStatusCodeFor(req);
         const headers = {
           'content-type': 'application/json; charset=utf-8',
         };
@@ -79,7 +83,7 @@ const wrapHandler = (handler: Handler, options: HandlerOptions = {}) => {
       } catch (_err) {
         const err = boomify(_err as Error);
         if (err.isServer) {
-          console.error('Error caught while processing request', req);
+          console.error('Error caught while processing request', _req);
           console.error((_err as Error).message);
           console.error((_err as Error).stack);
           console.log(_err);
@@ -88,7 +92,7 @@ const wrapHandler = (handler: Handler, options: HandlerOptions = {}) => {
           console.error(
             chalk.yellow(
               `User error caught while processing request:\n${inspect(
-                req
+                _req
               )}\nErr:\n${inspect(err)}`
             )
           );
@@ -150,19 +154,3 @@ function getErrorHeaders(
     'Content-Type': 'application/json',
   };
 }
-
-export default (
-  handler: Handler,
-  options: HandlerOptions = {}
-): RootHandler => {
-  const wrappedHandler = wrapHandler(handler, options);
-  return (req, context, cb) => {
-    SentryAWSLambda.continueTrace(
-      {
-        sentryTrace: req.headers?.['sentry-trace'],
-        baggage: req.headers?.baggage,
-      },
-      () => wrappedHandler(req, context, cb)
-    );
-  };
-};
