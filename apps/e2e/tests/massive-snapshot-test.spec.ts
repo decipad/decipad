@@ -156,7 +156,9 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.waitForTimeout(Timeouts.chartsDelay);
 
     // waits for information on dataviews to be shown
-    await expect(page.locator('th').filter({ hasText: 'Mar' }).locator('span')).toBeVisible();
+    await expect(
+      page.locator('th').filter({ hasText: 'Mar' }).locator('span')
+    ).toBeVisible();
 
     await snapshot(
       publishedNotebookPage,
