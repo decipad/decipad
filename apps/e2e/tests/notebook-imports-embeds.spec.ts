@@ -104,9 +104,9 @@ test.describe('structured input and calculations @calculation-blocks', () => {
     });
 
     await test.step('delete csvs', async () => {
-      await page.locator(`[data-testid="drag-handle"] >> nth=1`).click();
+      await page.locator(`[data-testid="drag-handle"] >> nth=0`).click();
       await page.getByRole('menuitem', { name: /Delete/ }).click();
-      await page.locator(`[data-testid="drag-handle"] >> nth=2`).click();
+      await page.locator(`[data-testid="drag-handle"] >> nth=0`).click();
       await page.getByRole('menuitem', { name: /Delete/ }).click();
       await page.reload();
       await notebook.waitForEditorToLoad();
