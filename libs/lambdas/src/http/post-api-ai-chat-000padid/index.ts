@@ -111,7 +111,7 @@ export const handler = handle(async (event) => {
           role: 'system',
           content: DEFAULT_AUTO_MODE_SYSTEM_PROMPT,
         },
-        verablizedDocMsg, // I question whether this is necessary here
+        verablizedDocMsg,
         ...messages,
       ],
       response_format: { type: 'json_object' },
