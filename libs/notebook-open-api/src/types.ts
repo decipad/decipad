@@ -52,6 +52,7 @@ export interface NotebookOpenApi {
   appendElement: (params: { element: AnyElement }) => void; // internal
 
   // manipulate elements
+  turnCodeLineToInputWidget: (params: { codeLineId: string }) => void;
 
   // text
   appendText: (params: { markdownText: string }) => CreateResult[];

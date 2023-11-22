@@ -12,6 +12,7 @@ import { removeTableColumn } from './removeTableColumn';
 import { insertTableRow } from './insertTableRow';
 import { removeTableRow } from './removeTableRow';
 import { updateTableCell } from './updateTableCell';
+import { turnCodeLineToInputWidget } from './turnCodeLineToInputWidget';
 import type { Actions } from './types';
 import { appendDataView } from './appendDataView';
 import { appendCodeLine } from './appendCodeLine';
@@ -34,6 +35,7 @@ export const actions: Partial<Actions> = {
   changeText,
   appendCodeLine,
   updateCodeLine,
+  turnCodeLineToInputWidget,
   appendEmptyTable,
   appendFilledTable,
   fillTable,
