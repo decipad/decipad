@@ -20,10 +20,43 @@ import {
   uploadFileByUrl,
 } from './notebook-mutations';
 import { MyEditor } from '@decipad/editor-types';
+import { RemoteComputer } from '@decipad/remote-computer';
 
 type ModelAgentOptions = {
   editor: MyEditor;
   notebookId: string;
+};
+const updateDoc = (
+  fnCallName: string,
+  args: any,
+  editor: MyEditor,
+  computer: RemoteComputer
+) => {
+  switch (fnCallName) {
+    case 'add_variable':
+      addVariable(args, editor);
+      break;
+    case 'add_calculation':
+      addCalculation(args, editor);
+      break;
+    case 'add_paragraph':
+      addParagraph(args, editor);
+      break;
+    case 'variable_to_input_widget':
+      turnVarToInputWidget(args, editor);
+      break;
+    case 'add_table':
+      addTable(args, editor);
+      break;
+    case 'input_widget_to_slider':
+      turnVarToSlider(args, editor);
+      break;
+    case 'upload_file_by_url':
+      if (computer) {
+        uploadFileByUrl(args, editor, computer);
+      }
+      break;
+  }
 };
 
 export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
@@ -110,37 +143,10 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
               return msg;
             });
 
-            switch (functionCall.name) {
-              case 'add_variable':
-                addVariable(args, editor);
-                break;
-              case 'add_calculation':
-                addCalculation(args, editor);
-                break;
-              case 'add_paragraph':
-                addParagraph(args, editor);
-                break;
-              case 'variable_to_input_widget':
-                turnVarToInputWidget(args, editor);
-                break;
-              case 'add_table':
-                addTable(args, editor);
-                break;
-              case 'input_widget_to_slider':
-                turnVarToSlider(args, editor);
-                break;
-              case 'upload_file_by_url':
-                if (computer) {
-                  uploadFileByUrl(args, editor, computer);
-                }
-                break;
-            }
-
+            updateDoc(functionCall.name, args, editor, computer);
             // Recursively call the agent again until we get a response without a function call
             return initAgent(updatedMessages, userMessage, eventMessage);
-          }
-
-          if (!('function_call' in message)) {
+          } else {
             handleUpdateMessageStatus(eventMessage.id, 'success');
             handleAddMessage({
               type: 'assistant',
