@@ -183,8 +183,10 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
           status: 'error',
         });
 
-        // TODO: work out why the old conversation agent did this!
-        // handleUpdateMessageStatus(eventMessage.id, 'error');
+        // TODO: add this back in
+        // if (mode === 'create') {
+        //   handleUpdateMessageStatus(eventMessage.id, 'error');
+        // }
       }
     },
     [
