@@ -20,8 +20,8 @@ on:
       - '.yarn/**'
       - 'apps/docs/**'
 env:
+  TEST: "AA"
   PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
-  PERCY_PARALLEL_TOTAL: 2
 
 jobs:
   build:
