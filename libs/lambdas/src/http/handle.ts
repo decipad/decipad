@@ -8,8 +8,10 @@ import {
   ScheduledEvent,
 } from 'aws-lambda';
 import chalk from 'chalk';
+import { AWSLambda as SentryAWSLambda } from '@sentry/serverless';
 import { Handler } from '@decipad/backendtypes';
 import { captureException, trace } from '@decipad/backend-trace';
+import { getAuthenticatedUser } from '@decipad/services/authentication';
 import { debug } from '../debug';
 
 interface HandlerOptions {
@@ -29,11 +31,14 @@ const sanitizeErrorPayload = (payload: Payload): Payload =>
 export default (handler: Handler, options: HandlerOptions = {}) => {
   return trace(
     async (
-      req: APIGatewayProxyEvent | ScheduledEvent
+      _req: APIGatewayProxyEvent | ScheduledEvent
     ): Promise<APIGatewayProxyResultV2> => {
-      debug('request', req);
+      debug('request', _req);
       try {
-        if ('detail-type' in req && req['detail-type'] === 'Scheduled Event') {
+        if (
+          'detail-type' in _req &&
+          _req['detail-type'] === 'Scheduled Event'
+        ) {
           return {
             statusCode: 200,
             headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -41,34 +46,54 @@ export default (handler: Handler, options: HandlerOptions = {}) => {
           };
         }
 
-        let body = await handler(req as APIGatewayProxyEvent);
-        if (isFullReturnObject(body)) {
-          debug('response', body);
-          return body;
-        }
+        const req = _req as APIGatewayProxyEvent;
 
-        let statusCode = okStatusCodeFor(req as APIGatewayProxyEvent);
-        const headers = {
-          'content-type': 'application/json; charset=utf-8',
-        };
-        if (body == null) {
-          statusCode = 404;
-        } else if (typeof body !== 'string') {
-          body = stringify(body);
-        }
+        return SentryAWSLambda.continueTrace(
+          {
+            sentryTrace: req.headers['sentry-trace'],
+            baggage: req.headers.baggage,
+          },
+          async () => {
+            const user = await getAuthenticatedUser(
+              req as APIGatewayProxyEvent
+            );
+            if (user) {
+              SentryAWSLambda.setUser({
+                id: user.id,
+                email: user.email ?? undefined,
+              });
+            }
 
-        const response = {
-          statusCode,
-          body: body ?? '',
-          headers,
-        };
-        debug('response', response);
+            let body = await handler(req as APIGatewayProxyEvent);
+            if (isFullReturnObject(body)) {
+              debug('response', body);
+              return body;
+            }
 
-        return response;
+            let statusCode = okStatusCodeFor(req as APIGatewayProxyEvent);
+            const headers = {
+              'content-type': 'application/json; charset=utf-8',
+            };
+            if (body == null) {
+              statusCode = 404;
+            } else if (typeof body !== 'string') {
+              body = stringify(body);
+            }
+
+            const response = {
+              statusCode,
+              body: body ?? '',
+              headers,
+            };
+            debug('response', response);
+
+            return response;
+          }
+        );
       } catch (_err) {
         const err = boomify(_err as Error);
         if (err.isServer) {
-          console.error('Error caught while processing request', req);
+          console.error('Error caught while processing request', _req);
           console.error((_err as Error).message);
           console.error((_err as Error).stack);
           console.log(_err);
@@ -77,7 +102,7 @@ export default (handler: Handler, options: HandlerOptions = {}) => {
           console.error(
             chalk.yellow(
               `User error caught while processing request:\n${inspect(
-                req
+                _req
               )}\nErr:\n${inspect(err)}`
             )
           );

@@ -3,18 +3,16 @@ import { getURL } from '@decipad/services/blobs/attachments';
 import Boom from '@hapi/boom';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { resource } from '@decipad/backend-resources';
-import { getAuthenticatedUser } from '@decipad/services/authentication';
 import tables from '@decipad/tables';
 import handle from '../handle';
 
 const notebooks = resource('notebook');
 
-export const handler = handle(async (event: APIGatewayProxyEvent) => {
+export const handler = handle(async (event: APIGatewayProxyEvent, user) => {
   const padId = event.pathParameters?.padid;
   if (!padId) {
     throw Boom.notAcceptable('missing parameters');
   }
-  const user = await getAuthenticatedUser(event);
   await notebooks.expectAuthorized({
     user,
     recordId: padId,
