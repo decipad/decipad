@@ -5,6 +5,7 @@ import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
   APIGatewayProxyStructuredResultV2,
+  Handler as RootHandler,
   ScheduledEvent,
 } from 'aws-lambda';
 import chalk from 'chalk';
@@ -28,17 +29,14 @@ const sanitizeErrorPayload = (payload: Payload): Payload =>
     Object.entries(payload).filter(([key]) => allowedErrorKeys.has(key))
   ) as Payload;
 
-export default (handler: Handler, options: HandlerOptions = {}) => {
+const wrapHandler = (handler: Handler, options: HandlerOptions = {}) => {
   return trace(
     async (
-      _req: APIGatewayProxyEvent | ScheduledEvent
+      req: APIGatewayProxyEvent | ScheduledEvent
     ): Promise<APIGatewayProxyResultV2> => {
-      debug('request', _req);
+      debug('request', req);
       try {
-        if (
-          'detail-type' in _req &&
-          _req['detail-type'] === 'Scheduled Event'
-        ) {
+        if ('detail-type' in req && req['detail-type'] === 'Scheduled Event') {
           return {
             statusCode: 200,
             headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -46,52 +44,42 @@ export default (handler: Handler, options: HandlerOptions = {}) => {
           };
         }
 
-        const req = _req as APIGatewayProxyEvent;
+        const user = await getAuthenticatedUser(req as APIGatewayProxyEvent);
+        if (user) {
+          SentryAWSLambda.setUser({
+            id: user.id,
+            email: user.email ?? undefined,
+          });
+        }
 
-        return SentryAWSLambda.continueTrace(
-          {
-            sentryTrace: req.headers['sentry-trace'],
-            baggage: req.headers.baggage,
-          },
-          async () => {
-            const user = await getAuthenticatedUser(req);
-            if (user) {
-              SentryAWSLambda.setUser({
-                id: user.id,
-                email: user.email ?? undefined,
-              });
-            }
+        let body = await handler(req as APIGatewayProxyEvent);
+        if (isFullReturnObject(body)) {
+          debug('response', body);
+          return body;
+        }
 
-            let body = await handler(req);
-            if (isFullReturnObject(body)) {
-              debug('response', body);
-              return body;
-            }
+        let statusCode = okStatusCodeFor(req as APIGatewayProxyEvent);
+        const headers = {
+          'content-type': 'application/json; charset=utf-8',
+        };
+        if (body == null) {
+          statusCode = 404;
+        } else if (typeof body !== 'string') {
+          body = stringify(body);
+        }
 
-            let statusCode = okStatusCodeFor(req);
-            const headers = {
-              'content-type': 'application/json; charset=utf-8',
-            };
-            if (body == null) {
-              statusCode = 404;
-            } else if (typeof body !== 'string') {
-              body = stringify(body);
-            }
+        const response = {
+          statusCode,
+          body: body ?? '',
+          headers,
+        };
+        debug('response', response);
 
-            const response = {
-              statusCode,
-              body: body ?? '',
-              headers,
-            };
-            debug('response', response);
-
-            return response;
-          }
-        );
+        return response;
       } catch (_err) {
         const err = boomify(_err as Error);
         if (err.isServer) {
-          console.error('Error caught while processing request', _req);
+          console.error('Error caught while processing request', req);
           console.error((_err as Error).message);
           console.error((_err as Error).stack);
           console.log(_err);
@@ -100,7 +88,7 @@ export default (handler: Handler, options: HandlerOptions = {}) => {
           console.error(
             chalk.yellow(
               `User error caught while processing request:\n${inspect(
-                _req
+                req
               )}\nErr:\n${inspect(err)}`
             )
           );
@@ -162,3 +150,19 @@ function getErrorHeaders(
     'Content-Type': 'application/json',
   };
 }
+
+export default (
+  handler: Handler,
+  options: HandlerOptions = {}
+): RootHandler => {
+  const wrappedHandler = wrapHandler(handler, options);
+  return (req, context, cb) => {
+    SentryAWSLambda.continueTrace(
+      {
+        sentryTrace: req.headers?.['sentry-trace'],
+        baggage: req.headers?.baggage,
+      },
+      () => wrappedHandler(req, context, cb)
+    );
+  };
+};
