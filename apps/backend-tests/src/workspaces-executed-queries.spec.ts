@@ -6,7 +6,6 @@
 import { ScheduledEvent } from 'aws-lambda';
 import { Workspace } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
-import '@decipad/backend-config';
 // eslint-disable-next-line import/no-relative-packages
 import { handler as queryCountHandler } from '../../../libs/lambdas/src/scheduled/reset-querycount/index';
 
