@@ -13,6 +13,7 @@ import {
   createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
   createDeduplicateElementIdsPlugin,
+  createDeserializeMdPlugin,
   createDisplayPlugin,
   createDividerPlugin,
   createDndSmartRefPlugin,
@@ -209,6 +210,7 @@ export const plugins = ({
 
       // deserializers
       createDeserializeDocxPlugin(),
+      createDeserializeMdPlugin(),
       createJuicePlugin({}),
 
       createUserEventPlugin(events),
