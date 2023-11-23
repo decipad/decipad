@@ -1,0 +1,126 @@
+import unified from 'unified';
+import visit from 'unist-util-visit';
+import type { Root, Code } from 'mdast';
+import remarkParse from 'remark-parse';
+import { parser } from '@lezer/javascript';
+
+export const parseJsDoc = (docString: string) => {
+  const map = new Map<string, { type: string; description: string }>();
+  // get params from docstring
+  const paramsRegex = /@param {([^}]+)} ([^ ]+) (.+)/g;
+  let match;
+  while ((match = paramsRegex.exec(docString))) {
+    const [, type, name, description] = match;
+    map.set(name, { type, description });
+  }
+  return map;
+};
+
+export const parseIntegrationJs = (js: string) => {
+  const ast = parser.parse(js);
+  const cursor = ast.cursor();
+  cursor.firstChild(); // down to variable declaration
+  let fnName: string;
+  const envVars = new Set<string>();
+  const params = new Set<string>();
+  let jsDocParams: Map<string, { type: string; description: string }> =
+    new Map();
+  let functionBody: string;
+  do {
+    if (cursor.name === 'BlockComment') {
+      jsDocParams = parseJsDoc(js.substring(cursor.from, cursor.to));
+    }
+
+    if (cursor.name === 'FunctionDeclaration') {
+      cursor.firstChild();
+      do {
+        console.log(cursor.name);
+        // VariableDefinition
+        if ((cursor.name as string) === 'VariableDefinition') {
+          fnName = js.substring(cursor.from, cursor.to);
+        }
+        // ParamList
+        if ((cursor.name as string) === 'ParamList') {
+          cursor.firstChild();
+          do {
+            if ((cursor.name as string) === 'VariableDefinition') {
+              params.add(js.substring(cursor.from, cursor.to));
+            }
+          } while (cursor.nextSibling());
+          cursor.parent();
+        }
+        // FunctionDefinition
+        // if ((cursor.name as string) === 'FunctionDefinition') {
+        //   cursor.firstChild();
+        // }
+        // Block
+        if ((cursor.name as string) === 'Block') {
+          functionBody = js.substring(cursor.from, cursor.to);
+        }
+      } while (cursor.nextSibling());
+
+      // Get env vars
+      do {
+        const cursorText = js.substring(cursor.from, cursor.to);
+        if (
+          (cursor.name as string) !== 'MemberExpression' ||
+          cursorText !== 'process.env'
+        )
+          continue;
+        cursor.nextSibling();
+        cursor.nextSibling();
+        const envVarString = js.substring(cursor.from, cursor.to);
+        envVars.add(envVarString);
+      } while (cursor.next());
+    }
+
+    if (cursor.name === 'VariableDeclaration') {
+      // Check to see if it's a function
+    }
+  } while (cursor.nextSibling());
+
+  // if (typeof fnName! !== 'string') return null;
+  // if (typeof functionBody! !== 'string') return null;
+
+  return {
+    fnName,
+    jsDocParams,
+    envVars: Array.from(envVars),
+    params: Array.from(params),
+    functionBody: functionBody?.replace(/^\s*\{\s*|\s*\}\s*$/g, ''),
+  };
+};
+
+export const parseIntegration = async (str: string) => {
+  const root = unified().use(remarkParse).parse(str) as Root;
+
+  const codeblocks: Code[] = [];
+  visit<Code>(root, 'code', (code) => {
+    codeblocks.push(code);
+  });
+
+  if (codeblocks.length !== 1) {
+    return null;
+  }
+
+  const codeblock = codeblocks[0];
+  const { value, position } = codeblock;
+  if (!position) {
+    return null;
+  }
+
+  position.start.offset;
+  position.end.offset;
+
+  // Split text into before code and code (throw away after code)
+  const beforeCode = str.slice(0, position.start.offset);
+  let code = str.slice(position.start.offset, position.end.offset);
+  // Remove first and last line of code
+  const codeLines = code.split('\n');
+  codeLines.shift();
+  codeLines.pop();
+  code = codeLines.join('\n');
+
+  // Parse the JavaScript
+  const parsed = parseIntegrationJs(code);
+};
