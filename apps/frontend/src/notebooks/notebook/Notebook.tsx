@@ -392,6 +392,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
   const permission = meta.data?.getPadById?.myPermissionType;
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
@@ -440,7 +441,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
         )?.version ?? undefined
       );
     });
-  }, [meta]);
+  }, [meta.data?.getPadById?.snapshots]);
 
   useEffect(() => {
     const sub = sidebarData.hasPublished.subscribe(() => {
