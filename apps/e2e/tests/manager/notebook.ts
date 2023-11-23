@@ -806,6 +806,9 @@ export class Notebook {
    */
   async openEmbedUploader() {
     this.addBlock('upload-embed');
+    await expect(async () => {
+      await expect(this.page.getByText('Embed URL')).toBeVisible();
+    }, `Embed URL Modal didn't open.`).toPass();
   }
 
   /**
