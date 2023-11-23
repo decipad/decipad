@@ -147,6 +147,9 @@ export type NotebookTopbarProps = {
 
   readonly onClearAll: () => void;
 
+  readonly isReadOnly: boolean;
+  readonly setReadOnly: (mode: boolean) => void;
+
   readonly isEmbed: boolean;
 
   // Important that this can be undefined
@@ -169,6 +172,7 @@ export const NotebookTopbar = ({
   toggleAIMode,
   aiMode,
   isNewNotebook,
+  isReadOnly,
   hasUnpublishedChanges,
 
   canUndo,
@@ -178,6 +182,7 @@ export const NotebookTopbar = ({
   onRevertChanges,
 
   onClearAll,
+  setReadOnly,
 
   // Status dropdown
   isEmbed,
@@ -197,7 +202,6 @@ export const NotebookTopbar = ({
   const permission = notebookMeta?.myPermissionType ?? 'READ';
   const status = (notebookMeta?.status ?? 'Draft') as TColorStatus;
   const isArchived = Boolean(notebookMeta?.archived);
-  const isReadOnly = notebookMeta?.myPermissionType === 'READ';
   const notebookName = notebookMeta?.name ?? 'My Notebook';
   const snapshots = notebookMeta?.snapshots ?? [];
   const workspaceAccess = notebookMeta?.workspace?.myPermissionType;
@@ -425,6 +429,9 @@ export const NotebookTopbar = ({
                 gap: '5px',
               }}
             >
+              <Button type="primary" onClick={() => setReadOnly(!isReadOnly)}>
+                Toggle Readmode
+              </Button>
               {isWriter && (
                 <div css={[linksStyles, !isEmbed && hideForSmallScreenStyles]}>
                   <em css={topbarButtonStyles}>

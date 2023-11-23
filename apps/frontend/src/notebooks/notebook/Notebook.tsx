@@ -54,6 +54,10 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
+import {
+  EditorReadOnlyProvider,
+  useEditorReadOnly,
+} from './providers/EditorReadOnly';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -106,37 +110,39 @@ export const NewNotebook: FC = () => {
     <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
       <ControllerProvider.Provider value={docsync}>
         <ComputerContextProvider computer={computer}>
-          <NotebookPage
-            notebook={
-              <Suspense fallback={<EditorPlaceholder />}>
-                <NewEditor
-                  notebookId={notebookId}
-                  setDocsync={setDocsync}
-                  setComputer={setComputer}
-                  setError={setError}
-                />
-              </Suspense>
-            }
-            topbar={
-              <Suspense fallback={<TopbarPlaceholder />}>
-                <NewTopbar notebookId={notebookId} />
-              </Suspense>
-            }
-            sidebar={<NewSidebar docsync={docsync} />}
-            tabs={
-              !isEmbed && docsync && isFlagEnabled('TABS') ? (
-                <NewTabs notebookId={notebookId} controller={docsync} />
-              ) : null
-            }
-            assistant={
-              isFlagEnabled('AI_ASSISTANT_CHAT') ? (
-                <Suspense fallback={<AssistantChatPlaceholder />}>
-                  <NewAssistant notebookId={notebookId} />
+          <EditorReadOnlyProvider>
+            <NotebookPage
+              notebook={
+                <Suspense fallback={<EditorPlaceholder />}>
+                  <NewEditor
+                    notebookId={notebookId}
+                    setDocsync={setDocsync}
+                    setComputer={setComputer}
+                    setError={setError}
+                  />
                 </Suspense>
-              ) : null
-            }
-            isEmbed={isEmbed}
-          />
+              }
+              topbar={
+                <Suspense fallback={<TopbarPlaceholder />}>
+                  <NewTopbar notebookId={notebookId} />
+                </Suspense>
+              }
+              sidebar={<NewSidebar docsync={docsync} />}
+              tabs={
+                !isEmbed && docsync && isFlagEnabled('TABS') ? (
+                  <NewTabs notebookId={notebookId} controller={docsync} />
+                ) : null
+              }
+              assistant={
+                isFlagEnabled('AI_ASSISTANT_CHAT') ? (
+                  <Suspense fallback={<AssistantChatPlaceholder />}>
+                    <NewAssistant notebookId={notebookId} />
+                  </Suspense>
+                ) : null
+              }
+              isEmbed={isEmbed}
+            />
+          </EditorReadOnlyProvider>
         </ComputerContextProvider>
       </ControllerProvider.Provider>
     </DocsyncEditorProvider.Provider>
@@ -146,15 +152,11 @@ export const NewNotebook: FC = () => {
 const NewTabs: FC<{
   notebookId: string;
   controller: MinimalRootEditorWithEventsAndTabs;
-}> = ({ notebookId, controller }) => {
+}> = ({ controller }) => {
   const tabs = useTabs();
   const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
-  const docsync = useContext(DocsyncEditorProvider);
 
-  const { isReadOnly } = useNotebookStateAndActions({
-    notebookId,
-    docsync,
-  });
+  const [isReadOnly] = useEditorReadOnly();
 
   const nav = useNavigate();
 
@@ -356,11 +358,14 @@ const SNAPSHOT_NAME = 'Published 1';
  *
  * Responsible for loading topbar dependencies, and all its elements.
  */
-const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
+const NewTopbar: FC<{
+  notebookId: string;
+}> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
+  const [isReadOnly, setReadOnly] = useEditorReadOnly();
 
   const [result] = useGetWorkspacesQuery();
   const { data: workspaceData } = result;
@@ -493,6 +498,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       toggleSidebar={sidebarData.toggleSidebar}
       aiMode={aiModeData.aiMode}
       toggleAIMode={aiModeData.toggleAiMode}
+      isReadOnly={isReadOnly}
+      setReadOnly={setReadOnly}
     />
   );
 };
