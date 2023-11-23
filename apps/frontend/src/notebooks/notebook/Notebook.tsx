@@ -18,6 +18,7 @@ import {
   EditorChangeContextProvider,
   useCurrentWorkspaceStore,
   useNotebookMetaData,
+  useOverrideReadOnly,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
@@ -54,10 +55,6 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
-import {
-  EditorReadOnlyProvider,
-  useEditorReadOnly,
-} from './providers/EditorReadOnly';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -110,39 +107,37 @@ export const NewNotebook: FC = () => {
     <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
       <ControllerProvider.Provider value={docsync}>
         <ComputerContextProvider computer={computer}>
-          <EditorReadOnlyProvider>
-            <NotebookPage
-              notebook={
-                <Suspense fallback={<EditorPlaceholder />}>
-                  <NewEditor
-                    notebookId={notebookId}
-                    setDocsync={setDocsync}
-                    setComputer={setComputer}
-                    setError={setError}
-                  />
+          <NotebookPage
+            notebook={
+              <Suspense fallback={<EditorPlaceholder />}>
+                <NewEditor
+                  notebookId={notebookId}
+                  setDocsync={setDocsync}
+                  setComputer={setComputer}
+                  setError={setError}
+                />
+              </Suspense>
+            }
+            topbar={
+              <Suspense fallback={<TopbarPlaceholder />}>
+                <NewTopbar notebookId={notebookId} />
+              </Suspense>
+            }
+            sidebar={<NewSidebar docsync={docsync} />}
+            tabs={
+              !isEmbed && docsync && isFlagEnabled('TABS') ? (
+                <NewTabs notebookId={notebookId} controller={docsync} />
+              ) : null
+            }
+            assistant={
+              isFlagEnabled('AI_ASSISTANT_CHAT') ? (
+                <Suspense fallback={<AssistantChatPlaceholder />}>
+                  <NewAssistant notebookId={notebookId} />
                 </Suspense>
-              }
-              topbar={
-                <Suspense fallback={<TopbarPlaceholder />}>
-                  <NewTopbar notebookId={notebookId} />
-                </Suspense>
-              }
-              sidebar={<NewSidebar docsync={docsync} />}
-              tabs={
-                !isEmbed && docsync && isFlagEnabled('TABS') ? (
-                  <NewTabs notebookId={notebookId} controller={docsync} />
-                ) : null
-              }
-              assistant={
-                isFlagEnabled('AI_ASSISTANT_CHAT') ? (
-                  <Suspense fallback={<AssistantChatPlaceholder />}>
-                    <NewAssistant notebookId={notebookId} />
-                  </Suspense>
-                ) : null
-              }
-              isEmbed={isEmbed}
-            />
-          </EditorReadOnlyProvider>
+              ) : null
+            }
+            isEmbed={isEmbed}
+          />
         </ComputerContextProvider>
       </ControllerProvider.Provider>
     </DocsyncEditorProvider.Provider>
@@ -152,18 +147,22 @@ export const NewNotebook: FC = () => {
 const NewTabs: FC<{
   notebookId: string;
   controller: MinimalRootEditorWithEventsAndTabs;
-}> = ({ controller }) => {
+}> = ({ notebookId, controller }) => {
   const tabs = useTabs();
+  const docsync = useContext(DocsyncEditorProvider);
+
   const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
-
-  const [isReadOnly] = useEditorReadOnly();
-
+  const { isReadOnly } = useNotebookStateAndActions({ notebookId, docsync });
+  const readOnlyOverride = useOverrideReadOnly();
   const nav = useNavigate();
 
   const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
 
   // if we are in read mode and there is only one tab and it is hidden, then we don't render the tabs
-  if (tabs.filter((t) => !t.isHidden).length === 1 && isReadOnly) {
+  if (
+    tabs.filter((t) => !t.isHidden).length === 1 &&
+    (isReadOnly || readOnlyOverride.readOnly)
+  ) {
     return null;
   }
 
@@ -176,7 +175,7 @@ const NewTabs: FC<{
         isHidden,
       }))}
       isEmbed={Boolean(embed)}
-      isReadOnly={isReadOnly}
+      isReadOnly={isReadOnly || readOnlyOverride.readOnly}
       activeTabId={tab ?? defaultTabId}
       onClick={(id) => {
         nav(notebooks({}).notebook({ notebook, tab: id, embed }).$);
@@ -365,7 +364,6 @@ const NewTopbar: FC<{
 
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
-  const [isReadOnly, setReadOnly] = useEditorReadOnly();
 
   const [result] = useGetWorkspacesQuery();
   const { data: workspaceData } = result;
@@ -393,6 +391,8 @@ const NewTopbar: FC<{
   }));
 
   const [canUndo, canRedo] = useEditorUndoState(docsync);
+
+  const readOnlyOverride = useOverrideReadOnly();
 
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
@@ -498,8 +498,7 @@ const NewTopbar: FC<{
       toggleSidebar={sidebarData.toggleSidebar}
       aiMode={aiModeData.aiMode}
       toggleAIMode={aiModeData.toggleAiMode}
-      isReadOnly={isReadOnly}
-      setReadOnly={setReadOnly}
+      toggleReadOnly={readOnlyOverride.toggleReadOnly}
     />
   );
 };

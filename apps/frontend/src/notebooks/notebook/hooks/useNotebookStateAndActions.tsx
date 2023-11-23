@@ -33,7 +33,6 @@ import {
 } from 'apps/frontend/src/utils';
 import { useExternalDataSources } from './useExternalDataSources';
 import { ExternalDataSourcesContextValue } from '@decipad/interfaces';
-import { useEditorReadOnly } from '../providers/EditorReadOnly';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
@@ -122,14 +121,10 @@ export const useNotebookStateAndActions = ({
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
 
-  const [isReadOnly, setIsReadOnly] = useEditorReadOnly();
-  const [ranOnce, setRanOnce] = useState(false);
-
-  useEffect(() => {
-    if (!notebook || ranOnce) return;
-    setIsReadOnly(notebook.myPermissionType === 'READ');
-    setRanOnce(true);
-  }, [notebook, setIsReadOnly, ranOnce]);
+  const isReadOnly = useMemo(() => {
+    if (!notebook) return false;
+    return notebook.myPermissionType === 'READ';
+  }, [notebook]);
 
   const isPublic = useMemo(
     () => (notebook ? notebook.isPublic ?? false : false),

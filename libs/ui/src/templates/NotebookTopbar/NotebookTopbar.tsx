@@ -147,8 +147,7 @@ export type NotebookTopbarProps = {
 
   readonly onClearAll: () => void;
 
-  readonly isReadOnly: boolean;
-  readonly setReadOnly: (mode: boolean) => void;
+  readonly toggleReadOnly: () => void;
 
   readonly isEmbed: boolean;
 
@@ -172,7 +171,6 @@ export const NotebookTopbar = ({
   toggleAIMode,
   aiMode,
   isNewNotebook,
-  isReadOnly,
   hasUnpublishedChanges,
 
   canUndo,
@@ -182,7 +180,7 @@ export const NotebookTopbar = ({
   onRevertChanges,
 
   onClearAll,
-  setReadOnly,
+  toggleReadOnly,
 
   // Status dropdown
   isEmbed,
@@ -209,6 +207,7 @@ export const NotebookTopbar = ({
     ? new Date(notebookMeta.createdAt)
     : new Date();
   const isPublished = Boolean(notebookMeta?.isPublic);
+  const isReadOnly = Boolean(notebookMeta?.myPermissionType === 'READ');
 
   // --------------------------------------------------
 
@@ -429,7 +428,7 @@ export const NotebookTopbar = ({
                 gap: '5px',
               }}
             >
-              <Button type="primary" onClick={() => setReadOnly(!isReadOnly)}>
+              <Button type="primary" onClick={toggleReadOnly}>
                 Toggle Readmode
               </Button>
               {isWriter && (

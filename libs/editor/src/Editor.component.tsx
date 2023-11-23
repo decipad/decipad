@@ -8,6 +8,7 @@ import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
+  useOverrideReadOnly,
 } from '@decipad/react-contexts';
 import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
 import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
@@ -77,6 +78,8 @@ const InsidePlate = ({
 export const Editor = (props: EditorProps) => {
   const { editor, readOnly, workspaceId, notebookId } = props;
 
+  const { readOnly: overridenReadOnly } = useOverrideReadOnly();
+
   // Cursor remote presence
   // useCursors(editor);
 
@@ -116,7 +119,10 @@ export const Editor = (props: EditorProps) => {
 
   return (
     <EditorReadOnlyContext.Provider
-      value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
+      value={{
+        readOnly: readOnly || overridenReadOnly || isWritingLocked,
+        lockWriting,
+      }}
     >
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
