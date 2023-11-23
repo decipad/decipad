@@ -31,10 +31,12 @@ export const parseIntegrationJs = (js: string) => {
       jsDocParams = parseJsDoc(js.substring(cursor.from, cursor.to));
     }
 
-    if (cursor.name === 'FunctionDeclaration') {
+    if (
+      cursor.name === 'FunctionDeclaration' ||
+      cursor.name === 'VariableDeclaration'
+    ) {
       cursor.firstChild();
       do {
-        console.log(cursor.name);
         // VariableDefinition
         if ((cursor.name as string) === 'VariableDefinition') {
           fnName = js.substring(cursor.from, cursor.to);
@@ -50,9 +52,12 @@ export const parseIntegrationJs = (js: string) => {
           cursor.parent();
         }
         // FunctionDefinition
-        // if ((cursor.name as string) === 'FunctionDefinition') {
-        //   cursor.firstChild();
-        // }
+        if (
+          (cursor.name as string) === 'ArrowFunction' ||
+          (cursor.name as string) === 'FunctionExpression'
+        ) {
+          cursor.firstChild();
+        }
         // Block
         if ((cursor.name as string) === 'Block') {
           functionBody = js.substring(cursor.from, cursor.to);
@@ -79,8 +84,8 @@ export const parseIntegrationJs = (js: string) => {
     }
   } while (cursor.nextSibling());
 
-  // if (typeof fnName! !== 'string') return null;
-  // if (typeof functionBody! !== 'string') return null;
+  if (typeof fnName! !== 'string') return null;
+  if (typeof functionBody! !== 'string') return null;
 
   return {
     fnName,
@@ -122,5 +127,10 @@ export const parseIntegration = async (str: string) => {
   code = codeLines.join('\n');
 
   // Parse the JavaScript
-  const parsed = parseIntegrationJs(code);
+  const parsedJs = parseIntegrationJs(code);
+
+  return {
+    message: beforeCode,
+    ...parsedJs,
+  };
 };
