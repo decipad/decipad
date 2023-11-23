@@ -13,8 +13,10 @@ export const getElementById = <T extends AnyElement>(
   }
   const entry = findNode<AnyElement>(editor, {
     match: matchElementId(id),
+    block: true,
   });
   if (!entry) {
+    console.log(editor.children);
     throw notFound(`Could not find an element with id ${id}`);
   }
   const [element, path] = entry;

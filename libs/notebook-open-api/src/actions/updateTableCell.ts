@@ -60,7 +60,8 @@ export const updateTableCell: Action<'updateTableCell'> = {
     }
     const [table, tablePath] = getTableById(editor, tableId);
     const headerIndex = getTableColumnIndexByName(table, columnName);
-    const updateCellPath = [...tablePath, rowIndex + 2, headerIndex, 0];
+    const updateCellPath = [...tablePath, rowIndex + 2, headerIndex];
+
     withoutNormalizing(editor, () => {
       while (!hasNode(editor, updateCellPath)) {
         const tableColumnCount = table.children[1].children.length;
@@ -73,6 +74,7 @@ export const updateTableCell: Action<'updateTableCell'> = {
         getDefined(getNode(editor, updateCellPath)),
         updateCellPath,
       ] as TNodeEntry<TableCellElement>;
+      console.log('updateCellPath', updateCellPath);
       replaceText(editor, entry, newCellContent);
     });
   },

@@ -201,6 +201,7 @@ export const handler = handle(async (event) => {
       message = completion.choices[0].message;
     } else {
       const newFunctions = generateOpenAIFunctions();
+      console.log(newFunctions);
       console.log('Calling create mode');
       const completion = await openai.chat.completions.create({
         model: 'gpt-4-1106-preview',

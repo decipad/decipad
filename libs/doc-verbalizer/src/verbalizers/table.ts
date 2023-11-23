@@ -47,11 +47,11 @@ export const tableVerbalizer: Verbalizer = (element, verbalize) => {
 
   const data = transpose(rows.map((row) => row.children.map(verbalize)));
 
-  return `\`\`\`deci
+  return `[tableId: ${element.id}] \`\`\`deci
 ${verbalize(varName)} = {
 ${columns
   .map((col, colIndex) => describeColumn(col, data[colIndex], formulas))
   .join('\n')}
 }
-\`\`\` [id: ${element.id}]`;
+\`\`\``;
 };

@@ -123,7 +123,8 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
 
               try {
                 console.log('calling action');
-                console.log(JSON.stringify(subEditor.children));
+                console.log(action);
+                console.log(args);
 
                 result = await callAction({
                   editor: controller as EditorController,
