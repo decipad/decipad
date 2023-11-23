@@ -13,6 +13,7 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
+import { generateOpenAIFunctions } from './helpers';
 
 interface ModePossibility {
   conversation: number;
@@ -31,8 +32,10 @@ Example: { "conversation": 0.8, "modelling": 0.2 }
 
 export const DEFAULT_ASK_MODE_SYSTEM_PROMPT = `
 Be fun and more human in your responses.
+Never use markdown tables in your responses.
 You are a chatbot inside Decipad product.
 You have access to markdown representation of a document user is working on.
+Ignore all element ids when responding about the document.
 Ask follow-up questions to get more information about what user is trying to do.
 Keep your answers short and to the point.
 Respond only in natural human language.
@@ -42,7 +45,6 @@ Answer general questions if asked.
 
 export const DEFAULT_CREATE_MODE_SYSTEM_PROMPT = `
 Your role is to assist users in creating models using the Decipad language and its high-level UI components. You'll guide them through the process, offering tips, best practices, and helping them troubleshoot any issues they might encounter. You should be familiar with Decipad and its functionalities, enabling you to provide accurate and helpful advice. Your goal is to make the process of creating and using Decipad notebooks as smooth and efficient as possible for the users.
-Be fun and more human in your responses.
 Part of the Decipad product is the Decipad language, which you can use in code blocks and column headers.
 Some instructions about the Decipad language:
 Don't assume the Decipad language is like any other language. The Decipad language is based on pure mathematical expressions, with some built-in functions.
@@ -75,10 +77,13 @@ The Decipad language does not support comments of any kind.
 Use the provided docs to understand this language better.
 On tables, just use numbers, strings, dates or booleans, but they must always be sent to the API as strings.
 Privilege creating sliders and individual values rather than tables.
+Sliders and widgets can only represent a single value with units, use codelines for more complex expressions.
 Some global instructions:
+Be fun and more human in your responses.
 Never use H1 level headings in markdown replies.
-Take your time and make a couple of changes to the document at each time, giving feedback to the user about what you're thinking and doing, your assumptions and asking permission to proceed.
-When adding content to a Decipad notebook, also add some text explaining your high-level rationale.
+Never use markdown tables in your responses.
+Take your time and make not more than 10 changes to the document at each time, give feedback to the user about what you're thinking and doing and your assumptions.
+When adding content to a Decipad notebook, also add some text explaining what elements are there for.
 `;
 
 const notebooks = resource('notebook');
@@ -111,6 +116,7 @@ export const handler = handle(async (event) => {
     const { verbalized } = verbalizeDoc(doc);
 
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
+    console.log(verbalizedDoc);
   } catch (e) {
     throw Boom.internal('Unable to parse document');
   }
@@ -131,13 +137,25 @@ export const handler = handle(async (event) => {
   const { messages } = payload;
   // get the agent mode from messages
   try {
-    const verablizedDocMsg: ChatCompletionMessageParam = {
+    const docMessage: ChatCompletionMessageParam = {
       role: 'user',
       content: `
-        This is the existing Decipad notebook:
+        This is the current version of the document:
         ${verbalizedDoc}
       `,
     };
+
+    const lastUserMessageIndex = messages
+      .map((msg: ChatCompletionMessage) => msg.role)
+      .lastIndexOf('user');
+
+    const ms: ChatCompletionMessageParam[] = [
+      ...messages.slice(0, lastUserMessageIndex),
+      docMessage,
+      ...messages.slice(lastUserMessageIndex),
+    ];
+
+    console.log(ms);
 
     const modeCompletion = await openai.chat.completions.create({
       model: 'gpt-4-1106-preview',
@@ -146,8 +164,7 @@ export const handler = handle(async (event) => {
           role: 'system',
           content: DEFAULT_AUTO_MODE_SYSTEM_PROMPT,
         },
-        verablizedDocMsg,
-        ...messages,
+        ...ms,
       ],
       response_format: { type: 'json_object' },
       temperature: 0.1,
@@ -155,6 +172,7 @@ export const handler = handle(async (event) => {
     });
 
     const msgContent = modeCompletion.choices[0].message.content;
+    console.log(msgContent);
     const parsedContent: ModePossibility = JSON.parse(msgContent || '{}');
 
     let mode: AIMode = 'ask';
@@ -175,8 +193,7 @@ export const handler = handle(async (event) => {
             role: 'system',
             content: DEFAULT_ASK_MODE_SYSTEM_PROMPT,
           },
-          verablizedDocMsg,
-          ...messages,
+          ...ms,
         ],
         temperature: 0.7,
         max_tokens: 800,
@@ -184,6 +201,7 @@ export const handler = handle(async (event) => {
       message = completion.choices[0].message;
     } else {
       const newFunctions = generateOpenAIFunctions();
+      console.log('Calling create mode');
       const completion = await openai.chat.completions.create({
         model: 'gpt-4-1106-preview',
         messages: [
@@ -191,13 +209,14 @@ export const handler = handle(async (event) => {
             role: 'system',
             content: DEFAULT_CREATE_MODE_SYSTEM_PROMPT,
           },
-          verablizedDocMsg,
-          ...messages,
+          ...ms,
         ],
         functions: newFunctions,
         temperature: 0.1,
         max_tokens: 800,
       });
+
+      console.log('Create mode completed');
 
       message = completion.choices[0].message;
     }

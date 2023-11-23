@@ -8,5 +8,5 @@ export const codeLineVerbalizer: Verbalizer = (element, verbalize) => {
   const [varName, code] = element.children;
   return `\`\`\`deci
 ${getNodeString(varName)} = ${verbalize(code)}
-\`\`\``;
+\`\`\` [id: ${element.id}]`;
 };

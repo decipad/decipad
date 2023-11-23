@@ -12,6 +12,7 @@ import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
 import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
+import { EditorController } from '@decipad/notebook-tabs';
 
 type ModelAgentOptions = {
   notebookId: string;
@@ -38,7 +39,8 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
     async (
       messages: Message[],
       userMessage: UserMessage,
-      eventMessage: EventMessage
+      eventMessage: EventMessage,
+      forceMode?: AIMode
     ): Promise<void> => {
       try {
         const body: AgentAPIPayload = {
@@ -59,13 +61,22 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
           throw new Error(err.message);
         }
 
+        const result = await response.json();
+
+        if (!result) {
+          throw new Error(
+            'Response is empty. Likely a timeout error, try again later.'
+          );
+        }
+
         const {
           mode,
           message,
-        }: { mode: AIMode; message: ChatCompletionMessage } =
-          await response.json();
+        }: { mode: AIMode; message: ChatCompletionMessage } = result;
 
-        if (mode === 'create') {
+        const useMode = forceMode || mode;
+
+        if (useMode === 'create') {
           if (message.function_call) {
             const { function_call: functionCall } = message;
 
@@ -102,20 +113,20 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
             let updatedMessages: Message[] = [];
 
             if (controller) {
-              let subEditor = controller.getTabEditorAt(0);
+              const subEditor = controller.getTabEditorAt(0);
 
               if (!subEditor) {
-                controller.insertTab();
-                subEditor = controller.getTabEditorAt(0);
+                throw new Error('Could not get sub editor');
               }
 
               let result: any;
 
               try {
                 console.log('calling action');
+                console.log(JSON.stringify(subEditor.children));
 
                 result = await callAction({
-                  editor: controller,
+                  editor: controller as EditorController,
                   subEditor,
                   computer,
                   action,
@@ -149,7 +160,12 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
             }
 
             // Recursively call the agent again until we get a response without a function call
-            return initAgent(updatedMessages, userMessage, eventMessage);
+            return initAgent(
+              updatedMessages,
+              userMessage,
+              eventMessage,
+              'create'
+            );
           }
           handleUpdateMessageStatus(eventMessage.id, 'success');
           handleAddMessage({
@@ -160,18 +176,19 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
             replyTo: userMessage.id,
             status: 'success',
           });
-        } else {
+        } else if (message.content) {
           handleDeleteMessage(eventMessage.id);
 
-          const newResponseId = nanoid();
           handleAddMessage({
             type: 'assistant',
-            id: newResponseId,
-            content: message.content || "Couldn't come up with a response...",
+            id: nanoid(),
+            content: message.content,
             status: 'success',
             timestamp: Date.now(),
             replyTo: userMessage.id,
           });
+        } else {
+          throw new Error('No response from AI assistant');
         }
       } catch (err) {
         console.error(err);
@@ -184,11 +201,6 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
           replyTo: userMessage.id,
           status: 'error',
         });
-
-        // TODO: add this back in
-        // if (mode === 'create') {
-        //   handleUpdateMessageStatus(eventMessage.id, 'error');
-        // }
       }
     },
     [

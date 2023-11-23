@@ -45,7 +45,7 @@ export const verbalizeElement = (
       const result =
         v != null
           ? v(node, verbalizeOneNode)
-          : node.children.map(verbalizeOneNode).join('');
+          : `${node.children.map(verbalizeOneNode).join('')} [id: ${node.id}]`;
       return result;
     }
     const result = getNodeString(node);
