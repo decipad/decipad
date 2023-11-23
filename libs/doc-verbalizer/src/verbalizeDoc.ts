@@ -7,6 +7,7 @@ import {
   ELEMENT_COLUMNS,
   ELEMENT_TAB,
   RootDocument,
+  TabElement,
 } from '../../editor-types/src';
 import { getVerbalizer } from './verbalizers';
 import { nodeStringVerbalizer } from './verbalizers/nodeStringVerbalizer';
@@ -23,7 +24,9 @@ export interface DocumentVerbalization {
   verbalized: VerbalizedElement[];
 }
 
-const isStructuralElement = (element: AnyElement): element is ColumnsElement =>
+const isStructuralElement = (
+  element: AnyElement
+): element is ColumnsElement | TabElement =>
   element.type === ELEMENT_COLUMNS || element.type === ELEMENT_TAB; // right now, only columns are structural elements. Add tabs here later.
 
 export const verbalizeElement = (
@@ -40,7 +43,7 @@ export const verbalizeElement = (
     if (isElement(node)) {
       tags.add(node.type);
       if (node.type === ELEMENT_SMART_REF) {
-        return node.lastSeenVariableName ?? getNodeString(node);
+        return (node.lastSeenVariableName ?? getNodeString(node)) as string;
       }
       const v = getVerbalizer(node as AnyElement);
       const result =
