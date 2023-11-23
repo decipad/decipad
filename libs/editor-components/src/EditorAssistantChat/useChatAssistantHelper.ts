@@ -7,17 +7,14 @@ import {
 import { useToast } from '@decipad/toast';
 import { useCallback } from 'react';
 import { nanoid } from 'nanoid';
-import { MyEditor } from '@decipad/editor-types';
 import { useAgent } from './useAgent';
 
 export interface ChatAssistantHelperOptions {
   notebookId: string;
-  editor: MyEditor;
 }
 
 export const useChatAssistantHelper = ({
   notebookId,
-  editor,
 }: ChatAssistantHelperOptions) => {
   const toast = useToast();
 
@@ -27,7 +24,6 @@ export const useChatAssistantHelper = ({
 
   const { initAgent } = useAgent({
     notebookId,
-    editor,
   });
 
   const getChatAgentResponse = useCallback(

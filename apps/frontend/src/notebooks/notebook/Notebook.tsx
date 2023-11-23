@@ -519,17 +519,13 @@ type NewAssistantProps = {
 };
 
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
-  const docsync = useContext(DocsyncEditorProvider);
-
-  const editor = useActiveEditor(docsync);
-
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  if (isAssistantOpen && !isEmbed && editor) {
-    return <AssistantChat notebookId={notebookId} editor={editor} />;
+  if (isAssistantOpen && !isEmbed) {
+    return <AssistantChat notebookId={notebookId} />;
   }
 
   return null;

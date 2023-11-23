@@ -13,14 +13,11 @@ import { nanoid } from 'nanoid';
 import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
 
-import { MyEditor } from '@decipad/editor-types';
-
 type ModelAgentOptions = {
-  editor: MyEditor;
   notebookId: string;
 };
 
-export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
+export const useAgent = ({ notebookId }: ModelAgentOptions) => {
   const [addMessage, deleteMessage, updateEventMessage, updateMessageStatus] =
     useAIChatHistory((state) => [
       state.addMessage,
