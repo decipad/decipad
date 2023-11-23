@@ -924,6 +924,13 @@ paths:
                   required: true
                   schema:
                     type: number
+                unit:
+                  description:
+                    the unit of the value. Can be something like "USD per month",
+                    "GBP", "bananas", "bananas per minute", etc.
+                  required: false
+                  schema:
+                    type: string
                 min:
                   description: the minimum value this slider accepts
                   required: false
@@ -936,6 +943,66 @@ paths:
                     type: number
                 step:
                   description: the step at which the user can change the value
+                  required: false
+                  schema:
+                    type: number
+  /api/notebook/updateSliderVariable:
+    post:
+      summary: changes a slider component
+      description: changes an existing slider component.
+      operationId: updateSliderVariable
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notebookErrors:
+                    type: array
+      parameters:
+        - name: notebookId
+          in: query
+          description: the notebook id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                variableName:
+                  description:
+                    the new name of the variable for this slider. Should be unique and
+                    have no spaces or weird characters.
+                  required: false
+                  schema:
+                    type: string
+                value:
+                  description: the new value for this slider
+                  required: false
+                  schema:
+                    type: number
+                unit:
+                  description: the new unit of the value
+                  required: false
+                  schema:
+                    type: string
+                min:
+                  description: the new minimum value this slider accepts
+                  required: false
+                  schema:
+                    type: number
+                max:
+                  description: the new maximum value this slider accepts
+                  required: false
+                  schema:
+                    type: number
+                step:
+                  description: the new step at which the user can change the value
                   required: false
                   schema:
                     type: number
