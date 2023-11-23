@@ -1,4 +1,4 @@
-import { insertNodes, getNode } from '@udecode/plate';
+import { insertNodes, getNode } from '@udecode/plate-common';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -30,6 +30,14 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
       required: true,
       schema: {
         type: 'number',
+      },
+    },
+    unit: {
+      description:
+        'the unit of the value. Can be something like "USD per month", "GBP", "bananas", "bananas per minute", etc.',
+      required: false,
+      schema: {
+        type: 'string',
       },
     },
     min: {
