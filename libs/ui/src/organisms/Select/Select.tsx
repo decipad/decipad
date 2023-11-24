@@ -34,7 +34,6 @@ const triggerStyles = css({
 
 interface SelectProps<T extends string> {
   variant?: 'transparent';
-  caretColor?: 'weak' | 'normal';
   options: T[];
   value?: T;
   label?: ReactNode;
@@ -47,7 +46,6 @@ export function Select<T extends string>({
   value,
   onChange,
   label,
-  caretColor = 'normal',
   clear = false,
 }: SelectProps<T>) {
   const [opened, setOpened] = useState(false);

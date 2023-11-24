@@ -15,7 +15,7 @@ export const WorkspaceItemCreate: React.FC<WorkspaceItemCreateProps> = ({
       onClick={onClick}
       icon={
         <span css={addWorkspacePlusStyles}>
-          <Plus />
+          <Add />
         </span>
       }
       iconStyles={avatarStyles}

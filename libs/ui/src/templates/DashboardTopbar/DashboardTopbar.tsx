@@ -69,7 +69,7 @@ export const DashboardTopbar = ({
               }}
             >
               <span css={{ height: '18px', width: '18px' }}>
-                <Plus />
+                <Add />
               </span>
               <span>New Notebook</span>
             </div>

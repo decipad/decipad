@@ -25,7 +25,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
 import {
   Cards,
-  Caret,
+  CaretDown,
   CircularArrow,
   CurvedArrow,
   Deci,

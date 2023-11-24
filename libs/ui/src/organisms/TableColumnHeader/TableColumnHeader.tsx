@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { TableColumnMenu } from '..';
 import { TableHeader } from '../../atoms';
-import { Caret } from '../../icons';
+import { CaretDown } from '../../icons';
 import { getStringType } from '../../utils';
 
 const rightSlotStyles = css({

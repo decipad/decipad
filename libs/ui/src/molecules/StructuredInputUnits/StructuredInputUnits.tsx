@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
-  Caret,
+  CaretDown,
   DollarCircle,
   Number,
   Percentage,

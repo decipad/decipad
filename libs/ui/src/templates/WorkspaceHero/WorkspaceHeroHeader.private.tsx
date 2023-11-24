@@ -49,7 +49,7 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
           testId="new-notebook"
         >
           <TextWithIcon>
-            <Plus variant="black" />
+            <Add />
             <span>New Notebook</span>
           </TextWithIcon>
         </Button>

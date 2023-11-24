@@ -22,7 +22,7 @@ import {
   AutoCompleteMenuItem,
   Link,
 } from '../../atoms';
-import { ArrowDiagonalTopRight } from '../../icons/ArrowDiagonalTopRight/ArrowDiagonalTopRight';
+import { ArrowDiagonalTopRight } from '../../icons';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p12Medium } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
