@@ -1,5 +1,5 @@
 import { Result } from '@decipad/computer';
-import { useSelection } from '@decipad/editor-hooks';
+import { useDropdownConsumer, useSelection } from '@decipad/editor-hooks';
 import {
   CellValueType,
   TableCellElement,
@@ -17,11 +17,12 @@ import {
 } from '@udecode/plate-common';
 import { useCallback, useMemo } from 'react';
 import { useSelected } from 'slate-react';
-import { useCellType, useIsCellSelected, useIsColumnSelected } from '.';
+import { useCellType } from '.';
 import { useTableStore } from '../contexts/tableStore';
 import { DropdownOption } from '../types';
-import { useDropdownConsumer } from './useDropdownConsumer';
 import { useTableCellWidth } from './useTableCellWidth';
+import { useIsCellSelected } from '@udecode/plate-table';
+import { useIsColumnSelected } from './useIsColumnSelected';
 
 interface UseTableCellResult {
   cellType: CellValueType | undefined;
