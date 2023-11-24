@@ -50,7 +50,7 @@ export const updateTableCell: Action<'updateTableCell'> = {
     z.object({
       tableId: z.string(),
       columnName: z.string(),
-      rowIndex: z.number().positive(),
+      rowIndex: z.number().int(),
       newCellContent: z.string(),
     }),
   requiresNotebook: true,
@@ -63,7 +63,7 @@ export const updateTableCell: Action<'updateTableCell'> = {
     }
     const [table, tablePath] = getTableById(editor, tableId);
     const headerIndex = getTableColumnIndexByName(table, columnName);
-    const updateCellPath = [...tablePath, rowIndex + 2, headerIndex, 0];
+    const updateCellPath = [...tablePath, rowIndex + 2, headerIndex];
     withoutNormalizing(editor, () => {
       while (!hasNode(editor, updateCellPath)) {
         const tableColumnCount = table.children[1].children.length;

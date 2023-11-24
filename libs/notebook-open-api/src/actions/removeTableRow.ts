@@ -24,7 +24,7 @@ export const removeTableRow: Action<'removeTableRow'> = {
   parameterSchema: () =>
     z.object({
       tableId: z.string(),
-      rowIndex: z.number().positive().int(),
+      rowIndex: z.number().int(),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

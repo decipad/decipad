@@ -1,4 +1,4 @@
-import { ZodType, z } from 'zod';
+import { z } from 'zod';
 import { PromiseOrType } from '@decipad/utils';
 import { MyEditor } from '@decipad/editor-types';
 import { NotebookOpenApi } from '../types';
@@ -62,7 +62,7 @@ export interface BaseAction {
   description?: string;
   response?: ResponseSpec;
   parameters: Record<string, Parameter>;
-  parameterSchema: () => ZodType;
+  parameterSchema: () => ReturnType<typeof z['object']>;
 }
 
 export interface RequiresNotebookAction<k extends ActionName>

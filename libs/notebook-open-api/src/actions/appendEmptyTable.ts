@@ -54,7 +54,7 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
   parameterSchema: () =>
     z.object({
       columnNames: z.array(z.string()),
-      rowCount: z.number().positive().int(),
+      rowCount: z.number().int(),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

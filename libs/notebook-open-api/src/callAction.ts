@@ -2,6 +2,7 @@ import { type MyEditor } from '@decipad/editor-types';
 import { type RemoteComputer } from '@decipad/remote-computer';
 import { EditorController } from '@decipad/notebook-tabs';
 import { notAcceptable } from '@hapi/boom';
+import { ZodFormattedError } from 'zod';
 import { CustomAction } from './actions/types';
 import { gatherNotebookErrors } from './utils/gatherNotebookErrors';
 import { NotebookError } from './types';
@@ -18,15 +19,30 @@ export type CallActionResult<Ret> =
   | Ret
   | { result: Ret; notebookErrors: Array<NotebookError> };
 
+const formatError = (formattedError: ZodFormattedError<unknown>) => {
+  return Object.entries(formattedError)
+    .filter(([key]) => key !== '_errors')
+    .map(
+      ([key, error]) => `Error in key "${key}": ${error?._errors?.join('. ')}`
+    )
+    .join('\n');
+};
+
 const parseParams = <Args extends Record<string, unknown>, Ret>(
   action: CustomAction<Args, Ret>,
   params: unknown
 ): Args => {
-  try {
-    return action.parameterSchema().parse(params) as Args;
-  } catch (err) {
-    throw notAcceptable((err as Error).message);
+  const parseResult = action.parameterSchema().safeParse(params);
+  if (!parseResult.success) {
+    throw notAcceptable(formatError(parseResult.error.format()));
   }
+  // } catch (err) {
+  //   if (err instanceof ZodError) {
+  //     throw notAcceptable(err.toString());
+  //   }
+  //   throw notAcceptable((err as Error).message);
+  // }
+  return parseResult.data as Args;
 };
 
 export const callAction = async <Args extends Record<string, unknown>, Ret>({
