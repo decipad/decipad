@@ -109,6 +109,7 @@ export const IconPopover = ({
               </div>
             </>
           )}
+
           <div css={iconsWrapper}>
             {userIconKeys.map((choice) => {
               const Icon = icons[choice];
