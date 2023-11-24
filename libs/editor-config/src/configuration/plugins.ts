@@ -2,6 +2,7 @@ import { ClientEventContextType } from '@decipad/client-events';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
+  createCrossBlockSelection,
   createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
@@ -58,6 +59,7 @@ import {
   createTrailingParagraphPlugin,
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
+  createTabSelectionPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -72,23 +74,22 @@ import { noopPromise } from '@decipad/editor-utils';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import type { UserInteraction } from '@decipad/react-contexts';
 import type { RemoteComputer } from '@decipad/remote-computer';
-import {
-  createBlockquotePlugin,
-  createDeserializeDocxPlugin,
-  createHeadingPlugin,
-  createListPlugin,
-  createParagraphPlugin,
-  createPlugins,
-  createResetNodePlugin,
-  createSelectOnBackspacePlugin,
-} from '@udecode/plate';
 import { createDndPlugin } from '@udecode/plate-dnd';
+import { createPlugins } from '@udecode/plate-common';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
+import { createParagraphPlugin } from '@udecode/plate-paragraph';
+import { createBlockquotePlugin } from '@udecode/plate-block-quote';
+import { createListPlugin } from '@udecode/plate-list';
+import { createHeadingPlugin } from '@udecode/plate-heading';
+import { createResetNodePlugin } from '@udecode/plate-reset-node';
+import { createSelectOnBackspacePlugin } from '@udecode/plate-select';
+import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
+import { createCaptionPlugin } from '@udecode/plate-caption';
 
 interface PluginOptions {
   computer: RemoteComputer;
@@ -117,6 +118,7 @@ export const plugins = ({
       createDisplayPlugin(),
       createIframePlugin(),
       createIntegrationPlugin(),
+      createCrossBlockSelection(),
 
       // Layout blocks
       createLayoutColumnsPlugin(),
@@ -130,8 +132,8 @@ export const plugins = ({
       createNormalizeListPlugin(),
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),
-      createNormalizeElementIdPlugin(),
-      createDeduplicateElementIdsPlugin(),
+      createNormalizeElementIdPlugin()(),
+      createDeduplicateElementIdsPlugin()(),
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
@@ -168,14 +170,17 @@ export const plugins = ({
       createLinkPlugin(),
       createImagePlugin(),
       createMediaEmbedPlugin(),
+      createCaptionPlugin({
+        options: { pluginKeys: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED] },
+      }),
       createTAutoformatPlugin({
         options: { rules: autoformatRules(computer) },
       }),
       createAutoFormatCodeLinePlugin(computer)(),
       createImportPlugin(interactions),
-      createLiveConnectionPlugin(),
-      createLiveDataSetPlugin(),
-      createLiveQueryPlugin(),
+      createLiveConnectionPlugin()(),
+      createLiveDataSetPlugin()(),
+      createLiveQueryPlugin()(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
@@ -212,7 +217,7 @@ export const plugins = ({
       // shortcuts
       createSelectionShortcutPlugin(),
       createRenderPerformanceStatsPlugin(),
-
+      createTabSelectionPlugin(),
       // selection
       createPersistSelectionPlugin(),
 
@@ -226,8 +231,6 @@ export const plugins = ({
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
-
-      createElementChangePlugin(),
     ],
     {
       components: components(computer),

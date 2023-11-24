@@ -1,37 +1,32 @@
-import { useAIChatHistory } from '@decipad/react-contexts';
 import { AssistantChat } from '@decipad/ui';
 import { useAssistantChat } from './hooks';
-import { EditorController } from '@decipad/notebook-tabs';
+import { useAISettings } from '@decipad/react-contexts';
+import { MyEditor } from '@decipad/editor-types';
 
 type EditorAssistantChatProps = {
   notebookId: string;
-  controller: EditorController;
+  editor: MyEditor;
 };
 
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
-  controller,
+  editor,
 }) => {
-  const [clearMessages, rateResponse] = useAIChatHistory((state) => [
-    state.clearMessages,
-    state.rateResponse,
-  ]);
+  const { messages, clearChat, sendUserMessage } = useAssistantChat(
+    notebookId,
+    editor
+  );
 
-  const {
-    messages,
-    sendUserMessage,
-    regenerateResponse,
-    isGeneratingResponse,
-  } = useAssistantChat(notebookId, controller);
+  const generatingChatResponse = useAISettings(
+    (state) => state.generatingChatResponse
+  );
 
   return (
     <AssistantChat
       messages={messages}
       sendMessage={sendUserMessage}
-      regenerateResponse={regenerateResponse}
-      isGeneratingResponse={isGeneratingResponse}
-      clearMessages={clearMessages(notebookId)}
-      rateResponse={rateResponse(notebookId)}
+      clearChat={clearChat}
+      isGenerating={generatingChatResponse}
     />
   );
 };

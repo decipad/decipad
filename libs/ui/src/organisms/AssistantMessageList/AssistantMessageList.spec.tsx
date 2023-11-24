@@ -2,37 +2,51 @@ import { render } from '@testing-library/react';
 import { SessionProvider } from 'next-auth/react';
 
 import { AssistantMessageList } from './AssistantMessageList';
-import { noop } from '@decipad/utils';
+import { Message } from '@decipad/react-contexts';
 
-it('renders 2 messages', () => {
-  const { getByTestId } = render(
-    <SessionProvider
-      session={{
-        user: { name: 'decipad', image: '' },
-        expires: new Date(Date.now() + 100000000).toISOString(),
-      }}
-    >
-      <AssistantMessageList
-        messages={[
-          {
-            id: '1',
-            role: 'user',
-            content: 'Hello',
-          },
-          {
-            id: '2',
-            role: 'assistant',
-            content: 'Hola',
-            type: 'success',
-            replyTo: '1',
-          },
-        ]}
-        handleDislikeResponse={noop}
-        handleLikeResponse={noop}
-        handleRegenerateResponse={noop}
-      />
-    </SessionProvider>
-  );
+const intersectionObserverMock = () => ({
+  observe: () => null,
+});
+window.IntersectionObserver = jest
+  .fn()
+  .mockImplementation(intersectionObserverMock);
 
-  expect(getByTestId('assistant-message-list').children.length).toBe(2);
+describe('<AssistantMessageList />', () => {
+  const mockMessages: Message[] = [
+    {
+      id: '1',
+      type: 'user',
+      content: 'User message content',
+      status: 'success',
+      timestamp: Date.now(),
+    },
+    {
+      id: '2',
+      type: 'assistant',
+      content: 'Assistant message content',
+      status: 'success',
+      timestamp: Date.now(),
+      replyTo: '1',
+    },
+  ];
+
+  it('renders without crashing', () => {
+    const { getByTestId } = render(<AssistantMessageList messages={[]} />);
+    expect(getByTestId('assistant-message-list')).toBeInTheDocument();
+  });
+
+  it('renders 2 messages', () => {
+    const { getByTestId } = render(
+      <SessionProvider
+        session={{
+          user: { name: 'decipad', image: '' },
+          expires: new Date(Date.now() + 100000000).toISOString(),
+        }}
+      >
+        <AssistantMessageList messages={mockMessages} />
+      </SessionProvider>
+    );
+
+    expect(getByTestId('assistant-message-list').children.length).toBe(2);
+  });
 });

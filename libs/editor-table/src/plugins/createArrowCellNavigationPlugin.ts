@@ -3,6 +3,7 @@ import { ELEMENT_TD, MyEditor } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
 import { getBlockAbove, getNode, TElement } from '@udecode/plate';
 import { Path } from 'slate';
+import { moveSelectionFromCell } from '@udecode/plate-table';
 
 type Edge = 'top' | 'left' | 'bottom' | 'right';
 
@@ -34,7 +35,10 @@ const withoutCurrentKeyboardEvent = (
   editor.currentKeyboardEvent = currentKeyboardEvent;
 };
 
-export const createArrowCellNavigationPlugin = createOnKeyDownPluginFactory({
+export const createArrowCellNavigationPlugin = createOnKeyDownPluginFactory<
+  MyValue,
+  MyEditor
+>({
   name: 'ARROW_CELL_NAVIGATION_PLUGIN',
   plugin: (editor: MyEditor) => (event) => {
     /**

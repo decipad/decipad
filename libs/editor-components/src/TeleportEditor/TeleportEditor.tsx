@@ -1,12 +1,15 @@
 import { ClientEvent, ClientEventsContext } from '@decipad/client-events';
 import { MyEditor } from '@decipad/editor-types';
-import { focusAndSetSelection } from '@decipad/editor-utils';
+import {
+  focusAndSetSelection,
+  getMagicNumberPath,
+} from '@decipad/editor-utils';
 import {
   EditorTeleportContext,
   ShadowCalcPortal,
   ShadowCalcReference,
 } from '@decipad/react-contexts';
-import { findNodePath } from '@udecode/plate';
+import { findNodePath } from '@udecode/plate-common';
 import {
   PropsWithChildren,
   useCallback,
@@ -35,11 +38,12 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
 
   const focusNumber = useCallback(() => {
     const node = editing?.numberNode;
-    const path = node ? findNodePath(editor, node) : null;
+    if (!node) return;
 
-    if (path) {
-      focusAndSetSelection(editor, path);
-    }
+    const path = getMagicNumberPath(editor, node);
+    if (!path) return;
+
+    focusAndSetSelection(editor, path);
   }, [editor, editing?.numberNode]);
 
   const focusCodeLine = useCallback(() => {

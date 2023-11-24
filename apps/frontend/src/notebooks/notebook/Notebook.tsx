@@ -9,15 +9,17 @@ import {
   EditorNotebookFragment,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
+  useGetWorkspacesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
+  ControllerProvider,
   EditorChangeContextProvider,
   useCurrentWorkspaceStore,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
-import { notebooks, useRouteParams } from '@decipad/routing';
+import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import {
   EditorPlaceholder,
@@ -36,6 +38,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from 'react';
 import { Subject, interval, debounce } from 'rxjs';
@@ -47,13 +50,10 @@ import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import { useNavigate } from 'react-router-dom';
-import {
-  ControllerProvider,
-  EditorController,
-  useActiveEditor,
-  useTabs,
-} from '@decipad/notebook-tabs';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
+import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
+import { Helmet } from 'react-helmet';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -103,8 +103,8 @@ export const NewNotebook: FC = () => {
   }
 
   return (
-    <DocsyncEditorProvider.Provider value={docsync}>
-      <ControllerProvider.Provider value={docsync?.editorController}>
+    <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
+      <ControllerProvider.Provider value={docsync}>
         <ComputerContextProvider computer={computer}>
           <NotebookPage
             notebook={
@@ -124,11 +124,8 @@ export const NewNotebook: FC = () => {
             }
             sidebar={<NewSidebar docsync={docsync} />}
             tabs={
-              docsync?.editorController && isFlagEnabled('TABS') ? (
-                <NewTabs
-                  notebookId={notebookId}
-                  controller={docsync.editorController}
-                />
+              !isEmbed && docsync && isFlagEnabled('TABS') ? (
+                <NewTabs notebookId={notebookId} controller={docsync} />
               ) : null
             }
             assistant={
@@ -146,12 +143,12 @@ export const NewNotebook: FC = () => {
   );
 };
 
-const NewTabs: FC<{ notebookId: string; controller: EditorController }> = ({
-  notebookId,
-  controller,
-}) => {
-  const tabs = useTabs(controller);
-  const { notebook, tab } = useRouteParams(notebooks({}).notebook);
+const NewTabs: FC<{
+  notebookId: string;
+  controller: MinimalRootEditorWithEventsAndTabs;
+}> = ({ notebookId, controller }) => {
+  const tabs = useTabs();
+  const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
   const docsync = useContext(DocsyncEditorProvider);
 
   const { isReadOnly } = useNotebookStateAndActions({
@@ -161,6 +158,13 @@ const NewTabs: FC<{ notebookId: string; controller: EditorController }> = ({
 
   const nav = useNavigate();
 
+  const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
+
+  // if we are in read mode and there is only one tab and it is hidden, then we don't render the tabs
+  if (tabs.filter((t) => !t.isHidden).length === 1 && isReadOnly) {
+    return null;
+  }
+
   return (
     <NotebookTabs
       tabs={tabs.map(({ id, name, icon, isHidden }) => ({
@@ -169,32 +173,64 @@ const NewTabs: FC<{ notebookId: string; controller: EditorController }> = ({
         icon,
         isHidden,
       }))}
+      isEmbed={Boolean(embed)}
       isReadOnly={isReadOnly}
-      activeTabId={tab ?? tabs[0]?.id}
+      activeTabId={tab ?? defaultTabId}
       onClick={(id) => {
-        nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
+        nav(notebooks({}).notebook({ notebook, tab: id, embed }).$);
       }}
       onCreateTab={() => {
-        const id = controller.CreateTab();
-        nav(`${notebooks({}).notebook({ notebook }).$}/${id}`);
+        const id = controller.insertTab();
+        nav(`${notebooks({}).notebook({ notebook, embed }).$}/${id}`);
         return id;
       }}
-      onRenameTab={controller.RenameTab.bind(controller)}
+      onRenameTab={controller.renameTab.bind(controller)}
       onDeleteTab={(id) => {
         // No deleting the last tab
         if (tabs.length <= 1) return;
 
-        controller.RemoveTab(id);
+        const tabIndex = tabs.findIndex((t) => t.id === id);
+
+        controller.removeTab(id);
         if (id !== tab) return;
 
         // We are deleting the currently active tab.
         // We must navigate elsewhere
-        const firstAvailable = tabs.find((t) => t.id !== id);
+        const newSelectedTabIndex = tabs.at(tabIndex - 1) ?? tabs.at(0);
 
-        nav(`${notebooks({}).notebook({ notebook }).$}/${firstAvailable?.id}`);
+        nav(
+          notebooks({}).notebook({
+            notebook,
+            tab: newSelectedTabIndex?.id,
+            embed,
+          }).$
+        );
       }}
-      onChangeIcon={controller.ChangeTabIcon.bind(controller)}
-      onToggleShowHide={controller.ToggleShowHideTab.bind(controller)}
+      onMoveTab={(id, index) => {
+        const tabIndex = tabs.findIndex((t) => t.id === id);
+
+        // check if tab exists
+        if (tabIndex === -1) return;
+        // check if tab is already in the correct position
+        if (tabIndex === index) return;
+
+        // check if index is not out of bounds
+        if (index < 0 || index > tabs.length - 1) return;
+
+        // how many operations we perform to get to the desired index
+        const steps = Math.abs(index - tabIndex);
+        // -1 -> left, 1 -> right
+        const direction = Math.sign(index - tabIndex);
+
+        for (let i = 1; i <= steps; i += 1) {
+          const swapTab = tabs[tabIndex + i * direction];
+
+          if (!swapTab) return;
+          controller.moveTabs(id, swapTab.id);
+        }
+      }}
+      onChangeIcon={controller.changeTabIcon.bind(controller)}
+      onToggleShowHide={controller.toggleShowHideTab.bind(controller)}
     />
   );
 };
@@ -225,24 +261,37 @@ const NewEditor: FC<{
 
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
-  // Helmet wasn't behaving
-  useEffect(() => {
-    document.title = `${actions.notebook?.name ?? 'New Notebook'} | Decipad`;
-  }, [actions.notebook?.name]);
-
   const onNotebookTitleChange = useNotebookTitleChange(
     actions.notebook?.id ?? 'New Notebook'
   );
+  const { embed: _embed } = useRouteParams(notebooks({}).notebook);
+  const isEmbed = Boolean(_embed);
+
+  const pageTitle = `${actions.notebook?.name ?? 'New Notebook'} | Decipad`;
+
+  useEffect(() => {
+    // ugly hack to update the document title
+    const intv = setInterval(() => {
+      document.title = pageTitle;
+    }, 1000);
+
+    return () => clearInterval(intv);
+  }, [pageTitle]);
 
   return (
     <>
+      <Helmet title={pageTitle}>
+        <meta property="og:title" content={pageTitle} />
+      </Helmet>
       <GlobalThemeStyles color={actions.iconColor} />
-      <EditorIcon
-        icon={actions.icon ?? 'Deci'}
-        color={actions.iconColor}
-        onChangeIcon={actions.updateIcon}
-        onChangeColor={actions.updateIconColor}
-      />
+      {!isEmbed && (
+        <EditorIcon
+          icon={actions.icon ?? 'Deci'}
+          color={actions.iconColor}
+          onChangeIcon={actions.updateIcon}
+          onChangeColor={actions.updateIconColor}
+        />
+      )}
       <Editor
         secret={undefined}
         notebookId={notebookId}
@@ -313,6 +362,20 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
 
+  const [result] = useGetWorkspacesQuery();
+  const { data: workspaceData } = result;
+
+  const allWorkspaces = useMemo(
+    () =>
+      workspaceData?.workspaces?.map((workspace) => ({
+        ...workspace,
+        href: workspaces({}).workspace({
+          workspaceId: workspace.id,
+        }).$,
+      })) ?? [],
+    [workspaceData?.workspaces]
+  );
+
   const sidebarData = useNotebookMetaData((state) => ({
     sidebarOpen: state.sidebarOpen,
     toggleSidebar: state.toggleSidebar,
@@ -329,6 +392,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
   const permission = meta.data?.getPadById?.myPermissionType;
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
@@ -365,12 +429,19 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     }
   }, [permission, sidebarData]);
 
-  const isPublic = meta.data?.getPadById?.isPublic;
-  const snapshot = meta.data?.getPadById?.snapshots.find(
-    (s) => s.snapshotName === SNAPSHOT_NAME
+  const [snapshotVersion, setSnapshotVersion] = useState<string | undefined>(
+    undefined
   );
-
-  const [snapshotVersion, setSnapshotVersion] = useState(snapshot?.version);
+  useEffect(() => {
+    setSnapshotVersion((version) => {
+      if (version) return;
+      return (
+        meta.data?.getPadById?.snapshots.find(
+          (s) => s.snapshotName === SNAPSHOT_NAME
+        )?.version ?? undefined
+      );
+    });
+  }, [meta.data?.getPadById?.snapshots]);
 
   useEffect(() => {
     const sub = sidebarData.hasPublished.subscribe(() => {
@@ -385,12 +456,23 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
 
   useEffect(() => {
-    const debouncedSub = docsync?.editorController.Notifier.pipe(
+    if (!meta.data?.getPadById?.isPublic || !docsync || !snapshotVersion)
+      return;
+    if (!docsync.isLoadedLocally || !docsync.isLoadedRemotely) return;
+
+    setHasUnpublishedChanges(!docsync.equals(snapshotVersion));
+  }, [docsync, snapshotVersion, meta.data?.getPadById?.isPublic]);
+
+  useEffect(() => {
+    const debouncedSub = docsync?.events.pipe(
       debounce(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
     );
 
     const sub = debouncedSub?.subscribe(() => {
-      if (isPublic && !(snapshotVersion && docsync?.equals(snapshotVersion))) {
+      if (
+        meta.data?.getPadById?.isPublic &&
+        !(snapshotVersion && docsync?.equals(snapshotVersion))
+      ) {
         setHasUnpublishedChanges(true);
       }
     });
@@ -398,12 +480,18 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     return () => {
       sub?.unsubscribe();
     };
-  }, [docsync, docsync?.editorController.Notifier, isPublic, snapshotVersion]);
+  }, [
+    docsync,
+    docsync?.events,
+    snapshotVersion,
+    meta.data?.getPadById?.isPublic,
+  ]);
 
-  const [isNewNotebook, setIsNewNotebook] = useState(false);
-  useEffect(() => {
-    setIsNewNotebook(Boolean(docsync?.editorController.IsNewNotebook));
-  }, [docsync?.editorController.IsNewNotebook]);
+  const revertChanges = useCallback(() => {
+    while (docsync?.undoManager?.canUndo()) {
+      docsync.undoManager.undo();
+    }
+  }, [docsync?.undoManager]);
 
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
@@ -411,19 +499,20 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   return (
     <NotebookTopbar
+      onRevertChanges={revertChanges}
       permissionType={permission}
       hasUnpublishedChanges={hasUnpublishedChanges}
       notebookMeta={meta.data?.getPadById}
-      userWorkspaces={meta.data?.workspaces ?? []}
+      userWorkspaces={allWorkspaces}
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
-      isNewNotebook={isNewNotebook}
+      isNewNotebook={false}
       canUndo={canUndo}
       canRedo={canRedo}
       isEmbed={isEmbed}
       onRedo={() => docsync?.undoManager?.redo() || noop}
       onUndo={() => docsync?.undoManager?.undo() || noop}
-      onClearAll={() => docsync?.editorController.ClearAll()}
+      onClearAll={() => docsync?.clearAll()}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
       aiMode={aiModeData.aiMode}
@@ -440,7 +529,7 @@ const NewSidebar: FC<{ docsync: DocSyncEditor | undefined }> = ({
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  const editor = useActiveEditor(docsync?.editorController);
+  const editor = useActiveEditor(docsync);
 
   if (isSidebarOpen && !isEmbed && editor) {
     return <EditorSidebar editor={editor} />;
@@ -456,18 +545,15 @@ type NewAssistantProps = {
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
+  const editor = useActiveEditor(docsync);
+
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  if (isAssistantOpen && !isEmbed && docsync?.editorController) {
-    return (
-      <AssistantChat
-        notebookId={notebookId}
-        controller={docsync.editorController}
-      />
-    );
+  if (isAssistantOpen && !isEmbed && editor) {
+    return <AssistantChat notebookId={notebookId} editor={editor} />;
   }
 
   return null;

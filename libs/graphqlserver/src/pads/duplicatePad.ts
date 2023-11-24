@@ -6,15 +6,88 @@ import {
   importNotebookContent,
   duplicateNotebookAttachments,
   snapshot,
+  getStoredSnapshot,
 } from '@decipad/services/notebooks';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
-import Boom from '@hapi/boom';
 import { isAuthorized, loadUser } from '../authorization';
 import { isLocalDev } from '@decipad/initial-workspace';
 import { byAsc } from '@decipad/utils';
+import { ELEMENT_TITLE, RootDocument } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
+import Boom from '@hapi/boom';
+import { getNodeString } from '@udecode/plate-common';
 
 const notebooks = resource('notebook');
+const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
+
+/**
+ * Returns the document content and title
+ * depending on whether we are duplicating a published notebook
+ * or one we have access to.
+ *
+ * Duplicating from public notebooks means we only ever copy what
+ * the published snapshot is, including title.
+ */
+async function getNotebookContent(
+  userId: string,
+  notebookId: string
+): Promise<[RootDocument, string]> {
+  const data = await tables();
+
+  /**
+   * Lets check the user actually has permissions for this notebook
+   * Or if the notebook is just published.
+   */
+  const notebookPermission = (
+    await data.permissions.query({
+      IndexName: 'byUserId',
+      KeyConditionExpression:
+        'user_id = :user_id and resource_type = :resource_type',
+      FilterExpression: 'resource_id = :resource_id',
+      ExpressionAttributeValues: {
+        ':user_id': userId,
+        ':resource_type': 'pads',
+        ':resource_id': notebookId,
+      },
+    })
+  ).Items;
+
+  // Can the user duplicate the original notebook
+  // Or should they just be able to duplicate the
+  // published version.
+  const isUserPermitted = notebookPermission.length > 0;
+
+  if (isUserPermitted) {
+    const doc = (await snapshot(notebookId)).value;
+    if (!doc.children[0]) {
+      doc.children[0] = {
+        type: ELEMENT_TITLE,
+        id: nanoid(),
+        children: [{ text: '' }],
+      };
+    }
+    return [doc, getNodeString(doc.children[0])];
+  }
+
+  const publishedDoc = await getStoredSnapshot(
+    notebookId,
+    PUBLISHED_SNAPSHOT_NAME
+  );
+
+  if (!publishedDoc) {
+    throw Boom.notAcceptable('Published snapshot is empty');
+  }
+  if (!publishedDoc.doc.children[0]) {
+    publishedDoc.doc.children[0] = {
+      type: ELEMENT_TITLE,
+      id: nanoid(),
+      children: [{ text: '' }],
+    };
+  }
+
+  return [publishedDoc.doc, getNodeString(publishedDoc.doc.children[0])];
+}
 
 export const duplicatePad = async (
   _: unknown,
@@ -90,28 +163,24 @@ export const duplicatePad = async (
     minimumPermissionType: 'READ',
   });
 
-  const newName =
-    workspaceId === previousPad.workspace_id
-      ? `Copy of ${previousPad.name}`
-      : previousPad.name;
+  const [doc, name] = await getNotebookContent(user.id, id);
 
+  const newName = `Copy of ${name}`;
   previousPad.name = newName;
+  doc.children[0].children[0].text = newName;
+
   previousPad.isPublic = false;
   previousPad.archived = false;
 
   const clonedPad = await createPad2(workspaceId, previousPad, user);
 
+  // TODO: If duplicating a published notebook, we shouldn't duplicate
+  // ALL attachments, only the ones saved before the time of publishing.
   const replaceList = await duplicateNotebookAttachments(
     previousPad.id,
     clonedPad.id
   );
 
-  const doc = (await snapshot(id)).value;
-  if (!doc.children[0]) {
-    throw Boom.notAcceptable('snapshot is empty');
-  }
-  // set new title
-  doc.children[0].children = [{ text: newName }];
   const document = _document != null ? _document : stringify(doc);
 
   return importNotebookContent({

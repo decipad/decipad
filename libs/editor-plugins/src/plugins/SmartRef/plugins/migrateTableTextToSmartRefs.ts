@@ -2,7 +2,9 @@ import {
   ELEMENT_SMART_REF,
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
+  ELEMENT_TR,
   MyEditor,
+  MyValue,
   SmartRefElement,
   TableCaptionElement,
   TableColumnFormulaElement,
@@ -18,19 +20,21 @@ import {
 } from '@decipad/editor-utils';
 import { tokenize } from '@decipad/computer';
 import {
-  ELEMENT_TR,
   getChildren,
   getNodeString,
   nanoid,
   TNodeEntry,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { BaseEditor, Range, Transforms } from 'slate';
 import {
-  NormalizerReturnValue,
   createNormalizerPluginFactory,
+  NormalizerReturnValue,
 } from '../../../pluginFactories';
 
-export const migrateTableTextRefsToSmartRefs = createNormalizerPluginFactory({
+export const migrateTableTextRefsToSmartRefs = createNormalizerPluginFactory<
+  MyValue,
+  MyEditor
+>({
   name: 'MIGRATE_TABLE_TEXT_TO_SMART_REFS',
   elementType: ELEMENT_TABLE,
   plugin:

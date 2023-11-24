@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useElement } from '@udecode/plate';
+import { useElement } from '@udecode/plate-common';
 import { useTableStore } from '../contexts/tableStore';
 
 export const useCellSelected = () => {

@@ -15,6 +15,7 @@ import {
 } from '@udecode/plate';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';
+import { MyValue } from '../../../editor-types/src/value';
 
 export const onKeyDownTable: MyKeyboardHandler = (editor) => (event) => {
   if (isHotkey('shift+enter', event)) {

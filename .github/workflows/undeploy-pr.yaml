@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 18
           cache: yarn
@@ -26,15 +26,16 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-access-key-id: ${{ secrets.DEV_AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-2
 
       - name: Undeploy
         run: |
-          export SAM_LOCATION="s3://decipad-backend-sam/${{ github.event.pull_request.number }}.dev.decipad.com"
+          export SAM_BUCKET="decipad-dev-backend-sam/${{ github.event.pull_request.number }}.staging.decipad.com"
+          export SAM_LOCATION="s3://decipad-dev-backend-sam/${{ github.event.pull_request.number }}.staging.decipad.com"
 
-          ./scripts/aws-delete-stack.sh DecipadBackendStaging${{ github.event.pull_request.number }}
+          ./scripts/aws-delete-stack.sh ${{ github.event.pull_request.number }}
           ./scripts/aws-delete-parameters.sh DecipadBackendStaging${{ github.event.pull_request.number }}
           scripts/destroy-sam.sh
 

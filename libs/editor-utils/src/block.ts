@@ -13,11 +13,13 @@ import {
 } from '@decipad/editor-types';
 import {
   TDescendant,
+  TEditor,
   TElement,
+  Value,
   getEndPoint,
   getNextNode,
   getNode,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 import { insertNodes } from './insertNodes';
@@ -106,8 +108,11 @@ export const getSelectionBubble = (
   return element as InlineNumberElement;
 };
 
-export const insertDividerBelow = (
-  editor: MyEditor,
+export const insertDividerBelow = <
+  TV extends Value,
+  TE extends TEditor<TV> = TEditor<TV>
+>(
+  editor: TE,
   path: Path,
   type: ElementKind
 ): void => {

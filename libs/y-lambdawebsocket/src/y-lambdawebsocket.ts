@@ -147,10 +147,12 @@ const broadcastMessage = async (
   }
   const from = provider.connId;
   const data = await tables();
-  // are we still alive?
-  const me = await data.connections.get({ id: from });
-  if (!me) {
-    return;
+  if (from) {
+    // are we still alive?
+    const me = await data.connections.get({ id: from });
+    if (!me) {
+      return;
+    }
   }
 
   const conns = (
@@ -165,7 +167,7 @@ const broadcastMessage = async (
 
   await pSeries(
     conns
-      .filter((conn) => conn.id !== from)
+      .filter((conn) => !from || conn.id !== from) // remove self
       .map((conn) => () => trySend(conn.id, message))
   );
 };
@@ -176,7 +178,7 @@ const errorIs = (err: unknown, errMessage: string): boolean =>
     (err as Error).message.includes(errMessage) ||
     err.name.includes(errMessage));
 
-const nonSeriousErrors = ['Gone', 'LimitExceeded'];
+const nonSeriousErrors = ['Gone', 'LimitExceeded', 'InvalidSignature'];
 const isSeriousError = (err: Error) =>
   !nonSeriousErrors.some((errMessage) => errorIs(err, errMessage));
 
@@ -186,6 +188,22 @@ const isRetryableError = (err: unknown) =>
 
 const justSend = (connId: string, payload: string) =>
   ws.send({ id: connId, payload });
+
+const PERSIST_RETRY_INTERVAL_MS = 1000;
+
+const persistentSend = async (connId: string, payload: string) => {
+  try {
+    await ws.send({ id: connId, payload });
+  } catch (err) {
+    if (!isSeriousError(err as Error)) {
+      // try again a bit later
+      setTimeout(
+        () => persistentSend(connId, payload),
+        PERSIST_RETRY_INTERVAL_MS
+      );
+    }
+  }
+};
 
 const onSendError = async (err: unknown, isFinal = true) => {
   if (isFinal && err instanceof Error && isSeriousError(err)) {
@@ -208,7 +226,7 @@ export const trySend = async (
 
 export class LambdaWebsocketProvider extends Observable<string> {
   name: string;
-  connId: string;
+  connId?: string;
   protocolVersion: number;
   doc: YDoc;
   awareness: awarenessProtocol.Awareness;
@@ -233,7 +251,12 @@ export class LambdaWebsocketProvider extends Observable<string> {
   private _selfAwareness = false;
   private _synced = false;
 
-  constructor(name: string, connId: string, doc: YDoc, options: Options = {}) {
+  constructor(
+    name: string,
+    connId: string | undefined,
+    doc: YDoc,
+    options: Options = {}
+  ) {
     super();
     this.name = name;
     this.connId = connId;
@@ -271,10 +294,12 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   private async lowLevelSend(message: string, to = this.connId): Promise<void> {
-    if (this.destroyed) {
+    if (this.destroyed || !to) {
       return;
     }
-    this.sendQueue.push(() => justSend(to, message));
+    this.sendQueue.push(() =>
+      to === this.connId ? persistentSend(to, message) : justSend(to, message)
+    );
   }
 
   private send(message: Buffer) {

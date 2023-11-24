@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { AIResponseRating, Message } from '@decipad/react-contexts';
 import {
   AssistantChatHeader,
   AssistantMessageInput,
@@ -9,54 +8,42 @@ import {
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
+import { Message } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '56px auto max-content',
+  gridTemplateRows: '36px auto max-content',
   height: '100%',
   width: '100%',
+  padding: 16,
+  borderRadius: '16px 0px 0px 16px',
   backgroundColor: cssVar('backgroundMain'),
 });
 
 type AssistantChatProps = {
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
-  readonly regenerateResponse: (id: string) => void;
-  readonly clearMessages: () => void;
-  readonly rateResponse: (id: string, rating: AIResponseRating) => void;
-  readonly isGeneratingResponse: boolean;
+  readonly clearChat: () => void;
+  readonly isGenerating: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   sendMessage,
-  regenerateResponse,
-  clearMessages,
-  rateResponse,
-  isGeneratingResponse,
+  clearChat,
+  isGenerating,
 }) => {
-  const likeResponse = (id: string) => {
-    rateResponse(id, 'like');
-  };
-
-  const dislikeResponse = (id: string) => {
-    rateResponse(id, 'dislike');
-  };
-
   return (
     <div css={wrapperStyles}>
-      <AssistantChatHeader onClear={clearMessages} />
-      <AssistantMessageList
-        messages={messages}
-        handleLikeResponse={likeResponse}
-        handleDislikeResponse={dislikeResponse}
-        handleRegenerateResponse={regenerateResponse}
-      />
+      <AssistantChatHeader onClear={clearChat} />
+
+      <AssistantMessageList messages={messages} />
+
       <AssistantMessageInput
         onSubmit={sendMessage}
-        isLocked={isGeneratingResponse}
+        isGenerating={isGenerating}
       />
     </div>
   );

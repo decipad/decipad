@@ -1,163 +1,67 @@
-import type { EditorController } from '@decipad/notebook-tabs';
 import {
-  type Message,
   useAIChatHistory,
-  AssistantMessage,
+  UserMessage,
+  useAISettings,
 } from '@decipad/react-contexts';
-import { useToast } from '@decipad/toast';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { useNotebookAssistantHelper } from './useNotebookAssistantHelper';
-import { useChatAssistantHelper } from './useChatAssistantHelper';
+import { useCallback, useMemo } from 'react';
 
-export const useAssistantChat = (
-  notebookId: string,
-  controller: EditorController
-) => {
-  const [chats, addMessage, deleteMessage, updateMessage] = useAIChatHistory(
-    (state) => [
-      state.chats,
-      state.addMessage,
-      state.deleteMessage,
-      state.updateMessage,
-    ]
-  );
+import { useChatAssistantHelper } from './useChatAssistantHelper';
+import { MyEditor } from '@decipad/editor-types';
+
+export const useAssistantChat = (notebookId: string, editor: MyEditor) => {
+  const [chats, addMessage, clearMessages] = useAIChatHistory((state) => [
+    state.chats,
+    state.addMessage,
+    state.clearMessages,
+  ]);
+
+  const [setGeneratingChatResponse] = useAISettings((state) => [
+    state.setGeneratingChatResponse,
+  ]);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
+  const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
-  const handleUpdateMessage = updateMessage(notebookId);
-  const handleDeleteMessage = deleteMessage(notebookId);
 
-  const [isGeneratingResponse, setIsGeneratingResponse] = useState(false);
-  const toast = useToast();
-
-  const getAssistantMessageReplyToFromId = useCallback(
-    (id: string) => {
-      const assistantMessage = messages.find((message) => message.id === id);
-      if (!assistantMessage) {
-        return null;
-      }
-      return assistantMessage.replyTo;
-    },
-    [messages]
-  );
-
-  const getUserMessageFromReplyTo = useCallback(
-    (replyTo: string) => {
-      const userMessage = messages.find((message) => message.id === replyTo);
-      if (!userMessage) {
-        return null;
-      }
-      return userMessage;
-    },
-    [messages]
-  );
-
-  const latestAssistantMessage = useRef<AssistantMessage | undefined>();
-
-  const setLatestAssistantMessage = useCallback((message: AssistantMessage) => {
-    latestAssistantMessage.current = message;
-  }, []);
-
-  const updateLatestAssistantMessage = useCallback(
-    (message: Partial<AssistantMessage>) => {
-      if (latestAssistantMessage.current) {
-        const newLatestResponse = {
-          ...latestAssistantMessage.current,
-          ...message,
-        };
-        handleUpdateMessage(newLatestResponse);
-        latestAssistantMessage.current = newLatestResponse;
-      } else {
-        // eslint-disable-next-line no-console
-        console.debug('no latest response');
-      }
-    },
-    [handleUpdateMessage, latestAssistantMessage]
-  );
-
-  const [gettingChangesToastId, setGettingChangesToastId] = useState<
-    string | undefined
-  >();
-
-  const { sendPrompt } = useNotebookAssistantHelper({
+  const { getChatAgentResponse } = useChatAssistantHelper({
     notebookId,
-    controller,
-    updateMessage: updateLatestAssistantMessage,
-    onceDone: useCallback(() => {
-      if (gettingChangesToastId) {
-        toast.delete(gettingChangesToastId);
-      }
-    }, [gettingChangesToastId, toast]),
-  });
-
-  const { newUserMessage } = useChatAssistantHelper({
-    addMessage: handleAddMessage,
-    chatId: notebookId,
-    sendPrompt,
-    setGettingChangesToastId,
-    setLatestAssistantMessage,
-    updateLatestAssistantMessage,
+    editor,
   });
 
   const sendUserMessage = useCallback(
-    async (content: string) => {
-      const newMessage: Message = {
-        role: 'user',
-        content,
+    async (message: string) => {
+      const newMessage: UserMessage = {
+        type: 'user',
+        content: message,
+        status: 'success',
         id: nanoid(),
+        timestamp: Date.now(),
       };
 
       const updatedMessages = [...messages, newMessage];
 
       handleAddMessage(newMessage);
-      setIsGeneratingResponse(true);
 
-      await newUserMessage(updatedMessages, newMessage);
+      setGeneratingChatResponse(true);
 
-      setIsGeneratingResponse(false);
-    },
-    [handleAddMessage, messages, newUserMessage]
-  );
+      await getChatAgentResponse(updatedMessages, newMessage);
 
-  const regenerateResponse = useCallback(
-    async (id: string) => {
-      const replyTo = getAssistantMessageReplyToFromId(id);
-
-      if (!replyTo) {
-        return;
-      }
-      const userMessage = getUserMessageFromReplyTo(replyTo);
-
-      if (!userMessage) {
-        return;
-      }
-
-      handleDeleteMessage(id);
-
-      const updatedMessages = [...messages, userMessage];
-
-      setIsGeneratingResponse(true);
-
-      await newUserMessage(updatedMessages, userMessage);
-
-      setIsGeneratingResponse(false);
+      setGeneratingChatResponse(false);
     },
     [
-      getAssistantMessageReplyToFromId,
-      getUserMessageFromReplyTo,
-      handleDeleteMessage,
+      handleAddMessage,
       messages,
-      newUserMessage,
+      getChatAgentResponse,
+      setGeneratingChatResponse,
     ]
   );
 
   return {
     messages,
+    clearChat,
     sendUserMessage,
-    regenerateResponse,
-    isGeneratingResponse,
   };
 };
