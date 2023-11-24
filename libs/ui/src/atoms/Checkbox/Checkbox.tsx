@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { CheckboxSelected, CheckboxUnselected } from '../../icons';
+import { Checkbox as CheckboxChecked, CheckboxUnchecked } from '../../icons';
 
 const wrapper = css({
   width: 16,
@@ -19,7 +19,7 @@ export const Checkbox: FC<CheckboxProps> = ({ checked, size }) => {
       data-testid="checkbox"
       css={size ? { width: size, height: size } : wrapper}
     >
-      {checked ? <CheckboxSelected /> : <CheckboxUnselected />}
+      {checked ? <CheckboxChecked /> : <CheckboxUnchecked />}
     </div>
   );
 };

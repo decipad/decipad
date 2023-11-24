@@ -21,7 +21,7 @@ import {
   AddToWorkspace,
   All,
   Calendar,
-  CheckboxSelected,
+  Checkbox,
   DollarCircle,
   Formula,
   Leaf,
@@ -188,7 +188,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           )}
           <MenuItem
             key="boolean"
-            icon={<CheckboxSelected />}
+            icon={<Checkbox />}
             onSelect={() => onChangeColumnType(getBooleanType())}
             selected={type.kind === 'boolean'}
           >

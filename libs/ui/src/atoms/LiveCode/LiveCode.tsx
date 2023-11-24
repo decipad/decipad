@@ -4,7 +4,7 @@ import { Tooltip } from '..';
 import {
   Bolt,
   Calendar,
-  CheckboxSelected,
+  Checkbox,
   Loading,
   Number,
   TableSmall,
@@ -50,7 +50,7 @@ const getIconForType = (type?: Kind): ReactNode => {
     case 'number':
       return <Number />;
     case 'boolean':
-      return <CheckboxSelected />;
+      return <Checkbox />;
     case 'string':
       return <Text />;
     case 'date':

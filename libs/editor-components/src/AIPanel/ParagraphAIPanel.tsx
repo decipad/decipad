@@ -1,5 +1,5 @@
 import { useState, FC, useCallback, useEffect } from 'react';
-import { CheckboxSelected, Edit } from 'libs/ui/src/icons';
+import { Checkbox, Edit } from 'libs/ui/src/icons';
 import { getAnalytics } from '@decipad/client-events';
 import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
@@ -26,7 +26,7 @@ type ParagraphAIPanelProps = {
 const promptSuggestions: PromptSuggestion[] = [
   { icon: <Edit />, name: 'Simplify', prompt: 'to be simpler' },
   {
-    icon: <CheckboxSelected />,
+    icon: <Checkbox />,
     name: 'Fix any mistakes',
     prompt: 'with any mistakes fixed',
   },

@@ -10,7 +10,7 @@ import {
   DropdownRootMenuListProps,
   MenuItemMenuListProps,
 } from '../MenuList/MenuList';
-import { CheckboxSelected } from '../../icons';
+import { Checkbox } from '../../icons';
 
 export interface NotebookStatusDropdownProps {
   readonly status: TColorStatus;
@@ -41,7 +41,7 @@ export const NotebookStatusDropdown: FC<NotebookStatusDropdownProps> = ({
           } satisfies DropdownRootMenuListProps)
         : ({
             itemTrigger: (
-              <TriggerMenuItem icon={<CheckboxSelected />}>
+              <TriggerMenuItem icon={<Checkbox />}>
                 Change Status
               </TriggerMenuItem>
             ),
