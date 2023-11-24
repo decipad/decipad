@@ -10,11 +10,12 @@ import {
   TableElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { Action, ActionParams } from './types';
+import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { getDefined } from '@decipad/utils';
 import { assertElementType } from '@decipad/editor-utils';
 import { getNodeString } from '../utils/getNodeString';
+import { z } from 'zod';
 
 export const appendEmptyTable: Action<'appendEmptyTable'> = {
   summary: 'appends an empty table to the end of the notebook',
@@ -50,11 +51,11 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
   response: {
     schemaName: 'CreateResult',
   },
-  validateParams: (params): params is ActionParams<'appendEmptyTable'> =>
-    typeof params.tableName === 'string' &&
-    Array.isArray(params.columnNames) &&
-    params.columnNames.every((colName) => typeof colName === 'string') &&
-    typeof params.rowCount === 'number',
+  parameterSchema: () =>
+    z.object({
+      columnNames: z.array(z.string()),
+      rowCount: z.number().int(),
+    }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { tableName, columnNames, rowCount }) => {

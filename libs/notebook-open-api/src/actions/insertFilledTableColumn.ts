@@ -11,9 +11,10 @@ import {
   type TableCellElement,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { Action, ActionParams } from './types';
+import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getNodeString } from '../utils/getNodeString';
+import { z } from 'zod';
 
 export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
   summary: 'inserts a column in an existing table and fills it',
@@ -47,11 +48,12 @@ export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
       },
     },
   },
-  validateParams: (params): params is ActionParams<'insertFilledTableColumn'> =>
-    typeof params.tableId === 'string' &&
-    typeof params.columnName === 'string' &&
-    Array.isArray(params.cells) &&
-    params.cells.every((cell) => typeof cell === 'string'),
+  parameterSchema: () =>
+    z.object({
+      tableId: z.string(),
+      columnName: z.string(),
+      cells: z.array(z.string()),
+    }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { tableId, columnName, cells }) => {
