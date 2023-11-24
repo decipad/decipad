@@ -387,7 +387,7 @@ test.describe('result widget', () => {
 
   test('creates an empty result widget', async () => {
     await createResultBelow(page);
-    await expect(page.getByText('Result')).toHaveCount(1);
+    await expect(page.getByText('Result', { exact: true })).toHaveCount(1);
   });
 
   test('shows the available calculations', async () => {
