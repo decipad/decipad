@@ -1,17 +1,16 @@
-// customTemplate.js
+const template = (variables, { tpl }) => {
+  // eslint-disable-next-line no-param-reassign
+  variables.componentName = `${variables.componentName.slice(3)}Icon`;
 
-// eslint-disable-next-line no-shadow
-function template({ template }, opts, { componentName, jsx }) {
-  const typeScriptTpl = template.smart({ plugins: ['typescript'] });
-  return typeScriptTpl.ast`
-    import * as React from 'react';
-    export const ${componentName} = (props) => (
-      <svg {...props}>
-        <title>${componentName}</title>
-        ${jsx}
-      </svg>
-    );
+  return tpl`
+${variables.imports};
+
+${variables.interfaces}
+
+export const ${variables.componentName} = (${variables.props}) => {
+  ${variables.jsx};
+};
   `;
-}
+};
 
 module.exports = template;

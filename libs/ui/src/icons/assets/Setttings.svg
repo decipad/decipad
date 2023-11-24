@@ -1,8 +1,8 @@
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M3.1665 5.33325H4.83317" stroke="#4D5664" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M8.5 5.33325H12.8333" stroke="#4D5664" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M3.1665 10.6667H8.1665" stroke="#4D5664" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M11.8335 10.6667H12.8335" stroke="#4D5664" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M6.6665 6.83325C7.49493 6.83325 8.1665 6.16168 8.1665 5.33325C8.1665 4.50482 7.49493 3.83325 6.6665 3.83325C5.83808 3.83325 5.1665 4.50482 5.1665 5.33325C5.1665 6.16168 5.83808 6.83325 6.6665 6.83325Z" fill="#4D5664" fill-opacity="0.1" stroke="#4D5664" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M10 12.1667C10.8284 12.1667 11.5 11.4952 11.5 10.6667C11.5 9.83832 10.8284 9.16675 10 9.16675C9.17157 9.16675 8.5 9.83832 8.5 10.6667C8.5 11.4952 9.17157 12.1667 10 12.1667Z" fill="#4D5664" fill-opacity="0.1" stroke="#4D5664" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3.1665 5.33325H4.83317" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.5 5.33325H12.8333" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3.1665 10.6667H8.1665" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11.8335 10.6667H12.8335" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.6665 6.83325C7.49493 6.83325 8.1665 6.16168 8.1665 5.33325C8.1665 4.50482 7.49493 3.83325 6.6665 3.83325C5.83808 3.83325 5.1665 4.50482 5.1665 5.33325C5.1665 6.16168 5.83808 6.83325 6.6665 6.83325Z" fill="black" fill-opacity="0.1" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10 12.1667C10.8284 12.1667 11.5 11.4952 11.5 10.6667C11.5 9.83832 10.8284 9.16675 10 9.16675C9.17157 9.16675 8.5 9.83832 8.5 10.6667C8.5 11.4952 9.17157 12.1667 10 12.1667Z" fill="black" fill-opacity="0.1" stroke="black" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
