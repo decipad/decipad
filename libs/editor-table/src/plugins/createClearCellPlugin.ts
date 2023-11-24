@@ -3,13 +3,9 @@ import {
   BlockElement,
   ELEMENT_TABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
-} from '@decipad/editor-types';
-import {
-  getBlockAbove,
   ELEMENT_TD,
-  withoutNormalizing,
-} from '@udecode/plate-common';
-import { getSelectedCells } from '../utils/getSelectedCells';
+} from '@decipad/editor-types';
+import { getBlockAbove, withoutNormalizing } from '@udecode/plate-common';
 import { setCellText } from '../utils';
 
 export const createClearCellPlugin = createOnKeyDownPluginFactory({
