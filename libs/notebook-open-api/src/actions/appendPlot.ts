@@ -5,7 +5,7 @@ import { getTableById } from './utils/getTablebyId';
 import { getDefined } from '@decipad/utils';
 import { getPlotParams } from './utils/getPlotParams';
 import { z } from 'zod';
-import { plotParams } from './schemas/plotParams';
+import { plotParams as plotParamsSchema } from './schemas/plotParams';
 
 export const appendPlot: RequiresNotebookAction<'appendPlot'> = {
   summary: 'appends a plot (or graph) to the notebook',
@@ -68,7 +68,7 @@ export const appendPlot: RequiresNotebookAction<'appendPlot'> = {
   parameterSchema: () =>
     z.object({
       tableId: z.string(),
-      plotParams: plotParams(),
+      plotParams: plotParamsSchema(),
     }),
   handler: (editor, { tableId, plotParams }) => {
     const [table] = getTableById(editor, tableId);
