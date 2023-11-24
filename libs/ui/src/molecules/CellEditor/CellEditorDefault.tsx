@@ -12,6 +12,8 @@ import type { CellProps } from './types';
 import { useIsCellEditable } from './useIsCellEditable';
 import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
 import { CellEditorDefaultEditing } from './CellEditorDefaultEditing';
+import { focusEditor } from '@udecode/plate';
+import { useTEditorRef } from '@decipad/editor-types';
 
 export interface CellEditorDefaultRef {
   startEditing: (replacementValue?: string) => void;
@@ -23,6 +25,7 @@ export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
 
     const readOnlyComponent = <CellEditorDefaultReadOnly {...cellProps} />;
 
+    const editor = useTEditorRef();
     const focused = useSelected();
     const editable = useIsCellEditable(cellProps);
 
@@ -51,12 +54,24 @@ export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
       [editable, setValue]
     );
 
-    const cancelEdit = useCallback(() => setEditing(false), []);
+    const stopEditing = useCallback(() => {
+      setEditing(false);
+
+      /**
+       * Unless the stopEditing was caused by a blur event, we want to return
+       * focus to the editor.
+       */
+      if (focused) {
+        focusEditor(editor);
+      }
+    }, [editor, focused]);
+
+    const cancelEdit = stopEditing;
 
     const confirmEdit = useCallback(() => {
       onChange?.(valueRef.current);
-      setEditing(false);
-    }, [onChange]);
+      stopEditing();
+    }, [onChange, stopEditing]);
 
     // Keep onEditingChange up to date
     useEffect(() => {

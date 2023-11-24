@@ -27,15 +27,13 @@ test.describe('Table Selection', () => {
         createAndNavigateToNewPad: true,
       }
     );
+
+    await focusOnBody(page);
+    await createTable(page);
   });
 
   test.afterAll(async () => {
     await page.close();
-  });
-
-  test('creates table', async () => {
-    await focusOnBody(page);
-    await createTable(page);
   });
 
   test('selects using arrow keys', async () => {
@@ -235,33 +233,33 @@ test.describe('Table Selection', () => {
   });
 
   test('starts editing on type', async () => {
-    await writeInTable(page, 'Initial value', 1, 0);
-    expect(await getFromTable(page, 1, 0)).toBe('Initial value');
+    await writeInTable(page, 'Initial value', 2, 1);
+    expect(await getFromTable(page, 2, 1)).toBe('Initial value');
 
     await clickCell(page, 3, 2);
-    await clickCell(page, 1, 0);
+    await clickCell(page, 2, 1);
 
     await page.keyboard.press('T');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('emporary value');
     await page.keyboard.press('Escape');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
 
-    expect(await getFromTable(page, 1, 0)).toBe('Initial value');
-    // TODO: Fix this
-    // expect(await isCellSelected(page, 1, 0)).toBe(true);
+    expect(await getFromTable(page, 2, 1)).toBe('Initial value');
 
     await clickCell(page, 3, 2);
-    await clickCell(page, 1, 0);
+    await clickCell(page, 2, 1);
 
     await page.keyboard.press('N');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
     await page.keyboard.type('ew value');
     await page.keyboard.press('Enter');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
 
-    expect(await getFromTable(page, 1, 0)).toBe('New value');
-    // TODO: Fix this
-    // expect(await isCellSelected(page, 1, 0)).toBe(true);
+    expect(await getFromTable(page, 2, 1)).toBe('New value');
   });
 });
