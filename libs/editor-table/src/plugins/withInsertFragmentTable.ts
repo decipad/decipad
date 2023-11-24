@@ -4,6 +4,7 @@
  *    void table cells are cleared before inserting new text.
  */
 
+import { ELEMENT_TABLE } from '@decipad/editor-types';
 import {
   getEndPoint,
   getPluginType,
@@ -17,11 +18,12 @@ import {
   Value,
   withoutNormalizing,
   WithPlatePlugin,
+} from '@udecode/plate-common';
+import {
   getTableAbove,
   getTableGridAbove,
-  ELEMENT_TABLE,
   TablePlugin,
-} from '@udecode/plate';
+} from '@udecode/plate-table';
 import { cloneDeep } from 'lodash';
 import { Path } from 'slate';
 

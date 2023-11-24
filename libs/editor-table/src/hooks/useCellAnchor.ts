@@ -3,7 +3,7 @@ import {
   useEditorRef,
   useElement,
   usePlateSelection,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { useMemo } from 'react';
 import { Path } from 'slate';
 

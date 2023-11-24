@@ -12,10 +12,9 @@ import {
   TElement,
   select,
   getNodeEntries,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';
-import { MyValue } from '../../../editor-types/src/value';
 
 export const onKeyDownTable: MyKeyboardHandler = (editor) => (event) => {
   if (isHotkey('shift+enter', event)) {

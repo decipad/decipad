@@ -4,7 +4,11 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
 } from '@decipad/editor-types';
-import { getBlockAbove, ELEMENT_TD, withoutNormalizing } from '@udecode/plate';
+import {
+  getBlockAbove,
+  ELEMENT_TD,
+  withoutNormalizing,
+} from '@udecode/plate-common';
 import { getSelectedCells } from '../utils/getSelectedCells';
 import { setCellText } from '../utils';
 

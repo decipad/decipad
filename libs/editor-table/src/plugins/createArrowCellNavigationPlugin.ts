@@ -1,9 +1,8 @@
 import { createOnKeyDownPluginFactory } from '@decipad/editor-plugins';
-import { ELEMENT_TD, MyEditor } from '@decipad/editor-types';
+import { ELEMENT_TD, MyEditor, MyValue } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
-import { getBlockAbove, getNode, TElement } from '@udecode/plate';
+import { getBlockAbove, getNode, TElement } from '@udecode/plate-common';
 import { Path } from 'slate';
-import { moveSelectionFromCell } from '@udecode/plate-table';
 
 type Edge = 'top' | 'left' | 'bottom' | 'right';
 
