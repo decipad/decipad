@@ -589,7 +589,6 @@ const TabsScrollWrapper = styled.div(
     position: 'relative',
     display: 'flex',
     height: '100%',
-    margin: '0px -1px',
     overflow: 'hidden',
     width: '100%',
   },
