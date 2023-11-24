@@ -7,11 +7,15 @@ import {
   TNodeEntry,
   Value,
 } from '@udecode/plate-common';
-import { type NormalizerReturnValue } from '@decipad/editor-plugins';
+import {
+  createNormalizerPlugin,
+  type NormalizerReturnValue,
+} from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TR,
+  MyEditor,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
@@ -60,7 +64,7 @@ const normalizeFormulaColumns = <TV extends Value, TE extends PlateEditor<TV>>(
       if (cell.type === ELEMENT_TD && getNodeString(cell).length > 0) {
         const tdPath = [...tablePath, rowIndex, cellIndex];
 
-        return () => setCellText(editor, tdPath, '');
+        return () => setCellText(editor as MyEditor, tdPath, '');
       }
     }
   }
@@ -109,7 +113,7 @@ const normalizeSeriesColumn = <TV extends Value, TE extends PlateEditor<TV>>(
       const existingText = getNodeString(cellEl).trim();
       const expectedText = series.next().value;
       if (typeof expectedText === 'string' && existingText !== expectedText) {
-        return () => setCellText(editor, cellPath, expectedText);
+        return () => setCellText(editor as MyEditor, cellPath, expectedText);
       }
     }
   }

@@ -7,6 +7,7 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
+  MyEditor,
   TableCaptionElement,
   TableCellElement,
   TableColumnFormulaElement,
@@ -312,7 +313,7 @@ const normalizeTableDataCell = <TV extends Value, TE extends PlateEditor<TV>>(
   }
 
   if ((node.children || []).some((el) => !isText(el))) {
-    return () => setCellText(editor, path, getNodeString(node));
+    return () => setCellText(editor as MyEditor, path, getNodeString(node));
   }
 
   return false;
