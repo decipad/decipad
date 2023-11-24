@@ -6,8 +6,11 @@ import os from 'os';
 import Zip from 'adm-zip';
 import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
-import { AvailableSwatchColor } from '@decipad/ui/src/utils/swatches';
-import { SlashCommand, UserIconKey } from '@decipad/editor-types';
+import type {
+  AvailableSwatchColor,
+  SlashCommand,
+  UserIconKey,
+} from '@decipad/editor-types';
 
 export class Notebook {
   readonly page: Page;
