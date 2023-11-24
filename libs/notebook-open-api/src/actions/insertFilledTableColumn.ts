@@ -21,38 +21,15 @@ export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
   response: {
     schemaName: 'CreateResult',
   },
-  parameters: {
-    tableId: {
-      description: 'the id of the table element',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description:
-        'the name of the column. Must contain no spaces or weird characters',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    cells: {
-      description: 'the data for the column',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'string',
-        },
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      columnName: z.string(),
-      cells: z.array(z.string()),
+      tableId: z.string().describe('the id of the table element'),
+      columnName: z
+        .string()
+        .describe(
+          'the name of the column. Must contain no spaces or weird characters'
+        ),
+      cells: z.array(z.string()).describe('the data for the column'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

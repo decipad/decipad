@@ -11,55 +11,6 @@ export const appendPlot: RequiresNotebookAction<'appendPlot'> = {
   summary: 'appends a plot (or graph) to the notebook',
   description:
     'plots or graphs can be cartesian or pie charts (plot type "arc"). Cartesian chart types can be bar, line, area, tick or point.',
-  parameters: {
-    tableId: {
-      description: 'the id of the source table for this plot',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    plotParams: {
-      description: 'parameters for the plot',
-      required: true,
-      schema: {
-        type: 'object',
-        properties: {
-          plotType: {
-            type: 'string',
-            enum: [
-              'bar',
-              'circle',
-              'square',
-              'tick',
-              'line',
-              'area',
-              'point',
-              'arc',
-            ],
-          },
-          xColumnName: {
-            type: 'string',
-          },
-          yColumnName: {
-            type: 'string',
-          },
-          sizeColumnName: {
-            type: 'string',
-          },
-          colorColumnName: {
-            type: 'string',
-          },
-          thetaColumnName: {
-            type: 'string',
-          },
-          y2ColumnName: {
-            type: 'string',
-          },
-        },
-      },
-    },
-  },
   response: {
     schemaName: 'CreateResult',
   },
@@ -67,8 +18,8 @@ export const appendPlot: RequiresNotebookAction<'appendPlot'> = {
   requiresNotebook: true,
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      plotParams: plotParamsSchema(),
+      tableId: z.string().describe('the id of the source table for this plot'),
+      plotParams: plotParamsSchema().describe('parameters for the plot'),
     }),
   handler: (editor, { tableId, plotParams }) => {
     const [table] = getTableById(editor, tableId);

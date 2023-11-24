@@ -61,7 +61,6 @@ export interface BaseAction {
   summary: string;
   description?: string;
   response?: ResponseSpec;
-  parameters: Record<string, Parameter>;
   parameterSchema: () => ReturnType<typeof z['object' | 'unknown']>;
 }
 

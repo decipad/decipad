@@ -5,26 +5,15 @@ import { getTableById } from './utils/getTablebyId';
 
 export const removeTableRow: Action<'removeTableRow'> = {
   summary: 'removes a row from a table',
-  parameters: {
-    tableId: {
-      description: 'the id of the table you want to insert remove a row from',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    rowIndex: {
-      description: 'the index of the row you want to remove. starts at 0',
-      required: true,
-      schema: {
-        type: 'number',
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      rowIndex: z.number().int(),
+      tableId: z
+        .string()
+        .describe('the id of the table you want to insert remove a row from'),
+      rowIndex: z
+        .number()
+        .int()
+        .describe('the index of the row you want to remove. starts at 0'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

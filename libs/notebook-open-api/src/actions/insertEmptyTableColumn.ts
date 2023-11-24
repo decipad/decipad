@@ -12,27 +12,16 @@ export const insertEmptyTableColumn: Action<'insertEmptyTableColumn'> = {
   response: {
     schemaName: 'CreateResult',
   },
-  parameters: {
-    tableId: {
-      description: 'the id of the table you want to insert a column into',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description:
-        'the name of the new column. Must contain no spaces or weird characters',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      columnName: z.string(),
+      tableId: z
+        .string()
+        .describe('the id of the table you want to insert a column into'),
+      columnName: z
+        .string()
+        .describe(
+          'the name of the new column. Must contain no spaces or weird characters'
+        ),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

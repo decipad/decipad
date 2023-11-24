@@ -17,38 +17,13 @@ import { z } from 'zod';
 
 export const fillColumn: Action<'fillColumn'> = {
   summary: 'fills the data on a column of the given table',
-  parameters: {
-    tableId: {
-      description: 'the id of the table you want to fill',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description: 'the name of the column you want to fill',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnData: {
-      description: 'the content of the column',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          description: 'a cell',
-          type: 'string',
-        },
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      columnName: z.string(),
-      columnData: z.array(z.string()),
+      tableId: z.string().describe('the id of the table you want to fill'),
+      columnName: z
+        .string()
+        .describe('the name of the column you want to fill'),
+      columnData: z.array(z.string()).describe('the content of the column'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

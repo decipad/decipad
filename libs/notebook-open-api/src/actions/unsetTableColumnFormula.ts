@@ -11,26 +11,12 @@ import { Action } from './types';
 
 export const unsetTableColumnFormula: Action<'unsetTableColumnFormula'> = {
   summary: 'turns a calculated back into a data column',
-  parameters: {
-    tableId: {
-      description: 'the id of the table you want to change',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description: 'the name of the column you want to change',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      columnName: z.string(),
+      tableId: z.string().describe('the id of the table you want to change'),
+      columnName: z
+        .string()
+        .describe('the name of the column you want to change'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

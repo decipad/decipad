@@ -25,35 +25,17 @@ export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
   response: {
     schemaName: 'CreateResult',
   },
-  parameters: {
-    tableId: {
-      description: 'the id of the table element',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description:
-        'the name of the new column. Must contain no spaces or weird characters',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    formula: {
-      description: 'the Decipad language formula for this new column',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      columnName: z.string(),
-      formula: z.string(),
+      tableId: z.string().describe('the id of the table element'),
+      columnName: z
+        .string()
+        .describe(
+          'the name of the new column. Must contain no spaces or weird characters'
+        ),
+      formula: z
+        .string()
+        .describe('the Decipad language formula for this new column'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

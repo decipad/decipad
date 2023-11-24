@@ -13,26 +13,12 @@ import { z } from 'zod';
 
 export const changeText: Action<'changeText'> = {
   summary: 'Changes the text in a text element',
-  parameters: {
-    elementId: {
-      description: 'the id of the text element you want to change',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    newText: {
-      description: 'the new content of the text element',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      elementId: z.string(),
-      newText: z.string(),
+      elementId: z
+        .string()
+        .describe('the id of the text element you want to change'),
+      newText: z.string().describe('the new content of the text element'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

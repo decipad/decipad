@@ -20,23 +20,6 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',
-  parameters: {
-    variableName: {
-      description:
-        'the name of the variable to create. Should be unique and have no spaces or weird characters.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    codeExpression: {
-      description: 'decipad language code expression for this variable',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   response: {
     schemaName: 'CreateResult',
   },
@@ -44,8 +27,14 @@ export const appendCodeLine: Action<'appendCodeLine'> = {
   returnsActionResultWithNotebookError: true,
   parameterSchema: () =>
     z.object({
-      variableName: z.string(),
-      codeExpression: z.string(),
+      variableName: z
+        .string()
+        .describe(
+          'the name of the variable to create. Should be unique and have no spaces or weird characters.'
+        ),
+      codeExpression: z
+        .string()
+        .describe('decipad language code expression for this variable'),
     }),
   handler: async (editor, { variableName, codeExpression }) => {
     const alreadyHasElementEntry = findElementByVariableName(

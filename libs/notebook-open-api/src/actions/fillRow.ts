@@ -9,37 +9,16 @@ import { getNodeString } from '../utils/getNodeString';
 
 export const fillRow: Action<'fillRow'> = {
   summary: 'updates the data on a table row',
-  parameters: {
-    tableId: {
-      description: 'the id of the table you want to append a new row into',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    rowIndex: {
-      description: 'the index of the row you want to change. starts at 0',
-      required: true,
-      schema: {
-        type: 'integer',
-      },
-    },
-    rowData: {
-      description: 'the content of that row',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'string',
-        },
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      rowIndex: z.number().int(),
-      rowData: z.array(z.string()),
+      tableId: z
+        .string()
+        .describe('the id of the table you want to append a new row into'),
+      rowIndex: z
+        .number()
+        .int()
+        .describe('the index of the row you want to change. starts at 0'),
+      rowData: z.array(z.string()).describe('the content of that row'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

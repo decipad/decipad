@@ -1,5 +1,6 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -15,54 +16,31 @@ import { appendPath } from '../utils/appendPath';
 import { getDefined } from '@decipad/utils';
 import { assertElementType } from '@decipad/editor-utils';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
 
 export const appendFilledTable: Action<'appendFilledTable'> = {
   summary: 'appends a filled table to the end of the notebook',
-  parameters: {
-    tableName: {
-      description:
-        'the name of the table you want to append. Should have no spaces or special characters.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnNames: {
-      description: 'the column names for the table',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'string',
-          description:
-            'Column name. Should have no spaces or special characters.',
-        },
-      },
-    },
-    rowsData: {
-      description: 'the data for each row in an array for each row.',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'array',
-          description: 'the data for a row',
-          items: {
-            type: 'string',
-          },
-        },
-      },
-    },
-  },
   response: {
     schemaName: 'CreateResult',
   },
   parameterSchema: () =>
     z.object({
-      tableName: z.string(),
-      columnNames: z.array(z.string()),
-      rowsData: z.array(z.array(z.string())),
+      tableName: z
+        .string()
+        .describe(
+          'the name of the table you want to append. Should have no spaces or special characters.'
+        ),
+      columnNames: z
+        .array(
+          z
+            .string()
+            .describe(
+              'Column name. Should have no spaces or special characters.'
+            )
+        )
+        .describe('the column names for the table'),
+      rowsData: z
+        .array(z.array(z.string()).describe('the data for a row'))
+        .describe('the data for each row in an array for each row.'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

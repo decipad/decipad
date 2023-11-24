@@ -19,42 +19,29 @@ import { z } from 'zod';
 
 export const appendEmptyTable: Action<'appendEmptyTable'> = {
   summary: 'appends an empty table to the end of the notebook',
-  parameters: {
-    tableName: {
-      description:
-        'the name of the table you want to append. Should have no spaces or special characters.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnNames: {
-      description: 'the name of the table you want to append',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'string',
-          description:
-            'Column name. Should have no spaces or special characters.',
-        },
-      },
-    },
-    rowCount: {
-      description: 'the number of rows for this new table',
-      required: true,
-      schema: {
-        type: 'integer',
-      },
-    },
-  },
   response: {
     schemaName: 'CreateResult',
   },
   parameterSchema: () =>
     z.object({
-      columnNames: z.array(z.string()),
-      rowCount: z.number().int(),
+      tableName: z
+        .string()
+        .describe(
+          'the name of the table you want to append. Should have no spaces or special characters.'
+        ),
+      columnNames: z
+        .array(
+          z
+            .string()
+            .describe(
+              'Column name. Should have no spaces or special characters.'
+            )
+        )
+        .describe('the names of the columns you want this table to have'),
+      rowCount: z
+        .number()
+        .int()
+        .describe('the number of rows for this new table'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

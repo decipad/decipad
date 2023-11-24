@@ -7,18 +7,11 @@ export const getElementById: Action<'getElementById'> = {
   response: {
     schemaName: 'AnyElement',
   },
-  parameters: {
-    elementId: {
-      description: 'the id of the element you want to retrieve',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      elementId: z.string(),
+      elementId: z
+        .string()
+        .describe('the id of the element you want to retrieve'),
     }),
   requiresNotebook: true,
   handler: (editor, { elementId }) => getElementById2(editor, elementId)[0],

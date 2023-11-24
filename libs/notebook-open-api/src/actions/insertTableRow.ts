@@ -7,29 +7,12 @@ import { getTableById } from './utils/getTablebyId';
 
 export const insertTableRow: Action<'insertTableRow'> = {
   summary: 'appends a row to the end of an existing table',
-  parameters: {
-    tableId: {
-      description: 'the id of the table you want to append a new row into',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    row: {
-      description: 'the content of that row',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          type: 'string',
-        },
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      row: z.array(z.string()),
+      tableId: z
+        .string()
+        .describe('the id of the table you want to append a new row into'),
+      row: z.array(z.string()).describe('the content of that row'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

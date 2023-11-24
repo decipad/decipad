@@ -25,69 +25,34 @@ import { z } from 'zod';
 export const updateSliderVariable: Action<'updateSliderVariable'> = {
   summary: 'changes a slider component',
   description: 'changes an existing slider component.',
-  parameters: {
-    elementId: {
-      description: 'the id of the slider element to change. mandatory.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    variableName: {
-      description:
-        'the new name of the variable for this slider. Should be unique and have no spaces or weird characters.',
-      required: false,
-      schema: {
-        type: 'string',
-      },
-    },
-    value: {
-      description: 'the new value for this slider',
-      required: false,
-      schema: {
-        type: 'number',
-      },
-    },
-    unit: {
-      description: 'the new unit of the value',
-      required: false,
-      schema: {
-        type: 'string',
-      },
-    },
-    min: {
-      description: 'the new minimum value this slider accepts',
-      required: false,
-      schema: {
-        type: 'number',
-      },
-    },
-    max: {
-      description: 'the new maximum value this slider accepts',
-      required: false,
-      schema: {
-        type: 'number',
-      },
-    },
-    step: {
-      description: 'the new step at which the user can change the value',
-      required: false,
-      schema: {
-        type: 'number',
-      },
-    },
-  },
   returnsActionResultWithNotebookError: true,
   requiresNotebook: true,
   parameterSchema: () =>
     z.object({
-      elementId: z.string().optional(),
-      variableName: z.string().optional(),
-      initialValue: z.number(),
-      unit: z.string().optional(),
-      min: z.number().optional(),
-      max: z.number().optional(),
-      step: z.number().optional(),
+      elementId: z
+        .string()
+        .optional()
+        .describe('the id of the slider element to change'),
+      variableName: z
+        .string()
+        .optional()
+        .describe(
+          'the new name of the variable for this slider. Should be unique and have no spaces or weird characters.'
+        ),
+      value: z.number().describe('the new value for this slider'),
+      unit: z.string().optional().describe('the new unit of the value'),
+      min: z
+        .number()
+        .optional()
+        .describe('the new minimum value this slider accepts'),
+      max: z
+        .number()
+        .optional()
+        .describe('the new maximum value this slider accepts'),
+      step: z
+        .number()
+        .optional()
+        .describe('the new step at which the user can change the value'),
     }),
   handler: (
     editor,

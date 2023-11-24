@@ -8,18 +8,11 @@ import { anyElement } from './schemas/anyElement';
 
 export const appendElement: Action<'appendElement'> = {
   summary: 'Appends any element to the end of the notebook',
-  parameters: {
-    element: {
-      description: 'the new element getting appended to the notebook',
-      schema: {
-        $ref: '#/components/schemas/AnyElement',
-      },
-      required: true,
-    },
-  },
   parameterSchema: () =>
     z.object({
-      element: anyElement(),
+      element: anyElement().describe(
+        'the new element getting appended to the notebook'
+      ),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

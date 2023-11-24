@@ -12,21 +12,12 @@ export const appendText: Action<'appendText'> = {
   summary: 'Appends markdown text to the end of the notebook',
   description:
     'splits the markdown into separate elements and inserts them one at a time in the notebook',
-  parameters: {
-    markdownText: {
-      description: 'the name of the table you want to append',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   response: {
     schemaName: 'CreateResults',
   },
   parameterSchema: () =>
     z.object({
-      markdownText: z.string(),
+      markdownText: z.string().describe('markdown text to add to the notebook'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

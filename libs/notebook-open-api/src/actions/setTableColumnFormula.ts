@@ -17,34 +17,15 @@ import { z } from 'zod';
 
 export const setTableColumnFormula: Action<'setTableColumnFormula'> = {
   summary: 'turns a column into a calculated column with a given formula',
-  parameters: {
-    tableId: {
-      description: 'the id of the table you want to change',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description: 'the name of the column you want to change',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    formula: {
-      description: 'the formula for that column in Decipad language',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   parameterSchema: () =>
     z.object({
-      tableId: z.string(),
-      columnName: z.string(),
-      formula: z.string(),
+      tableId: z.string().describe('the id of the table you want to change'),
+      columnName: z
+        .string()
+        .describe('the name of the column you want to change'),
+      formula: z
+        .string()
+        .describe('the formula for that column in Decipad language'),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
