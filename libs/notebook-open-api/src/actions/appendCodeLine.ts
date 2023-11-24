@@ -9,13 +9,14 @@ import {
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { getDefined } from '@decipad/utils';
-import { Action, ActionParams, NotebookActionHandler } from './types';
+import { Action, NotebookActionHandler } from './types';
 import { appendPath } from '../utils/appendPath';
 import {} from '../../../editor-types/src/value';
 import { updateCodeLine } from './updateCodeLine';
 import { findElementByVariableName } from './utils/findElementByVariableName';
 import { notAcceptable } from '@hapi/boom';
 import { getNodeString } from '../utils/getNodeString';
+import { z } from 'zod';
 
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',
@@ -41,9 +42,11 @@ export const appendCodeLine: Action<'appendCodeLine'> = {
   },
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
-  validateParams: (params): params is ActionParams<'appendCodeLine'> =>
-    typeof params.variableName === 'string' &&
-    typeof params.codeExpression === 'string',
+  parameterSchema: () =>
+    z.object({
+      variableName: z.string(),
+      codeExpression: z.string(),
+    }),
   handler: async (editor, { variableName, codeExpression }) => {
     const alreadyHasElementEntry = findElementByVariableName(
       editor,

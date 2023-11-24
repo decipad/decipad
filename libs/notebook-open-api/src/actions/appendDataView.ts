@@ -8,7 +8,7 @@ import {
   ELEMENT_DATA_VIEW_TR,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { Action, ActionParams } from './types';
+import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { insertNodes } from '@udecode/plate-common';
 import { getTableById } from './utils/getTablebyId';
@@ -17,6 +17,7 @@ import { getColumnType } from './utils/getColumnType';
 import { getRemoteComputer } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { getNodeString } from '../utils/getNodeString';
+import { z } from 'zod';
 
 export const appendDataView: Action<'appendDataView'> = {
   summary:
@@ -70,10 +71,18 @@ export const appendDataView: Action<'appendDataView'> = {
     schemaName: 'CreateResult',
   },
   requiresNotebook: true,
-  validateParams: (params): params is ActionParams<'appendDataView'> =>
-    typeof params.tableId === 'string' &&
-    Array.isArray(params.columns) &&
-    params.columns.every((col) => col != null && typeof col === 'object'),
+  parameterSchema: () =>
+    z.object({
+      columns: z.array(
+        z.object({
+          name: z.string(),
+          aggregation: z
+            .enum(['average', 'max', 'median', 'min', 'span', 'sum', 'stddev'])
+            .optional(),
+          round: z.string().optional(),
+        })
+      ),
+    }),
   handler: async (editor, { tableId, columns: _columns }) => {
     const [table] = getTableById(editor, tableId);
     const computer = getRemoteComputer();
