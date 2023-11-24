@@ -156,12 +156,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           data-testid="result-widget"
         >
           <span css={[p24Medium, { color: cssVar('textHeavy') }]}>
-            {lineResult?.result?.type.kind !== 'type-error' &&
-            lineResult?.result ? (
-              <CodeResult {...lineResult.result} formatting={formatting} />
-            ) : (
-              '0'
-            )}
+            <ResultOrPlaceholder result={lineResult} formatting={formatting} />
           </span>
           {!readOnly && (
             <div css={{ width: 20, height: 20 }}>
@@ -172,4 +167,20 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
       </DropdownMenu>
     </>
   );
+};
+
+/* Small utlity to return placeholders or the actual result meeting conditions */
+const ResultOrPlaceholder: FC<{
+  result?: IdentifiedResult | IdentifiedError;
+  formatting: ResultFormatting;
+}> = ({ result, formatting }) => {
+  if (result?.result?.type.kind === 'pending') {
+    return <span css={{ color: cssVar('textSubdued') }}>Choose a result</span>;
+  }
+
+  if (result?.result && result.result.type.kind !== 'type-error') {
+    return <CodeResult {...result.result} formatting={formatting} />;
+  }
+
+  return <>0</>;
 };
