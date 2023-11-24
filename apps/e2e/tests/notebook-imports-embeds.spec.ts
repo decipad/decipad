@@ -88,17 +88,33 @@ test.describe('structured input and calculations @calculation-blocks', () => {
         await expect(
           page.getByTestId('live-code').getByTestId('loading-animation').first()
         ).toBeHidden();
-      }).toPass({
+      }, 'CSV from file upload took too much time to load').toPass({
         timeout: 1000,
       });
-      await page
-        .getByTestId('integration-block')
-        .filter({ hasText: /accounts_c/ })
-        .getByTestId('segment-button-trigger')
-        .click();
+      await expect(async () => {
+        await page
+          .getByTestId('integration-block')
+          .filter({ hasText: /accounts_c/ })
+          .getByTestId('segment-button-trigger')
+          .click();
+        await expect(
+          page.getByText('7109 rows, previewing rows 1 to 10')
+        ).toBeVisible();
+      }, 'CSV table not added to notebook after csv upload').toPass();
+    });
+
+    await test.step('delete csvs', async () => {
+      await expect(async () => {
+        await page.locator(`[data-testid="drag-handle"] >> nth=0`).click();
+        await page.getByRole('menuitem', { name: /Delete/ }).click();
+        await expect(page.getByTestId('integration-block')).toBeHidden();
+      }, "Wasn't able to delete all CSV tables").toPass();
+      await page.reload();
+      await notebook.waitForEditorToLoad();
       await expect(
-        page.getByText('7109 rows, previewing rows 1 to 10')
-      ).toBeVisible();
+        page.getByTestId('integration-block'),
+        'CSV Tables still present after being deleted and realoading notebook'
+      ).toBeHidden();
     });
   });
 
@@ -150,13 +166,15 @@ test.describe('structured input and calculations @calculation-blocks', () => {
       await page.getByTestId('link-button').click();
       // eslint-disable-next-line playwright/no-wait-for-timeout
       await page.waitForTimeout(Timeouts.computerDelay);
-      await expect(
-        page
-          .frameLocator('iframe[title="decipad-embed"]')
-          .nth(2)
-          .locator('[data-test-id="read-only-text"]')
-          .getByText('Pitch Slides Decipad')
-      ).toBeVisible();
+      await expect(async () => {
+        await expect(
+          page
+            .frameLocator('iframe[title="decipad-embed"]')
+            .nth(2)
+            .locator('[data-test-id="read-only-text"]')
+            .getByText('Pitch Slides Decipad')
+        ).toBeVisible();
+      }, `Pitch Embed didn't load properly`).toPass();
     });
   });
 });
