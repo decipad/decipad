@@ -536,9 +536,10 @@ export class Notebook {
    * ```
    */
   async addBlockSlashCommand(command: SlashCommand) {
-    // somethimes the first click misses
-    await this.notebookParagraph.last().click();
-    await this.notebookParagraph.last().click({ delay: 100 });
+    await expect(async () => {
+      await this.notebookParagraph.last().click();
+      await expect(this.page.getByText('for new blocks')).toBeVisible();
+    }).toPass();
     // check paragraph is ready
     await this.page.keyboard.type(`/`);
     // checks menu had openned
