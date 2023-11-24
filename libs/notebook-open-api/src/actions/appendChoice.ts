@@ -1,11 +1,11 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
+import { z } from 'zod';
+import { nanoid } from 'nanoid';
 import {
   ELEMENT_CAPTION,
   ELEMENT_DROPDOWN,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
-import { z } from 'zod';
 import { getDefined } from '@decipad/utils';
 import { Action } from './types';
 import { appendPath } from '../utils/appendPath';

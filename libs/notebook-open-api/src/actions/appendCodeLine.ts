@@ -1,4 +1,7 @@
 import { insertNodes, getNode, TPath } from '@udecode/plate-common';
+import { nanoid } from 'nanoid';
+import { z } from 'zod';
+import { notAcceptable } from '@hapi/boom';
 import {
   type CodeLineV2Element,
   type CodeLineElement,
@@ -7,10 +10,7 @@ import {
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
 import { getDefined } from '@decipad/utils';
-import { notAcceptable } from '@hapi/boom';
-import { z } from 'zod';
 import { Action, NotebookActionHandler } from './types';
 import { appendPath } from '../utils/appendPath';
 import {} from '../../../editor-types/src/value';

@@ -5,15 +5,15 @@ import {
   TNodeEntry,
   withoutNormalizing,
 } from '@udecode/plate-common';
+import { z } from 'zod';
+import { notAcceptable } from '@hapi/boom';
+import { nanoid } from 'nanoid';
+import { getDefined } from '@decipad/utils';
+import { ELEMENT_TD, MyEditor, TableCellElement } from '@decipad/editor-types';
 import { Action, RequiresNotebookAction } from './types';
 import { getTableById } from './utils/getTablebyId';
-import { notAcceptable } from '@hapi/boom';
 import { insertTableRow } from './insertTableRow';
-import { ELEMENT_TD, MyEditor, TableCellElement } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
 import { replaceText } from './utils/replaceText';
-import { getDefined } from '@decipad/utils';
-import { z } from 'zod';
 
 export const fillTable: Action<'fillTable'> = {
   summary: 'fills the table data',

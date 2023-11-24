@@ -14,13 +14,13 @@ import {
   parseSimpleValue,
   simpleValueToString,
 } from '@decipad/remote-computer';
+import { z } from 'zod';
+import { notFound, notAcceptable } from '@hapi/boom';
 import { Action } from './types';
 import { getNodeString } from '../utils/getNodeString';
-import { notFound, notAcceptable } from '@hapi/boom';
 import { matchElementId } from '../utils/matchElementId';
 import { replaceText } from './utils/replaceText';
 import { findElementByVariableName } from './utils/findElementByVariableName';
-import { z } from 'zod';
 
 export const updateSliderVariable: Action<'updateSliderVariable'> = {
   summary: 'changes a slider component',

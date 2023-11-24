@@ -1,9 +1,9 @@
 import { ELEMENT_PLOT } from '@decipad/editor-types';
+import { setNodes } from '@udecode/plate-common';
+import { z } from 'zod';
 import { RequiresNotebookAction } from './types';
 import { getElementById } from './utils/getElementById';
 import { getPartialPlotParams } from './utils/getPartialPlotParams';
-import { setNodes } from '@udecode/plate-common';
-import { z } from 'zod';
 import { plotParams } from './schemas/plotParams';
 
 export const setPlotParams: RequiresNotebookAction<'setPlotParams'> = {

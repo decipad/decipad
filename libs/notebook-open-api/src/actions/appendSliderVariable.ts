@@ -1,4 +1,5 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
+import { z } from 'zod';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -11,7 +12,6 @@ import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { VariableSliderElement } from '../../../editor-types/src/interactive-elements';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
 
 export const appendSliderVariable: Action<'appendSliderVariable'> = {
   summary: 'appends a slider component',

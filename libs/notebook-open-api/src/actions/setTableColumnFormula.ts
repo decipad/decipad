@@ -6,14 +6,14 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
 import { TableHeaderElement } from '@decipad/editor-types';
+import { getDefined } from '@decipad/utils';
 import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getTableColumnIndexByName } from './utils/getTableColumnIndexByName';
 import { TableColumnFormulaElement } from '../../../editor-types/src/table';
 import { replaceText } from './utils/replaceText';
-import { getDefined } from '@decipad/utils';
-import { z } from 'zod';
 
 export const setTableColumnFormula: Action<'setTableColumnFormula'> = {
   summary: 'turns a column into a calculated column with a given formula',

@@ -1,5 +1,6 @@
 import { getNode, insertNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -10,12 +11,11 @@ import {
   TableElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { Action } from './types';
-import { appendPath } from '../utils/appendPath';
 import { getDefined } from '@decipad/utils';
 import { assertElementType } from '@decipad/editor-utils';
+import { Action } from './types';
+import { appendPath } from '../utils/appendPath';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
 
 export const appendEmptyTable: Action<'appendEmptyTable'> = {
   summary: 'appends an empty table to the end of the notebook',

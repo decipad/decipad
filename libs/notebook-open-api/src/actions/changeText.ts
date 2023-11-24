@@ -4,12 +4,12 @@ import {
   isElement,
   TNodeEntry,
 } from '@udecode/plate-common';
+import { z } from 'zod';
 import { notAcceptable, notFound } from '@hapi/boom';
+import { MyValue } from '@decipad/editor-types';
 import { matchElementId } from '../utils/matchElementId';
 import { Action } from './types';
 import { replaceText } from './utils/replaceText';
-import { MyValue } from '@decipad/editor-types';
-import { z } from 'zod';
 
 export const changeText: Action<'changeText'> = {
   summary: 'Changes the text in a text element',

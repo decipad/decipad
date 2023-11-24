@@ -4,15 +4,15 @@ import {
   TNodeEntry,
   withoutNormalizing,
 } from '@udecode/plate-common';
+import { z } from 'zod';
+import { notAcceptable } from '@hapi/boom';
+import { TableCellElement } from '@decipad/editor-types';
+import { getDefined } from '@decipad/utils';
 import { Action, NotebookActionHandler } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getTableColumnIndexByName } from './utils/getTableColumnIndexByName';
 import { insertTableRow } from './insertTableRow';
 import { replaceText } from './utils/replaceText';
-import { TableCellElement } from '@decipad/editor-types';
-import { getDefined } from '@decipad/utils';
-import { notAcceptable } from '@hapi/boom';
-import { z } from 'zod';
 
 export const updateTableCell: Action<'updateTableCell'> = {
   summary: 'updates the content of a cell on a table',

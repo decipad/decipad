@@ -1,5 +1,6 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -10,12 +11,11 @@ import {
   TableElement,
   TableRowElement,
 } from '@decipad/editor-types';
+import { assertElementType } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
 import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
-import { getDefined } from '@decipad/utils';
-import { assertElementType } from '@decipad/editor-utils';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
 
 export const appendFilledTable: Action<'appendFilledTable'> = {
   summary: 'appends a filled table to the end of the notebook',
