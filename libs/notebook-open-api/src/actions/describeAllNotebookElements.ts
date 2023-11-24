@@ -11,7 +11,18 @@ export const describeAllNotebookElements: Action<'describeAllNotebookElements'> 
         type: 'object',
         properties: {
           description: {
-            type: 'string',
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                elementId: {
+                  type: 'string',
+                },
+                description: {
+                  type: 'string',
+                },
+              },
+            },
           },
         },
       },

@@ -1,5 +1,6 @@
-import { removeNodes } from '@udecode/plate-common';
+import { removeNodes, hasNode } from '@udecode/plate-common';
 import { z } from 'zod';
+import { notAcceptable } from '@hapi/boom';
 import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 
@@ -31,6 +32,9 @@ export const removeTableRow: Action<'removeTableRow'> = {
   handler: (editor, { tableId, rowIndex }) => {
     const [, tablePath] = getTableById(editor, tableId);
     const removeRowIndex = [...tablePath, rowIndex + 2];
+    if (!hasNode(editor, removeRowIndex)) {
+      throw notAcceptable('no such row');
+    }
     removeNodes(editor, { at: removeRowIndex });
   },
 };

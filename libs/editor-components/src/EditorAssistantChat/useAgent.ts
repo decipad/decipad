@@ -105,11 +105,6 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
               throw new Error(`Unknown function ${action}`);
             }
 
-            if (!action.validateParams(args)) {
-              console.error('invalid parameters');
-              throw new Error('invalid parameters');
-            }
-
             let updatedMessages: Message[] = [];
 
             if (controller) {
