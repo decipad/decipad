@@ -8,7 +8,10 @@ import {
 import { useCallback, useState, useMemo } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
-import { CallbackObserver, useElementObserver } from './ElementChange';
+import {
+  CallbackObserver,
+  useElementObserver,
+} from 'libs/editor-components/src/ElementChange';
 
 export interface DropdownOption {
   id: string;
@@ -77,7 +80,7 @@ export const useDropdownConsumer = ({
     setOptions([...dropdown.children[1].options]);
   }, [cellType, editor]);
 
-  useElementObserver(dropdownObserverCallback, editor, ELEMENT_VARIABLE_DEF);
+  useElementObserver(dropdownObserverCallback, ELEMENT_VARIABLE_DEF);
 
   return {
     result: materializedDropdownResult,

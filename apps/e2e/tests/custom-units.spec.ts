@@ -1,6 +1,11 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { focusOnBody, setUp } from '../utils/page/Editor';
-import { createTable, writeInTable, addColumnUnit } from '../utils/page/Table';
+import {
+  createTable,
+  writeInTable,
+  addColumnUnit,
+  getFromTable,
+} from '../utils/page/Table';
 
 test.describe('Tests Custom Units', () => {
   test.describe.configure({ mode: 'serial' });

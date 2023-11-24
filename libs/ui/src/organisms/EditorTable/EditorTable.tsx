@@ -18,7 +18,7 @@ import { tableControlWidth } from '../../styles/table';
 import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { TableWidth } from '../Table/Table';
-import { UserIconKey } from '@decipad/editor-types';
+import { ELEMENT_TABLE, ELEMENT_TD, UserIconKey } from '@decipad/editor-types';
 import {
   findNodePath,
   PlateEditor,
@@ -26,12 +26,10 @@ import {
   usePlateEditorRef,
   setSelection,
   getAboveNode,
-  ELEMENT_TABLE,
   useElement,
-  ELEMENT_TD,
   TElement,
   focusEditor,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { Point } from 'slate';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;

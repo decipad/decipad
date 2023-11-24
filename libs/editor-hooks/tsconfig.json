@@ -5,7 +5,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react"
   },
-  "include": ["src", "libs/editor-components/src/ElementChange/index"],
+  "include": ["src", "../editor-components/src/ElementChange"],
   "references": [
     {
       "path": "../utils"
