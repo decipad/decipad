@@ -5,6 +5,7 @@ import {
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
 import { getDefined } from '@decipad/utils';
 import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
@@ -13,7 +14,6 @@ import {
   VariableDropdownElement,
 } from '../../../editor-types/src/interactive-elements';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
 
 export const appendChoice: Action<'appendChoice'> = {
   summary: 'appends a selection box for the user to choose one value',

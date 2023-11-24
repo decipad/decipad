@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import { type MyEditor } from '@decipad/editor-types';
 import { type RemoteComputer } from '@decipad/remote-computer';
 import { EditorController } from '@decipad/notebook-tabs';
@@ -23,7 +24,10 @@ const formatError = (formattedError: ZodFormattedError<unknown>) => {
   return Object.entries(formattedError)
     .filter(([key]) => key !== '_errors')
     .map(
-      ([key, error]) => `Error in key "${key}": ${error?._errors?.join('. ')}`
+      ([key, error]) =>
+        `Error in key "${key}": ${(
+          error as { _errors?: string[] }
+        )?._errors?.join('. ')}`
     )
     .join('\n');
 };

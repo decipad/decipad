@@ -18,7 +18,7 @@ export const describeAllNotebookElements: Action<'describeAllNotebookElements'> 
     },
     parameters: {},
     requiresNotebook: true,
-    parameterSchema: () => z.any(),
+    parameterSchema: () => z.unknown(),
     handler: (editor) =>
       verbalizeDoc({
         children: [

@@ -4,6 +4,7 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_VARIABLE_NAME,
+  ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
   MyEditor,
@@ -12,6 +13,7 @@ import {
   type RemoteComputer,
   getRemoteComputer,
 } from '@decipad/remote-computer';
+import { plugins } from '@decipad/editor-config';
 import { fillRow } from './fillRow';
 
 describe('fillRow', () => {
@@ -20,10 +22,10 @@ describe('fillRow', () => {
   let computer: RemoteComputer;
 
   beforeEach(() => {
-    editor = new EditorController('id');
+    computer = getRemoteComputer();
+    editor = new EditorController('id', plugins({ computer, readOnly: false }));
     editor.forceNormalize();
     subEditor = editor.getTabEditorAt(0);
-    computer = getRemoteComputer();
   });
 
   it('needs arguments', async () => {
@@ -110,6 +112,39 @@ describe('fillRow', () => {
                 children: [
                   {
                     text: 'Column3',
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            type: ELEMENT_TR,
+            id: 'secondrowid',
+            children: [
+              {
+                type: ELEMENT_TD,
+                id: 'firstcolid2',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TD,
+                id: 'secondcolid2',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TD,
+                id: 'secondcolid2',
+                children: [
+                  {
+                    text: '',
                   },
                 ],
               },

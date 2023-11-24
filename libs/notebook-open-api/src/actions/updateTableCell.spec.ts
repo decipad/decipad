@@ -4,6 +4,7 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_VARIABLE_NAME,
+  ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
   MyEditor,
@@ -13,6 +14,7 @@ import {
   getRemoteComputer,
 } from '@decipad/remote-computer';
 import { updateTableCell } from './updateTableCell';
+import { plugins } from '@decipad/editor-config';
 
 describe('updateTableCell', () => {
   let editor: EditorController;
@@ -20,10 +22,10 @@ describe('updateTableCell', () => {
   let computer: RemoteComputer;
 
   beforeEach(() => {
-    editor = new EditorController('id');
+    computer = getRemoteComputer();
+    editor = new EditorController('id', plugins({ computer, readOnly: false }));
     editor.forceNormalize();
     subEditor = editor.getTabEditorAt(0);
-    computer = getRemoteComputer();
   });
 
   it('needs arguments', async () => {
@@ -72,16 +74,37 @@ describe('updateTableCell', () => {
         children: [
           {
             type: ELEMENT_TABLE_CAPTION,
+            id: 'captionid',
             children: [
               {
                 type: ELEMENT_TABLE_VARIABLE_NAME,
+                id: 'varnameid',
                 children: [{ text: 'tablename' }],
               },
             ],
           },
           {
-            type: ELEMENT_TABLE_CAPTION,
-            children: [{ text: 'tablename' }],
+            type: ELEMENT_TR,
+            id: 'tableheaderrowid',
+            children: [
+              {
+                type: ELEMENT_TH,
+                cellType: { kind: 'unknown' },
+                id: 'firstcolid',
+                children: [{ text: 'Column1' }],
+              },
+            ],
+          },
+          {
+            type: ELEMENT_TR,
+            id: 'firstRow',
+            children: [
+              {
+                type: ELEMENT_TD,
+                id: 'firstrowid',
+                children: [{ text: '' }],
+              },
+            ],
           },
         ],
       },
@@ -154,6 +177,39 @@ describe('updateTableCell', () => {
                 children: [
                   {
                     text: 'Column3',
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            type: ELEMENT_TR,
+            id: 'secondrowid',
+            children: [
+              {
+                type: ELEMENT_TD,
+                id: 'firstcolid2',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TD,
+                id: 'secondcolid2',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TD,
+                id: 'secondcolid2',
+                children: [
+                  {
+                    text: '',
                   },
                 ],
               },
@@ -266,6 +322,247 @@ describe('updateTableCell', () => {
         ],
         id: 'tableid',
         type: 'table',
+      },
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        type: 'p',
+      },
+    ]);
+  });
+
+  it('works by adding rows', async () => {
+    subEditor.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TABLE,
+        id: 'tableid',
+        children: [
+          {
+            type: ELEMENT_TABLE_CAPTION,
+            id: 'tablecaptionid',
+            children: [
+              {
+                type: ELEMENT_TABLE_VARIABLE_NAME,
+                id: 'tablevarnameid',
+                children: [{ text: 'tablename' }],
+              },
+            ],
+          },
+          {
+            type: ELEMENT_TR,
+            id: 'firstrowid',
+            children: [
+              {
+                type: ELEMENT_TH,
+                id: 'firstcolid',
+                cellType: { kind: 'unknown' },
+                children: [
+                  {
+                    text: 'Column1',
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TH,
+                id: 'secondcolid',
+                cellType: { kind: 'unknown' },
+                children: [
+                  {
+                    text: 'Column2',
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TH,
+                id: 'secondcolid',
+                cellType: { kind: 'unknown' },
+                children: [
+                  {
+                    text: 'Column3',
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            type: ELEMENT_TR,
+            id: 'secondrowid',
+            children: [
+              {
+                type: ELEMENT_TD,
+                id: 'firstcolid2',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TD,
+                id: 'secondcolid2',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+              },
+              {
+                type: ELEMENT_TD,
+                id: 'secondcolid2',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    await callAction({
+      editor,
+      subEditor,
+      computer,
+      action: updateTableCell,
+      params: {
+        tableId: 'tableid',
+        columnName: 'Column2',
+        rowIndex: 1,
+        newCellContent: 'new cell content',
+      },
+    });
+    expect(subEditor.children).toMatchObject([
+      {
+        children: [
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: 'tablename',
+                  },
+                ],
+                id: 'tablevarnameid',
+                type: 'table-var-name',
+              },
+            ],
+            id: 'tablecaptionid',
+            type: 'table-caption',
+          },
+          {
+            children: [
+              {
+                cellType: {
+                  kind: 'unknown',
+                },
+                children: [
+                  {
+                    text: 'Column1',
+                  },
+                ],
+                id: 'firstcolid',
+                type: 'th',
+              },
+              {
+                cellType: {
+                  kind: 'unknown',
+                },
+                children: [
+                  {
+                    text: 'Column2',
+                  },
+                ],
+                id: 'secondcolid',
+                type: 'th',
+              },
+              {
+                cellType: {
+                  kind: 'unknown',
+                },
+                children: [
+                  {
+                    text: 'Column3',
+                  },
+                ],
+                id: 'secondcolid',
+                type: 'th',
+              },
+            ],
+            id: 'firstrowid',
+            type: 'tr',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+                id: 'firstcolid2',
+                type: 'td',
+              },
+              {
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+                id: 'secondcolid2',
+                type: 'td',
+              },
+              {
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+                id: 'secondcolid2',
+                type: 'td',
+              },
+            ],
+            id: 'secondrowid',
+            type: 'tr',
+          },
+          {
+            children: [
+              {
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+                type: 'td',
+              },
+              {
+                children: [
+                  {
+                    text: 'new cell content',
+                  },
+                ],
+                type: 'td',
+              },
+              {
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+                type: 'td',
+              },
+            ],
+            type: 'tr',
+          },
+        ],
+        id: 'tableid',
+        type: 'table',
+        version: 2,
       },
       {
         children: [

@@ -8,16 +8,16 @@ import {
   ELEMENT_DATA_VIEW_TR,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
+import { insertNodes } from '@udecode/plate-common';
 import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
-import { insertNodes } from '@udecode/plate-common';
 import { getTableById } from './utils/getTablebyId';
 import { fixColumnName } from './utils/fixColumnName';
 import { getColumnType } from './utils/getColumnType';
 import { getRemoteComputer } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
 
 export const appendDataView: Action<'appendDataView'> = {
   summary:

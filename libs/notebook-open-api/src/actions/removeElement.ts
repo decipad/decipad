@@ -1,7 +1,7 @@
 import { removeNodes } from '@udecode/plate-common';
+import { z } from 'zod';
 import { Action } from './types';
 import { matchElementId } from '../utils/matchElementId';
-import { z } from 'zod';
 
 export const removeElement: Action<'removeElement'> = {
   summary: 'removes an entire existing element from the notebook',

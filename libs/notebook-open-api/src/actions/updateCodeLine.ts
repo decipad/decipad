@@ -10,8 +10,8 @@ import {
   type AnyElement,
 } from '@decipad/editor-types';
 import { notFound, notAcceptable } from '@hapi/boom';
+import { z } from 'zod';
 import type { Action } from './types';
-import { matchElementId } from '../utils/matchElementId';
 import { replaceText } from './utils/replaceText';
 import { Path } from 'slate';
 import {
@@ -19,7 +19,6 @@ import {
   CodeLineV2ElementCode,
 } from '../../../editor-types/src/value';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
 
 export const updateCodeLine: Action<'updateCodeLine'> = {
   summary: 'changes an existing code line in the notebook',
@@ -60,7 +59,7 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
     }),
   handler: (editor, { codeLineId, newVariableName, newCodeExpression }) => {
     const entry = findNode<AnyElement>(editor, {
-      match: matchElementId(codeLineId),
+      match: { id: codeLineId },
       block: true,
     });
     if (!entry || !isElement(entry[0])) {

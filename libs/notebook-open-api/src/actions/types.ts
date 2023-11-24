@@ -62,7 +62,7 @@ export interface BaseAction {
   description?: string;
   response?: ResponseSpec;
   parameters: Record<string, Parameter>;
-  parameterSchema: () => ReturnType<typeof z['object']>;
+  parameterSchema: () => ReturnType<typeof z['object' | 'unknown']>;
 }
 
 export interface RequiresNotebookAction<k extends ActionName>
@@ -90,7 +90,7 @@ export interface BaseCustomAction {
   description?: string;
   response?: ResponseSpec;
   parameters: Record<string, Parameter>;
-  parameterSchema: () => ReturnType<typeof z['object']>;
+  parameterSchema: () => ReturnType<typeof z['object' | 'unknown']>;
 }
 
 export interface RequiresNotebookCustomAction<
