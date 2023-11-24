@@ -83,7 +83,7 @@ export const updateSliderVariable: Action<'updateSliderVariable'> = {
     z.object({
       elementId: z.string().optional(),
       variableName: z.string().optional(),
-      initialValue: z.number(),
+      value: z.number(),
       unit: z.string().optional(),
       min: z.number().optional(),
       max: z.number().optional(),
