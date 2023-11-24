@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const FormulaIcon = ({
+export const Formula = ({
   title,
   titleId,
   ...props
@@ -26,4 +26,3 @@ const FormulaIcon = ({
     </svg>
   );
 };
-export default FormulaIcon;

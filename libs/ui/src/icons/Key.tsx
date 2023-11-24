@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const KeyIcon = ({
+export const Key = ({
   title,
   titleId,
   ...props
@@ -32,4 +32,3 @@ const KeyIcon = ({
     </svg>
   );
 };
-export default KeyIcon;

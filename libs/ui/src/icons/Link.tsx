@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const LinkIcon = ({
+export const Link = ({
   title,
   titleId,
   ...props
@@ -34,4 +34,3 @@ const LinkIcon = ({
     </svg>
   );
 };
-export default LinkIcon;

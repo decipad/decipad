@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const TimerIcon = ({
+export const Timer = ({
   title,
   titleId,
   ...props
@@ -34,4 +34,3 @@ const TimerIcon = ({
     </svg>
   );
 };
-export default TimerIcon;

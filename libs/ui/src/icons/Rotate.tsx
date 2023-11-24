@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const RotateIcon = ({
+export const Rotate = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const RotateIcon = ({
     </svg>
   );
 };
-export default RotateIcon;

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const BriefcaseIcon = ({
+export const Briefcase = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const BriefcaseIcon = ({
     </svg>
   );
 };
-export default BriefcaseIcon;

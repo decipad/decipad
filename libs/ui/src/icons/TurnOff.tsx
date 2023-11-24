@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const TurnOffIcon = ({
+export const TurnOff = ({
   title,
   titleId,
   ...props
@@ -33,4 +33,3 @@ const TurnOffIcon = ({
     </svg>
   );
 };
-export default TurnOffIcon;

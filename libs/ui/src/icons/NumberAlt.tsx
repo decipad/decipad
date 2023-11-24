@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const NumberAltIcon = ({
+export const NumberAlt = ({
   title,
   titleId,
   ...props
@@ -24,4 +24,3 @@ const NumberAltIcon = ({
     </svg>
   );
 };
-export default NumberAltIcon;

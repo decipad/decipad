@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const LogOutIcon = ({
+export const LogOut = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const LogOutIcon = ({
     </svg>
   );
 };
-export default LogOutIcon;

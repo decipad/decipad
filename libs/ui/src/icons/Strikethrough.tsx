@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const StrikethroughIcon = ({
+export const Strikethrough = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const StrikethroughIcon = ({
     </svg>
   );
 };
-export default StrikethroughIcon;

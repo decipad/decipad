@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const HideIcon = ({
+export const Hide = ({
   title,
   titleId,
   ...props
@@ -34,4 +34,3 @@ const HideIcon = ({
     </svg>
   );
 };
-export default HideIcon;

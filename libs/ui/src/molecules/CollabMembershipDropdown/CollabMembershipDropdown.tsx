@@ -69,7 +69,7 @@ export const CollabMembershipDropdown: FC<CollabAccessDropdownProps> = ({
         onClick={noop}
         color={isInvitationPicker ? 'transparent' : 'default'}
       >
-        <Caret variant="down" />
+        <CaretDown />
       </TextAndIconButton>
     </div>
   );

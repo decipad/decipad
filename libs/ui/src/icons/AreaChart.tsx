@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const AreaChartIcon = ({
+export const AreaChart = ({
   title,
   titleId,
   ...props
@@ -37,4 +37,3 @@ const AreaChartIcon = ({
     </svg>
   );
 };
-export default AreaChartIcon;

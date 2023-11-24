@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const AlignArrowRightIcon = ({
+export const AlignArrowRight = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const AlignArrowRightIcon = ({
     </svg>
   );
 };
-export default AlignArrowRightIcon;

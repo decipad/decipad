@@ -3,7 +3,7 @@ import type { Result } from '@decipad/remote-computer';
 import { AnyElement, CellValueType } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
-import { Caret } from '../../icons';
+import { CaretUp, CaretDown } from '../../icons';
 import { CodeResult, DropdownMenu } from '../../organisms';
 
 const dropdownPill = css({
@@ -58,7 +58,7 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
             />
           )}
           <div css={{ width: 16, height: 16, marginLeft: 'auto' }}>
-            <Caret variant={open ? 'up' : 'down'} />
+            {open ? <CaretUp /> : <CaretDown />}
           </div>
           <div css={{ display: 'none' }}>{children}</div>
         </div>

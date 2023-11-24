@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditItemsOptions, SelectItems } from '../../atoms';
-import { Plus } from '../../icons';
+import { Add } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';

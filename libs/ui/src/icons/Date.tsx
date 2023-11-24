@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const DateIcon = ({
+export const Date = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const DateIcon = ({
     </svg>
   );
 };
-export default DateIcon;

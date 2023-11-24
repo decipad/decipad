@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const WarningIcon = ({
+export const Warning = ({
   title,
   titleId,
   ...props
@@ -33,4 +33,3 @@ const WarningIcon = ({
     </svg>
   );
 };
-export default WarningIcon;

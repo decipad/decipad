@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const PlaceholderIcon = ({
+export const Placeholder = ({
   title,
   titleId,
   ...props
@@ -41,4 +41,3 @@ const PlaceholderIcon = ({
     </svg>
   );
 };
-export default PlaceholderIcon;

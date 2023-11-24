@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const BulbIcon = ({
+export const Bulb = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const BulbIcon = ({
     </svg>
   );
 };
-export default BulbIcon;

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const MinusSubtractionIcon = ({
+export const MinusSubtraction = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const MinusSubtractionIcon = ({
     </svg>
   );
 };
-export default MinusSubtractionIcon;

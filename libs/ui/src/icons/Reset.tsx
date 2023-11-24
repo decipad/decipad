@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const ResetIcon = ({
+export const Reset = ({
   title,
   titleId,
   ...props
@@ -46,4 +46,3 @@ const ResetIcon = ({
     </svg>
   );
 };
-export default ResetIcon;

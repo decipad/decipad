@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const FolderOpenIcon = ({
+export const FolderOpen = ({
   title,
   titleId,
   ...props
@@ -25,4 +25,3 @@ const FolderOpenIcon = ({
     </svg>
   );
 };
-export default FolderOpenIcon;

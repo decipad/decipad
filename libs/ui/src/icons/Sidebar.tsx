@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const SidebarIcon = ({
+export const Sidebar = ({
   title,
   titleId,
   ...props
@@ -34,4 +34,3 @@ const SidebarIcon = ({
     </svg>
   );
 };
-export default SidebarIcon;

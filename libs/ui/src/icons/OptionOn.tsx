@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const OptionOnIcon = ({
+export const OptionOn = ({
   title,
   titleId,
   ...props
@@ -28,4 +28,3 @@ const OptionOnIcon = ({
     </svg>
   );
 };
-export default OptionOnIcon;

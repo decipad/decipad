@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const CaretRightIcon = ({
+export const CaretRight = ({
   title,
   titleId,
   ...props
@@ -24,4 +24,3 @@ const CaretRightIcon = ({
     </svg>
   );
 };
-export default CaretRightIcon;

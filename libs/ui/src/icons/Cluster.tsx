@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const ClusterIcon = ({
+export const Cluster = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const ClusterIcon = ({
     </svg>
   );
 };
-export default ClusterIcon;

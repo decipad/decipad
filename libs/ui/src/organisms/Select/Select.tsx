@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { ReactNode, useCallback, useState } from 'react';
 import { MenuItem } from '../../atoms';
-import { Caret } from '../../icons';
+import { CaretDown } from '../../icons';
 import { MenuList } from '../../molecules';
 import { p12Regular } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
@@ -74,7 +74,7 @@ export function Select<T extends string>({
             >
               {label}
               <span css={[triggerStyles, hideOnPrint]}>
-                <Caret color={caretColor} variant="down" />
+                <CaretDown />
               </span>
             </button>
           }

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const PaperclipIcon = ({
+export const Paperclip = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const PaperclipIcon = ({
     </svg>
   );
 };
-export default PaperclipIcon;

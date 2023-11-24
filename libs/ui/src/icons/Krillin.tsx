@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const KrillinIcon = ({
+export const Krillin = ({
   title,
   titleId,
   ...props
@@ -24,4 +24,3 @@ const KrillinIcon = ({
     </svg>
   );
 };
-export default KrillinIcon;

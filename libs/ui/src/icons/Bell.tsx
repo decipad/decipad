@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const BellIcon = ({
+export const Bell = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const BellIcon = ({
     </svg>
   );
 };
-export default BellIcon;

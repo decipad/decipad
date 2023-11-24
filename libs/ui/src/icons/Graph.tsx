@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const GraphIcon = ({
+export const Graph = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const GraphIcon = ({
     </svg>
   );
 };
-export default GraphIcon;

@@ -3,6 +3,8 @@
 // But in some cases, like when using Slate to render a component tree, direct access is needed.
 import * as allIcons from './icons';
 
+export * as notebookIcons from './icons/notebook-icons';
+
 export * from './atoms';
 export * from './hooks';
 export * from './molecules';

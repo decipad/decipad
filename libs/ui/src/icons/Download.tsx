@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const DownloadIcon = ({
+export const Download = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const DownloadIcon = ({
     </svg>
   );
 };
-export default DownloadIcon;

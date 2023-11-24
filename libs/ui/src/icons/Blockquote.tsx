@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const BlockquoteIcon = ({
+export const Blockquote = ({
   title,
   titleId,
   ...props
@@ -34,4 +34,3 @@ const BlockquoteIcon = ({
     </svg>
   );
 };
-export default BlockquoteIcon;

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const ChatIcon = ({
+export const Chat = ({
   title,
   titleId,
   ...props
@@ -31,4 +31,3 @@ const ChatIcon = ({
     </svg>
   );
 };
-export default ChatIcon;

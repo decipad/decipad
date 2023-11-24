@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const ThumbsDownIcon = ({
+export const ThumbsDown = ({
   title,
   titleId,
   ...props
@@ -32,4 +32,3 @@ const ThumbsDownIcon = ({
     </svg>
   );
 };
-export default ThumbsDownIcon;

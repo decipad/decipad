@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const TansitionIcon = ({
+export const Tansition = ({
   title,
   titleId,
   ...props
@@ -31,4 +31,3 @@ const TansitionIcon = ({
     </svg>
   );
 };
-export default TansitionIcon;

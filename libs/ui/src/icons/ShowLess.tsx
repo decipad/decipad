@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const ShowLessIcon = ({
+export const ShowLess = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const ShowLessIcon = ({
     </svg>
   );
 };
-export default ShowLessIcon;

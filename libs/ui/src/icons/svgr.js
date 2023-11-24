@@ -1,6 +1,6 @@
 const template = (variables, { tpl }) => {
   // eslint-disable-next-line no-param-reassign
-  variables.componentName = `${variables.componentName.slice(3)}Icon`;
+  variables.componentName = `${variables.componentName.slice(3)}`;
 
   // eslint-disable-next-line no-param-reassign
   variables.exports = tpl`
@@ -12,13 +12,11 @@ ${variables.imports};
 
 ${variables.interfaces}
 
-const ${variables.componentName} = (${variables.props}) => {
+export const ${variables.componentName} = (${variables.props}) => {
   return (
     ${variables.jsx}
   );
 };
-
-${variables.exports}
   `;
 };
 

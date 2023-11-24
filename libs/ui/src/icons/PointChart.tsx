@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const PointChartIcon = ({
+export const PointChart = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const PointChartIcon = ({
     </svg>
   );
 };
-export default PointChartIcon;

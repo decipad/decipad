@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const SuccessIcon = ({
+export const Success = ({
   title,
   titleId,
   ...props
@@ -34,4 +34,3 @@ const SuccessIcon = ({
     </svg>
   );
 };
-export default SuccessIcon;

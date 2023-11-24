@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const BitcoinIcon = ({
+export const Bitcoin = ({
   title,
   titleId,
   ...props
@@ -40,4 +40,3 @@ const BitcoinIcon = ({
     </svg>
   );
 };
-export default BitcoinIcon;

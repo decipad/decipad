@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const ListBulletedIcon = ({
+export const ListBulleted = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const ListBulletedIcon = ({
     </svg>
   );
 };
-export default ListBulletedIcon;

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const SetttingsIcon = ({
+export const Setttings = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const SetttingsIcon = ({
     </svg>
   );
 };
-export default SetttingsIcon;

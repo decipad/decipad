@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const EditIcon = ({
+export const Edit = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const EditIcon = ({
     </svg>
   );
 };
-export default EditIcon;

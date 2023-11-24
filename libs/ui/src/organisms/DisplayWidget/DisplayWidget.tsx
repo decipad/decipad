@@ -15,7 +15,7 @@ import {
   SelectItems,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { Caret } from '../../icons';
+import { CaretUp, CaretDown } from '../../icons';
 import * as icons from '../../icons';
 import { cssVar, p14Regular, p24Medium } from '../../primitives';
 import { ResultFormatting } from '../../types';
@@ -165,7 +165,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           </span>
           {!readOnly && (
             <div css={{ width: 20, height: 20 }}>
-              <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
+              {openMenu ? <CaretUp /> : <CaretDown />}
             </div>
           )}
         </div>

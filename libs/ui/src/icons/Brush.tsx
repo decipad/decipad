@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const BrushIcon = ({
+export const Brush = ({
   title,
   titleId,
   ...props
@@ -33,4 +33,3 @@ const BrushIcon = ({
     </svg>
   );
 };
-export default BrushIcon;

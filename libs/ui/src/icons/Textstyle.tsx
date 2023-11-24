@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const TextstyleIcon = ({
+export const Textstyle = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const TextstyleIcon = ({
     </svg>
   );
 };
-export default TextstyleIcon;

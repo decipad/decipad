@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const MenuIcon = ({
+export const Menu = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const MenuIcon = ({
     </svg>
   );
 };
-export default MenuIcon;

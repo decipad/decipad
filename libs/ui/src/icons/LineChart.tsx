@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const LineChartIcon = ({
+export const LineChart = ({
   title,
   titleId,
   ...props
@@ -34,4 +34,3 @@ const LineChartIcon = ({
     </svg>
   );
 };
-export default LineChartIcon;

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const SparklesIcon = ({
+export const Sparkles = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const SparklesIcon = ({
     </svg>
   );
 };
-export default SparklesIcon;

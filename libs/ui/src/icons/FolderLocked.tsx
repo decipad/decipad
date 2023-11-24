@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const FolderLockedIcon = ({
+export const FolderLocked = ({
   title,
   titleId,
   ...props
@@ -48,4 +48,3 @@ const FolderLockedIcon = ({
     </svg>
   );
 };
-export default FolderLockedIcon;

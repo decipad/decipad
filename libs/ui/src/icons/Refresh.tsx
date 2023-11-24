@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const RefreshIcon = ({
+export const Refresh = ({
   title,
   titleId,
   ...props
@@ -41,4 +41,3 @@ const RefreshIcon = ({
     </svg>
   );
 };
-export default RefreshIcon;

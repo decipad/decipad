@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const HistoryIcon = ({
+export const History = ({
   title,
   titleId,
   ...props
@@ -34,4 +34,3 @@ const HistoryIcon = ({
     </svg>
   );
 };
-export default HistoryIcon;

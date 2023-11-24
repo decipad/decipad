@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const CheckboxIcon = ({
+export const Checkbox = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const CheckboxIcon = ({
     </svg>
   );
 };
-export default CheckboxIcon;

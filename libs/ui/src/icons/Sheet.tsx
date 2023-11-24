@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const SheetIcon = ({
+export const Sheet = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const SheetIcon = ({
     </svg>
   );
 };
-export default SheetIcon;

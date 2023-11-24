@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const ArrowBackIcon = ({
+export const ArrowBack = ({
   title,
   titleId,
   ...props
@@ -30,4 +30,3 @@ const ArrowBackIcon = ({
     </svg>
   );
 };
-export default ArrowBackIcon;

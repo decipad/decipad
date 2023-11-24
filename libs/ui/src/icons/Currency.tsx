@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const CurrencyIcon = ({
+export const Currency = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const CurrencyIcon = ({
     </svg>
   );
 };
-export default CurrencyIcon;

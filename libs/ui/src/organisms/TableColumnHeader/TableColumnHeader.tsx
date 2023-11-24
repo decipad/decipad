@@ -103,7 +103,7 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
                 className="table-caret"
                 css={rightSlotStyles}
               >
-                <Caret variant="down" />
+                <CaretDown />
               </button>
             }
             open={isMenuOpen}

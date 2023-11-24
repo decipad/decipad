@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const AscendingIcon = ({
+export const Ascending = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const AscendingIcon = ({
     </svg>
   );
 };
-export default AscendingIcon;

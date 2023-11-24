@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const CloseIcon = ({
+export const Close = ({
   title,
   titleId,
   ...props
@@ -33,4 +33,3 @@ const CloseIcon = ({
     </svg>
   );
 };
-export default CloseIcon;

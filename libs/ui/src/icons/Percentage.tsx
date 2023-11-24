@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const PercentageIcon = ({
+export const Percentage = ({
   title,
   titleId,
   ...props
@@ -33,4 +33,3 @@ const PercentageIcon = ({
     </svg>
   );
 };
-export default PercentageIcon;

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const MagnifyingGlassIcon = ({
+export const MagnifyingGlass = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const MagnifyingGlassIcon = ({
     </svg>
   );
 };
-export default MagnifyingGlassIcon;

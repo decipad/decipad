@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const ListNumberedIcon = ({
+export const ListNumbered = ({
   title,
   titleId,
   ...props
@@ -41,4 +41,3 @@ const ListNumberedIcon = ({
     </svg>
   );
 };
-export default ListNumberedIcon;

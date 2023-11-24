@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const SendIcon = ({
+export const Send = ({
   title,
   titleId,
   ...props
@@ -35,4 +35,3 @@ const SendIcon = ({
     </svg>
   );
 };
-export default SendIcon;

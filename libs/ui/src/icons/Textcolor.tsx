@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const TextcolorIcon = ({
+export const Textcolor = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const TextcolorIcon = ({
     </svg>
   );
 };
-export default TextcolorIcon;

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const AggregationIcon = ({
+export const Aggregation = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const AggregationIcon = ({
     </svg>
   );
 };
-export default AggregationIcon;

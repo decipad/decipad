@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const LockIcon = ({
+export const Lock = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const LockIcon = ({
     </svg>
   );
 };
-export default LockIcon;

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const CreditCardIcon = ({
+export const CreditCard = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const CreditCardIcon = ({
     </svg>
   );
 };
-export default CreditCardIcon;

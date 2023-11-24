@@ -17,10 +17,11 @@ import {
   ArrowLeft,
   ArrowRight,
   Brush,
-  Caret,
   Edit,
+  CaretUp,
+  CaretDown,
   Hide,
-  Plus,
+  Add,
   Show,
   Switch,
   Trash,
@@ -353,7 +354,7 @@ export const NotebookTabs: FC<TabsProps> = ({
             onClick={handleAddTab}
             data-testid="add-tab-button"
           >
-            <Plus />
+            <Add />
             Add tab
           </NewTabButton>
         </TabsContainer>
@@ -464,7 +465,7 @@ const Tab: FC<TabProps> = ({
           dropdown
           trigger={
             <IconWrapper data-testid="tab-options-button">
-              <Caret variant={open ? 'up' : 'down'} />
+              {open ? <CaretUp /> : <CaretDown />}
             </IconWrapper>
           }
           open={open}

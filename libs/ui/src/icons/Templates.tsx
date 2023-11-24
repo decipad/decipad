@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const TemplatesIcon = ({
+export const Templates = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const TemplatesIcon = ({
     </svg>
   );
 };
-export default TemplatesIcon;

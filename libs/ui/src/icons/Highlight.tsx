@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const HighlightIcon = ({
+export const Highlight = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const HighlightIcon = ({
     </svg>
   );
 };
-export default HighlightIcon;

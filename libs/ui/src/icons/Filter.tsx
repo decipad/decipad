@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const FilterIcon = ({
+export const Filter = ({
   title,
   titleId,
   ...props
@@ -24,4 +24,3 @@ const FilterIcon = ({
     </svg>
   );
 };
-export default FilterIcon;

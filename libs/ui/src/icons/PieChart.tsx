@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const PieChartIcon = ({
+export const PieChart = ({
   title,
   titleId,
   ...props
@@ -36,4 +36,3 @@ const PieChartIcon = ({
     </svg>
   );
 };
-export default PieChartIcon;

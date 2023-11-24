@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const TrashIcon = ({
+export const Trash = ({
   title,
   titleId,
   ...props
@@ -32,4 +32,3 @@ const TrashIcon = ({
     </svg>
   );
 };
-export default TrashIcon;

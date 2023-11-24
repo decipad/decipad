@@ -372,7 +372,7 @@ export const NotebookTopbar = ({
                 trigger={
                   <Styled.MenuItemButton data-testId="notebook-actions">
                     <NotebookPath concatName notebookName={notebookName} />
-                    <Caret variant="down" />
+                    <CaretDown />
                   </Styled.MenuItemButton>
                 }
                 notebookStatus={

@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const UnderlineIcon = ({
+export const Underline = ({
   title,
   titleId,
   ...props
@@ -27,4 +27,3 @@ const UnderlineIcon = ({
     </svg>
   );
 };
-export default UnderlineIcon;

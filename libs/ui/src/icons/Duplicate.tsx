@@ -3,7 +3,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-const DuplicateIcon = ({
+export const Duplicate = ({
   title,
   titleId,
   ...props
@@ -32,4 +32,3 @@ const DuplicateIcon = ({
     </svg>
   );
 };
-export default DuplicateIcon;
