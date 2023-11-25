@@ -5,8 +5,11 @@ import { getDefined } from '@decipad/utils';
 import { assertElementType } from '@decipad/editor-utils';
 import { deserializeMd } from '@udecode/plate-serializer-md';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
+
+extendZodWithOpenApi(z);
 
 export const appendText: Action<'appendText'> = {
   summary: 'Appends markdown text to the end of the notebook',
@@ -17,7 +20,9 @@ export const appendText: Action<'appendText'> = {
   },
   parameterSchema: () =>
     z.object({
-      markdownText: z.string().describe('markdown text to add to the notebook'),
+      markdownText: z
+        .string()
+        .openapi({ description: 'markdown text to add to the notebook' }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

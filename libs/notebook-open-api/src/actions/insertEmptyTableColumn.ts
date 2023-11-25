@@ -1,11 +1,14 @@
 import { getNode, insertNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { ELEMENT_TH, TableHeaderElement } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const insertEmptyTableColumn: Action<'insertEmptyTableColumn'> = {
   summary: 'inserts an empty column in an existing table',
@@ -14,9 +17,9 @@ export const insertEmptyTableColumn: Action<'insertEmptyTableColumn'> = {
   },
   parameterSchema: () =>
     z.object({
-      tableId: z
-        .string()
-        .describe('the id of the table you want to insert a column into'),
+      tableId: z.string().openapi({
+        description: 'the id of the table you want to insert a column into',
+      }),
       columnName: z
         .string()
         .describe(

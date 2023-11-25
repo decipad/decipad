@@ -11,12 +11,16 @@ import {
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
+import { extendZodWithOpenApi } from 'zod-openapi';
+
 import { Action, NotebookActionHandler } from './types';
 import { appendPath } from '../utils/appendPath';
 import {} from '../../../editor-types/src/value';
 import { updateCodeLine } from './updateCodeLine';
 import { findElementByVariableName } from './utils/findElementByVariableName';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',
@@ -27,14 +31,13 @@ export const appendCodeLine: Action<'appendCodeLine'> = {
   returnsActionResultWithNotebookError: true,
   parameterSchema: () =>
     z.object({
-      variableName: z
-        .string()
-        .describe(
-          'the name of the variable to create. Should be unique and have no spaces or weird characters.'
-        ),
-      codeExpression: z
-        .string()
-        .describe('decipad language code expression for this variable'),
+      variableName: z.string().openapi({
+        description:
+          'the name of the variable to create. Should be unique and have no spaces or weird characters.',
+      }),
+      codeExpression: z.string().openapi({
+        description: 'decipad language code expression for this variable',
+      }),
     }),
   handler: async (editor, { variableName, codeExpression }) => {
     const alreadyHasElementEntry = findElementByVariableName(

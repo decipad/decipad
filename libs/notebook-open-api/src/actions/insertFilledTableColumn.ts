@@ -5,6 +5,7 @@ import {
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_TH,
   ELEMENT_TD,
@@ -15,7 +16,8 @@ import { getDefined } from '@decipad/utils';
 import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
+
+extendZodWithOpenApi(z);
 
 export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
   summary: 'inserts a column in an existing table and fills it',
@@ -24,13 +26,16 @@ export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
   },
   parameterSchema: () =>
     z.object({
-      tableId: z.string().describe('the id of the table element'),
-      columnName: z
+      tableId: z
         .string()
-        .describe(
-          'the name of the column. Must contain no spaces or weird characters'
-        ),
-      cells: z.array(z.string()).describe('the data for the column'),
+        .openapi({ description: 'the id of the table element' }),
+      columnName: z.string().openapi({
+        description:
+          'the name of the column. Must contain no spaces or weird characters',
+      }),
+      cells: z
+        .array(z.string())
+        .openapi({ description: 'the data for the column' }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

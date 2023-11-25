@@ -6,6 +6,7 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { nanoid } from 'nanoid';
 import { notAcceptable } from '@hapi/boom';
 import { ELEMENT_TD, MyEditor, TableCellElement } from '@decipad/editor-types';
@@ -15,14 +16,22 @@ import { Action, RequiresNotebookAction } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { insertTableRow } from './insertTableRow';
 
+extendZodWithOpenApi(z);
+
 export const fillTable: Action<'fillTable'> = {
   summary: 'fills the table data',
   parameterSchema: () =>
     z.object({
-      tableId: z.string().describe('the id of the table you want to fill'),
+      tableId: z
+        .string()
+        .openapi({ description: 'the id of the table you want to fill' }),
       rowsData: z
-        .array(z.array(z.string().describe('a cell')).describe('a row of data'))
-        .describe('the content of the table, row by row'),
+        .array(
+          z
+            .array(z.string().openapi({ description: 'a cell' }))
+            .openapi({ description: 'a row of data' })
+        )
+        .openapi({ description: 'the content of the table, row by row' }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

@@ -1,6 +1,7 @@
 import { getNode, insertNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -17,6 +18,8 @@ import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { getNodeString } from '../utils/getNodeString';
 
+extendZodWithOpenApi(z);
+
 export const appendEmptyTable: Action<'appendEmptyTable'> = {
   summary: 'appends an empty table to the end of the notebook',
   response: {
@@ -24,24 +27,24 @@ export const appendEmptyTable: Action<'appendEmptyTable'> = {
   },
   parameterSchema: () =>
     z.object({
-      tableName: z
-        .string()
-        .describe(
-          'the name of the table you want to append. Should have no spaces or special characters.'
-        ),
+      tableName: z.string().openapi({
+        description:
+          'the name of the table you want to append. Should have no spaces or special characters.',
+      }),
       columnNames: z
         .array(
-          z
-            .string()
-            .describe(
-              'Column name. Should have no spaces or special characters.'
-            )
+          z.string().openapi({
+            description:
+              'Column name. Should have no spaces or special characters.',
+          })
         )
-        .describe('the names of the columns you want this table to have'),
+        .openapi({
+          description: 'the names of the columns you want this table to have',
+        }),
       rowCount: z
         .number()
         .int()
-        .describe('the number of rows for this new table'),
+        .openapi({ description: 'the number of rows for this new table' }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

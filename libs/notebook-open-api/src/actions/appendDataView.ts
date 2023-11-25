@@ -10,6 +10,7 @@ import {
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { insertNodes } from '@udecode/plate-common';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { getTableById } from './utils/getTablebyId';
@@ -18,6 +19,8 @@ import { getColumnType } from './utils/getColumnType';
 import { getRemoteComputer } from '@decipad/remote-computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const appendDataView: Action<'appendDataView'> = {
   summary:
@@ -29,9 +32,9 @@ export const appendDataView: Action<'appendDataView'> = {
   requiresNotebook: true,
   parameterSchema: () =>
     z.object({
-      tableId: z
-        .string()
-        .describe('the id of the table you want to use in the data view'),
+      tableId: z.string().openapi({
+        description: 'the id of the table you want to use in the data view',
+      }),
       columns: z
         .array(
           z.object({
@@ -47,18 +50,19 @@ export const appendDataView: Action<'appendDataView'> = {
                 'stddev',
               ])
               .optional()
-              .describe('Optional. Aggregates the data from the column'),
-            round: z
-              .string()
-              .optional()
-              .describe(
-                'Optional. The number of decimal places it rounds to. Use negative numbers to round to decimal points. Example: to round to the thousanth use "-3". When using dates you can round to "quarter", "year", "month" or "day"'
-              ),
+              .openapi({
+                description: 'Aggregates the data from the column',
+              }),
+            round: z.string().optional().openapi({
+              description:
+                'Optional. The number of decimal places it rounds to. Use negative numbers to round to decimal points. Example: to round to the thousanth use "-3". When using dates you can round to "quarter", "year", "month" or "day"',
+            }),
           })
         )
-        .describe(
-          'the columns from the table you want to use to the data view'
-        ),
+        .openapi({
+          description:
+            'the columns from the table you want to use to the data view',
+        }),
     }),
   handler: async (editor, { tableId, columns: _columns }) => {
     const [table] = getTableById(editor, tableId);

@@ -1,5 +1,6 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,
@@ -12,7 +13,8 @@ import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { VariableSliderElement } from '../../../editor-types/src/interactive-elements';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
+
+extendZodWithOpenApi(z);
 
 export const appendSliderVariable: Action<'appendSliderVariable'> = {
   summary: 'appends a slider component',
@@ -25,30 +27,28 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
   requiresNotebook: true,
   parameterSchema: () =>
     z.object({
-      variableName: z
-        .string()
-        .describe(
-          'the name of the variable for this slider. Should be unique and have no spaces or weird characters.'
-        ),
-      initialValue: z.number().describe('the initial value for this slider'),
-      unit: z
-        .string()
-        .optional()
-        .describe(
-          'the unit of the value. Can be something like "USD per month", "GBP", "bananas", "bananas per minute", etc.'
-        ),
+      variableName: z.string().openapi({
+        description:
+          'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
+      }),
+      initialValue: z
+        .number()
+        .openapi({ description: 'the initial value for this slider' }),
+      unit: z.string().optional().openapi({
+        description:
+          'the unit of the value. Can be something like "USD per month", "GBP", "bananas", "bananas per minute", etc.',
+      }),
       min: z
         .number()
         .optional()
-        .describe('the minimum value this slider accepts'),
+        .openapi({ description: 'the minimum value this slider accepts' }),
       max: z
         .number()
         .optional()
-        .describe('the maximum value this slider accepts'),
-      step: z
-        .number()
-        .optional()
-        .describe('the step at which the user can change the value'),
+        .openapi({ description: 'the maximum value this slider accepts' }),
+      step: z.number().optional().openapi({
+        description: 'the step at which the user can change the value',
+      }),
     }),
   handler: (
     editor,

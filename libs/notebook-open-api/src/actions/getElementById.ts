@@ -1,6 +1,9 @@
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { Action } from './types';
 import { getElementById as getElementById2 } from './utils/getElementById';
+
+extendZodWithOpenApi(z);
 
 export const getElementById: Action<'getElementById'> = {
   summary: 'fetches an element from the notebook with the given id',
@@ -11,7 +14,7 @@ export const getElementById: Action<'getElementById'> = {
     z.object({
       elementId: z
         .string()
-        .describe('the id of the element you want to retrieve'),
+        .openapi({ description: 'the id of the element you want to retrieve' }),
     }),
   requiresNotebook: true,
   handler: (editor, { elementId }) => getElementById2(editor, elementId)[0],

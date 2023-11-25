@@ -1,6 +1,7 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
@@ -17,6 +18,8 @@ import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { getNodeString } from '../utils/getNodeString';
 
+extendZodWithOpenApi(z);
+
 export const appendFilledTable: Action<'appendFilledTable'> = {
   summary: 'appends a filled table to the end of the notebook',
   response: {
@@ -24,23 +27,23 @@ export const appendFilledTable: Action<'appendFilledTable'> = {
   },
   parameterSchema: () =>
     z.object({
-      tableName: z
-        .string()
-        .describe(
-          'the name of the table you want to append. Should have no spaces or special characters.'
-        ),
+      tableName: z.string().openapi({
+        description:
+          'the name of the table you want to append. Should have no spaces or special characters.',
+      }),
       columnNames: z
         .array(
-          z
-            .string()
-            .describe(
-              'Column name. Should have no spaces or special characters.'
-            )
+          z.string().openapi({
+            description:
+              'Column name. Should have no spaces or special characters.',
+          })
         )
-        .describe('the column names for the table'),
+        .openapi({ description: 'the column names for the table' }),
       rowsData: z
         .array(z.array(z.string()).describe('the data for a row'))
-        .describe('the data for each row in an array for each row.'),
+        .openapi({
+          description: 'the data for each row in an array for each row.',
+        }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

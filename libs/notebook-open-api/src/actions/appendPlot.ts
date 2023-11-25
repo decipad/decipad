@@ -2,12 +2,13 @@ import { RequiresNotebookAction } from './types';
 import { appendPath } from '../utils/appendPath';
 import { insertNodes } from '@udecode/plate-common';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { getDefined } from '@decipad/utils';
-import { RequiresNotebookAction } from './types';
-import { appendPath } from '../utils/appendPath';
 import { getTableById } from './utils/getTablebyId';
 import { getPlotParams } from './utils/getPlotParams';
 import { plotParams as plotParamsSchema } from './schemas/plotParams';
+
+extendZodWithOpenApi(z);
 
 export const appendPlot: RequiresNotebookAction<'appendPlot'> = {
   summary: 'appends a plot (or graph) to the notebook',
@@ -20,8 +21,12 @@ export const appendPlot: RequiresNotebookAction<'appendPlot'> = {
   requiresNotebook: true,
   parameterSchema: () =>
     z.object({
-      tableId: z.string().describe('the id of the source table for this plot'),
-      plotParams: plotParamsSchema().describe('parameters for the plot'),
+      tableId: z
+        .string()
+        .openapi({ description: 'the id of the source table for this plot' }),
+      plotParams: plotParamsSchema().openapi({
+        description: 'parameters for the plot',
+      }),
     }),
   handler: (editor, { tableId, plotParams }) => {
     const [table] = getTableById(editor, tableId);

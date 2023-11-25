@@ -7,6 +7,7 @@ import {
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_TH,
   ELEMENT_TABLE_COLUMN_FORMULA,
@@ -19,7 +20,8 @@ import { getTableById } from './utils/getTablebyId';
 import { findColumn } from './utils/findColumn';
 import { findTableColumnFormula } from './utils/findTableColumnFormula';
 import { getNodeString } from '../utils/getNodeString';
-import { z } from 'zod';
+
+extendZodWithOpenApi(z);
 
 export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
   summary: 'inserts a calculated column to an existing table',
@@ -28,15 +30,16 @@ export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
   },
   parameterSchema: () =>
     z.object({
-      tableId: z.string().describe('the id of the table element'),
-      columnName: z
+      tableId: z
         .string()
-        .describe(
-          'the name of the new column. Must contain no spaces or weird characters'
-        ),
-      formula: z
-        .string()
-        .describe('the Decipad language formula for this new column'),
+        .openapi({ description: 'the id of the table element' }),
+      columnName: z.string().openapi({
+        description:
+          'the name of the new column. Must contain no spaces or weird characters',
+      }),
+      formula: z.string().openapi({
+        description: 'the Decipad language formula for this new column',
+      }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

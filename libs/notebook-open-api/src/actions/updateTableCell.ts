@@ -4,6 +4,8 @@ import {
   TNodeEntry,
   withoutNormalizing,
 } from '@udecode/plate-common';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { Action, NotebookActionHandler } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getTableColumnIndexByName } from './utils/getTableColumnIndexByName';
@@ -12,21 +14,25 @@ import { replaceText } from './utils/replaceText';
 import { TableCellElement } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
 import { notAcceptable } from '@hapi/boom';
-import { z } from 'zod';
+
+extendZodWithOpenApi(z);
 
 export const updateTableCell: Action<'updateTableCell'> = {
   summary: 'updates the content of a cell on a table',
   parameterSchema: () =>
     z.object({
-      tableId: z.string().describe('the id of the table you want to change'),
+      tableId: z
+        .string()
+        .openapi({ description: 'the id of the table you want to change' }),
       columnName: z
         .string()
-        .describe('the name of the column you want to change'),
-      rowIndex: z
-        .number()
-        .int()
-        .describe('the index of the row you want to change. starts at 0'),
-      newCellContent: z.string().describe('the new content of the cell'),
+        .openapi({ description: 'the name of the column you want to change' }),
+      rowIndex: z.number().int().openapi({
+        description: 'the index of the row you want to change. starts at 0',
+      }),
+      newCellContent: z
+        .string()
+        .openapi({ description: 'the new content of the cell' }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

@@ -1,7 +1,10 @@
 import { removeNodes } from '@udecode/plate-common';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { Action } from './types';
 import { matchElementId } from '../utils/matchElementId';
+
+extendZodWithOpenApi(z);
 
 export const removeElement: Action<'removeElement'> = {
   summary: 'removes an entire existing element from the notebook',
@@ -9,7 +12,7 @@ export const removeElement: Action<'removeElement'> = {
     z.object({
       elementId: z
         .string()
-        .describe('the id of the element you want to remove'),
+        .openapi({ description: 'the id of the element you want to remove' }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

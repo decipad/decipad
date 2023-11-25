@@ -5,6 +5,8 @@ import {
   setNodes,
   TNodeEntry,
 } from '@udecode/plate-common';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_VARIABLE_DEF,
   type AnyElement,
@@ -20,7 +22,8 @@ import { notFound, notAcceptable } from '@hapi/boom';
 import { matchElementId } from '../utils/matchElementId';
 import { replaceText } from './utils/replaceText';
 import { findElementByVariableName } from './utils/findElementByVariableName';
-import { z } from 'zod';
+
+extendZodWithOpenApi(z);
 
 export const updateSliderVariable: Action<'updateSliderVariable'> = {
   summary: 'changes a slider component',
@@ -32,27 +35,29 @@ export const updateSliderVariable: Action<'updateSliderVariable'> = {
       elementId: z
         .string()
         .optional()
-        .describe('the id of the slider element to change'),
-      variableName: z
+        .openapi({ description: 'the id of the slider element to change' }),
+      variableName: z.string().optional().openapi({
+        description:
+          'the new name of the variable for this slider. Should be unique and have no spaces or weird characters.',
+      }),
+      value: z
+        .number()
+        .openapi({ description: 'the new value for this slider' }),
+      unit: z
         .string()
         .optional()
-        .describe(
-          'the new name of the variable for this slider. Should be unique and have no spaces or weird characters.'
-        ),
-      value: z.number().describe('the new value for this slider'),
-      unit: z.string().optional().describe('the new unit of the value'),
+        .openapi({ description: 'the new unit of the value' }),
       min: z
         .number()
         .optional()
-        .describe('the new minimum value this slider accepts'),
+        .openapi({ description: 'the new minimum value this slider accepts' }),
       max: z
         .number()
         .optional()
-        .describe('the new maximum value this slider accepts'),
-      step: z
-        .number()
-        .optional()
-        .describe('the new step at which the user can change the value'),
+        .openapi({ description: 'the new maximum value this slider accepts' }),
+      step: z.number().optional().openapi({
+        description: 'the new step at which the user can change the value',
+      }),
     }),
   handler: (
     editor,

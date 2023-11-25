@@ -4,20 +4,23 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getTableColumnIndexByName } from './utils/getTableColumnIndexByName';
+
+extendZodWithOpenApi(z);
 
 export const removeTableColumn: Action<'removeTableColumn'> = {
   summary: 'removes a column from a table',
   parameterSchema: () =>
     z.object({
-      tableId: z
-        .string()
-        .describe('the id of the table you want to remove a column from'),
-      columnName: z
-        .string()
-        .describe('the name of the new column you want to remove'),
+      tableId: z.string().openapi({
+        description: 'the id of the table you want to remove a column from',
+      }),
+      columnName: z.string().openapi({
+        description: 'the name of the new column you want to remove',
+      }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

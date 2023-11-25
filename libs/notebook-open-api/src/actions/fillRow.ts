@@ -1,24 +1,28 @@
 import { hasNode, withoutNormalizing } from '@udecode/plate-common';
 import { notAcceptable } from '@hapi/boom';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { insertTableRow } from './insertTableRow';
 import { Action, RequiresNotebookAction } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { updateTableCell } from './updateTableCell';
 import { getNodeString } from '../utils/getNodeString';
 
+extendZodWithOpenApi(z);
+
 export const fillRow: Action<'fillRow'> = {
   summary: 'updates the data on a table row',
   parameterSchema: () =>
     z.object({
-      tableId: z
-        .string()
-        .describe('the id of the table you want to append a new row into'),
-      rowIndex: z
-        .number()
-        .int()
-        .describe('the index of the row you want to change. starts at 0'),
-      rowData: z.array(z.string()).describe('the content of that row'),
+      tableId: z.string().openapi({
+        description: 'the id of the table you want to append a new row into',
+      }),
+      rowIndex: z.number().int().openapi({
+        description: 'the index of the row you want to change. starts at 0',
+      }),
+      rowData: z
+        .array(z.string())
+        .openapi({ description: 'the content of that row' }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

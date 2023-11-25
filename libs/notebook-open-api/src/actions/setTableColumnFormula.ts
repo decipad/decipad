@@ -7,6 +7,7 @@ import {
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { TableHeaderElement } from '@decipad/editor-types';
 import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
@@ -15,17 +16,21 @@ import { TableColumnFormulaElement } from '../../../editor-types/src/table';
 import { replaceText } from './utils/replaceText';
 import { getDefined } from '@decipad/utils';
 
+extendZodWithOpenApi(z);
+
 export const setTableColumnFormula: Action<'setTableColumnFormula'> = {
   summary: 'turns a column into a calculated column with a given formula',
   parameterSchema: () =>
     z.object({
-      tableId: z.string().describe('the id of the table you want to change'),
+      tableId: z
+        .string()
+        .openapi({ description: 'the id of the table you want to change' }),
       columnName: z
         .string()
-        .describe('the name of the column you want to change'),
-      formula: z
-        .string()
-        .describe('the formula for that column in Decipad language'),
+        .openapi({ description: 'the name of the column you want to change' }),
+      formula: z.string().openapi({
+        description: 'the formula for that column in Decipad language',
+      }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

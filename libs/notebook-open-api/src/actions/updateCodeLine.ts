@@ -12,6 +12,7 @@ import {
 } from '@decipad/editor-types';
 import { notFound, notAcceptable } from '@hapi/boom';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import type { Action } from './types';
 import { replaceText } from './utils/replaceText';
 import {
@@ -19,6 +20,8 @@ import {
   CodeLineV2ElementCode,
 } from '../../../editor-types/src/value';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const updateCodeLine: Action<'updateCodeLine'> = {
   summary: 'changes an existing code line in the notebook',
@@ -31,15 +34,15 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
     z.object({
       codeLineId: z
         .string()
-        .describe('the id of the code line you need to change'),
-      newVariableName: z
-        .string()
-        .describe(
-          'the new variable name if it needs changing, or the current one.'
-        ),
-      newCodeExpression: z
-        .string()
-        .describe('the new decipad language code expression for this variable'),
+        .openapi({ description: 'the id of the code line you need to change' }),
+      newVariableName: z.string().openapi({
+        description:
+          'the new variable name if it needs changing, or the current one.',
+      }),
+      newCodeExpression: z.string().openapi({
+        description:
+          'the new decipad language code expression for this variable',
+      }),
     }),
   handler: (editor, { codeLineId, newVariableName, newCodeExpression }) => {
     const entry = findNode<AnyElement>(editor, {

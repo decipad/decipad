@@ -1,6 +1,6 @@
-#!/usr/bin/env node
-const { stringify } = require('yaml');
-const process = require('node:process');
+import { stringify } from 'yaml';
+import process from 'node:process';
+import { actions } from '../src/actions';
 
 const domain = process.env.DECI_DOMAIN;
 if (!domain) {
@@ -170,8 +170,6 @@ const buildActionPath = (actionName, actionDef) => {
     },
   ];
 };
-
-const { actions } = require('../build/index');
 
 const buildPaths = () => {
   const actionNames = Object.keys(actions);

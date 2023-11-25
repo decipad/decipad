@@ -1,18 +1,23 @@
 import { insertNodes } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import { ELEMENT_TD, ELEMENT_TR, TableRowElement } from '@decipad/editor-types';
 import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
+
+extendZodWithOpenApi(z);
 
 export const insertTableRow: Action<'insertTableRow'> = {
   summary: 'appends a row to the end of an existing table',
   parameterSchema: () =>
     z.object({
-      tableId: z
-        .string()
-        .describe('the id of the table you want to append a new row into'),
-      row: z.array(z.string()).describe('the content of that row'),
+      tableId: z.string().openapi({
+        description: 'the id of the table you want to append a new row into',
+      }),
+      row: z
+        .array(z.string())
+        .openapi({ description: 'the content of that row' }),
     }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

@@ -7,6 +7,8 @@ import {
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
+import { extendZodWithOpenApi } from 'zod-openapi';
+
 import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import {
@@ -14,6 +16,8 @@ import {
   VariableDropdownElement,
 } from '../../../editor-types/src/interactive-elements';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const appendChoice: Action<'appendChoice'> = {
   summary: 'appends a selection box for the user to choose one value',
@@ -25,20 +29,17 @@ export const appendChoice: Action<'appendChoice'> = {
   requiresNotebook: true,
   parameterSchema: () =>
     z.object({
-      variableName: z
-        .string()
-        .describe(
-          'the name of the variable for this slider. Should be unique and have no spaces or weird characters.'
-        ),
+      variableName: z.string().openapi({
+        description:
+          'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
+      }),
       options: z
         .array(z.string().describe('one available option'))
-        .describe('the options available for the user'),
-      selectedName: z
-        .string()
-        .optional()
-        .describe(
-          'contains the initially selected name from the given options.'
-        ),
+        .openapi({ description: 'the options available for the user' }),
+      selectedName: z.string().optional().openapi({
+        description:
+          'contains the initially selected name from the given options.',
+      }),
     }),
   handler: (editor, { variableName, options, selectedName = '' }) => {
     const newDropdown: VariableDropdownElement = {
