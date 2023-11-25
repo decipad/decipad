@@ -1,4 +1,5 @@
 import { insertNodes, getNode } from '@udecode/plate-common';
+import { z } from 'zod';
 import {
   ELEMENT_CAPTION,
   ELEMENT_EXPRESSION,

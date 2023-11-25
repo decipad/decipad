@@ -4,6 +4,7 @@ import {
   isElement,
   TNodeEntry,
 } from '@udecode/plate-common';
+import { z } from 'zod';
 import { notAcceptable, notFound } from '@hapi/boom';
 import { matchElementId } from '../utils/matchElementId';
 import { Action } from './types';

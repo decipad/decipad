@@ -4,6 +4,7 @@ import {
   withoutNormalizing,
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
 import {
   ELEMENT_TH,
   ELEMENT_TD,

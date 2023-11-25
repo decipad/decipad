@@ -1,7 +1,7 @@
 import { EElementOrText, insertNodes, isElement } from '@udecode/plate-common';
 import { notAcceptable } from '@hapi/boom';
-import { MyValue, topLevelBlockKinds } from '@decipad/editor-types';
 import { z } from 'zod';
+import { MyValue, topLevelBlockKinds } from '@decipad/editor-types';
 import type { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import { anyElement } from './schemas/anyElement';

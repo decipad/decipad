@@ -6,6 +6,7 @@ import {
   insertText,
 } from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
 import {
   ELEMENT_TH,
   ELEMENT_TABLE_COLUMN_FORMULA,

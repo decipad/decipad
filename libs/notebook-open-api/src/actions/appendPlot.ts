@@ -1,10 +1,12 @@
 import { RequiresNotebookAction } from './types';
 import { appendPath } from '../utils/appendPath';
 import { insertNodes } from '@udecode/plate-common';
-import { getTableById } from './utils/getTablebyId';
-import { getDefined } from '@decipad/utils';
-import { getPlotParams } from './utils/getPlotParams';
 import { z } from 'zod';
+import { getDefined } from '@decipad/utils';
+import { RequiresNotebookAction } from './types';
+import { appendPath } from '../utils/appendPath';
+import { getTableById } from './utils/getTablebyId';
+import { getPlotParams } from './utils/getPlotParams';
 import { plotParams as plotParamsSchema } from './schemas/plotParams';
 
 export const appendPlot: RequiresNotebookAction<'appendPlot'> = {

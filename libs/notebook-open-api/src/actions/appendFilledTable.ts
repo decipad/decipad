@@ -11,10 +11,10 @@ import {
   TableElement,
   TableRowElement,
 } from '@decipad/editor-types';
+import { assertElementType } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
 import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
-import { getDefined } from '@decipad/utils';
-import { assertElementType } from '@decipad/editor-utils';
 import { getNodeString } from '../utils/getNodeString';
 
 export const appendFilledTable: Action<'appendFilledTable'> = {

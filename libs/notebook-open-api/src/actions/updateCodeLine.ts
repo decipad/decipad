@@ -1,3 +1,4 @@
+import { Path } from 'slate';
 import {
   isElement,
   findNode,
@@ -13,7 +14,6 @@ import { notFound, notAcceptable } from '@hapi/boom';
 import { z } from 'zod';
 import type { Action } from './types';
 import { replaceText } from './utils/replaceText';
-import { Path } from 'slate';
 import {
   StructuredVarnameElement,
   CodeLineV2ElementCode,
