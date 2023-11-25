@@ -1,1 +1,0 @@
-export { parameterSchema } from './parameterSchema';
