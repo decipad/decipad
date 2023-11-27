@@ -23,16 +23,12 @@ const notebookIdParameter = (): NonNullable<
   },
 });
 
-const requestBodySpec = (
-  actionName: string,
-  action: AnyAction
-): ZodOpenApiRequestBodyObject => ({
+const requestBodySpec = (action: AnyAction): ZodOpenApiRequestBodyObject => ({
   content: {
     'application/json': {
       schema: action.parameterSchema(),
     },
   },
-  ref: `${actionName}Parameters`,
 });
 
 const responseSchema = (
@@ -52,17 +48,13 @@ const responseSchema = (
       }
     : action.response;
 
-const responseSpec = (
-  actionName: string,
-  action: AnyAction
-): ZodOpenApiResponseObject => ({
+const responseSpec = (action: AnyAction): ZodOpenApiResponseObject => ({
   description: 'Ok',
   content: {
     'application/json': {
       schema: responseSchema(action),
     },
   },
-  ref: `${actionName}Response`,
 });
 
 const operationSpec = (
@@ -73,9 +65,9 @@ const operationSpec = (
   description: action.description || action.summary,
   operationId: actionName,
   parameters: action.requiresNotebook ? [notebookIdParameter()] : [],
-  requestBody: requestBodySpec(actionName, action),
+  requestBody: requestBodySpec(action),
   responses: {
-    '200': responseSpec(actionName, action),
+    '200': responseSpec(action),
   },
 });
 
