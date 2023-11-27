@@ -214,7 +214,7 @@ export const handler = handle(async (event) => {
         ],
         functions: newFunctions,
         temperature: 0.1,
-        max_tokens: 800,
+        max_tokens: 1600,
       });
 
       console.log('Create mode completed');
