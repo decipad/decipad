@@ -17,6 +17,11 @@ import {
 
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
 import { Button, InputField, Tooltip } from '../../atoms';
+import {
+  columnTypeCoercionsToRec,
+  importFromUnknownJson,
+} from '@decipad/import';
+import { ResultPreview } from './ResultPreview';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -126,6 +131,47 @@ const buttonContainerStyles = css({
   gap: 8,
 });
 
+const errorContentStyles = css(p14Regular, {
+  position: 'relative',
+  width: '100%',
+  lineHeight: '20px',
+  padding: '6px 12px',
+  borderRadius: 8,
+  backgroundColor: cssVar('stateDangerBackground'),
+  color: cssVar('stateDangerText'),
+});
+
+const loadingContentStyles = css(p14Regular, {
+  position: 'relative',
+  width: '100%',
+  lineHeight: '20px',
+  padding: '6px',
+  borderRadius: 8,
+  color: cssVar('textSubdued'),
+});
+
+const jsonToResult = (json: string) => {
+  return importFromUnknownJson(JSON.parse(json), {
+    columnTypeCoercions: columnTypeCoercionsToRec({}),
+  });
+};
+
+type DataPreview =
+  | {
+      status: 'not asked';
+    }
+  | {
+      status: 'loading';
+    }
+  | {
+      status: 'error';
+      msg: string;
+    }
+  | {
+      status: 'success';
+      result: string;
+    };
+
 const Integration = ({
   fnName,
   jsDocParams,
@@ -139,18 +185,19 @@ const Integration = ({
   const [showCode, setShowCode] = useState(false);
   const [paramValues, setParamValues] = useState(new Map<string, string>());
   const [envVarValues, setEnvVarValues] = useState(new Map<string, string>());
-  // const [resultJSON, setResultJSON] = useState<Preview>({
-  //   status: 'not asked',
-  // });
+  const [resultJSON, setResultJSON] = useState<DataPreview>({
+    status: 'not asked',
+  });
   const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
   const { onExecute } = useContext(ExecutionContext);
+  console.log('resultJSON', resultJSON);
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
       // error
       if (typeof msg.result !== 'string') {
         console.log('error', msg);
-        // setResultJSON({ status: 'error', msg: msg.result.message });
+        setResultJSON({ status: 'error', msg: msg.result.message });
         return;
       }
 
@@ -159,13 +206,13 @@ const Integration = ({
         JSON.parse(msg.result);
       } catch (e) {
         console.log('error', e);
-        // setResultJSON({ status: 'error', msg: 'Unable to parse JSON.' });
+        setResultJSON({ status: 'error', msg: 'Unable to parse JSON.' });
       }
       setTimeofLastRun(new Date().toISOString());
       console.log('msg', msg);
-      // setResultJSON({ status: 'success', result: msg.result });
+      setResultJSON({ status: 'success', result: msg.result });
     },
-    [onExecute]
+    [onExecute, setResultJSON]
   );
 
   const errorStream = useCallback(
@@ -176,8 +223,7 @@ const Integration = ({
         onExecute({ status: 'log', log: workerLog });
       }
       console.log('error', msg);
-      // setResultJSON({ status: 'error', msg: msg.result.message });
-      // onExecute({ status: 'error', err: msg.result });
+      setResultJSON({ status: 'error', msg: msg.result.message });
     },
     [onExecute]
   );
@@ -196,10 +242,14 @@ const Integration = ({
       .join('\n');
     const codeWithVars = `${envVarsString}\n\n${paramsString}\n\n${functionBody}`;
 
-    console.log(codeWithVars);
     worker?.execute(codeWithVars);
   }, [worker, functionBody, onExecute, paramValues, envVarValues]);
 
+  console.log(
+    resultJSON.status === 'success',
+    functionBody,
+    resultJSON.status === 'success' && jsonToResult(resultJSON.result)
+  );
   return (
     <div>
       <div css={codeContainerStyles}>
@@ -279,6 +329,20 @@ const Integration = ({
         <Button type="primary" size="extraExtraSlim" disabled>
           Insert
         </Button>
+        {resultJSON.status === 'loading' && (
+          <div css={loadingContentStyles}>Fetching results</div>
+        )}
+        {resultJSON.status === 'error' && (
+          <div css={errorContentStyles}>{resultJSON.msg}</div>
+        )}
+        {resultJSON.status === 'success' && functionBody && (
+          <ResultPreview
+            result={jsonToResult(resultJSON.result)}
+            name={fnName}
+            setName={() => {}}
+            setTypeMapping={() => {}}
+          />
+        )}
       </div>
     </div>
   );
