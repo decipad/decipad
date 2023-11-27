@@ -52,6 +52,8 @@ describe('parseIntegration', () => {
 
     expect(parsed).toMatchInlineSnapshot(`
       Object {
+        "content": "Certainly! To fetch data from an Airtable table, you'll need the Base ID of the Airtable Base, the Table Name, and an API key which should be stored securely in your environment variables. Here's a function that does just that:
+      ",
         "envVars": Array [
           "AIRTABLE_API_KEY",
         ],
@@ -84,18 +86,16 @@ describe('parseIntegration', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Map {
-          "baseId" => Object {
+        "jsDocParams": Object {
+          "baseId": Object {
             "description": "The unique identifier for the Airtable Base.",
             "type": "string",
           },
-          "tableName" => Object {
+          "tableName": Object {
             "description": "The name of the table within the Airtable Base.",
             "type": "string",
           },
         },
-        "message": "Certainly! To fetch data from an Airtable table, you'll need the Base ID of the Airtable Base, the Table Name, and an API key which should be stored securely in your environment variables. Here's a function that does just that:
-      ",
         "params": Array [
           "baseId",
           "tableName",
@@ -150,7 +150,7 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Map {},
+        "jsDocParams": Object {},
         "params": Array [
           "baseId",
           "tableName",
@@ -195,12 +195,12 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Map {
-          "baseId" => Object {
+        "jsDocParams": Object {
+          "baseId": Object {
             "description": "The unique identifier for the Airtable Base.",
             "type": "string",
           },
-          "tableName" => Object {
+          "tableName": Object {
             "description": "The name of the table within the Airtable Base.",
             "type": "string",
           },
@@ -250,7 +250,7 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Map {},
+        "jsDocParams": Object {},
         "params": Array [
           "baseId",
           "tableName",
@@ -296,12 +296,12 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Map {
-          "baseId" => Object {
+        "jsDocParams": Object {
+          "baseId": Object {
             "description": "The unique identifier for the Airtable Base.",
             "type": "string",
           },
-          "tableName" => Object {
+          "tableName": Object {
             "description": "The name of the table within the Airtable Base.",
             "type": "string",
           },
@@ -351,7 +351,7 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Map {},
+        "jsDocParams": Object {},
         "params": Array [
           "baseId",
           "tableName",
@@ -397,12 +397,12 @@ describe('parseIntegrationJs', () => {
         }, {});
 
         return tabulatedData;",
-        "jsDocParams": Map {
-          "baseId" => Object {
+        "jsDocParams": Object {
+          "baseId": Object {
             "description": "The unique identifier for the Airtable Base.",
             "type": "string",
           },
-          "tableName" => Object {
+          "tableName": Object {
             "description": "The name of the table within the Airtable Base.",
             "type": "string",
           },

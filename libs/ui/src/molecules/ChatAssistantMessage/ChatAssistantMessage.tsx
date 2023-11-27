@@ -25,6 +25,7 @@ import { ResultPreview } from './ResultPreview';
 import { nanoid } from 'nanoid';
 import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
 import { TDescendant } from '@udecode/plate-common';
+import { useWorkspaceSecrets } from '@decipad/graphql-client';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -195,6 +196,7 @@ const Integration = ({
   });
   const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
   const { onExecute } = useContext(ExecutionContext);
+  const { secrets, add, remove } = useWorkspaceSecrets(notebookId);
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -256,7 +258,7 @@ const Integration = ({
     const newIntegration: IntegrationTypes.IntegrationBlock = {
       id: nanoid(),
       type: ELEMENT_INTEGRATION,
-      children: [{ text: 'SomethingOrOther' }],
+      children: [{ text: fnName }],
       typeMappings: [],
       integrationType: {
         type: 'codeconnection',
@@ -291,7 +293,7 @@ const Integration = ({
       <form css={formStyles}>
         {params.map((param) => {
           if (!jsDocParams) return null;
-          const jsDocParam = jsDocParams.get(param);
+          const jsDocParam = jsDocParams[param];
           const type = jsDocParam?.type || 'string';
           const description = jsDocParam?.description || '';
           const value = paramValues.get(param) || '';

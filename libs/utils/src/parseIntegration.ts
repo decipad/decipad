@@ -4,27 +4,28 @@ import type { Root, Code } from 'mdast';
 import remarkParse from 'remark-parse';
 import { parser } from '@lezer/javascript';
 
+type JsDocParams = {
+  [key: string]: {
+    type: string;
+    description: string;
+  };
+};
+
 export const parseJsDoc = (docString: string) => {
-  const map = new Map<string, { type: string; description: string }>();
+  const map: JsDocParams = {};
   // get params from docstring
   const paramsRegex = /@param {([^}]+)} ([^ ]+) (.+)/g;
   let match;
   while ((match = paramsRegex.exec(docString))) {
     const [, type, name, description] = match;
-    map.set(name, { type, description });
+    map[name] = { type, description };
   }
   return map;
 };
 
 export type JsIntegrationMessageData = {
   fnName: string;
-  jsDocParams: Map<
-    string,
-    {
-      type: string;
-      description: string;
-    }
-  >;
+  jsDocParams: JsDocParams;
   envVars: string[];
   params: string[];
   functionBody: string;
@@ -42,8 +43,7 @@ export const parseIntegrationJs = (
   let fnName: string;
   const envVars = new Set<string>();
   const params = new Set<string>();
-  let jsDocParams: Map<string, { type: string; description: string }> =
-    new Map();
+  let jsDocParams: JsDocParams = {};
   let functionBody: string;
 
   do {
