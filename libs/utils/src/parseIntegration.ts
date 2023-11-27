@@ -16,7 +16,24 @@ export const parseJsDoc = (docString: string) => {
   return map;
 };
 
-export const parseIntegrationJs = (js: string) => {
+export type JsIntegrationMessageData = {
+  fnName: string;
+  jsDocParams: Map<
+    string,
+    {
+      type: string;
+      description: string;
+    }
+  >;
+  envVars: string[];
+  params: string[];
+  functionBody: string;
+};
+export type IntegrationMessageData = JsIntegrationMessageData & {
+  content: string;
+};
+
+export const parseIntegrationJs = (js: string): JsIntegrationMessageData => {
   const ast = parser.parse(js);
   const cursor = ast.cursor();
   cursor.firstChild(); // down to variable declaration
@@ -26,6 +43,7 @@ export const parseIntegrationJs = (js: string) => {
   let jsDocParams: Map<string, { type: string; description: string }> =
     new Map();
   let functionBody: string;
+
   do {
     if (cursor.name === 'BlockComment') {
       jsDocParams = parseJsDoc(js.substring(cursor.from, cursor.to));
@@ -96,7 +114,9 @@ export const parseIntegrationJs = (js: string) => {
   };
 };
 
-export const parseIntegration = async (str: string) => {
+export const parseIntegration = async (
+  str: string
+): Promise<IntegrationMessageData> => {
   const root = unified().use(remarkParse).parse(str) as Root;
 
   const codeblocks: Code[] = [];
@@ -109,7 +129,7 @@ export const parseIntegration = async (str: string) => {
   }
 
   const codeblock = codeblocks[0];
-  const { value, position } = codeblock;
+  const { position } = codeblock;
   if (!position) {
     return null;
   }
@@ -130,7 +150,7 @@ export const parseIntegration = async (str: string) => {
   const parsedJs = parseIntegrationJs(code);
 
   return {
-    message: beforeCode,
+    content: beforeCode,
     ...parsedJs,
   };
 };
