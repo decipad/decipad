@@ -23,6 +23,7 @@ const wrapperStyles = css({
 });
 
 type AssistantChatProps = {
+  readonly notebookId: string;
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
   readonly clearChat: () => void;
@@ -31,6 +32,7 @@ type AssistantChatProps = {
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
+  notebookId,
   sendMessage,
   clearChat,
   isGenerating,
@@ -39,7 +41,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
     <div css={wrapperStyles}>
       <AssistantChatHeader onClear={clearChat} />
 
-      <AssistantMessageList messages={messages} />
+      <AssistantMessageList messages={messages} notebookId={notebookId} />
 
       <AssistantMessageInput
         onSubmit={sendMessage}

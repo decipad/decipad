@@ -33,7 +33,9 @@ export type IntegrationMessageData = JsIntegrationMessageData & {
   content: string;
 };
 
-export const parseIntegrationJs = (js: string): JsIntegrationMessageData => {
+export const parseIntegrationJs = (
+  js: string
+): JsIntegrationMessageData | null => {
   const ast = parser.parse(js);
   const cursor = ast.cursor();
   cursor.firstChild(); // down to variable declaration
@@ -116,7 +118,7 @@ export const parseIntegrationJs = (js: string): JsIntegrationMessageData => {
 
 export const parseIntegration = async (
   str: string
-): Promise<IntegrationMessageData> => {
+): Promise<IntegrationMessageData | null> => {
   const root = unified().use(remarkParse).parse(str) as Root;
 
   const codeblocks: Code[] = [];
@@ -148,6 +150,7 @@ export const parseIntegration = async (
 
   // Parse the JavaScript
   const parsedJs = parseIntegrationJs(code);
+  if (!parsedJs) return null;
 
   return {
     content: beforeCode,

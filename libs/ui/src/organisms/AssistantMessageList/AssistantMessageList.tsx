@@ -44,10 +44,12 @@ const messageWrapperStyles = css({
 
 type AssistantMessageListProps = {
   readonly messages: Message[];
+  readonly notebookId: string;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
+  notebookId,
 }) => {
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -97,7 +99,11 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                     whileInView={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.15 }}
                   >
-                    <ChatAssistantMessage key={id} message={entry} />
+                    <ChatAssistantMessage
+                      key={id}
+                      message={entry}
+                      notebookId={notebookId}
+                    />
                   </motion.div>
                 );
               }

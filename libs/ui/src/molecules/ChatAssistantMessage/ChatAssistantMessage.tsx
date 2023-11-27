@@ -1,13 +1,13 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import {
-  Chevron,
-  Code,
-  DeciAI,
-  DownArrow,
-  Duplicate,
-  UpArrow,
-} from '../../icons';
+import { useCallback, useContext, useState } from 'react';
+import copyToClipboard from 'copy-to-clipboard';
+import { css } from '@emotion/react';
+import { IntegrationMessageData } from '@decipad/utils';
+import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
+import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
+import { useWorker } from './useWorker';
+import { Chevron, Code, DeciAI, Duplicate } from '../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -15,14 +15,8 @@ import {
   p14Regular,
 } from '../../primitives';
 
-import { AssistantMessage } from '@decipad/react-contexts';
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
-import { css } from '@emotion/react';
-import copyToClipboard from 'copy-to-clipboard';
 import { Button, InputField, Tooltip } from '../../atoms';
-import { IntegrationMessageData } from '@decipad/utils';
-import { useState } from 'react';
-import { U } from 'libs/language/src/utils';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -138,10 +132,73 @@ const Integration = ({
   envVars,
   params,
   functionBody,
-}: IntegrationMessageData) => {
+  notebookId,
+}: IntegrationMessageData & {
+  notebookId: string;
+}) => {
   const [showCode, setShowCode] = useState(false);
-  const [paramFields, setParamFields] = useState(new Map<string, string>());
-  const [envVarFields, setEnvVarFields] = useState(new Map<string, string>());
+  const [paramValues, setParamValues] = useState(new Map<string, string>());
+  const [envVarValues, setEnvVarValues] = useState(new Map<string, string>());
+  // const [resultJSON, setResultJSON] = useState<Preview>({
+  //   status: 'not asked',
+  // });
+  const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
+  const { onExecute } = useContext(ExecutionContext);
+
+  const msgStream = useCallback(
+    (msg: WorkerMessageType) => {
+      // error
+      if (typeof msg.result !== 'string') {
+        console.log('error', msg);
+        // setResultJSON({ status: 'error', msg: msg.result.message });
+        return;
+      }
+
+      // Check we have valid JSON, then save the JSON anyway.
+      try {
+        JSON.parse(msg.result);
+      } catch (e) {
+        console.log('error', e);
+        // setResultJSON({ status: 'error', msg: 'Unable to parse JSON.' });
+      }
+      setTimeofLastRun(new Date().toISOString());
+      console.log('msg', msg);
+      // setResultJSON({ status: 'success', result: msg.result });
+    },
+    [onExecute]
+  );
+
+  const errorStream = useCallback(
+    (msg: ErrorMessageType) => {
+      console.error('err', msg);
+      // Print the logs
+      for (const workerLog of msg.logs) {
+        onExecute({ status: 'log', log: workerLog });
+      }
+      console.log('error', msg);
+      // setResultJSON({ status: 'error', msg: msg.result.message });
+      // onExecute({ status: 'error', err: msg.result });
+    },
+    [onExecute]
+  );
+
+  const worker = useWorker(msgStream, errorStream, notebookId);
+
+  const runCode = useCallback(() => {
+    const envVarsString = `const process = { env: { ${[...envVarValues]
+      .map(([k, v]) => `"${k}": ${JSON.stringify(v)}`)
+      .join(', ')} }};`;
+
+    const paramsString = [...paramValues]
+      .map(
+        ([paramName, value]) => `let ${paramName} = ${JSON.stringify(value)};`
+      )
+      .join('\n');
+    const codeWithVars = `${envVarsString}\n\n${paramsString}\n\n${functionBody}`;
+
+    console.log(codeWithVars);
+    worker?.execute(codeWithVars);
+  }, [worker, functionBody, onExecute, paramValues, envVarValues]);
 
   return (
     <div>
@@ -169,14 +226,14 @@ const Integration = ({
           const jsDocParam = jsDocParams.get(param);
           const type = jsDocParam?.type || 'string';
           const description = jsDocParam?.description || '';
-          const value = paramFields.get(param) || '';
+          const value = paramValues.get(param) || '';
           return (
             <>
               <label>{param}</label>
               <InputField
                 value={value}
                 onChange={(text) => {
-                  setParamFields((fields) => {
+                  setParamValues((fields) => {
                     const newFields = new Map(fields);
                     newFields.set(param, text);
                     return newFields;
@@ -189,7 +246,7 @@ const Integration = ({
           );
         })}
         {envVars.map((envVar) => {
-          const value = envVarFields.get(envVar) || '';
+          const value = envVarValues.get(envVar) || '';
           return (
             <>
               <label>{envVar}</label>
@@ -197,7 +254,7 @@ const Integration = ({
                 type="password"
                 value={value}
                 onChange={(text) => {
-                  setEnvVarFields((fields) => {
+                  setEnvVarValues((fields) => {
                     const newFields = new Map(fields);
                     newFields.set(envVar, text);
                     return newFields;
@@ -210,7 +267,13 @@ const Integration = ({
         })}
       </form>
       <div css={buttonContainerStyles}>
-        <Button type="primary" size="extraExtraSlim">
+        <Button
+          type="primary"
+          size="extraExtraSlim"
+          onClick={() => {
+            runCode();
+          }}
+        >
           Run
         </Button>
         <Button type="primary" size="extraExtraSlim" disabled>
@@ -223,9 +286,13 @@ const Integration = ({
 
 type Props = {
   readonly message: AssistantMessage;
+  readonly notebookId: string;
 };
 
-export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
+export const ChatAssistantMessage: React.FC<Props> = ({
+  message,
+  notebookId,
+}) => {
   const { content } = message.integrationData
     ? message.integrationData
     : message;
@@ -252,7 +319,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
           Copy response to clipboard
         </Tooltip>
         {message.integrationData && (
-          <Integration {...message.integrationData} />
+          <Integration {...message.integrationData} notebookId={notebookId} />
         )}
       </div>
     </div>

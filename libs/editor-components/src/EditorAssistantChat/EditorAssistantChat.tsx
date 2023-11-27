@@ -23,6 +23,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
 
   return (
     <AssistantChat
+      notebookId={notebookId}
       messages={messages}
       sendMessage={sendUserMessage}
       clearChat={clearChat}
