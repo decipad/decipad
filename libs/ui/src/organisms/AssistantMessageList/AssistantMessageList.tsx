@@ -12,6 +12,7 @@ import {
 } from '../../molecules';
 import { Message } from '@decipad/react-contexts';
 import { useLayoutEffect, useRef } from 'react';
+import { TDescendant } from '@udecode/plate-common';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -45,11 +46,13 @@ const messageWrapperStyles = css({
 type AssistantMessageListProps = {
   readonly messages: Message[];
   readonly notebookId: string;
+  readonly insertNode: (op: TDescendant) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
   notebookId,
+  insertNode,
 }) => {
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -103,6 +106,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                       key={id}
                       message={entry}
                       notebookId={notebookId}
+                      insertNode={insertNode}
                     />
                   </motion.div>
                 );

@@ -9,6 +9,7 @@ import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
 import { Message } from '@decipad/react-contexts';
+import { TDescendant } from '@udecode/plate-common';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -28,6 +29,7 @@ type AssistantChatProps = {
   readonly sendMessage: (content: string) => void;
   readonly clearChat: () => void;
   readonly isGenerating: boolean;
+  readonly insertNode: (ops: TDescendant) => void;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -36,12 +38,17 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   sendMessage,
   clearChat,
   isGenerating,
+  insertNode,
 }) => {
   return (
     <div css={wrapperStyles}>
       <AssistantChatHeader onClear={clearChat} />
 
-      <AssistantMessageList messages={messages} notebookId={notebookId} />
+      <AssistantMessageList
+        messages={messages}
+        notebookId={notebookId}
+        insertNode={insertNode}
+      />
 
       <AssistantMessageInput
         onSubmit={sendMessage}

@@ -2,6 +2,8 @@ import { AssistantChat } from '@decipad/ui';
 import { useAssistantChat } from './hooks';
 import { useAISettings } from '@decipad/react-contexts';
 import { MyEditor } from '@decipad/editor-types';
+import { useCallback } from 'react';
+import { TDescendant, insertNodes, setSelection } from '@udecode/plate-common';
 
 type EditorAssistantChatProps = {
   notebookId: string;
@@ -20,6 +22,15 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   const generatingChatResponse = useAISettings(
     (state) => state.generatingChatResponse
   );
+  const insertNode = useCallback((node: TDescendant) => {
+    console.log('insert node being called');
+    const path = editor.selection?.anchor.path[0] || 1;
+    insertNodes(editor, node, {
+      at: [path],
+    });
+    const anchor = { offset: 0, path: [path, 0] };
+    setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
+  }, []);
 
   return (
     <AssistantChat
@@ -28,6 +39,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       sendMessage={sendUserMessage}
       clearChat={clearChat}
       isGenerating={generatingChatResponse}
+      insertNode={insertNode}
     />
   );
 };

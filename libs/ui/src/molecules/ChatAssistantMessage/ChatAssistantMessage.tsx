@@ -22,6 +22,9 @@ import {
   importFromUnknownJson,
 } from '@decipad/import';
 import { ResultPreview } from './ResultPreview';
+import { nanoid } from 'nanoid';
+import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
+import { TDescendant } from '@udecode/plate-common';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -179,8 +182,10 @@ const Integration = ({
   params,
   functionBody,
   notebookId,
+  insertNode,
 }: IntegrationMessageData & {
   notebookId: string;
+  insertNode: (ops: TDescendant) => void;
 }) => {
   const [showCode, setShowCode] = useState(false);
   const [paramValues, setParamValues] = useState(new Map<string, string>());
@@ -190,7 +195,6 @@ const Integration = ({
   });
   const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
   const { onExecute } = useContext(ExecutionContext);
-  console.log('resultJSON', resultJSON);
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -245,11 +249,25 @@ const Integration = ({
     worker?.execute(codeWithVars);
   }, [worker, functionBody, onExecute, paramValues, envVarValues]);
 
-  console.log(
-    resultJSON.status === 'success',
-    functionBody,
-    resultJSON.status === 'success' && jsonToResult(resultJSON.result)
-  );
+  const insertIntegration = useCallback(() => {
+    if (!functionBody) throw new Error('no code');
+    if (resultJSON.status !== 'success') throw new Error('no results');
+    // Using getState because I don't want the hook to refresh when store is changing.
+    const newIntegration: IntegrationTypes.IntegrationBlock = {
+      id: nanoid(),
+      type: ELEMENT_INTEGRATION,
+      children: [{ text: 'SomethingOrOther' }],
+      typeMappings: [],
+      integrationType: {
+        type: 'codeconnection',
+        code: functionBody,
+        latestResult: resultJSON.result,
+        timeOfLastRun: timeOfLastRun,
+      },
+    };
+    insertNode(newIntegration);
+  }, [functionBody, resultJSON, insertNode, timeOfLastRun]);
+
   return (
     <div>
       <div css={codeContainerStyles}>
@@ -326,7 +344,11 @@ const Integration = ({
         >
           Run
         </Button>
-        <Button type="primary" size="extraExtraSlim" disabled>
+        <Button
+          type="primary"
+          size="extraExtraSlim"
+          onClick={insertIntegration}
+        >
           Insert
         </Button>
         {resultJSON.status === 'loading' && (
@@ -351,11 +373,13 @@ const Integration = ({
 type Props = {
   readonly message: AssistantMessage;
   readonly notebookId: string;
+  readonly insertNode: (ops: TDescendant) => void;
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({
   message,
   notebookId,
+  insertNode,
 }) => {
   const { content } = message.integrationData
     ? message.integrationData
@@ -383,7 +407,11 @@ export const ChatAssistantMessage: React.FC<Props> = ({
           Copy response to clipboard
         </Tooltip>
         {message.integrationData && (
-          <Integration {...message.integrationData} notebookId={notebookId} />
+          <Integration
+            {...message.integrationData}
+            notebookId={notebookId}
+            insertNode={insertNode}
+          />
         )}
       </div>
     </div>
