@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-npx esbuild --bundle --target=node18 --platform=node --format=cjs --outdir=build src/actions/index.ts
+npx esbuild --bundle --target=node18 --platform=node --format=cjs --outdir=build src/apiSpec/index.ts
 
 if [[ -z "${DECI_DOMAIN:-}" ]]; then
     echo "Must provide DECI_DOMAIN in environment"
@@ -28,7 +28,7 @@ mkdir -p $PLUGIN_TARGET_DIR
 
 
 cat public/ai-plugin.json | sed "s/\[DOMAIN\]/$ESCAPED_DOMAIN/g" > ${PLUGIN_TARGET_DIR}/ai-plugin.json
-yarn ts-node ./scripts/api-spec.ts > ${PUBLIC_TARGET_DIR}/openapi.yaml
+./scripts/api-spec.js > ${PUBLIC_TARGET_DIR}/openapi.yaml
 
 mkdir -p build
 ./scripts/collateProductDocs/collateProductDocs.js > build/product_docs.md
