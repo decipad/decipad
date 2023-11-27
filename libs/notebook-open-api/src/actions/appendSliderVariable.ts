@@ -21,7 +21,9 @@ export const appendSliderVariable: Action<'appendSliderVariable'> = {
   description:
     'appends a slider component into the notebook. The user will be able to change that value by playing with the slider. The value of the slider can be used in code using the given variable name.',
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   returnsActionResultWithNotebookError: true,
   requiresNotebook: true,

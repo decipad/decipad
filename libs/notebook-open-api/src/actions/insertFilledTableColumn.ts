@@ -22,7 +22,9 @@ extendZodWithOpenApi(z);
 export const insertFilledTableColumn: Action<'insertFilledTableColumn'> = {
   summary: 'inserts a column in an existing table and fills it',
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   parameterSchema: () =>
     z.object({

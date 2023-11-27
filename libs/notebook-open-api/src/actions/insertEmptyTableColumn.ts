@@ -13,7 +13,9 @@ extendZodWithOpenApi(z);
 export const insertEmptyTableColumn: Action<'insertEmptyTableColumn'> = {
   summary: 'inserts an empty column in an existing table',
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   parameterSchema: () =>
     z.object({

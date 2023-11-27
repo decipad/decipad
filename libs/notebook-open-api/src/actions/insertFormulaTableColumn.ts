@@ -26,7 +26,9 @@ extendZodWithOpenApi(z);
 export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
   summary: 'inserts a calculated column to an existing table',
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   parameterSchema: () =>
     z.object({

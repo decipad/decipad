@@ -27,7 +27,9 @@ export const appendDataView: Action<'appendDataView'> = {
     'appends a data view (pivot table) that summarizes and analyzes the data on a given table',
   returnsActionResultWithNotebookError: true,
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   requiresNotebook: true,
   parameterSchema: () =>

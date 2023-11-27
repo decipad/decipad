@@ -15,7 +15,9 @@ export const appendPlot: RequiresNotebookAction<'appendPlot'> = {
   description:
     'plots or graphs can be cartesian or pie charts (plot type "arc"). Cartesian chart types can be bar, line, area, tick or point.',
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   returnsActionResultWithNotebookError: true,
   requiresNotebook: true,

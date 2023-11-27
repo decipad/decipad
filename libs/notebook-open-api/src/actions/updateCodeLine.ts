@@ -26,7 +26,9 @@ extendZodWithOpenApi(z);
 export const updateCodeLine: Action<'updateCodeLine'> = {
   summary: 'changes an existing code line in the notebook',
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   returnsActionResultWithNotebookError: true,
   requiresNotebook: true,

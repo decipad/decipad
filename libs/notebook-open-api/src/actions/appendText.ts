@@ -16,7 +16,9 @@ export const appendText: Action<'appendText'> = {
   description:
     'splits the markdown into separate elements and inserts them one at a time in the notebook',
   response: {
-    schemaName: 'CreateResults',
+    schema: {
+      ref: '#/components/schemas/CreateResults',
+    },
   },
   parameterSchema: () =>
     z.object({

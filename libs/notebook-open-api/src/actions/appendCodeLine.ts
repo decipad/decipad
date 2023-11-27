@@ -25,7 +25,9 @@ extendZodWithOpenApi(z);
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,

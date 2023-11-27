@@ -8,7 +8,9 @@ extendZodWithOpenApi(z);
 export const getElementById: Action<'getElementById'> = {
   summary: 'fetches an element from the notebook with the given id',
   response: {
-    schemaName: 'AnyElement',
+    schema: {
+      ref: '#/components/schemas/AnyElement',
+    },
   },
   parameterSchema: () =>
     z.object({

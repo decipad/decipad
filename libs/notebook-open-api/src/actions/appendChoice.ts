@@ -24,7 +24,9 @@ export const appendChoice: Action<'appendChoice'> = {
   description:
     'appends a slider component into the notebook. The value of the selected option can be used in code using the given variable name.',
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   requiresNotebook: true,
   parameterSchema: () =>

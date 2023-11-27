@@ -474,6 +474,31 @@ paths:
         '200':
           $ref: '#/components/responses/generateCodeResponse'
 components:
+  schemas:
+    CreateResult:
+      type: object
+      properties:
+        createdElementId:
+          type: string
+        createdElementType:
+          type: string
+        createdElementName:
+          type: string
+    CreateResults:
+      type: array
+      items:
+        $ref: '#/components/schemas/CreateResult'
+    AnyElement:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnyElement'
   requestBodies:
     describeAllNotebookElementsParameters:
       content:
@@ -1116,7 +1141,8 @@ components:
       content:
         application/json:
           schema:
-            schemaName: AnyElement
+            schema:
+              ref: '#/components/schemas/AnyElement'
     removeElementResponse:
       description: Ok
       content:
@@ -1133,7 +1159,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResults
+                schema:
+                  ref: '#/components/schemas/CreateResults'
               notebookErrors:
                 type: array
     changeTextResponse:
@@ -1148,7 +1175,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     updateCodeLineResponse:
@@ -1159,7 +1187,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     appendEmptyTableResponse:
@@ -1170,7 +1199,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     appendFilledTableResponse:
@@ -1181,7 +1211,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     fillTableResponse:
@@ -1204,7 +1235,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     insertFilledTableColumnResponse:
@@ -1215,7 +1247,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     insertFormulaTableColumnResponse:
@@ -1226,7 +1259,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     removeTableColumnResponse:
@@ -1253,7 +1287,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     appendSliderVariableResponse:
@@ -1264,7 +1299,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     updateSliderVariableResponse:
@@ -1279,7 +1315,8 @@ components:
             type: object
             properties:
               result:
-                schemaName: CreateResult
+                schema:
+                  ref: '#/components/schemas/CreateResult'
               notebookErrors:
                 type: array
     setPlotParamsResponse:
@@ -1291,7 +1328,8 @@ components:
       content:
         application/json:
           schema:
-            schemaName: CreateResult
+            schema:
+              ref: '#/components/schemas/CreateResult'
     createNotebookResponse:
       description: Ok
       content:
