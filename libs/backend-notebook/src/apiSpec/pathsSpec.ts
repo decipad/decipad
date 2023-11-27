@@ -71,6 +71,7 @@ const operationSpec = (
 ): ZodOpenApiOperationObject => ({
   summary: action.summary,
   description: action.description || action.summary,
+  operationId: actionName,
   parameters: action.requiresNotebook ? [notebookIdParameter()] : [],
   requestBody: requestBodySpec(actionName, action),
   responses: {
