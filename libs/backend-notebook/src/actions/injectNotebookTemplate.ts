@@ -1,22 +1,19 @@
-import { exportNotebookContent } from '@decipad/services/notebooks';
+import { getStoredSnapshot } from '@decipad/services/notebooks';
 import { ServerSideNotebookApi } from '../types';
 import { CustomAction } from '@decipad/notebook-open-api';
 import { tables } from '@decipad/tables';
 import { forbidden, notFound } from '@hapi/boom';
 import { z } from 'zod';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
-import {
-  AnyElement,
-  ELEMENT_TAB,
-  ELEMENT_TITLE,
-  RootDocument,
-} from '@decipad/editor-types';
+import { AnyElement, ELEMENT_TAB, ELEMENT_TITLE } from '@decipad/editor-types';
 import {
   getNodeString,
   insertNodes,
   isElement,
   withoutNormalizing,
 } from '@udecode/plate-common';
+
+const SNAPSHOT_NAME = 'Published 1';
 
 export const injectNotebookTemplate: CustomAction<
   Parameters<ServerSideNotebookApi['injectNotebookTemplate']>[0],
@@ -54,9 +51,13 @@ export const injectNotebookTemplate: CustomAction<
       throw forbidden();
     }
 
-    const content = (await exportNotebookContent(
-      notebookTemplateId
-    )) as RootDocument;
+    const content = (await getStoredSnapshot(notebookTemplateId, SNAPSHOT_NAME))
+      ?.doc;
+    if (!content) {
+      throw new Error(
+        `notebook template with id ${notebookTemplateId} has no content`
+      );
+    }
     const { verbalized } = verbalizeDoc(content);
 
     let title = 'Title';
