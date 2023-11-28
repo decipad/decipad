@@ -137,9 +137,15 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
         throw new Error('Could not parse arguments');
       }
 
+      const camelCaseToSentence = (str: string) => {
+        const result = str.replace(/([A-Z])/g, ' $1');
+        const finalResult = result.charAt(0).toUpperCase() + result.slice(1);
+        return finalResult;
+      };
+
       const newEvent = {
         id: nanoid(),
-        content: func.name,
+        content: `Called ${camelCaseToSentence(func.name)}`,
       };
 
       handleUpdateEventMessage(eventMessage.id, newEvent);
@@ -224,7 +230,7 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
           handleMapThreadToNotebook(result.threadId);
         }
 
-        const getResult = async (result: any) => {
+        const getResult = async (result: any, hasEvents?: boolean) => {
           if (result.toolCalls) {
             const calls: RequiredActionFunctionToolCall[] = result.toolCalls;
 
@@ -240,9 +246,13 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
               result.threadId,
               result.runId
             );
-            getResult(res);
+            getResult(res, true);
           } else if (result.response) {
-            handleDeleteMessage(eventMessage.id);
+            if (!hasEvents) {
+              handleDeleteMessage(eventMessage.id);
+            } else {
+              handleUpdateMessageStatus(eventMessage.id, 'success');
+            }
 
             handleAddMessage({
               type: 'assistant',
@@ -278,6 +288,8 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
       sendUserMessage,
       sendOutputs,
       callNotebookActions,
+      handleMapThreadToNotebook,
+      threadId,
     ]
   );
 
