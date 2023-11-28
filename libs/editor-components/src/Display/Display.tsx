@@ -139,7 +139,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const changeResult = useCallback(
     (blockId: string) => {
       const newRes = allResults.find((i) => i.blockId === blockId);
-      changeVarName(newRes?.item || '');
+      if (newRes?.item) {
+        changeVarName(newRes.item);
+      }
       changeBlockId(blockId);
       setOpenMenu(false);
 
