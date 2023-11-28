@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { useCallback, useContext, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import copyToClipboard from 'copy-to-clipboard';
 import { css } from '@emotion/react';
 import { IntegrationMessageData } from '@decipad/utils';
@@ -197,6 +197,9 @@ const Integration = ({
   const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
   const { onExecute } = useContext(ExecutionContext);
   const { secrets, add, remove } = useWorkspaceSecrets(notebookId);
+  useEffect(() => {
+    console.log('secrets', secrets);
+  }, [secrets]);
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -294,10 +297,9 @@ const Integration = ({
         {params.map((param) => {
           if (!jsDocParams) return null;
           const jsDocParam = jsDocParams[param];
-          const type = jsDocParam?.type || 'string';
           const description = jsDocParam?.description || '';
           const value = paramValues.get(param) || '';
-          return (
+          const Child = () => (
             <>
               <label>{param}</label>
               <InputField
@@ -314,10 +316,11 @@ const Integration = ({
               />
             </>
           );
+          return <Child key={param} />;
         })}
         {envVars.map((envVar) => {
           const value = envVarValues.get(envVar) || '';
-          return (
+          const Child = () => (
             <>
               <label>{envVar}</label>
               <InputField
@@ -334,6 +337,7 @@ const Integration = ({
               />
             </>
           );
+          return <Child key={envVar} />;
         })}
       </form>
       <div css={buttonContainerStyles}>
