@@ -48,7 +48,7 @@ export const injectNotebookTemplate: CustomAction<
     if (!template) {
       throw notFound('no such template');
     }
-    if (!template.isPublic) {
+    if (!template.isPublic || !template.isTemplate) {
       throw forbidden();
     }
 
