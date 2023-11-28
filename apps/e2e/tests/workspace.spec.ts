@@ -4,8 +4,6 @@ import {
   clickNewPadButton,
   duplicatePad,
   getPadList,
-  removePad,
-  ellipsisSelector,
 } from '../utils/page/Workspace';
 import { snapshot } from '../utils/src';
 
