@@ -170,7 +170,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
               setIsOpen(false);
             }}
           >
-            Put back
+            Unarchive
           </MenuItem>
         )}
 
