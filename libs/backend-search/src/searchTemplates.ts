@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 import { ChatOpenAI } from 'langchain/chat_models/openai';
 import { HumanMessage, SystemMessage } from 'langchain/schema';
 import type { PadRecord } from '@decipad/backendtypes';
@@ -8,6 +9,13 @@ import { createVectorEmbeddings } from './createVectorEmbedding';
 import { indexNames } from './config';
 import { thirdParty } from '@decipad/backend-config';
 import { SearchHit } from './types';
+
+export interface TemplateSearchResult {
+  notebook: PadRecord;
+  summary?: string;
+}
+
+export type TemplateSearchResults = Array<TemplateSearchResult>;
 
 const expandSearch = async (search: string): Promise<string> => {
   debug('searchTemplates: expandSearch "%s"', search);
@@ -30,7 +38,7 @@ const expandSearch = async (search: string): Promise<string> => {
 export const searchTemplates = async (
   prompt: string,
   { startIndex = 0, maxResults = 10, k = 2 } = {}
-): Promise<PadRecord[]> => {
+): Promise<TemplateSearchResults> => {
   debug('searchTemplates: with prompt "%s"', prompt);
 
   const searchTerms = await expandSearch(prompt);
@@ -57,11 +65,14 @@ export const searchTemplates = async (
 
   debug('searchTemplates: search results "%j"', searchResults.body.hits);
 
-  const notebookIds = searchResults.body.hits.hits.map(
-    // eslint-disable-next-line no-underscore-dangle
-    (hit: SearchHit) => hit._id
-  );
+  const hits = searchResults.body.hits.hits as Array<SearchHit>;
+  const notebookIds = hits.map((r: SearchHit) => r._id);
+  const notebookById = Object.fromEntries(hits.map((hit) => [hit._id, hit]));
 
   const data = await tables();
-  return data.pads.batchGet(notebookIds);
+  const notebooks = await data.pads.batchGet(notebookIds);
+  return notebooks.map((n) => ({
+    notebook: n,
+    summary: notebookById[n.id].summary,
+  }));
 };

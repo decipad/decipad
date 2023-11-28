@@ -19,6 +19,7 @@ export const indexNotebook = async (
       index: indexNames.notebookTemplates,
       body: {
         embeddings_vector: vector,
+        summary: content,
       },
     });
   } catch (err) {
