@@ -116,20 +116,29 @@ export const handler = handle(async (event) => {
 
       // If we have a threadId, we add the message to the thread
       if (threadId) {
-        const thread = await openai.beta.threads.messages.create(
-          threadId,
-          modifiedUserMessage
-        );
-        console.log(thread);
+        try {
+          console.log(threadId);
+          const thread = await openai.beta.threads.messages.create(
+            threadId,
+            modifiedUserMessage
+          );
+          console.log(thread);
+        } catch (e) {
+          throw Boom.internal('Unable to add message to thread');
+        }
       } else {
-        // If we don't have a threadId, we create a new thread
-        const thread = await openai.beta.threads.create({
-          messages: [modifiedUserMessage],
-        });
-        console.log(thread);
+        try {
+          // If we don't have a threadId, we create a new thread
+          const thread = await openai.beta.threads.create({
+            messages: [modifiedUserMessage],
+          });
+          console.log(thread);
 
-        // We set the threadId to the newly created thread
-        threadId = thread.id;
+          // We set the threadId to the newly created thread
+          threadId = thread.id;
+        } catch (e) {
+          throw Boom.internal('Unable to create thread');
+        }
       }
 
       const lastUserMessage = (
@@ -180,6 +189,8 @@ export const handler = handle(async (event) => {
         console.log(JSON.stringify(ress, null, 2));
         response = ress.at(0);
       }
+    } else {
+      throw Boom.internal('Unable to get runId or threadId');
     }
 
     return {

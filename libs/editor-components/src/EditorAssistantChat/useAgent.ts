@@ -97,8 +97,8 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
         },
         body: JSON.stringify({
           outputs: payload,
-          thread,
-          run,
+          threadId: thread,
+          runId: run,
         }),
       });
 

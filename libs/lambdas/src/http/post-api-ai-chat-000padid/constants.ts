@@ -36,6 +36,8 @@ MyNewArray = MyArray + 5
 \`\`\`
 This will result in a new array consisting of \`[15, 25, 35]\`.
 The Decipad language does not support comments of any kind.
+Decipad can deal with percentages, you don't to divide by 100.
+Table cells cannot reference variables.
 Use the provided docs to understand this language better.
 On tables, just use numbers, strings, dates or booleans, but they must always be sent to the API as strings.
 Privilege creating sliders and individual values rather than tables.
