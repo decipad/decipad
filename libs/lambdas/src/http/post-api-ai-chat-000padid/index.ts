@@ -9,14 +9,12 @@ import { RootDocument } from '@decipad/editor-types';
 
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
 
-import { generateOpenAIFunctions } from './helpers';
-import { Assistant } from 'openai/resources/beta/assistants/assistants';
 import {
   RequiredActionFunctionToolCall,
   Run,
 } from 'openai/resources/beta/threads/runs/runs';
 import { RequestPayload } from './types';
-import { ASSISTANT_SYSTEM_PROMPT, COMPLETED_STATUSES } from './constants';
+import { COMPLETED_STATUSES } from './constants';
 import { ThreadMessage } from 'openai/resources/beta/threads/messages/messages';
 
 const notebooks = resource('notebook');
@@ -84,25 +82,23 @@ export const handler = handle(async (event) => {
 
   const payload: RequestPayload = JSON.parse(requestBodyString);
 
-  let assistant: Assistant;
-
   const { message, outputs } = payload;
   let { threadId, runId } = payload;
 
   // get the agent mode from messages
   try {
-    try {
-      const newFunctions = generateOpenAIFunctions();
-      assistant = await openai.beta.assistants.update(
-        'asst_sxZeyVokLqw9FpLoZcOz7SYL',
-        {
-          instructions: ASSISTANT_SYSTEM_PROMPT,
-          tools: [...newFunctions, { type: 'retrieval' }],
-        }
-      );
-    } catch (e) {
-      throw Boom.internal('Unable to get assistant');
-    }
+    // try {
+    //   const newFunctions = generateOpenAIFunctions();
+    //   console.log('This is the new functions:');
+    //   console.log(newFunctions);
+    //   await openai.beta.assistants.update('asst_sxZeyVokLqw9FpLoZcOz7SYL', {
+    //     instructions: ASSISTANT_SYSTEM_PROMPT,
+    //     tools: [...newFunctions, { type: 'retrieval' }],
+    //   });
+    // } catch (e) {
+    //   console.log(e);
+    //   throw Boom.internal(e.message);
+    // }
 
     // This is declaration for run variable, we need to declare it here so we can use it in the if statement
     let run: Run;
@@ -150,7 +146,7 @@ export const handler = handle(async (event) => {
 
       // We create a new run after we add the message to the thread
       run = await openai.beta.threads.runs.create(threadId, {
-        assistant_id: assistant.id,
+        assistant_id: 'asst_sxZeyVokLqw9FpLoZcOz7SYL',
       });
 
       console.log(run);
