@@ -4,6 +4,7 @@ import {
   ActionParams,
   actions,
 } from '@decipad/notebook-open-api';
+import OpenAI from 'openai';
 
 // Function to map action parameters to the required format
 const mapParametersToSchema = (parameters: ActionParams<ActionName>) => {
@@ -33,15 +34,19 @@ const buildActionPath = (
   action: Action<typeof actionName>
 ) => {
   return {
-    name: actionName,
-    description: action.summary,
-    parameters: mapParametersToSchema(action.parameters),
+    type: 'function',
+    function: {
+      name: actionName,
+      description: action.summary,
+      parameters: mapParametersToSchema(action.parameters),
+    },
   };
 };
 
 // Main function to build paths for all actions
-export const generateOpenAIFunctions = () => {
-  return Object.keys(actions).map((actionName) =>
-    buildActionPath(actionName, actions[actionName])
-  );
-};
+export const generateOpenAIFunctions =
+  (): OpenAI.Beta.Assistants.AssistantUpdateParams.AssistantToolsFunction[] => {
+    return Object.keys(actions).map((actionName) =>
+      buildActionPath(actionName, actions[actionName])
+    );
+  };

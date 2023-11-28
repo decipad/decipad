@@ -1,21 +1,28 @@
 import {
   ControllerProvider,
   EventMessage,
-  Message,
   UserMessage,
   useAIChatHistory,
   useComputer,
 } from '@decipad/react-contexts';
 import { useCallback, useContext } from 'react';
-import { AIMode, AgentAPIPayload } from './types';
-import { ChatCompletionMessage } from 'openai/resources';
+import { RequestPayload } from './types';
 import { nanoid } from 'nanoid';
-import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
 import { EditorController } from '@decipad/notebook-tabs';
+import {
+  RequiredActionFunctionToolCall,
+  RunSubmitToolOutputsParams,
+} from 'openai/resources/beta/threads/runs/runs';
 
 type ModelAgentOptions = {
   notebookId: string;
+};
+
+type AgentOptions = {
+  eventMessage: EventMessage;
+  userMessage: UserMessage;
+  threadId?: string;
 };
 
 export const useAgent = ({ notebookId }: ModelAgentOptions) => {
@@ -35,157 +42,207 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
   const computer = useComputer();
   const controller = useContext(ControllerProvider);
 
-  const initAgent = useCallback(
+  const sendUserMessage = useCallback(
+    async (payload: RequestPayload) => {
+      const response = await fetch(`/api/ai/chat/${notebookId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.status !== 200) {
+        const err = await response.json();
+
+        throw new Error(err.message);
+      }
+
+      const result = await response.json();
+
+      console.log(result);
+
+      if (!result) {
+        throw new Error(
+          'Response is empty. Likely a timeout error, try again later.'
+        );
+      }
+
+      return result;
+    },
+    [notebookId]
+  );
+
+  const sendOutputs = useCallback(
     async (
-      messages: Message[],
-      userMessage: UserMessage,
-      eventMessage: EventMessage,
-      forceMode?: AIMode
-    ): Promise<void> => {
+      payload: RunSubmitToolOutputsParams,
+      threadId: string,
+      runId: string
+    ) => {
+      const response = await fetch(`/api/ai/chat/${notebookId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          outputs: payload,
+          threadId,
+          runId,
+        }),
+      });
+
+      if (response.status !== 200) {
+        const err = await response.json();
+
+        throw new Error(err.message);
+      }
+
+      const result = await response.json();
+
+      console.log(result);
+
+      if (!result) {
+        throw new Error(
+          'Response is empty. Likely a timeout error, try again later.'
+        );
+      }
+
+      return result;
+    },
+    [notebookId]
+  );
+
+  const callNotebookActions = useCallback(
+    async (
+      payload: RequiredActionFunctionToolCall,
+      eventMessage: EventMessage
+    ) => {
+      const { function: func } = payload;
+      let args: any = {};
+
       try {
-        const body: AgentAPIPayload = {
-          messages: mapChatHistoryToGPTChat(messages),
+        args = JSON.parse(func.arguments);
+      } catch (err) {
+        throw new Error('Could not parse arguments');
+      }
+
+      const newEvent = {
+        id: nanoid(),
+        content: func.name,
+      };
+
+      handleUpdateEventMessage(eventMessage.id, newEvent);
+
+      const actionName = func.name as keyof typeof actions;
+
+      const action = actions[actionName] as Action<typeof actionName>;
+
+      if (!action) {
+        console.error(`Unknown function ${action}`);
+        throw new Error(`Unknown function ${action}`);
+      }
+
+      let output: RunSubmitToolOutputsParams.ToolOutput = {
+        tool_call_id: payload.id,
+        output: '',
+      };
+
+      if (controller) {
+        const subEditor = controller.getTabEditorAt(0);
+
+        if (!subEditor) {
+          throw new Error('Could not get sub editor');
+        }
+
+        let result: any;
+
+        try {
+          console.log('calling action');
+          console.log(action);
+          console.log(args);
+
+          result = await callAction({
+            editor: controller as EditorController,
+            subEditor,
+            computer,
+            action,
+            params: args,
+          });
+          console.log('action finished');
+
+          console.log(result);
+        } catch (err) {
+          // eslint-disable-next-line no-console
+
+          console.error(err);
+          throw new Error(err.message);
+        } finally {
+          output = {
+            tool_call_id: payload.id,
+            output: JSON.stringify(result),
+          };
+        }
+      }
+      return output;
+    },
+    [computer, controller, handleUpdateEventMessage]
+  );
+
+  const initAgent = useCallback(
+    async ({
+      eventMessage,
+      userMessage,
+      threadId,
+    }: AgentOptions): Promise<void> => {
+      try {
+        if (!eventMessage) {
+          throw new Error('eventMessage is required');
+        }
+
+        const body: RequestPayload = {
+          message: {
+            role: 'user',
+            content: userMessage.content,
+          },
+          threadId,
         };
 
-        const response = await fetch(`/api/ai/chat/${notebookId}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(body),
-        });
+        const result = await sendUserMessage(body);
 
-        if (response.status !== 200) {
-          const err = await response.json();
+        const getResult = async (result: any) => {
+          if (result.toolCalls) {
+            const calls: RequiredActionFunctionToolCall[] = result.toolCalls;
 
-          throw new Error(err.message);
-        }
+            const out = calls.map(async (call) => {
+              return callNotebookActions(call, eventMessage);
+            });
 
-        const result = await response.json();
-
-        if (!result) {
-          throw new Error(
-            'Response is empty. Likely a timeout error, try again later.'
-          );
-        }
-
-        const {
-          mode,
-          message,
-        }: { mode: AIMode; message: ChatCompletionMessage } = result;
-
-        const useMode = forceMode || mode;
-
-        if (useMode === 'create') {
-          if (message.function_call) {
-            const { function_call: functionCall } = message;
-
-            let args: any = {};
-
-            try {
-              args = JSON.parse(functionCall.arguments);
-            } catch (err) {
-              throw new Error('Could not parse arguments');
-            }
-
-            const newEvent = {
-              id: nanoid(),
-              content: humanizeFunctionName(functionCall.name),
-              function_call: functionCall,
+            const outputs = {
+              tool_outputs: await Promise.all(out),
             };
-
-            handleUpdateEventMessage(eventMessage.id, newEvent);
-
-            const actionName = functionCall.name as keyof typeof actions;
-
-            const action = actions[actionName] as Action<typeof actionName>;
-
-            if (!action) {
-              console.error(`Unknown function ${action}`);
-              throw new Error(`Unknown function ${action}`);
-            }
-
-            let updatedMessages: Message[] = [];
-
-            if (controller) {
-              const subEditor = controller.getTabEditorAt(0);
-
-              if (!subEditor) {
-                throw new Error('Could not get sub editor');
-              }
-
-              let result: any;
-
-              try {
-                console.log('calling action');
-                console.log(action);
-                console.log(args);
-
-                result = await callAction({
-                  editor: controller as EditorController,
-                  subEditor,
-                  computer,
-                  action,
-                  params: args,
-                });
-                console.log('action finished');
-
-                const anotherEvent = {
-                  id: nanoid(),
-                  content: JSON.stringify(result),
-                };
-
-                updatedMessages = messages.map((msg) => {
-                  if (msg.id === eventMessage.id && msg.type === 'event') {
-                    return {
-                      ...msg,
-                      events: [...(msg.events || []), newEvent, anotherEvent],
-                    };
-                  }
-                  return msg;
-                });
-                console.log(result);
-              } catch (err) {
-                // eslint-disable-next-line no-console
-
-                console.error(err);
-                throw new Error(err.message);
-              } finally {
-                console.log(result);
-              }
-            }
-
-            // Recursively call the agent again until we get a response without a function call
-            return initAgent(
-              updatedMessages,
-              userMessage,
-              eventMessage,
-              'create'
+            const res = await sendOutputs(
+              outputs,
+              result.threadId,
+              result.runId
             );
-          }
-          handleUpdateMessageStatus(eventMessage.id, 'success');
-          handleAddMessage({
-            type: 'assistant',
-            id: nanoid(),
-            content: message.content || 'All done! What else can I help with?',
-            timestamp: Date.now(),
-            replyTo: userMessage.id,
-            status: 'success',
-          });
-        } else if (message.content) {
-          handleDeleteMessage(eventMessage.id);
+            getResult(res);
+          } else if (result.response) {
+            handleDeleteMessage(eventMessage.id);
 
-          handleAddMessage({
-            type: 'assistant',
-            id: nanoid(),
-            content: message.content,
-            status: 'success',
-            timestamp: Date.now(),
-            replyTo: userMessage.id,
-          });
-        } else {
-          throw new Error('No response from AI assistant');
-        }
+            handleAddMessage({
+              type: 'assistant',
+              id: nanoid(),
+              content: result.response.content[0].text.value,
+              status: 'success',
+              timestamp: Date.now(),
+              replyTo: userMessage.id,
+            });
+          } else {
+            throw new Error('No response from AI assistant');
+          }
+        };
+
+        getResult(result);
       } catch (err) {
         console.error(err);
         handleUpdateMessageStatus(eventMessage.id, 'error');
@@ -200,13 +257,12 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
       }
     },
     [
-      computer,
-      controller,
       handleAddMessage,
-      handleUpdateEventMessage,
-      handleUpdateMessageStatus,
-      notebookId,
       handleDeleteMessage,
+      handleUpdateMessageStatus,
+      sendUserMessage,
+      sendOutputs,
+      callNotebookActions,
     ]
   );
 

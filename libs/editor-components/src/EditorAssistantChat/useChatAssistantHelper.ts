@@ -39,7 +39,7 @@ export const useChatAssistantHelper = ({
         };
 
         handleAddMessage(eventMessage);
-        await initAgent([...messages, eventMessage], userMessage, eventMessage);
+        await initAgent({ eventMessage, userMessage });
       } catch (err) {
         console.error(err);
         toast.error(
