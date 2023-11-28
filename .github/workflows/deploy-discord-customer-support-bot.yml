@@ -1,8 +1,10 @@
 name: Deploy Discord Customer Support Bot
 
 on:
+  pull_request:
+    types: [opened, reopened, synchronize]
   workflow_run:
-    workflows: ['Deploy Prod', 'Deploy PR']
+    workflows: ['Deploy Prod']
     types:
       - completed
 
