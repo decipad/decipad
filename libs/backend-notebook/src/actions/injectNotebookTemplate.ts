@@ -12,6 +12,7 @@ import {
   isElement,
   withoutNormalizing,
 } from '@udecode/plate-common';
+import { debug } from '../debug';
 
 const SNAPSHOT_NAME = 'Published 1';
 
@@ -58,6 +59,7 @@ export const injectNotebookTemplate: CustomAction<
         `notebook template with id ${notebookTemplateId} has no content`
       );
     }
+    debug('injectNotebookTemplate: content', content);
     const { verbalized } = verbalizeDoc(content);
 
     let title = 'Title';
