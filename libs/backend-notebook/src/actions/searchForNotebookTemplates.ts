@@ -3,7 +3,7 @@ import { CustomAction } from '@decipad/notebook-open-api';
 import { z } from 'zod';
 import { searchTemplates } from '@decipad/backend-search';
 
-export const generateCode: CustomAction<
+export const searchForNotebookTemplates: CustomAction<
   Parameters<ServerSideNotebookApi['searchForNotebookTemplates']>[0],
   ReturnType<ServerSideNotebookApi['searchForNotebookTemplates']>
 > = {

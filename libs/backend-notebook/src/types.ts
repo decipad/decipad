@@ -25,4 +25,5 @@ export interface ServerSideNotebookApi extends NotebookOpenApi {
     prompt: string;
     maxResults: number;
   }) => SearchNotebookTemplatesResult;
+  injectNotebookTemplate: (params: { notebookTemplateId: string }) => void;
 }
