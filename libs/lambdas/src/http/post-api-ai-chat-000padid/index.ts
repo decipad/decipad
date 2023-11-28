@@ -21,7 +21,7 @@ interface ModePossibility {
 
 export const DEFAULT_AUTO_MODE_SYSTEM_PROMPT = `
 You are responsible for determining intent of the user message.
-Your only to options are 'conversation' and 'modelling'.
+Your only two options are 'conversation' and 'modelling'.
 Conversation is when user is asking a question, making a statement or asking for help, implying they need to be asked follow-up questions, or you don't have sufficient information to suggest modelling.
 Modelling is when user is making a change to the document, implying they don't need to be asked follow-up questions.
 Respond with a valid JSON that represents chance of each intent.
