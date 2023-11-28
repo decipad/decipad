@@ -11,6 +11,13 @@
         "maxWarnings": 0
       }
     },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/notebook-open-api"],
+      "options": {
+        "jestConfig": "libs/notebook-open-api/jest.config.js"
+      }
+    },
     "typecheck": {
       "executor": "nx:run-commands",
       "options": {
@@ -21,13 +28,6 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "../../node_modules/.bin/madge --circular src",
-        "cwd": "libs/notebook-open-api"
-      }
-    },
-    "build": {
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "./scripts/build.sh",
         "cwd": "libs/notebook-open-api"
       }
     }
