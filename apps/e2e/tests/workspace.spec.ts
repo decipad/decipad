@@ -1,5 +1,4 @@
-import { expect, test, Page, BrowserContext } from './manager/decipad-tests';
-import { setUp } from '../utils/page/Editor';
+import { expect, test, Page } from './manager/decipad-tests';
 import {
   clickNewPadButton,
   duplicatePad,
@@ -76,96 +75,80 @@ const byName = (a: { name: string }, b: { name: string }): number => {
   return a.name.localeCompare(b.name);
 };
 
-test.describe('Dashboard snapshot', () => {
-  test.describe.configure({ mode: 'serial' });
+test('should display the initial notebooks', async ({
+  randomFreeUser: { page },
+}) => {
+  const pads = await (await getPadList(page)).sort(byName);
 
-  let page: Page;
-  let context: BrowserContext;
+  // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
+  process.env.CI || process.env.DECI_E2E
+    ? expect(pads).toMatchObject(
+        [
+          'Welcome to Decipad!',
+          'Starting a Business - Example Notebook',
+          'Weekend Trip - Example Notebook',
+        ]
+          .map((notebook) => ({ name: notebook }))
+          .sort(byName)
+      )
+    : expect(pads).toMatchObject(
+        [
+          '[Template] Capitalisation table for seed founders',
+          '[Template] Decipad Investor Update: Mar 2023',
+          '[Template] How much is Apple worth? Breaking down a DCF model.',
+          '[Template] Offer Letter',
+          '[Template] Performance summary letter',
+          '[Template] Sales Report: Monthly Pipeline Update',
+          '[Template] Shilling Founders Fund | An innovative approach to profit sharing',
+          '[Template] Sprint Capacity Calculation for Scrum Teams',
+          '[Template] Understanding stock options at an early stage startup',
+          'Everything, everywhere, all at once',
+          'Very weird loading when editing',
+          'Welcome to Decipad!',
+          'Starting a Business - Example Notebook',
+          'Weekend Trip - Example Notebook',
+        ]
+          .map((notebook) => ({ name: notebook }))
+          .sort(byName)
+      );
+
+  await snapshot(page as Page, 'Dashboard: Initial Notebooks');
+});
+
+test.use({ colorScheme: 'dark' });
+test('shows workspace in dark mode mode', async ({
+  randomFreeUser: { page },
+}) => {
   let localStorageValue: string | null;
+  await expect(async () => {
+    localStorageValue = await page.evaluate(() => {
+      window.localStorage.setItem('deciThemePreference', 'dark');
+      return window.localStorage.getItem('deciThemePreference');
+    });
 
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
-    await setUp(
-      { page, context },
-      { createAndNavigateToNewPad: false, randomUser: true }
-    );
-  });
+    if (localStorageValue !== null) {
+      expect(localStorageValue).toMatch('dark');
+    }
+  }).toPass();
+  await page.reload({ waitUntil: 'load' });
+  await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
+});
 
-  test.afterAll(async () => {
-    await page.close();
-  });
+test.use({ colorScheme: 'light' });
+test('shows workspace in light mode mode', async ({
+  randomFreeUser: { page },
+}) => {
+  await expect(async () => {
+    const localStorageValue = await page.evaluate(() => {
+      window.localStorage.setItem('deciThemePreference', 'light');
+      return localStorage.getItem('deciThemePreference');
+    });
 
-  test('should display the initial notebooks', async () => {
-    const pads = await (await getPadList(page)).sort(byName);
-
-    // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
-    process.env.CI || process.env.DECI_E2E
-      ? expect(pads).toMatchObject(
-          [
-            'Welcome to Decipad!',
-            'Starting a Business - Example Notebook',
-            'Weekend Trip - Example Notebook',
-          ]
-            .map((notebook) => ({ name: notebook }))
-            .sort(byName)
-        )
-      : expect(pads).toMatchObject(
-          [
-            '[Template] Capitalisation table for seed founders',
-            '[Template] Decipad Investor Update: Mar 2023',
-            '[Template] How much is Apple worth? Breaking down a DCF model.',
-            '[Template] Offer Letter',
-            '[Template] Performance summary letter',
-            '[Template] Sales Report: Monthly Pipeline Update',
-            '[Template] Shilling Founders Fund | An innovative approach to profit sharing',
-            '[Template] Sprint Capacity Calculation for Scrum Teams',
-            '[Template] Understanding stock options at an early stage startup',
-            'Everything, everywhere, all at once',
-            'Very weird loading when editing',
-            'Welcome to Decipad!',
-            'Starting a Business - Example Notebook',
-            'Weekend Trip - Example Notebook',
-          ]
-            .map((notebook) => ({ name: notebook }))
-            .sort(byName)
-        );
-
-    await snapshot(page as Page, 'Dashboard: Initial Notebooks');
-  });
-
-  test.use({ colorScheme: 'dark' });
-
-  test('shows workspace in dark mode mode', async () => {
-    await expect(async () => {
-      localStorageValue = await page.evaluate(() => {
-        window.localStorage.setItem('deciThemePreference', 'dark');
-        return window.localStorage.getItem('deciThemePreference');
-      });
-
-      if (localStorageValue !== null) {
-        expect(localStorageValue).toMatch('dark');
-      }
-    }).toPass();
-    await page.reload({ waitUntil: 'load' });
-    await snapshot(page as Page, 'Dashboard: Initial Notebooks Darkmode');
-  });
-
-  test.use({ colorScheme: 'light' });
-
-  test('shows workspace in light mode mode', async () => {
-    await expect(async () => {
-      localStorageValue = await page.evaluate(() => {
-        window.localStorage.setItem('deciThemePreference', 'light');
-        return localStorage.getItem('deciThemePreference');
-      });
-
-      if (localStorageValue !== null) {
-        expect(localStorageValue).toMatch('light');
-      }
-    }).toPass();
-    await page.reload({ waitUntil: 'load' });
-  });
+    if (localStorageValue !== null) {
+      expect(localStorageValue).toMatch('light');
+    }
+  }).toPass();
+  await page.reload({ waitUntil: 'load' });
 });
 
 test('Dashboard operations', async ({ randomFreeUser }) => {
