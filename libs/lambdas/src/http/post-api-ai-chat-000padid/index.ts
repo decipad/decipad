@@ -172,6 +172,14 @@ export const handler = handle(async (event) => {
         temperature: 0.7,
         max_tokens: 800,
       });
+      if (completion.usage) {
+        insertOrUpdateUsage(
+          user.id,
+          'users',
+          completion.usage.total_tokens,
+          'gpt-4-1106-preview'
+        );
+      }
       message = completion.choices[0].message;
     } else {
       const completion = await openai.chat.completions.create({
@@ -188,6 +196,15 @@ export const handler = handle(async (event) => {
         temperature: 0.1,
         max_tokens: 800,
       });
+
+      if (completion.usage) {
+        insertOrUpdateUsage(
+          user.id,
+          'users',
+          completion.usage.total_tokens,
+          'gpt-4-1106-preview'
+        );
+      }
 
       message = completion.choices[0].message;
     }
