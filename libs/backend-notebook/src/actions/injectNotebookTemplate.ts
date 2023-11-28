@@ -65,7 +65,7 @@ export const injectNotebookTemplate: CustomAction<
           if (element.type !== ELEMENT_TITLE) {
             title = getNodeString(element);
           } else {
-            insertNodes(editor, [element], { at: [editor.children.length] });
+            insertNodes(editor, element, { at: [editor.children.length] });
           }
         }
       }

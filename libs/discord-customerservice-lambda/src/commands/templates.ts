@@ -22,7 +22,7 @@ async function add(
 
   const notebook = await data.pads.get({ id: notebookId });
   if (!notebook) {
-    throw notFound();
+    throw notFound(`Could not find notebook with id ${notebookId}`);
   }
 
   if (notebook.isTemplate) {
@@ -55,7 +55,7 @@ async function remove(
   notebook.isTemplate = 0;
   await data.pads.put(notebook, 1); // always trigger maintenance
 
-  return `Added template`;
+  return `Template removed`;
 }
 
 async function list(): Promise<string> {
