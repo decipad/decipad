@@ -1,5 +1,8 @@
 import { Result } from '@decipad/remote-computer';
-import { NotebookOpenApi } from '@decipad/notebook-open-api';
+import {
+  NotebookOpenApi,
+  type AllNotebookElementsDescriptionResult,
+} from '@decipad/notebook-open-api';
 import { SplitCodeResult } from '@decipad/backend-code-assistant';
 
 export interface CreateNotebookResult {
@@ -25,5 +28,7 @@ export interface ServerSideNotebookApi extends NotebookOpenApi {
     prompt: string;
     maxResults: number;
   }) => SearchNotebookTemplatesResult;
-  injectNotebookTemplate: (params: { notebookTemplateId: string }) => void;
+  injectNotebookTemplate: (params: {
+    notebookTemplateId: string;
+  }) => AllNotebookElementsDescriptionResult;
 }

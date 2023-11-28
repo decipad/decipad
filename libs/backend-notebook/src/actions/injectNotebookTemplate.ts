@@ -5,18 +5,43 @@ import { tables } from '@decipad/tables';
 import { forbidden, notFound } from '@hapi/boom';
 import { z } from 'zod';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
-import { RootDocument } from '@decipad/editor-types';
-import { insertNodes, withoutNormalizing } from '@udecode/plate-common';
+import {
+  ELEMENT_TAB,
+  ELEMENT_TITLE,
+  RootDocument,
+} from '@decipad/editor-types';
+import {
+  getNodeString,
+  insertNodes,
+  isElement,
+  withoutNormalizing,
+} from '@udecode/plate-common';
 
 export const injectNotebookTemplate: CustomAction<
   Parameters<ServerSideNotebookApi['injectNotebookTemplate']>[0],
   ReturnType<ServerSideNotebookApi['injectNotebookTemplate']>
 > = {
-  summary: 'generates Decipad language code from a prompt',
+  summary: 'injects the content of a notebook template into the notebook',
   parameterSchema: () =>
     z.object({
       notebookTemplateId: z.string(),
     }),
+  response: {
+    schema: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          elementId: {
+            type: 'string',
+          },
+          description: {
+            type: 'string',
+          },
+        },
+      },
+    },
+  },
   requiresNotebook: true,
   handler: async (editor, { notebookTemplateId }) => {
     const data = await tables();
@@ -33,10 +58,36 @@ export const injectNotebookTemplate: CustomAction<
     )) as RootDocument;
     const { verbalized } = verbalizeDoc(content);
 
+    let title = 'Title';
     withoutNormalizing(editor, () => {
-      for (const v of verbalized) {
-        insertNodes(editor, [v.element], { at: [editor.children.length] });
+      for (const { element } of verbalized) {
+        if (isElement(element)) {
+          if (element.type !== ELEMENT_TITLE) {
+            title = getNodeString(element);
+          } else {
+            insertNodes(editor, [element], { at: [editor.children.length] });
+          }
+        }
       }
     });
+
+    return verbalizeDoc({
+      children: [
+        {
+          type: ELEMENT_TITLE,
+          id: 'title-id',
+          children: [{ text: title }],
+        },
+        {
+          type: ELEMENT_TAB,
+          id: 'tab-id',
+          name: 'First tab',
+          children: editor.children,
+        },
+      ],
+    }).verbalized.map((v) => ({
+      elementId: v.element.id,
+      description: v.verbalized,
+    }));
   },
 };

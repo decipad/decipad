@@ -7,7 +7,7 @@ export const searchForNotebookTemplates: CustomAction<
   Parameters<ServerSideNotebookApi['searchForNotebookTemplates']>[0],
   ReturnType<ServerSideNotebookApi['searchForNotebookTemplates']>
 > = {
-  summary: 'generates Decipad language code from a prompt',
+  summary: 'searches for notebook templates',
   response: {
     schema: {
       type: 'object',
