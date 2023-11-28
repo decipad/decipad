@@ -140,9 +140,7 @@ export const inferSequence = async (
 ): Promise<Type> => {
   const [startN, endN, byN] = expr.args;
   const startType = await inferExpression(ctx, startN);
-  console.log('startType', startType);
   const endType = await inferExpression(ctx, endN);
-  console.log('endType', endType);
 
   // pending is contagious
   const pending = [startType, endType].find(typeIsPending);
@@ -150,8 +148,6 @@ export const inferSequence = async (
     return pending;
   }
   const boundTypes = await startType.sameAs(endType);
-
-  console.log('boundTypes', boundTypes);
 
   if (boundTypes.errorCause != null) {
     return boundTypes;
