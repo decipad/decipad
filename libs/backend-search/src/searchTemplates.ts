@@ -27,7 +27,7 @@ const expandSearch = async (search: string): Promise<string> => {
 
   const result = await chat.predictMessages([
     new SystemMessage(
-      'You use your judgement to create a sensible set of paragraphs (maximum 10 short paragraphs) describing the model and calculations necessary to fulfill the user prompt.'
+      'You use your judgement to create a sensible set of paragraphs (maximum 2 short paragraphs) describing the model and calculations necessary to fulfill the user prompt.'
     ),
     new HumanMessage(search),
   ]);

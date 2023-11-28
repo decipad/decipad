@@ -6,6 +6,7 @@ import { forbidden, notFound } from '@hapi/boom';
 import { z } from 'zod';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
 import {
+  AnyElement,
   ELEMENT_TAB,
   ELEMENT_TITLE,
   RootDocument,
@@ -65,7 +66,9 @@ export const injectNotebookTemplate: CustomAction<
           if (element.type !== ELEMENT_TITLE) {
             title = getNodeString(element);
           } else {
-            insertNodes(editor, element, { at: [editor.children.length] });
+            insertNodes(editor, [element as AnyElement], {
+              at: [editor.children.length],
+            });
           }
         }
       }

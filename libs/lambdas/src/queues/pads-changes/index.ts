@@ -6,6 +6,7 @@ import {
 } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
 import handle from '../handle';
+import { notebookMaintenance } from '@decipad/notebook-maintenance';
 
 export const handler = handle(padsChangesHandler);
 
@@ -16,6 +17,8 @@ async function padsChangesHandler(event: TableRecordChanges<Pad>) {
 
   if (action === 'delete') {
     await handlePadDelete(args);
+  } else {
+    await notebookMaintenance(`/pads/${args.id}`);
   }
 }
 
