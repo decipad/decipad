@@ -2,8 +2,7 @@ name: Deploy Discord Customer Support Bot
 
 on:
   workflow_run:
-    workflows: ['Deploy Prod']
-    branches: [main]
+    workflows: ['Deploy Prod', 'Deploy PR']
     types:
       - completed
 
@@ -58,8 +57,8 @@ jobs:
 
       - name: Deploy Discord Bot
         env:
-          DISCORD_APP_ID: '${{secrets.DISCORD_APP_ID}}'
-          DISCORD_BOT_TOKEN: '${{secrets.DISCORD_BOT_TOKEN}}'
+          DISCORD_APP_ID: '1179044800914280580'
+          DISCORD_BOT_TOKEN: 'MTE3OTA0NDgwMDkxNDI4MDU4MA.G-DC0Z.XzHv59aOu4oBVLsy8evCTcWKcqk6Qo03K0cJnc'
         run: |
           yarn deploy:discord-customer-support-bot
 
