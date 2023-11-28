@@ -10,19 +10,20 @@ import {
   withYjs,
 } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
-import { EditorController } from '@decipad/notebook-tabs';
 import {
-  TWebSocketProvider,
   createWebsocketProvider,
+  TWebSocketProvider,
 } from '@decipad/y-websocket';
 import { supports } from '@decipad/support';
+import { MinimalRootEditor } from '@decipad/editor-types';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
+import { nanoid } from 'nanoid';
+import { getLocalNotebookUpdates } from './getLocalNotebookUpdates';
 
 const tokenTimeoutMs = 60 * 1000;
 
-// AAA= is state for a completely empty Yjs document.
-const EMPTY_STATE = 'AAA=';
+export const slateYjsSymbol = Symbol('slate-yjs');
 
 declare global {
   interface Window {
@@ -30,10 +31,13 @@ declare global {
   }
 }
 
+const isTesting = !!process.env.JEST_WORKER_ID;
+
 // A few helper functions to help customer support recover notebooks.
 if (
   typeof window !== 'undefined' &&
-  window.location.host === 'dev.decipad.com'
+  (window.location.host.includes('staging.decipad.com') ||
+    window.location.host.includes('localhost'))
 ) {
   window.yjsToJson = (text: string) => {
     const data = Buffer.from(text, 'base64');
@@ -49,7 +53,7 @@ interface DocSyncConnectionParams {
 }
 
 export interface DocSyncOptions {
-  controller: EditorController;
+  editor: MinimalRootEditor;
   readOnly?: boolean;
   authSecret?: string;
   WebSocketPolyfill?: typeof WebSocket;
@@ -82,7 +86,7 @@ async function wsAddress(docId: string): Promise<string> {
 export function createDocSyncEditor(
   docId: string,
   {
-    controller,
+    editor,
     readOnly = false,
     authSecret,
     onError,
@@ -95,6 +99,10 @@ export function createDocSyncEditor(
   }: DocSyncOptions,
   getSession: () => Session | undefined = () => undefined
 ) {
+  // breaks tests otherwise
+  if (!isTesting) {
+    global.document.cookie = `docsync_session_token=${nanoid()}; path=/;`;
+  }
   const doc = new YDoc();
   const store = supports('indexeddb')
     ? new IndexeddbPersistence(docId, doc, { readOnly })
@@ -141,7 +149,7 @@ export function createDocSyncEditor(
 
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
-  const yjsEditor = withYjs(controller, shared);
+  const yjsEditor = withYjs(editor, shared);
 
   let destroyed = false;
   let synced = false;
@@ -157,10 +165,8 @@ export function createDocSyncEditor(
           const update = Buffer.from(initialState, 'base64');
           applyUpdate(doc, update);
 
-          const isInitialState = initialState === EMPTY_STATE;
           setTimeout(() => {
             if (!destroyed) {
-              controller.Loaded(undefined, isInitialState);
               syncEditor.setLoadedRemotely();
             }
           }, 0);
@@ -186,10 +192,17 @@ export function createDocSyncEditor(
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, awareness, getSession);
 
+  let interval: ReturnType<typeof setInterval> | undefined;
+  let lastBackedUpDoc: string;
   // Sync editor
   let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
   const { destroy } = syncEditor;
   syncEditor.destroy = () => {
+    clearInterval(interval);
+    // breaks tests otherwise
+    if (!isTesting) {
+      document.cookie = `docsync_session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
+    }
     destroyed = true;
     store?.destroy();
     wsp?.destroy();
@@ -202,6 +215,33 @@ export function createDocSyncEditor(
   let loadedRemotely = false;
 
   const onLoaded = (source: 'remote' | 'local') => {
+    if (source === 'local' && !isTesting) {
+      interval = setInterval(async () => {
+        const arr = await getLocalNotebookUpdates(docId);
+        if (!arr) return;
+        // convert uint8Array to string
+        const yjsDoc = new YDoc();
+        applyUpdate(yjsDoc, arr);
+        const slateDoc = { children: toSlateDoc(yjsDoc.getArray()) };
+        const body = JSON.stringify(slateDoc);
+        if (body === lastBackedUpDoc) {
+          return;
+        }
+        const res = await fetch(`/api/pads/${docId}/backups`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body,
+        });
+        if (res.status !== 200) {
+          throw new Error(
+            `Error backing up pad: response code was ${res.status}: ${res.statusText}`
+          );
+        }
+        lastBackedUpDoc = body;
+      }, 5000);
+    }
     if (source === 'remote') {
       syncEditor.isLoadedRemotely = true;
       loadedRemotely = true;

@@ -281,7 +281,7 @@ export const NotebookTopbar = ({
   const readModeTopbar = (
     <Styled.LeftContainer>
       <Styled.IconWrap>
-        <Link href="https://decipad.com">
+        <Link target="_blank" rel="noreferrer" href="https://decipad.com">
           <Deci />
         </Link>
       </Styled.IconWrap>
@@ -371,10 +371,10 @@ export const NotebookTopbar = ({
                 isArchived={isArchived}
                 workspaces={userWorkspaces}
                 trigger={
-                  <div data-testId="notebook-actions">
+                  <Styled.MenuItemButton data-testId="notebook-actions">
                     <NotebookPath concatName notebookName={notebookName} />
                     <Caret variant="down" />
-                  </div>
+                  </Styled.MenuItemButton>
                 }
                 notebookStatus={
                   <NotebookStatusDropdown
@@ -407,13 +407,14 @@ export const NotebookTopbar = ({
                 Clear All
               </Button>
             )}
+            {isWriter && !isEmbed && isFlagEnabled('AI_ASSISTANT_CHAT') && (
+              <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
+            )}
           </Styled.LeftContainer>
         ) : (
           readModeTopbar
         )}
-        {isWriter && !isEmbed && isFlagEnabled('AI_ASSISTANT_CHAT') && (
-          <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
-        )}
+
         {/* Right side */}
         {isEmbed ? (
           undoButtons
@@ -439,6 +440,7 @@ export const NotebookTopbar = ({
                           gridTemplateColumns: '1fr auto',
                           gap: '8px',
                           alignItems: 'center',
+                          userSelect: 'none',
                           color: cssVar('textHeavy'),
                         }}
                       >
@@ -575,7 +577,9 @@ export const NotebookTopbar = ({
               ) : null
             ) : (
               <Button
-                href="/"
+                href={`/?redirectAfterLogin=${encodeURIComponent(
+                  window.location.pathname
+                )}`}
                 // Analytics
                 type={'primaryBrand'}
                 onClick={onTryDecipadClick}

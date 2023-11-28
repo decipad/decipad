@@ -130,7 +130,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     await publishedNotebookPage.waitForSelector('text="ם עוד. על בקר"');
 
     await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
-      24
+      25
     );
     await expect(page.locator('[data-slate-editor] p')).toHaveCount(9);
   });
@@ -154,6 +154,12 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.isVisible('[data-testid="chart-styles"]');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
+
+    // waits for information on dataviews to be shown
+    await expect(
+      page.locator('th').filter({ hasText: 'Mar' }).locator('span')
+    ).toBeVisible();
+
     await snapshot(
       publishedNotebookPage,
       'Notebook: Published mode (incognito)',

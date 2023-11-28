@@ -1,18 +1,32 @@
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useMemo, useEffect } from 'react';
 import { Editor } from './Editor.component';
-import { EditorController, useTabs } from '@decipad/notebook-tabs';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
-import { EditorIdContext } from '@decipad/react-contexts';
+import { EditorIdContext, useNotebookMetaData } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
+import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
+import { useTabs } from '@decipad/editor-hooks';
+import { useRecoverNotebook } from './hooks';
+import {
+  Button,
+  EditorPlaceholder,
+  cssVar,
+  cssVarHex,
+  p13Medium,
+  p14Bold,
+  transparencyHex,
+} from '@decipad/ui';
+import styled from '@emotion/styled';
+import { useIntercom } from 'react-use-intercom';
+import { captureException } from '@decipad/computer';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
   'editor' | 'tabIndex' | 'titleEditor'
 > & {
-  controller: EditorController;
+  controller: MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor;
 };
 
 /**
@@ -27,64 +41,147 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
-  const tabs = useTabs(controller);
-  const nav = useNavigate();
+  const {
+    notebook,
+    tab: tabId,
+    embed,
+  } = useRouteParams(notebooks({}).notebook);
+  const tabs = useTabs();
 
   useUndo(controller);
+  const [showRecovery, unsetTimer] = useRecoverNotebook();
 
-  // our fallback tab is the first non hidden tab
-  const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
+  const tab = useMemo(
+    () =>
+      tabs.filter((t) => !readOnly || !t.isHidden).find((t) => t.id === tabId),
+    [readOnly, tabId, tabs]
+  );
 
-  // check if the tab was provided and exists
-  const tabExists = !!tabs.find((t) => t.id === tab);
-
-  // check if the tab was provided and is hidden
-  const tabIsHidden = tabs.find((t) => t.id === tab)?.isHidden;
-
-  // if we are in read mode and tab doesn't exist or is hidden, then we navigate to the first non hidden tab
-  if (readOnly && (!tabExists || tabIsHidden)) {
-    nav(notebooks({}).notebook({ notebook, tab: defaultTabId, embed }).$);
-    return <>Loading...</>;
+  if (!tab && tabs.length > 0) {
+    return (
+      <Navigate
+        to={notebooks({}).notebook({ notebook, tab: tabs[0].id, embed }).$}
+      />
+    );
   }
 
-  // leaving this until tabs reach production
-  // selects 0 index tab if tab is not provided
-  const subEditorIndex =
-    tab != null ? controller.SubEditors.findIndex((v) => v.id === tab) : 0;
-
-  if (subEditorIndex === -1 || !controller.IsLoaded) {
-    if (tab != null) {
-      // We hit an edge case, where we have a link to a tab that was deleted.
-      nav(notebooks({ notebook }).notebook({ notebook, embed }).$);
+  if (!tab) {
+    if (showRecovery) {
+      if (readOnly) {
+        throw new Error('Readonly user, notebook is broken.');
+      }
+      return <InfiniteLoadingWarning />;
     }
-    return <>Loading...</>;
+    return <EditorPlaceholder />;
   }
 
-  const subEditor = controller.SubEditors[subEditorIndex];
+  unsetTimer();
+  const subEditor = controller.getTabEditor(tab.id);
+  const titleEditor = controller.getTitleEditor();
 
   return (
     <EditorIdContext.Provider value={notebookId}>
       <Editor
-        key={tab}
+        key={tab.id}
         notebookId={notebookId}
         workspaceId={workspaceId}
         readOnly={readOnly}
         loaded={loaded}
         editor={subEditor}
-        tabIndex={subEditorIndex}
+        tabIndex={tabs.findIndex((t) => t.id === tab.id)}
         titleEditor={
           <TitleEditor
-            tab={tab}
-            editor={controller.TitleEditor}
-            initialValue={controller.TitleEditor.children}
+            tab={tab.id}
+            editor={titleEditor}
+            initialValue={titleEditor.children}
             readOnly={readOnly}
-            onUndo={controller.Undo}
-            onRedo={controller.Redo}
-            mainEditor={subEditor}
+            onUndo={controller.undo}
+            onRedo={controller.redo}
           />
         }
       />
     </EditorIdContext.Provider>
   );
 };
+
+const InfiniteLoadingWarning: FC = () => {
+  const { show, showNewMessage } = useIntercom();
+  const [setCanEdit] = useNotebookMetaData((s) => [s.setCanEdit]);
+
+  useEffect(() => {
+    captureException(
+      new Error('Infinite notebook loading, users notebook has no content')
+    );
+    setCanEdit(false);
+  }, [setCanEdit]);
+
+  return (
+    <>
+      <EditorAndTabsOverlay />
+      <LoadingDiv>
+        <div>
+          <p css={p14Bold}>Sorry, we think your notebook might be broken.</p>
+          <p css={p13Medium}>
+            Don't worry, we'll do our best to help you recover. Please contact
+            us on any of the following:
+          </p>
+          <section>
+            <Button
+              type="primary"
+              onClick={() => {
+                show();
+                showNewMessage();
+              }}
+            >
+              Contact Live Support
+            </Button>
+            <Button type="primary" href="http://discord.gg/decipad">
+              Join our Discord
+            </Button>
+          </section>
+          <p css={[p13Medium, { marginTop: '4px' }]}>
+            Or email us at:{' '}
+            <a href="mailto:support@decipad.com">support@decipad.com</a>
+          </p>
+        </div>
+      </LoadingDiv>
+    </>
+  );
+};
+
+const LoadingDiv = styled.div({
+  width: '100%',
+  // so we can be above the editor.
+  position: 'absolute',
+  left: 0,
+  display: 'flex',
+  justifyContent: 'center',
+  zIndex: 200,
+  div: {
+    backgroundColor: cssVar('backgroundHeavy'),
+    marginTop: '24px',
+    padding: '8px 12px',
+    width: '100%',
+    maxWidth: `580px`,
+    borderRadius: '12px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    section: {
+      display: 'flex',
+      gap: '8px',
+      justifyItems: 'space-between',
+      alignItems: 'center',
+    },
+  },
+});
+
+const EditorAndTabsOverlay = styled.div({
+  width: '100%',
+  height: '100%',
+  backgroundColor: transparencyHex(cssVarHex('backgroundAccent'), 0.5),
+  position: 'absolute',
+  zIndex: 100,
+  top: 0,
+  left: 0,
+});

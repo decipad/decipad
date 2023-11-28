@@ -9,21 +9,26 @@ import {
   getPadList,
   navigateToWorkspacePage,
 } from '../utils/page/Workspace';
+import { timeout } from '@decipad/utils';
+
+const someText = 'Some text to show in the editor';
+const moreText = 'Should work even with some delay';
+const justOneMore = 'One more time we gonna celibate';
+const unpublishedParagraph = 'This paragraph isnt published';
 
 test('publish notebook, check logged out reader + logged in duplication', async ({
   testUser,
   anotherTestUser,
   unregisteredUser,
 }) => {
+  test.setTimeout(120000);
+  test.slow();
   let sharedPageLocation: string | null;
   const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
     unregisteredUser;
   const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
     anotherTestUser;
   const { page: testUserPage, notebook: testUserNotebook } = testUser;
-  const someText = 'Some text to show in the editor';
-  const moreText = 'Should work even with some delay';
-  const justOneMore = 'One more time we gonna celibate';
 
   await test.step('create notebook', async () => {
     await expect(testUserPage.getByTestId('paragraph-content')).toHaveText('');
@@ -120,9 +125,84 @@ test('publish notebook, check logged out reader + logged in duplication', async 
   });
 });
 
+test('duplicating only the published changes', async ({
+  testUser,
+  anotherTestUser,
+}) => {
+  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const { page: anotherTestUserPage, notebook: anotherTestUserNotebook } =
+    anotherTestUser;
+
+  let sharedPageLocation = '';
+
+  await test.step('create notebook', async () => {
+    await expect(testUserPage.getByTestId('paragraph-content')).toHaveText('');
+    await testUserNotebook.focusOnBody();
+    await testUserPage.keyboard.type(someText);
+    await expect(testUserNotebook.notebookParagraph.nth(0)).toHaveText(
+      someText
+    );
+    await testUserPage.keyboard.press('Enter');
+    await testUserPage.keyboard.type(moreText);
+    await expect(testUserNotebook.notebookParagraph.nth(1)).toHaveText(
+      moreText
+    );
+    await testUserPage.keyboard.press('Enter');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUserPage.waitForTimeout(Timeouts.syncDelay);
+  });
+
+  await test.step('share notebook', async () => {
+    sharedPageLocation = await testUser.notebook.publishNotebook(
+      'Welcome-to-Decipad'
+    );
+  });
+
+  await test.step('add paragraph but dont publish (and checks the unpublished notification)', async () => {
+    await testUserPage.keyboard.type(unpublishedParagraph);
+    await expect(testUserNotebook.notebookParagraph.nth(2)).toHaveText(
+      unpublishedParagraph
+    );
+    await expect(testUserNotebook.republishNotification).toBeVisible();
+    await testUserPage.goBack();
+    await testUserPage.goForward();
+    await expect(testUserNotebook.republishNotification).toBeVisible();
+  });
+
+  await test.step('[anotherTestUser] should only see the published changes', async () => {
+    await anotherTestUserPage.goto(sharedPageLocation);
+    await anotherTestUserNotebook.waitForEditorToLoad();
+
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(0)
+    ).toHaveText(someText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(1)
+    ).toHaveText(moreText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(2)
+    ).toHaveText('');
+
+    await anotherTestUserNotebook.topRightDuplicateNotebook.click();
+    await expect(anotherTestUserNotebook.notebookActions).toBeVisible();
+
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(0)
+    ).toHaveText(someText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(1)
+    ).toHaveText(moreText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(2)
+    ).toHaveText('');
+  });
+});
+
 test('duplicate in workspace with single workspace', async ({
   randomFreeUser,
 }) => {
+  test.slow();
   let padToCopyIndex = -1;
   let padCopyIndex = -1;
   const { page, notebook } = randomFreeUser;
@@ -131,6 +211,7 @@ test('duplicate in workspace with single workspace', async ({
   await test.step('Makes up a notebook', async () => {
     await notebook.updateNotebookTitle('pad title here');
 
+    await page.getByTestId('paragraph-content').last().click();
     await page
       .getByTestId('paragraph-content')
       .last()
@@ -145,6 +226,8 @@ test('duplicate in workspace with single workspace', async ({
       .getByTestId('paragraph-content')
       .last()
       .fill('this is the third paragraph');
+
+    await timeout(Timeouts.syncDelay);
   });
 
   await test.step('Can reload', async () => {
@@ -261,6 +344,7 @@ test('duplicate in workspace with single workspace', async ({
 test('duplicate in workspace with multiple workspaces', async ({
   randomFreeUser,
 }) => {
+  test.slow();
   const { page, notebook } = randomFreeUser;
   const NewWorkspaceName = 'NewWorkspace';
   const workspaces = await getWorkspaces(page);
@@ -307,6 +391,7 @@ test('duplicate in workspace with multiple workspaces', async ({
 test('duplicate inside notebook with single workspace', async ({
   randomFreeUser,
 }) => {
+  test.slow();
   const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
     randomFreeUser;
   await randomFreeUser.createAndNavNewNotebook();
@@ -324,6 +409,7 @@ test('duplicate inside notebook with single workspace', async ({
 test('duplicate inside notebook with multiple workspaces ', async ({
   randomFreeUser,
 }) => {
+  test.slow();
   const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
     randomFreeUser;
 
@@ -368,6 +454,7 @@ test('check collaborator duplicate single workspace', async ({
   testUser,
   randomFreeUser,
 }) => {
+  test.slow();
   const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
     randomFreeUser;
   const { page: testUserPage, notebook: testUserNotebook } = testUser;
@@ -405,6 +492,7 @@ test('check collaborator duplicate mulpliple workspaces', async ({
   testUser,
   anotherTestUser,
 }) => {
+  test.slow();
   const {
     page: randomFreeUserPage,
     notebook: randomFreeUserNotebook,

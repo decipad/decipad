@@ -4,31 +4,53 @@ import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
-import { ChatCompletionMessageParam } from 'openai/resources/chat';
 import { exportNotebookContent } from '@decipad/services/notebooks';
-import { valuesToMarkdown } from '@decipad/editor-utils';
 import { RootDocument } from '@decipad/editor-types';
+import { functions } from './functions';
+import { verbalizeDoc } from '@decipad/doc-verbalizer';
+import {
+  ChatCompletionMessage,
+  ChatCompletionMessageParam,
+} from 'openai/resources';
+import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
+
+interface ModePossibility {
+  conversation: number;
+  modelling: number;
+}
+
+export const DEFAULT_AUTO_MODE_SYSTEM_PROMPT = `
+You are responsible for determining intent of the user message.
+Your only to options are 'conversation' and 'modelling'.
+Conversation is when user is asking a question, making a statement or asking for help, implying they need to be asked follow-up questions, or you don't have sufficient information to suggest modelling.
+Modelling is when user is making a change to the document, implying they don't need to be asked follow-up questions.
+Respond with a valid JSON that represents chance of each intent.
+Make sure JSON is valid and can be parsed by JSON.parse().
+Example: { "conversation": 0.8, "modelling": 0.2 }
+`;
+
+export const DEFAULT_ASK_MODE_SYSTEM_PROMPT = `
+Be fun and more human in your responses.
+You are a chatbot inside Decipad prodcut.
+You have access to markdown representation of a document user is working on.
+Ask follow-up questions to get more information about what user is trying to do.
+Keep your answers short and to the point.
+Respond only in natural human language.
+Answers questions and provide useful information about the document.
+Answer general questions if asked.
+`;
+
+export const DEFAULT_CREATE_MODE_SYSTEM_PROMPT = `
+Generate variable names only in PascalCase. Example: MyVariableName
+If no function should be called respond with a short message indicating what you have done and asking for future instructions.
+Be fun and more human in your responses if no function should be called.
+`;
 
 const notebooks = resource('notebook');
 
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
-
-const systemPrompt = `You are an assistant who helps the user by making changes to their document.
-
-If you are unclear about the user's instructions you should ask a follow-up question to clarify.
-
-If it sounds like the user is asking for a change to the document, and you understand what they are asking for, then call the \`make_changes\` function.
-
-The first message from the user is a markdown document that is the context for all future requests.
-
-Do not call any function other than \`make_changes\``;
-
-const systemMessageParam: ChatCompletionMessageParam = {
-  role: 'system',
-  content: systemPrompt,
-};
 
 export const handler = handle(async (event) => {
   const [{ user }] = await expectAuthenticated(event);
@@ -48,23 +70,12 @@ export const handler = handle(async (event) => {
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
   const doc = await exportNotebookContent<RootDocument>(padId);
 
-  let stringifiedDoc: string;
-  try {
-    const [title, ...tabs] = doc.children;
+  let verbalizedDoc: string;
 
-    stringifiedDoc = `{
-  title: ${JSON.stringify(title)},
-  tabs: [
-    ${tabs
-      .map((tab): string => {
-        return `    {
-      name: ${tab.name},
-      content: \`${valuesToMarkdown(tab.children)}\`
-    }`;
-      })
-      .join('\n')}
-  ]
-}`;
+  try {
+    const { verbalized } = verbalizeDoc(doc);
+
+    verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
   } catch (e) {
     throw Boom.internal('Unable to parse document');
   }
@@ -79,48 +90,90 @@ export const handler = handle(async (event) => {
   } else {
     throw Boom.notFound(`Missing request body`);
   }
-  let messages: ChatCompletionMessageParam[];
+
+  const payload = JSON.parse(requestBodyString);
+
+  const { messages } = payload;
+  // get the agent mode from messages
   try {
-    messages = JSON.parse(requestBodyString);
-  } catch (e) {
-    throw Boom.internal('Request body not valid JSON.');
-  }
+    const verablizedDocMsg: ChatCompletionMessageParam = {
+      role: 'user',
+      content: `
+        This is the existing Decipad notebook:
+        ${verbalizedDoc}
+      `,
+    };
 
-  messages.unshift({
-    role: 'user',
-    content: stringifiedDoc,
-  });
-  messages.unshift(systemMessageParam);
-
-  const completion = await openai.chat.completions.create({
-    model: 'gpt-3.5-turbo-0613',
-    messages,
-    functions: [
-      {
-        name: 'make_changes',
-        description:
-          "Call this function to proceed with making changes to the user's document.",
-        parameters: {
-          type: 'object',
-          properties: {},
-          required: [],
+    const modeCompletion = await openai.chat.completions.create({
+      model: 'gpt-4-1106-preview',
+      messages: [
+        {
+          role: 'system',
+          content: DEFAULT_AUTO_MODE_SYSTEM_PROMPT,
         },
+        verablizedDocMsg,
+        ...messages,
+      ],
+      response_format: { type: 'json_object' },
+      temperature: 0.1,
+      max_tokens: 100,
+    });
+
+    const msgContent = modeCompletion.choices[0].message.content;
+    const parsedContent: ModePossibility = JSON.parse(msgContent || '{}');
+
+    let mode: AIMode = 'ask';
+    if (parsedContent.conversation >= 0.5) {
+      mode = 'ask';
+    } else if (parsedContent.modelling >= 0.5) {
+      mode = 'create';
+    } else {
+      mode = 'ask';
+    }
+
+    let message: ChatCompletionMessage;
+    if (mode === 'ask') {
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4-1106-preview',
+        messages: [
+          {
+            role: 'system',
+            content: DEFAULT_ASK_MODE_SYSTEM_PROMPT,
+          },
+          verablizedDocMsg,
+          ...messages,
+        ],
+        temperature: 0.7,
+        max_tokens: 800,
+      });
+      message = completion.choices[0].message;
+    } else {
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4-1106-preview',
+        messages: [
+          {
+            role: 'system',
+            content: DEFAULT_CREATE_MODE_SYSTEM_PROMPT,
+          },
+          verablizedDocMsg,
+          ...messages,
+        ],
+        functions,
+        temperature: 0.1,
+        max_tokens: 800,
+      });
+
+      message = completion.choices[0].message;
+    }
+    return {
+      statusCode: 200,
+      headers: {
+        'Content-Type': 'application/json',
       },
-    ],
-    temperature: 0.3,
-    max_tokens: 2500,
-  });
-
-  const { message } = completion.choices[0];
-  if (!message) {
-    throw Boom.internal(`Failed to generate a response`);
+      body: JSON.stringify({ mode, message }),
+    };
+  } catch (e: any) {
+    console.log(e);
+    throw Boom.internal(e.message);
   }
-
-  return {
-    statusCode: 200,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(message),
-  };
 });

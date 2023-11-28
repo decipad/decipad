@@ -1,5 +1,4 @@
-import { type Locator, type Page, expect } from '@playwright/test';
-import { SlashCommand } from '../../../../libs/editor-types/src/index';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 import { cleanText, Timeouts } from '../../utils/src';
 import { ControlPlus } from '../../utils/page/Editor';
 import path from 'path';
@@ -7,6 +6,11 @@ import os from 'os';
 import Zip from 'adm-zip';
 import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
+import type {
+  AvailableSwatchColor,
+  SlashCommand,
+  UserIconKey,
+} from '@decipad/editor-types';
 
 export class Notebook {
   readonly page: Page;
@@ -27,6 +31,8 @@ export class Notebook {
   readonly downloadNotebook: Locator;
   readonly restoreArchiveNotebook: Locator;
   readonly duplicateNotebook: Locator;
+  readonly topRightDuplicateNotebook: Locator;
+  readonly republishNotification: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -48,9 +54,11 @@ export class Notebook {
     this.archiveNotebook = page.getByRole('menuitem', { name: 'Archive' });
     this.downloadNotebook = page.getByRole('menuitem', { name: 'Download' });
     this.duplicateNotebook = page.getByRole('menuitem', { name: 'Duplicate' });
+    this.topRightDuplicateNotebook = page.getByTestId('duplicate-button');
     this.restoreArchiveNotebook = page.getByRole('menuitem', {
       name: 'Put Back',
     });
+    this.republishNotification = page.getByTestId('publish-notification');
   }
 
   /**
@@ -70,6 +78,107 @@ export class Notebook {
       await this.page.keyboard.type(name);
     }
     await this.page.keyboard.press('Enter');
+  }
+
+  /**
+   * Check Default Notebook Icon
+   *
+   * **Usage**
+   *
+   * ```js
+   *  await notebook.checkDefaultIcon();
+   * ```
+   */
+  async checkDefaultIcon() {
+    await test.step('check notebook icon', async () => {
+      await expect(
+        this.notebookIconButton.locator('title'),
+        "Initial Notebook Icon isn't the Decipad Logo"
+      ).toHaveText('Decipad Logo');
+      const initialColor = await this.notebookIconButton.evaluate((el) => {
+        return getComputedStyle(el).backgroundColor;
+      });
+
+      expect(initialColor, "Initial Notebook Icon isn't grey").toBe(
+        'rgb(245, 247, 250)'
+      ); // grey100
+    });
+  }
+
+  /**
+   * Open Notebook Icon Picker
+   *
+   * **Usage**
+   *
+   * ```js
+   *  await notebook.openNotebookIconPicker();
+   * ```
+   */
+  async openNotebookIconPicker() {
+    await this.notebookIconButton.click();
+    await expect(
+      this.page.getByText('Pick a style'),
+      "Icon picker menu didn't open"
+    ).toBeVisible();
+  }
+
+  /**
+   * Pick Notebook Icon Color
+   *
+   * **Usage**
+   *
+   * ```js
+   *  await notebook.pickNotebookColor('Sulu');
+   * ```
+   */
+  async pickNotebookColor(color: AvailableSwatchColor) {
+    await this.page.getByTestId(`icon-color-picker-${color}`).click();
+
+    await expect(async () => {
+      const notebookIconColor = await this.notebookIconButton.evaluate((el) => {
+        return getComputedStyle(el).backgroundColor;
+      });
+      // Todo: expand this in the future
+      expect(notebookIconColor).toBe('rgb(230, 253, 196)');
+    }).toPass();
+  }
+
+  /**
+   * Pick Notebook Icon Color
+   *
+   * **Usage**
+   *
+   * ```js
+   *  await notebook.pickNotebookColor('Sulu');
+   * ```
+   */
+  async pickNotebookIcon(icon: UserIconKey) {
+    await this.page.getByTestId(`icon-picker-${icon}`).click();
+    await expect(
+      this.notebookIconButton,
+      "Notebook Icon didn't update"
+    ).toHaveText(icon);
+  }
+
+  /**
+   * Change Notebook Icon
+   *
+   * **Usage**
+   *
+   * ```js
+   *  await notebook.changeNotebookIcon('Moon');
+   * await notebook.changeNotebookIcon('Moon','Sulu');
+   * ```
+   */
+  async changeNotebookIcon(icon: UserIconKey, color?: AvailableSwatchColor) {
+    await test.step('changes notebook icon', async () => {
+      await this.openNotebookIconPicker();
+      // eslint-disable-next-line playwright/no-conditional-in-test
+      if (color) {
+        await this.pickNotebookColor(color);
+      }
+      await this.pickNotebookIcon(icon);
+    });
   }
 
   /**
@@ -248,7 +357,7 @@ export class Notebook {
    */
   async changeTabIcon(
     selector: string | number,
-    icon: string,
+    icon: UserIconKey,
     options: { usingMenu?: boolean } = { usingMenu: false }
   ) {
     if (options.usingMenu) {
@@ -426,15 +535,19 @@ export class Notebook {
    * await notebook.addBlockShashCommand('table');
    * ```
    */
-  async addBlockShashCommand(command: SlashCommand) {
-    // somethimes the first click misses
-    await this.notebookParagraph.last().click();
-    await this.notebookParagraph.last().click();
+  async addBlockSlashCommand(command: SlashCommand) {
+    await expect(async () => {
+      await this.notebookParagraph.last().click();
+      await this.notebookParagraph.last().click();
+      await expect(this.page.getByText('for new blocks')).toBeVisible();
+    }).toPass();
     // check paragraph is ready
-    await expect(this.page.getByText('for new blocks')).toBeVisible();
     await this.page.keyboard.type(`/`);
     // checks menu had openned
-    await this.page.getByRole('menu').isVisible();
+    await expect(
+      this.page.getByRole('menu'),
+      'Block menu is visible'
+    ).toBeVisible();
     await this.page.getByTestId(`menu-item-${command}`).first().click();
   }
 
@@ -502,7 +615,7 @@ export class Notebook {
         await this.addBlockPlusBlockCommand(command);
         break;
       default:
-        await this.addBlockShashCommand(command);
+        await this.addBlockSlashCommand(command);
     }
   }
 
@@ -768,13 +881,13 @@ export class Notebook {
     await this.page.keyboard.type(identifier);
 
     await this.page.click('div [data-testid="input-widget-name"] >> nth=-1');
-    await await this.page.keyboard.press('ArrowDown');
+    await this.page.keyboard.press('ArrowDown');
     // erase 100$, then focus goes to title, we come back down
-    await await this.page.keyboard.press('End');
-    await await this.page.keyboard.press('Backspace');
-    await await this.page.keyboard.press('Backspace');
-    await await this.page.keyboard.press('Backspace');
-    await await this.page.keyboard.press('Backspace');
+    await this.page.keyboard.press('End');
+    await this.page.keyboard.press('Backspace');
+    await this.page.keyboard.press('Backspace');
+    await this.page.keyboard.press('Backspace');
+    await this.page.keyboard.press('Backspace');
 
     await this.page.keyboard.type(value.toString());
   }
@@ -790,6 +903,9 @@ export class Notebook {
    */
   async openImageUploader() {
     this.addBlock('upload-image');
+    await expect(async () => {
+      await expect(this.page.getByText('Insert image')).toBeVisible();
+    }, `Embed Image modal didn't open`).toPass();
   }
 
   /**
@@ -803,6 +919,9 @@ export class Notebook {
    */
   async openEmbedUploader() {
     this.addBlock('upload-embed');
+    await expect(async () => {
+      await expect(this.page.getByText('Embed URL')).toBeVisible();
+    }, `Embed URL Modal didn't open.`).toPass();
   }
 
   /**
@@ -900,7 +1019,9 @@ export class Notebook {
     await this.focusOnBody(-1);
     const paragraphNumber = await this.notebookParagraph.count();
     await this.page.keyboard.type(text);
-    await expect(this.notebookParagraph.nth(paragraphNumber)).toHaveText(text);
+    await expect(this.notebookParagraph.nth(paragraphNumber - 1)).toHaveText(
+      text
+    );
   }
 
   /**

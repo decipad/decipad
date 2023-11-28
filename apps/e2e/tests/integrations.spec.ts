@@ -12,6 +12,7 @@ import { createWithSlashCommand } from '../utils/page/Block';
 
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
+    await page.getByTestId('paragraph-content').last().click();
     await page.getByTestId('paragraph-content').last().fill('/i');
     await page
       .locator('article')
@@ -55,6 +56,11 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
     await page.waitForTimeout(Timeouts.liveBlockDelay);
 
     // Making a formula to test them
+    await page
+      .locator('article')
+      .getByTestId('paragraph-content')
+      .last()
+      .click();
     await page
       .locator('article')
       .getByTestId('paragraph-content')
@@ -272,7 +278,9 @@ test.describe('Checks the ability to change the unit of a response', () => {
       .getByRole('textbox')
       .locator('div')
       .first()
-      .fill(allSources[5]);
+      .fill(allSources[4]);
+    // .fill(allSources[5]);
+    // Uncomment when the last source is back online (opentdb.com)
 
     await page.getByTestId('text-icon-button:Run').click();
     await expect(page.getByTestId('code-successfully-run')).toBeVisible();
