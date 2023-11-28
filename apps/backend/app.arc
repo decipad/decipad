@@ -285,6 +285,11 @@ secrets
   secret String
   encrypt true
 
+aiusage
+  id *String
+  tokensUsed Number
+  ai_model String
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String

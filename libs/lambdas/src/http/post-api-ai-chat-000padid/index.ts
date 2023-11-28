@@ -13,6 +13,7 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
+import { tables } from '@decipad/tables';
 
 interface ModePossibility {
   conversation: number;
@@ -47,6 +48,22 @@ Be fun and more human in your responses if no function should be called.
 `;
 
 const notebooks = resource('notebook');
+
+async function insertOrUpdateUsage(
+  id: string,
+  resourceType: 'users' | 'workspaces',
+  tokensUsed: number,
+  aiModel: string
+): Promise<void> {
+  const compositeKey = `/${resourceType}/${id}`;
+  const { aiusage } = await tables();
+
+  await aiusage.increment({
+    id: compositeKey,
+    tokensUsed,
+    ai_model: aiModel,
+  });
+}
 
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
@@ -118,6 +135,15 @@ export const handler = handle(async (event) => {
       temperature: 0.1,
       max_tokens: 100,
     });
+
+    if (modeCompletion.usage) {
+      insertOrUpdateUsage(
+        user.id,
+        'users',
+        modeCompletion.usage.total_tokens,
+        'gpt-4-1106-preview'
+      );
+    }
 
     const msgContent = modeCompletion.choices[0].message.content;
     const parsedContent: ModePossibility = JSON.parse(msgContent || '{}');

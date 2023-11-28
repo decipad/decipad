@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable-next-line import/no-extraneous-dependencies */
 import arc from '@architect/functions';
@@ -48,6 +49,7 @@ const enhancedTables: (keyof EnhancedDataTables)[] = [
   'externaldatasourcekeys',
   'secrets',
   'workspacesubscriptions',
+  'aiusage',
 ];
 
 const observedTables: (keyof DataTables)[] = [
@@ -237,6 +239,48 @@ function enhance(
       return;
     }
     return batchDelete(db, realTableName, selectors);
+  };
+
+  table.increment = async function increment(
+    valuesWithKey: Record<string, number | string>
+  ): Promise<void> {
+    debug(`${tableName}:increment`, JSON.stringify(valuesWithKey));
+
+    const id = valuesWithKey.id as string;
+    delete valuesWithKey.id;
+
+    const updateExpressions = Object.entries(valuesWithKey)
+      .map(([k, v]) => {
+        if (typeof v === 'number') {
+          return `${k} = ${k} + :${k}`;
+        }
+        return `${k} = :${k}`;
+      })
+      .join(',');
+
+    const keysWithColon = {} as Record<string, string | number>;
+    for (const [k, v] of Object.entries(valuesWithKey)) {
+      keysWithColon[`:${k}`] = v;
+    }
+
+    const exists = await table.get({ id });
+    console.log('=====');
+    console.log(JSON.stringify(exists));
+    console.log('=====');
+
+    if (exists) {
+      await db.update({
+        TableName: realTableName,
+        Key: {
+          id,
+        },
+        UpdateExpression: `SET ${updateExpressions}`,
+        ExpressionAttributeValues: keysWithColon,
+      });
+      return;
+    }
+
+    await table.put({ id, ...valuesWithKey });
   };
 
   return table;

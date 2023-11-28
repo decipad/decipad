@@ -573,6 +573,9 @@ export interface EnhancedDataTable<T extends TableRecordBase>
   create(doc: T): Promise<void>;
   batchGet(ids: string[]): Promise<T[]>;
   batchDelete(selectors: Array<{ id: string; seq?: string }>): Promise<void>;
+  // If the value of `values` is a number, it will attempt to increment existing value.
+  // Otherwise a simple `SET` is used, overriding existing values.
+  increment(doc: Partial<T>): Promise<void>;
 }
 
 export interface EnhancedDataTables {
@@ -594,6 +597,7 @@ export interface EnhancedDataTables {
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
+  aiusage: EnhancedDataTable<AiUsageRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -636,7 +640,8 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | WorkspaceExecutedQueryRecord;
+  | WorkspaceExecutedQueryRecord
+  | AiUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -653,6 +658,7 @@ export interface DynamoDbQuery {
   ExpressionAttributeNames?: Record<string, string>;
   ExclusiveStartKey?: string;
   FilterExpression?: string;
+  UpdateExpression?: string;
   Limit?: number;
   ConsistentRead?: boolean;
   Select?: 'COUNT' | 'SPECIFIC_ATTRIBUTES';
@@ -683,6 +689,15 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   updatedAt: number;
   version: string;
   isBackup?: boolean;
+}
+
+export interface AiUsageRecord extends TableRecordBase {
+  // id = composite key of resource
+  // this /user/{userId}
+  // or /workspace/{workspaceId}
+  id: ID;
+  tokensUsed: number;
+  ai_model: string;
 }
 
 export type AllowListRecord = TableRecordBase;
