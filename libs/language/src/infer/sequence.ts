@@ -142,7 +142,9 @@ export const inferSequence = async (
 ): Promise<Type> => {
   const [startN, endN, byN] = expr.args;
   const startType = await inferExpression(ctx, startN);
+  console.log('startType', startType);
   const endType = await inferExpression(ctx, endN);
+  console.log('endType', endType);
 
   // pending is contagious
   const pending = [startType, endType].find(typeIsPending);
@@ -151,9 +153,12 @@ export const inferSequence = async (
   }
   const boundTypes = await startType.sameAs(endType);
 
+  console.log('boundTypes', boundTypes);
+
   if (boundTypes.errorCause != null) {
     return boundTypes;
-  } else if (startN.type === 'date' && endN.type === 'date') {
+  } else if (boundTypes.date) {
+    console.log('is a date');
     const [start, startSpec] = getDateFromAstForm(startN.args);
     const [end] = getDateFromAstForm(endN.args);
     const boundsSpecificity = getSpecificity(startSpec);
