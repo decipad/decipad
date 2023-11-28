@@ -1,6 +1,11 @@
 import Boom, { notFound } from '@hapi/boom';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
+import { parseNotebookUrl } from '@decipad/backend-utils';
+import {
+  indexNotebookSnapshot,
+  removeNotebookIndex,
+} from '@decipad/backend-search';
 import {
   TemplatesApplicationCommandDataOption,
   TemplatesAddApplicationCommandDataOption,
@@ -8,7 +13,6 @@ import {
 } from '../command';
 import { allPages } from '../../../tables/src/utils/all-pages';
 import { createNotebookUrl } from '../utils/createNotebookUrl';
-import { parseNotebookUrl } from '@decipad/backend-utils';
 
 async function add(
   options: TemplatesAddApplicationCommandDataOption['options']
@@ -29,7 +33,9 @@ async function add(
     return 'Notebook is already template';
   }
   notebook.isTemplate = 1;
-  await data.pads.put(notebook, 1); // always trigger maintenance
+  await data.pads.put(notebook);
+
+  await indexNotebookSnapshot(notebook.id);
 
   return `Added template`;
 }
@@ -53,7 +59,9 @@ async function remove(
     return 'Notebook is already not a template';
   }
   notebook.isTemplate = 0;
-  await data.pads.put(notebook, 1); // always trigger maintenance
+  await data.pads.put(notebook);
+
+  await removeNotebookIndex(notebook.id);
 
   return `Template removed`;
 }
