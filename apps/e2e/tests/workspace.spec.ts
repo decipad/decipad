@@ -10,31 +10,23 @@ import {
 import { snapshot } from '../utils/src';
 
 test('Section creation', async ({ randomFreeUser }) => {
-  const { page } = randomFreeUser;
-
+  const { page, workspace } = randomFreeUser;
   await test.step('Creating a new section', async () => {
-    await page.getByTestId('new-section-button').click();
-    await page.getByPlaceholder('My section').fill('Section Creation Test 1');
-    await page.getByTestId('color-section-button').nth(2).click();
-    await page.getByRole('button', { name: 'Create Section' }).click();
-    await expect(page.getByText('Section Creation Test 1')).toBeVisible();
+    await workspace.newSection('Section Creation Test 1', { colourIndex: 2 });
   });
 
   await test.step('Cancelling a new section', async () => {
-    await page.getByTestId('new-section-button').click();
-    await page.getByPlaceholder('My section').fill('Section Creation Test 2');
-    await page.getByTestId('closable-modal').click();
+    await workspace.newSection('Section Creation Test 1', { create: false });
+    await workspace.modalCloseButton.click();
     await expect(page.getByText('Section Creation Test 2')).toBeHidden();
   });
 });
 
 test('workspace sections', async ({ randomFreeUser }) => {
-  const { page } = randomFreeUser;
+  const { page, workspace } = randomFreeUser;
 
   await test.step('new workspacsection', async () => {
-    await page.getByTestId('new-section-button').click();
-    await page.getByPlaceholder('My section').fill('Drag and Drop Test');
-    await page.getByRole('button', { name: 'Create Section' }).click();
+    await workspace.newSection('Drag and Drop Test');
 
     // Navigating back to My Notebooks
     await expect(async () => {
@@ -47,41 +39,31 @@ test('workspace sections', async ({ randomFreeUser }) => {
     await expect(async () => {
       await expect(page.getByTestId('workspace-hero-title')).toBeVisible();
     }).toPass();
-    await page.getByTestId('search-bar').click();
-    await page
-      .getByTestId('search-bar')
-      .pressSequentially('Welcome to Decipad!');
+    await workspace.searchForNotebook('Welcome to Decipad!');
 
-    // Dragging the notebook
-    await page
-      .getByTestId('notebook-list-item')
-      .getByText('Welcome to Decipad!')
-      .hover();
-    await page.mouse.down();
-    await page.getByText('Drag and Drop Test').hover();
-    await page.mouse.up();
+    await workspace.moveNotebookToSection(
+      'Welcome to Decipad!',
+      'Drag and Drop Test'
+    );
   });
 
   await test.step('Checking if the right notebook was dragged into the section', async () => {
-    await page
-      .getByTestId('navigation-list-item')
-      .getByText('Drag and Drop Test')
-      .click();
+    workspace.selectSection('Drag and Drop Test');
     await expect(
       page.getByTestId('notebook-list-item').getByText('Welcome to Decipad!')
     ).toBeVisible();
 
     // check section labels are visible with filter
-    await randomFreeUser.workspace.checkLabel('Drag and Drop Test');
+    await workspace.checkLabel('Drag and Drop Test');
 
     // check section label are persistant on reload
     await page.reload();
-    await randomFreeUser.workspace.checkLabel('Drag and Drop Test');
+    await workspace.checkLabel('Drag and Drop Test');
 
     // check standard view showcases notebook labels
     await expect(async () => {
       await page.getByTestId('my-notebooks-button').click();
-      await randomFreeUser.workspace.checkLabel('Drag and Drop Test');
+      await workspace.checkLabel('Drag and Drop Test');
     }).toPass();
   });
 
@@ -103,7 +85,7 @@ test.describe('Dashboard snapshot', () => {
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
+    context = page.context();
     await setUp(
       { page, context },
       { createAndNavigateToNewPad: false, randomUser: true }
