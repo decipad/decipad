@@ -175,7 +175,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
         )}
 
         {permissionType !== PermissionType.Read &&
-          (!canDelete && !isArchived ? (
+          (canDelete || !isArchived) && (
             <MenuItem
               icon={isArchived ? <Trash /> : <Archive />}
               onSelect={() => {
@@ -183,9 +183,9 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 setIsOpen(false);
               }}
             >
-              Archive
+              {isArchived ? 'Delete' : 'Archive'}
             </MenuItem>
-          ) : null)}
+          )}
 
         {creationDate && (
           <li css={creationDateStyles}>

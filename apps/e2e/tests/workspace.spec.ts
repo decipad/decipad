@@ -4,6 +4,8 @@ import {
   clickNewPadButton,
   duplicatePad,
   getPadList,
+  removePad,
+  ellipsisSelector,
 } from '../utils/page/Workspace';
 import { snapshot } from '../utils/src';
 
@@ -196,6 +198,22 @@ test('Dashboard operations', async ({ randomFreeUser }) => {
     await page.goBack();
   });
 
+  await test.step('can remove pad', async () => {
+    const padIndex = (await getPadList(page)).findIndex(
+      (pad) => pad.name !== 'My first pad'
+    );
+    expect(padIndex).toBeGreaterThanOrEqual(0);
+    await removePad(page, padIndex);
+
+    await expect(async () => {
+      const pads = await getPadList(page);
+      // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
+      process.env.CI || process.env.DECI_E2E
+        ? expect(pads).toHaveLength(3)
+        : expect(pads).toHaveLength(14);
+    }).toPass();
+  });
+
   await test.step('can duplicate pad', async () => {
     await duplicatePad(page);
 
@@ -226,6 +244,15 @@ test('Dashboard operations', async ({ randomFreeUser }) => {
 
 test('Workspace flows', async ({ randomFreeUser }) => {
   const { page } = randomFreeUser;
+
+  await test.step('Archive & delete a notebook', async () => {
+    await page.click(ellipsisSelector(0)); // click first ellipsis
+    await page.click('div[role="menuitem"] span:has-text("Archive")');
+    await page.click('aside nav > ul > li a span:has-text("Archived")');
+    await page.click(ellipsisSelector(0)); // click first ellipsis
+    await page.click('div[role="menuitem"] span:has-text("Delete")');
+    await expect(page.getByText('No documents to list')).toBeVisible();
+  });
 
   await test.step('Create a workspace', async () => {
     await page.getByTestId('workspace-selector-button').click();
