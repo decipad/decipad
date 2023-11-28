@@ -5,7 +5,7 @@ import {
   useAIChatHistory,
   useComputer,
 } from '@decipad/react-contexts';
-import { useCallback, useContext } from 'react';
+import { useCallback, useContext, useMemo } from 'react';
 import { RequestPayload } from './types';
 import { nanoid } from 'nanoid';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
@@ -26,18 +26,29 @@ type AgentOptions = {
 };
 
 export const useAgent = ({ notebookId }: ModelAgentOptions) => {
-  const [addMessage, deleteMessage, updateEventMessage, updateMessageStatus] =
-    useAIChatHistory((state) => [
-      state.addMessage,
-      state.deleteMessage,
-      state.updateEventMessage,
-      state.updateMessageStatus,
-    ]);
+  const [
+    threads,
+    addMessage,
+    deleteMessage,
+    updateEventMessage,
+    updateMessageStatus,
+    mapThreadToNotebook,
+  ] = useAIChatHistory((state) => [
+    state.threads,
+    state.addMessage,
+    state.deleteMessage,
+    state.updateEventMessage,
+    state.updateMessageStatus,
+    state.mapThreadToNotebook,
+  ]);
 
   const handleAddMessage = addMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
   const handleUpdateMessageStatus = updateMessageStatus(notebookId);
   const handleUpdateEventMessage = updateEventMessage(notebookId);
+  const handleMapThreadToNotebook = mapThreadToNotebook(notebookId);
+
+  const threadId = useMemo(() => threads[notebookId], [threads, notebookId]);
 
   const computer = useComputer();
   const controller = useContext(ControllerProvider);
@@ -76,8 +87,8 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
   const sendOutputs = useCallback(
     async (
       payload: RunSubmitToolOutputsParams,
-      threadId: string,
-      runId: string
+      thread: string,
+      run: string
     ) => {
       const response = await fetch(`/api/ai/chat/${notebookId}`, {
         method: 'POST',
@@ -86,8 +97,8 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
         },
         body: JSON.stringify({
           outputs: payload,
-          threadId,
-          runId,
+          thread,
+          run,
         }),
       });
 
@@ -189,11 +200,7 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
   );
 
   const initAgent = useCallback(
-    async ({
-      eventMessage,
-      userMessage,
-      threadId,
-    }: AgentOptions): Promise<void> => {
+    async ({ eventMessage, userMessage }: AgentOptions): Promise<void> => {
       try {
         if (!eventMessage) {
           throw new Error('eventMessage is required');
@@ -208,6 +215,14 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
         };
 
         const result = await sendUserMessage(body);
+
+        if (!result) {
+          throw new Error('No response from AI assistant');
+        }
+
+        if (result.threadId) {
+          handleMapThreadToNotebook(result.threadId);
+        }
 
         const getResult = async (result: any) => {
           if (result.toolCalls) {

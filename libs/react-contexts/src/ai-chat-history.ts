@@ -61,8 +61,13 @@ type Chat = {
   readonly [notebookId: string]: Message[];
 };
 
+type ThreadMap = {
+  readonly [notebookId: string]: string;
+};
+
 export interface AIChatHistoryStoreType {
   readonly chats: Chat;
+  readonly threads: ThreadMap;
   readonly addMessage: (notebookId: string) => (message: Message) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
   readonly clearMessages: (notebookId: string) => () => void;
@@ -75,6 +80,9 @@ export interface AIChatHistoryStoreType {
   readonly updateEventMessage: (
     notebookId: string
   ) => (messageId: string, event: SingleEvent) => void;
+  readonly mapThreadToNotebook: (
+    notebookId: string
+  ) => (threadId: string) => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryStoreType>()(
@@ -82,6 +90,17 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
     (set) => {
       return {
         chats: {},
+        threads: {},
+        mapThreadToNotebook: (notebookId: string) => (threadId: string) => {
+          set((state) => {
+            return {
+              threads: {
+                ...state.threads,
+                [notebookId]: threadId,
+              },
+            };
+          });
+        },
         addMessage: (notebookId: string) => (message: Message) => {
           set((state) => {
             return {

@@ -36,7 +36,7 @@ const retrieveRunUntilCompleted = async (
     return run;
   }
   await new Promise((resolve) => {
-    setTimeout(resolve, 1000);
+    setTimeout(resolve, 2000);
   });
   return retrieveRunUntilCompleted(threadId, runId);
 };
@@ -100,7 +100,6 @@ export const handler = handle(async (event) => {
           tools: [...newFunctions, { type: 'retrieval' }],
         }
       );
-      console.log(assistant);
     } catch (e) {
       throw Boom.internal('Unable to get assistant');
     }
@@ -114,9 +113,6 @@ export const handler = handle(async (event) => {
         ...message,
         content: `${message.content}\n This is my current document:\n ${verbalizedDoc}`,
       };
-
-      console.log('This is the modified user message:');
-      console.log(modifiedUserMessage);
 
       // If we have a threadId, we add the message to the thread
       if (threadId) {
@@ -167,12 +163,11 @@ export const handler = handle(async (event) => {
             outputs
           );
 
+        console.log('This is the submitted outputs:');
         console.log(submittedOutputs);
       }
 
       run = await retrieveRunUntilCompleted(threadId, runId);
-
-      console.log(run);
 
       if (
         run.status === 'requires_action' &&
@@ -181,6 +176,7 @@ export const handler = handle(async (event) => {
         toolCalls = run.required_action?.submit_tool_outputs.tool_calls;
       } else {
         const ress = (await openai.beta.threads.messages.list(threadId)).data;
+        console.log('This is the response:');
         console.log(JSON.stringify(ress, null, 2));
         response = ress.at(0);
       }
