@@ -7,11 +7,13 @@ import { TDescendant, insertNodes, setSelection } from '@udecode/plate-common';
 
 type EditorAssistantChatProps = {
   notebookId: string;
+  workspaceId: string;
   editor: MyEditor;
 };
 
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
+  workspaceId,
   editor,
 }) => {
   const { messages, clearChat, sendUserMessage } = useAssistantChat(
@@ -35,6 +37,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   return (
     <AssistantChat
       notebookId={notebookId}
+      workspaceId={workspaceId}
       messages={messages}
       sendMessage={sendUserMessage}
       clearChat={clearChat}

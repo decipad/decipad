@@ -1,11 +1,21 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { useCallback, useContext, useEffect, useState } from 'react';
+import {
+  Fragment,
+  SetStateAction,
+  useCallback,
+  useContext,
+  useState,
+} from 'react';
 import copyToClipboard from 'copy-to-clipboard';
 import { css } from '@emotion/react';
 import { IntegrationMessageData } from '@decipad/utils';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
-import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
+import {
+  AssistantMessage,
+  ExecutionContext,
+  TExecution,
+} from '@decipad/react-contexts';
 import { useWorker } from './useWorker';
 import { Chevron, Code, DeciAI, Duplicate } from '../../icons';
 import {
@@ -26,6 +36,10 @@ import { nanoid } from 'nanoid';
 import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
 import { TDescendant } from '@udecode/plate-common';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
+import { useNavigate } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
+import { SecretInput } from './SecretInput';
+import { CodeEditor } from '../../organisms';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -89,7 +103,10 @@ const buttonStyles = css(p13Medium, {
   },
 });
 
-const codeContainerStyles = css({});
+const codeContainerStyles = css({
+  // HACK
+  maxWidth: '528px',
+});
 
 const codeHeaderStyles = css({
   display: 'flex',
@@ -99,7 +116,7 @@ const codeHeaderStyles = css({
   alignSelf: 'stretch',
   height: 20,
   borderRadius: 4,
-  // background: cssVar('ButtonBorderlessDefaultBackground'),
+  background: cssVar('backgroundAccent'),
   svg: {
     height: '100%',
     marginRight: 4,
@@ -110,14 +127,12 @@ const showCodeButtonStyles = css({
   marginLeft: 'auto',
   display: 'grid',
   gridTemplateColumns: 'auto 1fr',
+  color: cssVar('textSubdued'),
   '& > svg': {
     height: 16,
     width: 16,
+    padding: 2,
   },
-});
-
-const codeStyles = css({
-  overflowX: 'scroll',
 });
 
 const formStyles = css({
@@ -126,10 +141,14 @@ const formStyles = css({
   gridTemplateColumns: 'auto 1fr',
   padding: 8,
   width: '100%',
+  label: {
+    display: 'flex',
+    alignItems: 'center',
+  },
 });
 
 const buttonContainerStyles = css({
-  // display: 'inline-flex',
+  display: 'inline-flex',
   justifyContent: 'flex-start',
   padding: 8,
   gap: 8,
@@ -183,9 +202,11 @@ const Integration = ({
   params,
   functionBody,
   notebookId,
+  workspaceId,
   insertNode,
 }: IntegrationMessageData & {
   notebookId: string;
+  workspaceId: string;
   insertNode: (ops: TDescendant) => void;
 }) => {
   const [showCode, setShowCode] = useState(false);
@@ -196,10 +217,8 @@ const Integration = ({
   });
   const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
   const { onExecute } = useContext(ExecutionContext);
-  const { secrets, add, remove } = useWorkspaceSecrets(notebookId);
-  useEffect(() => {
-    console.log('secrets', secrets);
-  }, [secrets]);
+  const { secrets, add, remove } = useWorkspaceSecrets(workspaceId);
+  secrets;
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -273,6 +292,16 @@ const Integration = ({
     insertNode(newIntegration);
   }, [functionBody, resultJSON, insertNode, timeOfLastRun]);
 
+  // const navigate = useNavigate();
+
+  // const onNavigateToSecrets = useCallback(() => {
+  //   setTimeout(() => {
+  //     navigate(workspaces({}).workspace({ workspaceId }).connections({}).$, {
+  //       replace: true,
+  //     });
+  //   }, 0);
+  // }, [navigate, workspaceId]);
+
   return (
     <div>
       <div css={codeContainerStyles}>
@@ -288,9 +317,20 @@ const Integration = ({
           </button>
         </div>
         {showCode && (
-          <pre css={codeStyles}>
-            <code>{functionBody}</code>
-          </pre>
+          <CodeEditor
+            code={functionBody}
+            setCode={() => {}}
+            lang="javascript"
+            log={[]}
+            setLog={function (
+              value: SetStateAction<TExecution<boolean>[]>
+            ): void {
+              throw new Error('Function not implemented.');
+            }}
+          />
+          // <pre css={codeStyles}>
+          //   <code>{functionBody}</code>
+          // </pre>
         )}
       </div>
       <form css={formStyles}>
@@ -299,8 +339,8 @@ const Integration = ({
           const jsDocParam = jsDocParams[param];
           const description = jsDocParam?.description || '';
           const value = paramValues.get(param) || '';
-          const Child = () => (
-            <>
+          return (
+            <Fragment key={param}>
               <label>{param}</label>
               <InputField
                 value={value}
@@ -314,30 +354,27 @@ const Integration = ({
                 placeholder={description}
                 size="small"
               />
-            </>
+            </Fragment>
           );
-          return <Child key={param} />;
         })}
         {envVars.map((envVar) => {
           const value = envVarValues.get(envVar) || '';
-          const Child = () => (
-            <>
-              <label>{envVar}</label>
-              <InputField
-                type="password"
-                value={value}
-                onChange={(text) => {
-                  setEnvVarValues((fields) => {
-                    const newFields = new Map(fields);
-                    newFields.set(envVar, text);
-                    return newFields;
-                  });
-                }}
-                size="small"
-              />
-            </>
+
+          return (
+            <SecretInput
+              key={envVar}
+              envVar={envVar}
+              value={value}
+              setValue={(evName) => {
+                setEnvVarValues((fields) => {
+                  const newFields = new Map(fields);
+                  newFields.set(envVar, evName);
+                  return newFields;
+                });
+              }}
+              secrets={secrets?.map((s) => s.name) || []}
+            />
           );
-          return <Child key={envVar} />;
         })}
       </form>
       <div css={buttonContainerStyles}>
@@ -379,12 +416,14 @@ const Integration = ({
 type Props = {
   readonly message: AssistantMessage;
   readonly notebookId: string;
+  readonly workspaceId: string;
   readonly insertNode: (ops: TDescendant) => void;
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({
   message,
   notebookId,
+  workspaceId,
   insertNode,
 }) => {
   const { content } = message.integrationData
@@ -416,6 +455,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({
           <Integration
             {...message.integrationData}
             notebookId={notebookId}
+            workspaceId={workspaceId}
             insertNode={insertNode}
           />
         )}

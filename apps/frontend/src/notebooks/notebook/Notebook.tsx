@@ -521,6 +521,11 @@ type NewAssistantProps = {
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
+  const actions = useNotebookStateAndActions({
+    notebookId,
+    docsync,
+  });
+
   const editor = useActiveEditor(docsync);
 
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
@@ -529,7 +534,13 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const isEmbed = Boolean(_embed);
 
   if (isAssistantOpen && !isEmbed && editor) {
-    return <AssistantChat notebookId={notebookId} editor={editor} />;
+    return (
+      <AssistantChat
+        notebookId={notebookId}
+        workspaceId={actions.notebook?.workspace?.id ?? ''}
+        editor={editor}
+      />
+    );
   }
 
   return null;

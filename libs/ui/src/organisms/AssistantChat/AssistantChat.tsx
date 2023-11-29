@@ -25,6 +25,7 @@ const wrapperStyles = css({
 
 type AssistantChatProps = {
   readonly notebookId: string;
+  readonly workspaceId: string;
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
   readonly clearChat: () => void;
@@ -35,6 +36,7 @@ type AssistantChatProps = {
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   notebookId,
+  workspaceId,
   sendMessage,
   clearChat,
   isGenerating,
@@ -47,6 +49,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       <AssistantMessageList
         messages={messages}
         notebookId={notebookId}
+        workspaceId={workspaceId}
         insertNode={insertNode}
       />
 
