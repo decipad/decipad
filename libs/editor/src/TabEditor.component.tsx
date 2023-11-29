@@ -5,7 +5,6 @@ import { notebooks } from '@decipad/routing';
 import { EditorIdContext, useNotebookMetaData } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import { Navigate } from 'react-router-dom';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
@@ -49,9 +48,10 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   const tab = useMemo(() => {
     const filteredTabs = tabs.filter((t) => !readOnly || !t.isHidden);
-    const tabIdTab = filteredTabs.find((t) => t.id === tabId);
-    if (tabIdTab) {
-      return tabIdTab;
+    const selectedTab = filteredTabs.find((t) => t.id === tabId);
+
+    if (selectedTab) {
+      return selectedTab;
     }
 
     return filteredTabs.at(0);
