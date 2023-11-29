@@ -36,8 +36,6 @@ import { nanoid } from 'nanoid';
 import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
 import { TDescendant } from '@udecode/plate-common';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
-import { useNavigate } from 'react-router-dom';
-import { workspaces } from '@decipad/routing';
 import { SecretInput } from './SecretInput';
 import { CodeEditor } from '../../organisms';
 
@@ -210,8 +208,12 @@ const Integration = ({
   insertNode: (ops: TDescendant) => void;
 }) => {
   const [showCode, setShowCode] = useState(false);
-  const [paramValues, setParamValues] = useState(new Map<string, string>());
-  const [envVarValues, setEnvVarValues] = useState(new Map<string, string>());
+  const [paramValues, setParamValues] = useState(
+    new Map<string, string>(params.map((param) => [param, '']))
+  );
+  const [envVarValues, setEnvVarValues] = useState(
+    new Map<string, string>(envVars.map((envVar) => [envVar, '']))
+  );
   const [resultJSON, setResultJSON] = useState<DataPreview>({
     status: 'not asked',
   });
@@ -260,15 +262,22 @@ const Integration = ({
 
   const runCode = useCallback(() => {
     const envVarsString = `const process = { env: { ${[...envVarValues]
-      .map(([k, v]) => `"${k}": ${JSON.stringify(v)}`)
+      .map(
+        ([envVarName, secretName]) =>
+          `"${envVarName}": ${JSON.stringify(
+            secrets?.find((s) => s.name === secretName)?.name
+          )}`
+      )
       .join(', ')} }};`;
 
     const paramsString = [...paramValues]
       .map(
-        ([paramName, value]) => `let ${paramName} = ${JSON.stringify(value)};`
+        ([paramName, value]) =>
+          `let ${paramName} = ${JSON.stringify(value || '')};`
       )
       .join('\n');
     const codeWithVars = `${envVarsString}\n\n${paramsString}\n\n${functionBody}`;
+    console.log(codeWithVars);
 
     worker?.execute(codeWithVars);
   }, [worker, functionBody, onExecute, paramValues, envVarValues]);
@@ -291,16 +300,6 @@ const Integration = ({
     };
     insertNode(newIntegration);
   }, [functionBody, resultJSON, insertNode, timeOfLastRun]);
-
-  // const navigate = useNavigate();
-
-  // const onNavigateToSecrets = useCallback(() => {
-  //   setTimeout(() => {
-  //     navigate(workspaces({}).workspace({ workspaceId }).connections({}).$, {
-  //       replace: true,
-  //     });
-  //   }, 0);
-  // }, [navigate, workspaceId]);
 
   return (
     <div>
@@ -328,9 +327,6 @@ const Integration = ({
               throw new Error('Function not implemented.');
             }}
           />
-          // <pre css={codeStyles}>
-          //   <code>{functionBody}</code>
-          // </pre>
         )}
       </div>
       <form css={formStyles}>
@@ -365,6 +361,7 @@ const Integration = ({
               key={envVar}
               envVar={envVar}
               value={value}
+              workspaceId={workspaceId}
               setValue={(evName) => {
                 setEnvVarValues((fields) => {
                   const newFields = new Map(fields);

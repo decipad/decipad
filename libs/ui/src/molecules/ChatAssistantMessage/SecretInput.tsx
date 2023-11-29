@@ -1,6 +1,9 @@
 import { css } from '@emotion/react';
+import { useNavigate } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
 import { cssVar } from '../../primitives';
 import { Button } from '../../atoms';
+import { useCallback } from 'react';
 
 const hoveredStyles = css({
   backgroundColor: cssVar('backgroundHeavy'),
@@ -30,6 +33,7 @@ type SecretInputProps = {
   readonly value: string;
   readonly setValue: (envVar: string) => void;
   readonly secrets: string[];
+  readonly workspaceId: string;
 };
 
 export const SecretInput = ({
@@ -37,7 +41,17 @@ export const SecretInput = ({
   value,
   setValue,
   secrets,
+  workspaceId,
 }: SecretInputProps) => {
+  const navigate = useNavigate();
+
+  const onNavigateToSecrets = useCallback(() => {
+    setTimeout(() => {
+      navigate(workspaces({}).workspace({ workspaceId }).connections({}).$, {
+        replace: true,
+      });
+    }, 0);
+  }, [navigate, workspaceId]);
   return (
     <>
       <label>{envVar}</label>
@@ -55,7 +69,7 @@ export const SecretInput = ({
             <option value={secret}>{secret}</option>
           ))}
         </select>
-        <Button type="secondary" onClick={() => {}}>
+        <Button type="secondary" onClick={onNavigateToSecrets}>
           +
         </Button>
       </div>

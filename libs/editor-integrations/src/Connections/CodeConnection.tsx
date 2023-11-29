@@ -300,6 +300,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
 
   const runCode = useCallback(() => {
     try {
+      console.log(code);
       worker?.execute(code, deciVariables);
     } catch (err) {
       console.error(err);
