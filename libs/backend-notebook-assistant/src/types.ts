@@ -5,7 +5,6 @@ import { CompletionUsage } from 'openai/resources';
 export interface NotebookAssistantReply {
   operations: TOperation[];
   summary: string;
-  tokensUsed: number;
 }
 
 export interface NotebookAssistantEventBegin {

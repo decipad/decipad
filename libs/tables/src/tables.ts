@@ -264,9 +264,6 @@ function enhance(
     }
 
     const exists = await table.get({ id });
-    console.log('=====');
-    console.log(JSON.stringify(exists));
-    console.log('=====');
 
     if (exists) {
       await db.update({
