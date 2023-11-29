@@ -52,7 +52,7 @@ export const searchTemplates = async (
     body: {
       from: startIndex,
       size: maxResults,
-      _source_includes: ['summary'],
+      _source_includes: 'summary',
       query: {
         knn: {
           embeddings_vector: {
