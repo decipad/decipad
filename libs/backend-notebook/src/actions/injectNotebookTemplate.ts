@@ -59,8 +59,15 @@ export const injectNotebookTemplate: CustomAction<
         `notebook template with id ${notebookTemplateId} has no content`
       );
     }
-    debug('injectNotebookTemplate: content', content);
+    debug(
+      'injectNotebookTemplate: content',
+      JSON.stringify(content, null, '\t')
+    );
     const { verbalized } = verbalizeDoc(content);
+    debug(
+      'injectNotebookTemplate: verbalized:',
+      JSON.stringify(verbalized, null, '\t')
+    );
 
     let title = 'Title';
     withoutNormalizing(editor, () => {
