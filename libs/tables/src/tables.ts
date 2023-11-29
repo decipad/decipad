@@ -63,11 +63,7 @@ const observedTables: (keyof DataTables)[] = [
   'userbackups',
 ];
 
-const versionedTables: Record<keyof VersionedDataTables, null> = {
-  docsync: null,
-};
-const getVersionedTables = (): Array<keyof VersionedDataTables> =>
-  Object.keys(versionedTables) as Array<keyof VersionedDataTables>;
+const versionedTables: (keyof VersionedDataTables)[] = ['docsync'];
 
 let tablesPromise: Promise<DataTables>;
 
@@ -91,7 +87,7 @@ export const tables = (): Promise<DataTables> => {
         for (const observedTable of observedTables) {
           observe(tables, observedTable);
         }
-        for (const versionedTable of getVersionedTables()) {
+        for (const versionedTable of versionedTables) {
           withWithVersion(tables, tables._doc, versionedTable);
         }
         resolve(tables);
