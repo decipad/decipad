@@ -1,8 +1,6 @@
 name: Deploy Discord Customer Support Bot
 
 on:
-  pull_request:
-    types: [opened, reopened, synchronize]
   workflow_run:
     workflows: ['Deploy Prod']
     types:
@@ -10,7 +8,7 @@ on:
 
 jobs:
   deploy-bot:
-    # if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-discord-customer-support-bot
@@ -59,26 +57,7 @@ jobs:
 
       - name: Deploy Discord Bot
         env:
-          DISCORD_APP_ID: '1179044800914280580'
-          DISCORD_BOT_TOKEN: 'MTE3OTA0NDgwMDkxNDI4MDU4MA.G-DC0Z.XzHv59aOu4oBVLsy8evCTcWKcqk6Qo03K0cJnc'
+          DISCORD_APP_ID: '${{secrets.DISCORD_APP_ID}}'
+          DISCORD_BOT_TOKEN: '${{secrets.DISCORD_BOT_TOKEN}}'
         run: |
           yarn deploy:discord-customer-support-bot
-
-  #### Notify
-
-  notify:
-    name: Discord Notification
-    runs-on: ubuntu-latest
-    if: ${{ failure() }}
-    needs: # make sure the notification is sent AFTER the jobs you want included have completed
-      - deploy-bot
-    steps:
-      - name: Notify
-        uses: nobrayner/discord-webhook@v1
-        with:
-          title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }} "
-          description: 'Discord Customer Support Commands deployed'
-          github-token: ${{ secrets.github_token }}
-          avatar-url: "https://singlecolorimage.com/get/${{ needs.deploy.result == 'failure' && 'f6dae1' || 'd2ec7b' }}/100x100"
-          discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          include-details: false
