@@ -152,8 +152,6 @@ export const inferSequence = async (
   if (boundTypes.errorCause != null) {
     return boundTypes;
   } else if (boundTypes.date) {
-    console.log('is a date');
-
     let increment;
     let specificity;
 
