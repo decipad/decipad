@@ -76,7 +76,7 @@ export const injectNotebookTemplate: CustomAction<
       let insertPos = editor.children.length;
       for (const { element } of verbalized) {
         if (isElement(element)) {
-          if (element.type !== ELEMENT_TITLE) {
+          if (element.type === ELEMENT_TITLE) {
             title = getNodeString(element);
           } else {
             debug(
