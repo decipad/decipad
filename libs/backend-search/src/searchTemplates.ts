@@ -52,7 +52,7 @@ export const searchTemplates = async (
     body: {
       from: startIndex,
       size: maxResults,
-      _source_includes: ['embeddings_vector', 'summary'],
+      _source_includes: ['summary'],
       query: {
         knn: {
           embeddings_vector: {
@@ -74,6 +74,6 @@ export const searchTemplates = async (
   const notebooks = await data.pads.batchGet(notebookIds);
   return notebooks.map((n) => ({
     notebook: n,
-    summary: notebookById[n.id].summary,
+    summary: notebookById[n.id]._source.summary,
   }));
 };
