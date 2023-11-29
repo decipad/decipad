@@ -5,6 +5,7 @@ import { ws } from '@architect/functions';
 import type { NotebookAssistantEvent } from '../types';
 import { Subscription } from 'rxjs';
 import { fnQueue } from '@decipad/fnqueue';
+import { updateAiUsageFromConn } from '@decipad/tables';
 
 export interface ChatAgentMessage {
   connectionId: string;
@@ -24,11 +25,20 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
     event.message,
     event.connectionId
   );
+
   return new Promise<void>((resolve) => {
     let subscription: undefined | Subscription;
+    let tokensUsed = 0;
+    let aiModel = 'not a model';
 
     const close = () => {
       subscription?.unsubscribe();
+      updateAiUsageFromConn(event.connectionId, {
+        tokensUsed,
+        aiModel,
+        resourceType: 'users',
+      });
+
       resolve();
     };
 
@@ -53,6 +63,15 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
       switch (assistantEvent.type) {
         case 'new-doc':
           // ignore this one
+          break;
+        case 'tokens':
+          if (assistantEvent.usage) {
+            tokensUsed += assistantEvent.usage.total_tokens;
+          }
+          if (!aiModel) {
+            // Probably a better way to do this.
+            aiModel = assistantEvent.model;
+          }
           break;
         case 'error':
         case 'end':
