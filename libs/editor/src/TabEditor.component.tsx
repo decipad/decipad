@@ -41,29 +41,21 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  const {
-    notebook,
-    tab: tabId,
-    embed,
-  } = useRouteParams(notebooks({}).notebook);
+  const { tab: tabId } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs();
 
   useUndo(controller);
   const [showRecovery, unsetTimer] = useRecoverNotebook();
 
-  const tab = useMemo(
-    () =>
-      tabs.filter((t) => !readOnly || !t.isHidden).find((t) => t.id === tabId),
-    [readOnly, tabId, tabs]
-  );
+  const tab = useMemo(() => {
+    const filteredTabs = tabs.filter((t) => !readOnly || !t.isHidden);
+    const tabIdTab = filteredTabs.find((t) => t.id === tabId);
+    if (tabIdTab) {
+      return tabIdTab;
+    }
 
-  if (!tab && tabs.length > 0) {
-    return (
-      <Navigate
-        to={notebooks({}).notebook({ notebook, tab: tabs[0].id, embed }).$}
-      />
-    );
-  }
+    return filteredTabs.at(0);
+  }, [readOnly, tabId, tabs]);
 
   if (!tab) {
     if (showRecovery) {
