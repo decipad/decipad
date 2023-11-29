@@ -534,7 +534,7 @@ test('reader can load notebook where the first tab is hidden @tabs', async ({
   const { notebook: testUserNotebook } = testUser;
   const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
     unregisteredUser;
-  let sharedPageLocation;
+  let sharedPageLocation: string;
   const notebookName = 'Check Redirects';
 
   await test.step('publish notebook with first tab hidden', async () => {
@@ -570,7 +570,7 @@ test('reader can load notebook with link to deleted tab @tabs', async ({
   const { page: testUserPage, notebook: testUserNotebook } = testUser;
   const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
     unregisteredUser;
-  let notebookDeletedTabLink;
+  let notebookDeletedTabLink: string;
   const notebookName = 'Check deleted tab redirects';
 
   await test.step('publish notebook with first tab hidden', async () => {
