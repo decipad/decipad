@@ -73,6 +73,7 @@ export const injectNotebookTemplate: CustomAction<
 
     let title = 'Title';
     withoutNormalizing(editor, () => {
+      let insertPos = editor.children.length;
       for (const { element } of verbalized) {
         if (isElement(element)) {
           if (element.type !== ELEMENT_TITLE) {
@@ -84,11 +85,17 @@ export const injectNotebookTemplate: CustomAction<
             );
             insertNodes(
               editor,
-              [cloneElement(computer, element as EElementOrText<MyValue>)],
+              [
+                cloneElement(
+                  computer,
+                  element as unknown as EElementOrText<MyValue>
+                ),
+              ],
               {
-                at: [editor.children.length],
+                at: [insertPos],
               }
             );
+            insertPos += 1;
             debug('inserted');
           }
         }
