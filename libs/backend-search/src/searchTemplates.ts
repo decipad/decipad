@@ -49,10 +49,11 @@ export const searchTemplates = async (
   const searchClient = await searchStore();
   const searchResults = await searchClient.search({
     index: indexNames.notebookTemplates,
+    q: '_source_includes=summary',
     body: {
       from: startIndex,
       size: maxResults,
-      _source_includes: 'summary',
+
       query: {
         knn: {
           embeddings_vector: {
