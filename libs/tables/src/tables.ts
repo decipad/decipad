@@ -31,71 +31,37 @@ type Arc = typeof arc & {
   services: () => Promise<ArcServices>;
 };
 
-/**
- * We have a record here so we are forced by typescript to add the
- * needed keys, avoids some run-time errors.
- */
-const enhancedTables: Record<keyof EnhancedDataTables, null> = {
-  docsyncupdates: null,
-  users: null,
-  userkeys: null,
-  usergoals: null,
-  userbackups: null,
-  permissions: null,
-  workspaces: null,
-  pads: null,
-  sections: null,
-  workspaceroles: null,
-  invites: null,
-  futurefileattachments: null,
-  fileattachments: null,
-  externaldatasources: null,
-  externaldatasourcekeys: null,
-  secrets: null,
-  workspacesubscriptions: null,
-  aiusage: null,
-  workspacexecutedqueries: null,
-};
-const getEnhancedTables = (): Array<keyof EnhancedDataTables> =>
-  Object.keys(enhancedTables) as Array<keyof EnhancedDataTables>;
+const enhancedTables: (keyof EnhancedDataTables)[] = [
+  'docsyncupdates',
+  'users',
+  'userkeys',
+  'usergoals',
+  'userbackups',
+  'permissions',
+  'workspaces',
+  'pads',
+  'sections',
+  'workspaceroles',
+  'invites',
+  'futurefileattachments',
+  'fileattachments',
+  'externaldatasources',
+  'externaldatasourcekeys',
+  'secrets',
+  'workspacesubscriptions',
+  'aiusage',
+];
 
-const observedTables: Record<keyof DataTables, null> = {
-  userkeys: null,
-  permissions: null,
-  tags: null,
-  usertaggedresources: null,
-  fileattachments: null,
-  docsyncupdates: null,
-  docsyncsnapshots: null,
-  userbackups: null,
-  users: null,
-  workspaces: null,
-  pads: null,
-  sections: null,
-  workspaceroles: null,
-  invites: null,
-  futurefileattachments: null,
-  externaldatasources: null,
-  externaldatasourcekeys: null,
-  usergoals: null,
-  secrets: null,
-  workspacesubscriptions: null,
-  workspacexecutedqueries: null,
-  aiusage: null,
-  _doc: null,
-  usertags: null,
-  verificationrequests: null,
-  subscriptions: null,
-  userkeyvalidations: null,
-  collabs: null,
-  connections: null,
-  docsync: null,
-  allowlist: null,
-  superadminusers: null,
-  logs: null,
-};
-const getObservedTables = (): Array<keyof DataTables> =>
-  Object.keys(observedTables) as Array<keyof DataTables>;
+const observedTables: (keyof DataTables)[] = [
+  'userkeys',
+  'permissions',
+  'tags',
+  'usertaggedresources',
+  'fileattachments',
+  'docsyncupdates',
+  'docsyncsnapshots',
+  'userbackups',
+];
 
 const versionedTables: Record<keyof VersionedDataTables, null> = {
   docsync: null,
@@ -114,7 +80,7 @@ export const tables = (): Promise<DataTables> => {
     Promise.all([(arc as Arc).services(), arc.tables()])
       .then(([services, _tables]) => {
         const tables = _tables as unknown as DataTables;
-        for (const enhancedTableName of getEnhancedTables()) {
+        for (const enhancedTableName of enhancedTables) {
           enhance(
             tables,
             enhancedTableName as TableName,
@@ -122,7 +88,7 @@ export const tables = (): Promise<DataTables> => {
             services as ArcServices
           );
         }
-        for (const observedTable of getObservedTables()) {
+        for (const observedTable of observedTables) {
           observe(tables, observedTable);
         }
         for (const versionedTable of getVersionedTables()) {
