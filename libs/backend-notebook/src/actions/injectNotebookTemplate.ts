@@ -6,7 +6,6 @@ import { forbidden, notFound } from '@hapi/boom';
 import { z } from 'zod';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
 import { ELEMENT_TAB, ELEMENT_TITLE, MyValue } from '@decipad/editor-types';
-import { clone as cloneElement } from '@decipad/editor-utils';
 import {
   EElementOrText,
   getNodeString,
@@ -44,7 +43,7 @@ export const injectNotebookTemplate: CustomAction<
     },
   },
   requiresNotebook: true,
-  handler: async (editor, { notebookTemplateId }, { computer }) => {
+  handler: async (editor, { notebookTemplateId }) => {
     const data = await tables();
     const template = await data.pads.get({ id: notebookTemplateId });
     if (!template) {
@@ -85,12 +84,7 @@ export const injectNotebookTemplate: CustomAction<
             );
             insertNodes(
               editor,
-              [
-                cloneElement(
-                  computer,
-                  element as unknown as EElementOrText<MyValue>
-                ),
-              ],
+              [element as unknown as EElementOrText<MyValue>],
               {
                 at: [insertPos],
               }
