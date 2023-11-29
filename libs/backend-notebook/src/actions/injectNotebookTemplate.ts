@@ -5,8 +5,10 @@ import { tables } from '@decipad/tables';
 import { forbidden, notFound } from '@hapi/boom';
 import { z } from 'zod';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
-import { AnyElement, ELEMENT_TAB, ELEMENT_TITLE } from '@decipad/editor-types';
+import { ELEMENT_TAB, ELEMENT_TITLE, MyValue } from '@decipad/editor-types';
+import { clone as cloneElement } from '@decipad/editor-utils';
 import {
+  EElementOrText,
   getNodeString,
   insertNodes,
   isElement,
@@ -42,7 +44,7 @@ export const injectNotebookTemplate: CustomAction<
     },
   },
   requiresNotebook: true,
-  handler: async (editor, { notebookTemplateId }) => {
+  handler: async (editor, { notebookTemplateId }, { computer }) => {
     const data = await tables();
     const template = await data.pads.get({ id: notebookTemplateId });
     if (!template) {
@@ -80,9 +82,13 @@ export const injectNotebookTemplate: CustomAction<
               'injectNotebookTemplate: about to insert element',
               JSON.stringify(element, null, '\t')
             );
-            insertNodes(editor, [element as AnyElement], {
-              at: [editor.children.length],
-            });
+            insertNodes(
+              editor,
+              [cloneElement(computer, element as EElementOrText<MyValue>)],
+              {
+                at: [editor.children.length],
+              }
+            );
             debug('inserted');
           }
         }

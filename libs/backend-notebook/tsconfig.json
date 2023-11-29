@@ -23,6 +23,7 @@
     { "path": "../editor-language-elements" },
     { "path": "../notebook-open-api" },
     { "path": "../tables" },
-    { "path": "../backend-search" }
+    { "path": "../backend-search" },
+    { "path": "../editor-utils" }
   ]
 }
