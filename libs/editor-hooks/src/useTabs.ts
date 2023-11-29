@@ -33,10 +33,18 @@ function _useTabs(
 /**
  * Wrapper for `useTabs` in `notebook-tabs`, so you don't need to
  * provide a controller.
+ *
+ * if `isReadOnly` is true, then hidden tabs will not be returned;
  */
-export const useTabs = (): ReturnType<typeof _useTabs> => {
+export const useTabs = (isReadOnly?: boolean): ReturnType<typeof _useTabs> => {
   const controller = useContext(ControllerProvider);
-  return _useTabs(controller);
+  const tabs = _useTabs(controller);
+
+  if (!isReadOnly) {
+    return tabs;
+  }
+
+  return tabs.filter((t) => !t.isHidden);
 };
 
 /**
