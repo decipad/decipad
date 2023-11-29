@@ -41,6 +41,7 @@ export const describeAllNotebookElements: Action<'describeAllNotebookElements'> 
         ],
       }).verbalized.map((v) => ({
         elementId: v.element.id,
+        type: v.element.type,
         description: v.verbalized,
       })),
   };
