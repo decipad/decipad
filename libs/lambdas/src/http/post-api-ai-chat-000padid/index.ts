@@ -14,6 +14,7 @@ import {
 } from 'openai/resources';
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
 import { insertOrUpdateUsage } from '@decipad/tables';
+import { track } from '@decipad/backend-analytics';
 
 interface ModePossibility {
   conversation: number;
@@ -133,10 +134,14 @@ export const handler = handle(async (event) => {
     let mode: AIMode = 'ask';
     if (parsedContent.conversation >= 0.5) {
       mode = 'ask';
+      track({
+        event: `ApiChatLambda-mode:ask`,
+      });
     } else if (parsedContent.modelling >= 0.5) {
       mode = 'create';
-    } else {
-      mode = 'ask';
+      track({
+        event: `ApiChatLambda-mode:create`,
+      });
     }
 
     let message: ChatCompletionMessage;
