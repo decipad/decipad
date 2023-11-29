@@ -72,17 +72,18 @@ export const injectNotebookTemplate: CustomAction<
     let title = 'Title';
     withoutNormalizing(editor, () => {
       for (const { element } of verbalized) {
-        debug(
-          'injectNotebookTemplate: about to insert element',
-          JSON.stringify(element, null, '\t')
-        );
         if (isElement(element)) {
           if (element.type !== ELEMENT_TITLE) {
             title = getNodeString(element);
           } else {
+            debug(
+              'injectNotebookTemplate: about to insert element',
+              JSON.stringify(element, null, '\t')
+            );
             insertNodes(editor, [element as AnyElement], {
               at: [editor.children.length],
             });
+            debug('inserted');
           }
         }
       }
