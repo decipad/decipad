@@ -332,6 +332,7 @@ class WebsocketProvider
     this.onError = onError;
     this.protocolVersion = protocolVersion;
 
+    // eslint-disable-next-line no-console
     console.log(`WS Provider: using protocol version ${protocolVersion}`);
 
     if (!awareness) {
