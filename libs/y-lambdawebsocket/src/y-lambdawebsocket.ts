@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import { Doc as YDoc, logUpdateV2 } from 'yjs';
+import { Doc as YDoc } from 'yjs';
 import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
 import * as syncProtocol from 'y-protocols/sync';
@@ -117,9 +117,6 @@ const readMessage = (
   message: Uint8Array,
   emitSynced: boolean
 ): encoding.Encoder => {
-  // eslint-disable-next-line no-console
-  console.log('readMessage');
-  logUpdateV2(message);
   const decoder = decoding.createDecoder(message);
   const encoder = encoding.createEncoder();
   const messageType = decoding.readVarUint(decoder);
