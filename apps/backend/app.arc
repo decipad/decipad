@@ -287,6 +287,7 @@ secrets
 
 aiusage
   id *String
+  resource_id String # /[users|workspaces]/:id
   tokensUsed Number
   ai_model String
 
@@ -297,6 +298,10 @@ workspacesubscriptions
 
 workspacexecutedqueries
   id *String
+
+aiusage
+  resource_id *String
+  name byResourceId
 
 users
   secret *String
