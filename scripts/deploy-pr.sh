@@ -38,8 +38,8 @@ yarn build:backend:ssr
 echo "Building the notebook API..."
 DECI_DOMAIN="$DECI_APP_URL_BASE" nx build backend-notebook
 
-# echo "Clearing sourcemaps..."
-# (find apps/backend/public/ | grep '\.map$' | xargs -r rm) || true
+echo "Clearing sourcemaps..."
+(find apps/backend/public/ | grep '\.map$' | xargs -r rm) || true
 
 echo "Deploying \"$DEPLOY_NAME\"..."
 mkdir -p tmp/deploy
