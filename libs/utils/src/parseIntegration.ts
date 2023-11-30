@@ -104,7 +104,9 @@ export const parseIntegrationJs = (
     }
   } while (cursor.nextSibling());
 
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   if (typeof fnName! !== 'string') return null;
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   if (typeof functionBody! !== 'string') return null;
 
   return {
@@ -135,9 +137,6 @@ export const parseIntegration = async (
   if (!position) {
     return null;
   }
-
-  position.start.offset;
-  position.end.offset;
 
   // Split text into before code and code (throw away after code)
   const beforeCode = str.slice(0, position.start.offset);

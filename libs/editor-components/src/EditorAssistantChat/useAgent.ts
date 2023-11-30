@@ -174,7 +174,6 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
               throw new Error('No content in response');
             }
             const parsed = await parseIntegration(message.content);
-            console.log('parsed', parsed);
             if (!parsed) {
               throw new Error('Could not parse integration');
             }

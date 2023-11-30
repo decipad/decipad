@@ -1,4 +1,4 @@
-import { ErrSpec, Result } from '@decipad/computer';
+import { ErrSpec, Result } from '@decipad/remote-computer';
 import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
 import {
@@ -27,6 +27,11 @@ interface ResultPreviewProps {
   setName: (n: string) => void;
   setTypeMapping: IntegrationStore['setResultTypeMapping'];
 }
+
+const typePickerButtonStyles = {
+  width: 14,
+  display: 'grid',
+};
 
 export const ResultPreview: FC<ResultPreviewProps> = ({
   result,
@@ -83,8 +88,14 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   const shouldDisplayPreview = !foundError && result;
   const isVariableResult = result && result.type.kind !== 'materialized-table';
 
+  const containerStyles = resultPreviewWrapperStyles(!!isVariableResult);
+  const previewContainerStyles = [
+    isVariableResult && variableResultStyles,
+    maxWidthParaStyles,
+  ];
+
   return (
-    <div css={resultPreviewWrapperStyles(!!isVariableResult)}>
+    <div css={containerStyles}>
       {shouldDisplayPreview && (
         <LiveCode
           type={result.type.kind}
@@ -100,7 +111,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
           />
         </LiveCode>
       )}
-      <div css={[isVariableResult && variableResultStyles, maxWidthParaStyles]}>
+      <div css={previewContainerStyles}>
         {shouldDisplayPreview ? (
           <>
             <CodeResult
@@ -115,10 +126,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
                 trigger={
                   <button css={categoryAndCaretIntegrationStyles}>
                     <span
-                      css={{
-                        width: 14,
-                        display: 'grid',
-                      }}
+                      css={typePickerButtonStyles}
                       data-testid="type-picker-button"
                     >
                       <Settings />

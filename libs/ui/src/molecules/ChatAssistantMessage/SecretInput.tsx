@@ -57,9 +57,8 @@ export const SecretInput = ({
       <label>{envVar}</label>
       <div css={envVarContainerStyles}>
         <select
-          css={[selectStyles]}
+          css={selectStyles}
           onChange={(e) => {
-            console.log(e.target.value);
             setValue(e.target.value);
           }}
           value={value}

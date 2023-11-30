@@ -1,21 +1,15 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import {
-  Fragment,
-  SetStateAction,
-  useCallback,
-  useContext,
-  useState,
-} from 'react';
+import { Fragment, useCallback, useContext, useState } from 'react';
 import copyToClipboard from 'copy-to-clipboard';
 import { css } from '@emotion/react';
 import { IntegrationMessageData } from '@decipad/utils';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
-import {
-  AssistantMessage,
-  ExecutionContext,
-  TExecution,
-} from '@decipad/react-contexts';
+import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
+import { nanoid } from 'nanoid';
+import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
+import { TDescendant } from '@udecode/plate-common';
+import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { useWorker } from './useWorker';
 import { Chevron, Code, DeciAI, Duplicate } from '../../icons';
 import {
@@ -32,10 +26,6 @@ import {
   importFromUnknownJson,
 } from '@decipad/import';
 import { ResultPreview } from './ResultPreview';
-import { nanoid } from 'nanoid';
-import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
-import { TDescendant } from '@udecode/plate-common';
-import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { SecretInput } from './SecretInput';
 import { CodeEditor } from '../../organisms';
 
@@ -219,14 +209,12 @@ const Integration = ({
   });
   const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
   const { onExecute } = useContext(ExecutionContext);
-  const { secrets, add, remove } = useWorkspaceSecrets(workspaceId);
-  secrets;
+  const { secrets } = useWorkspaceSecrets(workspaceId);
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
       // error
       if (typeof msg.result !== 'string') {
-        console.log('error', msg);
         setResultJSON({ status: 'error', msg: msg.result.message });
         return;
       }
@@ -235,14 +223,12 @@ const Integration = ({
       try {
         JSON.parse(msg.result);
       } catch (e) {
-        console.log('error', e);
         setResultJSON({ status: 'error', msg: 'Unable to parse JSON.' });
       }
       setTimeofLastRun(new Date().toISOString());
-      console.log('msg', msg);
       setResultJSON({ status: 'success', result: msg.result });
     },
-    [onExecute, setResultJSON]
+    [setResultJSON]
   );
 
   const errorStream = useCallback(
@@ -252,7 +238,6 @@ const Integration = ({
       for (const workerLog of msg.logs) {
         onExecute({ status: 'log', log: workerLog });
       }
-      console.log('error', msg);
       setResultJSON({ status: 'error', msg: msg.result.message });
     },
     [onExecute]
@@ -274,10 +259,9 @@ const Integration = ({
       )
       .join('\n');
     const codeWithVars = `${envVarsString}\n\n${paramsString}\n\n${functionBody}`;
-    console.log(codeWithVars);
 
     worker?.execute(codeWithVars);
-  }, [worker, functionBody, onExecute, paramValues, envVarValues]);
+  }, [worker, functionBody, paramValues, envVarValues]);
 
   const insertIntegration = useCallback(() => {
     if (!functionBody) throw new Error('no code');
@@ -292,11 +276,11 @@ const Integration = ({
         type: 'codeconnection',
         code: functionBody,
         latestResult: resultJSON.result,
-        timeOfLastRun: timeOfLastRun,
+        timeOfLastRun,
       },
     };
     insertNode(newIntegration);
-  }, [functionBody, resultJSON, insertNode, timeOfLastRun]);
+  }, [functionBody, resultJSON, insertNode, timeOfLastRun, fnName]);
 
   return (
     <div>
@@ -318,11 +302,7 @@ const Integration = ({
             setCode={() => {}}
             lang="javascript"
             log={[]}
-            setLog={function (
-              value: SetStateAction<TExecution<boolean>[]>
-            ): void {
-              throw new Error('Function not implemented.');
-            }}
+            setLog={() => {}}
           />
         )}
       </div>
