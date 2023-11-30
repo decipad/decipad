@@ -3,30 +3,25 @@ import {
   removeNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
-import { Action, ActionParams } from './types';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
+import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { getTableColumnIndexByName } from './utils/getTableColumnIndexByName';
 
+extendZodWithOpenApi(z);
+
 export const removeTableColumn: Action<'removeTableColumn'> = {
   summary: 'removes a column from a table',
-  parameters: {
-    tableId: {
-      description: 'the id of the table you want to remove a column from',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description: 'the name of the new column you want to remove',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
-  validateParams: (params): params is ActionParams<'removeTableColumn'> =>
-    typeof params.tableId === 'string' && typeof params.columnName === 'string',
+  parameterSchema: () =>
+    z.object({
+      tableId: z.string().openapi({
+        description: 'the id of the table you want to remove a column from',
+      }),
+      columnName: z.string().openapi({
+        description: 'the name of the new column you want to remove',
+      }),
+    }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { tableId, columnName }) => {

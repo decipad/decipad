@@ -1,4 +1,7 @@
 import { insertNodes, getNode, TPath } from '@udecode/plate-common';
+import { nanoid } from 'nanoid';
+import { z } from 'zod';
+import { notAcceptable } from '@hapi/boom';
 import {
   type CodeLineV2Element,
   type CodeLineElement,
@@ -7,43 +10,37 @@ import {
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_CODE_LINE,
 } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
 import { getDefined } from '@decipad/utils';
-import { Action, ActionParams, NotebookActionHandler } from './types';
+import { extendZodWithOpenApi } from 'zod-openapi';
+
+import { Action, NotebookActionHandler } from './types';
 import { appendPath } from '../utils/appendPath';
 import {} from '../../../editor-types/src/value';
 import { updateCodeLine } from './updateCodeLine';
 import { findElementByVariableName } from './utils/findElementByVariableName';
-import { notAcceptable } from '@hapi/boom';
 import { getNodeString } from '../utils/getNodeString';
+
+extendZodWithOpenApi(z);
 
 export const appendCodeLine: Action<'appendCodeLine'> = {
   summary: 'appends a code line to the notebook',
-  parameters: {
-    variableName: {
-      description:
-        'the name of the variable to create. Should be unique and have no spaces or weird characters.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    codeExpression: {
-      description: 'decipad language code expression for this variable',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
-  validateParams: (params): params is ActionParams<'appendCodeLine'> =>
-    typeof params.variableName === 'string' &&
-    typeof params.codeExpression === 'string',
+  parameterSchema: () =>
+    z.object({
+      variableName: z.string().openapi({
+        description:
+          'the name of the variable to create. Should be unique and have no spaces or weird characters.',
+      }),
+      codeExpression: z.string().openapi({
+        description: 'decipad language code expression for this variable',
+      }),
+    }),
   handler: async (editor, { variableName, codeExpression }) => {
     const alreadyHasElementEntry = findElementByVariableName(
       editor,
