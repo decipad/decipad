@@ -332,6 +332,8 @@ class WebsocketProvider
     this.onError = onError;
     this.protocolVersion = protocolVersion;
 
+    console.log(`WS Provider: using protocol version ${protocolVersion}`);
+
     if (!awareness) {
       this.awareness = new awarenessProtocol.Awareness(doc);
       this._selfAwareness = true;
