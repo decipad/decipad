@@ -560,7 +560,7 @@ class WebsocketProvider
 
 export const createWebsocketProvider = (
   doc: YDoc,
-  options: Options = { protocolVersion: 1 }
+  options: Options = { protocolVersion: 2 }
 ): TWebSocketProvider => {
   return new WebsocketProvider(doc, options);
 };
