@@ -36,8 +36,8 @@ fragment WorkspaceMembers on Workspace {
         emailValidatedAt
         aiUsage {
           quotaLimit
-          promptTokensUsage
-          completionTokensUsage
+          promptTokensUsed
+          completionTokensUsed
           aiModel
         }
       }
@@ -54,8 +54,8 @@ fragment WorkspaceMembers on Workspace {
           emailValidatedAt
           aiUsage {
             quotaLimit
-            promptTokensUsage
-            completionTokensUsage
+            promptTokensUsed
+            completionTokensUsed
             aiModel
           }
         }
