@@ -1,11 +1,17 @@
 import { tables } from '../tables';
 
+type tokensUsedProps = {
+  total: number;
+  prompt: number;
+  completion: number;
+};
+
 type UpdateAiProps = {
   id: string;
   resourceType: 'users' | 'workspaces';
   aiModel: string;
-  // Null for convinience.
-  tokensUsed?: number;
+  // Null for convenience.
+  tokensUsed?: tokensUsedProps;
 };
 
 export async function insertOrUpdateUsage({
@@ -17,10 +23,13 @@ export async function insertOrUpdateUsage({
   if (!tokensUsed) return;
   const compositeKey = `/${resourceType}/${id}`;
   const { aiusage } = await tables();
+  const { total, prompt, completion } = tokensUsed;
 
   await aiusage.increment({
     id: compositeKey,
-    tokensUsed,
+    totalTokensUsed: total,
+    promptTokens: prompt,
+    completionTokens: completion,
     ai_model: aiModel,
   });
 }

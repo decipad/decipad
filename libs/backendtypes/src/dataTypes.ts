@@ -696,7 +696,9 @@ export interface AiUsageRecord extends TableRecordBase {
   // this /user/{userId}
   // or /workspace/{workspaceId}
   id: ID;
-  tokensUsed: number;
+  totalTokensUsed: number;
+  completionTokens: number;
+  promptTokens: number;
   ai_model: string;
 }
 
