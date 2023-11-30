@@ -9,7 +9,7 @@ export default gql`
     aiModel: String!
   }
 
-  extend type Users {
+  extend type User {
     aiUsage: AiUsage
   }
 `;
