@@ -1,11 +1,4 @@
 import { expect, test, Page } from './manager/decipad-tests';
-import {
-  clickNewPadButton,
-  duplicatePad,
-  getPadList,
-  removePad,
-  ellipsisSelector,
-} from '../utils/page/Workspace';
 import { snapshot } from '../utils/src';
 
 test('Section creation', async ({ randomFreeUser }) => {
@@ -76,9 +69,9 @@ const byName = (a: { name: string }, b: { name: string }): number => {
 };
 
 test('should display the initial notebooks', async ({
-  randomFreeUser: { page },
+  randomFreeUser: { page, workspace },
 }) => {
-  const pads = await (await getPadList(page)).sort(byName);
+  const pads = await workspace.getPadList(true);
 
   // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
   process.env.CI || process.env.DECI_E2E
@@ -151,12 +144,12 @@ test('shows workspace in light mode mode', async ({
   await page.reload({ waitUntil: 'load' });
 });
 
-test('Dashboard operations', async ({ randomFreeUser }) => {
-  const { page } = randomFreeUser;
-
+test('Dashboard operations', async ({
+  randomFreeUser: { page, workspace },
+}) => {
   await test.step('creates a new pad and navigates to pad detail', async () => {
     await Promise.all([
-      clickNewPadButton(page),
+      workspace.clickNewPadButton(),
       page.waitForNavigation({ url: '/n/*' }),
     ]);
 
@@ -164,14 +157,14 @@ test('Dashboard operations', async ({ randomFreeUser }) => {
   });
 
   await test.step('can remove pad', async () => {
-    const padIndex = (await getPadList(page)).findIndex(
+    const padIndex = (await workspace.getPadList()).findIndex(
       (pad) => pad.name !== 'My first pad'
     );
     expect(padIndex).toBeGreaterThanOrEqual(0);
-    await removePad(page, padIndex);
+    await workspace.removePad(padIndex);
 
     await expect(async () => {
-      const pads = await getPadList(page);
+      const pads = await workspace.getPadList();
       // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
       process.env.CI || process.env.DECI_E2E
         ? expect(pads).toHaveLength(3)
@@ -180,16 +173,16 @@ test('Dashboard operations', async ({ randomFreeUser }) => {
   });
 
   await test.step('can duplicate pad', async () => {
-    await duplicatePad(page);
+    await workspace.duplicatePad();
 
     await expect(async () => {
-      let pads = await getPadList(page);
+      let pads = await workspace.getPadList();
       // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
       process.env.CI
         ? expect(pads).toHaveLength(4)
         : expect(pads).toHaveLength(15);
 
-      pads = await getPadList(page);
+      pads = await workspace.getPadList();
       const copyIndex = pads.findIndex((pad) =>
         pad.name?.startsWith('Copy of')
       );
@@ -198,7 +191,7 @@ test('Dashboard operations', async ({ randomFreeUser }) => {
   });
 
   await test.step('can navigate to pad detail', async () => {
-    const pads = await getPadList(page);
+    const pads = await workspace.getPadList();
     expect(pads.length).toBeGreaterThan(0);
     const pad = pads[0];
     await pad.anchor.click();
@@ -207,47 +200,34 @@ test('Dashboard operations', async ({ randomFreeUser }) => {
   });
 });
 
-test('Workspace flows', async ({ randomFreeUser }) => {
-  const { page } = randomFreeUser;
-
+test('Workspace flows', async ({ randomFreeUser: { page, workspace } }) => {
   await test.step('Archive & delete a notebook', async () => {
-    await page.click(ellipsisSelector(0)); // click first ellipsis
-    await page.click('div[role="menuitem"] span:has-text("Archive")');
-    await page.click('aside nav > ul > li a span:has-text("Archived")');
-    await page.click(ellipsisSelector(0)); // click first ellipsis
-    await page.click('div[role="menuitem"] span:has-text("Delete")');
+    await workspace.archivePad(0);
+    await workspace.openArchive();
+    await workspace.deleteNotepad(0);
     await expect(page.getByText('No documents to list')).toBeVisible();
   });
 
   await test.step('Create a workspace', async () => {
-    await page.getByTestId('workspace-selector-button').click();
-    await page.getByTestId('create-workspace-button').click();
-    await page.getByPlaceholder('Team workspace').click();
-    await page.getByPlaceholder('Team workspace').fill('Wtf');
-    await page.getByRole('button', { name: 'Create Workspace' }).click();
+    await workspace.newWorkspace('Wtf');
     await expect(page.getByTestId('workspace-hero-title')).toHaveText(
       'Welcome toWtf'
     );
   });
 
   await test.step('Update name in the account settings modal', async () => {
-    await page.getByTestId('account-settings-button').click();
-    await page.getByTestId('user-name').fill('Joe Doe');
-    await page.getByTestId('btn-create-modal').click();
-
+    await workspace.updateAccountSettings({ name: 'Joe Doe' });
     await expect(page.locator('[title="Joe Doe"]')).toHaveText('Joe Doe');
 
-    await page.getByTestId('account-settings-button').click();
-
+    await workspace.openAccountSettings();
     await expect(page.getByTestId('user-name')).toHaveValue('Joe Doe');
+    await workspace.closeAccountSettings();
   });
 
   await test.step('Update username in the account settings modal', async () => {
     const currentDate = Date.now();
-    await page.getByTestId('user-username').fill(`joedoe${currentDate}`);
-    await page.getByTestId('btn-create-modal').click();
-    await page.getByTestId('account-settings-button').click();
-
+    await workspace.updateAccountSettings({ username: `joedoe${currentDate}` });
+    await workspace.openAccountSettings();
     await expect(page.getByTestId('user-username')).toHaveValue(
       `@joedoe${currentDate}`
     );

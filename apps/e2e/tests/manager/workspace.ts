@@ -167,6 +167,10 @@ export class Workspace {
       .click();
   }
 
+  /**
+   * Get the list of notepad in the current workspace
+   * @param {boolean} [sortByName=false] return a sorted list of notepad by name
+   */
   async getPadList(sortByName = false): Promise<PadList> {
     // wait for notebooks to show up
     await this.page.waitForSelector('//main//li//a//strong');
@@ -189,5 +193,111 @@ export class Workspace {
       return pads.sort((a, b) => a.name.localeCompare(b.name));
     }
     return pads;
+  }
+
+  /**
+   * Remove pad from current workspace
+   * @param {number} [index=0] index of the notepad to be removed
+   */
+  async removePad(index = 0) {
+    await this.page.click(this.ellipsisSelector(index));
+    const removeButton = await this.page.waitForSelector(
+      'div[role="menuitem"] span:has-text("Archive")'
+    );
+    await Promise.all([
+      this.page.waitForRequest('/graphql'),
+      removeButton.click(),
+    ]);
+  }
+
+  ellipsisSelector(n: number): string {
+    return `//main//li >> nth=${n} >> div[type=button] svg`;
+  }
+
+  /**
+   * Duplicate pad from current workspace
+   * @param {number} [index=0] index of notepad to be duplicated
+   * @param {string} [workspace=''] name of the workspace to copy the notepad to
+   */
+  async duplicatePad(index = 0, workspace = '') {
+    await this.page.click(this.ellipsisSelector(index));
+    await this.page.getByText('Duplicate').click();
+    // accounts with multiple workspaces have an extra menu to select where to copy
+    if (workspace !== '') {
+      const selectDuplicateWorkspace = this.page
+        .locator(`div[role="menuitem"] span:has-text("${workspace}")`)
+        .first();
+      await Promise.all([
+        this.page.waitForRequest('/graphql'),
+        selectDuplicateWorkspace.click(),
+      ]);
+    }
+  }
+
+  /**
+   * Archive notepad, if index not specified first notepad will be archived
+   * @param {number} [index=0] index of notepad to be archived
+   */
+  async archivePad(index = 0) {
+    await this.page.click(this.ellipsisSelector(index));
+    await this.page.click('div[role="menuitem"] span:has-text("Archive")');
+  }
+
+  /**
+   * Open archive tab in workspace
+   */
+  async openArchive() {
+    await this.page.click('aside nav > ul > li a span:has-text("Archived")');
+  }
+
+  /**
+   * Delete notepad, should be called when in archive, if index not specified first notepad will be deleted
+   * @param {number} [index=0] index of notepad to be deleted
+   */
+  async deleteNotepad(index = 0) {
+    await this.page.click(this.ellipsisSelector(index));
+    await this.page.click('div[role="menuitem"] span:has-text("Delete")');
+  }
+
+  /**
+   * Open account settings modal
+   */
+  async openAccountSettings() {
+    await this.page.getByTestId('account-settings-button').click();
+  }
+
+  /**
+   * close and save account settings modal
+   */
+  async closeAccountSettings() {
+    await this.page.getByTestId('btn-create-modal').click();
+  }
+
+  /**
+   * update values in account settings
+   * @param {string} [name=null] value to update the name field
+   * @param {string} [username=null] value to update the username field
+   */
+  async updateAccountSettings({
+    name = null as null | string,
+    username = null as null | string,
+  }) {
+    await this.openAccountSettings();
+    if (name) {
+      await this.page.getByTestId('user-name').fill(name);
+    }
+
+    if (username) {
+      await this.page.getByTestId('user-username').fill(username);
+    }
+
+    await this.closeAccountSettings();
+  }
+
+  /**
+   * Click new pad button
+   */
+  async clickNewPadButton() {
+    await this.page.getByTestId('new-notebook').click();
   }
 }
