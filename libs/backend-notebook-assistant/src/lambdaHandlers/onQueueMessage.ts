@@ -6,7 +6,6 @@ import type { NotebookAssistantEvent } from '../types';
 import { Subscription } from 'rxjs';
 import { fnQueue } from '@decipad/fnqueue';
 import { updateAiUsageFromConn } from '@decipad/tables';
-import { totalmem } from 'os';
 
 export interface ChatAgentMessage {
   connectionId: string;
@@ -30,16 +29,14 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
   return new Promise<void>((resolve) => {
     let subscription: undefined | Subscription;
     let tokensUsed = {
-      total: 0,
-      prompt: 0,
-      completion: 0,
+      promptTokensUsed: 0,
+      completionTokensUsed: 0,
     };
     let aiModel = 'not a model';
 
     const close = () => {
       subscription?.unsubscribe();
       updateAiUsageFromConn(event.connectionId, {
-        tokensUsed,
         aiModel,
         resourceType: 'users',
       });
@@ -72,16 +69,13 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
           break;
         case 'tokens':
           if (assistantEvent.usage) {
-            const { total, prompt, completion } = tokensUsed;
-            const { total_tokens, prompt_tokens, completion_tokens } =
-              assistantEvent.usage;
+            const { promptTokensUsed, completionTokensUsed } = tokensUsed;
+            const { prompt_tokens, completion_tokens } = assistantEvent.usage;
 
             tokensUsed = {
-              total: total + total_tokens,
-              prompt: prompt + prompt_tokens,
-              completion: completion + completion_tokens,
+              promptTokensUsed: promptTokensUsed + prompt_tokens,
+              completionTokensUsed: completionTokensUsed + completion_tokens,
             };
-            //tokensUsed += assistantEvent.usage.total_tokens;
           }
           if (!aiModel) {
             // Probably a better way to do this.

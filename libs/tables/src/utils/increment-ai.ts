@@ -2,9 +2,8 @@ import { tables } from '../tables';
 import { nanoid } from 'nanoid';
 
 type tokensUsedProps = {
-  total: number;
-  prompt: number;
-  completion: number;
+  promptTokensUsed: number;
+  completionTokensUsed: number;
 };
 
 type UpdateAiProps = {
@@ -24,12 +23,11 @@ export async function insertOrUpdateUsage({
   if (!tokensUsed) return;
   const compositeKey = `/${resourceType}/${id}`;
   const { aiusage } = await tables();
-  const { total, prompt, completion } = tokensUsed;
+  const { promptTokensUsed, completionTokensUsed } = tokensUsed;
 
   await aiusage.increment({
-    totalTokensUsed: total,
-    promptTokens: prompt,
-    completionTokens: completion,
+    promptTokensUsed,
+    completionTokensUsed,
     id: nanoid(),
     resource_id: compositeKey,
     ai_model: aiModel,

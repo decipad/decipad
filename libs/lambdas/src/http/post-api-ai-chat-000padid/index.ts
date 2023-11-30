@@ -72,10 +72,15 @@ export const handler = handle(async (event) => {
     minimumPermissionType: 'READ',
   });
 
-  const tokensUsed = await aiusage.usage(user.id, 'users');
-  console.log('Tokens used: ', tokensUsed);
+  const { promptTokensUsed, completionTokensUsed } = await aiusage.usage(
+    user.id,
+    'users'
+  );
+  console.log('Prompt Tokens used: ', promptTokensUsed);
+  console.log('Completion Tokens used: ', completionTokensUsed);
+  const totalTokenUsed = promptTokensUsed + completionTokensUsed;
 
-  if (tokensUsed > OPEN_AI_TOKENS_LIMIT) {
+  if (totalTokenUsed > OPEN_AI_TOKENS_LIMIT) {
     return {
       statusCode: 429, // Too many requests
       headers: {
@@ -141,7 +146,10 @@ export const handler = handle(async (event) => {
       id: user.id,
       resourceType: 'users',
       aiModel: 'gpt-4-1106-preview',
-      tokensUsed: modeCompletion.usage?.total_tokens,
+      tokensUsed: {
+        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+      },
     });
 
     const msgContent = modeCompletion.choices[0].message.content;
@@ -179,7 +187,10 @@ export const handler = handle(async (event) => {
         id: user.id,
         resourceType: 'users',
         aiModel: 'gpt-4-1106-preview',
-        tokensUsed: completion.usage?.total_tokens,
+        tokensUsed: {
+          promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+          completionTokensUsed: completion.usage?.completion_tokens ?? 0,
+        },
       });
       message = completion.choices[0].message;
     } else {
@@ -202,7 +213,10 @@ export const handler = handle(async (event) => {
         id: user.id,
         resourceType: 'users',
         aiModel: 'gpt-4-1106-preview',
-        tokensUsed: completion.usage?.total_tokens,
+        tokensUsed: {
+          promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+          completionTokensUsed: completion.usage?.completion_tokens ?? 0,
+        },
       });
 
       message = completion.choices[0].message;

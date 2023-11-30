@@ -1,3 +1,4 @@
+import { TokensUsedProps } from '@decipad/backendtypes';
 import { tables } from '@decipad/tables';
 
 /**
@@ -6,7 +7,7 @@ import { tables } from '@decipad/tables';
 export async function usage(
   id: string,
   resourceType: 'users' | 'workspaces'
-): Promise<number> {
+): Promise<TokensUsedProps> {
   const { aiusage } = await tables();
 
   const key = `/${resourceType}/${id}`;
@@ -21,8 +22,14 @@ export async function usage(
 
   // TODO: should seperate by model.
   const totalTokensUsed = resourceUsage.Items.reduce(
-    (p, n) => p + n.tokensUsed,
-    0
+    (p, n) => ({
+      promptTokensUsed: p.promptTokensUsed + n.promptTokensUsed,
+      completionTokensUsed: p.completionTokensUsed + n.completionTokensUsed,
+    }),
+    {
+      promptTokensUsed: 0,
+      completionTokensUsed: 0,
+    }
   );
 
   return totalTokensUsed;

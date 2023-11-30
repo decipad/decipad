@@ -696,9 +696,8 @@ export interface AiUsageRecord extends TableRecordBase {
   // id = composite key of resource
   // this /user/{userId}
   // or /workspace/{workspaceId}
-  totalTokensUsed: number;
-  completionTokens: number;
-  promptTokens: number;
+  completionTokensUsed: number;
+  promptTokensUsed: number;
   resource_id: ID;
   ai_model: string;
 }
@@ -758,3 +757,8 @@ export interface CreateAttachmentFormResult {
   fileType: string;
   fields: Record<string, string>;
 }
+
+export type TokensUsedProps = {
+  promptTokensUsed: number;
+  completionTokensUsed: number;
+};

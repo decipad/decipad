@@ -34,6 +34,12 @@ fragment WorkspaceMembers on Workspace {
         email
         image
         emailValidatedAt
+        aiUsage {
+          quotaLimit
+          promptTokensUsage
+          completionTokensUsage
+          aiModel
+        }
       }
     }
     roles {
@@ -46,6 +52,12 @@ fragment WorkspaceMembers on Workspace {
           email
           image
           emailValidatedAt
+          aiUsage {
+            quotaLimit
+            promptTokensUsage
+            completionTokensUsage
+            aiModel
+          }
         }
       }
     }

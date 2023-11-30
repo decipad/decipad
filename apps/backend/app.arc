@@ -288,7 +288,8 @@ secrets
 aiusage
   id *String
   resource_id String # /[users|workspaces]/:id
-  tokensUsed Number
+  completionTokensUsed Number
+  promptTokensUsed Number
   ai_model String
 
 @tables-indexes
