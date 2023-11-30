@@ -15,6 +15,7 @@ import {
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
 import { insertOrUpdateUsage } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
+import { aiusage } from '@decipad/services';
 
 interface ModePossibility {
   conversation: number;
@@ -48,6 +49,8 @@ If no function should be called respond with a short message indicating what you
 Be fun and more human in your responses if no function should be called.
 `;
 
+const OPEN_AI_TOKENS_LIMIT = 50000;
+
 const notebooks = resource('notebook');
 
 const openai = new OpenAI({
@@ -68,6 +71,19 @@ export const handler = handle(async (event) => {
     recordId: padId,
     minimumPermissionType: 'READ',
   });
+
+  const tokensUsed = await aiusage.usage(user.id, 'users');
+  console.log('Tokens used: ', tokensUsed);
+
+  if (tokensUsed > OPEN_AI_TOKENS_LIMIT) {
+    return {
+      statusCode: 429, // Too many requests
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ error: "You've used too many tokens" }),
+    };
+  }
 
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
   const doc = await exportNotebookContent<RootDocument>(padId);

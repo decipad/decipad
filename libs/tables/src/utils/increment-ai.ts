@@ -1,4 +1,5 @@
 import { tables } from '../tables';
+import { nanoid } from 'nanoid';
 
 type UpdateAiProps = {
   id: string;
@@ -19,7 +20,8 @@ export async function insertOrUpdateUsage({
   const { aiusage } = await tables();
 
   await aiusage.increment({
-    id: compositeKey,
+    id: nanoid(),
+    resource_id: compositeKey,
     tokensUsed,
     ai_model: aiModel,
   });
@@ -34,7 +36,7 @@ export async function updateAiUsageFromConn(
   props: Omit<UpdateAiProps, 'id'>
 ): Promise<void> {
   const { connections } = await tables();
-  const connection = await connections.get({ id: connectionId });
+  const connection = await connections.get({ resource_id: connectionId });
   if (!connection) {
     console.error(`ERROR: cannot find connection with ID ${connectionId}`);
     return;

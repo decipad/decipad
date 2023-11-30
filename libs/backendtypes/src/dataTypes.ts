@@ -692,10 +692,11 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
 }
 
 export interface AiUsageRecord extends TableRecordBase {
+  id: ID;
   // id = composite key of resource
   // this /user/{userId}
   // or /workspace/{workspaceId}
-  id: ID;
+  resource_id: ID;
   tokensUsed: number;
   ai_model: string;
 }
