@@ -12,7 +12,8 @@ import {
 } from '../../molecules';
 import { Message } from '@decipad/react-contexts';
 import { useLayoutEffect, useRef } from 'react';
-import { TDescendant } from '@udecode/plate-common';
+import { EElementOrText } from '@udecode/plate-common';
+import { MyValue } from '@decipad/editor-types';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -47,7 +48,9 @@ type AssistantMessageListProps = {
   readonly messages: Message[];
   readonly notebookId: string;
   readonly workspaceId: string;
-  readonly insertNode: (op: TDescendant) => void;
+  readonly insertNode: (
+    op: EElementOrText<MyValue> | EElementOrText<MyValue>[]
+  ) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({

@@ -7,8 +7,12 @@ import { IntegrationMessageData } from '@decipad/utils';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
 import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
-import { ELEMENT_INTEGRATION, IntegrationTypes } from '@decipad/editor-types';
-import { TDescendant } from '@udecode/plate-common';
+import {
+  ELEMENT_INTEGRATION,
+  IntegrationTypes,
+  MyValue,
+} from '@decipad/editor-types';
+import { EElementOrText } from '@udecode/plate-common';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { useWorker } from './useWorker';
 import { Chevron, Code, DeciAI, Duplicate } from '../../icons';
@@ -195,7 +199,9 @@ const Integration = ({
 }: IntegrationMessageData & {
   notebookId: string;
   workspaceId: string;
-  insertNode: (ops: TDescendant) => void;
+  insertNode: (
+    ops: EElementOrText<MyValue> | EElementOrText<MyValue>[]
+  ) => void;
 }) => {
   const [showCode, setShowCode] = useState(false);
   const [paramValues, setParamValues] = useState(
@@ -387,11 +393,13 @@ const Integration = ({
   );
 };
 
+type NewType = EElementOrText<MyValue>;
+
 type Props = {
   readonly message: AssistantMessage;
   readonly notebookId: string;
   readonly workspaceId: string;
-  readonly insertNode: (ops: TDescendant) => void;
+  readonly insertNode: (ops: EElementOrText<MyValue> | NewType[]) => void;
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({
