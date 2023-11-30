@@ -29,7 +29,6 @@ interface OverrideReadOnly {
 export const useOverrideReadOnly = create<OverrideReadOnly>((set) => ({
   readOnly: false,
   toggleReadOnly() {
-    console.log('grrrrrr');
     set(({ readOnly }) => ({ readOnly: !readOnly }));
   },
 }));

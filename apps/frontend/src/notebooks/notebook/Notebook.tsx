@@ -159,6 +159,7 @@ const NewTabs: FC<{
 
   const tabs = useTabs(isReadOnly);
   const nav = useNavigate();
+  const readOnlyOverride = useOverrideReadOnly();
 
   const defaultTabId = tabs.at(0)?.id;
 

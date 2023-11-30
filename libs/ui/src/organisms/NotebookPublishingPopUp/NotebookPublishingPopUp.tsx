@@ -6,7 +6,12 @@ import * as Popover from '@radix-ui/react-popover';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useState } from 'react';
 import { Button, Dot } from '../../atoms';
-import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  smallScreenQuery,
+  smallShadow,
+} from '../../primitives';
 import {
   NotebookMetaDataFragment,
   UserAccessMetaFragment,
@@ -18,6 +23,7 @@ import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { Edit } from '../../icons';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -297,13 +303,54 @@ export const NotebookPublishingPopUp = ({
             </span>
           </Button>
         ) : (
-          <Button
-            type="primaryBrand"
-            onClick={toggleMenuOpen}
-            testId="publish-button"
-          >
-            Share
-          </Button>
+          <div css={{ position: 'relative', display: 'flex', gap: '4px' }}>
+            <div
+              css={{
+                width: '32px',
+                position: 'relative',
+                borderTopLeftRadius: '6px',
+                borderBottomLeftRadius: '6px',
+                backgroundColor: componentCssVars(
+                  'ButtonPrimaryDefaultBackground'
+                ),
+                '&::before, &::after': {
+                  content: '""',
+                  position: 'absolute',
+                  right: '-12px',
+                  width: '12px',
+                  height: '8px',
+                  backgroundColor: 'transparent',
+                },
+                '&::before': {
+                  top: 0,
+                  borderTopLeftRadius: '8px',
+                  boxShadow: `-8px 0px 0px 0 ${componentCssVars(
+                    'ButtonPrimaryDefaultBackground'
+                  )}`,
+                },
+                '&::after': {
+                  bottom: 0,
+                  borderBottomLeftRadius: '8px',
+                  boxShadow: `-8px 0px 0px 0 ${componentCssVars(
+                    'ButtonPrimaryDefaultBackground'
+                  )}`,
+                },
+                svg: {
+                  width: '16px',
+                  height: '16px',
+                },
+              }}
+            >
+              <Edit />
+            </div>
+            <Button
+              type="primaryBrand"
+              onClick={toggleMenuOpen}
+              testId="publish-button"
+            >
+              Share
+            </Button>
+          </div>
         )}
       </Popover.Trigger>
       <Popover.Portal>
