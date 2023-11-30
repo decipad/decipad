@@ -135,7 +135,7 @@ export const NotebookPublishingPopUp = ({
           isFlagEnabled('TABS')
             ? {
                 notebook: { id: notebookId, name: notebookName },
-                tab: activeTabId ?? undefined,
+                tab: activeTabId,
               }
             : {
                 notebook: { id: notebookId, name: notebookName },
@@ -288,8 +288,11 @@ export const NotebookPublishingPopUp = ({
             onClick={toggleMenuOpen}
             testId="publish-button"
           >
-            <span css={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-              <Dot size={4} noBorder position="relative" />
+            <span
+              css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+              data-testId="publish-notification"
+            >
+              <Dot size={8} noBorder position="relative" />
               Share
             </span>
           </Button>
