@@ -1,5 +1,6 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p12Medium, p12Regular, p14Medium } from '../../primitives';
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -41,7 +42,14 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onClear,
 }) => (
   <div css={wrapperStyles}>
-    <h1 css={titleStyles}>Talk and build with AI</h1>
+    <div>
+      <h1 css={titleStyles}>Talk and build with AI</h1>
+      {isFlagEnabled('AI_USAGE_COUNT') && (
+        <p css={p12Medium}>
+          Credits used: <span css={p12Regular}>10000</span>
+        </p>
+      )}
+    </div>
     <button css={buttonStyles} onClick={onClear}>
       Clear chat
     </button>
