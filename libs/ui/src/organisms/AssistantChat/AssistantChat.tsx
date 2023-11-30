@@ -25,6 +25,7 @@ const wrapperStyles = css({
 type AssistantChatProps = {
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
+  readonly stopGenerating: () => void;
   readonly clearChat: () => void;
   readonly isGenerating: boolean;
 };
@@ -32,6 +33,7 @@ type AssistantChatProps = {
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   sendMessage,
+  stopGenerating,
   clearChat,
   isGenerating,
 }) => {
@@ -43,6 +45,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
 
       <AssistantMessageInput
         onSubmit={sendMessage}
+        onStop={stopGenerating}
         isGenerating={isGenerating}
       />
     </div>

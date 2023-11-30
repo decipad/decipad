@@ -137,6 +137,7 @@ export const handler = handle(async (event) => {
         }
       }
 
+      // TODO: Retrieve all responses after last user message
       const lastUserMessage = (
         await openai.beta.threads.messages.list(threadId, { order: 'asc' })
       ).data.at(-1);

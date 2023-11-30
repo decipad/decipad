@@ -5,7 +5,7 @@ import {
   useAIChatHistory,
   useComputer,
 } from '@decipad/react-contexts';
-import { useCallback, useContext, useMemo } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { RequestPayload } from './types';
 import { nanoid } from 'nanoid';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
@@ -53,6 +53,17 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
   const computer = useComputer();
   const controller = useContext(ControllerProvider);
 
+  const [abortController, setAbortController] = useState(
+    () => new AbortController()
+  );
+
+  const { signal } = abortController;
+
+  const stopGenerating = useCallback(() => {
+    abortController.abort();
+    setAbortController(new AbortController());
+  }, [abortController]);
+
   const sendUserMessage = useCallback(
     async (payload: RequestPayload) => {
       const response = await fetch(`/api/ai/chat/${notebookId}`, {
@@ -61,6 +72,7 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(payload),
+        signal,
       });
 
       if (response.status !== 200) {
@@ -81,7 +93,7 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
 
       return result;
     },
-    [notebookId]
+    [notebookId, signal]
   );
 
   const sendOutputs = useCallback(
@@ -100,6 +112,7 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
           threadId: thread,
           runId: run,
         }),
+        signal,
       });
 
       if (response.status !== 200) {
@@ -192,7 +205,9 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
           // eslint-disable-next-line no-console
 
           console.error(err);
-          throw new Error(err.message);
+          result = {
+            error: err.message,
+          };
         } finally {
           output = {
             tool_call_id: payload.id,
@@ -295,5 +310,6 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
 
   return {
     initAgent,
+    stopGenerating,
   };
 };

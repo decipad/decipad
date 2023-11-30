@@ -22,7 +22,7 @@ export const useChatAssistantHelper = ({
 
   const handleAddMessage = addMessage(notebookId);
 
-  const { initAgent } = useAgent({
+  const { initAgent, stopGenerating } = useAgent({
     notebookId,
   });
 
@@ -52,5 +52,6 @@ export const useChatAssistantHelper = ({
 
   return {
     getChatAgentResponse,
+    stopGenerating,
   };
 };

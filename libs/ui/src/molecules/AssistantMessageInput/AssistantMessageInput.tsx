@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Send } from '../../icons';
 import { css } from '@emotion/react';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p12Bold, p14Medium } from '../../primitives';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -10,7 +10,7 @@ const wrapperStyles = css({
 
 export const containerStyles = css({
   display: 'grid',
-  gridTemplateColumns: 'auto 24px',
+  gridTemplateColumns: 'auto max-content',
   gap: 8,
   minHeight: 40,
   width: '100%',
@@ -39,7 +39,9 @@ const inputStyles = css(p14Medium, {
 
 const submitButtonStyles = css({
   height: 24,
-  width: 24,
+  minWidth: 24,
+  padding: '0px 4px',
+  width: 'auto',
   borderRadius: 6,
   alignSelf: 'flex-end',
   display: 'flex',
@@ -48,6 +50,7 @@ const submitButtonStyles = css({
   border: 'none',
   outline: 'none',
   cursor: 'pointer',
+  ...p12Bold,
 
   '&:hover': {
     backgroundColor: cssVar('backgroundHeavy'),
@@ -77,17 +80,19 @@ const submitButtonStyles = css({
 /* eslint decipad/css-prop-named-variable: 0 */
 type AssistantMessageInputProps = {
   readonly isGenerating: boolean;
+  readonly onStop: () => void;
   readonly onSubmit: (text: string) => void;
 };
 
 export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   isGenerating,
+  onStop,
   onSubmit,
 }) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const isDisabled = isGenerating || value.trim() === '';
+  const isDisabled = !isGenerating && value.trim() === '';
 
   const resetInput = () => {
     setValue('');
@@ -147,9 +152,15 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
           placeholder="What can I do for you?"
         />
 
-        <button type="submit" disabled={isDisabled} css={submitButtonStyles}>
-          <Send />
-        </button>
+        {isGenerating ? (
+          <button type="button" onClick={onStop} css={submitButtonStyles}>
+            Stop
+          </button>
+        ) : (
+          <button type="submit" disabled={isDisabled} css={submitButtonStyles}>
+            <Send />
+          </button>
+        )}
       </div>
     </form>
   );

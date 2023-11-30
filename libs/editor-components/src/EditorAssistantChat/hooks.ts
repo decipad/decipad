@@ -25,7 +25,7 @@ export const useAssistantChat = (notebookId: string) => {
   const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
 
-  const { getChatAgentResponse } = useChatAssistantHelper({
+  const { getChatAgentResponse, stopGenerating } = useChatAssistantHelper({
     notebookId,
   });
 
@@ -61,5 +61,6 @@ export const useAssistantChat = (notebookId: string) => {
     messages,
     clearChat,
     sendUserMessage,
+    stopGenerating,
   };
 };

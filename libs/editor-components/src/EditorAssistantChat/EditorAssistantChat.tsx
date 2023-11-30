@@ -9,7 +9,8 @@ type EditorAssistantChatProps = {
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
 }) => {
-  const { messages, clearChat, sendUserMessage } = useAssistantChat(notebookId);
+  const { messages, clearChat, sendUserMessage, stopGenerating } =
+    useAssistantChat(notebookId);
 
   const generatingChatResponse = useAISettings(
     (state) => state.generatingChatResponse
@@ -20,6 +21,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       messages={messages}
       sendMessage={sendUserMessage}
       clearChat={clearChat}
+      stopGenerating={stopGenerating}
       isGenerating={generatingChatResponse}
     />
   );
