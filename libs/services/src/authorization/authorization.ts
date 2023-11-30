@@ -4,8 +4,8 @@ import {
   TableRecordIdentifier,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
-import Boom from '@hapi/boom';
 import { hasMinimumPermission } from './minimum-permission';
+import parseResourceUri from '../common/resource/parse-uri';
 
 function canonizeResource(resource: string): string {
   const [type, id] = resource.split('/').filter(notEmpty);
@@ -77,17 +77,19 @@ export const isAuthorized = async ({
     : [];
 
   for (const resource of resources) {
+    const { id, type } = parseResourceUri(resource);
     if (
       !userPermissions.length &&
       !secretPermissions.length &&
-      resource.match(/^\/pads\/.*/)
+      type === 'pads'
     ) {
-      // shortcut for when pad is public
-      const padId = resource.split('/')[2];
       // eslint-disable-next-line no-await-in-loop
-      const pad = await data.pads.get({ id: padId });
+      const pad = await data.pads.get({ id });
       if (pad?.isPublic && minimumPermissionType === 'READ') {
         return 'READ';
+      }
+      if (pad?.isPublicWritable) {
+        return 'WRITE';
       }
     }
   }
@@ -95,24 +97,4 @@ export const isAuthorized = async ({
   const verify = hasMinimumPermission(minimumPermissionType);
   const allUserPermissions = [...userPermissions, ...secretPermissions];
   return verify(allUserPermissions);
-};
-
-export const expectAuthorized = async ({
-  resource,
-  resources,
-  user,
-  secret,
-  minimumPermissionType,
-}: IsAuthorizedParams): Promise<PermissionType> => {
-  const permissionType = await isAuthorized({
-    resource,
-    resources,
-    user,
-    secret,
-    minimumPermissionType,
-  });
-  if (!permissionType) {
-    throw Boom.unauthorized('Forbidden');
-  }
-  return permissionType;
 };
