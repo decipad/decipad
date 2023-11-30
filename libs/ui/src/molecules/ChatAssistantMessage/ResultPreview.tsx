@@ -186,6 +186,7 @@ const resultPreviewContainerStyles = css(
     border: `1px solid ${cssVar('backgroundDefault')}`,
     borderRadius: 12,
     padding: 16,
+    maxWidth: '528px',
     div: {
       margin: 0,
     },
@@ -202,7 +203,6 @@ const resultPreviewWrapperStyles = (isVariableResult: boolean) =>
     },
     !isVariableResult && {
       flexDirection: 'column',
-      height: '100%',
     }
   );
 

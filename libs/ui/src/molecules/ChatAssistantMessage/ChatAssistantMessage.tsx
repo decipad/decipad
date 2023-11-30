@@ -262,12 +262,9 @@ const Integration = ({
 
   const runCode = useCallback(() => {
     const envVarsString = `const process = { env: { ${[...envVarValues]
-      .map(
-        ([envVarName, secretName]) =>
-          `"${envVarName}": ${JSON.stringify(
-            secrets?.find((s) => s.name === secretName)?.name
-          )}`
-      )
+      .map(([envVarName, secretName]) => {
+        return `"${envVarName}": "{{{secrets.${secretName}}}}"`;
+      })
       .join(', ')} }};`;
 
     const paramsString = [...paramValues]
@@ -374,6 +371,20 @@ const Integration = ({
           );
         })}
       </form>
+      {resultJSON.status === 'loading' && (
+        <div css={loadingContentStyles}>Fetching results</div>
+      )}
+      {resultJSON.status === 'error' && (
+        <div css={errorContentStyles}>{resultJSON.msg}</div>
+      )}
+      {resultJSON.status === 'success' && functionBody && (
+        <ResultPreview
+          result={jsonToResult(resultJSON.result)}
+          name={fnName}
+          setName={() => {}}
+          setTypeMapping={() => {}}
+        />
+      )}
       <div css={buttonContainerStyles}>
         <Button
           type="primary"
@@ -391,20 +402,6 @@ const Integration = ({
         >
           Insert
         </Button>
-        {resultJSON.status === 'loading' && (
-          <div css={loadingContentStyles}>Fetching results</div>
-        )}
-        {resultJSON.status === 'error' && (
-          <div css={errorContentStyles}>{resultJSON.msg}</div>
-        )}
-        {resultJSON.status === 'success' && functionBody && (
-          <ResultPreview
-            result={jsonToResult(resultJSON.result)}
-            name={fnName}
-            setName={() => {}}
-            setTypeMapping={() => {}}
-          />
-        )}
       </div>
     </div>
   );
