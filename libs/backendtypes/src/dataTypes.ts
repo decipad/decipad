@@ -761,4 +761,5 @@ export interface CreateAttachmentFormResult {
 export type TokensUsedProps = {
   promptTokensUsed: number;
   completionTokensUsed: number;
+  quotaLimit?: number;
 };

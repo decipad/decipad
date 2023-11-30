@@ -6,7 +6,7 @@ export default gql`
     promptTokensUsed: Int!
     completionTokensUsed: Int!
     quotaLimit: Int!
-    aiModel: String!
+    aiModel: String
   }
 
   extend type User {

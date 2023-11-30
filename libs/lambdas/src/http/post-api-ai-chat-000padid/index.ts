@@ -16,6 +16,7 @@ import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
 import { insertOrUpdateUsage } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
 import { aiusage } from '@decipad/services';
+import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
 
 interface ModePossibility {
   conversation: number;
@@ -49,8 +50,6 @@ If no function should be called respond with a short message indicating what you
 Be fun and more human in your responses if no function should be called.
 `;
 
-const OPEN_AI_TOKENS_LIMIT = 50000;
-
 const notebooks = resource('notebook');
 
 const openai = new OpenAI({
@@ -78,9 +77,9 @@ export const handler = handle(async (event) => {
   );
   console.log('Prompt Tokens used: ', promptTokensUsed);
   console.log('Completion Tokens used: ', completionTokensUsed);
-  const totalTokenUsed = promptTokensUsed + completionTokensUsed;
+  const totalTokensUsed = promptTokensUsed + completionTokensUsed;
 
-  if (totalTokenUsed > OPEN_AI_TOKENS_LIMIT) {
+  if (totalTokensUsed > OPEN_AI_TOKENS_LIMIT) {
     return {
       statusCode: 429, // Too many requests
       headers: {

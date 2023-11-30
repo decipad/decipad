@@ -20,7 +20,7 @@ export async function usage(
     },
   });
 
-  // TODO: should seperate by model.
+  // TODO: should separate by model.
   const totalTokensUsed = resourceUsage.Items.reduce(
     (p, n) => ({
       promptTokensUsed: p.promptTokensUsed + n.promptTokensUsed,
