@@ -6,6 +6,7 @@ import {
 import tables from '@decipad/tables';
 import { hasMinimumPermission } from './minimum-permission';
 import parseResourceUri from '../common/resource/parse-uri';
+import { unauthorized } from '@hapi/boom';
 
 function canonizeResource(resource: string): string {
   const [type, id] = resource.split('/').filter(notEmpty);
@@ -97,4 +98,24 @@ export const isAuthorized = async ({
   const verify = hasMinimumPermission(minimumPermissionType);
   const allUserPermissions = [...userPermissions, ...secretPermissions];
   return verify(allUserPermissions);
+};
+
+export const expectAuthorized = async ({
+  resource,
+  resources,
+  user,
+  secret,
+  minimumPermissionType,
+}: IsAuthorizedParams): Promise<PermissionType> => {
+  const permissionType = await isAuthorized({
+    resource,
+    resources,
+    user,
+    secret,
+    minimumPermissionType,
+  });
+  if (!permissionType) {
+    throw unauthorized('Forbidden');
+  }
+  return permissionType;
 };
