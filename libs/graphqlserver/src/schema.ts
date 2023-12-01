@@ -1,6 +1,6 @@
 import { makeExecutableSchema } from '@graphql-tools/schema';
 import resolvers from './resolvers';
-import typeDefs from './typedefs';
+import typeDefs from './generated/typedefs';
 
 export default function createSchema() {
   return makeExecutableSchema({
