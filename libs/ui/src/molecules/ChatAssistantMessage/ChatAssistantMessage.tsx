@@ -14,7 +14,7 @@ import {
 } from '@decipad/editor-types';
 import { EElementOrText } from '@udecode/plate-common';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
-import { useWorker } from './useWorker';
+import { useWorker } from '@decipad/editor-hooks';
 import { Chevron, Code, DeciAI, Duplicate } from '../../icons';
 import {
   componentCssVars,
@@ -249,7 +249,7 @@ const Integration = ({
     [onExecute]
   );
 
-  const worker = useWorker(msgStream, errorStream, notebookId);
+  const [worker] = useWorker(msgStream, errorStream, notebookId);
 
   const runCode = useCallback(() => {
     const envVarsString = `const process = { env: { ${[...envVarValues]
