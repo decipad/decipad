@@ -401,6 +401,7 @@
     "@graphql-codegen/introspection": "4.0.0",
     "@graphql-codegen/typescript": "4.0.0",
     "@graphql-codegen/typescript-operations": "4.0.0",
+    "@graphql-codegen/typescript-resolvers": "^4.0.1",
     "@graphql-codegen/typescript-urql": "4.0.0",
     "@graphql-codegen/typescript-urql-graphcache": "3.0.0",
     "@graphql-codegen/urql-introspection": "3.0.0",

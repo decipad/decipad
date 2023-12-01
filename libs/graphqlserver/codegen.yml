@@ -1,0 +1,6 @@
+schema: './libs/graphqlserver/**/typedefs.graphql'
+generates:
+  libs/graphqlserver/src/generated/graphql-types.ts:
+    plugins:
+      - 'typescript'
+      - 'typescript-resolvers'
