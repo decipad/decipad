@@ -224,7 +224,6 @@ function enhance(
   let batchGetCache: EnhancedDataTable<any>['batchGet'];
   let batchDeleteCache: EnhancedDataTable<any>['batchDelete'];
 
-  // TODO type this magic property
   Object.assign(table, {
     get create() {
       if (!createCache) {
@@ -286,10 +285,21 @@ function withWithVersion(
   if (!table) {
     throw new Error(`No table named ${tableName}`);
   }
-  const locking = withLock(db, tableName);
-  table.withLock = (
-    id: string,
-    fn: WithLockUserFunction<VersionedTableRecord>
-  ) => locking(id, fn);
+
+  let withLockCache: VersionedDataTable<VersionedTableRecord>['withLock'];
+
+  Object.assign(table, {
+    get withLock() {
+      if (!withLockCache) {
+        const locking = withLock(db, tableName);
+        withLockCache = (
+          id: string,
+          fn: WithLockUserFunction<VersionedTableRecord>
+        ) => locking(id, fn);
+      }
+      return withLockCache;
+    },
+  });
+
   return table;
 }
