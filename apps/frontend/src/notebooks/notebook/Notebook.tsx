@@ -556,17 +556,26 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  const [prompt, completion] = useMemo(() => {
-    const usageList = meta.data?.getPadById?.workspace?.aiUsage ?? [];
+  const [prompt, completion, quotaLimit, isPremium] = useMemo(() => {
+    const workspace = meta.data?.getPadById?.workspace;
+    const usageList = workspace?.aiUsage ?? [];
     let promptTokens = 0;
     let completionTokens = 0;
+    // TODO: think about this
+    const tokensQuotaLimit = usageList[0]?.quotaLimit;
+    const isWorkspacePremium = workspace?.isPremium;
     for (const usage of usageList) {
       if (usage == null) continue;
       promptTokens += usage.promptTokensUsed;
       completionTokens += usage.completionTokensUsed;
     }
-    return [promptTokens, completionTokens];
-  }, [meta.data?.getPadById?.workspace?.aiUsage]);
+    return [
+      promptTokens,
+      completionTokens,
+      tokensQuotaLimit,
+      isWorkspacePremium,
+    ];
+  }, [meta.data?.getPadById?.workspace]);
 
   if (isAssistantOpen && !isEmbed && editor) {
     return (
@@ -574,7 +583,12 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
         promptTokensUsed={prompt}
         completionTokensUsed={completion}
       >
-        <AssistantChat notebookId={notebookId} editor={editor} />
+        <AssistantChat
+          notebookId={notebookId}
+          editor={editor}
+          aiQuotaLimit={quotaLimit}
+          isPremium={isPremium}
+        />
       </AiUsageProvider>
     );
   }

@@ -28,6 +28,8 @@ type AssistantChatProps = {
   readonly clearChat: () => void;
   readonly isGenerating: boolean;
   readonly aiCreditsUsed?: number;
+  readonly aiQuotaLimit?: number;
+  readonly isPremium?: false;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -36,10 +38,17 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   clearChat,
   isGenerating,
   aiCreditsUsed,
+  aiQuotaLimit,
+  isPremium = false,
 }) => {
   return (
     <div css={wrapperStyles}>
-      <AssistantChatHeader onClear={clearChat} creditsUsed={aiCreditsUsed} />
+      <AssistantChatHeader
+        onClear={clearChat}
+        creditsUsed={aiCreditsUsed}
+        creditsQuotaLimit={aiQuotaLimit}
+        isPremium={isPremium}
+      />
 
       <AssistantMessageList messages={messages} />
 
