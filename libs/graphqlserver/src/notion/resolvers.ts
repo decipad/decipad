@@ -1,7 +1,6 @@
 import { resource } from '@decipad/backend-resources';
 import { Client, ClientErrorCode, isNotionClientError } from '@notionhq/client';
 import { QueryDatabaseResponse } from '@notionhq/client/build/src/api-endpoints';
-import { GraphqlContext } from '../../../backendtypes/src';
 import { thirdParty } from '../../../backend-config/src';
 import { Resolvers } from '../generated/graphql-types';
 
@@ -13,7 +12,7 @@ const notion = new Client({
 
 const resolvers: Resolvers = {
   Query: {
-    async getNotion(_, { url, notebookId }, context): Promise<string> {
+    async getNotion(_, { url, notebookId }, context) {
       await notebooks.expectAuthorizedForGraphql({
         context,
         recordId: notebookId,

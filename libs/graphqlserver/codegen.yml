@@ -4,3 +4,8 @@ generates:
     plugins:
       - 'typescript'
       - 'typescript-resolvers'
+    config:
+      scalars:
+        ID:
+          input: 'string'
+          output: 'string'
