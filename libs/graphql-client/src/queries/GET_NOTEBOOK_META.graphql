@@ -5,6 +5,7 @@ fragment UserAccessMeta on UserAccess {
     email
     image
     aiUsage {
+      id
       promptTokensUsed
       completionTokensUsed
     }
@@ -33,6 +34,13 @@ fragment NotebookMetaData on Pad {
       }
     }
     membersCount
+    aiUsage {
+      id
+      quotaLimit
+      promptTokensUsed
+      completionTokensUsed
+      aiModel
+    }
   }
   snapshots {
     snapshotName

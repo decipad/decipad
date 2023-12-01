@@ -13,6 +13,7 @@ import {
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
+  AiUsageProvider,
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
@@ -555,24 +556,26 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  const totalTokens = useMemo(() => {
-    const usersList = meta.data?.getPadById?.access.users ?? [];
-    let t = 0;
-    for (const user of usersList) {
-      if (!user.user?.aiUsage) continue;
-      const { promptTokensUsed, completionTokensUsed } = user.user.aiUsage;
-      t += promptTokensUsed + completionTokensUsed;
+  const [prompt, completion] = useMemo(() => {
+    const usageList = meta.data?.getPadById?.workspace?.aiUsage ?? [];
+    let promptTokens = 0;
+    let completionTokens = 0;
+    for (const usage of usageList) {
+      if (usage == null) continue;
+      promptTokens += usage.promptTokensUsed;
+      completionTokens += usage.completionTokensUsed;
     }
-    return t;
-  }, [meta.data?.getPadById?.access.users]);
+    return [promptTokens, completionTokens];
+  }, [meta.data?.getPadById?.workspace?.aiUsage]);
 
   if (isAssistantOpen && !isEmbed && editor) {
     return (
-      <AssistantChat
-        notebookId={notebookId}
-        editor={editor}
-        aiCreditsUsed={totalTokens}
-      />
+      <AiUsageProvider
+        promptTokensUsed={prompt}
+        completionTokensUsed={completion}
+      >
+        <AssistantChat notebookId={notebookId} editor={editor} />
+      </AiUsageProvider>
     );
   }
 

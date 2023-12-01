@@ -35,6 +35,7 @@ fragment WorkspaceMembers on Workspace {
         image
         emailValidatedAt
         aiUsage {
+          id
           quotaLimit
           promptTokensUsed
           completionTokensUsed
@@ -53,6 +54,7 @@ fragment WorkspaceMembers on Workspace {
           image
           emailValidatedAt
           aiUsage {
+            id
             quotaLimit
             promptTokensUsed
             completionTokensUsed
@@ -93,6 +95,13 @@ fragment DashboardWorkspace on Workspace {
     ...WorkspaceSection
   }
   ...WorkspaceMembers
+  aiUsage {
+    id
+    quotaLimit
+    promptTokensUsed
+    completionTokensUsed
+    aiModel
+  }
 }
 
 query GetWorkspaces {

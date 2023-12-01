@@ -1,23 +1,23 @@
 import { AssistantChat } from '@decipad/ui';
 import { useAssistantChat } from './hooks';
-import { useAISettings } from '@decipad/react-contexts';
+import { useAISettings, useAiUsage } from '@decipad/react-contexts';
 import { MyEditor } from '@decipad/editor-types';
 
 type EditorAssistantChatProps = {
   notebookId: string;
   editor: MyEditor;
-  aiCreditsUsed?: number;
 };
 
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
   editor,
-  aiCreditsUsed,
 }) => {
   const { messages, clearChat, sendUserMessage } = useAssistantChat(
     notebookId,
     editor
   );
+
+  const { promptTokensUsed, completionTokensUsed } = useAiUsage();
 
   const generatingChatResponse = useAISettings(
     (state) => state.generatingChatResponse
@@ -29,7 +29,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       sendMessage={sendUserMessage}
       clearChat={clearChat}
       isGenerating={generatingChatResponse}
-      aiCreditsUsed={aiCreditsUsed}
+      aiCreditsUsed={promptTokensUsed + completionTokensUsed}
     />
   );
 };
