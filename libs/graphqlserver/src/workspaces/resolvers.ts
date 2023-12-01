@@ -5,7 +5,6 @@ import {
   PadRecord,
   PagedResult,
   PageInput,
-  TokensUsedProps,
   Workspace,
   WorkspaceInput,
   WorkspaceRecord,

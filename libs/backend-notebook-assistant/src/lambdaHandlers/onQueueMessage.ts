@@ -62,21 +62,11 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
     };
 
     subscription = assistant.subscribe((assistantEvent) => {
-      console.log('>>>>>>>>>>>>>>>>>>> assistantEvent: ', assistantEvent);
       switch (assistantEvent.type) {
         case 'new-doc':
           // ignore this one
           break;
         case 'tokens':
-          if (assistantEvent.usage) {
-            const { promptTokensUsed, completionTokensUsed } = tokensUsed;
-            const { prompt_tokens, completion_tokens } = assistantEvent.usage;
-
-            tokensUsed = {
-              promptTokensUsed: promptTokensUsed + prompt_tokens,
-              completionTokensUsed: completionTokensUsed + completion_tokens,
-            };
-          }
           if (!aiModel) {
             // Probably a better way to do this.
             aiModel = assistantEvent.model;
