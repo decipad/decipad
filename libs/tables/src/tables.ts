@@ -18,7 +18,7 @@ import {
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import { unique } from '@decipad/utils';
 import assert from 'assert';
-import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocument, UpdateCommandInput } from '@aws-sdk/lib-dynamodb';
 import { timestamp } from './timestamp';
 import { debug } from './debug';
 import { batchDelete } from './batchDelete';
@@ -241,43 +241,13 @@ function enhance(
     return batchDelete(db, realTableName, selectors);
   };
 
-  table.increment = async function increment(
-    valuesWithKey: Record<string, number | string>
+  table.update = async function update(
+    command: Omit<UpdateCommandInput, 'TableName'>
   ): Promise<void> {
-    debug(`${tableName}:increment`, JSON.stringify(valuesWithKey));
-
-    const id = valuesWithKey.id as string;
-    delete valuesWithKey.id;
-
-    const updateExpressions = Object.entries(valuesWithKey)
-      .map(([k, v]) => {
-        if (typeof v === 'number') {
-          return `${k} = ${k} + :${k}`;
-        }
-        return `${k} = :${k}`;
-      })
-      .join(',');
-
-    const keysWithColon = {} as Record<string, string | number>;
-    for (const [k, v] of Object.entries(valuesWithKey)) {
-      keysWithColon[`:${k}`] = v;
-    }
-
-    const exists = await table.get({ id });
-
-    if (exists) {
-      await db.update({
-        TableName: realTableName,
-        Key: {
-          id,
-        },
-        UpdateExpression: `SET ${updateExpressions}`,
-        ExpressionAttributeValues: keysWithColon,
-      });
-      return;
-    }
-
-    await table.put({ id, ...valuesWithKey });
+    await db.update({
+      TableName: realTableName,
+      ...command,
+    });
   };
 
   return table;

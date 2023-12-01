@@ -33,12 +33,34 @@ export async function insertOrUpdateUsage({
   const { aiusage } = await tables();
   const { promptTokensUsed, completionTokensUsed } = tokensUsed;
 
-  await aiusage.increment({
-    promptTokensUsed,
-    completionTokensUsed,
+  const exists = await aiusage.query({
+    IndexName: 'byResourceId',
+    KeyConditionExpression: 'resource_id = :resource_id',
+    ExpressionAttributeValues: {
+      ':resource_id': compositeKey,
+    },
+  });
+
+  if (exists.Items.length > 0) {
+    await aiusage.update({
+      Key: {
+        id: exists.Items[0].id,
+      },
+      UpdateExpression: `SET promptTokensUsed = promptTokensUsed + :promptTokensUsed, completionTokensUsed = completionTokensUsed + :completionTokensUsed`,
+      ExpressionAttributeValues: {
+        ':promptTokensUsed': promptTokensUsed,
+        ':completionTokensUsed': completionTokensUsed,
+      },
+    });
+    return;
+  }
+
+  await aiusage.put({
     id: nanoid(),
     resource_id: compositeKey,
-    ai_model: aiModel,
+    promptTokensUsed,
+    completionTokensUsed,
+    aiModel,
   });
 }
 

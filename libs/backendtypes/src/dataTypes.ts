@@ -1,6 +1,6 @@
 import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocument, UpdateCommandInput } from '@aws-sdk/lib-dynamodb';
 
 /* Basic */
 
@@ -573,9 +573,7 @@ export interface EnhancedDataTable<T extends TableRecordBase>
   create(doc: T): Promise<void>;
   batchGet(ids: string[]): Promise<T[]>;
   batchDelete(selectors: Array<{ id: string; seq?: string }>): Promise<void>;
-  // If the value of `values` is a number, it will attempt to increment existing value.
-  // Otherwise a simple `SET` is used, overriding existing values.
-  increment(doc: Partial<T>): Promise<void>;
+  update(command: Omit<UpdateCommandInput, 'TableName'>): Promise<void>;
 }
 
 export interface EnhancedDataTables {
