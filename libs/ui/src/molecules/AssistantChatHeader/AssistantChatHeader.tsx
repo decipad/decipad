@@ -1,12 +1,6 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
-import {
-  cssVar,
-  p12Medium,
-  p12Regular,
-  p13Medium,
-  p14Medium,
-} from '../../primitives';
+import { cssVar, p13Medium, p14Medium } from '../../primitives';
 
 export const wrapperStyles = css({
   display: 'flex',
