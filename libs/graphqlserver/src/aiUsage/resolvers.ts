@@ -3,7 +3,7 @@ import { getAiUsage, FrontendAiUsageRecord } from './queries.helpers';
 
 export default {
   User: {
-    async aiUsage(user: User) {
+    async aiUsage(user: User): Promise<Array<FrontendAiUsageRecord>> {
       return getAiUsage(user.id, 'users');
     },
   },
