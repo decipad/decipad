@@ -4,3 +4,4 @@ export const MAX_CREDITS_EXEC_COUNT = {
 };
 
 export const OPEN_AI_TOKENS_LIMIT = 50000;
+export const OBSERVED = Symbol('observed');
