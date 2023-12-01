@@ -555,13 +555,16 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  // TODO: refactor. This calculation isn't correct.
-  const usersList = meta.data?.getPadById?.access.users;
-  const totalTokens = usersList?.reduce((acc, user) => {
-    const { promptTokensUsed, completionTokensUsed } = user.user?.aiUsage;
-    const userTotalTokens = promptTokensUsed + completionTokensUsed;
-    return acc + userTotalTokens;
-  }, 0);
+  const totalTokens = useMemo(() => {
+    const usersList = meta.data?.getPadById?.access.users ?? [];
+    let t = 0;
+    for (const user of usersList) {
+      if (!user.user?.aiUsage) continue;
+      const { promptTokensUsed, completionTokensUsed } = user.user.aiUsage;
+      t += promptTokensUsed + completionTokensUsed;
+    }
+    return t;
+  }, [meta.data?.getPadById?.access.users]);
 
   if (isAssistantOpen && !isEmbed && editor) {
     return (
