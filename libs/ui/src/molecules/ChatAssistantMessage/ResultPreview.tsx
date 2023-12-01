@@ -65,8 +65,6 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     [onChangeColumnType]
   );
 
-  const { timeOfLastRun } = useCodeConnectionStore();
-
   const [open, setOpen] = useState(false);
 
   // happens when you return a list of different deci results
@@ -97,12 +95,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   return (
     <div css={containerStyles}>
       {shouldDisplayPreview && (
-        <LiveCode
-          type={result.type.kind}
-          meta={
-            timeOfLastRun ? [{ label: 'Last run', value: timeOfLastRun }] : []
-          }
-        >
+        <LiveCode type={result.type.kind} meta={[]}>
           <ContentEditableInput
             value={name}
             onChange={(newValue) => {
