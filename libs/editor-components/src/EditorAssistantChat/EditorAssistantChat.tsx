@@ -30,7 +30,6 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   );
   const insertNode = useCallback(
     (node: EElementOrText<MyValue> | EElementOrText<MyValue>[]) => {
-      console.log('insert node being called');
       const path = editor.selection?.anchor.path[0] || 1;
       insertNodes(editor, node, {
         at: [path],
