@@ -18,6 +18,7 @@ import { resource } from '@decipad/backend-resources';
 import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import { requireUser } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
+import { Resolvers } from '../generated/graphql-types';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
 
@@ -29,12 +30,12 @@ export interface ICreateAttachmentFormParams {
   fileType: string;
 }
 
-export default {
+const resolvers: Resolvers = {
   Mutation: {
     async getCreateAttachmentForm(
-      _: unknown,
-      { padId, fileName: userFileName, fileType }: ICreateAttachmentFormParams,
-      context: GraphqlContext
+      _,
+      { padId, fileName: userFileName, fileType },
+      context
     ) {
       const { user, resources } = await notebooks.expectAuthorizedForGraphql({
         context,
@@ -68,11 +69,7 @@ export default {
         })),
       };
     },
-    async attachFileToPad(
-      _: unknown,
-      { handle }: { handle: string },
-      context: GraphqlContext
-    ): Promise<Attachment> {
+    async attachFileToPad(_, { handle }, context) {
       const user = requireUser(context);
 
       const data = await tables();
@@ -109,14 +106,11 @@ export default {
         padId: parsedResource.id,
         createdAt: newFileAttachment.createdAt,
         fileSize: newFileAttachment.filesize,
+        url: '', // TODO
       };
     },
 
-    async removeAttachmentFromPad(
-      _: unknown,
-      { attachmentId }: { attachmentId: string },
-      context: GraphqlContext
-    ) {
+    async removeAttachmentFromPad(_, { attachmentId }, context) {
       const data = await tables();
       const attachment = await data.fileattachments.get({ id: attachmentId });
       if (!attachment) {
@@ -130,11 +124,13 @@ export default {
       });
 
       await data.fileattachments.delete({ id: attachmentId });
+
+      return true;
     },
   },
 
   Pad: {
-    async attachments(pad: Pad): Promise<Attachment[]> {
+    async attachments(pad) {
       const query = {
         IndexName: 'byResource',
         KeyConditionExpression: 'resource_uri = :resource_uri',
@@ -169,18 +165,20 @@ export default {
   },
 
   Attachment: {
-    async uploadedBy(attachment: Attachment): Promise<User | undefined> {
+    async uploadedBy(attachment) {
       const data = await tables();
       return data.users.get({ id: attachment.uploadedByUserId });
     },
 
-    url(attachment: Attachment): string {
+    url(attachment) {
       return attachmentUrl(attachment.padId, attachment.id);
     },
 
-    async pad(attachment: Attachment): Promise<Pad | undefined> {
+    async pad(attachment) {
       const data = await tables();
       return data.pads.get({ id: attachment.padId });
     },
   },
 };
+
+export default resolvers;

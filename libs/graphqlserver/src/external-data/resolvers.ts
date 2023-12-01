@@ -13,6 +13,7 @@ import Resource from '@decipad/graphqlresource';
 import tables, { paginate } from '@decipad/tables';
 import { identity } from '@decipad/utils';
 import { nanoid } from 'nanoid';
+import { Resolvers } from '../generated/graphql-types';
 
 const isDatabaseSource = new Set<ExternalDataSourceProvider>([
   'postgresql',
@@ -74,14 +75,10 @@ const externalDataResource = Resource({
   skipPermissions: true,
 });
 
-const resolvers = {
+const resolvers: Resolvers = {
   Query: {
     getExternalDataSource: externalDataResource.getById,
-    getExternalDataSources: async (
-      _: unknown,
-      { notebookId, page }: { notebookId: string; page: PageInput },
-      context: GraphqlContext
-    ): Promise<PagedResult<ExternalDataSourceRecord>> => {
+    getExternalDataSources: async (_, { notebookId, page }, context) => {
       await notebooks.expectAuthorizedForGraphql({
         context,
         recordId: notebookId,
@@ -102,10 +99,10 @@ const resolvers = {
       );
     },
     getExternalDataSourcesWorkspace: async (
-      _: unknown,
-      { workspaceId, page }: { workspaceId: string; page: PageInput },
-      context: GraphqlContext
-    ): Promise<PagedResult<ExternalDataSourceRecord>> => {
+      _,
+      { workspaceId, page },
+      context
+    ) => {
       await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: workspaceId,
@@ -141,7 +138,7 @@ const resolvers = {
 
   ExternalDataSource: {
     access: externalDataResource.access,
-    keys: async (externalDataSource: ExternalDataSourceRecord) => {
+    keys: async (externalDataSource) => {
       const data = await tables();
       return (
         await data.externaldatasourcekeys.query({
@@ -153,8 +150,8 @@ const resolvers = {
         })
       ).Items;
     },
-    dataUrl: (d: ExternalDataSourceRecord) => dataUrlFor(d),
-    authUrl: (d: ExternalDataSourceRecord) => authUrlFor(d),
+    dataUrl: (d) => dataUrlFor(d),
+    authUrl: (d) => authUrlFor(d),
   },
 };
 
