@@ -174,9 +174,6 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
               throw new Error('No content in response');
             }
             const parsed = await parseIntegration(message.content);
-            if (!parsed) {
-              throw new Error('Could not parse integration');
-            }
             const newResponseId = nanoid();
             handleAddMessage({
               type: 'assistant',
@@ -185,7 +182,7 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
               status: 'success',
               timestamp: Date.now(),
               replyTo: userMessage.id,
-              integrationData: parsed,
+              ...(parsed ? { integrationData: parsed } : {}),
             });
             break;
           }
