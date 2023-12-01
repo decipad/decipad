@@ -53,7 +53,7 @@ async function remove(
     return 'Notebook is already not a template';
   }
   notebook.isTemplate = 0;
-  await data.pads.put(notebook);
+  await data.pads.put(notebook, true);
 
   return `Template removed`;
 }
