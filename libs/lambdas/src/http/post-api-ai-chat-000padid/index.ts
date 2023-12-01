@@ -168,6 +168,16 @@ export const handler = handle(async (event) => {
       },
     });
 
+    track({
+      event: `ApiChatLambda-mode:mode-choice`,
+      userId: user.id,
+      properties: {
+        padId,
+        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+      },
+    });
+
     const msgContent = modeCompletion.choices[0].message.content;
     const parsedContent: ModePossibility = JSON.parse(msgContent || '{}');
 
@@ -212,6 +222,16 @@ export const handler = handle(async (event) => {
           completionTokensUsed: completion.usage?.completion_tokens ?? 0,
         },
       });
+
+      track({
+        event: `ApiChatLambda-mode:ask`,
+        userId: user.id,
+        properties: {
+          padId,
+          promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
+          completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+        },
+      });
       message = completion.choices[0].message;
     } else {
       const completion = await openai.chat.completions.create({
@@ -242,6 +262,15 @@ export const handler = handle(async (event) => {
         },
       });
 
+      track({
+        event: `ApiChatLambda-mode:model`,
+        userId: user.id,
+        properties: {
+          padId,
+          promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
+          completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+        },
+      });
       message = completion.choices[0].message;
     }
     return {
