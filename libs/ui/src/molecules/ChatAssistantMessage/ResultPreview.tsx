@@ -1,10 +1,7 @@
 import { ErrSpec, Result } from '@decipad/remote-computer';
 import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
-import {
-  IntegrationStore,
-  useCodeConnectionStore,
-} from '@decipad/react-contexts';
+import { IntegrationStore } from '@decipad/react-contexts';
 import {
   CodeResult,
   ContentEditableInput,
