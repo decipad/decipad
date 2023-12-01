@@ -13,7 +13,6 @@ export const useTableHeaderCellDropdownNames = (
   path?: Path
 ) => {
   const editor = useTEditorRef();
-  window.editor = editor;
 
   const dropdownElements = useElements(
     ELEMENT_VARIABLE_DEF,
