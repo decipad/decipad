@@ -1,6 +1,12 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
-import { cssVar, p12Medium, p12Regular, p14Medium } from '../../primitives';
+import {
+  cssVar,
+  p12Medium,
+  p12Regular,
+  p13Medium,
+  p14Medium,
+} from '../../primitives';
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -34,6 +40,32 @@ export const buttonStyles = css(p14Medium, {
   },
 });
 
+const labelWrapperStyles = css(p13Medium, {
+  padding: '4px',
+  backgroundColor: cssVar('backgroundHeavy'),
+  borderRadius: '4px',
+  display: 'flex',
+  gap: '4px',
+  alignItems: 'center',
+});
+
+const creditsLabelStyles = css({
+  color: cssVar('textDisabled'),
+});
+
+const creditsStyles = css({
+  color: cssVar('textTitle'),
+  backgroundColor: cssVar('backgroundHeavier'),
+  padding: '0 4px',
+  borderRadius: '4px',
+});
+
+const titleWrapperStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '6px',
+});
+
 type AssistantChatHeaderProps = {
   onClear: () => void;
   creditsUsed?: number;
@@ -44,12 +76,13 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   creditsUsed = 0,
 }) => (
   <div css={wrapperStyles}>
-    <div>
+    <div css={titleWrapperStyles}>
       <h1 css={titleStyles}>Talk and build with AI</h1>
       {isFlagEnabled('AI_USAGE_COUNT') && (
-        <p css={p12Medium}>
-          Credits used: <span css={p12Regular}>{creditsUsed}</span>
-        </p>
+        <div css={labelWrapperStyles}>
+          <p css={creditsLabelStyles}>Credits</p>
+          <p css={creditsStyles}>{creditsUsed}</p>
+        </div>
       )}
     </div>
     <button css={buttonStyles} onClick={onClear}>
