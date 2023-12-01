@@ -6,6 +6,10 @@ import {
 } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
 import handle from '../handle';
+import {
+  indexNotebookSnapshot,
+  removeNotebookIndex,
+} from '@decipad/backend-search';
 
 export const handler = handle(padsChangesHandler);
 
@@ -15,8 +19,23 @@ async function padsChangesHandler(event: TableRecordChanges<Pad>) {
   assert.strictEqual(table, 'pads');
 
   if (action === 'delete') {
-    await handlePadDelete(args);
+    return handlePadDelete(args);
   }
+  if (action === 'put') {
+    return handlePadPut(args);
+  }
+}
+
+async function handlePadPut({ id }: TableRecordIdentifier) {
+  const data = await tables();
+  const notebook = await data.pads.get({ id });
+  if (!notebook) {
+    return;
+  }
+  if (notebook.isTemplate) {
+    return indexNotebookSnapshot(id);
+  }
+  return removeNotebookIndex(id);
 }
 
 async function handlePadDelete({ id }: TableRecordIdentifier) {

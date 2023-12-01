@@ -3,10 +3,6 @@ import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import { parseNotebookUrl } from '@decipad/backend-utils';
 import {
-  indexNotebookSnapshot,
-  removeNotebookIndex,
-} from '@decipad/backend-search';
-import {
   TemplatesApplicationCommandDataOption,
   TemplatesAddApplicationCommandDataOption,
   TemplatesRemoveApplicationCommandDataOption,
@@ -33,9 +29,7 @@ async function add(
     return 'Notebook is already template';
   }
   notebook.isTemplate = 1;
-  await data.pads.put(notebook);
-
-  await indexNotebookSnapshot(notebook.id);
+  await data.pads.put(notebook, true);
 
   return `Added template`;
 }
@@ -60,8 +54,6 @@ async function remove(
   }
   notebook.isTemplate = 0;
   await data.pads.put(notebook);
-
-  await removeNotebookIndex(notebook.id);
 
   return `Template removed`;
 }
