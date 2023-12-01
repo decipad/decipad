@@ -10,6 +10,12 @@ export default gql`
   }
 
   extend type User {
-    aiUsage: AiUsage
+    # An array because we can use various AI Models
+    aiUsage: [AiUsage]!
+  }
+
+  extend type Workspace {
+    # An array because we can use various AI Models
+    aiUsage: [AiUsage]!
   }
 `;

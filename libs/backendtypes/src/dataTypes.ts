@@ -699,7 +699,7 @@ export interface AiUsageRecord extends TableRecordBase {
   completionTokensUsed: number;
   promptTokensUsed: number;
   resource_id: ID;
-  ai_model: string;
+  aiModel: string;
 }
 
 export type AllowListRecord = TableRecordBase;

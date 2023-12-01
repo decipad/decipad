@@ -1,5 +1,5 @@
 import { User, Workspace } from '@decipad/backendtypes';
-import { getAiUsage } from './queries.helpers';
+import { getAiUsage, FrontendAiUsageRecord } from './queries.helpers';
 
 export default {
   User: {
@@ -7,9 +7,9 @@ export default {
       return getAiUsage(user.id, 'users');
     },
   },
-  // Workspace: {
-  //   async aiUsage(workspace: Workspace) {
-  //     return getAiUsage(workspace.id, 'workspaces');
-  //   },
-  // },
+  Workspace: {
+    async aiUsage(workspace: Workspace): Promise<Array<FrontendAiUsageRecord>> {
+      return getAiUsage(workspace.id, 'workspaces');
+    },
+  },
 };

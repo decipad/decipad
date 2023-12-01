@@ -37,8 +37,6 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   isGenerating,
   aiCreditsUsed,
 }) => {
-  console.log('messages: ', messages);
-
   return (
     <div css={wrapperStyles}>
       <AssistantChatHeader onClear={clearChat} creditsUsed={aiCreditsUsed} />

@@ -13,7 +13,7 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
-import { insertOrUpdateUsage } from '@decipad/tables';
+import { tables, updateWorkspaceAndUserAiUsage } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
 import { aiusage } from '@decipad/services';
 import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
@@ -91,6 +91,8 @@ export const handler = handle(async (event) => {
 
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
   const doc = await exportNotebookContent<RootDocument>(padId);
+  const { pads } = await tables();
+  const workspaceId = (await pads.get({ id: padId }))?.workspace_id;
 
   let verbalizedDoc: string;
 
@@ -141,9 +143,9 @@ export const handler = handle(async (event) => {
       max_tokens: 100,
     });
 
-    insertOrUpdateUsage({
-      id: user.id,
-      resourceType: 'users',
+    updateWorkspaceAndUserAiUsage({
+      userId: user.id,
+      workspaceId,
       aiModel: 'gpt-4-1106-preview',
       tokensUsed: {
         promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
@@ -182,9 +184,9 @@ export const handler = handle(async (event) => {
         temperature: 0.7,
         max_tokens: 800,
       });
-      insertOrUpdateUsage({
-        id: user.id,
-        resourceType: 'users',
+      updateWorkspaceAndUserAiUsage({
+        userId: user.id,
+        workspaceId,
         aiModel: 'gpt-4-1106-preview',
         tokensUsed: {
           promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
@@ -208,9 +210,9 @@ export const handler = handle(async (event) => {
         max_tokens: 800,
       });
 
-      insertOrUpdateUsage({
-        id: user.id,
-        resourceType: 'users',
+      updateWorkspaceAndUserAiUsage({
+        userId: user.id,
+        workspaceId,
         aiModel: 'gpt-4-1106-preview',
         tokensUsed: {
           promptTokensUsed: completion.usage?.prompt_tokens ?? 0,

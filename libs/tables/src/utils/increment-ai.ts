@@ -14,6 +14,14 @@ type UpdateAiProps = {
   tokensUsed?: tokensUsedProps;
 };
 
+type UpdateBothAiProps = {
+  userId: string;
+  workspaceId?: string;
+  aiModel: string;
+  // Null for convenience.
+  tokensUsed?: tokensUsedProps;
+};
+
 export async function insertOrUpdateUsage({
   id,
   resourceType,
@@ -57,4 +65,28 @@ export async function updateAiUsageFromConn(
   }
 
   insertOrUpdateUsage({ ...props, id: connection.user_id });
+}
+
+export async function updateWorkspaceAndUserAiUsage({
+  userId,
+  workspaceId,
+  aiModel,
+  tokensUsed,
+}: UpdateBothAiProps): Promise<void> {
+  await Promise.all([
+    insertOrUpdateUsage({
+      id: userId,
+      resourceType: 'users',
+      tokensUsed,
+      aiModel,
+    }),
+    workspaceId != null
+      ? insertOrUpdateUsage({
+          id: workspaceId,
+          resourceType: 'workspaces',
+          tokensUsed,
+          aiModel,
+        })
+      : null,
+  ]);
 }
