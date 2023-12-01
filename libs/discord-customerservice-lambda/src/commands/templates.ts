@@ -69,15 +69,13 @@ async function list(): Promise<string> {
     },
   })) {
     if (entry) {
-      entries.push(createNotebookUrl(entry));
+      entries.push(`- [${entry.name}](${createNotebookUrl(entry)})`);
     }
   }
 
   return `Templates list currently consists of:
 
-\`\`\`
 ${entries.map((entry) => `${entry}\n`)}
-\`\`\`
 
 (retrieved at ${new Date()})
   `;
