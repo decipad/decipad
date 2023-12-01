@@ -6,11 +6,13 @@ import { MyEditor } from '@decipad/editor-types';
 type EditorAssistantChatProps = {
   notebookId: string;
   editor: MyEditor;
+  aiCreditsUsed?: number;
 };
 
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
   editor,
+  aiCreditsUsed,
 }) => {
   const { messages, clearChat, sendUserMessage } = useAssistantChat(
     notebookId,
@@ -27,6 +29,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       sendMessage={sendUserMessage}
       clearChat={clearChat}
       isGenerating={generatingChatResponse}
+      aiCreditsUsed={aiCreditsUsed}
     />
   );
 };

@@ -27,6 +27,7 @@ type AssistantChatProps = {
   readonly sendMessage: (content: string) => void;
   readonly clearChat: () => void;
   readonly isGenerating: boolean;
+  readonly aiCreditsUsed?: number;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -34,10 +35,13 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   sendMessage,
   clearChat,
   isGenerating,
+  aiCreditsUsed,
 }) => {
+  console.log('messages: ', messages);
+
   return (
     <div css={wrapperStyles}>
-      <AssistantChatHeader onClear={clearChat} />
+      <AssistantChatHeader onClear={clearChat} creditsUsed={aiCreditsUsed} />
 
       <AssistantMessageList messages={messages} />
 

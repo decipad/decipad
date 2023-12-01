@@ -547,14 +547,31 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
   const editor = useActiveEditor(docsync);
+  const [meta] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
 
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
+  // TODO: refactor. This calculation isn't correct.
+  const usersList = meta.data?.getPadById?.access.users;
+  const totalTokens = usersList?.reduce((acc, user) => {
+    const { promptTokensUsed, completionTokensUsed } = user.user?.aiUsage;
+    const userTotalTokens = promptTokensUsed + completionTokensUsed;
+    return acc + userTotalTokens;
+  }, 0);
+
   if (isAssistantOpen && !isEmbed && editor) {
-    return <AssistantChat notebookId={notebookId} editor={editor} />;
+    return (
+      <AssistantChat
+        notebookId={notebookId}
+        editor={editor}
+        aiCreditsUsed={totalTokens}
+      />
+    );
   }
 
   return null;

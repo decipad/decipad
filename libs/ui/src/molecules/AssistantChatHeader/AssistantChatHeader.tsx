@@ -36,17 +36,19 @@ export const buttonStyles = css(p14Medium, {
 
 type AssistantChatHeaderProps = {
   onClear: () => void;
+  creditsUsed?: number;
 };
 
 export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onClear,
+  creditsUsed = 0,
 }) => (
   <div css={wrapperStyles}>
     <div>
       <h1 css={titleStyles}>Talk and build with AI</h1>
       {isFlagEnabled('AI_USAGE_COUNT') && (
         <p css={p12Medium}>
-          Credits used: <span css={p12Regular}>10000</span>
+          Credits used: <span css={p12Regular}>{creditsUsed}</span>
         </p>
       )}
     </div>

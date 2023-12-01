@@ -1,4 +1,4 @@
-import { User } from '@decipad/backendtypes';
+import { User, Workspace } from '@decipad/backendtypes';
 import { getAiUsage } from './queries.helpers';
 
 export default {
@@ -7,4 +7,9 @@ export default {
       return getAiUsage(user.id, 'users');
     },
   },
+  // Workspace: {
+  //   async aiUsage(workspace: Workspace) {
+  //     return getAiUsage(workspace.id, 'workspaces');
+  //   },
+  // },
 };

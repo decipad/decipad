@@ -4,6 +4,10 @@ fragment UserAccessMeta on UserAccess {
     name
     email
     image
+    aiUsage {
+      promptTokensUsed
+      completionTokensUsed
+    }
   }
   permission
   canComment
