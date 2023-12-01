@@ -8,7 +8,10 @@ import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
 import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
 import {
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_INTEGRATION,
+  ELEMENT_STRUCTURED_VARNAME,
   IntegrationTypes,
   MyValue,
 } from '@decipad/editor-types';
@@ -272,7 +275,32 @@ const Integration = ({
   const insertIntegration = useCallback(() => {
     if (!functionBody) throw new Error('no code');
     if (resultJSON.status !== 'success') throw new Error('no results');
-    // Using getState because I don't want the hook to refresh when store is changing.
+    const vars = [...paramValues.entries()].map(([name, value]) => {
+      return {
+        id: nanoid(),
+        type: ELEMENT_CODE_LINE_V2,
+        children: [
+          {
+            id: nanoid(),
+            type: ELEMENT_STRUCTURED_VARNAME,
+            children: [
+              {
+                text: name,
+              },
+            ],
+          },
+          {
+            id: nanoid(),
+            type: ELEMENT_CODE_LINE_V2_CODE,
+            children: [
+              {
+                text: `"${value}"`,
+              },
+            ],
+          },
+        ],
+      };
+    });
     const newIntegration: IntegrationTypes.IntegrationBlock = {
       id: nanoid(),
       type: ELEMENT_INTEGRATION,
@@ -285,7 +313,7 @@ const Integration = ({
         timeOfLastRun,
       },
     };
-    insertNode(newIntegration);
+    insertNode([...vars, newIntegration]);
   }, [functionBody, resultJSON, insertNode, timeOfLastRun, fnName]);
 
   return (

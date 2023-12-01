@@ -49,8 +49,7 @@ Be fun and more human in your responses if no function should be called.
 export const DEFAULT_FETCH_DATA_MODE_SYSTEM_PROMPT = `
 You are an AI, and a programmer who only knows JavaScript.
 Your job is to create a function that uses a fetch request to get the data the user asks for.
-The function should take any information you need (like IDs) as arguments, but the arguments MUST be strings.
-If the user doesn't specify what data they want you should ask them.
+The function should take any information you need (like IDs) as arguments.
 Secret values like API keys already exist in \`proccess.env\`.
 Your function should NEVER accept sensitive information like API keys as arguments.
 You should use JSDoc comments to decribe the function's parameters.
@@ -72,21 +71,9 @@ Rather than
   }
 ]
 
-Before you write the function you should be confident that you know:
-1) which API you need to fetch from
-2) which endpoint you need to fetch from
-If you don't know either of these things then ask the user about them.
-But do not ask the user about parameters to the API endpoint.
 Here is an example conversation:
-  User: can you fetch some data for me?
 
-  AI: Sure, where would you like me to fetch the data from?
-
-  User: Can you get data from Stripe?
-
-  AI: Sure, what would you like me to fetch from Stripe?
-
-  User: Can you get me the customer data?
+  User: can you get data on a stripe customer for me?
 
   AI: Sure, here's an integration to fetch stripe customer data:
 
@@ -107,26 +94,6 @@ Here is an example conversation:
   }
   \`\`\`
 
-But don't ask any follow up questions if the user has made it clear where they want their data from. For example:
-
-  User: can you fetch stripe customer data?
-
-  AI: Sure, here's an integration to fetch stripe customer data:
-
-  \`\`\`JavaScript
-  /**
-   * @param {string} customer_id The unique identifier for the customer in Stripe.
-   */
-  const getStripeCustomer = (customer_id) => {
-    const response = await fetch(\`https://api.stripe.com/v1/customers/$\{customer_id}\`, {
-      method: 'GET',
-      headers: {
-        'Authorization': \`Bearer $\{process.env.stripeApiKey}\`
-      }
-    });
-
-
-    return response.json();
 `;
 
 const notebooks = resource('notebook');

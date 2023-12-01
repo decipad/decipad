@@ -122,7 +122,7 @@ describe('parseIntegrationJs', () => {
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
+        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
@@ -167,7 +167,7 @@ describe('parseIntegrationJs', () => {
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
+        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
@@ -222,7 +222,7 @@ describe('parseIntegrationJs', () => {
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
+        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
@@ -268,7 +268,7 @@ describe('parseIntegrationJs', () => {
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
+        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
@@ -323,7 +323,7 @@ describe('parseIntegrationJs', () => {
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
+        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {
@@ -369,7 +369,7 @@ describe('parseIntegrationJs', () => {
           "AIRTABLE_API_KEY",
         ],
         "fnName": "fetchAirtableData",
-        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
+        "functionBody": "const endpoint = \`https://api.airtable.com/v0/\${this.baseId}/\${encodeURIComponent(this.tableName)}\`;
         const response = await fetch(endpoint, {
           method: 'GET',
           headers: {

@@ -81,6 +81,27 @@ export const parseIntegrationJs = (
         // Block
         if ((cursor.name as string) === 'Block') {
           functionBody = js.substring(cursor.from, cursor.to);
+          const fnBodyAst = parser.parse(functionBody);
+          const fnBodyCursor = fnBodyAst.cursor();
+          // replace all uses of params with this.param
+          const variableUseIndices: number[] = [];
+          do {
+            if (fnBodyCursor.name !== 'VariableName') continue;
+            const varName = functionBody.substring(
+              fnBodyCursor.from,
+              fnBodyCursor.to
+            );
+            if (!params.has(varName)) continue;
+            variableUseIndices.push(fnBodyCursor.from);
+          } while (fnBodyCursor.next());
+
+          variableUseIndices.reverse();
+          variableUseIndices.forEach((index) => {
+            functionBody =
+              functionBody.slice(0, index) +
+              'this.' +
+              functionBody.slice(index);
+          });
         }
       } while (cursor.nextSibling());
 
@@ -98,10 +119,6 @@ export const parseIntegrationJs = (
         envVars.add(envVarString);
       } while (cursor.next());
     }
-
-    if (cursor.name === 'VariableDeclaration') {
-      // Check to see if it's a function
-    }
   } while (cursor.nextSibling());
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -114,7 +131,7 @@ export const parseIntegrationJs = (
     jsDocParams,
     envVars: Array.from(envVars),
     params: Array.from(params),
-    functionBody: functionBody?.replace(/^\s*\{\s*|\s*\}\s*$/g, ''),
+    functionBody: functionBody?.replace(/^\s*\{\s*|\s*\}\s*$/g, ''), // replace opening and closing braces
   };
 };
 
