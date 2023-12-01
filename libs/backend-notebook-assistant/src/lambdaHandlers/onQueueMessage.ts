@@ -28,10 +28,6 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
 
   return new Promise<void>((resolve) => {
     let subscription: undefined | Subscription;
-    let tokensUsed = {
-      promptTokensUsed: 0,
-      completionTokensUsed: 0,
-    };
     let aiModel = 'not a model';
 
     const close = () => {
