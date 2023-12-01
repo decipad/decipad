@@ -60,6 +60,7 @@ const observedTables: (keyof DataTables)[] = [
   'docsyncupdates',
   'docsyncsnapshots',
   'userbackups',
+  'pads',
 ];
 
 const versionedTables: (keyof VersionedDataTables)[] = ['docsync'];
