@@ -196,4 +196,30 @@ export class User {
     await this.page.goto(authLink!);
     await expect(this.page.getByTestId('duplicate-button')).toBeVisible();
   }
+
+  /**
+   * Add values to the clipboard in the current browser
+   * @param values map from mime type to to value
+   *
+   * **Usage**
+   * ```js
+   * await testUser.writeToClipboard({
+   *  'text/plain': 'Hello World',
+   *  'text/html': '<b>Hello World</b>'
+   * });
+   * ```
+   */
+  async writeToClipboard(values: { [key: string]: string }) {
+    this.page.evaluate(async () => {
+      const data = [];
+      for (const type in values) {
+        if (type) {
+          data.push(
+            new ClipboardItem({ [type]: new Blob([values[type]], { type }) })
+          );
+        }
+      }
+      await navigator.clipboard.write(data);
+    });
+  }
 }
