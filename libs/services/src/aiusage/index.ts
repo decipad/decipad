@@ -23,3 +23,22 @@ export async function usage(
   // TODO: should separate by model.
   return resourceUsage.Items;
 }
+
+export async function sumUsage(
+  id: string,
+  resourceType: 'users' | 'workspaces'
+): Promise<{ promptTokensUsed: number; completionTokensUsed: number }> {
+  const allUsage = await usage(id, resourceType);
+
+  let promptTokensUsed = 0;
+  let completionTokensUsed = 0;
+  for (const s of allUsage) {
+    promptTokensUsed += s.promptTokensUsed;
+    completionTokensUsed += s.completionTokensUsed;
+  }
+
+  return {
+    promptTokensUsed,
+    completionTokensUsed,
+  };
+}

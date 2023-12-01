@@ -56,6 +56,7 @@ const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
 
+// eslint-disable-next-line complexity
 export const handler = handle(async (event) => {
   const [{ user }] = await expectAuthenticated(event);
   if (!event.pathParameters) {
@@ -71,15 +72,26 @@ export const handler = handle(async (event) => {
     minimumPermissionType: 'READ',
   });
 
-  const { promptTokensUsed, completionTokensUsed } = await aiusage.usage(
+  const { promptTokensUsed, completionTokensUsed } = await aiusage.sumUsage(
     user.id,
     'users'
   );
-  console.log('Prompt Tokens used: ', promptTokensUsed);
-  console.log('Completion Tokens used: ', completionTokensUsed);
-  const totalTokensUsed = promptTokensUsed + completionTokensUsed;
 
-  if (totalTokensUsed > OPEN_AI_TOKENS_LIMIT) {
+  const {
+    promptTokensUsed: workspacePrompt,
+    completionTokensUsed: workspaceCompletion,
+  } = await aiusage.sumUsage(user.id, 'workspaces');
+
+  const totalTokensUsed = promptTokensUsed + completionTokensUsed;
+  const workspaceTotalTokensUsed = workspacePrompt + workspaceCompletion;
+
+  let currentReqPrompt = 0;
+  let currentReqCompletion = 0;
+
+  if (
+    totalTokensUsed > OPEN_AI_TOKENS_LIMIT ||
+    workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT
+  ) {
     return {
       statusCode: 429, // Too many requests
       headers: {
@@ -143,6 +155,9 @@ export const handler = handle(async (event) => {
       max_tokens: 100,
     });
 
+    currentReqPrompt += modeCompletion.usage?.prompt_tokens ?? 0;
+    currentReqCompletion += modeCompletion.usage?.completion_tokens ?? 0;
+
     updateWorkspaceAndUserAiUsage({
       userId: user.id,
       workspaceId,
@@ -184,6 +199,10 @@ export const handler = handle(async (event) => {
         temperature: 0.7,
         max_tokens: 800,
       });
+
+      currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
+      currentReqCompletion += completion.usage?.completion_tokens ?? 0;
+
       updateWorkspaceAndUserAiUsage({
         userId: user.id,
         workspaceId,
@@ -210,6 +229,9 @@ export const handler = handle(async (event) => {
         max_tokens: 800,
       });
 
+      currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
+      currentReqCompletion += completion.usage?.completion_tokens ?? 0;
+
       updateWorkspaceAndUserAiUsage({
         userId: user.id,
         workspaceId,
@@ -227,7 +249,14 @@ export const handler = handle(async (event) => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ mode, message }),
+      body: JSON.stringify({
+        mode,
+        message,
+        usage: {
+          promptTokensUsed: currentReqPrompt,
+          completionTokensUsed: currentReqCompletion,
+        },
+      }),
     };
   } catch (e: any) {
     console.log(e);
