@@ -8,31 +8,22 @@ import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
 
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
-import { ChatCompletionMessage } from 'openai/resources';
+import {
+  ChatCompletionMessage,
+  ChatCompletionMessageParam,
+} from 'openai/resources';
 
 import { tables, updateWorkspaceAndUserAiUsage } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
 import { aiusage } from '@decipad/services';
 import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
-import { MODE_DETECTION_PROMPT } from './constants';
+import {
+  CONVERSATION_SYSTEM_PROMPT,
+  CREATION_SYSTEM_PROMPT,
+  MODE_DETECTION_PROMPT,
+} from './constants';
 import { RequestPayload } from './types';
-
-export const DEFAULT_ASK_MODE_SYSTEM_PROMPT = `
-Be fun and more human in your responses.
-You are a chatbot inside Decipad prodcut.
-You have access to markdown representation of a document user is working on.
-Ask follow-up questions to get more information about what user is trying to do.
-Keep your answers short and to the point.
-Respond only in natural human language.
-Answers questions and provide useful information about the document.
-Answer general questions if asked.
-`;
-
-export const DEFAULT_CREATE_MODE_SYSTEM_PROMPT = `
-Generate variable names only in PascalCase. Example: MyVariableName
-If no function should be called respond with a short message indicating what you have done and asking for future instructions.
-Be fun and more human in your responses if no function should be called.
-`;
+import { functions } from './functions';
 
 const notebooks = resource('notebook');
 
@@ -173,24 +164,64 @@ export const handler = handle(async (event) => {
 
   const mode = getKeyOfMaxValue(parsedContent);
 
-  track({
-    event: `ApiChatLambda-mode:${mode}`,
-  });
-
   let message: ChatCompletionMessage;
 
-  if (mode === 'ask') {
+  const docMessage: ChatCompletionMessageParam = {
+    role: 'user',
+    content: `This is my current document: \n ${verbalizedDoc}`,
+  };
+
+  if (mode === 'creation') {
     const completion = await openai.chat.completions.create({
       model: 'gpt-4-1106-preview',
       messages: [
         {
           role: 'system',
-          content: DEFAULT_ASK_MODE_SYSTEM_PROMPT,
+          content: CREATION_SYSTEM_PROMPT,
         },
-        verablizedDocMsg,
+        docMessage,
         ...messages,
       ],
-      temperature: 0.7,
+      functions,
+      temperature: 0.1,
+      max_tokens: 1200,
+    });
+
+    currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
+    currentReqCompletion += completion.usage?.completion_tokens ?? 0;
+
+    updateWorkspaceAndUserAiUsage({
+      userId: user.id,
+      workspaceId,
+      aiModel: 'gpt-4-1106-preview',
+      tokensUsed: {
+        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
+      },
+    });
+
+    track({
+      event: `ApiChatLambda-mode:model`,
+      userId: user.id,
+      properties: {
+        padId,
+        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+      },
+    });
+    message = completion.choices[0].message;
+  } else {
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4-1106-preview',
+      messages: [
+        {
+          role: 'system',
+          content: CONVERSATION_SYSTEM_PROMPT,
+        },
+        docMessage,
+        ...messages,
+      ],
+      temperature: 0.6,
       max_tokens: 800,
     });
 
@@ -217,45 +248,6 @@ export const handler = handle(async (event) => {
       },
     });
     message = completion.choices[0].message;
-  } else {
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4-1106-preview',
-      messages: [
-        {
-          role: 'system',
-          content: DEFAULT_CREATE_MODE_SYSTEM_PROMPT,
-        },
-        verablizedDocMsg,
-        ...messages,
-      ],
-      functions,
-      temperature: 0.1,
-      max_tokens: 800,
-    });
-
-    currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
-    currentReqCompletion += completion.usage?.completion_tokens ?? 0;
-
-    updateWorkspaceAndUserAiUsage({
-      userId: user.id,
-      workspaceId,
-      aiModel: 'gpt-4-1106-preview',
-      tokensUsed: {
-        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
-      },
-    });
-
-    track({
-      event: `ApiChatLambda-mode:model`,
-      userId: user.id,
-      properties: {
-        padId,
-        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
-      },
-    });
-    message = completion.choices[0].message;
   }
   return {
     statusCode: 200,
@@ -263,7 +255,6 @@ export const handler = handle(async (event) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      mode,
       message,
       usage: {
         promptTokensUsed: currentReqPrompt,

@@ -1,11 +1,7 @@
-import {
-  useAIChatHistory,
-  UserMessage,
-  useAISettings,
-} from '@decipad/react-contexts';
+import { useAIChatHistory, UserMessage } from '@decipad/react-contexts';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 
@@ -16,9 +12,7 @@ export const useAssistantChat = (notebookId: string) => {
     state.clearMessages,
   ]);
 
-  const [setGeneratingChatResponse] = useAISettings((state) => [
-    state.setGeneratingChatResponse,
-  ]);
+  const [isGeneratingResponse, setGeneratingResponse] = useState(false);
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
@@ -43,18 +37,13 @@ export const useAssistantChat = (notebookId: string) => {
 
       handleAddMessage(newMessage);
 
-      setGeneratingChatResponse(true);
+      setGeneratingResponse(true);
 
       await getChatAgentResponse(updatedMessages, newMessage);
 
-      setGeneratingChatResponse(false);
+      setGeneratingResponse(false);
     },
-    [
-      handleAddMessage,
-      messages,
-      getChatAgentResponse,
-      setGeneratingChatResponse,
-    ]
+    [handleAddMessage, messages, getChatAgentResponse]
   );
 
   return {
@@ -62,5 +51,6 @@ export const useAssistantChat = (notebookId: string) => {
     clearChat,
     sendUserMessage,
     stopGenerating,
+    isGeneratingResponse,
   };
 };
