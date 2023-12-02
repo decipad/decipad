@@ -41,9 +41,6 @@ export const tablesProp = <T extends keyof DataTables>(
   propName: T
 ): DataTables[T] => {
   const target = tables[propName];
-  if (!target) {
-    throw new TypeError(`invalid property for tables ${propName}`);
-  }
   if (enhancedTables.has(propName)) {
     // eslint-disable-next-line no-underscore-dangle
     enhance(tables, propName as TableName, tables._doc, services);

@@ -13,14 +13,20 @@ export const internalTables = async (): Promise<DataTables> => {
     arc.tables(),
   ]);
   const tables = _tables as unknown as DataTables;
+  const cache = new Map<string | symbol, unknown>();
 
   const handler: ProxyHandler<DataTables> = {
     get(tables, prop) {
-      return tablesProp(
-        tables,
-        services as ArcServices,
-        prop as keyof DataTables
-      );
+      let cached = cache.get(prop);
+      if (!cached) {
+        cached = tablesProp(
+          tables,
+          services as ArcServices,
+          prop as keyof DataTables
+        );
+        cache.set(prop, cached);
+      }
+      return cached;
     },
   };
 
