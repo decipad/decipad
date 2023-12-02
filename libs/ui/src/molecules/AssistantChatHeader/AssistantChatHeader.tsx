@@ -73,6 +73,9 @@ export const buttonStyles = css(p14Medium, {
 
 type AssistantChatHeaderProps = {
   onClear: () => void;
+  creditsUsed?: number;
+  creditsQuotaLimit?: number;
+  isPremium?: boolean;
 };
 
 export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({

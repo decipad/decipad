@@ -4,6 +4,11 @@ fragment UserAccessMeta on UserAccess {
     name
     email
     image
+    aiUsage {
+      id
+      promptTokensUsed
+      completionTokensUsed
+    }
   }
   permission
   canComment
@@ -29,6 +34,13 @@ fragment NotebookMetaData on Pad {
       }
     }
     membersCount
+    aiUsage {
+      id
+      quotaLimit
+      promptTokensUsed
+      completionTokensUsed
+      aiModel
+    }
   }
   snapshots {
     snapshotName

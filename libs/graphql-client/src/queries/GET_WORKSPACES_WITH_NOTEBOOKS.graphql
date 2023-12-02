@@ -34,6 +34,13 @@ fragment WorkspaceMembers on Workspace {
         email
         image
         emailValidatedAt
+        aiUsage {
+          id
+          quotaLimit
+          promptTokensUsed
+          completionTokensUsed
+          aiModel
+        }
       }
     }
     roles {
@@ -46,6 +53,13 @@ fragment WorkspaceMembers on Workspace {
           email
           image
           emailValidatedAt
+          aiUsage {
+            id
+            quotaLimit
+            promptTokensUsed
+            completionTokensUsed
+            aiModel
+          }
         }
       }
     }
@@ -81,6 +95,13 @@ fragment DashboardWorkspace on Workspace {
     ...WorkspaceSection
   }
   ...WorkspaceMembers
+  aiUsage {
+    id
+    quotaLimit
+    promptTokensUsed
+    completionTokensUsed
+    aiModel
+  }
 }
 
 query GetWorkspaces {

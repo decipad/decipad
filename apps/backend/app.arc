@@ -289,6 +289,13 @@ secrets
   secret String
   encrypt true
 
+aiusage
+  id *String
+  resource_id String # /[users|workspaces]/:id
+  completionTokensUsed Number
+  promptTokensUsed Number
+  ai_model String
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
@@ -296,6 +303,10 @@ workspacesubscriptions
 
 workspacexecutedqueries
   id *String
+
+aiusage
+  resource_id *String
+  name byResourceId
 
 users
   secret *String

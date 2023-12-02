@@ -1,6 +1,7 @@
 import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocument, UpdateCommandInput } from '@aws-sdk/lib-dynamodb';
+import { OBSERVED } from './constants';
 
 /* Basic */
 
@@ -565,7 +566,7 @@ export interface DataTable<T extends TableRecordBase> {
     Count: number;
     LastEvaluatedKey?: string;
   }>;
-  __deci_observed__?: boolean;
+  [OBSERVED]?: boolean;
 }
 
 export interface EnhancedDataTable<T extends TableRecordBase>
@@ -573,6 +574,7 @@ export interface EnhancedDataTable<T extends TableRecordBase>
   create(doc: T): Promise<void>;
   batchGet(ids: string[]): Promise<T[]>;
   batchDelete(selectors: Array<{ id: string; seq?: string }>): Promise<void>;
+  update(command: Omit<UpdateCommandInput, 'TableName'>): Promise<void>;
 }
 
 export interface EnhancedDataTables {
@@ -594,6 +596,7 @@ export interface EnhancedDataTables {
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
+  aiusage: EnhancedDataTable<AiUsageRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -636,13 +639,14 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | WorkspaceExecutedQueryRecord;
+  | WorkspaceExecutedQueryRecord
+  | AiUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
 export type ConcreteDataTable = DataTable<ConcreteRecord>;
 
-export type TableName = keyof ConcreteDataTable;
+export type TableName = keyof Omit<ConcreteDataTable, typeof OBSERVED>;
 
 /* DynamoDB */
 
@@ -653,6 +657,7 @@ export interface DynamoDbQuery {
   ExpressionAttributeNames?: Record<string, string>;
   ExclusiveStartKey?: string;
   FilterExpression?: string;
+  UpdateExpression?: string;
   Limit?: number;
   ConsistentRead?: boolean;
   Select?: 'COUNT' | 'SPECIFIC_ATTRIBUTES';
@@ -683,6 +688,17 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   updatedAt: number;
   version: string;
   isBackup?: boolean;
+}
+
+export interface AiUsageRecord extends TableRecordBase {
+  id: ID;
+  // id = composite key of resource
+  // this /user/{userId}
+  // or /workspace/{workspaceId}
+  completionTokensUsed: number;
+  promptTokensUsed: number;
+  resource_id: ID;
+  aiModel: string;
 }
 
 export type AllowListRecord = TableRecordBase;
@@ -740,3 +756,9 @@ export interface CreateAttachmentFormResult {
   fileType: string;
   fields: Record<string, string>;
 }
+
+export type TokensUsedProps = {
+  promptTokensUsed: number;
+  completionTokensUsed: number;
+  quotaLimit?: number;
+};

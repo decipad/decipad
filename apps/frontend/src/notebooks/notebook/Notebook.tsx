@@ -13,6 +13,7 @@ import {
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
+  AiUsageProvider,
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
@@ -148,7 +149,6 @@ const NewTabs: FC<{
   notebookId: string;
   controller: MinimalRootEditorWithEventsAndTabs;
 }> = ({ notebookId, controller }) => {
-  const tabs = useTabs();
   const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
   const docsync = useContext(DocsyncEditorProvider);
 
@@ -157,12 +157,12 @@ const NewTabs: FC<{
     docsync,
   });
 
+  const tabs = useTabs(isReadOnly);
   const nav = useNavigate();
 
-  const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
+  const defaultTabId = tabs.at(0)?.id;
 
-  // if we are in read mode and there is only one tab and it is hidden, then we don't render the tabs
-  if (tabs.filter((t) => !t.isHidden).length === 1 && isReadOnly) {
+  if (tabs.length === 1 && isReadOnly) {
     return null;
   }
 
@@ -544,13 +544,49 @@ type NewAssistantProps = {
 };
 
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
+  const [meta] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
+  const [prompt, completion, quotaLimit, isPremium] = useMemo(() => {
+    const workspace = meta.data?.getPadById?.workspace;
+    const usageList = workspace?.aiUsage ?? [];
+    let promptTokens = 0;
+    let completionTokens = 0;
+    // TODO: think about this
+    const tokensQuotaLimit = usageList[0]?.quotaLimit;
+    const isWorkspacePremium = workspace?.isPremium;
+    for (const usage of usageList) {
+      if (usage == null) continue;
+      promptTokens += usage.promptTokensUsed;
+      completionTokens += usage.completionTokensUsed;
+    }
+    return [
+      promptTokens,
+      completionTokens,
+      tokensQuotaLimit,
+      isWorkspacePremium,
+    ];
+  }, [meta.data?.getPadById?.workspace]);
+
   if (isAssistantOpen && !isEmbed) {
-    return <AssistantChat notebookId={notebookId} />;
+    return (
+      <AiUsageProvider
+        promptTokensUsed={prompt}
+        completionTokensUsed={completion}
+      >
+        <AssistantChat
+          notebookId={notebookId}
+          aiQuotaLimit={quotaLimit}
+          isPremium={isPremium}
+        />
+      </AiUsageProvider>
+    );
   }
 
   return null;
