@@ -10,7 +10,6 @@ import { RootDocument } from '@decipad/editor-types';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
 
 import { ASSISTANT_SYSTEM_PROMPT } from './constants';
-import { RequestPayload } from './types';
 
 const notebooks = resource('notebook');
 
@@ -30,30 +29,21 @@ export const handler = handle(async (event) => {
   if (!padId) {
     throw Boom.notAcceptable('Missing pad ID parameter');
   }
+
   await notebooks.expectAuthorized({
     user,
     recordId: padId,
     minimumPermissionType: 'READ',
   });
 
-  // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
-  const doc = await exportNotebookContent<RootDocument>(padId);
+  const threadId = event.pathParameters.threadid;
 
-  const { body: requestBodyRaw } = event;
-
-  let requestBodyString: string;
-
-  if (event.isBase64Encoded && requestBodyRaw) {
-    requestBodyString = Buffer.from(requestBodyRaw, 'base64').toString('utf8');
-  } else if (requestBodyRaw) {
-    requestBodyString = requestBodyRaw;
-  } else {
-    throw Boom.notAcceptable('Missing request body');
+  if (!threadId) {
+    throw Boom.notAcceptable('Missing thread ID parameter');
   }
 
-  const payload: RequestPayload = JSON.parse(requestBodyString);
-
-  const { threadId } = payload;
+  // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
+  const doc = await exportNotebookContent<RootDocument>(padId);
 
   let verbalizedDoc: string;
 

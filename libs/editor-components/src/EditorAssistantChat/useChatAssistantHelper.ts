@@ -1,13 +1,11 @@
 import {
-  EventMessage,
   Message,
   UserMessage,
   useAIChatHistory,
 } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useCallback } from 'react';
-import { nanoid } from 'nanoid';
-import { useAgent } from './useAgent';
+import { useAssistant } from './useAssistant';
 
 export interface ChatAssistantHelperOptions {
   notebookId: string;
@@ -22,24 +20,29 @@ export const useChatAssistantHelper = ({
 
   const handleAddMessage = addMessage(notebookId);
 
-  const { initAgent, stopGenerating } = useAgent({
+  // const { initAgent } = useAgent({
+  //   notebookId,
+  // });
+
+  const { generateResponse, stopGenerating } = useAssistant({
     notebookId,
   });
 
   const getChatAgentResponse = useCallback(
     async (messages: Message[], userMessage: UserMessage) => {
       try {
-        const eventMessage: EventMessage = {
-          timestamp: Date.now(),
-          status: 'pending',
-          type: 'event',
-          id: nanoid(),
-          events: [],
-          replyTo: userMessage.id,
-        };
+        // const eventMessage: EventMessage = {
+        //   timestamp: Date.now(),
+        //   status: 'pending',
+        //   type: 'event',
+        //   id: nanoid(),
+        //   events: [],
+        //   replyTo: userMessage.id,
+        // };
 
-        handleAddMessage(eventMessage);
-        await initAgent({ eventMessage, userMessage });
+        // handleAddMessage(eventMessage);
+        await generateResponse(userMessage);
+        // await initAgent({ eventMessage, userMessage });
       } catch (err) {
         console.error(err);
         toast.error(
@@ -47,7 +50,7 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [initAgent, toast, handleAddMessage]
+    [generateResponse, toast]
   );
 
   return {

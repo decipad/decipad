@@ -56,6 +56,12 @@ export const handler = handle(async (event) => {
     minimumPermissionType: 'READ',
   });
 
+  const threadId = event.pathParameters.threadid;
+
+  if (!threadId) {
+    throw Boom.notAcceptable('Missing thread ID parameter');
+  }
+
   const runId = event.pathParameters.runid;
 
   if (!runId) {
@@ -63,22 +69,6 @@ export const handler = handle(async (event) => {
   }
 
   const { method } = event.requestContext.http;
-
-  const { body: requestBodyRaw } = event;
-
-  let requestBodyString: string;
-
-  if (event.isBase64Encoded && requestBodyRaw) {
-    requestBodyString = Buffer.from(requestBodyRaw, 'base64').toString('utf8');
-  } else if (requestBodyRaw) {
-    requestBodyString = requestBodyRaw;
-  } else {
-    throw Boom.notAcceptable('Missing request body');
-  }
-
-  const payload: RequestPayload = JSON.parse(requestBodyString);
-
-  const { threadId } = payload;
 
   if (method === 'GET') {
     try {
@@ -117,15 +107,29 @@ export const handler = handle(async (event) => {
 
   // Submit tool outputs to run
   if (method === 'POST') {
+    const { body: requestBodyRaw } = event;
+
+    let requestBodyString: string;
+
+    if (event.isBase64Encoded && requestBodyRaw) {
+      requestBodyString = Buffer.from(requestBodyRaw, 'base64').toString(
+        'utf8'
+      );
+    } else if (requestBodyRaw) {
+      requestBodyString = requestBodyRaw;
+    } else {
+      throw Boom.notAcceptable('Missing request body');
+    }
+
+    const payload: RequestPayload = JSON.parse(requestBodyString);
+
     const { result } = payload;
 
     if (result) {
       try {
-        await openai.beta.threads.runs.submitToolOutputs(
-          threadId,
-          runId,
-          result
-        );
+        await openai.beta.threads.runs.submitToolOutputs(threadId, runId, {
+          tool_outputs: result,
+        });
 
         return {
           statusCode: 200,
