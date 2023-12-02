@@ -5,7 +5,7 @@ import {
   useAIChatHistory,
   useComputer,
 } from '@decipad/react-contexts';
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo, useRef } from 'react';
 import { RequestPayload } from './types';
 import { nanoid } from 'nanoid';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
@@ -53,15 +53,13 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
   const computer = useComputer();
   const controller = useContext(ControllerProvider);
 
-  const [abortController, setAbortController] = useState(
-    () => new AbortController()
-  );
+  const abortController = useRef(new AbortController());
 
-  const { signal } = abortController;
+  const { signal } = abortController.current;
 
   const stopGenerating = useCallback(() => {
-    abortController.abort();
-    setAbortController(new AbortController());
+    abortController.current.abort();
+    abortController.current = new AbortController();
   }, [abortController]);
 
   const sendUserMessage = useCallback(
@@ -133,7 +131,7 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
 
       return result;
     },
-    [notebookId]
+    [notebookId, signal]
   );
 
   const callNotebookActions = useCallback(
@@ -206,7 +204,7 @@ export const useAgent = ({ notebookId }: ModelAgentOptions) => {
 
           console.error(err);
           result = {
-            error: err.message,
+            error: (err as Error).message,
           };
         } finally {
           output = {

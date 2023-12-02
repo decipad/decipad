@@ -14,7 +14,7 @@ const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '36px auto max-content',
+  gridTemplateRows: '40px auto max-content',
   height: '100%',
   width: '100%',
   padding: 16,

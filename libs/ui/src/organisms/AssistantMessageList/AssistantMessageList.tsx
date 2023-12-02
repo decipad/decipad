@@ -15,7 +15,7 @@ import { useLayoutEffect, useRef } from 'react';
 
 const wrapperStyles = css({
   position: 'relative',
-  width: 616,
+  width: 608,
   height: '100%',
 });
 
@@ -35,7 +35,7 @@ const listStyles = css({
   display: 'flex',
   flexDirection: 'column',
   padding: 8,
-  width: 616,
+  width: 608,
 });
 
 const messageWrapperStyles = css({
