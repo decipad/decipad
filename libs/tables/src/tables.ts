@@ -7,7 +7,7 @@ import { Arc, ArcServices } from './types';
 
 let tablesPromise: Promise<DataTables>;
 
-export const internalTables = async (): Promise<DataTables> => {
+const internalTables = async (): Promise<DataTables> => {
   const [services, _tables] = await Promise.all([
     (arc as Arc).services(),
     arc.tables(),
