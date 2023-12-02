@@ -162,7 +162,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             </MenuItem>
           </>
         )}
-        {permissionType !== PermissionType.Read && isArchived && (
+        {permissionType === PermissionType.Admin && isArchived && (
           <MenuItem
             icon={<FolderOpen />}
             onSelect={() => {
@@ -174,7 +174,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
           </MenuItem>
         )}
 
-        {permissionType !== PermissionType.Read &&
+        {permissionType === PermissionType.Admin &&
           (canDelete || !isArchived) && (
             <MenuItem
               icon={isArchived ? <Trash /> : <Archive />}
