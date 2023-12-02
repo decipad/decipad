@@ -10,7 +10,7 @@ export const indexNotebook = async (
   previousAttempts = 0
 ): Promise<void> => {
   debug('indexNotebook', { notebook, content, previousAttempts });
-  const vector = await createVectorEmbeddings(content);
+  const [vector, summary] = await createVectorEmbeddings(content);
   const store = await searchStore();
 
   try {
@@ -19,7 +19,7 @@ export const indexNotebook = async (
       index: indexNames.notebookTemplates,
       body: {
         embeddings_vector: vector,
-        summary: content,
+        summary,
       },
     });
   } catch (err) {
