@@ -13,6 +13,8 @@ export const indexNotebook = async (
   const [vector, summary] = await createVectorEmbeddings(content);
   const store = await searchStore();
 
+  debug('searching using vector', vector);
+
   try {
     await store.index({
       id: notebook.id,
