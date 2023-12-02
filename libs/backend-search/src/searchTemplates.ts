@@ -44,7 +44,7 @@ export const searchTemplates = async (
   const searchTerms = await expandSearch(prompt);
   debug('searchTemplates: expanded prompt to "%s"', searchTerms);
 
-  const vectorEmbeddings = await createVectorEmbeddings(searchTerms);
+  const [vectorEmbeddings] = await createVectorEmbeddings(searchTerms);
 
   const searchClient = await searchStore();
   const searchResults = await searchClient.search({
