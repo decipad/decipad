@@ -52,13 +52,13 @@ async function handlePadDelete({ id }: TableRecordIdentifier) {
 
   for await (const perm of allPages(data.permissions, query)) {
     if (perm) {
-      await data.permissions.delete({ id: perm.id });
+      await data.permissions.delete({ id: perm.id }, true);
     }
   }
 
   for await (const attachment of allPages(data.fileattachments, query)) {
     if (attachment) {
-      await data.fileattachments.delete({ id: attachment.id });
+      await data.fileattachments.delete({ id: attachment.id }, true);
     }
   }
 
@@ -70,7 +70,22 @@ async function handlePadDelete({ id }: TableRecordIdentifier) {
     ConsistentRead: true,
   })) {
     if (update) {
-      await data.docsyncupdates.delete({ id: update.id, seq: update.seq });
+      await data.docsyncupdates.delete(
+        { id: update.id, seq: update.seq },
+        true
+      );
+    }
+  }
+
+  for await (const snapshot of allPages(data.docsyncsnapshots, {
+    IndexName: 'byDocsyncId',
+    KeyConditionExpression: 'docsync_id = :id',
+    ExpressionAttributeValues: {
+      id,
+    },
+  })) {
+    if (snapshot) {
+      await data.docsyncsnapshots.delete({ id: snapshot.id }, true);
     }
   }
 
