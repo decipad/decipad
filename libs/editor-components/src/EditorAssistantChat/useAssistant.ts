@@ -5,7 +5,6 @@ import {
   useComputer,
 } from '@decipad/react-contexts';
 import { useCallback, useContext, useMemo, useRef } from 'react';
-import { nanoid } from 'nanoid';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
 import { EditorController } from '@decipad/notebook-tabs';
 import {
@@ -18,27 +17,13 @@ type ModelAgentOptions = {
   notebookId: string;
 };
 
+// ! This is a hook for moving to new assistants API, we won't use it as of now
 export const useAssistant = ({ notebookId }: ModelAgentOptions) => {
-  const [
-    threads,
-    addMessage,
-    deleteMessage,
-    addEventToMessage,
-    updateMessageStatus,
-    mapThreadToChat,
-  ] = useAIChatHistory((state) => [
+  const [threads, mapThreadToChat] = useAIChatHistory((state) => [
     state.threads,
-    state.addMessage,
-    state.deleteMessage,
-    state.addEventToMessage,
-    state.updateMessageStatus,
     state.mapThreadToChat,
   ]);
 
-  // const handleAddMessage = addMessage(notebookId);
-  // const handleDeleteMessage = deleteMessage(notebookId);
-  // const handleUpdateMessageStatus = updateMessageStatus(notebookId);
-  // const handleAddEventToMessage = addEventToMessage(notebookId);
   const handleMapThreadToChat = mapThreadToChat(notebookId);
 
   const threadId = useMemo(() => threads[notebookId], [threads, notebookId]);
@@ -141,11 +126,6 @@ export const useAssistant = ({ notebookId }: ModelAgentOptions) => {
         throw new Error('Could not parse arguments');
       }
 
-      const newEvent = {
-        id: nanoid(),
-        content: `Called ${func.name}`,
-      };
-
       const actionName = func.name as keyof typeof actions;
 
       const action = actions[actionName] as Action<typeof actionName>;
@@ -216,8 +196,6 @@ export const useAssistant = ({ notebookId }: ModelAgentOptions) => {
 
       const result = await response.json();
 
-      console.log(result);
-
       if (!result) {
         throw new Error(
           'Response is empty. Likely a timeout error, try again later.'
@@ -240,14 +218,12 @@ export const useAssistant = ({ notebookId }: ModelAgentOptions) => {
         const outputs = result.actions.map(
           async (actionFromRun: RequiredActionFunctionToolCall) => {
             const output = await callNotebookActions(actionFromRun);
-            console.log(output);
+
             return output;
           }
         );
 
         const out = await Promise.all(outputs);
-
-        console.log(out);
 
         const res = await fetch(
           `/api/ai/assistant/run/${notebookId}/${chatId}/${runId}`,
@@ -345,7 +321,9 @@ export const useAssistant = ({ notebookId }: ModelAgentOptions) => {
 
         const messages = await getMessageHistory(thread);
 
-        console.log(messages);
+        if (!messages) {
+          throw new Error('Messages are empty');
+        }
       },
     [
       addMessageToThread,
