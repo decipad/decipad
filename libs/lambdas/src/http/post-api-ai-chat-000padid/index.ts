@@ -255,6 +255,7 @@ export const handler = handle(async (event) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
+      mode,
       message,
       usage: {
         promptTokensUsed: currentReqPrompt,

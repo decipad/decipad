@@ -1,4 +1,5 @@
 import {
+  ControllerProvider,
   EventMessage,
   Message,
   UserMessage,
@@ -6,8 +7,8 @@ import {
   useAiUsage,
   useComputer,
 } from '@decipad/react-contexts';
-import { useCallback } from 'react';
-import { AIMode, AgentAPIPayload } from './types';
+import { useCallback, useContext, useMemo, useRef } from 'react';
+
 import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
 import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
@@ -23,71 +24,60 @@ import {
 import { MyEditor } from '@decipad/editor-types';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { AiUsage } from '@decipad/interfaces';
+import { Action, actions, callAction } from '@decipad/notebook-open-api';
+import { EditorController } from '@decipad/notebook-tabs';
 
-type ModelAgentOptions = {
-  editor: MyEditor;
+type AgentParams = {
   notebookId: string;
 };
-const updateDoc = (
-  fnCallName: string,
-  args: any,
-  editor: MyEditor,
-  computer: RemoteComputer
-) => {
-  switch (fnCallName) {
-    case 'add_variable':
-      addVariable(args, editor);
-      break;
-    case 'add_calculation':
-      addCalculation(args, editor);
-      break;
-    case 'add_paragraph':
-      addParagraph(args, editor);
-      break;
-    case 'variable_to_input_widget':
-      turnVarToInputWidget(args, editor);
-      break;
-    case 'add_table':
-      addTable(args, editor);
-      break;
-    case 'input_widget_to_slider':
-      turnVarToSlider(args, editor);
-      break;
-    case 'upload_file_by_url':
-      if (computer) {
-        uploadFileByUrl(args, editor, computer);
-      }
-      break;
-  }
-};
 
-export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
-  const [addMessage, deleteMessage, updateEventMessage, updateMessageStatus] =
-    useAIChatHistory((state) => [
-      state.addMessage,
-      state.deleteMessage,
-      state.updateEventMessage,
-      state.updateMessageStatus,
-    ]);
+export const useAgent = ({ notebookId }: AgentParams) => {
+  const [
+    chats,
+    addMessage,
+    deleteMessage,
+    addEventToMessage,
+    updateMessageStatus,
+  ] = useAIChatHistory((state) => [
+    state.chats,
+    state.addMessage,
+    state.deleteMessage,
+    state.addEventToMessage,
+    state.updateMessageStatus,
+  ]);
 
   const handleAddMessage = addMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
   const handleUpdateMessageStatus = updateMessageStatus(notebookId);
-  const handleUpdateEventMessage = updateEventMessage(notebookId);
+  const handleAddEventToMessage = addEventToMessage(notebookId);
+
+  const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
   const computer = useComputer();
+  const controller = useContext(ControllerProvider);
+
   const { updateUsage } = useAiUsage();
 
-  const initAgent = useCallback(
+  const abortController = useRef(new AbortController());
+
+  const { signal } = abortController.current;
+
+  const stopGenerating = useCallback(() => {
+    abortController.current.abort();
+    abortController.current = new AbortController();
+  }, [abortController]);
+
+  const submitChat = useCallback(
     async (
-      messages: Message[],
       userMessage: UserMessage,
       eventMessage: EventMessage
     ): Promise<void> => {
       try {
-        const body: AgentAPIPayload = {
+        const body = {
           messages: mapChatHistoryToGPTChat(messages),
         };
+
+        console.table(body.messages);
 
         const response = await fetch(`/api/ai/chat/${notebookId}`, {
           method: 'POST',
@@ -95,6 +85,7 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify(body),
+          signal,
         });
 
         if (response.status !== 200) {
@@ -107,19 +98,22 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
           mode,
           message,
           usage,
-        }: { mode: AIMode; message: ChatCompletionMessage; usage: AiUsage } =
-          await response.json();
+        }: {
+          mode: 'conversation' | 'creation';
+          message: ChatCompletionMessage;
+          usage: AiUsage;
+        } = await response.json();
 
         updateUsage(usage);
 
-        if (mode === 'create') {
+        if (mode === 'creation') {
           if (message.function_call) {
             const { function_call: functionCall } = message;
 
-            let args: any = {};
+            let params: any = {};
 
             try {
-              args = JSON.parse(functionCall.arguments);
+              params = JSON.parse(functionCall.arguments);
             } catch (err) {
               throw new Error('Could not parse arguments');
             }
@@ -130,47 +124,74 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
               function_call: functionCall,
             };
 
-            handleUpdateEventMessage(eventMessage.id, newEvent);
+            handleAddEventToMessage(eventMessage.id, newEvent);
 
-            const updatedMessages = messages.map((msg) => {
-              if (msg.id === eventMessage.id && msg.type === 'event') {
-                return {
-                  ...msg,
-                  events: [...(msg.events || []), newEvent],
-                };
+            const actionName = functionCall.name as keyof typeof actions;
+
+            const action = actions[actionName] as Action<typeof actionName>;
+
+            if (!action) {
+              console.error(`Unknown function ${action}`);
+              throw new Error(`Unknown function ${action}`);
+            }
+
+            if (controller) {
+              const subEditor = controller.getTabEditorAt(0);
+
+              if (!subEditor) {
+                throw new Error('Could not get sub editor');
               }
-              return msg;
-            });
 
-            updateDoc(functionCall.name, args, editor, computer);
+              let result: any;
+
+              try {
+                result = await callAction({
+                  editor: controller as EditorController,
+                  subEditor,
+                  computer,
+                  action,
+                  params,
+                });
+              } catch (err) {
+                console.error(err);
+                result = {
+                  error: (err as Error).message,
+                };
+              } finally {
+                console.log('result', result);
+              }
+            }
             // Recursively call the agent again until we get a response without a function call
-            return initAgent(updatedMessages, userMessage, eventMessage);
+            return submitChat(userMessage, eventMessage);
           }
           handleUpdateMessageStatus(eventMessage.id, 'success');
-          handleAddMessage({
-            type: 'assistant',
-            id: nanoid(),
-            content: message.content || 'All done! What else can I help with?',
-            timestamp: Date.now(),
-            replyTo: userMessage.id,
-            status: 'success',
-          });
+          if (message.content) {
+            handleAddMessage({
+              type: 'assistant',
+              id: nanoid(),
+              content: message.content,
+              timestamp: Date.now(),
+              replyTo: userMessage.id,
+              status: 'success',
+            });
+          }
         } else {
           handleDeleteMessage(eventMessage.id);
 
-          const newResponseId = nanoid();
-          handleAddMessage({
-            type: 'assistant',
-            id: newResponseId,
-            content: message.content || "Couldn't come up with a response...",
-            status: 'success',
-            timestamp: Date.now(),
-            replyTo: userMessage.id,
-          });
+          if (message.content) {
+            handleAddMessage({
+              type: 'assistant',
+              id: nanoid(),
+              content: message.content,
+              timestamp: Date.now(),
+              replyTo: userMessage.id,
+              status: 'success',
+            });
+          }
         }
       } catch (err) {
         console.error(err);
-        handleUpdateMessageStatus(eventMessage.id, 'error');
+        handleDeleteMessage(eventMessage.id);
         handleAddMessage({
           type: 'event',
           id: nanoid(),
@@ -179,26 +200,24 @@ export const useAgent = ({ notebookId, editor }: ModelAgentOptions) => {
           replyTo: userMessage.id,
           status: 'error',
         });
-
-        // TODO: add this back in
-        // if (mode === 'create') {
-        //   handleUpdateMessageStatus(eventMessage.id, 'error');
-        // }
       }
     },
     [
+      computer,
+      controller,
+      handleAddEventToMessage,
+      handleAddMessage,
+      handleDeleteMessage,
+      handleUpdateMessageStatus,
+      messages,
       notebookId,
       updateUsage,
-      handleUpdateMessageStatus,
-      handleAddMessage,
-      handleUpdateEventMessage,
-      editor,
-      computer,
-      handleDeleteMessage,
+      signal,
     ]
   );
 
   return {
-    initAgent,
+    submitChat,
+    stopGenerating,
   };
 };

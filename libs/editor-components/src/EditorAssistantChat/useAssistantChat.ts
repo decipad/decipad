@@ -1,27 +1,50 @@
 import { useAIChatHistory, UserMessage } from '@decipad/react-contexts';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 
 export const useAssistantChat = (notebookId: string) => {
-  const [chats, addMessage, clearMessages] = useAIChatHistory((state) => [
-    state.chats,
-    state.addMessage,
-    state.clearMessages,
-  ]);
+  const [chats, addMessage, deleteMessage, clearMessages] = useAIChatHistory(
+    (state) => [
+      state.chats,
+      state.addMessage,
+      state.deleteMessage,
+      state.clearMessages,
+    ]
+  );
 
   const [isGeneratingResponse, setGeneratingResponse] = useState(false);
+
+  const currentUserMessage = useRef<UserMessage>();
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
   const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
+  const handleDeleteMessage = deleteMessage(notebookId);
 
-  const { getChatAgentResponse, stopGenerating } = useChatAssistantHelper({
+  const { getChatResponse, stopGenerating } = useChatAssistantHelper({
     notebookId,
   });
+
+  const regenerateResponse = useCallback(async () => {
+    if (!currentUserMessage.current) {
+      return;
+    }
+    const replies = messages.filter(
+      (message) => message.replyTo === currentUserMessage.current?.id
+    );
+
+    // Remove all replies from the chat
+    replies.forEach((reply) => {
+      handleDeleteMessage(reply.id);
+    });
+    setGeneratingResponse(true);
+    await getChatResponse(currentUserMessage.current);
+    setGeneratingResponse(false);
+  }, [getChatResponse, messages]);
 
   const sendUserMessage = useCallback(
     async (message: string) => {
@@ -33,17 +56,17 @@ export const useAssistantChat = (notebookId: string) => {
         timestamp: Date.now(),
       };
 
-      const updatedMessages = [...messages, newMessage];
-
       handleAddMessage(newMessage);
+
+      currentUserMessage.current = newMessage;
 
       setGeneratingResponse(true);
 
-      await getChatAgentResponse(updatedMessages, newMessage);
+      await getChatResponse(newMessage);
 
       setGeneratingResponse(false);
     },
-    [handleAddMessage, messages, getChatAgentResponse]
+    [handleAddMessage, messages, getChatResponse]
   );
 
   return {
@@ -51,6 +74,7 @@ export const useAssistantChat = (notebookId: string) => {
     clearChat,
     sendUserMessage,
     stopGenerating,
+    regenerateResponse,
     isGeneratingResponse,
   };
 };
