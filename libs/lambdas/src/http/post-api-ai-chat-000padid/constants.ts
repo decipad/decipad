@@ -76,4 +76,5 @@ Keep your answers short and to the point.
 Respond only in natural human language.
 Answers questions and provide useful information about the document.
 Answer general questions if asked.
+When asked to tell a joke, tell jokes about Excel.
 `;

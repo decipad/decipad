@@ -49,13 +49,20 @@ const contentStyles = css(p14Regular, {
   color: cssVar('textHeavy'),
   borderRadius: 12,
   display: 'grid',
-  gridTemplateColumns: 'auto 40px',
+  gridTemplateRows: 'auto max-content',
+});
+
+const buttonContainerStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '0px 8px',
 });
 
 const buttonStyles = css(p13Medium, {
   height: 24,
   width: 24,
-  margin: 4,
+
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -76,11 +83,38 @@ const buttonStyles = css(p13Medium, {
   },
 });
 
+const primaryButtonStyles = css(p13Medium, {
+  height: 24,
+
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '0px 6px',
+  backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
+  color: componentCssVars('AIAssistantTextColor'),
+  borderRadius: 6,
+  cursor: 'pointer',
+
+  '&:hover': {
+    backgroundColor: componentCssVars('AIAssistantBackgroundHoverColor'),
+  },
+
+  '&:active': {
+    boxShadow: `0px 0px 0px 1px ${cssVar('borderDefault')}`,
+  },
+});
+
 type Props = {
   readonly message: AssistantMessage;
+  readonly isCurrentReply: boolean;
+  readonly regenerateResponse: () => void;
 };
 
-export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
+export const ChatAssistantMessage: React.FC<Props> = ({
+  message,
+  isCurrentReply,
+  regenerateResponse,
+}) => {
   const { content } = message;
   return (
     <div css={wrapperStyles}>
@@ -89,20 +123,54 @@ export const ChatAssistantMessage: React.FC<Props> = ({ message }) => {
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />
-
-        <Tooltip
-          trigger={
-            <button
-              onClick={() => copyToClipboard(content || '')}
-              css={buttonStyles}
-              data-testid="copy-button"
-            >
-              <Duplicate />
+        {isCurrentReply && (
+          <div css={buttonContainerStyles}>
+            <button css={primaryButtonStyles} onClick={regenerateResponse}>
+              Retry
             </button>
-          }
-        >
-          Copy response to clipboard
-        </Tooltip>
+            <div css={{ display: 'flex', gap: 4 }}>
+              <Tooltip
+                trigger={
+                  <button
+                    onClick={() => copyToClipboard(content || '')}
+                    css={buttonStyles}
+                    data-testid="copy-button"
+                  >
+                    <Duplicate />
+                  </button>
+                }
+              >
+                Copy response to clipboard
+              </Tooltip>
+              <Tooltip
+                trigger={
+                  <button
+                    onClick={() => copyToClipboard(content || '')}
+                    css={buttonStyles}
+                    data-testid="copy-button"
+                  >
+                    <Duplicate />
+                  </button>
+                }
+              >
+                Copy response to clipboard
+              </Tooltip>
+              <Tooltip
+                trigger={
+                  <button
+                    onClick={() => copyToClipboard(content || '')}
+                    css={buttonStyles}
+                    data-testid="copy-button"
+                  >
+                    <Duplicate />
+                  </button>
+                }
+              >
+                Copy response to clipboard
+              </Tooltip>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

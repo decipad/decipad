@@ -15,19 +15,6 @@ export const functions = [
     },
   },
   {
-    name: 'appendElement',
-    description: 'Appends any element to the end of the notebook',
-    parameters: {
-      type: 'object',
-      properties: {
-        element: {
-          description: 'the new element getting appended to the notebook',
-        },
-      },
-      required: ['element'],
-    },
-  },
-  {
     name: 'appendText',
     description: 'Appends markdown text to the end of the notebook',
     parameters: {

@@ -80,6 +80,8 @@ type AssistantChatHeaderProps = {
 
 export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onClear,
+  creditsUsed = 0,
+  creditsQuotaLimit = 0,
 }) => (
   <div css={wrapperStyles}>
     <div css={contentStyles}>
@@ -93,6 +95,9 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
           to help us improve.
         </span>
       </Tooltip>
+      <span>
+        {creditsUsed}/{creditsQuotaLimit}
+      </span>
     </div>
     <button css={buttonStyles} onClick={onClear}>
       Clear chat

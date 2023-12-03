@@ -17,6 +17,7 @@ export const useAssistantChat = (notebookId: string) => {
 
   const [isGeneratingResponse, setGeneratingResponse] = useState(false);
 
+  // TODO: Send over current message to children
   const currentUserMessage = useRef<UserMessage>();
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
@@ -37,14 +38,19 @@ export const useAssistantChat = (notebookId: string) => {
       (message) => message.replyTo === currentUserMessage.current?.id
     );
 
-    // Remove all replies from the chat
     replies.forEach((reply) => {
       handleDeleteMessage(reply.id);
     });
+
+    // A bit wonky
+    const newMessages = messages.filter(
+      (message) => !replies.find((reply) => reply.id === message.id)
+    );
+
     setGeneratingResponse(true);
-    await getChatResponse(currentUserMessage.current);
+    await getChatResponse(newMessages, currentUserMessage.current);
     setGeneratingResponse(false);
-  }, [getChatResponse, messages]);
+  }, [getChatResponse, messages, handleDeleteMessage]);
 
   const sendUserMessage = useCallback(
     async (message: string) => {
@@ -60,9 +66,11 @@ export const useAssistantChat = (notebookId: string) => {
 
       currentUserMessage.current = newMessage;
 
+      const newMessages = [...messages, newMessage];
+
       setGeneratingResponse(true);
 
-      await getChatResponse(newMessage);
+      await getChatResponse(newMessages, newMessage);
 
       setGeneratingResponse(false);
     },

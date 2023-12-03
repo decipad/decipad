@@ -30,6 +30,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       sendMessage={sendUserMessage}
       clearChat={clearChat}
       stopGenerating={stopGenerating}
+      regenerateResponse={regenerateResponse}
       isGenerating={isGeneratingResponse}
       aiCreditsUsed={promptTokensUsed + completionTokensUsed}
       aiQuotaLimit={aiQuotaLimit}

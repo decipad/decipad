@@ -7,22 +7,12 @@ import {
   useAiUsage,
   useComputer,
 } from '@decipad/react-contexts';
-import { useCallback, useContext, useMemo, useRef } from 'react';
+import { useCallback, useContext, useRef } from 'react';
 
 import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
 import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
-import {
-  addCalculation,
-  addParagraph,
-  addTable,
-  addVariable,
-  turnVarToInputWidget,
-  turnVarToSlider,
-  uploadFileByUrl,
-} from './notebook-mutations';
-import { MyEditor } from '@decipad/editor-types';
-import { RemoteComputer } from '@decipad/remote-computer';
+
 import { AiUsage } from '@decipad/interfaces';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
 import { EditorController } from '@decipad/notebook-tabs';
@@ -32,26 +22,18 @@ type AgentParams = {
 };
 
 export const useAgent = ({ notebookId }: AgentParams) => {
-  const [
-    chats,
-    addMessage,
-    deleteMessage,
-    addEventToMessage,
-    updateMessageStatus,
-  ] = useAIChatHistory((state) => [
-    state.chats,
-    state.addMessage,
-    state.deleteMessage,
-    state.addEventToMessage,
-    state.updateMessageStatus,
-  ]);
+  const [addMessage, deleteMessage, addEventToMessage, updateMessageStatus] =
+    useAIChatHistory((state) => [
+      state.addMessage,
+      state.deleteMessage,
+      state.addEventToMessage,
+      state.updateMessageStatus,
+    ]);
 
   const handleAddMessage = addMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
   const handleUpdateMessageStatus = updateMessageStatus(notebookId);
   const handleAddEventToMessage = addEventToMessage(notebookId);
-
-  const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
   const computer = useComputer();
   const controller = useContext(ControllerProvider);
@@ -69,10 +51,12 @@ export const useAgent = ({ notebookId }: AgentParams) => {
 
   const submitChat = useCallback(
     async (
+      messages: Message[],
       userMessage: UserMessage,
       eventMessage: EventMessage
     ): Promise<void> => {
       try {
+        console.table(messages);
         const body = {
           messages: mapChatHistoryToGPTChat(messages),
         };
@@ -126,6 +110,16 @@ export const useAgent = ({ notebookId }: AgentParams) => {
 
             handleAddEventToMessage(eventMessage.id, newEvent);
 
+            const newMessages = messages.map((msg) => {
+              if (msg.id === eventMessage.id && msg.type === 'event') {
+                return {
+                  ...msg,
+                  events: [...(msg.events || []), newEvent],
+                };
+              }
+              return msg;
+            });
+
             const actionName = functionCall.name as keyof typeof actions;
 
             const action = actions[actionName] as Action<typeof actionName>;
@@ -162,7 +156,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
               }
             }
             // Recursively call the agent again until we get a response without a function call
-            return submitChat(userMessage, eventMessage);
+            return submitChat(newMessages, userMessage, eventMessage);
           }
           handleUpdateMessageStatus(eventMessage.id, 'success');
           if (message.content) {
@@ -209,7 +203,6 @@ export const useAgent = ({ notebookId }: AgentParams) => {
       handleAddMessage,
       handleDeleteMessage,
       handleUpdateMessageStatus,
-      messages,
       notebookId,
       updateUsage,
       signal,

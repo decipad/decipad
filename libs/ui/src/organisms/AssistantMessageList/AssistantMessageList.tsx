@@ -44,10 +44,14 @@ const messageWrapperStyles = css({
 
 type AssistantMessageListProps = {
   readonly messages: Message[];
+  readonly isGenerating: boolean;
+  readonly regenerateResponse: () => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
+  isGenerating,
+  regenerateResponse,
 }) => {
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -97,7 +101,12 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                     whileInView={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.15 }}
                   >
-                    <ChatAssistantMessage key={id} message={entry} />
+                    <ChatAssistantMessage
+                      key={id}
+                      message={entry}
+                      isCurrentReply={messages.at(-1)?.id === id}
+                      regenerateResponse={regenerateResponse}
+                    />
                   </motion.div>
                 );
               }

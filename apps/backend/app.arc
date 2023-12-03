@@ -56,7 +56,7 @@ any /api/ai/rewrite-paragraph
 any /api/ai/generate-fetch-js
 any /api/ai/complete-column
 post /api/ai/assistant/:padid
-# post /api/ai/chat/:padid
+post /api/ai/chat/:padid
 any /api/ai/assistant/:padid/:threadid
 post /api/ai/assistant/run/:padid/:threadid
 any /api/ai/assistant/run/:padid/:threadid/:runid

@@ -27,6 +27,7 @@ type AssistantChatProps = {
   readonly sendMessage: (content: string) => void;
   readonly stopGenerating: () => void;
   readonly clearChat: () => void;
+  readonly regenerateResponse: () => void;
   readonly isGenerating: boolean;
   readonly aiCreditsUsed?: number;
   readonly aiQuotaLimit?: number;
@@ -38,6 +39,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   sendMessage,
   stopGenerating,
   clearChat,
+  regenerateResponse,
   isGenerating,
   aiCreditsUsed,
   aiQuotaLimit,
@@ -51,9 +53,11 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         creditsQuotaLimit={aiQuotaLimit}
         isPremium={isPremium}
       />
-
-      <AssistantMessageList messages={messages} />
-
+      <AssistantMessageList
+        messages={messages}
+        isGenerating={isGenerating}
+        regenerateResponse={regenerateResponse}
+      />
       <AssistantMessageInput
         onSubmit={sendMessage}
         onStop={stopGenerating}
