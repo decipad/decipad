@@ -8,7 +8,7 @@ import {
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
-import { Message } from '@decipad/react-contexts';
+import { Message, UserMessage } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -29,6 +29,7 @@ type AssistantChatProps = {
   readonly clearChat: () => void;
   readonly regenerateResponse: () => void;
   readonly isGenerating: boolean;
+  readonly currentUserMessage?: UserMessage;
   readonly aiCreditsUsed?: number;
   readonly aiQuotaLimit?: number;
   readonly isPremium?: boolean;
@@ -41,6 +42,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   clearChat,
   regenerateResponse,
   isGenerating,
+  currentUserMessage,
   aiCreditsUsed,
   aiQuotaLimit,
   isPremium = false,
@@ -57,6 +59,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         messages={messages}
         isGenerating={isGenerating}
         regenerateResponse={regenerateResponse}
+        currentUserMessage={currentUserMessage}
       />
       <AssistantMessageInput
         onSubmit={sendMessage}

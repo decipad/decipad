@@ -10,7 +10,7 @@ import {
   ChatEventMessage,
   ChatEventGroupMessage,
 } from '../../molecules';
-import { Message } from '@decipad/react-contexts';
+import { Message, UserMessage } from '@decipad/react-contexts';
 import { useLayoutEffect, useRef } from 'react';
 
 const wrapperStyles = css({
@@ -45,12 +45,14 @@ const messageWrapperStyles = css({
 type AssistantMessageListProps = {
   readonly messages: Message[];
   readonly isGenerating: boolean;
+  readonly currentUserMessage?: UserMessage;
   readonly regenerateResponse: () => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
   isGenerating,
+  currentUserMessage,
   regenerateResponse,
 }) => {
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -76,7 +78,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
         >
           <LayoutGroup>
             {messages.map((entry) => {
-              const { id, type } = entry;
+              const { id, type, replyTo } = entry;
 
               if (type === 'user') {
                 return (
@@ -104,7 +106,8 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                     <ChatAssistantMessage
                       key={id}
                       message={entry}
-                      isCurrentReply={messages.at(-1)?.id === id}
+                      isCurrentReply={currentUserMessage?.id === replyTo}
+                      isGenerating={isGenerating}
                       regenerateResponse={regenerateResponse}
                     />
                   </motion.div>

@@ -20,6 +20,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     stopGenerating,
     regenerateResponse,
     isGeneratingResponse,
+    currentUserMessage,
   } = useAssistantChat(notebookId);
 
   const { promptTokensUsed, completionTokensUsed } = useAiUsage();
@@ -32,6 +33,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       stopGenerating={stopGenerating}
       regenerateResponse={regenerateResponse}
       isGenerating={isGeneratingResponse}
+      currentUserMessage={currentUserMessage}
       aiCreditsUsed={promptTokensUsed + completionTokensUsed}
       aiQuotaLimit={aiQuotaLimit}
       isPremium={isPremium}

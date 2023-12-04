@@ -17,7 +17,6 @@ export const useAssistantChat = (notebookId: string) => {
 
   const [isGeneratingResponse, setGeneratingResponse] = useState(false);
 
-  // TODO: Send over current message to children
   const currentUserMessage = useRef<UserMessage>();
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
@@ -84,5 +83,6 @@ export const useAssistantChat = (notebookId: string) => {
     stopGenerating,
     regenerateResponse,
     isGeneratingResponse,
+    currentUserMessage: currentUserMessage.current,
   };
 };

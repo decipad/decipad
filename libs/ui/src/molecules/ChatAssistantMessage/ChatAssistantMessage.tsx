@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { DeciAI, Duplicate } from '../../icons';
+import { DeciAI, Duplicate, Feedback, ThumbsDown, ThumbsUp } from '../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -49,6 +49,7 @@ const contentStyles = css(p14Regular, {
   color: cssVar('textHeavy'),
   borderRadius: 12,
   display: 'grid',
+  gap: 4,
   gridTemplateRows: 'auto max-content',
 });
 
@@ -56,7 +57,7 @@ const buttonContainerStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '0px 8px',
+  padding: '0px 6px',
 });
 
 const buttonStyles = css(p13Medium, {
@@ -107,12 +108,14 @@ const primaryButtonStyles = css(p13Medium, {
 type Props = {
   readonly message: AssistantMessage;
   readonly isCurrentReply: boolean;
+  readonly isGenerating: boolean;
   readonly regenerateResponse: () => void;
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({
   message,
   isCurrentReply,
+  isGenerating,
   regenerateResponse,
 }) => {
   const { content } = message;
@@ -123,7 +126,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />
-        {isCurrentReply && (
+        {isCurrentReply && !isGenerating && (
           <div css={buttonContainerStyles}>
             <button css={primaryButtonStyles} onClick={regenerateResponse}>
               Retry
@@ -134,13 +137,13 @@ export const ChatAssistantMessage: React.FC<Props> = ({
                   <button
                     onClick={() => copyToClipboard(content || '')}
                     css={buttonStyles}
-                    data-testid="copy-button"
+                    data-testid="like-button"
                   >
-                    <Duplicate />
+                    <ThumbsUp />
                   </button>
                 }
               >
-                Copy response to clipboard
+                This response is helpful
               </Tooltip>
               <Tooltip
                 trigger={
@@ -149,11 +152,24 @@ export const ChatAssistantMessage: React.FC<Props> = ({
                     css={buttonStyles}
                     data-testid="copy-button"
                   >
-                    <Duplicate />
+                    <ThumbsDown />
                   </button>
                 }
               >
-                Copy response to clipboard
+                This response is not helpful
+              </Tooltip>
+              <Tooltip
+                trigger={
+                  <button
+                    onClick={() => copyToClipboard(content || '')}
+                    css={buttonStyles}
+                    data-testid="feedback-button"
+                  >
+                    <Feedback />
+                  </button>
+                }
+              >
+                Send feedback about this response
               </Tooltip>
               <Tooltip
                 trigger={
