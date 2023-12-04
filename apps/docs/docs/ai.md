@@ -10,10 +10,9 @@ title: AI Assistant
 # Decipad AI Assistant  (Preview)
 Decipad notebooks are powered by AI Assistant features to help you speed up you data analysis and report building.
 
-
 ## Notebook Chat Assistant
 
-The Notebook Chat Assistant is your smart collaborator for brainstorming, clarifying, and optimizing your data analysis notebooks.
+The Notebook Chat Assistant is your smart collaborator for brainstorming, clarifying, and optimizing your data analysis notebooks. Here's what it can do for you:
 
 * **Suggest Ideas and Topics**: <br/>
   Kickstart your analysis by receiving creative ideas and relevant topics tailored to your notebook's context.
@@ -22,24 +21,19 @@ The Notebook Chat Assistant is your smart collaborator for brainstorming, clarif
 * **Help You Create Calculations and Models**: <br/>
   Need assistance with complex calculations or model building? <br/> The Chat Assistant is here to guide you through the process, offering valuable insights, suggestions and by creating calculations for you.
 
-## Paragraph Assistant
-Craft clear and concise paragraphs for effective communication.
+**Note:** This feature is available as a limited preview. To help us improve share your thoughts and feedback by sending us an email ([support@decipad.com](mailto:support@decipad.com)) or via the support chat.
 
-* **Rewrite or Improve Specific Paragraphs**: <br/> 
-  Receive instant suggestions to enhance the clarity, coherence, and overall quality of your written content.
+## Rewrite or Improve Specific Paragraphs
+Receive instant suggestions to enhance the clarity, coherence, and overall quality of your written content.
 
-## Populate Columns Assistant
-Fill your table columns with meaningful data.
+To rewrite a paragraph, click the option's menu (`⸬`) that shows up when you hover any paragraph and choose `AI Assistant`.
 
-* **Generate New Data to Populate Table Columns**: <br/> 
-  Quickly create and populate columns with relevant and diverse data, saving you time and effort when creating new models.
+## Generate New Data to Populate Table Columns 
+Quickly create and populate columns with relevant and diverse data, saving you time and effort when creating new models.
 
+To populate columns, add a new column to a table and click the option's menu (`⸬`) that shows up when you hover the column name, then choose `AI Assistant`.
 
-## API Integrations Assistant
-Integrate external data into your analysis using the Integration API Integrations Assistant.
+## Generate Code to Pull Data from API Endpoints
+Simply specify the API endpoints, and let the Integrations Assistant generate the necessary code to pull data into your notebooks.
 
-* **Generate Code to Pull Data from API Endpoints**: <br/> 
-  Simply specify the API endpoints, and let the Integrations Assistant generate the necessary code to pull data into your notebooks.
-
-
-## AI Credits
+To make data queries using the API Integrations assistant, type "/integrations" on an empty line to open the Integrations panel. Then, select "Integrations" and go to the `AI Assistant` section.
