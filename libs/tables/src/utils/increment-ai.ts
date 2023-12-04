@@ -71,7 +71,7 @@ export async function insertOrUpdateUsage({
   const { resourceusages } = await tables();
   const { promptTokensUsed, completionTokensUsed } = tokensUsed;
 
-  const compositeKey = getKey({
+  const promptCompositeKey = getKey({
     resource: 'openai',
     subType: aiModel,
     field: PROMPT_TOKENS_USED,
@@ -79,18 +79,15 @@ export async function insertOrUpdateUsage({
     consumerId,
   });
 
-  const promptTokenUsedExists = await resourceusages.query({
-    KeyConditionExpression: 'id = :id',
-    ExpressionAttributeValues: {
-      ':id': compositeKey,
-    },
+  const promptTokenUsedExists = await resourceusages.get({
+    id: promptCompositeKey,
   });
 
-  if (promptTokenUsedExists.Items.length > 0) {
-    incrementResource(resourceusages, compositeKey, promptTokensUsed);
+  if (promptTokenUsedExists) {
+    incrementResource(resourceusages, promptCompositeKey, promptTokensUsed);
   } else {
     await resourceusages.put({
-      id: compositeKey,
+      id: promptCompositeKey,
       consumption: promptTokensUsed,
     });
   }
@@ -102,18 +99,15 @@ export async function insertOrUpdateUsage({
     consumer: consumerType,
     consumerId,
   });
-  const completionTokensUsedExists = await resourceusages.query({
-    KeyConditionExpression: 'id = :id',
-    ExpressionAttributeValues: {
-      ':id': completionCompositeKey,
-    },
+  const completionTokensUsedExists = await resourceusages.get({
+    id: completionCompositeKey,
   });
 
-  if (completionTokensUsedExists.Items.length > 0) {
+  if (completionTokensUsedExists) {
     incrementResource(resourceusages, completionCompositeKey, promptTokensUsed);
   } else {
     await resourceusages.put({
-      id: compositeKey,
+      id: completionCompositeKey,
       consumption: completionTokensUsed,
     });
   }

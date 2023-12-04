@@ -15,7 +15,7 @@ import {
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
 import { tables, updateWorkspaceAndUserResourceUsage } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
-import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
+// import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
 
 interface ModePossibility {
   conversation: number;
@@ -276,6 +276,7 @@ export const handler = handle(async (event) => {
       });
       message = completion.choices[0].message;
     }
+
     return {
       statusCode: 200,
       headers: {
