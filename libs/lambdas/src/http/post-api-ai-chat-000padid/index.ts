@@ -82,7 +82,7 @@ export const handler = handle(async (event) => {
   const { pads } = await tables();
   const workspaceId = (await pads.get({ id: padId }))?.workspace_id;
 
-  const [prompt, completion] = await Promise.all([
+  const [promptTokens, completionTokens] = await Promise.all([
     await getResource({
       resource: 'openai',
       subType: 'gpt-4-1106-preview',
@@ -100,7 +100,7 @@ export const handler = handle(async (event) => {
   ]);
 
   const workspaceTotalTokensUsed =
-    (prompt?.consumption ?? 0) + (completion?.consumption ?? 0);
+    (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
   if (workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT) {
     console.log('Reminder: Not blocking users from usage!!!');
