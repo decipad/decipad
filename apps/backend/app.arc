@@ -290,7 +290,7 @@ secrets
 # /openai/gpt-4-1106/users
 resourceusages
   id *String
-  comsumption Number
+  consumption Number
 
 @tables-indexes
 workspacesubscriptions
