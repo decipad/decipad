@@ -34,6 +34,18 @@ export const parseJsDoc = (docString: string) => {
   return map;
 };
 
+const insertStringAt = (
+  originalString: string,
+  index: number,
+  stringToInsert: string
+) => {
+  return (
+    originalString.slice(0, index) +
+    stringToInsert +
+    originalString.slice(index)
+  );
+};
+
 export type JsIntegrationMessageData = {
   fnName: string;
   jsDocParams: JsDocParams;
@@ -108,12 +120,9 @@ export const parseIntegrationJs = (
           } while (fnBodyCursor.next());
 
           variableUseIndices.reverse();
-          variableUseIndices.forEach((index) => {
-            functionBody = `${functionBody.slice(
-              0,
-              index
-            )}this.${functionBody.slice(index)}`;
-          });
+          for (const index of variableUseIndices) {
+            functionBody = insertStringAt(functionBody, index, 'this.');
+          }
         }
       } while (cursor.nextSibling());
 
