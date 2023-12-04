@@ -1,21 +1,19 @@
 import { gql } from 'apollo-server-lambda';
 
 export default gql`
-  type AiUsage {
+  type ResourceUsage {
     id: ID!
-    promptTokensUsed: Int!
-    completionTokensUsed: Int!
+    consumption: Int!
     quotaLimit: Int!
-    aiModel: String
   }
 
   extend type User {
     # An array because we can use various AI Models
-    aiUsage: [AiUsage]!
+    resourceUsage: [ResourceUsage]!
   }
 
   extend type Workspace {
     # An array because we can use various AI Models
-    aiUsage: [AiUsage]!
+    resourceUsage: [ResourceUsage]!
   }
 `;

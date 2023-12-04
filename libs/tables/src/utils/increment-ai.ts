@@ -1,4 +1,8 @@
-import { DataTable, TableRecordBase } from '@decipad/backendtypes';
+import {
+  DataTable,
+  ResourceUsageRecord,
+  TableRecordBase,
+} from '@decipad/backendtypes';
 import { tables } from '../tables';
 
 type tokensUsedProps = {
@@ -55,6 +59,9 @@ async function incrementResource<T extends TableRecordBase>(
   });
 }
 
+export const PROMPT_TOKENS_USED = 'promptTokensUsed';
+export const COMPLETION_TOKENS_USED = 'completionTokensUsed';
+
 export async function insertOrUpdateUsage({
   consumerType,
   consumerId,
@@ -67,7 +74,7 @@ export async function insertOrUpdateUsage({
   const compositeKey = getKey({
     resource: 'openai',
     subType: aiModel,
-    field: 'promptTokensUsed',
+    field: PROMPT_TOKENS_USED,
     consumer: consumerType,
     consumerId,
   });
@@ -91,7 +98,7 @@ export async function insertOrUpdateUsage({
   const completionCompositeKey = getKey({
     resource: 'openai',
     subType: aiModel,
-    field: 'completionTokensUsed',
+    field: COMPLETION_TOKENS_USED,
     consumer: consumerType,
     consumerId,
   });
@@ -110,6 +117,14 @@ export async function insertOrUpdateUsage({
       consumption: completionTokensUsed,
     });
   }
+}
+
+export async function getResource(
+  params: KeyParams
+): Promise<ResourceUsageRecord | undefined> {
+  const { resourceusage } = await tables();
+  const id = getKey(params);
+  return resourceusage.get({ id });
 }
 
 export async function updateWorkspaceAndUserResourceUsage({
