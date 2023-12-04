@@ -210,16 +210,16 @@ export class User {
    * ```
    */
   async writeToClipboard(values: { [key: string]: string }) {
-    this.page.evaluate(async () => {
-      const data = [];
-      for (const type in values) {
+    this.page.evaluate(async (clipboard) => {
+      for (const type in clipboard) {
         if (type) {
-          data.push(
-            new ClipboardItem({ [type]: new Blob([values[type]], { type }) })
-          );
+          navigator.clipboard.write([
+            new ClipboardItem({
+              [type]: new Blob([clipboard[type]], { type }),
+            }),
+          ]);
         }
       }
-      await navigator.clipboard.write(data);
-    });
+    }, values);
   }
 }
