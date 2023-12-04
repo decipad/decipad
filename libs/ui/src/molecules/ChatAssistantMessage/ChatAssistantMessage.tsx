@@ -14,6 +14,8 @@ import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
 import { Tooltip } from '../../atoms';
 import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
+import { useCallback, useState } from 'react';
+import { noop } from '@decipad/utils';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -76,6 +78,11 @@ const buttonStyles = css(p13Medium, {
     height: 16,
   },
 
+  '&:disabled': {
+    cursor: 'not-allowed',
+    opacity: 0.5,
+  },
+
   '&:hover': {
     backgroundColor: cssVar('backgroundDefault'),
   },
@@ -123,7 +130,27 @@ export const ChatAssistantMessage: React.FC<Props> = ({
   submitFeedback,
   submitRating,
 }) => {
+  const [hasRated, setHasRated] = useState(false);
+  const [hasSubmittedFeedback, setHasSubmittedFeedback] = useState(false);
+
+  const handleSendRating = useCallback(
+    (r: 'like' | 'dislike') => {
+      submitRating(r);
+      setHasRated(true);
+    },
+    [submitRating]
+  );
+
+  const handleSendFeedback = useCallback(
+    (m: string) => {
+      submitFeedback(m);
+      setHasSubmittedFeedback(true);
+    },
+    [submitFeedback]
+  );
+
   const { content } = message;
+
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
@@ -140,8 +167,9 @@ export const ChatAssistantMessage: React.FC<Props> = ({
               <Tooltip
                 trigger={
                   <button
-                    onClick={() => submitRating('like')}
+                    onClick={hasRated ? noop : () => handleSendRating('like')}
                     css={buttonStyles}
+                    disabled={hasRated}
                     data-testid="like-button"
                   >
                     <ThumbsUp />
@@ -153,7 +181,10 @@ export const ChatAssistantMessage: React.FC<Props> = ({
               <Tooltip
                 trigger={
                   <button
-                    onClick={() => submitRating('dislike')}
+                    onClick={
+                      hasRated ? noop : () => handleSendRating('dislike')
+                    }
+                    disabled={hasRated}
                     css={buttonStyles}
                     data-testid="copy-button"
                   >
@@ -164,9 +195,13 @@ export const ChatAssistantMessage: React.FC<Props> = ({
                 This response is not helpful
               </Tooltip>
               <AssistantFeedbackPopUp
-                onSubmit={submitFeedback}
+                onSubmit={hasSubmittedFeedback ? noop : handleSendFeedback}
                 trigger={
-                  <button css={buttonStyles} data-testid="feedback-button">
+                  <button
+                    css={buttonStyles}
+                    disabled={hasSubmittedFeedback}
+                    data-testid="feedback-button"
+                  >
                     <Feedback />
                   </button>
                 }

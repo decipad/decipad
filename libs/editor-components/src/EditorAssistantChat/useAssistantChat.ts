@@ -3,6 +3,8 @@ import { useAIChatHistory, UserMessage } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
+import { generateOpenAIFunctions } from './helps';
+
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 
 export const useAssistantChat = (notebookId: string) => {
@@ -24,6 +26,13 @@ export const useAssistantChat = (notebookId: string) => {
   const clearChat = clearMessages(notebookId);
   const handleAddMessage = addMessage(notebookId);
   const handleDeleteMessage = deleteMessage(notebookId);
+
+  try {
+    const functionList = generateOpenAIFunctions();
+    console.log(functionList);
+  } catch (e) {
+    console.error(e);
+  }
 
   const { getChatResponse, stopGenerating } = useChatAssistantHelper({
     notebookId,
