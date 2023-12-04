@@ -56,12 +56,9 @@ export const useAgent = ({ notebookId }: AgentParams) => {
       eventMessage: EventMessage
     ): Promise<void> => {
       try {
-        console.table(messages);
         const body = {
           messages: mapChatHistoryToGPTChat(messages),
         };
-
-        console.table(body.messages);
 
         const response = await fetch(`/api/ai/chat/${notebookId}`, {
           method: 'POST',
@@ -136,10 +133,9 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                 throw new Error('Could not get sub editor');
               }
 
-              let result: any;
-
+              // TODO: Add action result to chat
               try {
-                result = await callAction({
+                await callAction({
                   editor: controller as EditorController,
                   subEditor,
                   computer,
@@ -148,11 +144,6 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                 });
               } catch (err) {
                 console.error(err);
-                result = {
-                  error: (err as Error).message,
-                };
-              } finally {
-                console.log('result', result);
               }
             }
             // Recursively call the agent again until we get a response without a function call

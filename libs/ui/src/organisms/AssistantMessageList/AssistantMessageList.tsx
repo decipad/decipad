@@ -11,7 +11,9 @@ import {
   ChatEventGroupMessage,
 } from '../../molecules';
 import { Message, UserMessage } from '@decipad/react-contexts';
-import { useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useSession } from 'next-auth/react';
+import { User } from '@decipad/interfaces';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -55,6 +57,9 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   currentUserMessage,
   regenerateResponse,
 }) => {
+  const { data: session } = useSession();
+  const user = session?.user;
+
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -64,9 +69,59 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
     }
   };
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  const submitFeedback = useCallback(
+    async (message: string) => {
+      const body = {
+        user,
+        history: messages,
+        message,
+      };
+
+      const response = await fetch(`/api/ai/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (response.status !== 200) {
+        const err = await response.json();
+
+        throw new Error(err.message);
+      }
+    },
+    [messages, user]
+  );
+
+  const submitRating = useCallback(
+    async (rating: 'like' | 'dislike') => {
+      const body = {
+        user,
+        history: messages,
+        rating,
+      };
+
+      const response = await fetch(`/api/ai/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (response.status !== 200) {
+        const err = await response.json();
+
+        throw new Error(err.message);
+      }
+    },
+    [messages, user]
+  );
 
   return (
     <motion.div css={wrapperStyles}>
@@ -89,7 +144,11 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                     whileInView={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.15 }}
                   >
-                    <ChatUserMessage key={id} message={entry} />
+                    <ChatUserMessage
+                      key={id}
+                      message={entry}
+                      user={user as User}
+                    />
                   </motion.div>
                 );
               }
@@ -109,6 +168,8 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                       isCurrentReply={currentUserMessage?.id === replyTo}
                       isGenerating={isGenerating}
                       regenerateResponse={regenerateResponse}
+                      submitFeedback={submitFeedback}
+                      submitRating={submitRating}
                     />
                   </motion.div>
                 );

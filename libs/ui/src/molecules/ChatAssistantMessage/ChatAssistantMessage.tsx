@@ -13,6 +13,7 @@ import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRender
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
 import { Tooltip } from '../../atoms';
+import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -110,6 +111,8 @@ type Props = {
   readonly isCurrentReply: boolean;
   readonly isGenerating: boolean;
   readonly regenerateResponse: () => void;
+  readonly submitFeedback: (message: string) => void;
+  readonly submitRating: (rating: 'like' | 'dislike') => void;
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({
@@ -117,6 +120,8 @@ export const ChatAssistantMessage: React.FC<Props> = ({
   isCurrentReply,
   isGenerating,
   regenerateResponse,
+  submitFeedback,
+  submitRating,
 }) => {
   const { content } = message;
   return (
@@ -135,7 +140,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({
               <Tooltip
                 trigger={
                   <button
-                    onClick={() => copyToClipboard(content || '')}
+                    onClick={() => submitRating('like')}
                     css={buttonStyles}
                     data-testid="like-button"
                   >
@@ -148,7 +153,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({
               <Tooltip
                 trigger={
                   <button
-                    onClick={() => copyToClipboard(content || '')}
+                    onClick={() => submitRating('dislike')}
                     css={buttonStyles}
                     data-testid="copy-button"
                   >
@@ -158,19 +163,14 @@ export const ChatAssistantMessage: React.FC<Props> = ({
               >
                 This response is not helpful
               </Tooltip>
-              <Tooltip
+              <AssistantFeedbackPopUp
+                onSubmit={submitFeedback}
                 trigger={
-                  <button
-                    onClick={() => copyToClipboard(content || '')}
-                    css={buttonStyles}
-                    data-testid="feedback-button"
-                  >
+                  <button css={buttonStyles} data-testid="feedback-button">
                     <Feedback />
                   </button>
                 }
-              >
-                Send feedback about this response
-              </Tooltip>
+              />
               <Tooltip
                 trigger={
                   <button
