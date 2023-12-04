@@ -13,7 +13,7 @@ node scripts/sandbox_seed_db.js
 any /*
 any /docs
 any /docs/*
-any /.storybookapp.arc
+any /.storybook
 any /.storybook/*
 
 any /graphql
