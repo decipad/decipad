@@ -52,37 +52,6 @@ const fetchAirtableData = async (baseId, tableName) => {${functionBody}};
 
 describe('addEnvVars', () => {
   it('should add env vars', () => {
-    const functionBody = `
-  const endpoint = \`https://api.airtable.com/v0/\${baseId}/\${encodeURIComponent(tableName)}\`;
-  const response = await fetch(endpoint, {
-    method: 'GET',
-    headers: {
-      'Authorization': \`Bearer $\{process.env.AIRTABLE_API_KEY}\`,
-      'Content-Type': 'application/json'
-    }
-  });
-
-  if (!response.ok) {
-    throw new Error(\`HTTP error! status: \${response.status}\`);
-  }
-
-  const data = await response.json();
-  const records = data.records;
-  process.env.TEST_VAR;
-
-  // Process the data into tabulated form
-  const tabulatedData = records.reduce((acc, record) => {
-    Object.keys(record.fields).forEach((key) => {
-      if (!acc[key]) {
-        acc[key] = [];
-      }
-      acc[key].push(record.fields[key]);
-    });
-    return acc;
-  }, {});
-
-  return tabulatedData;
-`;
     const res = addEnvVars(
       functionBody,
       new Map([
@@ -114,7 +83,6 @@ describe('addEnvVars', () => {
 
         const data = await response.json();
         const records = data.records;
-        process.env.TEST_VAR;
 
         // Process the data into tabulated form
         const tabulatedData = records.reduce((acc, record) => {

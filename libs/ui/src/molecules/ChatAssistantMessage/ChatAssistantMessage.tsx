@@ -256,7 +256,6 @@ const Integration = ({
 
   const runCode = useCallback(() => {
     const codeWithEnvVars = addEnvVars(functionBody, envVarValues);
-    console.log('codeWithEnvVars', codeWithEnvVars);
 
     worker?.execute(codeWithEnvVars, Object.fromEntries(paramValues));
   }, [worker, functionBody, paramValues, envVarValues]);
@@ -303,7 +302,15 @@ const Integration = ({
       },
     };
     insertNode([...vars, newIntegration]);
-  }, [functionBody, resultJSON, insertNode, timeOfLastRun, fnName]);
+  }, [
+    functionBody,
+    resultJSON,
+    insertNode,
+    timeOfLastRun,
+    fnName,
+    envVarValues,
+    paramValues,
+  ]);
 
   return (
     <div>

@@ -12,8 +12,7 @@ ${Array.from(envVars)
   .join(',\n')}
   }
 };`;
-  let newJs = `${processString}\n\n${js}`;
-  return newJs;
+  return `${processString}\n\n${js}`;
 };
 
 type JsDocParams = {
@@ -46,6 +45,7 @@ export type IntegrationMessageData = JsIntegrationMessageData & {
   content: string;
 };
 
+// eslint-disable-next-line complexity
 export const parseIntegrationJs = (
   js: string
 ): JsIntegrationMessageData | null => {
@@ -56,7 +56,6 @@ export const parseIntegrationJs = (
   const envVars = new Set<string>();
   const params = new Set<string>();
   let jsDocParams: JsDocParams = {};
-  let functionBody: string;
 
   do {
     if (cursor.name === 'BlockComment') {
@@ -92,7 +91,7 @@ export const parseIntegrationJs = (
         }
         // Block
         if ((cursor.name as string) === 'Block') {
-          functionBody = js.substring(cursor.from, cursor.to);
+          let functionBody = js.substring(cursor.from, cursor.to);
           const fnBodyAst = parser.parse(functionBody);
           const fnBodyCursor = fnBodyAst.cursor();
           // replace all uses of params with this.param
@@ -109,10 +108,10 @@ export const parseIntegrationJs = (
 
           variableUseIndices.reverse();
           variableUseIndices.forEach((index) => {
-            functionBody =
-              functionBody.slice(0, index) +
-              'this.' +
-              functionBody.slice(index);
+            functionBody = `${functionBody.slice(
+              0,
+              index
+            )}this.${functionBody.slice(index)}`;
           });
         }
       } while (cursor.nextSibling());
