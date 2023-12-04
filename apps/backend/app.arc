@@ -285,12 +285,11 @@ secrets
   secret String
   encrypt true
 
-aiusage
-  id *String
-  resource_id String # /[users|workspaces]/:id
-  completionTokensUsed Number
-  promptTokensUsed Number
-  ai_model String
+resourceusage
+  # Big composite key
+  # /resource_type/sub_type/field_name/[users/workspaces]
+  # /openai/gpt-4-1106/users
+  id *String # /{resource_type}
 
 @tables-indexes
 workspacesubscriptions
@@ -299,10 +298,6 @@ workspacesubscriptions
 
 workspacexecutedqueries
   id *String
-
-aiusage
-  resource_id *String
-  name byResourceId
 
 users
   secret *String

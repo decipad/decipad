@@ -596,7 +596,7 @@ export interface EnhancedDataTables {
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
-  aiusage: EnhancedDataTable<AiUsageRecord>;
+  resourceusage: EnhancedDataTable<ResourceUsageRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -640,7 +640,7 @@ export type ConcreteRecord =
   | SecretRecord
   | WorkspaceSubscriptionRecord
   | WorkspaceExecutedQueryRecord
-  | AiUsageRecord;
+  | ResourceUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -690,15 +690,12 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   isBackup?: boolean;
 }
 
-export interface AiUsageRecord extends TableRecordBase {
+export interface ResourceUsageRecord extends TableRecordBase {
+  // Big composite key
+  // /resource_type/sub_type/field_name/[users/workspaces]
+  // /openai/gpt-4-1106/users
   id: ID;
-  // id = composite key of resource
-  // this /user/{userId}
-  // or /workspace/{workspaceId}
-  completionTokensUsed: number;
-  promptTokensUsed: number;
-  resource_id: ID;
-  aiModel: string;
+  [key: string]: unknown;
 }
 
 export type AllowListRecord = TableRecordBase;
