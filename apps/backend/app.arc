@@ -13,7 +13,7 @@ node scripts/sandbox_seed_db.js
 any /*
 any /docs
 any /docs/*
-any /.storybook
+any /.storybookapp.arc
 any /.storybook/*
 
 any /graphql
@@ -285,11 +285,12 @@ secrets
   secret String
   encrypt true
 
+# Big composite key
+# /resource_type/sub_type/field_name/[users/workspaces]/id
+# /openai/gpt-4-1106/users
 resourceusage
-  # Big composite key
-  # /resource_type/sub_type/field_name/[users/workspaces]
-  # /openai/gpt-4-1106/users
-  id *String # /{resource_type}
+  id *String
+  comsumption Number
 
 @tables-indexes
 workspacesubscriptions

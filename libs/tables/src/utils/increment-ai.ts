@@ -1,5 +1,5 @@
+import { DataTable, TableRecordBase } from '@decipad/backendtypes';
 import { tables } from '../tables';
-import { nanoid } from 'nanoid';
 
 type tokensUsedProps = {
   promptTokensUsed: number;
@@ -7,89 +7,112 @@ type tokensUsedProps = {
 };
 
 type UpdateAiProps = {
-  id: string;
-  resourceType: 'users' | 'workspaces';
+  consumerType: 'users' | 'workspaces';
+  consumerId: string;
   aiModel: string;
-  // Null for convenience.
-  tokensUsed?: tokensUsedProps;
+  tokensUsed: tokensUsedProps;
 };
 
 type UpdateBothAiProps = {
   userId: string;
   workspaceId?: string;
   aiModel: string;
-  // Null for convenience.
-  tokensUsed?: tokensUsedProps;
+  tokensUsed: tokensUsedProps;
 };
 
+type KeyParams = {
+  resource: 'openai';
+  subType: string; // AI-model
+  field: string; // completionTokensUsed | promptTokensUsed
+  consumer: 'users' | 'workspaces';
+  consumerId: string;
+};
+
+// /resource_type/sub_type/field_name/[users/workspaces]/id
+export function getKey({
+  resource,
+  subType,
+  field,
+  consumer,
+  consumerId,
+}: KeyParams): string {
+  return `${resource}/${subType}/${field}/${consumer}/${consumerId}`;
+}
+
+async function incrementResource<T extends TableRecordBase>(
+  table: DataTable<T>,
+  id: string,
+  consumption: number
+): Promise<void> {
+  await table.update({
+    Key: {
+      id,
+    } as Partial<T>,
+    UpdateExpression: 'SET consumption = consumption + :consumption',
+    ExpressionAttributeValues: {
+      ':consumption': consumption,
+    },
+  });
+}
+
 export async function insertOrUpdateUsage({
-  id,
-  resourceType,
+  consumerType,
+  consumerId,
   aiModel,
   tokensUsed,
 }: UpdateAiProps): Promise<void> {
-  if (!tokensUsed) return;
-  const compositeKey = `/${resourceType}/${id}`;
-  const { aiusage } = await tables();
+  const { resourceusage } = await tables();
   const { promptTokensUsed, completionTokensUsed } = tokensUsed;
 
-  const exists = await aiusage.query({
-    IndexName: 'byResourceId',
-    KeyConditionExpression: 'resource_id = :resource_id',
+  const compositeKey = getKey({
+    resource: 'openai',
+    subType: aiModel,
+    field: 'promptTokensUsed',
+    consumer: consumerType,
+    consumerId,
+  });
+
+  const promptTokenUsedExists = await resourceusage.query({
+    KeyConditionExpression: 'id = :id',
     ExpressionAttributeValues: {
-      ':resource_id': compositeKey,
+      ':id': compositeKey,
     },
   });
 
-  if (exists.Items.length > 0) {
-    await aiusage.update({
-      Key: {
-        id: exists.Items[0].id,
-      },
-      UpdateExpression: `SET promptTokensUsed = promptTokensUsed + :promptTokensUsed, completionTokensUsed = completionTokensUsed + :completionTokensUsed`,
-      ExpressionAttributeValues: {
-        ':promptTokensUsed': promptTokensUsed,
-        ':completionTokensUsed': completionTokensUsed,
-      },
+  if (promptTokenUsedExists.Items.length > 0) {
+    incrementResource(resourceusage, compositeKey, promptTokensUsed);
+  } else {
+    await resourceusage.put({
+      id: compositeKey,
+      consumption: promptTokensUsed,
     });
-    return;
   }
 
-  await aiusage.put({
-    id: nanoid(),
-    resource_id: compositeKey,
-    promptTokensUsed,
-    completionTokensUsed,
-    aiModel,
+  const completionCompositeKey = getKey({
+    resource: 'openai',
+    subType: aiModel,
+    field: 'completionTokensUsed',
+    consumer: consumerType,
+    consumerId,
   });
+  const completionTokensUsedExists = await resourceusage.query({
+    KeyConditionExpression: 'id = :id',
+    ExpressionAttributeValues: {
+      ':id': completionCompositeKey,
+    },
+  });
+
+  if (completionTokensUsedExists.Items.length > 0) {
+    incrementResource(resourceusage, completionCompositeKey, promptTokensUsed);
+  } else {
+    await resourceusage.put({
+      id: compositeKey,
+      consumption: completionTokensUsed,
+    });
+  }
 }
 
-/**
- * Helper function when you only have a connection ID.
- * Primarily used with `streaming` assistant.
- */
-export async function updateAiUsageFromConn(
-  connectionId: string,
-  props: Omit<UpdateAiProps, 'id'>
-): Promise<void> {
-  const { connections } = await tables();
-  const connection = await connections.get({ resource_id: connectionId });
-  if (!connection) {
-    console.error(`ERROR: cannot find connection with ID ${connectionId}`);
-    return;
-  }
-
-  if (!connection.user_id) {
-    console.error(
-      `ERROR: cannot find connection userID. Conn ID: ${connectionId}`
-    );
-    return;
-  }
-
-  insertOrUpdateUsage({ ...props, id: connection.user_id });
-}
-
-export async function updateWorkspaceAndUserAiUsage({
+export async function updateWorkspaceAndUserResourceUsage({
   userId,
   workspaceId,
   aiModel,
@@ -97,15 +120,15 @@ export async function updateWorkspaceAndUserAiUsage({
 }: UpdateBothAiProps): Promise<void> {
   await Promise.all([
     insertOrUpdateUsage({
-      id: userId,
-      resourceType: 'users',
+      consumerType: 'users',
+      consumerId: userId,
       tokensUsed,
       aiModel,
     }),
     workspaceId != null
       ? insertOrUpdateUsage({
-          id: workspaceId,
-          resourceType: 'workspaces',
+          consumerType: 'workspaces',
+          consumerId: workspaceId,
           tokensUsed,
           aiModel,
         })

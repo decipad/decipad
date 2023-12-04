@@ -13,7 +13,7 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
-import { tables, updateWorkspaceAndUserAiUsage } from '@decipad/tables';
+import { tables, updateWorkspaceAndUserResourceUsage } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
 import { aiusage } from '@decipad/services';
 import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
@@ -158,7 +158,7 @@ export const handler = handle(async (event) => {
     currentReqPrompt += modeCompletion.usage?.prompt_tokens ?? 0;
     currentReqCompletion += modeCompletion.usage?.completion_tokens ?? 0;
 
-    updateWorkspaceAndUserAiUsage({
+    updateWorkspaceAndUserResourceUsage({
       userId: user.id,
       workspaceId,
       aiModel: 'gpt-4-1106-preview',
@@ -213,7 +213,7 @@ export const handler = handle(async (event) => {
       currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
       currentReqCompletion += completion.usage?.completion_tokens ?? 0;
 
-      updateWorkspaceAndUserAiUsage({
+      updateWorkspaceAndUserResourceUsage({
         userId: user.id,
         workspaceId,
         aiModel: 'gpt-4-1106-preview',
@@ -252,7 +252,7 @@ export const handler = handle(async (event) => {
       currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
       currentReqCompletion += completion.usage?.completion_tokens ?? 0;
 
-      updateWorkspaceAndUserAiUsage({
+      updateWorkspaceAndUserResourceUsage({
         userId: user.id,
         workspaceId,
         aiModel: 'gpt-4-1106-preview',
