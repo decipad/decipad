@@ -1,7 +1,7 @@
 import { tables } from '@architect/functions';
 import { indexNotebook } from '@decipad/backend-search';
 import { getStoredSnapshot } from '@decipad/services/notebooks';
-import stringify from 'json-stringify-safe';
+import { verbalizeDoc } from '@decipad/doc-verbalizer';
 
 const SNAPSHOT_NAME = 'Published 1';
 
@@ -16,7 +16,10 @@ export const maybeUpdateSearchIndex = async (
   if (notebook.isTemplate) {
     const snapshotContent = await getStoredSnapshot(notebookId, SNAPSHOT_NAME);
     if (snapshotContent) {
-      await indexNotebook(notebook, stringify(snapshotContent.doc));
+      const verbalized = verbalizeDoc(snapshotContent.doc)
+        .verbalized.map((v) => v.verbalized)
+        .join('\n\n');
+      await indexNotebook(notebook, verbalized);
     }
   }
 };
