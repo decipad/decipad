@@ -1,6 +1,7 @@
 import {
   OPEN_AI_TOKENS_LIMIT,
   ResourceUsageRecord,
+  ResourceUsageTypes,
 } from '@decipad/backendtypes';
 import tables, {
   ResourceKeyParams,
@@ -15,6 +16,7 @@ const COMPLETION_TOKENS_USED = 'completionTokensUsed';
 
 export type FrontendAiUsageRecord = ResourceUsageRecord & {
   quotaLimit?: number;
+  resourceType: ResourceUsageTypes;
 };
 
 export const getAiUsage = async (
@@ -45,6 +47,7 @@ export const getAiUsage = async (
     .map((t) => ({
       ...t,
       quotaLimit: OPEN_AI_TOKENS_LIMIT,
+      resourceType: 'openai',
     }));
 };
 

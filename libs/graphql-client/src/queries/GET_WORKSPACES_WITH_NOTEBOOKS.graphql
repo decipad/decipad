@@ -83,6 +83,7 @@ fragment DashboardWorkspace on Workspace {
   ...WorkspaceMembers
   resourceUsages {
     id
+    resourceType
     consumption
     quotaLimit
   }

@@ -559,20 +559,15 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const [prompt, completion, quotaLimit, isPremium] = useMemo(() => {
     const workspace = meta.data?.getPadById?.workspace;
     const usageList = workspace?.resourceUsages ?? [];
-    let promptTokens = 0;
-    let completionTokens = 0;
-    const tokensQuotaLimit = usageList[0]?.consumption;
     const isWorkspacePremium = workspace?.isPremium;
 
-    for (const usage of usageList) {
-      if (usage == null) continue;
-      if (!usage.id.includes('openai')) continue;
-      if (usage.id.includes('prompt')) {
-        promptTokens += usage.consumption;
-      } else if (usage.id.includes('completion')) {
-        completionTokens += usage.consumption;
-      }
-    }
+    const aiUsage = usageList.filter((u) => u?.resourceType === 'openai') ?? [];
+    const promptTokens =
+      aiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
+    const completionTokens =
+      aiUsage.find((u) => u?.id.includes('completion'))?.consumption ?? 0;
+    const tokensQuotaLimit = aiUsage[0]?.quotaLimit;
+
     return [
       promptTokens,
       completionTokens,
