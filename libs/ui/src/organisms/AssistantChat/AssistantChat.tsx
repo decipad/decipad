@@ -31,7 +31,7 @@ type AssistantChatProps = {
   readonly sendMessage: (content: string) => void;
   readonly clearChat: () => void;
   readonly isGenerating: boolean;
-  readonly insertNode: (
+  readonly insertNodes: (
     ops: EElementOrText<MyValue> | EElementOrText<MyValue>[]
   ) => void;
 };
@@ -43,7 +43,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   sendMessage,
   clearChat,
   isGenerating,
-  insertNode,
+  insertNodes,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -53,7 +53,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         messages={messages}
         notebookId={notebookId}
         workspaceId={workspaceId}
-        insertNode={insertNode}
+        insertNodes={insertNodes}
       />
 
       <AssistantMessageInput

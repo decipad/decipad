@@ -28,7 +28,8 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   const generatingChatResponse = useAISettings(
     (state) => state.generatingChatResponse
   );
-  const insertNode = useCallback(
+  insertNodes;
+  const _insertNodes = useCallback(
     (node: EElementOrText<MyValue> | EElementOrText<MyValue>[]) => {
       const path = editor.selection?.anchor.path[0] || 1;
       insertNodes(editor, node, {
@@ -48,7 +49,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       sendMessage={sendUserMessage}
       clearChat={clearChat}
       isGenerating={generatingChatResponse}
-      insertNode={insertNode}
+      insertNodes={_insertNodes}
     />
   );
 };

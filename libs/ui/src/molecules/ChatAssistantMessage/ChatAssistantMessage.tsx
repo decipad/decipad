@@ -12,7 +12,6 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_INTEGRATION,
   ELEMENT_STRUCTURED_VARNAME,
-  IntegrationTypes,
   MyValue,
 } from '@decipad/editor-types';
 import { EElementOrText } from '@udecode/plate-common';
@@ -198,11 +197,11 @@ const Integration = ({
   functionBody,
   notebookId,
   workspaceId,
-  insertNode,
+  insertNodes,
 }: IntegrationMessageData & {
   notebookId: string;
   workspaceId: string;
-  insertNode: (
+  insertNodes: (
     ops: EElementOrText<MyValue> | EElementOrText<MyValue>[]
   ) => void;
 }) => {
@@ -263,33 +262,35 @@ const Integration = ({
   const insertIntegration = useCallback(() => {
     if (!functionBody) throw new Error('no code');
     if (resultJSON.status !== 'success') throw new Error('no results');
-    const vars = [...paramValues.entries()].map(([name, value]) => {
-      return {
-        id: nanoid(),
-        type: ELEMENT_CODE_LINE_V2,
-        children: [
-          {
-            id: nanoid(),
-            type: ELEMENT_STRUCTURED_VARNAME,
-            children: [
-              {
-                text: name,
-              },
-            ],
-          },
-          {
-            id: nanoid(),
-            type: ELEMENT_CODE_LINE_V2_CODE,
-            children: [
-              {
-                text: `"${value}"`,
-              },
-            ],
-          },
-        ],
-      };
-    });
-    const newIntegration: IntegrationTypes.IntegrationBlock = {
+    const vars = [...paramValues.entries()].map(
+      ([name, value]): EElementOrText<MyValue> => {
+        return {
+          id: nanoid(),
+          type: ELEMENT_CODE_LINE_V2,
+          children: [
+            {
+              id: nanoid(),
+              type: ELEMENT_STRUCTURED_VARNAME,
+              children: [
+                {
+                  text: name,
+                },
+              ],
+            },
+            {
+              id: nanoid(),
+              type: ELEMENT_CODE_LINE_V2_CODE,
+              children: [
+                {
+                  text: `"${value}"`,
+                },
+              ],
+            },
+          ],
+        };
+      }
+    );
+    const newIntegration: EElementOrText<MyValue> = {
       id: nanoid(),
       type: ELEMENT_INTEGRATION,
       children: [{ text: fnName }],
@@ -301,11 +302,11 @@ const Integration = ({
         timeOfLastRun,
       },
     };
-    insertNode([...vars, newIntegration]);
+    insertNodes([...vars, newIntegration]);
   }, [
     functionBody,
     resultJSON,
-    insertNode,
+    insertNodes,
     timeOfLastRun,
     fnName,
     envVarValues,
@@ -423,14 +424,14 @@ type Props = {
   readonly message: AssistantMessage;
   readonly notebookId: string;
   readonly workspaceId: string;
-  readonly insertNode: (ops: EElementOrText<MyValue> | NewType[]) => void;
+  readonly insertNodes: (ops: EElementOrText<MyValue> | NewType[]) => void;
 };
 
 export const ChatAssistantMessage: React.FC<Props> = ({
   message,
   notebookId,
   workspaceId,
-  insertNode,
+  insertNodes,
 }) => {
   const { content } = message.integrationData
     ? message.integrationData
@@ -462,7 +463,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({
             {...message.integrationData}
             notebookId={notebookId}
             workspaceId={workspaceId}
-            insertNode={insertNode}
+            insertNodes={insertNodes}
           />
         )}
       </div>

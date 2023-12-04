@@ -36,7 +36,7 @@ describe('<AssistantMessageList />', () => {
         messages={[]}
         notebookId=""
         workspaceId=""
-        insertNode={() => {}}
+        insertNodes={() => {}}
       />
     );
     expect(getByTestId('assistant-message-list')).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe('<AssistantMessageList />', () => {
           messages={mockMessages}
           notebookId=""
           workspaceId=""
-          insertNode={() => {}}
+          insertNodes={() => {}}
         />
       </SessionProvider>
     );

@@ -48,7 +48,7 @@ type AssistantMessageListProps = {
   readonly messages: Message[];
   readonly notebookId: string;
   readonly workspaceId: string;
-  readonly insertNode: (
+  readonly insertNodes: (
     op: EElementOrText<MyValue> | EElementOrText<MyValue>[]
   ) => void;
 };
@@ -57,7 +57,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
   notebookId,
   workspaceId,
-  insertNode,
+  insertNodes,
 }) => {
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -112,7 +112,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                       message={entry}
                       notebookId={notebookId}
                       workspaceId={workspaceId}
-                      insertNode={insertNode}
+                      insertNodes={insertNodes}
                     />
                   </motion.div>
                 );

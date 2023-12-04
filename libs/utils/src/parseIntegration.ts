@@ -56,6 +56,7 @@ export const parseIntegrationJs = (
   const envVars = new Set<string>();
   const params = new Set<string>();
   let jsDocParams: JsDocParams = {};
+  let functionBody: string;
 
   do {
     if (cursor.name === 'BlockComment') {
@@ -91,7 +92,7 @@ export const parseIntegrationJs = (
         }
         // Block
         if ((cursor.name as string) === 'Block') {
-          let functionBody = js.substring(cursor.from, cursor.to);
+          functionBody = js.substring(cursor.from, cursor.to);
           const fnBodyAst = parser.parse(functionBody);
           const fnBodyCursor = fnBodyAst.cursor();
           // replace all uses of params with this.param
