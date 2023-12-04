@@ -65,7 +65,7 @@ test('Charts', async ({ testUser: { page } }) => {
     await page.isVisible("text='I like this caption'");
   });
 
-  await test.step('test pie chart menu', async () => {
+  await test.step('pie chart menu', async () => {
     await page.evaluate(() => document.fonts.ready);
     await page.getByTestId('chart-settings-button').click();
   });
