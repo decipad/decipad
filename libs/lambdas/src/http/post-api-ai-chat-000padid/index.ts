@@ -21,7 +21,7 @@ import {
   updateWorkspaceAndUserResourceUsage,
 } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
-// import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
+import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
 
 interface ModePossibility {
   conversation: number;
@@ -77,26 +77,36 @@ export const handler = handle(async (event) => {
     minimumPermissionType: 'READ',
   });
 
-  /*
-  const { promptTokensUsed, completionTokensUsed } = await aiusage.sumUsage(
-    user.id,
-    'users'
-  );
+  // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
+  const doc = await exportNotebookContent<RootDocument>(padId);
+  const { pads } = await tables();
+  const workspaceId = (await pads.get({ id: padId }))?.workspace_id;
 
-  const {
-    promptTokensUsed: workspacePrompt,
-    completionTokensUsed: workspaceCompletion,
-  } = await aiusage.sumUsage(user.id, 'workspaces');
+  const [prompt, completion] = await Promise.all([
+    await getResource({
+      resource: 'openai',
+      subType: 'gpt-4-1106-preview',
+      field: PROMPT_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    }),
+    await getResource({
+      resource: 'openai',
+      subType: 'gpt-4-1106-preview',
+      field: COMPLETION_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    }),
+  ]);
 
-  const totalTokensUsed = promptTokensUsed + completionTokensUsed;
-  const workspaceTotalTokensUsed = workspacePrompt + workspaceCompletion;
-  */
+  const workspaceTotalTokensUsed =
+    (prompt?.consumption ?? 0) + (completion?.consumption ?? 0);
 
-  /*
-  if (
-    totalTokensUsed > OPEN_AI_TOKENS_LIMIT ||
-    workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT
-  ) {
+  if (workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT) {
+    console.log('Reminder: Not blocking users from usage!!!');
+    // NOTE: For testing in DEV we won't block users from making requests.
+    // CHANGE ME BEFORE GOING INTO PROD!!!
+    /*
     return {
       statusCode: 429, // Too many requests
       headers: {
@@ -104,13 +114,8 @@ export const handler = handle(async (event) => {
       },
       body: JSON.stringify({ error: "You've used too many tokens" }),
     };
+      */
   }
-  */
-
-  // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
-  const doc = await exportNotebookContent<RootDocument>(padId);
-  const { pads } = await tables();
-  const workspaceId = (await pads.get({ id: padId }))?.workspace_id;
 
   let verbalizedDoc: string;
 
@@ -271,7 +276,7 @@ export const handler = handle(async (event) => {
       message = completion.choices[0].message;
     }
 
-    const [prompt, completion] = await Promise.all([
+    const [newPrompt, newCompletion] = await Promise.all([
       await getResource({
         resource: 'openai',
         subType: 'gpt-4-1106-preview',
@@ -297,8 +302,8 @@ export const handler = handle(async (event) => {
         mode,
         message,
         usage: {
-          promptTokensUsed: prompt?.consumption ?? 0,
-          completionTokensUsed: completion?.consumption ?? 0,
+          promptTokensUsed: newPrompt?.consumption ?? 0,
+          completionTokensUsed: newCompletion?.consumption ?? 0,
         },
       }),
     };
