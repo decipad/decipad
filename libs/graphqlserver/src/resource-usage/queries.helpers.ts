@@ -19,6 +19,14 @@ export type FrontendAiUsageRecord = ResourceUsageRecord & {
   resourceType: ResourceUsageTypes;
 };
 
+async function getResources(
+  keys: Array<ResourceKeyParams>
+): Promise<Array<ResourceUsageRecord | undefined>> {
+  const { resourceusages } = await tables();
+  const ids = keys.map(getResourceUsageKey);
+  return resourceusages.batchGet(ids);
+}
+
 export const getAiUsage = async (
   consumer: 'users' | 'workspaces',
   consumerId: string
@@ -50,11 +58,3 @@ export const getAiUsage = async (
       resourceType: 'openai',
     }));
 };
-
-async function getResources(
-  keys: Array<ResourceKeyParams>
-): Promise<Array<ResourceUsageRecord | undefined>> {
-  const { resourceusages } = await tables();
-  const ids = keys.map(getResourceUsageKey);
-  return resourceusages.batchGet(ids);
-}
