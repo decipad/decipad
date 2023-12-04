@@ -15,7 +15,6 @@ import {
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
 import { tables, updateWorkspaceAndUserResourceUsage } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
-import { aiusage } from '@decipad/services';
 import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
 
 interface ModePossibility {
@@ -72,6 +71,7 @@ export const handler = handle(async (event) => {
     minimumPermissionType: 'READ',
   });
 
+  /*
   const { promptTokensUsed, completionTokensUsed } = await aiusage.sumUsage(
     user.id,
     'users'
@@ -84,10 +84,12 @@ export const handler = handle(async (event) => {
 
   const totalTokensUsed = promptTokensUsed + completionTokensUsed;
   const workspaceTotalTokensUsed = workspacePrompt + workspaceCompletion;
+  */
 
   let currentReqPrompt = 0;
   let currentReqCompletion = 0;
 
+  /*
   if (
     totalTokensUsed > OPEN_AI_TOKENS_LIMIT ||
     workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT
@@ -100,6 +102,7 @@ export const handler = handle(async (event) => {
       body: JSON.stringify({ error: "You've used too many tokens" }),
     };
   }
+  */
 
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
   const doc = await exportNotebookContent<RootDocument>(padId);

@@ -4,10 +4,10 @@ fragment UserAccessMeta on UserAccess {
     name
     email
     image
-    aiUsage {
+    resourceUsage {
       id
-      promptTokensUsed
-      completionTokensUsed
+      consumption
+      quotaLimit
     }
   }
   permission
@@ -34,12 +34,10 @@ fragment NotebookMetaData on Pad {
       }
     }
     membersCount
-    aiUsage {
+    resourceUsage {
       id
+      consumption
       quotaLimit
-      promptTokensUsed
-      completionTokensUsed
-      aiModel
     }
   }
   snapshots {

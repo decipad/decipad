@@ -34,12 +34,10 @@ fragment WorkspaceMembers on Workspace {
         email
         image
         emailValidatedAt
-        aiUsage {
+        resourceUsage {
           id
+          consumption
           quotaLimit
-          promptTokensUsed
-          completionTokensUsed
-          aiModel
         }
       }
     }
@@ -53,12 +51,10 @@ fragment WorkspaceMembers on Workspace {
           email
           image
           emailValidatedAt
-          aiUsage {
+          resourceUsage {
             id
+            consumption
             quotaLimit
-            promptTokensUsed
-            completionTokensUsed
-            aiModel
           }
         }
       }
@@ -95,12 +91,10 @@ fragment DashboardWorkspace on Workspace {
     ...WorkspaceSection
   }
   ...WorkspaceMembers
-  aiUsage {
+  resourceUsage {
     id
+    consumption
     quotaLimit
-    promptTokensUsed
-    completionTokensUsed
-    aiModel
   }
 }
 
