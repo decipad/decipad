@@ -3,7 +3,7 @@ import { gql } from 'apollo-server-lambda';
 export default gql`
   type ResourceUsage {
     id: ID!
-    resourceType: String!
+    resourceType: String! # openai
     consumption: Int!
     quotaLimit: Int!
   }

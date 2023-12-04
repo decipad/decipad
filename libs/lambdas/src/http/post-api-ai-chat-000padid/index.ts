@@ -1,6 +1,6 @@
 import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
-import { thirdParty } from '@decipad/backend-config';
+import { app, thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
@@ -28,6 +28,8 @@ interface ModePossibility {
   conversation: number;
   modelling: number;
 }
+
+const GPT_MODEL = 'gpt-4-1106-preview';
 
 export const DEFAULT_AUTO_MODE_SYSTEM_PROMPT = `
 You are responsible for determining intent of the user message.
@@ -62,6 +64,8 @@ const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
 
+const isProd = app().urlBase === 'https://app.decipad.com';
+
 // eslint-disable-next-line complexity
 export const handler = handle(async (event) => {
   const [{ user }] = await expectAuthenticated(event);
@@ -86,14 +90,14 @@ export const handler = handle(async (event) => {
   const [promptTokens, completionTokens] = await getResources([
     {
       resource: 'openai',
-      subType: 'gpt-4-1106-preview',
+      subType: GPT_MODEL,
       field: PROMPT_TOKENS_USED,
       consumer: 'workspaces',
       consumerId: workspaceId ?? '',
     },
     {
       resource: 'openai',
-      subType: 'gpt-4-1106-preview',
+      subType: GPT_MODEL,
       field: COMPLETION_TOKENS_USED,
       consumer: 'workspaces',
       consumerId: workspaceId ?? '',
@@ -107,15 +111,9 @@ export const handler = handle(async (event) => {
     debug('Reminder: Not blocking users from usage!!!');
     // NOTE: For testing in DEV we won't block users from making requests.
     // CHANGE ME BEFORE GOING INTO PROD!!!
-    /*
-    return {
-      statusCode: 429, // Too many requests
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ error: "You've used too many tokens" }),
-    };
-    */
+    if (isProd) {
+      throw Boom.tooManyRequests("You've exceeded AI quota");
+    }
   }
 
   let verbalizedDoc: string;
@@ -153,7 +151,7 @@ export const handler = handle(async (event) => {
     };
 
     const modeCompletion = await openai.chat.completions.create({
-      model: 'gpt-4-1106-preview',
+      model: GPT_MODEL,
       messages: [
         {
           role: 'system',
@@ -170,7 +168,7 @@ export const handler = handle(async (event) => {
     await updateWorkspaceAndUserResourceUsage({
       userId: user.id,
       workspaceId,
-      aiModel: 'gpt-4-1106-preview',
+      aiModel: GPT_MODEL,
       tokensUsed: {
         promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
         completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
@@ -206,7 +204,7 @@ export const handler = handle(async (event) => {
     let message: ChatCompletionMessage;
     if (mode === 'ask') {
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4-1106-preview',
+        model: GPT_MODEL,
         messages: [
           {
             role: 'system',
@@ -222,7 +220,7 @@ export const handler = handle(async (event) => {
       await updateWorkspaceAndUserResourceUsage({
         userId: user.id,
         workspaceId,
-        aiModel: 'gpt-4-1106-preview',
+        aiModel: GPT_MODEL,
         tokensUsed: {
           promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
           completionTokensUsed: completion.usage?.completion_tokens ?? 0,
@@ -241,7 +239,7 @@ export const handler = handle(async (event) => {
       message = completion.choices[0].message;
     } else {
       const completion = await openai.chat.completions.create({
-        model: 'gpt-4-1106-preview',
+        model: GPT_MODEL,
         messages: [
           {
             role: 'system',
@@ -258,7 +256,7 @@ export const handler = handle(async (event) => {
       await updateWorkspaceAndUserResourceUsage({
         userId: user.id,
         workspaceId,
-        aiModel: 'gpt-4-1106-preview',
+        aiModel: GPT_MODEL,
         tokensUsed: {
           promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
           completionTokensUsed: completion.usage?.completion_tokens ?? 0,
@@ -280,14 +278,14 @@ export const handler = handle(async (event) => {
     const [newPrompt, newCompletion] = await getResources([
       {
         resource: 'openai',
-        subType: 'gpt-4-1106-preview',
+        subType: GPT_MODEL,
         field: PROMPT_TOKENS_USED,
         consumer: 'workspaces',
         consumerId: workspaceId ?? '',
       },
       {
         resource: 'openai',
-        subType: 'gpt-4-1106-preview',
+        subType: GPT_MODEL,
         field: COMPLETION_TOKENS_USED,
         consumer: 'workspaces',
         consumerId: workspaceId ?? '',
