@@ -563,11 +563,15 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
     let completionTokens = 0;
     const tokensQuotaLimit = usageList[0]?.consumption;
     const isWorkspacePremium = workspace?.isPremium;
+
     for (const usage of usageList) {
       if (usage == null) continue;
       if (!usage.id.includes('openai')) continue;
-      promptTokens += usage.consumption;
-      completionTokens += usage.consumption;
+      if (usage.id.includes('prompt')) {
+        promptTokens += usage.consumption;
+      } else if (usage.id.includes('completion')) {
+        completionTokens += usage.consumption;
+      }
     }
     return [
       promptTokens,

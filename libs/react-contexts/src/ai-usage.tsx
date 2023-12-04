@@ -26,7 +26,7 @@ export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
   const [promptTokensUsedClient, setPromptTokensUsedClient] =
     useState(promptTokensUsed);
   const [completionTokensUsedClient, setCompletionTokensUsedClient] =
-    useState(promptTokensUsed);
+    useState(completionTokensUsed);
 
   useEffect(() => {
     setPromptTokensUsedClient(promptTokensUsed);
