@@ -601,6 +601,7 @@ export interface EnhancedDataTables {
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
+  resourceusages: EnhancedDataTable<ResourceUsageRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -618,7 +619,6 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
-  resourceusages: EnhancedDataTable<ResourceUsageRecord>;
 }
 
 export type ConcreteRecord =
@@ -702,6 +702,9 @@ export interface ResourceUsageRecord extends TableRecordBase {
   id: ID;
   consumption: number;
 }
+
+export type ResourceConsumer = 'users' | 'workspaces';
+export type ResourceUsageTypes = 'openai';
 
 export type AllowListRecord = TableRecordBase;
 

@@ -13,15 +13,16 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
+import { tables } from '@decipad/tables';
+import { track } from '@decipad/backend-analytics';
+import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
 import {
   COMPLETION_TOKENS_USED,
   PROMPT_TOKENS_USED,
-  getResource,
-  tables,
+  getResources,
   updateWorkspaceAndUserResourceUsage,
-} from '@decipad/tables';
-import { track } from '@decipad/backend-analytics';
-import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
+} from './helpers';
+import { debug } from '../../debug';
 
 interface ModePossibility {
   conversation: number;
@@ -82,28 +83,28 @@ export const handler = handle(async (event) => {
   const { pads } = await tables();
   const workspaceId = (await pads.get({ id: padId }))?.workspace_id;
 
-  const [promptTokens, completionTokens] = await Promise.all([
-    await getResource({
+  const [promptTokens, completionTokens] = await getResources([
+    {
       resource: 'openai',
       subType: 'gpt-4-1106-preview',
       field: PROMPT_TOKENS_USED,
       consumer: 'workspaces',
       consumerId: workspaceId ?? '',
-    }),
-    await getResource({
+    },
+    {
       resource: 'openai',
       subType: 'gpt-4-1106-preview',
       field: COMPLETION_TOKENS_USED,
       consumer: 'workspaces',
       consumerId: workspaceId ?? '',
-    }),
+    },
   ]);
 
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
   if (workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT) {
-    console.log('Reminder: Not blocking users from usage!!!');
+    debug('Reminder: Not blocking users from usage!!!');
     // NOTE: For testing in DEV we won't block users from making requests.
     // CHANGE ME BEFORE GOING INTO PROD!!!
     /*
@@ -114,7 +115,7 @@ export const handler = handle(async (event) => {
       },
       body: JSON.stringify({ error: "You've used too many tokens" }),
     };
-      */
+    */
   }
 
   let verbalizedDoc: string;
@@ -276,21 +277,21 @@ export const handler = handle(async (event) => {
       message = completion.choices[0].message;
     }
 
-    const [newPrompt, newCompletion] = await Promise.all([
-      await getResource({
+    const [newPrompt, newCompletion] = await getResources([
+      {
         resource: 'openai',
         subType: 'gpt-4-1106-preview',
         field: PROMPT_TOKENS_USED,
         consumer: 'workspaces',
         consumerId: workspaceId ?? '',
-      }),
-      await getResource({
+      },
+      {
         resource: 'openai',
         subType: 'gpt-4-1106-preview',
         field: COMPLETION_TOKENS_USED,
         consumer: 'workspaces',
         consumerId: workspaceId ?? '',
-      }),
+      },
     ]);
 
     return {
