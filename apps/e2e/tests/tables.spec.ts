@@ -737,7 +737,6 @@ test('Paste table from Wikipedia', async ({ testUser }) => {
   });
 
   await test.step("check that table's data is correct", async () => {
-    await testUser.page.pause();
     expect(await getFromTable(testUser.page, 0, 0, false, 'Table')).toBe(
       'Index'
     );
