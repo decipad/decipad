@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useContext, useState } from 'react';
 import copyToClipboard from 'copy-to-clipboard';
 import { css } from '@emotion/react';
-import { IntegrationMessageData } from '@decipad/utils';
+import { IntegrationMessageData, addEnvVars } from '@decipad/utils';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
 import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
@@ -255,21 +255,10 @@ const Integration = ({
   const [worker] = useWorker(msgStream, errorStream, notebookId);
 
   const runCode = useCallback(() => {
-    const envVarsString = `const process = { env: { ${[...envVarValues]
-      .map(([envVarName, secretName]) => {
-        return `"${envVarName}": "{{{secrets.${secretName}}}}"`;
-      })
-      .join(', ')} }};`;
+    const codeWithEnvVars = addEnvVars(functionBody, envVarValues);
+    console.log('codeWithEnvVars', codeWithEnvVars);
 
-    const paramsString = [...paramValues]
-      .map(
-        ([paramName, value]) =>
-          `let ${paramName} = ${JSON.stringify(value || '')};`
-      )
-      .join('\n');
-    const codeWithVars = `${envVarsString}\n\n${paramsString}\n\n${functionBody}`;
-
-    worker?.execute(codeWithVars);
+    worker?.execute(codeWithEnvVars, Object.fromEntries(paramValues));
   }, [worker, functionBody, paramValues, envVarValues]);
 
   const insertIntegration = useCallback(() => {
@@ -308,7 +297,7 @@ const Integration = ({
       typeMappings: [],
       integrationType: {
         type: 'codeconnection',
-        code: functionBody,
+        code: addEnvVars(functionBody, envVarValues),
         latestResult: resultJSON.result,
         timeOfLastRun,
       },
