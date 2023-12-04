@@ -68,6 +68,9 @@ export async function insertOrUpdateUsage({
   aiModel,
   tokensUsed,
 }: UpdateAiProps): Promise<void> {
+  console.log('AAAAAAAAAAAAAAAAAAAAAAAA');
+  console.log('insert of update usage!!');
+  console.log('AAAAAAAAAAAAAAAAAAAAAAAA');
   const { resourceusages } = await tables();
   const { promptTokensUsed, completionTokensUsed } = tokensUsed;
 

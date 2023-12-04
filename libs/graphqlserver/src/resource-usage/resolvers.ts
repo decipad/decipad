@@ -11,7 +11,9 @@ export default {
     async resourceUsages(
       workspace: Workspace
     ): Promise<Array<FrontendAiUsageRecord>> {
-      return getAiUsage('workspaces', workspace.id);
+      const bruh = await getAiUsage('workspaces', workspace.id);
+      console.log('Workspace: ', bruh);
+      return bruh;
     },
   },
 };

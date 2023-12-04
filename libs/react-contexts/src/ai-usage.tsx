@@ -34,8 +34,8 @@ export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
   }, [completionTokensUsed, promptTokensUsed]);
 
   const updateUsage = useCallback((usage: AiUsage) => {
-    setPromptTokensUsedClient((t) => t + usage.promptTokensUsed);
-    setCompletionTokensUsedClient((t) => t + usage.completionTokensUsed);
+    setPromptTokensUsedClient(usage.promptTokensUsed);
+    setCompletionTokensUsedClient(usage.completionTokensUsed);
   }, []);
 
   return (

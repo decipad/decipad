@@ -13,7 +13,13 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
-import { tables, updateWorkspaceAndUserResourceUsage } from '@decipad/tables';
+import {
+  COMPLETION_TOKENS_USED,
+  PROMPT_TOKENS_USED,
+  getResource,
+  tables,
+  updateWorkspaceAndUserResourceUsage,
+} from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
 // import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
 
@@ -86,9 +92,6 @@ export const handler = handle(async (event) => {
   const workspaceTotalTokensUsed = workspacePrompt + workspaceCompletion;
   */
 
-  let currentReqPrompt = 0;
-  let currentReqCompletion = 0;
-
   /*
   if (
     totalTokensUsed > OPEN_AI_TOKENS_LIMIT ||
@@ -158,10 +161,7 @@ export const handler = handle(async (event) => {
       max_tokens: 100,
     });
 
-    currentReqPrompt += modeCompletion.usage?.prompt_tokens ?? 0;
-    currentReqCompletion += modeCompletion.usage?.completion_tokens ?? 0;
-
-    updateWorkspaceAndUserResourceUsage({
+    await updateWorkspaceAndUserResourceUsage({
       userId: user.id,
       workspaceId,
       aiModel: 'gpt-4-1106-preview',
@@ -213,10 +213,7 @@ export const handler = handle(async (event) => {
         max_tokens: 800,
       });
 
-      currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
-      currentReqCompletion += completion.usage?.completion_tokens ?? 0;
-
-      updateWorkspaceAndUserResourceUsage({
+      await updateWorkspaceAndUserResourceUsage({
         userId: user.id,
         workspaceId,
         aiModel: 'gpt-4-1106-preview',
@@ -252,10 +249,7 @@ export const handler = handle(async (event) => {
         max_tokens: 800,
       });
 
-      currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
-      currentReqCompletion += completion.usage?.completion_tokens ?? 0;
-
-      updateWorkspaceAndUserResourceUsage({
+      await updateWorkspaceAndUserResourceUsage({
         userId: user.id,
         workspaceId,
         aiModel: 'gpt-4-1106-preview',
@@ -277,6 +271,23 @@ export const handler = handle(async (event) => {
       message = completion.choices[0].message;
     }
 
+    const [prompt, completion] = await Promise.all([
+      await getResource({
+        resource: 'openai',
+        subType: 'gpt-4-1106-preview',
+        field: PROMPT_TOKENS_USED,
+        consumer: 'workspaces',
+        consumerId: workspaceId ?? '',
+      }),
+      await getResource({
+        resource: 'openai',
+        subType: 'gpt-4-1106-preview',
+        field: COMPLETION_TOKENS_USED,
+        consumer: 'workspaces',
+        consumerId: workspaceId ?? '',
+      }),
+    ]);
+
     return {
       statusCode: 200,
       headers: {
@@ -286,8 +297,8 @@ export const handler = handle(async (event) => {
         mode,
         message,
         usage: {
-          promptTokensUsed: currentReqPrompt,
-          completionTokensUsed: currentReqCompletion,
+          promptTokensUsed: prompt?.consumption ?? 0,
+          completionTokensUsed: completion?.consumption ?? 0,
         },
       }),
     };
