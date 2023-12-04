@@ -6704,20 +6704,16 @@
             "deprecationReason": null
           },
           {
-            "name": "resourceUsage",
+            "name": "resourceUsages",
             "description": null,
             "args": [],
             "type": {
-              "kind": "NON_NULL",
+              "kind": "LIST",
               "name": null,
               "ofType": {
-                "kind": "LIST",
-                "name": null,
-                "ofType": {
-                  "kind": "OBJECT",
-                  "name": "ResourceUsage",
-                  "ofType": null
-                }
+                "kind": "OBJECT",
+                "name": "ResourceUsage",
+                "ofType": null
               }
             },
             "isDeprecated": false,
@@ -7041,20 +7037,16 @@
             "deprecationReason": null
           },
           {
-            "name": "resourceUsage",
+            "name": "resourceUsages",
             "description": null,
             "args": [],
             "type": {
-              "kind": "NON_NULL",
+              "kind": "LIST",
               "name": null,
               "ofType": {
-                "kind": "LIST",
-                "name": null,
-                "ofType": {
-                  "kind": "OBJECT",
-                  "name": "ResourceUsage",
-                  "ofType": null
-                }
+                "kind": "OBJECT",
+                "name": "ResourceUsage",
+                "ofType": null
               }
             },
             "isDeprecated": false,

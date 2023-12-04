@@ -9,11 +9,11 @@ export default gql`
 
   extend type User {
     # An array because we can use various AI Models
-    resourceUsage: [ResourceUsage]!
+    resourceUsages: [ResourceUsage]
   }
 
   extend type Workspace {
     # An array because we can use various AI Models
-    resourceUsage: [ResourceUsage]!
+    resourceUsages: [ResourceUsage]
   }
 `;

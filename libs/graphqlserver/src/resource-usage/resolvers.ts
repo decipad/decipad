@@ -3,12 +3,12 @@ import { getAiUsage, FrontendAiUsageRecord } from './queries.helpers';
 
 export default {
   User: {
-    async resourceUsage(user: User): Promise<Array<FrontendAiUsageRecord>> {
+    async resourceUsages(user: User): Promise<Array<FrontendAiUsageRecord>> {
       return getAiUsage('users', user.id);
     },
   },
   Workspace: {
-    async resourceUsage(
+    async resourceUsages(
       workspace: Workspace
     ): Promise<Array<FrontendAiUsageRecord>> {
       return getAiUsage('workspaces', workspace.id);

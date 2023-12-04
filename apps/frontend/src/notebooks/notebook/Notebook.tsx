@@ -558,7 +558,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
 
   const [prompt, completion, quotaLimit, isPremium] = useMemo(() => {
     const workspace = meta.data?.getPadById?.workspace;
-    const usageList = workspace?.resourceUsage ?? [];
+    const usageList = workspace?.resourceUsages ?? [];
     let promptTokens = 0;
     let completionTokens = 0;
     const tokensQuotaLimit = usageList[0]?.consumption;

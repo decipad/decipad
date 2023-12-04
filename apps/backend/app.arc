@@ -288,7 +288,7 @@ secrets
 # Big composite key
 # /resource_type/sub_type/field_name/[users/workspaces]/id
 # /openai/gpt-4-1106/users
-resourceusage
+resourceusages
   id *String
   comsumption Number
 

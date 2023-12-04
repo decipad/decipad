@@ -29,7 +29,7 @@ type AssistantChatProps = {
   readonly isGenerating: boolean;
   readonly aiCreditsUsed?: number;
   readonly aiQuotaLimit?: number;
-  readonly isPremium?: false;
+  readonly isPremium?: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({

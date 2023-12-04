@@ -618,7 +618,7 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
-  resourceusage: EnhancedDataTable<ResourceUsageRecord>;
+  resourceusages: EnhancedDataTable<ResourceUsageRecord>;
 }
 
 export type ConcreteRecord =

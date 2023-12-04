@@ -34,11 +34,6 @@ fragment WorkspaceMembers on Workspace {
         email
         image
         emailValidatedAt
-        resourceUsage {
-          id
-          consumption
-          quotaLimit
-        }
       }
     }
     roles {
@@ -51,11 +46,6 @@ fragment WorkspaceMembers on Workspace {
           email
           image
           emailValidatedAt
-          resourceUsage {
-            id
-            consumption
-            quotaLimit
-          }
         }
       }
     }
@@ -91,7 +81,7 @@ fragment DashboardWorkspace on Workspace {
     ...WorkspaceSection
   }
   ...WorkspaceMembers
-  resourceUsage {
+  resourceUsages {
     id
     consumption
     quotaLimit

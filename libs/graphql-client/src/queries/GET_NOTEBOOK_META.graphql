@@ -4,11 +4,6 @@ fragment UserAccessMeta on UserAccess {
     name
     email
     image
-    resourceUsage {
-      id
-      consumption
-      quotaLimit
-    }
   }
   permission
   canComment
@@ -34,7 +29,7 @@ fragment NotebookMetaData on Pad {
       }
     }
     membersCount
-    resourceUsage {
+    resourceUsages {
       id
       consumption
       quotaLimit

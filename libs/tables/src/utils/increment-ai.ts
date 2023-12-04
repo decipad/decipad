@@ -68,7 +68,7 @@ export async function insertOrUpdateUsage({
   aiModel,
   tokensUsed,
 }: UpdateAiProps): Promise<void> {
-  const { resourceusage } = await tables();
+  const { resourceusages } = await tables();
   const { promptTokensUsed, completionTokensUsed } = tokensUsed;
 
   const compositeKey = getKey({
@@ -79,7 +79,7 @@ export async function insertOrUpdateUsage({
     consumerId,
   });
 
-  const promptTokenUsedExists = await resourceusage.query({
+  const promptTokenUsedExists = await resourceusages.query({
     KeyConditionExpression: 'id = :id',
     ExpressionAttributeValues: {
       ':id': compositeKey,
@@ -87,9 +87,9 @@ export async function insertOrUpdateUsage({
   });
 
   if (promptTokenUsedExists.Items.length > 0) {
-    incrementResource(resourceusage, compositeKey, promptTokensUsed);
+    incrementResource(resourceusages, compositeKey, promptTokensUsed);
   } else {
-    await resourceusage.put({
+    await resourceusages.put({
       id: compositeKey,
       consumption: promptTokensUsed,
     });
@@ -102,7 +102,7 @@ export async function insertOrUpdateUsage({
     consumer: consumerType,
     consumerId,
   });
-  const completionTokensUsedExists = await resourceusage.query({
+  const completionTokensUsedExists = await resourceusages.query({
     KeyConditionExpression: 'id = :id',
     ExpressionAttributeValues: {
       ':id': completionCompositeKey,
@@ -110,9 +110,9 @@ export async function insertOrUpdateUsage({
   });
 
   if (completionTokensUsedExists.Items.length > 0) {
-    incrementResource(resourceusage, completionCompositeKey, promptTokensUsed);
+    incrementResource(resourceusages, completionCompositeKey, promptTokensUsed);
   } else {
-    await resourceusage.put({
+    await resourceusages.put({
       id: compositeKey,
       consumption: completionTokensUsed,
     });
@@ -122,9 +122,9 @@ export async function insertOrUpdateUsage({
 export async function getResource(
   params: KeyParams
 ): Promise<ResourceUsageRecord | undefined> {
-  const { resourceusage } = await tables();
+  const { resourceusages } = await tables();
   const id = getKey(params);
-  return resourceusage.get({ id });
+  return resourceusages.get({ id });
 }
 
 export async function updateWorkspaceAndUserResourceUsage({
