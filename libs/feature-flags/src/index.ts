@@ -23,7 +23,7 @@ export const availableFlags = [
   // Enable AI assistant
   'AI_ASSISTANT_CHAT',
   // Enable UI tokens usage
-  'AI_USAGE_COUNT',
+  'RESOURCE_USAGE_COUNT',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

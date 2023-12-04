@@ -114,7 +114,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
     <div css={wrapperStyles}>
       <div css={titleWrapperStyles}>
         <h1 css={titleStyles}>Talk and build with AI</h1>
-        {isFlagEnabled('AI_USAGE_COUNT') && (
+        {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
           <Tooltip
             trigger={creditsLabel}
             open={hovered}
