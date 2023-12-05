@@ -15,7 +15,6 @@ export const getElementById = <T extends AnyElement>(
     block: true,
   });
   if (!entry) {
-    console.log(editor.children);
     throw notFound(`Could not find an element with id ${id}`);
   }
   const [element, path] = entry;
