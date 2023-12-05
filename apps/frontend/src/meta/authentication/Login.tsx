@@ -28,13 +28,17 @@ export const Login: FC = () => {
           onSubmit={async (email) => {
             try {
               setPage({ kind: 'email-sent', email });
-              const resp = await signIn('email', {
-                email,
-                redirect: false,
-                callbackUrl:
-                  searchParams.get('redirectAfterLogin') ??
-                  window.location.href,
-              });
+              const resp = await signIn(
+                'email',
+                {
+                  email,
+                  redirect: false,
+                  callbackUrl:
+                    searchParams.get('redirectAfterLogin') ??
+                    window.location.href,
+                },
+                new URL(window.location.toString()).searchParams
+              );
               if (resp && resp.ok) {
                 // Aggressively pre-load stuff for user
                 loadWorkspaces();
