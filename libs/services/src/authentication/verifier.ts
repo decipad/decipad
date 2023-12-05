@@ -8,6 +8,7 @@ import { APIGatewayProxyEventV2 } from 'aws-lambda';
 interface AdapterOptions {
   secret: string;
   baseUrl: string;
+  event: APIGatewayProxyEventV2;
 }
 
 interface VerificationRequest {
@@ -16,7 +17,7 @@ interface VerificationRequest {
   openTokenForTestsOnly?: string;
 }
 
-export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
+export const createVerifier = ({ secret, baseUrl, event }: AdapterOptions) => {
   function hashToken(token: string): string {
     return createHash('sha256').update(`${token}${secret}`).digest('hex');
   }
@@ -83,10 +84,7 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
       };
     },
 
-    async useVerificationToken(
-      event: APIGatewayProxyEventV2,
-      verification: VerificationRequest
-    ) {
+    async useVerificationToken(verification: VerificationRequest) {
       const { identifier, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);

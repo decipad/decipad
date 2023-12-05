@@ -35,7 +35,7 @@ export const adapter = (
   event: APIGatewayProxyEventV2,
   adapterOpts: AdapterOptions
 ): Adapter => {
-  const verifier = createVerifier(adapterOpts);
+  const verifier = createVerifier({ ...adapterOpts, event });
 
   return {
     async createUser(profile: Omit<User, 'id'>): Promise<AdapterUser> {

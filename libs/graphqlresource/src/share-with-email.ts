@@ -100,7 +100,7 @@ export const shareWithEmail = <
         context
       );
 
-      await notifyInvitee({
+      await notifyInvitee(context.event, {
         user,
         email,
         invitedByUser: actingUser,
