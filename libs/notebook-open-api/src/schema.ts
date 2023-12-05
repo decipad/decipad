@@ -53,12 +53,14 @@ const OMITTED_ACTIONS = [
   'setPlotParams',
 ];
 
-const definedActions = Object.entries(actions).filter(
-  ([name, func]) => func != null && !OMITTED_ACTIONS.includes(name)
-);
+const definedActions = (useOmitted: boolean) =>
+  Object.entries(actions).filter(
+    ([name, func]) =>
+      func != null && (useOmitted || !OMITTED_ACTIONS.includes(name))
+  );
 
-export function getOpenApiSchema(): Array<SchemaObject> {
-  return definedActions.map(([name, func]) => ({
+export function getOpenApiSchema(useOmitted: boolean): Array<SchemaObject> {
+  return definedActions(useOmitted).map(([name, func]) => ({
     name,
     description: func.summary,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -66,5 +68,6 @@ export function getOpenApiSchema(): Array<SchemaObject> {
   }));
 }
 
-export const openApiSchema =
-  getOpenApiSchema() as unknown as ChatCompletionCreateParams.Function[];
+export const openApiSchema = getOpenApiSchema(
+  false
+) as unknown as ChatCompletionCreateParams.Function[];
