@@ -9,6 +9,8 @@ import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
 import { Message, UserMessage } from '@decipad/react-contexts';
+import { MyValue } from '@decipad/editor-types';
+import { EElementOrText } from '@udecode/plate-common';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -23,6 +25,8 @@ const wrapperStyles = css({
 });
 
 type AssistantChatProps = {
+  readonly notebookId: string;
+  readonly workspaceId: string;
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
   readonly clearChat: () => void;
@@ -30,6 +34,9 @@ type AssistantChatProps = {
   readonly regenerateResponse: () => void;
   readonly isGenerating: boolean;
   readonly currentUserMessage?: UserMessage;
+  readonly insertNodes: (
+    ops: EElementOrText<MyValue> | EElementOrText<MyValue>[]
+  ) => void;
   readonly aiCreditsUsed?: number;
   readonly aiQuotaLimit?: number;
   readonly isPremium?: boolean;
@@ -37,12 +44,15 @@ type AssistantChatProps = {
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
+  notebookId,
+  workspaceId,
   sendMessage,
   clearChat,
   isGenerating,
   stopGenerating,
   regenerateResponse,
   currentUserMessage,
+  insertNodes,
   aiCreditsUsed,
   aiQuotaLimit,
   isPremium = false,
@@ -61,6 +71,9 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         currentUserMessage={currentUserMessage}
         isGenerating={isGenerating}
         regenerateResponse={regenerateResponse}
+        notebookId={notebookId}
+        workspaceId={workspaceId}
+        insertNodes={insertNodes}
       />
 
       <AssistantMessageInput

@@ -14,6 +14,8 @@ import { Message, UserMessage } from '@decipad/react-contexts';
 import { useCallback, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { User } from '@decipad/interfaces';
+import { EElementOrText } from '@udecode/plate-common';
+import { MyValue } from '@decipad/editor-types';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -49,6 +51,11 @@ type AssistantMessageListProps = {
   readonly isGenerating: boolean;
   readonly currentUserMessage?: UserMessage;
   readonly regenerateResponse: () => void;
+  readonly notebookId: string;
+  readonly workspaceId: string;
+  readonly insertNodes: (
+    op: EElementOrText<MyValue> | EElementOrText<MyValue>[]
+  ) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
@@ -56,6 +63,9 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   isGenerating,
   currentUserMessage,
   regenerateResponse,
+  notebookId,
+  workspaceId,
+  insertNodes,
 }) => {
   const { data: session } = useSession();
   const user = session?.user;
