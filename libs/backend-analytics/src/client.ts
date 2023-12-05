@@ -4,6 +4,7 @@ import {
   TrackParams,
 } from '@segment/analytics-node';
 import { analytics } from '@decipad/backend-config';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 const { secretKey } = analytics();
 
@@ -40,5 +41,16 @@ class MyAnalyticsClient extends AnalyticsClient {
   }
 }
 
-export const analyticsClient = () =>
-  secretKey ? new MyAnalyticsClient({ writeKey: secretKey }) : undefined;
+const clientForEvent = new WeakMap<APIGatewayProxyEventV2, MyAnalyticsClient>();
+
+export const analyticsClient = (event: APIGatewayProxyEventV2) => {
+  if (!secretKey) {
+    return undefined;
+  }
+  let client = clientForEvent.get(event);
+  if (!client) {
+    client = new MyAnalyticsClient({ writeKey: secretKey });
+    clientForEvent.set(event, client);
+  }
+  return client;
+};

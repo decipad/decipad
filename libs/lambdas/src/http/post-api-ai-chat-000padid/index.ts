@@ -175,7 +175,7 @@ export const handler = handle(async (event) => {
       },
     });
 
-    track({
+    track(event, {
       event: `ApiChatLambda-mode:mode-choice`,
       userId: user.id,
       properties: {
@@ -191,12 +191,12 @@ export const handler = handle(async (event) => {
     let mode: AIMode = 'ask';
     if (parsedContent.conversation >= 0.5) {
       mode = 'ask';
-      track({
+      track(event, {
         event: `ApiChatLambda-mode:ask`,
       });
     } else if (parsedContent.modelling >= 0.5) {
       mode = 'create';
-      track({
+      track(event, {
         event: `ApiChatLambda-mode:create`,
       });
     }
@@ -227,7 +227,7 @@ export const handler = handle(async (event) => {
         },
       });
 
-      track({
+      track(event, {
         event: `ApiChatLambda-mode:ask`,
         userId: user.id,
         properties: {
@@ -263,7 +263,7 @@ export const handler = handle(async (event) => {
         },
       });
 
-      track({
+      track(event, {
         event: `ApiChatLambda-mode:model`,
         userId: user.id,
         properties: {

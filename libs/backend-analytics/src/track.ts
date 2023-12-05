@@ -1,5 +1,6 @@
 /* eslint-disable no-console */
 import { analyticsClient } from './client';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 export interface AnalyticsEvent {
   event: string;
@@ -9,10 +10,11 @@ export interface AnalyticsEvent {
 }
 
 export const track = (
+  request: APIGatewayProxyEventV2,
   event: AnalyticsEvent,
   context?: Record<string, unknown>
 ): Promise<void> | void => {
-  const client = analyticsClient();
+  const client = analyticsClient(request);
   if (client) {
     const consumeEvent = {
       ...event,

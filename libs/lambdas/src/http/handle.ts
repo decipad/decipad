@@ -22,7 +22,6 @@ import {
   okStatusCodeFor,
   sanitizeErrorPayload,
 } from '../common/http';
-import { nanoid } from 'nanoid';
 
 interface HandlerOptions {
   cors?: boolean;
@@ -43,6 +42,7 @@ const wrapHandler = (
       _req: APIGatewayProxyEvent | ScheduledEvent
     ): Promise<APIGatewayProxyResultV2> => {
       debug('request', _req);
+      const req = _req as APIGatewayProxyEvent;
       try {
         if (
           'detail-type' in _req &&
@@ -54,8 +54,6 @@ const wrapHandler = (
             body: '',
           };
         }
-
-        const req = _req as APIGatewayProxyEvent;
 
         const user = await getAuthenticatedUser(req);
         if (user) {
@@ -114,7 +112,7 @@ const wrapHandler = (
         console.error('Replying with', reply);
         return reply;
       } finally {
-        const client = analyticsClient();
+        const client = analyticsClient(req);
         if (client) {
           await client.closeAndFlush();
         }
@@ -138,7 +136,7 @@ const anonymousIdFromCookies = (cookies: string[]): string =>
 
 const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
   return async (event, ctx, cb) => {
-    const client = analyticsClient();
+    const client = analyticsClient(event);
     if (client) {
       // track UTM params
       const params = event.queryStringParameters ?? {};
@@ -168,7 +166,7 @@ const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
         client.identify({ userId: user.id });
       } else {
         const anonymousId =
-          anonymousIdFromCookies(event.cookies ?? []) || nanoid();
+          anonymousIdFromCookies(event.cookies ?? []) || 'unknown';
         client.myIdentify({
           anonymousId,
         });

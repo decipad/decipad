@@ -3,6 +3,7 @@ import tables from '@decipad/tables';
 import { VerificationRequestRecord } from '@decipad/backendtypes';
 import { track } from '@decipad/backend-analytics';
 import { randomString } from '../utils/randomString';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 interface AdapterOptions {
   secret: string;
@@ -82,7 +83,10 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
       };
     },
 
-    async useVerificationToken(verification: VerificationRequest) {
+    async useVerificationToken(
+      event: APIGatewayProxyEventV2,
+      verification: VerificationRequest
+    ) {
       const { identifier, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
@@ -94,7 +98,7 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
         const expirationDate = new Date(verificationRequest.expires * 1000);
         if (expirationDate.getTime() <= Date.now()) {
           if (verificationRequest.resourceLink) {
-            await track({
+            await track(event, {
               event: 'accepted invitation',
               properties: {
                 identifier: verificationRequest.identifier,
