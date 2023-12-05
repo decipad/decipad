@@ -2,6 +2,7 @@ import { ZodOpenApiRequestBodyObject, createDocument } from 'zod-openapi';
 import { SchemaObject } from 'zod-openapi/lib-types/openapi3-ts/dist/oas30';
 import { Action, actions } from './actions';
 import { NotebookOpenApi } from './types';
+import { ChatCompletionCreateParams } from 'openai/resources';
 
 const getSchema = <T extends keyof NotebookOpenApi>(
   action: Action<T>
@@ -40,8 +41,10 @@ const getSchema = <T extends keyof NotebookOpenApi>(
   )?.content?.['application/json']?.schema as SchemaObject | undefined;
 };
 
+const OMITTED_ACTIONS = ['describeAllNotebookElements'];
+
 const definedActions = Object.entries(actions).filter(
-  ([, func]) => func != null
+  ([name, func]) => func != null && !OMITTED_ACTIONS.includes(name)
 );
 
 export function getOpenApiSchema(): Array<SchemaObject> {
@@ -52,3 +55,6 @@ export function getOpenApiSchema(): Array<SchemaObject> {
     parameters: getSchema(func as Action<any>),
   }));
 }
+
+export const openApiSchema =
+  getOpenApiSchema() as unknown as ChatCompletionCreateParams.Function[];

@@ -581,7 +581,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
     ];
   }, [meta.data?.getPadById?.workspace]);
 
-  if (isAssistantOpen && !isEmbed) {
+  if (isAssistantOpen && !isEmbed && editor) {
     return (
       <AiUsageProvider
         promptTokensUsed={prompt}

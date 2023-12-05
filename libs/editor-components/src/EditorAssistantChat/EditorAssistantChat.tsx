@@ -3,11 +3,8 @@ import { useAssistantChat } from './useAssistantChat';
 import { useAiUsage } from '@decipad/react-contexts';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { useCallback } from 'react';
-import {
-  EElementOrText,
-  insertNodes,
-  setSelection,
-} from '@udecode/plate-common';
+import { EElementOrText, insertNodes } from '@udecode/plate-common';
+import { setSelection } from '@decipad/editor-utils';
 
 type EditorAssistantChatProps = {
   notebookId: string;

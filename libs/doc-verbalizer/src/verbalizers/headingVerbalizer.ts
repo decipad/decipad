@@ -16,7 +16,7 @@ const markdownPrefix: Partial<Record<ElementKind, string>> = {
 export const headingVerbalizer = (element: AnyElement): string => {
   const prefix = markdownPrefix[element.type];
   if (prefix) {
-    return `${prefix} ${getNodeString(element)} [id: ${element.id}]`;
+    return `${prefix} ${getNodeString(element)}`;
   }
   throw new TypeError(`Expected heading type and got ${element.type}`);
 };

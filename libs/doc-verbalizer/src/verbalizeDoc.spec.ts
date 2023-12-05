@@ -97,7 +97,7 @@ describe('verbalizeDoc', () => {
         "\`\`\`deci
       StartDate = date(2020-10-15)
       \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown1\`, currently has the value of "A", where the user can select from any of the elements: \`["A", "B", "C"]\`.",
+        "Dropdown list that exposes a variable named \`Dropdown1\`, with selected value of "A", and options of: \`["A", "B", "C"]\`.",
         "\`\`\`deci
       Historicals = {
         Year = ["2018", "2019", "2020", "2021", "2022"]
@@ -107,7 +107,7 @@ describe('verbalizeDoc', () => {
         Acquistions = ["$721 M", "$624 M", "$1.52 B", "$33 M", "$306 M"]
         CashTax = ["$10.41 B", "$15.26 B", "$9.50 B", "$25.38 B", "$19.57 B"]
         EBITDAMargin =  EBITDA / Revenue in %
-        FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax 
+        FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax
         CashTaxRate =  CashTax / EBITDA in %
       }
       \`\`\`",
@@ -238,13 +238,13 @@ describe('verbalizeDoc', () => {
         "<plot title="Chart" sourceVarName="Table3" xColumnName="Column1" yColumnName="Column1" markType="line" thetaColumnName="" sizeColumnName="" colorColumnName="" colorScheme="" y2ColumnName="">",
         "<plot title="Chart" sourceVarName="Table2" xColumnName="Column1" yColumnName="Column1" markType="bar" thetaColumnName="" sizeColumnName="" colorColumnName="" colorScheme="" y2ColumnName="">",
         "\`\`\`deci
-       = 
+       =
       \`\`\`",
         "\`\`\`deci
-       = 
+       =
       \`\`\`",
         "\`\`\`deci
-       = 
+       =
       \`\`\`",
         "\`\`\`deci
       Variable = 10 km
@@ -264,8 +264,8 @@ describe('verbalizeDoc', () => {
         "\`\`\`deci
       👗 = 10%
       \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown\`, currently has the value of "10%", where the user can select from any of the elements: \`["10%", "20%", "30%"]\`.",
-        "Dropdown list that exposes a variable named \`Positions\`, currently has the value of "\\"Software Dev\\"", where the user can select from any of the elements: \`["\\"Software Dev\\"", "\\"Designer\\""]\`.",
+        "Dropdown list that exposes a variable named \`Dropdown\`, with selected value of "10%", and options of: \`["10%", "20%", "30%"]\`.",
+        "Dropdown list that exposes a variable named \`Positions\`, with selected value of "\\"Software Dev\\"", and options of: \`["\\"Software Dev\\"", "\\"Designer\\""]\`.",
         "\`\`\`deci
       Input1 = 100$ &
       \`\`\`",
@@ -305,13 +305,13 @@ describe('verbalizeDoc', () => {
       OneMoreStructuredDollarForTheRoad = StructuredDollars + 1
       \`\`\`",
         "\`\`\`deci
-      BigRef = OneMoreStructuredDollarForTheRoad 
+      BigRef = OneMoreStructuredDollarForTheRoad
       \`\`\`",
         "\`\`\`deci
       BigRefCopy1 = StructuredDollars + OneMoreStructuredDollarForTheRoad
       \`\`\`",
         "\`\`\`deci
-      BigRefCopy1Copy1 = StructuredDollars + OneMoreStructuredDollarForTheRoad+ 
+      BigRefCopy1Copy1 = StructuredDollars + OneMoreStructuredDollarForTheRoad+
       \`\`\`",
         "\`\`\`deci
       BigBunber = 3e200
@@ -363,8 +363,8 @@ describe('verbalizeDoc', () => {
         Column4 = [AqD22IuRny6JIpMe9o7Zm, RF8aRVCm2fJJZ4zfi6H59, ]
       }
       \`\`\`",
-        "Dropdown list that exposes a variable named \`Dropdown1\`, currently has the value of "A", where the user can select from any of the elements: \`["A", "B", "C"]\`.",
-        "Dropdown list that exposes a variable named \`Dropdown2\`, currently has the value of "Select", where the user can select from any of the elements: \`[]\`.",
+        "Dropdown list that exposes a variable named \`Dropdown1\`, with selected value of "A", and options of: \`["A", "B", "C"]\`.",
+        "Dropdown list that exposes a variable named \`Dropdown2\`, with selected value of "Select", and options of: \`[]\`.",
         "Long quote underline bold italics crossed highlight💀  code",
         "Long quote underline bold italics crossed highlightcode
 
@@ -376,7 +376,7 @@ describe('verbalizeDoc', () => {
         " isTrue ",
         " variable ",
         " variable2 ",
-        " units 
+        " units
 
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 

@@ -21,7 +21,6 @@ import {
   MODE_DETECTION_PROMPT,
 } from './constants';
 import { RequestPayload } from './types';
-import { functions } from './functions';
 import {
   COMPLETION_TOKENS_USED,
   PROMPT_TOKENS_USED,
@@ -31,6 +30,7 @@ import {
 
 import { debug } from '../../debug';
 import tables from '@decipad/tables';
+import { openApiSchema } from '@decipad/notebook-open-api';
 
 const GPT_MODEL = 'gpt-4-1106-preview';
 
@@ -97,10 +97,16 @@ export const handler = handle(async (event) => {
   const doc = await exportNotebookContent<RootDocument>(padId);
 
   let verbalizedDoc: string;
+  let idMapping: string;
 
   try {
     const { verbalized } = verbalizeDoc(doc);
+
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
+    idMapping = verbalized
+      .filter((v) => v.varName)
+      .map((v) => `\`${v.varName}\` has id ${v.element.id}`)
+      .join('\n');
   } catch (e) {
     throw Boom.internal('Unable to parse document');
   }
@@ -181,8 +187,10 @@ export const handler = handle(async (event) => {
 
   const docMessage: ChatCompletionMessageParam = {
     role: 'user',
-    content: `This is my current document: \n ${verbalizedDoc}`,
+    content: `This is my current document: \n ${verbalizedDoc}, \n These are element ids: ${idMapping}`,
   };
+
+  console.log(docMessage);
 
   if (mode === 'creation') {
     const completion = await openai.chat.completions.create({
@@ -195,7 +203,7 @@ export const handler = handle(async (event) => {
         docMessage,
         ...messages,
       ],
-      functions,
+      functions: openApiSchema,
       temperature: 0.1,
       max_tokens: 1200,
     });
@@ -205,8 +213,8 @@ export const handler = handle(async (event) => {
       workspaceId,
       aiModel: GPT_MODEL,
       tokensUsed: {
-        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
       },
     });
 
@@ -215,8 +223,8 @@ export const handler = handle(async (event) => {
       userId: user.id,
       properties: {
         padId,
-        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
       },
     });
     message = completion.choices[0].message;
@@ -240,8 +248,8 @@ export const handler = handle(async (event) => {
       workspaceId,
       aiModel: GPT_MODEL,
       tokensUsed: {
-        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
       },
     });
 
@@ -250,8 +258,8 @@ export const handler = handle(async (event) => {
       userId: user.id,
       properties: {
         padId,
-        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
+        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
       },
     });
     message = completion.choices[0].message;
