@@ -4,4 +4,4 @@ import * as permissions from './permissions';
 import * as users from './users';
 import * as utils from './utils';
 
-export { users, authentication, permissions, pads, utils, aiusage };
+export { users, authentication, permissions, pads, utils };
