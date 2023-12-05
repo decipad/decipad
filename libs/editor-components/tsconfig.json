@@ -57,9 +57,6 @@
     },
     {
       "path": "../utils"
-    },
-    {
-      "path": "../notebook-open-api"
     }
   ]
 }

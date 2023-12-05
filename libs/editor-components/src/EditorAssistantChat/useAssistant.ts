@@ -5,7 +5,8 @@ import {
   useComputer,
 } from '@decipad/react-contexts';
 import { useCallback, useContext, useMemo, useRef } from 'react';
-import { Action, actions, callAction } from '@decipad/notebook-open-api';
+import { Action, actions } from 'libs/notebook-open-api/src/actions';
+import { callAction } from 'libs/notebook-open-api/src/callAction';
 import { EditorController } from '@decipad/notebook-tabs';
 import {
   RequiredActionFunctionToolCall,
