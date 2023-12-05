@@ -1,6 +1,6 @@
 import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
-import { app, thirdParty } from '@decipad/backend-config';
+import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
@@ -14,14 +14,17 @@ import {
 import { AIMode } from 'libs/editor-components/src/EditorAssistantChat/types';
 import { tables } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
-import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
+import {
+  OPEN_AI_PREMIUM_TOKENS_LIMIT,
+  OPEN_AI_TOKENS_LIMIT,
+} from '@decipad/backendtypes';
 import {
   COMPLETION_TOKENS_USED,
   PROMPT_TOKENS_USED,
   getResources,
+  isPremiumWorkspace,
   updateWorkspaceAndUserResourceUsage,
 } from './helpers';
-import { debug } from '../../debug';
 import { functions } from './functions';
 
 interface ModePossibility {
@@ -67,7 +70,7 @@ Your function should NEVER accept sensitive information like API keys as argumen
 You should use JSDoc comments to decribe the function's parameters.
 You should think through the problem and then output the code in a single JavaScript codeblock at the END of your message.
 You should return either a string, number, boolean, or table-like object. If the data is suitable for tabulation then you should process the data so that it is of the form:
-{ 
+{
   key1: [value1a, value1b],
   key2: [value2a, value2b],
 }
@@ -114,8 +117,6 @@ const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
 
-const isProd = app().urlBase === 'https://app.decipad.com';
-
 // eslint-disable-next-line complexity
 export const handler = handle(async (event) => {
   const [{ user }] = await expectAuthenticated(event);
@@ -137,6 +138,10 @@ export const handler = handle(async (event) => {
   const { pads } = await tables();
   const workspaceId = (await pads.get({ id: padId }))?.workspace_id;
 
+  if (!workspaceId) {
+    throw Boom.badRequest('AI cannot be used on a pad without workspace');
+  }
+
   const [promptTokens, completionTokens] = await getResources([
     {
       resource: 'openai',
@@ -154,16 +159,15 @@ export const handler = handle(async (event) => {
     },
   ]);
 
+  const isPremium = await isPremiumWorkspace(workspaceId);
+
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
-  if (workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT) {
-    debug('Reminder: Not blocking users from usage!!!');
-    // NOTE: For testing in DEV we won't block users from making requests.
-    // CHANGE ME BEFORE GOING INTO PROD!!!
-    if (isProd) {
-      throw Boom.tooManyRequests("You've exceeded AI quota");
-    }
+  const limit = isPremium ? OPEN_AI_PREMIUM_TOKENS_LIMIT : OPEN_AI_TOKENS_LIMIT;
+
+  if (workspaceTotalTokensUsed > limit) {
+    throw Boom.tooManyRequests("You've exceeded AI quota");
   }
 
   let verbalizedDoc: string;
