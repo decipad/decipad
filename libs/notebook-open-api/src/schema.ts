@@ -1,9 +1,11 @@
-import { BaseAction } from '@decipad/notebook-open-api';
 import { ZodOpenApiRequestBodyObject, createDocument } from 'zod-openapi';
 import { SchemaObject } from 'zod-openapi/lib-types/openapi3-ts/dist/oas30';
-import { actions } from './actions';
+import { Action, actions } from './actions';
+import { NotebookOpenApi } from './types';
 
-export const getSchema = (action: BaseAction): SchemaObject | undefined => {
+const getSchema = <T extends keyof NotebookOpenApi>(
+  action: Action<T>
+): SchemaObject | undefined => {
   return (
     createDocument({
       openapi: '3.1.0',
@@ -46,6 +48,7 @@ export function getOpenApiSchema(): Array<SchemaObject> {
   return definedActions.map(([name, func]) => ({
     name,
     description: func.summary,
-    parameters: getSchema(func),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    parameters: getSchema(func as Action<any>),
   }));
 }
