@@ -22,6 +22,7 @@ import {
   okStatusCodeFor,
   sanitizeErrorPayload,
 } from '../common/http';
+import { nanoid } from 'nanoid';
 
 interface HandlerOptions {
   cors?: boolean;
@@ -130,6 +131,11 @@ const utmKeys = [
   'utm_term',
 ] as const;
 
+const anonymousIdFromCookies = (cookies: string[]): string =>
+  cookies
+    .filter((cookie) => cookie.startsWith('ajs_anonymous_id='))
+    .reduce((_, cookie) => cookie.split('=')[1], '');
+
 const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
   return async (event, ctx, cb) => {
     const client = analyticsClient();
@@ -160,6 +166,13 @@ const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
       if (user) {
         client.myIdentify({ userId: user.id });
         client.identify({ userId: user.id });
+      } else {
+        const anonymousId =
+          anonymousIdFromCookies(event.cookies ?? []) || nanoid();
+        client.myIdentify({
+          anonymousId,
+        });
+        client.identify({ anonymousId });
       }
     }
     return handler(ctx, ctx, cb);
