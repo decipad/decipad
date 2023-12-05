@@ -10,6 +10,14 @@ import {
   p14Medium,
 } from '../../primitives';
 
+// Copied from backendtypes constant
+export const MAX_CREDITS_EXEC_COUNT = {
+  free: 50,
+  pro: 500,
+};
+
+export const TOKENS_TO_CREDITS = 2_000;
+
 export const wrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
@@ -44,11 +52,12 @@ export const buttonStyles = css(p14Medium, {
 
 const labelWrapperStyles = css(p13Medium, {
   padding: '4px',
-  backgroundColor: cssVar('backgroundHeavy'),
+  backgroundColor: cssVar('backgroundMain'),
   borderRadius: '4px',
   display: 'flex',
   gap: '4px',
   alignItems: 'center',
+  lineHeight: '1.4',
 });
 
 const creditsLabelStyles = css({
@@ -86,10 +95,13 @@ type AssistantChatHeaderProps = {
 export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onClear,
   creditsUsed = 0,
-  creditsQuotaLimit = 0,
   isPremium = false,
 }) => {
   const [hovered, setHovered] = useState(false);
+
+  const creditsQuotaLimit = isPremium
+    ? MAX_CREDITS_EXEC_COUNT.pro
+    : MAX_CREDITS_EXEC_COUNT.free;
 
   const handleMouseEnter = () => {
     setHovered(true);
@@ -106,14 +118,16 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
       onMouseLeave={handleMouseLeave}
     >
       <p css={creditsLabelStyles}>Credits</p>
-      <p css={creditsStyles}>{creditsUsed}</p>
+      <p css={creditsStyles}>
+        {Math.floor(creditsQuotaLimit - creditsUsed / TOKENS_TO_CREDITS)}{' '}
+      </p>
     </div>
   );
 
   return (
     <div css={wrapperStyles}>
       <div css={titleWrapperStyles}>
-        <h1 css={titleStyles}>Talk and build with AI</h1>
+        <h2 css={titleStyles}>Talk and build with AI</h2>
         {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
           <Tooltip
             trigger={creditsLabel}
@@ -122,9 +136,11 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
             variant="small"
           >
             <div css={tooltipTitleStyles}>
-              {creditsUsed}/{creditsQuotaLimit} used
+              {Math.floor(creditsUsed / TOKENS_TO_CREDITS)}/{creditsQuotaLimit}{' '}
+              remaining
             </div>
-            {!isPremium && <p css={tooltipTextStyles}>Upgrade to earn more</p>}
+            {/* We were struggling to name this subline, so we decided not to */}
+            {/* !isPremium && <p css={tooltipTextStyles}>Upgrade to earn more</p> */}
           </Tooltip>
         )}
       </div>
