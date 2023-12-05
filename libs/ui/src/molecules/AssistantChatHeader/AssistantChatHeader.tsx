@@ -81,9 +81,11 @@ const tooltipTitleStyles = css(p12Bold, {
   color: componentCssVars('TooltipText'),
 });
 
+/*
 const tooltipTextStyles = css({
   color: componentCssVars('TooltipTextSecondary'),
 });
+*/
 
 type AssistantChatHeaderProps = {
   onClear: () => void;
@@ -111,6 +113,8 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
     setHovered(false);
   };
 
+  console.log(creditsUsed);
+
   const creditsLabel = (
     <div
       css={labelWrapperStyles}
@@ -136,8 +140,8 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
             variant="small"
           >
             <div css={tooltipTitleStyles}>
-              {Math.floor(creditsUsed / TOKENS_TO_CREDITS)}/{creditsQuotaLimit}{' '}
-              remaining
+              {Math.floor(creditsQuotaLimit - creditsUsed / TOKENS_TO_CREDITS)}/
+              {creditsQuotaLimit} remaining
             </div>
             {/* We were struggling to name this subline, so we decided not to */}
             {/* !isPremium && <p css={tooltipTextStyles}>Upgrade to earn more</p> */}
