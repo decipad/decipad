@@ -11,6 +11,7 @@ import chalk from 'chalk';
 import { AWSLambda as SentryAWSLambda } from '@sentry/serverless';
 import { Handler } from '@decipad/backendtypes';
 import { captureException, trace } from '@decipad/backend-trace';
+import { analyticsClient } from '@decipad/backend-analytics';
 import { getAuthenticatedUser } from '@decipad/services/authentication';
 import { debug } from '../debug';
 
@@ -104,6 +105,11 @@ export default (handler: Handler, options: HandlerOptions = {}) => {
         };
         console.error('Replying with', reply);
         return reply;
+      } finally {
+        const client = analyticsClient();
+        if (client) {
+          await client.flush();
+        }
       }
     }
   );
