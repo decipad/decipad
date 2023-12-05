@@ -117,11 +117,16 @@ export const handler = handle(async (event) => {
   }
 
   let verbalizedDoc: string;
+  let varnameToId: string;
 
   try {
     const { verbalized } = verbalizeDoc(doc);
 
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
+    varnameToId = verbalized
+      .map((v) => [v.varName, v.element.id])
+      .filter(([v]) => v != null)
+      .join('\n');
   } catch (e) {
     throw Boom.internal('Unable to parse document');
   }
