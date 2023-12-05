@@ -55,11 +55,7 @@ any /api/ai/generate-sql
 any /api/ai/rewrite-paragraph
 any /api/ai/generate-fetch-js
 any /api/ai/complete-column
-post /api/ai/assistant/:padid
 post /api/ai/chat/:padid
-any /api/ai/assistant/:padid/:threadid
-post /api/ai/assistant/run/:padid/:threadid
-any /api/ai/assistant/run/:padid/:threadid/:runid
 post /api/ai/feedback
 
 # Server-side rendering
@@ -289,12 +285,12 @@ secrets
   secret String
   encrypt true
 
-aiusage
+# Big composite key
+# /resource_type/sub_type/field_name/[users/workspaces]/id
+# /openai/gpt-4-1106/users
+resourceusages
   id *String
-  resource_id String # /[users|workspaces]/:id
-  completionTokensUsed Number
-  promptTokensUsed Number
-  ai_model String
+  consumption Number
 
 @tables-indexes
 workspacesubscriptions
@@ -303,10 +299,6 @@ workspacesubscriptions
 
 workspacexecutedqueries
   id *String
-
-aiusage
-  resource_id *String
-  name byResourceId
 
 users
   secret *String

@@ -1,7 +1,9 @@
 import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import { DynamoDBDocument, UpdateCommandInput } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 import { OBSERVED } from './constants';
+import { ArcTable } from '@architect/functions/types/tables';
+import type { DynamoDB } from 'aws-sdk';
 
 /* Basic */
 
@@ -542,6 +544,9 @@ export interface LogRecord extends TableRecordBase {
   expiresAt: number;
 }
 
+type UpdateParams<T> = Parameters<ArcTable<T>['update']>[0];
+type UpdateOutput = DynamoDB.DocumentClient.UpdateItemOutput;
+
 export interface DataTable<T extends TableRecordBase> {
   delete(
     key: TableRecordIdentifier | (TableRecordIdentifier & { seq: string }),
@@ -566,6 +571,7 @@ export interface DataTable<T extends TableRecordBase> {
     Count: number;
     LastEvaluatedKey?: string;
   }>;
+  update(params: UpdateParams<T>): Promise<UpdateOutput>;
   [OBSERVED]?: boolean;
 }
 
@@ -574,7 +580,6 @@ export interface EnhancedDataTable<T extends TableRecordBase>
   create(doc: T): Promise<void>;
   batchGet(ids: string[]): Promise<T[]>;
   batchDelete(selectors: Array<{ id: string; seq?: string }>): Promise<void>;
-  update(command: Omit<UpdateCommandInput, 'TableName'>): Promise<void>;
 }
 
 export interface EnhancedDataTables {
@@ -596,7 +601,7 @@ export interface EnhancedDataTables {
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
-  aiusage: EnhancedDataTable<AiUsageRecord>;
+  resourceusages: EnhancedDataTable<ResourceUsageRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -640,7 +645,7 @@ export type ConcreteRecord =
   | SecretRecord
   | WorkspaceSubscriptionRecord
   | WorkspaceExecutedQueryRecord
-  | AiUsageRecord;
+  | ResourceUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -690,16 +695,16 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   isBackup?: boolean;
 }
 
-export interface AiUsageRecord extends TableRecordBase {
+export interface ResourceUsageRecord extends TableRecordBase {
+  // Big composite key
+  // /resource_type/sub_type/field_name/[users/workspaces]
+  // /openai/gpt-4-1106/users
   id: ID;
-  // id = composite key of resource
-  // this /user/{userId}
-  // or /workspace/{workspaceId}
-  completionTokensUsed: number;
-  promptTokensUsed: number;
-  resource_id: ID;
-  aiModel: string;
+  consumption: number;
 }
+
+export type ResourceConsumer = 'users' | 'workspaces';
+export type ResourceUsageTypes = 'openai';
 
 export type AllowListRecord = TableRecordBase;
 

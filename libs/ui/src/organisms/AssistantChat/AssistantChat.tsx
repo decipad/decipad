@@ -8,13 +8,13 @@ import {
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
-import { Message, UserMessage } from '@decipad/react-contexts';
+import { Message } from '@decipad/react-contexts';
 
 const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '40px auto max-content',
+  gridTemplateRows: '36px auto max-content',
   height: '100%',
   width: '100%',
   padding: 16,
@@ -25,11 +25,8 @@ const wrapperStyles = css({
 type AssistantChatProps = {
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
-  readonly stopGenerating: () => void;
   readonly clearChat: () => void;
-  readonly regenerateResponse: () => void;
   readonly isGenerating: boolean;
-  readonly currentUserMessage?: UserMessage;
   readonly aiCreditsUsed?: number;
   readonly aiQuotaLimit?: number;
   readonly isPremium?: boolean;
@@ -38,11 +35,8 @@ type AssistantChatProps = {
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
   sendMessage,
-  stopGenerating,
   clearChat,
-  regenerateResponse,
   isGenerating,
-  currentUserMessage,
   aiCreditsUsed,
   aiQuotaLimit,
   isPremium = false,
@@ -55,15 +49,11 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         creditsQuotaLimit={aiQuotaLimit}
         isPremium={isPremium}
       />
-      <AssistantMessageList
-        messages={messages}
-        isGenerating={isGenerating}
-        regenerateResponse={regenerateResponse}
-        currentUserMessage={currentUserMessage}
-      />
+
+      <AssistantMessageList messages={messages} />
+
       <AssistantMessageInput
         onSubmit={sendMessage}
-        onStop={stopGenerating}
         isGenerating={isGenerating}
       />
     </div>

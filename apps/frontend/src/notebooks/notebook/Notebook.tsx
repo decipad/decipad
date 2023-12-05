@@ -544,6 +544,9 @@ type NewAssistantProps = {
 };
 
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
+  const docsync = useContext(DocsyncEditorProvider);
+
+  const editor = useActiveEditor(docsync);
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
@@ -555,17 +558,16 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
 
   const [prompt, completion, quotaLimit, isPremium] = useMemo(() => {
     const workspace = meta.data?.getPadById?.workspace;
-    const usageList = workspace?.aiUsage ?? [];
-    let promptTokens = 0;
-    let completionTokens = 0;
-    // TODO: think about this
-    const tokensQuotaLimit = usageList[0]?.quotaLimit;
+    const usageList = workspace?.resourceUsages ?? [];
     const isWorkspacePremium = workspace?.isPremium;
-    for (const usage of usageList) {
-      if (usage == null) continue;
-      promptTokens += usage.promptTokensUsed;
-      completionTokens += usage.completionTokensUsed;
-    }
+
+    const aiUsage = usageList.filter((u) => u?.resourceType === 'openai') ?? [];
+    const promptTokens =
+      aiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
+    const completionTokens =
+      aiUsage.find((u) => u?.id.includes('completion'))?.consumption ?? 0;
+    const tokensQuotaLimit = aiUsage[0]?.quotaLimit;
+
     return [
       promptTokens,
       completionTokens,
@@ -574,7 +576,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
     ];
   }, [meta.data?.getPadById?.workspace]);
 
-  if (isAssistantOpen && !isEmbed) {
+  if (isAssistantOpen && !isEmbed && editor) {
     return (
       <AiUsageProvider
         promptTokensUsed={prompt}
@@ -582,8 +584,9 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
       >
         <AssistantChat
           notebookId={notebookId}
+          editor={editor}
           aiQuotaLimit={quotaLimit}
-          isPremium={isPremium}
+          isPremium={Boolean(isPremium)}
         />
       </AiUsageProvider>
     );

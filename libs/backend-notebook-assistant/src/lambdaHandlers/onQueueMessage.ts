@@ -5,7 +5,6 @@ import { ws } from '@architect/functions';
 import type { NotebookAssistantEvent } from '../types';
 import { Subscription } from 'rxjs';
 import { fnQueue } from '@decipad/fnqueue';
-import { updateAiUsageFromConn } from '@decipad/tables';
 
 export interface ChatAgentMessage {
   connectionId: string;
@@ -32,10 +31,6 @@ export const onQueueMessage = async (event: ChatAgentMessage) => {
 
     const close = () => {
       subscription?.unsubscribe();
-      updateAiUsageFromConn(event.connectionId, {
-        aiModel,
-        resourceType: 'users',
-      });
 
       resolve();
     };
