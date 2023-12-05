@@ -544,9 +544,6 @@ type NewAssistantProps = {
 };
 
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
-  const docsync = useContext(DocsyncEditorProvider);
-
-  const editor = useActiveEditor(docsync);
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
@@ -576,7 +573,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
     ];
   }, [meta.data?.getPadById?.workspace]);
 
-  if (isAssistantOpen && !isEmbed && editor) {
+  if (isAssistantOpen && !isEmbed) {
     return (
       <AiUsageProvider
         promptTokensUsed={prompt}
@@ -584,7 +581,6 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
       >
         <AssistantChat
           notebookId={notebookId}
-          editor={editor}
           aiQuotaLimit={quotaLimit}
           isPremium={Boolean(isPremium)}
         />

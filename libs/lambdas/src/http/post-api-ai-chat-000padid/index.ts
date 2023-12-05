@@ -1,6 +1,6 @@
 import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
-import { thirdParty } from '@decipad/backend-config';
+import { app, thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
@@ -13,9 +13,7 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 
-import { tables, updateWorkspaceAndUserAiUsage } from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
-import { aiusage } from '@decipad/services';
 import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
 import {
   CONVERSATION_SYSTEM_PROMPT,
@@ -24,12 +22,25 @@ import {
 } from './constants';
 import { RequestPayload } from './types';
 import { functions } from './functions';
+import {
+  COMPLETION_TOKENS_USED,
+  PROMPT_TOKENS_USED,
+  getResources,
+  updateWorkspaceAndUserResourceUsage,
+} from './helpers';
+
+import { debug } from '../../debug';
+import tables from '@decipad/tables';
+
+const GPT_MODEL = 'gpt-4-1106-preview';
 
 const notebooks = resource('notebook');
 
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
+
+const isProd = app().urlBase === 'https://app.decipad.com';
 
 // eslint-disable-next-line complexity
 export const handler = handle(async (event) => {
@@ -44,41 +55,46 @@ export const handler = handle(async (event) => {
     throw Boom.notAcceptable('Missing pad ID parameter');
   }
 
+  const { pads } = await tables();
+  const workspaceId = (await pads.get({ id: padId }))?.workspace_id;
+
+  const [promptTokens, completionTokens] = await getResources([
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: PROMPT_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    },
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: COMPLETION_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    },
+  ]);
+
+  const workspaceTotalTokensUsed =
+    (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
+
+  if (workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT) {
+    debug('Reminder: Not blocking users from usage!!!');
+    // NOTE: For testing in DEV we won't block users from making requests.
+    // CHANGE ME BEFORE GOING INTO PROD!!!
+    if (isProd) {
+      throw Boom.tooManyRequests("You've exceeded AI quota");
+    }
+  }
+
   await notebooks.expectAuthorized({
     user,
     recordId: padId,
     minimumPermissionType: 'READ',
   });
 
-  const { promptTokensUsed, completionTokensUsed } = await aiusage.sumUsage(
-    user.id,
-    'users'
-  );
-
-  const {
-    promptTokensUsed: workspacePrompt,
-    completionTokensUsed: workspaceCompletion,
-  } = await aiusage.sumUsage(user.id, 'workspaces');
-
-  const totalTokensUsed = promptTokensUsed + completionTokensUsed;
-  const workspaceTotalTokensUsed = workspacePrompt + workspaceCompletion;
-
-  let currentReqPrompt = 0;
-  let currentReqCompletion = 0;
-
-  if (
-    totalTokensUsed > OPEN_AI_TOKENS_LIMIT ||
-    workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT
-  ) {
-    throw Boom.tooManyRequests("You've used too many tokens");
-  }
-
   // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
   const doc = await exportNotebookContent<RootDocument>(padId);
-
-  const { pads } = await tables();
-
-  const workspaceId = (await pads.get({ id: padId }))?.workspace_id;
 
   let verbalizedDoc: string;
 
@@ -125,13 +141,10 @@ export const handler = handle(async (event) => {
     max_tokens: 100,
   });
 
-  currentReqPrompt += modeCompletion.usage?.prompt_tokens ?? 0;
-  currentReqCompletion += modeCompletion.usage?.completion_tokens ?? 0;
-
-  updateWorkspaceAndUserAiUsage({
+  await updateWorkspaceAndUserResourceUsage({
     userId: user.id,
     workspaceId,
-    aiModel: 'gpt-4-1106-preview',
+    aiModel: GPT_MODEL,
     tokensUsed: {
       promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
       completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
@@ -187,16 +200,13 @@ export const handler = handle(async (event) => {
       max_tokens: 1200,
     });
 
-    currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
-    currentReqCompletion += completion.usage?.completion_tokens ?? 0;
-
-    updateWorkspaceAndUserAiUsage({
+    await updateWorkspaceAndUserResourceUsage({
       userId: user.id,
       workspaceId,
-      aiModel: 'gpt-4-1106-preview',
+      aiModel: GPT_MODEL,
       tokensUsed: {
-        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
+        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
       },
     });
 
@@ -225,16 +235,13 @@ export const handler = handle(async (event) => {
       max_tokens: 800,
     });
 
-    currentReqPrompt += completion.usage?.prompt_tokens ?? 0;
-    currentReqCompletion += completion.usage?.completion_tokens ?? 0;
-
-    updateWorkspaceAndUserAiUsage({
+    await updateWorkspaceAndUserResourceUsage({
       userId: user.id,
       workspaceId,
-      aiModel: 'gpt-4-1106-preview',
+      aiModel: GPT_MODEL,
       tokensUsed: {
-        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
-        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
+        promptTokensUsed: modeCompletion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: modeCompletion.usage?.completion_tokens ?? 0,
       },
     });
 
@@ -249,6 +256,24 @@ export const handler = handle(async (event) => {
     });
     message = completion.choices[0].message;
   }
+
+  const [newPrompt, newCompletion] = await getResources([
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: PROMPT_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    },
+    {
+      resource: 'openai',
+      subType: GPT_MODEL,
+      field: COMPLETION_TOKENS_USED,
+      consumer: 'workspaces',
+      consumerId: workspaceId ?? '',
+    },
+  ]);
+
   return {
     statusCode: 200,
     headers: {
@@ -258,8 +283,8 @@ export const handler = handle(async (event) => {
       mode,
       message,
       usage: {
-        promptTokensUsed: currentReqPrompt,
-        completionTokensUsed: currentReqCompletion,
+        promptTokensUsed: newPrompt?.consumption ?? 0,
+        completionTokensUsed: newCompletion?.consumption ?? 0,
       },
     }),
   };
