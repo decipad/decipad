@@ -172,6 +172,7 @@ export const handler = handle(async (event) => {
           content: DEFAULT_AUTO_MODE_SYSTEM_PROMPT,
         },
         verablizedDocMsg,
+        varnameToIdMessage,
         ...messages,
       ],
       response_format: { type: 'json_object' },
