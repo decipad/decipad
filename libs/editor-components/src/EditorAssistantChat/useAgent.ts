@@ -11,10 +11,15 @@ import { useCallback, useContext, useRef } from 'react';
 
 import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
-import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
+import { mapChatHistoryToGPTChat } from './helpers';
 
 import { AiUsage } from '@decipad/interfaces';
-import { Action, actions, callAction } from '@decipad/notebook-open-api';
+import {
+  Action,
+  CallActionResult,
+  actions,
+  callAction,
+} from '@decipad/notebook-open-api';
 import { EditorController } from '@decipad/notebook-tabs';
 import { parseIntegration } from '@decipad/utils';
 
@@ -100,27 +105,11 @@ export const useAgent = ({ notebookId }: AgentParams) => {
               throw new Error('Could not parse arguments');
             }
 
-            const newEvent = {
-              id: nanoid(),
-              content: humanizeFunctionName(functionCall.name),
-              function_call: functionCall,
-            };
-
-            handleAddEventToMessage(eventMessage.id, newEvent);
-
-            const newMessages = messages.map((msg) => {
-              if (msg.id === eventMessage.id && msg.type === 'event') {
-                return {
-                  ...msg,
-                  events: [...(msg.events || []), newEvent],
-                };
-              }
-              return msg;
-            });
-
             const actionName = functionCall.name as keyof typeof actions;
 
             const action = actions[actionName] as Action<typeof actionName>;
+
+            let newMessages = messages;
 
             if (!action) {
               console.error(`Unknown function ${action}`);
@@ -134,17 +123,55 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                 throw new Error('Could not get sub editor');
               }
 
-              // TODO: Add action result to chat
               try {
-                await callAction({
+                const results = await callAction({
                   editor: controller as EditorController,
                   subEditor,
                   computer,
                   action,
                   params,
                 });
+
+                const newEvent = {
+                  id: nanoid(),
+                  content:
+                    // Sorry, I have no clue how to deal with this type
+                    (results as CallActionResult<any>).result?.summary ||
+                    'Invoked action',
+                  function_call: functionCall,
+                };
+
+                handleAddEventToMessage(eventMessage.id, newEvent);
+
+                newMessages = messages.map((msg) => {
+                  if (msg.id === eventMessage.id && msg.type === 'event') {
+                    return {
+                      ...msg,
+                      events: [...(msg.events || []), newEvent],
+                    };
+                  }
+                  return msg;
+                });
               } catch (err) {
                 console.error(err);
+
+                const newEvent = {
+                  id: nanoid(),
+                  content: `Error: ${(err as Error).message}`,
+                  function_call: functionCall,
+                };
+
+                handleAddEventToMessage(eventMessage.id, newEvent);
+
+                newMessages = messages.map((msg) => {
+                  if (msg.id === eventMessage.id && msg.type === 'event') {
+                    return {
+                      ...msg,
+                      events: [...(msg.events || []), newEvent],
+                    };
+                  }
+                  return msg;
+                });
               }
             }
             // Recursively call the agent again until we get a response without a function call
