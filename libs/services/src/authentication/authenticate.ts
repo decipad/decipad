@@ -207,7 +207,7 @@ function getSessionTokens(event: Request): SessionTokenResult[] {
     'sec-websocket-protocol',
     'Sec-WebSocket-Protocol',
   ]) {
-    if (event.headers[headerName]) {
+    if (event.headers?.[headerName]) {
       const protocol = event.headers?.[headerName];
       if (!protocol) {
         continue;
