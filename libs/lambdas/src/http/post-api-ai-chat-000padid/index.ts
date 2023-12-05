@@ -3,7 +3,6 @@ import Boom from '@hapi/boom';
 import { app, thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
-import handle from '../handle';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
@@ -21,6 +20,7 @@ import {
   getResources,
   updateWorkspaceAndUserResourceUsage,
 } from './helpers';
+import handle from '../handle';
 import { debug } from '../../debug';
 import { functions } from './functions';
 
