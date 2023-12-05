@@ -10,7 +10,7 @@ export interface AnalyticsEvent {
 
 export const track = (
   event: AnalyticsEvent,
-  context?: unknown
+  context?: Record<string, unknown>
 ): Promise<void> | void => {
   const client = analyticsClient();
   if (client) {
