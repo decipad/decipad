@@ -186,7 +186,7 @@ function parseCookies(cookies: string[] | string): ParsedCookies {
 
 function getSessionTokens(event: Request): SessionTokenResult[] {
   const tokens: SessionTokenResult[] = [];
-  const cookies = parseCookies(event.headers.Cookie || event.cookies || []);
+  const cookies = parseCookies(event.headers?.Cookie || event.cookies || []);
   for (const cookieName of TOKEN_COOKIE_NAMES) {
     if (cookies[cookieName]) {
       tokens.push({ token: cookies[cookieName] });
