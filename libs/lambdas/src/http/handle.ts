@@ -173,7 +173,7 @@ const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
         client.identify({ anonymousId });
       }
     }
-    return handler(ctx, ctx, cb);
+    return handler(event, ctx, cb);
   };
 };
 
