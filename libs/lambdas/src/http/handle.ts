@@ -115,7 +115,7 @@ const wrapHandler = (
       } finally {
         const client = analyticsClient();
         if (client) {
-          await client.flush();
+          await client.closeAndFlush();
         }
       }
     }
@@ -131,7 +131,7 @@ const utmKeys = [
 ] as const;
 
 const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
-  return (event, ctx, cb) => {
+  return async (event, ctx, cb) => {
     const client = analyticsClient();
     if (client) {
       // track UTM params
@@ -142,6 +142,7 @@ const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
           client.recordProperty(utmKey, value);
         }
       }
+
       // track referer
       const { referer } = event.headers;
       if (referer) {
@@ -152,6 +153,13 @@ const trackingUtmAndReferer = (handler: Handler): HttpHandler => {
         } catch (err) {
           console.error('Error parsing referrer', err);
         }
+      }
+
+      // track user id
+      const user = await getAuthenticatedUser(event);
+      if (user) {
+        client.myIdentify({ userId: user.id });
+        client.identify({ userId: user.id });
       }
     }
     return handler(ctx, ctx, cb);
