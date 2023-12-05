@@ -107,7 +107,7 @@ describe('verbalizeDoc', () => {
         Acquistions = ["$721 M", "$624 M", "$1.52 B", "$33 M", "$306 M"]
         CashTax = ["$10.41 B", "$15.26 B", "$9.50 B", "$25.38 B", "$19.57 B"]
         EBITDAMargin =  EBITDA / Revenue in %
-        FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax
+        FreeCashFlows =  EBITDA - Capex - Acquistions - CashTax 
         CashTaxRate =  CashTax / EBITDA in %
       }
       \`\`\`",
@@ -238,13 +238,13 @@ describe('verbalizeDoc', () => {
         "<plot title="Chart" sourceVarName="Table3" xColumnName="Column1" yColumnName="Column1" markType="line" thetaColumnName="" sizeColumnName="" colorColumnName="" colorScheme="" y2ColumnName="">",
         "<plot title="Chart" sourceVarName="Table2" xColumnName="Column1" yColumnName="Column1" markType="bar" thetaColumnName="" sizeColumnName="" colorColumnName="" colorScheme="" y2ColumnName="">",
         "\`\`\`deci
-       =
+       = 
       \`\`\`",
         "\`\`\`deci
-       =
+       = 
       \`\`\`",
         "\`\`\`deci
-       =
+       = 
       \`\`\`",
         "\`\`\`deci
       Variable = 10 km
@@ -305,13 +305,13 @@ describe('verbalizeDoc', () => {
       OneMoreStructuredDollarForTheRoad = StructuredDollars + 1
       \`\`\`",
         "\`\`\`deci
-      BigRef = OneMoreStructuredDollarForTheRoad
+      BigRef = OneMoreStructuredDollarForTheRoad 
       \`\`\`",
         "\`\`\`deci
       BigRefCopy1 = StructuredDollars + OneMoreStructuredDollarForTheRoad
       \`\`\`",
         "\`\`\`deci
-      BigRefCopy1Copy1 = StructuredDollars + OneMoreStructuredDollarForTheRoad+
+      BigRefCopy1Copy1 = StructuredDollars + OneMoreStructuredDollarForTheRoad+ 
       \`\`\`",
         "\`\`\`deci
       BigBunber = 3e200
@@ -376,7 +376,7 @@ describe('verbalizeDoc', () => {
         " isTrue ",
         " variable ",
         " variable2 ",
-        " units
+        " units 
 
       Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 
