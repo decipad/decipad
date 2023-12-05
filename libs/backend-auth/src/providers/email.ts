@@ -21,7 +21,8 @@ const getRedirectLink = (originalUrl: string, isFirstLogin: boolean) => {
     url.searchParams.get('callbackUrl') ?? app().urlBase
   );
   if (isFirstLogin && callbackUrl.pathname === '/w') {
-    url.searchParams.set('callbackUrl', '/n/welcome');
+    callbackUrl.pathname = '/n/welcome';
+    url.searchParams.set('callbackUrl', callbackUrl.toString());
   }
 
   return url.toString();
