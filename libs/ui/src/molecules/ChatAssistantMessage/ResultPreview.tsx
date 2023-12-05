@@ -8,7 +8,6 @@ import {
   ErrorMessage,
   LiveCode,
   TableColumnMenu,
-  cssVar,
   getStringType,
   p12Medium,
 } from '@decipad/ui';
@@ -17,6 +16,7 @@ import { Settings } from 'libs/ui/src/icons';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 import { FC, useCallback, useState } from 'react';
+import { cssVar } from '../../primitives';
 
 interface ResultPreviewProps {
   result?: Result.Result;
