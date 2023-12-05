@@ -43,7 +43,9 @@ const definedActions = Object.entries(actions).filter(
 );
 
 export function getOpenApiSchema(): Array<SchemaObject> {
-  return definedActions
-    .map(([, func]) => getSchema(func))
-    .filter((o): o is SchemaObject => o != null);
+  return definedActions.map(([name, func]) => ({
+    name,
+    description: func.summary,
+    parameters: getSchema(func),
+  }));
 }
