@@ -41,7 +41,17 @@ const getSchema = <T extends keyof NotebookOpenApi>(
   )?.content?.['application/json']?.schema as SchemaObject | undefined;
 };
 
-const OMITTED_ACTIONS = ['describeAllNotebookElements'];
+// ! These actions are not very stable right now, so we omit them from the OpenAPI schema
+const OMITTED_ACTIONS = [
+  'describeAllNotebookElements',
+  'appendPlot',
+  'changeText',
+  'getElementById',
+  'removeElement',
+  'removeTableColumn',
+  'removeTableRow',
+  'setPlotParams',
+];
 
 const definedActions = Object.entries(actions).filter(
   ([name, func]) => func != null && !OMITTED_ACTIONS.includes(name)

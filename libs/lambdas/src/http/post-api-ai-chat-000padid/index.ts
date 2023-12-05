@@ -18,6 +18,7 @@ import { OPEN_AI_TOKENS_LIMIT } from '@decipad/backendtypes';
 import {
   CONVERSATION_SYSTEM_PROMPT,
   CREATION_SYSTEM_PROMPT,
+  FETCH_DATA_SYSTEM_PROMPT,
   MODE_DETECTION_PROMPT,
 } from './constants';
 import { RequestPayload } from './types';
@@ -228,6 +229,48 @@ export const handler = handle(async (event) => {
       },
     });
     message = completion.choices[0].message;
+  } else if (mode === 'fetch_data') {
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4-1106-preview',
+      messages: [
+        {
+          role: 'system',
+          content: FETCH_DATA_SYSTEM_PROMPT,
+        },
+        docMessage,
+        ...messages,
+      ],
+      temperature: 0.1,
+      max_tokens: 800,
+      stop: `\`\`\`\n`,
+    });
+
+    await updateWorkspaceAndUserResourceUsage({
+      userId: user.id,
+      workspaceId,
+      aiModel: GPT_MODEL,
+      tokensUsed: {
+        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
+      },
+    });
+
+    track({
+      event: `ApiChatLambda-mode:fetch_data`,
+      userId: user.id,
+      properties: {
+        padId,
+        promptTokensUsed: completion.usage?.prompt_tokens ?? 0,
+        completionTokensUsed: completion.usage?.completion_tokens ?? 0,
+      },
+    });
+
+    message = completion.choices[0].message;
+    const tripleBacktickCount = message.content?.match('```')?.length || 0;
+    const hasDanglingTripleBackticks = tripleBacktickCount % 2 === 1;
+    message.content = `${message.content}${
+      hasDanglingTripleBackticks ? '```' : ''
+    }`;
   } else {
     const completion = await openai.chat.completions.create({
       model: 'gpt-4-1106-preview',

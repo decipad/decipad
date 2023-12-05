@@ -16,6 +16,7 @@ import { humanizeFunctionName, mapChatHistoryToGPTChat } from './helpers';
 import { AiUsage } from '@decipad/interfaces';
 import { Action, actions, callAction } from '@decipad/notebook-open-api';
 import { EditorController } from '@decipad/notebook-tabs';
+import { parseIntegration } from '@decipad/utils';
 
 type AgentParams = {
   notebookId: string;
@@ -80,7 +81,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           message,
           usage,
         }: {
-          mode: 'conversation' | 'creation';
+          mode: 'conversation' | 'creation' | 'fetch_data';
           message: ChatCompletionMessage;
           usage: AiUsage;
         } = await response.json();
@@ -160,7 +161,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
               status: 'success',
             });
           }
-        } else {
+        }
+        if (mode === 'conversation') {
           handleDeleteMessage(eventMessage.id);
 
           if (message.content) {
@@ -171,6 +173,28 @@ export const useAgent = ({ notebookId }: AgentParams) => {
               timestamp: Date.now(),
               replyTo: userMessage.id,
               status: 'success',
+            });
+          }
+        }
+
+        if (mode === 'fetch_data') {
+          handleDeleteMessage(eventMessage.id);
+
+          if (!message.content) {
+            throw new Error('Empty response from AI');
+          }
+
+          const parsed = await parseIntegration(message.content);
+
+          if (message.content) {
+            handleAddMessage({
+              type: 'assistant',
+              id: nanoid(),
+              content: message.content,
+              timestamp: Date.now(),
+              replyTo: userMessage.id,
+              status: 'success',
+              ...(parsed ? { integrationData: parsed } : {}),
             });
           }
         }

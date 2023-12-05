@@ -9,6 +9,7 @@ import {
   ChatUserMessage,
   ChatEventMessage,
   ChatEventGroupMessage,
+  ChatIntegrationMessage,
 } from '../../molecules';
 import { Message, UserMessage } from '@decipad/react-contexts';
 import { useCallback, useEffect, useRef } from 'react';
@@ -164,6 +165,26 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               }
 
               if (type === 'assistant') {
+                const { integrationData } = entry;
+                if (integrationData) {
+                  return (
+                    <motion.div
+                      layout="position"
+                      css={messageWrapperStyles}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.15 }}
+                    >
+                      <ChatIntegrationMessage
+                        key={id}
+                        message={entry}
+                        notebookId={notebookId}
+                        workspaceId={workspaceId}
+                        insertNodes={insertNodes}
+                      />
+                    </motion.div>
+                  );
+                }
                 return (
                   <motion.div
                     layout="position"
