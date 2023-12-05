@@ -2,21 +2,15 @@ import { ErrSpec, Result } from '@decipad/remote-computer';
 import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
 import { IntegrationStore } from '@decipad/react-contexts';
-import {
-  CodeResult,
-  ContentEditableInput,
-  ErrorMessage,
-  LiveCode,
-  TableColumnMenu,
-  getStringType,
-  p12Medium,
-} from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Settings } from 'libs/ui/src/icons';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 import { FC, useCallback, useState } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, p12Medium } from '../../primitives';
+import { getStringType } from '../../utils';
+import { ContentEditableInput, ErrorMessage, LiveCode } from '../../atoms';
+import { CodeResult, TableColumnMenu } from '../../organisms';
 
 interface ResultPreviewProps {
   result?: Result.Result;
