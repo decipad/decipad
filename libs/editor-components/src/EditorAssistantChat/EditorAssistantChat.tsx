@@ -1,6 +1,6 @@
 import { AssistantChat } from '@decipad/ui';
 import { useAssistantChat } from './hooks';
-import { useAISettings } from '@decipad/react-contexts';
+import { useAISettings, useAiUsage } from '@decipad/react-contexts';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import { useCallback } from 'react';
 import {
@@ -13,17 +13,23 @@ type EditorAssistantChatProps = {
   notebookId: string;
   workspaceId: string;
   editor: MyEditor;
+  aiQuotaLimit?: number;
+  isPremium?: boolean;
 };
 
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   notebookId,
   workspaceId,
   editor,
+  aiQuotaLimit,
+  isPremium,
 }) => {
   const { messages, clearChat, sendUserMessage } = useAssistantChat(
     notebookId,
     editor
   );
+
+  const { promptTokensUsed, completionTokensUsed } = useAiUsage();
 
   const generatingChatResponse = useAISettings(
     (state) => state.generatingChatResponse
@@ -50,6 +56,9 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
       clearChat={clearChat}
       isGenerating={generatingChatResponse}
       insertNodes={_insertNodes}
+      aiCreditsUsed={promptTokensUsed + completionTokensUsed}
+      aiQuotaLimit={aiQuotaLimit}
+      isPremium={isPremium}
     />
   );
 };

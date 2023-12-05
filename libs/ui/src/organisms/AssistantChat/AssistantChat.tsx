@@ -34,6 +34,9 @@ type AssistantChatProps = {
   readonly insertNodes: (
     ops: EElementOrText<MyValue> | EElementOrText<MyValue>[]
   ) => void;
+  readonly aiCreditsUsed?: number;
+  readonly aiQuotaLimit?: number;
+  readonly isPremium?: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -44,10 +47,18 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   clearChat,
   isGenerating,
   insertNodes,
+  aiCreditsUsed,
+  aiQuotaLimit,
+  isPremium = false,
 }) => {
   return (
     <div css={wrapperStyles}>
-      <AssistantChatHeader onClear={clearChat} />
+      <AssistantChatHeader
+        onClear={clearChat}
+        creditsUsed={aiCreditsUsed}
+        creditsQuotaLimit={aiQuotaLimit}
+        isPremium={isPremium}
+      />
 
       <AssistantMessageList
         messages={messages}
