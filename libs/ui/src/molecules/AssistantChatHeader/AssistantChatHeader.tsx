@@ -1,7 +1,14 @@
 import { css } from '@emotion/react';
-import { cssVar, p13Medium, p14Medium } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p12Bold,
+  p13Medium,
+  p14Medium,
+} from '../../primitives';
 import { Magic } from '../../icons';
 import { Tooltip } from '../../atoms';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -15,7 +22,7 @@ export const wrapperStyles = css({
 const contentStyles = css({
   display: 'flex',
   alignItems: 'center',
-  gap: 6,
+  gap: 4,
   marginLeft: 8,
 });
 
@@ -71,6 +78,23 @@ export const buttonStyles = css(p14Medium, {
   },
 });
 
+const creditsStyles = css(p12Bold, {
+  color: cssVar('textTitle'),
+  backgroundColor: cssVar('backgroundHeavier'),
+  padding: '0 4px',
+  height: 16,
+  marginLeft: 4,
+  borderRadius: '4px',
+});
+
+const tooltipTitleStyles = css(p12Bold, {
+  color: componentCssVars('TooltipText'),
+});
+
+const tooltipTextStyles = css({
+  color: componentCssVars('TooltipTextSecondary'),
+});
+
 type AssistantChatHeaderProps = {
   onClear: () => void;
   creditsUsed?: number;
@@ -82,6 +106,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onClear,
   creditsUsed = 0,
   creditsQuotaLimit = 0,
+  isPremium = false,
 }) => (
   <div css={wrapperStyles}>
     <div css={contentStyles}>
@@ -95,9 +120,23 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
           to help us improve.
         </span>
       </Tooltip>
-      <span>
-        {creditsUsed}/{creditsQuotaLimit}
-      </span>
+      {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
+        <Tooltip
+          trigger={
+            <span css={labelStyles}>
+              <span>Credits</span>
+              <span css={creditsStyles}>{creditsUsed}</span>
+            </span>
+          }
+          side="bottom"
+          variant="small"
+        >
+          <div css={tooltipTitleStyles}>
+            {creditsUsed}/{creditsQuotaLimit} used
+          </div>
+          {!isPremium && <p css={tooltipTextStyles}>Upgrade to earn more</p>}
+        </Tooltip>
+      )}
     </div>
     <button css={buttonStyles} onClick={onClear}>
       Clear chat
