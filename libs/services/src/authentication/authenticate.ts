@@ -193,7 +193,7 @@ function getSessionTokens(event: Request): SessionTokenResult[] {
     }
   }
   for (const headerName of ['authorization', 'Authorizatiion']) {
-    let value = event.headers[headerName];
+    let value = event.headers?.[headerName];
     if (!value) {
       continue;
     }
@@ -208,7 +208,7 @@ function getSessionTokens(event: Request): SessionTokenResult[] {
     'Sec-WebSocket-Protocol',
   ]) {
     if (event.headers[headerName]) {
-      const protocol = event.headers[headerName];
+      const protocol = event.headers?.[headerName];
       if (!protocol) {
         continue;
       }
