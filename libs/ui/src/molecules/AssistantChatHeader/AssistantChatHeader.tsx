@@ -113,8 +113,6 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
     setHovered(false);
   };
 
-  console.log(creditsUsed);
-
   const creditsLabel = (
     <div
       css={labelWrapperStyles}
