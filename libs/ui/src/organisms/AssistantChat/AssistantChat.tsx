@@ -1,10 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import {
-  AssistantChatHeader,
-  AssistantMessageInput,
-  AssistantMessageList,
-} from '@decipad/ui';
+import { AssistantChatHeader } from '../../molecules/AssistantChatHeader/AssistantChatHeader';
+import { AssistantMessageInput } from '../../molecules/AssistantMessageInput/AssistantMessageInput';
+import { AssistantMessageList } from '../AssistantMessageList/AssistantMessageList';
+
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';

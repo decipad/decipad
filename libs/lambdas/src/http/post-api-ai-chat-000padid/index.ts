@@ -158,7 +158,7 @@ export const handler = handle(async (event) => {
     },
   });
 
-  track({
+  track(event, {
     event: `ApiChatLambda-mode:mode-choice`,
     userId: user.id,
     properties: {
@@ -219,7 +219,7 @@ export const handler = handle(async (event) => {
       },
     });
 
-    track({
+    track(event, {
       event: `ApiChatLambda-mode:model`,
       userId: user.id,
       properties: {
@@ -255,7 +255,7 @@ export const handler = handle(async (event) => {
       },
     });
 
-    track({
+    track(event, {
       event: `ApiChatLambda-mode:fetch_data`,
       userId: user.id,
       properties: {
@@ -296,7 +296,7 @@ export const handler = handle(async (event) => {
       },
     });
 
-    track({
+    track(event, {
       event: `ApiChatLambda-mode:ask`,
       userId: user.id,
       properties: {
