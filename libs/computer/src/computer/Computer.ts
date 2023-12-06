@@ -152,7 +152,6 @@ export class Computer {
    * And the externalData stream (containing imports) is integrated here.
    */
   private wireRequestsToResults() {
-    let pending = 0;
     this.computeRequests
       .pipe(
         combineLatestWith(this.externalData, this.extraProgramBlocks),
@@ -164,17 +163,16 @@ export class Computer {
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        dropWhileComputing(async (req) => {
-          pending += 1;
-          this.flushedSubject.next(false);
-          const start = Date.now();
-          const result = await this.computeRequest(req);
-          pending -= 1;
-          this.flushedSubject.next(pending === 0);
-          const fullRequestElapsedTimeMs = Date.now() - start;
-          this.stats.pushComputerRequestStat({ fullRequestElapsedTimeMs });
-          return result;
-        }),
+        dropWhileComputing(
+          async (req) => {
+            const start = Date.now();
+            const result = await this.computeRequest(req);
+            const fullRequestElapsedTimeMs = Date.now() - start;
+            this.stats.pushComputerRequestStat({ fullRequestElapsedTimeMs });
+            return result;
+          },
+          (pendingCount) => this.flushedSubject.next(pendingCount === 0)
+        ),
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
