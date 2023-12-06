@@ -1,4 +1,11 @@
-import { ComponentProps, FC, useMemo, useEffect } from 'react';
+import {
+  ComponentProps,
+  FC,
+  useMemo,
+  useEffect,
+  useState,
+  useRef,
+} from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
@@ -42,6 +49,18 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 }) => {
   const { tab: tabId } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs(readOnly);
+  const [scenarios, setScenarios] = useState<Map<string, string>>(
+    new Map<string, string>()
+  );
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    console.log('hello?');
+    console.log((controller as any).scenarios);
+    setScenarios((controller as any).scenarios);
+    (controller as any).observeScenarios(() => {
+      setScenarios((controller as any).scenarios);
+    });
+  }, [controller, setScenarios]);
 
   useUndo(controller);
   const [showRecovery, unsetTimer] = useRecoverNotebook();
@@ -72,6 +91,63 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 
   return (
     <EditorIdContext.Provider value={notebookId}>
+      <div
+        css={{
+          position: 'fixed',
+          background: 'red',
+          bottom: 0,
+          zIndex: 1000,
+          padding: 20,
+          right: 0,
+          width: 500,
+          minHeight: 200,
+          color: 'yellow',
+          fontFamily: 'monospace',
+          table: {
+            width: '100%',
+          },
+          input: {
+            background: 'none',
+          },
+        }}
+      >
+        <h2>Scenarios</h2>
+        <table>
+          <tbody>
+            {[...scenarios.entries()].map(([key, value]) => (
+              <tr key={key}>
+                <td>{key}</td>
+                <td>{value}</td>
+                <td>
+                  <input
+                    type="radio"
+                    name="scenario"
+                    value={key}
+                    onChange={(e) => {
+                      (controller as any).setActiveScenario(e.target.value);
+                    }}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <form
+          ref={formRef}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const formData = new FormData(formRef.current ?? undefined);
+            const name = formData.get('varName') as string;
+            const value = formData.get('varValue') as string;
+
+            (controller as any).setScenario(name, value);
+          }}
+        >
+          <input type="text" name="varName" />
+          <input type="number" name="varValue" />
+          <button type="submit">Add</button>
+        </form>
+      </div>
       <Editor
         key={tab.id}
         notebookId={notebookId}

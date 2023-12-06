@@ -122,6 +122,13 @@ export const createNotebookStore = (onDestroy: () => void) =>
         getSession
       );
 
+      const { setActiveScenario } = docSyncEditor;
+      (docSyncEditor as any).setActiveScenario = (value: string | null) => {
+        setActiveScenario(value);
+        blockProcessor.SetAllBlocksDirty();
+        blockProcessor.MaybeCompute();
+      };
+
       // ==== Cursor awareness ====
 
       if (interval != null) {

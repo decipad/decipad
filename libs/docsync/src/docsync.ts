@@ -20,6 +20,7 @@ import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 import { nanoid } from 'nanoid';
 import { getLocalNotebookUpdates } from './getLocalNotebookUpdates';
+import { withScenarios } from './withScenarios';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -149,7 +150,8 @@ export function createDocSyncEditor(
 
   // Yjs editor
   const shared = doc.getArray<SyncElement>();
-  const yjsEditor = withYjs(editor, shared);
+  const scenarioEditor = withScenarios(editor, doc);
+  const yjsEditor = withYjs(scenarioEditor, shared);
 
   let destroyed = false;
   let synced = false;

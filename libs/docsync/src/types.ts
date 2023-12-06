@@ -33,6 +33,8 @@ export type DocSyncEditor = TYjsEditor &
   TCursorEditor &
   MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor &
   UndoEditor & {
+    // BIG TODO: this should live somewhere else
+    scenarios: Map<string, string>;
     withoutCapturingUndo?: (cb: () => void) => void;
     isReadOnly?: boolean;
     isLoadedLocally: boolean;
