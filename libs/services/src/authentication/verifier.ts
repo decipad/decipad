@@ -104,11 +104,11 @@ export const createVerifier = ({ secret, baseUrl, event }: AdapterOptions) => {
               },
             });
           }
+          return {
+            ...verificationRequest,
+            expires: expirationDate,
+          };
         }
-        return {
-          ...verificationRequest,
-          expires: expirationDate,
-        };
       }
       return null;
     },
