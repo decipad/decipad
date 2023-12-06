@@ -188,8 +188,13 @@ export const handler = handle(async (event) => {
 
   const docMessage: ChatCompletionMessageParam = {
     role: 'user',
-    content: `This is my current document: \n ${verbalizedDoc}, \n Here is a list of variable names to the corresponding ID.
-    Please don't ask the user for element IDs, use this list if you need to
+    content: `This is my current document: \n ${verbalizedDoc}, `,
+  };
+
+  const elementIds: ChatCompletionMessageParam = {
+    role: 'user',
+    content: `Here is a list of variable names to the corresponding ID.
+    Please don't ask me about them
     ${idMapping}`,
   };
 
@@ -204,6 +209,7 @@ export const handler = handle(async (event) => {
           content: CREATION_SYSTEM_PROMPT,
         },
         docMessage,
+        elementIds,
         ...messages,
       ],
       functions: openApiSchema,
@@ -240,6 +246,7 @@ export const handler = handle(async (event) => {
           content: FETCH_DATA_SYSTEM_PROMPT,
         },
         docMessage,
+        elementIds,
         ...messages,
       ],
       temperature: 0.1,
@@ -282,6 +289,7 @@ export const handler = handle(async (event) => {
           content: CONVERSATION_SYSTEM_PROMPT,
         },
         docMessage,
+        elementIds,
         ...messages,
       ],
       temperature: 0.6,
