@@ -125,7 +125,7 @@ jobs:
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
     steps:
       - name: Notify
-        uses: decipad/discord-webhook@v1
+        uses: decipad/discord-webhook@v2
         with:
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
