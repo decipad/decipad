@@ -54,6 +54,7 @@ import { captureException } from '../reporting';
 import { ResultStreams } from '../resultStreams';
 import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
+  BlockResult,
   ComputeRequest,
   ComputeRequestWithExternalData,
   ComputerProgram,
@@ -189,7 +190,7 @@ export class Computer {
 
   results$ = listenerHelper(this.results, identity);
 
-  getBlockIdResult(blockId: string) {
+  getBlockIdResult(blockId: string): BlockResult | undefined {
     return this.results.value.blockResults[blockId ?? ''];
   }
 
