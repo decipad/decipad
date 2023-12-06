@@ -32,8 +32,6 @@ import {
   isPremiumWorkspace,
   updateWorkspaceAndUserResourceUsage,
 } from './helpers';
-
-import { debug } from '../../debug';
 import tables from '@decipad/tables';
 import { openApiSchema } from '@decipad/notebook-open-api';
 
