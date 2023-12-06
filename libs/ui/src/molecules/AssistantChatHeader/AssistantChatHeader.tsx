@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import {
   componentCssVars,
@@ -23,7 +24,7 @@ const contentStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: 4,
-  marginLeft: 8,
+  marginLeft: 4,
 });
 
 const iconStyles = css({
@@ -34,8 +35,13 @@ const iconStyles = css({
   justifyContent: 'center',
 
   svg: {
-    width: 16,
-    height: 16,
+    width: 14,
+    height: 14,
+
+    path: {
+      fill: cssVar('textHeavy'),
+      stroke: cssVar('textHeavy'),
+    },
   },
 });
 
@@ -45,23 +51,49 @@ export const titleStyles = css(p14Medium, {
   paddingTop: 2,
 });
 
-const labelStyles = css(p13Medium, {
-  color: cssVar('textSubdued'),
+const tagStyles = css(p13Medium, {
+  color: cssVar('textHeavy'),
   padding: '0px 6px',
   height: 24,
-  paddingTop: 2,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   borderRadius: 6,
   marginLeft: 4,
   backgroundColor: cssVar('backgroundHeavy'),
+  backgroundSize: '300% 100%',
+  backgroundPosition: 'center right',
+  backgroundImage: `linear-gradient(to right, ${componentCssVars(
+    'AIAssistantHighlightColor'
+  )} 25%, ${componentCssVars(
+    'AIAssistantHighlightColor'
+  )} 50%, transparent 100%)`,
+  cursor: 'default',
+  transition: 'background-position 0.3s ease-in-out',
+
+  '&:hover': {
+    backgroundPosition: 'center left',
+    color: componentCssVars('AIAssistantTextColor'),
+  },
+});
+
+const labelStyles = css(p13Medium, {
+  color: cssVar('textSubdued'),
+  padding: '0px 6px',
+  height: 24,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 6,
+  marginLeft: 4,
+  backgroundColor: cssVar('backgroundHeavy'),
+
   cursor: 'default',
 });
 
-export const buttonStyles = css(p14Medium, {
+export const buttonStyles = css(p13Medium, {
   height: 24,
-  padding: '2px 8px 0px',
+  padding: '1px 6px 0px',
   borderRadius: 6,
   color: cssVar('textSubdued'),
   cursor: 'pointer',
@@ -72,16 +104,15 @@ export const buttonStyles = css(p14Medium, {
   },
 
   '&:active': {
-    backgroundColor: cssVar('backgroundHeavy'),
+    backgroundColor: cssVar('backgroundHeavier'),
     color: cssVar('textHeavy'),
-    boxShadow: `0px 0px 0px 2px ${cssVar('borderDefault')}`,
   },
 });
 
-const creditsStyles = css(p12Bold, {
-  color: cssVar('textTitle'),
+const subLabelStyles = css(p12Bold, {
+  color: cssVar('textHeavy'),
   backgroundColor: cssVar('backgroundHeavier'),
-  padding: '0 4px',
+  padding: '1px 4px 0px',
   height: 16,
   marginLeft: 4,
   borderRadius: '4px',
@@ -114,7 +145,15 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
         <Magic />
       </div>
       <p css={titleStyles}>Talk and build with AI</p>
-      <Tooltip trigger={<span css={labelStyles}>Experimental</span>}>
+      <Tooltip
+        trigger={
+          <span css={tagStyles}>
+            <span css={{ paddingTop: 1 }}>Experimental</span>
+          </span>
+        }
+        side="bottom"
+        variant="small"
+      >
         <span>
           This experimental version can make mistakes. Please provide feedback
           to help us improve.
@@ -124,8 +163,8 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
         <Tooltip
           trigger={
             <span css={labelStyles}>
-              <span>Credits</span>
-              <span css={creditsStyles}>{creditsUsed}</span>
+              <span css={{ paddingTop: 1 }}>Credits</span>
+              <span css={subLabelStyles}>{creditsUsed}</span>
             </span>
           }
           side="bottom"
