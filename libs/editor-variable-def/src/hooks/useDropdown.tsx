@@ -40,7 +40,6 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
     blockId: '',
     item: 'Selected',
   });
-
   const dropdownIds: Array<SelectItems> = useMemo(
     () =>
       element.options.map((n) => ({
@@ -211,6 +210,7 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
     const colValues = materializedColumns.find(
       (c) => `${c.tableName}.${c.columnName}` === element.selectedColumn
     );
+
     return [
       ...materializedColumns
         .filter((c: MaterializedColumnDesc) =>
@@ -222,7 +222,6 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
           const itemName = c.readableTableName
             ? `${c.readableTableName}.${c.columnName}`
             : `${c.tableName}.${c.columnName}`;
-
           return {
             group: 'Table column',
             item: `${c.tableName}.${c.columnName}`,
