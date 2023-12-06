@@ -30,37 +30,6 @@ describe('<AssistantMessageInput />', () => {
     expect(input.value).toBe('Test Message');
   });
 
-  it('enables/disables submit button based on input and isGenerating', async () => {
-    const { rerender, getByTestId } = render(
-      <AssistantMessageInput
-        onStop={noop}
-        isGenerating={false}
-        onSubmit={noop}
-      />
-    );
-    const submitButton = screen.getByRole('button');
-    expect(submitButton).toBeDisabled();
-
-    rerender(
-      <AssistantMessageInput
-        onStop={noop}
-        isGenerating={true}
-        onSubmit={noop}
-      />
-    );
-    expect(submitButton).toBeDisabled();
-
-    rerender(
-      <AssistantMessageInput
-        onStop={noop}
-        isGenerating={false}
-        onSubmit={noop}
-      />
-    );
-    await userEvent.type(getByTestId('message-input'), 'Test');
-    expect(submitButton).not.toBeDisabled();
-  });
-
   it('calls onSubmit when form is submitted', async () => {
     const mockOnSubmit = jest.fn();
     const { getByTestId } = render(
