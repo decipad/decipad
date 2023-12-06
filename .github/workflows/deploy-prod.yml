@@ -119,7 +119,7 @@ jobs:
       - deploy
     steps:
       - name: Notify
-        uses: nobrayner/discord-webhook@v1
+        uses: decipad/discord-webhook@v1
         with:
           title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} Deploy Prod"
           github-token: ${{ secrets.github_token }}
