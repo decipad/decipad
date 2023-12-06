@@ -79,10 +79,6 @@ const inputStyles = css(p14Medium, {
   '&::placeholder': {
     color: cssVar('textSubdued'),
   },
-
-  '&:focus::placeholder': {
-    color: cssVar('textHeavy'),
-  },
 });
 
 const submitButtonStyles = css(p13Bold, {
