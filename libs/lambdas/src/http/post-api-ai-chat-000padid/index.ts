@@ -188,7 +188,9 @@ export const handler = handle(async (event) => {
 
   const docMessage: ChatCompletionMessageParam = {
     role: 'user',
-    content: `This is my current document: \n ${verbalizedDoc}, \n These are element ids: ${idMapping}`,
+    content: `This is my current document: \n ${verbalizedDoc}, \n Here is a list of variable names to the corresponding ID.
+    Please don't ask the user for element IDs, use this list if you need to
+    ${idMapping}`,
   };
 
   console.log(docMessage);
