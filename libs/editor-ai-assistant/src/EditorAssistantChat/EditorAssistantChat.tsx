@@ -34,9 +34,6 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
 
   const { promptTokensUsed, completionTokensUsed } = useAiUsage();
 
-  const generatingChatResponse = useAISettings(
-    (state) => state.generatingChatResponse
-  );
   // eslint-disable-next-line no-underscore-dangle
   const _insertNodes = useCallback(
     (node: EElementOrText<MyValue> | EElementOrText<MyValue>[]) => {
