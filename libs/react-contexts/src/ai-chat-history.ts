@@ -82,7 +82,6 @@ export interface AIChatHistoryStoreType {
   ) => (messageId: string, event: SingleEvent) => void;
   readonly mapThreadToChat: (notebookId: string) => (threadId: string) => void;
   readonly startInteraction: () => void;
-  readonly resetInteraction: () => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryStoreType>()(
@@ -94,9 +93,6 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
         threads: {},
         startInteraction: () => {
           set({ isFirstInteraction: false });
-        },
-        resetInteraction: () => {
-          set({ isFirstInteraction: true });
         },
         mapThreadToChat: (notebookId: string) => (threadId: string) => {
           set((state) => {
@@ -167,7 +163,6 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
           },
         clearMessages: (notebookId: string) => () => {
           set((state) => {
-            state.resetInteraction();
             return {
               chats: {
                 ...state.chats,
