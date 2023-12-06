@@ -106,7 +106,7 @@ export const handler = handle(async (event) => {
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
     idMapping = verbalized
       .filter((v) => v.varName)
-      .map((v) => `\`${v.varName}\` has id ${v.element.id}`)
+      .map((v) => `\`${v.varName}\` has element_id \`${v.element.id}\``)
       .join('\n');
   } catch (e) {
     throw Boom.internal('Unable to parse document');
