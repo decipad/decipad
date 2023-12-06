@@ -11,12 +11,15 @@ import { Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 // Copied from backendtypes constant
-export const MAX_CREDITS_EXEC_COUNT = {
+const MAX_CREDITS_EXEC_COUNT = {
   free: 50,
   pro: 500,
 };
 
-export const TOKENS_TO_CREDITS = 2_000;
+const getLimit = (isPremium: boolean) =>
+  isPremium ? MAX_CREDITS_EXEC_COUNT.pro : MAX_CREDITS_EXEC_COUNT.free;
+
+const TOKENS_TO_CREDITS = 2_000;
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -134,16 +137,20 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
           trigger={
             <span css={labelStyles}>
               <span>Credits</span>
-              <span css={creditsStyles}>{creditsUsed}</span>
+              <span css={creditsStyles}>
+                {Math.floor(
+                  getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS
+                )}
+              </span>
             </span>
           }
           side="bottom"
           variant="small"
         >
           <div css={tooltipTitleStyles}>
-            {creditsUsed}/{creditsQuotaLimit} used
+            {Math.floor(getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS)}/
+            {getLimit(isPremium)} used
           </div>
-          {!isPremium && <p css={tooltipTextStyles}>Upgrade to earn more</p>}
         </Tooltip>
       )}
     </div>
