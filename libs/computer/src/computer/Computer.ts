@@ -116,6 +116,8 @@ export class Computer {
   public results = this.resultStreams.global;
   public stats = this.computationRealm.stats;
 
+  private flushedSubject = new BehaviorSubject<boolean>(true);
+
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
     if (initialProgram) {
@@ -150,6 +152,7 @@ export class Computer {
    * And the externalData stream (containing imports) is integrated here.
    */
   private wireRequestsToResults() {
+    let pending = 0;
     this.computeRequests
       .pipe(
         combineLatestWith(this.externalData, this.extraProgramBlocks),
@@ -162,8 +165,12 @@ export class Computer {
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
         dropWhileComputing(async (req) => {
+          pending += 1;
+          this.flushedSubject.next(false);
           const start = Date.now();
           const result = await this.computeRequest(req);
+          pending -= 1;
+          this.flushedSubject.next(pending === 0);
           const fullRequestElapsedTimeMs = Date.now() - start;
           this.stats.pushComputerRequestStat({ fullRequestElapsedTimeMs });
           return result;
@@ -886,5 +893,21 @@ export class Computer {
 
   formatError(error: ErrSpec): string {
     return formatError(this.locale, error);
+  }
+
+  // flush
+  async flush(): Promise<void> {
+    return new Promise((resolve) => {
+      if (this.flushedSubject.getValue()) {
+        resolve();
+        return;
+      }
+      const sub = this.flushedSubject.subscribe((flushed) => {
+        if (flushed) {
+          sub.unsubscribe();
+          resolve();
+        }
+      });
+    });
   }
 }
