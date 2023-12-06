@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 import {
   Analytics as AnalyticsClient,
+  AnalyticsSettings,
   TrackParams,
 } from '@segment/analytics-node';
 import { analytics } from '@decipad/backend-config';
@@ -43,13 +44,18 @@ class MyAnalyticsClient extends AnalyticsClient {
 
 const clientForEvent = new WeakMap<APIGatewayProxyEventV2, MyAnalyticsClient>();
 
+const analyticsSettings = (): AnalyticsSettings => ({
+  writeKey: secretKey,
+  host: 'https://events.eu1.segmentapis.com',
+});
+
 export const analyticsClient = (event: APIGatewayProxyEventV2) => {
   if (!secretKey) {
     return undefined;
   }
   let client = clientForEvent.get(event);
   if (!client) {
-    client = new MyAnalyticsClient({ writeKey: secretKey });
+    client = new MyAnalyticsClient(analyticsSettings());
     clientForEvent.set(event, client);
   }
   return client;
