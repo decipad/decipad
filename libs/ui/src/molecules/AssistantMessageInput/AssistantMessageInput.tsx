@@ -80,12 +80,14 @@ type AssistantMessageInputProps = {
   readonly isGenerating: boolean;
   readonly onStop: () => void;
   readonly onSubmit: (text: string) => void;
+  readonly disabled: boolean;
 };
 
 export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   isGenerating,
   onStop,
   onSubmit,
+  disabled,
 }) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -140,6 +142,7 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
     <form css={wrapperStyles} onSubmit={handleForm} data-testid="message-form">
       <div css={containerStyles}>
         <textarea
+          disabled={disabled || true}
           data-testid="message-input"
           ref={inputRef}
           value={value}

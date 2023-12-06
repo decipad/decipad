@@ -27,6 +27,8 @@ type AgentParams = {
   notebookId: string;
 };
 
+const TOO_MANY_REQUESTS = 429;
+
 export const useAgent = ({ notebookId }: AgentParams) => {
   const [addMessage, deleteMessage, addEventToMessage, updateMessageStatus] =
     useAIChatHistory((state) => [
@@ -74,6 +76,13 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           body: JSON.stringify(body),
           signal,
         });
+
+        if (response.status === TOO_MANY_REQUESTS) {
+          // The user has ran out of AI credits.
+          // Somehow submitted a request, which shouldn't be possible
+
+          return;
+        }
 
         if (response.status !== 200) {
           const err = await response.json();
@@ -231,7 +240,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         handleAddMessage({
           type: 'event',
           id: nanoid(),
-          content: `Error: ${(err as Error).message}`,
+          content:
+            'Sorry, it seems like an error has happed, you can hit retry to try again.',
           timestamp: Date.now(),
           replyTo: userMessage.id,
           status: 'error',

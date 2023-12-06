@@ -10,6 +10,7 @@ describe('<AssistantMessageInput />', () => {
         onStop={noop}
         isGenerating={false}
         onSubmit={noop}
+        disabled={false}
       />
     );
     expect(
@@ -23,6 +24,7 @@ describe('<AssistantMessageInput />', () => {
         onStop={noop}
         isGenerating={false}
         onSubmit={noop}
+        disabled={false}
       />
     );
     const input = getByTestId('message-input') as HTMLInputElement;
@@ -37,6 +39,7 @@ describe('<AssistantMessageInput />', () => {
         onStop={noop}
         isGenerating={false}
         onSubmit={mockOnSubmit}
+        disabled={false}
       />
     );
     const input = getByTestId('message-input');
@@ -56,6 +59,7 @@ describe('<AssistantMessageInput />', () => {
         onStop={noop}
         isGenerating={false}
         onSubmit={mockOnSubmit}
+        disabled={false}
       />
     );
     const input = getByTestId('message-input');
