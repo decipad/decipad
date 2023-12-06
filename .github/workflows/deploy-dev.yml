@@ -124,6 +124,11 @@ jobs:
       - deploy
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
     steps:
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 16
+
       - name: Notify
         uses: decipad/discord-webhook@v2
         with:

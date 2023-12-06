@@ -131,6 +131,11 @@ jobs:
       - deploy
     if: ${{ always() }} # You always want to be notified: success, failure, or cancelled
     steps:
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 16
+
       - name: Notify
         uses: decipad/discord-webhook@v2
         with:
