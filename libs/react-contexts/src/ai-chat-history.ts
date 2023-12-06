@@ -68,6 +68,7 @@ type ThreadMap = {
 };
 
 export interface AIChatHistoryStoreType {
+  readonly isFirstInteraction: boolean;
   readonly chats: Chat;
   readonly threads: ThreadMap;
   readonly addMessage: (notebookId: string) => (message: Message) => void;
@@ -80,14 +81,23 @@ export interface AIChatHistoryStoreType {
     notebookId: string
   ) => (messageId: string, event: SingleEvent) => void;
   readonly mapThreadToChat: (notebookId: string) => (threadId: string) => void;
+  readonly startInteraction: () => void;
+  readonly resetInteraction: () => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryStoreType>()(
   persist(
     (set) => {
       return {
+        isFirstInteraction: true,
         chats: {},
         threads: {},
+        startInteraction: () => {
+          set({ isFirstInteraction: false });
+        },
+        resetInteraction: () => {
+          set({ isFirstInteraction: true });
+        },
         mapThreadToChat: (notebookId: string) => (threadId: string) => {
           set((state) => {
             return {
@@ -157,6 +167,7 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
           },
         clearMessages: (notebookId: string) => () => {
           set((state) => {
+            state.resetInteraction();
             return {
               chats: {
                 ...state.chats,
