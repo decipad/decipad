@@ -21,12 +21,11 @@ import {
 import { EditorController } from '@decipad/notebook-tabs';
 import { parseIntegration } from '@decipad/utils';
 import { useRemoteAgent } from './useRemoteAgent';
+import { OutOfCreditsError } from './OutOfCreditsError';
 
 type AgentParams = {
   notebookId: string;
 };
-
-class OutOfCreditsError extends Error {}
 
 export const useAgent = ({ notebookId }: AgentParams) => {
   const [addMessage, deleteMessage, addEventToMessage, updateMessageStatus] =
