@@ -193,7 +193,6 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
       <div css={containerStyles(isFirstInteraction)}>
         <div css={borderContainerStyles} hidden={!isFirstInteraction} />
         <textarea
-          disabled={reachedCreditLimit}
           data-testid="message-input"
           ref={inputRef}
           value={value}
