@@ -32,7 +32,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: latest
-          architecture: x86
+          architecture: linux-x64
           cache: yarn
 
       - name: Install
