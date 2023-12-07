@@ -15,11 +15,11 @@ import {
   someNode,
   withDeleteTable,
   withGetFragmentTable,
-  withInsertTextTable,
   withSelectionTable,
 } from '@udecode/plate';
 import { createTableCaption } from '../utils/createTableCaption';
 import { withInsertFragmentTable } from './withInsertFragmentTable';
+import { withInsertTextTable } from './withInsertTextTable';
 
 const createEmptyTableHeaderCell = () => ({
   type: ELEMENT_TH,
@@ -31,9 +31,9 @@ const createEmptyTableHeaderCell = () => ({
 
 export const withTable: MyWithOverride = (editor, plugin) => {
   editor = withDeleteTable<MyValue>(editor);
+  editor = withInsertTextTable(editor, plugin);
   editor = withGetFragmentTable<MyValue>(editor);
   editor = withInsertFragmentTable<MyValue>(editor, plugin);
-  editor = withInsertTextTable<MyValue>(editor, plugin);
   editor = withSelectionTable<MyValue>(editor);
 
   const myEditor = getMyEditor(editor);

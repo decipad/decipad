@@ -4,7 +4,9 @@ import {
   createTable,
   getFromTable,
   deleteTable,
-  pasteTabularDataIntoTable,
+  pasteHtmlIntoCell,
+  clickCell,
+  pastePlainTextIntoCell,
 } from '../utils/page/Table';
 
 test.describe('Table Pasting', () => {
@@ -35,14 +37,14 @@ test.describe('Table Pasting', () => {
   });
 
   test('pastes tabular data starting from header cell', async () => {
-    await pasteTabularDataIntoTable(
+    await pasteHtmlIntoCell(
       page,
-      0,
-      0,
       '<table>' +
         '<tr><td>firstHeader</td><td>secondHeader</td></tr>' +
         '<tr><td>one</td><td>two</td></tr>' +
-        '</table>'
+        '</table>',
+      0,
+      0
     );
 
     expect(await getFromTable(page, 0, 0)).toBe('firstHeader');
@@ -55,14 +57,14 @@ test.describe('Table Pasting', () => {
     await deleteTable(page);
     await createTable(page);
 
-    await pasteTabularDataIntoTable(
+    await pasteHtmlIntoCell(
       page,
-      1,
-      0,
       '<table>' +
         '<tr><td>one</td><td>two</td></tr>' +
         '<tr><td>three</td><td>four</td></tr>' +
-        '</table>'
+        '</table>',
+      1,
+      0
     );
 
     expect(await getFromTable(page, 1, 0)).toBe('one');
@@ -75,14 +77,14 @@ test.describe('Table Pasting', () => {
     await deleteTable(page);
     await createTable(page);
 
-    await pasteTabularDataIntoTable(
+    await pasteHtmlIntoCell(
       page,
-      3,
-      2,
       '<table>' +
         '<tr><td>one</td><td>two</td></tr>' +
         '<tr><td>three</td><td>four</td></tr>' +
-        '</table>'
+        '</table>',
+      3,
+      2
     );
 
     expect(await getFromTable(page, 3, 2)).toBe('one');
@@ -92,29 +94,71 @@ test.describe('Table Pasting', () => {
   });
 
   test('pasting overwrites existing cells', async () => {
-    await pasteTabularDataIntoTable(
+    await pasteHtmlIntoCell(
       page,
-      0,
-      0,
       '<table>' +
         '<tr><td>a1</td><td>b1</td></tr>' +
         '<tr><td>c1</td><td>d2</td></tr>' +
-        '</table>'
+        '</table>',
+      0,
+      0
     );
 
-    await pasteTabularDataIntoTable(
+    await pasteHtmlIntoCell(
       page,
-      0,
-      0,
       '<table>' +
         '<tr><td>a2</td><td>b2</td></tr>' +
         '<tr><td>c2</td><td>d2</td></tr>' +
-        '</table>'
+        '</table>',
+      0,
+      0
     );
 
     expect(await getFromTable(page, 0, 0)).toBe('a2');
     expect(await getFromTable(page, 0, 1)).toBe('b2');
     expect(await getFromTable(page, 1, 0)).toBe('c2');
     expect(await getFromTable(page, 1, 1)).toBe('d2');
+  });
+
+  test('pastes plain text into collapsed cell selection', async () => {
+    await deleteTable(page);
+    await createTable(page);
+    await pastePlainTextIntoCell(page, 'Hello world', 2, 1);
+    expect(await getFromTable(page, 2, 1)).toBe('Hello world');
+  });
+
+  test('pastes html text into collapsed cell selection', async () => {
+    await deleteTable(page);
+    await createTable(page);
+    await pasteHtmlIntoCell(page, '<div>Hello world</div>', 2, 1);
+    expect(await getFromTable(page, 2, 1)).toBe('Hello world');
+  });
+
+  test('pastes plain text into expanded forward cell selection', async () => {
+    await deleteTable(page);
+    await createTable(page);
+
+    // Anchor in middle cell, focus to the right of it
+    await clickCell(page, 2, 1);
+    await page.keyboard.down('Shift');
+    await clickCell(page, 2, 2);
+    await page.keyboard.up('Shift');
+
+    await pastePlainTextIntoCell(page, 'Hello world', 2, 1, false);
+    expect(await getFromTable(page, 2, 1)).toBe('Hello world');
+  });
+
+  test('pastes plain text into expanded backward cell selection', async () => {
+    await deleteTable(page);
+    await createTable(page);
+
+    // Anchor in middle cell, focus to the left of it
+    await clickCell(page, 2, 1);
+    await page.keyboard.down('Shift');
+    await clickCell(page, 2, 0);
+    await page.keyboard.up('Shift');
+
+    await pastePlainTextIntoCell(page, 'Hello world', 2, 1, false);
+    expect(await getFromTable(page, 2, 1)).toBe('Hello world');
   });
 });

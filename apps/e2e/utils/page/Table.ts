@@ -1,7 +1,7 @@
 /* eslint-disable playwright/no-force-option */
-import { Locator, Page } from '@playwright/test';
+import { JSHandle, Locator, Page } from '@playwright/test';
 import { Timeouts } from '../src';
-import { keyPress } from './Editor';
+import { ControlPlus, keyPress } from './Editor';
 import { createWithSlashCommand } from './Block';
 
 export async function createTable(page: Page) {
@@ -143,6 +143,7 @@ export async function writeInTable(
   await doubleClickCell(page, line, col, tableName);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
+  await ControlPlus(page, 'a');
   await page.keyboard.type(text);
   await page.keyboard.press('Enter');
 }
@@ -435,14 +436,14 @@ export async function swapTableColumns(
   await page.mouse.up();
 }
 
-export async function pasteTabularDataIntoTable(
+async function dispatchEventToCell(
   page: Page,
+  event: JSHandle<Event>,
   line: number,
-  col: number,
-  // Must not contain inter-element whitespace
-  tableHtml: string
+  col = 0,
+  selectFirst = true
 ) {
-  await clickCell(page, line, col);
+  if (selectFirst) await clickCell(page, line, col);
 
   const cellElement = await page
     .locator(tableCellLocator(line, col))
@@ -450,30 +451,70 @@ export async function pasteTabularDataIntoTable(
 
   await page.evaluate(
     // eslint-disable-next-line no-shadow
-    ({ cellElement, tableHtml }) => {
-      const beforeInputEvent = new Event('beforeinput', {
-        bubbles: true,
-        cancelable: true,
-      });
-
-      Object.assign(beforeInputEvent, {
-        inputType: 'insertText',
-        dataTransfer: {
-          getData: (type: string) => {
-            if (type === 'text/html') {
-              return tableHtml;
-            }
-
-            return '';
-          },
-          types: ['text/plain', 'text/html'],
-          constructor: { name: 'DataTransfer' },
-        },
-        getTargetRanges: () => [],
-      });
-
-      cellElement!.dispatchEvent(beforeInputEvent);
+    ({ cellElement, event }) => {
+      cellElement!.dispatchEvent(event!);
     },
-    { cellElement, tableHtml }
+    { cellElement, event }
   );
+}
+
+export async function pasteHtmlIntoCell(
+  page: Page,
+  // Must not contain inter-element whitespace
+  html: string,
+  line: number,
+  col = 0,
+  selectFirst = true
+) {
+  // eslint-disable-next-line no-shadow
+  const eventHandle = await page.evaluateHandle((html) => {
+    const event = new Event('beforeinput', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    Object.assign(event, {
+      inputType: 'insertFromPaste',
+      dataTransfer: {
+        getData: (type: string) => {
+          if (type === 'text/html') return html;
+          return '';
+        },
+        types: ['text/plain', 'text/html'],
+        constructor: { name: 'DataTransfer' },
+      },
+      getTargetRanges: () => [],
+    });
+
+    return event;
+  }, html);
+
+  await dispatchEventToCell(page, eventHandle, line, col, selectFirst);
+}
+
+export async function pastePlainTextIntoCell(
+  page: Page,
+  text: string,
+  line: number,
+  col = 0,
+  selectFirst = true
+) {
+  // eslint-disable-next-line no-shadow
+  const eventHandle = await page.evaluateHandle((text) => {
+    const event = new Event('paste', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    Object.assign(event, {
+      clipboardData: {
+        getData: () => text,
+        types: ['text/plain'],
+      },
+    });
+
+    return event;
+  }, text);
+
+  await dispatchEventToCell(page, eventHandle, line, col, selectFirst);
 }
