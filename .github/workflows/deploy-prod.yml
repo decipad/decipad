@@ -120,7 +120,7 @@ jobs:
       - deploy
     steps:
       - name: Notify
-        uses: decipad/discord-webhook@v2
+        uses: decipad/discord-webhook@v3
         with:
           title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} Deploy Prod"
           github-token: ${{ secrets.github_token }}

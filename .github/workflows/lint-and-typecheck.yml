@@ -57,7 +57,7 @@ jobs:
 
     steps:
       - name: Notify
-        uses: decipad/discord-webhook@v2
+        uses: decipad/discord-webhook@v3
         with:
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}
