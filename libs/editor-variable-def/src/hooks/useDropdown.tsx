@@ -35,11 +35,17 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
   const readOnly = useIsEditorReadOnly();
   const userEvents = useContext(ClientEventsContext);
 
+  const preSelectedOptionText = element.children[0].text;
+  const preSelectedBlockId = element.options.find(
+    (elem) => elem.value === preSelectedOptionText
+  )?.id;
+
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [selectedOption, setSelectedOption] = useState<SelectItems>({
-    blockId: '',
-    item: 'Selected',
+    blockId: preSelectedBlockId ?? '',
+    item: preSelectedOptionText ?? 'Selected',
   });
+
   const dropdownIds: Array<SelectItems> = useMemo(
     () =>
       element.options.map((n) => ({
