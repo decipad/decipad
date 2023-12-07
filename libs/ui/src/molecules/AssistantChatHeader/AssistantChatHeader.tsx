@@ -1,12 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import {
-  componentCssVars,
-  cssVar,
-  p12Bold,
-  p12Medium,
-  p13Medium,
-} from '../../primitives';
+import { componentCssVars, cssVar, p12Bold, p13Medium } from '../../primitives';
 import { Magic, Trash } from '../../icons';
 import { Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -158,7 +152,6 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onStop,
   isGenerating,
 }) => {
-  console.log(creditsUsed, creditsQuotaLimit);
   const handleStop = useCallback(() => {
     onClear();
     if (isGenerating) {
