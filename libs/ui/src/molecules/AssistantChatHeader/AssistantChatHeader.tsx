@@ -110,7 +110,7 @@ const creditsStyles = css(tagStyles, {
   alignItems: 'center',
   gap: '4px',
   label: {
-    ...p12Medium,
+    ...p12Bold,
     backgroundColor: cssVar('backgroundHeavier'),
     display: 'flex',
     height: '16px',
@@ -158,6 +158,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onStop,
   isGenerating,
 }) => {
+  console.log(creditsUsed, creditsQuotaLimit);
   const handleStop = useCallback(() => {
     onClear();
     if (isGenerating) {
@@ -186,11 +187,11 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
             mistakes. Please provide feedback to help us improve.
           </p>
         </Tooltip>
+      </div>
+      <div css={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
           <Credits creditsUsed={creditsUsed} creditsQuota={creditsQuotaLimit} />
         )}
-      </div>
-      <div css={{ display: 'flex', gap: 8 }}>
         <Tooltip
           trigger={
             <button css={buttonStyles} onClick={handleStop}>
