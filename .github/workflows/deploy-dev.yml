@@ -130,6 +130,9 @@ jobs:
         with:
           node-version: 16
 
+      - name: Install
+        run: npm install
+
       - name: Notify
         uses: decipad/discord-webhook@v2
         with:
