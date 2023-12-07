@@ -9,11 +9,8 @@ import {
 } from '@decipad/react-contexts';
 import { useCallback, useContext, useRef } from 'react';
 
-import { ChatCompletionMessage } from 'openai/resources';
 import { nanoid } from 'nanoid';
-import { mapChatHistoryToGPTChat } from './helpers';
 
-import { AiUsage } from '@decipad/interfaces';
 import {
   Action,
   CallActionResult,
@@ -22,6 +19,7 @@ import {
 } from '@decipad/notebook-open-api';
 import { EditorController } from '@decipad/notebook-tabs';
 import { parseIntegration } from '@decipad/utils';
+import { useRemoteAgent } from './useRemoteAgent';
 
 type AgentParams = {
   notebookId: string;
@@ -55,6 +53,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
     abortController.current = new AbortController();
   }, [abortController]);
 
+  const remoteAgent = useRemoteAgent({ notebookId });
+
   const submitChat = useCallback(
     async (
       messages: Message[],
@@ -62,35 +62,10 @@ export const useAgent = ({ notebookId }: AgentParams) => {
       eventMessage: EventMessage
     ): Promise<void> => {
       try {
-        const body = {
-          messages: mapChatHistoryToGPTChat(messages),
-        };
-
-        const response = await fetch(`/api/ai/chat/${notebookId}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(body),
-          signal,
-        });
-
-        if (response.status !== 200) {
-          const err = await response.json();
-
-          throw new Error(err.message);
-        }
-
-        const {
-          mode,
-          message,
-          usage,
-        }: {
-          mode: 'conversation' | 'creation' | 'fetch_data';
-          message: ChatCompletionMessage;
-          usage: AiUsage;
-        } = await response.json();
-
+        const { mode, usage, message } = await remoteAgent.setMessages(
+          messages,
+          signal
+        );
         updateUsage(usage);
 
         if (mode === 'creation') {
@@ -239,15 +214,15 @@ export const useAgent = ({ notebookId }: AgentParams) => {
       }
     },
     [
-      computer,
+      remoteAgent,
+      signal,
+      updateUsage,
+      handleUpdateMessageStatus,
       controller,
+      computer,
       handleAddEventToMessage,
       handleAddMessage,
       handleDeleteMessage,
-      handleUpdateMessageStatus,
-      notebookId,
-      updateUsage,
-      signal,
     ]
   );
 
