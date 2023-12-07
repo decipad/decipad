@@ -1,6 +1,6 @@
 import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
-import { app, thirdParty } from '@decipad/backend-config';
+import { thirdParty } from '@decipad/backend-config';
 import { resource } from '@decipad/backend-resources';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
@@ -11,7 +11,11 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { track } from '@decipad/backend-analytics';
-import { OPEN_AI_TOKENS_LIMIT, User } from '@decipad/backendtypes';
+import {
+  OPEN_AI_TOKENS_LIMIT,
+  User,
+  OPEN_AI_PREMIUM_TOKENS_LIMIT,
+} from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { openApiSchema } from '@decipad/notebook-open-api';
 import { getRemoteComputer } from '@decipad/remote-computer';
@@ -26,6 +30,7 @@ import {
   COMPLETION_TOKENS_USED,
   PROMPT_TOKENS_USED,
   getResources,
+  isPremiumWorkspace,
   updateWorkspaceAndUserResourceUsage,
 } from './helpers';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
@@ -37,8 +42,6 @@ const notebooks = resource('notebook');
 const openai = new OpenAI({
   apiKey: thirdParty().openai.apiKey,
 });
-
-const isProd = app().urlBase === 'https://app.decipad.com';
 
 export interface EngageAssistantParams {
   notebookId: string;
@@ -68,6 +71,10 @@ export const engageAssistant = async ({
   const { pads } = await tables();
   const workspaceId = (await pads.get({ id: notebookId }))?.workspace_id;
 
+  if (!workspaceId) {
+    throw Boom.badRequest('AI cannot be used on a pad without workspace');
+  }
+
   const [promptTokens, completionTokens] = await getResources([
     {
       resource: 'openai',
@@ -85,16 +92,15 @@ export const engageAssistant = async ({
     },
   ]);
 
+  const isPremium = await isPremiumWorkspace(workspaceId);
+
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
-  if (workspaceTotalTokensUsed > OPEN_AI_TOKENS_LIMIT) {
-    debug('Reminder: Not blocking users from usage!!!');
-    // NOTE: For testing in DEV we won't block users from making requests.
-    // CHANGE ME BEFORE GOING INTO PROD!!!
-    if (isProd) {
-      throw Boom.tooManyRequests("You've exceeded AI quota");
-    }
+  const limit = isPremium ? OPEN_AI_PREMIUM_TOKENS_LIMIT : OPEN_AI_TOKENS_LIMIT;
+
+  if (workspaceTotalTokensUsed > limit) {
+    throw Boom.tooManyRequests("You've exceeded AI quota");
   }
 
   await notebooks.expectAuthorized({
@@ -115,7 +121,9 @@ export const engageAssistant = async ({
     verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
     idMapping = verbalized
       .filter((v) => v.varName)
-      .map((v) => `\`${v.varName}\` has id ${v.element.id}`)
+      .map(
+        (v) => `variable \`${v.varName}\` has element_id \`${v.element.id}\``
+      )
       .join('\n');
   } catch (e) {
     throw Boom.internal('Unable to parse document');
@@ -181,10 +189,16 @@ export const engageAssistant = async ({
 
   const docMessage: ChatCompletionMessageParam = {
     role: 'user',
-    content: `This is my current document: \n ${verbalizedDoc}, \n These are element ids: ${idMapping}`,
+    content: `This is my current document: \n ${verbalizedDoc}, `,
   };
 
   debug(docMessage);
+  const elementIds: ChatCompletionMessageParam = {
+    role: 'user',
+    content: `Here is a list of variable names to the corresponding ID.
+    Please don't ask me about them
+    ${idMapping}`,
+  };
 
   if (mode === 'creation') {
     const completion = await openai.chat.completions.create({
@@ -195,6 +209,7 @@ export const engageAssistant = async ({
           content: CREATION_SYSTEM_PROMPT,
         },
         docMessage,
+        elementIds,
         ...messages,
       ],
       functions: openApiSchema,
@@ -231,6 +246,7 @@ export const engageAssistant = async ({
           content: FETCH_DATA_SYSTEM_PROMPT,
         },
         docMessage,
+        elementIds,
         ...messages,
       ],
       temperature: 0.1,
@@ -273,6 +289,7 @@ export const engageAssistant = async ({
           content: CONVERSATION_SYSTEM_PROMPT,
         },
         docMessage,
+        elementIds,
         ...messages,
       ],
       temperature: 0.6,

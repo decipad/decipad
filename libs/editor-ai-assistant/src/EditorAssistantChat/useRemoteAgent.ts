@@ -28,7 +28,11 @@ export const useRemoteAgent = ({
     setMessages: useCallback(
       async (messages, abortSignal) => {
         const body = {
-          messages: mapChatHistoryToGPTChat(messages),
+          messages: mapChatHistoryToGPTChat(
+            messages.filter(
+              (m) => !(m.type === 'event' && m.status === 'ui-only-error')
+            )
+          ),
         };
 
         const response = await fetch(`/api/ai/chat/${notebookId}`, {
