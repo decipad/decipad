@@ -399,37 +399,6 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  /**
-   * Edge case. We default to a closed sidebar,
-   * so that in read mode we don't get any jumps on the sidebar.
-   *
-   * This is only a problem IF its the users first time writing on the platform
-   * Where we must toggle their sidebar open by default
-   */
-  useEffect(() => {
-    switch (permission) {
-      case 'ADMIN':
-      case 'WRITE': {
-        const { name } = useNotebookMetaData.persist.getOptions();
-        if (!name) return;
-        const hasStorage = localStorage.getItem(name) != null;
-        if (!hasStorage) {
-          sidebarData.toggleSidebar();
-        }
-        break;
-      }
-      default: {
-        if (sidebarData.sidebarOpen) {
-          sidebarData.toggleSidebar();
-        }
-      }
-    }
-
-    if (!useNotebookMetaData.persist.hasHydrated()) {
-      useNotebookMetaData.persist.rehydrate();
-    }
-  }, [permission, sidebarData]);
-
   const [snapshotVersion, setSnapshotVersion] = useState<string | undefined>(
     undefined
   );

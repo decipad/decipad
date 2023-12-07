@@ -48,7 +48,7 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
         hasPublished: new Subject(),
         sidebarTab: 'block',
         sidebarOpen: isE2E(),
-        aiMode: false,
+        aiMode: !isE2E(),
 
         toggleAIMode() {
           if (get().canEdit) {
@@ -81,12 +81,10 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
       partialize(state) {
         return Object.fromEntries(
           Object.entries(state).filter(
-            ([key]) =>
-              !['hasPublished', 'aiMode', 'canEdit', 'setCanEdit'].includes(key)
+            ([key]) => !['hasPublished', 'canEdit', 'setCanEdit'].includes(key)
           )
         );
       },
-      skipHydration: true,
     }
   )
 );
