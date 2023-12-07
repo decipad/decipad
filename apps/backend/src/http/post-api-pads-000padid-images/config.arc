@@ -1,2 +1,2 @@
 @aws
-layers arn:aws:lambda:eu-west-2:974894071214:layer:sharp:1
+layers arn:aws:lambda:eu-west-2:861969788890:layer:sharp:2
