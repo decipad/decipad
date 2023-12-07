@@ -192,8 +192,6 @@ export const handler = handle(async (event) => {
     content: `This is my current document: \n ${verbalizedDoc}, \n These are element ids: ${idMapping}`,
   };
 
-  console.log(docMessage);
-
   if (mode === 'creation') {
     const completion = await openai.chat.completions.create({
       model: 'gpt-4-1106-preview',
