@@ -137,7 +137,6 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   onStop,
   onSubmit,
   isFirstInteraction,
-  reachedCreditLimit,
 }) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
