@@ -18,5 +18,5 @@ Calculate the standard deviation of a column. You can use `variance()`as an alte
 
 ```deci live
 stddev([1, 2, 3, 4])
-==> 2.5
+==> 1.25
 ```
