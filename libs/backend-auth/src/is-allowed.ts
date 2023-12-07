@@ -1,43 +1,30 @@
-import tables from '@decipad/tables';
 import { app } from '@decipad/backend-config';
+import { forbidden, notAcceptable } from '@hapi/boom';
 
-const DISABLE_WAITING_LIST = true;
-
-const ALLOWLIST_REQUIRED_URL_BASES = [
-  'https://app.decipad.com',
+const PROTECTED_URL_BASES = [
   'https://dev.decipad.com',
   'https://staging.decipad.com',
 ];
 
-async function alreadyIn(email: string): Promise<boolean> {
-  const data = await tables();
-  const emailKey = await data.userkeys.get({
-    id: `email:${email.trim().toLowerCase()}`,
-  });
-  return emailKey != null;
-}
-async function isInAllowList(email: string): Promise<boolean> {
-  const data = await tables();
-  return (await data.allowlist.get({ id: email.trim().toLowerCase() })) != null;
-}
+const allowedDomains = ['decipad.com', 'n1n.co'];
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function isAllowedToLogIn(email?: string): Promise<boolean> {
-  if (!DISABLE_WAITING_LIST) {
-    // @ts-expect-error Architect uses env name testing instead of the conventional test
-    if (process.env.NODE_ENV === 'testing') {
-      return true;
-    }
-    const { urlBase } = app();
-    if (!urlBase || ALLOWLIST_REQUIRED_URL_BASES.indexOf(urlBase) < 0) {
-      return true;
-    }
-  }
   if (!email) {
-    return false;
+    throw forbidden('need an email address');
+  }
+  const currentBase = app().urlBase;
+  if (PROTECTED_URL_BASES.includes(currentBase)) {
+    // we now protect the main dev environment
+    const emailParts = email.split('@');
+    if (emailParts.length !== 2) {
+      throw notAcceptable(`Illegal email address: ${email}`);
+    }
+    const [, domain] = emailParts;
+    if (!allowedDomains.includes(domain)) {
+      throw forbidden('Cannot log in here with that email address');
+    }
   }
 
-  return DISABLE_WAITING_LIST
-    ? true
-    : (await alreadyIn(email)) || isInAllowList(email);
+  return true;
 }
