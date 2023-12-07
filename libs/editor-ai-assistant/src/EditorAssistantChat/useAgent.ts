@@ -1,3 +1,4 @@
+/* eslint-disable complexity */
 import {
   ControllerProvider,
   EventMessage,
@@ -26,6 +27,10 @@ import { parseIntegration } from '@decipad/utils';
 type AgentParams = {
   notebookId: string;
 };
+
+const TOO_MANY_REQUESTS = 429;
+
+class OutOfCreditsError extends Error {}
 
 export const useAgent = ({ notebookId }: AgentParams) => {
   const [addMessage, deleteMessage, addEventToMessage, updateMessageStatus] =
@@ -74,6 +79,10 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           body: JSON.stringify(body),
           signal,
         });
+
+        if (response.status === TOO_MANY_REQUESTS) {
+          throw new OutOfCreditsError();
+        }
 
         if (response.status !== 200) {
           const err = await response.json();
@@ -228,10 +237,24 @@ export const useAgent = ({ notebookId }: AgentParams) => {
       } catch (err) {
         console.error(err);
         handleDeleteMessage(eventMessage.id);
+
+        if (err instanceof OutOfCreditsError) {
+          handleAddMessage({
+            type: 'event',
+            id: nanoid(),
+            content: "Sorry, you've ran out of AI credits.",
+            timestamp: Date.now(),
+            replyTo: userMessage.id,
+            status: 'error',
+          });
+          return;
+        }
+
         handleAddMessage({
           type: 'event',
           id: nanoid(),
-          content: `Error: ${(err as Error).message}`,
+          content:
+            "Sorry, but there was an error. You can retry, hopefully it won't happen again.",
           timestamp: Date.now(),
           replyTo: userMessage.id,
           status: 'error',
