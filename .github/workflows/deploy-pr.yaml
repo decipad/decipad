@@ -32,6 +32,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 18
+          architecture: x86
           cache: yarn
 
       - name: Install
@@ -39,8 +40,8 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
         run: yarn install --ignore-engines
 
-      - name: Install sharp
-        run: yarn add @img/sharp-linux-x64 --force -W
+      # - name: Install sharp
+      #   run: yarn add @img/sharp-linux-x64 --force -W
 
       - name: Cache NX things
         id: node-modules-nx-cache
