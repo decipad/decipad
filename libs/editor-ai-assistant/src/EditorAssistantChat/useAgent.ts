@@ -280,7 +280,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         handleAddMessage({
           type: 'event',
           id: nanoid(),
-          content:
+          content: `Error: ${(err as Error).message}`,
+          uiContent:
             "Sorry, but there was an error. You can retry, hopefully it won't happen again.",
           timestamp: Date.now(),
           replyTo: userMessage.id,
