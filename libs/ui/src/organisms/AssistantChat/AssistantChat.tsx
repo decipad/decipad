@@ -15,7 +15,7 @@ const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '36px auto max-content',
+  gridTemplateRows: '32px auto max-content',
   height: '100%',
   width: '100%',
   padding: 16,
@@ -39,6 +39,7 @@ type AssistantChatProps = {
   readonly aiCreditsUsed?: number;
   readonly aiQuotaLimit?: number;
   readonly isPremium?: boolean;
+  readonly isFirstInteraction: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -55,6 +56,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   aiCreditsUsed,
   aiQuotaLimit,
   isPremium = false,
+  isFirstInteraction,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -63,6 +65,8 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         creditsUsed={aiCreditsUsed}
         creditsQuotaLimit={aiQuotaLimit}
         isPremium={isPremium}
+        onStop={stopGenerating}
+        isGenerating={isGenerating}
       />
 
       <AssistantMessageList
@@ -76,6 +80,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       />
 
       <AssistantMessageInput
+        isFirstInteraction={isFirstInteraction}
         onStop={stopGenerating}
         onSubmit={sendMessage}
         isGenerating={isGenerating}
