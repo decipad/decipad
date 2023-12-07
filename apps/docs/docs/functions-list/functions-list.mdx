@@ -73,7 +73,8 @@ import { FunctionsListTable } from '@site/src/components/FunctionsListTable';
 | [filter()](filter)         | filter(Table, Condition)         | Filters table rows based on a condition.                                                               |
 | [first()](first)           | first(Column)                    | Extracts the first element from a column.                                                              |
 | [grow()](grow)             | grow(Initial, Rate, Column)      | Calculates the compound growth of an initial value across rows.                                        |
-| [last()](last)             | last(Table.Column)               | Extracts the last element from a column.                                                               |
+| [lag()](previous)             | lag(InitialValue, [Column])               | References the previous value within a table.                                                               |
+| [last()](last)             | last(Table.Column)                | Extracts the last element from a column.                                                               |
 | [lookup()](lookup)         | lookup(Table, Condition)         | Finds a row that matches a condition from a table.                                                     |
 | [max()](max)               | max(Column)                      | Calculates the largest number from a column of numbers or the most recent date from a column of dates. |
 | [min()](min)               | min(Column)                      | Calculates the smallest number from a column of numbers or the earliest date from a column of dates.   |
@@ -83,6 +84,7 @@ import { FunctionsListTable } from '@site/src/components/FunctionsListTable';
 | [stepgrowth()](stepgrowth) | stepgrowth(Column)               | Calculates the change between values in a column.                                                      |
 | [sum()](sum)               | sum(Column)                      | Calculates the sum of a column.                                                                        |
 | [sumif()](sum)               | sumif(Column, Condition)                      | Calculates the sum of a column given a condition.                                                                        |
+| [total()](sum)               | total(Column)                      | Calculates the sum of a column.
 | [unique()](unique)         | unique(Column)                   | Extracts the unique values from a column.                                                              |
 
 </FunctionsListTable>
