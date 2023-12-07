@@ -53,7 +53,7 @@ jobs:
     if: ${{ always() }} # You always want to be notified: success, failure, or cancelled
     steps:
       - name: Notify
-        uses: decipad/discord-webhook@v3
+        uses: decipad/discord-webhook@v4
         with:
           title: "${{ needs.lighthouse.result == 'success' && '💚' || needs.lighthouse.result == 'cancelled' &&  '🗑️' || '🔴'}} Lighthouse"
           description: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
