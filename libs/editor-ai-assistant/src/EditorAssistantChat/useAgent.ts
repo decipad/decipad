@@ -69,7 +69,11 @@ export const useAgent = ({ notebookId }: AgentParams) => {
     ): Promise<void> => {
       try {
         const body = {
-          messages: mapChatHistoryToGPTChat(messages),
+          messages: mapChatHistoryToGPTChat(
+            messages.filter(
+              (m) => !(m.type === 'event' && m.status === 'ui-only-error')
+            )
+          ),
         };
 
         const response = await fetch(`/api/ai/chat/${notebookId}`, {
@@ -251,7 +255,19 @@ export const useAgent = ({ notebookId }: AgentParams) => {
             content: "Sorry, you've ran out of AI credits.",
             timestamp: Date.now(),
             replyTo: userMessage.id,
-            status: 'error',
+            status: 'ui-only-error',
+          });
+          return;
+        }
+
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          handleAddMessage({
+            type: 'event',
+            id: nanoid(),
+            content: 'Request aborted',
+            timestamp: Date.now(),
+            replyTo: userMessage.id,
+            status: 'ui-only-error',
           });
           return;
         }

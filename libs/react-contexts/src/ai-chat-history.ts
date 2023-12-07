@@ -17,7 +17,7 @@ const storage: StateStorage = {
 };
 
 export type MessageType = 'user' | 'assistant' | 'event';
-export type MessageStatus = 'pending' | 'success' | 'error';
+export type MessageStatus = 'pending' | 'success' | 'error' | 'ui-only-error';
 
 export interface BaseMessage {
   readonly id: string;
