@@ -18,9 +18,7 @@ export const useChatAssistantHelper = ({
 }: ChatAssistantHelperOptions) => {
   const toast = useToast();
 
-  const addMessage = useAIChatHistory((state) => state.addMessage);
-
-  const handleAddMessage = addMessage(notebookId);
+  const addMessage = useAIChatHistory(notebookId)((state) => state.addMessage);
 
   const { submitChat, stopGenerating } = useAgent({
     notebookId,
@@ -38,7 +36,7 @@ export const useChatAssistantHelper = ({
           replyTo: userMessage.id,
         };
 
-        handleAddMessage(eventMessage);
+        addMessage(eventMessage);
 
         const newMessages = [...messages, eventMessage];
 
@@ -50,7 +48,7 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [submitChat, toast, handleAddMessage]
+    [addMessage, submitChat, toast]
   );
 
   return {
