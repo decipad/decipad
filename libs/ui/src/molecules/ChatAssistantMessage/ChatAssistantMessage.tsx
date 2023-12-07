@@ -47,6 +47,7 @@ const avatarStyles = css({
 
     '& path': {
       fill: componentCssVars('AIAssistantTextColor'),
+      stroke: componentCssVars('AIAssistantTextColor'),
     },
   },
 });
