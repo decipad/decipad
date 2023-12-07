@@ -12,17 +12,6 @@ import { Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCallback } from 'react';
 
-// Copied from backendtypes constant
-const MAX_CREDITS_EXEC_COUNT = {
-  free: 50,
-  pro: 500,
-};
-
-const getLimit = (isPremium: boolean) =>
-  isPremium ? MAX_CREDITS_EXEC_COUNT.pro : MAX_CREDITS_EXEC_COUNT.free;
-
-const TOKENS_TO_CREDITS = 2_000;
-
 export const wrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
@@ -132,21 +121,16 @@ const creditsStyles = css(tagStyles, {
   },
 });
 
-const Credits: React.FC<{ isPremium: boolean; creditsUsed: number }> = ({
-  isPremium,
+const Credits: React.FC<{ creditsUsed: number; creditsQuota: number }> = ({
   creditsUsed,
+  creditsQuota,
 }) => (
   <Tooltip
     trigger={
       <div css={creditsStyles}>
         <span>Credits</span>
         <label>
-          <span>
-            {Math.max(
-              0,
-              Math.floor(getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS)
-            )}
-          </span>
+          <span>{Math.max(0, creditsQuota - creditsUsed)}</span>
         </label>
       </div>
     }
@@ -154,28 +138,23 @@ const Credits: React.FC<{ isPremium: boolean; creditsUsed: number }> = ({
     variant="small"
   >
     <div css={tooltipTitleStyles}>
-      {Math.min(
-        Math.floor(creditsUsed / TOKENS_TO_CREDITS),
-        getLimit(isPremium)
-      )}
-      /{getLimit(isPremium)} used
+      {Math.min(creditsQuota, creditsUsed)}/{creditsQuota} used
     </div>
   </Tooltip>
 );
 
 type AssistantChatHeaderProps = {
   onClear: () => void;
-  creditsUsed?: number;
-  creditsQuotaLimit?: number;
-  isPremium?: boolean;
+  creditsUsed: number;
+  creditsQuotaLimit: number;
   onStop: () => void;
   isGenerating: boolean;
 };
 
 export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   onClear,
-  creditsUsed = 0,
-  isPremium = false,
+  creditsUsed,
+  creditsQuotaLimit,
   onStop,
   isGenerating,
 }) => {
@@ -208,7 +187,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
           </p>
         </Tooltip>
         {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
-          <Credits isPremium={isPremium} creditsUsed={creditsUsed} />
+          <Credits creditsUsed={creditsUsed} creditsQuota={creditsQuotaLimit} />
         )}
       </div>
       <div css={{ display: 'flex', gap: 8 }}>

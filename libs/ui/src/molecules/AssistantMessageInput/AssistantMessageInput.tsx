@@ -129,6 +129,7 @@ type AssistantMessageInputProps = {
   readonly onStop: () => void;
   readonly onSubmit: (text: string) => void;
   readonly isFirstInteraction: boolean;
+  readonly reachedCreditLimit: boolean;
 };
 
 export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
@@ -136,6 +137,7 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
   onStop,
   onSubmit,
   isFirstInteraction,
+  reachedCreditLimit,
 }) => {
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -191,6 +193,7 @@ export const AssistantMessageInput: React.FC<AssistantMessageInputProps> = ({
       <div css={containerStyles(isFirstInteraction)}>
         <div css={borderContainerStyles} hidden={!isFirstInteraction} />
         <textarea
+          disabled={reachedCreditLimit}
           data-testid="message-input"
           ref={inputRef}
           value={value}
