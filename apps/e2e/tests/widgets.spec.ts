@@ -86,7 +86,7 @@ test.describe('date Widget', () => {
     await page.close();
   });
 
-  test('Test Date Widget', async () => {
+  test('Date Widget', async () => {
     await keyPress(page, 'ArrowDown');
     await createDateBelow(page, 'Input3');
 
@@ -189,7 +189,7 @@ test.describe('slider Widget', () => {
     await page.close();
   });
 
-  test('Test Slider Widget', async () => {
+  test('Slider Widget', async () => {
     await keyPress(page, 'ArrowDown');
     await createSliderBelow(page, 'Input3', '$5 per hotdog');
     await page.getByRole('slider').click();
@@ -209,7 +209,9 @@ test('dropdown widget', async ({ testUser }) => {
 
   await test.step('Open dropdown and view box to add option', async () => {
     await page.getByText('Select').click();
-    await expect(page.locator('div >> div >> input')).toBeVisible();
+    await expect(async () => {
+      await expect(page.getByPlaceholder('Type here')).toBeVisible();
+    }).toPass();
   });
 
   await test.step('New option gets added to list', async () => {

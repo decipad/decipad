@@ -13,9 +13,11 @@ import {
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
+  AiUsageProvider,
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
+  EditorStylesContext,
   useCurrentWorkspaceStore,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
@@ -147,7 +149,6 @@ const NewTabs: FC<{
   notebookId: string;
   controller: MinimalRootEditorWithEventsAndTabs;
 }> = ({ notebookId, controller }) => {
-  const tabs = useTabs();
   const { notebook, tab, embed } = useRouteParams(notebooks({}).notebook);
   const docsync = useContext(DocsyncEditorProvider);
 
@@ -156,12 +157,12 @@ const NewTabs: FC<{
     docsync,
   });
 
+  const tabs = useTabs(isReadOnly);
   const nav = useNavigate();
 
-  const defaultTabId = tabs.find((t) => !t.isHidden)?.id ?? tabs[0]?.id;
+  const defaultTabId = tabs.at(0)?.id;
 
-  // if we are in read mode and there is only one tab and it is hidden, then we don't render the tabs
-  if (tabs.filter((t) => !t.isHidden).length === 1 && isReadOnly) {
+  if (tabs.length === 1 && isReadOnly) {
     return null;
   }
 
@@ -279,7 +280,7 @@ const NewEditor: FC<{
   }, [pageTitle]);
 
   return (
-    <>
+    <EditorStylesContext.Provider value={{ color: actions.iconColor }}>
       <Helmet title={pageTitle}>
         <meta property="og:title" content={pageTitle} />
       </Helmet>
@@ -307,7 +308,7 @@ const NewEditor: FC<{
         onAttached={actions.onAttached}
         onCreateSnapshot={actions.onCreateSnapshot}
       />
-    </>
+    </EditorStylesContext.Provider>
   );
 };
 
@@ -392,6 +393,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
   const permission = meta.data?.getPadById?.myPermissionType;
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
@@ -428,12 +430,19 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     }
   }, [permission, sidebarData]);
 
-  const isPublic = meta.data?.getPadById?.isPublic;
-  const snapshot = meta.data?.getPadById?.snapshots.find(
-    (s) => s.snapshotName === SNAPSHOT_NAME
+  const [snapshotVersion, setSnapshotVersion] = useState<string | undefined>(
+    undefined
   );
-
-  const [snapshotVersion, setSnapshotVersion] = useState(snapshot?.version);
+  useEffect(() => {
+    setSnapshotVersion((version) => {
+      if (version) return;
+      return (
+        meta.data?.getPadById?.snapshots.find(
+          (s) => s.snapshotName === SNAPSHOT_NAME
+        )?.version ?? undefined
+      );
+    });
+  }, [meta.data?.getPadById?.snapshots]);
 
   useEffect(() => {
     const sub = sidebarData.hasPublished.subscribe(() => {
@@ -448,12 +457,23 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
 
   useEffect(() => {
+    if (!meta.data?.getPadById?.isPublic || !docsync || !snapshotVersion)
+      return;
+    if (!docsync.isLoadedLocally || !docsync.isLoadedRemotely) return;
+
+    setHasUnpublishedChanges(!docsync.equals(snapshotVersion));
+  }, [docsync, snapshotVersion, meta.data?.getPadById?.isPublic]);
+
+  useEffect(() => {
     const debouncedSub = docsync?.events.pipe(
       debounce(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
     );
 
     const sub = debouncedSub?.subscribe(() => {
-      if (isPublic && !(snapshotVersion && docsync?.equals(snapshotVersion))) {
+      if (
+        meta.data?.getPadById?.isPublic &&
+        !(snapshotVersion && docsync?.equals(snapshotVersion))
+      ) {
         setHasUnpublishedChanges(true);
       }
     });
@@ -461,7 +481,12 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     return () => {
       sub?.unsubscribe();
     };
-  }, [docsync, docsync?.events, isPublic, snapshotVersion]);
+  }, [
+    docsync,
+    docsync?.events,
+    snapshotVersion,
+    meta.data?.getPadById?.isPublic,
+  ]);
 
   const revertChanges = useCallback(() => {
     while (docsync?.undoManager?.canUndo()) {
@@ -521,15 +546,56 @@ type NewAssistantProps = {
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
+  const actions = useNotebookStateAndActions({
+    notebookId,
+    docsync,
+  });
+
   const editor = useActiveEditor(docsync);
+  const [meta] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
 
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
+  const [prompt, completion, quotaLimit, isPremium] = useMemo(() => {
+    const workspace = meta.data?.getPadById?.workspace;
+    const usageList = workspace?.resourceUsages ?? [];
+    const isWorkspacePremium = workspace?.isPremium;
+
+    const aiUsage = usageList.filter((u) => u?.resourceType === 'openai') ?? [];
+    const promptTokens =
+      aiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
+    const completionTokens =
+      aiUsage.find((u) => u?.id.includes('completion'))?.consumption ?? 0;
+    const tokensQuotaLimit = aiUsage[0]?.quotaLimit;
+
+    return [
+      promptTokens,
+      completionTokens,
+      tokensQuotaLimit,
+      isWorkspacePremium,
+    ];
+  }, [meta.data?.getPadById?.workspace]);
+
   if (isAssistantOpen && !isEmbed && editor) {
-    return <AssistantChat notebookId={notebookId} editor={editor} />;
+    return (
+      <AiUsageProvider
+        promptTokensUsed={prompt}
+        completionTokensUsed={completion}
+      >
+        <AssistantChat
+          notebookId={notebookId}
+          workspaceId={actions.notebook?.workspace?.id ?? ''}
+          editor={editor}
+          aiQuotaLimit={quotaLimit}
+          isPremium={Boolean(isPremium)}
+        />
+      </AiUsageProvider>
+    );
   }
 
   return null;

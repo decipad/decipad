@@ -1,11 +1,9 @@
 import { getElementById } from './getElementById';
 import { removeElement } from './removeElement';
-import { appendElement } from './appendElement';
 import { appendText } from './appendText';
 import { changeText } from './changeText';
 import { appendEmptyTable } from './appendEmptyTable';
 import { appendFilledTable } from './appendFilledTable';
-import { insertEmptyTableColumn } from './insertEmptyTableColumn';
 import { insertFilledTableColumn } from './insertFilledTableColumn';
 import { insertFormulaTableColumn } from './insertFormulaTableColumn';
 import { removeTableColumn } from './removeTableColumn';
@@ -24,12 +22,14 @@ import { appendPlot } from './appendPlot';
 import { setPlotParams } from './setPlotParams';
 import { appendChoice } from './appendChoice';
 import { describeAllNotebookElements } from './describeAllNotebookElements';
+import { updateSliderVariable } from './updateSliderVariable';
+import { getElementResult } from './getElementResult';
 
 export const actions: Partial<Actions> = {
   describeAllNotebookElements,
+  getElementResult,
   getElementById,
   removeElement,
-  appendElement,
   appendText,
   changeText,
   appendCodeLine,
@@ -39,7 +39,6 @@ export const actions: Partial<Actions> = {
   fillTable,
   fillColumn,
   fillRow,
-  insertEmptyTableColumn,
   insertFilledTableColumn,
   insertFormulaTableColumn,
   removeTableColumn,
@@ -48,6 +47,7 @@ export const actions: Partial<Actions> = {
   updateTableCell,
   appendDataView,
   appendSliderVariable,
+  updateSliderVariable,
   appendPlot,
   setPlotParams,
   appendChoice,

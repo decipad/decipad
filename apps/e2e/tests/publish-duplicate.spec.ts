@@ -11,6 +11,11 @@ import {
 } from '../utils/page/Workspace';
 import { timeout } from '@decipad/utils';
 
+const someText = 'Some text to show in the editor';
+const moreText = 'Should work even with some delay';
+const justOneMore = 'One more time we gonna celibate';
+const unpublishedParagraph = 'This paragraph isnt published';
+
 test('publish notebook, check logged out reader + logged in duplication', async ({
   testUser,
   anotherTestUser,
@@ -24,9 +29,6 @@ test('publish notebook, check logged out reader + logged in duplication', async 
   const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
     anotherTestUser;
   const { page: testUserPage, notebook: testUserNotebook } = testUser;
-  const someText = 'Some text to show in the editor';
-  const moreText = 'Should work even with some delay';
-  const justOneMore = 'One more time we gonna celibate';
 
   await test.step('create notebook', async () => {
     await expect(testUserPage.getByTestId('paragraph-content')).toHaveText('');
@@ -123,6 +125,80 @@ test('publish notebook, check logged out reader + logged in duplication', async 
   });
 });
 
+test('duplicating only the published changes', async ({
+  testUser,
+  anotherTestUser,
+}) => {
+  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const { page: anotherTestUserPage, notebook: anotherTestUserNotebook } =
+    anotherTestUser;
+
+  let sharedPageLocation = '';
+
+  await test.step('create notebook', async () => {
+    await expect(testUserPage.getByTestId('paragraph-content')).toHaveText('');
+    await testUserNotebook.focusOnBody();
+    await testUserPage.keyboard.type(someText);
+    await expect(testUserNotebook.notebookParagraph.nth(0)).toHaveText(
+      someText
+    );
+    await testUserPage.keyboard.press('Enter');
+    await testUserPage.keyboard.type(moreText);
+    await expect(testUserNotebook.notebookParagraph.nth(1)).toHaveText(
+      moreText
+    );
+    await testUserPage.keyboard.press('Enter');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUserPage.waitForTimeout(Timeouts.syncDelay);
+  });
+
+  await test.step('share notebook', async () => {
+    sharedPageLocation = await testUser.notebook.publishNotebook(
+      'Welcome-to-Decipad'
+    );
+  });
+
+  await test.step('add paragraph but dont publish (and checks the unpublished notification)', async () => {
+    await testUserPage.keyboard.type(unpublishedParagraph);
+    await expect(testUserNotebook.notebookParagraph.nth(2)).toHaveText(
+      unpublishedParagraph
+    );
+    await expect(testUserNotebook.republishNotification).toBeVisible();
+    await testUserPage.goBack();
+    await testUserPage.goForward();
+    await expect(testUserNotebook.republishNotification).toBeVisible();
+  });
+
+  await test.step('[anotherTestUser] should only see the published changes', async () => {
+    await anotherTestUserPage.goto(sharedPageLocation);
+    await anotherTestUserNotebook.waitForEditorToLoad();
+
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(0)
+    ).toHaveText(someText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(1)
+    ).toHaveText(moreText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(2)
+    ).toHaveText('');
+
+    await anotherTestUserNotebook.topRightDuplicateNotebook.click();
+    await expect(anotherTestUserNotebook.notebookActions).toBeVisible();
+
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(0)
+    ).toHaveText(someText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(1)
+    ).toHaveText(moreText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(2)
+    ).toHaveText('');
+  });
+});
+
 test('duplicate in workspace with single workspace', async ({
   randomFreeUser,
 }) => {
@@ -135,6 +211,7 @@ test('duplicate in workspace with single workspace', async ({
   await test.step('Makes up a notebook', async () => {
     await notebook.updateNotebookTitle('pad title here');
 
+    await page.getByTestId('paragraph-content').last().click();
     await page
       .getByTestId('paragraph-content')
       .last()
@@ -329,7 +406,7 @@ test('duplicate inside notebook with single workspace', async ({
   ).toBeVisible();
 });
 
-test('duplicate inside notebook with multiple workspaces ', async ({
+test('duplicate inside notebook with multiple workspaces', async ({
   randomFreeUser,
 }) => {
   test.slow();
@@ -447,5 +524,80 @@ test('check collaborator duplicate mulpliple workspaces', async ({
     await expect(
       randomFreeUserPage.getByText(`${notebookTitle}`)
     ).toBeVisible();
+  });
+});
+
+test('reader can load notebook where the first tab is hidden @tabs', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  const { notebook: testUserNotebook } = testUser;
+  const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
+    unregisteredUser;
+  let sharedPageLocation: string;
+  const notebookName = 'Check Redirects';
+
+  await test.step('publish notebook with first tab hidden', async () => {
+    await testUserNotebook.updateNotebookTitle(notebookName);
+    await testUserNotebook.createTabs(['Tab 2', 'Tab 3']);
+    expect(await testUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await testUserNotebook.hideTab('New Tab');
+    sharedPageLocation = await testUser.notebook.publishNotebook();
+  });
+
+  await test.step('[unregisteredUser] can navigate to notebook with first tab hidden', async () => {
+    await unregisteredUserPage.goto(sharedPageLocation!);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+    await unregisteredUserPage.getByText('Try Decipad').waitFor();
+    expect(await unregisteredUserNotebook.getTabNames()).toEqual([
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await unregisteredUserPage.reload();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+  });
+});
+
+test('reader can load notebook with link to deleted tab @tabs', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
+    unregisteredUser;
+  let notebookDeletedTabLink: string;
+  const notebookName = 'Check deleted tab redirects';
+
+  await test.step('publish notebook with first tab hidden', async () => {
+    await testUserNotebook.updateNotebookTitle(notebookName);
+    await testUserNotebook.createTabs(['Tab 2', 'Tab 3']);
+    expect(await testUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await testUserNotebook.selectTab('Tab 2');
+    // publish and get link from tab that will be deleted
+    notebookDeletedTabLink = testUserPage.url();
+    await testUserNotebook.deleteTab('Tab 2');
+    await testUser.notebook.publishNotebook();
+  });
+
+  await test.step('[unregisteredUser] can navigate to notebook link of deleted tab', async () => {
+    await unregisteredUserPage.goto(notebookDeletedTabLink!);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+    await unregisteredUserPage.getByText('Try Decipad').waitFor();
+    expect(await unregisteredUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 3',
+    ]);
+    await unregisteredUserPage.reload();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
   });
 });

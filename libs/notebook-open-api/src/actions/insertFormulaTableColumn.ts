@@ -4,8 +4,10 @@ import {
   withoutNormalizing,
   TPath,
   insertText,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { nanoid } from 'nanoid';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
 import {
   ELEMENT_TH,
   ELEMENT_TABLE_COLUMN_FORMULA,
@@ -13,47 +15,34 @@ import {
   type TableColumnFormulaElement,
 } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { Action, ActionParams } from './types';
+import { Action } from './types';
 import { getTableById } from './utils/getTablebyId';
 import { findColumn } from './utils/findColumn';
 import { findTableColumnFormula } from './utils/findTableColumnFormula';
 import { getNodeString } from '../utils/getNodeString';
 
+extendZodWithOpenApi(z);
+
 export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
   summary: 'inserts a calculated column to an existing table',
   response: {
-    schemaName: 'CreateResult',
-  },
-  parameters: {
-    tableId: {
-      description: 'the id of the table element',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    columnName: {
-      description:
-        'the name of the new column. Must contain no spaces or weird characters',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    formula: {
-      description: 'the Decipad language formula for this new column',
-      required: true,
-      schema: {
-        type: 'string',
-      },
+    schema: {
+      ref: '#/components/schemas/CreateResult',
     },
   },
-  validateParams: (
-    params
-  ): params is ActionParams<'insertFormulaTableColumn'> =>
-    typeof params.tableId === 'string' &&
-    typeof params.columnName === 'string' &&
-    typeof params.formula === 'string',
+  parameterSchema: () =>
+    z.object({
+      tableId: z
+        .string()
+        .openapi({ description: 'the id of the table element' }),
+      columnName: z.string().openapi({
+        description:
+          'the name of the new column. Must contain no spaces or weird characters',
+      }),
+      formula: z.string().openapi({
+        description: 'the Decipad language formula for this new column',
+      }),
+    }),
   requiresNotebook: true,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { tableId, columnName, formula }) => {
@@ -106,6 +95,7 @@ export const insertFormulaTableColumn: Action<'insertFormulaTableColumn'> = {
       getNode<TableHeaderElement>(editor, getDefined(columnPath))
     );
     return {
+      summary: 'Inserted a calculated column in an existing table',
       createdElementId: actualElement.id,
       createdElementType: actualElement.type,
       createdElementName: getNodeString(actualElement),

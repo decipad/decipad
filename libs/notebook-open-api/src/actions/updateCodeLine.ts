@@ -1,63 +1,54 @@
+import { Path } from 'slate';
 import {
   isElement,
   findNode,
   withoutNormalizing,
   TNodeEntry,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   type AnyElement,
 } from '@decipad/editor-types';
 import { notFound, notAcceptable } from '@hapi/boom';
-import type { Action, ActionParams } from './types';
-import { matchElementId } from '../utils/matchElementId';
+import { z } from 'zod';
+import { extendZodWithOpenApi } from 'zod-openapi';
+import type { Action } from './types';
 import { replaceText } from './utils/replaceText';
-import { Path } from 'slate';
 import {
   StructuredVarnameElement,
   CodeLineV2ElementCode,
 } from '../../../editor-types/src/value';
 import { getNodeString } from '../utils/getNodeString';
 
+extendZodWithOpenApi(z);
+
 export const updateCodeLine: Action<'updateCodeLine'> = {
   summary: 'changes an existing code line in the notebook',
-  parameters: {
-    codeLineId: {
-      description: 'the id of the code line you need to change',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    newVariableName: {
-      description:
-        'the new variable name if it needs changing, or the current one.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    newCodeExpression: {
-      description: 'the new decipad language code expression for this variable',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   returnsActionResultWithNotebookError: true,
   requiresNotebook: true,
-  validateParams: (params): params is ActionParams<'updateCodeLine'> =>
-    typeof params.codeLineId === 'string' &&
-    typeof params.newVariableName === 'string' &&
-    typeof params.newCodeExpression === 'string',
+  parameterSchema: () =>
+    z.object({
+      codeLineId: z
+        .string()
+        .openapi({ description: 'the id of the code line you need to change' }),
+      newVariableName: z.string().openapi({
+        description:
+          'the new variable name if it needs changing, or the current one.',
+      }),
+      newCodeExpression: z.string().openapi({
+        description:
+          'the new decipad language code expression for this variable',
+      }),
+    }),
   handler: (editor, { codeLineId, newVariableName, newCodeExpression }) => {
     const entry = findNode<AnyElement>(editor, {
-      match: matchElementId(codeLineId),
+      match: { id: codeLineId },
       block: true,
     });
     if (!entry || !isElement(entry[0])) {
@@ -78,7 +69,9 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
         replaceText(editor, entry, newCodeExpression);
       } else
         replaceText(editor, entry, `${newVariableName} = ${newCodeExpression}`);
-      return;
+      return {
+        summary: `Updated code line`,
+      };
     }
 
     withoutNormalizing(editor, () => {
@@ -99,5 +92,9 @@ export const updateCodeLine: Action<'updateCodeLine'> = {
         replaceText(editor, expressionEntry, newCodeExpression);
       }
     });
+
+    return {
+      summary: `Updated code line`,
+    };
   },
 };

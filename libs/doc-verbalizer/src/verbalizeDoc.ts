@@ -1,4 +1,4 @@
-import { getNodeString, isElement } from '@udecode/plate';
+import { isElement } from '@udecode/plate-common';
 import {
   type AnyElement,
   type ColumnsElement,
@@ -7,14 +7,20 @@ import {
   ELEMENT_COLUMNS,
   ELEMENT_TAB,
   RootDocument,
+  TabElement,
 } from '../../editor-types/src';
-import { getVerbalizer } from './verbalizers';
+import { getVerbalizer, getVarnameToId } from './verbalizers';
 import { nodeStringVerbalizer } from './verbalizers/nodeStringVerbalizer';
+import { getNodeString } from './utils/getNodeString';
+import { RemoteComputer } from '@decipad/remote-computer';
+import { verbalizeResult } from './verbalizeResult';
 
 export interface VerbalizedElement {
   element: AnyElement;
   verbalized: string;
   tags: Set<string>;
+  varName?: string;
+  value?: string;
 }
 
 export interface DocumentVerbalization {
@@ -22,16 +28,19 @@ export interface DocumentVerbalization {
   verbalized: VerbalizedElement[];
 }
 
-const isStructuralElement = (element: AnyElement): element is ColumnsElement =>
+const isStructuralElement = (
+  element: AnyElement
+): element is ColumnsElement | TabElement =>
   element.type === ELEMENT_COLUMNS || element.type === ELEMENT_TAB; // right now, only columns are structural elements. Add tabs here later.
 
 export const verbalizeElement = (
   element: AnyElement,
+  computer: RemoteComputer,
   tags: Set<string> = new Set()
 ): VerbalizedElement[] => {
   if (isStructuralElement(element)) {
     return element.children.flatMap(
-      (child) => verbalizeElement(child, new Set()),
+      (child) => verbalizeElement(child, computer, new Set()),
       tags
     );
   }
@@ -39,19 +48,19 @@ export const verbalizeElement = (
     if (isElement(node)) {
       tags.add(node.type);
       if (node.type === ELEMENT_SMART_REF) {
-        return node.lastSeenVariableName ?? getNodeString(node);
+        return (node.lastSeenVariableName ?? getNodeString(node)) as string;
       }
-      const v = getVerbalizer(node);
+      const v = getVerbalizer(node as AnyElement);
       const result =
         v != null
-          ? v(node, verbalizeOneNode)
+          ? v(node as AnyElement, verbalizeOneNode)
           : node.children.map(verbalizeOneNode).join('');
       return result;
     }
     const result = getNodeString(node);
     return result;
   };
-  const v = getVerbalizer(element);
+  const v = getVerbalizer(element as AnyElement);
   let verbalized: string;
   if (v == null) {
     tags.add(element.type);
@@ -60,20 +69,42 @@ export const verbalizeElement = (
     verbalized = v(element, verbalizeOneNode);
   }
 
+  const varnameMapper = getVarnameToId(element);
+
+  if (!varnameMapper) {
+    return [
+      {
+        element,
+        verbalized,
+        tags,
+      },
+    ];
+  }
+
+  const [varName] = varnameMapper(element);
+
+  const result = computer.getBlockIdResult(element.blockId as string);
+  const value = result != null ? verbalizeResult(result) : undefined;
+
   return [
     {
       element,
       verbalized,
       tags,
+      varName,
+      value,
     },
   ];
 };
 
-export const verbalizeDoc = (doc: RootDocument): DocumentVerbalization => {
+export const verbalizeDoc = (
+  doc: RootDocument,
+  computer: RemoteComputer
+): DocumentVerbalization => {
   return {
     document: doc,
     verbalized: doc.children.flatMap((child) =>
-      verbalizeElement(child, new Set())
+      verbalizeElement(child, computer, new Set())
     ),
   };
 };

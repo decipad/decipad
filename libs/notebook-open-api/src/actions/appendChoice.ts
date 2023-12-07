@@ -1,12 +1,15 @@
-import { insertNodes, getNode } from '@udecode/plate';
+import { insertNodes, getNode } from '@udecode/plate-common';
+import { z } from 'zod';
+import { nanoid } from 'nanoid';
 import {
   ELEMENT_CAPTION,
   ELEMENT_DROPDOWN,
   ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
-import { nanoid } from 'nanoid';
 import { getDefined } from '@decipad/utils';
-import { Action, ActionParams } from './types';
+import { extendZodWithOpenApi } from 'zod-openapi';
+
+import { Action } from './types';
 import { appendPath } from '../utils/appendPath';
 import {
   VariableSliderElement,
@@ -14,47 +17,32 @@ import {
 } from '../../../editor-types/src/interactive-elements';
 import { getNodeString } from '../utils/getNodeString';
 
+extendZodWithOpenApi(z);
+
 export const appendChoice: Action<'appendChoice'> = {
   summary: 'appends a selection box for the user to choose one value',
   description:
     'appends a slider component into the notebook. The value of the selected option can be used in code using the given variable name.',
-  parameters: {
-    variableName: {
-      description:
-        'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
-      required: true,
-      schema: {
-        type: 'string',
-      },
-    },
-    options: {
-      description: 'the options available for the user',
-      required: true,
-      schema: {
-        type: 'array',
-        items: {
-          description: 'one available option.',
-          type: 'string',
-        },
-      },
-    },
-    selectedName: {
-      description:
-        'contains the initially selected name from the given options.',
-      required: false,
-      schema: {
-        type: 'string',
-      },
-    },
-  },
   response: {
-    schemaName: 'CreateResult',
+    schema: {
+      ref: '#/components/schemas/CreateResult',
+    },
   },
   requiresNotebook: true,
-  validateParams: (params): params is ActionParams<'appendChoice'> =>
-    typeof params.variableName === 'string' &&
-    Array.isArray(params.options) &&
-    params.options.every((param) => param != null && typeof param === 'string'),
+  parameterSchema: () =>
+    z.object({
+      variableName: z.string().openapi({
+        description:
+          'the name of the variable for this slider. Should be unique and have no spaces or weird characters.',
+      }),
+      options: z
+        .array(z.string().describe('one available option'))
+        .openapi({ description: 'the options available for the user' }),
+      selectedName: z.string().optional().openapi({
+        description:
+          'contains the initially selected name from the given options.',
+      }),
+    }),
   handler: (editor, { variableName, options, selectedName = '' }) => {
     const newDropdown: VariableDropdownElement = {
       type: ELEMENT_VARIABLE_DEF,
@@ -96,6 +84,7 @@ export const appendChoice: Action<'appendChoice'> = {
       getNode<VariableSliderElement>(editor, insertPath)
     );
     return {
+      summary: `Added a new dropdown with variable name ${variableName}`,
       createdElementId: actualElement.id,
       createdElementType: actualElement.type,
       createdElementName: getNodeString(actualElement.children[0]),
