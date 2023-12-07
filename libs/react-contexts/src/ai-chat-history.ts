@@ -71,67 +71,65 @@ export interface AIChatHistoryStoreType {
   readonly isFirstInteraction: boolean;
   readonly chats: Chat;
   readonly threads: ThreadMap;
-  readonly addMessage: (notebookId: string) => (message: Message) => void;
-  readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
-  readonly clearMessages: (notebookId: string) => () => void;
+  readonly addMessage: (message: Message) => void;
+  readonly deleteMessage: (messageId: string) => void;
+  readonly clearMessages: () => void;
   readonly updateMessageStatus: (
-    notebookId: string
-  ) => (messageId: string, status: MessageStatus) => void;
-  readonly addEventToMessage: (
-    notebookId: string
-  ) => (messageId: string, event: SingleEvent) => void;
-  readonly mapThreadToChat: (notebookId: string) => (threadId: string) => void;
+    messageId: string,
+    status: MessageStatus
+  ) => void;
+  readonly addEventToMessage: (messageId: string, event: SingleEvent) => void;
+  readonly mapThreadToChat: (threadId: string) => void;
   readonly startInteraction: () => void;
 }
 
-export const useAIChatHistory = create<AIChatHistoryStoreType>()(
-  persist(
-    (set) => {
-      return {
-        isFirstInteraction: true,
-        chats: {},
-        threads: {},
-        startInteraction: () => {
-          set({ isFirstInteraction: false });
-        },
-        mapThreadToChat: (notebookId: string) => (threadId: string) => {
-          set((state) => {
-            return {
-              threads: {
-                ...state.threads,
-                [notebookId]: threadId,
-              },
-            };
-          });
-        },
-        addMessage: (notebookId: string) => (message: Message) => {
-          set((state) => {
-            return {
-              chats: {
-                ...state.chats,
-                [notebookId]: [
-                  ...(state.chats[notebookId] || []),
-                  { ...message, timestamp: Date.now() },
-                ],
-              },
-            };
-          });
-        },
-        deleteMessage: (notebookId: string) => (messageId: string) => {
-          set((state) => {
-            return {
-              chats: {
-                ...state.chats,
-                [notebookId]: state.chats[notebookId].filter(
-                  (m) => m.id !== messageId
-                ),
-              },
-            };
-          });
-        },
-        updateMessageStatus:
-          (notebookId: string) =>
-          (messageId: string, status: MessageStatus) => {
+export const useAIChatHistory = (notebookId: string) =>
+  create<AIChatHistoryStoreType>()(
+    persist(
+      (set) => {
+        return {
+          isFirstInteraction: true as boolean,
+          chats: {},
+          threads: {},
+          startInteraction: () => {
+            set({ isFirstInteraction: false });
+          },
+          mapThreadToChat: (threadId: string) => {
+            set((state) => {
+              return {
+                threads: {
+                  ...state.threads,
+                  [notebookId]: threadId,
+                },
+              };
+            });
+          },
+          addMessage: (message: Message) => {
+            set((state) => {
+              return {
+                chats: {
+                  ...state.chats,
+                  [notebookId]: [
+                    ...(state.chats[notebookId] || []),
+                    { ...message, timestamp: Date.now() },
+                  ],
+                },
+              };
+            });
+          },
+          deleteMessage: (messageId: string) => {
+            set((state) => {
+              return {
+                chats: {
+                  ...state.chats,
+                  [notebookId]: state.chats[notebookId].filter(
+                    (m) => m.id !== messageId
+                  ),
+                },
+              };
+            });
+          },
+          updateMessageStatus: (messageId: string, status: MessageStatus) => {
             set((state) => {
               return {
                 chats: {
@@ -143,8 +141,7 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
               };
             });
           },
-        addEventToMessage:
-          (notebookId: string) => (messageId: string, event: SingleEvent) => {
+          addEventToMessage: (messageId: string, event: SingleEvent) => {
             set((state) => {
               return {
                 chats: {
@@ -161,21 +158,21 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
               };
             });
           },
-        clearMessages: (notebookId: string) => () => {
-          set((state) => {
-            return {
-              chats: {
-                ...state.chats,
-                [notebookId]: [],
-              },
-            };
-          });
-        },
-      };
-    },
-    {
-      name: 'ai-chat-history',
-      storage: createJSONStorage(() => storage),
-    }
-  )
-);
+          clearMessages: () => {
+            set((state) => {
+              return {
+                chats: {
+                  ...state.chats,
+                  [notebookId]: [],
+                },
+              };
+            });
+          },
+        };
+      },
+      {
+        name: 'ai-chat-history',
+        storage: createJSONStorage(() => storage),
+      }
+    )
+  );
