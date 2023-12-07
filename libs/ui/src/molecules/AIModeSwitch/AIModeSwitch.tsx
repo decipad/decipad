@@ -37,7 +37,7 @@ const switchStyles = css({
   all: 'unset',
   width: 32,
   padding: 2,
-  background: cssVar('backgroundHeavy'),
+  background: cssVar('borderSubdued'),
   borderRadius: '9px',
   position: 'relative',
   display: 'inline-flex',
