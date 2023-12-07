@@ -1,6 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { componentCssVars, cssVar, p12Bold, p13Medium } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p12Bold,
+  p12Medium,
+  p13Medium,
+} from '../../primitives';
 import { Magic, Trash } from '../../icons';
 import { Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -102,28 +108,29 @@ export const buttonStyles = css(p13Medium, {
   },
 });
 
-const labelStyles = css(p12Bold, {
-  color: cssVar('textHeavy'),
-  backgroundColor: cssVar('backgroundHeavier'),
-  padding: '1px 4px 0px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  height: 20,
-  minWidth: 20,
-  marginLeft: 4,
-  borderRadius: '4px',
-});
-
 const tooltipTitleStyles = css(p12Bold, {
   color: componentCssVars('TooltipText'),
 });
 
-/*
 const tooltipTextStyles = css({
   color: componentCssVars('TooltipTextSecondary'),
 });
-*/
+
+const creditsStyles = css(tagStyles, {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+  label: {
+    ...p12Medium,
+    backgroundColor: cssVar('backgroundHeavier'),
+    display: 'flex',
+    height: '16px',
+    padding: '0px 4px',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: '4px',
+  },
+});
 
 const Credits: React.FC<{ isPremium: boolean; creditsUsed: number }> = ({
   isPremium,
@@ -131,19 +138,27 @@ const Credits: React.FC<{ isPremium: boolean; creditsUsed: number }> = ({
 }) => (
   <Tooltip
     trigger={
-      <span css={labelStyles}>
+      <div css={creditsStyles}>
         <span>Credits</span>
-        <span css={creditsStyles}>
-          {Math.floor(getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS)}
-        </span>
-      </span>
+        <label>
+          <span>
+            {Math.max(
+              0,
+              Math.floor(getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS)
+            )}
+          </span>
+        </label>
+      </div>
     }
     side="bottom"
     variant="small"
   >
     <div css={tooltipTitleStyles}>
-      {Math.floor(getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS)}/
-      {getLimit(isPremium)} used
+      {Math.min(
+        Math.floor(creditsUsed / TOKENS_TO_CREDITS),
+        getLimit(isPremium)
+      )}
+      /{getLimit(isPremium)} used
     </div>
   </Tooltip>
 );
@@ -192,28 +207,11 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
             mistakes. Please provide feedback to help us improve.
           </p>
         </Tooltip>
+        {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
+          <Credits isPremium={isPremium} creditsUsed={creditsUsed} />
+        )}
       </div>
       <div css={{ display: 'flex', gap: 8 }}>
-        {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
-          <Tooltip
-            trigger={
-              <span css={headingStyles}>
-                <span css={{ paddingTop: 1 }}>Credits</span>
-                <span css={labelStyles}>{creditsUsed}</span>
-              </span>
-            }
-            side="bottom"
-            variant="small"
-          >
-            <p css={tooltipTitleStyles}>
-              {creditsUsed}/{creditsQuotaLimit} used
-            </p>
-            {!isPremium && (
-              <p css={tooltipTextStyles}>Upgrade to Pro plan to get more</p>
-            )}
-          </Tooltip>
-        )}
-
         <Tooltip
           trigger={
             <button css={buttonStyles} onClick={handleStop}>
