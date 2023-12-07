@@ -20,10 +20,12 @@ type ModelAgentOptions = {
 
 // ! This is a hook for moving to new assistants API, we won't use it as of now
 export const useAssistant = ({ notebookId }: ModelAgentOptions) => {
-  const [threads, mapThreadToChat] = useAIChatHistory(notebookId)((state) => [
+  const [threads, mapThreadToChat] = useAIChatHistory((state) => [
     state.threads,
     state.mapThreadToChat,
   ]);
+
+  const handleMapThreadToChat = mapThreadToChat(notebookId);
 
   const threadId = useMemo(() => threads[notebookId], [threads, notebookId]);
 
@@ -296,7 +298,7 @@ export const useAssistant = ({ notebookId }: ModelAgentOptions) => {
         if (!thread) {
           // TODO: Add catch for error
           const newThreadId = await createNewThread();
-          mapThreadToChat(newThreadId);
+          handleMapThreadToChat(newThreadId);
           thread = newThreadId;
 
           if (!thread) {
@@ -327,10 +329,10 @@ export const useAssistant = ({ notebookId }: ModelAgentOptions) => {
     [
       addMessageToThread,
       createNewRun,
-      getRunResult,
-      getMessageHistory,
       createNewThread,
-      mapThreadToChat,
+      getRunResult,
+      handleMapThreadToChat,
+      getMessageHistory,
     ]
   );
 

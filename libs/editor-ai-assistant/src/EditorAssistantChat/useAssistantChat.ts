@@ -13,7 +13,7 @@ export const useAssistantChat = (notebookId: string) => {
     clearMessages,
     isFirstInteraction,
     startInteraction,
-  ] = useAIChatHistory(notebookId)((state) => [
+  ] = useAIChatHistory((state) => [
     state.chats,
     state.addMessage,
     state.deleteMessage,
@@ -28,6 +28,10 @@ export const useAssistantChat = (notebookId: string) => {
 
   const messages = useMemo(() => chats[notebookId] || [], [chats, notebookId]);
 
+  const clearChat = clearMessages(notebookId);
+  const handleAddMessage = addMessage(notebookId);
+  const handleDeleteMessage = deleteMessage(notebookId);
+
   const { getChatResponse, stopGenerating } = useChatAssistantHelper({
     notebookId,
   });
@@ -41,7 +45,7 @@ export const useAssistantChat = (notebookId: string) => {
     );
 
     replies.forEach((reply) => {
-      deleteMessage(reply.id);
+      handleDeleteMessage(reply.id);
     });
 
     // A bit wonky
@@ -52,7 +56,7 @@ export const useAssistantChat = (notebookId: string) => {
     setGeneratingResponse(true);
     await getChatResponse(newMessages, currentUserMessage.current);
     setGeneratingResponse(false);
-  }, [messages, getChatResponse, deleteMessage]);
+  }, [getChatResponse, messages, handleDeleteMessage]);
 
   const sendUserMessage = useCallback(
     async (message: string) => {
@@ -66,7 +70,7 @@ export const useAssistantChat = (notebookId: string) => {
         timestamp: Date.now(),
       };
 
-      addMessage(newMessage);
+      handleAddMessage(newMessage);
 
       currentUserMessage.current = newMessage;
 
@@ -78,12 +82,12 @@ export const useAssistantChat = (notebookId: string) => {
 
       setGeneratingResponse(false);
     },
-    [startInteraction, addMessage, messages, getChatResponse]
+    [handleAddMessage, messages, getChatResponse, startInteraction]
   );
 
   return {
     messages,
-    clearChat: clearMessages,
+    clearChat,
     sendUserMessage,
     stopGenerating,
     regenerateResponse,

@@ -27,12 +27,17 @@ type AgentParams = {
 
 export const useAgent = ({ notebookId }: AgentParams) => {
   const [addMessage, deleteMessage, addEventToMessage, updateMessageStatus] =
-    useAIChatHistory(notebookId)((state) => [
+    useAIChatHistory((state) => [
       state.addMessage,
       state.deleteMessage,
       state.addEventToMessage,
       state.updateMessageStatus,
     ]);
+
+  const handleAddMessage = addMessage(notebookId);
+  const handleDeleteMessage = deleteMessage(notebookId);
+  const handleUpdateMessageStatus = updateMessageStatus(notebookId);
+  const handleAddEventToMessage = addEventToMessage(notebookId);
 
   const computer = useComputer();
   const controller = useContext(ControllerProvider);
@@ -111,7 +116,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                   function_call: functionCall,
                 };
 
-                addEventToMessage(eventMessage.id, newEvent);
+                handleAddEventToMessage(eventMessage.id, newEvent);
 
                 newMessages = messages.map((msg) => {
                   if (msg.id === eventMessage.id && msg.type === 'event') {
@@ -131,7 +136,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                   function_call: functionCall,
                 };
 
-                addEventToMessage(eventMessage.id, newEvent);
+                handleAddEventToMessage(eventMessage.id, newEvent);
 
                 newMessages = messages.map((msg) => {
                   if (msg.id === eventMessage.id && msg.type === 'event') {
@@ -147,9 +152,9 @@ export const useAgent = ({ notebookId }: AgentParams) => {
             // Recursively call the agent again until we get a response without a function call
             return submitChat(newMessages, userMessage, eventMessage);
           }
-          updateMessageStatus(eventMessage.id, 'success');
+          handleUpdateMessageStatus(eventMessage.id, 'success');
           if (message.content) {
-            addMessage({
+            handleAddMessage({
               type: 'assistant',
               id: nanoid(),
               content: message.content,
@@ -160,10 +165,10 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           }
         }
         if (mode === 'conversation') {
-          deleteMessage(eventMessage.id);
+          handleDeleteMessage(eventMessage.id);
 
           if (message.content) {
-            addMessage({
+            handleAddMessage({
               type: 'assistant',
               id: nanoid(),
               content: message.content,
@@ -175,7 +180,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         }
 
         if (mode === 'fetch_data') {
-          deleteMessage(eventMessage.id);
+          handleDeleteMessage(eventMessage.id);
 
           if (!message.content) {
             throw new Error('Empty response from AI');
@@ -184,7 +189,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           const parsed = await parseIntegration(message.content);
 
           if (message.content) {
-            addMessage({
+            handleAddMessage({
               type: 'assistant',
               id: nanoid(),
               content: message.content,
@@ -197,8 +202,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         }
       } catch (err) {
         console.error(err);
-        deleteMessage(eventMessage.id);
-        addMessage({
+        handleDeleteMessage(eventMessage.id);
+        handleAddMessage({
           type: 'event',
           id: nanoid(),
           content: `Error: ${(err as Error).message}`,
@@ -214,10 +219,10 @@ export const useAgent = ({ notebookId }: AgentParams) => {
       updateUsage,
       controller,
       computer,
-      addEventToMessage,
-      addMessage,
-      deleteMessage,
-      updateMessageStatus,
+      handleAddEventToMessage,
+      handleAddMessage,
+      handleDeleteMessage,
+      handleUpdateMessageStatus,
     ]
   );
 
