@@ -146,13 +146,9 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
         );
         onChangeTypeMutator(option.blockType);
       } else {
-        if (selectedOption.blockId === option.blockId) {
-          setSelectedOption({ item: 'Selected', blockId: '' });
-          changeOptions('Select');
-        } else {
-          setSelectedOption(option);
-          changeOptions(option.item);
-        }
+        setSelectedOption(option);
+        changeOptions(option.item);
+
         userEvents({
           type: 'action',
           action: 'widget value updated',
@@ -168,7 +164,6 @@ export const useDropdown = (element: DropdownElement): UseDropdownResult => {
       elementChangeColumn,
       element.selectedColumn,
       onChangeTypeMutator,
-      selectedOption,
       userEvents,
       readOnly,
       changeOptions,
