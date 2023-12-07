@@ -152,10 +152,10 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
           side="bottom"
           variant="small"
         >
-          <span>
-            This experimental version can make mistakes. Please provide feedback
-            to help us improve.
-          </span>
+          <p css={tooltipTextStyles}>
+            Please, keep in mind that this experimental version can make
+            mistakes. Please provide feedback to help us improve.
+          </p>
         </Tooltip>
       </div>
       <div css={{ display: 'flex', gap: 8 }}>
@@ -170,10 +170,12 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
             side="bottom"
             variant="small"
           >
-            <div css={tooltipTitleStyles}>
+            <p css={tooltipTitleStyles}>
               {creditsUsed}/{creditsQuotaLimit} used
-            </div>
-            {!isPremium && <p css={tooltipTextStyles}>Upgrade to earn more</p>}
+            </p>
+            {!isPremium && (
+              <p css={tooltipTextStyles}>Upgrade to Pro plan to get more</p>
+            )}
           </Tooltip>
         )}
 
