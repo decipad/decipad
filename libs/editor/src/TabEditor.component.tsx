@@ -108,6 +108,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           },
           input: {
             background: 'none',
+            border: 'solid 1px white',
           },
         }}
       >
