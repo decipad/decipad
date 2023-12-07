@@ -108,6 +108,29 @@ const tooltipTextStyles = css({
 });
 */
 
+const Credits: React.FC<{ isPremium: boolean; creditsUsed: number }> = ({
+  isPremium,
+  creditsUsed,
+}) => (
+  <Tooltip
+    trigger={
+      <span css={labelStyles}>
+        <span>Credits</span>
+        <span css={creditsStyles}>
+          {Math.floor(getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS)}
+        </span>
+      </span>
+    }
+    side="bottom"
+    variant="small"
+  >
+    <div css={tooltipTitleStyles}>
+      {Math.floor(getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS)}/
+      {getLimit(isPremium)} used
+    </div>
+  </Tooltip>
+);
+
 type AssistantChatHeaderProps = {
   onClear: () => void;
   creditsUsed?: number;
@@ -133,25 +156,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
         </span>
       </Tooltip>
       {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
-        <Tooltip
-          trigger={
-            <span css={labelStyles}>
-              <span>Credits</span>
-              <span css={creditsStyles}>
-                {Math.floor(
-                  getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS
-                )}
-              </span>
-            </span>
-          }
-          side="bottom"
-          variant="small"
-        >
-          <div css={tooltipTitleStyles}>
-            {Math.floor(getLimit(isPremium) - creditsUsed / TOKENS_TO_CREDITS)}/
-            {getLimit(isPremium)} used
-          </div>
-        </Tooltip>
+        <Credits isPremium={isPremium} creditsUsed={creditsUsed} />
       )}
     </div>
     <button css={buttonStyles} onClick={onClear}>
