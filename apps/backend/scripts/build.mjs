@@ -28,7 +28,7 @@ const installLambdaDependencies = async () => {
       const lambdaImageLayer = process.env.DECI_IMAGE_LAMBDA_LAYER;
       if (lambdaImageLayer) {
         await pExec(
-          `sed -i '/s/arn:aws:lambda:eu-west-2:861969788890:layer:sharp:2/${lambdaImageLayer}/g config.arc'`
+          `sed -i '/s/arn:aws:lambda:eu-west-2:861969788890:layer:sharp:2/${lambdaImageLayer}/g' config.arc`
         );
       }
     }
