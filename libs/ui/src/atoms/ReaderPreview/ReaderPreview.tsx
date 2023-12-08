@@ -1,6 +1,12 @@
 import styled from '@emotion/styled';
-import { componentCssVars } from '../../primitives';
+import {
+  componentCssVars,
+  p12Bold,
+  p12Medium,
+  p12Regular,
+} from '../../primitives';
 import { Book, Edit } from '../../icons';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 interface ReaderPreviewProps {
   readonly toggleReaderPreview: () => void;
@@ -11,17 +17,49 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
   toggleReaderPreview,
   isReaderPreview,
 }) => (
-  <InnerButton
+  <Tooltip
     onClick={(e) => {
       e.preventDefault();
       e.stopPropagation();
-      toggleReaderPreview();
     }}
-    data-testId="reader-preview-button"
+    trigger={
+      <InnerButton
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleReaderPreview();
+        }}
+        data-testId="reader-preview-button"
+      >
+        {isReaderPreview ? <Book /> : <Edit transparent />}
+      </InnerButton>
+    }
   >
-    {isReaderPreview ? <Book /> : <Edit transparent />}
-  </InnerButton>
+    <TextWrapper>
+      {isReaderPreview ? (
+        <ExplainTitle>Exit read mode</ExplainTitle>
+      ) : (
+        <>
+          <ExplainTitle>Enter read mode</ExplainTitle>
+          <Explain>See how your notebook will look to readers</Explain>
+        </>
+      )}
+    </TextWrapper>
+  </Tooltip>
 );
+
+const TextWrapper = styled.div({
+  maxWidth: '150px',
+  textAlign: 'center',
+});
+
+const ExplainTitle = styled.p(p12Bold, {
+  color: componentCssVars('TooltipText'),
+});
+
+const Explain = styled.p(p12Regular, {
+  color: componentCssVars('TooltipText'),
+});
 
 const InnerButton = styled.button({
   width: '32px',
