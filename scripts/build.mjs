@@ -148,6 +148,10 @@ const env = getEnv();
 printEnv(env);
 console.log('');
 
+const installLambdaDependencies = async () => {
+  await pExec(join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs'));
+};
+
 const buildTraditionalLambdas = async () => {
   const { watch, ...buildOptions } = await esBuildOptions(env);
 
@@ -175,6 +179,7 @@ const buildSSRLambdas = async (watch) => {
 };
 
 (async () => {
+  await installLambdaDependencies();
   await buildTraditionalLambdas();
   if (process.env.DECI_SSR) {
     await buildSSRLambdas();
