@@ -941,10 +941,10 @@ export type WorkspaceInput = {
 
 export type WorkspaceSubscription = {
   __typename?: 'WorkspaceSubscription';
-  customer_id?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  paymentLink?: Maybe<Scalars['String']['output']>;
-  paymentStatus?: Maybe<SubscriptionPaymentStatus>;
+  customer_id: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+  paymentLink: Scalars['String']['output'];
+  paymentStatus: SubscriptionPaymentStatus;
   seats?: Maybe<Scalars['Int']['output']>;
   status?: Maybe<SubscriptionStatus>;
   workspace?: Maybe<Workspace>;
@@ -1544,10 +1544,10 @@ export type WorkspaceExecutedQueryResolvers<ContextType = GraphqlContext, Parent
 };
 
 export type WorkspaceSubscriptionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceSubscription'] = ResolversParentTypes['WorkspaceSubscription']> = {
-  customer_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  paymentLink?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  paymentStatus?: Resolver<Maybe<ResolversTypes['SubscriptionPaymentStatus']>, ParentType, ContextType>;
+  customer_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  paymentLink?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  paymentStatus?: Resolver<ResolversTypes['SubscriptionPaymentStatus'], ParentType, ContextType>;
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   status?: Resolver<Maybe<ResolversTypes['SubscriptionStatus']>, ParentType, ContextType>;
   workspace?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType>;

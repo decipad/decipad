@@ -631,11 +631,11 @@ enum SubscriptionPaymentStatus {
 }
 
 type WorkspaceSubscription {
-  id: String
-  customer_id: String
+  id: String!
+  customer_id: String!
+  paymentStatus: SubscriptionPaymentStatus!
+  paymentLink: String!
   status: SubscriptionStatus
-  paymentStatus: SubscriptionPaymentStatus
-  paymentLink: String
   workspace: Workspace
   seats: Int
 }
