@@ -23,7 +23,8 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: '18'
+          architecture: 'x64'
           cache: yarn
 
       - name: Install
@@ -119,7 +120,7 @@ jobs:
       - deploy
     steps:
       - name: Notify
-        uses: nobrayner/discord-webhook@v1
+        uses: decipad/discord-webhook@v5
         with:
           title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} Deploy Prod"
           github-token: ${{ secrets.github_token }}
