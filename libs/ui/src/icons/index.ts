@@ -29,6 +29,7 @@ export { Bold } from './Bold/Bold';
 export { Bolt } from './Bolt/Bolt';
 export { BooleanCheckboxSelected } from './BooleanCheckboxSelected/BooleanCheckboxSelected';
 export { BooleanCheckboxUnselected } from './BooleanCheckboxUnselected/BooleanCheckboxUnselected';
+export { Book } from './Book/Book';
 export { Brush } from './Brush/Brush';
 export { Buildings } from './Buildings';
 export { BuildingStore } from './BuildingStore/BuildingStore';

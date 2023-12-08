@@ -5,13 +5,8 @@ import { isServerSideRendering } from '@decipad/support';
 import * as Popover from '@radix-ui/react-popover';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useState } from 'react';
-import { Button, Dot } from '../../atoms';
-import {
-  componentCssVars,
-  cssVar,
-  smallScreenQuery,
-  smallShadow,
-} from '../../primitives';
+import { Button, Dot, ReaderPreview } from '../../atoms';
+import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
 import {
   NotebookMetaDataFragment,
   UserAccessMetaFragment,
@@ -23,7 +18,6 @@ import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { Edit } from '../../icons';
 
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
@@ -303,13 +297,23 @@ export const NotebookPublishingPopUp = ({
             </span>
           </Button>
         ) : (
-          <Button
-            type="primaryBrand"
-            onClick={toggleMenuOpen}
-            testId="publish-button"
+          <div
+            css={{
+              position: 'relative',
+              display: 'flex',
+              gap: '2px',
+            }}
           >
-            Share
-          </Button>
+            <ReaderPreview isReaderPreview />
+            <Button
+              type="primaryBrand"
+              onClick={toggleMenuOpen}
+              testId="publish-button"
+              styles={buttonStyles}
+            >
+              Share
+            </Button>
+          </div>
         )}
       </Popover.Trigger>
       <Popover.Portal>
@@ -320,3 +324,7 @@ export const NotebookPublishingPopUp = ({
     </Popover.Root>
   );
 };
+
+const buttonStyles = css({
+  borderRadius: '8px',
+});

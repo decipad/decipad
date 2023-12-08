@@ -1,26 +1,22 @@
 import styled from '@emotion/styled';
 import { componentCssVars } from '../../primitives';
-import { Edit } from '../../icons';
+import { Book, Edit } from '../../icons';
 
-export const ReaderPreview: React.FC = () => (
-  <Wrapper>
-    <InnerButton>
-      <Edit transparent />
-    </InnerButton>
-  </Wrapper>
+interface ReaderPreviewProps {
+  isReaderPreview: boolean;
+}
+
+export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
+  isReaderPreview,
+}) => (
+  <InnerButton>{isReaderPreview ? <Book /> : <Edit transparent />}</InnerButton>
 );
-
-const Wrapper = styled.div({
-  position: 'relative',
-  display: 'flex',
-  gap: '2px',
-});
 
 const InnerButton = styled.button({
   width: '32px',
   position: 'relative',
-  borderTopLeftRadius: '6px',
-  borderBottomLeftRadius: '6px',
+  borderTopLeftRadius: '8px',
+  borderBottomLeftRadius: '8px',
   backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
   display: 'flex',
   justifyContent: 'center',
