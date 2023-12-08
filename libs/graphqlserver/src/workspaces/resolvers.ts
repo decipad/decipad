@@ -1,26 +1,44 @@
 import { resource } from '@decipad/backend-resources';
 import { maximumPermissionType } from '@decipad/graphqlresource';
-import { isLocalDev } from '@decipad/initial-workspace';
 import { pads } from '@decipad/services';
-import {
-  queryAccessibleResources,
-  removeAllPermissionsFor,
-} from '@decipad/services/permissions';
+import { removeAllPermissionsFor } from '@decipad/services/permissions';
 import { notifyAllWithAccessTo, subscribe } from '@decipad/services/pubsub';
 import { create as createWorkspace2 } from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
 import { byDesc } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
-import by from '../../../graphqlresource/src/utils/by';
-import { isAuthorized, loadUser, requireUser } from '../authorization';
+import { loadUser, requireUser } from '../authorization';
 import { cancelSubscriptionFromWorkspaceId } from '../workspaceSubscriptions/subscription.helpers';
 import { getWorkspaceMembersCount } from './workspace.helpers';
 import { workspaceResource } from './workspaceResource';
 import { withSubscriptionSideEffects } from './workspaceStripeEffects';
-import { Resolvers, Workspace } from '../generated/graphql-types';
+import {
+  PagedPadResult,
+  PermissionType,
+  Resolvers,
+  Workspace,
+  WorkspaceAccess,
+} from '../generated/graphql-types';
+import { WorkspaceRecord } from '@decipad/backendtypes';
 
 const workspaces = resource('workspace');
+
+function WorkspaceRecordToWorkspace(
+  workspaceRecord: WorkspaceRecord
+): Workspace {
+  return {
+    ...workspaceRecord,
+    membersCount: 0,
+    pads: {
+      items: [],
+      count: 0,
+      hasNextPage: false,
+    },
+    secrets: [],
+    sections: [],
+  } satisfies Workspace;
+}
 
 const getWorkspaceById: NonNullable<
   NonNullable<Resolvers['Query']>['getWorkspaceById']
@@ -40,18 +58,7 @@ const getWorkspaceById: NonNullable<
   // Note: we return some dummy data for type safety.
   // But the relevant processing is done at the end of this file.
   // in computed properties.
-  return {
-    ...dbWorkspaces,
-    membersCount: 0,
-    pads: {
-      items: [],
-      count: 0,
-      hasNextPage: false,
-    },
-    secrets: [],
-    sections: [],
-    roles: [],
-  } satisfies Workspace;
+  return WorkspaceRecordToWorkspace(dbWorkspaces);
 };
 
 const resolvers: Resolvers = {
@@ -97,26 +104,32 @@ const resolvers: Resolvers = {
   },
 
   Mutation: {
-    shareWorkspaceWithEmail: withSubscriptionSideEffects(
-      workspaceResource.shareWithEmail
-    ),
-    unshareWorkspaceWithUser: withSubscriptionSideEffects(
-      workspaceResource.unshareWithUser
-    ),
-    async createWorkspace(
-      _: unknown,
-      { workspace }: { workspace: WorkspaceInput },
-      context: GraphqlContext
-    ): Promise<WorkspaceRecord> {
+    async shareWorkspaceWithEmail(parent, args, context) {
+      return WorkspaceRecordToWorkspace(
+        await withSubscriptionSideEffects(workspaceResource.shareWithEmail)(
+          parent,
+          args,
+          context
+        )
+      );
+    },
+    async unshareWorkspaceWithUser(parent, args, context) {
+      return WorkspaceRecordToWorkspace(
+        await withSubscriptionSideEffects(workspaceResource.unshareWithUser)(
+          parent,
+          args,
+          context
+        )
+      );
+    },
+    async createWorkspace(_, { workspace }, context) {
       const user = requireUser(context);
-      return createWorkspace2(workspace, user);
+      return WorkspaceRecordToWorkspace(
+        await createWorkspace2(workspace, user)
+      );
     },
 
-    async updateWorkspace(
-      _: unknown,
-      { id, workspace }: { id: ID; workspace: WorkspaceInput },
-      context: GraphqlContext
-    ) {
+    async updateWorkspace(_, { id, workspace }, context) {
       const { resources } = await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: id,
@@ -129,7 +142,10 @@ const resolvers: Resolvers = {
         throw new UserInputError('No such workspace');
       }
 
-      const newWorkspace = { ...previousWorkspace, ...workspace };
+      const newWorkspace: WorkspaceRecord = {
+        ...previousWorkspace,
+        ...workspace,
+      };
       await data.workspaces.put(newWorkspace);
 
       await notifyAllWithAccessTo<WorkspaceRecord>(
@@ -145,14 +161,10 @@ const resolvers: Resolvers = {
         }
       );
 
-      return newWorkspace;
+      return WorkspaceRecordToWorkspace(newWorkspace);
     },
 
-    async removeWorkspace(
-      _: unknown,
-      { id }: { id: ID },
-      context: GraphqlContext
-    ) {
+    async removeWorkspace(_, { id }, context) {
       const { resources } = await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: id,
@@ -185,12 +197,15 @@ const resolvers: Resolvers = {
       /* eslint-enable no-await-in-loop */
 
       await removeAllPermissionsFor(resources[0]);
+
+      return true;
     },
   },
 
   Subscription: {
+    // TODO
     workspacesChanged: {
-      async subscribe(_: unknown, __: unknown, context: GraphqlContext) {
+      async subscribe(_, __, context) {
         assert(context.subscriptionId, 'context does not have subscriptionId');
         assert(context.connectionId, 'context does not have connectionId');
         const user = requireUser(context);
@@ -205,94 +220,20 @@ const resolvers: Resolvers = {
   },
 
   Workspace: {
-    async roles(workspace: Workspace, _: unknown, context: GraphqlContext) {
-      const user = requireUser(context);
-      const data = await tables();
-      let roles;
-
-      const workspaceResourceName = `/workspaces/${workspace.id}`;
-      if (await isAuthorized(workspaceResourceName, context, 'ADMIN')) {
-        roles = (
-          await data.workspaceroles.query({
-            IndexName: 'byWorkspaceId',
-            KeyConditionExpression: 'workspace_id = :workspace_id',
-            ExpressionAttributeValues: {
-              ':workspace_id': workspace.id,
-            },
-          })
-        ).Items;
-      } else {
-        roles = [];
-        const roleResources = await queryAccessibleResources({
-          userId: user.id,
-          resourceType: 'roles',
-          parentResourceUri: workspaceResourceName,
-        });
-
-        for (const roleResource of roleResources) {
-          // TODO should we use Promise.all?
-          // eslint-disable-next-line no-await-in-loop
-          const role = await data.workspaceroles.get({
-            id: roleResource.id,
-          });
-          if (role) {
-            roles.push(role);
-          }
-        }
-      }
-
-      return roles.sort(byDesc('name'));
-    },
-
-    async access(workspace: Workspace) {
-      const workspaceResourceName = `/workspaces/${workspace.id}`;
-      const data = await tables();
-      const permissions = (
-        await data.permissions.query({
-          IndexName: 'byResource',
-          KeyConditionExpression: 'resource_uri = :resource_uri',
-          ExpressionAttributeValues: {
-            ':resource_uri': workspaceResourceName,
-          },
-        })
-      ).Items;
-
-      const roleAccesses = permissions
-        .filter((p) => p.role_id !== 'null')
-        .map((p) => ({
-          role_id: p.role_id,
-          permission: p.type,
-          canComment: p.can_comment,
-          createdAt: p.createdAt,
-        }))
-        .sort(by('permission'));
-
-      const userAccesses = permissions
-        .filter((p) => p.user_id !== 'null' && p.role_id === 'null')
-        .map((p) => ({
-          user_id: p.user_id,
-          permission: p.type,
-          canComment: p.can_comment,
-          createdAt: p.createdAt,
-        }))
-        .sort(by('permission'));
-
+    async access(workspace) {
       return {
         id: workspace.id,
-        roles: roleAccesses,
-        users: userAccesses,
-      };
+        /* Roles and users are fetched using their correct resolvers, not here. */
+        roles: [],
+        users: [],
+      } satisfies WorkspaceAccess;
     },
 
     async membersCount(workspace: Workspace) {
       return getWorkspaceMembersCount(workspace.id);
     },
 
-    async myPermissionType(
-      parent: WorkspaceRecord,
-      _: unknown,
-      context: GraphqlContext
-    ) {
+    async myPermissionType(parent, _, context) {
       const workspaceResourceName = `/workspaces/${parent.id}`;
       const data = await tables();
       const { user } = context;
@@ -324,19 +265,26 @@ const resolvers: Resolvers = {
           })
         ).Items;
 
-        return maximumPermissionType(permissions);
+        return (maximumPermissionType(permissions) as PermissionType) ?? null;
       }
-      return undefined;
+      return null;
     },
 
-    async pads(
-      workspace: Workspace,
-      { page }: { page: PageInput }
-    ): Promise<PagedResult<PadRecord>> {
-      return pads.getWorkspaceNotebooks({
+    async pads(workspace, { page }) {
+      const pagedDbPads = await pads.getWorkspaceNotebooks({
         workspaceId: workspace.id,
-        page,
+        page: {
+          maxItems: page.maxItems,
+          cursor: page.cursor ?? null,
+        },
       });
+
+      const pagedPadsItems = pagedDbPads.items as PagedPadResult['items'];
+
+      return {
+        ...pagedDbPads,
+        items: pagedPadsItems,
+      };
     },
   },
 };

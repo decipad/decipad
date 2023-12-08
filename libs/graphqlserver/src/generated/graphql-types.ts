@@ -706,6 +706,14 @@ export type QueryTagsArgs = {
   workspaceId: Scalars['ID']['input'];
 };
 
+export type ResourceUsage = {
+  __typename?: 'ResourceUsage';
+  consumption: Scalars['Int']['output'];
+  id: Scalars['ID']['output'];
+  quotaLimit: Scalars['Int']['output'];
+  resourceType: Scalars['String']['output'];
+};
+
 export type Role = {
   __typename?: 'Role';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -874,6 +882,7 @@ export type User = {
   image?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   onboarded?: Maybe<Scalars['Boolean']['output']>;
+  resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
   username?: Maybe<Scalars['String']['output']>;
 };
 
@@ -903,11 +912,11 @@ export type Workspace = {
   id: Scalars['ID']['output'];
   isPremium?: Maybe<Scalars['Boolean']['output']>;
   isPublic?: Maybe<Scalars['Boolean']['output']>;
-  membersCount: Scalars['Int']['output'];
+  membersCount?: Maybe<Scalars['Int']['output']>;
   myPermissionType?: Maybe<PermissionType>;
   name: Scalars['String']['output'];
   pads: PagedPadResult;
-  roles: Array<Role>;
+  resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
   secrets: Array<Secret>;
   sections: Array<Section>;
   workspaceExecutedQuery?: Maybe<WorkspaceExecutedQuery>;
@@ -1062,6 +1071,7 @@ export type ResolversTypes = {
   Permission: ResolverTypeWrapper<Permission>;
   PermissionType: PermissionType;
   Query: ResolverTypeWrapper<{}>;
+  ResourceUsage: ResolverTypeWrapper<ResourceUsage>;
   Role: ResolverTypeWrapper<Role>;
   RoleAccess: ResolverTypeWrapper<RoleAccess>;
   RoleInput: RoleInput;
@@ -1125,6 +1135,7 @@ export type ResolversParentTypes = {
   PagedResult: Omit<PagedResult, 'items'> & { items: Array<ResolversParentTypes['Pageable']> };
   Permission: Permission;
   Query: {};
+  ResourceUsage: ResourceUsage;
   Role: Role;
   RoleAccess: RoleAccess;
   RoleInput: RoleInput;
@@ -1379,6 +1390,14 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   workspaces?: Resolver<Array<ResolversTypes['Workspace']>, ParentType, ContextType>;
 };
 
+export type ResourceUsageResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ResourceUsage'] = ResolversParentTypes['ResourceUsage']> = {
+  consumption?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  quotaLimit?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  resourceType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type RoleResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Role'] = ResolversParentTypes['Role']> = {
   createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -1498,6 +1517,7 @@ export type UserResolvers<ContextType = GraphqlContext, ParentType extends Resol
   image?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   onboarded?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  resourceUsages?: Resolver<Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>, ParentType, ContextType>;
   username?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
@@ -1515,11 +1535,11 @@ export type WorkspaceResolvers<ContextType = GraphqlContext, ParentType extends 
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   isPremium?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   isPublic?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  membersCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  membersCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   myPermissionType?: Resolver<Maybe<ResolversTypes['PermissionType']>, ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   pads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<WorkspacePadsArgs, 'page'>>;
-  roles?: Resolver<Array<ResolversTypes['Role']>, ParentType, ContextType>;
+  resourceUsages?: Resolver<Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>, ParentType, ContextType>;
   secrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType>;
   sections?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType>;
   workspaceExecutedQuery?: Resolver<Maybe<ResolversTypes['WorkspaceExecutedQuery']>, ParentType, ContextType>;
@@ -1580,6 +1600,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   PagedResult?: PagedResultResolvers<ContextType>;
   Permission?: PermissionResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
+  ResourceUsage?: ResourceUsageResolvers<ContextType>;
   Role?: RoleResolvers<ContextType>;
   RoleAccess?: RoleAccessResolvers<ContextType>;
   RoleInvitation?: RoleInvitationResolvers<ContextType>;

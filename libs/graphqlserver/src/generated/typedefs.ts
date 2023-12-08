@@ -357,6 +357,22 @@ extend type Mutation {
   createUserViaMagicLink(email: String!): User!
   resendRegistrationMagicLinkEmail(email: String!): Boolean
 }
+type ResourceUsage {
+  id: ID!
+  resourceType: String! # openai
+  consumption: Int!
+  quotaLimit: Int!
+}
+
+extend type User {
+  # An array because we can use various AI Models
+  resourceUsages: [ResourceUsage]
+}
+
+extend type Workspace {
+  # An array because we can use various AI Models
+  resourceUsages: [ResourceUsage]
+}
 input RoleInput {
   name: String!
   workspaceId: ID!
@@ -574,7 +590,6 @@ type WorkspaceAccess {
 type Workspace {
   id: ID!
   name: String!
-  roles: [Role!]!
   pads(page: PageInput!): PagedPadResult!
   sections: [Section!]!
   createdAt: DateTime
@@ -583,7 +598,7 @@ type Workspace {
   myPermissionType: PermissionType
   access: WorkspaceAccess
   secrets: [Secret!]!
-  membersCount: Int!
+  membersCount: Int
 }
 
 type WorkspacesChanges {
