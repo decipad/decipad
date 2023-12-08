@@ -294,29 +294,30 @@ export const NotebookPublishingPopUp = ({
       onOpenChange={onToggleShareMenu}
     >
       <Popover.Trigger asChild>
-        {isPublished && hasUnpublishedChanges && !isPublishing && isAdmin ? (
-          <Button
-            type="primaryBrand"
-            onClick={toggleMenuOpen}
-            testId="publish-button"
-          >
-            <span
-              css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-              data-testId="publish-notification"
+        <div
+          css={{
+            position: 'relative',
+            display: 'flex',
+            gap: '2px',
+          }}
+        >
+          {readerPreview}
+          {isPublished && hasUnpublishedChanges && !isPublishing && isAdmin ? (
+            <Button
+              type="primaryBrand"
+              onClick={toggleMenuOpen}
+              testId="publish-button"
+              styles={buttonStyles}
             >
-              <Dot size={8} noBorder position="relative" />
-              Share
-            </span>
-          </Button>
-        ) : (
-          <div
-            css={{
-              position: 'relative',
-              display: 'flex',
-              gap: '2px',
-            }}
-          >
-            {readerPreview}
+              <span
+                css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+                data-testId="publish-notification"
+              >
+                <Dot size={8} noBorder position="relative" />
+                Share
+              </span>
+            </Button>
+          ) : (
             <Button
               type="primaryBrand"
               onClick={toggleMenuOpen}
@@ -325,8 +326,8 @@ export const NotebookPublishingPopUp = ({
             >
               Share
             </Button>
-          </div>
-        )}
+          )}
+        </div>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content style={{ zIndex: '100' }} sideOffset={15}>
