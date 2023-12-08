@@ -1,10 +1,5 @@
 import styled from '@emotion/styled';
-import {
-  componentCssVars,
-  p12Bold,
-  p12Medium,
-  p12Regular,
-} from '../../primitives';
+import { componentCssVars, p12Bold, p12Regular } from '../../primitives';
 import { Book, Edit } from '../../icons';
 import { Tooltip } from '../Tooltip/Tooltip';
 
