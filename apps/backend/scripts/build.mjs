@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-underscore-dangle */
+/* eslint-disable no-console */
 import { join, dirname } from 'path';
 import { promisify } from 'util';
 import { exec } from 'child_process';
@@ -22,7 +23,17 @@ const installLambdaDependencies = async () => {
     if (process.env.CI) {
       // building for Lambda: https://sharp.pixelplumbing.com/install#aws-lambda
       await pExec('rm -rf node_modules/sharp');
-      await pExec('npm install --arch=x64 --platform=linux --libc=glibc sharp');
+      await pExec(
+        'SHARP_IGNORE_GLOBAL_LIBVIPS=1 npm install --arch=x64 --platform=linux --libc=glibc sharp'
+      );
+      const lambdaImageLayer = process.env.DECI_IMAGE_LAMBDA_LAYER;
+      console.log(`Using AWS Lambda image layer ${lambdaImageLayer}`);
+      if (!lambdaImageLayer) {
+        throw new Error('Need env var DECI_IMAGE_LAMBDA_LAYER defined');
+      }
+      await pExec(
+        `sed -i '/s/arn:aws:lambda:eu-west-2:861969788890:layer:sharp:2/${lambdaImageLayer}/g' config.arc`
+      );
     }
   }
   process.chdir(dir);
