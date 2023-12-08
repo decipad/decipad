@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
-import { ELEMENT_TD } from '@decipad/editor-types';
+import { ELEMENT_TD, MyGenericEditor, MyValue } from '@decipad/editor-types';
 import { setCellText } from '../utils';
-import { getAboveNode, getNodeString, Value, PlateEditor } from '@udecode/plate-common';
+import { getAboveNode, getNodeString, Value } from '@udecode/plate-common';
 
 /**
  * Not related to the withInsertTextTable exported from Plate. Ensures that
@@ -17,10 +17,10 @@ import { getAboveNode, getNodeString, Value, PlateEditor } from '@udecode/plate-
  * would not work, since each line would replace the one before it.
  */
 export const withInsertTextTable = <
-  V extends Value = Value,
-  E extends PlateEditor<V> = PlateEditor<V>
+  TV extends Value = MyValue,
+  TE extends MyGenericEditor<TV> = MyGenericEditor<TV>
 >(
-  editor: E,
+  editor: TE
 ) => {
   const { insertTextData, insertFragment } = editor;
 
@@ -35,7 +35,7 @@ export const withInsertTextTable = <
     if (!cellEntry) return false;
 
     const [, path] = cellEntry;
-    setCellText(editor, path, text);
+    setCellText<TV>(editor, path, text);
     return true;
   };
 

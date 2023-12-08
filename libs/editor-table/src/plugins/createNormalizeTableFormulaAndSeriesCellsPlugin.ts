@@ -62,7 +62,7 @@ const normalizeFormulaColumns = <TV extends Value, TE extends PlateEditor<TV>>(
       if (cell.type === ELEMENT_TD && getNodeString(cell).length > 0) {
         const tdPath = [...tablePath, rowIndex, cellIndex];
 
-        return () => setCellText(editor, tdPath, '');
+        return () => setCellText<TV>(editor, tdPath, '');
       }
     }
   }
@@ -111,7 +111,7 @@ const normalizeSeriesColumn = <TV extends Value, TE extends PlateEditor<TV>>(
       const existingText = getNodeString(cellEl).trim();
       const expectedText = series.next().value;
       if (typeof expectedText === 'string' && existingText !== expectedText) {
-        return () => setCellText(editor, cellPath, expectedText);
+        return () => setCellText<TV>(editor, cellPath, expectedText);
       }
     }
   }

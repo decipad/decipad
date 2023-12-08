@@ -19,7 +19,6 @@ import {
   createDragOverCursorPlugin,
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
-  createElementChangePlugin,
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createIframePlugin,

@@ -734,16 +734,10 @@ test('Paste table from Wikipedia', async ({ testUser }) => {
   });
 
   await test.step("check that table's data is correct", async () => {
-    expect(await getFromTable(testUser.page, 0, 0, 'Table')).toBe(
-      'Index'
-    );
-    expect(await getFromTable(testUser.page, 0, 1, 'Table')).toBe(
-      'Driver'
-    );
+    expect(await getFromTable(testUser.page, 0, 0, 'Table')).toBe('Index');
+    expect(await getFromTable(testUser.page, 0, 1, 'Table')).toBe('Driver');
     expect(await getFromTable(testUser.page, 0, 2, 'Table')).toBe('Age');
-    expect(await getFromTable(testUser.page, 0, 3, 'Table')).toBe(
-      'Year'
-    );
+    expect(await getFromTable(testUser.page, 0, 3, 'Table')).toBe('Year');
 
     expect(await getFromTable(testUser.page, 2, 0, 'Table')).toBe('2');
     expect(await getFromTable(testUser.page, 2, 1, 'Table')).toBe(
@@ -752,8 +746,6 @@ test('Paste table from Wikipedia', async ({ testUser }) => {
     expect(await getFromTable(testUser.page, 2, 2, 'Table')).toBe(
       '23 years, 300 days'
     );
-    expect(await getFromTable(testUser.page, 2, 3, 'Table')).toBe(
-      '2008'
-    );
+    expect(await getFromTable(testUser.page, 2, 3, 'Table')).toBe('2008');
   });
 });

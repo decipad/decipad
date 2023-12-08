@@ -3,6 +3,8 @@ import {
   ELEMENT_TABLE,
   MyKeyboardHandler,
   ELEMENT_TD,
+  MyValue,
+  MyGenericEditor,
 } from '@decipad/editor-types';
 import isHotkey from 'is-hotkey';
 import {
@@ -12,56 +14,63 @@ import {
   TElement,
   select,
   getNodeEntries,
+  Value,
 } from '@udecode/plate-common';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';
 
-export const onKeyDownTable: MyKeyboardHandler = (editor) => (event) => {
-  if (isHotkey('shift+enter', event)) {
-    const entry = findNode(editor, {
-      match: { type: ELEMENT_TABLE_COLUMN_FORMULA },
-    });
+export const onKeyDownTable =
+  <
+    TV extends Value = MyValue,
+    TE extends MyGenericEditor<TV> = MyGenericEditor<TV>
+  >(): MyKeyboardHandler<object, TV, TE> =>
+  (editor) =>
+  (event) => {
+    if (isHotkey('shift+enter', event)) {
+      const entry = findNode(editor, {
+        match: { type: ELEMENT_TABLE_COLUMN_FORMULA },
+      });
 
-    if (entry) {
+      if (entry) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const [, path] = entry;
+
+        addColumn(editor, {
+          tablePath: Path.parent(Path.parent(path)),
+          cellType: { kind: 'table-formula' },
+        });
+        moveSelection(editor);
+      }
+    }
+
+    if (isHotkey('mod+a', event)) {
+      const res = getAboveNode<TElement>(editor, {
+        match: { type: ELEMENT_TABLE },
+      });
+      if (!res) return;
+
+      const [, tablePath] = res;
+
+      // Select all cells in the table
+      const cells = Array.from(
+        getNodeEntries(editor, {
+          at: tablePath,
+          match: { type: ELEMENT_TD },
+        })
+      );
+      if (cells.length === 0) return;
+
+      const [, firstCellPath] = cells[0];
+      const [, lastCellPath] = cells[cells.length - 1];
+
+      select(editor, {
+        anchor: { path: firstCellPath.concat([0]), offset: 0 },
+        focus: { path: lastCellPath.concat([0]), offset: 0 },
+      });
+
       event.preventDefault();
       event.stopPropagation();
-
-      const [, path] = entry;
-
-      addColumn(editor, {
-        tablePath: Path.parent(Path.parent(path)),
-        cellType: { kind: 'table-formula' },
-      });
-      moveSelection(editor);
     }
-  }
-
-  if (isHotkey('mod+a', event)) {
-    const res = getAboveNode<TElement>(editor, {
-      match: { type: ELEMENT_TABLE },
-    });
-    if (!res) return;
-
-    const [, tablePath] = res;
-
-    // Select all cells in the table
-    const cells = Array.from(
-      getNodeEntries(editor, {
-        at: tablePath,
-        match: { type: ELEMENT_TD },
-      })
-    );
-    if (cells.length === 0) return;
-
-    const [, firstCellPath] = cells[0];
-    const [, lastCellPath] = cells[cells.length - 1];
-
-    select(editor, {
-      anchor: { path: firstCellPath.concat([0]), offset: 0 },
-      focus: { path: lastCellPath.concat([0]), offset: 0 },
-    });
-
-    event.preventDefault();
-    event.stopPropagation();
-  }
-};
+  };

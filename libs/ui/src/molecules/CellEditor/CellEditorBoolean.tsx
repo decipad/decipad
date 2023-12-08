@@ -1,4 +1,4 @@
-import { Toggle } from '@decipad/ui';
+import { Toggle } from '../../atoms';
 import type { CellProps } from './types';
 import { useIsCellEditable } from './useIsCellEditable';
 

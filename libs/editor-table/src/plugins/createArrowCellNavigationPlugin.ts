@@ -1,7 +1,7 @@
 import { createOnKeyDownPluginFactory } from '@decipad/editor-plugins';
-import { ELEMENT_TD, MyEditor } from '@decipad/editor-types';
+import { ELEMENT_TD, MyGenericEditor, MyValue } from '@decipad/editor-types';
 import { setSelection } from '@decipad/editor-utils';
-import { getBlockAbove, getNode, TElement } from '@udecode/plate-common';
+import { getBlockAbove, getNode, TElement, Value } from '@udecode/plate-common';
 import { Path } from 'slate';
 
 type Edge = 'top' | 'left' | 'bottom' | 'right';
@@ -22,8 +22,11 @@ const nextPath = (path: Path, edge: Edge): Path => {
   ];
 };
 
-const withoutCurrentKeyboardEvent = (
-  editor: MyEditor,
+const withoutCurrentKeyboardEvent = <
+  TV extends Value = MyValue,
+  TE extends MyGenericEditor<TV> = MyGenericEditor<TV>
+>(
+  editor: TE,
   callback: () => void
 ) => {
   const { currentKeyboardEvent } = editor;
@@ -36,7 +39,7 @@ const withoutCurrentKeyboardEvent = (
 
 export const createArrowCellNavigationPlugin = createOnKeyDownPluginFactory({
   name: 'ARROW_CELL_NAVIGATION_PLUGIN',
-  plugin: (editor: MyEditor) => (event) => {
+  plugin: (editor) => (event) => {
     /**
      * Only override shift+arrow key behaviour. Plate's withSelectionTable is
      * sufficient for standard arrow key behaviour.
@@ -69,7 +72,7 @@ export const createArrowCellNavigationPlugin = createOnKeyDownPluginFactory({
     if (focusNode?.type !== ELEMENT_TD) return false;
 
     // Hack: Prevent withSelectionTable from reversing the selection
-    withoutCurrentKeyboardEvent(editor, () => {
+    withoutCurrentKeyboardEvent<Value>(editor, () => {
       setSelection(editor, {
         focus: { path: focusPath.concat([0]), offset: 0 },
       });

@@ -4,7 +4,11 @@ import {
   ELEMENT_TABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
 } from '@decipad/editor-types';
-import { getBlockAbove, withoutNormalizing } from '@udecode/plate-common';
+import {
+  getBlockAbove,
+  Value,
+  withoutNormalizing,
+} from '@udecode/plate-common';
 import { ELEMENT_TD } from '@udecode/plate-table';
 import { getSelectedCells } from '../utils/getSelectedCells';
 import { setCellText } from '../utils';
@@ -25,13 +29,13 @@ export const createClearCellPlugin = createOnKeyDownPluginFactory({
         return false;
       }
 
-      const selectedCells = getSelectedCells(editor);
+      const selectedCells = getSelectedCells<Value>(editor);
       let deletedAny = false;
 
       withoutNormalizing(editor, () => {
         selectedCells.forEach(([cell, path]) => {
           if (cell.type !== ELEMENT_TD) return;
-          setCellText(editor, path, '');
+          setCellText<Value>(editor, path, '');
           deletedAny = true;
         });
       });

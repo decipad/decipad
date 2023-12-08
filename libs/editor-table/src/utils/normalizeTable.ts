@@ -312,7 +312,7 @@ const normalizeTableDataCell = <TV extends Value, TE extends PlateEditor<TV>>(
   }
 
   if ((node.children || []).some((el) => !isText(el))) {
-    return () => setCellText(editor, path, getNodeString(node));
+    return () => setCellText<TV>(editor, path, getNodeString(node));
   }
 
   return false;
