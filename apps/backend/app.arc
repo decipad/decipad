@@ -20,6 +20,8 @@ any /graphql
 
 get /api/version
 
+get /api/oembed
+
 # Auth
 post /api/auth/signin/:provider
 get /api/auth/callback/:provider
@@ -34,22 +36,27 @@ get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 any /api/externaldatasources/db/:id/data
 any /api/externaldatasources/db/testconn
-any /api/ai/generate-sql
-any /api/ai/rewrite-paragraph
-any /api/ai/generate-fetch-js
-any /api/ai/complete-column
-post /api/ai/chat/:padid
 get /api/pads/:padid/attachments/:attachmentid
 post /api/pads/:padid/images
 any /api/pads/:padid/export
 get /api/pads/:padid/logs
 get /api/pads/:padid/backups/export
+post /api/pads/:padid/backups
 get /api/pads/:padid
 post /api/pads/:padid/fetch
 post /api/discord
 get /api/ws
 get /api/import/url
 get /api/clear
+any /api/notebook/:action
+
+# AI endpoints
+any /api/ai/generate-sql
+any /api/ai/rewrite-paragraph
+any /api/ai/generate-fetch-js
+any /api/ai/complete-column
+post /api/ai/chat/:padid
+post /api/ai/feedback
 
 # Server-side rendering
 get /n/:notebookid
@@ -244,6 +251,16 @@ docsyncsnapshots
   name String
   data String
 
+userbackups
+  id *String
+  pad_id: String
+  user_id: String
+  file_name String
+  datetime String
+  session_token String
+  user_agent String
+  expires_at TTL
+
 allowlist
   id *String
 
@@ -267,6 +284,13 @@ secrets
   workspace_id String
   secret String
   encrypt true
+
+# Big composite key
+# /resource_type/sub_type/field_name/[users/workspaces]/id
+# /openai/gpt-4-1106/users
+resourceusages
+  id *String
+  consumption Number
 
 @tables-indexes
 workspacesubscriptions
@@ -456,8 +480,8 @@ reset-querycount cron(0 0 1 * ? *)
 @search
 availabilityZoneCount 1
 instanceCount 1
-instanceType t3.medium.search
-volumeSize 100
+instanceType t3.small.search
+volumeSize 50
 
 @plugins
 s3

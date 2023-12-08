@@ -10,7 +10,7 @@ import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCellType, useCellAnchor, useCellSelected } from '../../hooks';
 import { useMemoPath } from '@decipad/react-utils';
-import { findNodePath, getNodeString } from '@udecode/plate';
+import { findNodePath, getNodeString } from '@udecode/plate-common';
 import { setCellText } from '../../utils/setCellText';
 import { useTableCellWidth } from '../../hooks/useTableCellWidth';
 import { useEditorTableContext } from '@decipad/react-contexts';

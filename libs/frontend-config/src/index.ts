@@ -25,7 +25,7 @@ const dogsNoSubsbreeds = Object.keys(message).map((breed) => {
   }
 }).filter((breed) => !breed.hasBreeds)
 return dogsNoSubsbreeds;`,
-  // Not responding:
+  //   Seems to be down and stopping e2e tests.
   //   `// ten trivia questions
   // const res = await fetch('https://opentdb.com/api.php?amount=10');
   // const data = await res.json();

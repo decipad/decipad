@@ -12,7 +12,7 @@ import type { CellProps } from './types';
 import { useIsCellEditable } from './useIsCellEditable';
 import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
 import { CellEditorDefaultEditing } from './CellEditorDefaultEditing';
-import { focusEditor } from '@udecode/plate';
+import { focusEditor } from '@udecode/plate-common';
 import { useTEditorRef } from '@decipad/editor-types';
 
 export interface CellEditorDefaultRef {

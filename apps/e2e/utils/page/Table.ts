@@ -137,9 +137,6 @@ export async function writeInTable(
   col = 0,
   tableName?: string
 ) {
-  // await clickCell(page, line, col, tableName);
-  // await clickCell(page, line, col, tableName);
-  // await clickCell(page, line, col, tableName);
   await doubleClickCell(page, line, col, tableName);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
@@ -209,7 +206,7 @@ export async function addRow(page: Page, tableName?: string) {
 }
 
 export async function removeRow(page: Page, line: number, tableName?: string) {
-  focusOnTable(page, tableName);
+  await focusOnTable(page, tableName);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
   await openRowMenu(page, line, tableName);

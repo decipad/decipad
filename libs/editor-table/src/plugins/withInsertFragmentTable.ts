@@ -17,11 +17,13 @@ import {
   Value,
   withoutNormalizing,
   WithPlatePlugin,
+} from '@udecode/plate-common';
+import {
   getTableAbove,
   getTableGridAbove,
   ELEMENT_TABLE,
   TablePlugin,
-} from '@udecode/plate';
+} from '@udecode/plate-table';
 import { cloneDeep } from 'lodash';
 import { Path } from 'slate';
 

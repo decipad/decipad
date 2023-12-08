@@ -1,14 +1,15 @@
 import {
   ELEMENT_TABLE,
+  ELEMENT_TD,
   ELEMENT_TH,
   MyEditor,
   MyNodeEntry,
   TableCellElement,
 } from '@decipad/editor-types';
-import { ELEMENT_TD, insertText, isElement } from '@udecode/plate';
+import { insertText, isElement } from '@udecode/plate-common';
 import {
-  NormalizerReturnValue,
   createNormalizerPluginFactory,
+  NormalizerReturnValue,
 } from '../../pluginFactories';
 import { assertElementType } from '@decipad/editor-utils';
 
@@ -53,13 +54,15 @@ export const createMigrateTableDropdownToId = createNormalizerPluginFactory({
 
         if (indexesToChange.length === 0) return false;
 
-        return () => {
-          for (const [i, text] of indexesToChange) {
-            insertText(editor, text.slice('exprRef_'.length), {
-              at: [tableIndex, i, columnIndex, 0],
-            });
-          }
-        };
+        if (indexesToChange.length > 0) {
+          return () => {
+            for (const [i, text] of indexesToChange) {
+              insertText(editor, text.slice('exprRef_'.length), {
+                at: [tableIndex, i, columnIndex, 0],
+              });
+            }
+          };
+        }
       }
 
       return false;

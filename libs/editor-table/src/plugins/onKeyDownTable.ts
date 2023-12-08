@@ -12,7 +12,7 @@ import {
   TElement,
   select,
   getNodeEntries,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';
 

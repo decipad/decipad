@@ -1,62 +1,89 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { AIResponseRating, Message } from '@decipad/react-contexts';
-import {
-  AssistantChatHeader,
-  AssistantMessageInput,
-  AssistantMessageList,
-} from '@decipad/ui';
+import { AssistantChatHeader } from '../../molecules/AssistantChatHeader/AssistantChatHeader';
+import { AssistantMessageInput } from '../../molecules/AssistantMessageInput/AssistantMessageInput';
+import { AssistantMessageList } from '../AssistantMessageList/AssistantMessageList';
+
 import { css } from '@emotion/react';
 
 import { cssVar } from '../../primitives';
+import { Message, UserMessage } from '@decipad/react-contexts';
+import { MyValue } from '@decipad/editor-types';
+import { EElementOrText } from '@udecode/plate-common';
 
 const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '56px auto max-content',
+  gridTemplateRows: '32px auto max-content',
   height: '100%',
   width: '100%',
+  padding: 16,
+  borderRadius: '16px 0px 0px 16px',
   backgroundColor: cssVar('backgroundMain'),
 });
 
 type AssistantChatProps = {
+  readonly notebookId: string;
+  readonly workspaceId: string;
   readonly messages: Message[];
   readonly sendMessage: (content: string) => void;
-  readonly regenerateResponse: (id: string) => void;
-  readonly clearMessages: () => void;
-  readonly rateResponse: (id: string, rating: AIResponseRating) => void;
-  readonly isGeneratingResponse: boolean;
+  readonly clearChat: () => void;
+  readonly stopGenerating: () => void;
+  readonly regenerateResponse: () => void;
+  readonly isGenerating: boolean;
+  readonly currentUserMessage?: UserMessage;
+  readonly insertNodes: (
+    ops: EElementOrText<MyValue> | EElementOrText<MyValue>[]
+  ) => void;
+  readonly aiCreditsUsed?: number;
+  readonly aiQuotaLimit?: number;
+  readonly isPremium?: boolean;
+  readonly isFirstInteraction: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
   messages,
+  notebookId,
+  workspaceId,
   sendMessage,
+  clearChat,
+  isGenerating,
+  stopGenerating,
   regenerateResponse,
-  clearMessages,
-  rateResponse,
-  isGeneratingResponse,
+  currentUserMessage,
+  insertNodes,
+  aiCreditsUsed,
+  aiQuotaLimit,
+  isPremium = false,
+  isFirstInteraction,
 }) => {
-  const likeResponse = (id: string) => {
-    rateResponse(id, 'like');
-  };
-
-  const dislikeResponse = (id: string) => {
-    rateResponse(id, 'dislike');
-  };
-
   return (
     <div css={wrapperStyles}>
-      <AssistantChatHeader onClear={clearMessages} />
+      <AssistantChatHeader
+        onClear={clearChat}
+        creditsUsed={aiCreditsUsed}
+        creditsQuotaLimit={aiQuotaLimit}
+        isPremium={isPremium}
+        onStop={stopGenerating}
+        isGenerating={isGenerating}
+      />
+
       <AssistantMessageList
         messages={messages}
-        handleLikeResponse={likeResponse}
-        handleDislikeResponse={dislikeResponse}
-        handleRegenerateResponse={regenerateResponse}
+        currentUserMessage={currentUserMessage}
+        isGenerating={isGenerating}
+        regenerateResponse={regenerateResponse}
+        notebookId={notebookId}
+        workspaceId={workspaceId}
+        insertNodes={insertNodes}
       />
+
       <AssistantMessageInput
+        isFirstInteraction={isFirstInteraction}
+        onStop={stopGenerating}
         onSubmit={sendMessage}
-        isLocked={isGeneratingResponse}
+        isGenerating={isGenerating}
       />
     </div>
   );

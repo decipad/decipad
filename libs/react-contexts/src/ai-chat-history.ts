@@ -2,6 +2,7 @@ import { StateStorage, createJSONStorage, persist } from 'zustand/middleware';
 import { create } from 'zustand';
 
 import { get as getIdb, set as setIdb, del as delIdb } from 'idb-keyval';
+import { IntegrationMessageData } from '@decipad/utils';
 
 const storage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
@@ -15,133 +16,153 @@ const storage: StateStorage = {
   },
 };
 
-export type AIResponseRating = 'like' | 'dislike';
+export type MessageType = 'user' | 'assistant' | 'event';
+export type MessageStatus = 'pending' | 'success' | 'error';
 
-// TODO: rename type property to status
-export type AIResponseType = 'success' | 'pending' | 'error';
-
-export type RatedAIResponseBody = {
-  userMessage: string;
-  responseMessage: string;
-};
-
-export type RatedAIResponse = {
-  readonly messageId: string;
-  readonly body: RatedAIResponseBody;
-  readonly rating: AIResponseRating;
-};
-
-export type UserMessage = {
+export interface BaseMessage {
   readonly id: string;
-  readonly role: 'user';
+  readonly type: MessageType;
+  readonly status: MessageStatus;
+  readonly replyTo?: string | null;
+  readonly timestamp: number;
+}
+
+export interface UserMessage extends BaseMessage {
+  readonly type: 'user';
   readonly content: string;
-  readonly type?: never;
   readonly replyTo?: never;
-};
+}
 
-type BaseAssistantMessage = {
+export type SingleEvent = {
   readonly id: string;
-  readonly role: 'assistant';
-  readonly type: AIResponseType;
-  readonly replyTo: string;
-};
-
-type FunctionCallAssistantMessage = {
-  readonly id: string;
-  readonly role: 'assistant';
-  readonly type: AIResponseType;
-  readonly replyTo: string;
-  readonly function_call: {
-    arguments: {};
-    name: 'make_changes';
+  readonly content: string;
+  readonly function_call?: unknown;
+  readonly element?: {
+    label: string;
+    id: string;
   };
 };
 
-export type ReplyAssistantMessage = BaseAssistantMessage & {
-  readonly content: string;
-};
-
-export type AssistantMessage =
-  | FunctionCallAssistantMessage
-  | ReplyAssistantMessage;
-
-export type Message = UserMessage | AssistantMessage;
-
-type Chat = {
-  readonly [key: string]: Message[];
-};
-
-export interface AIChatHistoryType {
-  readonly chats: Chat;
-  readonly ratedResponses: RatedAIResponse[];
-  readonly addMessage: (notebookId: string) => (message: Message) => void;
-  readonly updateMessage: (notebookId: string) => (message: Message) => void;
-  readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
-  readonly clearMessages: (notebookId: string) => () => void;
-  readonly rateResponse: (
-    notebookId: string
-  ) => (messageId: string, rating: AIResponseRating) => void;
+export interface EventMessage extends BaseMessage {
+  readonly type: 'event';
+  readonly content?: string;
+  readonly replyTo: string | null;
+  readonly events?: SingleEvent[];
 }
 
-export const useAIChatHistory = create<AIChatHistoryType>()(
+export interface AssistantMessage extends BaseMessage {
+  readonly type: 'assistant';
+  readonly content: string;
+  readonly replyTo: string | null;
+  readonly integrationData?: IntegrationMessageData;
+}
+
+export type Message = UserMessage | AssistantMessage | EventMessage;
+
+type Chat = {
+  readonly [notebookId: string]: Message[];
+};
+
+type ThreadMap = {
+  readonly [notebookId: string]: string;
+};
+
+export interface AIChatHistoryStoreType {
+  readonly isFirstInteraction: boolean;
+  readonly chats: Chat;
+  readonly threads: ThreadMap;
+  readonly addMessage: (notebookId: string) => (message: Message) => void;
+  readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
+  readonly clearMessages: (notebookId: string) => () => void;
+  readonly updateMessageStatus: (
+    notebookId: string
+  ) => (messageId: string, status: MessageStatus) => void;
+  readonly addEventToMessage: (
+    notebookId: string
+  ) => (messageId: string, event: SingleEvent) => void;
+  readonly mapThreadToChat: (notebookId: string) => (threadId: string) => void;
+  readonly startInteraction: () => void;
+}
+
+export const useAIChatHistory = create<AIChatHistoryStoreType>()(
   persist(
     (set) => {
       return {
+        isFirstInteraction: true,
         chats: {},
-        ratedResponses: [],
+        threads: {},
+        startInteraction: () => {
+          set({ isFirstInteraction: false });
+        },
+        mapThreadToChat: (notebookId: string) => (threadId: string) => {
+          set((state) => {
+            return {
+              threads: {
+                ...state.threads,
+                [notebookId]: threadId,
+              },
+            };
+          });
+        },
         addMessage: (notebookId: string) => (message: Message) => {
           set((state) => {
-            if (!state.chats[notebookId]) {
-              return {
-                chats: {
-                  ...state.chats,
-                  [notebookId]: [message],
-                },
-              };
-            }
             return {
               chats: {
                 ...state.chats,
-                [notebookId]: [...state.chats[notebookId], message],
+                [notebookId]: [
+                  ...(state.chats[notebookId] || []),
+                  { ...message, timestamp: Date.now() },
+                ],
               },
             };
           });
         },
         deleteMessage: (notebookId: string) => (messageId: string) => {
           set((state) => {
-            if (!state.chats[notebookId]) {
-              return state;
-            }
             return {
               chats: {
                 ...state.chats,
                 [notebookId]: state.chats[notebookId].filter(
-                  (message) => message.id !== messageId
+                  (m) => m.id !== messageId
                 ),
               },
             };
           });
         },
-        updateMessage: (notebookId: string) => (message: Message) => {
-          set((state) => {
-            if (!state.chats[notebookId]) {
-              return state;
-            }
-            return {
-              chats: {
-                ...state.chats,
-                [notebookId]: state.chats[notebookId].map((m) =>
-                  m.id === message.id ? message : m
-                ),
-              },
-            };
-          });
-        },
+        updateMessageStatus:
+          (notebookId: string) =>
+          (messageId: string, status: MessageStatus) => {
+            set((state) => {
+              return {
+                chats: {
+                  ...state.chats,
+                  [notebookId]: state.chats[notebookId].map((m) =>
+                    m.id === messageId ? { ...m, status } : m
+                  ),
+                },
+              };
+            });
+          },
+        addEventToMessage:
+          (notebookId: string) => (messageId: string, event: SingleEvent) => {
+            set((state) => {
+              return {
+                chats: {
+                  ...state.chats,
+                  [notebookId]: state.chats[notebookId].map((m) =>
+                    m.id === messageId && m.type === 'event'
+                      ? {
+                          ...m,
+                          events: [...(m.events || []), event],
+                        }
+                      : m
+                  ),
+                },
+              };
+            });
+          },
         clearMessages: (notebookId: string) => () => {
           set((state) => {
-            if (!state.chats[notebookId]) {
-              return state;
-            }
             return {
               chats: {
                 ...state.chats,
@@ -150,77 +171,6 @@ export const useAIChatHistory = create<AIChatHistoryType>()(
             };
           });
         },
-        rateResponse:
-          (notebookId: string) =>
-          (messageId: string, rating: AIResponseRating) => {
-            set((state) => {
-              const isAlreadyRatedWithSameRating = state.ratedResponses.some(
-                (response) =>
-                  response.messageId === messageId && response.rating === rating
-              );
-
-              if (isAlreadyRatedWithSameRating) {
-                return {
-                  ratedResponses: state.ratedResponses.filter(
-                    (response) =>
-                      response.messageId !== messageId ||
-                      response.rating !== rating
-                  ),
-                };
-              }
-
-              const isAlreadyRated = state.ratedResponses.some(
-                (response) => response.messageId === messageId
-              );
-
-              const updatedRatedResponses = state.ratedResponses.map(
-                (response) => {
-                  if (response.messageId === messageId) {
-                    return {
-                      ...response,
-                      rating,
-                    };
-                  }
-                  return response;
-                }
-              );
-
-              if (isAlreadyRated) {
-                return {
-                  ratedResponses: updatedRatedResponses,
-                };
-              }
-
-              const userMessageRef = state.chats[notebookId]?.find(
-                (message) => message.id === messageId
-              )?.replyTo as string;
-
-              const userMessage = state.chats[notebookId]?.find(
-                (message): message is UserMessage =>
-                  message.id === userMessageRef
-              )?.content as string;
-
-              const responseMessage = state.chats[notebookId]?.find(
-                (message): message is UserMessage => message.id === messageId
-              )?.content as string;
-
-              const body: RatedAIResponseBody = {
-                userMessage,
-                responseMessage,
-              };
-
-              return {
-                ratedResponses: [
-                  ...state.ratedResponses,
-                  {
-                    messageId,
-                    body,
-                    rating,
-                  },
-                ],
-              };
-            });
-          },
       };
     },
     {

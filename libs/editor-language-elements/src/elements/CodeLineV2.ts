@@ -3,6 +3,7 @@ import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_SMART_REF,
+  MinimalRootEditor,
   MyEditor,
 } from '@decipad/editor-types';
 import {
@@ -12,7 +13,7 @@ import {
 } from '@decipad/editor-utils';
 import { N } from '@decipad/number';
 import { parseCell } from '@decipad/parse';
-import { getNodeString } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate-common';
 import { InteractiveLanguageElement } from '../types';
 import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
@@ -48,7 +49,7 @@ const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
 );
 
 export const parseStructuredCodeLine = async (
-  editor: MyEditor,
+  editor: MinimalRootEditor | MyEditor,
   computer: RemoteComputer,
   block: CodeLineV2Element
 ): Promise<{

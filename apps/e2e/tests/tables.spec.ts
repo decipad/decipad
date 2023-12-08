@@ -1,4 +1,4 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { expect, test, Page, BrowserContext } from './manager/decipad-tests';
 import {
   focusOnBody,
   setUp,
@@ -42,10 +42,17 @@ import {
   createWorkspace,
   importNotebook,
 } from '../utils/src';
+import fs from 'fs';
+import path from 'path';
 
 const getTableCellRenderCount = (page: Page) =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   page.evaluate(() => (window as any).tableCellRenderCount);
+
+const wait = (ms: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 const STOP_RENDERING_POLL_INTERVAL = 5000;
 const STOP_RENDERING_MAX_POLL_COUNT = 6;
@@ -54,8 +61,7 @@ const waitUntilStopRendering = async (page: Page): Promise<number> => {
   let previousRenderCount = await getTableCellRenderCount(page);
 
   for (let i = 0; i < STOP_RENDERING_MAX_POLL_COUNT; i += 1) {
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(STOP_RENDERING_POLL_INTERVAL);
+    await wait(STOP_RENDERING_POLL_INTERVAL);
     const renderCount = await getTableCellRenderCount(page);
     if (renderCount === previousRenderCount) return renderCount;
     previousRenderCount = renderCount;
@@ -99,6 +105,21 @@ test.describe('Count how many times table cells render', () => {
     const cellCount = 9;
     const expectedPerCell = 4;
     expect(renderCount).toBe(cellCount * expectedPerCell);
+  });
+
+  test('count renders in response to a single keystroke', async () => {
+    await writeInTable(page, 'a', 1, 1);
+    const previousRenderCount = await waitUntilStopRendering(page);
+    await writeInTable(page, 'b', 1, 1);
+    const renderCount = await waitUntilStopRendering(page);
+
+    expect(renderCount).toBeGreaterThan(0);
+
+    /**
+     * If this fails with a number less than what's currently expected, reduce
+     * the expected count. Congratulations, you've made tables more efficient!
+     */
+    expect(renderCount - previousRenderCount).toBe(2);
   });
 });
 
@@ -692,5 +713,47 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
         window.getComputedStyle(element).getPropertyValue('color')
       );
     expect(color).not.toBe('rgb(192, 55, 55)');
+  });
+});
+
+test('Paste table from Wikipedia', async ({ testUser }) => {
+  await test.step('set clipboard', async () => {
+    const textTable = fs.readFileSync(
+      path.join(__dirname, '../__fixtures__/clipboard/table1.txt'),
+      'utf-8'
+    );
+
+    await testUser.writeToClipboard({
+      'text/html': textTable,
+    });
+  });
+
+  await test.step('paste table', async () => {
+    await focusOnBody(testUser.page);
+    await testUser.page.keyboard.press('Control+v');
+  });
+
+  await test.step("check that table's data is correct", async () => {
+    expect(await getFromTable(testUser.page, 0, 0, 'Table')).toBe(
+      'Index'
+    );
+    expect(await getFromTable(testUser.page, 0, 1, 'Table')).toBe(
+      'Driver'
+    );
+    expect(await getFromTable(testUser.page, 0, 2, 'Table')).toBe('Age');
+    expect(await getFromTable(testUser.page, 0, 3, 'Table')).toBe(
+      'Year'
+    );
+
+    expect(await getFromTable(testUser.page, 2, 0, 'Table')).toBe('2');
+    expect(await getFromTable(testUser.page, 2, 1, 'Table')).toBe(
+      'Lewis Hamilton'
+    );
+    expect(await getFromTable(testUser.page, 2, 2, 'Table')).toBe(
+      '23 years, 300 days'
+    );
+    expect(await getFromTable(testUser.page, 2, 3, 'Table')).toBe(
+      '2008'
+    );
   });
 });

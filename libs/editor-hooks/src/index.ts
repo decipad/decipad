@@ -1,7 +1,3 @@
-import { useActiveEditor } from '@decipad/notebook-tabs';
-
-export { useActiveEditor };
-
 export * from './useElementAbove';
 export * from './useEnsureValidVariableName';
 export * from './useMaterializedColumnResult';
@@ -17,4 +13,5 @@ export * from './useWasSelected';
 export * from './useEditorChange';
 export * from './useTabs';
 export * from './useDropdownConsumer';
-export * from './ElementChange';
+export * from './useActiveEditor';
+export * from './useWorker';

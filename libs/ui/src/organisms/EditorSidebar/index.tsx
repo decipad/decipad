@@ -11,7 +11,7 @@ import {
   sidebarWrapperStyles,
 } from './styles';
 import { EditorSidebarProps, SelectedTab } from './types';
-import { TabsRoot, TabsList, TabsTrigger, TabsContent } from '@decipad/ui';
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 
 const AVAILABLE_TABS: SelectedTab[] = ['block', 'variable'];
 
@@ -61,6 +61,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
               return (
                 <TabsTrigger
                   name={tab}
+                  key={label}
                   testId={`sidebar-${label}`}
                   trigger={{
                     label,

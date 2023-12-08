@@ -3,7 +3,6 @@ import { getDefined } from '@decipad/utils';
 import { Buffer } from 'buffer';
 import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
-import * as mutex from 'lib0/mutex';
 import { Observable } from 'lib0/observable';
 import * as time from 'lib0/time';
 import debounce from 'lodash.debounce';
@@ -294,7 +293,6 @@ class WebsocketProvider
   wsLastMessageReceived = 0;
   wsUnsuccessfulReconnects = 0;
   messageHandlers: MessageHandler[];
-  mux: mutex.mutex;
   destroyed = false;
   outUpdates: Uint8Array[] = [];
   debouncedBroadcastUpdateMessage: () => void = debounce(
@@ -334,6 +332,9 @@ class WebsocketProvider
     this.onError = onError;
     this.protocolVersion = protocolVersion;
 
+    // eslint-disable-next-line no-console
+    console.log(`WS Provider: using protocol version ${protocolVersion}`);
+
     if (!awareness) {
       this.awareness = new awarenessProtocol.Awareness(doc);
       this._selfAwareness = true;
@@ -342,7 +343,6 @@ class WebsocketProvider
     }
 
     this.messageHandlers = messageHandlers.slice();
-    this.mux = mutex.createMutex();
     this.shouldConnect = connect;
 
     if (resyncInterval > 0) {
@@ -443,7 +443,10 @@ class WebsocketProvider
 
   private _awarenessUpdateHandler(changes: AwarenessUpdate) {
     const { added, updated, removed } = changes;
-    const changedClients = added.concat(updated).concat(removed);
+    const changedClients = added
+      .concat(updated)
+      .concat(removed)
+      .filter((c) => c === this.awareness.clientID);
     this.outAwarenessUpdates = this.outAwarenessUpdates.concat(changedClients);
     this.debouncedBroadcastAwarenessUpdateMessage();
   }
@@ -560,7 +563,7 @@ class WebsocketProvider
 
 export const createWebsocketProvider = (
   doc: YDoc,
-  options: Options = { protocolVersion: 1 }
+  options: Options = { protocolVersion: 2 }
 ): TWebSocketProvider => {
   return new WebsocketProvider(doc, options);
 };

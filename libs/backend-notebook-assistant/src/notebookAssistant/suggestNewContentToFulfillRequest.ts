@@ -3,8 +3,12 @@
 import stringify from 'json-stringify-safe';
 import type { Subject } from 'rxjs';
 import type {
+  ChatCompletionAssistantMessageParam,
   ChatCompletionCreateParamsNonStreaming,
+  ChatCompletionFunctionMessageParam,
   ChatCompletionMessage,
+  ChatCompletionSystemMessageParam,
+  ChatCompletionUserMessageParam,
 } from 'openai/resources/chat';
 import {
   ELEMENT_TABLE,
@@ -31,6 +35,7 @@ import {
 import { parseInstructionConstituents } from '../utils/parseInstructionConstituents';
 import { getAllTags } from '../utils/getAllTags';
 import type { NotebookAssistantEvent } from '../types';
+import { RemoteComputer } from '@decipad/remote-computer';
 
 export interface SuggestNewContentReply {
   newDocument: RootDocument;
@@ -55,13 +60,14 @@ export const suggestNewContentToFulfillRequest = async (
   content: RootDocument,
   request: string,
   events: Subject<NotebookAssistantEvent>,
-  connectionId: string
+  connectionId: string,
+  computer: RemoteComputer
 ) => {
   const debug = createSubDebug(connectionId);
   debug('suggestNewContentToFulfillRequest', content, request);
   const openAi = getOpenAI();
 
-  const verbalizedDocument = verbalizeDoc(content);
+  const verbalizedDocument = verbalizeDoc(content, computer);
   const intro = (await introTemplate.invoke({})).toString();
 
   const nudges = (): string => {
@@ -74,7 +80,12 @@ export const suggestNewContentToFulfillRequest = async (
     return '';
   };
 
-  let messages: ChatCompletionMessage[] = [
+  let messages: (
+    | ChatCompletionUserMessageParam
+    | ChatCompletionSystemMessageParam
+    | ChatCompletionAssistantMessageParam
+    | ChatCompletionFunctionMessageParam
+  )[] = [
     {
       role: 'system',
       content: intro,
@@ -411,16 +422,17 @@ No comments.`,
       ).description;
       debug('code prompt: %j', codePrompt);
       const codeSnippet = await codeAssistant({
-        summary: createComputationalSummary(content),
+        summary: createComputationalSummary(content, computer),
         prompt: codePrompt,
+        computer,
       });
       debug('code snippet:', codeSnippet);
       if (codeSnippet) {
         messages.push({
           role: 'function',
-          content: codeSnippet,
+          content: stringify(codeSnippet, null, '\t'),
           name: reply.function_call.name,
-        } as ChatCompletionMessage);
+        });
 
         events.next({
           type: 'progress',
@@ -492,6 +504,11 @@ No comments.`,
     maxIterations -= 1;
     debug(`------------------- ITERATION -${maxIterations}`, messages);
     const result = await generateChatCompletion();
+    events.next({
+      type: 'tokens',
+      usage: result.usage,
+      model: openAi.model,
+    });
     events.next({
       type: 'progress',
       action: 'have response from the agent',

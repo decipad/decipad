@@ -26,12 +26,11 @@ import {
   usePlateEditorRef,
   setSelection,
   getAboveNode,
-  ELEMENT_TABLE,
   useElement,
-  ELEMENT_TD,
   TElement,
   focusEditor,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
+import { ELEMENT_TD, ELEMENT_TABLE } from '@udecode/plate-table';
 import { Point } from 'slate';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;

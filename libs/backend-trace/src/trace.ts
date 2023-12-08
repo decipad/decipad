@@ -13,6 +13,7 @@ import { boomify } from '@hapi/boom';
 import { monitor as monitorConfig } from '@decipad/backend-config';
 import { getDefined } from '@decipad/utils';
 import { captureException, initTrace, TraceOptions } from './captureException';
+import isPromise from 'is-promise';
 
 const {
   sentry: { dsn: sentryDSN },
@@ -76,15 +77,30 @@ export const trace = <
   handle: Handler<TReq, TRes>,
   options: TraceOptions = {}
 ): Handler<TReq, TRes> => {
-  if (initTrace(options)) {
-    return handleErrors(handle);
-  }
-  return (event, context, callback) => {
-    if (event.headers?.['x-transaction-id']) {
-      configureScope((scope) => {
-        scope.setTag('transaction_id', event.headers['x-transaction-id']);
+  const handler: Handler<TReq, TRes> = (event, context, callback) => {
+    const res = SentryAWSLambda.continueTrace(
+      {
+        baggage: event.headers?.baggage,
+        sentryTrace: event.headers?.['sentry-trace'],
+      },
+      () => {
+        if (event.headers?.['x-transaction-id']) {
+          configureScope((scope) => {
+            scope.setTag('transaction_id', event.headers['x-transaction-id']);
+          });
+        }
+        return handle(event, context, callback);
+      }
+    );
+    if (isPromise(res)) {
+      return res.finally(() => {
+        SentryAWSLambda.flush();
       });
     }
-    return handle(event, context, callback);
+    return res;
   };
+  if (initTrace(options)) {
+    return handleErrors(handler);
+  }
+  return handler;
 };

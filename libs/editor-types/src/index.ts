@@ -21,6 +21,7 @@ export * from './utils';
 export * from './value';
 export * from './subscription-plans';
 export * from './icons';
+export * from './slashCommands';
 export { markKinds };
 
 import type { TableCellType } from './table';
@@ -42,3 +43,12 @@ export const allElementKinds: readonly string[] = Object.freeze(
 );
 
 export type CellValueType = TableCellType | SerializedType;
+
+export type AvailableSwatchColor =
+  | 'Catskill'
+  | 'Sulu'
+  | 'Sun'
+  | 'Grapefruit'
+  | 'Rose'
+  | 'Perfume'
+  | 'Malibu';

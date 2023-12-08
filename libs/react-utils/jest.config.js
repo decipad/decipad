@@ -8,8 +8,8 @@ module.exports = {
     global: {
       statements: 45,
       branches: 37,
-      functions: 45,
       lines: 45,
+      functions: 46,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat

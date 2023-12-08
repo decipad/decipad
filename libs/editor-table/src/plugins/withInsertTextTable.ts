@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
-import { ELEMENT_TD, MyWithOverride } from '@decipad/editor-types';
+import { ELEMENT_TD } from '@decipad/editor-types';
 import { setCellText } from '../utils';
-import { getAboveNode, getNodeString } from '@udecode/plate';
+import { getAboveNode, getNodeString, Value, PlateEditor } from '@udecode/plate-common';
 
 /**
  * Not related to the withInsertTextTable exported from Plate. Ensures that
@@ -16,7 +16,12 @@ import { getAboveNode, getNodeString } from '@udecode/plate';
  * insertText for each one. Overriding insertText instead of insertTextData
  * would not work, since each line would replace the one before it.
  */
-export const withInsertTextTable: MyWithOverride = (editor) => {
+export const withInsertTextTable = <
+  V extends Value = Value,
+  E extends PlateEditor<V> = PlateEditor<V>
+>(
+  editor: E,
+) => {
   const { insertTextData, insertFragment } = editor;
 
   const handleInsertText = (text: string): boolean => {

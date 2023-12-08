@@ -1,4 +1,4 @@
-import { replaceNodeChildren, withoutNormalizing } from '@udecode/plate';
+import { replaceNodeChildren, withoutNormalizing } from '@udecode/plate-common';
 import { MyEditor } from '@decipad/editor-types';
 import { Path } from 'slate';
 import { setSelection } from '@decipad/editor-utils';
