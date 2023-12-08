@@ -57,6 +57,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
+import { useToast } from '@decipad/toast';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -370,6 +371,8 @@ const NewTopbar: FC<{
   const [result] = useGetWorkspacesQuery();
   const { data: workspaceData } = result;
 
+  const toast = useToast();
+
   const allWorkspaces = useMemo(
     () =>
       workspaceData?.workspaces?.map((workspace) => ({
@@ -524,7 +527,15 @@ const NewTopbar: FC<{
       toggleSidebar={sidebarData.toggleSidebar}
       aiMode={aiModeData.aiMode}
       toggleAIMode={aiModeData.toggleAiMode}
-      toggleReadOnly={readOnlyOverride.toggleReadOnly}
+      toggleReadOnly={() => {
+        if (!readOnlyOverride.readOnly) {
+          toast(
+            'You are in the Read mode. Switch to the Edit mode to continue editing',
+            'info'
+          );
+        }
+        readOnlyOverride.toggleReadOnly();
+      }}
       isReaderPreview={readOnlyOverride.readOnly}
     />
   );
