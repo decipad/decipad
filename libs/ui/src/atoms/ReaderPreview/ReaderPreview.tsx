@@ -25,6 +25,7 @@ export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
           toggleReaderPreview();
         }}
         data-testId="reader-preview-button"
+        aria-selected={isReaderPreview}
       >
         {isReaderPreview ? <Book /> : <Edit transparent />}
       </InnerButton>
@@ -78,5 +79,11 @@ const InnerButton = styled.button({
     width: '16px',
     height: '16px',
     stroke: componentCssVars('ButtonPrimaryDefaultText'),
+  },
+  '&[aria-selected="true"]': {
+    backgroundColor: componentCssVars('ButtonPrimaryHoverBackground'),
+    ':hover': {
+      backgroundColor: componentCssVars('ButtonPrimaryDefaultBackground'),
+    },
   },
 });
