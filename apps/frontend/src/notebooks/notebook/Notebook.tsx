@@ -525,6 +525,7 @@ const NewTopbar: FC<{
       aiMode={aiModeData.aiMode}
       toggleAIMode={aiModeData.toggleAiMode}
       toggleReadOnly={readOnlyOverride.toggleReadOnly}
+      isReaderPreview={readOnlyOverride.readOnly}
     />
   );
 };

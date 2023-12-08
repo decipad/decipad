@@ -49,6 +49,8 @@ const props: ComponentProps<typeof NotebookTopbar> = {
   hasUnpublishedChanges: false,
   toggleAIMode: noop,
   aiMode: false,
+  isReaderPreview: false,
+  toggleReadOnly: noop,
 };
 
 interface WithProvidersProps {

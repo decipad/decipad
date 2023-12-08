@@ -4,8 +4,15 @@ import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import * as Popover from '@radix-ui/react-popover';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useState } from 'react';
-import { Button, Dot, ReaderPreview } from '../../atoms';
+import {
+  Children,
+  ComponentProps,
+  FC,
+  ReactNode,
+  useCallback,
+  useState,
+} from 'react';
+import { Button, Dot } from '../../atoms';
 import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
 import {
   NotebookMetaDataFragment,
@@ -74,6 +81,8 @@ export type NotebookSharingPopUpProps = Pick<
 
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
   readonly onUnpublish: NotebookMetaActionsReturn['onUnpublishNotebook'];
+
+  readonly children?: ReactNode;
 };
 
 type TabStates = 'Collaborate' | 'Publish' | 'Embed';
@@ -105,7 +114,10 @@ export const NotebookPublishingPopUp = ({
   onInvite,
   onRemove,
   onChange,
+  children,
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
+  const [readerPreview] = Children.toArray(children);
+
   const [selectedTab, setSelectedTab] = useState<TabStates>('Collaborate');
 
   const [isPublishing, setIsPublishing] = useState(false);
@@ -304,7 +316,7 @@ export const NotebookPublishingPopUp = ({
               gap: '2px',
             }}
           >
-            <ReaderPreview isReaderPreview />
+            {readerPreview}
             <Button
               type="primaryBrand"
               onClick={toggleMenuOpen}
@@ -326,5 +338,7 @@ export const NotebookPublishingPopUp = ({
 };
 
 const buttonStyles = css({
-  borderRadius: '8px',
+  left: '-2px',
+  position: 'relative',
+  outline: `2px solid ${cssVar('backgroundAccent')}`,
 });

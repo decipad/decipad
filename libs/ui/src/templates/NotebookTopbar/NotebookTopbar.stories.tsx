@@ -37,6 +37,8 @@ const args: Omit<ComponentProps<typeof NotebookTopbar>, 'workspaceHref'> = {
   hasUnpublishedChanges: false,
   toggleAIMode: noop,
   aiMode: false,
+  toggleReadOnly: noop,
+  isReaderPreview: false,
 };
 export default {
   title: 'Templates / Notebook / Top Bar / Topbar',

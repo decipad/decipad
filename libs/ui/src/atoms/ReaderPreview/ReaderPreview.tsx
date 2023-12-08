@@ -3,13 +3,24 @@ import { componentCssVars } from '../../primitives';
 import { Book, Edit } from '../../icons';
 
 interface ReaderPreviewProps {
-  isReaderPreview: boolean;
+  readonly toggleReaderPreview: () => void;
+  readonly isReaderPreview: boolean;
 }
 
 export const ReaderPreview: React.FC<ReaderPreviewProps> = ({
+  toggleReaderPreview,
   isReaderPreview,
 }) => (
-  <InnerButton>{isReaderPreview ? <Book /> : <Edit transparent />}</InnerButton>
+  <InnerButton
+    onClick={(e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleReaderPreview();
+    }}
+    data-testId="reader-preview-button"
+  >
+    {isReaderPreview ? <Book /> : <Edit transparent />}
+  </InnerButton>
 );
 
 const InnerButton = styled.button({
@@ -29,30 +40,6 @@ const InnerButton = styled.button({
         'ButtonPrimaryHoverBackground'
       )}`,
     },
-  },
-  '&::before, &::after': {
-    content: '""',
-    position: 'absolute',
-    right: '-12px',
-    width: '12px',
-    height: '8px',
-    backgroundColor: 'transparent',
-    transition: 'all 0.1s ease-out',
-  },
-  '&::before': {
-    top: 0,
-    borderTopLeftRadius: '6px',
-    boxShadow: `-8px 0px 0px 0 ${componentCssVars(
-      'ButtonPrimaryDefaultBackground'
-    )}`,
-  },
-  '&::after': {
-    bottom: 0,
-    borderBottomLeftRadius: '6px',
-    boxShadow: `-8px 0px 0px 0 ${componentCssVars(
-      'ButtonPrimaryDefaultBackground'
-    )}`,
-    transition: 'all 0.1s ease-out',
   },
   svg: {
     width: '16px',

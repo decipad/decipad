@@ -22,7 +22,14 @@ import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { FC, useCallback, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
+import {
+  Button,
+  IconButton,
+  Link,
+  ReaderPreview,
+  SegmentButtons,
+  Tooltip,
+} from '../../atoms';
 import {
   Cards,
   Caret,
@@ -147,6 +154,7 @@ export type NotebookTopbarProps = {
 
   readonly onClearAll: () => void;
 
+  readonly isReaderPreview: boolean;
   readonly toggleReadOnly: () => void;
 
   readonly isEmbed: boolean;
@@ -181,6 +189,7 @@ export const NotebookTopbar = ({
 
   onClearAll,
   toggleReadOnly,
+  isReaderPreview,
 
   // Status dropdown
   isEmbed,
@@ -567,7 +576,12 @@ export const NotebookTopbar = ({
                   onInvite={notebookAccessActions.onInviteByEmail}
                   onChange={notebookAccessActions.onChangeAccess}
                   onRemove={notebookAccessActions.onRemoveAccess}
-                />
+                >
+                  <ReaderPreview
+                    isReaderPreview={isReaderPreview}
+                    toggleReaderPreview={toggleReadOnly}
+                  />
+                </NotebookPublishingPopUp>
               ) : isPublished || permissionType !== PermissionType.Read ? (
                 <Button
                   disabled={isDuplicating}
