@@ -303,54 +303,13 @@ export const NotebookPublishingPopUp = ({
             </span>
           </Button>
         ) : (
-          <div css={{ position: 'relative', display: 'flex', gap: '4px' }}>
-            <div
-              css={{
-                width: '32px',
-                position: 'relative',
-                borderTopLeftRadius: '6px',
-                borderBottomLeftRadius: '6px',
-                backgroundColor: componentCssVars(
-                  'ButtonPrimaryDefaultBackground'
-                ),
-                '&::before, &::after': {
-                  content: '""',
-                  position: 'absolute',
-                  right: '-12px',
-                  width: '12px',
-                  height: '8px',
-                  backgroundColor: 'transparent',
-                },
-                '&::before': {
-                  top: 0,
-                  borderTopLeftRadius: '8px',
-                  boxShadow: `-8px 0px 0px 0 ${componentCssVars(
-                    'ButtonPrimaryDefaultBackground'
-                  )}`,
-                },
-                '&::after': {
-                  bottom: 0,
-                  borderBottomLeftRadius: '8px',
-                  boxShadow: `-8px 0px 0px 0 ${componentCssVars(
-                    'ButtonPrimaryDefaultBackground'
-                  )}`,
-                },
-                svg: {
-                  width: '16px',
-                  height: '16px',
-                },
-              }}
-            >
-              <Edit />
-            </div>
-            <Button
-              type="primaryBrand"
-              onClick={toggleMenuOpen}
-              testId="publish-button"
-            >
-              Share
-            </Button>
-          </div>
+          <Button
+            type="primaryBrand"
+            onClick={toggleMenuOpen}
+            testId="publish-button"
+          >
+            Share
+          </Button>
         )}
       </Popover.Trigger>
       <Popover.Portal>

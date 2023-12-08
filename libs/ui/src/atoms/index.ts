@@ -33,6 +33,7 @@ export { Divider } from './Divider/Divider';
 export { Dot } from './Dot/Dot';
 export { ColumnDropLine } from './DropLine/ColumnDropLine';
 export { DropLine } from './DropLine/DropLine';
+export { ReaderPreview } from './ReaderPreview/ReaderPreview';
 export { RowDropLine } from './DropLine/RowDropLine';
 export { EditorBlock } from './EditorBlock/EditorBlock';
 export { EditorColumns } from './EditorColumns/EditorColumns';

@@ -429,9 +429,6 @@ export const NotebookTopbar = ({
                 gap: '5px',
               }}
             >
-              <Button type="primary" onClick={toggleReadOnly}>
-                Toggle Readmode
-              </Button>
               {isWriter && (
                 <div css={[linksStyles, !isEmbed && hideForSmallScreenStyles]}>
                   <em css={topbarButtonStyles}>
