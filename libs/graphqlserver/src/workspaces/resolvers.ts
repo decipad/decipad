@@ -1,14 +1,4 @@
 import { resource } from '@decipad/backend-resources';
-import {
-  GraphqlContext,
-  ID,
-  PadRecord,
-  PagedResult,
-  PageInput,
-  Workspace,
-  WorkspaceInput,
-  WorkspaceRecord,
-} from '@decipad/backendtypes';
 import { maximumPermissionType } from '@decipad/graphqlresource';
 import { isLocalDev } from '@decipad/initial-workspace';
 import { pads } from '@decipad/services';
@@ -28,31 +18,47 @@ import { cancelSubscriptionFromWorkspaceId } from '../workspaceSubscriptions/sub
 import { getWorkspaceMembersCount } from './workspace.helpers';
 import { workspaceResource } from './workspaceResource';
 import { withSubscriptionSideEffects } from './workspaceStripeEffects';
+import { Resolvers, Workspace } from '../generated/graphql-types';
 
 const workspaces = resource('workspace');
 
-export default {
-  Query: {
-    async getWorkspaceById(
-      _: unknown,
-      { id }: { id: ID },
-      context: GraphqlContext
-    ): Promise<WorkspaceRecord | undefined> {
-      await workspaces.expectAuthorizedForGraphql({
-        context,
-        recordId: id,
-        minimumPermissionType: 'READ',
-      });
+const getWorkspaceById: NonNullable<
+  NonNullable<Resolvers['Query']>['getWorkspaceById']
+> = async (_, { id }, context) => {
+  await workspaces.expectAuthorizedForGraphql({
+    context,
+    recordId: id,
+    minimumPermissionType: 'READ',
+  });
 
-      const data = await tables();
-      return data.workspaces.get({ id });
+  const data = await tables();
+  const dbWorkspaces = await data.workspaces.get({ id });
+  if (dbWorkspaces == null) {
+    return null;
+  }
+
+  // Note: we return some dummy data for type safety.
+  // But the relevant processing is done at the end of this file.
+  // in computed properties.
+  return {
+    ...dbWorkspaces,
+    membersCount: 0,
+    pads: {
+      items: [],
+      count: 0,
+      hasNextPage: false,
     },
+    secrets: [],
+    sections: [],
+    roles: [],
+  } satisfies Workspace;
+};
 
-    async workspaces(
-      _: unknown,
-      __: unknown,
-      context: GraphqlContext
-    ): Promise<WorkspaceRecord[]> {
+const resolvers: Resolvers = {
+  Query: {
+    getWorkspaceById,
+
+    async workspaces(_, __, context) {
       const user = loadUser(context);
       if (!user) {
         return [];
@@ -71,28 +77,22 @@ export default {
         })
       ).Items;
 
-      const workspaceRecords = [];
-
-      for (const permission of permissions) {
-        // eslint-disable-next-line no-await-in-loop
-        const workspace = await data.workspaces.get({
-          id: permission.resource_id,
-        });
-        if (workspace) {
-          const { name: workspaceName } = workspace;
-          const ws = { ...workspace };
-          // for development purposes we want
-          // to be able to have premium
-          // and non premium workspaces
-          if (isLocalDev() && workspaceName.includes('@n1n.co')) {
-            ws.isPremium = true;
+      const workspaces = (
+        await Promise.all(
+          permissions.map((p) =>
+            getWorkspaceById({}, { id: p.resource_id }, context, {} as any)
+          )
+        )
+      )
+        .filter((w): w is Workspace => w != null)
+        .map((w) => {
+          if (w.name.includes('@n1n.co')) {
+            w.isPremium = true;
           }
+          return w;
+        });
 
-          workspaceRecords.push(ws);
-        }
-      }
-
-      return workspaceRecords.sort(byDesc('name'));
+      return workspaces.sort(byDesc('name'));
     },
   },
 
@@ -340,3 +340,5 @@ export default {
     },
   },
 };
+
+export default resolvers;

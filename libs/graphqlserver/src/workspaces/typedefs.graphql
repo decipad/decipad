@@ -20,7 +20,7 @@ type Workspace {
   myPermissionType: PermissionType
   access: WorkspaceAccess
   secrets: [Secret!]!
-  membersCount: Int!
+  membersCount: Int
 }
 
 type WorkspacesChanges {
