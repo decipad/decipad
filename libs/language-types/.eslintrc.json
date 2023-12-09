@@ -17,7 +17,7 @@
     {
       "files": ["**/*.ts", "**/*.tsx"],
       "parserOptions": {
-        "project": "libs/language-builtins/tsconfig.json"
+        "project": "libs/language-types/tsconfig.json"
       },
       "rules": {
         "@typescript-eslint/promise-function-async": "error",

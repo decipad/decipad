@@ -16,6 +16,9 @@
       "path": "../language-types"
     },
     {
+      "path": "../language-utils"
+    },
+    {
       "path": "../column"
     }
   ]

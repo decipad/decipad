@@ -1,4 +1,4 @@
-import type { InferError } from '..';
+import type { InferError } from './InferError';
 
 export class RuntimeError extends Error {
   public inferError: InferError | undefined;

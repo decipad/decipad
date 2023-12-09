@@ -6,3 +6,4 @@ export * from './SerializedTypes';
 export * from './Type';
 export * as Time from './Time';
 export * from './Unit';
+export * from './InferError';

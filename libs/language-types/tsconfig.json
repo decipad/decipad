@@ -7,6 +7,15 @@
   "references": [
     {
       "path": "../number"
+    },
+    {
+      "path": "../utils"
+    },
+    {
+      "path": "../column"
+    },
+    {
+      "path": "../generator-utils"
     }
   ]
 }

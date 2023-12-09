@@ -17,12 +17,12 @@ import {
   Unknown,
   UnknownValue,
   Value,
-} from '../value';
+} from '@decipad/language-types';
 
 export type CompareResult = -1 | 0 | 1;
 
 export type Comparable =
-  | DeepReadonly<Value>
+  | DeepReadonly<Value.Value>
   | string
   | boolean
   | number
@@ -30,7 +30,7 @@ export type Comparable =
   | symbol
   | DeciNumber
   | DeciNumberInput
-  | Value
+  | Value.Value
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */

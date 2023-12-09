@@ -1,8 +1,4 @@
-import { OneResult } from './Result';
-
-export interface Value {
-  getData(): Promise<OneResult>;
-}
+import type { Value } from './Value';
 
 export type ValueGenerator = AsyncGenerator<Value>;
 
