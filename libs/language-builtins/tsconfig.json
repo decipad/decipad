@@ -4,13 +4,19 @@
     "lib": ["esnext", "dom", "WebWorker"],
     "allowJs": true
   },
-  "include": ["src", "types"],
+  "include": ["src"],
   "references": [
     {
       "path": "../utils"
     },
     {
       "path": "../number"
+    },
+    {
+      "path": "../language-types"
+    },
+    {
+      "path": "../column"
     }
   ]
 }
