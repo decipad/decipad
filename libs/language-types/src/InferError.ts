@@ -117,7 +117,13 @@ export type ErrSpec = {
 );
 
 // exhaustive switch
-export interface InferError extends Error {
+export interface IInferError extends Error {
+  spec: ErrSpec;
+  pathToError: ('range' | 'column')[];
+  url: string;
+}
+
+export class InferError extends Error implements IInferError {
   spec: ErrSpec;
   pathToError: ('range' | 'column')[];
   url: string;

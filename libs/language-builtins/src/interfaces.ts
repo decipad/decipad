@@ -1,14 +1,14 @@
 import { PromiseOrType } from '@decipad/utils';
-import type { Value } from '../value';
-import type { Type } from '../type';
-import type { AST } from '../parser';
-import type { Context } from '../infer';
-import type { Realm } from '../interpreter';
+import type { Value, Type, AST } from '@decipad/language-types';
+
+export interface FunctorUtils {
+  simpleExpressionEvaluate: (s: AST.Statement) => Promise<Value.Value>;
+}
 
 export type Functor = (
   types: Type[],
-  values?: AST.Expression[],
-  context?: Context
+  values: AST.Expression[],
+  utils: FunctorUtils
 ) => Type | Promise<Type>;
 
 export interface BuiltinSpec {
@@ -31,21 +31,18 @@ export interface BuiltinSpec {
   // Variant that operates on Value specifically
 
   fnValuesNoAutomap?: (
-    args: Value[],
-    argTypes?: Type[],
-    realm?: Realm
-  ) => PromiseOrType<Value>;
+    args: Value.Value[],
+    argTypes?: Type[]
+  ) => PromiseOrType<Value.Value>;
   fnValues?: (
-    args: Value[],
-    argTypes?: Type[],
-    realm?: Realm
-  ) => PromiseOrType<Value>;
+    args: Value.Value[],
+    argTypes?: Type[]
+  ) => PromiseOrType<Value.Value>;
   functor?: Functor;
   functionSignature?: string;
   functorNoAutomap?: (
     types: Type[],
-    values?: AST.Expression[],
-    context?: Context
+    values?: AST.Expression[]
   ) => PromiseOrType<Type>;
   operatorKind?: 'infix' | 'prefix';
   explanation?: string;

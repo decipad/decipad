@@ -1,5 +1,5 @@
+import tyoe { Type, InferError } from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
-import { Type, buildType as t, InferError } from '../../type';
 import { compare } from '../../compare';
 
 const cmpFunctor = async ([left, right]: Type[]) => {

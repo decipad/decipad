@@ -1,6 +1,6 @@
 import { singular } from 'pluralize';
 import { DateTime } from 'luxon';
-import { Type, buildType } from '../../type';
+import { Type } from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
 import { isTimeSpecificity } from '../../date/index';
 import { NumberValue, RuntimeError } from '../../value';
