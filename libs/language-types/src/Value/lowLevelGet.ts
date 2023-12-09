@@ -1,5 +1,6 @@
 import { getDefined } from '@decipad/utils';
-import { isColumnLike, Value } from '../value';
+import type { Value } from './Value';
+import { isColumnLike } from './ColumnLike';
 
 export async function lowLevelGet(
   valueHere: Value | undefined,

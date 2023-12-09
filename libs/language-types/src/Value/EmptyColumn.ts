@@ -1,8 +1,10 @@
 /* eslint-disable no-underscore-dangle */
-import { Dimension } from '.';
-import { UnknownValue, Value } from '../value';
-import { implementColumnLike } from './LazyAtIndex';
-import { MinimalTensor } from './types';
+
+import type { Dimension } from '../Dimension';
+import type { MinimalTensor } from './MinimalTensor';
+import { UnknownValue } from './Unknown';
+import type { Value } from './Value';
+import { implementColumnLike } from '../utils/implementColumnLike';
 
 /**
  * Sometimes we may access `.values[0]` of a column to figure out its dimensionality.

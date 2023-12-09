@@ -7,3 +7,4 @@ export * from './Type';
 export * as Time from './Time';
 export * from './Unit';
 export * from './InferError';
+export * from './utils';

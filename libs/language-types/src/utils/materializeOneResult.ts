@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/promise-function-async */
 import { all, map } from '@decipad/generator-utils';
 import { PromiseOrType, bind, sequence } from '@decipad/utils';
-import type { ResultGenerator } from '../interpreter/interpreter-types';
-import type { OneResult } from '../result';
+import { OneResult, ResultGenerator } from '../Result';
 
 export const materializeOneResult = (
   _result: PromiseOrType<OneResult>

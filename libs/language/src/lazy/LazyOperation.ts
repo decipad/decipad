@@ -1,13 +1,11 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
+import { isColumnLike, Value, Dimension, MinimalTensor, implementColumnLike } from '@decipad/language-types';
 import { Context, Type } from '..';
-import { isColumnLike, Value } from '../value';
 import { zip } from '../utils';
-import { implementColumnLike } from './LazyAtIndex';
 import type {
-  Dimension,
   DimensionId,
-  MinimalTensor,
+  ,
   OperationFunction,
 } from './types';
 import { getHypercubeArg } from './getHypercubeArg';

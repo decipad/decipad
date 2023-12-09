@@ -1,9 +1,11 @@
 /* eslint-disable no-underscore-dangle */
+import {
+  ColumnLikeValue,
+  implementColumnLike,
+  MinimalTensor,
+} from '@decipad/language-types';
 import { Dimension, lowLevelGet } from '.';
 import { getLabelIndex } from '../dimtools';
-import { ColumnLikeValue } from '../value';
-import { implementColumnLike } from './LazyAtIndex';
-import { MinimalTensor } from './types';
 
 const ColumnSlice = implementColumnLike(
   class _ColumnSlice implements MinimalTensor {

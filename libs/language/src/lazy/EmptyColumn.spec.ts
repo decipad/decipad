@@ -1,8 +1,7 @@
+import { EmptyColumn, fromJS, getColumnLike } from '@decipad/language-types';
+import { materializeOneResult } from '@decipad/language-utils';
 import { createLazyOperation } from '.';
-import { fromJS, getColumnLike } from '../value';
 import { buildType } from '../type';
-import { EmptyColumn } from './EmptyColumn';
-import { materializeOneResult } from '../utils/materializeOneResult';
 import { makeContext } from '../infer';
 
 it('forbids access into it', async () => {

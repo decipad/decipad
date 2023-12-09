@@ -1,8 +1,9 @@
 import { empty, from } from '@decipad/generator-utils';
 import { PromiseOrType } from '@decipad/utils';
-import type { Dimension, MinimalTensor } from './types';
-import { OneResult } from '../result';
-import { materializeOneResult } from '../utils/materializeOneResult';
+import { materializeOneResult } from './materializeOneResult';
+import { Dimension } from '../Dimension';
+import { MinimalTensor } from '../Value/MinimalTensor';
+import { OneResult } from '../Result';
 
 const recurse = async (
   dims: Dimension[],
