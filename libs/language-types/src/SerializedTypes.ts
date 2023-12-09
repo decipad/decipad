@@ -1,10 +1,9 @@
 /* eslint-disable @typescript-eslint/ban-types */
-import type { Time } from '../date';
-import type { AST } from '../parser';
+import type * as Time from './Time';
+import * as AST from './AST';
 import type { Unit } from '.';
 import type { ErrSpec } from './InferError';
 import type { SerializedType } from './SerializedType';
-import type { Pos } from '../parser/ast-types';
 
 type Common = { symbol?: string; node?: AST.Statement | AST.Expression };
 
@@ -79,7 +78,7 @@ export type TypeError = {
   readonly kind: 'type-error';
   errorCause: ErrSpec;
   readonly errorLocation?: {
-    start?: Pos;
-    end?: Pos;
+    start?: AST.Pos;
+    end?: AST.Pos;
   };
 } & Common;

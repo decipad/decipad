@@ -12,12 +12,6 @@ import type {
   Row,
 } from './index';
 
-export interface Value {
-  getData(): Promise<Interpreter.OneResult>;
-}
-
-export type ValueGenerator = AsyncGenerator<Value>;
-
 export interface ColumnLikeValue extends Value, ColumnLike<Value> {
   getData(): Promise<Interpreter.OneResult>;
   lowLevelGet(...keys: number[]): Promise<Value>;
@@ -53,8 +47,3 @@ export type NonColumn =
   | DateValue
   | Table
   | Row;
-
-export type ValueGeneratorFunction = (
-  start?: number,
-  end?: number
-) => AsyncGenerator<Value>;

@@ -1,5 +1,4 @@
 import type * as SerializedTypes from './SerializedTypes';
-import { Type } from '.';
 
 export type { SerializedTypes };
 
@@ -26,12 +25,3 @@ export type SerializedType =
   | SerializedTypes.TypeError;
 
 export type SerializedTypeKind = SerializedType['kind'];
-
-export const isSerializedType = (thing: unknown): thing is SerializedType => {
-  return (
-    thing != null &&
-    !(thing instanceof Type) &&
-    typeof thing === 'object' &&
-    'kind' in thing
-  );
-};

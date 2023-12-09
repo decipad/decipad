@@ -4,6 +4,7 @@ module.exports = {
     '<rootDir>/apps/backend',
     '<rootDir>/apps/docs',
     '<rootDir>/libs/language',
+    '<rootDir>/libs/language-builtins',
     '<rootDir>/libs/ui',
     '<rootDir>/libs/editor',
     '<rootDir>/libs/fnqueue',

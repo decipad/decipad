@@ -1,6 +1,7 @@
 /* eslint-disable no-await-in-loop */
 import pSeries from 'p-series';
 import { Writable } from 'utility-types';
+import { getConstantByName } from '@decipad/language-builtins';
 import { AST } from '..';
 import {
   InferError,
@@ -24,7 +25,6 @@ import { isPreviousRef } from '../previous-ref';
 import { inferMatrixAssign, inferMatrixRef } from '../matrix';
 import { inferCategories } from '../categories';
 import { inferFunctionDefinition, inferFunctionCall } from './functions';
-import { getConstantByName } from '../builtins';
 import { inferMatch } from '../match/inferMatch';
 import { inferTiered } from '../tiered/inferTiered';
 import { sortType } from './sortType';

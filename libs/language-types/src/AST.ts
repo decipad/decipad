@@ -1,5 +1,6 @@
 import DeciNumber from '@decipad/number';
-import { Time, Type } from '..';
+import { Type } from './Type';
+import * as Time from './Time';
 
 interface BasicNode {
   cacheKey?: string;
@@ -119,7 +120,7 @@ export interface TZInfo {
 
 export interface Date extends BasicNode {
   type: 'date';
-  args: (Time.Unit | bigint | TZInfo | undefined)[];
+  args: (Time.TimeUnit | bigint | TZInfo | undefined)[];
 }
 
 // Directives

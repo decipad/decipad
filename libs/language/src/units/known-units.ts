@@ -26,7 +26,7 @@ import { doNotPluralize, normalizeUnitName } from './utils';
 import * as VoltageUnits from './voltage-units';
 import * as VolumeUnits from './volume-units';
 
-const baseQuantities = [
+const baseQuantities: Array<BaseQuantity> = [
   'length',
   'area',
   'volume',
@@ -93,7 +93,6 @@ const baseQuantities = [
   'ETH',
 ] as const;
 
-export type BaseQuantity = typeof baseQuantities[number];
 const baseQuantitySet: ReadonlySet<string> = new Set(baseQuantities);
 
 export const isBaseQuantity = (unit: string): unit is BaseQuantity =>

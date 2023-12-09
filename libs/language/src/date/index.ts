@@ -1,18 +1,14 @@
-import DeciNumber, { N, UNKNOWN_ASSTRING } from '@decipad/number';
 import { DateTime } from 'luxon';
 import { singular } from 'pluralize';
+import DeciNumber, { N, UNKNOWN_ASSTRING } from '@decipad/number';
+import { Time } from '@decipad/language-types';
 import { AST, Unit } from '..';
 import { startOfDate } from '../../../utils/src/date';
 import { getDefined, n, pairwise } from '../utils';
 import { DateValue, Unknown } from '../value';
-import * as Time from './time-types';
 
 export * from './time-quantities';
 export { Time };
-
-/*
- * Check out ./time-types.ts for documentation about different kinds of time units
- */
 
 /**
  * Create a Luxon DateTime without a timezone offset from a date-like arg

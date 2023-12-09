@@ -1,7 +1,7 @@
 /**
  * A unit of time available for time quantities in the language (eventually dates too)
  */
-export type Unit =
+export type TimeUnit =
   | 'undefined'
   | 'millennium'
   | 'century'
