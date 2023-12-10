@@ -9,6 +9,7 @@ import { ValueGeneratorFunction } from './ValueGenerator';
 import { lowLevelGet } from './lowLevelGet';
 import { UnknownValue } from './Unknown';
 import { OneResult } from '../Result';
+import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 
 export class Column implements ColumnLikeValue {
   readonly _values: ReadonlyArray<Value>;

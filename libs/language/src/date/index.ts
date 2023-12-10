@@ -1,33 +1,12 @@
-import { DateTime } from 'luxon';
 import { singular } from 'pluralize';
 import DeciNumber, { N, UNKNOWN_ASSTRING } from '@decipad/number';
 import { Time } from '@decipad/language-types';
 import { AST, Unit } from '..';
-import { startOfDate } from '../../../utils/src/date';
 import { getDefined, n, pairwise } from '../utils';
 import { DateValue, Unknown } from '../value';
 
 export * from './time-quantities';
 export { Time };
-
-/**
- * Create a Luxon DateTime without a timezone offset from a date-like arg
- */
-export const toLuxonUTC = (date: bigint | number | DateTime) => {
-  if (typeof date === 'bigint') {
-    date = Number(date);
-  }
-  if (date instanceof DateTime) {
-    return date.toUTC();
-  }
-  // if (date == null)
-  if (typeof date !== 'number') {
-    throw new Error(
-      `panic: toLuxon(date) passed an invalid date: ${date} (${typeof date})`
-    );
-  }
-  return DateTime.fromMillis(date).toUTC();
-};
 
 const allSpecificities = [
   'year',
@@ -49,25 +28,6 @@ const specificities: Time.Specificity[] = [
   'second',
   'millisecond',
 ];
-
-export const timeUnitToJSDateUnit: Record<
-  Time.Unit,
-  [Time.JSDateUnit, bigint] | undefined
-> = {
-  undefined,
-  millennium: ['year', 1000n],
-  century: ['year', 100n],
-  decade: ['year', 10n],
-  year: ['year', 1n],
-  quarter: ['month', 3n],
-  month: ['month', 1n],
-  week: ['day', 7n],
-  day: ['day', 1n],
-  hour: ['hour', 1n],
-  minute: ['minute', 1n],
-  second: ['second', 1n],
-  millisecond: ['millisecond', 1n],
-};
 
 const timeUnits = new Set(Object.keys(timeUnitToJSDateUnit));
 
@@ -108,22 +68,6 @@ const timeUnitToIndex: Record<Time.Unit, number> = {
   minute: 9,
   second: 10,
   millisecond: 11,
-};
-
-const timeUnitToJSTimeIndex: Record<Time.Unit, number> = {
-  undefined: -1,
-  millennium: 0,
-  century: 0,
-  decade: 0,
-  year: 0,
-  quarter: 1,
-  month: 1,
-  week: 2,
-  day: 2,
-  hour: 3,
-  minute: 4,
-  second: 5,
-  millisecond: 6,
 };
 
 export const timeUnitFromUnit = (unit: Unit | string): Time.Unit => {
@@ -199,97 +143,6 @@ const cmpJSDateUnits = (left: Time.JSDateUnit, right: Time.JSDateUnit) => {
 
   return Math.sign(leftIdx - rightIdx);
 };
-
-// Dates are ranges -- this function cuts up a date to its closest specificity
-export const cleanDate = (
-  date: bigint | number | undefined,
-  specificity: Time.Specificity
-): bigint | undefined => {
-  if (date == null) {
-    return undefined;
-  }
-  const necessarySegments = dateToArray(date).slice(
-    0,
-    timeUnitToJSTimeIndex[specificity] + 1
-  );
-
-  if (specificity === 'quarter') {
-    // we must treat quarters specially because
-    // they must end on the beginning of the first month
-    // otherwise, comparisons with roundings will fail.
-    return startOfDate(BigInt(date), specificity);
-  }
-  return arrayToDate(necessarySegments);
-};
-
-export const dateToArray = (
-  date: Date | number | bigint | undefined
-): Array<bigint> => {
-  if (date == null || Number.isNaN(date)) {
-    return [];
-  }
-  const d = new Date(Number(date));
-
-  return [
-    BigInt(d.getUTCFullYear()),
-    BigInt(d.getUTCMonth() + 1),
-    BigInt(d.getUTCDate()),
-    BigInt(d.getUTCHours()),
-    BigInt(d.getUTCMinutes()),
-    BigInt(d.getUTCSeconds()),
-    BigInt(d.getUTCMilliseconds()),
-  ];
-};
-
-const getDateSegment = (
-  thing: bigint | string | AST.TZInfo | undefined,
-  isMonth: boolean
-): bigint | null => {
-  if (typeof thing === 'string') {
-    thing = BigInt(thing.replace(/^0+/, ''));
-  }
-
-  if (typeof thing === 'bigint') {
-    return thing - (isMonth ? 1n : 0n);
-  } else {
-    return null;
-  }
-};
-
-export function arrayToDate(
-  segments: (string | bigint | AST.TZInfo | undefined)[]
-): bigint | undefined {
-  const nameAndNumber: [string, string | bigint | AST.TZInfo | undefined][] = [
-    ['year', segments[0]],
-    ['month', segments[1]],
-    ['day', segments[2]],
-    ['hour', segments[3]],
-    ['minute', segments[4]],
-    ['second', segments[5]],
-    ['millisecond', segments[6]],
-  ];
-
-  const dateArgs: bigint[] = [];
-  for (const [segName, segValue] of nameAndNumber) {
-    const segNumber = getDateSegment(segValue, segName === 'month');
-
-    if (segNumber != null) {
-      dateArgs.push(segNumber);
-    } else {
-      break;
-    }
-  }
-
-  const utcArgs = [
-    Number(dateArgs[0]),
-    Number(dateArgs[1] || 0n),
-    ...dateArgs.slice(2).map(Number),
-  ];
-  const d = Date.UTC(utcArgs[0], utcArgs[1], ...utcArgs.slice(2));
-  if (Number.isNaN(d)) return undefined;
-
-  return BigInt(d);
-}
 
 // TODO move the following functions to test utils
 export function parseUTCDate(iso: string) {

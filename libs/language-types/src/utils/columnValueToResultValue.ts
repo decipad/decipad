@@ -1,7 +1,7 @@
 import { map } from '@decipad/generator-utils';
-import { ResultColumn } from '../interpreter/interpreter-types';
-import { ColumnLikeValue } from './types';
 import { valueToResultValue } from './valueToResultValue';
+import { ColumnLikeValue } from '../Value/ColumnLike';
+import { ResultColumn } from '../Result';
 
 export const columnValueToResultValue =
   (column: ColumnLikeValue): ResultColumn =>

@@ -1,4 +1,5 @@
 import { getDefined } from '@decipad/utils';
+import type { Class } from 'utility-types';
 import { Dimension } from '../Dimension';
 import type { ColumnLikeValue } from '../Value/ColumnLike';
 import type { MinimalTensor } from '../Value/MinimalTensor';

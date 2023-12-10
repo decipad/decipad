@@ -1,16 +1,27 @@
-import { from, slice } from '@decipad/generator-utils';
+import {
+  count,
+  firstOrUndefined,
+  from,
+  memoizing,
+  slice,
+} from '@decipad/generator-utils';
 import type { OneResult } from '../Result';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
-import type { Value, ValueGenerator } from './Value';
+import type { Value } from './Value';
+import type { ValueGeneratorFunction } from './ValueGenerator';
+import { Dimension } from '../Dimension';
+import { columnValueToResultValue } from '../utils/columnValueToResultValue';
+import { lowLevelGet } from './lowLevelGet';
+import { getDefined } from '@decipad/utils';
 
 const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
 
 export class GeneratorColumn implements ColumnLikeValue {
-  private gen: ValueGenerator;
+  private gen: ValueGeneratorFunction;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
 
-  constructor(gen: ValueGenerator) {
+  constructor(gen: ValueGeneratorFunction) {
     this.gen = gen;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
