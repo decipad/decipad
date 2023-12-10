@@ -1,7 +1,7 @@
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import { U, u } from '../utils';
-import { Unit } from '../type';
 import { convertBetweenUnits, normalizeUnitName } from '.';
+import { U, u } from '../testUtils';
+import { Unit } from '../Unit';
 
 setupDeciNumberSnapshotSerializer();
 

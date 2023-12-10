@@ -4,6 +4,7 @@ import { Unit } from '../Unit';
 import { InferError } from '../InferError';
 import * as t from './buildType';
 import { SerializedType } from '../SerializedType';
+import { U } from '../testUtils';
 
 setupDeciNumberSnapshotSerializer();
 
