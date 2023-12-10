@@ -1,4 +1,5 @@
-import { ColumnLikeValue, ValueGeneratorFunction } from './types';
+import { ColumnLikeValue } from './ColumnLike';
+import { ValueGeneratorFunction } from './ValueGenerator';
 
 export const columnValueToValueGeneratorFunction =
   (column: ColumnLikeValue): ValueGeneratorFunction =>

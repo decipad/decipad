@@ -1,8 +1,10 @@
 import { first } from '@decipad/generator-utils';
+import { MappedColumn as MappedColumnBase } from '@decipad/column';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
 import type { Value } from './Value';
 import { Column } from './Column';
 import type { OneResult } from '../Result';
+import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 
 export class MappedColumn
   extends MappedColumnBase<Value>

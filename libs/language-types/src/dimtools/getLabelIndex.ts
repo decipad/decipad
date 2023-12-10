@@ -1,4 +1,4 @@
-import type { ColumnLikeValue } from '../value';
+import type { ColumnLikeValue } from '../Value';
 
 /**
  * Turns an output index (IE an index in a Interpreter.Result array) into an index of a label

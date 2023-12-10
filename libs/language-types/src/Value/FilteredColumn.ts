@@ -1,6 +1,8 @@
 import { first } from '@decipad/generator-utils';
+import { FilteredColumn as FilteredColumnBase } from '@decipad/column';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
 import type { Value } from './Value';
+import { columnValueToResultValue } from '../utils/columnValueToResultValue';
 
 export class FilteredColumn
   extends FilteredColumnBase<Value>

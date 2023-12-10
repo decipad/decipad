@@ -1,6 +1,6 @@
-import { ColumnLikeValue } from '../value';
-import { jsCol } from '../lazy/testUtils';
+import type { ColumnLikeValue } from '../Value';
 import { getLabelIndex } from './getLabelIndex';
+import { jsCol } from './testUtils';
 
 it('does nothing by default', async () => {
   expect(await getLabelIndex(jsCol([0, 1, 2]), 1)).toEqual(1);
