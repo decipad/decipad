@@ -17,6 +17,13 @@
         "command": "yarn tsc -b libs/language-types"
       }
     },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/language-types"],
+      "options": {
+        "jestConfig": "libs/language-types/jest.config.js"
+      }
+    },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {

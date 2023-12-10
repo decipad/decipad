@@ -7,17 +7,7 @@ import DeciNumber, {
 } from '@decipad/number';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
-import {
-  BooleanValue,
-  Column,
-  DateValue,
-  NumberValue,
-  RuntimeError,
-  StringValue,
-  Unknown,
-  UnknownValue,
-  Value,
-} from '@decipad/language-types';
+import { RuntimeError, Unknown, Value } from '@decipad/language-types';
 
 export type CompareResult = -1 | 0 | 1;
 
@@ -37,18 +27,18 @@ export type Comparable =
 // eslint-disable-next-line complexity
 function compareToNumber(a: Comparable, b: Comparable): number | bigint {
   if (
-    a === UnknownValue ||
+    a === Value.UnknownValue ||
     a === Unknown ||
-    b === UnknownValue ||
+    b === Value.UnknownValue ||
     b === Unknown
   ) {
     if (a === b) {
       return 0;
     }
-    if (a === UnknownValue || a === Unknown) {
+    if (a === Value.UnknownValue || a === Unknown) {
       return -1;
     }
-    if (b === UnknownValue || b === Unknown) {
+    if (b === Value.UnknownValue || b === Unknown) {
       return 1;
     }
   }
@@ -73,16 +63,16 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
   if (isDeciNumberInput(a) && isDeciNumberInput(b)) {
     return N(a).compare(N(b));
   }
-  if (a instanceof NumberValue && b instanceof NumberValue) {
+  if (a instanceof Value.NumberValue && b instanceof Value.NumberValue) {
     return a.value.compare(b.value);
   }
-  if (a instanceof StringValue && b instanceof StringValue) {
+  if (a instanceof Value.StringValue && b instanceof Value.StringValue) {
     return a.value === b.value ? 0 : a.value < b.value ? -1 : 1;
   }
-  if (a instanceof BooleanValue && b instanceof BooleanValue) {
+  if (a instanceof Value.BooleanValue && b instanceof Value.BooleanValue) {
     return ((a.value && 1) || 0) - ((b.value && 1) || 0);
   }
-  if (a instanceof DateValue && b instanceof DateValue) {
+  if (a instanceof Value.DateValue && b instanceof Value.DateValue) {
     if (a.moment == null && b.moment == null) {
       return 0;
     }
@@ -94,7 +84,7 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
     }
     return a.moment < b.moment ? -1 : a.moment === b.moment ? 0 : 1;
   }
-  if (a instanceof Column && b instanceof Column) {
+  if (a instanceof Value.Column && b instanceof Value.Column) {
     return compare(a._values, b._values);
   }
   if (Array.isArray(a) && Array.isArray(b)) {

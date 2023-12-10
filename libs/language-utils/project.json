@@ -17,6 +17,13 @@
         "command": "yarn tsc -b libs/language-utils"
       }
     },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/language-utils"],
+      "options": {
+        "jestConfig": "libs/language-utils/jest.config.js"
+      }
+    },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {

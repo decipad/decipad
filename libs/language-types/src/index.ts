@@ -8,3 +8,5 @@ export * as Time from './Time';
 export * from './Unit';
 export * from './InferError';
 export * from './utils';
+export * from './Unknown';
+export * from './RuntimeError';
