@@ -1,7 +1,5 @@
 import { N } from '@decipad/number';
 import { all } from '@decipad/generator-utils';
-import { parseUTCDate } from '../date';
-import { jsCol } from '../lazy/testUtils';
 import {
   Scalar,
   Column,
@@ -11,8 +9,10 @@ import {
   FilteredColumn,
   MappedColumn,
 } from '.';
-import { getLabelIndex } from '../dimtools';
 import { materializeOneResult } from '../utils/materializeOneResult';
+import { jsCol } from '../dimtools/testUtils';
+import { getLabelIndex } from '../dimtools/getLabelIndex';
+import { parseUTCDate } from '../date/testUtils';
 
 it('can get from JS for testing', () => {
   expect(fromJS(1)).toEqual(Scalar.fromValue(1));

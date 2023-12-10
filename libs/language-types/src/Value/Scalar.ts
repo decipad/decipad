@@ -1,4 +1,9 @@
 import DeciNumber from '@decipad/number';
+import { DateValue } from './Date';
+import { NumberValue } from './Number';
+import { BooleanValue } from './Boolean';
+import { StringValue } from './String';
+import { NonColumn } from './NonColumn';
 
 export class Scalar {
   static fromValue(

@@ -10,6 +10,7 @@ export * from './containsNumber';
 export * from './date';
 export * from './deepequal';
 export * from './enumerate';
+export * from './filteredUnzip';
 export * from './first';
 export * from './formatUTCDate';
 export * from './generateBlockNames';

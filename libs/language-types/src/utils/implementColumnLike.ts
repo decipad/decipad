@@ -14,7 +14,8 @@ import { values } from './values';
  */
 export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLikeValue {
-    async lowLevelGet(...keys: number[]): Promise<Value> {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars, unused-imports/no-unused-vars
+    async lowLevelGet(..._keys: number[]): Promise<Value> {
       throw new Error('Method not implemented.');
     }
     indexToLabelIndex?:

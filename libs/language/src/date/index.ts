@@ -144,13 +144,6 @@ const cmpJSDateUnits = (left: Time.JSDateUnit, right: Time.JSDateUnit) => {
   return Math.sign(leftIdx - rightIdx);
 };
 
-// TODO move the following functions to test utils
-export function parseUTCDate(iso: string) {
-  const segments = iso.match(/(\d+)/g)?.map((n) => BigInt(n));
-
-  return getDefined(arrayToDate(getDefined(segments, `bad date ${iso}`)));
-}
-
 export function getUTCDateSpecificity(iso: string): Time.Specificity {
   const segmentCount = getDefined(iso.match(/(\d+)/g)?.length);
 

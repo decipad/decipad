@@ -1,4 +1,4 @@
-import DeciNumber from '@decipad/number';
+import DeciNumber, { N } from '@decipad/number';
 import type { Value } from './Value';
 
 export class NumberValue implements Value {

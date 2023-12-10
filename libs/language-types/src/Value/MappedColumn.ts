@@ -5,6 +5,9 @@ import type { Value } from './Value';
 import { Column } from './Column';
 import type { OneResult } from '../Result';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
+import { getLabelIndex } from '../dimtools/getLabelIndex';
+import { columnValueToValueGeneratorFunction } from './columnValueToValueGeneratorFunction';
+import { lowLevelGet } from './lowLevelGet';
 
 export class MappedColumn
   extends MappedColumnBase<Value>
@@ -16,19 +19,14 @@ export class MappedColumn
     super(source, map);
     this.sourceColumn = source;
   }
-  values(
-    // eslint-disable-next-line unused-imports/no-unused-vars
-    start?: number | undefined,
-    // eslint-disable-next-line unused-imports/no-unused-vars
-    end?: number | undefined
-  ): AsyncGenerator<Value, unknown, unknown> {
+  values(): AsyncGenerator<Value, unknown, unknown> {
     throw new Error('Method not implemented.');
   }
-  // eslint-disable-next-line unused-imports/no-unused-vars
-  async atIndex(i: number): Promise<Value | undefined> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async atIndex(_i: number): Promise<Value | undefined> {
     throw new Error('Method not implemented.');
   }
-  rowCount(): number | Promise<number> {
+  async rowCount(): Promise<number> {
     throw new Error('Method not implemented.');
   }
 

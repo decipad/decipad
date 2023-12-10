@@ -1,6 +1,14 @@
-import unzip from 'lodash.unzip';
 import { ColumnLikeValue, isColumnLike } from './ColumnLike';
 import type { Value } from './Value';
+import { EmptyColumn } from './EmptyColumn';
+import {
+  AnyMapping,
+  anyMappingToMap,
+  filterUnzipped,
+  unzip,
+} from '@decipad/utils';
+import { RuntimeError } from '../RuntimeError';
+import { OneResult } from '../Result';
 
 export class Table implements Value {
   columns: ColumnLikeValue[];
@@ -35,7 +43,7 @@ export class Table implements Value {
     return this.columns[index];
   }
 
-  async getData(): Promise<Result.OneResult> {
+  async getData(): Promise<OneResult> {
     return Promise.all(this.columns.map(async (column) => column.getData()));
   }
 

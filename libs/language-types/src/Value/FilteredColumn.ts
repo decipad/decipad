@@ -3,6 +3,9 @@ import { FilteredColumn as FilteredColumnBase } from '@decipad/column';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
 import type { Value } from './Value';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
+import { getLabelIndex } from '../dimtools/getLabelIndex';
+import { lowLevelGet } from './lowLevelGet';
+import { OneResult } from '../Result';
 
 export class FilteredColumn
   extends FilteredColumnBase<Value>
@@ -14,22 +17,18 @@ export class FilteredColumn
     super(column, map);
     this.sourceColumn2 = column;
   }
-  values(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    start?: number | undefined,
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    end?: number | undefined
-  ): AsyncGenerator<Value, unknown, unknown> {
+  values(): AsyncGenerator<Value, unknown, unknown> {
     throw new Error('Method not implemented.');
   }
-  async atIndex(i: number): Promise<Value | undefined> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  async atIndex(_index: number): Promise<Value | undefined> {
     throw new Error('Method not implemented.');
   }
-  rowCount(): number | Promise<number> {
+  async rowCount(): Promise<number> {
     throw new Error('Method not implemented.');
   }
 
-  async getData(): Promise<Result.OneResult> {
+  async getData(): Promise<OneResult> {
     return columnValueToResultValue(this);
   }
 
