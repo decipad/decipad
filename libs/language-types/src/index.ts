@@ -10,3 +10,4 @@ export * from './InferError';
 export * from './utils';
 export * from './Unknown';
 export * from './RuntimeError';
+export * from './Dimension';

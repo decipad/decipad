@@ -1,19 +1,14 @@
 /* eslint-disable no-underscore-dangle */
-import { getDefined } from '@decipad/utils';
-import { isColumnLike, Value, Dimension, MinimalTensor, implementColumnLike } from '@decipad/language-types';
+import { getDefined, zip } from '@decipad/utils';
+import { Dimension, Value, implementColumnLike } from '@decipad/language-types';
 import { Context, Type } from '..';
-import { zip } from '../utils';
-import type {
-  DimensionId,
-  ,
-  OperationFunction,
-} from './types';
+import type { DimensionId, OperationFunction } from './types';
 import { getHypercubeArg } from './getHypercubeArg';
 import { uniqDimensions } from './uniqDimensions';
 
-export type HypercubeArg = [arg: Value, argDimensionIds: DimensionId[]];
+export type HypercubeArg = [arg: Value.Value, argDimensionIds: DimensionId[]];
 export type HypercubeArgLoose = [
-  arg: Value,
+  arg: Value.Value,
   dimensionLike: DimensionId[] | Type
 ];
 
@@ -24,7 +19,7 @@ export type HypercubeArgLoose = [
  * Instead, getData() is used to materialize the data.
  */
 const LazyOperation = implementColumnLike(
-  class LazyOperation implements MinimalTensor {
+  class LazyOperation implements Value.MinimalTensor {
     readonly op: OperationFunction;
     readonly args: HypercubeArg[];
 
@@ -51,14 +46,14 @@ const LazyOperation = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    async lowLevelGet(...keys: number[]): Promise<Value> {
+    async lowLevelGet(...keys: number[]): Promise<Value.Value> {
       if ((await this.dimensions()).length !== keys.length) {
         throw new Error('panic: mismatched dimensions in core lazy operation');
       }
 
       const operationArgs = await Promise.all(
-        this.args.map(async ([arg, argDimIds]): Promise<Value> => {
-          if (isColumnLike(arg)) {
+        this.args.map(async ([arg, argDimIds]): Promise<Value.Value> => {
+          if (Value.isColumnLike(arg)) {
             // Key indices match dimensions indices
             const keysForThisArg = argDimIds.map((argDim) => {
               const whichKey = this.dimensionIds.findIndex(
@@ -91,7 +86,7 @@ const LazyOperation = implementColumnLike(
 export const createLazyOperationBase = async (
   op: OperationFunction,
   args: HypercubeArg[]
-): Promise<Value> => {
+): Promise<Value.Value> => {
   const [dimensionIds, dimensions] = await uniqDimensions(args);
 
   const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
@@ -106,7 +101,7 @@ export const createLazyOperationBase = async (
 export const createLazyOperation = async (
   ctx: Context,
   op: OperationFunction,
-  argValues: Value[],
+  argValues: Value.Value[],
   argTypes: Type[]
 ) => {
   const args = zip(argValues, argTypes).map(getHypercubeArg(ctx));

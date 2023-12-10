@@ -1,10 +1,7 @@
 import { N } from '@decipad/number';
-import { fromJS } from '../value';
-import { U, u } from '../utils';
-import { number } from '../type/buildType';
 import { autoconvertArguments, autoconvertResult } from './autoconvert';
-import { Realm } from '../interpreter';
-import { makeContext } from '../infer';
+import { fromJS } from '../Value';
+import { number } from '../Type/buildType';
 
 const makeRealm = () => new Realm(makeContext());
 

@@ -22,11 +22,6 @@ export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
   return { ...unit, ...opts };
 }
 
-export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Unit[] {
-  const unitsArr = Array.isArray(units) ? units : [units];
-  return unitsArr.map((unit) => u(unit, opts));
-}
-
 export const usd = U('USD', { baseSuperQuantity: 'currency' });
 export const usdShort = U('$', { baseSuperQuantity: 'currency' });
 export const usdPerDay: Unit[] = [

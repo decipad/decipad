@@ -399,25 +399,8 @@ export function* pairwise<T1, T2>(array: (T1 | T2)[]) {
   }
 }
 
-export function equalOrUndefined<T>(
-  a: T | null | undefined,
-  b: T | null | undefined
-) {
-  if (a == null || b == null) {
-    return true;
-  }
-  return a === b;
-}
-
 export function identity<T>(o: T): T {
   return o;
-}
-
-export function invert(
-  f: (n: DeciNumber) => DeciNumber
-): (n: DeciNumber) => DeciNumber {
-  const reversingFactor = f(ONE).inverse();
-  return (n) => n.mul(reversingFactor);
 }
 
 export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
