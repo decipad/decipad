@@ -1,25 +1,18 @@
 /* eslint-disable no-underscore-dangle */
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
-import { getDefined, produce } from '@decipad/utils';
+import { getDefined, produce, getInstanceof } from '@decipad/utils';
 import { sort } from '@decipad/column';
-import { RuntimeError, Realm } from '../../interpreter';
-import { getInstanceof } from '../../utils';
-import { InferError, Type, buildType as t } from '../../type';
 import {
-  fromJS,
-  Scalar,
+  InferError,
+  RuntimeError,
+  Type,
   Value,
-  isColumnLike,
-  NumberValue,
-  defaultValue,
-} from '../../value';
-import { AST } from '../../parser';
+  buildType as t,
+} from '@decipad/language-types';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
-import { BuiltinSpec } from '../interfaces';
-import { Context } from '../../infer';
+import { BuiltinSpec, Functor } from '../interfaces';
 
-import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-evaluate';
 import { compare } from '../../compare';
 import { coherceToFraction } from '../../utils/coherceToFraction';
 
@@ -30,19 +23,13 @@ const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
 });
 
-const exponentiationFunctor = async (
-  [a, b]: Type[],
-  values?: AST.Expression[],
-  context?: Context
-) => {
+const exponentiationFunctor: Functor = async ([a, b], values, utils) => {
   const bValue = getDefined(values?.[1]);
-  const ctx = getDefined(context, 'context should be defined');
 
   let u: DeciNumber;
   if (a.unit && a.unit.length > 0) {
-    const realm = new Realm(ctx);
     try {
-      u = await (await simpleExpressionEvaluate(realm, bValue)).getData();
+      u = await (await utils.simpleExpressionEvaluate(bValue)).getData();
     } catch (err) {
       if (err instanceof InferError) {
         return t.impossible(err);

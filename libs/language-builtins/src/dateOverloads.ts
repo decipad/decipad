@@ -4,6 +4,7 @@ import {
   Value,
   Time,
   Type,
+  Unknown,
   buildType as t,
 } from '@decipad/language-types';
 import { OverloadedBuiltinSpec } from './overloadBuiltin';
@@ -107,15 +108,15 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
     {
       argTypes: ['date', 'number'],
       fnValues: async ([v1, v2], [, t2] = []) => {
-        const number = getInstanceof(v2, NumberValue);
+        const number = getInstanceof(v2, Value.NumberValue);
 
         const negatedQuantity = BigInt(
           (await number.getData()).neg().valueOf()
         );
 
         return addDateAndTimeQuantity(
-          getInstanceof(v1, DateValue),
-          timeUnitFromUnits(getDefined(t2?.unit)),
+          getInstanceof(v1, Value.DateValue),
+          Time.timeUnitFromUnits(getDefined(t2?.unit)),
           negatedQuantity
         );
       },
@@ -124,14 +125,14 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
     {
       argTypes: ['date', 'date'],
       fnValues: async ([v1, v2]) => {
-        const d1 = getInstanceof(v1, DateValue);
-        const d2 = getInstanceof(v2, DateValue);
-        const difference = await subtractDates(d1, d2, d1.specificity);
+        const d1 = getInstanceof(v1, Value.DateValue);
+        const d2 = getInstanceof(v2, Value.DateValue);
+        const difference = await Time.subtractDates(d1, d2, d1.specificity);
         if (difference === Unknown) {
-          return UnknownValue;
+          return Value.UnknownValue;
         }
 
-        return NumberValue.fromValue(difference);
+        return Value.NumberValue.fromValue(difference);
       },
       functor: subtractDatesFunctor,
     },

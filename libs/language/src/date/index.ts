@@ -1,8 +1,7 @@
-import DeciNumber, { N, UNKNOWN_ASSTRING } from '@decipad/number';
+import { UNKNOWN_ASSTRING } from '@decipad/number';
 import { Time } from '@decipad/language-types';
 import { AST, Unit } from '..';
 import { getDefined, n, pairwise } from '../utils';
-import { DateValue, Unknown } from '../value';
 
 export * from './time-quantities';
 export { Time };
@@ -165,30 +164,4 @@ export const getDateFromAstForm = (
   ]);
 
   return [dateNum, dateNodeToSpecificity(segments)];
-};
-
-export const subtractDates = async (
-  d1: DateValue,
-  d2: DateValue,
-  specificity: Time.Specificity
-): Promise<DeciNumber | typeof Unknown> => {
-  const dd1 = await d1.getData();
-  const dd2 = await d2.getData();
-  if (dd1 == null || dd2 == null) {
-    return Unknown;
-  }
-  const dateTime1 = await toLuxonUTC(dd1);
-  const dateTime2 = await toLuxonUTC(dd2);
-
-  switch (specificity) {
-    case 'year': {
-      return N(dateTime1.diff(dateTime2, 'years').years);
-    }
-    case 'month': {
-      return N(dateTime1.diff(dateTime2, 'months').months);
-    }
-    default: {
-      return N(dateTime1.diff(dateTime2, 'milliseconds').milliseconds, 1000n);
-    }
-  }
 };
