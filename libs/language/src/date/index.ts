@@ -3,7 +3,6 @@ import { Time } from '@decipad/language-types';
 import { AST, Unit } from '..';
 import { getDefined, n, pairwise } from '../utils';
 
-export * from './time-quantities';
 export { Time };
 
 const specificities: Time.Specificity[] = [
@@ -16,10 +15,8 @@ const specificities: Time.Specificity[] = [
   'millisecond',
 ];
 
-const timeUnits = new Set(Object.keys(timeUnitToJSDateUnit));
-
-export const getJSDateUnitAndMultiplier = (unit: Time.Unit) =>
-  timeUnitToJSDateUnit[unit];
+export const getJSDateUnitAndMultiplier = (unit: Time.TimeUnit) =>
+  Time.timeUnitToJSDateUnit[unit];
 
 export const jsUnitToIndex: Record<Time.JSDateUnit, number> = {
   year: 0,
@@ -41,7 +38,7 @@ export const jsIndexToUnit: Record<number, Time.JSDateUnit> = {
   6: 'millisecond',
 };
 
-const timeUnitToIndex: Record<Time.Unit, number> = {
+const timeUnitToIndex: Record<Time.TimeUnit, number> = {
   undefined: -1,
   millennium: 0,
   century: 1,
@@ -61,9 +58,9 @@ export const sortTimeUnits = <T extends string | Unit>(
   toSort: Iterable<T>
 ): T[] => {
   const uniqueUnits = Array.from(new Set(toSort));
-  return uniqueUnits.sort((a, b) => {
-    const tua = timeUnitFromUnit(a);
-    const tub = timeUnitFromUnit(b);
+  return uniqueUnits.sort((a: Unit | string, b: Unit | string) => {
+    const tua = Time.timeUnitFromUnit(a);
+    const tub = Time.timeUnitFromUnit(b);
     return Math.sign(timeUnitToIndex[tua] - timeUnitToIndex[tub]);
   });
 };
@@ -85,7 +82,7 @@ export function date(
   parsableDate: string,
   specificity: Time.JSDateUnit
 ): AST.Date {
-  const dateArray = dateToArray(parseUTCDate(parsableDate));
+  const dateArray = Time.dateToArray(Time.parseUTCDate(parsableDate));
 
   const args: AST.Date['args'] = [];
 
@@ -109,7 +106,7 @@ export function stringifyDate(
   if (date == null || typeof date === 'symbol' || Number.isNaN(date)) {
     return UNKNOWN_ASSTRING;
   }
-  const segments = dateToArray(date);
+  const segments = Time.dateToArray(date);
   let out = String(segments[0]);
   if (specificity === 'year') return out;
 
@@ -126,12 +123,14 @@ export function stringifyDate(
 
 export const dateNodeToSpecificity = (
   nodeArgs: AST.Date['args']
-): Time.Specificity => getSpecificity(dateNodeToTimeUnit(nodeArgs));
+): Time.Specificity => Time.getSpecificity(dateNodeToTimeUnit(nodeArgs));
 
-export const dateNodeToTimeUnit = (nodeArgs: AST.Date['args']): Time.Unit => {
-  let lowestSegment: Time.Unit = 'undefined';
+export const dateNodeToTimeUnit = (
+  nodeArgs: AST.Date['args']
+): Time.TimeUnit => {
+  let lowestSegment: Time.TimeUnit = 'undefined';
 
-  for (const [segment] of pairwise<Time.Unit, unknown>(nodeArgs)) {
+  for (const [segment] of pairwise<Time.TimeUnit, unknown>(nodeArgs)) {
     lowestSegment = segment;
   }
 
@@ -151,7 +150,7 @@ export const getDateFromAstForm = (
     ]);
     return [dateNum, 'quarter'];
   }
-  const dateNum = arrayToDate([
+  const dateNum = Time.arrayToDate([
     segments[1],
     segments[3],
     segments[5],

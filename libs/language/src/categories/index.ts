@@ -1,8 +1,12 @@
+import {
+  InferError,
+  Type,
+  Value,
+  buildType as t,
+} from '@decipad/language-types';
 import { AST, Context } from '..';
 import { inferExpression } from '../infer';
 import { evaluate, Realm } from '../interpreter';
-import { ColumnLikeValue, getColumnLike } from '../value';
-import { buildType as t, InferError, Type } from '../type';
 import { getIdentifierString } from '../utils';
 
 export const inferCategories = async (
@@ -40,7 +44,7 @@ export const evaluateCategories = async (
   const name = getIdentifierString(nameExp);
   const contents = await evaluate(realm, contentsExp);
 
-  const theSet = getColumnLike(contents);
+  const theSet = Value.getColumnLike(contents);
 
   realm.stack.set(name, theSet, 'function', realm.statementId);
   return theSet;

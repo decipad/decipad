@@ -1,9 +1,9 @@
+import { Value } from '@decipad/language-types';
 import { col, categories } from '../utils';
 import { buildType as t } from '../type';
 import { inferCategories } from '.';
 import { Realm } from '../interpreter';
 import { Context, makeContext } from '..';
-import { fromJS } from '../value';
 
 let testRealm: Realm;
 let testContext: Context;
@@ -17,8 +17,8 @@ beforeEach(() => {
   });
 
   testRealm = new Realm(testContext);
-  testRealm.stack.set('City', fromJS(['Lisbon', 'Faro']));
-  testRealm.stack.set('CoffeePrice', fromJS([70, 90]));
+  testRealm.stack.set('City', Value.fromJS(['Lisbon', 'Faro']));
+  testRealm.stack.set('CoffeePrice', Value.fromJS([70, 90]));
 });
 
 it('infers sets', async () => {
