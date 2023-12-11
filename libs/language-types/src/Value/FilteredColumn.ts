@@ -3,7 +3,7 @@ import { FilteredColumn as FilteredColumnBase } from '@decipad/column';
 import { isColumnLike, type ColumnLikeValue } from './ColumnLike';
 import type { Value } from './Value';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
-import { getLabelIndex } from '../dimtools/getLabelIndex';
+import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { lowLevelGet } from './lowLevelGet';
 import { OneResult } from '../Result';
 

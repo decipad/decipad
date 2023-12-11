@@ -2,6 +2,7 @@ export * from './Value';
 export * from './Boolean';
 export * from './Column';
 export * from './ColumnLike';
+export * from './ConcatenatedColumn';
 export * from './Date';
 export * from './EmptyColumn';
 export * from './FilteredColumn';

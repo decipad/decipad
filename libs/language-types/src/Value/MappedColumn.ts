@@ -5,7 +5,7 @@ import type { Value } from './Value';
 import { Column } from './Column';
 import type { OneResult } from '../Result';
 import { columnValueToResultValue } from '../utils/columnValueToResultValue';
-import { getLabelIndex } from '../dimtools/getLabelIndex';
+import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { columnValueToValueGeneratorFunction } from './columnValueToValueGeneratorFunction';
 import { lowLevelGet } from './lowLevelGet';
 

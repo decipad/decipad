@@ -1,6 +1,6 @@
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import { materialize } from './materialize';
 import { createSwappedDimensions } from './SwappedDimensions';
+import { materialize } from '../utils/materialize';
 import { jsCol } from './testUtils';
 
 setupDeciNumberSnapshotSerializer();

@@ -1,12 +1,9 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
-import {
-  ColumnLikeValue,
-  Dimension,
-  implementColumnLike,
-  MinimalTensor,
-} from '@decipad/language-types';
-import { chooseFirst, undoChooseFirst } from '../dimtools/common';
+import { implementColumnLike } from '../utils';
+import { ColumnLikeValue, MinimalTensor } from '../Value';
+import { Dimension } from './Dimension';
+import { chooseFirst, undoChooseFirst } from './chooseFirst';
 
 /**
  * Swaps a dimension like so (pseudocode):

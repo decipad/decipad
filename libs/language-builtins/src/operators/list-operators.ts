@@ -1,27 +1,13 @@
-import { getDefined } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
 import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
 import {
+  Dimension,
   Value,
-  Table,
-  fromJS,
-  getColumnLike,
-  sort,
-  unique,
-  reverse,
-  Column,
-  Scalar,
-  defaultValue,
-} from '../../value';
-import { createConcatenatedColumn, createSwappedDimensions } from '../../lazy';
-import { Type, buildType as t } from '../../type';
+  Type,
+  buildType as t,
+} from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
-import {
-  chooseFirst,
-  deLinearizeType,
-  linearizeType,
-} from '../../dimtools/common';
-import { getInstanceof } from '../../utils';
 
 export const listOperators: Record<string, BuiltinSpec> = {
   len: {
@@ -29,8 +15,11 @@ export const listOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     noAutoconvert: true,
     argCardinalities: [2],
-    fnValues: async ([col]: Value[], [type]: Type[] = []) =>
-      fromJS(await getColumnLike(col).rowCount(), defaultValue(type)),
+    fnValues: async ([col]: Value.Value[], [type]: Type[] = []) =>
+      Value.fromJS(
+        await Value.getColumnLike(col).rowCount(),
+        Value.defaultValue(type)
+      ),
     functionSignature: 'column<A> -> number',
     explanation: 'Size of a column.',
     syntax: 'len(Table.Column)',
@@ -41,8 +30,11 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 2,
     argCardinalities: [2, 2],
     // TODO: make this a varargs function
-    fnValues: async ([a, b]: Value[]) =>
-      createConcatenatedColumn(getColumnLike(a), getColumnLike(b)),
+    fnValues: async ([a, b]: Value.Value[]) =>
+      Value.createConcatenatedColumn(
+        Value.getColumnLike(a),
+        Value.getColumnLike(b)
+      ),
     functionSignature: 'column<A>, column<A> -> column<A>',
     explanation: 'Joins two tables or columns into one.',
     syntax: 'cat(Table1.Col1, Table2.Col2)',
@@ -53,9 +45,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     isReducer: true,
-    fnValues: async ([arg]: Value[]) =>
+    fnValues: async ([arg]: Value.Value[]) =>
       getDefined(
-        await getColumnLike(arg).atIndex(0),
+        await Value.getColumnLike(arg).atIndex(0),
         'could not find first element'
       ),
     functionSignature: 'column<A> -> A',
@@ -68,8 +60,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     isReducer: true,
-    fnValues: async ([arg]: Value[]) => {
-      const col = getColumnLike(arg);
+    fnValues: async ([arg]: Value.Value[]) => {
+      const col = Value.getColumnLike(arg);
       return getDefined(
         await col.atIndex((await col.rowCount()) - 1),
         'could not find last element'
@@ -92,14 +84,14 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     isReducer: true,
-    fnValues: async ([a]: Value[]) => {
+    fnValues: async ([a]: Value.Value[]) => {
       let count = 0;
-      for await (const elem of getColumnLike(a).values()) {
+      for await (const elem of Value.getColumnLike(a).values()) {
         if (await elem.getData()) {
           count += 1;
         }
       }
-      return fromJS(count, defaultValue({ kind: 'number' }));
+      return Value.fromJS(count, Value.defaultValue({ kind: 'number' }));
     },
     functionSignature: 'column<boolean> -> number',
     explanation: 'Number of entries on a column that match a condition.',
@@ -113,13 +105,13 @@ export const listOperators: Record<string, BuiltinSpec> = {
     noAutoconvert: true,
     coerceToColumn: true,
     fnValues: ([a]) =>
-      Column.fromGenerator(() => {
+      Value.Column.fromGenerator(() => {
         let previous = ZERO;
-        return map(getColumnLike(a).values(), async (item) => {
+        return map(Value.getColumnLike(a).values(), async (item) => {
           const current = getInstanceof(await item.getData(), DeciNumber);
           const next = current.sub(previous);
           previous = current;
-          return Scalar.fromValue(next);
+          return Value.Scalar.fromValue(next);
         });
       }),
     functionSignature: 'column<number>:A -> A',
@@ -139,11 +131,11 @@ export const listOperators: Record<string, BuiltinSpec> = {
         await _growthRate.getData(),
         DeciNumber
       ).add(ONE);
-      return Column.fromGenerator(() =>
-        map(getColumnLike(it).values(), (_v, i) => {
+      return Value.Column.fromGenerator(() =>
+        map(Value.getColumnLike(it).values(), (_v, i) => {
           const growth = growthRate.pow(N(i));
           const grown = initial.mul(growth);
-          return Scalar.fromValue(grown);
+          return Value.Scalar.fromValue(grown);
         })
       );
     },
@@ -164,7 +156,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [3],
     fnValues: async ([matrix]) =>
-      createSwappedDimensions(getColumnLike(matrix), 1),
+      Dimension.createSwappedDimensions(Value.getColumnLike(matrix), 1),
     functor: async ([matrix]) =>
       (
         await Type.combine(
@@ -173,10 +165,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
           ).reduced()
         )
       ).mapType(async () => {
-        const linear = linearizeType(matrix);
-        const secondDimensionFirst = chooseFirst(1, linear);
+        const linear = Dimension.linearizeType(matrix);
+        const secondDimensionFirst = Dimension.chooseFirst(1, linear);
 
-        return deLinearizeType(secondDimensionFirst);
+        return Dimension.deLinearizeType(secondDimensionFirst);
       }),
     explanation: 'Matrix',
     syntax: 'transpose(Matrix)',
@@ -188,7 +180,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   sort: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: async ([column]) => sort(getColumnLike(column)),
+    fnValues: async ([column]) => sort(Value.getColumnLike(column)),
     functionSignature: 'column<A>:R -> R',
     explanation: 'Sorts a column.',
     syntax: 'sort(Table.Column)',
@@ -199,7 +191,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   unique: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: async ([column]) => unique(getColumnLike(column)),
+    fnValues: async ([column]) => unique(Value.getColumnLike(column)),
     functionSignature: 'column<A> -> column<A>',
     explanation: 'Extracts the unique values of a column.',
     syntax: 'unique(Table.Column)',
@@ -215,7 +207,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
       if (columnOrTable instanceof Table) {
         return columnOrTable.mapColumns(async (column) => reverse(column));
       } else {
-        return reverse(getColumnLike(columnOrTable));
+        return reverse(Value.getColumnLike(columnOrTable));
       }
     },
     explanation: 'Reverses the order of a column or table.',

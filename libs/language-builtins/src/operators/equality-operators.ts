@@ -1,6 +1,7 @@
-import { compare } from '../../compare';
-import { Type, narrowFunctionCall, buildType as t } from '../../type';
+import { Type, buildType as t } from '@decipad/language-types';
+import { compare } from '@decipad/language-utils';
 import { BuiltinSpec } from '../interfaces';
+import { narrowFunctionCall } from '../narrowing';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isEqual = (a: any, b: any) => {

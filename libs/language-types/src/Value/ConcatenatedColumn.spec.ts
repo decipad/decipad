@@ -1,9 +1,9 @@
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import { getLabelIndex } from '../dimtools';
 import { materializeOneResult } from '../utils/materializeOneResult';
-import { FilteredColumn } from '../value';
 import { createConcatenatedColumn } from './ConcatenatedColumn';
-import { jsCol } from './testUtils';
+import { jsCol } from '../Dimension/testUtils';
+import { FilteredColumn } from './FilteredColumn';
+import { getLabelIndex } from '../Dimension/getLabelIndex';
 
 setupDeciNumberSnapshotSerializer();
 

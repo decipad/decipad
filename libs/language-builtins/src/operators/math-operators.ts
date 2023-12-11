@@ -13,6 +13,7 @@ import { compare } from '@decipad/language-utils';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec, Functor } from '../interfaces';
+import { coherceToFraction } from '../utils/coherceToFraction';
 
 const binopFunctor = async ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -27,7 +28,9 @@ const exponentiationFunctor: Functor = async ([a, b], values, utils) => {
   let u: DeciNumber;
   if (a.unit && a.unit.length > 0) {
     try {
-      u = await (await utils.simpleExpressionEvaluate(bValue)).getData();
+      u = coherceToFraction(
+        await (await utils.simpleExpressionEvaluate(bValue)).getData()
+      );
     } catch (err) {
       if (err instanceof InferError) {
         return t.impossible(err);

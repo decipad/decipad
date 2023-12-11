@@ -10,8 +10,8 @@ import {
   MappedColumn,
 } from '.';
 import { materializeOneResult } from '../utils/materializeOneResult';
-import { jsCol } from '../dimtools/testUtils';
-import { getLabelIndex } from '../dimtools/getLabelIndex';
+import { jsCol } from '../Dimension/testUtils';
+import { getLabelIndex } from '../Dimension/getLabelIndex';
 import { parseUTCDate } from '../Time/testUtils';
 
 it('can get from JS for testing', () => {
