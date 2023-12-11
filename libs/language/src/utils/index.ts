@@ -1,5 +1,6 @@
 import { AST, Unit } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
+import { getDefined } from '@decipad/utils';
 
 export { date } from '../date';
 
@@ -346,19 +347,6 @@ export const getIdentifierString = (node: AST.Identifier): string => {
 };
 
 export type ErrorMessage = string | (() => string);
-
-export const getDefined = <T>(
-  anything: T | null | undefined,
-  message: ErrorMessage = 'getDefined did not expect null or undefined'
-): T => {
-  if (anything == null) {
-    throw new Error(
-      `panic: ${typeof message === 'function' ? message() : message}`
-    );
-  } else {
-    return anything;
-  }
-};
 
 /** Filter two same-length arrays. Calls `filterFn` with each pair. */
 

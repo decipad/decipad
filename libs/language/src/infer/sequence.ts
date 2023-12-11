@@ -6,10 +6,9 @@ import {
   typeIsPending,
   buildType as t,
 } from '@decipad/language-types';
-import { AST, Time, DateValue } from '..';
+import { AST, Time, DateValue, Realm } from '..';
 import { getIdentifierString, getOfType } from '../utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
-import { Context } from './context';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
 
@@ -133,13 +132,13 @@ export const getDateSequenceIncrement = (
 
 // eslint-disable-next-line complexity
 export const inferSequence = async (
-  ctx: Context,
+  realm: Realm,
   expr: AST.Sequence,
-  inferExpression: (ctx: Context, expr: AST.Expression) => Promise<Type>
+  inferExpression: (realm: Realm, expr: AST.Expression) => Promise<Type>
 ): Promise<Type> => {
   const [startN, endN, byN] = expr.args;
-  const startType = await inferExpression(ctx, startN);
-  const endType = await inferExpression(ctx, endN);
+  const startType = await inferExpression(realm, startN);
+  const endType = await inferExpression(realm, endN);
 
   // pending is contagious
   const pending = [startType, endType].find(typeIsPending);

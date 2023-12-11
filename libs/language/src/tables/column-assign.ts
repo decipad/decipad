@@ -1,4 +1,4 @@
-import { getInstanceof, zip } from '@decipad/utils';
+import { getDefined, getInstanceof, zip } from '@decipad/utils';
 import {
   AST,
   InferError,
@@ -6,17 +6,17 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import { Context } from '../infer';
-import { getDefined, getIdentifierString } from '../utils';
+import { getIdentifierString } from '../utils';
 import { Realm } from '../interpreter';
 import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
 
 export const inferColumnAssign = async (
-  ctx: Context,
+  realm: Realm,
   assign: AST.TableColumnAssign
 ): Promise<Type> => {
+  const { inferContext: ctx } = realm;
   if (!ctx.stack.isInGlobalScope) {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
@@ -38,7 +38,7 @@ export const inferColumnAssign = async (
   const newColumnAtParentIndex =
     sortOrder ?? getDefined(table.columnNames).length;
 
-  const newColumn = await inferTableColumn(ctx, {
+  const newColumn = await inferTableColumn(realm, {
     columnAst: assign,
     tableName,
     columnName,

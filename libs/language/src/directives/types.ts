@@ -1,6 +1,5 @@
 import { PromiseOrType } from '@decipad/utils';
 import { AST, Type, Value } from '@decipad/language-types';
-import { Context } from '../infer/context';
 import { Realm } from '../interpreter/Realm';
 
 /**
@@ -9,6 +8,6 @@ import { Realm } from '../interpreter/Realm';
  * But aren't because they need to see the AST to determine their result.
  */
 export interface DirectiveImpl<D extends AST.Directive = AST.Directive> {
-  getType(ctx: Context, root: D): PromiseOrType<Type>;
+  getType(ctx: Realm, root: D): PromiseOrType<Type>;
   getValue(ctx: Realm, root: D): PromiseOrType<Value.Value>;
 }

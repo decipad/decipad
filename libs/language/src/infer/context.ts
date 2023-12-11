@@ -17,12 +17,13 @@ import {
 } from '../stack';
 import { sortType } from './sortType';
 import { ContextStats, initialInferStats } from './inferStats';
-import { evaluate } from '../interpreter';
+
+type InferContextUtils = Omit<ContextUtils, 'simpleExpressionEvaluate'>;
 
 export interface Context {
   stack: Stack<Type>;
   functionDefinitions: Map<string, AST.FunctionDefinition>;
-  utils: ContextUtils;
+  utils: InferContextUtils;
   previous?: Type;
   inTableBraces?: string | null;
   externalData: ExternalDataMap;
@@ -86,12 +87,11 @@ export const makeContext = ({
     getTableColumnAsAGoddamnColumn
   );
 
-  const utils: ContextUtils = {
+  const utils: InferContextUtils = {
     retrieveIndexByName: (indexName: string) =>
       stack.get(indexName, 'function'),
     retrieveVariableTypeByGlobalVariableName: (varName: string) =>
       stack.get(varName),
-    simpleExpressionEvaluate: async (s: AST.Statement) => evaluate(),
   };
 
   return {

@@ -1,5 +1,5 @@
 import { getOnly } from '@decipad/utils';
-import { Context, Type } from '..';
+import { Type } from '..';
 import { inferExpression } from '../infer';
 import { Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
@@ -13,13 +13,14 @@ import { AST, Value, typeIsPending } from '@decipad/language-types';
 import { valueTransforms } from '@decipad/language-builtins';
 
 export async function inferMatrixRef(
-  context: Context,
+  realm: Realm,
   ref: AST.MatrixRef
 ): Promise<Type> {
   const [varExp, matchersExp] = ref.args;
 
+  const { inferContext: context } = realm;
   const variable = await inferVariable(context, getIdentifierString(varExp));
-  const matchers = await inferMatchers(context, matchersExp);
+  const matchers = await inferMatchers(realm, matchersExp);
 
   // pending is contagious
   const pending = [variable, matchers].find(typeIsPending);
@@ -47,7 +48,7 @@ export async function evaluateMatrixRef(
 }
 
 export async function inferMatrixAssign(
-  context: Context,
+  realm: Realm,
   assign: AST.MatrixAssign
 ): Promise<Type> {
   const {
@@ -55,12 +56,13 @@ export async function inferMatrixAssign(
   } = assign;
 
   const varName = getIdentifierString(varExp);
-  const matchers = await inferMatchers(context, matchersExp);
-  const assignee = await inferExpression(context, assigneeExp);
+  const matchers = await inferMatchers(realm, matchersExp);
+  const assignee = await inferExpression(realm, assigneeExp);
 
   const matcher = getOnly(matchersExp.args);
-  const [dimName, needle] = readSimpleMatchers(context, matcher);
+  const [dimName, needle] = readSimpleMatchers(realm.inferContext, matcher);
 
+  const { inferContext: context } = realm;
   const dimension = await (needle == null
     ? // Variable[DimName] = ...
       inferVariable(context, dimName)

@@ -1,7 +1,8 @@
 import { UNKNOWN_ASSTRING } from '@decipad/number';
 import { Time } from '@decipad/language-types';
 import { AST, Unit } from '..';
-import { getDefined, n, pairwise } from '../utils';
+import { n, pairwise } from '../utils';
+import { getDefined } from '@decipad/utils';
 
 export { Time };
 

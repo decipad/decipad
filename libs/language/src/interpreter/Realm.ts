@@ -1,10 +1,10 @@
-import { zip } from '@decipad/utils';
+import { getDefined, zip } from '@decipad/utils';
 import type { AST, ExternalDataMap, Context } from '..';
 import { Stack, StackNamespaceJoiner, StackNamespaceSplitter } from '../stack';
-import { getDefined } from '../utils';
 import { ExpressionCache } from '../expression-cache';
 import { InterpreterStats, initialInterpreterStats } from './interpreterStats';
-import { Value } from '@decipad/language-types';
+import { ContextUtils, Value } from '@decipad/language-types';
+import { simpleExpressionEvaluate } from './simpleExpressionEvaluate';
 
 // The name "realm" comes from V8.
 // It's passed around during interpretation and
@@ -72,6 +72,14 @@ export class Realm {
 
   incrementStatsCounter(key: keyof InterpreterStats, howMuch = 1) {
     this.stats[key] += howMuch;
+  }
+
+  get utils(): ContextUtils {
+    return {
+      ...this.inferContext.utils,
+      simpleExpressionEvaluate: async (s: AST.Statement) =>
+        simpleExpressionEvaluate(this, s),
+    };
   }
 
   constructor(context: Context) {

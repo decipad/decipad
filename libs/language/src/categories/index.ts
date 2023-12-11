@@ -4,15 +4,16 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import { AST, Context } from '..';
+import { AST } from '..';
 import { inferExpression } from '../infer';
 import { evaluate, Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
 
 export const inferCategories = async (
-  ctx: Context,
+  realm: Realm,
   category: AST.Categories
 ): Promise<Type> => {
+  const { inferContext: ctx } = realm;
   if (!ctx.stack.isInGlobalScope) {
     return t.impossible(InferError.forbiddenInsideFunction('category'));
   }
@@ -20,7 +21,7 @@ export const inferCategories = async (
   const [nameExp, contentsExp] = category.args;
 
   const name = getIdentifierString(nameExp);
-  const contents = await inferExpression(ctx, contentsExp);
+  const contents = await inferExpression(realm, contentsExp);
 
   const theSet = await (
     await (await (await contents.isColumn()).reduced()).isPrimitive()

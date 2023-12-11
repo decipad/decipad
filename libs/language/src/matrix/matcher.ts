@@ -80,9 +80,10 @@ export const matchTargets = async (
 };
 
 export const inferMatchers = async (
-  ctx: Context,
+  realm: Realm,
   matchers: AST.MatrixMatchers
 ): Promise<Type> => {
+  const { inferContext: ctx } = realm;
   const matcher = getOnly(matchers.args);
   const [dimName, needleExp] = readSimpleMatchers(ctx, matcher);
 
@@ -104,8 +105,8 @@ export const inferMatchers = async (
     return (await dimension.reduced()).isPrimitive();
   } else {
     // VariableName[DimensionName == "Needle"]
-    return (await (await inferExpression(ctx, needleExp)).isPrimitive()).sameAs(
-      dimension.reduced()
-    );
+    return (
+      await (await inferExpression(realm, needleExp)).isPrimitive()
+    ).sameAs(dimension.reduced());
   }
 };
