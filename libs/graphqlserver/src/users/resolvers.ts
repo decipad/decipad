@@ -11,19 +11,16 @@ import { timestamp } from '@decipad/backend-utils';
 import { AuthenticationError, UserInputError } from 'apollo-server-lambda';
 import { loadUser, requireUser } from '../authorization';
 import { forbiddenUsernamePrefixes } from './forbiddenUsernamePrefixes';
+import { Resolvers } from '../generated/graphql-types';
 
 const minimumUsernameCharCount = 1;
 
-export default {
+const resolvers: Resolvers = {
   Query: {
-    self(_: unknown, _args: unknown, context: GraphqlContext) {
+    self(_, _args, context) {
       return context.user;
     },
-    async selfFulfilledGoals(
-      _: unknown,
-      _args: unknown,
-      context: GraphqlContext
-    ): Promise<string[]> {
+    async selfFulfilledGoals(_, _args, context) {
       const user = loadUser(context);
       if (!user) {
         return [];
@@ -42,11 +39,7 @@ export default {
   },
 
   Mutation: {
-    async updateSelf(
-      _: unknown,
-      { props }: { props: Partial<UserInput> },
-      context: GraphqlContext
-    ): Promise<User> {
+    async updateSelf(_, { props }, context) {
       const user = requireUser(context);
 
       const data = await tables();
@@ -75,11 +68,7 @@ export default {
       return self;
     },
 
-    async fulfilGoal(
-      _: unknown,
-      { props }: { props: GoalFulfilmentInput },
-      context: GraphqlContext
-    ): Promise<boolean> {
+    async fulfilGoal(_, { props }, context) {
       const user = requireUser(context);
 
       const data = await tables();
@@ -99,11 +88,7 @@ export default {
       return true;
     },
 
-    async setUsername(
-      _: unknown,
-      { props }: { props: SetUsernameInput },
-      context: GraphqlContext
-    ): Promise<boolean> {
+    async setUsername(_, { props }, context) {
       const user = requireUser(context);
 
       let { username } = props;
@@ -153,3 +138,5 @@ export default {
     },
   },
 };
+
+export default resolvers;
