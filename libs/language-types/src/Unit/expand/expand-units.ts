@@ -1,14 +1,18 @@
 import DeciNumber, { ONE } from '@decipad/number';
 import { produce, getDefined, identity } from '@decipad/utils';
-import { UnitOfMeasure, getUnitByName, isBaseQuantity } from '../known-units';
+import {
+  UnitOfMeasure,
+  getUnitByName,
+  isBaseQuantity,
+} from '../../units/known-units';
 import { BaseQuantityExpansion, expansions } from './expansions';
-import { baseUnitForBaseQuantity } from '../base-units';
+import { baseUnitForBaseQuantity } from '../../units/base-units';
 import {
   Converter,
   ExpandUnitResult,
   ExpandUnitResultWithNullableUnits,
 } from '.';
-import { Unit } from '../../Unit';
+import { Unit } from '..';
 import {
   normalizeUnitNameString,
   normalizeUnitNames,

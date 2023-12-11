@@ -1,7 +1,7 @@
 import DeciNumber, { ONE } from '@decipad/number';
 import { produce, getDefined, zip } from '@decipad/utils';
 import { getUnitByName } from './known-units';
-import { expandUnits, contractUnits } from './expand';
+import { expandUnits, contractUnits } from '../Unit/expand';
 import { getImpreciseConversionFactor } from './imprecise-conversions';
 import { Unit } from '../Unit';
 import { normalizeUnits, simplifyUnits } from '../Type/units';

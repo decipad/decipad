@@ -2,8 +2,8 @@ import { getDefined, identity } from '@decipad/utils';
 import { ONE } from '@decipad/number';
 import { Converter } from '.';
 import { expandUnits } from './expand-units';
-import { getUnitByName } from '..';
-import { Unit } from '../../Unit';
+import { getUnitByName } from '../../units';
+import { Unit } from '..';
 
 function scalarInversion(convert: Converter): Converter {
   return (n) => {

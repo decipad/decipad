@@ -111,7 +111,11 @@ export const automapValues = async (
   ctx: ContextUtils,
   argTypes: Type[],
   argValues: Value[],
-  mapFn: (values: Value[], types: Type[]) => PromiseOrType<Value>,
+  mapFn: (
+    values: Value[],
+    types: Type[],
+    ctx: ContextUtils
+  ) => PromiseOrType<Value>,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Promise<Value> => {
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
@@ -125,7 +129,7 @@ export const automapValues = async (
       expectedCardinalities
     );
     const mapFnAndTypes = async (values: Value[]) =>
-      mapFn(values, reducedArgTypes);
+      mapFn(values, reducedArgTypes, ctx);
 
     return createLazyOperation(ctx, mapFnAndTypes, argValues, argTypes);
   } else {
@@ -133,7 +137,7 @@ export const automapValues = async (
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
-      return mapFn(argValues, argTypes);
+      return mapFn(argValues, argTypes, ctx);
     } else {
       throw new Error(
         'panic: Operating upon multiple dimensional values is not supported yet'
@@ -166,7 +170,12 @@ export const automapTypesForReducer = async (
 export const automapValuesForReducer = async (
   argType: Type,
   argValue: Value,
-  mapFn: (values: Value[], types: Type[]) => PromiseOrType<Value>
+  utils: ContextUtils,
+  mapFn: (
+    values: Value[],
+    types: Type[],
+    utils: ContextUtils
+  ) => PromiseOrType<Value>
 ): Promise<Value> => {
   if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');
@@ -174,7 +183,7 @@ export const automapValuesForReducer = async (
 
   const cardinality = getCardinality(argType);
   if (cardinality === 2) {
-    return mapFn([argValue], [argType]);
+    return mapFn([argValue], [argType], utils);
   } else {
     const argCol = getColumnLike(
       argValue,
@@ -185,6 +194,7 @@ export const automapValuesForReducer = async (
         return automapValuesForReducer(
           await argType.reduced(),
           getColumnLike(v),
+          utils,
           mapFn
         );
       });

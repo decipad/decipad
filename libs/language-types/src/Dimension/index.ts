@@ -4,3 +4,4 @@ export * from './SwappedDimensions';
 export * from './chooseFirst';
 export * from './linearizeType';
 export * from './types';
+export * from './automap';

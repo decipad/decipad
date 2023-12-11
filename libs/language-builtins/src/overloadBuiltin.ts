@@ -3,6 +3,7 @@ import type { PromiseOrType } from '@decipad/utils';
 import { BuiltinSpec, Functor } from './interfaces';
 import { parseFunctor } from './parseFunctor';
 import {
+  ContextUtils,
   InferError,
   Type,
   Value,
@@ -22,7 +23,8 @@ export type OverloadedBuiltinSpec =
       argTypes: OverloadTypeName[];
       fnValues: (
         values: Value.Value[],
-        types?: Type[]
+        types: Type[],
+        utils: ContextUtils
       ) => PromiseOrType<Value.Value>;
       functor: Functor;
       functionSignature?: undefined;
@@ -31,7 +33,8 @@ export type OverloadedBuiltinSpec =
       argTypes: OverloadTypeName[];
       fnValues: (
         values: Value.Value[],
-        types?: Type[]
+        types: Type[],
+        utils: ContextUtils
       ) => PromiseOrType<Value.Value>;
       functor?: undefined;
       functionSignature: string;
@@ -55,7 +58,8 @@ export const overloadBuiltin = (
 
   const fnValues = async (
     values: Value.Value[],
-    types?: Type[]
+    types: Type[],
+    utils: ContextUtils
   ): Promise<Value.Value> => {
     if (values.find(Value.isUnknownValue)) {
       return Value.UnknownValue;
@@ -68,7 +72,7 @@ export const overloadBuiltin = (
         )})`
       );
     }
-    return overload.fnValues(values, types);
+    return overload.fnValues(values, types, utils);
   };
 
   const functor: Functor = async (types, values, context): Promise<Type> => {

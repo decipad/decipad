@@ -1,6 +1,6 @@
 import DeciNumber, { N, ONE } from '@decipad/number';
 import { identity } from '@decipad/utils';
-import { BaseQuantity } from '../../Unit';
+import { BaseQuantity } from '..';
 
 export interface ExpandTo {
   baseQuantity: BaseQuantity;

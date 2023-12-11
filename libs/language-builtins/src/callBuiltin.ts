@@ -1,5 +1,5 @@
 import DeciNumber from '@decipad/number';
-import { getOnly } from '@decipad/utils';
+import { getDefined, getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { BuiltinSpec } from './interfaces';
 import {
@@ -88,11 +88,16 @@ async function callBuiltinAfterAutoconvert(
       'panic: isReducer used in a function with multiple arguments'
     );
 
-    return Dimension.automapValuesForReducer(onlyArgType, onlyArg, lowerDimFn);
+    return Dimension.automapValuesForReducer(
+      onlyArgType,
+      onlyArg,
+      context,
+      lowerDimFn
+    );
   }
 
-  return automapValues(
-    realm.inferContext,
+  return Dimension.automapValues(
+    context,
     argTypes,
     args,
     lowerDimFn,
@@ -104,12 +109,12 @@ const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
 
 // eslint-disable-next-line complexity
 export const callBuiltin = async (
-  realm: Realm,
+  ctx: ContextUtils,
   funcName: string,
-  argsBeforeConvert: Value[],
+  argsBeforeConvert: Value.Value[],
   argTypes: Type[],
   returnType: Type
-): Promise<Value> => {
+): Promise<Value.Value> => {
   const op = getDefined(
     getOperatorByName(funcName),
     `panic: builtin not found: ${funcName}`
@@ -121,7 +126,7 @@ export const callBuiltin = async (
       !!op.autoConvertArgs ||
       (!op.noAutoconvert && (await shouldAutoconvert(argTypes)));
     let args = autoConvert
-      ? await autoconvertArguments(realm, argsBeforeConvert, argTypes)
+      ? await Dimension.autoconvertArguments(ctx, argsBeforeConvert, argTypes)
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {

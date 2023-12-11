@@ -2,20 +2,20 @@ import { N } from '@decipad/number';
 import { autoconvertArguments, autoconvertResult } from './autoconvert';
 import { fromJS } from '../Value';
 import { number } from '../Type/buildType';
-
-const makeRealm = () => new Realm(makeContext());
+import { makeContext } from '../Dimension/testUtils';
+import { U, u } from '../testUtils';
 
 describe('autoconvert arguments', () => {
   it('autoconverts unitless argument', async () => {
     expect(
-      await autoconvertArguments(makeRealm(), [fromJS(N(2))], [number()])
+      await autoconvertArguments(makeContext(), [fromJS(N(2))], [number()])
     ).toMatchObject([fromJS(N(2))]);
   });
 
   it('autoconverts unitful (standard unit) argument', async () => {
     expect(
       await autoconvertArguments(
-        makeRealm(),
+        makeContext(),
         [fromJS(N(2))],
         [number(U('meter'))]
       )
@@ -25,7 +25,7 @@ describe('autoconvert arguments', () => {
   it('autoconverts unitful (standard unit and multiplier) argument', async () => {
     expect(
       await autoconvertArguments(
-        makeRealm(),
+        makeContext(),
         [fromJS(N(200))],
         [number(U('meter', { multiplier: N(100) }))]
       )
@@ -36,7 +36,7 @@ describe('autoconvert arguments', () => {
     // 2 newton/meter^2 = 2 kilograms.second^-2.meter^-1 = 2000 grams.second^-2.meter^-1
     expect(
       await autoconvertArguments(
-        makeRealm(),
+        makeContext(),
         [fromJS(N(2))],
         [number(U([u('newton'), u('meter', { exp: N(-2) })]))]
       )
@@ -46,14 +46,14 @@ describe('autoconvert arguments', () => {
   it('autoconverts expandable (but standard) units (2)', async () => {
     // 2 bar
     expect(
-      await autoconvertArguments(makeRealm(), [fromJS(2)], [number(U('bar'))])
+      await autoconvertArguments(makeContext(), [fromJS(2)], [number(U('bar'))])
     ).toMatchObject([fromJS(200_000_000)]);
   });
 
   it('autoconverts non-scalar units', async () => {
     expect(
       await autoconvertArguments(
-        makeRealm(),
+        makeContext(),
         [fromJS(2)],
         [number(U('celsius'))]
       )
@@ -64,20 +64,20 @@ describe('autoconvert arguments', () => {
 describe('autoconvert result', () => {
   it('autoconverts unitless result', async () => {
     expect(
-      await autoconvertResult(makeRealm(), fromJS(N(2)), number())
+      await autoconvertResult(makeContext(), fromJS(N(2)), number())
     ).toMatchObject(fromJS(N(2)));
   });
 
   it('autoconverts unitful (standard unit) argument', async () => {
     expect(
-      await autoconvertResult(makeRealm(), fromJS(N(2)), number(U('meter')))
+      await autoconvertResult(makeContext(), fromJS(N(2)), number(U('meter')))
     ).toMatchObject(fromJS(N(2)));
   });
 
   it('autoconverts from expandable (but standard) units (2)', async () => {
     expect(
       await autoconvertResult(
-        makeRealm(),
+        makeContext(),
         fromJS(200_000_000),
         number(U('bar'))
       )
@@ -87,7 +87,7 @@ describe('autoconvert result', () => {
   it('autoconverts non-scalar units', async () => {
     expect(
       await autoconvertResult(
-        makeRealm(),
+        makeContext(),
         fromJS(N(27515, 100)),
         number(U('celsius'))
       )

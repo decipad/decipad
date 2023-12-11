@@ -816,6 +816,7 @@ describe('automap for reducers', () => {
             await automapValuesForReducer(
               oneDeeType,
               oneDeeValue as Column,
+              makeContext(),
               sumOne
             )
           )?.getData()
@@ -837,7 +838,12 @@ describe('automap for reducers', () => {
       expect(
         await materializeOneResult(
           (
-            await automapValuesForReducer(twoDeeType, twoDeeValue, sumOne)
+            await automapValuesForReducer(
+              twoDeeType,
+              twoDeeValue,
+              makeContext(),
+              sumOne
+            )
           )?.getData()
         )
       ).toMatchInlineSnapshot(`
@@ -868,6 +874,7 @@ describe('automap for reducers', () => {
             await automapValuesForReducer(
               twoDeeType,
               twoDeeValue as Column,
+              makeContext(),
               sumOne
             )
           )?.getData()
@@ -890,7 +897,12 @@ describe('automap for reducers', () => {
       const oneDeeType = t.column(t.number(), 'X');
       const oneDeeValue = fromJS([1n, 2n]);
 
-      await automapValuesForReducer(oneDeeType, oneDeeValue as Column, mapFn);
+      await automapValuesForReducer(
+        oneDeeType,
+        oneDeeValue as Column,
+        makeContext(),
+        mapFn
+      );
 
       expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType]);
     });
@@ -908,6 +920,7 @@ describe('automap for reducers', () => {
           await automapValuesForReducer(
             twoDeeType,
             twoDeeValue as Column,
+            makeContext(),
             mapFn
           )
         ).getData()

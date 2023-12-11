@@ -1,16 +1,18 @@
-import { getDefined } from '@decipad/utils';
-import { getUnitByName, Unit, type Realm, type Type } from '..';
-import { NumberValue, Value } from '../value';
-import { expandUnits, contractUnits } from './expand';
-import { getInstanceof, zip } from '../utils';
-import { automapValues } from '../dimtools';
+import { getDefined, getInstanceof, zip } from '@decipad/utils';
 import pSeries from 'p-series';
 import { ONE } from '@decipad/number';
+import { ContextUtils } from '../ContextUtils';
+import { NumberValue, Value } from '../Value';
+import { Type } from '../Type';
+import { contractUnits, expandUnits } from './expand';
+import { automapValues } from '../Dimension';
+import { Unit } from './Unit';
+import { getUnitByName } from '../units';
 
 type TypeAndValue = [Type, Value];
 
 async function autoconvertArgument(
-  realm: Realm,
+  ctx: ContextUtils,
   value: Value,
   type: Type
 ): Promise<[Type, Value]> {
@@ -19,7 +21,7 @@ async function autoconvertArgument(
   if (typeLowestDimsUnit) {
     const [, expander] = expandUnits(typeLowestDimsUnit);
     const expandedValues = await automapValues(
-      realm.inferContext,
+      ctx,
       [type],
       [value],
       ([value]) => {
@@ -35,7 +37,7 @@ async function autoconvertArgument(
 }
 
 const crossBaseConvert = async (
-  realm: Realm,
+  ctx: ContextUtils,
   typeAndValues: Array<TypeAndValue>
 ): Promise<Value[]> => {
   const consumedUnits = new Set<Unit>();
@@ -77,7 +79,7 @@ const crossBaseConvert = async (
               consumedUnits.add(sourceUnit);
               // eslint-disable-next-line no-await-in-loop
               convertedValue = await automapValues(
-                realm.inferContext,
+                ctx,
                 [sourceType],
                 [convertedValue],
                 ([value]) => {
@@ -102,14 +104,14 @@ const crossBaseConvert = async (
 };
 
 export async function autoconvertResult(
-  realm: Realm,
+  ctx: ContextUtils,
   value: Value,
   type: Type
 ): Promise<Value> {
   const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     const [, contractor] = contractUnits(getDefined(typeLowestDims.unit));
-    return automapValues(realm.inferContext, [type], [value], ([value]) => {
+    return automapValues(ctx, [type], [value], ([value]) => {
       if (value instanceof NumberValue) {
         return NumberValue.fromValue(contractor(value.value));
       }
@@ -120,15 +122,15 @@ export async function autoconvertResult(
 }
 
 export async function autoconvertArguments(
-  realm: Realm,
+  ctx: ContextUtils,
   values: Value[],
   types: Type[]
 ): Promise<Value[]> {
   const autoConverted = await Promise.all(
     zip(values, types).map(async ([value, type]) =>
-      autoconvertArgument(realm, value, type)
+      autoconvertArgument(ctx, value, type)
     )
   );
 
-  return crossBaseConvert(realm, autoConverted);
+  return crossBaseConvert(ctx, autoConverted);
 }
