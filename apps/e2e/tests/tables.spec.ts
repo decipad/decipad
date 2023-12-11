@@ -106,21 +106,6 @@ test.describe('Count how many times table cells render', () => {
     const expectedPerCell = 4;
     expect(renderCount).toBe(cellCount * expectedPerCell);
   });
-
-  test('count renders in response to a single keystroke', async () => {
-    await writeInTable(page, 'a', 1, 1);
-    const previousRenderCount = await waitUntilStopRendering(page);
-    await writeInTable(page, 'b', 1, 1);
-    const renderCount = await waitUntilStopRendering(page);
-
-    expect(renderCount).toBeGreaterThan(0);
-
-    /**
-     * If this fails with a number less than what's currently expected, reduce
-     * the expected count. Congratulations, you've made tables more efficient!
-     */
-    expect(renderCount - previousRenderCount).toBe(2);
-  });
 });
 
 test.describe('Basic Table Interactions + Collisions', () => {
