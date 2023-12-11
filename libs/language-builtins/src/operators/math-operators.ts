@@ -9,12 +9,10 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
+import { compare } from '@decipad/language-utils';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec, Functor } from '../interfaces';
-
-import { compare } from '../../compare';
-import { coherceToFraction } from '../../utils/coherceToFraction';
 
 const binopFunctor = async ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -51,9 +49,9 @@ const exponentiationFunctor: Functor = async ([a, b], values, utils) => {
 
 const firstArgumentReducedFunctor = async ([t]: Type[]) => t.reduced();
 
-const max = async ([value]: Value[]): Promise<Value> => {
-  let max: Value | undefined;
-  if (!isColumnLike(value)) {
+const max = async ([value]: Value.Value[]): Promise<Value.Value> => {
+  let max: Value.Value | undefined;
+  if (!Value.isColumnLike(value)) {
     return Promise.resolve(value);
   }
 
@@ -72,9 +70,9 @@ const max = async ([value]: Value[]): Promise<Value> => {
   return max;
 };
 
-const min = async ([value]: Value[]): Promise<Value> => {
-  let min: Value | undefined;
-  if (!isColumnLike(value)) {
+const min = async ([value]: Value.Value[]): Promise<Value.Value> => {
+  let min: Value.Value | undefined;
+  if (!Value.isColumnLike(value)) {
     return Promise.resolve(value);
   }
   for await (const val of value.values()) {
@@ -92,9 +90,9 @@ const min = async ([value]: Value[]): Promise<Value> => {
   return min;
 };
 
-const average = async ([value]: Value[]): Promise<Value> => {
+const average = async ([value]: Value.Value[]): Promise<Value.Value> => {
   let acc = ZERO;
-  if (!isColumnLike(value)) {
+  if (!Value.isColumnLike(value)) {
     return Promise.resolve(value);
   }
   let count = 0n;
@@ -102,14 +100,14 @@ const average = async ([value]: Value[]): Promise<Value> => {
     count += 1n;
     acc = acc.add(coherceToFraction(await val.getData()));
   }
-  return Scalar.fromValue(acc.div(N(count)));
+  return Value.Scalar.fromValue(acc.div(N(count)));
 };
 
 const median = async (
-  [value]: Value[],
+  [value]: Value.Value[],
   [type]: Type[] = []
-): Promise<Value> => {
-  if (!isColumnLike(value)) {
+): Promise<Value.Value> => {
+  if (!Value.isColumnLike(value)) {
     return Promise.resolve(value);
   }
 
@@ -120,20 +118,20 @@ const median = async (
     await sortedValues.atIndex(rightCenterPos)
   ).getData();
   if (length % 2 === 1) {
-    return fromJS(rightCenter, defaultValue(type));
+    return Value.fromJS(rightCenter, Value.defaultValue(type));
   }
   const leftCenter = coherceToFraction(
     await getDefined(await sortedValues.atIndex(rightCenterPos - 1)).getData()
   );
-  return fromJS(
+  return Value.fromJS(
     leftCenter.add(coherceToFraction(rightCenter)).div(TWO),
-    defaultValue(type)
+    Value.defaultValue(type)
   );
 };
 
-const stddev = async ([value]: Value[]): Promise<Value> => {
-  if (!isColumnLike(value)) {
-    return Promise.resolve(NumberValue.fromValue(ZERO));
+const stddev = async ([value]: Value.Value[]): Promise<Value.Value> => {
+  if (!Value.isColumnLike(value)) {
+    return Promise.resolve(Value.NumberValue.fromValue(ZERO));
   }
   const mean = coherceToFraction(await (await average([value])).getData());
   let acc = ZERO;
@@ -144,7 +142,7 @@ const stddev = async ([value]: Value[]): Promise<Value> => {
     const diffSquared = n.sub(mean).pow(TWO);
     acc = acc.add(diffSquared);
   }
-  return fromJS(acc.div(N(count)));
+  return Value.fromJS(acc.div(N(count)));
 };
 
 const secondArgIsPercentage = (types?: Type[]) =>
@@ -155,7 +153,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     noAutoconvert: true,
     fnValues: async ([n]) =>
-      Scalar.fromValue(coherceToFraction(await n.getData()).abs()),
+      Value.Scalar.fromValue(coherceToFraction(await n.getData()).abs()),
     functionSignature: 'number:R -> R',
     explanation: 'Absolute value of a number.',
     formulaGroup: 'Numbers',
@@ -213,12 +211,12 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     argCount: 2,
     noAutoconvert: true,
     argCardinalities: [2, 2],
-    fnValues: async ([numbers, bools]: Value[]) => {
+    fnValues: async ([numbers, bools]: Value.Value[]) => {
       let acc = ZERO;
-      if (!isColumnLike(numbers)) {
+      if (!Value.isColumnLike(numbers)) {
         return numbers;
       }
-      if (!isColumnLike(bools)) {
+      if (!Value.isColumnLike(bools)) {
         throw new Error('expected booleans to be a column');
       }
       const boolsIt = bools.values();
@@ -233,7 +231,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
           acc = acc.add(coherceToFraction(await val.getData()));
         }
       }
-      return Scalar.fromValue(acc.div(N(count)));
+      return Value.Scalar.fromValue(acc.div(N(count)));
     },
     functor: async ([numbers, booleans]) =>
       Type.combine(
@@ -333,7 +331,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         }
 
         if (frac.compare(TWO) < 0) {
-          return new NumberValue(ONE);
+          return new Value.NumberValue(ONE);
         }
 
         if (frac.valueOf() !== Math.round(frac.valueOf())) {
@@ -341,7 +339,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         }
 
         if (lookupTable[frac.valueOf()]) {
-          return new NumberValue(N(lookupTable[frac.valueOf()]));
+          return new Value.NumberValue(N(lookupTable[frac.valueOf()]));
         }
 
         let i = BigInt(frac.valueOf() - 1);
@@ -352,7 +350,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
 
         lookupTable[frac.valueOf()] = fact;
 
-        return new NumberValue(N(fact));
+        return new Value.NumberValue(N(fact));
       };
     })(),
     functor: ([n]) => n,
@@ -369,14 +367,14 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         argTypes: ['number', 'number'],
         fnValues: async ([n1, n2], types) => {
           if (secondArgIsPercentage(types)) {
-            return Scalar.fromValue(
+            return Value.Scalar.fromValue(
               coherceToFraction(await n1.getData()).mul(
                 coherceToFraction(await n2.getData()).add(ONE)
               )
             );
           }
 
-          return Scalar.fromValue(
+          return Value.Scalar.fromValue(
             coherceToFraction(await n1.getData()).add(
               coherceToFraction(await n2.getData())
             )
@@ -387,7 +385,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       {
         argTypes: ['string', 'string'],
         fnValues: async ([n1, n2]) =>
-          Scalar.fromValue(
+          Value.Scalar.fromValue(
             String(await n1.getData()) + String(await n2.getData())
           ),
         functor: async ([a, b]) =>
@@ -405,14 +403,14 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         argTypes: ['number', 'number'],
         fnValues: async ([a, b], types) => {
           if (secondArgIsPercentage(types)) {
-            return Scalar.fromValue(
+            return Value.Scalar.fromValue(
               coherceToFraction(await a.getData()).mul(
                 ONE.sub((await b.getData()) as DeciNumber)
               )
             );
           }
 
-          return Scalar.fromValue(
+          return Value.Scalar.fromValue(
             coherceToFraction(await a.getData()).sub(
               (await b.getData()) as DeciNumber
             )
