@@ -7,13 +7,11 @@ import {
   ID,
   PadInput,
   PadRecord,
-  PageInput,
   RoleRecord,
   Section,
   SectionRecord,
   User,
   WorkspaceRecord,
-  PagedResult,
   PermissionType,
 } from '@decipad/backendtypes';
 import { subscribe } from '@decipad/services/pubsub';
@@ -46,7 +44,7 @@ import { movePad } from './movePad';
 import { padResource } from './padResource';
 import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-permission';
 import { notebook } from 'libs/backend-resources/src/resources';
-import { Pad, PagedPadResult, Resolvers } from '../generated/graphql-types';
+import { Pad, PagedPadResult, Resolvers } from '@decipad/graphqlserver-types';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
