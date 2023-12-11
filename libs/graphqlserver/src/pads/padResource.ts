@@ -1,9 +1,15 @@
-import { GraphqlContext, ID, PadInput, PadRecord } from '@decipad/backendtypes';
 import Resource from '@decipad/graphqlresource';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';
 import { nanoid } from 'nanoid';
 import { resource } from '@decipad/backend-resources';
+import {
+  GraphqlContext,
+  ID,
+  Pad,
+  PadInput,
+  PermissionType,
+} from '@decipad/graphqlserver-types';
 
 const workspaces = resource('workspace');
 
@@ -15,7 +21,7 @@ export const padResource = Resource({
     ...d,
     createdAt: d.createdAt != null ? d.createdAt * 1000 : undefined,
   }),
-  isPublic: (d: PadRecord) => Boolean(d.isPublic),
+  isPublic: (d: Pad) => Boolean(d.isPublic),
 
   newRecordFrom: ({
     workspaceId,
@@ -35,7 +41,7 @@ export const padResource = Resource({
     isTemplate: 0,
   }),
 
-  updateRecordFrom: (record: PadRecord, { pad }: { pad: PadInput }) => {
+  updateRecordFrom: (record: Pad, { pad }: { pad: PadInput }) => {
     return {
       ...record,
       ...pad,
@@ -49,7 +55,7 @@ export const padResource = Resource({
     await workspaces.expectAuthorizedForGraphql({
       context,
       recordId: workspaceId,
-      minimumPermissionType: 'WRITE',
+      minimumPermissionType: PermissionType.Write,
     });
   },
 

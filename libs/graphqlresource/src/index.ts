@@ -1,11 +1,11 @@
 import {
   ConcreteRecord,
   DataTable,
-  GraphqlContext,
   GraphqlObjectType,
   ID,
   PermissionType,
 } from '@decipad/backendtypes';
+import { GraphqlContext } from '@decipad/graphqlserver-types';
 import { identity } from '@decipad/utils';
 import { access, Access } from './access';
 import { create } from './create';

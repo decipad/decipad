@@ -2,18 +2,7 @@ import stringify from 'json-stringify-safe';
 import assert from 'assert';
 import { unauthorized } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
-import {
-  GraphqlContext,
-  ID,
-  PadInput,
-  PadRecord,
-  RoleRecord,
-  Section,
-  SectionRecord,
-  User,
-  WorkspaceRecord,
-  PermissionType,
-} from '@decipad/backendtypes';
+import { PadInput, PadRecord, Section, User } from '@decipad/backendtypes';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
@@ -44,7 +33,13 @@ import { movePad } from './movePad';
 import { padResource } from './padResource';
 import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-permission';
 import { notebook } from 'libs/backend-resources/src/resources';
-import { Pad, PagedPadResult, Resolvers } from '@decipad/graphqlserver-types';
+import {
+  Pad,
+  PagedPadResult,
+  PermissionType,
+  Resolvers,
+  Workspace,
+} from '@decipad/graphqlserver-types';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
@@ -54,14 +49,16 @@ const resolvers: Resolvers = {
   Query: {
     async getPadById(_, params, context) {
       // So we can set `initialState` to be the last published snapshot.
-      context.snapshotName = params.snapshotName;
+      if (params.snapshotName) {
+        context.snapshotName = params.snapshotName;
+      }
 
       return (await padResource.getById(_, params, context)) as Pad;
     },
 
     async pads(_, { page, workspaceId }, context) {
       const workspaceResource = `/workspaces/${workspaceId}`;
-      if (await isAuthorized(workspaceResource, context, 'READ')) {
+      if (await isAuthorized(workspaceResource, context, PermissionType.Read)) {
         return (await getWorkspaceNotebooks({
           workspaceId,
           page,
@@ -76,7 +73,7 @@ const resolvers: Resolvers = {
 
     async padsSharedWithMe(_, { page }, context) {
       return (await getNotebooksSharedWith({
-        user: requireUser(context),
+        user: requireUser(context) as User,
         page,
       })) as PagedPadResult;
     },
@@ -108,7 +105,11 @@ const resolvers: Resolvers = {
   Mutation: {
     async createPad(_, opts, context) {
       const workspaceResource = `/workspaces/${opts.workspaceId}`;
-      await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
+      await isAuthenticatedAndAuthorized(
+        workspaceResource,
+        context,
+        PermissionType.Write
+      );
 
       const { pad } = opts;
 
@@ -146,20 +147,14 @@ const resolvers: Resolvers = {
     createOrUpdateSnapshot,
     createSnapshot,
     movePad,
-    importPad: async (
-      parent: unknown,
-      args: { workspaceId: ID; source: string },
-      context: GraphqlContext
-    ) => padResource.toGraphql(await importPad(parent, args, context)),
+    importPad: async (parent, args, context) =>
+      padResource.toGraphql(await importPad(parent, args, context)),
   },
 
   Subscription: {
+    // TODO
     padsChanged: {
-      async subscribe(
-        _: unknown,
-        { workspaceId }: { workspaceId: ID },
-        context: GraphqlContext
-      ) {
+      async subscribe(_, { workspaceId }, context) {
         const user = requireUser(context);
         assert(context.subscriptionId, 'no subscriptionId in context');
         assert(context.connectionId, 'no connectionId in context');
@@ -176,11 +171,7 @@ const resolvers: Resolvers = {
 
   Pad: {
     access: padResource.access,
-    myPermissionType: async (
-      parent: PadRecord,
-      params: unknown,
-      context: GraphqlContext
-    ) => {
+    myPermissionType: async (parent, params, context) => {
       const notebookPermission = await padResource.myPermissionType(
         parent,
         params,
@@ -190,7 +181,8 @@ const resolvers: Resolvers = {
         parent
       );
       const workspacePermission =
-        workspaceRes && (await isAuthorized(workspaceRes, context, 'WRITE'));
+        workspaceRes &&
+        (await isAuthorized(workspaceRes, context, PermissionType.Write));
 
       const maxPermission = maximumPermissionIn(
         [notebookPermission, workspacePermission].filter(
@@ -211,49 +203,41 @@ const resolvers: Resolvers = {
       return effectivePermission;
     },
 
-    async workspace(
-      pad: PadRecord,
-      _: unknown,
-      context: GraphqlContext
-    ): Promise<WorkspaceRecord | Partial<WorkspaceRecord> | undefined> {
+    async workspace(pad, _, context) {
       const data = await tables();
 
       const workspaceResource = getDefined(
         notebook.parentResourceUriFromRecord
-      )(pad);
+      )(pad as PadRecord);
 
       if (
         workspaceResource &&
         pad.workspace_id &&
-        (await isAuthorized(workspaceResource, context, 'READ'))
+        (await isAuthorized(workspaceResource, context, PermissionType.Read))
       ) {
-        return data.workspaces.get({ id: pad.workspace_id });
+        return (await data.workspaces.get({
+          id: pad.workspace_id,
+        })) as Workspace;
       }
       // small hack to avoid setting the name of the workspace as nullable and changing several files
-      return { id: pad.workspace_id ?? 'fakeid', name: '' };
+      return { id: pad.workspace_id ?? 'fakeid', name: '' } as Workspace;
     },
 
-    async section(
-      pad: PadRecord,
-      _: unknown,
-      context: GraphqlContext
-    ): Promise<SectionRecord | undefined> {
+    async section(pad, _, context) {
       if (!pad.section_id) {
-        return;
+        return null;
       }
       const workspaceResource = `/workspaces/${pad.workspace_id}`;
-      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
-        return undefined;
+      if (
+        !(await isAuthorized(workspaceResource, context, PermissionType.Read))
+      ) {
+        return null;
       }
       const data = await tables();
-      return data.sections.get({ id: pad.section_id });
+      return (await data.sections.get({ id: pad.section_id })) as Section;
     },
 
-    async padConnectionParams(
-      pad: PadRecord,
-      __: unknown,
-      context: GraphqlContext
-    ) {
+    async padConnectionParams(pad, __, context) {
       return {
         url: `${getDefined(
           process.env.ARC_WSS_URL,
@@ -263,11 +247,7 @@ const resolvers: Resolvers = {
       };
     },
 
-    async initialState(
-      pad: PadRecord,
-      params: unknown,
-      context: GraphqlContext
-    ) {
+    async initialState(pad, params, context) {
       const permissionType = await padResource.myPermissionType(
         pad,
         params,
@@ -285,13 +265,13 @@ const resolvers: Resolvers = {
       return Buffer.from(initialState).toString('base64');
     },
 
-    async snapshots(pad: PadRecord) {
+    async snapshots(pad) {
       return getSnapshots({
         notebookId: pad.id,
       });
     },
 
-    async document(pad: PadRecord) {
+    async document(pad) {
       const initialState = await getNotebookInitialState(pad.id);
       const doc = new YDoc();
       applyUpdate(doc, initialState);
@@ -303,22 +283,18 @@ const resolvers: Resolvers = {
   /* eslint-disable camelcase */
 
   RoleAccess: {
-    async role({ role_id }: { role_id: ID }): Promise<RoleRecord | undefined> {
+    async role({ role_id }) {
       const data = await tables();
       return data.workspaceroles.get({ id: role_id });
     },
   },
 
   Section: {
-    async pads(
-      section: Section,
-      _: unknown,
-      context: GraphqlContext
-    ): Promise<PadRecord[]> {
+    async pads(section, _, context) {
       await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: section.workspace_id,
-        minimumPermissionType: 'READ',
+        minimumPermissionType: PermissionType.Read,
       });
       const data = await tables();
 
@@ -336,7 +312,7 @@ const resolvers: Resolvers = {
   },
 
   UserAccess: {
-    async user({ user_id }: { user_id: ID }): Promise<User | undefined> {
+    async user({ user_id }) {
       const data = await tables();
       return data.users.get({ id: user_id });
     },
