@@ -1,14 +1,12 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined, zip } from '@decipad/utils';
-import { Dimension, Value, implementColumnLike } from '@decipad/language-types';
-import { Context, Type } from '..';
-import type { DimensionId, OperationFunction } from './types';
-import { getHypercubeArg } from './getHypercubeArg';
-import { uniqDimensions } from './uniqDimensions';
+import { Value } from '../Value';
+import { Type } from '../Type';
+import { implementColumnLike } from '../utils/implementColumnLike';
 
-export type HypercubeArg = [arg: Value.Value, argDimensionIds: DimensionId[]];
+export type HypercubeArg = [arg: Value, argDimensionIds: DimensionId[]];
 export type HypercubeArgLoose = [
-  arg: Value.Value,
+  arg: Value,
   dimensionLike: DimensionId[] | Type
 ];
 

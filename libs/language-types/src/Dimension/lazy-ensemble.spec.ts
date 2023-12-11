@@ -1,27 +1,20 @@
 import { all, map } from '@decipad/generator-utils';
 import { N, ONE } from '@decipad/number';
 import { PromiseOrType } from '@decipad/utils';
-import {
-  createColumnSlice,
-  createConcatenatedColumn,
-  createLazyOperation,
-  createSwappedDimensions,
-} from '.';
-import { makeContext } from '../infer';
-import { OneResult } from '../interpreter/interpreter-types';
-import { buildType as t } from '../type';
-import { materializeOneResult } from '../utils/materializeOneResult';
-import {
-  Column,
-  NumberValue,
-  Value,
-  fromJS,
-  getColumnLike,
-  isColumnLike,
-} from '../value';
-import { createLazyAtIndex } from './LazyAtIndex';
-import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
+import { fromJS } from '../Value/fromJS';
+import { NumberValue } from '../Value/Number';
+import { createLazyOperation } from './LazyOperation';
+import { jsCol } from './testUtils';
+import { createLazyAtIndex } from '../Value/LazyAtIndex';
+import { createConcatenatedColumn } from '../Value/ConcatenatedColumn';
+import { createColumnSlice } from './ColumnSlice';
+import { materializeOneResult } from '../utils';
+import { getColumnLike, isColumnLike } from '../Value/ColumnLike';
+import { createSwappedDimensions } from './SwappedDimensions';
+import * as t from '../Type/buildType';
+import { OneResult } from '../Result';
+import { Value } from '../Value';
 
 const addOne: OperationFunction = ([x]) =>
   fromJS((x as NumberValue).value.add(ONE));

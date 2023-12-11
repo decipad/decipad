@@ -1,24 +1,22 @@
 /* eslint-disable no-underscore-dangle */
-import {
-  ColumnLikeValue,
-  implementColumnLike,
-  MinimalTensor,
-} from '@decipad/language-types';
-import { Dimension, lowLevelGet } from '.';
-import { getLabelIndex } from '../dimtools';
+import { Dimension } from '..';
+import { ColumnLikeValue, MinimalTensor } from '../Value';
+import { lowLevelGet } from '../Value/lowLevelGet';
+import { implementColumnLike } from '../utils';
+import { getLabelIndex } from './getLabelIndex';
 
 const ColumnSlice = implementColumnLike(
   class _ColumnSlice implements MinimalTensor {
     readonly begin: number;
     readonly end: number;
     readonly sourceColumn: ColumnLikeValue;
-    readonly _dimensions: Dimension[];
+    readonly _dimensions: Dimension.Dimension[];
 
     constructor(
       sourceColumn: ColumnLikeValue,
       begin: number,
       end: number,
-      dimensions: Dimension[]
+      dimensions: Dimension.Dimension[]
     ) {
       this.sourceColumn = sourceColumn;
       this.begin = begin;

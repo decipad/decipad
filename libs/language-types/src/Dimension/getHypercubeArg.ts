@@ -1,6 +1,5 @@
-import { typeToDimensionIds } from '../dimtools/common';
-import { Context } from '../infer';
 import type { HypercubeArg, HypercubeArgLoose } from './LazyOperation';
+import { typeToDimensionIds } from './typeToDimensionId';
 
 export const getHypercubeArg =
   (ctx: Context) =>

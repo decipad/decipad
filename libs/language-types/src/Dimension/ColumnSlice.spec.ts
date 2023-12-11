@@ -1,5 +1,5 @@
-import { getLabelIndex } from '../dimtools';
 import { createColumnSlice } from './ColumnSlice';
+import { getLabelIndex } from './getLabelIndex';
 import { jsCol } from './testUtils';
 
 it('Can retrieve the original index in a sliced column', async () => {

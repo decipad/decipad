@@ -1,7 +1,4 @@
-import { DimensionId } from '../lazy';
 import { Type } from '../type';
-import { Context } from '../infer';
-import { getDimensionId } from './multidimensional-utils';
 
 export type IndexNames = (string | null)[];
 
@@ -19,8 +16,3 @@ export const findInvalidCardinality = (
   args: Type[],
   expectedCardinalities: number[]
 ) => args.find((arg, i) => getCardinality(arg) < expectedCardinalities[i]);
-
-export const typeToDimensionIds = (ctx: Context, type: Type): DimensionId[] => {
-  const linear = linearizeType(type).slice(0, -1);
-  return linear.map((t, i) => getDimensionId(ctx, t, i));
-};
