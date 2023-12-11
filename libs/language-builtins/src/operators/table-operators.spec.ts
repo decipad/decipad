@@ -1,7 +1,13 @@
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import { Value, buildType as t } from '@decipad/language-types';
+import {
+  RuntimeError,
+  Type,
+  Value,
+  materializeOneResult,
+  buildType as t,
+} from '@decipad/language-types';
 import { tableOperators as operators } from './table-operators';
-import { makeContext } from '../utils/testUtils';
+import { U, makeContext } from '../utils/testUtils';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -166,7 +172,11 @@ describe('table operators', () => {
     });
 
     expect(
-      await operators.concatenate.functor?.([tNumber, tNumber])
+      await operators.concatenate.functor?.(
+        [tNumber, tNumber],
+        [],
+        makeContext()
+      )
     ).toMatchObject({
       errorCause: null,
     });
@@ -183,7 +193,9 @@ describe('table operators', () => {
       columnTypes: [t.string(), t.number()],
     });
 
-    expect(operators.concatenate.functor?.([t1, t2])).not.toMatchObject({
+    expect(
+      operators.concatenate.functor?.([t1, t2], [], makeContext())
+    ).not.toMatchObject({
       errorCause: null,
     });
   });
@@ -194,19 +206,25 @@ describe('table operators', () => {
       columnTypes: [t.number(U('bananas'))],
     });
     const column = t.column(t.number(U('bananas')), undefined, 1);
-    expect(await operators.sortby.functor!([table, column])).toMatchObject(
-      table
-    );
+    expect(
+      await operators.sortby.functor!([table, column], [], makeContext())
+    ).toMatchObject(table);
 
-    const tableValue = Table.fromNamedColumns(
-      [fromJS([1, 2, 3]), fromJS([6, 4, 5])],
+    const tableValue = Value.Table.fromNamedColumns(
+      [Value.fromJS([1, 2, 3]), Value.fromJS([6, 4, 5])],
       ['A', 'B']
     );
     const columnValue = tableValue.getColumn('B');
 
     expect(
       await materializeOneResult(
-        (await operators.sortby.fnValues!([tableValue, columnValue])).getData()
+        (
+          await operators.sortby.fnValues!(
+            [tableValue, columnValue],
+            [],
+            makeContext()
+          )
+        ).getData()
       )
     ).toMatchInlineSnapshot(`
       Array [
@@ -261,7 +279,11 @@ describe('table operators', () => {
     });
     const column = t.column(t.boolean(), undefined, 1);
     expect(
-      await operators.filter.functorNoAutomap!([table, column])
+      await operators.filter.functorNoAutomap!(
+        [table, column],
+        [],
+        makeContext()
+      )
     ).toMatchObject(
       t.table({
         columnNames: ['indexcolumn', 'booooleans'],
@@ -269,10 +291,10 @@ describe('table operators', () => {
       })
     );
 
-    const tableValue = Table.fromNamedColumns(
+    const tableValue = Value.Table.fromNamedColumns(
       [
-        fromJS([1, 2, 3, 4, 5, 6]),
-        fromJS([false, true, true, false, false, true]),
+        Value.fromJS([1, 2, 3, 4, 5, 6]),
+        Value.fromJS([false, true, true, false, false, true]),
       ],
       ['Nums', 'Bools']
     );
@@ -280,7 +302,11 @@ describe('table operators', () => {
     expect(
       await materializeOneResult(
         (
-          await operators.filter.fnValuesNoAutomap!([tableValue, columnValue])
+          await operators.filter.fnValuesNoAutomap!(
+            [tableValue, columnValue],
+            [],
+            makeContext()
+          )
         ).getData()
       )
     ).toMatchInlineSnapshot(`
@@ -319,24 +345,34 @@ describe('table operators', () => {
       columnNames: ['Index', 'Value'],
       columnTypes: [t.string(), t.number()],
     });
-    const tableValue = Table.fromNamedColumns(
-      [fromJS(['The Thing']), fromJS([12345])],
+    const tableValue = Value.Table.fromNamedColumns(
+      [Value.fromJS(['The Thing']), Value.fromJS([12345])],
       ['Index', 'Value']
     );
     const { functorNoAutomap: functor, fnValuesNoAutomap: fnValues } =
       operators.lookup;
 
-    expect(await functor?.([tableType, t.string()])).toMatchObject({
+    expect(
+      await functor?.([tableType, t.string()], [], makeContext())
+    ).toMatchObject({
       rowCellTypes: [{ type: 'string' }, { type: 'number' }],
       rowCellNames: ['Index', 'Value'],
     });
     expect(
       await (
-        await fnValues!([tableValue, fromJS('The Thing')], [tableType])
+        await fnValues!(
+          [tableValue, Value.fromJS('The Thing')],
+          [tableType],
+          makeContext()
+        )
       ).getData()
     ).toEqual(['The Thing', N(12345)]);
     await expect(async () =>
-      fnValues!([tableValue, fromJS('Not found')], [tableType])
+      fnValues!(
+        [tableValue, Value.fromJS('Not found')],
+        [tableType],
+        makeContext()
+      )
     ).rejects.toThrow(`Could not find a row with the given condition`);
   });
 
@@ -345,11 +381,11 @@ describe('table operators', () => {
       columnNames: ['Index', 'Value'],
       columnTypes: [t.string(), t.date('day')],
     });
-    const tableValue = Table.fromNamedColumns(
+    const tableValue = Value.Table.fromNamedColumns(
       [
-        fromJS(['The Thing']),
-        Column.fromValues([
-          DateValue.fromDateAndSpecificity(
+        Value.fromJS(['The Thing']),
+        Value.Column.fromValues([
+          Value.DateValue.fromDateAndSpecificity(
             BigInt(new Date('2022-03-01').getTime()),
             'day'
           ),
@@ -360,17 +396,27 @@ describe('table operators', () => {
     const { functorNoAutomap: functor, fnValuesNoAutomap: fnValues } =
       operators.lookup;
 
-    expect(await functor?.([tableType, t.string()])).toMatchObject({
+    expect(
+      await functor?.([tableType, t.string()], [], makeContext())
+    ).toMatchObject({
       rowCellTypes: [{ type: 'string' }, { date: 'day' }],
       rowCellNames: ['Index', 'Value'],
     });
     expect(
       await (
-        await fnValues!([tableValue, fromJS('The Thing')], [tableType])
+        await fnValues!(
+          [tableValue, Value.fromJS('The Thing')],
+          [tableType],
+          makeContext()
+        )
       ).getData()
     ).toEqual(['The Thing', BigInt(new Date('2022-03-01').getTime())]);
     await expect(async () =>
-      fnValues?.([tableValue, fromJS('Not found')], [tableType])
+      fnValues?.(
+        [tableValue, Value.fromJS('Not found')],
+        [tableType],
+        makeContext()
+      )
     ).rejects.toThrowErrorMatchingInlineSnapshot(
       `"Could not find a row with the given condition"`
     );
@@ -384,40 +430,40 @@ describe('table operators', () => {
     const column = t.column(table.columnTypes?.[1] as Type, 'TheTable');
 
     expect(
-      await operators.lookup.functorNoAutomap!([column, t.number()])
+      await operators.lookup.functorNoAutomap!(
+        [column, t.number()],
+        [],
+        makeContext()
+      )
     ).toMatchObject({
       type: 'boolean',
     });
 
-    const tableValue = Table.fromNamedColumns(
+    const tableValue = Value.Table.fromNamedColumns(
       [
-        fromJS([1, 2, 3, 4, 5, 6]),
-        fromJS([false, true, true, false, false, true]),
+        Value.fromJS([1, 2, 3, 4, 5, 6]),
+        Value.fromJS([false, true, true, false, false, true]),
       ],
       ['Nums', 'Bools']
     );
     const columnValue = tableValue.getColumn('Bools');
-    const preloadedRealm = new Realm(
-      makeContext({
-        initialGlobalScope: { TheTable: table },
-      })
-    );
-    preloadedRealm.stack.set('TheTable', tableValue);
+    const ctx = makeContext();
+
     expect(
       await (
         await operators.lookup.fnValuesNoAutomap!(
-          [columnValue, fromJS(3)],
+          [columnValue, Value.fromJS(3)],
           [column],
-          preloadedRealm
+          ctx
         )
       ).getData()
     ).toMatchInlineSnapshot(`true`);
 
     await expect(async () =>
       operators.lookup.fnValuesNoAutomap?.(
-        [columnValue, fromJS(404)],
+        [columnValue, Value.fromJS(404)],
         [column],
-        preloadedRealm
+        ctx
       )
     ).rejects.toThrow(RuntimeError);
   });
@@ -427,23 +473,27 @@ describe('table operators', () => {
       columnNames: ['col1', 'col2'],
       columnTypes: [t.string(), t.number()],
     });
-    const tableValue = Table.fromNamedColumns(
-      [fromJS(['a', 'b', 'c']), fromJS([1, 2, 3])],
+    const tableValue = Value.Table.fromNamedColumns(
+      [Value.fromJS(['a', 'b', 'c']), Value.fromJS([1, 2, 3])],
       ['Index', 'Value']
     );
 
     const conditionColumnType = t.column(t.boolean());
-    const conditionColumnValue = fromJS([false, true, true]);
+    const conditionColumnValue = Value.fromJS([false, true, true]);
 
     const { functorNoAutomap: functor, fnValuesNoAutomap: fnValues } =
       operators.lookup;
 
-    expect(await functor?.([tableType, conditionColumnType])).toMatchObject({
+    expect(
+      await functor?.([tableType, conditionColumnType], [], makeContext())
+    ).toMatchObject({
       rowCellNames: ['col1', 'col2'],
       rowCellTypes: [{ type: 'string' }, { type: 'number' }],
     });
     expect(
-      await (await fnValues!([tableValue, conditionColumnValue])).getData()
+      await (
+        await fnValues!([tableValue, conditionColumnValue], [], makeContext())
+      ).getData()
     ).toEqual(['b', N(2)]);
   });
 });

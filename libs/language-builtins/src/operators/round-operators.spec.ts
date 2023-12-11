@@ -1,20 +1,24 @@
 import { N } from '@decipad/number';
-import { buildType as t } from '../../type';
-import { U } from '../../utils';
-import { fromJS } from '../../value';
+import { buildType as t, Value } from '@decipad/language-types';
 import { roundOperators as operators } from './round-operators';
+import { makeContext, U } from '../utils/testUtils';
 
 describe('round', () => {
   it('rounds a number', async () => {
-    expect(await operators.round.functor?.([t.number(U('bananas'))])).toEqual(
-      t.number(U('bananas'))
-    );
+    expect(
+      await operators.round.functor?.(
+        [t.number(U('bananas'))],
+        [],
+        makeContext()
+      )
+    ).toEqual(t.number(U('bananas')));
     expect(
       (
         await (
           await operators.round.fnValues!(
-            [fromJS(N(1127, 1000)), fromJS(N(2))],
-            [t.number()]
+            [Value.fromJS(N(1127, 1000)), Value.fromJS(N(2))],
+            [t.number()],
+            makeContext()
           )
         ).getData()
       )?.valueOf()
@@ -23,8 +27,9 @@ describe('round', () => {
       (
         await (
           await operators.round.fnValues!(
-            [fromJS(N(1127, 10)), fromJS(N(0))],
-            [t.number()]
+            [Value.fromJS(N(1127, 10)), Value.fromJS(N(0))],
+            [t.number()],
+            makeContext()
           )
         ).getData()
       )?.valueOf()
@@ -35,7 +40,11 @@ describe('round', () => {
     expect(
       (
         await (
-          await operators.round.fnValues!([fromJS(N(1127, 10))], [t.number()])
+          await operators.round.fnValues!(
+            [Value.fromJS(N(1127, 10))],
+            [t.number()],
+            makeContext()
+          )
         ).getData()
       )?.valueOf()
     ).toBe(113);
@@ -46,8 +55,9 @@ describe('round', () => {
       (
         await (
           await operators.round.fnValues!(
-            [fromJS(N(112799, 1000)), fromJS(N(1))],
-            [t.number()]
+            [Value.fromJS(N(112799, 1000)), Value.fromJS(N(1))],
+            [t.number()],
+            makeContext()
           )
         ).getData()
       )?.valueOf()
@@ -59,8 +69,9 @@ describe('round', () => {
       (
         await (
           await operators.round.fnValues!(
-            [fromJS(N(112799, 1000)), fromJS(N(0))],
-            [t.number()]
+            [Value.fromJS(N(112799, 1000)), Value.fromJS(N(0))],
+            [t.number()],
+            makeContext()
           )
         ).getData()
       )?.valueOf()
@@ -72,8 +83,9 @@ describe('round', () => {
       (
         await (
           await operators.round.fnValues!(
-            [fromJS(N(112799, 1000)), fromJS(N(-2))],
-            [t.number()]
+            [Value.fromJS(N(112799, 1000)), Value.fromJS(N(-2))],
+            [t.number()],
+            makeContext()
           )
         ).getData()
       )?.valueOf()
@@ -85,8 +97,9 @@ describe('round', () => {
       (
         await (
           await operators.round.fnValues!(
-            [fromJS(N(112799, 1000)), fromJS(N(-5))],
-            [t.number()]
+            [Value.fromJS(N(112799, 1000)), Value.fromJS(N(-5))],
+            [t.number()],
+            makeContext()
           )
         ).getData()
       )?.valueOf()
@@ -98,8 +111,9 @@ describe('round', () => {
       (
         await (
           await operators.rounddown.fnValues!(
-            [fromJS(N(112799, 1000)), fromJS(N(1))],
-            [t.number()]
+            [Value.fromJS(N(112799, 1000)), Value.fromJS(N(1))],
+            [t.number()],
+            makeContext()
           )
         ).getData()
       )?.valueOf()
@@ -111,8 +125,9 @@ describe('round', () => {
       (
         await (
           await operators.rounddown.fnValues!(
-            [fromJS(N(1127, 10))],
-            [t.number()]
+            [Value.fromJS(N(1127, 10))],
+            [t.number()],
+            makeContext()
           )
         ).getData()
       )?.valueOf()
