@@ -14,21 +14,10 @@ import { useIsCellEditable } from './useIsCellEditable';
 import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
 import { CellEditorDefaultEditing } from './CellEditorDefaultEditing';
 import { focusEditor } from '@udecode/plate-common';
-import {
-  ELEMENT_TD,
-  TableCellElement,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import { ELEMENT_TD, useTEditorRef } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
-
-export interface CellEditorDefaultRef {
-  startEditing: (replacementValue?: string) => void;
-}
-
-export const TABLE_CELL_TO_CELL_EDITOR: WeakMap<
-  TableCellElement,
-  CellEditorDefaultRef
-> = new WeakMap();
+import { CellEditorDefaultRef } from './types';
+import { TABLE_CELL_TO_CELL_EDITOR } from './weakMaps';
 
 export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
   (cellProps, ref) => {

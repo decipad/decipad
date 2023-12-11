@@ -60,3 +60,7 @@ export interface CellTextEditingProps {
   onConfirm: () => void;
   onCancel: () => void;
 }
+
+export interface CellEditorDefaultRef {
+  startEditing: (replacementValue?: string) => void;
+}

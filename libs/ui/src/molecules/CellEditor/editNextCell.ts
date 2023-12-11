@@ -6,7 +6,7 @@ import {
 } from '@udecode/plate-common';
 import { ELEMENT_TD, TableCellElement } from '@decipad/editor-types';
 import { Path } from 'slate';
-import { TABLE_CELL_TO_CELL_EDITOR } from './CellEditorDefault';
+import { TABLE_CELL_TO_CELL_EDITOR } from './weakMaps';
 
 export const editNextCell = (editor: PlateEditor, currentPath: Path) => {
   const pointAfter = getPointAfter(editor, currentPath);

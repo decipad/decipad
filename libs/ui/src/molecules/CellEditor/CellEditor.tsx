@@ -3,7 +3,8 @@ import { Path } from 'slate';
 import { FC, HTMLAttributes, useMemo, RefObject } from 'react';
 import type { CellProps } from './types';
 import { cellPlugins } from './cell-plugins';
-import { CellEditorDefaultRef, CellEditorDefault } from './CellEditorDefault';
+import { CellEditorDefault } from './CellEditorDefault';
+import { CellEditorDefaultRef } from './types';
 
 export type { CellEditorDefaultRef };
 
