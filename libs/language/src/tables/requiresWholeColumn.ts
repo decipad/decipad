@@ -1,6 +1,6 @@
 import { AST } from '..';
 import { walkAst, getIdentifierString } from '../utils';
-import { operators } from '../builtins/index';
+import { operators } from '@decipad/language-builtins';
 
 export const fakeFunctionCall = (
   fnCall: AST.FunctionCall,

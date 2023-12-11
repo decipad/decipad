@@ -1,6 +1,7 @@
 import { PromiseOrType } from '@decipad/utils';
-import type { AST, Context, Realm, Type } from '..';
-import type { Value } from '../value';
+import { AST, Type, Value } from '@decipad/language-types';
+import { Context } from '../infer/context';
+import { Realm } from '../interpreter/Realm';
 
 /**
  * Macros are for new language features that don't deserve their own AST node.
@@ -9,5 +10,5 @@ import type { Value } from '../value';
  */
 export interface DirectiveImpl<D extends AST.Directive = AST.Directive> {
   getType(ctx: Context, root: D): PromiseOrType<Type>;
-  getValue(ctx: Realm, root: D): PromiseOrType<Value>;
+  getValue(ctx: Realm, root: D): PromiseOrType<Value.Value>;
 }

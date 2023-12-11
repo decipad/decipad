@@ -1,13 +1,12 @@
 import { getDefined, produce } from '@decipad/utils';
-import { type AST } from '..';
-import { Type, buildType as t, InferError } from '../type';
+import { AST, InferError, Type, buildType as t } from '@decipad/language-types';
+import { operators } from '@decipad/language-builtins';
 import { getIdentifierString, walkAst, mutateAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
 import { Context, pushTableContext } from '../infer/context';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 import { sortType } from '../infer/sortType';
 import { fakeFunctionCall, requiresWholeColumn } from './requiresWholeColumn';
-import { operators } from '../builtins';
 
 export const inferTable = async (ctx: Context, table: AST.Table) => {
   if (!ctx.stack.isInGlobalScope) {
@@ -145,13 +144,13 @@ export async function inferTableColumn(
   });
 
   if (columnAst.type === 'table-column-assign') {
-    type = produce(type, (t) => {
+    type = produce(type, (t: Type) => {
       t.atParentIndex ??= columnAst.args[3] ?? null;
     });
   }
 
   if (!type.indexedBy) {
-    type = produce(type, (t) => {
+    type = produce(type, (t: Type) => {
       t.indexedBy = tableName;
     });
   }

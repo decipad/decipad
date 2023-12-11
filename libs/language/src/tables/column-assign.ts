@@ -1,10 +1,14 @@
-import { zip } from '@decipad/utils';
-import { AST } from '..';
+import { getInstanceof, zip } from '@decipad/utils';
+import {
+  AST,
+  InferError,
+  Type,
+  Value,
+  buildType as t,
+} from '@decipad/language-types';
 import { Context } from '../infer';
-import { buildType as t, InferError, Type } from '../type';
-import { getDefined, getIdentifierString, getInstanceof } from '../utils';
+import { getDefined, getIdentifierString } from '../utils';
 import { Realm } from '../interpreter';
-import { Table, UnknownValue, Value } from '../value';
 import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
@@ -50,17 +54,20 @@ export const inferColumnAssign = async (
 export async function evaluateColumnAssign(
   realm: Realm,
   assign: AST.TableColumnAssign
-): Promise<Value> {
+): Promise<Value.Value> {
   const [tableNameAst, tableColAst, expAst] = assign.args;
 
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(tableColAst);
 
   if (!shouldEvaluate(realm, tableName, columnName)) {
-    return UnknownValue;
+    return Value.UnknownValue;
   }
 
-  const table = getInstanceof(getDefined(realm.stack.get(tableName)), Table);
+  const table = getInstanceof(
+    getDefined(realm.stack.get(tableName)),
+    Value.Table
+  );
 
   const columns = new Map(zip(table.columnNames, table.columns));
 

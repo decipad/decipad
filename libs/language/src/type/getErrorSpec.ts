@@ -1,6 +1,4 @@
-import { Type } from './Type';
-import type { ErrSpec } from './InferError';
-import type { SerializedType } from './SerializedType';
+import { ErrSpec, SerializedType, Type } from '@decipad/language-types';
 
 export function getErrSpec(
   type: Type | SerializedType | null | undefined
