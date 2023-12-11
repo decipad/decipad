@@ -301,7 +301,7 @@ export const NotebookPublishingPopUp = ({
             gap: '2px',
           }}
         >
-          {readerPreview}
+          {isFlagEnabled('READER_PREVIEW') && readerPreview}
           {isPublished && hasUnpublishedChanges && !isPublishing && isAdmin ? (
             <Button
               type="primaryBrand"
