@@ -8,6 +8,8 @@ import {
   hoverCell,
   writeInTable,
   getFromTable,
+  doubleClickCell,
+  deleteTable,
 } from '../utils/page/Table';
 import { Timeouts } from '../utils/src';
 
@@ -261,5 +263,22 @@ test.describe('Table Selection', () => {
     await page.waitForTimeout(Timeouts.typing);
 
     expect(await getFromTable(page, 2, 1)).toBe('New value');
+  });
+
+  test('tab starts editing next cell', async () => {
+    await deleteTable(page);
+    await createTable(page);
+
+    await doubleClickCell(page, 1, 1); // top-middle
+    await page.keyboard.type('1');
+    await page.keyboard.press('Tab'); // top-right
+    await page.keyboard.type('2');
+    await page.keyboard.press('Tab'); // middle-left
+    await page.keyboard.type('3');
+    await page.keyboard.press('Enter');
+
+    expect(await getFromTable(page, 1, 1)).toBe('1');
+    expect(await getFromTable(page, 1, 2)).toBe('2');
+    expect(await getFromTable(page, 2, 0)).toBe('3');
   });
 });

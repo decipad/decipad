@@ -5,6 +5,7 @@ import {
   useImperativeHandle,
   useRef,
   forwardRef,
+  useMemo,
 } from 'react';
 import { useSelected } from 'slate-react';
 import { useOverridableState } from '@decipad/react-utils';
@@ -13,15 +14,30 @@ import { useIsCellEditable } from './useIsCellEditable';
 import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
 import { CellEditorDefaultEditing } from './CellEditorDefaultEditing';
 import { focusEditor } from '@udecode/plate-common';
-import { useTEditorRef } from '@decipad/editor-types';
+import {
+  ELEMENT_TD,
+  TableCellElement,
+  useTEditorRef,
+} from '@decipad/editor-types';
+import { isElementOfType } from '@decipad/editor-utils';
 
 export interface CellEditorDefaultRef {
   startEditing: (replacementValue?: string) => void;
 }
 
+export const TABLE_CELL_TO_CELL_EDITOR: WeakMap<
+  TableCellElement,
+  CellEditorDefaultRef
+> = new WeakMap();
+
 export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
   (cellProps, ref) => {
-    const { value: initialValue, onChange, onEditingChange } = cellProps;
+    const {
+      value: initialValue,
+      onChange,
+      onEditingChange,
+      element,
+    } = cellProps;
 
     const readOnlyComponent = <CellEditorDefaultReadOnly {...cellProps} />;
 
@@ -86,7 +102,22 @@ export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [focused]);
 
-    useImperativeHandle(ref, () => ({ startEditing }));
+    const imperativeHandle: CellEditorDefaultRef = useMemo(
+      () => ({
+        startEditing,
+      }),
+      [startEditing]
+    );
+
+    useImperativeHandle(ref, () => imperativeHandle, [imperativeHandle]);
+
+    useEffect(() => {
+      if (!isElementOfType(element, ELEMENT_TD)) return;
+      TABLE_CELL_TO_CELL_EDITOR.set(element, imperativeHandle);
+      return () => {
+        TABLE_CELL_TO_CELL_EDITOR.delete(element);
+      };
+    }, [element, imperativeHandle]);
 
     return editing ? (
       <CellEditorDefaultEditing
