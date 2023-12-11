@@ -258,6 +258,8 @@ const NewEditor: FC<{
     docsync,
   });
 
+  const [readOnlyOverride] = useOverrideReadOnly((s) => [s.readOnly]);
+
   useEffect(() => {
     if (actions.error) {
       setError(actions.error);
@@ -305,7 +307,7 @@ const NewEditor: FC<{
         onComputer={setComputer}
         notebookMetaLoaded={actions.notebook != null}
         workspaceId={actions.notebook?.workspace?.id ?? ''}
-        readOnly={actions.isReadOnly}
+        readOnly={actions.isReadOnly || readOnlyOverride}
         connectionParams={actions.connectionParams}
         initialState={actions.initialState}
         getAttachmentForm={actions.getAttachmentForm}
