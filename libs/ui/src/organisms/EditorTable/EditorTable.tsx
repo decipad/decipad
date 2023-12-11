@@ -341,6 +341,16 @@ export const EditorTable: FC<EditorTableProps> = ({
     [editor, mouseDown]
   );
 
+  // Prevent click event on cell from setting anchor
+  const onClick = useCallback(
+    (event: React.MouseEvent) => {
+      if (getTableCellForEvent(editor, event)) {
+        event.stopPropagation();
+      }
+    },
+    [editor]
+  );
+
   const onAddColumnClick = useEventNoEffect(onAddColumn);
 
   const draggingId = useDndPreviewSelectors().draggingId();
@@ -363,6 +373,7 @@ export const EditorTable: FC<EditorTableProps> = ({
             ]}
             onMouseDown={onMouseDown}
             onMouseMove={onMouseMove}
+            onClick={onClick}
           >
             {!isDragging && (
               <div css={tableOverflowStyles} contentEditable={false} />
