@@ -23,6 +23,7 @@ import {
 } from '@decipad/notebook-open-api';
 import { EditorController } from '@decipad/notebook-tabs';
 import { parseIntegration } from '@decipad/utils';
+import { useActiveEditor } from '@decipad/editor-hooks';
 
 type AgentParams = {
   notebookId: string;
@@ -49,6 +50,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
   const computer = useComputer();
   const controller = useContext(ControllerProvider);
 
+  const subEditor = useActiveEditor(controller);
+
   const { updateUsage } = useAiUsage();
 
   const abortController = useRef(new AbortController());
@@ -65,7 +68,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
     async (
       messages: Message[],
       userMessage: UserMessage,
-      eventMessage: EventMessage
+      eventMessage: EventMessage,
+      forceMode?: 'creation' | 'conversation'
     ): Promise<void> => {
       try {
         const body = {
@@ -74,6 +78,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
               (m) => !(m.type === 'event' && m.status === 'ui-only-error')
             )
           ),
+          forceMode,
         };
 
         const response = await fetch(`/api/ai/chat/${notebookId}`, {
@@ -132,8 +137,6 @@ export const useAgent = ({ notebookId }: AgentParams) => {
             }
 
             if (controller) {
-              const subEditor = controller.getTabEditorAt(0);
-
               if (!subEditor) {
                 throw new Error('Could not get sub editor');
               }
@@ -194,7 +197,12 @@ export const useAgent = ({ notebookId }: AgentParams) => {
               }
             }
             // Recursively call the agent again until we get a response without a function call
-            return submitChat(newMessages, userMessage, newEventMessage);
+            return submitChat(
+              newMessages,
+              userMessage,
+              newEventMessage,
+              'creation'
+            );
           }
           handleUpdateMessageStatus(eventMessage.id, 'success');
           if (message.content) {
@@ -299,6 +307,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
       notebookId,
       updateUsage,
       signal,
+      subEditor,
     ]
   );
 
