@@ -6,7 +6,7 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import { Realm, sortValue } from '../interpreter';
+import { Realm } from '../interpreter';
 
 const getColumnDimensionTypes = (
   realm: Realm,
@@ -41,7 +41,7 @@ const getColumnDimensions = (
   if (!tableType || !table) {
     return [];
   }
-  const [, sortedTable] = sortValue(tableType, table);
+  const [, sortedTable] = Value.sortValue(tableType, table);
   if (!Value.isTableValue(sortedTable)) {
     return [];
   }

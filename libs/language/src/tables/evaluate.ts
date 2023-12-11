@@ -2,12 +2,12 @@ import { getDefined, getInstanceof } from '@decipad/utils';
 import { refersToOtherColumnsByName } from './inference';
 import { mapWithPrevious } from '../interpreter/previous';
 import { walkAst, getIdentifierString, isExpression } from '../utils';
-import { Realm, RuntimeError, evaluate } from '../interpreter';
+import { Realm, evaluate } from '../interpreter';
 import { shouldEvaluate } from './shouldEvaluate';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
-import { AST, Value } from '@decipad/language-types';
+import { AST, RuntimeError, Value } from '@decipad/language-types';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&

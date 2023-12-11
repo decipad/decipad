@@ -4,6 +4,7 @@ import {
   AST,
   Dimension,
   InferError,
+  RuntimeError,
   Type,
   Unit,
   Value,
@@ -13,7 +14,7 @@ import {
   parseUnit,
   buildType as t,
 } from '@decipad/language-types';
-import { evaluate, RuntimeError } from '../interpreter';
+import { evaluate } from '../interpreter';
 import type { DirectiveImpl } from './types';
 import { getIdentifierString, U } from '../utils';
 import { inferExpression } from '../infer';
@@ -104,11 +105,7 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
   }
 
   if (unit != null && isTypeCoercion(unit)) {
-    return coerceType(
-      ctx.inferContext,
-      expressionType,
-      getDefined(singleUnitRef(unit[0]))
-    );
+    return coerceType(ctx, expressionType, getDefined(singleUnitRef(unit[0])));
   }
 
   const ret = Dimension.automapTypes(

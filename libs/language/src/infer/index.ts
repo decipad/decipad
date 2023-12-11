@@ -250,7 +250,7 @@ export const inferExpression = wrap(
         return inferFunctionCall(realm, expr);
       }
       case 'directive': {
-        return expandDirectiveToType(ctx, expr);
+        return expandDirectiveToType(realm, expr);
       }
       case 'match':
         return inferMatch(realm, expr);

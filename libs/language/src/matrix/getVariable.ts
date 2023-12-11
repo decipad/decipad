@@ -3,9 +3,10 @@ import {
   Type,
   buildType as t,
   Value,
+  RuntimeError,
 } from '@decipad/language-types';
 import { AST, Context } from '..';
-import { Realm, RuntimeError } from '../interpreter';
+import { Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
 
 export const getIndexName = (type: Type) =>

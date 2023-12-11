@@ -1,8 +1,13 @@
 import { getDefined } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
-import { InferError, Value, buildType as t } from '@decipad/language-types';
+import {
+  InferError,
+  RuntimeError,
+  Value,
+  buildType as t,
+} from '@decipad/language-types';
 import { AST, Column, Type } from '..';
-import { evaluate, Realm, RuntimeError } from '../interpreter';
+import { evaluate, Realm } from '../interpreter';
 import { getIndexName } from './getVariable';
 import { matchTargets } from './matcher';
 
