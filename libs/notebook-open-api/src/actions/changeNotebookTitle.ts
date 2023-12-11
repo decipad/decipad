@@ -1,38 +1,43 @@
-import {
-  EElement,
-  findNode,
-  isElement,
-  TNodeEntry,
-} from '@udecode/plate-common';
 import { z } from 'zod';
 import { extendZodWithOpenApi } from 'zod-openapi';
-import { notAcceptable, notFound } from '@hapi/boom';
-import { matchElementId } from '../utils/matchElementId';
+import { notAcceptable } from '@hapi/boom';
 import { Action } from './types';
-import { replaceText } from './utils/replaceText';
-import { MyValue } from '@decipad/editor-types';
 
 extendZodWithOpenApi(z);
 
 export const changeNotebookTitle: Action<'changeNotebookTitle'> = {
-  summary: 'Changes the text in a text element',
+  summary: 'Changes the title of the notebook',
   parameterSchema: () =>
     z.object({
-      newText: z
+      newTitle: z
         .string()
-        .openapi({ description: 'the new content of the text element' }),
+        .openapi({ description: 'the new content of the notebook title' }),
     }),
   requiresNotebook: true,
+  requiresRootEditor: true,
   returnsActionResultWithNotebookError: true,
   handler: (editor, { newTitle }) => {
-    if (typeof newText !== 'string') {
-      throw notAcceptable('elementId should be a string');
+    if (typeof newTitle !== 'string') {
+      throw notAcceptable('title should be a string');
     }
 
-    editor.
+    editor.withoutNormalizing(() => {
+      editor.apply({
+        type: 'remove_text',
+        offset: 0,
+        text: editor.children[0].children[0].text,
+        path: [0, 0],
+      });
+      editor.apply({
+        type: 'insert_text',
+        path: [0, 0],
+        offset: 0,
+        text: newTitle,
+      });
+    });
 
     return {
-      summary: `Changed text`,
+      summary: `Changed notebook title to "${newTitle}"`,
     };
   },
 };
