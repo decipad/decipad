@@ -17,6 +17,7 @@ import {
 } from '../stack';
 import { sortType } from './sortType';
 import { ContextStats, initialInferStats } from './inferStats';
+import { evaluate } from '../interpreter';
 
 export interface Context {
   stack: Stack<Type>;
@@ -85,7 +86,13 @@ export const makeContext = ({
     getTableColumnAsAGoddamnColumn
   );
 
-  const utils: ContextUtils = {};
+  const utils: ContextUtils = {
+    retrieveIndexByName: (indexName: string) =>
+      stack.get(indexName, 'function'),
+    retrieveVariableTypeByGlobalVariableName: (varName: string) =>
+      stack.get(varName),
+    simpleExpressionEvaluate: async (s: AST.Statement) => evaluate(),
+  };
 
   return {
     stack,
