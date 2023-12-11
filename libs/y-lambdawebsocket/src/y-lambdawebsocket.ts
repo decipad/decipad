@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 import pSeries from 'p-series';
 import { captureException } from '@decipad/backend-trace';
 import { MessageSender, sender } from './send';
+import { ConnectionRecord } from '@decipad/backendtypes';
 
 interface Options {
   awareness?: awarenessProtocol.Awareness;
@@ -138,6 +139,25 @@ const readMessage = (
 
 export const MAX_MESSAGE_BYTES = 80_000;
 
+type SyncConnectionRecord = ConnectionRecord & {
+  protocol: number;
+};
+
+const send = async (conn: SyncConnectionRecord, message: Buffer) => {
+  const messages: string[] = [];
+  const s = sender(conn.protocol ?? 1);
+  const sub = s.message.subscribe((m) => {
+    messages.push(m);
+  });
+  s.send(message);
+  sub.unsubscribe();
+
+  for (const m of messages) {
+    // eslint-disable-next-line no-await-in-loop
+    await trySend(conn.id, m);
+  }
+};
+
 const broadcastMessage = async (
   provider: LambdaWebsocketProvider,
   message: string
@@ -168,7 +188,10 @@ const broadcastMessage = async (
   await pSeries(
     conns
       .filter((conn) => !from || conn.id !== from) // remove self
-      .map((conn) => () => trySend(conn.id, message))
+      .map(
+        (conn) => () =>
+          send(conn as SyncConnectionRecord, Buffer.from(message, 'base64'))
+      )
   );
 };
 
