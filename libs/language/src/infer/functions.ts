@@ -1,5 +1,5 @@
 import pSeries from 'p-series';
-import { PromiseOrType } from '@decipad/utils';
+import { PromiseOrType, zip } from '@decipad/utils';
 import {
   buildType as t,
   InferError,
@@ -9,7 +9,7 @@ import {
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
 import { callBuiltinFunctor } from '@decipad/language-builtins';
-import { getDefined, getIdentifierString, getOfType, zip } from '../utils';
+import { getDefined, getIdentifierString, getOfType } from '../utils';
 import { Context, logRetrievedFunctionName } from './context';
 import { isPrevious } from '../utils/isPrevious';
 
@@ -83,7 +83,7 @@ const continueInferFunctionCall = async (
   if (functionDefinition != null) {
     return inferFunction(ctx, functionDefinition, givenArguments);
   } else {
-    return callBuiltinFunctor(ctx, fName, givenArguments, fArgs);
+    return callBuiltinFunctor(ctx.utils, fName, givenArguments, fArgs);
   }
 };
 
