@@ -9,7 +9,7 @@ import assert from 'assert';
 import { nanoid } from 'nanoid';
 import { resource } from '@decipad/backend-resources';
 import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
-import { Resolvers, Section } from '../generated/graphql-types';
+import { Resolvers, Section } from '@decipad/graphqlserver-types';
 
 const notebooks = resource('notebook');
 

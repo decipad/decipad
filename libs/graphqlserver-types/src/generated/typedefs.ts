@@ -205,7 +205,7 @@ extend type Query {
   getNotion(url: String!, notebookId: ID!): String!
 }
 input PadInput {
-  name: String
+  name: String!
   icon: String
   status: String
   archived: Boolean

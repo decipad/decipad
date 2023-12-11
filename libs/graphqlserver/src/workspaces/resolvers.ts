@@ -19,7 +19,7 @@ import {
   Resolvers,
   Workspace,
   WorkspaceAccess,
-} from '../generated/graphql-types';
+} from '@decipad/graphqlserver-types';
 import { WorkspaceRecord } from '@decipad/backendtypes';
 
 const workspaces = resource('workspace');

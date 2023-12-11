@@ -3,7 +3,10 @@ import {
   incrementQueryCount,
   getWorkspaceExecutedQuery,
 } from './queries.helpers';
-import { Resolvers, WorkspaceExecutedQuery } from '../generated/graphql-types';
+import {
+  Resolvers,
+  WorkspaceExecutedQuery,
+} from '@decipad/graphqlserver-types';
 
 function workspaceExecutedQueryRecordToGraphql(
   record: WorkspaceExecutedQueryRecord | undefined

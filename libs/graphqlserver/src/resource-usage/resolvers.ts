@@ -1,5 +1,5 @@
 import { getAiUsage } from './queries.helpers';
-import { Resolvers } from '../generated/graphql-types';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
 const resolvers: Resolvers = {
   User: {

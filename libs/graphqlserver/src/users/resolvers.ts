@@ -1,17 +1,10 @@
 import { identify, track } from '@decipad/backend-analytics';
-import {
-  GoalFulfilmentInput,
-  GraphqlContext,
-  SetUsernameInput,
-  User,
-  UserInput,
-} from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';
 import { AuthenticationError, UserInputError } from 'apollo-server-lambda';
 import { loadUser, requireUser } from '../authorization';
 import { forbiddenUsernamePrefixes } from './forbiddenUsernamePrefixes';
-import { Resolvers } from '../generated/graphql-types';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
 const minimumUsernameCharCount = 1;
 

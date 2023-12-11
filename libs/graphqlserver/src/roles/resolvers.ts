@@ -18,7 +18,7 @@ import {
   Role,
   RoleInvitation,
   Workspace,
-} from '../generated/graphql-types';
+} from '@decipad/graphqlserver-types';
 
 const { urlBase } = appConfig();
 const { inviteExpirationSeconds } = authConfig();

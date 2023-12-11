@@ -46,35 +46,28 @@ import { movePad } from './movePad';
 import { padResource } from './padResource';
 import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-permission';
 import { notebook } from 'libs/backend-resources/src/resources';
+import { Pad, PagedPadResult, Resolvers } from '../generated/graphql-types';
 
 const MAX_INITIAL_STATE_PAYLOAD_SIZE = 5 * 1000 * 1000; // 5MB
 
 const workspaces = resource('workspace');
 
-const resolvers = {
+const resolvers: Resolvers = {
   Query: {
-    async getPadById(
-      _: unknown,
-      params: { id: ID; snapshotName?: string },
-      context: GraphqlContext
-    ) {
+    async getPadById(_, params, context) {
       // So we can set `initialState` to be the last published snapshot.
       context.snapshotName = params.snapshotName;
 
-      return padResource.getById(_, params, context);
+      return (await padResource.getById(_, params, context)) as Pad;
     },
 
-    async pads(
-      _: unknown,
-      { page, workspaceId }: { page: PageInput; workspaceId: ID },
-      context: GraphqlContext
-    ): Promise<PagedResult<PadRecord>> {
+    async pads(_, { page, workspaceId }, context) {
       const workspaceResource = `/workspaces/${workspaceId}`;
       if (await isAuthorized(workspaceResource, context, 'READ')) {
-        return getWorkspaceNotebooks({
+        return (await getWorkspaceNotebooks({
           workspaceId,
           page,
-        });
+        })) as PagedPadResult;
       }
       return {
         items: [],
@@ -83,27 +76,19 @@ const resolvers = {
       };
     },
 
-    async padsSharedWithMe(
-      _: unknown,
-      { page }: { page: PageInput },
-      context: GraphqlContext
-    ) {
-      return getNotebooksSharedWith({
+    async padsSharedWithMe(_, { page }, context) {
+      return (await getNotebooksSharedWith({
         user: requireUser(context),
         page,
-      });
+      })) as PagedPadResult;
     },
 
-    async searchTemplates(
-      _: unknown,
-      { search, page }: { search: string; page: PageInput },
-      context: GraphqlContext
-    ): Promise<PagedResult<PadRecord>> {
-      await requireUser(context);
+    async searchTemplates(_, { query, page }, context) {
+      requireUser(context);
 
       const { maxItems, cursor: cursorString = '0' } = page;
-      const cursor = parseInt(cursorString, 10);
-      const results = await searchTemplates(search, {
+      const cursor = parseInt(cursorString as string, 10);
+      const results = await searchTemplates(query, {
         startIndex: cursor,
         maxResults: maxItems + 1,
       });
@@ -115,17 +100,15 @@ const resolvers = {
         cursor: String(cursor + results.length),
         hasNextPage: userResultSize < results.length,
         count: userResultSize,
-        items: results.slice(0, userResultSize).map((r) => r.notebook),
+        items: results
+          .slice(0, userResultSize)
+          .map((r) => r.notebook) as Array<Pad>,
       };
     },
   },
 
   Mutation: {
-    async createPad(
-      _: unknown,
-      opts: { workspaceId: ID; pad: PadInput; sectionId: ID },
-      context: GraphqlContext
-    ) {
+    async createPad(_, opts, context) {
       const workspaceResource = `/workspaces/${opts.workspaceId}`;
       await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
@@ -135,21 +118,21 @@ const resolvers = {
         pad.section_id = opts.sectionId;
       }
 
-      return padResource.create(
+      return (await padResource.create(
         _,
-        { workspaceId: opts.workspaceId, pad },
+        { workspaceId: opts.workspaceId, pad: pad as PadInput },
         context
-      );
+      )) as Pad;
     },
-    async updatePad(
-      parent: unknown,
-      opts: { id: ID; workspaceId: ID; pad: PadInput; sectionId: ID },
-      context: GraphqlContext
-    ) {
-      if (opts.pad.isTemplate && !(await isSuperAdmin(context))) {
+    async updatePad(parent, { id, pad }, context) {
+      if (pad.isTemplate && !(await isSuperAdmin(context))) {
         throw unauthorized();
       }
-      return padResource.update(parent, opts, context);
+      return (await padResource.update(
+        parent,
+        { id, pad: pad as PadInput },
+        context
+      )) as Pad;
     },
     removePad: padResource.remove,
     sharePadWithRole: padResource.shareWithRole,

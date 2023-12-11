@@ -4,7 +4,7 @@ import {
   updateStripeIfNeeded,
 } from './subscription.helpers';
 import { getWorkspaceMembersCount } from '../workspaces/workspace.helpers';
-import { Resolvers } from '../generated/graphql-types';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
 const resolvers: Resolvers = {
   Workspace: {

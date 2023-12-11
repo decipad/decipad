@@ -1,23 +1,12 @@
 import stringify from 'json-stringify-safe';
-import {
-  ID,
-  GraphqlContext,
-  PageInput,
-  UserTaggedResourceRecord,
-  PadRecord,
-  Pad,
-} from '@decipad/backendtypes';
+import { UserTaggedResourceRecord, PadRecord } from '@decipad/backendtypes';
 import assert from 'assert';
 import tables, { allPages, paginate } from '@decipad/tables';
 import { subscribe } from '@decipad/services/pubsub';
 import { resource } from '@decipad/backend-resources';
 import { requireUser } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
-import {
-  PagedPadResult,
-  PagedResult,
-  Resolvers,
-} from '../generated/graphql-types';
+import { PagedPadResult, Resolvers } from '@decipad/graphqlserver-types';
 
 const notebooks = resource('notebook');
 

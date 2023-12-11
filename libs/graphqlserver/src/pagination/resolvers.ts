@@ -1,4 +1,4 @@
-import { Resolvers } from '../generated/graphql-types';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
 const resolvers: Resolvers = {
   Pageable: {

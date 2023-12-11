@@ -2,7 +2,7 @@ import { GraphqlContext, SecretRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { resource } from '@decipad/backend-resources';
 import { UserInputError } from 'apollo-server-lambda';
-import { Resolvers } from '../generated/graphql-types';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
 const workspaces = resource('workspace');
 

@@ -18,6 +18,7 @@
     { "path": "../backend-search" },
     { "path": "../backend-notebook-content" },
     { "path": "../backend-notebook-assistant" },
-    { "path": "../notebook-maintenance" }
+    { "path": "../notebook-maintenance" },
+    { "path": "../graphqlserver-types" }
   ]
 }
