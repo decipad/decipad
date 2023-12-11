@@ -13,16 +13,17 @@ import { subscribe } from '@decipad/services/pubsub';
 import { resource } from '@decipad/backend-resources';
 import { requireUser } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
+import {
+  PagedPadResult,
+  PagedResult,
+  Resolvers,
+} from '../generated/graphql-types';
 
 const notebooks = resource('notebook');
 
-const resolvers = {
+const resolvers: Resolvers = {
   Query: {
-    async tags(
-      _: unknown,
-      { workspaceId }: { workspaceId: ID },
-      context: GraphqlContext
-    ) {
+    async tags(_, { workspaceId }, context) {
       const user = requireUser(context);
 
       const data = await tables();
@@ -45,15 +46,7 @@ const resolvers = {
       return tags.sort();
     },
 
-    async padsByTag(
-      _: unknown,
-      {
-        workspaceId,
-        tag,
-        page,
-      }: { workspaceId: ID; tag: string; page: PageInput },
-      context: GraphqlContext
-    ) {
+    async padsByTag(_, { workspaceId, tag, page }, context) {
       const user = requireUser(context);
 
       const query = {
@@ -69,7 +62,7 @@ const resolvers = {
 
       const data = await tables();
 
-      return paginate<UserTaggedResourceRecord, PadRecord>(
+      const paginated = await paginate<UserTaggedResourceRecord, PadRecord>(
         data.usertaggedresources,
         query,
         page,
@@ -83,15 +76,14 @@ const resolvers = {
           },
         }
       );
+
+      /* Cast required to omit deeper graphql properties */
+      return paginated as PagedPadResult;
     },
   },
 
   Mutation: {
-    async addTagToPad(
-      _: unknown,
-      { padId, tag }: { padId: ID; tag: string },
-      context: GraphqlContext
-    ) {
+    async addTagToPad(_, { padId, tag }, context) {
       const { resources } = await notebooks.expectAuthorizedForGraphql({
         context,
         recordId: padId,
@@ -105,13 +97,11 @@ const resolvers = {
         resource_uri: resources[0],
       };
       await data.tags.put(newTag);
+
+      return true;
     },
 
-    async removeTagFromPad(
-      _: unknown,
-      { padId, tag }: { padId: ID; tag: string },
-      context: GraphqlContext
-    ) {
+    async removeTagFromPad(_, { padId, tag }, context) {
       const { resources } = await notebooks.expectAuthorizedForGraphql({
         context,
         recordId: padId,
@@ -121,16 +111,15 @@ const resolvers = {
       const data = await tables();
       const tagId = `${resources[0]}/tags/${encodeURIComponent(tag)}`;
       await data.tags.delete({ id: tagId });
+
+      return true;
     },
   },
 
   Subscription: {
+    // TODO
     tagsChanged: {
-      async subscribe(
-        _: unknown,
-        { workspaceId }: { workspaceId: ID },
-        context: GraphqlContext
-      ) {
+      async subscribe(_, { workspaceId }, context) {
         const user = requireUser(context);
         assert(context.subscriptionId, 'no subscriptionId in context');
         assert(context.connectionId, 'no connectionId in context');
@@ -146,7 +135,7 @@ const resolvers = {
   },
 
   Pad: {
-    async tags(pad: Pad): Promise<string[]> {
+    async tags(pad) {
       const notebookResource = `/pads/${pad.id}`;
       const data = await tables();
 
