@@ -734,3 +734,21 @@ test('Paste table from Wikipedia', async ({ testUser }) => {
     expect(await getFromTable(testUser.page, 2, 3, 'Table')).toBe('2008');
   });
 });
+
+test('Starts editing cell on enter', async ({ testUser }) => {
+  await test.step('create table', async () => {
+    await createTable(testUser.page);
+  });
+
+  await test.step('edit cell', async () => {
+    await writeInTable(testUser.page, 'before', 1);
+    await clickCell(testUser.page, 1);
+    await testUser.page.keyboard.press('Enter');
+    await testUser.page.keyboard.type(' after');
+    await testUser.page.keyboard.press('Enter');
+  });
+
+  await test.step('check that cell is edited', async () => {
+    expect(await getFromTable(testUser.page, 1)).toBe('before after');
+  });
+});

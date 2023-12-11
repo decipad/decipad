@@ -1,5 +1,5 @@
 import { createOnKeyDownPluginFactory } from '@decipad/editor-plugins';
-import { BlockElement, ELEMENT_TD, ELEMENT_TH } from '@decipad/editor-types';
+import { BlockElement, ELEMENT_TH } from '@decipad/editor-types';
 import { getBlockAbove, getPointAfter, select } from '@udecode/plate-common';
 
 export const createPreventEnterToCreateCellPlugin =
@@ -10,7 +10,8 @@ export const createPreventEnterToCreateCellPlugin =
         const entry = getBlockAbove<BlockElement>(editor);
         if (!entry) return false;
         const [node, path] = entry;
-        if (node.type === ELEMENT_TD || node.type === ELEMENT_TH) {
+        // Only ELEMENT_TH, not ELEMENT_TD
+        if (node.type === ELEMENT_TH) {
           const after = getPointAfter(editor, path);
           if (after) {
             select(editor, after);

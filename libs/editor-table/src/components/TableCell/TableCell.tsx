@@ -85,20 +85,29 @@ export const TableCell: PlateComponent = ({
 
       if (ctrlKey || metaKey || altKey) return;
 
-      // Heuristic: Printable characters tend to have length 1
-      if (key.length !== 1) return;
-
+      // Convert to formula on '='
       if (key === '=') {
         event.preventDefault();
         convertToFormula();
         return;
       }
 
+      // The following rules only apply to the default cell editor
       const defaultEditor = defaultEditorRef.current;
       if (!defaultEditor) return;
 
-      event.preventDefault();
-      defaultEditor.startEditing(key);
+      // Start editing on enter
+      if (key === 'Enter') {
+        event.preventDefault();
+        defaultEditor.startEditing();
+      }
+
+      // Start editing on type
+      // Heuristic: Printable characters tend to have length 1
+      if (key.length === 1) {
+        event.preventDefault();
+        defaultEditor.startEditing(key);
+      }
     };
 
     window.addEventListener('keydown', onKeyDown);
