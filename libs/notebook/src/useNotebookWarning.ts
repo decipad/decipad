@@ -5,17 +5,13 @@ import { useSession } from 'next-auth/react';
 
 interface UseNotebookWarningProps {
   notebookId: string;
-  readOnly: boolean;
 }
 
-export const useNotebookWarning = ({
-  notebookId,
-  readOnly,
-}: UseNotebookWarningProps) => {
+export const useNotebookWarning = ({ notebookId }: UseNotebookWarningProps) => {
   const toast = useToast();
   const { data: session } = useSession();
 
-  const { editor, hasLocalChanges } = useNotebookState(notebookId, readOnly);
+  const { editor, hasLocalChanges } = useNotebookState(notebookId);
 
   const warning: string | false =
     editor != null &&

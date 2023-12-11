@@ -37,7 +37,6 @@ const uploadProgressWrapperStyles = css({
 
 type EditorAttachmentsHandlerProps = PropsWithChildren<{
   notebookId: string;
-  readOnly: boolean;
   getAttachmentForm: (
     file: File
   ) => Promise<undefined | [URL, FormData, string]>;
@@ -48,12 +47,11 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
   notebookId,
   getAttachmentForm,
   onAttached,
-  readOnly,
   children,
 }) => {
   const toast = useToast();
   const computer = useComputer();
-  const { editor } = useNotebookState(notebookId, readOnly);
+  const { editor } = useNotebookState(notebookId);
   const [attachments, setAttachments] = useState(
     defaultEditorAttachmentsContextValue
   );
