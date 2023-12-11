@@ -1,7 +1,6 @@
-import { Table } from '.';
+import { Value, columnValueToResultValue } from '@decipad/language-types';
 import { Interpreter } from '../interpreter';
-import { columnValueToResultValue } from './columnValueToResultValue';
 
 export const tableValueToTableResultValue = (
-  v: Table
+  v: Value.Table
 ): Interpreter.ResultTable => v.columns.map(columnValueToResultValue);

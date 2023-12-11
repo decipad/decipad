@@ -1,10 +1,10 @@
 import { produce } from '@decipad/utils';
 import { N } from '@decipad/number';
-import { l, u, U } from '../utils';
-import { InferError } from './InferError';
 import { inverseExponent, setExponent } from './units';
 import { Type, buildType as t } from './index';
-import type { Unit } from './unit-type';
+import { U, u, l } from '../testUtils';
+import { Unit } from '../Unit';
+import { InferError } from '../InferError';
 
 const meter = u('meters');
 const second = u('seconds');
