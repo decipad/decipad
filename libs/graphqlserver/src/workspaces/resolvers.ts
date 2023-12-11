@@ -29,6 +29,7 @@ function WorkspaceRecordToWorkspace(
 ): Workspace {
   return {
     ...workspaceRecord,
+    /* These fields are gathered by sub-resolvers */
     membersCount: 0,
     pads: {
       items: [],
