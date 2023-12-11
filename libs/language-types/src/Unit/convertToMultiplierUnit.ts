@@ -1,5 +1,5 @@
 import DeciNumber, { ONE } from '@decipad/number';
-import type { Unit } from '.';
+import type { Unit } from './Unit';
 
 function multipliersFor(units: Unit[]): DeciNumber {
   let acc = ONE;

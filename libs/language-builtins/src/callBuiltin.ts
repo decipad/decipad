@@ -7,6 +7,7 @@ import {
   Dimension,
   RuntimeError,
   Type,
+  Unit,
   Unknown,
   Value,
 } from '@decipad/language-types';
@@ -126,7 +127,7 @@ export const callBuiltin = async (
       !!op.autoConvertArgs ||
       (!op.noAutoconvert && (await shouldAutoconvert(argTypes)));
     let args = autoConvert
-      ? await Dimension.autoconvertArguments(ctx, argsBeforeConvert, argTypes)
+      ? await Unit.autoconvertArguments(ctx, argsBeforeConvert, argTypes)
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
@@ -136,9 +137,9 @@ export const callBuiltin = async (
           if (type.type === 'number') {
             const data = await value.getData();
             if (data instanceof DeciNumber) {
-              return fromJS(
-                convertToMultiplierUnit(data, type.unit),
-                defaultValue('number')
+              return Value.fromJS(
+                Unit.convertToMultiplierUnit(data, type.unit),
+                Value.defaultValue('number')
               );
             }
           }
@@ -149,7 +150,7 @@ export const callBuiltin = async (
 
     stage += 1;
     const resultBeforeConvertingBack = await callBuiltinAfterAutoconvert(
-      realm,
+      ctx,
       funcName,
       op,
       args,
@@ -157,7 +158,7 @@ export const callBuiltin = async (
     );
     stage += 1;
     return autoConvert
-      ? autoconvertResult(realm, resultBeforeConvertingBack, returnType)
+      ? Unit.autoconvertResult(ctx, resultBeforeConvertingBack, returnType)
       : resultBeforeConvertingBack;
   } catch (err) {
     if (

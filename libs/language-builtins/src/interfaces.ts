@@ -40,7 +40,8 @@ export interface BuiltinSpec {
   functionSignature?: string;
   functorNoAutomap?: (
     types: Type[],
-    values?: AST.Expression[]
+    values: AST.Expression[],
+    utils: ContextUtils
   ) => PromiseOrType<Type>;
   operatorKind?: 'infix' | 'prefix';
   explanation?: string;
