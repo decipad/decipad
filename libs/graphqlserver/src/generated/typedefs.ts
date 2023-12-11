@@ -400,7 +400,7 @@ type RoleAccess {
 }
 
 extend type Mutation {
-  createRole(role: RoleInput): Role!
+  createRole(role: RoleInput!): Role!
 
   removeRole(roleId: ID!): Boolean
 

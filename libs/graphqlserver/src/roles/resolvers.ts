@@ -3,9 +3,7 @@ import { nanoid } from 'nanoid';
 import {
   ID,
   GraphqlContext,
-  RoleInput,
   RoleRecord,
-  PermissionType,
   PermissionRecord,
   User,
 } from '@decipad/backendtypes';
@@ -15,6 +13,12 @@ import { timestamp } from '@decipad/backend-utils';
 import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
 import { isAuthenticatedAndAuthorized, isAuthorized } from '../authorization';
+import {
+  Resolvers,
+  Role,
+  RoleInvitation,
+  Workspace,
+} from '../generated/graphql-types';
 
 const { urlBase } = appConfig();
 const { inviteExpirationSeconds } = authConfig();
@@ -124,13 +128,9 @@ async function removeUserFromRole(
   }
 }
 
-export default {
+const resolvers: Resolvers = {
   Mutation: {
-    async createRole(
-      _: unknown,
-      { role }: { role: RoleInput },
-      context: GraphqlContext
-    ): Promise<RoleRecord> {
+    async createRole(_, { role }, context) {
       await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: role.workspaceId,
@@ -145,14 +145,15 @@ export default {
 
       const data = await tables();
       await data.workspaceroles.create(newRole);
-      return newRole;
+      return {
+        ...newRole,
+        /* for typescript, other resolvers will take care of this */
+        users: [],
+        workspace: {} as any,
+      } satisfies Role;
     },
 
-    async removeRole(
-      _: unknown,
-      { roleId }: { roleId: ID },
-      context: GraphqlContext
-    ) {
+    async removeRole(_, { roleId }, context) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
@@ -190,15 +191,7 @@ export default {
       return true;
     },
 
-    async inviteUserToRole(
-      _: unknown,
-      {
-        roleId,
-        userId,
-        permission,
-      }: { roleId: ID; userId: ID; permission: PermissionType },
-      context: GraphqlContext
-    ) {
+    async inviteUserToRole(_, { roleId, userId, permission }, context) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
@@ -266,14 +259,10 @@ export default {
         },
       });
 
-      return invites;
+      return invites as unknown as Array<RoleInvitation>;
     },
 
-    async removeUserFromRole(
-      _: unknown,
-      { roleId, userId }: { roleId: ID; userId: ID },
-      context: GraphqlContext
-    ) {
+    async removeUserFromRole(_, { roleId, userId }, context) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
@@ -294,11 +283,7 @@ export default {
       return true;
     },
 
-    async removeSelfFromRole(
-      _: unknown,
-      { roleId }: { roleId: ID },
-      context: GraphqlContext
-    ) {
+    async removeSelfFromRole(_, { roleId }, context) {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
@@ -319,16 +304,18 @@ export default {
   },
 
   Role: {
-    async workspace(role: RoleRecord, _: unknown, context: GraphqlContext) {
-      const workspaceResource = `/workspaces/${role.workspace_id}`;
+    async workspace(role, _, context) {
+      const workspaceResource = `/workspaces/${role.workspace.id}`;
       await isAuthenticatedAndAuthorized(workspaceResource, context, 'READ');
 
       const data = await tables();
-      return data.workspaces.get({ id: role.workspace_id });
+      return data.workspaces.get({
+        id: role.workspace.id,
+      }) as unknown as Workspace;
     },
-    async users(role: RoleRecord, _: unknown, context: GraphqlContext) {
+    async users(role, _, context) {
       const roleResource = `/roles/${role.id}`;
-      const workspaceResource = `/workspaces/${role.workspace_id}`;
+      const workspaceResource = `/workspaces/${role.workspace.id}`;
       if (
         !(await isAuthorized(roleResource, context, 'READ')) &&
         !(await isAuthorized(workspaceResource, context, 'ADMIN'))
@@ -360,3 +347,5 @@ export default {
     },
   },
 };
+
+export default resolvers;
