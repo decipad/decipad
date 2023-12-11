@@ -5,3 +5,4 @@ export * from './chooseFirst';
 export * from './linearizeType';
 export * from './types';
 export * from './automap';
+export * from './cardinality';

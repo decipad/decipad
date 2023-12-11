@@ -1,9 +1,14 @@
 import pSeries from 'p-series';
 import { PromiseOrType } from '@decipad/utils';
+import {
+  buildType as t,
+  InferError,
+  Type,
+  typeIsPending,
+} from '@decipad/language-types';
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
-import { callBuiltinFunctor } from '../builtins';
-import { buildType as t, InferError, Type, typeIsPending } from '../type';
+import { callBuiltinFunctor } from '@decipad/language-builtins';
 import { getDefined, getIdentifierString, getOfType, zip } from '../utils';
 import { Context, logRetrievedFunctionName } from './context';
 import { isPrevious } from '../utils/isPrevious';

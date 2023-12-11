@@ -1,7 +1,11 @@
+import {
+  InferError,
+  Type,
+  buildType as t,
+  Value,
+} from '@decipad/language-types';
 import { AST, Context } from '..';
 import { Realm, RuntimeError } from '../interpreter';
-import { isColumnLike } from '../value';
-import { buildType as t, Type, InferError } from '../type';
 import { getIdentifierString } from '../utils';
 
 export const getIndexName = (type: Type) =>
@@ -33,7 +37,7 @@ export const evaluateVariable = (realm: Realm, varName: RefLike) => {
 
   if (!variable) {
     throw new RuntimeError(InferError.missingVariable(refName(varName)));
-  } else if (!isColumnLike(variable)) {
+  } else if (!Value.isColumnLike(variable)) {
     throw new RuntimeError('Expected column');
   } else {
     return variable;

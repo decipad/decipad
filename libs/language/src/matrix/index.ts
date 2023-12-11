@@ -1,6 +1,5 @@
 import { getOnly } from '@decipad/utils';
-
-import { AST, Context, Type } from '..';
+import { Context, Type } from '..';
 import { inferExpression } from '../infer';
 import { Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
@@ -10,8 +9,8 @@ import {
 } from './assignMultidim';
 import { evaluateVariable, inferVariable } from './getVariable';
 import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
-import { ColumnLikeValue, applyFilterMap } from '../value';
-import { typeIsPending } from '../type';
+import { AST, Value, typeIsPending } from '@decipad/language-types';
+import { valueTransforms } from '@decipad/language-builtins';
 
 export async function inferMatrixRef(
   context: Context,
@@ -34,7 +33,7 @@ export async function inferMatrixRef(
 export async function evaluateMatrixRef(
   realm: Realm,
   ref: AST.MatrixRef
-): Promise<ColumnLikeValue> {
+): Promise<Value.ColumnLikeValue> {
   const {
     args: [varName, matchers],
   } = ref;
@@ -44,7 +43,7 @@ export async function evaluateMatrixRef(
   const [, matches] = await matchTargets(realm.inferContext, realm, matchers);
 
   // Let's run the matcher against every item in Column
-  return applyFilterMap(variable, matches);
+  return valueTransforms.applyFilterMap(variable, matches);
 }
 
 export async function inferMatrixAssign(
@@ -73,7 +72,9 @@ export async function inferMatrixAssign(
     // variable[DimName]
     newMatrix = await (
       await Type.combine(matchers, dimension)
-    ).mapType(async (dim) => inferMultidimAssignment(await dim, assignee));
+    ).mapType(async (dim: Promise<Type>) =>
+      inferMultidimAssignment(await dim, assignee)
+    );
   } else {
     newMatrix = await (
       await (
@@ -81,7 +82,7 @@ export async function inferMatrixAssign(
       ).mapType(async () =>
         inferMultidimAssignment(dimension, assignee, dimension)
       )
-    ).mapType(async (newMatrix) => dimension.sameAs(newMatrix));
+    ).mapType(async (newMatrix: Type) => dimension.sameAs(newMatrix));
   }
 
   context.stack.set(varName, newMatrix, 'function', context.statementId);
@@ -91,7 +92,7 @@ export async function inferMatrixAssign(
 export async function evaluateMatrixAssign(
   realm: Realm,
   assign: AST.MatrixAssign
-): Promise<ColumnLikeValue> {
+): Promise<Value.ColumnLikeValue> {
   const [varRef, matchers] = assign.args;
 
   const varName = getIdentifierString(varRef);

@@ -1,15 +1,14 @@
 import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
+import {
+  InferError,
+  Type,
+  typeIsPending,
+  buildType as t,
+} from '@decipad/language-types';
 import { AST, Time, DateValue } from '..';
 import { getIdentifierString, getOfType } from '../utils';
-import { InferError, buildType as t, Type, typeIsPending } from '../type';
-import {
-  dateToArray,
-  getJSDateUnitAndMultiplier,
-  getSpecificity,
-  getTimeUnit,
-  sortTimeUnits,
-} from '../date';
+import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
 import { Context } from './context';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
@@ -57,7 +56,7 @@ export const getDateSequenceError = async (
   start: bigint | undefined,
   _end: bigint | undefined,
   boundsSpecificity: Time.Specificity,
-  by: Time.Unit
+  by: Time.TimeUnit
 ): Promise<InferError | undefined> => {
   if (start == null) {
     return new InferError('No start date');
@@ -88,8 +87,8 @@ export const getDateSequenceError = async (
 
   switch (stepUnit) {
     case 'month': {
-      const [startYear, startMonth] = dateToArray(start);
-      const [endYear, endMonth] = dateToArray(end);
+      const [startYear, startMonth] = Time.dateToArray(start);
+      const [endYear, endMonth] = Time.dateToArray(end);
 
       const monthDiff = (endYear - startYear) * 12n + (endMonth - startMonth);
       return getNumberSequenceErrorN(0, monthDiff, steps);
@@ -122,11 +121,11 @@ const tryGetNumber = (n: AST.Expression): DeciNumber | undefined => {
 
 export const getDateSequenceIncrement = (
   byExpr: AST.Expression | void,
-  startUnit: Time.Unit,
-  endUnit: Time.Unit
+  startUnit: Time.TimeUnit,
+  endUnit: Time.TimeUnit
 ) => {
   if (byExpr) {
-    return getTimeUnit(getIdentifierString(getOfType('ref', byExpr)));
+    return Time.getTimeUnit(getIdentifierString(getOfType('ref', byExpr)));
   }
 
   return getDefined(sortTimeUnits([startUnit, endUnit]).pop());
@@ -161,7 +160,7 @@ export const inferSequence = async (
         boundTypes.date,
         boundTypes.date
       );
-      specificity = getSpecificity(increment);
+      specificity = Time.getSpecificity(increment);
     } catch {
       return t.impossible('Invalid increment clause in date sequence');
     }

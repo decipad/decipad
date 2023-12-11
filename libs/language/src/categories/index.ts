@@ -24,7 +24,7 @@ export const inferCategories = async (
 
   const theSet = await (
     await (await (await contents.isColumn()).reduced()).isPrimitive()
-  ).mapType(async (setCell) => {
+  ).mapType(async (setCell: Type) => {
     if (ctx.stack.has(name)) {
       return t.impossible(InferError.duplicatedName(name));
     }
@@ -38,7 +38,7 @@ export const inferCategories = async (
 export const evaluateCategories = async (
   realm: Realm,
   category: AST.Categories
-): Promise<ColumnLikeValue> => {
+): Promise<Value.ColumnLikeValue> => {
   const [nameExp, contentsExp] = category.args;
 
   const name = getIdentifierString(nameExp);
