@@ -1,4 +1,4 @@
-import { runCode } from '../../run';
+import { runCode } from '../run';
 
 describe('extract operators', () => {
   it('pick from date', async () => {

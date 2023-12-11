@@ -1,4 +1,4 @@
-import { runCode } from '../../run';
+import { runCode } from '../run';
 
 describe('contract operators', () => {
   it('assert to exist', async () => {

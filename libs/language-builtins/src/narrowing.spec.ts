@@ -1,5 +1,4 @@
-import { parseUnit } from '../units';
-import * as t from './buildType';
+import { parseUnit, buildType as t } from '@decipad/language-types';
 import { narrowFunctionCall, narrowTypes } from './narrowing';
 import { parseFunctionSignature, parseType } from './parseType';
 

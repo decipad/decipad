@@ -1,4 +1,4 @@
-import { runCode } from '../../run';
+import { runCode } from '../run';
 
 describe('list operators', () => {
   it('concatenates lists', async () => {

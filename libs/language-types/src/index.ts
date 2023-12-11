@@ -6,6 +6,7 @@ export * from './SerializedTypes';
 export * from './Type';
 export * as Time from './Time';
 export * as Unit from './Unit';
+export { parseUnit } from './units';
 export * from './InferError';
 export * from './utils';
 export * from './Unknown';

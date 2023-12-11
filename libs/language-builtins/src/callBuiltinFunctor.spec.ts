@@ -1,20 +1,18 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 import { N } from '@decipad/number';
 import { PromiseOrType } from '@decipad/utils';
-import { makeContext } from '..';
-import { Type, buildType as t, Unit } from '../type';
-
+import { Type, Unit, buildType as t } from '@decipad/language-types';
 import { callBuiltinFunctor } from './callBuiltinFunctor';
-import { U } from '../utils';
+import { U, makeContext } from './utils/testUtils';
 
-const meter: Unit = {
+const meter: Unit.Unit = {
   unit: 'meter',
   exp: N(1),
   multiplier: N(1),
   known: true,
 };
 
-const second: Unit = {
+const second: Unit.Unit = {
   unit: 'second',
   exp: N(1),
   multiplier: N(1),
@@ -124,7 +122,7 @@ describe('callBuiltin', () => {
 
 interface TestBuilderArgs {
   type: 'string' | 'boolean' | 'number' | 'month' | 'year';
-  unit?: Unit[] | null;
+  unit?: Unit.Unit[] | null;
 }
 type Builder = (a: TestBuilderArgs) => PromiseOrType<Type>;
 // build, build2, build3, and buildOut will switch dimensionality to test propagation

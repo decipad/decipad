@@ -1,18 +1,24 @@
 import { getOnly, produce } from '@decipad/utils';
-import type { AST, Context } from '..';
-import { Type, buildType as t, InferError, typeIsPending } from '../type';
-import { automapTypes, automapTypesForReducer } from '../dimtools';
 import { getOperatorByName } from './operators';
-import { serializeType } from '../type/serialization';
 import { BuiltinSpec, Functor } from './interfaces';
 import { parseFunctor } from './parseFunctor';
+import {
+  AST,
+  ContextUtils,
+  Dimension,
+  InferError,
+  Type,
+  serializeType,
+  buildType as t,
+  typeIsPending,
+} from '@decipad/language-types';
 
 type CallBuiltinFunctorParams =
-  | [Context, string, Type[]]
-  | [Context, string, Type[], AST.Expression[]];
+  | [ContextUtils, string, Type[]]
+  | [ContextUtils, string, Type[], AST.Expression[]];
 
 const internalCallBuiltinFunctor = async (
-  context: Context,
+  context: ContextUtils,
   opName: string,
   givenArguments: Type[],
   givenValues: AST.Expression[]
@@ -54,7 +60,7 @@ const internalCallBuiltinFunctor = async (
       givenArguments,
       'panic: isReducer used in a function with multiple arguments'
     );
-    return automapTypesForReducer(onlyArg, async (types: Type[]) =>
+    return Dimension.automapTypesForReducer(onlyArg, async (types: Type[]) =>
       lowerDimFunctor(types, givenValues, context)
     );
   }
@@ -63,7 +69,7 @@ const internalCallBuiltinFunctor = async (
     return op.functorNoAutomap(givenArguments, givenValues, context);
   }
 
-  const resultTypes = await automapTypes(
+  const resultTypes = await Dimension.automapTypes(
     context,
     givenArguments,
     async ([type, ...rest]) =>
@@ -115,7 +121,7 @@ export const callBuiltinFunctor = async (
   ...params: CallBuiltinFunctorParams
 ): Promise<Type> => {
   const returnType = await internalCallBuiltinFunctor(
-    ...(params as [Context, string, Type[], AST.Expression[]])
+    ...(params as [ContextUtils, string, Type[], AST.Expression[]])
   );
   if (typeHasError(returnType)) {
     return enrichErrorType(params, returnType);

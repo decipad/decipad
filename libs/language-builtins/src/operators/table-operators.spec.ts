@@ -1,11 +1,7 @@
-import { makeContext } from '@decipad/language';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import { Column, Table, DateValue, fromJS } from '../../value';
-import { buildType as t, Type } from '../../type';
+import { Value, buildType as t } from '@decipad/language-types';
 import { tableOperators as operators } from './table-operators';
-import { U } from '../../utils';
-import { Realm, RuntimeError } from '../../interpreter';
-import { materializeOneResult } from '../../utils/materializeOneResult';
+import { makeContext } from '../utils/testUtils';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -13,17 +9,35 @@ describe('table operators', () => {
   it('concatenates tables', async () => {
     expect(
       await (
-        await operators.concatenate.fnValues?.([
-          Table.fromNamedColumns(
-            [fromJS([1, 2, 3]), fromJS(['Hello', 'World', 'Sup'])],
-            ['Numbers', 'Strings']
-          ),
+        await operators.concatenate.fnValues?.(
+          [
+            Value.Table.fromNamedColumns(
+              [
+                Value.fromJS([1, 2, 3]),
+                Value.fromJS(['Hello', 'World', 'Sup']),
+              ],
+              ['Numbers', 'Strings']
+            ),
 
-          Table.fromNamedColumns(
-            [fromJS([4]), fromJS(['Mate'])],
-            ['Numbers', 'Strings']
-          ),
-        ])
+            Value.Table.fromNamedColumns(
+              [Value.fromJS([4]), Value.fromJS(['Mate'])],
+              ['Numbers', 'Strings']
+            ),
+          ],
+          [
+            t.table({
+              indexName: 'Numbers',
+              columnTypes: [t.number(), t.string()],
+              columnNames: ['Numbers', 'Strings'],
+            }),
+            t.table({
+              indexName: 'Numbers',
+              columnTypes: [t.number(), t.string()],
+              columnNames: ['Numbers', 'Strings'],
+            }),
+          ],
+          makeContext()
+        )
       )?.getData()
     ).toMatchInlineSnapshot(`
       Array [
@@ -64,17 +78,33 @@ describe('table operators', () => {
   });
 
   it('concatenates tables whose column orders differ', async () => {
-    const t1 = Table.fromNamedColumns(
-      [fromJS([1, 2, 3]), fromJS(['a', 'b', 'c'])],
+    const t1 = Value.Table.fromNamedColumns(
+      [Value.fromJS([1, 2, 3]), Value.fromJS(['a', 'b', 'c'])],
       ['numbers', 'strings']
     );
 
-    const t2 = Table.fromNamedColumns(
-      [fromJS(['d', 'e', 'f']), fromJS([4, 5, 6])],
+    const t1Type = t.table({
+      indexName: 'numbers',
+      columnTypes: [t.number(), t.string()],
+      columnNames: ['numbers', 'strings'],
+    });
+
+    const t2 = Value.Table.fromNamedColumns(
+      [Value.fromJS(['d', 'e', 'f']), Value.fromJS([4, 5, 6])],
       ['strings', 'numbers']
     );
+    const t2Type = t.table({
+      indexName: 'numbers',
+      columnTypes: [t.number(), t.string()],
+      columnNames: ['numbers', 'strings'],
+    });
+
     const result = (
-      await operators.concatenate.fnValues?.([t1, t2])
+      await operators.concatenate.fnValues?.(
+        [t1, t2],
+        [t1Type, t2Type],
+        makeContext()
+      )
     )?.getData();
 
     expect(await result).toMatchInlineSnapshot(`

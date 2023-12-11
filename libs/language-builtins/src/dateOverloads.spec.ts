@@ -1,15 +1,17 @@
 import { ONE, setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import { buildType as t } from '../type';
-import { DateValue as IDate, NumberValue } from '../value';
-import { Time, parseUTCDate } from '../date';
+import {
+  Value,
+  buildType as t,
+  Time,
+  materializeOneResult,
+} from '@decipad/language-types';
 import { overloadBuiltin } from './overloadBuiltin';
 import {
   dateOverloads,
   dateAndTimeQuantityFunctor,
   addDateAndTimeQuantity,
 } from './dateOverloads';
-import { U } from '../utils';
-import { materializeOneResult } from '../utils/materializeOneResult';
+import { U, makeContext } from './utils/testUtils';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -59,18 +61,24 @@ describe('date overloads common functions', () => {
     expect(
       await (
         await addDateAndTimeQuantity(
-          IDate.fromDateAndSpecificity(parseUTCDate('2020'), 'year'),
+          Value.DateValue.fromDateAndSpecificity(
+            Time.parseUTCDate('2020'),
+            'year'
+          ),
           'year',
           1n
         )
       ).getData()
-    ).toEqual(parseUTCDate('2021'));
+    ).toEqual(Time.parseUTCDate('2021'));
 
     expect(
       await (
         await addDateAndTimeQuantity(
           await addDateAndTimeQuantity(
-            IDate.fromDateAndSpecificity(parseUTCDate('2020-01-01'), 'day'),
+            Value.DateValue.fromDateAndSpecificity(
+              Time.parseUTCDate('2020-01-01'),
+              'day'
+            ),
             'year',
             -1n
           ),
@@ -78,46 +86,65 @@ describe('date overloads common functions', () => {
           1n
         )
       ).getData()
-    ).toEqual(parseUTCDate('2019-02-01'));
+    ).toEqual(Time.parseUTCDate('2019-02-01'));
 
     expect(
       await (
         await addDateAndTimeQuantity(
-          IDate.fromDateAndSpecificity(
-            parseUTCDate('2020-01-01 10:30'),
+          Value.DateValue.fromDateAndSpecificity(
+            Time.parseUTCDate('2020-01-01 10:30'),
             'minute'
           ),
           'hour',
           1n
         )
       ).getData()
-    ).toEqual(parseUTCDate('2020-01-01 11:30'));
+    ).toEqual(Time.parseUTCDate('2020-01-01 11:30'));
   });
 });
 
 describe('date overloads', () => {
   it('date + number', async () => {
     expect(
-      (await plus.functor!([t.date('month'), t.number(U('day'))])).errorCause
+      (
+        await plus.functor!(
+          [t.date('month'), t.number(U('day'))],
+          [],
+          makeContext()
+        )
+      ).errorCause
     ).toMatchInlineSnapshot(`[Error: Inference Error: mismatched-specificity]`);
     expect(
-      (await plus.functor!([t.date('month'), t.number(U('year'))])).date
+      (
+        await plus.functor!(
+          [t.date('month'), t.number(U('year'))],
+          [],
+          makeContext()
+        )
+      ).date
     ).toMatchInlineSnapshot(`"month"`);
     expect(
-      (await plus.functor!([t.date('day'), t.number(U('year'))])).date
+      (
+        await plus.functor!(
+          [t.date('day'), t.number(U('year'))],
+          [],
+          makeContext()
+        )
+      ).date
     ).toMatchInlineSnapshot(`"day"`);
 
     expect(
       await plus.fnValues?.(
         [
-          IDate.fromDateAndSpecificity(
+          Value.DateValue.fromDateAndSpecificity(
             BigInt(Number(new Date('2020-01-01'))),
             'day'
           ),
-          new NumberValue(ONE),
+          new Value.NumberValue(ONE),
         ],
 
-        [t.date('day'), t.number(U('month'))]
+        [t.date('day'), t.number(U('month'))],
+        makeContext()
       )
     ).toMatchInlineSnapshot(`
       DateValue {
@@ -129,21 +156,27 @@ describe('date overloads', () => {
 
   it('date - number', async () => {
     expect(
-      (await minus.functor!([t.date('day'), t.number(U('day'))])).date
+      (
+        await minus.functor!(
+          [t.date('day'), t.number(U('day'))],
+          [],
+          makeContext()
+        )
+      ).date
     ).toMatchInlineSnapshot(`"day"`);
 
     expect(
       await minus.fnValues?.(
         [
-          IDate.fromDateAndSpecificity(
-            parseUTCDate('2020-01-01T10:30'),
+          Value.DateValue.fromDateAndSpecificity(
+            Time.parseUTCDate('2020-01-01T10:30'),
             'minute'
           ),
-
-          NumberValue.fromValue(60),
+          Value.NumberValue.fromValue(60),
         ],
 
-        [t.date('minute'), t.number(U('minute'))]
+        [t.date('minute'), t.number(U('minute'))],
+        makeContext()
       )
     ).toMatchInlineSnapshot(`
       DateValue {
@@ -154,8 +187,10 @@ describe('date overloads', () => {
   });
 
   it('date - date => time-quantity', async () => {
-    expect((await minus.functor!([t.date('day'), t.date('day')])).unit)
-      .toMatchInlineSnapshot(`
+    expect(
+      (await minus.functor!([t.date('day'), t.date('day')], [], makeContext()))
+        .unit
+    ).toMatchInlineSnapshot(`
       Array [
         Object {
           "exp": DeciNumber {
@@ -175,8 +210,15 @@ describe('date overloads', () => {
         },
       ]
     `);
-    expect((await minus.functor!([t.date('minute'), t.date('minute')])).unit)
-      .toMatchInlineSnapshot(`
+    expect(
+      (
+        await minus.functor!(
+          [t.date('minute'), t.date('minute')],
+          [],
+          makeContext()
+        )
+      ).unit
+    ).toMatchInlineSnapshot(`
       Array [
         Object {
           "exp": DeciNumber {
@@ -207,16 +249,17 @@ describe('date overloads', () => {
         (
           await minus.fnValues?.(
             [
-              IDate.fromDateAndSpecificity(
-                parseUTCDate(date1),
+              Value.DateValue.fromDateAndSpecificity(
+                Time.parseUTCDate(date1),
                 date1Specificity
               ),
-              IDate.fromDateAndSpecificity(
-                parseUTCDate(date2),
+              Value.DateValue.fromDateAndSpecificity(
+                Time.parseUTCDate(date2),
                 date2Specificity
               ),
             ],
-            [t.date(date1Specificity), t.date(date2Specificity)]
+            [t.date(date1Specificity), t.date(date2Specificity)],
+            makeContext()
           )
         )?.getData()
       );
