@@ -9,4 +9,4 @@ generates:
         ID:
           input: 'string'
           output: 'string'
-      contextType: './src/generate#GraphqlContext'
+      contextType: './context#GraphqlContext'

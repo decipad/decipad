@@ -1,22 +1,41 @@
-import { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
-import { GraphqlContext } from './src/generate';
+import {
+  GraphQLResolveInfo,
+  GraphQLScalarType,
+  GraphQLScalarTypeConfig,
+} from 'graphql';
+import { GraphqlContext } from './context';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type Exact<T extends { [key: string]: unknown }> = {
+  [K in keyof T]: T[K];
+};
+export type MakeOptional<T, K extends keyof T> = Omit<T, K> & {
+  [SubKey in K]?: Maybe<T[SubKey]>;
+};
+export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & {
+  [SubKey in K]: Maybe<T[SubKey]>;
+};
+export type MakeEmpty<
+  T extends { [key: string]: unknown },
+  K extends keyof T
+> = { [_ in K]?: never };
+export type Incremental<T> =
+  | T
+  | {
+      [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never;
+    };
 export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
-export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };
+export type RequireFields<T, K extends keyof T> = Omit<T, K> & {
+  [P in K]-?: NonNullable<T[P]>;
+};
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  DateTime: { input: any; output: any; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+  DateTime: { input: any; output: any };
 };
 
 export type Attachment = {
@@ -95,7 +114,7 @@ export enum ExternalProvider {
   Notion = 'notion',
   Oracledb = 'oracledb',
   Postgresql = 'postgresql',
-  Redshift = 'redshift'
+  Redshift = 'redshift',
 }
 
 export type GoalFulfilmentInput = {
@@ -179,39 +198,32 @@ export type Mutation = {
   updateWorkspace: Workspace;
 };
 
-
 export type MutationAddNotebookToSectionArgs = {
   notebookId: Scalars['ID']['input'];
   sectionId: Scalars['ID']['input'];
 };
-
 
 export type MutationAddSectionToWorkspaceArgs = {
   section: SectionInput;
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type MutationAddTagToPadArgs = {
   padId: Scalars['ID']['input'];
   tag: Scalars['String']['input'];
 };
 
-
 export type MutationAttachFileToPadArgs = {
   handle: Scalars['ID']['input'];
 };
-
 
 export type MutationCreateExternalDataSourceArgs = {
   dataSource: ExternalDataSourceCreateInput;
 };
 
-
 export type MutationCreateLogsArgs = {
   input: LogInput;
 };
-
 
 export type MutationCreateOrUpdateSnapshotArgs = {
   forceSearchIndexUpdate?: InputMaybe<Scalars['Boolean']['input']>;
@@ -221,39 +233,32 @@ export type MutationCreateOrUpdateSnapshotArgs = {
   snapshotName: Scalars['String']['input'];
 };
 
-
 export type MutationCreatePadArgs = {
   pad: PadInput;
   sectionId?: InputMaybe<Scalars['ID']['input']>;
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type MutationCreateRoleArgs = {
   role: RoleInput;
 };
-
 
 export type MutationCreateSecretArgs = {
   secret: SecretInput;
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type MutationCreateSnapshotArgs = {
   notebookId: Scalars['ID']['input'];
 };
-
 
 export type MutationCreateUserViaMagicLinkArgs = {
   email: Scalars['String']['input'];
 };
 
-
 export type MutationCreateWorkspaceArgs = {
   workspace: WorkspaceInput;
 };
-
 
 export type MutationDuplicatePadArgs = {
   document?: InputMaybe<Scalars['String']['input']>;
@@ -261,11 +266,9 @@ export type MutationDuplicatePadArgs = {
   targetWorkspace: Scalars['ID']['input'];
 };
 
-
 export type MutationFulfilGoalArgs = {
   props: GoalFulfilmentInput;
 };
-
 
 export type MutationGetCreateAttachmentFormArgs = {
   fileName: Scalars['String']['input'];
@@ -273,17 +276,14 @@ export type MutationGetCreateAttachmentFormArgs = {
   padId: Scalars['ID']['input'];
 };
 
-
 export type MutationImportPadArgs = {
   source: Scalars['String']['input'];
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type MutationIncrementQueryCountArgs = {
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationInviteUserToRoleArgs = {
   permission: PermissionType;
@@ -291,86 +291,70 @@ export type MutationInviteUserToRoleArgs = {
   userId: Scalars['ID']['input'];
 };
 
-
 export type MutationMovePadArgs = {
   id: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type MutationPretendUserArgs = {
   userId: Scalars['ID']['input'];
 };
-
 
 export type MutationRemoveAttachmentFromPadArgs = {
   attachmentId: Scalars['ID']['input'];
 };
 
-
 export type MutationRemoveExternalDataSourceArgs = {
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationRemovePadArgs = {
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationRemoveRoleArgs = {
   roleId: Scalars['ID']['input'];
 };
 
-
 export type MutationRemoveSecretArgs = {
   secretId: Scalars['ID']['input'];
 };
-
 
 export type MutationRemoveSectionFromWorkspaceArgs = {
   sectionId: Scalars['ID']['input'];
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type MutationRemoveSelfFromRoleArgs = {
   roleId: Scalars['ID']['input'];
 };
-
 
 export type MutationRemoveTagFromPadArgs = {
   padId: Scalars['ID']['input'];
   tag: Scalars['String']['input'];
 };
 
-
 export type MutationRemoveUserFromRoleArgs = {
   roleId: Scalars['ID']['input'];
   userId: Scalars['ID']['input'];
 };
 
-
 export type MutationRemoveWorkspaceArgs = {
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationResendRegistrationMagicLinkEmailArgs = {
   email: Scalars['String']['input'];
 };
-
 
 export type MutationSetPadPublicArgs = {
   id: Scalars['ID']['input'];
   isPublic: Scalars['Boolean']['input'];
 };
 
-
 export type MutationSetUsernameArgs = {
   props: UsernameInput;
 };
-
 
 export type MutationShareExternalDataSourceWithEmailArgs = {
   email?: InputMaybe<Scalars['String']['input']>;
@@ -378,20 +362,17 @@ export type MutationShareExternalDataSourceWithEmailArgs = {
   permissionType: PermissionType;
 };
 
-
 export type MutationShareExternalDataSourceWithRoleArgs = {
   id: Scalars['ID']['input'];
   permissionType: PermissionType;
   roleId: Scalars['ID']['input'];
 };
 
-
 export type MutationShareExternalDataSourceWithUserArgs = {
   id: Scalars['ID']['input'];
   permissionType: PermissionType;
   userId: Scalars['ID']['input'];
 };
-
 
 export type MutationSharePadWithEmailArgs = {
   canComment: Scalars['Boolean']['input'];
@@ -400,7 +381,6 @@ export type MutationSharePadWithEmailArgs = {
   permissionType: PermissionType;
 };
 
-
 export type MutationSharePadWithRoleArgs = {
   canComment: Scalars['Boolean']['input'];
   id: Scalars['ID']['input'];
@@ -408,13 +388,11 @@ export type MutationSharePadWithRoleArgs = {
   roleId: Scalars['ID']['input'];
 };
 
-
 export type MutationSharePadWithSecretArgs = {
   canComment: Scalars['Boolean']['input'];
   id: Scalars['ID']['input'];
   permissionType: PermissionType;
 };
-
 
 export type MutationSharePadWithUserArgs = {
   canComment: Scalars['Boolean']['input'];
@@ -423,7 +401,6 @@ export type MutationSharePadWithUserArgs = {
   userId: Scalars['ID']['input'];
 };
 
-
 export type MutationShareWorkspaceWithEmailArgs = {
   canComment: Scalars['Boolean']['input'];
   email: Scalars['String']['input'];
@@ -431,65 +408,54 @@ export type MutationShareWorkspaceWithEmailArgs = {
   permissionType: PermissionType;
 };
 
-
 export type MutationSyncWorkspaceSeatsArgs = {
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationUnshareExternalDataSourceWithRoleArgs = {
   id: Scalars['ID']['input'];
   roleId: Scalars['ID']['input'];
 };
 
-
 export type MutationUnshareExternalDataSourceWithUserArgs = {
   id: Scalars['ID']['input'];
   userId: Scalars['ID']['input'];
 };
-
 
 export type MutationUnshareNotebookWithSecretArgs = {
   id: Scalars['ID']['input'];
   secret: Scalars['String']['input'];
 };
 
-
 export type MutationUnsharePadWithRoleArgs = {
   id: Scalars['ID']['input'];
   roleId: Scalars['ID']['input'];
 };
-
 
 export type MutationUnsharePadWithUserArgs = {
   id: Scalars['ID']['input'];
   userId: Scalars['ID']['input'];
 };
 
-
 export type MutationUnshareWorkspaceWithUserArgs = {
   id: Scalars['ID']['input'];
   userId: Scalars['ID']['input'];
 };
-
 
 export type MutationUpdateExternalDataSourceArgs = {
   dataSource: ExternalDataSourceUpdateInput;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationUpdatePadArgs = {
   id: Scalars['ID']['input'];
   pad: PadInput;
 };
 
-
 export type MutationUpdateSecretArgs = {
   secret: Scalars['String']['input'];
   secretId: Scalars['ID']['input'];
 };
-
 
 export type MutationUpdateSectionInWorkspaceArgs = {
   section: SectionInput;
@@ -497,11 +463,9 @@ export type MutationUpdateSectionInWorkspaceArgs = {
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type MutationUpdateSelfArgs = {
   props: UserInput;
 };
-
 
 export type MutationUpdateWorkspaceArgs = {
   id: Scalars['ID']['input'];
@@ -607,7 +571,7 @@ export type Permission = {
 export enum PermissionType {
   Admin = 'ADMIN',
   Read = 'READ',
-  Write = 'WRITE'
+  Write = 'WRITE',
 }
 
 export type Query = {
@@ -633,51 +597,42 @@ export type Query = {
   workspaces: Array<Workspace>;
 };
 
-
 export type QueryGetExternalDataSourceArgs = {
   id: Scalars['ID']['input'];
 };
-
 
 export type QueryGetExternalDataSourcesArgs = {
   notebookId: Scalars['ID']['input'];
   page: PageInput;
 };
 
-
 export type QueryGetExternalDataSourcesWorkspaceArgs = {
   page: PageInput;
   workspaceId: Scalars['ID']['input'];
 };
-
 
 export type QueryGetNotionArgs = {
   notebookId: Scalars['ID']['input'];
   url: Scalars['String']['input'];
 };
 
-
 export type QueryGetPadByIdArgs = {
   id: Scalars['ID']['input'];
   snapshotName?: InputMaybe<Scalars['String']['input']>;
 };
 
-
 export type QueryGetWorkspaceByIdArgs = {
   id: Scalars['ID']['input'];
 };
-
 
 export type QueryGetWorkspaceSecretsArgs = {
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type QueryPadsArgs = {
   page: PageInput;
   workspaceId: Scalars['ID']['input'];
 };
-
 
 export type QueryPadsByTagArgs = {
   page: PageInput;
@@ -685,22 +640,18 @@ export type QueryPadsByTagArgs = {
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type QueryPadsSharedWithMeArgs = {
   page: PageInput;
 };
-
 
 export type QuerySearchTemplatesArgs = {
   page: PageInput;
   query: Scalars['String']['input'];
 };
 
-
 export type QuerySectionsArgs = {
   workspaceId: Scalars['ID']['input'];
 };
-
 
 export type QueryTagsArgs = {
   workspaceId: Scalars['ID']['input'];
@@ -827,16 +778,13 @@ export type Subscription = {
   workspacesChanged: WorkspacesChanges;
 };
 
-
 export type SubscriptionPadsChangedArgs = {
   workspaceId: Scalars['ID']['input'];
 };
 
-
 export type SubscriptionSectionsChangedArgs = {
   workspaceId: Scalars['ID']['input'];
 };
-
 
 export type SubscriptionTagsChangedArgs = {
   workspaceId: Scalars['ID']['input'];
@@ -845,7 +793,7 @@ export type SubscriptionTagsChangedArgs = {
 export enum SubscriptionPaymentStatus {
   NoPaymentRequired = 'no_payment_required',
   Paid = 'paid',
-  Unpaid = 'unpaid'
+  Unpaid = 'unpaid',
 }
 
 export enum SubscriptionStatus {
@@ -856,7 +804,7 @@ export enum SubscriptionStatus {
   PastDue = 'past_due',
   Paused = 'paused',
   Trialing = 'trialing',
-  Unpaid = 'unpaid'
+  Unpaid = 'unpaid',
 }
 
 export type TagChanges = {
@@ -923,7 +871,6 @@ export type Workspace = {
   workspaceSubscription?: Maybe<WorkspaceSubscription>;
 };
 
-
 export type WorkspacePadsArgs = {
   page: PageInput;
 };
@@ -966,15 +913,14 @@ export type WorkspacesChanges = {
   updated: Array<Workspace>;
 };
 
-
-
 export type ResolverTypeWrapper<T> = Promise<T> | T;
-
 
 export type ResolverWithResolve<TResult, TParent, TContext, TArgs> = {
   resolve: ResolverFn<TResult, TParent, TContext, TArgs>;
 };
-export type Resolver<TResult, TParent = {}, TContext = {}, TArgs = {}> = ResolverFn<TResult, TParent, TContext, TArgs> | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
+export type Resolver<TResult, TParent = {}, TContext = {}, TArgs = {}> =
+  | ResolverFn<TResult, TParent, TContext, TArgs>
+  | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
 
 export type ResolverFn<TResult, TParent, TContext, TArgs> = (
   parent: TParent,
@@ -997,9 +943,25 @@ export type SubscriptionResolveFn<TResult, TParent, TContext, TArgs> = (
   info: GraphQLResolveInfo
 ) => TResult | Promise<TResult>;
 
-export interface SubscriptionSubscriberObject<TResult, TKey extends string, TParent, TContext, TArgs> {
-  subscribe: SubscriptionSubscribeFn<{ [key in TKey]: TResult }, TParent, TContext, TArgs>;
-  resolve?: SubscriptionResolveFn<TResult, { [key in TKey]: TResult }, TContext, TArgs>;
+export interface SubscriptionSubscriberObject<
+  TResult,
+  TKey extends string,
+  TParent,
+  TContext,
+  TArgs
+> {
+  subscribe: SubscriptionSubscribeFn<
+    { [key in TKey]: TResult },
+    TParent,
+    TContext,
+    TArgs
+  >;
+  resolve?: SubscriptionResolveFn<
+    TResult,
+    { [key in TKey]: TResult },
+    TContext,
+    TArgs
+  >;
 }
 
 export interface SubscriptionResolverObject<TResult, TParent, TContext, TArgs> {
@@ -1007,12 +969,26 @@ export interface SubscriptionResolverObject<TResult, TParent, TContext, TArgs> {
   resolve: SubscriptionResolveFn<TResult, any, TContext, TArgs>;
 }
 
-export type SubscriptionObject<TResult, TKey extends string, TParent, TContext, TArgs> =
+export type SubscriptionObject<
+  TResult,
+  TKey extends string,
+  TParent,
+  TContext,
+  TArgs
+> =
   | SubscriptionSubscriberObject<TResult, TKey, TParent, TContext, TArgs>
   | SubscriptionResolverObject<TResult, TParent, TContext, TArgs>;
 
-export type SubscriptionResolver<TResult, TKey extends string, TParent = {}, TContext = {}, TArgs = {}> =
-  | ((...args: any[]) => SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>)
+export type SubscriptionResolver<
+  TResult,
+  TKey extends string,
+  TParent = {},
+  TContext = {},
+  TArgs = {}
+> =
+  | ((
+      ...args: any[]
+    ) => SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>)
   | SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>;
 
 export type TypeResolveFn<TTypes, TParent = {}, TContext = {}> = (
@@ -1021,11 +997,20 @@ export type TypeResolveFn<TTypes, TParent = {}, TContext = {}> = (
   info: GraphQLResolveInfo
 ) => Maybe<TTypes> | Promise<Maybe<TTypes>>;
 
-export type IsTypeOfResolverFn<T = {}, TContext = {}> = (obj: T, context: TContext, info: GraphQLResolveInfo) => boolean | Promise<boolean>;
+export type IsTypeOfResolverFn<T = {}, TContext = {}> = (
+  obj: T,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => boolean | Promise<boolean>;
 
 export type NextResolverFn<T> = () => Promise<T>;
 
-export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs = {}> = (
+export type DirectiveResolverFn<
+  TResult = {},
+  TParent = {},
+  TContext = {},
+  TArgs = {}
+> = (
   next: NextResolverFn<TResult>,
   parent: TParent,
   args: TArgs,
@@ -1035,9 +1020,8 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
 
 /** Mapping of union types */
 export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
-  Pageable: ( ExternalDataSource ) | ( SharedResource );
+  Pageable: ExternalDataSource | SharedResource;
 };
-
 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = {
@@ -1065,9 +1049,13 @@ export type ResolversTypes = {
   PadInput: PadInput;
   PadSnapshot: ResolverTypeWrapper<PadSnapshot>;
   PageInput: PageInput;
-  Pageable: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['Pageable']>;
+  Pageable: ResolverTypeWrapper<
+    ResolversUnionTypes<ResolversTypes>['Pageable']
+  >;
   PagedPadResult: ResolverTypeWrapper<PagedPadResult>;
-  PagedResult: ResolverTypeWrapper<Omit<PagedResult, 'items'> & { items: Array<ResolversTypes['Pageable']> }>;
+  PagedResult: ResolverTypeWrapper<
+    Omit<PagedResult, 'items'> & { items: Array<ResolversTypes['Pageable']> }
+  >;
   Permission: ResolverTypeWrapper<Permission>;
   PermissionType: PermissionType;
   Query: ResolverTypeWrapper<{}>;
@@ -1132,7 +1120,9 @@ export type ResolversParentTypes = {
   PageInput: PageInput;
   Pageable: ResolversUnionTypes<ResolversParentTypes>['Pageable'];
   PagedPadResult: PagedPadResult;
-  PagedResult: Omit<PagedResult, 'items'> & { items: Array<ResolversParentTypes['Pageable']> };
+  PagedResult: Omit<PagedResult, 'items'> & {
+    items: Array<ResolversParentTypes['Pageable']>;
+  };
   Permission: Permission;
   Query: {};
   ResourceUsage: ResourceUsage;
@@ -1167,8 +1157,15 @@ export type ResolversParentTypes = {
   WorkspacesChanges: WorkspacesChanges;
 };
 
-export type AttachmentResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Attachment'] = ResolversParentTypes['Attachment']> = {
-  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+export type AttachmentResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Attachment'] = ResolversParentTypes['Attachment']
+> = {
+  createdAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   fileName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   fileSize?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   fileType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -1179,169 +1176,637 @@ export type AttachmentResolvers<ContextType = GraphqlContext, ParentType extends
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type CreateAttachmentFormResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['CreateAttachmentForm'] = ResolversParentTypes['CreateAttachmentForm']> = {
+export type CreateAttachmentFormResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['CreateAttachmentForm'] = ResolversParentTypes['CreateAttachmentForm']
+> = {
   fields?: Resolver<Array<ResolversTypes['KeyValue']>, ParentType, ContextType>;
   handle?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
+export interface DateTimeScalarConfig
+  extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
 }
 
-export type ExternalDataSourceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalDataSource'] = ResolversParentTypes['ExternalDataSource']> = {
-  access?: Resolver<ResolversTypes['ExternalDataSourceAccess'], ParentType, ContextType>;
+export type ExternalDataSourceResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['ExternalDataSource'] = ResolversParentTypes['ExternalDataSource']
+> = {
+  access?: Resolver<
+    ResolversTypes['ExternalDataSourceAccess'],
+    ParentType,
+    ContextType
+  >;
   authUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  dataSourceName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dataSourceName?: Resolver<
+    Maybe<ResolversTypes['String']>,
+    ParentType,
+    ContextType
+  >;
   dataUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  externalId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  externalId?: Resolver<
+    Maybe<ResolversTypes['String']>,
+    ParentType,
+    ContextType
+  >;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  keys?: Resolver<Array<ResolversTypes['ExternalKey']>, ParentType, ContextType>;
+  keys?: Resolver<
+    Array<ResolversTypes['ExternalKey']>,
+    ParentType,
+    ContextType
+  >;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   padId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  provider?: Resolver<ResolversTypes['ExternalProvider'], ParentType, ContextType>;
+  provider?: Resolver<
+    ResolversTypes['ExternalProvider'],
+    ParentType,
+    ContextType
+  >;
   workspace_id?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ExternalDataSourceAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalDataSourceAccess'] = ResolversParentTypes['ExternalDataSourceAccess']> = {
-  roles?: Resolver<Array<ResolversTypes['RoleAccess']>, ParentType, ContextType>;
-  users?: Resolver<Array<ResolversTypes['UserAccess']>, ParentType, ContextType>;
+export type ExternalDataSourceAccessResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['ExternalDataSourceAccess'] = ResolversParentTypes['ExternalDataSourceAccess']
+> = {
+  roles?: Resolver<
+    Array<ResolversTypes['RoleAccess']>,
+    ParentType,
+    ContextType
+  >;
+  users?: Resolver<
+    Array<ResolversTypes['UserAccess']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ExternalKeyResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalKey'] = ResolversParentTypes['ExternalKey']> = {
+export type ExternalKeyResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['ExternalKey'] = ResolversParentTypes['ExternalKey']
+> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  expiresAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  expiresAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  lastError?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  lastUsedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  lastError?: Resolver<
+    Maybe<ResolversTypes['String']>,
+    ParentType,
+    ContextType
+  >;
+  lastUsedAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type KeyValueResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['KeyValue'] = ResolversParentTypes['KeyValue']> = {
+export type KeyValueResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['KeyValue'] = ResolversParentTypes['KeyValue']
+> = {
   key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   value?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type MutationResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
-  addNotebookToSection?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationAddNotebookToSectionArgs, 'notebookId' | 'sectionId'>>;
-  addSectionToWorkspace?: Resolver<Maybe<ResolversTypes['Section']>, ParentType, ContextType, RequireFields<MutationAddSectionToWorkspaceArgs, 'section' | 'workspaceId'>>;
-  addTagToPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationAddTagToPadArgs, 'padId' | 'tag'>>;
-  attachFileToPad?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToPadArgs, 'handle'>>;
-  createExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource'>>;
-  createLogs?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationCreateLogsArgs, 'input'>>;
-  createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'notebookId' | 'snapshotName'>>;
-  createPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationCreatePadArgs, 'pad' | 'workspaceId'>>;
-  createRole?: Resolver<ResolversTypes['Role'], ParentType, ContextType, RequireFields<MutationCreateRoleArgs, 'role'>>;
-  createSecret?: Resolver<ResolversTypes['Secret'], ParentType, ContextType, RequireFields<MutationCreateSecretArgs, 'secret' | 'workspaceId'>>;
-  createSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateSnapshotArgs, 'notebookId'>>;
-  createUserViaMagicLink?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationCreateUserViaMagicLinkArgs, 'email'>>;
-  createWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationCreateWorkspaceArgs, 'workspace'>>;
-  doNothing?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  duplicatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>>;
-  fulfilGoal?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationFulfilGoalArgs, 'props'>>;
-  getCreateAttachmentForm?: Resolver<ResolversTypes['CreateAttachmentForm'], ParentType, ContextType, RequireFields<MutationGetCreateAttachmentFormArgs, 'fileName' | 'fileType' | 'padId'>>;
-  importPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationImportPadArgs, 'source' | 'workspaceId'>>;
-  incrementQueryCount?: Resolver<ResolversTypes['WorkspaceExecutedQuery'], ParentType, ContextType, RequireFields<MutationIncrementQueryCountArgs, 'id'>>;
-  inviteUserToRole?: Resolver<Array<ResolversTypes['RoleInvitation']>, ParentType, ContextType, RequireFields<MutationInviteUserToRoleArgs, 'permission' | 'roleId' | 'userId'>>;
-  movePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>>;
-  pretendUser?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationPretendUserArgs, 'userId'>>;
-  removeAttachmentFromPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveAttachmentFromPadArgs, 'attachmentId'>>;
-  removeExternalDataSource?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveExternalDataSourceArgs, 'id'>>;
-  removePad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemovePadArgs, 'id'>>;
-  removeRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveRoleArgs, 'roleId'>>;
-  removeSecret?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveSecretArgs, 'secretId'>>;
-  removeSectionFromWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveSectionFromWorkspaceArgs, 'sectionId' | 'workspaceId'>>;
-  removeSelfFromRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveSelfFromRoleArgs, 'roleId'>>;
-  removeTagFromPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveTagFromPadArgs, 'padId' | 'tag'>>;
-  removeUserFromRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveUserFromRoleArgs, 'roleId' | 'userId'>>;
-  removeWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveWorkspaceArgs, 'id'>>;
-  resendRegistrationMagicLinkEmail?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationResendRegistrationMagicLinkEmailArgs, 'email'>>;
-  setPadPublic?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetPadPublicArgs, 'id' | 'isPublic'>>;
-  setUsername?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetUsernameArgs, 'props'>>;
-  shareExternalDataSourceWithEmail?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithEmailArgs, 'id' | 'permissionType'>>;
-  shareExternalDataSourceWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithRoleArgs, 'id' | 'permissionType' | 'roleId'>>;
-  shareExternalDataSourceWithUser?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithUserArgs, 'id' | 'permissionType' | 'userId'>>;
-  sharePadWithEmail?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationSharePadWithEmailArgs, 'canComment' | 'email' | 'id' | 'permissionType'>>;
-  sharePadWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationSharePadWithRoleArgs, 'canComment' | 'id' | 'permissionType' | 'roleId'>>;
-  sharePadWithSecret?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<MutationSharePadWithSecretArgs, 'canComment' | 'id' | 'permissionType'>>;
-  sharePadWithUser?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationSharePadWithUserArgs, 'canComment' | 'id' | 'permissionType' | 'userId'>>;
-  shareWorkspaceWithEmail?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationShareWorkspaceWithEmailArgs, 'canComment' | 'email' | 'id' | 'permissionType'>>;
-  syncWorkspaceSeats?: Resolver<ResolversTypes['WorkspaceSubscription'], ParentType, ContextType, RequireFields<MutationSyncWorkspaceSeatsArgs, 'id'>>;
-  unshareExternalDataSourceWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnshareExternalDataSourceWithRoleArgs, 'id' | 'roleId'>>;
-  unshareExternalDataSourceWithUser?: Resolver<ResolversTypes['ExternalDataSource'], ParentType, ContextType, RequireFields<MutationUnshareExternalDataSourceWithUserArgs, 'id' | 'userId'>>;
-  unshareNotebookWithSecret?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnshareNotebookWithSecretArgs, 'id' | 'secret'>>;
-  unsharePadWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnsharePadWithRoleArgs, 'id' | 'roleId'>>;
-  unsharePadWithUser?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationUnsharePadWithUserArgs, 'id' | 'userId'>>;
-  unshareWorkspaceWithUser?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<MutationUnshareWorkspaceWithUserArgs, 'id' | 'userId'>>;
-  updateExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationUpdateExternalDataSourceArgs, 'dataSource' | 'id'>>;
-  updatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationUpdatePadArgs, 'id' | 'pad'>>;
-  updateSecret?: Resolver<ResolversTypes['Secret'], ParentType, ContextType, RequireFields<MutationUpdateSecretArgs, 'secret' | 'secretId'>>;
-  updateSectionInWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUpdateSectionInWorkspaceArgs, 'section' | 'sectionId' | 'workspaceId'>>;
-  updateSelf?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationUpdateSelfArgs, 'props'>>;
-  updateWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationUpdateWorkspaceArgs, 'id' | 'workspace'>>;
+export type MutationResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']
+> = {
+  addNotebookToSection?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationAddNotebookToSectionArgs, 'notebookId' | 'sectionId'>
+  >;
+  addSectionToWorkspace?: Resolver<
+    Maybe<ResolversTypes['Section']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationAddSectionToWorkspaceArgs, 'section' | 'workspaceId'>
+  >;
+  addTagToPad?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationAddTagToPadArgs, 'padId' | 'tag'>
+  >;
+  attachFileToPad?: Resolver<
+    Maybe<ResolversTypes['Attachment']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationAttachFileToPadArgs, 'handle'>
+  >;
+  createExternalDataSource?: Resolver<
+    Maybe<ResolversTypes['ExternalDataSource']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource'>
+  >;
+  createLogs?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationCreateLogsArgs, 'input'>
+  >;
+  createOrUpdateSnapshot?: Resolver<
+    ResolversTypes['Boolean'],
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationCreateOrUpdateSnapshotArgs,
+      'notebookId' | 'snapshotName'
+    >
+  >;
+  createPad?: Resolver<
+    ResolversTypes['Pad'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCreatePadArgs, 'pad' | 'workspaceId'>
+  >;
+  createRole?: Resolver<
+    ResolversTypes['Role'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCreateRoleArgs, 'role'>
+  >;
+  createSecret?: Resolver<
+    ResolversTypes['Secret'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCreateSecretArgs, 'secret' | 'workspaceId'>
+  >;
+  createSnapshot?: Resolver<
+    ResolversTypes['Boolean'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCreateSnapshotArgs, 'notebookId'>
+  >;
+  createUserViaMagicLink?: Resolver<
+    ResolversTypes['User'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCreateUserViaMagicLinkArgs, 'email'>
+  >;
+  createWorkspace?: Resolver<
+    ResolversTypes['Workspace'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationCreateWorkspaceArgs, 'workspace'>
+  >;
+  doNothing?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
+  duplicatePad?: Resolver<
+    ResolversTypes['Pad'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>
+  >;
+  fulfilGoal?: Resolver<
+    ResolversTypes['Boolean'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationFulfilGoalArgs, 'props'>
+  >;
+  getCreateAttachmentForm?: Resolver<
+    ResolversTypes['CreateAttachmentForm'],
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationGetCreateAttachmentFormArgs,
+      'fileName' | 'fileType' | 'padId'
+    >
+  >;
+  importPad?: Resolver<
+    ResolversTypes['Pad'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationImportPadArgs, 'source' | 'workspaceId'>
+  >;
+  incrementQueryCount?: Resolver<
+    ResolversTypes['WorkspaceExecutedQuery'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationIncrementQueryCountArgs, 'id'>
+  >;
+  inviteUserToRole?: Resolver<
+    Array<ResolversTypes['RoleInvitation']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationInviteUserToRoleArgs,
+      'permission' | 'roleId' | 'userId'
+    >
+  >;
+  movePad?: Resolver<
+    ResolversTypes['Pad'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationMovePadArgs, 'id' | 'workspaceId'>
+  >;
+  pretendUser?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationPretendUserArgs, 'userId'>
+  >;
+  removeAttachmentFromPad?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemoveAttachmentFromPadArgs, 'attachmentId'>
+  >;
+  removeExternalDataSource?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemoveExternalDataSourceArgs, 'id'>
+  >;
+  removePad?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemovePadArgs, 'id'>
+  >;
+  removeRole?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemoveRoleArgs, 'roleId'>
+  >;
+  removeSecret?: Resolver<
+    ResolversTypes['Boolean'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemoveSecretArgs, 'secretId'>
+  >;
+  removeSectionFromWorkspace?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationRemoveSectionFromWorkspaceArgs,
+      'sectionId' | 'workspaceId'
+    >
+  >;
+  removeSelfFromRole?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemoveSelfFromRoleArgs, 'roleId'>
+  >;
+  removeTagFromPad?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemoveTagFromPadArgs, 'padId' | 'tag'>
+  >;
+  removeUserFromRole?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemoveUserFromRoleArgs, 'roleId' | 'userId'>
+  >;
+  removeWorkspace?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationRemoveWorkspaceArgs, 'id'>
+  >;
+  resendRegistrationMagicLinkEmail?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationResendRegistrationMagicLinkEmailArgs, 'email'>
+  >;
+  setPadPublic?: Resolver<
+    ResolversTypes['Boolean'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationSetPadPublicArgs, 'id' | 'isPublic'>
+  >;
+  setUsername?: Resolver<
+    ResolversTypes['Boolean'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationSetUsernameArgs, 'props'>
+  >;
+  shareExternalDataSourceWithEmail?: Resolver<
+    Maybe<ResolversTypes['ExternalDataSource']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationShareExternalDataSourceWithEmailArgs,
+      'id' | 'permissionType'
+    >
+  >;
+  shareExternalDataSourceWithRole?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationShareExternalDataSourceWithRoleArgs,
+      'id' | 'permissionType' | 'roleId'
+    >
+  >;
+  shareExternalDataSourceWithUser?: Resolver<
+    Maybe<ResolversTypes['ExternalDataSource']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationShareExternalDataSourceWithUserArgs,
+      'id' | 'permissionType' | 'userId'
+    >
+  >;
+  sharePadWithEmail?: Resolver<
+    ResolversTypes['Pad'],
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationSharePadWithEmailArgs,
+      'canComment' | 'email' | 'id' | 'permissionType'
+    >
+  >;
+  sharePadWithRole?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationSharePadWithRoleArgs,
+      'canComment' | 'id' | 'permissionType' | 'roleId'
+    >
+  >;
+  sharePadWithSecret?: Resolver<
+    ResolversTypes['String'],
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationSharePadWithSecretArgs,
+      'canComment' | 'id' | 'permissionType'
+    >
+  >;
+  sharePadWithUser?: Resolver<
+    Maybe<ResolversTypes['Pad']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationSharePadWithUserArgs,
+      'canComment' | 'id' | 'permissionType' | 'userId'
+    >
+  >;
+  shareWorkspaceWithEmail?: Resolver<
+    ResolversTypes['Workspace'],
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationShareWorkspaceWithEmailArgs,
+      'canComment' | 'email' | 'id' | 'permissionType'
+    >
+  >;
+  syncWorkspaceSeats?: Resolver<
+    ResolversTypes['WorkspaceSubscription'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationSyncWorkspaceSeatsArgs, 'id'>
+  >;
+  unshareExternalDataSourceWithRole?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationUnshareExternalDataSourceWithRoleArgs,
+      'id' | 'roleId'
+    >
+  >;
+  unshareExternalDataSourceWithUser?: Resolver<
+    ResolversTypes['ExternalDataSource'],
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationUnshareExternalDataSourceWithUserArgs,
+      'id' | 'userId'
+    >
+  >;
+  unshareNotebookWithSecret?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationUnshareNotebookWithSecretArgs, 'id' | 'secret'>
+  >;
+  unsharePadWithRole?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationUnsharePadWithRoleArgs, 'id' | 'roleId'>
+  >;
+  unsharePadWithUser?: Resolver<
+    Maybe<ResolversTypes['Pad']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationUnsharePadWithUserArgs, 'id' | 'userId'>
+  >;
+  unshareWorkspaceWithUser?: Resolver<
+    Maybe<ResolversTypes['Workspace']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationUnshareWorkspaceWithUserArgs, 'id' | 'userId'>
+  >;
+  updateExternalDataSource?: Resolver<
+    Maybe<ResolversTypes['ExternalDataSource']>,
+    ParentType,
+    ContextType,
+    RequireFields<MutationUpdateExternalDataSourceArgs, 'dataSource' | 'id'>
+  >;
+  updatePad?: Resolver<
+    ResolversTypes['Pad'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUpdatePadArgs, 'id' | 'pad'>
+  >;
+  updateSecret?: Resolver<
+    ResolversTypes['Secret'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUpdateSecretArgs, 'secret' | 'secretId'>
+  >;
+  updateSectionInWorkspace?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType,
+    RequireFields<
+      MutationUpdateSectionInWorkspaceArgs,
+      'section' | 'sectionId' | 'workspaceId'
+    >
+  >;
+  updateSelf?: Resolver<
+    ResolversTypes['User'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUpdateSelfArgs, 'props'>
+  >;
+  updateWorkspace?: Resolver<
+    ResolversTypes['Workspace'],
+    ParentType,
+    ContextType,
+    RequireFields<MutationUpdateWorkspaceArgs, 'id' | 'workspace'>
+  >;
 };
 
-export type PadResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Pad'] = ResolversParentTypes['Pad']> = {
+export type PadResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Pad'] = ResolversParentTypes['Pad']
+> = {
   access?: Resolver<ResolversTypes['PadAccess'], ParentType, ContextType>;
-  archived?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  attachments?: Resolver<Array<ResolversTypes['Attachment']>, ParentType, ContextType>;
-  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  archived?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
+  attachments?: Resolver<
+    Array<ResolversTypes['Attachment']>,
+    ParentType,
+    ContextType
+  >;
+  createdAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   document?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   icon?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  initialState?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  isPublic?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  isTemplate?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  myPermissionType?: Resolver<Maybe<ResolversTypes['PermissionType']>, ParentType, ContextType>;
+  initialState?: Resolver<
+    Maybe<ResolversTypes['String']>,
+    ParentType,
+    ContextType
+  >;
+  isPublic?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
+  isTemplate?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
+  myPermissionType?: Resolver<
+    Maybe<ResolversTypes['PermissionType']>,
+    ParentType,
+    ContextType
+  >;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  padConnectionParams?: Resolver<ResolversTypes['PadConnectionParams'], ParentType, ContextType>;
+  padConnectionParams?: Resolver<
+    ResolversTypes['PadConnectionParams'],
+    ParentType,
+    ContextType
+  >;
   section?: Resolver<Maybe<ResolversTypes['Section']>, ParentType, ContextType>;
-  snapshots?: Resolver<Array<ResolversTypes['PadSnapshot']>, ParentType, ContextType>;
+  snapshots?: Resolver<
+    Array<ResolversTypes['PadSnapshot']>,
+    ParentType,
+    ContextType
+  >;
   status?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   tags?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-  workspace?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType>;
+  workspace?: Resolver<
+    Maybe<ResolversTypes['Workspace']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PadAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadAccess'] = ResolversParentTypes['PadAccess']> = {
+export type PadAccessResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['PadAccess'] = ResolversParentTypes['PadAccess']
+> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  roles?: Resolver<Maybe<Array<ResolversTypes['RoleAccess']>>, ParentType, ContextType>;
-  secrets?: Resolver<Maybe<Array<ResolversTypes['SecretAccess']>>, ParentType, ContextType>;
-  users?: Resolver<Maybe<Array<ResolversTypes['UserAccess']>>, ParentType, ContextType>;
+  roles?: Resolver<
+    Maybe<Array<ResolversTypes['RoleAccess']>>,
+    ParentType,
+    ContextType
+  >;
+  secrets?: Resolver<
+    Maybe<Array<ResolversTypes['SecretAccess']>>,
+    ParentType,
+    ContextType
+  >;
+  users?: Resolver<
+    Maybe<Array<ResolversTypes['UserAccess']>>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PadChangesResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadChanges'] = ResolversParentTypes['PadChanges']> = {
+export type PadChangesResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['PadChanges'] = ResolversParentTypes['PadChanges']
+> = {
   added?: Resolver<Array<ResolversTypes['Pad']>, ParentType, ContextType>;
   removed?: Resolver<Array<ResolversTypes['ID']>, ParentType, ContextType>;
   updated?: Resolver<Array<ResolversTypes['Pad']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PadConnectionParamsResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadConnectionParams'] = ResolversParentTypes['PadConnectionParams']> = {
+export type PadConnectionParamsResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['PadConnectionParams'] = ResolversParentTypes['PadConnectionParams']
+> = {
   token?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PadSnapshotResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadSnapshot'] = ResolversParentTypes['PadSnapshot']> = {
-  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+export type PadSnapshotResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['PadSnapshot'] = ResolversParentTypes['PadSnapshot']
+> = {
+  createdAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   data?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   snapshotName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  updatedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  updatedAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   version?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PageableResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Pageable'] = ResolversParentTypes['Pageable']> = {
-  __resolveType: TypeResolveFn<'ExternalDataSource' | 'SharedResource', ParentType, ContextType>;
+export type PageableResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Pageable'] = ResolversParentTypes['Pageable']
+> = {
+  __resolveType: TypeResolveFn<
+    'ExternalDataSource' | 'SharedResource',
+    ParentType,
+    ContextType
+  >;
 };
 
-export type PagedPadResultResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PagedPadResult'] = ResolversParentTypes['PagedPadResult']> = {
+export type PagedPadResultResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['PagedPadResult'] = ResolversParentTypes['PagedPadResult']
+> = {
   count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   cursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   hasNextPage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1349,7 +1814,10 @@ export type PagedPadResultResolvers<ContextType = GraphqlContext, ParentType ext
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PagedResultResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PagedResult'] = ResolversParentTypes['PagedResult']> = {
+export type PagedResultResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['PagedResult'] = ResolversParentTypes['PagedResult']
+> = {
   count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   cursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   hasNextPage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1357,9 +1825,16 @@ export type PagedResultResolvers<ContextType = GraphqlContext, ParentType extend
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type PermissionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Permission'] = ResolversParentTypes['Permission']> = {
+export type PermissionResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Permission'] = ResolversParentTypes['Permission']
+> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  createdAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   givenBy?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   resource?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -1368,29 +1843,111 @@ export type PermissionResolvers<ContextType = GraphqlContext, ParentType extends
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type QueryResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
+export type QueryResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']
+> = {
   featuredPad?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType>;
-  getExternalDataSource?: Resolver<ResolversTypes['ExternalDataSource'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourceArgs, 'id'>>;
-  getExternalDataSources?: Resolver<ResolversTypes['PagedResult'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesArgs, 'notebookId' | 'page'>>;
-  getExternalDataSourcesWorkspace?: Resolver<ResolversTypes['PagedResult'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesWorkspaceArgs, 'page' | 'workspaceId'>>;
-  getNotion?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<QueryGetNotionArgs, 'notebookId' | 'url'>>;
-  getPadById?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<QueryGetPadByIdArgs, 'id'>>;
-  getWorkspaceById?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceByIdArgs, 'id'>>;
-  getWorkspaceSecrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>>;
+  getExternalDataSource?: Resolver<
+    ResolversTypes['ExternalDataSource'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryGetExternalDataSourceArgs, 'id'>
+  >;
+  getExternalDataSources?: Resolver<
+    ResolversTypes['PagedResult'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryGetExternalDataSourcesArgs, 'notebookId' | 'page'>
+  >;
+  getExternalDataSourcesWorkspace?: Resolver<
+    ResolversTypes['PagedResult'],
+    ParentType,
+    ContextType,
+    RequireFields<
+      QueryGetExternalDataSourcesWorkspaceArgs,
+      'page' | 'workspaceId'
+    >
+  >;
+  getNotion?: Resolver<
+    ResolversTypes['String'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryGetNotionArgs, 'notebookId' | 'url'>
+  >;
+  getPadById?: Resolver<
+    Maybe<ResolversTypes['Pad']>,
+    ParentType,
+    ContextType,
+    RequireFields<QueryGetPadByIdArgs, 'id'>
+  >;
+  getWorkspaceById?: Resolver<
+    Maybe<ResolversTypes['Workspace']>,
+    ParentType,
+    ContextType,
+    RequireFields<QueryGetWorkspaceByIdArgs, 'id'>
+  >;
+  getWorkspaceSecrets?: Resolver<
+    Array<ResolversTypes['Secret']>,
+    ParentType,
+    ContextType,
+    RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>
+  >;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
-  pads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPadsArgs, 'page' | 'workspaceId'>>;
-  padsByTag?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPadsByTagArgs, 'page' | 'tag' | 'workspaceId'>>;
-  padsSharedWithMe?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPadsSharedWithMeArgs, 'page'>>;
-  searchTemplates?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QuerySearchTemplatesArgs, 'page' | 'query'>>;
-  sections?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType, RequireFields<QuerySectionsArgs, 'workspaceId'>>;
+  pads?: Resolver<
+    ResolversTypes['PagedPadResult'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryPadsArgs, 'page' | 'workspaceId'>
+  >;
+  padsByTag?: Resolver<
+    ResolversTypes['PagedPadResult'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryPadsByTagArgs, 'page' | 'tag' | 'workspaceId'>
+  >;
+  padsSharedWithMe?: Resolver<
+    ResolversTypes['PagedPadResult'],
+    ParentType,
+    ContextType,
+    RequireFields<QueryPadsSharedWithMeArgs, 'page'>
+  >;
+  searchTemplates?: Resolver<
+    ResolversTypes['PagedPadResult'],
+    ParentType,
+    ContextType,
+    RequireFields<QuerySearchTemplatesArgs, 'page' | 'query'>
+  >;
+  sections?: Resolver<
+    Array<ResolversTypes['Section']>,
+    ParentType,
+    ContextType,
+    RequireFields<QuerySectionsArgs, 'workspaceId'>
+  >;
   self?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
-  selfFulfilledGoals?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
-  tags?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType, RequireFields<QueryTagsArgs, 'workspaceId'>>;
+  selfFulfilledGoals?: Resolver<
+    Array<ResolversTypes['String']>,
+    ParentType,
+    ContextType
+  >;
+  tags?: Resolver<
+    Array<ResolversTypes['String']>,
+    ParentType,
+    ContextType,
+    RequireFields<QueryTagsArgs, 'workspaceId'>
+  >;
   version?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  workspaces?: Resolver<Array<ResolversTypes['Workspace']>, ParentType, ContextType>;
+  workspaces?: Resolver<
+    Array<ResolversTypes['Workspace']>,
+    ParentType,
+    ContextType
+  >;
 };
 
-export type ResourceUsageResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ResourceUsage'] = ResolversParentTypes['ResourceUsage']> = {
+export type ResourceUsageResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['ResourceUsage'] = ResolversParentTypes['ResourceUsage']
+> = {
   consumption?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   quotaLimit?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -1398,8 +1955,15 @@ export type ResourceUsageResolvers<ContextType = GraphqlContext, ParentType exte
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type RoleResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Role'] = ResolversParentTypes['Role']> = {
-  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+export type RoleResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Role'] = ResolversParentTypes['Role']
+> = {
+  createdAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   users?: Resolver<Array<ResolversTypes['User']>, ParentType, ContextType>;
@@ -1407,38 +1971,73 @@ export type RoleResolvers<ContextType = GraphqlContext, ParentType extends Resol
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type RoleAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['RoleAccess'] = ResolversParentTypes['RoleAccess']> = {
+export type RoleAccessResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['RoleAccess'] = ResolversParentTypes['RoleAccess']
+> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  permission?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  permission?: Resolver<
+    ResolversTypes['PermissionType'],
+    ParentType,
+    ContextType
+  >;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type RoleInvitationResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['RoleInvitation'] = ResolversParentTypes['RoleInvitation']> = {
-  expires_at?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+export type RoleInvitationResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['RoleInvitation'] = ResolversParentTypes['RoleInvitation']
+> = {
+  expires_at?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SecretResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Secret'] = ResolversParentTypes['Secret']> = {
+export type SecretResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Secret'] = ResolversParentTypes['Secret']
+> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  workspace?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType>;
+  workspace?: Resolver<
+    Maybe<ResolversTypes['Workspace']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SecretAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['SecretAccess'] = ResolversParentTypes['SecretAccess']> = {
+export type SecretAccessResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['SecretAccess'] = ResolversParentTypes['SecretAccess']
+> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  permission?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  permission?: Resolver<
+    ResolversTypes['PermissionType'],
+    ParentType,
+    ContextType
+  >;
   secret?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SectionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Section'] = ResolversParentTypes['Section']> = {
+export type SectionResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Section'] = ResolversParentTypes['Section']
+> = {
   color?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  createdAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   pads?: Resolver<Array<ResolversTypes['Pad']>, ParentType, ContextType>;
@@ -1446,138 +2045,356 @@ export type SectionResolvers<ContextType = GraphqlContext, ParentType extends Re
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SectionChangesResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['SectionChanges'] = ResolversParentTypes['SectionChanges']> = {
+export type SectionChangesResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['SectionChanges'] = ResolversParentTypes['SectionChanges']
+> = {
   added?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType>;
   removed?: Resolver<Array<ResolversTypes['ID']>, ParentType, ContextType>;
   updated?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type ShareInvitationResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ShareInvitation'] = ResolversParentTypes['ShareInvitation']> = {
+export type ShareInvitationResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['ShareInvitation'] = ResolversParentTypes['ShareInvitation']
+> = {
   email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SharedResourceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['SharedResource'] = ResolversParentTypes['SharedResource']> = {
-  canComment?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  permission?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+export type SharedResourceResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['SharedResource'] = ResolversParentTypes['SharedResource']
+> = {
+  canComment?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
+  permission?: Resolver<
+    ResolversTypes['PermissionType'],
+    ParentType,
+    ContextType
+  >;
   resource?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SharedWithResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['SharedWith'] = ResolversParentTypes['SharedWith']> = {
-  pendingInvitations?: Resolver<Array<ResolversTypes['ShareInvitation']>, ParentType, ContextType>;
-  roles?: Resolver<Array<ResolversTypes['SharedWithRole']>, ParentType, ContextType>;
-  users?: Resolver<Array<ResolversTypes['SharedWithUser']>, ParentType, ContextType>;
+export type SharedWithResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['SharedWith'] = ResolversParentTypes['SharedWith']
+> = {
+  pendingInvitations?: Resolver<
+    Array<ResolversTypes['ShareInvitation']>,
+    ParentType,
+    ContextType
+  >;
+  roles?: Resolver<
+    Array<ResolversTypes['SharedWithRole']>,
+    ParentType,
+    ContextType
+  >;
+  users?: Resolver<
+    Array<ResolversTypes['SharedWithUser']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SharedWithRoleResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['SharedWithRole'] = ResolversParentTypes['SharedWithRole']> = {
+export type SharedWithRoleResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['SharedWithRole'] = ResolversParentTypes['SharedWithRole']
+> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  permissionType?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  permissionType?: Resolver<
+    ResolversTypes['PermissionType'],
+    ParentType,
+    ContextType
+  >;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SharedWithUserResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['SharedWithUser'] = ResolversParentTypes['SharedWithUser']> = {
+export type SharedWithUserResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['SharedWithUser'] = ResolversParentTypes['SharedWithUser']
+> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  permissionType?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  permissionType?: Resolver<
+    ResolversTypes['PermissionType'],
+    ParentType,
+    ContextType
+  >;
   user?: Resolver<ResolversTypes['User'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type SubscriptionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Subscription'] = ResolversParentTypes['Subscription']> = {
-  hello?: SubscriptionResolver<Maybe<ResolversTypes['String']>, "hello", ParentType, ContextType>;
-  padsChanged?: SubscriptionResolver<ResolversTypes['PadChanges'], "padsChanged", ParentType, ContextType, RequireFields<SubscriptionPadsChangedArgs, 'workspaceId'>>;
-  sectionsChanged?: SubscriptionResolver<ResolversTypes['SectionChanges'], "sectionsChanged", ParentType, ContextType, RequireFields<SubscriptionSectionsChangedArgs, 'workspaceId'>>;
-  subscribeToNothing?: SubscriptionResolver<Maybe<ResolversTypes['Boolean']>, "subscribeToNothing", ParentType, ContextType>;
-  tagsChanged?: SubscriptionResolver<ResolversTypes['TagChanges'], "tagsChanged", ParentType, ContextType, RequireFields<SubscriptionTagsChangedArgs, 'workspaceId'>>;
-  workspacesChanged?: SubscriptionResolver<ResolversTypes['WorkspacesChanges'], "workspacesChanged", ParentType, ContextType>;
+export type SubscriptionResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Subscription'] = ResolversParentTypes['Subscription']
+> = {
+  hello?: SubscriptionResolver<
+    Maybe<ResolversTypes['String']>,
+    'hello',
+    ParentType,
+    ContextType
+  >;
+  padsChanged?: SubscriptionResolver<
+    ResolversTypes['PadChanges'],
+    'padsChanged',
+    ParentType,
+    ContextType,
+    RequireFields<SubscriptionPadsChangedArgs, 'workspaceId'>
+  >;
+  sectionsChanged?: SubscriptionResolver<
+    ResolversTypes['SectionChanges'],
+    'sectionsChanged',
+    ParentType,
+    ContextType,
+    RequireFields<SubscriptionSectionsChangedArgs, 'workspaceId'>
+  >;
+  subscribeToNothing?: SubscriptionResolver<
+    Maybe<ResolversTypes['Boolean']>,
+    'subscribeToNothing',
+    ParentType,
+    ContextType
+  >;
+  tagsChanged?: SubscriptionResolver<
+    ResolversTypes['TagChanges'],
+    'tagsChanged',
+    ParentType,
+    ContextType,
+    RequireFields<SubscriptionTagsChangedArgs, 'workspaceId'>
+  >;
+  workspacesChanged?: SubscriptionResolver<
+    ResolversTypes['WorkspacesChanges'],
+    'workspacesChanged',
+    ParentType,
+    ContextType
+  >;
 };
 
-export type TagChangesResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['TagChanges'] = ResolversParentTypes['TagChanges']> = {
+export type TagChangesResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['TagChanges'] = ResolversParentTypes['TagChanges']
+> = {
   added?: Resolver<Array<ResolversTypes['TagRecord']>, ParentType, ContextType>;
-  removed?: Resolver<Array<ResolversTypes['TagRecord']>, ParentType, ContextType>;
+  removed?: Resolver<
+    Array<ResolversTypes['TagRecord']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type TagRecordResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['TagRecord'] = ResolversParentTypes['TagRecord']> = {
+export type TagRecordResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['TagRecord'] = ResolversParentTypes['TagRecord']
+> = {
   tag?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   workspaceId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
-  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  description?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+export type UserResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']
+> = {
+  createdAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
+  description?: Resolver<
+    Maybe<ResolversTypes['String']>,
+    ParentType,
+    ContextType
+  >;
   email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  emailValidatedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  hideChecklist?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  emailValidatedAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
+  hideChecklist?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   image?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  onboarded?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  resourceUsages?: Resolver<Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>, ParentType, ContextType>;
+  onboarded?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
+  resourceUsages?: Resolver<
+    Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>,
+    ParentType,
+    ContextType
+  >;
   username?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type UserAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['UserAccess'] = ResolversParentTypes['UserAccess']> = {
+export type UserAccessResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['UserAccess'] = ResolversParentTypes['UserAccess']
+> = {
   canComment?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  permission?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  permission?: Resolver<
+    ResolversTypes['PermissionType'],
+    ParentType,
+    ContextType
+  >;
   user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type WorkspaceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Workspace'] = ResolversParentTypes['Workspace']> = {
-  access?: Resolver<Maybe<ResolversTypes['WorkspaceAccess']>, ParentType, ContextType>;
-  createdAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+export type WorkspaceResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['Workspace'] = ResolversParentTypes['Workspace']
+> = {
+  access?: Resolver<
+    Maybe<ResolversTypes['WorkspaceAccess']>,
+    ParentType,
+    ContextType
+  >;
+  createdAt?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  isPremium?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  isPublic?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  membersCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  myPermissionType?: Resolver<Maybe<ResolversTypes['PermissionType']>, ParentType, ContextType>;
+  isPremium?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
+  isPublic?: Resolver<
+    Maybe<ResolversTypes['Boolean']>,
+    ParentType,
+    ContextType
+  >;
+  membersCount?: Resolver<
+    Maybe<ResolversTypes['Int']>,
+    ParentType,
+    ContextType
+  >;
+  myPermissionType?: Resolver<
+    Maybe<ResolversTypes['PermissionType']>,
+    ParentType,
+    ContextType
+  >;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  pads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<WorkspacePadsArgs, 'page'>>;
-  resourceUsages?: Resolver<Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>, ParentType, ContextType>;
+  pads?: Resolver<
+    ResolversTypes['PagedPadResult'],
+    ParentType,
+    ContextType,
+    RequireFields<WorkspacePadsArgs, 'page'>
+  >;
+  resourceUsages?: Resolver<
+    Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>,
+    ParentType,
+    ContextType
+  >;
   secrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType>;
-  sections?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType>;
-  workspaceExecutedQuery?: Resolver<Maybe<ResolversTypes['WorkspaceExecutedQuery']>, ParentType, ContextType>;
-  workspaceSubscription?: Resolver<Maybe<ResolversTypes['WorkspaceSubscription']>, ParentType, ContextType>;
+  sections?: Resolver<
+    Array<ResolversTypes['Section']>,
+    ParentType,
+    ContextType
+  >;
+  workspaceExecutedQuery?: Resolver<
+    Maybe<ResolversTypes['WorkspaceExecutedQuery']>,
+    ParentType,
+    ContextType
+  >;
+  workspaceSubscription?: Resolver<
+    Maybe<ResolversTypes['WorkspaceSubscription']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type WorkspaceAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceAccess'] = ResolversParentTypes['WorkspaceAccess']> = {
+export type WorkspaceAccessResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['WorkspaceAccess'] = ResolversParentTypes['WorkspaceAccess']
+> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  roles?: Resolver<Maybe<Array<ResolversTypes['RoleAccess']>>, ParentType, ContextType>;
-  users?: Resolver<Maybe<Array<ResolversTypes['UserAccess']>>, ParentType, ContextType>;
+  roles?: Resolver<
+    Maybe<Array<ResolversTypes['RoleAccess']>>,
+    ParentType,
+    ContextType
+  >;
+  users?: Resolver<
+    Maybe<Array<ResolversTypes['UserAccess']>>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type WorkspaceExecutedQueryResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceExecutedQuery'] = ResolversParentTypes['WorkspaceExecutedQuery']> = {
+export type WorkspaceExecutedQueryResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['WorkspaceExecutedQuery'] = ResolversParentTypes['WorkspaceExecutedQuery']
+> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   queryCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  query_reset_date?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  query_reset_date?: Resolver<
+    Maybe<ResolversTypes['DateTime']>,
+    ParentType,
+    ContextType
+  >;
   quotaLimit?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  workspace?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType>;
+  workspace?: Resolver<
+    Maybe<ResolversTypes['Workspace']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type WorkspaceSubscriptionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceSubscription'] = ResolversParentTypes['WorkspaceSubscription']> = {
+export type WorkspaceSubscriptionResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['WorkspaceSubscription'] = ResolversParentTypes['WorkspaceSubscription']
+> = {
   customer_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentLink?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  paymentStatus?: Resolver<ResolversTypes['SubscriptionPaymentStatus'], ParentType, ContextType>;
+  paymentStatus?: Resolver<
+    ResolversTypes['SubscriptionPaymentStatus'],
+    ParentType,
+    ContextType
+  >;
   seats?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  status?: Resolver<Maybe<ResolversTypes['SubscriptionStatus']>, ParentType, ContextType>;
-  workspace?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType>;
+  status?: Resolver<
+    Maybe<ResolversTypes['SubscriptionStatus']>,
+    ParentType,
+    ContextType
+  >;
+  workspace?: Resolver<
+    Maybe<ResolversTypes['Workspace']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type WorkspacesChangesResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspacesChanges'] = ResolversParentTypes['WorkspacesChanges']> = {
+export type WorkspacesChangesResolvers<
+  ContextType = GraphqlContext,
+  ParentType extends ResolversParentTypes['WorkspacesChanges'] = ResolversParentTypes['WorkspacesChanges']
+> = {
   added?: Resolver<Array<ResolversTypes['Workspace']>, ParentType, ContextType>;
   removed?: Resolver<Array<ResolversTypes['ID']>, ParentType, ContextType>;
-  updated?: Resolver<Array<ResolversTypes['Workspace']>, ParentType, ContextType>;
+  updated?: Resolver<
+    Array<ResolversTypes['Workspace']>,
+    ParentType,
+    ContextType
+  >;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1624,4 +2441,3 @@ export type Resolvers<ContextType = GraphqlContext> = {
   WorkspaceSubscription?: WorkspaceSubscriptionResolvers<ContextType>;
   WorkspacesChanges?: WorkspacesChangesResolvers<ContextType>;
 };
-

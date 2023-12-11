@@ -1,6 +1,7 @@
-import { ID } from '@decipad/backendtypes';
 import { User } from './graphql-types';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
+
+type ID = string;
 
 export type GraphqlContext = {
   additionalHeaders: Map<string, string>;
