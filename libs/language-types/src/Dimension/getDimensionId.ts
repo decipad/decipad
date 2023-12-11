@@ -1,25 +1,30 @@
 import { Type } from '../Type';
+import { ContextUtils } from './types';
 
 export const resolveIndexDelegation = (
-  ctx: Context,
+  utils: ContextUtils,
   _indexName: string
 ): string => {
   let indexName = _indexName;
-  const sourceType = ctx.stack.get(indexName, 'function');
+  const sourceType = utils.retrieveIndexByName(indexName);
   if (
     sourceType &&
     sourceType.delegatesIndexTo &&
     sourceType.delegatesIndexTo !== indexName
   ) {
-    indexName = resolveIndexDelegation(ctx, sourceType.delegatesIndexTo);
+    indexName = resolveIndexDelegation(utils, sourceType.delegatesIndexTo);
   }
   return indexName;
 };
 
-export const getDimensionId = (ctx: Context, type: Type, index: number) => {
+export const getDimensionId = (
+  utils: ContextUtils,
+  type: Type,
+  index: number
+) => {
   let source = type.indexedBy;
   if (source) {
-    source = resolveIndexDelegation(ctx, source);
+    source = resolveIndexDelegation(utils, source);
   }
   return source ?? index;
 };

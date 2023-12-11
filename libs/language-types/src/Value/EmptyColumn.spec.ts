@@ -1,8 +1,10 @@
-import { EmptyColumn, fromJS, getColumnLike } from '@decipad/language-types';
-import { materializeOneResult } from '@decipad/language-utils';
-import { createLazyOperation } from '.';
-import { buildType } from '../type';
-import { makeContext } from '../infer';
+import { makeContext } from '../Dimension/testUtils';
+import { materializeOneResult } from '../utils/materializeOneResult';
+import { getColumnLike } from './ColumnLike';
+import { EmptyColumn } from './EmptyColumn';
+import { fromJS } from './fromJS';
+import { buildType } from '../Type';
+import { createLazyOperation } from '../Dimension/LazyOperation';
 
 it('forbids access into it', async () => {
   await expect(async () =>

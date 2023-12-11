@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
 import { compare } from './compare';
-import { fromJS } from './testUtils';
+import { fromJS } from '../Value/fromJS';
 
 it('can compare columns', () => {
   expect(compare(fromJS([1, 2]), fromJS([1, 2]))).toEqual(0);

@@ -3,11 +3,11 @@ import DeciNumber, {
   setupDeciNumberSnapshotSerializer,
 } from '@decipad/number';
 import { createLazyOperationBase, HypercubeArg } from './LazyOperation';
-import { NumberValue, fromJS, Value, getColumnLike } from '../value';
-import { getInstanceof } from '../utils';
-import { hcArg } from './testUtils';
 import { uniqDimensions } from './uniqDimensions';
 import { materializeOneResult } from '../utils/materializeOneResult';
+import { NumberValue, Value, fromJS, getColumnLike } from '../Value';
+import { getInstanceof } from '@decipad/utils';
+import { hcArg } from './testUtils';
 
 setupDeciNumberSnapshotSerializer();
 

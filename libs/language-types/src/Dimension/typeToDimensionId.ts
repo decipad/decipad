@@ -1,8 +1,12 @@
 import type { Type } from '../Type';
+import { getDimensionId } from './getDimensionId';
 import { linearizeType } from './linearizeType';
-import type { DimensionId } from './types';
+import type { ContextUtils, DimensionId } from './types';
 
-export const typeToDimensionIds = (ctx: Context, type: Type): DimensionId[] => {
+export const typeToDimensionIds = (
+  utils: ContextUtils,
+  type: Type
+): DimensionId[] => {
   const linear = linearizeType(type).slice(0, -1);
-  return linear.map((t, i) => getDimensionId(ctx, t, i));
+  return linear.map((t, i) => getDimensionId(utils, t, i));
 };

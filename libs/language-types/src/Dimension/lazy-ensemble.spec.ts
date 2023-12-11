@@ -5,7 +5,7 @@ import { OperationFunction } from './types';
 import { fromJS } from '../Value/fromJS';
 import { NumberValue } from '../Value/Number';
 import { createLazyOperation } from './LazyOperation';
-import { jsCol } from './testUtils';
+import { jsCol, makeContext } from './testUtils';
 import { createLazyAtIndex } from '../Value/LazyAtIndex';
 import { createConcatenatedColumn } from '../Value/ConcatenatedColumn';
 import { createColumnSlice } from './ColumnSlice';
@@ -14,7 +14,7 @@ import { getColumnLike, isColumnLike } from '../Value/ColumnLike';
 import { createSwappedDimensions } from './SwappedDimensions';
 import * as t from '../Type/buildType';
 import { OneResult } from '../Result';
-import { Value } from '../Value';
+import { Column, Value } from '../Value';
 
 const addOne: OperationFunction = ([x]) =>
   fromJS((x as NumberValue).value.add(ONE));

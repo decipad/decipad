@@ -1,8 +1,12 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined, zip } from '@decipad/utils';
-import { Value } from '../Value';
+import { MinimalTensor, Value, isColumnLike } from '../Value';
 import { Type } from '../Type';
 import { implementColumnLike } from '../utils/implementColumnLike';
+import { ContextUtils, DimensionId, OperationFunction } from './types';
+import { Dimension } from './Dimension';
+import { uniqDimensions } from './uniqDimensions';
+import { getHypercubeArg } from './getHypercubeArg';
 
 export type HypercubeArg = [arg: Value, argDimensionIds: DimensionId[]];
 export type HypercubeArgLoose = [
@@ -17,7 +21,7 @@ export type HypercubeArgLoose = [
  * Instead, getData() is used to materialize the data.
  */
 const LazyOperation = implementColumnLike(
-  class LazyOperation implements Value.MinimalTensor {
+  class LazyOperation implements MinimalTensor {
     readonly op: OperationFunction;
     readonly args: HypercubeArg[];
 
@@ -44,14 +48,14 @@ const LazyOperation = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    async lowLevelGet(...keys: number[]): Promise<Value.Value> {
+    async lowLevelGet(...keys: number[]): Promise<Value> {
       if ((await this.dimensions()).length !== keys.length) {
         throw new Error('panic: mismatched dimensions in core lazy operation');
       }
 
       const operationArgs = await Promise.all(
-        this.args.map(async ([arg, argDimIds]): Promise<Value.Value> => {
-          if (Value.isColumnLike(arg)) {
+        this.args.map(async ([arg, argDimIds]): Promise<Value> => {
+          if (isColumnLike(arg)) {
             // Key indices match dimensions indices
             const keysForThisArg = argDimIds.map((argDim) => {
               const whichKey = this.dimensionIds.findIndex(
@@ -84,7 +88,7 @@ const LazyOperation = implementColumnLike(
 export const createLazyOperationBase = async (
   op: OperationFunction,
   args: HypercubeArg[]
-): Promise<Value.Value> => {
+): Promise<Value> => {
   const [dimensionIds, dimensions] = await uniqDimensions(args);
 
   const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
@@ -97,11 +101,11 @@ export const createLazyOperationBase = async (
 };
 
 export const createLazyOperation = async (
-  ctx: Context,
+  utils: ContextUtils,
   op: OperationFunction,
-  argValues: Value.Value[],
+  argValues: Value[],
   argTypes: Type[]
 ) => {
-  const args = zip(argValues, argTypes).map(getHypercubeArg(ctx));
+  const args = zip(argValues, argTypes).map(getHypercubeArg(utils));
   return createLazyOperationBase(op, args);
 };

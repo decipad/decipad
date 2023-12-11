@@ -1,11 +1,12 @@
 import type { HypercubeArg, HypercubeArgLoose } from './LazyOperation';
 import { typeToDimensionIds } from './typeToDimensionId';
+import { ContextUtils } from './types';
 
 export const getHypercubeArg =
-  (ctx: Context) =>
+  (utils: ContextUtils) =>
   ([value, dimsOrType]: HypercubeArgLoose): HypercubeArg => {
     const dims = Array.isArray(dimsOrType)
       ? dimsOrType
-      : typeToDimensionIds(ctx, dimsOrType);
+      : typeToDimensionIds(utils, dimsOrType);
     return [value, dims];
   };
