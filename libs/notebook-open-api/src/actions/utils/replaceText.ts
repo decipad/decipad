@@ -1,4 +1,3 @@
-import { setCellText } from '@decipad/editor-table';
 import {
   AnyElement,
   ELEMENT_TD,
@@ -11,6 +10,7 @@ import {
   hasNode,
   insertText,
   isElement,
+  replaceNodeChildren,
 } from '@udecode/plate-common';
 import stringify from 'json-stringify-safe';
 
@@ -24,7 +24,14 @@ export const replaceText = (
     throw new Error(`Expected node to be element and is ${stringify(node)}`);
   }
   if (node.type === ELEMENT_TD) {
-    setCellText(editor, path, text);
+    // Duplicate of setCellText
+    replaceNodeChildren(editor, {
+      at: path,
+      nodes: { text },
+      removeOptions: {
+        voids: true,
+      },
+    });
     return;
   }
   const firstTextPath = [...path, 0];
