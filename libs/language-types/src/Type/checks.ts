@@ -1,6 +1,7 @@
 import { dequal, PromiseOrType, zip } from '@decipad/utils';
 import { PrimitiveTypeName, Type } from '.';
-import { InferError, Unit, type Time } from '..';
+import { InferError, type Time } from '..';
+import { type Unit } from '../Unit/Unit';
 import * as t from './buildType';
 import {
   combineUnits,

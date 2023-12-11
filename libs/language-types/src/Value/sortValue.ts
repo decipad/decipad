@@ -1,8 +1,10 @@
-import unzip from 'lodash.unzip';
+import { Type } from '../Type';
+import { Table, isTableValue } from './Table';
+import { ColumnLikeValue } from './ColumnLike';
+import { Value } from './Value';
 import zip from 'lodash.zip';
+import unzip from 'lodash.unzip';
 import { produce } from '@decipad/utils';
-import { ColumnLikeValue, Table, Value, isTableValue } from '../value';
-import { Type } from '../type';
 
 const sortTableByType = (table: Table, type: Type): Table => {
   const sorted = zip(table.columnNames, table.columns).sort(

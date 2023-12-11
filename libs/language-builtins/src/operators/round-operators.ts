@@ -1,13 +1,9 @@
-import { produce } from '@decipad/utils';
+import { getInstanceof, produce } from '@decipad/utils';
 import DeciNumber, { N, ZERO } from '@decipad/number';
 import { singular } from 'pluralize';
-import { RuntimeError } from '../../interpreter';
-import { getInstanceof, multiplyMultipliers } from '../../utils';
-import { Type } from '../../type';
-import { BuiltinSpec } from '../interfaces';
-import { isTimeSpecificity } from '../../date/index';
 import { overloadBuiltin } from '../overloadBuiltin';
-import { DateValue, Scalar, Unknown, UnknownValue } from '../../value';
+import { BuiltinSpec } from '../interfaces';
+import { Time, Type, Unit, Unknown, Value } from '@decipad/language-types';
 
 const roundNumberFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
   Type.combine((precision ?? n).isScalar('number'), n.isScalar('number'));
@@ -19,7 +15,7 @@ const roundDateFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
         return t.withErrorCause(`round: invalid time unit`);
       }
       const unitName = singular(precision.unit[0].unit.toLocaleLowerCase());
-      if (!isTimeSpecificity(unitName)) {
+      if (!Time.isTimeSpecificity(unitName)) {
         return t.withErrorCause(`round: invalid time unit ${unitName}`);
       }
 
@@ -36,10 +32,10 @@ const roundWrap = (
   return async ([nValue, decimalPrecisionValue], [type] = []) => {
     const nGeneric = await nValue.getData();
     if (nGeneric === Unknown) {
-      return UnknownValue;
+      return Value.UnknownValue;
     }
     const n = getInstanceof(nGeneric, DeciNumber);
-    const multiplier = multiplyMultipliers(type.unit);
+    const multiplier = Unit.multiplyMultipliers(type.unit);
     const decimalPrecision = decimalPrecisionValue
       ? getInstanceof(await decimalPrecisionValue.getData(), DeciNumber)
       : ZERO;

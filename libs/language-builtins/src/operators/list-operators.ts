@@ -8,6 +8,7 @@ import {
   buildType as t,
 } from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
+import { reverse, sort, unique } from '../utils/valueTransforms';
 
 export const listOperators: Record<string, BuiltinSpec> = {
   len: {
@@ -204,7 +205,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functorNoAutomap: async ([columnOrTable]) =>
       Type.either(columnOrTable.isColumn(), columnOrTable.isTable()),
     fnValuesNoAutomap: async ([columnOrTable]) => {
-      if (columnOrTable instanceof Table) {
+      if (columnOrTable instanceof Value.Table) {
         return columnOrTable.mapColumns(async (column) => reverse(column));
       } else {
         return reverse(Value.getColumnLike(columnOrTable));

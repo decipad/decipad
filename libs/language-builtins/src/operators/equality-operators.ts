@@ -1,5 +1,4 @@
-import { Type, buildType as t } from '@decipad/language-types';
-import { compare } from '@decipad/language-utils';
+import { Type, buildType as t, compare } from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
 import { narrowFunctionCall } from '../narrowing';
 

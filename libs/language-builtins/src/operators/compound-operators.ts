@@ -1,9 +1,7 @@
 import DeciNumber, { ONE, ZERO } from '@decipad/number';
-import { getDefined } from '@decipad/utils';
-import { Type } from '../../type';
-import { getInstanceof } from '../../utils';
-import { Scalar, getColumnLike } from '../../value';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
+import { Type, Value } from '@decipad/language-types';
 
 export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   compoundrate: {
@@ -67,7 +65,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
     fnValues: async ([_rate, _column]) => {
       const rate = getInstanceof(await _rate.getData(), DeciNumber);
       const onePlusRate = ONE.add(rate);
-      const column = getColumnLike(_column);
+      const column = Value.getColumnLike(_column);
       let sum = ZERO;
       let index = ZERO;
       for await (const v of column.values()) {
@@ -75,7 +73,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
         const value = getInstanceof(await v.getData(), DeciNumber);
         sum = sum.add(value.div(onePlusRate.pow(index)));
       }
-      return Scalar.fromValue(sum);
+      return Value.Scalar.fromValue(sum);
     },
     explanation:
       'Net present value of investment given cash flows and a discount rate.',

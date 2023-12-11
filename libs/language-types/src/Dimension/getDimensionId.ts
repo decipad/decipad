@@ -1,5 +1,5 @@
 import { Type } from '../Type';
-import { ContextUtils } from './types';
+import { ContextUtils } from '../ContextUtils';
 
 export const resolveIndexDelegation = (
   utils: ContextUtils,

@@ -1,24 +1,23 @@
-import { getDefined, dequal, produce } from '@decipad/utils';
+import {
+  getDefined,
+  dequal,
+  produce,
+  getInstanceof,
+  zip,
+} from '@decipad/utils';
 import { all, findIndex, map } from '@decipad/generator-utils';
 import { sortMap } from '@decipad/column';
-import {
-  getColumnLike,
-  isColumnLike,
-  Row,
-  Table,
-  RuntimeError,
-  applyMap,
-  applyFilterMap,
-  Value,
-  Column,
-} from '../../value';
-import { createConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
-import { buildType as t, Type } from '../../type';
-import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
-import { Comparable, compare } from '../../compare';
-import { valueToResultValue } from '../../value/valueToResultValue';
-import { sortValue } from '../../interpreter/sortValue';
+import {
+  Type,
+  Value,
+  buildType as t,
+  valueToResultValue,
+  compare,
+  Comparable,
+  RuntimeError,
+} from '@decipad/language-types';
+import { applyFilterMap, applyMap } from '../utils/valueTransforms';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
@@ -50,10 +49,12 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       [tableOrColumn, needle],
       // eslint-disable-next-line default-param-last
       [tableType] = [],
-      realm
-    ): Promise<Value> => {
+      ctx
+    ): Promise<Value.Value> => {
       const needleVal = await needle.getData();
-      const getNeedleIndexAtTable = async (table: Table): Promise<number> => {
+      const getNeedleIndexAtTable = async (
+        table: Value.Table
+      ): Promise<number> => {
         const firstColumn = table.columns[0];
 
         return findIndex(
@@ -64,25 +65,28 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       };
 
       let rowIndex: number;
-      let table: Table;
-      if (isColumnLike(tableOrColumn)) {
+      let table: Value.Table;
+      if (Value.isColumnLike(tableOrColumn)) {
         const tableName = getDefined(tableType.indexedBy);
-        [, table] = sortValue(
+        [, table] = Value.sortValue(
           tableType,
-          getInstanceof(getDefined(realm).stack.get(tableName, 'global'), Table)
+          getInstanceof(
+            ctx.retrieveVariableTypeByGlobalVariableName(tableName),
+            Value.Table
+          )
         );
         rowIndex = await getNeedleIndexAtTable(table);
       } else {
-        table = getInstanceof(tableOrColumn, Table);
+        table = getInstanceof(tableOrColumn, Value.Table);
 
-        if (isColumnLike(needle)) {
+        if (Value.isColumnLike(needle)) {
           rowIndex = await findIndex(
             map(needle.values(), valueToResultValue),
             Boolean
           );
         } else {
           rowIndex = await getNeedleIndexAtTable(
-            sortValue(tableType, table)[1]
+            Value.sortValue(tableType, table)[1]
           );
         }
       }
@@ -91,13 +95,13 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         throw new RuntimeError(`Could not find a row with the given condition`);
       }
 
-      if (isColumnLike(tableOrColumn)) {
+      if (Value.isColumnLike(tableOrColumn)) {
         return getDefined(
           await tableOrColumn.atIndex(rowIndex),
           `could not find element at row ${rowIndex}`
         );
       } else {
-        return Row.fromNamedCells(
+        return Value.Row.fromNamedCells(
           await Promise.all(
             table.columns.map(async (column) =>
               getDefined(
@@ -149,11 +153,11 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     fnValues: async ([tab1, tab2]) => {
       const { columns: cols1, columnNames: names1 } = getInstanceof(
         tab1,
-        Table
+        Value.Table
       );
       const { columns: cols2, columnNames: names2 } = getInstanceof(
         tab2,
-        Table
+        Value.Table
       );
 
       const tab2Sorted = zip(names2, cols2).sort((a, b) => {
@@ -164,12 +168,12 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         return 0;
       });
 
-      return Table.fromNamedColumns(
+      return Value.Table.fromNamedColumns(
         await Promise.all(
           zip(
             cols1,
             tab2Sorted.map((x) => x[1])
-          ).map(async ([c1, c2]) => createConcatenatedColumn(c1, c2))
+          ).map(async ([c1, c2]) => Value.createConcatenatedColumn(c1, c2))
         ),
         getDefined(names1)
       );
@@ -189,9 +193,9 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         table.isTable()
       ),
     fnValues: async ([_table, _column]) => {
-      const column = getColumnLike(_column);
+      const column = Value.getColumnLike(_column);
       const map = await sortMap(column, compare);
-      const table = getInstanceof(_table, Table);
+      const table = getInstanceof(_table, Value.Table);
       return table.mapColumns((col) => applyMap(col, map));
     },
     explanation: 'Reorder table rows based on a column.',
@@ -218,12 +222,12 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       ),
     fnValuesNoAutomap: async ([subject, _column]) => {
       const filterMap = (await all(
-        map(getColumnLike(_column).values(), valueToResultValue)
+        map(Value.getColumnLike(_column).values(), valueToResultValue)
       )) as boolean[];
-      if (subject instanceof Column) {
+      if (subject instanceof Value.Column) {
         return applyFilterMap(subject, filterMap);
       }
-      const table = getInstanceof(subject, Table);
+      const table = getInstanceof(subject, Value.Table);
       return table.mapColumns((col) => applyFilterMap(col, filterMap));
     },
     explanation: 'Filter table rows based on column values.',

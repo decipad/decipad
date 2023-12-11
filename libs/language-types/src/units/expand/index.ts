@@ -1,5 +1,5 @@
 import DeciNumber from '@decipad/number';
-import { Unit } from '../..';
+import { Unit } from '../../Unit/Unit';
 
 export type Converter = (n: DeciNumber) => DeciNumber;
 export type ExpandUnitResult = [Unit[], Converter];

@@ -1,6 +1,6 @@
 import type { HypercubeArg, HypercubeArgLoose } from './LazyOperation';
 import { typeToDimensionIds } from './typeToDimensionId';
-import { ContextUtils } from './types';
+import type { ContextUtils } from '../ContextUtils';
 
 export const getHypercubeArg =
   (utils: ContextUtils) =>

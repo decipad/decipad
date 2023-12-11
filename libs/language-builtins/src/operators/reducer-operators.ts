@@ -1,7 +1,7 @@
 /* eslint-disable no-bitwise */
+import { Value } from '@decipad/language-types';
 import type { BuiltinSpec } from '../interfaces';
-import { Scalar, Value, getColumnLike, isColumnLike } from '../../value';
-import { coherceToFraction } from '../../utils/coherceToFraction';
+import { coherceToFraction } from '../utils/coherceToFraction';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   total: {
@@ -11,16 +11,16 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     isReducer: true,
     fnValues: async ([nums]) => {
       let acc = 0;
-      for await (const v of getColumnLike(nums).values()) {
+      for await (const v of Value.getColumnLike(nums).values()) {
         const f = coherceToFraction(await v.getData());
         if (f.infinite) {
-          return Scalar.fromValue(f);
+          return Value.Scalar.fromValue(f);
         }
         const ff = f.valueOf();
         acc += ff;
       }
 
-      return Scalar.fromValue(acc);
+      return Value.Scalar.fromValue(acc);
     },
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',
@@ -39,11 +39,11 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 2,
     noAutoconvert: true,
     argCardinalities: [2, 2],
-    fnValues: async ([numbers, bools]: Value[]) => {
-      if (!isColumnLike(numbers)) {
+    fnValues: async ([numbers, bools]: Value.Value[]) => {
+      if (!Value.isColumnLike(numbers)) {
         return numbers;
       }
-      if (!isColumnLike(bools)) {
+      if (!Value.isColumnLike(bools)) {
         throw new Error('Expected second argument to be a column of booleans');
       }
 
@@ -59,14 +59,14 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
         if (await b.value.getData()) {
           const f = coherceToFraction(await n.getData());
           if (f.infinite) {
-            return Scalar.fromValue(f);
+            return Value.Scalar.fromValue(f);
           }
           const ff = f.valueOf();
           acc += ff;
         }
       }
 
-      return Scalar.fromValue(acc);
+      return Value.Scalar.fromValue(acc);
     },
     functionSignature: 'column<number:R>, column<boolean> -> R',
     explanation: 'Adds all the elements of a column that match condition.',

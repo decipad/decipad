@@ -1,6 +1,6 @@
 import DeciNumber, { N, ONE } from '@decipad/number';
 import { getUnitByName, knowsUnit, unitUsesPrefixes } from '.';
-import { Unit } from '..';
+import { Unit } from '../Unit/Unit';
 
 const abbreviatedPrefixes = {
   q: 'quecto',

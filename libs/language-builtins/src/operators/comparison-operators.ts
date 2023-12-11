@@ -1,6 +1,10 @@
-import { Type, InferError, buildType as t } from '@decipad/language-types';
+import {
+  Type,
+  InferError,
+  buildType as t,
+  compare,
+} from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
-import { compare } from '@decipad/language-utils';
 
 const cmpFunctor = async ([left, right]: Type[]) => {
   if (left.type === 'boolean') {

@@ -7,9 +7,9 @@ import {
   RuntimeError,
   Type,
   Value,
+  compare,
   buildType as t,
 } from '@decipad/language-types';
-import { compare } from '@decipad/language-utils';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec, Functor } from '../interfaces';

@@ -1,7 +1,8 @@
 import type { Type } from '../Type';
 import { getDimensionId } from './getDimensionId';
 import { linearizeType } from './linearizeType';
-import type { ContextUtils, DimensionId } from './types';
+import type { DimensionId } from './types';
+import type { ContextUtils } from '../ContextUtils';
 
 export const typeToDimensionIds = (
   utils: ContextUtils,

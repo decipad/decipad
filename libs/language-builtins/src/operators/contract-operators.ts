@@ -1,5 +1,5 @@
+import { RuntimeError } from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
-import { RuntimeError } from '../../value';
 
 export const contractOperators: Record<string, BuiltinSpec> = {
   assert: {

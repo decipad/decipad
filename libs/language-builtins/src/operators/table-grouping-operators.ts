@@ -1,5 +1,5 @@
 import { BuiltinSpec } from '../interfaces';
-import { buildType as t, InferError } from '../../type';
+import { InferError, buildType as t } from '@decipad/language-types';
 
 export const tableGroupingOperators: { [fname: string]: BuiltinSpec } = {
   splitby: {

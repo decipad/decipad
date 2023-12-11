@@ -1,14 +1,14 @@
 import { contiguousSlices, reverseMap, sortMap } from '@decipad/column';
-import { Value } from '@decipad/language-types';
+import { Dimension, Value, compare } from '@decipad/language-types';
 
 export const sort = async (
   col: Value.ColumnLikeValue
-): Promise<ColumnLikeValue> =>
+): Promise<Value.ColumnLikeValue> =>
   Value.MappedColumn.fromColumnValueAndMap(col, await sortMap(col, compare));
 
 export const unique = async (
-  col: ColumnLikeValue
-): Promise<ColumnLikeValue> => {
+  col: Value.ColumnLikeValue
+): Promise<Value.ColumnLikeValue> => {
   const sorted = await sort(col);
   const slices = (await contiguousSlices(sorted, compare)).map(
     ([index]) => index
@@ -16,21 +16,25 @@ export const unique = async (
   return applyMap(sorted, slices);
 };
 
-export const reverse = async (col: ColumnLikeValue): Promise<ColumnLikeValue> =>
-  MappedColumn.fromColumnValueAndMap(col, await reverseMap(col));
+export const reverse = async (
+  col: Value.ColumnLikeValue
+): Promise<Value.ColumnLikeValue> =>
+  Value.MappedColumn.fromColumnValueAndMap(col, await reverseMap(col));
 
 export const slice = async (
-  col: ColumnLikeValue,
+  col: Value.ColumnLikeValue,
   begin: number,
   end: number
-): Promise<ColumnLikeValue> => createColumnSlice(col, begin, end);
+): Promise<Value.ColumnLikeValue> =>
+  Dimension.createColumnSlice(col, begin, end);
 
 export const applyMap = (
-  col: ColumnLikeValue,
+  col: Value.ColumnLikeValue,
   map: number[]
-): ColumnLikeValue => MappedColumn.fromColumnValueAndMap(col, map);
+): Value.ColumnLikeValue => Value.MappedColumn.fromColumnValueAndMap(col, map);
 
 export const applyFilterMap = (
-  col: ColumnLikeValue,
+  col: Value.ColumnLikeValue,
   map: boolean[]
-): ColumnLikeValue => FilteredColumn.fromColumnValueAndMap(col, map);
+): Value.ColumnLikeValue =>
+  Value.FilteredColumn.fromColumnValueAndMap(col, map);

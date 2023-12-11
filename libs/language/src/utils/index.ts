@@ -1,4 +1,4 @@
-import DeciNumber, { N, ONE } from '@decipad/number';
+import DeciNumber, { N } from '@decipad/number';
 import type { AST } from '../parser';
 import { Unit } from '../type';
 
@@ -413,20 +413,6 @@ export function ne(n: number, unit: string): AST.Expression {
       },
     ],
   };
-}
-
-export function multiplyMultipliers(
-  units: Unit[] | undefined | null,
-  start: DeciNumber = ONE
-): DeciNumber {
-  if (!units) {
-    return start;
-  }
-  let acc = start;
-  for (const unit of units) {
-    acc = acc.mul(unit.multiplier.pow(unit.exp));
-  }
-  return acc;
 }
 
 export function safeNumberForPrecision(n: DeciNumber): [number, number] {

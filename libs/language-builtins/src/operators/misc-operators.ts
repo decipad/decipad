@@ -1,20 +1,11 @@
 import DeciNumber from '@decipad/number';
-import { getDefined, getInstanceof } from '../../utils';
-import {
-  DateValue,
-  Range,
-  fromJS,
-  NumberValue,
-  Value,
-  defaultValue,
-} from '../../value';
-import { Type, buildType as t } from '../../type';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { BuiltinSpec } from '../interfaces';
-import { compare } from '../../compare';
+import { Type, Value, compare, buildType as t } from '@decipad/language-types';
+import { getDefined, getInstanceof } from '@decipad/utils';
 
-const extractDateValues = async (a: Value) => {
-  const aVal = getInstanceof(a, DateValue);
+const extractDateValues = async (a: Value.Value) => {
+  const aVal = getInstanceof(a, Value.DateValue);
   return [await aVal.getData(), await aVal.getEnd()];
 };
 
@@ -39,9 +30,9 @@ export const miscOperators: Record<string, BuiltinSpec> = {
         fnValues: async ([a, b]) => {
           const [aStart, aEnd] = (await a.getData()) as DeciNumber[];
           const bNumber = getInstanceof(await b.getData(), DeciNumber);
-          return fromJS(
+          return Value.fromJS(
             compare(bNumber, aStart) >= 0 && compare(bNumber, aEnd) <= 0,
-            defaultValue('boolean')
+            Value.defaultValue('boolean')
           );
         },
         functor: async ([a, b]) =>
@@ -58,12 +49,12 @@ export const miscOperators: Record<string, BuiltinSpec> = {
             [a, b].map(extractDateValues)
           );
           if (aDate == null || bDate == null) {
-            return fromJS(false, defaultValue('boolean'));
+            return Value.fromJS(false, Value.defaultValue('boolean'));
           }
 
-          return fromJS(
+          return Value.fromJS(
             aDate <= bDate && getDefined(aEndDate) >= getDefined(bEndDate),
-            defaultValue('boolean')
+            Value.defaultValue('boolean')
           );
         },
         functor: async ([a, b]) =>
@@ -72,18 +63,18 @@ export const miscOperators: Record<string, BuiltinSpec> = {
       {
         argTypes: ['range', 'date'],
         fnValues: async ([rangeV, dateD]) => {
-          const { start, end } = getInstanceof(rangeV, Range);
+          const { start, end } = getInstanceof(rangeV, Value.Range);
           const [[startDate], [endDate]] = await Promise.all(
             [start, end].map(extractDateValues)
           );
           const [dateStart, dateEnd] = await extractDateValues(dateD);
           if (!startDate || !endDate || !dateStart || !dateEnd) {
-            return fromJS(false, defaultValue('boolean'));
+            return Value.fromJS(false, Value.defaultValue('boolean'));
           }
 
-          return fromJS(
+          return Value.fromJS(
             startDate <= dateStart && endDate >= dateEnd,
-            defaultValue('boolean')
+            Value.defaultValue('boolean')
           );
         },
         functor: async ([range, date]) =>
@@ -108,7 +99,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
   },
   getunit: {
     argCount: 1,
-    fnValues: () => new NumberValue(1),
+    fnValues: () => new Value.NumberValue(1),
     noAutoconvert: true,
     functor: ([expression]) => expression,
     explanation: 'Returns the unit from an expression',

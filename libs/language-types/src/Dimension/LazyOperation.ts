@@ -3,10 +3,11 @@ import { getDefined, zip } from '@decipad/utils';
 import { MinimalTensor, Value, isColumnLike } from '../Value';
 import { Type } from '../Type';
 import { implementColumnLike } from '../utils/implementColumnLike';
-import { ContextUtils, DimensionId, OperationFunction } from './types';
-import { Dimension } from './Dimension';
+import type { DimensionId, OperationFunction } from './types';
+import type { Dimension } from './Dimension';
 import { uniqDimensions } from './uniqDimensions';
 import { getHypercubeArg } from './getHypercubeArg';
+import type { ContextUtils } from '../ContextUtils';
 
 export type HypercubeArg = [arg: Value, argDimensionIds: DimensionId[]];
 export type HypercubeArgLoose = [

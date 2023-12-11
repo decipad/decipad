@@ -1,6 +1,7 @@
 import DeciNumber, { N, ZERO } from '@decipad/number';
 import { getDefined, lenientZip, produce } from '@decipad/utils';
-import { InferError, type Type, type Unit } from '..';
+import { InferError, type Type } from '..';
+import { type Unit } from '../Unit/Unit';
 import { propagatePercentage } from './percentages';
 import {
   areUnitsCompatible,

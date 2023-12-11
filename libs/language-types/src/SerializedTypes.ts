@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-types */
 import type * as Time from './Time';
 import * as AST from './AST';
-import type { Unit } from '.';
+import type { Unit } from './Unit/Unit';
 import type { ErrSpec } from './InferError';
 import type { SerializedType } from './SerializedType';
 

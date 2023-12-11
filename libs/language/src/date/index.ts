@@ -57,9 +57,6 @@ const timeUnitToIndex: Record<Time.Unit, number> = {
   millisecond: 11,
 };
 
-export const isTimeSpecificity = (thing: string): thing is Time.Specificity =>
-  allSpecificities.includes(thing);
-
 export const sortTimeUnits = <T extends string | Unit>(
   toSort: Iterable<T>
 ): T[] => {
