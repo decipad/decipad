@@ -2,7 +2,7 @@ import { resource } from '@decipad/backend-resources';
 import { Client, ClientErrorCode, isNotionClientError } from '@notionhq/client';
 import { QueryDatabaseResponse } from '@notionhq/client/build/src/api-endpoints';
 import { thirdParty } from '../../../backend-config/src';
-import { Resolvers } from '../generated/graphql-types';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
 const notebooks = resource('notebook');
 
