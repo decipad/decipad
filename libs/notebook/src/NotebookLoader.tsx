@@ -120,7 +120,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onDocsync]);
 
-  useNotebookWarning({ notebookId });
+  useNotebookWarning({ notebookId, readOnly });
 
   useLocalBackupNotice(editor, hasNotSavedRemotelyInAWhile);
 

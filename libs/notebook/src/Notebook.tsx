@@ -27,6 +27,7 @@ export const Notebook: FC<NotebookProps> = ({
       <EditorPasteInteractionMenuProvider>
         <EditorAttachmentsHandler
           notebookId={rest.notebookId}
+          readOnly={rest.readOnly}
           getAttachmentForm={getAttachmentForm}
           onAttached={onAttached}
         />
