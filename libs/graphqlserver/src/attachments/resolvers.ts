@@ -1,10 +1,3 @@
-import {
-  GraphqlContext,
-  Pad,
-  User,
-  Attachment,
-  FileAttachmentRecord,
-} from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import { strictEqual as expectEqual } from 'assert';
 import {
@@ -18,7 +11,9 @@ import { resource } from '@decipad/backend-resources';
 import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import { requireUser } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
-import { Resolvers } from '../generated/graphql-types';
+import { Attachment, Pad, Resolvers, User } from '@decipad/graphqlserver-types';
+import { getDefined } from '@decipad/utils';
+import { FileAttachmentRecord } from '@decipad/backendtypes';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
 
@@ -152,7 +147,7 @@ const resolvers: Resolvers = {
           fileSize: fileAttachment.filesize,
           uploadedByUserId: fileAttachment.user_id,
           createdAt: fileAttachment.createdAt,
-          padId: parseResourceUri(fileAttachment.resource_uri).id,
+          url: fileAttachment.resource_uri,
         })
       )) {
         if (attachment) {
@@ -167,16 +162,20 @@ const resolvers: Resolvers = {
   Attachment: {
     async uploadedBy(attachment) {
       const data = await tables();
-      return data.users.get({ id: attachment.uploadedByUserId });
+      return (await data.users.get({
+        id: getDefined(attachment.uploadedBy?.id),
+      })) as User;
     },
 
     url(attachment) {
-      return attachmentUrl(attachment.padId, attachment.id);
+      return attachmentUrl(getDefined(attachment.pad?.id), attachment.id);
     },
 
     async pad(attachment) {
       const data = await tables();
-      return data.pads.get({ id: attachment.padId });
+      return (await data.pads.get({
+        id: getDefined(attachment.pad?.id),
+      })) as Pad;
     },
   },
 };
