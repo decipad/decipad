@@ -12,7 +12,7 @@ import {
 import { materializeOneResult } from '../utils/materializeOneResult';
 import { jsCol } from '../dimtools/testUtils';
 import { getLabelIndex } from '../dimtools/getLabelIndex';
-import { parseUTCDate } from '../date/testUtils';
+import { parseUTCDate } from '../Time/testUtils';
 
 it('can get from JS for testing', () => {
   expect(fromJS(1)).toEqual(Scalar.fromValue(1));

@@ -1,5 +1,5 @@
+import { type SerializedType } from '@decipad/language-types';
 import { produce } from '@decipad/utils';
-import { SerializedType } from '../SerializedType';
 
 // eslint-disable-next-line complexity
 export function traverseType(

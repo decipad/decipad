@@ -10,7 +10,7 @@ import {
   propagateTypeUnits,
 } from './units';
 import { propagatePercentage } from './percentages';
-import { timeUnits } from '../date/timeUnits';
+import { timeUnits } from '../Time/timeUnits';
 
 const checker = <Args extends unknown[]>(
   fn: (...args: Args) => PromiseOrType<Type>

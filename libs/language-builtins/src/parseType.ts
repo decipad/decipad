@@ -1,8 +1,7 @@
 import { produce, getDefined, thro } from '@decipad/utils';
 import moo from 'moo';
-import type { FunctionSignature } from './narrowing';
-import type { Type } from './Type';
-import * as t from './buildType';
+import { buildType as t, type Type } from '@decipad/language-types';
+import { type FunctionSignature } from './narrowing';
 
 const tokens = moo.compile({
   lt: '<',

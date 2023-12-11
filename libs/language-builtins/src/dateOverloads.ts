@@ -1,28 +1,19 @@
 import { N } from '@decipad/number';
-import { DateValue, NumberValue, Unknown, UnknownValue, Value } from '../value';
-import {
-  addTime,
-  cmpSpecificities,
-  getHighestSpecificity as getMostSpecific,
-  subtractDates,
-  Time,
-  timeUnitFromUnits,
-} from '../date';
-import { getDefined, getInstanceof } from '../utils';
-import { Type, buildType as t, InferError } from '../type';
 import { OverloadedBuiltinSpec } from './overloadBuiltin';
+import { Value, Time, Type } from '@decipad/language-types';
+import { getDefined } from '@decipad/utils';
 
 export const addDateAndTimeQuantity = async (
-  date: DateValue,
-  unit: Time.Unit,
+  date: Value.DateValue,
+  unit: Time.TimeUnit,
   amount: bigint
-): Promise<DateValue> => {
-  const newDate = await addTime(await date.getData(), unit, amount);
+): Promise<Value.DateValue> => {
+  const newDate = await Time.addTime(await date.getData(), unit, amount);
   if (newDate == null) {
-    return DateValue.fromDateAndSpecificity(undefined, date.specificity);
+    return Value.DateValue.fromDateAndSpecificity(undefined, date.specificity);
   }
 
-  return DateValue.fromDateAndSpecificity(newDate, date.specificity);
+  return Value.DateValue.fromDateAndSpecificity(newDate, date.specificity);
 };
 
 export const dateAndTimeQuantityFunctor = async ([

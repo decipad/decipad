@@ -1,11 +1,13 @@
-import { getDefined, zip, produce } from '@decipad/utils';
-import { onlyOneIsPercentage } from './percentages';
-import { traverseType } from './traverseType';
-import { propagateTypeUnits } from './units';
-import { Type } from './Type';
-import { deserializeType, serializeType } from './serialization';
-import { SerializedTypes } from '../SerializedType';
-import { equalOrUndefined } from '../utils/equalOrUndefined';
+import {
+  onlyOneIsPercentage,
+  propagateTypeUnits,
+  type SerializedTypes,
+  serializeType,
+  type Type,
+  deserializeType,
+} from '@decipad/language-types';
+import { getDefined, zip, produce, equalOrUndefined } from '@decipad/utils';
+import { traverseType } from './utils/traverseType';
 
 export interface FunctionSignature {
   expectedArgs: Type[];

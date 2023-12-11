@@ -9,6 +9,7 @@ export * from './chunks';
 export * from './containsNumber';
 export * from './date';
 export * from './deepequal';
+export * from './equalOrUndefined';
 export * from './enumerate';
 export * from './filteredUnzip';
 export * from './first';

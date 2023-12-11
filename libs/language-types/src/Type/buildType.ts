@@ -3,7 +3,7 @@ import { getDefined, produce } from '@decipad/utils';
 import omit from 'lodash.omit';
 import { PrimitiveTypeName, Type } from './Type';
 import type { Unit } from '../Unit';
-import { timeUnitFromUnit } from '../date/timeUnitFromUnit';
+import { timeUnitFromUnit } from '../Time/timeUnitFromUnit';
 import { InferError } from '../InferError';
 import * as AST from '../AST';
 import * as Time from '../Time';

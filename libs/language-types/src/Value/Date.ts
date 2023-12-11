@@ -1,7 +1,7 @@
 import type { Value } from './Value';
 import type * as Time from '../Time';
-import { cleanDate } from '../date/cleanDate';
-import { addTime } from '../date/addTime';
+import { cleanDate } from '../Time/cleanDate';
+import { addTime } from '../Time/addTime';
 
 export class DateValue implements Value {
   specificity: Time.Specificity;

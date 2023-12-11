@@ -1,19 +1,14 @@
 import { getDefined } from '@decipad/utils';
 import type { PromiseOrType } from '@decipad/utils';
 import { BuiltinSpec } from './interfaces';
-import { InferError, Type, buildType as t } from '../type';
-import {
-  Value,
-  DateValue,
-  Range,
-  StringValue,
-  BooleanValue,
-  NumberValue,
-  isUnknownValue,
-  UnknownValue,
-} from '../value';
-import { AST } from '..';
 import { parseFunctor } from './parseFunctor';
+import {
+  type AST,
+  InferError,
+  Type,
+  Value,
+  buildType as t,
+} from '@decipad/language-types';
 
 export type OverloadTypeName =
   | 'number'
@@ -26,7 +21,10 @@ export type OverloadTypeName =
 export type OverloadedBuiltinSpec =
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => PromiseOrType<Value>;
+      fnValues: (
+        values: Value.Value[],
+        types?: Type[]
+      ) => PromiseOrType<Value.Value>;
       functor: (
         types: Type[],
         values?: AST.Expression[]
@@ -35,7 +33,10 @@ export type OverloadedBuiltinSpec =
     }
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => PromiseOrType<Value>;
+      fnValues: (
+        values: Value.Value[],
+        types?: Type[]
+      ) => PromiseOrType<Value.Value>;
       functor?: undefined;
       functionSignature: string;
     };
@@ -56,9 +57,12 @@ export const overloadBuiltin = (
   const getOverload = (types: Type[]): OverloadedBuiltinSpec | undefined =>
     byArgTypes.get(getArgTypeKey(types));
 
-  const fnValues = async (values: Value[], types?: Type[]): Promise<Value> => {
-    if (values.find(isUnknownValue)) {
-      return UnknownValue;
+  const fnValues = async (
+    values: Value.Value[],
+    types?: Type[]
+  ): Promise<Value.Value> => {
+    if (values.find(Value.isUnknownValue)) {
+      return Value.UnknownValue;
     }
     const overload = getOverload(getDefined(types));
     if (!overload) {
@@ -96,15 +100,15 @@ export const overloadBuiltin = (
 const argTypesKey = (types: (OverloadTypeName | null)[]) => types.join(';');
 
 export const getOverloadedTypeFromValue = (
-  val: Value
+  val: Value.Value
 ): OverloadTypeName | null => {
-  if (val instanceof StringValue) {
+  if (val instanceof Value.StringValue) {
     return 'string';
-  } else if (val instanceof BooleanValue) {
+  } else if (val instanceof Value.BooleanValue) {
     return 'boolean';
-  } else if (val instanceof NumberValue) {
+  } else if (val instanceof Value.NumberValue) {
     return 'number';
-  } else if (val instanceof DateValue) {
+  } else if (val instanceof Value.DateValue) {
     return 'date';
   } else if (val instanceof Range) {
     return 'range';

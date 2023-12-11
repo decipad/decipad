@@ -1,4 +1,4 @@
-import * as Time from '../Time';
+import * as Time from './Time';
 import { Unit } from '../Unit';
 import { singular } from '../utils/langPluralize';
 import { timeUnits } from './timeUnits';
