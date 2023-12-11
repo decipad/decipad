@@ -4,16 +4,13 @@ import {
   ExternalDataSourceProvider,
   ExternalDataSourceRecord,
   ExternalDataSourceUpdateInput,
-  GraphqlContext,
-  PageInput,
-  PagedResult,
 } from '@decipad/backendtypes';
 import { app } from '@decipad/backend-config';
 import Resource from '@decipad/graphqlresource';
 import tables, { paginate } from '@decipad/tables';
 import { identity } from '@decipad/utils';
 import { nanoid } from 'nanoid';
-import { Resolvers } from '../generated/graphql-types';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
 const isDatabaseSource = new Set<ExternalDataSourceProvider>([
   'postgresql',

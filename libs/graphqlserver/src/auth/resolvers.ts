@@ -1,11 +1,10 @@
-import { ID, GraphqlContext } from '@decipad/backendtypes';
 import assert from 'assert';
 import { encode, JWTEncodeParams } from 'next-auth/jwt';
 import { tokenize as tokenizeCookies } from 'simple-cookie';
 import tables from '@decipad/tables';
 import { jwt as jwtConf } from '@decipad/services/authentication';
 import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
-import { Resolvers } from '../generated/graphql-types';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
 const inTesting = process.env.ARC_ENV === 'testing';
 
