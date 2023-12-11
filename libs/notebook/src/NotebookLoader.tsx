@@ -43,7 +43,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     timedOutLoadingFromRemote,
     destroy,
     hasNotSavedRemotelyInAWhile,
-  } = useNotebookState(notebookId);
+  } = useNotebookState(notebookId, readOnly);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
   const interactions = useEditorUserInteractionsContext();

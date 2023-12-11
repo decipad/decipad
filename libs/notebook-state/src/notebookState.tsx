@@ -15,8 +15,17 @@ setErrorReporter((err) => {
 
 const notebooks = new Map<string, StoreApi<NotebookState>>();
 
-const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
-  let store = notebooks.get(notebookId);
+function getKey(notebookId: string, readOnly: boolean): string {
+  if (!readOnly) return notebookId;
+  return `${notebookId}:readonly`;
+}
+
+const getNotebookStore = (
+  notebookId: string,
+  readOnly: boolean
+): StoreApi<NotebookState> => {
+  const key = getKey(notebookId, readOnly);
+  let store = notebooks.get(key);
   if (!store) {
     const onDestroy = () => {
       setTimeout(() => {
@@ -28,10 +37,10 @@ const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
       }, NOTEBOOK_DESTROY_DELAY_MS);
     };
     store = createNotebookStore(onDestroy);
-    notebooks.set(notebookId, store);
+    notebooks.set(key, store);
   }
   return store;
 };
 
-export const useNotebookState = (notebookId: string) =>
-  useStore(getNotebookStore(notebookId));
+export const useNotebookState = (notebookId: string, readOnly: boolean) =>
+  useStore(getNotebookStore(notebookId, readOnly));
