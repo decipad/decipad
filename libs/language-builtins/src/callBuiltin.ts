@@ -1,14 +1,15 @@
 import DeciNumber from '@decipad/number';
 import { getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
-import { automapValues, automapValuesForReducer } from '../dimtools';
-
-import { Unknown, UnknownValue, Value, defaultValue, fromJS } from '../value';
-import { getDefined } from '../utils';
-import { Realm, RuntimeError } from '../interpreter';
-import { convertToMultiplierUnit, Type } from '../type';
-import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
+import {
+  ContextUtils,
+  Dimension,
+  RuntimeError,
+  Type,
+  Unknown,
+  Value,
+} from '@decipad/language-types';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
@@ -31,29 +32,30 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
 }
 
 async function callBuiltinAfterAutoconvert(
-  realm: Realm,
+  context: ContextUtils,
   funcName: string,
   builtin: BuiltinSpec,
-  args: Value[],
+  args: Value.Value[],
   argTypes: Type[]
-): Promise<Value> {
+): Promise<Value.Value> {
   if (builtin.fnValuesNoAutomap) {
-    return builtin.fnValuesNoAutomap(args, argTypes, realm);
+    return builtin.fnValuesNoAutomap(args, argTypes, context);
   }
 
   const lowerDimFn = async (
-    argsLowerDims: Value[],
-    typesLowerDims: Type[]
-  ): Promise<Value> => {
+    argsLowerDims: Value.Value[],
+    typesLowerDims: Type[],
+    context: ContextUtils
+  ): Promise<Value.Value> => {
     if (builtin.fn != null) {
       const argData = await Promise.all(
         argsLowerDims.map(async (a) => a.getData())
       );
       if (argData.some((d) => d === Unknown) && !builtin.likesUnknowns) {
-        return UnknownValue;
+        return Value.UnknownValue;
       }
       try {
-        return fromJS(builtin.fn(argData, typesLowerDims));
+        return Value.fromJS(builtin.fn(argData, typesLowerDims));
       } catch (err) {
         if (err instanceof RuntimeError) {
           throw err;
@@ -65,7 +67,11 @@ async function callBuiltinAfterAutoconvert(
         );
       }
     } else if (builtin.fnValues != null) {
-      return builtin.fnValues(argsLowerDims as Value[], typesLowerDims, realm);
+      return builtin.fnValues(
+        argsLowerDims as Value.Value[],
+        typesLowerDims,
+        context
+      );
     } else {
       /* istanbul ignore next */
       throw new Error('unreachable');
@@ -82,7 +88,7 @@ async function callBuiltinAfterAutoconvert(
       'panic: isReducer used in a function with multiple arguments'
     );
 
-    return automapValuesForReducer(onlyArgType, onlyArg, lowerDimFn);
+    return Dimension.automapValuesForReducer(onlyArgType, onlyArg, lowerDimFn);
   }
 
   return automapValues(

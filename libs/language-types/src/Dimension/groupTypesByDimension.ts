@@ -1,6 +1,7 @@
-import { enumerate } from '../utils';
-import type { Type } from '../type';
+import { enumerate } from '@decipad/utils';
 import { ContextUtils } from '../ContextUtils';
+import { Type } from '../Type';
+import { getDimensionId } from './getDimensionId';
 
 export function groupTypesByDimension(
   ctx: ContextUtils,

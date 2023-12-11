@@ -3,8 +3,7 @@ import DeciNumber, {
   ZERO,
   setupDeciNumberSnapshotSerializer,
 } from '@decipad/number';
-import * as Values from '../value';
-import { Type, buildType as t } from '../type';
+import { Type, buildType as t } from '../Type';
 import {
   automapTypes,
   automapTypesForReducer,
@@ -12,7 +11,8 @@ import {
   automapValuesForReducer,
 } from './automap';
 import { materializeOneResult } from '../utils/materializeOneResult';
-import { makeContext } from '../infer';
+import { Column, Scalar, Table, Value, fromJS, getColumnLike } from '../Value';
+import { makeContext } from './testUtils';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -26,12 +26,12 @@ const bool = t.boolean();
 const num = t.number();
 const str = t.string();
 
-const sumOne = async ([val]: Values.Value[]): Promise<Values.Value> => {
+const sumOne = async ([val]: Value[]): Promise<Value> => {
   let sum = ZERO;
-  for await (const v of Values.getColumnLike(val).values()) {
+  for await (const v of getColumnLike(val).values()) {
     sum = sum.add((await v.getData()) as DeciNumber);
   }
-  return Values.Scalar.fromValue(sum);
+  return Scalar.fromValue(sum);
 };
 
 const sumFunctor = async ([type]: Type[]) =>
@@ -259,24 +259,20 @@ describe('automapTypes', () => {
 
 describe('automapValues', () => {
   it('can bump dimensions recursively', async () => {
-    const multiDim = Values.Column.fromValues([
-      Values.Column.fromValues([
-        Values.fromJS([2, 4]),
-        Values.fromJS([8, 16]),
-        Values.fromJS([32, 64]),
-      ]),
+    const multiDim = Column.fromValues([
+      Column.fromValues([fromJS([2, 4]), fromJS([8, 16]), fromJS([32, 64])]),
     ]);
 
-    const scalar = Values.fromJS(2);
+    const scalar = fromJS(2);
 
-    const calledOnValues: Values.Value[] = [];
+    const calledOnValues: Value[] = [];
     const result = await automapValues(
       makeContext(),
       [t.column(t.column(t.column(t.number()))), t.number()],
       [multiDim, scalar],
       async ([v1, v2]) => {
-        calledOnValues.push(Values.Column.fromValues([v1, v2]));
-        return Values.fromJS(
+        calledOnValues.push(Column.fromValues([v1, v2]));
+        return fromJS(
           ((await v1.getData()) as DeciNumber).mul(
             (await v2.getData()) as DeciNumber
           )
@@ -427,8 +423,8 @@ describe('automapValues', () => {
   });
 
   describe('automapping', () => {
-    const combine = async (values: Values.Value[]) =>
-      Values.fromJS(
+    const combine = async (values: Value[]) =>
+      fromJS(
         (await Promise.all(values.map(async (v) => v.getData())))
           .map(String)
           .join('')
@@ -438,7 +434,7 @@ describe('automapValues', () => {
       const result = await automapValues(
         makeContext(),
         [t.number(), t.number()],
-        [Values.fromJS(10), Values.fromJS(1)],
+        [fromJS(10), fromJS(1)],
         combine,
         [1, 1]
       );
@@ -447,7 +443,7 @@ describe('automapValues', () => {
     });
 
     it('does not map a column, if mapFn already takes that cardinality (2D)', async () => {
-      const values = Values.fromJS([1, 2, 4]);
+      const values = fromJS([1, 2, 4]);
 
       const result = await automapValues(
         makeContext(),
@@ -462,7 +458,7 @@ describe('automapValues', () => {
 
     /* eslint-disable-next-line jest/no-disabled-tests */
     it.skip('supports reducing the last of many dimensions', async () => {
-      const deepValues = Values.fromJS([
+      const deepValues = fromJS([
         [1n, 2n, 4n],
         [8n, 16n, 32n],
       ]);
@@ -480,20 +476,20 @@ describe('automapValues', () => {
 
     /* eslint-disable-next-line jest/no-disabled-tests */
     it.skip('supports reducing one of multiple args', async () => {
-      const args = [Values.fromJS([1, 2]), Values.fromJS([1, 2, 3])];
+      const args = [fromJS([1, 2]), fromJS([1, 2, 3])];
 
       const calls: unknown[] = [];
       const result = await automapValues(
         makeContext(),
         [t.column(t.number()), t.column(t.number())],
         args,
-        async ([a1, a2]: Values.Value[]) => {
+        async ([a1, a2]: Value[]) => {
           const v1 = (await a1.getData()) as DeciNumber;
           const v2 = (await a2.getData()) as DeciNumber[];
 
           calls.push([v1, v2]);
 
-          return Values.fromJS(v2.map((v) => v.add(v1)));
+          return fromJS(v2.map((v) => v.add(v1)));
         },
         [1, 2]
       );
@@ -510,11 +506,11 @@ describe('automapValues', () => {
 
     it('can go through a 2D array while picking non-top dimensions', async () => {
       const args = [
-        Values.fromJS([
+        fromJS([
           ['1', '2'],
           ['3', '4'],
         ]),
-        Values.fromJS(['-a', '-b']),
+        fromJS(['-a', '-b']),
       ];
 
       const result = await automapValues(
@@ -538,7 +534,7 @@ describe('automapValues', () => {
               await automapValues(
                 makeContext(),
                 [t.column(t.string(), 'Dimone'), t.column(t.number())],
-                [Values.fromJS(['A', 'B']), Values.fromJS([1, 2, 3])],
+                [fromJS(['A', 'B']), fromJS([1, 2, 3])],
                 combine,
                 [1, 1]
               )
@@ -571,11 +567,7 @@ describe('automapValues', () => {
                   t.string(),
                   t.column(t.number(), 'IndexTwo'),
                 ],
-                [
-                  Values.fromJS(['A', 'B']),
-                  Values.fromJS('-'),
-                  Values.fromJS([1, 2, 3]),
-                ],
+                [fromJS(['A', 'B']), fromJS('-'), fromJS([1, 2, 3])],
                 combine,
                 [1, 1, 1]
               )
@@ -608,11 +600,7 @@ describe('automapValues', () => {
                   t.column(t.number(), 'DimOne'),
                   t.column(t.string(), 'DimTwo'),
                 ],
-                [
-                  Values.fromJS(['A']),
-                  Values.fromJS([1, 2]),
-                  Values.fromJS(['a', 'b', 'c']),
-                ],
+                [fromJS(['A']), fromJS([1, 2]), fromJS(['a', 'b', 'c'])],
                 combine,
                 [1, 1, 1]
               )
@@ -647,11 +635,7 @@ describe('automapValues', () => {
                   t.column(t.string(), 'DiffIndex'),
                   t.column(t.number(), 'Index1'),
                 ],
-                [
-                  Values.fromJS(['A', 'B']),
-                  Values.fromJS([',', ';']),
-                  Values.fromJS([1, 2]),
-                ],
+                [fromJS(['A', 'B']), fromJS([',', ';']), fromJS([1, 2])],
                 combine,
                 [1, 1, 1]
               )
@@ -683,11 +667,11 @@ describe('automapValues', () => {
                 t.column(t.column(str, 'Numbers'), 'Letters'),
               ],
               [
-                Values.fromJS([
+                fromJS([
                   ['a1 ', 'b1 ', 'c1 '],
                   ['a2 ', 'b2 ', 'c2 '],
                 ]),
-                Values.fromJS([
+                fromJS([
                   ['A1', 'A2'],
                   ['B1', 'B2'],
                   ['C1', 'C2'],
@@ -720,14 +704,8 @@ describe('automapValues', () => {
       columnNames: ['Col'],
       columnTypes: [t.number()],
     });
-    const tableVal = Values.Table.fromNamedColumns(
-      [Values.fromJS([1])],
-      ['Col']
-    );
-    const otherTable = Values.Table.fromNamedColumns(
-      [Values.fromJS([2])],
-      ['Col']
-    );
+    const tableVal = Table.fromNamedColumns([fromJS([1])], ['Col']);
+    const otherTable = Table.fromNamedColumns([fromJS([2])], ['Col']);
     const callee = jest.fn(() => otherTable);
 
     expect(
@@ -736,7 +714,7 @@ describe('automapValues', () => {
     expect(callee).toHaveBeenCalledWith([tableVal], [table]);
     callee.mockClear();
 
-    const colVal = Values.Column.fromValues([tableVal]);
+    const colVal = Column.fromValues([tableVal]);
     const col = t.column(table);
     expect(
       await materializeOneResult(
@@ -746,7 +724,7 @@ describe('automapValues', () => {
       )
     ).toEqual(
       await materializeOneResult(
-        await Values.Column.fromValues([otherTable]).getData()
+        await Column.fromValues([otherTable]).getData()
       )
     );
     expect(callee).toHaveBeenCalledWith([tableVal], [table]);
@@ -754,10 +732,10 @@ describe('automapValues', () => {
   });
 
   it('can pass the correct types to the map function', async () => {
-    const mapFn = jest.fn(() => Values.fromJS(1n));
+    const mapFn = jest.fn(() => fromJS(1n));
 
     const type = t.number();
-    const value = Values.fromJS(1n);
+    const value = fromJS(1n);
 
     await automapValues(makeContext(), [type], [value], mapFn);
 
@@ -765,12 +743,12 @@ describe('automapValues', () => {
   });
 
   it('can pass the correct types to the map function (when reducing)', async () => {
-    const mapFn = jest.fn(() => Values.fromJS(1n));
+    const mapFn = jest.fn(() => fromJS(1n));
 
     const reducedType = t.number();
     const type = t.column(reducedType);
-    const reducedValue = Values.fromJS(1n);
-    const value = Values.Column.fromValues([reducedValue]);
+    const reducedValue = fromJS(1n);
+    const value = Column.fromValues([reducedValue]);
 
     const hc = await automapValues(makeContext(), [type], [value], mapFn);
 
@@ -830,14 +808,14 @@ describe('automap for reducers', () => {
   describe('automapValuesForReducer', () => {
     it('automapValuesForReducer can call a reducer', async () => {
       const oneDeeType = t.column(t.number(), 'X');
-      const oneDeeValue = Values.fromJS([1, 2]);
+      const oneDeeValue = fromJS([1, 2]);
 
       expect(
         await materializeOneResult(
           (
             await automapValuesForReducer(
               oneDeeType,
-              oneDeeValue as Values.Column,
+              oneDeeValue as Column,
               sumOne
             )
           )?.getData()
@@ -854,7 +832,7 @@ describe('automap for reducers', () => {
 
     it('automapValuesForReducer can reduce', async () => {
       const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
-      const twoDeeValue = Values.fromJS([[1n], [2n]]);
+      const twoDeeValue = fromJS([[1n], [2n]]);
 
       expect(
         await materializeOneResult(
@@ -882,14 +860,14 @@ describe('automap for reducers', () => {
 
     it('automapValuesForReducer can reduce the other way', async () => {
       const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
-      const twoDeeValue = Values.fromJS([[1n, 2n]]);
+      const twoDeeValue = fromJS([[1n, 2n]]);
 
       expect(
         await materializeOneResult(
           (
             await automapValuesForReducer(
               twoDeeType,
-              twoDeeValue as Values.Column,
+              twoDeeValue as Column,
               sumOne
             )
           )?.getData()
@@ -907,33 +885,29 @@ describe('automap for reducers', () => {
     });
 
     it('can pass the correct types to the function', async () => {
-      const mapFn = jest.fn(() => Values.fromJS(1));
+      const mapFn = jest.fn(() => fromJS(1));
 
       const oneDeeType = t.column(t.number(), 'X');
-      const oneDeeValue = Values.fromJS([1n, 2n]);
+      const oneDeeValue = fromJS([1n, 2n]);
 
-      await automapValuesForReducer(
-        oneDeeType,
-        oneDeeValue as Values.Column,
-        mapFn
-      );
+      await automapValuesForReducer(oneDeeType, oneDeeValue as Column, mapFn);
 
       expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType]);
     });
 
     it('can pass the correct types to the function (with higher-dimensional args)', async () => {
-      const mapFn = jest.fn(() => Values.fromJS(1));
+      const mapFn = jest.fn(() => fromJS(1));
 
       const oneDeeType = t.column(t.number(), 'X');
       const twoDeeType = t.column(oneDeeType, 'Y');
-      const oneDeeValue = Values.fromJS([1n, 2n]);
-      const twoDeeValue = Values.Column.fromValues([oneDeeValue]);
+      const oneDeeValue = fromJS([1n, 2n]);
+      const twoDeeValue = Column.fromValues([oneDeeValue]);
 
       await materializeOneResult(
         (
           await automapValuesForReducer(
             twoDeeType,
-            twoDeeValue as Values.Column,
+            twoDeeValue as Column,
             mapFn
           )
         ).getData()

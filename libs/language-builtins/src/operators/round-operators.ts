@@ -3,7 +3,14 @@ import DeciNumber, { N, ZERO } from '@decipad/number';
 import { singular } from 'pluralize';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { BuiltinSpec } from '../interfaces';
-import { Time, Type, Unit, Unknown, Value } from '@decipad/language-types';
+import {
+  RuntimeError,
+  Time,
+  Type,
+  Unit,
+  Unknown,
+  Value,
+} from '@decipad/language-types';
 
 const roundNumberFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
   Type.combine((precision ?? n).isScalar('number'), n.isScalar('number'));
@@ -44,7 +51,7 @@ const roundWrap = (
     }
     // in order for the round function to round at the correct precision, we need to first divide by
     // the unit multiplier, do the rouding, and *then* multiply by it at the end.
-    return Scalar.fromValue(
+    return Value.Scalar.fromValue(
       round(n.div(multiplier), decimalPrecision).mul(multiplier)
     );
   };
@@ -83,12 +90,12 @@ export const roundOperators: Record<string, BuiltinSpec> = {
             const unitName = singular(
               precision?.unit?.[0]?.unit?.toLocaleLowerCase() ?? ''
             );
-            if (!isTimeSpecificity(unitName)) {
+            if (!Time.isTimeSpecificity(unitName)) {
               throw new Error(
                 `Expected unit name to be time precision and was ${unitName}`
               );
             }
-            return DateValue.fromDateAndSpecificity(d, unitName);
+            return Value.DateValue.fromDateAndSpecificity(d, unitName);
           },
         },
       ],

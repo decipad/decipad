@@ -1,9 +1,13 @@
 import { singular } from 'pluralize';
 import { DateTime } from 'luxon';
-import { Type } from '@decipad/language-types';
+import {
+  buildType,
+  RuntimeError,
+  Time,
+  Type,
+  Value,
+} from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
-import { isTimeSpecificity } from '../../date/index';
-import { NumberValue, RuntimeError } from '../../value';
 
 const extractFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
   (await Type.combine(precision.isTimeQuantity(), n.isDate())).mapType((t) => {
@@ -11,7 +15,7 @@ const extractFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
       return t.withErrorCause(`round: invalid time unit`);
     }
     const unitName = singular(precision.unit[0].unit.toLocaleLowerCase());
-    if (!isTimeSpecificity(unitName)) {
+    if (!Time.isTimeSpecificity(unitName)) {
       return t.withErrorCause(`extract: invalid time unit ${unitName}`);
     }
 
@@ -33,7 +37,7 @@ export const dateOperators: Record<string, BuiltinSpec> = {
       const unitName = singular(
         precision?.unit?.[0]?.unit?.toLocaleLowerCase() ?? ''
       );
-      if (!isTimeSpecificity(unitName)) {
+      if (!Time.isTimeSpecificity(unitName)) {
         throw new Error(
           `Expected unit name to be time precision and was ${unitName}`
         );
@@ -42,7 +46,7 @@ export const dateOperators: Record<string, BuiltinSpec> = {
         throw new RuntimeError('undefined date');
       }
       const luxonDate = DateTime.fromMillis(Number(d), { zone: 'UTC' });
-      return NumberValue.fromValue(luxonDate.get(unitName));
+      return Value.NumberValue.fromValue(luxonDate.get(unitName));
     },
     explanation:
       'Extracts a component from a date (year, month, day, hour, etc.)',

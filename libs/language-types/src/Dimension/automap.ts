@@ -1,23 +1,24 @@
 import { map } from '@decipad/generator-utils';
 import { PromiseOrType } from '@decipad/utils';
-import * as Value from '../value';
-import { createLazyOperation } from '../lazy';
-import { buildType as t, Type, typeIsPending } from '../type';
+import { ContextUtils } from '../ContextUtils';
+import { Type, buildType as t, typeIsPending } from '../Type';
 import {
   arrayOfOnes,
-  deLinearizeType,
-  getCardinality,
-  linearizeType,
   findInvalidCardinality,
-} from './common';
+  getCardinality,
+} from './cardinality';
+import { deLinearizeType, linearizeType } from './linearizeType';
+import { groupTypesByDimension } from './groupTypesByDimension';
+import { Value } from '../Value/Value';
+import { createLazyOperation } from './LazyOperation';
 import { getReductionPlan } from './getReductionPlan';
-import { groupTypesByDimension } from './multidimensional-utils';
-import { Context } from '../infer';
+import { getColumnLike } from '../Value/ColumnLike';
+import { Column } from '../Value';
 
 // Minor hack: use the automaptypes function to retrieve the arg types
 // Better solution: Make Hypercube type-aware and pass the types from there.
 const hackilyReduceArgTypes = async (
-  ctx: Context,
+  ctx: ContextUtils,
   argTypes: Type[],
   expectedCardinalities: number[]
 ) => {
@@ -48,7 +49,7 @@ const hackilyReduceArgTypes = async (
  * [[a, b], [c, d]] calls the function with (a, c) and (b, d)
  * */
 export const automapTypes = async (
-  ctx: Context,
+  ctx: ContextUtils,
   argTypes: Type[],
   mapFn: (types: Type[]) => Type | Promise<Type>,
   expectedCardinalities = arrayOfOnes(argTypes.length)
@@ -107,12 +108,12 @@ export const automapTypes = async (
 
 // Extremely symmetrical with the above function
 export const automapValues = async (
-  ctx: Context,
+  ctx: ContextUtils,
   argTypes: Type[],
-  argValues: Value.Value[],
-  mapFn: (values: Value.Value[], types: Type[]) => PromiseOrType<Value.Value>,
+  argValues: Value[],
+  mapFn: (values: Value[], types: Type[]) => PromiseOrType<Value>,
   expectedCardinalities = arrayOfOnes(argValues.length)
-): Promise<Value.Value> => {
+): Promise<Value> => {
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
@@ -123,7 +124,7 @@ export const automapValues = async (
       argTypes,
       expectedCardinalities
     );
-    const mapFnAndTypes = async (values: Value.Value[]) =>
+    const mapFnAndTypes = async (values: Value[]) =>
       mapFn(values, reducedArgTypes);
 
     return createLazyOperation(ctx, mapFnAndTypes, argValues, argTypes);
@@ -164,9 +165,9 @@ export const automapTypesForReducer = async (
 
 export const automapValuesForReducer = async (
   argType: Type,
-  argValue: Value.Value,
-  mapFn: (values: Value.Value[], types: Type[]) => PromiseOrType<Value.Value>
-): Promise<Value.Value> => {
+  argValue: Value,
+  mapFn: (values: Value[], types: Type[]) => PromiseOrType<Value>
+): Promise<Value> => {
   if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }
@@ -175,15 +176,15 @@ export const automapValuesForReducer = async (
   if (cardinality === 2) {
     return mapFn([argValue], [argType]);
   } else {
-    const argCol = Value.getColumnLike(
+    const argCol = getColumnLike(
       argValue,
       'reducers always take columnar arguments'
     );
-    return Value.Column.fromGenerator((start?: number, end?: number) => {
+    return Column.fromGenerator((start?: number, end?: number) => {
       return map(argCol.values(start, end), async (v) => {
         return automapValuesForReducer(
           await argType.reduced(),
-          Value.getColumnLike(v),
+          getColumnLike(v),
           mapFn
         );
       });

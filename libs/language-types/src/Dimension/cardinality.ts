@@ -1,4 +1,4 @@
-import { Type } from '../type';
+import { Type } from '../Type/Type';
 
 export type IndexNames = (string | null)[];
 

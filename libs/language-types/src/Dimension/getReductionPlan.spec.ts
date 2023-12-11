@@ -1,6 +1,6 @@
-import { IndexNames } from './common';
 import { getReductionPlan } from './getReductionPlan';
-import { buildType, Type } from '../type';
+import { buildType, Type } from '../Type';
+import { IndexNames } from './cardinality';
 
 const testReduction = (
   cardinalities: number[],

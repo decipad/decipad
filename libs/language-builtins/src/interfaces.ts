@@ -1,14 +1,10 @@
 import { PromiseOrType } from '@decipad/utils';
 import type { Value, Type, AST, ContextUtils } from '@decipad/language-types';
 
-export interface FunctorUtils {
-  simpleExpressionEvaluate: (s: AST.Statement) => Promise<Value.Value>;
-}
-
 export type Functor = (
   types: Type[],
   values: AST.Expression[],
-  utils: FunctorUtils
+  utils: ContextUtils
 ) => Type | Promise<Type>;
 
 export interface BuiltinSpec {
@@ -37,7 +33,8 @@ export interface BuiltinSpec {
   ) => PromiseOrType<Value.Value>;
   fnValues?: (
     args: Value.Value[],
-    argTypes?: Type[]
+    argTypes: Type[],
+    utils: ContextUtils
   ) => PromiseOrType<Value.Value>;
   functor?: Functor;
   functionSignature?: string;

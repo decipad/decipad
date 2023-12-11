@@ -1,5 +1,6 @@
 import { buildType as t } from '..';
-import { chooseFirst, getCardinality, undoChooseFirst } from './common';
+import { chooseFirst, undoChooseFirst } from './chooseFirst';
+import { getCardinality } from './cardinality';
 
 it('can get cardinality', () => {
   expect(getCardinality(t.number())).toEqual(1);

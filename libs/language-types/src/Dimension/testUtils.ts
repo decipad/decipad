@@ -1,4 +1,4 @@
-import { FromJSArg, fromJS, getColumnLike } from '../Value';
+import { FromJSArg, UnknownValue, fromJS, getColumnLike } from '../Value';
 import { HypercubeArg } from './LazyOperation';
 import { DimensionId } from './types';
 import type { ContextUtils } from '../ContextUtils';
@@ -13,4 +13,5 @@ export const hcArg = (
 export const makeContext = (): ContextUtils => ({
   retrieveIndexByName: () => null,
   retrieveVariableTypeByGlobalVariableName: () => null,
+  simpleExpressionEvaluate: async () => Promise.resolve(UnknownValue),
 });

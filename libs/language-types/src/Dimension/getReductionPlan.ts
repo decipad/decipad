@@ -1,6 +1,6 @@
-import { Type } from '../type';
-import { enumerate } from '../utils';
-import { getCardinality, IndexNames } from './common';
+import { enumerate } from '@decipad/utils';
+import { Type } from '../Type';
+import { IndexNames, getCardinality } from './cardinality';
 
 const isColumn = (arg: Type) => arg.cellType != null;
 
