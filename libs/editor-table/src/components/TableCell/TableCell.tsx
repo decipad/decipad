@@ -79,6 +79,8 @@ export const TableCell: PlateComponent = ({
     if (!focused || !anchor) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (editing) return;
+
       const { key, ctrlKey, metaKey, altKey } = event;
 
       if (ctrlKey || metaKey || altKey) return;
@@ -104,7 +106,7 @@ export const TableCell: PlateComponent = ({
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [anchor, convertToFormula, focused, setValue]);
+  }, [anchor, convertToFormula, focused, setValue, editing]);
 
   return (
     <TableData
