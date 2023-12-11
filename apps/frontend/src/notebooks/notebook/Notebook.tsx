@@ -7,12 +7,14 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
 import {
   EditorNotebookFragment,
+  PermissionType,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
   useGetWorkspacesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
+  AiUsageProvider,
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
@@ -545,15 +547,53 @@ type NewAssistantProps = {
 const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
+  const actions = useNotebookStateAndActions({
+    notebookId,
+    docsync,
+  });
+
   const editor = useActiveEditor(docsync);
+  const [meta] = useGetNotebookMetaQuery({
+    variables: { id: notebookId },
+  });
+
+  const isReadOnly =
+    meta.data?.getPadById?.myPermissionType === PermissionType.Read ||
+    meta.data?.getPadById?.myPermissionType == null;
 
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  if (isAssistantOpen && !isEmbed && editor) {
-    return <AssistantChat notebookId={notebookId} editor={editor} />;
+  const [prompt, completion, isPremium] = useMemo(() => {
+    const workspace = meta.data?.getPadById?.workspace;
+    const usageList = workspace?.resourceUsages ?? [];
+    const isWorkspacePremium = workspace?.isPremium;
+
+    const aiUsage = usageList.filter((u) => u?.resourceType === 'openai') ?? [];
+    const promptTokens =
+      aiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
+    const completionTokens =
+      aiUsage.find((u) => u?.id.includes('completion'))?.consumption ?? 0;
+
+    return [promptTokens, completionTokens, isWorkspacePremium];
+  }, [meta.data?.getPadById?.workspace]);
+
+  if (isAssistantOpen && !isEmbed && editor && !isReadOnly) {
+    return (
+      <AiUsageProvider
+        promptTokensUsed={prompt}
+        completionTokensUsed={completion}
+      >
+        <AssistantChat
+          notebookId={notebookId}
+          workspaceId={actions.notebook?.workspace?.id ?? ''}
+          editor={editor}
+          isPremium={Boolean(isPremium)}
+        />
+      </AiUsageProvider>
+    );
   }
 
   return null;
