@@ -1,4 +1,3 @@
-import { singular } from 'pluralize';
 import DeciNumber, { N, UNKNOWN_ASSTRING } from '@decipad/number';
 import { Time } from '@decipad/language-types';
 import { AST, Unit } from '..';
@@ -7,17 +6,6 @@ import { DateValue, Unknown } from '../value';
 
 export * from './time-quantities';
 export { Time };
-
-const allSpecificities = [
-  'year',
-  'quarter',
-  'month',
-  'day',
-  'hour',
-  'minute',
-  'second',
-  'millisecond',
-];
 
 const specificities: Time.Specificity[] = [
   'year',
@@ -70,58 +58,8 @@ const timeUnitToIndex: Record<Time.Unit, number> = {
   millisecond: 11,
 };
 
-export const timeUnitFromUnit = (unit: Unit | string): Time.Unit => {
-  const u = singular((unit as Unit).unit ?? unit);
-  if (!timeUnits.has(u)) {
-    throw new Error(`Expected time unit and got ${u}`);
-  }
-  return u as Time.Unit;
-};
-
-export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
-  let unit = typeof thing === 'string' ? thing : thing && thing.unit;
-  if (unit) {
-    unit = singular(unit);
-    if (unit === 'undefined') return 'undefined';
-    if (unit === 'millennium') return 'year';
-    if (unit === 'century') return 'year';
-    if (unit === 'decade') return 'year';
-    if (unit === 'week') return 'day';
-
-    if (allSpecificities.includes(unit as Time.Specificity)) {
-      return unit as Time.Specificity;
-    }
-  } else {
-    return 'undefined';
-  }
-
-  throw new Error(`panic: Expected Time.JSDateUnit, got ${unit}`);
-};
-
-export const getTimeUnit = (thing: string): Time.Unit => {
-  if (thing in timeUnitToJSDateUnit) {
-    return thing as Time.Unit;
-  } else {
-    throw new Error(`panic: Expected Time.Unit, got ${thing}`);
-  }
-};
-
 export const isTimeSpecificity = (thing: string): thing is Time.Specificity =>
   allSpecificities.includes(thing);
-
-export const cmpSpecificities = (left: string, right: string): number => {
-  const leftIdx = allSpecificities.indexOf(getSpecificity(left));
-  const rightIdx = allSpecificities.indexOf(getSpecificity(right));
-
-  return Math.sign(leftIdx - rightIdx);
-};
-
-export const sortSpecificities = (specificities: (Unit | string)[]) => {
-  const uniqueSpecificities = Array.from(
-    new Set(specificities.map((s) => getSpecificity(s)))
-  );
-  return uniqueSpecificities.sort((a, b) => cmpSpecificities(a, b));
-};
 
 export const sortTimeUnits = <T extends string | Unit>(
   toSort: Iterable<T>
@@ -133,9 +71,6 @@ export const sortTimeUnits = <T extends string | Unit>(
     return Math.sign(timeUnitToIndex[tua] - timeUnitToIndex[tub]);
   });
 };
-
-export const getHighestSpecificity = (specificities: Unit[]) =>
-  getDefined(sortSpecificities(specificities).pop());
 
 const cmpJSDateUnits = (left: Time.JSDateUnit, right: Time.JSDateUnit) => {
   const leftIdx = jsUnitToIndex[left];

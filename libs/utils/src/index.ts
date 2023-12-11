@@ -18,6 +18,7 @@ export * from './generateBlockNames';
 export * from './get-defined';
 export * from './get-defined-promise';
 export * from './get-only';
+export * from './getInstanceOf';
 export * from './identity';
 export * from './isTableIdentifier';
 export * from './last';

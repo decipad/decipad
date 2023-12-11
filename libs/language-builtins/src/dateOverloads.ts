@@ -1,7 +1,13 @@
 import { N } from '@decipad/number';
+import {
+  InferError,
+  Value,
+  Time,
+  Type,
+  buildType as t,
+} from '@decipad/language-types';
 import { OverloadedBuiltinSpec } from './overloadBuiltin';
-import { Value, Time, Type } from '@decipad/language-types';
-import { getDefined } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 
 export const addDateAndTimeQuantity = async (
   date: Value.DateValue,
@@ -24,9 +30,11 @@ export const dateAndTimeQuantityFunctor = async ([
     () => {
       const dateSpecificity = getDefined(date.date);
 
-      const lowestUnit = getMostSpecific(getDefined(timeQuantity.unit));
+      const lowestUnit = Time.getHighestSpecificity(
+        getDefined(timeQuantity.unit)
+      );
 
-      if (cmpSpecificities(dateSpecificity, lowestUnit) < 0) {
+      if (Time.cmpSpecificities(dateSpecificity, lowestUnit) < 0) {
         return t.impossible(
           InferError.mismatchedSpecificity(dateSpecificity, lowestUnit)
         );
@@ -40,7 +48,7 @@ export const subtractDatesFunctor = async ([t1, t2]: Type[]) => {
   const d1Specificity = getDefined(t1.date);
   const d2Specificity = getDefined(t2.date);
 
-  if (cmpSpecificities(d1Specificity, d2Specificity) !== 0) {
+  if (Time.cmpSpecificities(d1Specificity, d2Specificity) !== 0) {
     return t.impossible(
       InferError.mismatchedSpecificity(d1Specificity, d2Specificity)
     );
@@ -61,14 +69,16 @@ export const subtractDatesFunctor = async ([t1, t2]: Type[]) => {
 };
 
 const dateAndNumberFnValues = async (
-  [v1, v2]: Value[],
+  [v1, v2]: Value.Value[],
   [, t2]: Type[] = []
 ) => {
-  const amount = (await getInstanceof(v2, NumberValue).getData()).valueOf();
+  const amount = (
+    await getInstanceof(v2, Value.NumberValue).getData()
+  ).valueOf();
   const unit = getDefined(t2?.unit);
   return addDateAndTimeQuantity(
-    getInstanceof(v1, DateValue),
-    timeUnitFromUnits(unit),
+    getInstanceof(v1, Value.DateValue),
+    Time.timeUnitFromUnits(unit),
     BigInt(amount)
   );
 };
