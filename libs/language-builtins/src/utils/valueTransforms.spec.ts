@@ -1,12 +1,14 @@
+import { Value, materializeOneResult } from '@decipad/language-types';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import { Column, fromJS, slice, sort, unique } from '.';
-import { materializeOneResult } from '../utils/materializeOneResult';
+import { slice, sort, unique } from './valueTransforms';
 
 setupDeciNumberSnapshotSerializer();
 
 describe('column value', () => {
   it('can be constructed from values', async () => {
-    const column = Column.fromValues([1, 2, 3].map((n) => fromJS(n)));
+    const column = Value.Column.fromValues(
+      [1, 2, 3].map((n) => Value.fromJS(n))
+    );
     expect(await materializeOneResult(await column.getData()))
       .toMatchInlineSnapshot(`
       Array [
@@ -33,9 +35,13 @@ describe('column value', () => {
   });
 
   it('can be constructed from other columns', async () => {
-    const column1 = Column.fromValues([1, 2, 3].map((n) => fromJS(n)));
-    const column2 = Column.fromValues([4, 5, 6].map((n) => fromJS(n)));
-    const column = Column.fromValues([column1, column2]);
+    const column1 = Value.Column.fromValues(
+      [1, 2, 3].map((n) => Value.fromJS(n))
+    );
+    const column2 = Value.Column.fromValues(
+      [4, 5, 6].map((n) => Value.fromJS(n))
+    );
+    const column = Value.Column.fromValues([column1, column2]);
     expect(await materializeOneResult(await column.getData()))
       .toMatchInlineSnapshot(`
       Array [
@@ -84,7 +90,9 @@ describe('column value', () => {
   });
 
   it('can be sorted', async () => {
-    const originalColumn = Column.fromValues([3, 1, 2].map((n) => fromJS(n)));
+    const originalColumn = Value.Column.fromValues(
+      [3, 1, 2].map((n) => Value.fromJS(n))
+    );
     const sortedColumn = await sort(originalColumn);
     expect(await materializeOneResult(await originalColumn.getData()))
       .toMatchInlineSnapshot(`
@@ -135,7 +143,9 @@ describe('column value', () => {
   });
 
   it('can derive a column with unique values', async () => {
-    const originalColumn = fromJS([3, 1, 2, 3, 3, 5, 1, 2, 3, 0]) as Column;
+    const originalColumn = Value.fromJS([
+      3, 1, 2, 3, 3, 5, 1, 2, 3, 0,
+    ]) as Value.Column;
     const uniqueValuesColumn = await unique(originalColumn);
     expect(await materializeOneResult(await originalColumn.getData()))
       .toMatchInlineSnapshot(`
@@ -241,7 +251,9 @@ describe('column value', () => {
   });
 
   it('a column can be sliced', async () => {
-    const originalColumn = fromJS([1, 2, 3, 4, 5, 6, 7, 8, 9]) as Column;
+    const originalColumn = Value.fromJS([
+      1, 2, 3, 4, 5, 6, 7, 8, 9,
+    ]) as Value.Column;
     const slice1 = await slice(originalColumn, 3, 7);
     const slice2 = await slice(originalColumn, 7, 9);
     expect(await materializeOneResult(await originalColumn.getData()))

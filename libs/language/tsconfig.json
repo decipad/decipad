@@ -23,9 +23,6 @@
     },
     {
       "path": "../language-builtins"
-    },
-    {
-      "path": "../language-utils"
     }
   ]
 }

@@ -1,4 +1,4 @@
-import * as AST from './ast-types';
+import { AST } from '@decipad/language-types';
 
 export interface ParserNode {
   type: string;

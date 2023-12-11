@@ -1,6 +1,5 @@
+import { AST, Unit } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
-import type { AST } from '../parser';
-import { Unit } from '../type';
 
 export { date } from '../date';
 
@@ -381,7 +380,10 @@ export function identity<T>(o: T): T {
   return o;
 }
 
-export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
+export function u(
+  unit: string | Unit.Unit,
+  opts: Partial<Unit.Unit> = {}
+): Unit.Unit {
   if (typeof unit === 'string') {
     unit = {
       unit,
@@ -393,7 +395,10 @@ export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
   return { ...unit, ...opts };
 }
 
-export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Unit[] {
+export function U(
+  units: string | Unit.Unit | Unit.Unit[],
+  opts?: Partial<Unit.Unit>
+): Unit.Unit[] {
   const unitsArr = Array.isArray(units) ? units : [units];
   return unitsArr.map((unit) => u(unit, opts));
 }
