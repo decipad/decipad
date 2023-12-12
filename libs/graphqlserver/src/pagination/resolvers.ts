@@ -4,8 +4,7 @@ const resolvers: Resolvers = {
   Pageable: {
     // eslint-disable-next-line no-underscore-dangle
     __resolveType(obj) {
-      // TODO: fix this
-      return obj.gqlType;
+      return (obj as any).gqlType;
     },
   },
 };
