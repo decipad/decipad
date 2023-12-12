@@ -8,7 +8,7 @@ import {
   buildType as t,
 } from '@decipad/language-types';
 
-export { stringifyDate, Time, getDateFromAstForm } from './date';
+export { Time, getDateFromAstForm } from './date';
 export {
   identifierRegExpGlobal,
   STATEMENT_SEP_TOKEN_TYPE,
@@ -51,13 +51,10 @@ export * as Result from './result';
 export { validateResult } from './validateResult';
 export * from './run';
 export {
-  DEFAULT_PRECISION,
   isAssignment,
   isExpression,
   isIdentifier,
-  MAX_PRECISION,
   n as astNode,
-  safeNumberForPrecision,
   walkAst,
   mutateAst,
   isStatement,

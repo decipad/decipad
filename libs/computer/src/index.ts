@@ -12,7 +12,7 @@ export type {
   UnitOfMeasure,
   SimpleValue,
   SimpleValueAST,
-} from '@decipad/language';
+} from '@decipad/language-types';
 
 export {
   convertToMultiplierUnit,

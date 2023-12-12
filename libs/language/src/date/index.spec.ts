@@ -1,8 +1,8 @@
 import {
+  Time,
   getDateFromAstForm,
   getUTCDateSpecificity,
   sortTimeUnits,
-  stringifyDate,
 } from './index';
 import { parseUTCDate } from './testUtils';
 
@@ -19,18 +19,20 @@ it('can parse a date', () => {
 });
 
 it('can stringify a date', () => {
-  expect(stringifyDate(parseUTCDate('2020-10-21'), 'year')).toEqual('2020');
-  expect(stringifyDate(parseUTCDate('2020-10-21'), 'day')).toEqual(
+  expect(Time.stringifyDate(parseUTCDate('2020-10-21'), 'year')).toEqual(
+    '2020'
+  );
+  expect(Time.stringifyDate(parseUTCDate('2020-10-21'), 'day')).toEqual(
     '2020-10-21'
   );
-  expect(stringifyDate(parseUTCDate('2020-01-10T10:30'), 'month')).toEqual(
+  expect(Time.stringifyDate(parseUTCDate('2020-01-10T10:30'), 'month')).toEqual(
     '2020-01'
   );
-  expect(stringifyDate(parseUTCDate('2020-10-21'), 'minute')).toEqual(
+  expect(Time.stringifyDate(parseUTCDate('2020-10-21'), 'minute')).toEqual(
     '2020-10-21 00:00'
   );
   expect(
-    stringifyDate(parseUTCDate('2020-10-21T10:30'), 'millisecond')
+    Time.stringifyDate(parseUTCDate('2020-10-21T10:30'), 'millisecond')
   ).toEqual('2020-10-21 10:30');
 });
 
