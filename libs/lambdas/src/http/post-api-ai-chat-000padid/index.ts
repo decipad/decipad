@@ -140,8 +140,6 @@ export const handler = handle(async (event) => {
 
   const { messages, forceMode } = payload;
 
-  console.table(messages);
-
   const userMessage = messages.at(-1);
 
   if (!userMessage) {
