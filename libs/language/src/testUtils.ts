@@ -18,6 +18,11 @@ import { parseBlockOrThrow } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
 import { getErrSpec } from './type/getErrorSpec';
+import {
+  FromJSArg,
+  fromJS,
+  getColumnLike,
+} from '../../language-types/src/Value';
 
 export const runAST = async (
   block: AST.Block,
@@ -278,3 +283,5 @@ export const runAndMeasure = async <T>(
   const p = pTime(fn)();
   return [await p, getDefined(p.time)];
 };
+
+export const jsCol = (items: FromJSArg) => getColumnLike(fromJS(items));

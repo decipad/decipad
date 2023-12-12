@@ -1,6 +1,5 @@
-import { Value } from '@decipad/language-types';
+import { Value, buildType as t } from '@decipad/language-types';
 import { col, categories } from '../utils';
-import { buildType as t } from '../type';
 import { inferCategories } from '.';
 import { Realm } from '../interpreter';
 import { Context, makeContext } from '..';
@@ -23,7 +22,7 @@ beforeEach(() => {
 
 it('infers sets', async () => {
   expect(
-    await inferCategories(testContext, categories('Name', col(1, 2)))
+    await inferCategories(testRealm, categories('Name', col(1, 2)))
   ).toMatchObject({
     cellType: {
       type: 'number',
@@ -36,7 +35,7 @@ it('infers sets', async () => {
 it('does not infer inside functions', async () => {
   await testContext.stack.withPushCall(async () => {
     expect(
-      (await inferCategories(testContext, categories('Name', col(1, 2))))
+      (await inferCategories(testRealm, categories('Name', col(1, 2))))
         .errorCause?.spec?.errType
     ).toMatchInlineSnapshot(`"forbidden-inside-function"`);
   });
@@ -44,7 +43,7 @@ it('does not infer inside functions', async () => {
 
 it('does not accept already-existing variable names', async () => {
   expect(
-    await inferCategories(testContext, categories('City', col(1, 2)))
+    await inferCategories(testRealm, categories('City', col(1, 2)))
   ).toMatchObject({
     errorCause: { spec: { errType: 'duplicated-name' } },
   });

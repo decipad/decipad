@@ -1,5 +1,5 @@
 import { parseUTCDate as d } from '.';
-import { addTime } from './time-quantities';
+import { addTime } from './addTime';
 
 it('can add time quantities to a date', async () => {
   expect(await addTime(d('2020'), 'decade', 1n)).toEqual(d('2030'));

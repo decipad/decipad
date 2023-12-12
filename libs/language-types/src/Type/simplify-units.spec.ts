@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
-import { U, u } from '../utils';
 import { simplifyUnits } from './units';
+import { U, u } from '../testUtils';
 
 describe('simplify units', () => {
   it('simplifies unknown unit', () => {
