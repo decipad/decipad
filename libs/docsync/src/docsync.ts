@@ -262,6 +262,7 @@ export function createDocSyncEditor(
   syncEditor = setupUndo(syncEditor);
 
   syncEditor.isReadOnly = readOnly;
+  syncEditor.doc = doc;
 
   return syncEditor;
 }

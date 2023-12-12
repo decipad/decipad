@@ -59,6 +59,7 @@ import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
 import { useToast } from '@decipad/toast';
+import { Doc, encodeStateAsUpdate } from 'yjs';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -259,6 +260,11 @@ const NewEditor: FC<{
   });
 
   const [readOnlyOverride] = useOverrideReadOnly((s) => [s.readOnly]);
+  if (readOnlyOverride && docsync) {
+    actions.initialState = Buffer.from(
+      encodeStateAsUpdate(docsync.doc as Doc)
+    ).toString('base64');
+  }
 
   useEffect(() => {
     if (actions.error) {

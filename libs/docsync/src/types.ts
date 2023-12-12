@@ -4,7 +4,13 @@ import {
   type TYjsEditor as GTYjsEditor,
 } from '@decipad/slate-yjs';
 import { BehaviorSubject } from 'rxjs';
-import { Array as YArray, Text as YText, Map as YMap, UndoManager } from 'yjs';
+import {
+  Array as YArray,
+  Text as YText,
+  Map as YMap,
+  UndoManager,
+  Doc as YDoc,
+} from 'yjs';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '../../editor-types/src/nodes';
 
 export type Doc = YArray<RootElement>;
@@ -56,4 +62,5 @@ export type DocSyncEditor = TYjsEditor &
     sameVersion: (version: string) => Promise<boolean>;
     equals: (data: string) => boolean;
     download: () => void;
+    doc: YDoc;
   };
