@@ -2,7 +2,7 @@ import {
   buildType as t,
   inverseExponent,
   serializeType,
-} from '@decipad/language';
+} from '@decipad/language-types';
 import { produce } from '@decipad/utils';
 import { formatType } from './formatType';
 import { formatTypeToBasicString } from './formatTypeBasic';

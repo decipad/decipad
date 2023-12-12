@@ -1,4 +1,4 @@
-import type { SerializedType } from '@decipad/language';
+import type { SerializedType } from '@decipad/language-types';
 import { zip } from '@decipad/utils';
 import { formatUnit } from './formatUnit';
 import { formatError } from './formatError';

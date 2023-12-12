@@ -9,7 +9,7 @@
       "path": "../number"
     },
     {
-      "path": "../language"
+      "path": "../language-types"
     },
     {
       "path": "../utils"

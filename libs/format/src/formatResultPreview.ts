@@ -1,4 +1,4 @@
-import { Result, SerializedType } from '@decipad/language';
+import { Result, SerializedType } from '@decipad/language-types';
 import DeciNumber from '@decipad/number';
 import { formatError } from './formatError';
 import { formatNumber } from './formatNumber';

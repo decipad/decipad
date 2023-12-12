@@ -1,8 +1,8 @@
-import { CurrencyUnits, Unit, getUnitByName } from '@decipad/language';
+import { CurrencyUnits, Unit, getUnitByName } from '@decipad/language-types';
 import { N, ONE } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 
-function isCurrencyUnit(unit: Unit | null): boolean {
+function isCurrencyUnit(unit: Unit.Unit | null): boolean {
   return (
     unit != null &&
     unit.baseSuperQuantity === 'currency' &&
@@ -10,14 +10,14 @@ function isCurrencyUnit(unit: Unit | null): boolean {
   );
 }
 
-export function hasCurrency(unit: Unit[] | null): number {
+export function hasCurrency(unit: Unit.Unit[] | null): number {
   if (!unit) {
     return -1;
   }
   return unit.findIndex((arg) => isCurrencyUnit(arg));
 }
 
-export function getCurrency(unit: Unit[]): Unit {
+export function getCurrency(unit: Unit.Unit[]): Unit.Unit {
   const currencyIndex = unit.findIndex(isCurrencyUnit);
   const currencyUnit = getDefined(
     (currencyIndex >= 0 && unit[currencyIndex]) || undefined

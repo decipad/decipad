@@ -6,7 +6,15 @@ export * from './SerializedTypes';
 export * from './Type';
 export * as Time from './Time';
 export * as Unit from './Unit';
-export { parseUnit, convertBetweenUnits, areUnitsConvertible } from './units';
+export {
+  parseUnit,
+  convertBetweenUnits,
+  areUnitsConvertible,
+  getUnitByName,
+  CurrencyUnits,
+  prettyForSymbol,
+  unitIsSymbol,
+} from './units';
 export * from './InferError';
 export * from './utils';
 export * from './Unknown';

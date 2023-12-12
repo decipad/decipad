@@ -1,5 +1,5 @@
 import { N } from '@decipad/number';
-import { inverseExponent } from '@decipad/language';
+import { inverseExponent } from '@decipad/language-types';
 import { formatUnit, simpleFormatUnit } from './formatUnit';
 import { U, u } from './testUtils';
 

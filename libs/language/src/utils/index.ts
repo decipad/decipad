@@ -7,9 +7,6 @@ export { date } from '../date';
 type WalkFn = (node: AST.Node, path: number[]) => void;
 type MutateFn = (node: AST.Node, path: number[]) => AST.Node;
 
-export const DEFAULT_PRECISION = 10;
-export const MAX_PRECISION = 15;
-
 export const walkAst = (
   node: AST.Node,
   fn: WalkFn,
@@ -406,13 +403,4 @@ export function ne(n: number, unit: string): AST.Expression {
       },
     ],
   };
-}
-
-export function safeNumberForPrecision(n: DeciNumber): [number, number] {
-  const rounded = n.round(MAX_PRECISION).valueOf();
-  const precise = n.valueOf();
-  return [
-    rounded,
-    Number.isNaN(precise) || !Number.isFinite(precise) ? rounded : precise,
-  ];
 }

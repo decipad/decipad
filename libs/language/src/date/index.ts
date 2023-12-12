@@ -1,4 +1,3 @@
-import { UNKNOWN_ASSTRING } from '@decipad/number';
 import { AST, Time, Unit } from '@decipad/language-types';
 import { n, pairwise } from '../utils';
 import { getDefined } from '@decipad/utils';
@@ -95,30 +94,6 @@ export function date(
   }
 
   return n('date', ...args);
-}
-
-const pad = (x: bigint | string) => String(x).padStart(2, '0');
-
-export function stringifyDate(
-  date: bigint | number | undefined | symbol,
-  specificity: Time.Specificity
-): string {
-  if (date == null || typeof date === 'symbol' || Number.isNaN(date)) {
-    return UNKNOWN_ASSTRING;
-  }
-  const segments = Time.dateToArray(date);
-  let out = String(segments[0]);
-  if (specificity === 'year') return out;
-
-  out += `-${pad(segments[1])}`;
-  if (specificity === 'month') return out;
-
-  out += `-${pad(segments[2])}`;
-  if (specificity === 'day') return out;
-
-  out += ` ${pad(segments[3])}:${pad(segments[4])}`;
-
-  return out;
 }
 
 export const dateNodeToSpecificity = (

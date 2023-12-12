@@ -1,6 +1,5 @@
-import { parseUnit } from '@decipad/language';
+import { parseUnit, CurrencyUnits } from '@decipad/language-types';
 import { N } from '@decipad/number';
-import * as CurrencyUnits from '../../language/src/units/currency-units';
 import { formatNumber, getIsPrecise } from './formatNumber';
 import {
   F,

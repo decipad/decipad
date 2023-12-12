@@ -9,6 +9,7 @@ export * from './getSpecificity';
 export * from './getTimeUnit';
 export * from './isTimeSpecificity';
 export * from './parseUTCDate';
+export * from './stringifyDate';
 export * from './subtractDates';
 export * from './timeUnitFromUnit';
 export * from './timeUnitFromUnits';

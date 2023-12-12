@@ -1,4 +1,4 @@
-import { SerializedType } from '@decipad/language';
+import { SerializedType } from '@decipad/language-types';
 import { formatUnit } from './formatUnit';
 
 export const formatTypeToBasicString = (

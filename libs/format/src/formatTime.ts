@@ -2,10 +2,10 @@ import DeciNumber, { ONE, N } from '@decipad/number';
 import {
   areUnitsConvertible,
   convertBetweenUnits,
-  normalizeUnitName,
+  normalizeUnitNameString,
   parseUnit,
   Unit,
-} from '@decipad/language';
+} from '@decipad/language-types';
 import pluralize from 'pluralize';
 
 import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';
@@ -13,17 +13,17 @@ import type { IntermediateDeciNumber } from './formatNumber';
 
 import { once } from '@decipad/utils';
 
-const ms = once(() => [parseUnit('millisecond')] as Unit[]);
+const ms = once(() => [parseUnit('millisecond')] as Unit.Unit[]);
 
 export function fromTimeUnitToTimeBase(
-  unit: Unit[],
+  unit: Unit.Unit[],
   n: DeciNumber
 ): [DeciNumber, boolean] {
   const [firstUnit] = unit;
   const unitLargerThanDay =
     firstUnit.baseQuantity === 'month' ||
     firstUnit.baseQuantity === 'year' ||
-    normalizeUnitName(firstUnit.unit) === 'week';
+    normalizeUnitNameString(firstUnit.unit) === 'week';
   if (unitLargerThanDay) {
     return [n, false];
   }
@@ -35,12 +35,12 @@ export function fromTimeUnitToTimeBase(
 
 export function formatTime(
   locale: string,
-  units: Unit[],
+  units: Unit.Unit[],
   n: DeciNumber,
   args: Partial<Options>,
   formatAnyUnit: (
     loc: string,
-    un: Unit[],
+    un: Unit.Unit[],
     nu: DeciNumber
   ) => IntermediateDeciNumber
 ): IntermediateDeciNumber {
@@ -69,7 +69,7 @@ export function formatTime(
   };
 }
 
-export function isTimeUnit(units: Unit[]): boolean {
+export function isTimeUnit(units: Unit.Unit[]): boolean {
   const unit = units[0];
   return (
     units?.length === 1 &&

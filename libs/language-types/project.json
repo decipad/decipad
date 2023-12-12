@@ -7,7 +7,7 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/language-builtins/**/*.ts"],
+        "lintFilePatterns": ["libs/language-types/**/*.ts"],
         "maxWarnings": 0
       }
     },

@@ -1,13 +1,12 @@
-import {
-  AST,
+import { AST, Unit, normalizeUnits } from '@decipad/language-types';
+import DeciNumber, {
   DEFAULT_PRECISION,
   MAX_PRECISION,
-  Unit,
-  convertToMultiplierUnit,
-  normalizeUnits,
+  N,
+  ONE,
+  ZERO,
   safeNumberForPrecision,
-} from '@decipad/language';
-import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
+} from '@decipad/number';
 import { produce } from '@decipad/utils';
 import pluralize from 'pluralize';
 import {
@@ -277,7 +276,11 @@ const formatToParts = (
   };
 };
 
-function formatCurrency(locale: string, unit: Unit[], fraction: DeciNumber) {
+function formatCurrency(
+  locale: string,
+  unit: Unit.Unit[],
+  fraction: DeciNumber
+) {
   const currency = getCurrency(unit);
 
   const numberFormatOptions: Intl.NumberFormatOptions = {
@@ -329,7 +332,7 @@ function formatUnitless(
 
 function formatUserDefinedUnit(
   locale: string,
-  unit: Unit[],
+  unit: Unit.Unit[],
   fraction: DeciNumber
 ) {
   const args: Intl.NumberFormatOptions = { ...DEFAULT_NUMBER_OPTIONS };
@@ -361,7 +364,7 @@ function formatUserDefinedUnit(
 
 export function formatAnyUnit(
   locale: string,
-  units: Unit[],
+  units: Unit.Unit[],
   fraction: DeciNumber
 ) {
   const args = { ...DEFAULT_NUMBER_OPTIONS };
@@ -386,11 +389,11 @@ export function formatAnyUnit(
 
 function formatAnyCurrency(
   locale: string,
-  units: Unit[],
+  units: Unit.Unit[],
   fraction: DeciNumber
 ) {
   const currencyIndex = hasCurrency(units);
-  const currencyUnit: Unit[] = [units[currencyIndex]];
+  const currencyUnit: Unit.Unit[] = [units[currencyIndex]];
 
   const unitsWithoutCurrency = [...units];
   unitsWithoutCurrency.splice(currencyIndex, 1);
@@ -438,7 +441,7 @@ function formatAnyCurrency(
 //
 export function formatNumber(
   locale: string,
-  unit: Unit[] | null | undefined,
+  unit: Unit.Unit[] | null | undefined,
   number: DeciNumber,
   numberFormat: AST.NumberFormat | null = undefined,
   imprecise = false
@@ -461,7 +464,7 @@ export function formatNumber(
 
   let deciNumber;
   if (unit) {
-    const units = normalizeUnits(unit) as Unit[];
+    const units = normalizeUnits(unit) as Unit.Unit[];
 
     if (hasCurrency(units) !== -1) {
       deciNumber = formatAnyCurrency(locale, units, fraction);
@@ -476,7 +479,7 @@ export function formatNumber(
         formatAnyUnit
       );
     } else {
-      const scaledToUnit = convertToMultiplierUnit(fraction, units);
+      const scaledToUnit = Unit.convertToMultiplierUnit(fraction, units);
       deciNumber = formatAnyUnit(locale, units, scaledToUnit);
     }
   } else {

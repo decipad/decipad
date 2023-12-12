@@ -8,7 +8,7 @@ import {
   singular,
   Unit,
   unitIsSymbol,
-} from '@decipad/language';
+} from '@decipad/language-types';
 import { produce } from '@decipad/utils';
 import type { DeciNumberPart } from './formatNumber';
 
@@ -63,9 +63,10 @@ function scriptFromNumber(n: string): string {
   return numberToSubOrSuperscript[n]?.[1] || n;
 }
 
-const byExp = (u1: Unit, u2: Unit): number => Number(N(u2.exp).sub(u1.exp));
+const byExp = (u1: Unit.Unit, u2: Unit.Unit): number =>
+  Number(N(u2.exp).sub(u1.exp));
 
-const produceExp = (unit: Unit, makePositive = false): Unit => {
+const produceExp = (unit: Unit.Unit, makePositive = false): Unit.Unit => {
   return produce(unit, (u) => {
     u.unit = singular(u.unit);
     if (makePositive) {
@@ -101,7 +102,7 @@ export interface UnitPart {
 }
 
 const stringifyUnit = (
-  unit: Unit,
+  unit: Unit.Unit,
   prettify = true,
   ignoreExp = false
 ): UnitPart[] => {
@@ -210,13 +211,13 @@ const stringifyUnit = (
 };
 
 export const formatUnitArgs = (
-  units: Unit[] | null,
+  units: Unit.Unit[] | null,
   value?: DeciNumber,
   prettify = true,
   previousLength = 0
 ) => {
   const unitsLength = units?.length ?? 0 + previousLength;
-  return (units ?? []).reduce((parts: UnitPart[], unit: Unit) => {
+  return (units ?? []).reduce((parts: UnitPart[], unit: Unit.Unit) => {
     if (parts.length > 0) {
       let prefix: string;
       //
@@ -300,7 +301,7 @@ function fixSpaces(partsOfUnit: UnitPart[]) {
 
 export function formatUnitAsParts(
   _locale: string,
-  units: Unit[],
+  units: Unit.Unit[],
   value: DeciNumber = TWO,
   prettify = true,
   previousLength = 0
@@ -322,7 +323,7 @@ export function formatUnitAsParts(
 
 export function formatUnit(
   locale: string,
-  units: Unit[],
+  units: Unit.Unit[],
   value: DeciNumber = TWO,
   prettify = true,
   previousLength = 0
@@ -340,7 +341,7 @@ export function formatUnit(
   throw new Error('This should not happen its a typescript imposition');
 }
 
-function isUserDefinedUnit(unit: Unit | null): boolean {
+function isUserDefinedUnit(unit: Unit.Unit | null): boolean {
   if (!unit) {
     return false;
   }
@@ -353,14 +354,14 @@ function isUserDefinedUnit(unit: Unit | null): boolean {
   );
 }
 
-export function isUserDefined(unit: Unit[] | null): boolean {
+export function isUserDefined(unit: Unit.Unit[] | null): boolean {
   if (unit?.length === 1) {
     return isUserDefinedUnit(unit[0]);
   }
   return false;
 }
 
-function simpleFormatUnitPart(unit: Unit): string {
+function simpleFormatUnitPart(unit: Unit.Unit): string {
   const multiplier = N(unit.multiplier).valueOf();
   const multiplierStr =
     multipliersToPrefixes[
@@ -372,7 +373,7 @@ function simpleFormatUnitPart(unit: Unit): string {
   return value;
 }
 
-export function simpleFormatUnit(units: Unit[]): string {
+export function simpleFormatUnit(units: Unit.Unit[]): string {
   return units.reduce(
     (str, u) =>
       str ? `${str} * ${simpleFormatUnitPart(u)}` : simpleFormatUnitPart(u),
