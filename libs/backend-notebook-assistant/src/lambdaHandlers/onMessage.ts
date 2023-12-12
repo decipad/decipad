@@ -19,13 +19,13 @@ export const onMessage = async (
   message: unknown,
   isBase64Encoded: boolean
 ) => {
-  const prompt = getBody(message, isBase64Encoded);
+  const messages = getBody(message, isBase64Encoded);
   await queues.publish({
     name: 'chat-agent-message',
     payload: {
       connectionId: conn.id,
       room: conn.room,
-      message: prompt,
+      messages,
     },
   });
   return { statusCode: 200 };

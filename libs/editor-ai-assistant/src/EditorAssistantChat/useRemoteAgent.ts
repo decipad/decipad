@@ -1,9 +1,14 @@
-import { useCallback } from 'react';
-import type { ChatCompletionMessage } from 'openai/resources';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type {
+  ChatCompletionMessage,
+  ChatCompletionMessageParam,
+} from 'openai/resources';
 import { AiUsage } from '@decipad/interfaces';
 import { Message } from '@decipad/react-contexts';
 import { mapChatHistoryToGPTChat } from './helpers';
-import { OutOfCreditsError } from './OutOfCreditsError';
+import { connect } from './connect';
+import { Subject } from 'rxjs';
+import stringify from 'json-stringify-safe';
 
 export interface RemoteAgentParams {
   notebookId: string;
@@ -22,43 +27,83 @@ export interface UseRemoteAgentResult {
   ) => Promise<RemoteAgentResponse>;
 }
 
-const TOO_MANY_REQUESTS = 429;
+type ConnectState = 'connecting' | 'connected';
 
 export const useRemoteAgent = ({
   notebookId,
 }: RemoteAgentParams): UseRemoteAgentResult => {
-  return {
-    setMessages: useCallback(
-      async (messages, abortSignal) => {
-        const body = {
-          messages: mapChatHistoryToGPTChat(
-            messages.filter(
-              (m) => !(m.type === 'event' && m.status === 'ui-only-error')
-            )
-          ),
-        };
+  const ws = useRef<WebSocket | undefined>();
+  const [connectState, setConnectState] = useState<ConnectState>('connecting');
+  const responseListener = useRef(new Subject<RemoteAgentResponse>());
 
-        const response = await fetch(`/api/ai/chat/${notebookId}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(body),
-          signal: abortSignal,
+  // connect and disconnecy
+  useEffect(() => {
+    let websocket: WebSocket | undefined;
+    (async () => {
+      if (connectState === 'connecting' && !ws.current) {
+        websocket = await connect(notebookId);
+
+        websocket.addEventListener('close', () => {
+          ws.current = undefined;
+          setConnectState('connecting');
         });
 
-        if (response.status === TOO_MANY_REQUESTS) {
-          throw new OutOfCreditsError();
-        }
-        if (response.status !== 200) {
-          const err = await response.json();
+        websocket.addEventListener('message', (event: MessageEvent) => {
+          const { data } = event;
+          const messageString =
+            typeof data === 'string'
+              ? data
+              : Buffer.from(data).toString('utf-8');
+          responseListener.current.next(JSON.parse(messageString));
+        });
 
-          throw new Error(err.message);
-        }
+        websocket.addEventListener('error', (event) => {
+          console.error('Error on websocket', event);
+        });
 
-        return response.json();
-      },
-      [notebookId]
-    ),
+        ws.current = websocket;
+        setConnectState('connected');
+      }
+    })();
+    return () => {
+      websocket?.close();
+    };
+  }, [connectState, notebookId]);
+
+  // send messages
+  const [pendingMessages, setPendingMessages] = useState<
+    ChatCompletionMessageParam[] | undefined
+  >();
+
+  useEffect(() => {
+    if (connectState === 'connected' && pendingMessages) {
+      ws.current?.send(
+        stringify({
+          messages: pendingMessages,
+        })
+      );
+      setPendingMessages(undefined);
+    }
+  }, [connectState, pendingMessages]);
+
+  return {
+    setMessages: useCallback(async (_messages, abortSignal) => {
+      const messages = mapChatHistoryToGPTChat(
+        _messages.filter(
+          (m) => !(m.type === 'event' && m.status === 'ui-only-error')
+        )
+      );
+      setPendingMessages(messages);
+
+      abortSignal.addEventListener('abort', () => {
+        ws.current?.close();
+      });
+      return new Promise((resolve) => {
+        const sub = responseListener.current.subscribe((response) => {
+          sub.unsubscribe();
+          resolve(response);
+        });
+      });
+    }, []),
   };
 };
