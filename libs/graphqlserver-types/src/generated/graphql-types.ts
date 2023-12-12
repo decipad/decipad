@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
 import { GraphqlContext } from './context';
 export type Maybe<T> = T extends PromiseLike<infer U> ? Promise<U | null | undefined> : T | undefined;

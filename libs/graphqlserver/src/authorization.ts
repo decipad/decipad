@@ -24,28 +24,16 @@ export function loadSecret(context: GraphqlContext): string | undefined {
 export async function isAuthorized(
   resource: string,
   context: GraphqlContext,
-  permissionType: PermissionType = PermissionType.Read
+  permissionType: PermissionType = 'READ'
 ): Promise<PermissionType | null> {
   const user = loadUser(context);
   const secret = loadSecret(context);
-  const auth = await isAuthorizedBase({
+  return isAuthorizedBase({
     resource,
     user,
     secret,
     minimumPermissionType: permissionType,
   });
-
-  if (auth === 'READ') {
-    return PermissionType.Read;
-  }
-  if (auth === 'WRITE') {
-    return PermissionType.Write;
-  }
-  if (auth === 'ADMIN') {
-    return PermissionType.Admin;
-  }
-
-  return null;
 }
 
 export async function isAuthenticatedAndAuthorized(
