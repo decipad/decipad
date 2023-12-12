@@ -19,6 +19,7 @@ type RoleInvitation {
 }
 
 type RoleAccess {
+  roleId: ID!
   role: Role!
   permission: PermissionType!
   canComment: Boolean!

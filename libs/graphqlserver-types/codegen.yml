@@ -10,3 +10,5 @@ generates:
           input: 'string'
           output: 'string'
       contextType: './context#GraphqlContext'
+      enumsAsTypes: true
+      maybeValue: 'T extends PromiseLike<infer U> ? Promise<U | null | undefined> : T | undefined'

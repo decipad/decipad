@@ -236,12 +236,18 @@ type Pad {
   name: String!
   access: PadAccess!
   myPermissionType: PermissionType
+
+  # Helps with resolvers and frontend.
+  workspaceId: ID
   workspace: Workspace
-  createdAt: DateTime
+  createdAt: DateTime!
   isPublic: Boolean
   icon: String
   status: String
   archived: Boolean
+
+  # Helps with resolvers and frontend.
+  sectionId: ID
   section: Section
   padConnectionParams: PadConnectionParams!
   initialState: String
@@ -394,6 +400,7 @@ type RoleInvitation {
 }
 
 type RoleAccess {
+  roleId: ID!
   role: Role!
   permission: PermissionType!
   canComment: Boolean!
@@ -539,6 +546,8 @@ input UserInput {
 }
 
 type UserAccess {
+  # Helps with resolvers
+  userId: ID
   user: User
   permission: PermissionType!
   canComment: Boolean!

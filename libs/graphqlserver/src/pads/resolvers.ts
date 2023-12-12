@@ -2,7 +2,7 @@ import stringify from 'json-stringify-safe';
 import assert from 'assert';
 import { unauthorized } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
-import { PadInput, PadRecord, Section, User } from '@decipad/backendtypes';
+import { PadInput, PadRecord } from '@decipad/backendtypes';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
@@ -38,6 +38,9 @@ import {
   PagedPadResult,
   PermissionType,
   Resolvers,
+  Role,
+  Section,
+  User,
   Workspace,
 } from '@decipad/graphqlserver-types';
 
@@ -58,7 +61,7 @@ const resolvers: Resolvers = {
 
     async pads(_, { page, workspaceId }, context) {
       const workspaceResource = `/workspaces/${workspaceId}`;
-      if (await isAuthorized(workspaceResource, context, PermissionType.Read)) {
+      if (await isAuthorized(workspaceResource, context, 'READ')) {
         return (await getWorkspaceNotebooks({
           workspaceId,
           page,
@@ -105,11 +108,7 @@ const resolvers: Resolvers = {
   Mutation: {
     async createPad(_, opts, context) {
       const workspaceResource = `/workspaces/${opts.workspaceId}`;
-      await isAuthenticatedAndAuthorized(
-        workspaceResource,
-        context,
-        PermissionType.Write
-      );
+      await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
       const { pad } = opts;
 
@@ -181,8 +180,7 @@ const resolvers: Resolvers = {
         parent
       );
       const workspacePermission =
-        workspaceRes &&
-        (await isAuthorized(workspaceRes, context, PermissionType.Write));
+        workspaceRes && (await isAuthorized(workspaceRes, context, 'WRITE'));
 
       const maxPermission = maximumPermissionIn(
         [notebookPermission, workspacePermission].filter(
@@ -212,29 +210,27 @@ const resolvers: Resolvers = {
 
       if (
         workspaceResource &&
-        pad.workspace_id &&
-        (await isAuthorized(workspaceResource, context, PermissionType.Read))
+        pad.workspaceId &&
+        (await isAuthorized(workspaceResource, context, 'READ'))
       ) {
         return (await data.workspaces.get({
-          id: pad.workspace_id,
+          id: pad.workspaceId,
         })) as Workspace;
       }
       // small hack to avoid setting the name of the workspace as nullable and changing several files
-      return { id: pad.workspace_id ?? 'fakeid', name: '' } as Workspace;
+      return { id: pad.workspaceId ?? 'fakeid', name: '' } as Workspace;
     },
 
     async section(pad, _, context) {
-      if (!pad.section_id) {
-        return null;
+      if (!pad.sectionId) {
+        return undefined;
       }
-      const workspaceResource = `/workspaces/${pad.workspace_id}`;
-      if (
-        !(await isAuthorized(workspaceResource, context, PermissionType.Read))
-      ) {
-        return null;
+      const workspaceResource = `/workspaces/${pad.workspaceId}`;
+      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
+        return undefined;
       }
       const data = await tables();
-      return (await data.sections.get({ id: pad.section_id })) as Section;
+      return (await data.sections.get({ id: pad.sectionId })) as Section;
     },
 
     async padConnectionParams(pad, __, context) {
@@ -249,7 +245,7 @@ const resolvers: Resolvers = {
 
     async initialState(pad, params, context) {
       const permissionType = await padResource.myPermissionType(
-        pad,
+        pad as PadRecord,
         params,
         context
       );
@@ -282,19 +278,12 @@ const resolvers: Resolvers = {
 
   /* eslint-disable camelcase */
 
-  RoleAccess: {
-    async role({ role_id }) {
-      const data = await tables();
-      return data.workspaceroles.get({ id: role_id });
-    },
-  },
-
   Section: {
     async pads(section, _, context) {
       await workspaces.expectAuthorizedForGraphql({
         context,
         recordId: section.workspace_id,
-        minimumPermissionType: PermissionType.Read,
+        minimumPermissionType: 'READ',
       });
       const data = await tables();
 
@@ -307,14 +296,35 @@ const resolvers: Resolvers = {
       };
 
       const padIds = (await data.pads.query(query)).Items.map((e) => e.id);
-      return data.pads.batchGet(padIds);
+      return (await data.pads.batchGet(padIds)) as Array<Pad>;
+    },
+  },
+
+  RoleAccess: {
+    async role({ roleId }) {
+      const data = await tables();
+      const dbRole = await data.workspaceroles.get({ id: roleId });
+      return {
+        ...dbRole,
+        name: getDefined(dbRole).name,
+        id: roleId,
+        users: [],
+        workspace: {} as any,
+      } satisfies Role;
     },
   },
 
   UserAccess: {
-    async user({ user_id }) {
+    async user({ userId }) {
       const data = await tables();
-      return data.users.get({ id: user_id });
+      const dbUsers = await data.users.get({ id: getDefined(userId) });
+      return {
+        ...dbUsers,
+        id: getDefined(userId),
+        name: getDefined(dbUsers).name,
+        email: getDefined(dbUsers!.email),
+        image: dbUsers?.email ?? undefined,
+      } satisfies User;
     },
   },
 };
