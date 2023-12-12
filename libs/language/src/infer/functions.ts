@@ -5,10 +5,11 @@ import {
   InferError,
   Type,
   typeIsPending,
+  AST,
 } from '@decipad/language-types';
-import { inferExpression, inferStatement } from '.';
-import { AST, Realm } from '..';
 import { callBuiltinFunctor } from '@decipad/language-builtins';
+import { inferExpression, inferStatement } from '.';
+import { Realm } from '..';
 import { getIdentifierString, getOfType } from '../utils';
 import { Context, logRetrievedFunctionName } from './context';
 import { isPrevious } from '../utils/isPrevious';

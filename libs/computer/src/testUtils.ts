@@ -1,4 +1,5 @@
 import stringify from 'json-stringify-safe';
+import { Result } from '@decipad/language-types';
 import { formatError } from '@decipad/format';
 import {
   astNode,
@@ -9,7 +10,6 @@ import {
 import DeciNumber from '@decipad/number';
 import { getOnly, timeout } from '@decipad/utils';
 import { all } from '@decipad/generator-utils';
-import { Result } from 'libs/language/src/result';
 import { AST, Computer, Program, prettyPrintAST } from '.';
 import {
   ComputerProgram,
@@ -152,7 +152,9 @@ export function getIdentifiedBlock(
 }
 
 export const simplifyInBlockResults = async (results: IdentifiedResult[]) => {
-  const numberToString = async (value: Result['value']): Promise<string> => {
+  const numberToString = async (
+    value: Result.Result['value']
+  ): Promise<string> => {
     if (Array.isArray(value))
       return `[${(await Promise.all(value.map(numberToString))).join(', ')}]`;
     if (typeof value === 'function') {

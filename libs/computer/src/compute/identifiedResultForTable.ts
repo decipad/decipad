@@ -1,11 +1,7 @@
+import { AST, Result, Value, buildType as t } from '@decipad/language-types';
 import {
-  buildType as t,
   serializeResult,
-  AST,
-  Result,
-  isTableValue,
   tableValueToTableResultValue,
-  sortValue,
 } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
@@ -25,7 +21,7 @@ export const identifiedResultForTable = (
     );
   }
 
-  if (!value || !isTableValue(value)) {
+  if (!value || !Value.isTableValue(value)) {
     throw new Error(
       `table does not have table value: ${value}, ${stringify(
         value
@@ -33,9 +29,9 @@ export const identifiedResultForTable = (
     );
   }
 
-  [type, value] = sortValue(type, value);
+  [type, value] = Value.sortValue(type, value);
 
-  if (!value || !isTableValue(value)) {
+  if (!value || !Value.isTableValue(value)) {
     throw new Error(
       `table does not have table value: ${value}, ${stringify(
         value

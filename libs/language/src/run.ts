@@ -1,10 +1,15 @@
-import { AnyMapping } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
-import { AST, isExpression, prettyPrintAST, validateResult } from '.';
+import { AnyMapping } from '@decipad/utils';
+import {
+  AST,
+  Result,
+  Type,
+  materializeOneResult,
+} from '@decipad/language-types';
+import { isExpression, prettyPrintAST, validateResult } from '.';
 import { Context, inferBlock, makeContext } from './infer';
 import { Realm, run } from './interpreter';
 import { parseBlock } from './parser';
-import { Result, Type, materializeOneResult } from '@decipad/language-types';
 
 export const parseBlockOrThrow = (
   source: string,

@@ -1,11 +1,6 @@
 import { all } from '@decipad/generator-utils';
-import {
-  Result,
-  astNode,
-  parseBlockOrThrow,
-  serializeType,
-  buildType as t,
-} from '@decipad/language';
+import { serializeType, buildType as t, Result } from '@decipad/language-types';
+import { astNode, parseBlockOrThrow } from '@decipad/language';
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { AnyMapping, produce, timeout } from '@decipad/utils';
 import { filter, firstValueFrom } from 'rxjs';

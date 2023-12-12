@@ -1,11 +1,12 @@
 import DeciNumber from '@decipad/number';
-import { AST, parseExpression } from '..';
+import { parseExpression } from '..';
 import {
   findLiteralNumber,
   SimpleValueAST,
   simplisticFunctions,
 } from './common';
 import { getIdentifierString } from '../utils';
+import { AST } from '@decipad/language-types';
 
 /**
  * Checks if `sourceCode` is a simple value.

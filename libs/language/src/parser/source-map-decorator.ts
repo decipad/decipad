@@ -1,4 +1,4 @@
-import { AST } from '..';
+import { AST } from '@decipad/language-types';
 import { ParserNode } from './types';
 
 const typesWithArgs = new Set<AST.Node['type']>([

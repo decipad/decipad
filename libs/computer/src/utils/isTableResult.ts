@@ -1,4 +1,4 @@
-import { Result } from '..';
+import { Result } from '@decipad/language-types';
 import { isTable } from './isTable';
 
 export const isTableResult = (

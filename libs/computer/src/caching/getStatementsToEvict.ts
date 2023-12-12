@@ -1,5 +1,6 @@
-import { AST, ExternalDataMap } from '@decipad/language';
+import { type ExternalDataMap } from '@decipad/language';
 import { dequal } from '@decipad/utils';
+import { type AST } from '@decipad/language-types';
 import { getDependents } from './dependents';
 import {
   findSymbolsUsed,

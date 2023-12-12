@@ -1,6 +1,6 @@
-import { AST, walkAst } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import { getIdentifierString } from '../utils';
+import { getIdentifierString, walkAst } from '../utils';
+import { AST } from '@decipad/language-types';
 
 const getReferredSymbol = (node: AST.Node) => {
   switch (node.type) {

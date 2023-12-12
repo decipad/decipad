@@ -1,4 +1,4 @@
-import { RuntimeError, AST } from '@decipad/language';
+import { RuntimeError, AST } from '@decipad/language-types';
 import { computeProgram, resultFromError } from './computeProgram';
 import {
   deeperProgram,

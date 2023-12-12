@@ -1,4 +1,4 @@
-import { Result } from '..';
+import { Result, Unknown } from '@decipad/language-types';
 import { IdentifiedError, IdentifiedResult } from '../types';
 
 const errorMessage = (message?: IdentifiedError['errorKind']): string => {
@@ -23,7 +23,7 @@ export const selectErrorFromResult = (
           message: errorMessage(blockResult.errorKind),
         },
       },
-      value: Result.Unknown,
+      value: Unknown,
     };
   }
   if (

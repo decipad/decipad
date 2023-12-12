@@ -1,5 +1,5 @@
-import { Value } from '@decipad/language-types';
-import { AST, inferExpression } from '..';
+import { AST, Value } from '@decipad/language-types';
+import { inferExpression } from '..';
 import { dimSwapTypes, dimSwapValues } from '../dimtools';
 import { evaluate } from '../interpreter';
 import { getIdentifierString } from '../utils';

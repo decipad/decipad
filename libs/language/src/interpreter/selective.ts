@@ -1,12 +1,9 @@
 import stringify from 'json-stringify-safe';
-// If you call this you'll need to rely on the ===
-
-import { AST } from '..';
+import { AST, Value } from '@decipad/language-types';
 import { getIdentifierString } from '../utils';
 import { evaluateStatement } from './evaluate';
 import { Realm } from './Realm';
 import { getDefined } from '@decipad/utils';
-import { Value } from '@decipad/language-types';
 
 // (object identity equality) of the returned statements.
 const desiredTargetsToStatements = (

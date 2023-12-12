@@ -1,5 +1,5 @@
+import { Unknown } from '@decipad/language-types';
 import type { IdentifiedResult } from '../types';
-import { Result } from '..';
 
 export const defaultBlockResults = (
   blockId: string,
@@ -11,7 +11,7 @@ export const defaultBlockResults = (
     type: {
       kind: 'pending',
     },
-    value: Result.Unknown,
+    value: Unknown,
   },
   epoch,
 });

@@ -4,8 +4,9 @@ import { getDefined } from '@decipad/utils';
 import { compiledGrammar, tokenize } from '../grammar';
 import { ParserNode } from './types';
 import { sourceMapDecorator } from './source-map-decorator';
-import { AST, prettyPrintAST } from '..';
+import { prettyPrintAST } from '..';
 import { ISyntaxError, SyntaxError } from './SyntaxError';
+import { AST } from '@decipad/language-types';
 
 const grammar = nearley.Grammar.fromCompiled(compiledGrammar);
 

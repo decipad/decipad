@@ -1,6 +1,10 @@
-import { walkAst } from '@decipad/language';
+import {
+  walkAst,
+  type SyntaxError,
+  type BracketError,
+} from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import type { AST, SyntaxError, BracketError } from '@decipad/language';
+import { type AST } from '@decipad/language-types';
 import type {
   ComputerProgram,
   IdentifiedBlock,

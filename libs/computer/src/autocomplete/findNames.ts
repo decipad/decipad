@@ -1,4 +1,5 @@
-import { AST, AutocompleteName, serializeType } from '@decipad/language';
+import { AST, serializeType } from '@decipad/language-types';
+import { AutocompleteName } from '@decipad/language';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
 import { getExprRef, isExprRef } from '../exprRefs';
 import type { Computer, Program } from '..';

@@ -7,7 +7,7 @@ import { parse as languageParse } from './parser';
 import * as Parser from './parser-types';
 
 export { decilang } from './decilang-tag';
-export { AST, Parser, n, SyntaxError };
+export { Parser, n, SyntaxError };
 
 export function parseBlock(
   source: string,

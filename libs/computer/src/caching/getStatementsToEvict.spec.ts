@@ -1,5 +1,5 @@
-import { astNode, Result } from '@decipad/language';
-
+import { Result } from '@decipad/language-types';
+import { astNode } from '@decipad/language';
 import { anyMappingToMap } from '@decipad/utils';
 import {
   findSymbolErrors,

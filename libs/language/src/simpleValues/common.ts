@@ -1,5 +1,5 @@
 import DeciNumber, { N } from '@decipad/number';
-import type { AST } from '..';
+import type { AST } from '@decipad/language-types';
 import { prefixCurrencies } from '../grammar/tokenizer';
 
 export const simplisticFunctions = [

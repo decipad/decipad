@@ -1,8 +1,7 @@
 import { N } from '@decipad/number';
+import { AST, Result } from '@decipad/language-types';
 import { serializeResult } from './result';
-import { AST } from './parser';
 import { runAST } from '.';
-import { Result } from '@decipad/language-types';
 
 const TEST_COLUMN_LENGTH = 10_000;
 const OPS = ['+', '-', '/', '*', 'mod', '^'] as const;

@@ -4,8 +4,9 @@ import {
   buildType as t,
   Value,
   RuntimeError,
+  AST,
 } from '@decipad/language-types';
-import { AST, Context } from '..';
+import { Context } from '..';
 import { Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
 

@@ -1,4 +1,5 @@
-import type { AST, Parser, Result, SerializedType } from '@decipad/language';
+import type { AST, Result, SerializedType } from '@decipad/language-types';
+import type { Parser } from '@decipad/language';
 import type { AnyMapping } from '@decipad/utils';
 import type { BehaviorSubject } from 'rxjs';
 import type { VisibleVariables } from './computer/getVisibleVariables';

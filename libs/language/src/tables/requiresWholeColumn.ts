@@ -1,4 +1,4 @@
-import { AST } from '..';
+import { AST } from '@decipad/language-types';
 import { walkAst, getIdentifierString } from '../utils';
 import { operators } from '@decipad/language-builtins';
 

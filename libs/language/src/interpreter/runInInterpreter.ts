@@ -1,12 +1,11 @@
 import { getDefined } from '@decipad/utils';
+import { AST, Result, materializeOneResult } from '@decipad/language-types';
 import pSeries from 'p-series';
-import type { AST } from '..';
 import { block } from '../utils';
 import { inferProgram } from '../infer';
 import { Realm } from './Realm';
 import { evaluate } from './evaluate';
 import { evaluateTargets } from './selective';
-import { Result, materializeOneResult } from '@decipad/language-types';
 // TODO replace these with the ones in src/run, or move them there
 
 export const run = async (

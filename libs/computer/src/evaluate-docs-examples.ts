@@ -6,7 +6,7 @@ import {
   deserializeType,
   materializeOneResult,
   RuntimeError,
-} from '@decipad/language';
+} from '@decipad/language-types';
 import { getDefined } from '@decipad/utils';
 
 import {

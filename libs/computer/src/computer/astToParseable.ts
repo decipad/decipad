@@ -1,10 +1,5 @@
-import {
-  Time,
-  AST,
-  getDateFromAstForm,
-  stringifyDate,
-  SerializedType,
-} from '@decipad/language';
+import { Time, AST, SerializedType } from '@decipad/language-types';
+import { getDateFromAstForm } from '@decipad/language';
 
 export interface Parseable {
   varName?: string;
@@ -47,7 +42,7 @@ export function astToParseable(
   if (ast.type === 'date') {
     const [utcDate, granularity] = getDateFromAstForm(ast.args);
 
-    const dateStr = stringifyDate(utcDate, granularity);
+    const dateStr = Time.stringifyDate(utcDate, granularity);
 
     return {
       kind: 'date',

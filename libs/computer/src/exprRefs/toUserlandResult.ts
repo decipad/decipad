@@ -1,5 +1,5 @@
-import { Result } from '@decipad/language';
-import { Computer, ErrSpec, IdentifiedResult, Unit } from '..';
+import { Result, Unit } from '@decipad/language-types';
+import { Computer, ErrSpec, IdentifiedResult } from '..';
 
 const translateIdentifier = (
   identifier: string,
@@ -34,7 +34,7 @@ const toUserlandError = (err: ErrSpec, computer: Computer): ErrSpec => {
   return err;
 };
 
-const toUserlandUnit = <T extends Unit[] | null | undefined>(
+const toUserlandUnit = <T extends Unit.Unit[] | null | undefined>(
   units: T,
   computer: Computer
 ): T => {

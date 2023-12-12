@@ -1,4 +1,5 @@
-import { AST, parseExpression } from '../parser';
+import { AST } from '@decipad/language-types';
+import { parseExpression } from '../parser';
 import { findLiteralNumber, SimpleValue } from './common';
 import { getSimpleValueUnit } from './getSimpleValueUnit';
 import { isValue } from './isValue';

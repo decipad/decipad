@@ -1,10 +1,10 @@
 import {
+  AST,
   InferError,
   Type,
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import { AST } from '..';
 import { inferExpression } from '../infer';
 import { evaluate, Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';

@@ -35,7 +35,6 @@ export {
 } from './interpreter';
 export type { InterpreterStats } from './interpreter';
 export {
-  AST,
   parse,
   decilang,
   parseBlock,

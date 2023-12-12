@@ -1,9 +1,9 @@
 import { getDefined, zip } from '@decipad/utils';
-import type { AST, ExternalDataMap, Context } from '..';
+import { AST, ContextUtils, Value } from '@decipad/language-types';
+import type { ExternalDataMap, Context } from '..';
 import { Stack, StackNamespaceJoiner, StackNamespaceSplitter } from '../stack';
 import { ExpressionCache } from '../expression-cache';
 import { InterpreterStats, initialInterpreterStats } from './interpreterStats';
-import { ContextUtils, Value } from '@decipad/language-types';
 import { simpleExpressionEvaluate } from './simpleExpressionEvaluate';
 
 // The name "realm" comes from V8.
