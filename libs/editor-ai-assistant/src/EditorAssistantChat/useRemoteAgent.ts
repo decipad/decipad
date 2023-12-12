@@ -21,14 +21,15 @@ export interface RemoteAgentResponse {
   usage: AiUsage;
 }
 
+type ConnectState = 'disconnected' | 'connecting' | 'connected';
+
 export interface UseRemoteAgentResult {
   setMessages: (
     messages: Message[],
     abortSignal: AbortSignal
   ) => Promise<RemoteAgentResponse>;
+  connectionState: ConnectState;
 }
-
-type ConnectState = 'disconnected' | 'connecting' | 'connected';
 
 const IDLE_TIMEOUT_MS = 30_000; // 30 seconds
 
@@ -106,6 +107,7 @@ export const useRemoteAgent = ({
   }, [pendingMessages]);
 
   return {
+    connectionState: connectState,
     setMessages: useCallback(async (_messages, abortSignal) => {
       const messages = mapChatHistoryToGPTChat(
         _messages.filter(
