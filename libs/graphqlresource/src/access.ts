@@ -1,12 +1,9 @@
-import {
-  ConcreteRecord,
-  GraphqlObjectType,
-  PadAccess,
-} from '@decipad/backendtypes';
+import { ConcreteRecord, GraphqlObjectType } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import by from './utils/by';
 import { Resource, ResourceResolvers } from './types';
+import { ExternalDataSourceAccess } from '@decipad/graphqlserver-types';
 
 export function access<
   RecordT extends ConcreteRecord,
@@ -69,6 +66,6 @@ export function access<
       roles: roleAccesses,
       users: userAccesses,
       secrets: secretAccesses,
-    } as unknown as PadAccess;
+    } as unknown as ExternalDataSourceAccess;
   };
 }
