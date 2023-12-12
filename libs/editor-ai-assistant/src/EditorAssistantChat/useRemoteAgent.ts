@@ -96,9 +96,12 @@ export const useRemoteAgent = ({
       );
       setPendingMessages(messages);
 
-      abortSignal.addEventListener('abort', () => {
+      const onAbort = () => {
+        abortSignal.removeEventListener('abort', onAbort);
         ws.current?.close();
-      });
+      };
+
+      abortSignal.addEventListener('abort', onAbort);
       return new Promise((resolve, reject) => {
         const sub = responseListener.current.subscribe((response) => {
           sub.unsubscribe();
