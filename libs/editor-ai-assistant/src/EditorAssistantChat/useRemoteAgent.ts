@@ -50,6 +50,10 @@ export const useRemoteAgent = ({
           setConnectState('connecting');
           websocket = await connect(notebookId);
 
+          websocket.addEventListener('open', () => {
+            setConnectState('connected');
+          });
+
           websocket.addEventListener('close', () => {
             ws.current = undefined;
             setConnectState('disconnected');
@@ -69,7 +73,6 @@ export const useRemoteAgent = ({
           });
 
           ws.current = websocket;
-          setConnectState('connected');
         } catch (err) {
           console.error('Error connecting', err);
         }
