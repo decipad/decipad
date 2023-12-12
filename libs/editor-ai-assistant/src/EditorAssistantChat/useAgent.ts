@@ -17,7 +17,7 @@ import { mapChatHistoryToGPTChat } from './helpers';
 import { AiUsage } from '@decipad/interfaces';
 import {
   Action,
-  CallActionResult,
+  GenericSummaryResult,
   actions,
   callAction,
 } from '@decipad/notebook-open-api';
@@ -142,7 +142,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
               }
 
               try {
-                const results = await callAction({
+                const result = await callAction({
                   editor: controller as EditorController,
                   subEditor,
                   computer,
@@ -153,10 +153,15 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                 const newEvent = {
                   id: nanoid(),
                   content:
-                    // Sorry, I have no clue how to deal with this type
-                    (results as CallActionResult<any>).result?.summary ||
-                    'Invoked action',
+                    'notebookErrors' in result
+                      ? (result.result as GenericSummaryResult).summary ||
+                        // Fallback summary for better UX
+                        'Updated notebook data'
+                      : (result as GenericSummaryResult).summary ||
+                        // Fallback summary for better UX
+                        'Updated notebook data',
                   function_call: functionCall,
+                  result: JSON.stringify(result),
                 };
 
                 handleAddEventToMessage(eventMessage.id, newEvent);

@@ -50,14 +50,26 @@ export const mapChatHistoryToGPTChat = (
             content,
           } as ChatCompletionMessageParam;
         }
-        return events.map((event) => {
-          const { content: eventContent, function_call: functionCall } = event;
-          return {
-            role: 'assistant',
-            content: !functionCall ? eventContent : null,
-            function_call: functionCall,
-          } as ChatCompletionMessageParam;
-        });
+        return events
+          .map((event) => {
+            const {
+              content: eventContent,
+              function_call: functionCall,
+              result,
+            } = event;
+            return [
+              {
+                role: 'assistant',
+                content: !functionCall ? eventContent : null,
+                function_call: functionCall,
+              },
+              {
+                role: 'assistant',
+                content: JSON.stringify(result),
+              },
+            ] as ChatCompletionMessageParam[];
+          })
+          .flat();
       }
       throw new Error('Invalid message type');
     })
