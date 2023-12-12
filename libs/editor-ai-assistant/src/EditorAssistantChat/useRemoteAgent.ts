@@ -28,26 +28,28 @@ export interface UseRemoteAgentResult {
   ) => Promise<RemoteAgentResponse>;
 }
 
-type ConnectState = 'connecting' | 'connected';
+type ConnectState = 'disconnected' | 'connecting' | 'connected';
 
 export const useRemoteAgent = ({
   notebookId,
 }: RemoteAgentParams): UseRemoteAgentResult => {
   const ws = useRef<WebSocket | undefined>();
-  const [connectState, setConnectState] = useState<ConnectState>('connecting');
+  const [connectState, setConnectState] =
+    useState<ConnectState>('disconnected');
   const responseListener = useRef(new Subject<RemoteAgentResponse | Payload>());
 
-  // connect and disconnecy
+  // connect and disconnect
   useEffect(() => {
     let websocket: WebSocket | undefined;
     (async () => {
-      if (connectState === 'connecting' && !ws.current) {
+      if (connectState === 'disconnected' && !ws.current) {
         try {
+          setConnectState('connecting');
           websocket = await connect(notebookId);
 
           websocket.addEventListener('close', () => {
             ws.current = undefined;
-            setConnectState('connecting');
+            setConnectState('disconnected');
           });
 
           websocket.addEventListener('message', (event: MessageEvent) => {
@@ -70,9 +72,6 @@ export const useRemoteAgent = ({
         }
       }
     })();
-    return () => {
-      websocket?.close();
-    };
   }, [connectState, notebookId]);
 
   // send messages
