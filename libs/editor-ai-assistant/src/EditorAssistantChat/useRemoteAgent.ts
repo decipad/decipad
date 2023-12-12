@@ -42,28 +42,32 @@ export const useRemoteAgent = ({
     let websocket: WebSocket | undefined;
     (async () => {
       if (connectState === 'connecting' && !ws.current) {
-        websocket = await connect(notebookId);
+        try {
+          websocket = await connect(notebookId);
 
-        websocket.addEventListener('close', () => {
-          ws.current = undefined;
-          setConnectState('connecting');
-        });
+          websocket.addEventListener('close', () => {
+            ws.current = undefined;
+            setConnectState('connecting');
+          });
 
-        websocket.addEventListener('message', (event: MessageEvent) => {
-          const { data } = event;
-          const messageString =
-            typeof data === 'string'
-              ? data
-              : Buffer.from(data).toString('utf-8');
-          responseListener.current.next(JSON.parse(messageString));
-        });
+          websocket.addEventListener('message', (event: MessageEvent) => {
+            const { data } = event;
+            const messageString =
+              typeof data === 'string'
+                ? data
+                : Buffer.from(data).toString('utf-8');
+            responseListener.current.next(JSON.parse(messageString));
+          });
 
-        websocket.addEventListener('error', (event) => {
-          console.error('Error on websocket', event);
-        });
+          websocket.addEventListener('error', (event) => {
+            console.error('Error on websocket', event);
+          });
 
-        ws.current = websocket;
-        setConnectState('connected');
+          ws.current = websocket;
+          setConnectState('connected');
+        } catch (err) {
+          console.error('Error connecting', err);
+        }
       }
     })();
     return () => {
