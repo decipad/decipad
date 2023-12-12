@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
@@ -14,7 +14,7 @@ import { findNodePath, getNodeString } from '@udecode/plate-common';
 import { setCellText } from '../../utils/setCellText';
 import { useTableCellWidth } from '../../hooks/useTableCellWidth';
 import { useEditorTableContext } from '@decipad/react-contexts';
-import { TableData, CellEditor, CellEditorDefaultRef } from '@decipad/ui';
+import { TableData, CellEditor } from '@decipad/ui';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { last } from '@decipad/utils';
 import { useFocused } from 'slate-react';
@@ -63,7 +63,7 @@ export const TableCell: PlateComponent = ({
   const width = useTableCellWidth(element);
   const value = getNodeString(element);
   const [editing, setEditing] = useState(false); // Controlled by CellEditor
-  const defaultEditorRef = useRef<CellEditorDefaultRef>(null);
+  const [cellEventTarget] = useState<EventTarget>(() => new EventTarget());
 
   const setValue = useCallback(
     (newValue: string) => setCellText(editor, path, newValue),
@@ -81,39 +81,16 @@ export const TableCell: PlateComponent = ({
     [editor, path]
   );
 
+  // Pass keydown event to cell editor
   useEffect(() => {
     if (!focused || !anchor) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (editing) return;
 
-      const { key, ctrlKey, metaKey, altKey } = event;
-
-      if (ctrlKey || metaKey || altKey) return;
-
-      // Convert to formula on '='
-      if (key === '=') {
-        event.preventDefault();
-        convertToFormula();
-        return;
-      }
-
-      // The following rules only apply to the default cell editor
-      const defaultEditor = defaultEditorRef.current;
-      if (!defaultEditor) return;
-
-      // Start editing on enter
-      if (key === 'Enter') {
-        event.preventDefault();
-        defaultEditor.startEditing();
-      }
-
-      // Start editing on type
-      // Heuristic: Printable characters tend to have length 1
-      if (key.length === 1) {
-        event.preventDefault();
-        defaultEditor.startEditing(key);
-      }
+      const cellEvent = new KeyboardEvent(event.type, event);
+      cellEventTarget.dispatchEvent(cellEvent);
+      if (cellEvent.defaultPrevented) event.preventDefault();
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -121,7 +98,7 @@ export const TableCell: PlateComponent = ({
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [anchor, convertToFormula, focused, setValue, editing]);
+  }, [anchor, focused, editing, cellEventTarget]);
 
   return (
     <TableData
@@ -132,8 +109,10 @@ export const TableCell: PlateComponent = ({
       anchor={anchor}
       selected={selected}
       editing={editing}
-      onDoubleClick={() => {
-        defaultEditorRef.current?.startEditing();
+      onDoubleClick={(event) => {
+        const cellEvent = new MouseEvent(event.type, event.nativeEvent);
+        cellEventTarget.dispatchEvent(cellEvent);
+        if (cellEvent.defaultPrevented) event.preventDefault();
       }}
     >
       <div contentEditable={false} css={width && { width }}>
@@ -141,13 +120,13 @@ export const TableCell: PlateComponent = ({
           isTableFrozen={tableFrozen}
           type={cellType}
           value={value}
+          eventTarget={cellEventTarget}
           onValueChange={setValue}
           onConvertToFormula={convertToFormula}
           onSelectNextCell={selectNextCellCallback}
           path={path}
           element={element}
           onEditingChange={setEditing}
-          defaultEditorRef={defaultEditorRef}
         />
       </div>
 

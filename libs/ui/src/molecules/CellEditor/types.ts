@@ -48,6 +48,7 @@ export interface CellProps {
   cellType?: CellValueType;
   plugins: CellPlugin[];
   value: string;
+  eventTarget?: EventTarget;
   onChange?: (value: string) => void;
   onConvertToFormula?: () => void;
   onSelectNextCell?: () => void;
@@ -60,8 +61,4 @@ export interface CellTextEditingProps {
   onChange: (value: string) => void;
   onConfirm: () => void;
   onCancel: () => void;
-}
-
-export interface CellEditorDefaultRef {
-  startEditing: (replacementValue?: string) => void;
 }

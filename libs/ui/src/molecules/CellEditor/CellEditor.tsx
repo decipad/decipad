@@ -1,12 +1,9 @@
 import { AnyElement, CellValueType } from '@decipad/editor-types';
 import { Path } from 'slate';
-import { FC, HTMLAttributes, useMemo, RefObject } from 'react';
+import { FC, HTMLAttributes, useMemo } from 'react';
 import type { CellProps } from './types';
 import { cellPlugins } from './cell-plugins';
 import { CellEditorDefault } from './CellEditorDefault';
-import { CellEditorDefaultRef } from './types';
-
-export type { CellEditorDefaultRef };
 
 export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
   isTableFrozen?: boolean;
@@ -14,26 +11,26 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
   focused?: boolean;
   type?: CellValueType;
   value?: string;
+  eventTarget?: EventTarget;
   onValueChange?: (value: string) => void;
   onConvertToFormula?: () => void;
   onSelectNextCell?: () => void;
   path: Path;
   element?: AnyElement;
   onEditingChange?: (editing: boolean) => void;
-  defaultEditorRef?: RefObject<CellEditorDefaultRef>;
 }
 
 export const CellEditor = ({
   isTableFrozen = false,
   type,
   value = '',
+  eventTarget,
   onValueChange,
   onConvertToFormula,
   onSelectNextCell,
   path,
   element,
   onEditingChange,
-  defaultEditorRef,
 }: CellEditorProps): ReturnType<FC> => {
   const activePlugins = useMemo(() => {
     return cellPlugins.filter(({ query }) => query(type));
@@ -55,17 +52,15 @@ export const CellEditor = ({
       cellType: type,
       plugins: activePlugins,
       value,
+      eventTarget,
       onChange: onValueChange,
       onConvertToFormula,
       onSelectNextCell,
       onEditingChange,
     };
 
-    if (CustomComponent) {
-      return <CustomComponent key={key} {...props} />;
-    }
-
-    return <CellEditorDefault key={key} ref={defaultEditorRef} {...props} />;
+    const Component = CustomComponent ?? CellEditorDefault;
+    return <Component key={key} {...props} />;
   }, [
     element,
     type,
@@ -73,12 +68,12 @@ export const CellEditor = ({
     path,
     activePlugins,
     value,
+    eventTarget,
     onValueChange,
     onConvertToFormula,
     onSelectNextCell,
     CustomComponent,
     onEditingChange,
-    defaultEditorRef,
   ]);
 
   return cellComponent;
