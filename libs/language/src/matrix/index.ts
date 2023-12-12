@@ -1,5 +1,6 @@
 import { getOnly } from '@decipad/utils';
-import { Type } from '..';
+import { AST, Type, Value, typeIsPending } from '@decipad/language-types';
+import { valueTransforms } from '@decipad/language-builtins';
 import { inferExpression } from '../infer';
 import { Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
@@ -9,8 +10,6 @@ import {
 } from './assignMultidim';
 import { evaluateVariable, inferVariable } from './getVariable';
 import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
-import { AST, Value, typeIsPending } from '@decipad/language-types';
-import { valueTransforms } from '@decipad/language-builtins';
 
 export async function inferMatrixRef(
   realm: Realm,
@@ -74,9 +73,7 @@ export async function inferMatrixAssign(
     // variable[DimName]
     newMatrix = await (
       await Type.combine(matchers, dimension)
-    ).mapType(async (dim: Promise<Type>) =>
-      inferMultidimAssignment(await dim, assignee)
-    );
+    ).mapType(async (dim: Type) => inferMultidimAssignment(dim, assignee));
   } else {
     newMatrix = await (
       await (

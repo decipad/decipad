@@ -5,8 +5,11 @@ import {
   Type,
   typeIsPending,
   buildType as t,
+  Time,
+  Value,
+  AST,
 } from '@decipad/language-types';
-import { AST, Time, DateValue, Realm } from '..';
+import { Realm } from '..';
 import { getIdentifierString, getOfType } from '../utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
 
@@ -65,7 +68,10 @@ export const getDateSequenceError = async (
   }
   // Get the end of the year, month or day.
   const end = getDefined(
-    await DateValue.fromDateAndSpecificity(_end, boundsSpecificity).getEnd()
+    await Value.DateValue.fromDateAndSpecificity(
+      _end,
+      boundsSpecificity
+    ).getEnd()
   );
 
   const dateUnitAndMultiplier = getJSDateUnitAndMultiplier(by);

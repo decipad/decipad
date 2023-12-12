@@ -1,4 +1,5 @@
-import { AST, getColumnLike, inferExpression } from '..';
+import { Value } from '@decipad/language-types';
+import { AST, inferExpression } from '..';
 import { dimSwapTypes, dimSwapValues } from '../dimtools';
 import { evaluate } from '../interpreter';
 import { getIdentifierString } from '../utils';
@@ -22,7 +23,7 @@ export const over: DirectiveImpl<AST.OverDirective> = {
     return dimSwapValues(
       getIdentifierString(indexName),
       type,
-      getColumnLike(value)
+      Value.getColumnLike(value)
     );
   },
 };

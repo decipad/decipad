@@ -1,12 +1,13 @@
 import { getDefined } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
 import {
+  AST,
   InferError,
   RuntimeError,
+  Type,
   Value,
   buildType as t,
 } from '@decipad/language-types';
-import { AST, Column, Type } from '..';
 import { evaluate, Realm } from '../interpreter';
 import { getIndexName } from './getVariable';
 import { matchTargets } from './matcher';
@@ -59,5 +60,5 @@ export async function evaluateMultidimAssignment(
       }
     });
 
-  return Column.fromGenerator(gen);
+  return Value.Column.fromGenerator(gen);
 }

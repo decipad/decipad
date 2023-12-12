@@ -1,6 +1,5 @@
 import { UNKNOWN_ASSTRING } from '@decipad/number';
-import { Time } from '@decipad/language-types';
-import { AST, Unit } from '..';
+import { AST, Time, Unit } from '@decipad/language-types';
 import { n, pairwise } from '../utils';
 import { getDefined } from '@decipad/utils';
 
@@ -55,11 +54,11 @@ const timeUnitToIndex: Record<Time.TimeUnit, number> = {
   millisecond: 11,
 };
 
-export const sortTimeUnits = <T extends string | Unit>(
+export const sortTimeUnits = <T extends string | Unit.Unit>(
   toSort: Iterable<T>
 ): T[] => {
   const uniqueUnits = Array.from(new Set(toSort));
-  return uniqueUnits.sort((a: Unit | string, b: Unit | string) => {
+  return uniqueUnits.sort((a: Unit.Unit | string, b: Unit.Unit | string) => {
     const tua = Time.timeUnitFromUnit(a);
     const tub = Time.timeUnitFromUnit(b);
     return Math.sign(timeUnitToIndex[tua] - timeUnitToIndex[tub]);
