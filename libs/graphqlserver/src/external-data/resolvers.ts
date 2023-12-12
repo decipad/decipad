@@ -147,27 +147,11 @@ const resolvers: Resolvers = {
     },
     updateExternalDataSource: externalDataResource.update,
     removeExternalDataSource: externalDataResource.remove,
-    async shareExternalDataSourceWithUser(_, input, context) {
-      return externalDataResource.toGraphql(
-        await externalDataResource.shareWithUser(_, input, context)
-      );
-    },
-    async unshareExternalDataSourceWithUser(_, input, context) {
-      return externalDataResource.toGraphql(
-        await externalDataResource.unshareWithUser(_, input, context)
-      );
-    },
+    shareExternalDataSourceWithUser: externalDataResource.shareWithUser,
+    unshareExternalDataSourceWithUser: externalDataResource.unshareWithUser,
     shareExternalDataSourceWithRole: externalDataResource.shareWithRole,
     unshareExternalDataSourceWithRole: externalDataResource.unshareWithRole,
-    async shareExternalDataSourceWithEmail(_, input, context) {
-      return externalDataResource.toGraphql(
-        await externalDataResource.shareWithEmail(
-          _ as any,
-          input as any,
-          context
-        )
-      );
-    },
+    shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
   },
 
   ExternalDataSource: {

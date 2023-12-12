@@ -148,7 +148,7 @@ extend type Mutation {
 
   shareExternalDataSourceWithEmail(
     id: ID!
-    email: String
+    email: String!
     permissionType: PermissionType!
   ): ExternalDataSource
 }
@@ -511,6 +511,45 @@ type SharedWith {
   users: [SharedWithUser!]!
   roles: [SharedWithRole!]!
   pendingInvitations: [ShareInvitation!]!
+}
+
+type ShareWithEmailInput {
+  id: ID!
+  email: String!
+  permissionType: PermissionType!
+}
+
+type ShareWithRoleInput {
+  id: ID!
+  roleId: ID!
+  permissionType: PermissionType!
+}
+
+type ShareWithRoleInput {
+  id: ID!
+  roleId: ID!
+  permissionType: PermissionType!
+}
+
+type ShareWithSecretInput {
+  id: ID!
+  permissionType: PermissionType!
+}
+
+type ShareWithUserInput {
+  id: ID!
+  userId: ID!
+  permissionType: PermissionType!
+}
+
+type UnshareWithRoleInput {
+  id: ID!
+  roleId: ID!
+}
+
+type UnshareWithUserInput {
+  id: ID!
+  userId: ID!
 }
 type TagRecord {
   tag: String!

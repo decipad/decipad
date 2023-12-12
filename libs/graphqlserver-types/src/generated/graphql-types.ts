@@ -378,7 +378,7 @@ export type MutationSetUsernameArgs = {
 
 
 export type MutationShareExternalDataSourceWithEmailArgs = {
-  email?: InputMaybe<Scalars['String']['input']>;
+  email: Scalars['String']['input'];
   id: Scalars['ID']['input'];
   permissionType: PermissionType;
 };
@@ -796,6 +796,33 @@ export type ShareInvitation = {
   email?: Maybe<Scalars['String']['output']>;
 };
 
+export type ShareWithEmailInput = {
+  __typename?: 'ShareWithEmailInput';
+  email: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  permissionType: PermissionType;
+};
+
+export type ShareWithRoleInput = {
+  __typename?: 'ShareWithRoleInput';
+  id: Scalars['ID']['output'];
+  permissionType: PermissionType;
+  roleId: Scalars['ID']['output'];
+};
+
+export type ShareWithSecretInput = {
+  __typename?: 'ShareWithSecretInput';
+  id: Scalars['ID']['output'];
+  permissionType: PermissionType;
+};
+
+export type ShareWithUserInput = {
+  __typename?: 'ShareWithUserInput';
+  id: Scalars['ID']['output'];
+  permissionType: PermissionType;
+  userId: Scalars['ID']['output'];
+};
+
 export type SharedResource = {
   __typename?: 'SharedResource';
   canComment?: Maybe<Scalars['Boolean']['output']>;
@@ -874,6 +901,18 @@ export type TagRecord = {
   __typename?: 'TagRecord';
   tag: Scalars['String']['output'];
   workspaceId: Scalars['ID']['output'];
+};
+
+export type UnshareWithRoleInput = {
+  __typename?: 'UnshareWithRoleInput';
+  id: Scalars['ID']['output'];
+  roleId: Scalars['ID']['output'];
+};
+
+export type UnshareWithUserInput = {
+  __typename?: 'UnshareWithUserInput';
+  id: Scalars['ID']['output'];
+  userId: Scalars['ID']['output'];
 };
 
 export type User = {
@@ -1090,6 +1129,10 @@ export type ResolversTypes = {
   SectionChanges: ResolverTypeWrapper<SectionChanges>;
   SectionInput: SectionInput;
   ShareInvitation: ResolverTypeWrapper<ShareInvitation>;
+  ShareWithEmailInput: ResolverTypeWrapper<ShareWithEmailInput>;
+  ShareWithRoleInput: ResolverTypeWrapper<ShareWithRoleInput>;
+  ShareWithSecretInput: ResolverTypeWrapper<ShareWithSecretInput>;
+  ShareWithUserInput: ResolverTypeWrapper<ShareWithUserInput>;
   SharedResource: ResolverTypeWrapper<SharedResource>;
   SharedWith: ResolverTypeWrapper<SharedWith>;
   SharedWithRole: ResolverTypeWrapper<SharedWithRole>;
@@ -1100,6 +1143,8 @@ export type ResolversTypes = {
   SubscriptionStatus: SubscriptionStatus;
   TagChanges: ResolverTypeWrapper<TagChanges>;
   TagRecord: ResolverTypeWrapper<TagRecord>;
+  UnshareWithRoleInput: ResolverTypeWrapper<UnshareWithRoleInput>;
+  UnshareWithUserInput: ResolverTypeWrapper<UnshareWithUserInput>;
   User: ResolverTypeWrapper<User>;
   UserAccess: ResolverTypeWrapper<UserAccess>;
   UserInput: UserInput;
@@ -1155,6 +1200,10 @@ export type ResolversParentTypes = {
   SectionChanges: SectionChanges;
   SectionInput: SectionInput;
   ShareInvitation: ShareInvitation;
+  ShareWithEmailInput: ShareWithEmailInput;
+  ShareWithRoleInput: ShareWithRoleInput;
+  ShareWithSecretInput: ShareWithSecretInput;
+  ShareWithUserInput: ShareWithUserInput;
   SharedResource: SharedResource;
   SharedWith: SharedWith;
   SharedWithRole: SharedWithRole;
@@ -1163,6 +1212,8 @@ export type ResolversParentTypes = {
   Subscription: {};
   TagChanges: TagChanges;
   TagRecord: TagRecord;
+  UnshareWithRoleInput: UnshareWithRoleInput;
+  UnshareWithUserInput: UnshareWithUserInput;
   User: User;
   UserAccess: UserAccess;
   UserInput: UserInput;
@@ -1279,7 +1330,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   resendRegistrationMagicLinkEmail?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationResendRegistrationMagicLinkEmailArgs, 'email'>>;
   setPadPublic?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetPadPublicArgs, 'id' | 'isPublic'>>;
   setUsername?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetUsernameArgs, 'props'>>;
-  shareExternalDataSourceWithEmail?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithEmailArgs, 'id' | 'permissionType'>>;
+  shareExternalDataSourceWithEmail?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithEmailArgs, 'email' | 'id' | 'permissionType'>>;
   shareExternalDataSourceWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithRoleArgs, 'id' | 'permissionType' | 'roleId'>>;
   shareExternalDataSourceWithUser?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithUserArgs, 'id' | 'permissionType' | 'userId'>>;
   sharePadWithEmail?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationSharePadWithEmailArgs, 'canComment' | 'email' | 'id' | 'permissionType'>>;
@@ -1478,6 +1529,33 @@ export type ShareInvitationResolvers<ContextType = GraphqlContext, ParentType ex
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type ShareWithEmailInputResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ShareWithEmailInput'] = ResolversParentTypes['ShareWithEmailInput']> = {
+  email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  permissionType?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type ShareWithRoleInputResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ShareWithRoleInput'] = ResolversParentTypes['ShareWithRoleInput']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  permissionType?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  roleId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type ShareWithSecretInputResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ShareWithSecretInput'] = ResolversParentTypes['ShareWithSecretInput']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  permissionType?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type ShareWithUserInputResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ShareWithUserInput'] = ResolversParentTypes['ShareWithUserInput']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  permissionType?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
+  userId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type SharedResourceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['SharedResource'] = ResolversParentTypes['SharedResource']> = {
   canComment?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   permission?: Resolver<ResolversTypes['PermissionType'], ParentType, ContextType>;
@@ -1524,6 +1602,18 @@ export type TagChangesResolvers<ContextType = GraphqlContext, ParentType extends
 export type TagRecordResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['TagRecord'] = ResolversParentTypes['TagRecord']> = {
   tag?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   workspaceId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type UnshareWithRoleInputResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['UnshareWithRoleInput'] = ResolversParentTypes['UnshareWithRoleInput']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  roleId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type UnshareWithUserInputResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['UnshareWithUserInput'] = ResolversParentTypes['UnshareWithUserInput']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  userId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1631,6 +1721,10 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Section?: SectionResolvers<ContextType>;
   SectionChanges?: SectionChangesResolvers<ContextType>;
   ShareInvitation?: ShareInvitationResolvers<ContextType>;
+  ShareWithEmailInput?: ShareWithEmailInputResolvers<ContextType>;
+  ShareWithRoleInput?: ShareWithRoleInputResolvers<ContextType>;
+  ShareWithSecretInput?: ShareWithSecretInputResolvers<ContextType>;
+  ShareWithUserInput?: ShareWithUserInputResolvers<ContextType>;
   SharedResource?: SharedResourceResolvers<ContextType>;
   SharedWith?: SharedWithResolvers<ContextType>;
   SharedWithRole?: SharedWithRoleResolvers<ContextType>;
@@ -1638,6 +1732,8 @@ export type Resolvers<ContextType = GraphqlContext> = {
   Subscription?: SubscriptionResolvers<ContextType>;
   TagChanges?: TagChangesResolvers<ContextType>;
   TagRecord?: TagRecordResolvers<ContextType>;
+  UnshareWithRoleInput?: UnshareWithRoleInputResolvers<ContextType>;
+  UnshareWithUserInput?: UnshareWithUserInputResolvers<ContextType>;
   User?: UserResolvers<ContextType>;
   UserAccess?: UserAccessResolvers<ContextType>;
   Workspace?: WorkspaceResolvers<ContextType>;

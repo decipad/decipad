@@ -94,7 +94,7 @@ extend type Mutation {
 
   shareExternalDataSourceWithEmail(
     id: ID!
-    email: String
+    email: String!
     permissionType: PermissionType!
   ): ExternalDataSource
 }
