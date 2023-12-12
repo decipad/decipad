@@ -184,6 +184,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                   id: nanoid(),
                   content: `Error: ${(err as Error).message}`,
                   function_call: functionCall,
+                  result: JSON.stringify(err),
                 };
 
                 handleAddEventToMessage(eventMessage.id, newEvent);
