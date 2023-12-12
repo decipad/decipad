@@ -31,7 +31,7 @@ export interface UseRemoteAgentResult {
   connectionState: ConnectState;
 }
 
-const IDLE_TIMEOUT_MS = 30_000; // 30 seconds
+const IDLE_TIMEOUT_MS = 120_000; // 2 minutes
 
 export const useRemoteAgent = ({
   notebookId,
