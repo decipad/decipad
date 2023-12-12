@@ -65,6 +65,7 @@ const handle: APIGatewayProxyHandlerV2 = async (event: TWSRequestEvent) => {
     };
   } catch (err) {
     const e = boomify(err as Error);
+    console.error(e);
     if (e.isServer) {
       console.error('Error on connect:', e);
       console.error('headers:', event.headers);
