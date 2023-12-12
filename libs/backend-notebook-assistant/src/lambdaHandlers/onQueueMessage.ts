@@ -12,15 +12,12 @@ export interface ChatAgentMessage {
   connectionId: string;
   room: string;
   message: string;
-  event: APIGatewayProxyEventV2;
 }
 
-export const onQueueMessage = async ({
-  connectionId,
-  event,
-  room,
-  message,
-}: ChatAgentMessage) => {
+export const onQueueMessage = async (
+  { connectionId, room, message }: ChatAgentMessage,
+  event: APIGatewayProxyEventV2
+) => {
   try {
     let messages: ChatCompletionMessage[];
     try {

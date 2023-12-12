@@ -20,6 +20,7 @@ export const onMessage = async (
   isBase64Encoded: boolean
 ) => {
   const message = getBody(_message, isBase64Encoded);
+  // eslint-disable-next-line no-console
   console.log('backend notebook assistant: message:', message);
   await queues.publish({
     name: 'chat-agent-message',
