@@ -35,7 +35,6 @@ import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-per
 import { notebook } from 'libs/backend-resources/src/resources';
 import {
   Pad,
-  PadAccess,
   PadInput,
   PagedPadResult,
   PermissionType,
@@ -137,21 +136,9 @@ const resolvers: Resolvers = {
     removePad: padResource.remove,
     sharePadWithRole: padResource.shareWithRole,
     unsharePadWithRole: padResource.unshareWithRole,
-    async sharePadWithUser(pad, input, context) {
-      return padResource.toGraphql(
-        await padResource.shareWithUser(pad as PadRecord, input, context)
-      );
-    },
-    async unsharePadWithUser(pad, input, context) {
-      return padResource.toGraphql(
-        await padResource.unshareWithUser(pad as PadRecord, input, context)
-      );
-    },
-    async sharePadWithEmail(pad, input, context) {
-      return padResource.toGraphql(
-        await padResource.shareWithEmail(pad as PadRecord, input, context)
-      );
-    },
+    sharePadWithUser: padResource.shareWithUser,
+    unsharePadWithUser: padResource.unshareWithUser,
+    sharePadWithEmail: padResource.shareWithEmail,
     sharePadWithSecret: padResource.shareWithSecret,
     unshareNotebookWithSecret: padResource.unshareWithSecret,
 
@@ -183,16 +170,10 @@ const resolvers: Resolvers = {
   },
 
   Pad: {
-    async access(pad, input, context) {
-      return (await padResource.access(
-        pad as PadRecord,
-        input,
-        context
-      )) as PadAccess;
-    },
+    access: padResource.access,
     myPermissionType: async (parent, params, context) => {
       const notebookPermission = await padResource.myPermissionType(
-        parent as PadRecord,
+        parent,
         params,
         context
       );
@@ -265,7 +246,7 @@ const resolvers: Resolvers = {
 
     async initialState(pad, params, context) {
       const permissionType = await padResource.myPermissionType(
-        pad as PadRecord,
+        pad,
         params,
         context
       );
