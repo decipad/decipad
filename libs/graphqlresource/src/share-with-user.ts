@@ -19,11 +19,11 @@ export type ShareWithUserArgs = {
   canComment?: boolean;
 };
 
-export type ShareWithUserFunction<RecordT extends ConcreteRecord> = (
+export type ShareWithUserFunction<GraphqlT extends GraphqlObjectType> = (
   _: unknown,
   args: ShareWithUserArgs,
   context: GraphqlContext
-) => Promise<RecordT>;
+) => Promise<GraphqlT>;
 
 export function shareWithUser<
   RecordT extends ConcreteRecord,

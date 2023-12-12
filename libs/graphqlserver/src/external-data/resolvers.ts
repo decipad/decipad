@@ -1,16 +1,19 @@
 import { resource } from '@decipad/backend-resources';
 import {
-  ExternalDataSourceCreateInput,
   ExternalDataSourceProvider,
   ExternalDataSourceRecord,
-  ExternalDataSourceUpdateInput,
 } from '@decipad/backendtypes';
 import { app } from '@decipad/backend-config';
 import Resource from '@decipad/graphqlresource';
 import tables, { paginate } from '@decipad/tables';
-import { identity } from '@decipad/utils';
 import { nanoid } from 'nanoid';
-import { Resolvers } from '@decipad/graphqlserver-types';
+import {
+  ExternalDataSource,
+  ExternalDataSourceCreateInput,
+  ExternalDataSourceUpdateInput,
+  Resolvers,
+} from '@decipad/graphqlserver-types';
+import { getDefined } from '@decipad/utils';
 
 const isDatabaseSource = new Set<ExternalDataSourceProvider>([
   'postgresql',
@@ -39,31 +42,43 @@ function authUrlFor(externalDataSource: ExternalDataSourceRecord): string {
 const notebooks = resource('notebook');
 const workspaces = resource('workspace');
 
-const externalDataResource = Resource({
+const externalDataResource = Resource<
+  ExternalDataSourceRecord,
+  ExternalDataSource,
+  ExternalDataSourceCreateInput,
+  ExternalDataSourceUpdateInput
+>({
   resourceTypeName: 'externaldatasources',
   humanName: 'external data source',
   dataTable: async () => (await tables()).externaldatasources,
-  toGraphql: identity,
+  toGraphql: (record) => {
+    return {
+      ...record,
+      // Sub resolvers will find these.
+      access: {} as any,
+      keys: [],
+    } satisfies ExternalDataSource;
+  },
   newRecordFrom: ({
-    dataSource,
-  }: {
-    dataSource: ExternalDataSourceCreateInput;
+    name,
+    padId,
+    workspace_id,
+    provider,
+    externalId,
+    dataSourceName,
   }) => {
     const eds: ExternalDataSourceRecord = {
       id: nanoid(),
-      name: dataSource.name,
-      padId: dataSource.padId,
-      workspace_id: dataSource.workspace_id,
-      provider: dataSource.provider,
-      externalId: dataSource.externalId,
-      dataSourceName: dataSource.dataSourceName,
+      name,
+      padId,
+      workspace_id,
+      provider: provider as ExternalDataSourceRecord['provider'],
+      externalId,
+      dataSourceName,
     };
     return eds;
   },
-  updateRecordFrom: (
-    record: ExternalDataSourceRecord,
-    { dataSource }: { dataSource: ExternalDataSourceUpdateInput }
-  ) => {
+  updateRecordFrom: (record, dataSource) => {
     return {
       ...record,
       ...dataSource,
@@ -74,7 +89,11 @@ const externalDataResource = Resource({
 
 const resolvers: Resolvers = {
   Query: {
-    getExternalDataSource: externalDataResource.getById,
+    async getExternalDataSource(pad, input, context) {
+      return getDefined(
+        await externalDataResource.getById(pad, input, context)
+      );
+    },
     getExternalDataSources: async (_, { notebookId, page }, context) => {
       await notebooks.expectAuthorizedForGraphql({
         context,
@@ -123,18 +142,38 @@ const resolvers: Resolvers = {
   },
 
   Mutation: {
-    createExternalDataSource: externalDataResource.create,
+    async createExternalDataSource(_, { dataSource }, context) {
+      return externalDataResource.create(_, dataSource, context);
+    },
     updateExternalDataSource: externalDataResource.update,
     removeExternalDataSource: externalDataResource.remove,
-    shareExternalDataSourceWithUser: externalDataResource.shareWithUser,
-    unshareExternalDataSourceWithUser: externalDataResource.unshareWithUser,
+    async shareExternalDataSourceWithUser(_, input, context) {
+      return externalDataResource.toGraphql(
+        await externalDataResource.shareWithUser(_, input, context)
+      );
+    },
+    async unshareExternalDataSourceWithUser(_, input, context) {
+      return externalDataResource.toGraphql(
+        await externalDataResource.unshareWithUser(_, input, context)
+      );
+    },
     shareExternalDataSourceWithRole: externalDataResource.shareWithRole,
     unshareExternalDataSourceWithRole: externalDataResource.unshareWithRole,
-    shareExternalDataSourceWithEmail: externalDataResource.shareWithEmail,
+    async shareExternalDataSourceWithEmail(_, input, context) {
+      return externalDataResource.toGraphql(
+        await externalDataResource.shareWithEmail(
+          _ as any,
+          input as any,
+          context
+        )
+      );
+    },
   },
 
   ExternalDataSource: {
-    access: externalDataResource.access,
+    async access(external, input, context) {
+      return externalDataResource.access(external, input, context);
+    },
     keys: async (externalDataSource) => {
       const data = await tables();
       return (

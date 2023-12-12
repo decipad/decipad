@@ -1,12 +1,9 @@
-import {
-  ConcreteRecord,
-  GraphqlContext,
-  GraphqlObjectType,
-} from '@decipad/backendtypes';
+import { ConcreteRecord, GraphqlObjectType } from '@decipad/backendtypes';
 import { create as createPermission } from '@decipad/services/permissions';
 import { track } from '@decipad/backend-analytics';
 import { Resource } from '.';
 import { requireUser } from './authorization';
+import { GraphqlContext } from '@decipad/graphqlserver-types';
 
 export type CreateFunction<
   GraphqlT extends GraphqlObjectType,

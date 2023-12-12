@@ -35,12 +35,12 @@ export const shareWithEmail = <
 ): ((
   shareWithUser: ShareWithUserFunction<RecordT>
 ) => ShareWithEmailFunction<RecordT>) => {
-  return (shareWithUser: ShareWithUserFunction<GraphqlT>) =>
+  return (shareWithUser: ShareWithUserFunction<RecordT>) =>
     async (
       _: unknown,
       args: ShareWithEmailArgs,
       context: GraphqlContext
-    ): Promise<GraphqlT> => {
+    ): Promise<RecordT> => {
       if (!resourceType.skipPermissions) {
         const resources = await getResources(resourceType, args.id);
         await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
@@ -122,7 +122,7 @@ export const shareWithEmail = <
         },
       });
 
-      return resourceType.toGraphql(record);
+      return record;
     };
 };
 

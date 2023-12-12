@@ -1,9 +1,5 @@
-import { ConcreteRecord, DataTable } from '@decipad/backendtypes';
-import {
-  GraphqlContext,
-  PermissionType,
-  User,
-} from '@decipad/graphqlserver-types';
+import { ConcreteRecord, DataTable, User } from '@decipad/backendtypes';
+import { GraphqlContext, PermissionType } from '@decipad/graphqlserver-types';
 
 export type BackendResourceDef<DataTableType extends ConcreteRecord> = {
   name: string;
