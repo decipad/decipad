@@ -1,7 +1,7 @@
 import tables, { allPages } from '@decipad/tables';
 import { UserInputError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
-import { MutationResolvers } from '@decipad/graphqlserver-types';
+import { MutationResolvers, Pad } from '@decipad/graphqlserver-types';
 
 const notebooks = resource('notebook');
 const workspaces = resource('workspace');
@@ -53,5 +53,5 @@ export const movePad: MutationResolvers['movePad'] = async (
     }
   }
 
-  return pad;
+  return pad as Pad;
 };

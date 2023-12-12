@@ -3,6 +3,7 @@ import tables from '@decipad/tables';
 import { expectAuthenticatedAndAuthorized } from './authorization';
 import { getResources } from './utils/getResources';
 import { Resource, ResourceResolvers } from './types';
+import { getDefined } from '@decipad/utils';
 
 export function unshareWithSecret<
   RecordT extends ConcreteRecord,
@@ -34,7 +35,9 @@ export function unshareWithSecret<
                   'resource_uri = :resource AND secret = :secret',
                 ExpressionAttributeValues: {
                   ':resource': resource,
-                  ':secret': args.secret,
+                  ':secret': getDefined(
+                    (args as unknown as { secret: string }).secret
+                  ),
                 },
               })
             ).Items

@@ -8,7 +8,7 @@ import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import {
   SubscriptionPaymentStatus,
   WorkspaceSubscription,
-} from '../generated/graphql-types';
+} from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
 
 const stripeConfig = thirdParty().stripe;

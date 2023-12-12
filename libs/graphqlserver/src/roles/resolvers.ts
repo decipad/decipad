@@ -18,6 +18,7 @@ import {
   Role,
   RoleInvitation,
   Workspace,
+  User as GQLUser,
 } from '@decipad/graphqlserver-types';
 
 const { urlBase } = appConfig();
@@ -343,7 +344,7 @@ const resolvers: Resolvers = {
         }
       }
 
-      return users;
+      return users as Array<GQLUser>;
     },
   },
 };

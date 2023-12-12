@@ -4,14 +4,14 @@ import { timestamp } from '@decipad/backend-utils';
 import { AuthenticationError, UserInputError } from 'apollo-server-lambda';
 import { loadUser, requireUser } from '../authorization';
 import { forbiddenUsernamePrefixes } from './forbiddenUsernamePrefixes';
-import { Resolvers } from '@decipad/graphqlserver-types';
+import { Resolvers, User } from '@decipad/graphqlserver-types';
 
 const minimumUsernameCharCount = 1;
 
 const resolvers: Resolvers = {
   Query: {
     self(_, _args, context) {
-      return context.user;
+      return context.user as User;
     },
     async selfFulfilledGoals(_, _args, context) {
       const user = loadUser(context);
@@ -58,7 +58,7 @@ const resolvers: Resolvers = {
         fullName: self.name,
         email: self.email,
       });
-      return self;
+      return self as User;
     },
 
     async fulfilGoal(_, { props }, context) {

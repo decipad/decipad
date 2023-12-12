@@ -1,5 +1,4 @@
-import { User } from '@decipad/backendtypes';
-import { Resolvers } from '@decipad/graphqlserver-types';
+import { Resolvers, User } from '@decipad/graphqlserver-types';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import md5 from 'md5';
@@ -11,7 +10,7 @@ const maskName = (name: string): string => {
 const resolvers: Resolvers = {
   Query: {
     me(_, __, context) {
-      return context.user;
+      return context.user as User;
     },
   },
 

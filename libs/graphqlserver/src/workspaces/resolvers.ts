@@ -268,7 +268,7 @@ const resolvers: Resolvers = {
 
         return (maximumPermissionType(permissions) as PermissionType) ?? null;
       }
-      return null;
+      return undefined;
     },
 
     async pads(workspace, { page }) {

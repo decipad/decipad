@@ -1,8 +1,5 @@
 import { resource } from '@decipad/backend-resources';
-import {
-  ExternalDataSourceProvider,
-  ExternalDataSourceRecord,
-} from '@decipad/backendtypes';
+import { ExternalDataSourceRecord } from '@decipad/backendtypes';
 import { app } from '@decipad/backend-config';
 import Resource from '@decipad/graphqlresource';
 import tables, { paginate } from '@decipad/tables';
@@ -11,11 +8,12 @@ import {
   ExternalDataSource,
   ExternalDataSourceCreateInput,
   ExternalDataSourceUpdateInput,
+  ExternalProvider,
   Resolvers,
 } from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
 
-const isDatabaseSource = new Set<ExternalDataSourceProvider>([
+const isDatabaseSource = new Set<ExternalProvider>([
   'postgresql',
   'mysql',
   'oracledb',
@@ -24,18 +22,18 @@ const isDatabaseSource = new Set<ExternalDataSourceProvider>([
   'mariadb',
 ]);
 
-function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {
+function baseUrlFor(externalDataSource: ExternalDataSource): string {
   const { urlBase, apiPathBase } = app();
   return `${urlBase}${apiPathBase}/externaldatasources/${
     isDatabaseSource.has(externalDataSource.provider) ? 'db/' : ''
   }${externalDataSource.id}`;
 }
 
-function dataUrlFor(externalDataSource: ExternalDataSourceRecord): string {
+function dataUrlFor(externalDataSource: ExternalDataSource): string {
   return `${baseUrlFor(externalDataSource)}/data`;
 }
 
-function authUrlFor(externalDataSource: ExternalDataSourceRecord): string {
+function authUrlFor(externalDataSource: ExternalDataSource): string {
   return `${baseUrlFor(externalDataSource)}/auth`;
 }
 
