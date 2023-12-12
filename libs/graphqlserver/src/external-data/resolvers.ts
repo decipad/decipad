@@ -155,9 +155,7 @@ const resolvers: Resolvers = {
   },
 
   ExternalDataSource: {
-    async access(external, input, context) {
-      return externalDataResource.access(external, input, context);
-    },
+    access: externalDataResource.access,
     keys: async (externalDataSource) => {
       const data = await tables();
       return (
