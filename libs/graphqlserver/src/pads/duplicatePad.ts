@@ -1,5 +1,5 @@
 import stringify from 'json-stringify-safe';
-import { GraphqlContext, ID, Pad } from '@decipad/backendtypes';
+import { ID } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import {
   create as createPad2,
@@ -17,6 +17,7 @@ import { ELEMENT_TITLE, RootDocument } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import Boom from '@hapi/boom';
 import { getNodeString } from '@udecode/plate-common';
+import { GraphqlContext, Pad } from '@decipad/graphqlserver-types';
 
 const notebooks = resource('notebook');
 const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
@@ -183,11 +184,16 @@ export const duplicatePad = async (
 
   const document = _document != null ? _document : stringify(doc);
 
-  return importNotebookContent({
+  const importedNotebook = await importNotebookContent({
     workspaceId,
     source: document,
     user,
     pad: clonedPad,
     replaceList,
   });
+
+  // Graphql types mismatch the DB types here.
+  // But the mismatch happens because of nested properties
+  // and are resolved using their own resolvers.
+  return importedNotebook as unknown as Pad;
 };

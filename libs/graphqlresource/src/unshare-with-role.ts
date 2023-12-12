@@ -18,7 +18,7 @@ export type UnshareWithRoleFunction = (
   _: unknown,
   args: UnshareWithRoleArgs,
   context: GraphqlContext
-) => Promise<void>;
+) => Promise<boolean>;
 
 export function unshareWithRole<
   RecordT extends ConcreteRecord,
@@ -41,5 +41,6 @@ export function unshareWithRole<
     await data.permissions.delete({
       id: `/users/null/roles/${args.roleId}${resources[0]}`,
     });
+    return true;
   };
 }

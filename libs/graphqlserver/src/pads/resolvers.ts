@@ -2,7 +2,7 @@ import stringify from 'json-stringify-safe';
 import assert from 'assert';
 import { unauthorized } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
-import { PadInput, PadRecord } from '@decipad/backendtypes';
+import { PadRecord } from '@decipad/backendtypes';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
@@ -35,6 +35,8 @@ import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-per
 import { notebook } from 'libs/backend-resources/src/resources';
 import {
   Pad,
+  PadAccess,
+  PadInput,
   PagedPadResult,
   PermissionType,
   Resolvers,
@@ -135,9 +137,21 @@ const resolvers: Resolvers = {
     removePad: padResource.remove,
     sharePadWithRole: padResource.shareWithRole,
     unsharePadWithRole: padResource.unshareWithRole,
-    sharePadWithUser: padResource.shareWithUser,
-    unsharePadWithUser: padResource.unshareWithUser,
-    sharePadWithEmail: padResource.shareWithEmail,
+    async sharePadWithUser(pad, input, context) {
+      return padResource.toGraphql(
+        await padResource.shareWithUser(pad as PadRecord, input, context)
+      );
+    },
+    async unsharePadWithUser(pad, input, context) {
+      return padResource.toGraphql(
+        await padResource.unshareWithUser(pad as PadRecord, input, context)
+      );
+    },
+    async sharePadWithEmail(pad, input, context) {
+      return padResource.toGraphql(
+        await padResource.shareWithEmail(pad as PadRecord, input, context)
+      );
+    },
     sharePadWithSecret: padResource.shareWithSecret,
     unshareNotebookWithSecret: padResource.unshareWithSecret,
 
@@ -169,15 +183,21 @@ const resolvers: Resolvers = {
   },
 
   Pad: {
-    access: padResource.access,
+    async access(pad, input, context) {
+      return (await padResource.access(
+        pad as PadRecord,
+        input,
+        context
+      )) as PadAccess;
+    },
     myPermissionType: async (parent, params, context) => {
       const notebookPermission = await padResource.myPermissionType(
-        parent,
+        parent as PadRecord,
         params,
         context
       );
       const workspaceRes = getDefined(notebook.parentResourceUriFromRecord)(
-        parent
+        parent as PadRecord
       );
       const workspacePermission =
         workspaceRes && (await isAuthorized(workspaceRes, context, 'WRITE'));
@@ -192,7 +212,7 @@ const resolvers: Resolvers = {
       const effectivePermission =
         maxPermission ??
         (parent.isPublic
-          ? parent.isPublicWritable
+          ? (parent as PadRecord).isPublicWritable
             ? 'WRITE'
             : 'READ'
           : undefined);

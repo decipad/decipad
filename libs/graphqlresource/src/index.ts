@@ -75,7 +75,7 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     _: unknown,
     { id }: { id: ID },
     context: GraphqlContext
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   shareWithUser: (
     _: unknown,
     args: ShareWithUserArgs,
@@ -90,12 +90,12 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     _: unknown,
     args: ShareWithRoleArgs,
     context: GraphqlContext
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   unshareWithRole: (
     _: unknown,
     args: UnshareWithRoleArgs,
     context: GraphqlContext
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   shareWithEmail: (
     _: unknown,
     args: ShareWithEmailArgs,

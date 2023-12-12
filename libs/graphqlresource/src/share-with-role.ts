@@ -22,7 +22,7 @@ export type ShareWithRoleFunction = (
   _: unknown,
   args: ShareWithRoleArgs,
   context: GraphqlContext
-) => Promise<void>;
+) => Promise<boolean>;
 
 export function shareWithRole<
   RecordT extends ConcreteRecord,
@@ -63,5 +63,6 @@ export function shareWithRole<
     }
 
     await createResourcePermission(permission);
+    return true;
   };
 }

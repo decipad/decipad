@@ -38,6 +38,15 @@ export type CreateAttachmentForm = {
   url: Scalars['String']['output'];
 };
 
+export type CreateOrUpdateSnapshotInput = {
+  __typename?: 'CreateOrUpdateSnapshotInput';
+  forceSearchIndexUpdate?: Maybe<Scalars['Boolean']['output']>;
+  localVersionHash?: Maybe<Scalars['String']['output']>;
+  notebookId: Scalars['ID']['output'];
+  remoteState: Scalars['String']['output'];
+  snapshotName: Scalars['String']['output'];
+};
+
 export type ExternalDataSource = {
   __typename?: 'ExternalDataSource';
   access: ExternalDataSourceAccess;
@@ -213,11 +222,7 @@ export type MutationCreateLogsArgs = {
 
 
 export type MutationCreateOrUpdateSnapshotArgs = {
-  forceSearchIndexUpdate?: InputMaybe<Scalars['Boolean']['input']>;
-  localVersionHash?: InputMaybe<Scalars['String']['input']>;
-  notebookId: Scalars['ID']['input'];
-  remoteState?: InputMaybe<Scalars['String']['input']>;
-  snapshotName: Scalars['String']['input'];
+  input: CreateOrUpdateSnapshotInput;
 };
 
 
@@ -1044,6 +1049,7 @@ export type ResolversTypes = {
   Attachment: ResolverTypeWrapper<Attachment>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   CreateAttachmentForm: ResolverTypeWrapper<CreateAttachmentForm>;
+  CreateOrUpdateSnapshotInput: ResolverTypeWrapper<CreateOrUpdateSnapshotInput>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
   ExternalDataSource: ResolverTypeWrapper<ExternalDataSource>;
   ExternalDataSourceAccess: ResolverTypeWrapper<ExternalDataSourceAccess>;
@@ -1110,6 +1116,7 @@ export type ResolversParentTypes = {
   Attachment: Attachment;
   Boolean: Scalars['Boolean']['output'];
   CreateAttachmentForm: CreateAttachmentForm;
+  CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   DateTime: Scalars['DateTime']['output'];
   ExternalDataSource: ExternalDataSource;
   ExternalDataSourceAccess: ExternalDataSourceAccess;
@@ -1186,6 +1193,15 @@ export type CreateAttachmentFormResolvers<ContextType = GraphqlContext, ParentTy
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
+export type CreateOrUpdateSnapshotInputResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['CreateOrUpdateSnapshotInput'] = ResolversParentTypes['CreateOrUpdateSnapshotInput']> = {
+  forceSearchIndexUpdate?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  localVersionHash?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  notebookId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  remoteState?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  snapshotName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
 }
@@ -1233,7 +1249,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   attachFileToPad?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToPadArgs, 'handle'>>;
   createExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource'>>;
   createLogs?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationCreateLogsArgs, 'input'>>;
-  createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'notebookId' | 'snapshotName'>>;
+  createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'input'>>;
   createPad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationCreatePadArgs, 'pad' | 'workspaceId'>>;
   createRole?: Resolver<ResolversTypes['Role'], ParentType, ContextType, RequireFields<MutationCreateRoleArgs, 'role'>>;
   createSecret?: Resolver<ResolversTypes['Secret'], ParentType, ContextType, RequireFields<MutationCreateSecretArgs, 'secret' | 'workspaceId'>>;
@@ -1588,6 +1604,7 @@ export type WorkspacesChangesResolvers<ContextType = GraphqlContext, ParentType 
 export type Resolvers<ContextType = GraphqlContext> = {
   Attachment?: AttachmentResolvers<ContextType>;
   CreateAttachmentForm?: CreateAttachmentFormResolvers<ContextType>;
+  CreateOrUpdateSnapshotInput?: CreateOrUpdateSnapshotInputResolvers<ContextType>;
   DateTime?: GraphQLScalarType;
   ExternalDataSource?: ExternalDataSourceResolvers<ContextType>;
   ExternalDataSourceAccess?: ExternalDataSourceAccessResolvers<ContextType>;

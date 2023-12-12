@@ -1,20 +1,16 @@
-import {
-  ID,
-  GraphqlContext,
-  ConcreteRecord,
-  GraphqlObjectType,
-} from '@decipad/backendtypes';
+import { ConcreteRecord, GraphqlObjectType, ID } from '@decipad/backendtypes';
 import { removeAllPermissionsFor } from '@decipad/services/permissions';
 import { track } from '@decipad/backend-analytics';
 import { expectAuthenticatedAndAuthorized } from './authorization';
 import { Resource } from '.';
 import { getResources } from './utils/getResources';
+import { GraphqlContext } from '@decipad/graphqlserver-types';
 
 export type RemoveFunction = (
   _: unknown,
   args: { id: ID },
   context: GraphqlContext
-) => Promise<void>;
+) => Promise<boolean>;
 
 export function remove<
   RecordT extends ConcreteRecord,
@@ -47,5 +43,7 @@ export function remove<
       },
       context
     );
+
+    return true;
   };
 }

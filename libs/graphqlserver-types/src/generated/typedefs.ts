@@ -277,6 +277,14 @@ type PadSnapshot {
   version: String
 }
 
+type CreateOrUpdateSnapshotInput {
+  notebookId: ID!
+  snapshotName: String!
+  remoteState: String!
+  localVersionHash: String # For caching use on the frontend
+  forceSearchIndexUpdate: Boolean
+}
+
 extend type Query {
   getPadById(id: ID!, snapshotName: String): Pad
   pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
@@ -328,13 +336,7 @@ extend type Mutation {
 
   unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
 
-  createOrUpdateSnapshot(
-    notebookId: ID!
-    snapshotName: String!
-    remoteState: String
-    localVersionHash: String # For caching use on the frontend
-    forceSearchIndexUpdate: Boolean
-  ): Boolean!
+  createOrUpdateSnapshot(input: CreateOrUpdateSnapshotInput!): Boolean!
 
   createSnapshot(notebookId: ID!): Boolean!
 }

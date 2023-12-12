@@ -1,10 +1,4 @@
-import {
-  ID,
-  GraphqlContext,
-  ConcreteRecord,
-  PermissionType,
-  GraphqlObjectType,
-} from '@decipad/backendtypes';
+import { ID, ConcreteRecord, GraphqlObjectType } from '@decipad/backendtypes';
 import { notify as notifyInvitee } from '@decipad/services/invites';
 import { create as createUser } from '@decipad/services/users';
 import { app } from '@decipad/backend-config';
@@ -15,7 +9,9 @@ import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
 import { ShareWithUserFunction } from './share-with-user';
 import { getResources } from './utils/getResources';
+import { GraphqlContext, PermissionType } from '@decipad/graphqlserver-types';
 
+// TODO: migrate to be auto generated type.
 export type ShareWithEmailArgs = {
   id: ID;
   email: string;
@@ -39,12 +35,12 @@ export const shareWithEmail = <
 ): ((
   shareWithUser: ShareWithUserFunction<RecordT>
 ) => ShareWithEmailFunction<RecordT>) => {
-  return (shareWithUser: ShareWithUserFunction<RecordT>) =>
+  return (shareWithUser: ShareWithUserFunction<GraphqlT>) =>
     async (
       _: unknown,
       args: ShareWithEmailArgs,
       context: GraphqlContext
-    ): Promise<RecordT> => {
+    ): Promise<GraphqlT> => {
       if (!resourceType.skipPermissions) {
         const resources = await getResources(resourceType, args.id);
         await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
@@ -126,7 +122,7 @@ export const shareWithEmail = <
         },
       });
 
-      return record;
+      return resourceType.toGraphql(record);
     };
 };
 

@@ -3,28 +3,46 @@ import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';
 import { nanoid } from 'nanoid';
 import { resource } from '@decipad/backend-resources';
-import { ID } from '@decipad/backendtypes';
-import { GraphqlContext, PadInput } from '@decipad/graphqlserver-types';
+import { ID, PadRecord } from '@decipad/backendtypes';
+import { Pad, PadInput } from '@decipad/graphqlserver-types';
 
 const workspaces = resource('workspace');
 
-export const padResource = Resource({
+// TODO: Migrate this over to be a generated type
+type CreatePadType = {
+  workspaceId: ID;
+  pad: PadInput;
+  sectionId?: ID;
+};
+
+type UpdatePadType = {
+  id: ID;
+  pad: PadInput;
+};
+
+export const padResource = Resource<
+  PadRecord,
+  Pad,
+  CreatePadType,
+  UpdatePadType
+>({
   resourceTypeName: 'pads',
   humanName: 'notebook',
   dataTable: async () => (await tables()).pads,
   toGraphql: (d) => ({
     ...d,
+    attachments: [],
+    snapshots: [],
+    tags: [],
+    access: {} as any,
+    padConnectionParams: {} as any,
+    document: '',
+    isTemplate: d.isTemplate != null ? true : undefined,
     createdAt: d.createdAt != null ? d.createdAt * 1000 : undefined,
   }),
   isPublic: (d) => Boolean(d.isPublic),
 
-  newRecordFrom: ({
-    workspaceId,
-    pad,
-  }: {
-    workspaceId: ID;
-    pad: PadInput;
-  }) => ({
+  newRecordFrom: ({ workspaceId, pad }) => ({
     id: nanoid(),
     name: pad.name,
     icon: pad.icon,
@@ -36,7 +54,7 @@ export const padResource = Resource({
     isTemplate: 0,
   }),
 
-  updateRecordFrom: (record, { pad }: { pad: PadInput }) => {
+  updateRecordFrom: (record, { pad }) => {
     return {
       ...record,
       ...pad,
@@ -44,10 +62,7 @@ export const padResource = Resource({
     };
   },
 
-  beforeCreate: async (
-    { workspaceId }: { workspaceId: ID },
-    context: GraphqlContext
-  ) => {
+  beforeCreate: async ({ workspaceId }, context) => {
     await workspaces.expectAuthorizedForGraphql({
       context,
       recordId: workspaceId,
@@ -55,10 +70,10 @@ export const padResource = Resource({
     });
   },
 
-  parentResourceUriFromCreateInput: ({ workspaceId }: { workspaceId?: ID }) =>
+  parentResourceUriFromCreateInput: ({ workspaceId }) =>
     workspaceId && `/workspaces/${workspaceId}`,
   /* eslint-disable camelcase */
-  parentResourceUriFromRecord: ({ workspace_id }: { workspace_id?: ID }) =>
+  parentResourceUriFromRecord: ({ workspace_id }) =>
     /* eslint-disable camelcase */
     workspace_id && `/workspaces/${workspace_id}`,
   delegateAccessToParentResource: true,
