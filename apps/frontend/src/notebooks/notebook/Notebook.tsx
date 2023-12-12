@@ -259,9 +259,10 @@ const NewEditor: FC<{
     docsync,
   });
 
+  let overridenInitialState;
   const [readOnlyOverride] = useOverrideReadOnly((s) => [s.readOnly]);
   if (readOnlyOverride && docsync) {
-    actions.initialState = Buffer.from(
+    overridenInitialState = Buffer.from(
       encodeStateAsUpdate(docsync.doc as Doc)
     ).toString('base64');
   }
@@ -315,7 +316,9 @@ const NewEditor: FC<{
         workspaceId={actions.notebook?.workspace?.id ?? ''}
         readOnly={actions.isReadOnly || readOnlyOverride}
         connectionParams={actions.connectionParams}
-        initialState={actions.initialState}
+        initialState={
+          readOnlyOverride ? overridenInitialState : actions.initialState
+        }
         getAttachmentForm={actions.getAttachmentForm}
         onAttached={actions.onAttached}
         onCreateSnapshot={actions.onCreateSnapshot}
