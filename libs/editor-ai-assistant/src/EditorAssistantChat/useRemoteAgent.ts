@@ -30,6 +30,8 @@ export interface UseRemoteAgentResult {
 
 type ConnectState = 'disconnected' | 'connecting' | 'connected';
 
+const IDLE_TIMEOUT_MS = 30_000; // 30 seconds
+
 export const useRemoteAgent = ({
   notebookId,
 }: RemoteAgentParams): UseRemoteAgentResult => {
@@ -75,6 +77,7 @@ export const useRemoteAgent = ({
           ws.current = websocket;
         } catch (err) {
           console.error('Error connecting', err);
+          setConnectState('disconnected');
         }
       }
     })();
@@ -91,6 +94,16 @@ export const useRemoteAgent = ({
       setPendingMessages(undefined);
     }
   }, [connectState, pendingMessages]);
+
+  // close connection on idle
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      ws.current?.close();
+    }, IDLE_TIMEOUT_MS);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [pendingMessages]);
 
   return {
     setMessages: useCallback(async (_messages, abortSignal) => {
