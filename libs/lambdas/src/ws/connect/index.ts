@@ -55,7 +55,7 @@ const handle: APIGatewayProxyHandlerV2 = async (event: TWSRequestEvent) => {
       event.headers['sec-websocket-protocol'] ||
       event.headers['Sec-WebSocket-Protocol'];
 
-    return {
+    const response = {
       statusCode: 200,
       headers: wsProtocol
         ? {
@@ -63,6 +63,8 @@ const handle: APIGatewayProxyHandlerV2 = async (event: TWSRequestEvent) => {
           }
         : undefined,
     };
+    console.log('connect replying', response);
+    return response;
   } catch (err) {
     const e = boomify(err as Error);
     console.error(e);
