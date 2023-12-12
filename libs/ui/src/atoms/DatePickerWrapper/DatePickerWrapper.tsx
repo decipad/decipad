@@ -53,12 +53,13 @@ export const DatePickerWrapper = ({
 
   /**
    * Putting the children in customInput causes onChange to be called whenever
-   * the input is changed to a valid date. The empty fragment and maxHeight
-   * remove DatePicker's default input without breaking its ARIA live region.
+   * the input is changed to a valid date. The empty fragment and absolute
+   * positioning hide DatePicker's default input without breaking its ARIA live
+   * region.
    */
   return (
     <>
-      <div css={{ maxHeight: 0 }}>
+      <div css={{ position: 'absolute' }}>
         <DatePicker
           open={open}
           dateFormat={dateFormat || 'yyyy-MM-dd'}

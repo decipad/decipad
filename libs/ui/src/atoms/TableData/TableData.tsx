@@ -63,6 +63,13 @@ const anchorStyles = css({
 const editingStyles = css({
   filter: componentCssVars('TableEditingShadowFilter'),
   zIndex: 1,
+  padding: 0,
+  // Make sure that the cell editor input uses all available height
+  height: 0,
+  '& *': {
+    minHeight: '100%',
+    height: '100%',
+  },
 });
 
 // const draggableStyles = css({

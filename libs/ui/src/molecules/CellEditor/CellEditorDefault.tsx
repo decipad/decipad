@@ -1,4 +1,10 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useLayoutEffect,
+} from 'react';
 import { useSelected } from 'slate-react';
 import { useOverridableState } from '@decipad/react-utils';
 import type { CellProps } from './types';
@@ -69,7 +75,7 @@ export const CellEditorDefault = (cellProps: CellProps) => {
   }, [onChange, stopEditing]);
 
   // Keep onEditingChange up to date
-  useEffect(() => {
+  useLayoutEffect(() => {
     onEditingChange?.(editing);
   }, [editing, onEditingChange]);
 

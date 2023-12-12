@@ -1,8 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useRef, useEffect } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
-import styled from '@emotion/styled';
+import { tdHorizontalPadding, tdVerticalPadding } from '../../styles/table';
+import { withHistory } from 'slate-history';
+import { Editable, ReactEditor, Slate, withReact } from 'slate-react';
+import { createEditor } from 'slate';
+import isHotkey from 'is-hotkey';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const {
@@ -17,17 +21,6 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     onConfirm,
     onCancel,
   } = props;
-
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // Auto-focus end of input
-  useEffect(() => {
-    setTimeout(() => {
-      inputRef.current?.focus();
-      inputRef.current?.setSelectionRange(value.length, value.length);
-    }, 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     switch (event.key) {
@@ -59,18 +52,85 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   );
 
   return useRenderAboveTextEditor(
-    <StyledInput
-      size={Math.max(value.length - 2, 5)}
-      ref={inputRef}
-      type="text"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
+    <CellInput
+      initialValue={value}
+      onChange={(newValue) => onChange(newValue)}
       onKeyDown={handleKeyDown}
     />,
     props
   );
 };
 
-const StyledInput = styled.input({
-  background: 'transparent',
-});
+interface CellInputProps {
+  initialValue: string;
+  onChange?: (value: string) => void;
+  onKeyDown?: (event: React.KeyboardEvent) => void;
+}
+
+type CellInputValue = [
+  {
+    type: 'p';
+    children: [{ text: string }];
+  }
+];
+
+const CellInput = ({ initialValue, onChange, onKeyDown }: CellInputProps) => {
+  const [editor] = useState(() => withHistory(withReact(createEditor())));
+
+  const initialSlateValue: CellInputValue = useMemo(
+    () => [
+      {
+        type: 'p',
+        children: [{ text: initialValue }],
+      },
+    ],
+    [initialValue]
+  );
+
+  const handleChange = (value: CellInputValue) => {
+    onChange?.(value[0].children[0].text);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (isHotkey('mod+a', event)) {
+      editor.select([]);
+      event.preventDefault();
+      return;
+    }
+
+    onKeyDown?.(event);
+  };
+
+  // Auto-focus end of input
+  useEffect(() => {
+    setTimeout(() => {
+      ReactEditor.focus(editor);
+      editor.select(editor.end([]));
+    }, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div
+      // Prevent keyboard shortcuts from interfering with the outer editor
+      onKeyDown={(event) => event.stopPropagation()}
+      css={{
+        cursor: 'text',
+        minHeight: '100%',
+        // Ensure the input is flush against the cell border
+        paddingTop: tdVerticalPadding,
+        paddingBottom: tdVerticalPadding,
+        paddingLeft: tdHorizontalPadding,
+        paddingRight: tdHorizontalPadding,
+      }}
+    >
+      <Slate
+        editor={editor}
+        initialValue={initialSlateValue}
+        onChange={handleChange as any}
+      >
+        <Editable onKeyDown={handleKeyDown} />
+      </Slate>
+    </div>
+  );
+};
