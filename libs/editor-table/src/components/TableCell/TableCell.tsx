@@ -18,6 +18,7 @@ import { TableData, CellEditor, CellEditorDefaultRef } from '@decipad/ui';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { last } from '@decipad/utils';
 import { useFocused } from 'slate-react';
+import { selectNextCell } from '../../utils/selectNextCell';
 
 declare global {
   interface Window {
@@ -74,6 +75,11 @@ export const TableCell: PlateComponent = ({
     const columnIndex = last(path)!;
     changeColumnType(editor, tablePath, { kind: 'table-formula' }, columnIndex);
   }, [editor, path]);
+
+  const selectNextCellCallback = useCallback(
+    () => selectNextCell(editor, path),
+    [editor, path]
+  );
 
   useEffect(() => {
     if (!focused || !anchor) return;
@@ -137,6 +143,7 @@ export const TableCell: PlateComponent = ({
           value={value}
           onValueChange={setValue}
           onConvertToFormula={convertToFormula}
+          onSelectNextCell={selectNextCellCallback}
           path={path}
           element={element}
           onEditingChange={setEditing}

@@ -5,6 +5,7 @@ import {
   ELEMENT_TD,
   MyValue,
   MyGenericEditor,
+  ELEMENT_TH,
 } from '@decipad/editor-types';
 import isHotkey from 'is-hotkey';
 import {
@@ -15,9 +16,11 @@ import {
   select,
   getNodeEntries,
   Value,
+  getBlockAbove,
 } from '@udecode/plate-common';
 import { Path } from 'slate';
 import { addColumn } from '../hooks/index';
+import { selectNextCell } from '../utils/selectNextCell';
 
 export const onKeyDownTable =
   <
@@ -45,6 +48,35 @@ export const onKeyDownTable =
       }
     }
 
+    // Select next cell on enter (header cells only)
+    if (isHotkey('enter', event)) {
+      const entry = getBlockAbove(editor, {
+        match: { type: ELEMENT_TH },
+      });
+
+      if (entry) {
+        const [, path] = entry;
+        selectNextCell(editor as any, path);
+        event.stopPropagation();
+        event.preventDefault();
+      }
+    }
+
+    // Select next cell on tab
+    if (isHotkey('tab', event)) {
+      const entry = getBlockAbove(editor, {
+        match: { type: [ELEMENT_TD, ELEMENT_TH] },
+      });
+
+      if (entry) {
+        const [, path] = entry;
+        selectNextCell(editor as any, path);
+        event.stopPropagation();
+        event.preventDefault();
+      }
+    }
+
+    // Select all cells in the table
     if (isHotkey('mod+a', event)) {
       const res = getAboveNode<TElement>(editor, {
         match: { type: ELEMENT_TABLE },
@@ -53,7 +85,6 @@ export const onKeyDownTable =
 
       const [, tablePath] = res;
 
-      // Select all cells in the table
       const cells = Array.from(
         getNodeEntries(editor, {
           at: tablePath,

@@ -30,7 +30,6 @@ import { createNormalizeTableFormulaAndSeriesCellsPlugin } from './createNormali
 import { createNormalizeTablesPlugin } from './createNormalizeTablesPlugin';
 import { createNormalizeTdPlugin } from './createNormalizeTdPlugin';
 import { createClearCellPlugin } from './createClearCellPlugin';
-import { createPreventEnterToCreateCellPlugin } from './createPreventEnterToCreateCellPlugin';
 import { onDropSmartCellResult } from './onDropSmartCellResult';
 import { onKeyDownTable } from './onKeyDownTable';
 import { withTable } from './withTable';
@@ -73,7 +72,6 @@ export const createTablePlugin = <
     onKeyDown: onKeyDownTable(),
   },
   plugins: [
-    createPreventEnterToCreateCellPlugin(),
     createClearCellPlugin(),
     createArrowCellNavigationPlugin(),
     createCursorFocusPlugin(),

@@ -16,6 +16,7 @@ export interface CellEditorProps extends HTMLAttributes<HTMLTableCellElement> {
   value?: string;
   onValueChange?: (value: string) => void;
   onConvertToFormula?: () => void;
+  onSelectNextCell?: () => void;
   path: Path;
   element?: AnyElement;
   onEditingChange?: (editing: boolean) => void;
@@ -28,6 +29,7 @@ export const CellEditor = ({
   value = '',
   onValueChange,
   onConvertToFormula,
+  onSelectNextCell,
   path,
   element,
   onEditingChange,
@@ -55,6 +57,7 @@ export const CellEditor = ({
       value,
       onChange: onValueChange,
       onConvertToFormula,
+      onSelectNextCell,
       onEditingChange,
     };
 
@@ -72,6 +75,7 @@ export const CellEditor = ({
     value,
     onValueChange,
     onConvertToFormula,
+    onSelectNextCell,
     CustomComponent,
     onEditingChange,
     defaultEditorRef,

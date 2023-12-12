@@ -5,7 +5,6 @@ import {
   useImperativeHandle,
   useRef,
   forwardRef,
-  useMemo,
 } from 'react';
 import { useSelected } from 'slate-react';
 import { useOverridableState } from '@decipad/react-utils';
@@ -14,19 +13,12 @@ import { useIsCellEditable } from './useIsCellEditable';
 import { CellEditorDefaultReadOnly } from './CellEditorDefaultReadOnly';
 import { CellEditorDefaultEditing } from './CellEditorDefaultEditing';
 import { focusEditor } from '@udecode/plate-common';
-import { ELEMENT_TD, useTEditorRef } from '@decipad/editor-types';
-import { isElementOfType } from '@decipad/editor-utils';
+import { useTEditorRef } from '@decipad/editor-types';
 import { CellEditorDefaultRef } from './types';
-import { TABLE_CELL_TO_CELL_EDITOR } from './weakMaps';
 
 export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
   (cellProps, ref) => {
-    const {
-      value: initialValue,
-      onChange,
-      onEditingChange,
-      element,
-    } = cellProps;
+    const { value: initialValue, onChange, onEditingChange } = cellProps;
 
     const readOnlyComponent = <CellEditorDefaultReadOnly {...cellProps} />;
 
@@ -91,22 +83,13 @@ export const CellEditorDefault = forwardRef<CellEditorDefaultRef, CellProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [focused]);
 
-    const imperativeHandle: CellEditorDefaultRef = useMemo(
+    useImperativeHandle(
+      ref,
       () => ({
         startEditing,
       }),
       [startEditing]
     );
-
-    useImperativeHandle(ref, () => imperativeHandle, [imperativeHandle]);
-
-    useEffect(() => {
-      if (!isElementOfType(element, ELEMENT_TD)) return;
-      TABLE_CELL_TO_CELL_EDITOR.set(element, imperativeHandle);
-      return () => {
-        TABLE_CELL_TO_CELL_EDITOR.delete(element);
-      };
-    }, [element, imperativeHandle]);
 
     return editing ? (
       <CellEditorDefaultEditing

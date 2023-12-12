@@ -3,12 +3,15 @@ import { useRef, useEffect } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
 import styled from '@emotion/styled';
-import { editNextCell } from './editNextCell';
-import { useEditorRef } from '@udecode/plate-common';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const {
-    cellProps: { value: initialValue, plugins, onConvertToFormula, path },
+    cellProps: {
+      value: initialValue,
+      plugins,
+      onConvertToFormula,
+      onSelectNextCell,
+    },
     value,
     onChange,
     onConfirm,
@@ -16,7 +19,6 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   } = props;
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const editor = useEditorRef();
 
   // Auto-focus end of input
   useEffect(() => {
@@ -37,9 +39,9 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
         }
         break;
       case 'Tab':
-        event.preventDefault();
+        onSelectNextCell?.();
         onConfirm();
-        editNextCell(editor, path);
+        event.preventDefault();
         break;
       case 'Enter':
         onConfirm();

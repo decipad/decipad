@@ -265,20 +265,19 @@ test.describe('Table Selection', () => {
     expect(await getFromTable(page, 2, 1)).toBe('New value');
   });
 
-  test('tab starts editing next cell', async () => {
+  test('selects using tab while editing', async () => {
     await deleteTable(page);
     await createTable(page);
+    await doubleClickCell(page, 1, 1);
+    await page.keyboard.press('Tab');
+    expect(await isCellSelected(page, 1, 2)).toBe(true);
+  });
 
-    await doubleClickCell(page, 1, 1); // top-middle
-    await page.keyboard.type('1');
-    await page.keyboard.press('Tab'); // top-right
-    await page.keyboard.type('2');
-    await page.keyboard.press('Tab'); // middle-left
-    await page.keyboard.type('3');
-    await page.keyboard.press('Enter');
-
-    expect(await getFromTable(page, 1, 1)).toBe('1');
-    expect(await getFromTable(page, 1, 2)).toBe('2');
-    expect(await getFromTable(page, 2, 0)).toBe('3');
+  test('selects using tab while not editing', async () => {
+    await deleteTable(page);
+    await createTable(page);
+    await clickCell(page, 1, 1);
+    await page.keyboard.press('Tab');
+    expect(await isCellSelected(page, 1, 2)).toBe(true);
   });
 });

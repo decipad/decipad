@@ -50,6 +50,7 @@ export interface CellProps {
   value: string;
   onChange?: (value: string) => void;
   onConvertToFormula?: () => void;
+  onSelectNextCell?: () => void;
   onEditingChange?: (editing: boolean) => void;
 }
 
