@@ -37,12 +37,15 @@ export const useRemoteAgent = ({
   const [connectState, setConnectState] =
     useState<ConnectState>('disconnected');
   const responseListener = useRef(new Subject<RemoteAgentResponse | Payload>());
+  const [pendingMessages, setPendingMessages] = useState<
+    ChatCompletionMessageParam[] | undefined
+  >();
 
   // connect and disconnect
   useEffect(() => {
     let websocket: WebSocket | undefined;
     (async () => {
-      if (connectState === 'disconnected' && !ws.current) {
+      if (connectState === 'disconnected' && !ws.current && pendingMessages) {
         try {
           setConnectState('connecting');
           websocket = await connect(notebookId);
@@ -72,13 +75,9 @@ export const useRemoteAgent = ({
         }
       }
     })();
-  }, [connectState, notebookId]);
+  }, [connectState, notebookId, pendingMessages]);
 
   // send messages
-  const [pendingMessages, setPendingMessages] = useState<
-    ChatCompletionMessageParam[] | undefined
-  >();
-
   useEffect(() => {
     if (connectState === 'connected' && pendingMessages) {
       ws.current?.send(
