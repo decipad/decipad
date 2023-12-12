@@ -16,16 +16,16 @@ const getBody = (message: unknown, isBase64Encoded: boolean) => {
 
 export const onMessage = async (
   conn: ConnectionRecord,
-  message: unknown,
+  _message: unknown,
   isBase64Encoded: boolean
 ) => {
-  const messages = getBody(message, isBase64Encoded);
+  const message = getBody(_message, isBase64Encoded);
   await queues.publish({
     name: 'chat-agent-message',
     payload: {
       connectionId: conn.id,
       room: conn.room,
-      messages,
+      message,
     },
   });
   return { statusCode: 200 };

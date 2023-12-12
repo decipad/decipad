@@ -9,6 +9,7 @@ import { mapChatHistoryToGPTChat } from './helpers';
 import { connect } from './connect';
 import { Subject } from 'rxjs';
 import stringify from 'json-stringify-safe';
+import { Payload } from '@hapi/boom';
 
 export interface RemoteAgentParams {
   notebookId: string;
@@ -34,7 +35,7 @@ export const useRemoteAgent = ({
 }: RemoteAgentParams): UseRemoteAgentResult => {
   const ws = useRef<WebSocket | undefined>();
   const [connectState, setConnectState] = useState<ConnectState>('connecting');
-  const responseListener = useRef(new Subject<RemoteAgentResponse>());
+  const responseListener = useRef(new Subject<RemoteAgentResponse | Payload>());
 
   // connect and disconnecy
   useEffect(() => {
@@ -98,10 +99,14 @@ export const useRemoteAgent = ({
       abortSignal.addEventListener('abort', () => {
         ws.current?.close();
       });
-      return new Promise((resolve) => {
+      return new Promise((resolve, reject) => {
         const sub = responseListener.current.subscribe((response) => {
           sub.unsubscribe();
-          resolve(response);
+          if ((response as Payload).error) {
+            reject(new Error((response as Payload).message));
+          } else {
+            resolve(response as RemoteAgentResponse);
+          }
         });
       });
     }, []),

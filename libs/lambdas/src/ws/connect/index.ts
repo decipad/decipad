@@ -39,6 +39,7 @@ const handle: APIGatewayProxyHandlerV2 = async (event: TWSRequestEvent) => {
         versionName: qs.version ?? '',
       });
     } else if (qs.protocol?.startsWith('agent-chat')) {
+      console.debug('is agent chat');
       await onChatAgentConnect({
         connId,
         resources,
@@ -46,6 +47,7 @@ const handle: APIGatewayProxyHandlerV2 = async (event: TWSRequestEvent) => {
         protocol: qs.protocol,
       });
     } else {
+      console.error('Unknown protocol', qs.protocol);
       throw notAcceptable(`Unknown protocol ${qs.protocol}`);
     }
 

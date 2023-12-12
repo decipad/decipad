@@ -6,7 +6,7 @@ const tokenTimeoutMs = 60 * 1000;
 async function wsAddress(notebookId: string): Promise<string> {
   return `${await (await fetch('/api/ws'))?.text()}?doc=${encodeURIComponent(
     notebookId
-  )}&protocol=agent-chat`;
+  )}&protocol=agent-chat-1`;
 }
 
 async function fetchToken(): Promise<string> {
@@ -23,9 +23,10 @@ async function fetchToken(): Promise<string> {
 
 export const connect = async (notebookId: string): Promise<WebSocket> => {
   let token: string;
-  let tokenTime: number;
+  let tokenTime: number | undefined;
 
-  const isTokenStale = () => Date.now() - tokenTime > tokenTimeoutMs;
+  const isTokenStale = () =>
+    tokenTime == null || Date.now() - tokenTime > tokenTimeoutMs;
 
   const getToken = async () => {
     if (isTokenStale()) {
