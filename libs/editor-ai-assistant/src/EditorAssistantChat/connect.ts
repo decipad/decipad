@@ -1,13 +1,14 @@
 import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
 
-const tokenTimeoutMs = 60 * 1000;
+let wsAddressCache: string | undefined;
 
-async function wsAddress(notebookId: string): Promise<string> {
-  return `${await (await fetch('/api/ws'))?.text()}?doc=${encodeURIComponent(
-    notebookId
-  )}&protocol=agent-chat-1`;
-}
+const wsAddress = async (): Promise<string> => {
+  if (!wsAddressCache) {
+    wsAddressCache = await (await fetch('/api/ws')).text();
+  }
+  return wsAddressCache;
+};
 
 async function fetchToken(): Promise<string> {
   const resp = await fetch(`/api/auth/token?for=pubsub`);
@@ -21,21 +22,13 @@ async function fetchToken(): Promise<string> {
   return resp?.text();
 }
 
+const maybeFetchWsAddress = async (notebookId: string): Promise<string> =>
+  `${await wsAddress()}?doc=${encodeURIComponent(
+    notebookId
+  )}&protocol=agent-chat-1`;
+
 export const connect = async (notebookId: string): Promise<WebSocket> => {
-  let token: string;
-  let tokenTime: number | undefined;
+  const serverUrl = await maybeFetchWsAddress(notebookId);
 
-  const isTokenStale = () =>
-    tokenTime == null || Date.now() - tokenTime > tokenTimeoutMs;
-
-  const getToken = async () => {
-    if (isTokenStale()) {
-      token = await fetchToken();
-    }
-    return token;
-  };
-
-  const serverUrl = await wsAddress(notebookId);
-
-  return new WebSocket(serverUrl, await getToken());
+  return new WebSocket(serverUrl, await fetchToken());
 };
