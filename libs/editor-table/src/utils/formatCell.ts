@@ -1,9 +1,9 @@
 import { TableCellType } from '@decipad/editor-types';
-import { Computer } from '@decipad/computer';
+import { RemoteComputer } from '@decipad/remote-computer';
 import { N } from '@decipad/number';
 
 export function formatCell(
-  computer: Computer,
+  computer: RemoteComputer,
   cellType: TableCellType,
   text: string
 ): string {

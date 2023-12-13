@@ -1,6 +1,6 @@
+import { type AST } from '@decipad/language-types';
 import { previousRefSymbols } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import { AST } from '..';
 import {
   iterProgram,
   findSymbolsUsed,

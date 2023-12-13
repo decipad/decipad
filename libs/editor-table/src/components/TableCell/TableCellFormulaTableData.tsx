@@ -7,7 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { FormulaTableData, CodeResult } from '@decipad/ui';
 import { useTableColumnFormulaResultForCell } from '@decipad/editor-hooks';
-import { SerializedType } from '@decipad/computer';
+import { type SerializedType } from '@decipad/remote-computer';
 import { sanitizeColumnDropDirection } from '../../utils';
 
 export type TableCellFormulaTableDataProps = {

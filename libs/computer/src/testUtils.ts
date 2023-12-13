@@ -1,5 +1,5 @@
 import stringify from 'json-stringify-safe';
-import { Result } from '@decipad/language-types';
+import { AST, Result } from '@decipad/language-types';
 import { formatError } from '@decipad/format';
 import {
   astNode,
@@ -10,7 +10,7 @@ import {
 import DeciNumber from '@decipad/number';
 import { getOnly, timeout } from '@decipad/utils';
 import { all } from '@decipad/generator-utils';
-import { AST, Computer, Program, prettyPrintAST } from '.';
+import { Computer, Program, prettyPrintAST } from '.';
 import {
   ComputerProgram,
   IdentifiedBlock,

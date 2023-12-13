@@ -1,4 +1,4 @@
-import { Result } from '@decipad/computer';
+import { type Result } from '@decipad/remote-computer';
 import { useSelection } from '@decipad/editor-hooks';
 import {
   CellValueType,

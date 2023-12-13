@@ -1,9 +1,9 @@
-import { Computer } from '@decipad/computer';
 import { N } from '@decipad/number';
 import { formatCell } from './formatCell';
+import { getRemoteComputer } from '@decipad/remote-computer';
 
 it('formats cell value according to the column type', () => {
-  const computer = new Computer();
+  const computer = getRemoteComputer();
   expect(formatCell(computer, { kind: 'string' }, 'text')).toBe('text');
   expect(
     formatCell(computer, { kind: 'date', date: 'day' }, '2021-01-01')

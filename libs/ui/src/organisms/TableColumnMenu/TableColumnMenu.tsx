@@ -62,7 +62,7 @@ interface TableColumnMenuProps
   readonly dropdownNames?: ColumnMenuDropdown[];
 }
 
-const isCurrencyUnit = (unit?: Unit[]): boolean => {
+const isCurrencyUnit = (unit?: Unit.Unit[]): boolean => {
   return (
     (unit && unit.length === 1 && unit[0].baseSuperQuantity === 'currency') ||
     false
@@ -70,7 +70,7 @@ const isCurrencyUnit = (unit?: Unit[]): boolean => {
 };
 
 const sameUnits = (
-  unit: Unit[] | null | undefined,
+  unit: Unit.Unit[] | null | undefined,
   um: UnitOfMeasure
 ): boolean => {
   if (!unit || unit.length !== 1) {
@@ -163,7 +163,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                         known: true,
                         unit: unit.name,
                         baseSuperQuantity: unit.superBaseQuantity,
-                        baseQuantity: unit.name as Unit['baseQuantity'],
+                        baseQuantity: unit.name as Unit.Unit['baseQuantity'],
                       },
                     ])
                   )

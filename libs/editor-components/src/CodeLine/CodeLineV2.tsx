@@ -2,7 +2,7 @@ import type {
   IdentifiedError,
   IdentifiedResult,
   SimpleValue,
-} from '@decipad/computer';
+} from '@decipad/remote-computer';
 import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,

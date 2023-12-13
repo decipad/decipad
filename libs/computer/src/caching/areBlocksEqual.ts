@@ -1,5 +1,6 @@
+import { type AST } from '@decipad/language-types';
 import { dequal } from '@decipad/utils';
-import { AST, ProgramBlock } from '..';
+import { ProgramBlock } from '..';
 
 type Arg = AST.Node['args'][number];
 const areArgsEqual = (a: Arg, b: Arg) => {

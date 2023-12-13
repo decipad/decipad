@@ -1,13 +1,3 @@
-export type {
-  AST,
-  SerializedType,
-  SerializedTypes,
-  SerializedTypeKind,
-  Unit,
-  Time,
-  ErrSpec,
-} from '@decipad/language-types';
-
 export {
   identifierRegExpGlobal,
   isExpression,
@@ -19,7 +9,6 @@ export {
   parseExpression,
   parseBlock,
   runCode,
-  Result,
   STATEMENT_SEP_TOKEN_TYPE,
   prettyPrintAST,
   serializeResult,
@@ -32,6 +21,10 @@ export {
   simpleValueUnitToString,
   simpleValueToString,
   materializeResult,
+  type AutocompleteName,
+  type SimpleValueAST,
+  type BracketError,
+  type Parser,
 } from '@decipad/language';
 
 export {
@@ -52,7 +45,6 @@ export {
 
 export { unnestTableRows } from './tools';
 
-export type { AutocompleteName } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';

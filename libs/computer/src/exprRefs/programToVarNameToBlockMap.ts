@@ -1,5 +1,6 @@
+import { type AST } from '@decipad/language-types';
 import { isAssignment } from '@decipad/language';
-import { type AST, getExprRef } from '..';
+import { getExprRef } from '..';
 import { VarNameToBlockMap } from '../internalTypes';
 import { Program } from '../types';
 import { getIdentifierString } from '../utils';

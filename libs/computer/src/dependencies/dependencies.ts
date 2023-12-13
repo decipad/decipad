@@ -1,5 +1,6 @@
 import { unique } from '@decipad/utils';
-import { type AST, isExprRef } from '..';
+import { type AST } from '@decipad/language-types';
+import { isExprRef } from '..';
 import { getIdentifierString } from '../utils';
 
 export type TableNamespaces = Map<string, Set<string>>;

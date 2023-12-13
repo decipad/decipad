@@ -1,7 +1,7 @@
 import { useComputer } from '@decipad/react-contexts';
 import { useResolved } from '@decipad/react-utils';
 import { useMemo } from 'react';
-import { materializeResult } from '@decipad/computer';
+import { materializeResult } from '@decipad/remote-computer';
 
 const DROPDOWN_RESULT_DEBOUNCE_MS = 10;
 

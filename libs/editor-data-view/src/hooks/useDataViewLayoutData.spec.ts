@@ -1,4 +1,4 @@
-import { Result } from '@decipad/computer';
+import { Result } from '@decipad/remote-computer';
 import { N } from '@decipad/number';
 import { VirtualColumn } from '../types';
 import { layoutPowerData } from './useDataViewLayoutData';

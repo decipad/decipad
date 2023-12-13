@@ -3,13 +3,13 @@
 import repl from 'repl';
 import chalk from 'chalk';
 import {
-  AST,
   parseBlock,
   Realm,
   runBlock,
   inferBlock,
   makeContext as makeInferContext,
 } from '@decipad/language';
+import { type AST } from '@decipad/language-types';
 import { formatError, formatResult } from '@decipad/format';
 
 const DEFAULT_LOCALE = 'en-US';
@@ -26,7 +26,7 @@ export const reset = () => {
 
 async function execDeci(ast: AST.Block) {
   try {
-    const type = await inferBlock(ast, inferContext);
+    const type = await inferBlock(ast, realm);
 
     if (type.errorCause != null) {
       return `Error: ${formatError(DEFAULT_LOCALE, type.errorCause.spec)}`;

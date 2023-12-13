@@ -1,5 +1,5 @@
-import { Result, Unit } from '@decipad/language-types';
-import { Computer, ErrSpec, IdentifiedResult } from '..';
+import type { Result, Unit, ErrSpec } from '@decipad/language-types';
+import type { Computer, IdentifiedResult } from '..';
 
 const translateIdentifier = (
   identifier: string,

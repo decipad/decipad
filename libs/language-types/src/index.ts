@@ -14,6 +14,8 @@ export {
   CurrencyUnits,
   prettyForSymbol,
   unitIsSymbol,
+  currencyUnits,
+  type UnitOfMeasure,
 } from './units';
 export * from './InferError';
 export * from './utils';

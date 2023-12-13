@@ -1,5 +1,6 @@
+import { type AST } from '@decipad/language-types';
 import { type ReadOnlyVarNameToBlockMap } from '../internalTypes';
-import { type AST, getExprRef } from '..';
+import { getExprRef } from '..';
 import { getIdentifierString } from '../utils';
 
 export const maybeReplaceIdentifierWith =

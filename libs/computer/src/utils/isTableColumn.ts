@@ -1,4 +1,4 @@
-import type { SerializedType, SerializedTypes } from '..';
+import type { SerializedType, SerializedTypes } from '@decipad/language-types';
 
 const tableColumnTypes = new Set(['column', 'materialized-column']);
 
