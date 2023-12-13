@@ -95,7 +95,12 @@ interface WithTitleEditor {
   getTitleEditor: () => BaseEditor & ReactEditor;
 }
 export interface WithScenarios {
-  scenarios: Map<string, { name: string; suggestions: Map<string, string> }>;
+  scenarios: {
+    [key: string]: {
+      name: string;
+      suggestions: { [key: string]: string };
+    };
+  };
   activeScenario: string | null;
   createScenario: (id: string) => void;
   setActiveScenario: (value: string | null) => void;

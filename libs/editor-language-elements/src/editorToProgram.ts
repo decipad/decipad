@@ -17,7 +17,7 @@ export const editorToProgram = async (
 ): Promise<Program> => {
   const program: Program = [];
 
-  const scenarios = editor.scenarios as Map<string, string>;
+  const scenarios = editor.scenarios;
 
   for (const element of blocks) {
     if (!('type' in element) || !('id' in element)) {
@@ -25,13 +25,13 @@ export const editorToProgram = async (
     }
 
     if (
-      scenarios.has(element.id) &&
+      scenarios[element.id] &&
       (editor as any).activeScenario === element.id
     ) {
       const blockResult = parseElementAsVariableAssignment(
         element.id,
         element.id + '_hello',
-        scenarios.get(element.id)!
+        scenarios[element.id]
       );
       program.push(...blockResult);
       continue;

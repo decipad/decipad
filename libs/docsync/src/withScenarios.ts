@@ -24,8 +24,7 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
 
   Object.defineProperty(editor, 'scenarios', {
     get() {
-      const x: Scenarios = parse(scenariosSchema, scenarios.toJSON());
-      return x;
+      return scenarios.toJSON();
     },
   });
 

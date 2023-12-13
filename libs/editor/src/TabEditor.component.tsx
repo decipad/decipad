@@ -55,7 +55,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const { tab: tabId } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs(readOnly);
   const [scenarios, setScenarios] = useState<WithScenarios['scenarios']>(
-    new Map()
+    controller.scenarios
   );
 
   useEffect(() => {
@@ -92,7 +92,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const subEditor = controller.getTabEditor(tab.id);
   const titleEditor = controller.getTitleEditor();
 
-  console.log('scenarios', scenarios);
   return (
     <EditorIdContext.Provider value={notebookId}>
       <div
@@ -117,13 +116,13 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         }}
       >
         <h2>Scenarios</h2>
-        {/* {[...scenarios.entries()].map(([scenarioId, scenario]) => {
+        {Object.entries(scenarios).map(([scenarioId, scenario]) => {
           return (
             <div key={scenarioId}>
               <h3>{scenario.name}</h3>
               <table>
                 <tbody>
-                  {[...scenario.suggestions.entries()].map(([key, value]) => {
+                  {Object.entries(scenario.suggestions).map(([key, value]) => {
                     const entry = findNode<AnyElement>(subEditor, {
                       match: { id: key },
                       block: true,
@@ -153,7 +152,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
               </table>
             </div>
           );
-        })} */}
+        })}
       </div>
       <Editor
         key={tab.id}
