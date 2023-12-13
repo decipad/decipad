@@ -96,11 +96,6 @@ input ExternalDataSourceUpdateInput {
   externalId: String
 }
 
-type ExternalDataSourceAccess {
-  roles: [RoleAccess!]!
-  users: [UserAccess!]!
-}
-
 type ExternalDataSource {
   id: ID!
   name: String!
@@ -111,7 +106,7 @@ type ExternalDataSource {
   dataUrl: String
   authUrl: String
   externalId: String
-  access: ExternalDataSourceAccess!
+  access: ResourceAccess!
   keys: [ExternalKey!]!
 }
 

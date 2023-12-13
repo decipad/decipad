@@ -50,7 +50,7 @@ export type CreateOrUpdateSnapshotInput = {
 
 export type ExternalDataSource = {
   __typename?: 'ExternalDataSource';
-  access: ExternalDataSourceAccess;
+  access: ResourceAccess;
   authUrl?: Maybe<Scalars['String']['output']>;
   dataSourceName?: Maybe<Scalars['String']['output']>;
   dataUrl?: Maybe<Scalars['String']['output']>;
@@ -61,12 +61,6 @@ export type ExternalDataSource = {
   padId?: Maybe<Scalars['ID']['output']>;
   provider: ExternalProvider;
   workspace_id?: Maybe<Scalars['ID']['output']>;
-};
-
-export type ExternalDataSourceAccess = {
-  __typename?: 'ExternalDataSourceAccess';
-  roles: Array<RoleAccess>;
-  users: Array<UserAccess>;
 };
 
 export type ExternalDataSourceCreateInput = {
@@ -1091,7 +1085,6 @@ export type ResolversTypes = {
   CreateOrUpdateSnapshotInput: ResolverTypeWrapper<CreateOrUpdateSnapshotInput>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
   ExternalDataSource: ResolverTypeWrapper<ExternalDataSource>;
-  ExternalDataSourceAccess: ResolverTypeWrapper<ExternalDataSourceAccess>;
   ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ResolverTypeWrapper<ExternalKey>;
@@ -1164,7 +1157,6 @@ export type ResolversParentTypes = {
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   DateTime: Scalars['DateTime']['output'];
   ExternalDataSource: ExternalDataSource;
-  ExternalDataSourceAccess: ExternalDataSourceAccess;
   ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ExternalKey;
@@ -1258,7 +1250,7 @@ export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversT
 }
 
 export type ExternalDataSourceResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalDataSource'] = ResolversParentTypes['ExternalDataSource']> = {
-  access?: Resolver<ResolversTypes['ExternalDataSourceAccess'], ParentType, ContextType>;
+  access?: Resolver<ResolversTypes['ResourceAccess'], ParentType, ContextType>;
   authUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   dataSourceName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   dataUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
@@ -1269,12 +1261,6 @@ export type ExternalDataSourceResolvers<ContextType = GraphqlContext, ParentType
   padId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
   provider?: Resolver<ResolversTypes['ExternalProvider'], ParentType, ContextType>;
   workspace_id?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type ExternalDataSourceAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ExternalDataSourceAccess'] = ResolversParentTypes['ExternalDataSourceAccess']> = {
-  roles?: Resolver<Array<ResolversTypes['RoleAccess']>, ParentType, ContextType>;
-  users?: Resolver<Array<ResolversTypes['UserAccess']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1696,7 +1682,6 @@ export type Resolvers<ContextType = GraphqlContext> = {
   CreateOrUpdateSnapshotInput?: CreateOrUpdateSnapshotInputResolvers<ContextType>;
   DateTime?: GraphQLScalarType;
   ExternalDataSource?: ExternalDataSourceResolvers<ContextType>;
-  ExternalDataSourceAccess?: ExternalDataSourceAccessResolvers<ContextType>;
   ExternalKey?: ExternalKeyResolvers<ContextType>;
   KeyValue?: KeyValueResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
