@@ -15,6 +15,11 @@ import path from 'path';
 export const STORAGE_STATE = path.join(__dirname, './utils/src/user.json');
 export const STORAGE_STATE2 = path.join(__dirname, './utils/src/user2.json');
 
+export const STORAGE_STATE_PRODUCTION = path.join(
+  __dirname,
+  './utils/src/user_production.json'
+);
+
 const config: PlaywrightTestConfig = {
   testDir: './tests',
   /* Maximum time one test can run for. */
@@ -60,6 +65,20 @@ const config: PlaywrightTestConfig = {
       name: 'setup',
       testMatch: '**/**/*.setup.ts',
       testDir: './utils/src',
+    },
+    {
+      name: 'regression',
+      testDir: './tests/regression',
+      testMatch: '**/**/*.regression.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: STORAGE_STATE_PRODUCTION,
+        trace: 'retain-on-failure',
+        contextOptions: {
+          // chromium-specific permissions
+          permissions: ['clipboard-read', 'clipboard-write'],
+        },
+      },
     },
     {
       name: 'smoke',
