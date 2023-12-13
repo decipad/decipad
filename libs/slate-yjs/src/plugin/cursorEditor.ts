@@ -51,17 +51,17 @@ export const CursorEditor = {
   },
 };
 
-export function withCursor(
-  editor: TYjsEditor,
+export function withCursor<Editor extends MinimalRootEditor>(
+  editor: Editor,
   awareness: Awareness,
   getSession: () => Session | undefined
-): TCursorEditor {
+): GTCursorEditor<Editor> {
   const { onChange, destroy } = editor;
 
   const debouncedOnChange = debounce(() => {
     try {
       CursorEditor.updateCursor(
-        editor as unknown as TCursorEditor,
+        editor as unknown as GTCursorEditor<Editor>,
         getSession()
       );
     } catch (err) {
@@ -80,7 +80,7 @@ export function withCursor(
     destroy.call(editor);
   };
 
-  const cursorEditor = editor as unknown as TCursorEditor;
+  const cursorEditor = editor as unknown as GTCursorEditor<Editor>;
 
   cursorEditor.awareness = awareness;
   AWARENESS.set(cursorEditor, awareness);

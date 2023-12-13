@@ -74,6 +74,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly onPlus?: () => void;
   readonly onCopyHref?: () => void;
   readonly onMoveToTab?: (tabId: string) => void;
+  readonly onCreateSuggestion?: () => void;
   readonly tabs?: Array<TabElement>;
   readonly showLine?: boolean;
 
@@ -120,6 +121,7 @@ export const DraggableBlock = ({
   showLine = true,
   onShowHide,
   onCopyHref,
+  onCreateSuggestion,
 
   dependenciesForBlock,
 
@@ -223,6 +225,7 @@ export const DraggableBlock = ({
               onMouseDown={onMouseDown}
               onChangeMenuOpen={setMenuOpen}
               onPlus={onPlus}
+              onCreateSuggestion={onCreateSuggestion}
               onDelete={onDelete}
               onDuplicate={onDuplicate}
               onShowHide={onShowHide}

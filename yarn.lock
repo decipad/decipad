@@ -34037,6 +34037,11 @@ v8flags@^3.1.1:
   dependencies:
     homedir-polyfill "^1.0.1"
 
+valibot@^0.24.1:
+  version "0.24.1"
+  resolved "https://registry.yarnpkg.com/valibot/-/valibot-0.24.1.tgz#c51b2f3f0806e59f60f266fcff06185dcc1fabbf"
+  integrity sha512-Toclbuy20XsECZiueh2dkQ63he2AGaBIj/FJRDAFti2kueFldm9bjJzSYvPaL5CE1HXDMRhq7olak8at7xCz5A==
+
 valid-data-url@^3.0.0:
   version "3.0.1"
   resolved "https://registry.yarnpkg.com/valid-data-url/-/valid-data-url-3.0.1.tgz#826c1744e71b5632e847dd15dbd45b9fb38aa34f"

@@ -67,6 +67,7 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useCreateSuggestion } from './useCreateSuggestion';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 
@@ -139,6 +140,7 @@ export const CodeLineV2: PlateComponent = ({
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
   const turnIntoProps = useTurnIntoProps(element, computer, lineId);
+  const createSuggestion = useCreateSuggestion(element, computer, lineId);
 
   const onTeleportDismiss = useCallback(() => {
     closeEditor(element.id, focusNumber);
@@ -183,6 +185,7 @@ export const CodeLineV2: PlateComponent = ({
       element={element}
       {...turnIntoProps}
       {...attributes}
+      onCreateSuggestion={createSuggestion}
       dependencyId={lineId}
       id={lineId}
       isCentered={true}

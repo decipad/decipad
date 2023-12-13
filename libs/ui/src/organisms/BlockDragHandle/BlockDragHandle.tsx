@@ -78,6 +78,7 @@ interface BlockDragHandleProps {
   readonly dependenciesForBlock?: BlockDependents[];
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
+  readonly onMakeSuggestion?: () => void;
   readonly isHidden?: boolean;
   readonly isMultipleSelection?: boolean;
   readonly showEyeLabel?: boolean;
@@ -88,6 +89,7 @@ interface BlockDragHandleProps {
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
   readonly onMoveToTab?: (tabId: string) => void;
+  readonly onCreateSuggestion?: () => void;
   readonly tabs?: Array<TabElement>;
   readonly aiPanel?: {
     text: string;
@@ -112,6 +114,7 @@ export const BlockDragHandle = ({
   onDuplicate = noop,
   onMoveToTab,
   onCopyHref,
+  onCreateSuggestion,
   dependenciesForBlock,
   aiPanel,
 }: BlockDragHandleProps): ReturnType<FC> => {
@@ -197,6 +200,9 @@ export const BlockDragHandle = ({
             <MenuItem icon={<Link />} onSelect={onCopyHref}>
               Copy reference
             </MenuItem>
+          )}
+          {onCreateSuggestion && (
+            <MenuItem onSelect={onCreateSuggestion}>Make Suggestion</MenuItem>
           )}
           {onMoveToTab && tabs.length > 0 && (
             <MenuList

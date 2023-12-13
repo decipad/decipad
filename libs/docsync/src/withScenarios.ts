@@ -1,35 +1,42 @@
 import * as Y from 'yjs';
-import { MinimalRootEditor } from '@decipad/editor-types';
+import { instance, parse, object, map, string, type Output } from 'valibot';
+import { MinimalRootEditor, WithScenarios } from '@decipad/editor-types';
 
-export type TScenarioEditor<TEditor extends MinimalRootEditor> = TEditor & {
-  scenarios: Map<string, string>;
-  activeScenario: string | null;
-  setActiveScenario: (value: string | null) => void;
-  setScenario: (id: string, value: string) => void;
-  observeScenarios: (callback: () => void) => void;
-};
+const scenarioSchema = object({
+  name: string(),
+  suggestions: map(string(), string()),
+});
+
+export type Scenario = Output<typeof scenarioSchema>;
+
+const scenariosSchema = map(string(), scenarioSchema);
+
+export type Scenarios = Output<typeof scenariosSchema>;
+
+export type TScenarioEditor<TEditor extends MinimalRootEditor> = TEditor &
+  WithScenarios;
 
 export function withScenarios<TEditor extends MinimalRootEditor>(
   editor: TEditor,
   doc: Y.Doc
 ): TScenarioEditor<TEditor> {
-  const scenarios = doc.getMap<string>('scenarios');
+  const scenarios = doc.getMap('scenarios');
 
   Object.defineProperty(editor, 'scenarios', {
     get() {
-      const jsMap = new Map();
-      scenarios.forEach((value, key) => {
-        jsMap.set(key, value);
-      });
-      return jsMap;
+      const x: Scenarios = parse(scenariosSchema, scenarios.toJSON());
+      return x;
     },
   });
 
-  (editor as TScenarioEditor<TEditor>).setScenario = function setScenario(
-    key: string,
+  (editor as TScenarioEditor<TEditor>).setSuggestion = function setScenario(
+    scenarioId: string,
+    suggestionId: string,
     value: string
   ) {
-    scenarios.set(key, value);
+    const scenario = parse(instance(Y.Map), scenarios.get(scenarioId));
+    const suggestion = parse(instance(Y.Map), scenario.get('suggestions'));
+    suggestion.set(suggestionId, value);
     editor.onChange();
   };
 
@@ -37,7 +44,7 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
 
   (editor as TScenarioEditor<TEditor>).setActiveScenario =
     function setActiveScenario(value) {
-      editor.activeScenario = value;
+      (editor as TScenarioEditor<TEditor>).activeScenario = value;
       editor.onChange();
     };
 
@@ -45,6 +52,17 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     function observeScenario(callback: () => void) {
       scenarios.observe(callback);
     };
+
+  (editor as TScenarioEditor<TEditor>).createScenario = function createScenario(
+    id: string,
+    name = ''
+  ) {
+    const scenario = new Y.Map();
+    scenario.set('name', name);
+    scenario.set('suggestions', new Y.Map());
+    scenarios.set(id, scenario);
+    editor.onChange();
+  };
 
   return editor as TScenarioEditor<TEditor>;
 }

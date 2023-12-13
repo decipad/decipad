@@ -6,13 +6,18 @@ import {
   useState,
   useRef,
 } from 'react';
+import { findNode, TNodeEntry } from '@udecode/plate-common';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { EditorIdContext, useNotebookMetaData } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
-import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
+import {
+  AnyElement,
+  MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios,
+  WithScenarios,
+} from '@decipad/editor-types';
 import { useTabs } from '@decipad/editor-hooks';
 import { useRecoverNotebook } from './hooks';
 import {
@@ -32,7 +37,7 @@ type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
   'editor' | 'tabIndex' | 'titleEditor'
 > & {
-  controller: MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor;
+  controller: MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios;
 };
 
 /**
@@ -49,16 +54,14 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
 }) => {
   const { tab: tabId } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs(readOnly);
-  const [scenarios, setScenarios] = useState<Map<string, string>>(
-    new Map<string, string>()
+  const [scenarios, setScenarios] = useState<WithScenarios['scenarios']>(
+    new Map()
   );
-  const formRef = useRef<HTMLFormElement>(null);
+
   useEffect(() => {
-    console.log('hello?');
-    console.log((controller as any).scenarios);
-    setScenarios((controller as any).scenarios);
-    (controller as any).observeScenarios(() => {
-      setScenarios((controller as any).scenarios);
+    setScenarios(controller.scenarios);
+    controller.observeScenarios(() => {
+      setScenarios(controller.scenarios);
     });
   }, [controller, setScenarios]);
 
@@ -89,6 +92,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const subEditor = controller.getTabEditor(tab.id);
   const titleEditor = controller.getTitleEditor();
 
+  console.log('scenarios', scenarios);
   return (
     <EditorIdContext.Provider value={notebookId}>
       <div
@@ -113,41 +117,43 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         }}
       >
         <h2>Scenarios</h2>
-        <table>
-          <tbody>
-            {[...scenarios.entries()].map(([key, value]) => (
-              <tr key={key}>
-                <td>{key}</td>
-                <td>{value}</td>
-                <td>
-                  <input
-                    type="radio"
-                    name="scenario"
-                    value={key}
-                    onChange={(e) => {
-                      (controller as any).setActiveScenario(e.target.value);
-                    }}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <form
-          ref={formRef}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const formData = new FormData(formRef.current ?? undefined);
-            const name = formData.get('varName') as string;
-            const value = formData.get('varValue') as string;
+        {/* {[...scenarios.entries()].map(([scenarioId, scenario]) => {
+          return (
+            <div key={scenarioId}>
+              <h3>{scenario.name}</h3>
+              <table>
+                <tbody>
+                  {[...scenario.suggestions.entries()].map(([key, value]) => {
+                    const entry = findNode<AnyElement>(subEditor, {
+                      match: { id: key },
+                      block: true,
+                    });
+                    const varName = entry?.[0].children?.[0].children[0].text;
 
-            (controller as any).setScenario(name, value);
-          }}
-        >
-          <input type="text" name="varName" />
-          <input type="number" name="varValue" />
-          <button type="submit">Add</button>
-        </form>
+                    return (
+                      <tr key={key}>
+                        <td>{varName}</td>
+                        <td>
+                          <input
+                            type="text"
+                            value={value}
+                            onChange={(e) => {
+                              controller.setSuggestion(
+                                scenarioId,
+                                key,
+                                e.target.value
+                              );
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          );
+        })} */}
       </div>
       <Editor
         key={tab.id}

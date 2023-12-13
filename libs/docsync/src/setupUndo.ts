@@ -2,7 +2,9 @@ import { slateYjsSymbol } from 'libs/slate-yjs/src/model';
 import { UndoManager } from 'yjs';
 import { DocSyncEditor } from '.';
 
-export const setupUndo = (editor: DocSyncEditor): DocSyncEditor => {
+export const setupUndo = <Editor extends DocSyncEditor>(
+  editor: Editor
+): Editor => {
   let captureTransaction = true;
 
   const undoManager = new UndoManager(editor.sharedType, {

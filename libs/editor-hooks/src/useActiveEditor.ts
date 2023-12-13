@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import {
   MyEditor,
   MinimalRootEditorWithEventsAndTabs,
+  MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios,
 } from '@decipad/editor-types';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
@@ -23,7 +24,7 @@ export function useActiveEditor(
 }
 
 export function useEditorController():
-  | MinimalRootEditorWithEventsAndTabs
+  | MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios
   | undefined {
   return useContext(ControllerProvider);
 }

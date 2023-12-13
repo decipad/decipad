@@ -24,12 +24,12 @@ supportBigIntToJSON();
 
 type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
 
-export function docSyncEditor(
-  editor: TCursorEditor,
+export function docSyncEditor<Editor extends TCursorEditor>(
+  editor: Editor,
   doc: YDoc,
   store?: IndexeddbPersistence,
   ws?: TWebSocketProvider
-): DocSyncEditor {
+): Editor & DocSyncEditor {
   const events = new EventEmitter();
 
   store?.on('synced', function onStoreSynced() {
@@ -166,5 +166,5 @@ export function docSyncEditor(
     },
   });
 
-  return editor as DocSyncEditor;
+  return editor as Editor & DocSyncEditor;
 }

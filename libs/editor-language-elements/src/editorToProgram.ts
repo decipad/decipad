@@ -18,8 +18,6 @@ export const editorToProgram = async (
   const program: Program = [];
 
   const scenarios = editor.scenarios as Map<string, string>;
-  const activeScenario = (editor as any).activeScenario as string | null;
-  console.log('ACTIVE SCENARIOS', activeScenario);
 
   for (const element of blocks) {
     if (!('type' in element) || !('id' in element)) {

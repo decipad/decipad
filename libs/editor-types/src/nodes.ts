@@ -94,6 +94,18 @@ interface WithElementObserver {
 interface WithTitleEditor {
   getTitleEditor: () => BaseEditor & ReactEditor;
 }
+export interface WithScenarios {
+  scenarios: Map<string, { name: string; suggestions: Map<string, string> }>;
+  activeScenario: string | null;
+  createScenario: (id: string) => void;
+  setActiveScenario: (value: string | null) => void;
+  setSuggestion: (
+    scenarioId: string,
+    suggestionId: string,
+    value: string
+  ) => void;
+  observeScenarios: (callback: () => void) => void;
+}
 interface WithTabs {
   insertTab: (tabId?: string, skipParagraph?: boolean) => string;
   renameTab: (tabId: string, name: string) => void;
@@ -156,6 +168,8 @@ export type MinimalRootEditorWithEventsAndTabsAndUndo =
 
 export type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor =
   MinimalRootEditorWithEventsAndTabsAndUndo & WithTitleEditor;
+export type MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditorAndScenarios =
+  MinimalRootEditorWithEventsAndTabsAndUndo & WithTitleEditor & WithScenarios;
 /**
  * Element
  */
