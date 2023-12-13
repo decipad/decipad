@@ -120,11 +120,12 @@ describe('math operators', () => {
     );
   });
 
-  it.only('exponentiates number with unit (2)', async () => {
+  it('exponentiates number with unit (2)', async () => {
     const expArg = l('hey');
     const ctx = makeContext();
-    ctx.simpleExpressionEvaluate = async () =>
-      Promise.resolve(Value.Scalar.fromValue('hey'));
+    ctx.simpleExpressionEvaluate = async () => {
+      throw InferError.expectedButGot('number', 'string');
+    };
 
     expect(
       await operators['**'].functor?.(
@@ -220,14 +221,9 @@ describe('math operators', () => {
   it('exponentiation does not allow >0 dimensioned functions as exponents of unit-ed values', async () => {
     const expArg = c('*', col(1, 2, 3), l(2));
     const ctx = makeContext();
-    ctx.simpleExpressionEvaluate = async () =>
-      Promise.resolve(
-        Value.Column.fromValues([
-          new Value.NumberValue(N(2)),
-          new Value.NumberValue(N(4)),
-          new Value.NumberValue(N(6)),
-        ])
-      );
+    ctx.simpleExpressionEvaluate = () => {
+      throw InferError.complexExpressionExponent();
+    };
     expect(
       await operators['**'].functor?.(
         [
