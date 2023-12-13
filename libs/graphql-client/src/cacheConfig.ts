@@ -108,7 +108,7 @@ export const graphCacheConfig: GraphCacheConfig = {
       importPad: (result, _args, cache) => {
         addNotebookToItsWorkspace(cache, result.importPad as Pad);
       },
-      createOrUpdateSnapshot(_result, args, cache) {
+      createOrUpdateSnapshot(_result, { params: args }, cache) {
         if (typeof args.remoteState !== 'string') return;
 
         cache.updateQuery<GetNotebookMetaQuery>(
