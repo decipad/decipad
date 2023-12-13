@@ -23,9 +23,19 @@ export interface RemoteAgentResponse {
 
 type ConnectState = 'disconnected' | 'connecting' | 'connected';
 
+type MessageWrapper = {
+  messages: ChatCompletionMessageParam[];
+  forceMode: 'creation' | 'conversation' | undefined;
+};
+
+type InputMessageWrapper = {
+  messages: Message[];
+  forceMode: 'creation' | 'conversation' | undefined;
+};
+
 export interface UseRemoteAgentResult {
-  setMessages: (
-    messages: Message[],
+  setMessage: (
+    messages: InputMessageWrapper,
     abortSignal: AbortSignal
   ) => Promise<RemoteAgentResponse>;
   connectionState: ConnectState;
@@ -40,15 +50,15 @@ export const useRemoteAgent = ({
   const [connectState, setConnectState] =
     useState<ConnectState>('disconnected');
   const responseListener = useRef(new Subject<RemoteAgentResponse | Payload>());
-  const [pendingMessages, setPendingMessages] = useState<
-    ChatCompletionMessageParam[] | undefined
+  const [pendingMessage, setPendingMessage] = useState<
+    MessageWrapper | undefined
   >();
 
   // connect and disconnect
   useEffect(() => {
     let websocket: WebSocket | undefined;
     (async () => {
-      if (connectState === 'disconnected' && !ws.current && pendingMessages) {
+      if (connectState === 'disconnected' && !ws.current && pendingMessage) {
         try {
           setConnectState('connecting');
           websocket = await connect(notebookId);
@@ -82,19 +92,15 @@ export const useRemoteAgent = ({
         }
       }
     })();
-  }, [connectState, notebookId, pendingMessages]);
+  }, [connectState, notebookId, pendingMessage]);
 
   // send messages
   useEffect(() => {
-    if (connectState === 'connected' && pendingMessages) {
-      ws.current?.send(
-        stringify({
-          messages: pendingMessages,
-        })
-      );
-      setPendingMessages(undefined);
+    if (connectState === 'connected' && pendingMessage) {
+      ws.current?.send(stringify(pendingMessage));
+      setPendingMessage(undefined);
     }
-  }, [connectState, pendingMessages]);
+  }, [connectState, pendingMessage]);
 
   // close connection on idle
   useEffect(() => {
@@ -104,17 +110,19 @@ export const useRemoteAgent = ({
     return () => {
       clearTimeout(timeout);
     };
-  }, [pendingMessages]);
+  }, [pendingMessage]);
 
   return {
     connectionState: connectState,
-    setMessages: useCallback(async (_messages, abortSignal) => {
-      const messages = mapChatHistoryToGPTChat(
-        _messages.filter(
-          (m) => !(m.type === 'event' && m.status === 'ui-only-error')
-        )
-      );
-      setPendingMessages(messages);
+    setMessage: useCallback(async (message, abortSignal) => {
+      setPendingMessage({
+        ...message,
+        messages: mapChatHistoryToGPTChat(
+          message.messages.filter(
+            (m) => !(m.type === 'event' && m.status === 'ui-only-error')
+          )
+        ),
+      });
 
       const onAbort = () => {
         abortSignal.removeEventListener('abort', onAbort);

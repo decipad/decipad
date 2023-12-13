@@ -20,8 +20,11 @@ export const onQueueMessage = async (
 ) => {
   try {
     let messages: ChatCompletionMessage[];
+    let forceMode: string;
     try {
-      messages = JSON.parse(message).messages;
+      const parsedMessage = JSON.parse(message);
+      messages = parsedMessage.messages;
+      forceMode = parsedMessage.forceMode;
     } catch (err) {
       throw badRequest('invalid message');
     }
@@ -46,6 +49,7 @@ export const onQueueMessage = async (
       user,
       event,
       messages,
+      forceMode,
       notebookId: resource.id,
     });
 
