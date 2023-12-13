@@ -1,6 +1,6 @@
 import { Value, AST, InferError } from '@decipad/language-types';
 import { getOfType, getIdentifierString } from '../utils';
-import { Realm } from './Realm';
+import type { Realm } from './Realm';
 import { callBuiltin } from '@decipad/language-builtins';
 import { getDefined } from '@decipad/utils';
 

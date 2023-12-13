@@ -12,7 +12,7 @@ import { createColumnSlice } from './ColumnSlice';
 import { materializeOneResult } from '../utils';
 import { getColumnLike, isColumnLike } from '../Value/ColumnLike';
 import { createSwappedDimensions } from './SwappedDimensions';
-import * as t from '../Type/buildType';
+import * as t from '../Type/Type';
 import { OneResult } from '../Result';
 import { Column, Value } from '../Value';
 

@@ -1,4 +1,4 @@
-import * as t from './Type/buildType';
+import * as t from './Type/Type';
 import { InferError } from './InferError';
 
 it('can stringify errors', () => {

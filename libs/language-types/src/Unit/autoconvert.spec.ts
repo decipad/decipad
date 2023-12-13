@@ -1,7 +1,7 @@
 import { N } from '@decipad/number';
 import { autoconvertArguments, autoconvertResult } from './autoconvert';
 import { fromJS } from '../Value';
-import { number } from '../Type/buildType';
+import { number } from '../Type';
 import { makeContext } from '../Dimension/testUtils';
 import { U, u } from '../testUtils';
 

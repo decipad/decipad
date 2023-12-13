@@ -1,14 +1,33 @@
-import { dequal, PromiseOrType, zip } from '@decipad/utils';
+import { dequal, produce, PromiseOrType, zip } from '@decipad/utils';
 import { PrimitiveTypeName, Type } from '.';
 import { InferError, type Time } from '..';
 import { type Unit } from '../Unit/Unit';
-import * as t from './buildType';
 import { setUnit, propagateTypeUnits } from './units';
 import { propagatePercentage } from './percentages';
 import { timeUnits } from '../Time/timeUnits';
 import { combineUnits } from '../Unit/combineUnits';
 import { multiplyExponent } from '../Unit/multiplyExponent';
 import { inverseExponent } from '../Unit/inverseExponent';
+import { Specificity } from '../Time/Time';
+
+const primitive = (type: PrimitiveTypeName) =>
+  produce(new Type(), (t) => {
+    t.type = type;
+  });
+
+export const date = (specificity: Specificity) =>
+  produce(new Type(), (t) => {
+    t.date = specificity;
+  });
+
+export const impossible = (errorCause: string | InferError): Type =>
+  produce(new Type(), (impossibleType) => {
+    if (typeof errorCause === 'string') {
+      errorCause = new InferError(errorCause);
+    }
+
+    impossibleType.errorCause = errorCause;
+  });
 
 const checker = <Args extends unknown[]>(
   fn: (...args: Args) => PromiseOrType<Type>
@@ -26,7 +45,7 @@ export const isScalar = checker(async (me: Type, type: PrimitiveTypeName) => {
   if (type === me.type) {
     return me;
   } else {
-    return me.expected(t[type]());
+    return me.expected(primitive(type));
   }
 });
 
@@ -205,7 +224,7 @@ export const isDate = checker(
     if (me.date != null && (specificity == null || me.date === specificity)) {
       return me;
     } else {
-      return me.expected(specificity ? t.date(specificity) : 'date');
+      return me.expected(specificity ? date(specificity) : 'date');
     }
   }
 );
@@ -273,7 +292,7 @@ export const isPrimitive = checker(async (me: Type) => {
   );
 
   if (anyOf.errorCause) {
-    return t.impossible(InferError.expectedPrimitive(me));
+    return impossible(InferError.expectedPrimitive(me));
   } else {
     return me;
   }

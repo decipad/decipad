@@ -2,7 +2,7 @@ import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { deserializeType, serializeType } from './serialization';
 import { Unit } from '../Unit';
 import { InferError } from '../InferError';
-import * as t from './buildType';
+import * as t from './Type';
 import { SerializedType } from '../SerializedType';
 import { U } from '../testUtils';
 
