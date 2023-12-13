@@ -10,7 +10,6 @@ import {
   Value,
   areUnitsConvertible,
   convertBetweenUnits,
-  matchUnitArrays,
   parseUnit,
   buildType as t,
 } from '@decipad/language-types';
@@ -29,7 +28,7 @@ function isUserUnit(exp: AST.Expression, targetUnit: Unit.Unit[]) {
     return false;
   }
   const unit: Unit.Unit[] = [parseUnit(getIdentifierString(exp))];
-  return !matchUnitArrays(unit, targetUnit);
+  return !Unit.matchUnitArrays(unit, targetUnit);
 }
 
 function singleUnitRef(unit?: Unit.Unit): string | undefined {

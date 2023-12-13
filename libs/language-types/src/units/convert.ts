@@ -4,8 +4,9 @@ import { getUnitByName } from './known-units';
 import { expandUnits, contractUnits } from '../Unit/expand';
 import { getImpreciseConversionFactor } from './imprecise-conversions';
 import { Unit } from '../Unit';
-import { normalizeUnits, simplifyUnits } from '../Type/units';
 import { InferError } from '../InferError';
+import { normalizeUnits } from '../Unit/normalizeUnits';
+import { simplifyUnits } from '../Unit/simplifyUnits';
 
 const getBaseQuantity = (u: Unit) => getUnitByName(u.unit)?.baseQuantity;
 

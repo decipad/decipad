@@ -10,7 +10,6 @@ import {
   Unit,
   Value,
   materializeOneResult,
-  normalizeUnits,
   serializeType,
   buildType as t,
 } from '@decipad/language-types';
@@ -75,7 +74,7 @@ export const runCodeForVariables = async (
 
 const userValue = (type: Type, value: Result.OneResult): Result.OneResult => {
   if (value instanceof DeciNumber) {
-    const units = normalizeUnits(type.unit);
+    const units = Unit.normalizeUnits(type.unit);
     return Unit.convertToMultiplierUnit(value, units);
   }
   return value;

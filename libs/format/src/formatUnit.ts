@@ -2,9 +2,7 @@
 import DeciNumber, { N, ONE, TWO } from '@decipad/number';
 import {
   getUnitByName,
-  pluralizeUnit,
   prettyForSymbol,
-  simplifyUnits,
   singular,
   Unit,
   unitIsSymbol,
@@ -260,12 +258,12 @@ export const formatUnitArgs = (
         value: 'per',
       });
       parts.push({ type: 'unit-literal', value: ' ' });
-      stringifyUnit(pluralizeUnit(unit, 1), prettify, true).forEach((x) =>
+      stringifyUnit(Unit.pluralizeUnit(unit, 1), prettify, true).forEach((x) =>
         parts.push(x)
       );
     } else {
       stringifyUnit(
-        pluralizeUnit(
+        Unit.pluralizeUnit(
           unit,
           units && unitsLength > 2 ? 2 : value?.valueOf() || 2
         ),
@@ -306,7 +304,7 @@ export function formatUnitAsParts(
   prettify = true,
   previousLength = 0
 ): DeciNumberPart {
-  const simplified = simplifyUnits(units) || units;
+  const simplified = Unit.simplifyUnits(units) || units;
   const sortedUnits = [...simplified].sort(byExp);
   const unitParts = formatUnitArgs(
     sortedUnits,

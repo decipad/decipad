@@ -7,7 +7,7 @@ import {
   InferError,
   Type,
   deserializeType,
-  matchUnitArraysForColumn,
+  Unit,
   parseUnit,
   buildType as t,
   typeIsPending,
@@ -180,7 +180,7 @@ export const inferExpression = wrap(
 
         for (const restCell of restCellTypes) {
           if (
-            !matchUnitArraysForColumn(
+            !Unit.matchUnitArraysForColumn(
               (await firstCellType.reducedToLowest()).unit,
               (await restCell.reducedToLowest()).unit
             )

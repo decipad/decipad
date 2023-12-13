@@ -2,7 +2,6 @@ import DeciNumber, { ONE, N } from '@decipad/number';
 import {
   areUnitsConvertible,
   convertBetweenUnits,
-  normalizeUnitNameString,
   parseUnit,
   Unit,
 } from '@decipad/language-types';
@@ -23,7 +22,7 @@ export function fromTimeUnitToTimeBase(
   const unitLargerThanDay =
     firstUnit.baseQuantity === 'month' ||
     firstUnit.baseQuantity === 'year' ||
-    normalizeUnitNameString(firstUnit.unit) === 'week';
+    Unit.normalizeUnitNameString(firstUnit.unit) === 'week';
   if (unitLargerThanDay) {
     return [n, false];
   }

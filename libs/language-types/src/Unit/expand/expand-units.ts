@@ -13,11 +13,11 @@ import {
   ExpandUnitResultWithNullableUnits,
 } from '.';
 import { Unit } from '..';
+import { normalizeUnits } from '../normalizeUnits';
 import {
   normalizeUnitNameString,
   normalizeUnitNames,
-  normalizeUnits,
-} from '../../Type/units';
+} from '../normalizeUnitName';
 
 export type NonScalarExpansion = (u: Unit) => [Unit, Converter];
 export type ScaleConverter = (convert: Converter) => Converter;

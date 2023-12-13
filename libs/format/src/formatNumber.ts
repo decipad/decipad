@@ -1,4 +1,4 @@
-import { AST, Unit, normalizeUnits } from '@decipad/language-types';
+import { AST, Unit } from '@decipad/language-types';
 import DeciNumber, {
   DEFAULT_PRECISION,
   MAX_PRECISION,
@@ -464,7 +464,7 @@ export function formatNumber(
 
   let deciNumber;
   if (unit) {
-    const units = normalizeUnits(unit) as Unit.Unit[];
+    const units = Unit.normalizeUnits(unit) as Unit.Unit[];
 
     if (hasCurrency(units) !== -1) {
       deciNumber = formatAnyCurrency(locale, units, fraction);

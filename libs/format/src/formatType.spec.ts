@@ -1,8 +1,4 @@
-import {
-  buildType as t,
-  inverseExponent,
-  serializeType,
-} from '@decipad/language-types';
+import { buildType as t, serializeType, Unit } from '@decipad/language-types';
 import { produce } from '@decipad/utils';
 import { formatType } from './formatType';
 import { formatTypeToBasicString } from './formatTypeBasic';
@@ -30,7 +26,7 @@ it('type can be stringified', () => {
   expect(
     formatType(
       locale,
-      serializeType(t.number([meter, inverseExponent(second)]))
+      serializeType(t.number([meter, Unit.inverseExponent(second)]))
     )
   ).toEqual('meters per second');
 
@@ -97,7 +93,7 @@ it('can be stringified in basic form', () => {
   expect(
     formatTypeToBasicString(
       locale,
-      serializeType(t.number([meter, inverseExponent(second)]))
+      serializeType(t.number([meter, Unit.inverseExponent(second)]))
     )
   ).toEqual('meters per second');
 

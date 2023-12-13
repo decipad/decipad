@@ -3,15 +3,12 @@ import { PrimitiveTypeName, Type } from '.';
 import { InferError, type Time } from '..';
 import { type Unit } from '../Unit/Unit';
 import * as t from './buildType';
-import {
-  combineUnits,
-  inverseExponent,
-  multiplyExponent,
-  setUnit,
-  propagateTypeUnits,
-} from './units';
+import { setUnit, propagateTypeUnits } from './units';
 import { propagatePercentage } from './percentages';
 import { timeUnits } from '../Time/timeUnits';
+import { combineUnits } from '../Unit/combineUnits';
+import { multiplyExponent } from '../Unit/multiplyExponent';
+import { inverseExponent } from '../Unit/inverseExponent';
 
 const checker = <Args extends unknown[]>(
   fn: (...args: Args) => PromiseOrType<Type>

@@ -1,5 +1,5 @@
 import { N } from '@decipad/number';
-import { inverseExponent } from '@decipad/language-types';
+import { Unit } from '@decipad/language-types';
 import { formatUnit, simpleFormatUnit } from './formatUnit';
 import { U, u } from './testUtils';
 
@@ -13,7 +13,7 @@ const locale = 'en-US';
 describe('base unit tests', () => {
   it('runs a single test', () => {
     expect(
-      formatUnit(locale, U([u('meter'), u('kg'), inverseExponent(u('s'))]))
+      formatUnit(locale, U([u('meter'), u('kg'), Unit.inverseExponent(u('s'))]))
     ).toEqual('meters·kg/s');
   });
 
@@ -31,14 +31,14 @@ describe('base unit tests', () => {
     expect(
       formatUnit(locale, U([u('meter', { multiplier: N(1, 100) })]))
     ).toEqual('centimeters');
-    expect(formatUnit(locale, U([meter, inverseExponent(second)]))).toEqual(
-      'meters per second'
-    );
-    expect(formatUnit(locale, U([meter, inverseExponent(second)]))).toEqual(
-      'meters per second'
-    );
     expect(
-      formatUnit(locale, U([u('meters'), inverseExponent(u('s'))]))
+      formatUnit(locale, U([meter, Unit.inverseExponent(second)]))
+    ).toEqual('meters per second');
+    expect(
+      formatUnit(locale, U([meter, Unit.inverseExponent(second)]))
+    ).toEqual('meters per second');
+    expect(
+      formatUnit(locale, U([u('meters'), Unit.inverseExponent(u('s'))]))
     ).toEqual('meters/s');
     expect(formatUnit(locale, U([u('meter'), u('banana')]))).toEqual(
       'meters·banana'
@@ -54,7 +54,10 @@ describe('base unit tests', () => {
     expect(formatUnit(locale, U([u('ly')]))).toEqual('light year');
     expect(formatUnit(locale, U([u('$')]))).toEqual('$');
     expect(
-      formatUnit(locale, U([u('meters'), u('kg'), inverseExponent(u('s'))]))
+      formatUnit(
+        locale,
+        U([u('meters'), u('kg'), Unit.inverseExponent(u('s'))])
+      )
     ).toEqual('meters·kg/s');
     expect(formatUnit(locale, U([cm, cm, cm]))).toEqual('micrometers³');
     expect(formatUnit(locale, U([u('f', { multiplier: N(1, 100) })]))).toEqual(
@@ -110,7 +113,7 @@ describe('base unit tests', () => {
 
   it('formats simply', () => {
     expect(
-      simpleFormatUnit(U([u('m'), u('kg'), inverseExponent(u('s'))]))
+      simpleFormatUnit(U([u('m'), u('kg'), Unit.inverseExponent(u('s'))]))
     ).toEqual('m * kg * s^-1');
   });
 });
