@@ -40,6 +40,7 @@ export const padResource = Resource<
     document: '',
     isTemplate: d.isTemplate != null ? true : undefined,
     createdAt: d.createdAt != null ? d.createdAt * 1000 : undefined,
+    workspaceId: d.workspace_id,
   }),
   isPublic: (d) => Boolean(d.isPublic),
 

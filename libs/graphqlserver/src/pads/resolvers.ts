@@ -55,7 +55,7 @@ const resolvers: Resolvers = {
         context.snapshotName = params.snapshotName;
       }
 
-      return (await padResource.getById(_, params, context)) as Pad;
+      return padResource.getById(_, params, context);
     },
 
     async pads(_, { page, workspaceId }, context) {
@@ -125,11 +125,7 @@ const resolvers: Resolvers = {
       if (pad.isTemplate && !(await isSuperAdmin(context))) {
         throw unauthorized();
       }
-      return (await padResource.update(
-        parent,
-        { id, pad: pad as PadInput },
-        context
-      )) as Pad;
+      return padResource.update(parent, { id, pad }, context);
     },
     removePad: padResource.remove,
     sharePadWithRole: padResource.shareWithRole,
@@ -190,6 +186,9 @@ const resolvers: Resolvers = {
       const workspaceResource = getDefined(
         notebook.parentResourceUriFromRecord
       )(pad as PadRecord);
+
+      console.log(workspaceResource);
+      console.log(pad);
 
       if (
         workspaceResource &&
