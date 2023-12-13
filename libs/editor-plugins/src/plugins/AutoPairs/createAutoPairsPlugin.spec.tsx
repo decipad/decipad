@@ -9,8 +9,13 @@ import { createAutoPairsPlugin } from './createAutoPairsPlugin';
 
 const insert = (editor: MyEditor, key: string) => {
   const event = new KeyboardEvent('keydown', { key, cancelable: true });
-  // @ts-expect-error DOM KeyboardEvent vs React event
-  createAutoPairsPlugin(getRemoteComputer()).handlers?.onKeyDown?.(editor)(
+  const plugin = createAutoPairsPlugin(getRemoteComputer());
+  plugin.handlers?.onKeyDown?.(
+    // @ts-expect-error
+    editor,
+    plugin
+  )(
+    // @ts-expect-error DOM KeyboardEvent vs React event
     event
   );
   if (!event.defaultPrevented) {

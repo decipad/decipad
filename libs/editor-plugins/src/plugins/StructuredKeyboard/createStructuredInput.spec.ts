@@ -259,7 +259,7 @@ describe('Structured input basic keyboard shortcuts', () => {
 
 describe('Works with smart refs', () => {
   let editor: MyEditor;
-  const computer = new Computer();
+  const computer = getRemoteComputer();
   beforeEach(() => {
     editor = createTPlateEditor({
       plugins: [createStructuredKeyboard(computer)],

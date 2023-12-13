@@ -1,5 +1,4 @@
 /* eslint-disable jest/no-disabled-tests */
-import {} from '@decipad/rewmote-computer';
 import {
   createTPlateEditor,
   ELEMENT_CODE_LINE_V2,

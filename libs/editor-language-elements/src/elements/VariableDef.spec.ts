@@ -86,7 +86,7 @@ describe('VariableDef slider element', () => {
       (
         await VariableDef.getParsedBlockFromElement?.(
           editor,
-          new Computer(),
+          getRemoteComputer(),
           el
         )
       )?.[0].block?.args
