@@ -10,7 +10,11 @@ import {
   MyEditor,
   MyElementOrText,
 } from '@decipad/editor-types';
-import { getAboveNodeSafe, insertNodes } from '@decipad/editor-utils';
+import {
+  getAboveNodeSafe,
+  insertNodes,
+  getNodeEntrySafe,
+} from '@decipad/editor-utils';
 
 export const hasLayoutAncestor = (editor: MyEditor, path: Path): boolean => {
   return !!getAboveNodeSafe(editor, {
