@@ -12,7 +12,10 @@ import { css } from '@emotion/react';
 const NO_PADDING_RESULT_KINDS = ['table', 'column', 'row'];
 
 const noPaddingStyles = css({
-  margin: `-${tdVerticalPadding}px -${tdHorizontalPadding}px`,
+  marginTop: -tdVerticalPadding,
+  marginBottom: -tdVerticalPadding,
+  marginLeft: 'calc(-1 * var(--td-padding-left))',
+  marginRight: -tdHorizontalPadding,
 });
 
 export const CellEditorFormula = ({ element }: CellProps) => {

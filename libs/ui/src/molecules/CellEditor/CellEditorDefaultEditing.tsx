@@ -120,7 +120,7 @@ const CellInput = ({ initialValue, onChange, onKeyDown }: CellInputProps) => {
         // Ensure the input is flush against the cell border
         paddingTop: tdVerticalPadding,
         paddingBottom: tdVerticalPadding,
-        paddingLeft: tdHorizontalPadding,
+        paddingLeft: 'var(--td-padding-left)',
         paddingRight: tdHorizontalPadding,
       }}
     >
