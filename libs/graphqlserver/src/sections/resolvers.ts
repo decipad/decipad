@@ -1,14 +1,11 @@
-import stringify from 'json-stringify-safe';
-import { GraphqlContext, ID, SectionRecord } from '@decipad/backendtypes';
-import { subscribe } from '@decipad/services/pubsub';
+import { SectionRecord } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { byAsc, getDefined } from '@decipad/utils';
 import { timestamp } from '@decipad/backend-utils';
 import Boom from '@hapi/boom';
-import assert from 'assert';
 import { nanoid } from 'nanoid';
 import { resource } from '@decipad/backend-resources';
-import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
+import { isAuthenticatedAndAuthorized } from '../authorization';
 import { Resolvers, Section } from '@decipad/graphqlserver-types';
 
 const notebooks = resource('notebook');
@@ -100,28 +97,6 @@ const resolvers: Resolvers = {
 
       await data.sections.put(toUpdate);
       return true;
-    },
-  },
-
-  Subscription: {
-    // TODO
-    sectionsChanged: {
-      async subscribe(
-        _: unknown,
-        { workspaceId }: { workspaceId: ID },
-        context: GraphqlContext
-      ) {
-        const user = requireUser(context);
-        assert(context.subscriptionId, 'no subscriptionId in context');
-        assert(context.connectionId, 'no connectionId in context');
-        return subscribe({
-          subscriptionId: context.subscriptionId,
-          connectionId: context.connectionId,
-          user,
-          type: 'sectionsChanged',
-          filter: stringify({ workspaceId }),
-        });
-      },
     },
   },
 

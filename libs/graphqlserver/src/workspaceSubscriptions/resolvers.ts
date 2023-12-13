@@ -1,10 +1,6 @@
-import {
-  findSubscriptionByWorkspaceId,
-  getWorkspaceSubscription,
-  updateStripeIfNeeded,
-} from './subscription.helpers';
-import { getWorkspaceMembersCount } from '../workspaces/workspace.helpers';
+import { getWorkspaceSubscription } from './subscription.helpers';
 import { Resolvers } from '@decipad/graphqlserver-types';
+import { syncWorkspaceSeats } from './syncWorkspaceSeats';
 
 const resolvers: Resolvers = {
   Workspace: {
@@ -14,13 +10,7 @@ const resolvers: Resolvers = {
   },
 
   Mutation: {
-    syncWorkspaceSeats: async (_, { id: workspaceId }, ctx) => {
-      const sub = await findSubscriptionByWorkspaceId(workspaceId);
-      const newQuantity = await getWorkspaceMembersCount(workspaceId);
-
-      await updateStripeIfNeeded(ctx.event, sub, newQuantity);
-      return sub;
-    },
+    syncWorkspaceSeats,
   },
 };
 

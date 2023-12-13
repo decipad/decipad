@@ -1,8 +1,6 @@
-import stringify from 'json-stringify-safe';
 import { UserTaggedResourceRecord, PadRecord } from '@decipad/backendtypes';
 import assert from 'assert';
 import tables, { allPages, paginate } from '@decipad/tables';
-import { subscribe } from '@decipad/services/pubsub';
 import { resource } from '@decipad/backend-resources';
 import { requireUser } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
@@ -102,24 +100,6 @@ const resolvers: Resolvers = {
       await data.tags.delete({ id: tagId });
 
       return true;
-    },
-  },
-
-  Subscription: {
-    // TODO
-    tagsChanged: {
-      async subscribe(_, { workspaceId }, context) {
-        const user = requireUser(context);
-        assert(context.subscriptionId, 'no subscriptionId in context');
-        assert(context.connectionId, 'no connectionId in context');
-        return subscribe({
-          subscriptionId: context.subscriptionId,
-          connectionId: context.connectionId,
-          user,
-          type: 'tagsChanged',
-          filter: stringify({ workspaceId }),
-        });
-      },
     },
   },
 

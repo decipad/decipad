@@ -113,3 +113,11 @@ export interface Resource<
   skipPermissions?: boolean;
   delegateAccessToParentResource?: boolean;
 }
+
+// export type HelperType<
+//   A extends keyof  ResourceResolvers,
+//   DataTableType extends ConcreteRecord,
+//   GraphqlType extends GraphqlObjectType,
+//   CreateInputType,
+//   UpdateInputType
+// > = (resourceType: Resource<DataTableType, GraphqlType, CreateInput>)

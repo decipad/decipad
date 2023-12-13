@@ -2,12 +2,11 @@ import { resource } from '@decipad/backend-resources';
 import { maximumPermissionType } from '@decipad/graphqlresource';
 import { pads } from '@decipad/services';
 import { removeAllPermissionsFor } from '@decipad/services/permissions';
-import { notifyAllWithAccessTo, subscribe } from '@decipad/services/pubsub';
+import { notifyAllWithAccessTo } from '@decipad/services/pubsub';
 import { create as createWorkspace2 } from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
 import { byDesc } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
-import assert from 'assert';
 import { loadUser, requireUser } from '../authorization';
 import { cancelSubscriptionFromWorkspaceId } from '../workspaceSubscriptions/subscription.helpers';
 import { getWorkspaceMembersCount } from './workspace.helpers';
@@ -200,23 +199,6 @@ const resolvers: Resolvers = {
       await removeAllPermissionsFor(resources[0]);
 
       return true;
-    },
-  },
-
-  Subscription: {
-    // TODO
-    workspacesChanged: {
-      async subscribe(_, __, context) {
-        assert(context.subscriptionId, 'context does not have subscriptionId');
-        assert(context.connectionId, 'context does not have connectionId');
-        const user = requireUser(context);
-        return subscribe({
-          subscriptionId: context.subscriptionId,
-          connectionId: context.connectionId,
-          user,
-          type: 'workspacesChanged',
-        });
-      },
     },
   },
 

@@ -1,9 +1,6 @@
-import stringify from 'json-stringify-safe';
-import assert from 'assert';
 import { unauthorized } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
 import { PadRecord } from '@decipad/backendtypes';
-import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import {
@@ -117,11 +114,11 @@ const resolvers: Resolvers = {
         pad.section_id = opts.sectionId;
       }
 
-      return (await padResource.create(
+      return await padResource.create(
         _,
         { workspaceId: opts.workspaceId, pad: pad as PadInput },
         context
-      )) as Pad;
+      );
     },
     async updatePad(parent, { id, pad }, context) {
       if (pad.isTemplate && !(await isSuperAdmin(context))) {
@@ -151,24 +148,6 @@ const resolvers: Resolvers = {
     movePad,
     importPad: async (parent, args, context) =>
       padResource.toGraphql(await importPad(parent, args, context)),
-  },
-
-  Subscription: {
-    // TODO
-    padsChanged: {
-      async subscribe(_, { workspaceId }, context) {
-        const user = requireUser(context);
-        assert(context.subscriptionId, 'no subscriptionId in context');
-        assert(context.connectionId, 'no connectionId in context');
-        return subscribe({
-          subscriptionId: context.subscriptionId,
-          connectionId: context.connectionId,
-          user,
-          type: 'padsChanged',
-          filter: stringify({ workspace_id: workspaceId }),
-        });
-      },
-    },
   },
 
   Pad: {
