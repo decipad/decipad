@@ -13,8 +13,3 @@ generates:
   libs/graphql-client/src/schema.generated.json:
     plugins:
       - 'introspection'
-  libs/graphqlserver/src/generated/graphql-types.ts:
-    schema: './libs/graphqlserver/**/typedefs.graphql'
-    plugins:
-      - 'typescript'
-      - 'typescript-resolvers'
