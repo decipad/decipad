@@ -74,9 +74,7 @@ test.describe('Use case: building a candle business', () => {
       const fileChooserPromise = page.waitForEvent('filechooser');
       await page.getByText('Choose file').click();
       const fileChooser = await fileChooserPromise;
-      await fileChooser.setFiles(
-        '/Users/decipad/Documents/GitHub/apps/e2e/__fixtures__/images/download.png'
-      );
+      await fileChooser.setFiles('./__fixtures__/images/download.png');
       await expect(
         page.getByTestId('notebook-image-block').locator('img')
       ).toBeVisible();
