@@ -45,6 +45,10 @@ const editableStyles = css({
   paddingRight: tdHorizontalPadding,
 });
 
+const nonEditableStyles = css({
+  backgroundColor: 'transparent',
+});
+
 const formulaResultStyles = css({
   backgroundColor: cssVar('backgroundSubdued'),
 });
@@ -126,6 +130,7 @@ export const TableData = forwardRef(
           selected && selectedStyles({ isFormulaResult }),
           anchor && anchorStyles,
           editing && editingStyles,
+          !isUserContent && nonEditableStyles,
           // draggable && draggableStyles,
           {
             table: {
