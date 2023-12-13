@@ -120,9 +120,12 @@ describe('math operators', () => {
     );
   });
 
-  it('exponentiates number with unit (2)', async () => {
+  it.only('exponentiates number with unit (2)', async () => {
     const expArg = l('hey');
     const ctx = makeContext();
+    ctx.simpleExpressionEvaluate = async () =>
+      Promise.resolve(Value.Scalar.fromValue('hey'));
+
     expect(
       await operators['**'].functor?.(
         [

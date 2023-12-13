@@ -429,12 +429,14 @@ describe('table operators', () => {
     });
     const column = t.column(table.columnTypes?.[1] as Type, 'TheTable');
 
+    const ctx = makeContext();
+    ctx.retrieveVariableTypeByGlobalVariableName = (varName) => {
+      expect(varName).toBe('TheTable');
+      return table;
+    };
+
     expect(
-      await operators.lookup.functorNoAutomap!(
-        [column, t.number()],
-        [],
-        makeContext()
-      )
+      await operators.lookup.functorNoAutomap!([column, t.number()], [], ctx)
     ).toMatchObject({
       type: 'boolean',
     });
@@ -447,7 +449,11 @@ describe('table operators', () => {
       ['Nums', 'Bools']
     );
     const columnValue = tableValue.getColumn('Bools');
-    const ctx = makeContext();
+
+    ctx.retrieveVariableValueByGlobalVariableName = (varName) => {
+      expect(varName).toBe('TheTable');
+      return tableValue;
+    };
 
     expect(
       await (

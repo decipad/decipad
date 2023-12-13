@@ -13,5 +13,6 @@ export const hcArg = (
 export const makeContext = (): ContextUtils => ({
   retrieveIndexByName: () => null,
   retrieveVariableTypeByGlobalVariableName: () => null,
+  retrieveVariableValueByGlobalVariableName: () => UnknownValue,
   simpleExpressionEvaluate: async () => Promise.resolve(UnknownValue),
 });

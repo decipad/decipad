@@ -18,7 +18,10 @@ import {
 import { sortType } from './sortType';
 import { ContextStats, initialInferStats } from './inferStats';
 
-type InferContextUtils = Omit<ContextUtils, 'simpleExpressionEvaluate'>;
+type InferContextUtils = Omit<
+  ContextUtils,
+  'simpleExpressionEvaluate' | 'retrieveVariableValueByGlobalVariableName'
+>;
 
 export interface Context {
   stack: Stack<Type>;

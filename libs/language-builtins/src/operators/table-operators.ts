@@ -71,7 +71,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         [, table] = Value.sortValue(
           tableType,
           getInstanceof(
-            ctx.retrieveVariableTypeByGlobalVariableName(tableName),
+            ctx.retrieveVariableValueByGlobalVariableName(tableName),
             Value.Table
           )
         );

@@ -79,6 +79,8 @@ export class Realm {
       ...this.inferContext.utils,
       simpleExpressionEvaluate: async (s: AST.Statement) =>
         simpleExpressionEvaluate(this, s),
+      retrieveVariableValueByGlobalVariableName: (varName: string) =>
+        this.stack.get(varName),
     };
   }
 

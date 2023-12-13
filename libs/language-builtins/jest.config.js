@@ -21,5 +21,5 @@ module.exports = {
    * Example: From within the project directory, run "nx test --update-snapshot"
    * More info: https://jestjs.io/docs/upgrading-to-jest29#snapshot-format
    */
-  // snapshotFormat: { escapeString: true, printBasicPrototype: true },
+  snapshotFormat: { escapeString: true, printBasicPrototype: true },
 };

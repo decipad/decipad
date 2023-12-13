@@ -5,6 +5,7 @@ export const makeContext = (): ContextUtils => ({
   retrieveIndexByName: () => null,
   retrieveVariableTypeByGlobalVariableName: () => null,
   simpleExpressionEvaluate: async () => Promise.resolve(Value.UnknownValue),
+  retrieveVariableValueByGlobalVariableName: () => null,
 });
 
 export function u(
