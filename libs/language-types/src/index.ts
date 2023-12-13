@@ -23,4 +23,4 @@ export * from './Unknown';
 export * from './RuntimeError';
 export * as Dimension from './Dimension';
 export * from './utils';
-export * from './ContextUtils';
+export { type ContextUtils } from './ContextUtils';

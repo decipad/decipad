@@ -3,7 +3,6 @@ import { immerable } from 'immer';
 import { PromiseOrType, produce } from '@decipad/utils';
 import omit from 'lodash.omit';
 import type { AST, Time } from '..';
-import * as t from './buildType';
 import {
   divideUnit,
   getRangeOf,
@@ -132,7 +131,15 @@ export class Type {
     if (errorCause) {
       return this;
     } else {
-      return t.impossible(error, node);
+      return produce(new Type(), (impossibleType) => {
+        if (typeof error === 'string') {
+          error = new InferError(error);
+        }
+        const sanitized = node && omit(node, 'inferredType');
+        impossibleType.node = sanitized as AST.Node;
+
+        impossibleType.errorCause = error;
+      });
     }
   }
 

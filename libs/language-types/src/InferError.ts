@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { immerable } from 'immer';
 import type * as Time from './Time';
 import type { Type } from './Type';
