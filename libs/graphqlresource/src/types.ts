@@ -4,10 +4,10 @@ import {
   GraphqlObjectType,
 } from '@decipad/backendtypes';
 import {
-  ExternalDataSourceAccess,
   GraphqlContext,
   ID,
   PermissionType,
+  ResourceAccess,
   ShareWithEmailInput,
   ShareWithRoleInput,
   ShareWithSecretInput,
@@ -76,7 +76,7 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     parent: GraphqlT,
     _: unknown,
     context: GraphqlContext
-  ) => Promise<ExternalDataSourceAccess>;
+  ) => Promise<ResourceAccess>;
   myPermissionType: (
     parent: GraphqlT,
     _: unknown,

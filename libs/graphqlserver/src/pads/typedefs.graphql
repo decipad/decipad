@@ -13,12 +13,6 @@ type SecretAccess {
   permission: PermissionType!
   canComment: Boolean!
 }
-type PadAccess {
-  id: ID!
-  roles: [RoleAccess!]
-  users: [UserAccess!]
-  secrets: [SecretAccess!]
-}
 
 type PadConnectionParams {
   url: String!
@@ -28,7 +22,7 @@ type PadConnectionParams {
 type Pad {
   id: ID!
   name: String!
-  access: PadAccess!
+  access: ResourceAccess!
   myPermissionType: PermissionType
 
   # Helps with resolvers and frontend.

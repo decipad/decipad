@@ -2,6 +2,12 @@
 import { gql } from "apollo-server-lambda";
 
 export default gql`
+type ResourceAccess {
+  # ID is the same as the parent ID.
+  id: ID!
+  roles: [RoleAccess!]!
+  users: [UserAccess!]!
+}
 type KeyValue {
   key: String!
   value: String!
@@ -219,12 +225,6 @@ type SecretAccess {
   permission: PermissionType!
   canComment: Boolean!
 }
-type PadAccess {
-  id: ID!
-  roles: [RoleAccess!]
-  users: [UserAccess!]
-  secrets: [SecretAccess!]
-}
 
 type PadConnectionParams {
   url: String!
@@ -234,7 +234,7 @@ type PadConnectionParams {
 type Pad {
   id: ID!
   name: String!
-  access: PadAccess!
+  access: ResourceAccess!
   myPermissionType: PermissionType
 
   # Helps with resolvers and frontend.

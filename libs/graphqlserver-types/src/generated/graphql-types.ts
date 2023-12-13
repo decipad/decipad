@@ -515,7 +515,7 @@ export type MutationUpdateWorkspaceArgs = {
 
 export type Pad = {
   __typename?: 'Pad';
-  access: PadAccess;
+  access: ResourceAccess;
   archived?: Maybe<Scalars['Boolean']['output']>;
   attachments: Array<Attachment>;
   createdAt: Scalars['DateTime']['output'];
@@ -535,14 +535,6 @@ export type Pad = {
   tags: Array<Scalars['String']['output']>;
   workspace?: Maybe<Workspace>;
   workspaceId?: Maybe<Scalars['ID']['output']>;
-};
-
-export type PadAccess = {
-  __typename?: 'PadAccess';
-  id: Scalars['ID']['output'];
-  roles?: Maybe<Array<RoleAccess>>;
-  secrets?: Maybe<Array<SecretAccess>>;
-  users?: Maybe<Array<UserAccess>>;
 };
 
 export type PadChanges = {
@@ -710,6 +702,13 @@ export type QuerySectionsArgs = {
 
 export type QueryTagsArgs = {
   workspaceId: Scalars['ID']['input'];
+};
+
+export type ResourceAccess = {
+  __typename?: 'ResourceAccess';
+  id: Scalars['ID']['output'];
+  roles: Array<RoleAccess>;
+  users: Array<UserAccess>;
 };
 
 export type ResourceUsage = {
@@ -1105,7 +1104,6 @@ export type ResolversTypes = {
   LogInput: LogInput;
   Mutation: ResolverTypeWrapper<{}>;
   Pad: ResolverTypeWrapper<Pad>;
-  PadAccess: ResolverTypeWrapper<PadAccess>;
   PadChanges: ResolverTypeWrapper<PadChanges>;
   PadConnectionParams: ResolverTypeWrapper<PadConnectionParams>;
   PadInput: PadInput;
@@ -1117,6 +1115,7 @@ export type ResolversTypes = {
   Permission: ResolverTypeWrapper<Permission>;
   PermissionType: PermissionType;
   Query: ResolverTypeWrapper<{}>;
+  ResourceAccess: ResolverTypeWrapper<ResourceAccess>;
   ResourceUsage: ResolverTypeWrapper<ResourceUsage>;
   Role: ResolverTypeWrapper<Role>;
   RoleAccess: ResolverTypeWrapper<RoleAccess>;
@@ -1177,7 +1176,6 @@ export type ResolversParentTypes = {
   LogInput: LogInput;
   Mutation: {};
   Pad: Pad;
-  PadAccess: PadAccess;
   PadChanges: PadChanges;
   PadConnectionParams: PadConnectionParams;
   PadInput: PadInput;
@@ -1188,6 +1186,7 @@ export type ResolversParentTypes = {
   PagedResult: Omit<PagedResult, 'items'> & { items: Array<ResolversParentTypes['Pageable']> };
   Permission: Permission;
   Query: {};
+  ResourceAccess: ResourceAccess;
   ResourceUsage: ResourceUsage;
   Role: Role;
   RoleAccess: RoleAccess;
@@ -1354,7 +1353,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
 };
 
 export type PadResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Pad'] = ResolversParentTypes['Pad']> = {
-  access?: Resolver<ResolversTypes['PadAccess'], ParentType, ContextType>;
+  access?: Resolver<ResolversTypes['ResourceAccess'], ParentType, ContextType>;
   archived?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   attachments?: Resolver<Array<ResolversTypes['Attachment']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -1374,14 +1373,6 @@ export type PadResolvers<ContextType = GraphqlContext, ParentType extends Resolv
   tags?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   workspace?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType>;
   workspaceId?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
-  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type PadAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['PadAccess'] = ResolversParentTypes['PadAccess']> = {
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  roles?: Resolver<Maybe<Array<ResolversTypes['RoleAccess']>>, ParentType, ContextType>;
-  secrets?: Resolver<Maybe<Array<ResolversTypes['SecretAccess']>>, ParentType, ContextType>;
-  users?: Resolver<Maybe<Array<ResolversTypes['UserAccess']>>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1458,6 +1449,13 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   tags?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType, RequireFields<QueryTagsArgs, 'workspaceId'>>;
   version?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   workspaces?: Resolver<Array<ResolversTypes['Workspace']>, ParentType, ContextType>;
+};
+
+export type ResourceAccessResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ResourceAccess'] = ResolversParentTypes['ResourceAccess']> = {
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  roles?: Resolver<Array<ResolversTypes['RoleAccess']>, ParentType, ContextType>;
+  users?: Resolver<Array<ResolversTypes['UserAccess']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type ResourceUsageResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['ResourceUsage'] = ResolversParentTypes['ResourceUsage']> = {
@@ -1703,7 +1701,6 @@ export type Resolvers<ContextType = GraphqlContext> = {
   KeyValue?: KeyValueResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
   Pad?: PadResolvers<ContextType>;
-  PadAccess?: PadAccessResolvers<ContextType>;
   PadChanges?: PadChangesResolvers<ContextType>;
   PadConnectionParams?: PadConnectionParamsResolvers<ContextType>;
   PadSnapshot?: PadSnapshotResolvers<ContextType>;
@@ -1712,6 +1709,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   PagedResult?: PagedResultResolvers<ContextType>;
   Permission?: PermissionResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
+  ResourceAccess?: ResourceAccessResolvers<ContextType>;
   ResourceUsage?: ResourceUsageResolvers<ContextType>;
   Role?: RoleResolvers<ContextType>;
   RoleAccess?: RoleAccessResolvers<ContextType>;

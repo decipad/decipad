@@ -3,7 +3,7 @@ import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import by from './utils/by';
 import { Resource, ResourceResolvers } from './types';
-import { ExternalDataSourceAccess } from '@decipad/graphqlserver-types';
+import { ResourceAccess } from '@decipad/graphqlserver-types';
 
 export function access<
   RecordT extends ConcreteRecord,
@@ -66,6 +66,6 @@ export function access<
       roles: roleAccesses,
       users: userAccesses,
       secrets: secretAccesses,
-    } as unknown as ExternalDataSourceAccess;
+    } as unknown as ResourceAccess;
   };
 }
