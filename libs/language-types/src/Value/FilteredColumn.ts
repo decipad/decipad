@@ -17,16 +17,6 @@ export class FilteredColumn
     super(column, map);
     this.sourceColumn2 = column;
   }
-  values(): AsyncGenerator<Value, unknown, unknown> {
-    throw new Error('Method not implemented.');
-  }
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async atIndex(_index: number): Promise<Value | undefined> {
-    throw new Error('Method not implemented.');
-  }
-  async rowCount(): Promise<number> {
-    throw new Error('Method not implemented.');
-  }
 
   async getData(): Promise<OneResult> {
     return columnValueToResultValue(this);

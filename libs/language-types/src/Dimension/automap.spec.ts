@@ -847,7 +847,7 @@ describe('automap for reducers', () => {
           )?.getData()
         )
       ).toMatchInlineSnapshot(`
-        [
+        Array [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -880,7 +880,7 @@ describe('automap for reducers', () => {
           )?.getData()
         )
       ).toMatchInlineSnapshot(`
-        [
+        Array [
           DeciNumber {
             "d": 1n,
             "infinite": false,

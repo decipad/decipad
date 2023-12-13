@@ -1,6 +1,5 @@
 import { getDefined } from '@decipad/utils';
 import type { Class } from 'utility-types';
-import { Dimension } from '../Dimension';
 import type { ColumnLikeValue } from '../Value/ColumnLike';
 import type { MinimalTensor } from '../Value/MinimalTensor';
 import { Value } from '../Value/Value';
@@ -15,15 +14,6 @@ import { values } from './values';
 export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLikeValue {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars, unused-imports/no-unused-vars
-    async lowLevelGet(..._keys: number[]): Promise<Value> {
-      throw new Error('Method not implemented.');
-    }
-    indexToLabelIndex?:
-      | ((index: number) => number | Promise<number>)
-      | undefined;
-    async dimensions(): Promise<Dimension[]> {
-      throw new Error('Method not implemented.');
-    }
     values(start = 0, end = Infinity): AsyncGenerator<Value> {
       return values(this, start, end);
     }

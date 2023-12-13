@@ -13,16 +13,16 @@ const errorCause = InferError.expectedButGot('A', 'B');
 
 it('can stringify a type', () => {
   expect(serializeType(t.number())).toMatchInlineSnapshot(`
-    {
+    Object {
       "kind": "number",
       "unit": null,
     }
   `);
   expect(serializeType(t.number([meter]))).toMatchInlineSnapshot(`
-    {
+    Object {
       "kind": "number",
-      "unit": [
-        {
+      "unit": Array [
+        Object {
           "exp": DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -42,22 +42,22 @@ it('can stringify a type', () => {
     }
   `);
   expect(serializeType(t.string())).toMatchInlineSnapshot(`
-    {
+    Object {
       "kind": "string",
     }
   `);
   expect(serializeType(t.range(t.number()))).toMatchInlineSnapshot(`
-    {
+    Object {
       "kind": "range",
-      "rangeOf": {
+      "rangeOf": Object {
         "kind": "number",
         "unit": null,
       },
     }
   `);
   expect(serializeType(t.column(t.number(), 'Index'))).toMatchInlineSnapshot(`
-    {
-      "cellType": {
+    Object {
+      "cellType": Object {
         "kind": "number",
         "unit": null,
       },
@@ -75,12 +75,12 @@ it('can stringify a type', () => {
       })
     )
   ).toMatchInlineSnapshot(`
-    {
-      "columnNames": [
+    Object {
+      "columnNames": Array [
         "hi",
       ],
-      "columnTypes": [
-        {
+      "columnTypes": Array [
+        Object {
           "kind": "number",
           "unit": null,
         },
@@ -92,18 +92,18 @@ it('can stringify a type', () => {
   `);
   expect(serializeType(t.row([t.number(), t.string()], ['Num', 'S'], 'Index')))
     .toMatchInlineSnapshot(`
-    {
+    Object {
       "kind": "row",
-      "rowCellNames": [
+      "rowCellNames": Array [
         "Num",
         "S",
       ],
-      "rowCellTypes": [
-        {
+      "rowCellTypes": Array [
+        Object {
           "kind": "number",
           "unit": null,
         },
-        {
+        Object {
           "kind": "string",
         },
       ],
@@ -111,14 +111,14 @@ it('can stringify a type', () => {
     }
   `);
   expect(serializeType(t.date('month'))).toMatchInlineSnapshot(`
-    {
+    Object {
       "date": "month",
       "kind": "date",
     }
   `);
   expect(serializeType(t.functionPlaceholder('fname', 2)))
     .toMatchInlineSnapshot(`
-    {
+    Object {
       "argCount": 2,
       "ast": null,
       "kind": "function",
@@ -126,10 +126,10 @@ it('can stringify a type', () => {
     }
   `);
   expect(serializeType(t.impossible(errorCause))).toMatchInlineSnapshot(`
-    {
-      "errorCause": {
+    Object {
+      "errorCause": Object {
         "errType": "expected-but-got",
-        "expectedButGot": [
+        "expectedButGot": Array [
           "A",
           "B",
         ],

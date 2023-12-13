@@ -73,7 +73,7 @@ it('displays numbers with units', async () => {
           },
         ],
       },
-      value: N(1),
+      value: N(1_000_000_000),
     })
   ).toMatchInlineSnapshot(`"1 gigasecond"`);
 });
