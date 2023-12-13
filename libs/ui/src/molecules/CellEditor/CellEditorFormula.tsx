@@ -8,8 +8,10 @@ import type { CellProps } from './types';
 import { tdHorizontalPadding, tdVerticalPadding } from '../../styles/table';
 import { css } from '@emotion/react';
 
-const tableResultStyles = css({
-  // Nested tables should be flush with parent cell
+// These result types should be flush with the parent cell
+const NO_PADDING_RESULT_KINDS = ['table', 'column', 'row'];
+
+const noPaddingStyles = css({
   margin: `-${tdVerticalPadding}px -${tdHorizontalPadding}px`,
 });
 
@@ -27,8 +29,10 @@ export const CellEditorFormula = ({ element }: CellProps) => {
   const formulaResult = useTableColumnFormulaResultForCell(element);
   if (!formulaResult) return null;
 
+  const noPadding = NO_PADDING_RESULT_KINDS.includes(formulaResult.type.kind);
+
   return (
-    <div css={[formulaResult.type.kind === 'table' && tableResultStyles]}>
+    <div css={[noPadding && noPaddingStyles]}>
       <CodeResult
         parentType={{ kind: 'table' } as SerializedType}
         {...formulaResult}
