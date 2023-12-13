@@ -19,17 +19,6 @@ export class MappedColumn
     super(source, map);
     this.sourceColumn = source;
   }
-  values(): AsyncGenerator<Value, unknown, unknown> {
-    throw new Error('Method not implemented.');
-  }
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async atIndex(_i: number): Promise<Value | undefined> {
-    throw new Error('Method not implemented.');
-  }
-  async rowCount(): Promise<number> {
-    throw new Error('Method not implemented.');
-  }
-
   async getData(): Promise<OneResult> {
     return columnValueToResultValue(this);
   }
