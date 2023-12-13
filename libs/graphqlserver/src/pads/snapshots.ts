@@ -22,7 +22,7 @@ export const createOrUpdateSnapshot: MutationResolvers['createOrUpdateSnapshot']
   async (
     _,
     {
-      input: { notebookId, snapshotName, remoteState, forceSearchIndexUpdate },
+      params: { notebookId, snapshotName, remoteState, forceSearchIndexUpdate },
     },
     context
   ) => {

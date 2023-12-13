@@ -272,7 +272,7 @@ type PadSnapshot {
   version: String
 }
 
-type CreateOrUpdateSnapshotInput {
+input CreateOrUpdateSnapshotInput {
   notebookId: ID!
   snapshotName: String!
   remoteState: String!
@@ -331,7 +331,7 @@ extend type Mutation {
 
   unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
 
-  createOrUpdateSnapshot(input: CreateOrUpdateSnapshotInput!): Boolean!
+  createOrUpdateSnapshot(params: CreateOrUpdateSnapshotInput!): Boolean!
 
   createSnapshot(notebookId: ID!): Boolean!
 }
