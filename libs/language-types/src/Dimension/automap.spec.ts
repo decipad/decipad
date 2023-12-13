@@ -708,26 +708,26 @@ describe('automapValues', () => {
     const otherTable = Table.fromNamedColumns([fromJS([2])], ['Col']);
     const callee = jest.fn(() => otherTable);
 
-    expect(
-      await automapValues(makeContext(), [table], [tableVal], callee)
-    ).toEqual(otherTable);
-    expect(callee).toHaveBeenCalledWith([tableVal], [table]);
+    const ctx = makeContext();
+    expect(await automapValues(ctx, [table], [tableVal], callee)).toEqual(
+      otherTable
+    );
+    expect(callee).toHaveBeenCalledWith([tableVal], [table], ctx);
     callee.mockClear();
 
     const colVal = Column.fromValues([tableVal]);
     const col = t.column(table);
+    const ctx2 = makeContext();
     expect(
       await materializeOneResult(
-        await (
-          await automapValues(makeContext(), [col], [colVal], callee)
-        ).getData()
+        await (await automapValues(ctx2, [col], [colVal], callee)).getData()
       )
     ).toEqual(
       await materializeOneResult(
         await Column.fromValues([otherTable]).getData()
       )
     );
-    expect(callee).toHaveBeenCalledWith([tableVal], [table]);
+    expect(callee).toHaveBeenCalledWith([tableVal], [table], ctx2);
     callee.mockClear();
   });
 
@@ -737,9 +737,10 @@ describe('automapValues', () => {
     const type = t.number();
     const value = fromJS(1n);
 
-    await automapValues(makeContext(), [type], [value], mapFn);
+    const ctx = makeContext();
+    await automapValues(ctx, [type], [value], mapFn);
 
-    expect(mapFn).toHaveBeenCalledWith([value], [type]);
+    expect(mapFn).toHaveBeenCalledWith([value], [type], ctx);
   });
 
   it('can pass the correct types to the map function (when reducing)', async () => {
@@ -750,11 +751,12 @@ describe('automapValues', () => {
     const reducedValue = fromJS(1n);
     const value = Column.fromValues([reducedValue]);
 
-    const hc = await automapValues(makeContext(), [type], [value], mapFn);
+    const ctx = makeContext();
+    const hc = await automapValues(ctx, [type], [value], mapFn);
 
     await hc.getData(); // trigger lazy execution
 
-    expect(mapFn).toHaveBeenCalledWith([reducedValue], [reducedType]);
+    expect(mapFn).toHaveBeenCalledWith([reducedValue], [reducedType], ctx);
   });
 });
 
@@ -897,14 +899,15 @@ describe('automap for reducers', () => {
       const oneDeeType = t.column(t.number(), 'X');
       const oneDeeValue = fromJS([1n, 2n]);
 
+      const ctx = makeContext();
       await automapValuesForReducer(
         oneDeeType,
         oneDeeValue as Column,
-        makeContext(),
+        ctx,
         mapFn
       );
 
-      expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType]);
+      expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType], ctx);
     });
 
     it('can pass the correct types to the function (with higher-dimensional args)', async () => {
@@ -915,18 +918,19 @@ describe('automap for reducers', () => {
       const oneDeeValue = fromJS([1n, 2n]);
       const twoDeeValue = Column.fromValues([oneDeeValue]);
 
+      const ctx = makeContext();
       await materializeOneResult(
         (
           await automapValuesForReducer(
             twoDeeType,
             twoDeeValue as Column,
-            makeContext(),
+            ctx,
             mapFn
           )
         ).getData()
       );
 
-      expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType]);
+      expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType], ctx);
     });
   });
 });
