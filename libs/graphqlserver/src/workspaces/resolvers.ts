@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable no-param-reassign */
 import { resource } from '@decipad/backend-resources';
 import { maximumPermissionType } from '@decipad/graphqlresource';
 import { pads } from '@decipad/services';
@@ -84,7 +86,7 @@ const resolvers: Resolvers = {
         })
       ).Items;
 
-      const workspaces = (
+      const myWorkspaces = (
         await Promise.all(
           permissions.map((p) =>
             getWorkspaceById({}, { id: p.resource_id }, context, {} as any)
@@ -99,7 +101,7 @@ const resolvers: Resolvers = {
           return w;
         });
 
-      return workspaces.sort(byDesc('name'));
+      return myWorkspaces.sort(byDesc('name'));
     },
   },
 

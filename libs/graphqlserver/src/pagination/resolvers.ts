@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Resolvers } from '@decipad/graphqlserver-types';
 
 const resolvers: Resolvers = {

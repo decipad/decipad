@@ -53,6 +53,7 @@ const externalDataResource = Resource<
     return {
       ...record,
       // Sub resolvers will find these.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       access: {} as any,
       keys: [],
     } satisfies ExternalDataSource;
@@ -60,7 +61,7 @@ const externalDataResource = Resource<
   newRecordFrom: ({
     name,
     padId,
-    workspace_id,
+    workspace_id: workspaceId,
     provider,
     externalId,
     dataSourceName,
@@ -69,7 +70,7 @@ const externalDataResource = Resource<
       id: nanoid(),
       name,
       padId,
-      workspace_id,
+      workspace_id: workspaceId,
       provider: provider as ExternalDataSourceRecord['provider'],
       externalId,
       dataSourceName,

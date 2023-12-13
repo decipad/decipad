@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import arc from '@architect/functions';
 import { nanoid } from 'nanoid';
 import {

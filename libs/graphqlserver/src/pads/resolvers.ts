@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { unauthorized } from '@hapi/boom';
 import { Doc as YDoc, applyUpdate } from 'yjs';
 import { PadRecord } from '@decipad/backendtypes';
@@ -114,7 +115,7 @@ const resolvers: Resolvers = {
         pad.section_id = opts.sectionId;
       }
 
-      return await padResource.create(
+      return padResource.create(
         _,
         { workspaceId: opts.workspaceId, pad: pad as PadInput },
         context
@@ -304,7 +305,7 @@ const resolvers: Resolvers = {
         ...dbUsers,
         id: getDefined(userId),
         name: getDefined(dbUsers).name,
-        email: getDefined(dbUsers!.email),
+        email: getDefined(getDefined(dbUsers).email),
         image: dbUsers?.email ?? undefined,
       } satisfies User;
     },

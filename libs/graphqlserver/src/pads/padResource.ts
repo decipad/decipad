@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import Resource from '@decipad/graphqlresource';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';

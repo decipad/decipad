@@ -7,7 +7,7 @@
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
-        "lintFilePatterns": ["libs/graphqlserver-types/src/**/*.ts"],
+        "lintFilePatterns": ["libs/graphqlserver-types/src/*.ts"],
         "maxWarnings": 0
       }
     },

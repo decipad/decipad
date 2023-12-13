@@ -1,7 +1,7 @@
 import typeDefs from './generated/typedefs';
 
 export * from './generated/graphql-types';
-export * from './generated/context';
+export * from './context';
 
 export { typeDefs };
 
