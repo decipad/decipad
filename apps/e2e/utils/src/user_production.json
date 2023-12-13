@@ -1,0 +1,61 @@
+{
+  "cookies": [
+    {
+      "name": "__Secure-next-auth.session-token",
+      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..6Xh63M5ZZNaPeMEV.3cTIEETPR9UYqr_bVew1lWcBdVLnbPHHd2J5W0YYtEtIAFZynR9YptvwNTfpkahi3VGdCNsPPPos1Za_CDHJodkqKmzHlQMaUIj5QUXa1GEqfT7AP2-cEH0Aht9wG9HmwtGNmU2c5c-S5i9dOhvOxIOghYNj8W5t2QjzCq2rTmvUaPULlQHTlmJgDFu0bwsqKvRgJtpFH8cGJUMjS4AdhPA4F3-1rFPsnIxL7L7ZrDqBlF8uafkNhv1pBMMJCG9gz-WBvKqMnN_IErGcLQIKu0ronBVFiLr7jEKj5WJvoYIkorujjC1ZE-F2USOPsbQskv6D.eKhxJWSIjBBRn5i57oAoVg",
+      "domain": "app.decipad.com",
+      "path": "/",
+      "expires": 1705081445.969462,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ajs_anonymous_id",
+      "value": "34102a5e-9a1c-4b3d-a42c-f5e4bff800f2",
+      "domain": ".decipad.com",
+      "path": "/",
+      "expires": 1734025446,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ajs_user_id",
+      "value": "-iFdGgQmXeLNREFDHNNev",
+      "domain": ".decipad.com",
+      "path": "/",
+      "expires": 1734025446,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://app.decipad.com",
+      "localStorage": [
+        {
+          "name": "ajs_user_id",
+          "value": "\"-iFdGgQmXeLNREFDHNNev\""
+        },
+        {
+          "name": "intercom.intercom-state-nzm7wwce",
+          "value": "{\"app\":{\"openConfig\":{\"spaces\":[],\"userHasReceivedChecklists\":false,\"userHasLiveNewsfeed\":false,\"userHasTickets\":false},\"features\":{\"anonymousInboundMessages\":false,\"googleAnalytics\":false,\"inboundMessages\":false,\"outboundMessages\":false,\"googleAnalytics4Integration\":false},\"isInstantBootEnabled\":true,\"isDeveloperWorkspace\":false},\"launcher\":{\"isLauncherEnabled\":false},\"launcherDiscoveryMode\":{\"hasDiscoveredLauncher\":false},\"user\":{},\"message\":{},\"conversations\":{\"byId\":{}},\"openOnBoot\":{\"type\":null,\"metadata\":{}},\"operator\":{\"lastComposerEvent\":0},\"router\":{\"location\":null,\"action\":null,\"previousLocations\":[]}}"
+        },
+        {
+          "name": "ajs_anonymous_id",
+          "value": "\"34102a5e-9a1c-4b3d-a42c-f5e4bff800f2\""
+        },
+        {
+          "name": "ajs_user_traits",
+          "value": "{\"email\":\"simao+testproductionregression@n1n.co\"}"
+        },
+        {
+          "name": "nextauth.message",
+          "value": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1702489446}"
+        }
+      ]
+    }
+  ]
+}

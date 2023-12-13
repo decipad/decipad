@@ -3,3 +3,4 @@ node_modules/
 /playwright-report/
 /playwright/.cache/
 /utils/src/user*.json
+!/utils/src/user_production.json

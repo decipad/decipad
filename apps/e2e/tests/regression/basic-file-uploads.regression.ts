@@ -1,175 +1,124 @@
-import { expect, test } from '../manager/decipad-tests';
+import { Page, expect, test } from '../manager/decipad-tests';
 import { Notebook } from '../manager/notebook';
 import { Workspace } from '../manager/workspace';
 import { Timeouts } from '../../utils/src';
 
-test('checks image uploads work', async ({ page }) => {
-  const notebook = new Notebook(page);
-  const workspace = new Workspace(page);
-
-  const currentDate = new Date().getTime();
-  const notebookTitle =
-    currentDate.toString() + Math.round(Math.random() * 10000);
-
-  await test.step('create new notebook for the test', async () => {
-    await page.goto('https://app.decipad.com');
-
-    await expect(page.getByText('Regression Testing').first()).toBeVisible();
-
-    await expect(async () => {
-      if ((await page.getByText('No documents to list').count()) !== 1) {
-        await workspace.archivePad(0);
-      }
-      await expect(page.getByText('No documents to list')).toBeVisible({
-        timeout: 100,
-      });
-    }).toPass();
-    await workspace.openArchive();
-    await expect(async () => {
-      if ((await page.getByText('No documents to list').count()) !== 1) {
-        await workspace.deleteNotepad(0);
-      }
-      await expect(page.getByText('No documents to list')).toBeVisible({
-        timeout: 100,
-      });
-    }).toPass();
-
-    await page.goto('https://app.decipad.com');
-
-    await workspace.clickNewPadButton();
-    await notebook.updateNotebookTitle(notebookTitle);
-  });
-
-  await test.step('Importing image through file explorer', async () => {
-    await notebook.openImageUploader();
-    const fileChooserPromise = page.waitForEvent('filechooser');
-    await page.getByText('Choose file').click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles(
-      '/Users/decipad/Documents/GitHub/apps/e2e/__fixtures__/images/download.png'
-    );
-    await expect(
-      page.getByTestId('notebook-image-block').locator('img')
-    ).toBeVisible();
-  });
-
-  await test.step('delete image imported via file', async () => {
-    await page.getByTestId('drag-handle').nth(1).click();
-    await page.getByRole('menuitem', { name: 'Delete Delete' }).click();
-    await expect(
-      page.getByTestId('notebook-image-block').locator('img')
-    ).toBeHidden();
-  });
-
-  await test.step('remove notebook from the test', async () => {
-    await page.getByTestId('go-to-workspace').click();
-    await expect(page.getByText(`${notebookTitle}`)).toBeVisible();
-    await expect(async () => {
-      if ((await page.getByText('No documents to list').count()) !== 1) {
-        await workspace.archivePad(0);
-      }
-      await expect(page.getByText('No documents to list')).toBeVisible({
-        timeout: 100,
-      });
-    }).toPass();
-    await workspace.openArchive();
-    await expect(async () => {
-      if ((await page.getByText('No documents to list').count()) !== 1) {
-        await workspace.deleteNotepad(0);
-      }
-      await expect(page.getByText('No documents to list')).toBeVisible({
-        timeout: 100,
-      });
-    }).toPass();
-  });
-});
-
-test('checks csv uploads work', async ({ page }) => {
-  const notebook = new Notebook(page);
-  const workspace = new Workspace(page);
-
-  const currentDate = new Date().getTime();
-  const notebookTitle =
-    currentDate.toString() + Math.round(Math.random() * 10000);
-
-  await test.step('create new notebook for the test', async () => {
-    await page.goto('https://app.decipad.com');
-
-    await expect(page.getByText('Regression Testing').first()).toBeVisible();
-
-    await expect(async () => {
-      if ((await page.getByText('No documents to list').count()) !== 1) {
-        await workspace.archivePad(0);
-      }
-      await expect(page.getByText('No documents to list')).toBeVisible({
-        timeout: 100,
-      });
-    }).toPass();
-    await workspace.openArchive();
-    await expect(async () => {
-      if ((await page.getByText('No documents to list').count()) !== 1) {
-        await workspace.deleteNotepad(0);
-      }
-      await expect(page.getByText('No documents to list')).toBeVisible({
-        timeout: 100,
-      });
-    }).toPass();
-
-    await page.goto('https://app.decipad.com');
-
-    await workspace.clickNewPadButton();
-    await notebook.updateNotebookTitle(notebookTitle);
-  });
-
-  await test.step('importing csv link through csv panel with link', async () => {
-    await notebook.openCSVUploader();
-    await page.getByRole('button', { name: 'Choose file' }).first().click();
-    await page.getByTestId('link-file-tab').click();
-    await page
-      .getByTestId('upload-link-input')
-      .fill(
-        'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv'
-      );
-    await page.getByTestId('link-button').click();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.computerDelay);
-    await expect(async () => {
-      await expect(
-        page.getByTestId('live-code').getByTestId('loading-animation').first()
-      ).toBeHidden();
-    }).toPass({
-      timeout: 1000,
+export async function deleteAllWorkspaceNotebooks(
+  page: Page,
+  workspace: Workspace
+) {
+  await expect(async () => {
+    // archives notebooks until the workspace is empty
+    if ((await page.getByText('No documents to list').count()) !== 1) {
+      await workspace.archivePad(0);
+    }
+    await expect(page.getByText('No documents to list')).toBeVisible({
+      timeout: 100,
     });
-    await page
-      .getByTestId('integration-block')
-      .filter({ hasText: /Variable/ })
-      .getByTestId('segment-button-trigger')
-      .click();
-    await expect(
-      page.getByText('20 rows, previewing rows 1 to 10')
-    ).toBeVisible();
+  }).toPass();
+  await workspace.openArchive();
+
+  // deleted notebooks from archive until the archive is empty
+  await expect(async () => {
+    if ((await page.getByText('No documents to list').count()) !== 1) {
+      await workspace.deleteNotepad(0);
+    }
+    await expect(page.getByText('No documents to list')).toBeVisible({
+      timeout: 100,
+    });
+  }).toPass();
+}
+
+test.describe('Use case: building a candle business', () => {
+  let page: Page;
+  let notebook: Notebook;
+  let workspace: Workspace;
+
+  const currentDate = new Date().getTime();
+  const notebookTitle =
+    currentDate.toString() + Math.round(Math.random() * 10000);
+
+  test.beforeEach(async ({ browser }) => {
+    page = await browser.newPage();
+    notebook = new Notebook(page);
+    workspace = new Workspace(page);
+    await test.step('create new notebook for the test', async () => {
+      // go to production
+      await page.goto('https://app.decipad.com');
+
+      await expect(page.getByText('Regression Testing').first()).toBeVisible();
+
+      // if there are notebooks there from previous fails remove eveything
+      deleteAllWorkspaceNotebooks(page, workspace);
+
+      // go back to production (in case it went to the archive to reset the workspace)
+      await page.goto('https://app.decipad.com');
+
+      await workspace.clickNewPadButton();
+      await notebook.updateNotebookTitle(notebookTitle);
+    });
   });
 
-  await test.step('remove notebook from the test', async () => {
-    await page.getByTestId('go-to-workspace').click();
-    await expect(page.getByText(`${notebookTitle}`)).toBeVisible();
+  test.afterEach(async () => {
+    await test.step('remove notebook from the test', async () => {
+      await page.getByTestId('go-to-workspace').click();
 
-    await expect(async () => {
-      if ((await page.getByText('No documents to list').count()) !== 1) {
-        await workspace.archivePad(0);
-      }
-      await expect(page.getByText('No documents to list')).toBeVisible({
-        timeout: 100,
+      // restored an empty workspace for the next test
+      deleteAllWorkspaceNotebooks(page, workspace);
+    });
+  });
+
+  test('checks image uploads work', async () => {
+    await test.step('Importing image through file explorer', async () => {
+      await notebook.openImageUploader();
+      const fileChooserPromise = page.waitForEvent('filechooser');
+      await page.getByText('Choose file').click();
+      const fileChooser = await fileChooserPromise;
+      await fileChooser.setFiles(
+        '/Users/decipad/Documents/GitHub/apps/e2e/__fixtures__/images/download.png'
+      );
+      await expect(
+        page.getByTestId('notebook-image-block').locator('img')
+      ).toBeVisible();
+    });
+
+    await test.step('delete image imported via file', async () => {
+      await page.getByTestId('drag-handle').nth(1).click();
+      await page.getByRole('menuitem', { name: 'Delete Delete' }).click();
+      await expect(
+        page.getByTestId('notebook-image-block').locator('img')
+      ).toBeHidden();
+    });
+  });
+
+  test('checks csv uploads work', async () => {
+    await test.step('importing csv link through csv panel with link', async () => {
+      await notebook.openCSVUploader();
+      await page.getByRole('button', { name: 'Choose file' }).first().click();
+      await page.getByTestId('link-file-tab').click();
+      await page
+        .getByTestId('upload-link-input')
+        .fill(
+          'https://docs.google.com/spreadsheets/d/e/2PACX-1vRlmKKmOm0b22FcmTTiLy44qz8TPtSipfvnd1hBpucDISH4p02r3QuCKn3LIOe2UFxotVpYdbG8KBSf/pub?gid=0&single=true&output=csv'
+        );
+      await page.getByTestId('link-button').click();
+      // eslint-disable-next-line playwright/no-wait-for-timeout
+      await page.waitForTimeout(Timeouts.computerDelay);
+      await expect(async () => {
+        await expect(
+          page.getByTestId('live-code').getByTestId('loading-animation').first()
+        ).toBeHidden();
+      }).toPass({
+        timeout: 1000,
       });
-    }).toPass();
-    await workspace.openArchive();
-    await expect(async () => {
-      if ((await page.getByText('No documents to list').count()) !== 1) {
-        await workspace.deleteNotepad(0);
-      }
-      await expect(page.getByText('No documents to list')).toBeVisible({
-        timeout: 100,
-      });
-    }).toPass();
+      await page
+        .getByTestId('integration-block')
+        .filter({ hasText: /Variable/ })
+        .getByTestId('segment-button-trigger')
+        .click();
+      await expect(
+        page.getByText('20 rows, previewing rows 1 to 10')
+      ).toBeVisible();
+    });
   });
 });
