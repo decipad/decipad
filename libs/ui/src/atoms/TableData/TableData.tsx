@@ -7,6 +7,7 @@ import { table } from '../../styles';
 import {
   innerTablesNoBottomBorderStyles,
   innerTablesNoTopBorderStyles,
+  tdAnchorStyles,
   tdBaseStyles,
   tdHorizontalPadding,
 } from '../../styles/table';
@@ -68,20 +69,9 @@ const selectedStyles = ({ isFormulaResult }: { isFormulaResult: boolean }) =>
       : componentCssVars('TableSelectionBackgroundColor'),
   });
 
-const anchorStyles = css({
-  boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
-});
-
 const editingStyles = css({
   filter: componentCssVars('TableEditingShadowFilter'),
   zIndex: 1,
-  padding: 0,
-  // Make sure that the cell editor input uses all available height
-  height: 0,
-  '& *': {
-    minHeight: '100%',
-    height: '100%',
-  },
 });
 
 // const draggableStyles = css({
@@ -136,7 +126,7 @@ export const TableData = forwardRef(
           showPlaceholder && tdPlaceholderStyles,
           isFormulaResult && formulaResultStyles,
           selected && selectedStyles({ isFormulaResult }),
-          anchor && anchorStyles,
+          anchor && tdAnchorStyles,
           editing && editingStyles,
           !isUserContent && nonEditableStyles,
           // draggable && draggableStyles,

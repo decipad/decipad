@@ -82,6 +82,10 @@ export const tdBaseStyles = css(p14Medium, {
   },
 });
 
+export const tdAnchorStyles = css({
+  boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
+});
+
 export const innerTablesNoTopBorderStyles = {
   borderTop: 0,
   borderTopLeftRadius: '0 !important',

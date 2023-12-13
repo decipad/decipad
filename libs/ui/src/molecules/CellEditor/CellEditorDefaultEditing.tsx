@@ -2,11 +2,18 @@
 import { useEffect, useState, useMemo } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
-import { tdHorizontalPadding, tdVerticalPadding } from '../../styles/table';
+import {
+  tdAnchorStyles,
+  tdHorizontalPadding,
+  tdVerticalPadding,
+} from '../../styles/table';
 import { withHistory } from 'slate-history';
 import { Editable, ReactEditor, Slate, withReact } from 'slate-react';
 import { createEditor } from 'slate';
 import isHotkey from 'is-hotkey';
+import { cssVar } from '../../primitives';
+import { css } from '@emotion/react';
+import styled from '@emotion/styled';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const {
@@ -51,7 +58,7 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     'useRenderAboveTextEditor'
   );
 
-  return useRenderAboveTextEditor(
+  const cellInput = useRenderAboveTextEditor(
     <CellInput
       initialValue={value}
       onChange={(newValue) => onChange(newValue)}
@@ -59,7 +66,19 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     />,
     props
   );
+
+  return (
+    <>
+      <ValueContentSize aria-hidden>{value}</ValueContentSize>
+      {cellInput}
+    </>
+  );
 };
+
+const ValueContentSize = styled.div`
+  opacity: 0;
+  pointer-events: none;
+`;
 
 interface CellInputProps {
   initialValue: string;
@@ -73,6 +92,23 @@ type CellInputValue = [
     children: [{ text: string }];
   }
 ];
+
+const cellInputStyles = css({
+  cursor: 'text',
+  background: cssVar('backgroundMain'),
+  // Ensure the input is flush against the cell border
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  width: '100%',
+  '&, & [data-slate-editor], & [data-slate-node=element]': {
+    height: '100%',
+  },
+  paddingTop: tdVerticalPadding,
+  paddingBottom: tdVerticalPadding,
+  paddingLeft: 'var(--td-padding-left)',
+  paddingRight: tdHorizontalPadding,
+});
 
 const CellInput = ({ initialValue, onChange, onKeyDown }: CellInputProps) => {
   const [editor] = useState(() => withHistory(withReact(createEditor())));
@@ -114,15 +150,7 @@ const CellInput = ({ initialValue, onChange, onKeyDown }: CellInputProps) => {
     <div
       // Prevent keyboard shortcuts from interfering with the outer editor
       onKeyDown={(event) => event.stopPropagation()}
-      css={{
-        cursor: 'text',
-        minHeight: '100%',
-        // Ensure the input is flush against the cell border
-        paddingTop: tdVerticalPadding,
-        paddingBottom: tdVerticalPadding,
-        paddingLeft: 'var(--td-padding-left)',
-        paddingRight: tdHorizontalPadding,
-      }}
+      css={[cellInputStyles, tdAnchorStyles]}
     >
       <Slate
         editor={editor}
