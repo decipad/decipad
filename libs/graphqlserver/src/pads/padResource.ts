@@ -45,7 +45,7 @@ export const padResource = Resource<
 
   newRecordFrom: ({ workspaceId, pad }) => ({
     id: nanoid(),
-    name: pad.name,
+    name: pad.name ?? 'New Notebook',
     icon: pad.icon,
     status: pad.status,
     archived: pad.archived,
