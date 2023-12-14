@@ -32,6 +32,7 @@ import {
 import styled from '@emotion/styled';
 import { useIntercom } from 'react-use-intercom';
 import { captureException } from '@decipad/computer';
+import { nanoid } from 'nanoid';
 
 type TabEditorComponentProps = Omit<
   ComponentProps<typeof Editor>,
@@ -116,10 +117,39 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         }}
       >
         <h2>Scenarios</h2>
+        <br />
         {Object.entries(scenarios).map(([scenarioId, scenario]) => {
           return (
-            <div key={scenarioId}>
-              <h3>{scenario.name}</h3>
+            <div
+              key={scenarioId}
+              css={{
+                border: 'solid 1px white',
+                padding: 10,
+                borderRadius: 10,
+                marginBottom: 20,
+              }}
+            >
+              <h3>
+                <label htmlFor={scenarioId + '_scenario'}>
+                  <input
+                    type="radio"
+                    id={scenarioId + '_scenario'}
+                    checked={scenarioId === controller.activeScenario}
+                    onChange={() => {
+                      controller.setActiveScenario(scenarioId);
+                    }}
+                  />{' '}
+                  <input
+                    type="text"
+                    value={scenario.name}
+                    placeholder="Unnamed scenario"
+                    onChange={(e) => {
+                      controller.setScenarioName(scenarioId, e.target.value);
+                    }}
+                  />
+                </label>
+              </h3>
+              <br />
               <table>
                 <tbody>
                   {Object.entries(scenario.suggestions).map(([key, value]) => {
@@ -145,14 +175,39 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
                             }}
                           />
                         </td>
+                        <td>
+                          <button
+                            onClick={() => {
+                              controller.deleteSuggestion(scenarioId, key);
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
+              <br />
+              <button
+                onClick={() => {
+                  controller.deleteScenario(scenarioId);
+                }}
+              >
+                Delete scenario
+              </button>
             </div>
           );
         })}
+        <button
+          onClick={() => {
+            const scenarioId = nanoid();
+            controller.createScenario(scenarioId);
+          }}
+        >
+          New Scenario
+        </button>
       </div>
       <Editor
         key={tab.id}

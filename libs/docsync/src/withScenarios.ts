@@ -31,7 +31,7 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     },
   });
 
-  editor.setSuggestion = function setScenario(
+  editor.setSuggestion = function setSuggestion(
     scenarioId: string,
     suggestionId: string,
     value: string
@@ -39,6 +39,16 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     const scenario = parse(instance(Y.Map), scenarios.get(scenarioId));
     const suggestion = parse(instance(Y.Map), scenario.get('suggestions'));
     suggestion.set(suggestionId, value);
+    editor.onChange();
+  };
+
+  editor.deleteSuggestion = function deleteSuggestion(
+    scenarioId: string,
+    suggestionId: string
+  ) {
+    const scenario = parse(instance(Y.Map), scenarios.get(scenarioId));
+    const suggestion = parse(instance(Y.Map), scenario.get('suggestions'));
+    suggestion.delete(suggestionId);
     editor.onChange();
   };
 
@@ -67,6 +77,20 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     scenario.set('suggestions', new Y.Map());
     scenarios.set(id, scenario);
     editor.setActiveScenario(id);
+    editor.onChange();
+  };
+
+  editor.setScenarioName = function setScenarioName(id: string, name: string) {
+    const scenario = parse(instance(Y.Map), scenarios.get(id));
+    scenario.set('name', name);
+    editor.onChange();
+  };
+
+  editor.deleteScenario = function deleteScenario(id: string) {
+    scenarios.delete(id);
+    if (editor.activeScenario === id) {
+      editor.setActiveScenario(null);
+    }
     editor.onChange();
   };
 

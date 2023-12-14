@@ -104,11 +104,13 @@ export interface WithScenarios {
   activeScenario: string | null;
   createScenario: (id: string) => void;
   setActiveScenario: (value: string | null) => void;
+  deleteScenario: (id: string) => void;
   setSuggestion: (
     scenarioId: string,
     suggestionId: string,
     value: string
   ) => void;
+  deleteSuggestion: (scenarioId: string, suggestionId: string) => void;
   observeScenarios: (callback: () => void) => void;
 }
 interface WithTabs {
