@@ -72,9 +72,7 @@ test.describe('toggle Widget', () => {
   });
 });
 
-// FIXME: Cannot click on widget-input because date picker covers it
-// eslint-disable-next-line playwright/no-skipped-test
-test.describe.skip('Date Widget', () => {
+test.describe('Date Widget', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
@@ -107,9 +105,7 @@ test.describe.skip('Date Widget', () => {
   });
 });
 
-// FIXME: Cannot click on widget-input because date picker covers it
-// eslint-disable-next-line playwright/no-skipped-test
-test.describe.skip('date widget read mode', () => {
+test.describe('date widget read mode', () => {
   test.describe.configure({ mode: 'serial' });
 
   let sharedPageLocation: string | null;

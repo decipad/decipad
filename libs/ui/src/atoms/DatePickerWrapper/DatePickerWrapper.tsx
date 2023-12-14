@@ -12,7 +12,8 @@ export interface DatePickerWrapperProps {
   value: string;
   open?: boolean;
   onChange: (value: string) => void;
-  children: React.ReactNode;
+  customInput?: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export const DatePickerWrapper = ({
@@ -20,6 +21,7 @@ export const DatePickerWrapper = ({
   value,
   open = true,
   onChange,
+  customInput,
   children,
 }: DatePickerWrapperProps) => {
   // Low overhead; no need to memo
@@ -59,13 +61,13 @@ export const DatePickerWrapper = ({
    */
   return (
     <>
-      <div css={{ position: 'absolute' }}>
+      <div css={{ position: customInput ? undefined : 'absolute' }}>
         <DatePicker
           open={open}
           dateFormat={dateFormat || 'yyyy-MM-dd'}
           selected={dateValue}
           onChange={setDateValue}
-          customInput={<></>}
+          customInput={customInput ?? <></>}
           showTimeSelect={showTimeSelect}
           showMonthYearPicker={showMonthYearPicker}
           showYearPicker={showYearPicker}

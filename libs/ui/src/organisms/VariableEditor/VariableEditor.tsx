@@ -202,9 +202,8 @@ export const VariableEditor = ({
           value={value ?? ''}
           open={selected}
           onChange={onChangeValue}
-        >
-          {wrappedChildren}
-        </DatePickerWrapper>
+          customInput={wrappedChildren}
+        />
       );
     }
 
