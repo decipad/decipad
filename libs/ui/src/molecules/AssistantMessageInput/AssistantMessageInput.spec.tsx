@@ -7,22 +7,26 @@ describe('<AssistantMessageInput />', () => {
   it('renders correctly', () => {
     render(
       <AssistantMessageInput
+        isFirstInteraction={false}
         onStop={noop}
         isGenerating={false}
         onSubmit={noop}
+        reachedCreditLimit={false}
       />
     );
     expect(
-      screen.getByPlaceholderText(/what can i do for you/i)
+      screen.getByPlaceholderText(/type your message here/i)
     ).toBeInTheDocument();
   });
 
   it('updates value on input change', async () => {
     const { getByTestId } = render(
       <AssistantMessageInput
+        isFirstInteraction={false}
         onStop={noop}
         isGenerating={false}
         onSubmit={noop}
+        reachedCreditLimit={false}
       />
     );
     const input = getByTestId('message-input') as HTMLInputElement;
@@ -34,9 +38,11 @@ describe('<AssistantMessageInput />', () => {
     const mockOnSubmit = jest.fn();
     const { getByTestId } = render(
       <AssistantMessageInput
+        isFirstInteraction={false}
         onStop={noop}
         isGenerating={false}
         onSubmit={mockOnSubmit}
+        reachedCreditLimit={false}
       />
     );
     const input = getByTestId('message-input');
@@ -53,9 +59,11 @@ describe('<AssistantMessageInput />', () => {
     const mockOnSubmit = jest.fn();
     const { getByTestId } = render(
       <AssistantMessageInput
+        isFirstInteraction={false}
         onStop={noop}
         isGenerating={false}
         onSubmit={mockOnSubmit}
+        reachedCreditLimit={false}
       />
     );
     const input = getByTestId('message-input');
