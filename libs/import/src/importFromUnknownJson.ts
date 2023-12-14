@@ -15,7 +15,6 @@ import { rowsToColumns } from './utils/rowsToColumns';
 import { sameType } from './utils/sameType';
 import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
 import omit from 'lodash.omit';
-import { Value } from '@decipad/language-types';
 
 const importTableFromArray = (
   arr: Array<unknown>,
@@ -85,7 +84,7 @@ const importTableFromObject = (
     );
   const value = results.map((res) => {
     if (res.value == null) {
-      return Value.UnknownValue.getData();
+      return Unknown;
     }
     if (isColumn(res.type)) {
       return res.value as Result.Result['value'];

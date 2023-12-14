@@ -1,6 +1,6 @@
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+import { Unit } from '@decipad/language-units';
 import { deserializeType, serializeType } from './serialization';
-import { Unit } from '../Unit';
 import { InferError } from '../InferError';
 import * as t from './Type';
 import { SerializedType } from '../SerializedType';
@@ -8,7 +8,12 @@ import { U } from '../testUtils';
 
 setupDeciNumberSnapshotSerializer();
 
-const meter: Unit = { unit: 'meter', exp: N(1), multiplier: N(1), known: true };
+const meter: Unit.Unit = {
+  unit: 'meter',
+  exp: N(1),
+  multiplier: N(1),
+  known: true,
+};
 const errorCause = InferError.expectedButGot('A', 'B');
 
 it('can stringify a type', () => {

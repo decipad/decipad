@@ -1,8 +1,8 @@
 // eslint-disable-next-line no-restricted-imports
 import { immerable } from 'immer';
+import type { Unit } from '@decipad/language-units';
 import type * as Time from './Time';
 import type { Type } from './Type';
-import type { Unit } from './Unit';
 
 export type ErrSpec = {
   context?: string;
@@ -33,7 +33,7 @@ export type ErrSpec = {
     }
   | {
       errType: 'expected-unit';
-      expectedUnit: [Unit[] | null, Unit[] | null];
+      expectedUnit: [Unit.Unit[] | null, Unit.Unit[] | null];
     }
   | { errType: 'unexpected-empty-column' }
   | {
@@ -57,8 +57,8 @@ export type ErrSpec = {
     }
   | {
       errType: 'cannot-convert-between-units';
-      fromUnit: Unit[];
-      toUnit: Unit[];
+      fromUnit: Unit.Unit[];
+      toUnit: Unit.Unit[];
     }
   | {
       errType: 'formula-cannot-call-itself';
@@ -66,7 +66,7 @@ export type ErrSpec = {
     }
   | {
       errType: 'cannot-convert-to-unit';
-      toUnit: Unit[];
+      toUnit: Unit.Unit[];
     }
   | {
       errType: 'unknown-category';
@@ -181,7 +181,7 @@ export class InferError extends Error implements IInferError {
     });
   }
 
-  static expectedUnit(expected: Unit[] | null, got: Unit[] | null) {
+  static expectedUnit(expected: Unit.Unit[] | null, got: Unit.Unit[] | null) {
     return new InferError({
       errType: 'expected-unit',
       expectedUnit: [expected, got],
@@ -228,7 +228,7 @@ export class InferError extends Error implements IInferError {
     });
   }
 
-  static cannotConvertBetweenUnits(fromUnit: Unit[], toUnit: Unit[]) {
+  static cannotConvertBetweenUnits(fromUnit: Unit.Unit[], toUnit: Unit.Unit[]) {
     return new InferError({
       errType: 'cannot-convert-between-units',
       fromUnit,
@@ -240,7 +240,7 @@ export class InferError extends Error implements IInferError {
     return new InferError({ errType: 'formula-cannot-call-itself', fname });
   }
 
-  static cannotConvertToUnit(toUnit: Unit[]) {
+  static cannotConvertToUnit(toUnit: Unit.Unit[]) {
     return new InferError({
       errType: 'cannot-convert-to-unit',
       toUnit,

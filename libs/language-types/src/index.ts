@@ -5,8 +5,8 @@ export * from './SerializedType';
 export * from './SerializedTypes';
 export * from './Type';
 export * as Time from './Time';
-export * as Unit from './Unit';
 export {
+  Unit,
   parseUnit,
   convertBetweenUnits,
   areUnitsConvertible,
@@ -16,7 +16,7 @@ export {
   unitIsSymbol,
   currencyUnits,
   type UnitOfMeasure,
-} from './units';
+} from '@decipad/language-units';
 export * from './InferError';
 export * from './utils';
 export * from './Unknown';
@@ -24,3 +24,4 @@ export * from './RuntimeError';
 export * as Dimension from './Dimension';
 export * from './utils';
 export { type ContextUtils } from './ContextUtils';
+export * from './autoconvert/autoconvert';

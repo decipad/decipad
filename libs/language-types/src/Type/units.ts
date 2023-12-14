@@ -1,8 +1,7 @@
 import { getDefined, produce } from '@decipad/utils';
+import { Unit } from '@decipad/language-units';
 import { InferError, type Type } from '..';
-import { type Unit } from '../Unit/Unit';
 import { propagatePercentage } from './percentages';
-import { matchUnitArrays } from '../Unit/matchUnitArrays';
 
 export const removeSingleUnitless = (a: Type, b: Type) => {
   const bothNumbers = a.type === 'number' && b.type === 'number';
@@ -22,7 +21,7 @@ export const propagateTypeUnits = (me: Type, other: Type) => {
     me.numberError ??= other.numberError;
   });
 
-  const matchingUnits = matchUnitArrays(me.unit, other.unit);
+  const matchingUnits = Unit.matchUnitArrays(me.unit, other.unit);
   if (matchingUnits) {
     return me;
   }
@@ -35,7 +34,7 @@ export const propagateTypeUnits = (me: Type, other: Type) => {
   return me.withErrorCause(InferError.expectedUnit(other.unit, me.unit));
 };
 
-export const setUnit = (t: Type, newUnit: Unit[] | null) =>
+export const setUnit = (t: Type, newUnit: Unit.Unit[] | null) =>
   produce(t, (t) => {
     if (t.type === 'number') {
       t.unit = newUnit;

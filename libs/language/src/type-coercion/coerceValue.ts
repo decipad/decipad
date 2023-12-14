@@ -1,4 +1,5 @@
-import { Type, Value, singular, RuntimeError } from '@decipad/language-types';
+import { Type, Value, RuntimeError } from '@decipad/language-types';
+import { singular } from '@decipad/language-utils';
 import { columnToTable } from './columnToTable';
 import { Realm } from '../interpreter';
 

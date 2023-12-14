@@ -1,7 +1,7 @@
 import { produce } from '@decipad/utils';
+import { pluralize } from '@decipad/language-utils';
 import { isKnownSymbol } from '../units/known-units';
 import { Unit } from './Unit';
-import { pluralize } from '../utils/langPluralize';
 
 export const pluralizeUnit = (
   baseUnit: Unit,

@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
 import { parseUnit } from './parse';
-import { u } from '../testUtils';
+import { u } from '../utils/testUtils';
 
 describe('parses units', () => {
   it('parses plain unknown units', () => {

@@ -4,13 +4,12 @@ import { getUnitByName } from './known-units';
 import { expandUnits, contractUnits } from '../Unit/expand';
 import { getImpreciseConversionFactor } from './imprecise-conversions';
 import { Unit } from '../Unit';
-import { InferError } from '../InferError';
 import { normalizeUnits } from '../Unit/normalizeUnits';
 import { simplifyUnits } from '../Unit/simplifyUnits';
 
 const getBaseQuantity = (u: Unit) => getUnitByName(u.unit)?.baseQuantity;
 
-interface ImprecisionOpts {
+export interface ImprecisionOpts {
   tolerateImprecision?: boolean;
 }
 
@@ -134,7 +133,7 @@ export function convertBetweenUnits(
 ): DeciNumber {
   let n = _n;
   if (!areUnitsConvertible(from, to, { tolerateImprecision })) {
-    throw InferError.cannotConvertBetweenUnits(from, to);
+    throw new TypeError('Cannot convert between units');
   }
 
   if (tolerateImprecision && !areUnitsConvertible(from, to)) {

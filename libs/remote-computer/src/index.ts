@@ -94,6 +94,10 @@ export {
 export {
   getBuiltinsForAutocomplete,
   tokenRules,
+  runBlock,
+  inferBlock,
+  Realm,
+  makeContext,
   type SimpleValue,
   type Token,
   type Parser,

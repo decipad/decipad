@@ -1,13 +1,10 @@
 import { dequal, produce, PromiseOrType, zip } from '@decipad/utils';
+import { Unit } from '@decipad/language-units';
 import { PrimitiveTypeName, Type } from '.';
 import { InferError, type Time } from '..';
-import { type Unit } from '../Unit/Unit';
 import { setUnit, propagateTypeUnits } from './units';
 import { propagatePercentage } from './percentages';
 import { timeUnits } from '../Time/timeUnits';
-import { combineUnits } from '../Unit/combineUnits';
-import { multiplyExponent } from '../Unit/multiplyExponent';
-import { inverseExponent } from '../Unit/inverseExponent';
 import { Specificity } from '../Time/Time';
 
 const primitive = (type: PrimitiveTypeName) =>
@@ -241,21 +238,23 @@ export const sameDatenessAs = checker(async (me: Type, other: Type) => {
   }
 });
 
-export const multiplyUnit = checker((me: Type, withUnits: Unit[] | null) => {
-  return setUnit(me, combineUnits(me.unit, withUnits, { mult: true }));
-});
+export const multiplyUnit = checker(
+  (me: Type, withUnits: Unit.Unit[] | null) => {
+    return setUnit(me, Unit.combineUnits(me.unit, withUnits, { mult: true }));
+  }
+);
 
 export const divideUnit = checker(
-  (me: Type, divideBy: Unit[] | number | null) => {
+  (me: Type, divideBy: Unit.Unit[] | number | null) => {
     if (typeof divideBy === 'number') {
       const multiplyBy = 1 / divideBy;
       if (me.unit) {
-        return setUnit(me, multiplyExponent(me.unit, multiplyBy));
+        return setUnit(me, Unit.multiplyExponent(me.unit, multiplyBy));
       }
       return me;
     } else {
-      const invTheirUnits = divideBy?.map((u) => inverseExponent(u)) ?? [];
-      const combinedUnits = combineUnits(me.unit, invTheirUnits);
+      const invTheirUnits = divideBy?.map((u) => Unit.inverseExponent(u)) ?? [];
+      const combinedUnits = Unit.combineUnits(me.unit, invTheirUnits);
       return setUnit(me, combinedUnits);
     }
   }

@@ -10,6 +10,8 @@ import {
   Unit,
   Unknown,
   Value,
+  autoconvertArguments,
+  autoconvertResult,
 } from '@decipad/language-types';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
@@ -127,7 +129,7 @@ export const callBuiltin = async (
       !!op.autoConvertArgs ||
       (!op.noAutoconvert && (await shouldAutoconvert(argTypes)));
     let args = autoConvert
-      ? await Unit.autoconvertArguments(ctx, argsBeforeConvert, argTypes)
+      ? await autoconvertArguments(ctx, argsBeforeConvert, argTypes)
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
@@ -158,7 +160,7 @@ export const callBuiltin = async (
     );
     stage += 1;
     return autoConvert
-      ? Unit.autoconvertResult(ctx, resultBeforeConvertingBack, returnType)
+      ? autoconvertResult(ctx, resultBeforeConvertingBack, returnType)
       : resultBeforeConvertingBack;
   } catch (err) {
     if (

@@ -1,9 +1,9 @@
-import { Unit } from '../Unit';
-import { singular } from '../utils/langPluralize';
+import { Unit } from '@decipad/language-units';
+import { singular } from '@decipad/language-utils';
 import { Specificity } from './Time';
 import { allSpecificities } from './allSpecificities';
 
-export const getSpecificity = (thing?: string | Unit): Specificity => {
+export const getSpecificity = (thing?: string | Unit.Unit): Specificity => {
   let unit = typeof thing === 'string' ? thing : thing && thing.unit;
   if (unit) {
     unit = singular(unit);

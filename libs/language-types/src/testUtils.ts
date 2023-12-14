@@ -1,8 +1,11 @@
 import DeciNumber, { N } from '@decipad/number';
-import { Unit } from './Unit';
+import { Unit } from '@decipad/language-units';
 import { AST } from '.';
 
-export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
+export function u(
+  unit: string | Unit.Unit,
+  opts: Partial<Unit.Unit> = {}
+): Unit.Unit {
   if (typeof unit === 'string') {
     unit = {
       unit,
@@ -14,7 +17,10 @@ export function u(unit: string | Unit, opts: Partial<Unit> = {}): Unit {
   return { ...unit, ...opts };
 }
 
-export function U(units: string | Unit | Unit[], opts?: Partial<Unit>): Unit[] {
+export function U(
+  units: string | Unit.Unit | Unit.Unit[],
+  opts?: Partial<Unit.Unit>
+): Unit.Unit[] {
   const unitsArr = Array.isArray(units) ? units : [units];
   return unitsArr.map((unit) => u(unit, opts));
 }

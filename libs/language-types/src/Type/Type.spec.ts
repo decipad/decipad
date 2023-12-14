@@ -1,17 +1,15 @@
 import { produce } from '@decipad/utils';
 import { N } from '@decipad/number';
+import { Unit } from '@decipad/language-units';
 import { Type, buildType as t } from './index';
 import { U, u, l } from '../testUtils';
-import { Unit } from '../Unit';
 import { InferError } from '../InferError';
-import { inverseExponent } from '../Unit/inverseExponent';
-import { setExponent } from '../Unit/setExponent';
 
 const meter = u('meters');
 const second = u('seconds');
 
-const invMeter: Unit = inverseExponent(meter);
-const invSecond: Unit = inverseExponent(second);
+const invMeter: Unit.Unit = Unit.inverseExponent(meter);
+const invSecond: Unit.Unit = Unit.inverseExponent(second);
 
 const numberInMeter = t.number([meter]);
 const numberInMeterBySecond = t.number([meter, second]);
@@ -45,7 +43,7 @@ describe('sameAs', () => {
     ).not.toBeNull();
   });
 
-  const n = (...units: Unit[]) => t.number(units);
+  const n = (...units: Unit.Unit[]) => t.number(units);
 
   it('sameAs checks units', async () => {
     expect(n(meter)).toEqual(numberInMeter);
@@ -164,12 +162,12 @@ describe('divideUnit', () => {
 
   it('exponentiates units', async () => {
     expect(await t.number([invSecond]).divideUnit([second])).toEqual(
-      t.number([setExponent(second, N(-2))])
+      t.number([Unit.setExponent(second, N(-2))])
     );
 
     expect(
-      await t.number([setExponent(second, N(-2))]).divideUnit([second])
-    ).toEqual(t.number([setExponent(second, N(-3))]));
+      await t.number([Unit.setExponent(second, N(-2))]).divideUnit([second])
+    ).toEqual(t.number([Unit.setExponent(second, N(-3))]));
   });
 
   it('exponentiation that results in 0-exponent eliminates the unit', async () => {
@@ -180,7 +178,7 @@ describe('divideUnit', () => {
     expect(
       (await t.number([meter, invSecond]).divideUnit([u('USD')])).unit
     ).toEqual([
-      setExponent(u('USD'), N(-1)), // first because of sort
+      Unit.setExponent(u('USD'), N(-1)), // first because of sort
       meter,
       invSecond,
     ]);

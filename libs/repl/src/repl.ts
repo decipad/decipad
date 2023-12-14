@@ -4,23 +4,23 @@ import repl from 'repl';
 import chalk from 'chalk';
 import {
   parseBlock,
-  Realm,
+  type AST,
   runBlock,
   inferBlock,
-  makeContext as makeInferContext,
-} from '@decipad/language';
-import { type AST } from '@decipad/language-types';
+  Realm,
+  makeContext,
+} from '@decipad/remote-computer';
 import { formatError, formatResult } from '@decipad/format';
 
 const DEFAULT_LOCALE = 'en-US';
 
 let accumulatedSource = '';
-let inferContext = makeInferContext();
+let inferContext = makeContext();
 let realm = new Realm(inferContext);
 
 export const reset = () => {
   accumulatedSource = '';
-  inferContext = makeInferContext();
+  inferContext = makeContext();
   realm = new Realm(inferContext);
 };
 

@@ -3,10 +3,10 @@ import DeciNumber, { N, ONE, TWO } from '@decipad/number';
 import {
   getUnitByName,
   prettyForSymbol,
-  singular,
   Unit,
   unitIsSymbol,
 } from '@decipad/language-types';
+import { singular } from '@decipad/language-utils';
 import { produce } from '@decipad/utils';
 import type { DeciNumberPart } from './formatNumber';
 

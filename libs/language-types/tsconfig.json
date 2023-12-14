@@ -16,6 +16,12 @@
     },
     {
       "path": "../generator-utils"
+    },
+    {
+      "path": "../language-utils"
+    },
+    {
+      "path": "../language-units"
     }
   ]
 }

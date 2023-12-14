@@ -1,5 +1,5 @@
 import { N } from '@decipad/number';
-import { U, u } from '../../testUtils';
+import { U, u } from '../../utils/testUtils';
 import { contractUnits } from '.';
 
 describe('expand', () => {

@@ -1,13 +1,16 @@
 import { getDefined, getInstanceof, zip } from '@decipad/utils';
 import pSeries from 'p-series';
 import { ONE } from '@decipad/number';
+import {
+  contractUnits,
+  expandUnits,
+  getUnitByName,
+  Unit,
+} from '@decipad/language-units';
 import { ContextUtils } from '../ContextUtils';
 import { NumberValue, Value } from '../Value';
-import { Type } from '../Type';
-import { contractUnits, expandUnits } from './expand';
+import { type Type } from '../Type';
 import { automapValues } from '../Dimension';
-import { Unit } from './Unit';
-import { getUnitByName } from '../units';
 
 type TypeAndValue = [Type, Value];
 
@@ -40,7 +43,7 @@ const crossBaseConvert = async (
   ctx: ContextUtils,
   typeAndValues: Array<TypeAndValue>
 ): Promise<Value[]> => {
-  const consumedUnits = new Set<Unit>();
+  const consumedUnits = new Set<Unit.Unit>();
   return pSeries(
     typeAndValues.map(([sourceType, value]) => async () => {
       const { unit: sourceUnits } = sourceType;

@@ -1,5 +1,6 @@
 import { columnToTable } from './columnToTable';
-import { Type, singular, buildType as t } from '@decipad/language-types';
+import { Type, buildType as t } from '@decipad/language-types';
+import { singular } from '@decipad/language-utils';
 import { Realm } from '../interpreter';
 
 const normalizeTarget = (target: string) => singular(target.toLowerCase());
