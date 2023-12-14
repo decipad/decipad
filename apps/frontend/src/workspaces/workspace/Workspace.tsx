@@ -135,6 +135,20 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
+  const currentOpenAiUsage =
+    currentWorkspace?.resourceUsages?.filter(
+      (u) => u?.resourceType === 'openai'
+    ) ?? [];
+  const promptTokens =
+    currentOpenAiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
+  const completionTokens =
+    currentOpenAiUsage.find((u) => u?.id.includes('completion'))?.consumption ??
+    0;
+  const quotaLimit = currentWorkspace?.isPremium ? 500 : 50;
+
+  const creditsLeft =
+    quotaLimit - Math.floor((promptTokens + completionTokens) / 2_000);
+
   useEffect(() => {
     setCurrentWorkspaceInfo({
       id: currentWorkspace?.id,
@@ -245,6 +259,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                       membersCount={currentWorkspace.membersCount}
                       onCreateNotebook={handleCreateNotebook}
                       membersHref={currentWorkspaceRoute.members({}).$}
+                      creditsLeft={creditsLeft}
                     />
                     <NotebookList
                       pageType={pageInfo}
