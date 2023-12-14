@@ -18,8 +18,11 @@ import type {
   Result,
   Unit,
   AST,
-} from '@decipad/language-types';
-import { ProgramBlock } from '../../computer/src/types';
+} from '@decipad/language';
+import {
+  ProgramBlock,
+  ComputeRequestWithExternalData,
+} from '../../computer/src/types';
 
 export type { ErrSpec };
 
@@ -173,6 +176,11 @@ export interface RemoteComputer {
     [blockId: string, columnId: string | null],
     string | undefined
   >;
+
+  // immediate compute
+  computeRequest(
+    req: ComputeRequestWithExternalData
+  ): Promise<NotebookResults | null>;
 
   getUnitFromText(text: string): Promise<Unit.Unit[] | null>;
   stats: ComputerStats;

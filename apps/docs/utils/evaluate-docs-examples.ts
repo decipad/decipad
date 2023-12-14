@@ -1,14 +1,19 @@
 /* istanbul ignore file */
 import stringify from 'json-stringify-safe';
-import { formatError, formatResult } from '@decipad/format';
+// import { formatError, formatResult } from '@decipad/format';
 import maxBy from 'lodash.maxby';
 import {
   deserializeType,
   materializeOneResult,
   RuntimeError,
   createProgramFromMultipleStatements,
+  type IdentifiedError,
+  type IdentifiedResult,
+  type NotebookResults,
+  getRemoteComputer,
 } from '@decipad/remote-computer';
 import { getDefined } from '@decipad/utils';
+import { formatError, formatResult } from '@decipad/format';
 
 type EvaluatedDoc = string | { crash: string };
 
@@ -48,7 +53,7 @@ async function resultFromComputerResult(
 async function getDocTestString(codeExample: string): Promise<EvaluatedDoc> {
   try {
     const program = createProgramFromMultipleStatements(codeExample);
-    const computer = new Computer();
+    const computer = getRemoteComputer();
     const result = await computer.computeRequest({ program });
     if (result == null) {
       throw new Error('compute panic');

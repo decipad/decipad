@@ -4,22 +4,7 @@ export * from './isRemoteComputer';
 
 // re-export the basic types needed by the remote computer clients
 // eslint-disable-next-line no-restricted-imports
-export type {
-  AutocompleteName,
-  BlockDependents,
-  BracketError,
-  ColumnDesc,
-  ComputeRequest,
-  DimensionExplanation,
-  IdentifiedError,
-  IdentifiedResult,
-  NotebookResults,
-  Parseable,
-  ParseableDate,
-  Program,
-  ProgramBlock,
-  SimpleValueAST,
-} from '@decipad/computer';
+export type {} from '@decipad/computer';
 
 // export utils
 
@@ -30,6 +15,7 @@ export {
   createProgramFromMultipleStatements,
   decilang,
   defaultComputerResults,
+  getConstantByName,
   getExprRef,
   getResultGenerator,
   getUsedIdentifiers,
@@ -39,11 +25,13 @@ export {
   isColumn,
   isExpression,
   isExprRef,
+  inferBlock,
   isTable,
   isTableColumn,
   isTableResult,
   isSyntaxError,
   identifiedErrorToMessage,
+  makeContext,
   materializeResult,
   materializeColumnDesc,
   memoizedColumnResultGenerator,
@@ -55,6 +43,8 @@ export {
   parseSimpleValue,
   parseSimpleValueUnit,
   prettyPrintAST,
+  Realm,
+  runBlock,
   runCode,
   safeNumberForPrecision,
   selectErrorFromResult,
@@ -65,11 +55,22 @@ export {
   STATEMENT_SEP_TOKEN_TYPE,
   tokenize,
   unnestTableRows,
-} from '@decipad/computer';
-
-export { getConstantByName, type Constant } from '@decipad/language-builtins';
-
-export {
+  getBuiltinsForAutocomplete,
+  tokenRules,
+  type AutocompleteName,
+  type BlockDependents,
+  type BracketError,
+  type ColumnDesc,
+  type ComputeRequest,
+  type DimensionExplanation,
+  type IdentifiedError,
+  type IdentifiedResult,
+  type NotebookResults,
+  type Parseable,
+  type ParseableDate,
+  type Program,
+  type ProgramBlock,
+  type SimpleValueAST,
   AST,
   Time,
   Unit,
@@ -85,20 +86,13 @@ export {
   Result,
   Unknown,
   Value,
+  RuntimeError,
+  type Constant,
+  type Parser,
+  type SimpleValue,
+  type Token,
   type UnitOfMeasure,
   type SerializedType,
   type SerializedTypeKind,
   type SerializedTypes,
-} from '@decipad/language-types';
-
-export {
-  getBuiltinsForAutocomplete,
-  tokenRules,
-  runBlock,
-  inferBlock,
-  Realm,
-  makeContext,
-  type SimpleValue,
-  type Token,
-  type Parser,
-} from '@decipad/language';
+} from '@decipad/computer';

@@ -4,7 +4,7 @@ import {
   convertBetweenUnits,
   parseUnit,
   Unit,
-} from '@decipad/language-types';
+} from '@decipad/remote-computer';
 import pluralize from 'pluralize';
 
 import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';

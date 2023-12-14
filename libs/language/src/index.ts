@@ -46,7 +46,6 @@ export {
 export { prettyPrintAST } from './parser/utils';
 export { previousRefSymbols } from './previous-ref';
 export { serializeResult } from './result';
-export * as Result from './result';
 export { validateResult } from './validateResult';
 export * from './run';
 export {
@@ -100,3 +99,6 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
 
   return cachedBuiltins;
 };
+
+export { getConstantByName, type Constant } from '@decipad/language-builtins';
+export * from '@decipad/language-types';
