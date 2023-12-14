@@ -6,7 +6,7 @@ import {
   MyNode,
   AnyElement,
 } from '@decipad/editor-types';
-import { findNode, getNode, getNodeEntries } from '@udecode/plate-common';
+import { getNode } from '@udecode/plate-common';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { clone } from '@decipad/editor-utils';
 
@@ -40,6 +40,8 @@ export const editorOnPaste = (
 
     const dataIds = getIds(decodedData);
     const editorIds = getIds(editor.children);
+
+    // only use special behaviour if pasting will cause duplicates
     if (!editorIds.some((ele) => dataIds.includes(ele))) return;
 
     e.preventDefault();
