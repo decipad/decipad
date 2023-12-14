@@ -83,6 +83,7 @@ type AssistantMessageListProps = {
   readonly messages: Message[];
   readonly isGenerating: boolean;
   readonly currentUserMessage?: UserMessage;
+  readonly sendMessage: (content: string) => void;
   readonly regenerateResponse: () => void;
   readonly notebookId: string;
   readonly workspaceId: string;
@@ -96,6 +97,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   isGenerating,
   currentUserMessage,
   regenerateResponse,
+  sendMessage,
   notebookId,
   workspaceId,
   insertNodes,
@@ -245,6 +247,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                     <ChatAssistantMessage
                       key={id}
                       message={entry}
+                      sendMessage={sendMessage}
                       isCurrentReply={currentUserMessage?.id === replyTo}
                       isGenerating={isGenerating}
                       regenerateResponse={regenerateResponse}

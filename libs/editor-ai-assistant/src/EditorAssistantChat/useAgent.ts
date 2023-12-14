@@ -23,6 +23,7 @@ import { parseIntegration } from '@decipad/utils';
 import { useRemoteAgent } from './useRemoteAgent';
 import { OutOfCreditsError } from './OutOfCreditsError';
 import { useActiveEditor } from '@decipad/editor-hooks';
+import { objectToHumanReadableString } from './helpers';
 
 type AgentParams = {
   notebookId: string;
@@ -79,6 +80,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         updateUsage(usage);
 
         if (mode === 'creation') {
+          console.log(message);
           if (message.function_call) {
             const { function_call: functionCall } = message;
 
@@ -127,7 +129,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                         // Fallback summary for better UX
                         'Updated notebook data',
                   function_call: functionCall,
-                  result: JSON.stringify(result),
+                  result: `Result is: ${objectToHumanReadableString(result)}`,
                 };
 
                 handleAddEventToMessage(eventMessage.id, newEvent);
@@ -178,28 +180,56 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           }
           handleUpdateMessageStatus(eventMessage.id, 'success');
           if (message.content) {
-            handleAddMessage({
-              type: 'assistant',
-              id: nanoid(),
-              content: message.content,
-              timestamp: Date.now(),
-              replyTo: userMessage.id,
-              status: 'success',
-            });
+            try {
+              const { answer, suggestions } = JSON.parse(message.content);
+
+              handleAddMessage({
+                type: 'assistant',
+                id: nanoid(),
+                content: answer,
+                suggestions,
+                timestamp: Date.now(),
+                replyTo: userMessage.id,
+                status: 'success',
+              });
+            } catch (err) {
+              handleAddMessage({
+                type: 'assistant',
+                id: nanoid(),
+                content: message.content,
+                timestamp: Date.now(),
+                replyTo: userMessage.id,
+                status: 'success',
+              });
+            }
           }
         }
         if (mode === 'conversation') {
           handleDeleteMessage(eventMessage.id);
 
           if (message.content) {
-            handleAddMessage({
-              type: 'assistant',
-              id: nanoid(),
-              content: message.content,
-              timestamp: Date.now(),
-              replyTo: userMessage.id,
-              status: 'success',
-            });
+            try {
+              const { answer, suggestions } = JSON.parse(message.content);
+
+              handleAddMessage({
+                type: 'assistant',
+                id: nanoid(),
+                content: answer,
+                suggestions,
+                timestamp: Date.now(),
+                replyTo: userMessage.id,
+                status: 'success',
+              });
+            } catch (err) {
+              handleAddMessage({
+                type: 'assistant',
+                id: nanoid(),
+                content: message.content,
+                timestamp: Date.now(),
+                replyTo: userMessage.id,
+                status: 'success',
+              });
+            }
           }
         }
 
