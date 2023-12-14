@@ -69,7 +69,7 @@ export async function getFromTable(
   const textContent = await getTableOrPage(page, tableName)
     .locator(tableCellTextLocator(line, col))
     .textContent();
-  return textContent?.trim() ?? null;
+  return textContent?.trim().replace(/Caret (up|down)/, '') ?? null;
 }
 
 export async function clickCell(

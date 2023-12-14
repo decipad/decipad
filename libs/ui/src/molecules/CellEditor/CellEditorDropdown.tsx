@@ -25,26 +25,28 @@ export const CellEditorDropdown = (cellProps: CellProps) => {
   );
 
   return (
-    <DropdownMenu
-      open={open}
-      setOpen={setOpen}
-      onExecute={(i) => {
-        onChange?.(i.item);
-        setOpen(false);
-      }}
-      groups={groups}
-    >
-      <div css={{ display: 'flex', alignItems: 'center' }}>
-        {dropdownOptions?.result && (
-          <CodeResult
-            value={dropdownOptions.result.value}
-            type={dropdownOptions.result.type}
-          />
-        )}
-        <div css={{ width: 16, height: 16, marginLeft: 'auto' }}>
-          <Caret variant={open ? 'up' : 'down'} />
+    <div data-testid="dropdown-editor">
+      <DropdownMenu
+        open={open}
+        setOpen={setOpen}
+        onExecute={(i) => {
+          onChange?.(i.item);
+          setOpen(false);
+        }}
+        groups={groups}
+      >
+        <div css={{ display: 'flex', alignItems: 'center' }}>
+          {dropdownOptions?.result && (
+            <CodeResult
+              value={dropdownOptions.result.value}
+              type={dropdownOptions.result.type}
+            />
+          )}
+          <div css={{ width: 16, height: 16, marginLeft: 'auto' }}>
+            <Caret variant={open ? 'up' : 'down'} />
+          </div>
         </div>
-      </div>
-    </DropdownMenu>
+      </DropdownMenu>
+    </div>
   );
 };
