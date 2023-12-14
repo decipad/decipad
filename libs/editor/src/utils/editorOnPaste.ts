@@ -4,8 +4,9 @@ import {
   ELEMENT_CALLOUT,
   TopLevelValue,
   MyNode,
+  AnyElement,
 } from '@decipad/editor-types';
-import { getNode } from '@udecode/plate-common';
+import { findNode, getNode, getNodeEntries } from '@udecode/plate-common';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { clone } from '@decipad/editor-utils';
 
@@ -35,11 +36,33 @@ export const editorOnPaste = (
   // deduplicate ids when pasting slate components
   if (e.clipboardData.types.includes('application/x-slate-fragment')) {
     const data = e.clipboardData.getData('application/x-slate-fragment');
-    const decodedData = JSON.parse(decodeURIComponent(window.atob(data))).map(
-      (node: MyNode) => clone(computer, node)
-    );
+    const decodedData = JSON.parse(decodeURIComponent(window.atob(data)));
+
+    const dataIds = getIds(decodedData);
+    const editorIds = getIds(editor.children);
+    if (!editorIds.some((ele) => dataIds.includes(ele))) return;
 
     e.preventDefault();
-    editor.insertFragment(decodedData);
+    editor.insertFragment(
+      decodedData.map((node: MyNode) => clone(computer, node))
+    );
   }
+};
+
+const getIds = (nodes: MyNode[]): string[] => {
+  const workingSet = [...nodes];
+  const ids: string[] = [];
+
+  while (workingSet.length > 0) {
+    const node = workingSet.shift()! as AnyElement;
+
+    if (node.id) {
+      ids.push(node.id);
+    }
+    if (node.children) {
+      workingSet.push(...node.children);
+    }
+  }
+
+  return ids;
 };
