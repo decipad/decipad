@@ -6,13 +6,7 @@ import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import {
-  Divider,
-  Dot,
-  ExternalHrefIcon,
-  MenuItem,
-  NavigationItem,
-} from '../../atoms';
+import { Divider, Dot, MenuItem, NavigationItem } from '../../atoms';
 import {
   Archive,
   Chat,
@@ -151,66 +145,6 @@ export const WorkspaceNavigation = ({
 
   return (
     <nav css={workspaceNavContainerStyles}>
-      {enableSettingsAndMembers && (
-        <>
-          <NavigationList key={'workspace-nav-SM'}>
-            <NavigationItem
-              href={activeWorkspaceRoute.members({}).$}
-              isActive={isSharedPage}
-              icon={<Users />}
-            >
-              <span css={itemTextStyles}>Manage members</span>
-            </NavigationItem>
-          </NavigationList>
-
-          {paymentLink && (
-            <NavigationList key={'workspace-nav-PR'}>
-              <NavigationItem
-                icon={<DeciBoxes />}
-                href={activeWorkspaceRoute.members({}).$}
-              >
-                <span css={itemTextStyles} data-testid="workspace_upgrade_pro">
-                  Upgrade to Pro
-                </span>
-              </NavigationItem>
-            </NavigationList>
-          )}
-
-          {customerPortalLink && (
-            <NavigationList key={'workspace-nav-CP'}>
-              <NavigationItem icon={<DollarCircle />} href={customerPortalLink}>
-                <span css={itemTextStyles}>Billing settings</span>
-              </NavigationItem>
-            </NavigationList>
-          )}
-
-          <NavigationList key={'workspace-nav-ST'}>
-            <NavigationItem
-              href={activeWorkspaceRoute.edit({}).$}
-              isActive={isSharedPage}
-              icon={<Gear />}
-            >
-              <span css={itemTextStyles}>Workspace settings</span>
-            </NavigationItem>
-          </NavigationList>
-
-          {
-            <NavigationList key={'workspace-nav-DC'}>
-              <NavigationItem
-                key={'folder-0'}
-                href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
-                isActive={isSharedPage}
-                icon={<Key />}
-              >
-                <span css={itemTextStyles}>Data Connections</span>
-              </NavigationItem>
-            </NavigationList>
-          }
-
-          <NavDivider />
-        </>
-      )}
-
       <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
           key={'folder-0'}
@@ -222,7 +156,7 @@ export const WorkspaceNavigation = ({
             css={[itemTextStyles, isHomePage && { color: cssVar('textTitle') }]}
             data-testid="my-notebooks-button"
           >
-            My Notebooks
+            My notebooks
           </span>
         </NavigationItem>
       </NavigationList>
@@ -383,70 +317,115 @@ export const WorkspaceNavigation = ({
           ]
         : null}
 
+      {enableSettingsAndMembers && (
+        <>
+          <NavigationList key={'workspace-nav-SM'}>
+            <NavigationItem
+              key={'folder-0'}
+              href={activeWorkspaceRoute.shared({}).$}
+              isActive={isSharedPage}
+              icon={<Users />}
+            >
+              <span
+                css={[
+                  itemTextStyles,
+                  isSharedPage && { color: cssVar('textTitle') },
+                ]}
+              >
+                Shared with me
+              </span>
+            </NavigationItem>
+            <NavigationItem
+              key={'archive-3'}
+              icon={<Archive />}
+              href={activeWorkspaceRoute.archived({}).$}
+              isActive={isArchivePage}
+            >
+              <span
+                css={[
+                  itemTextStyles,
+                  isArchivePage && { color: cssVar('textTitle') },
+                ]}
+              >
+                Archived
+              </span>
+            </NavigationItem>
+          </NavigationList>
+
+          <NavDivider />
+        </>
+      )}
+
       <NavigationList key={'workspace-nav-01'}>
         <NavigationItem
-          key={'archive-3'}
-          icon={<Archive />}
-          href={activeWorkspaceRoute.archived({}).$}
-          isActive={isArchivePage}
+          href={activeWorkspaceRoute.members({}).$}
+          isActive={isSharedPage}
+          icon={<Users />}
         >
-          <span
-            css={[
-              itemTextStyles,
-              isArchivePage && { color: cssVar('textTitle') },
-            ]}
+          <span css={itemTextStyles}>Manage members</span>
+        </NavigationItem>
+      </NavigationList>
+
+      {customerPortalLink && (
+        <NavigationList key={'workspace-nav-CP'}>
+          <NavigationItem icon={<DollarCircle />} href={customerPortalLink}>
+            <span css={itemTextStyles}>Billing settings</span>
+          </NavigationItem>
+        </NavigationList>
+      )}
+
+      {paymentLink && (
+        <NavigationList key={'workspace-nav-PR'}>
+          <NavigationItem
+            icon={<DeciBoxes />}
+            href={activeWorkspaceRoute.members({}).$}
           >
-            Archived
-          </span>
+            <span css={itemTextStyles} data-testid="workspace_upgrade_pro">
+              Upgrade workspace
+            </span>
+          </NavigationItem>
+        </NavigationList>
+      )}
+
+      <NavigationList key={'workspace-nav-ST'}>
+        <NavigationItem
+          href={activeWorkspaceRoute.edit({}).$}
+          isActive={isSharedPage}
+          icon={<Gear />}
+        >
+          <span css={itemTextStyles}>Workspace settings</span>
+        </NavigationItem>
+      </NavigationList>
+
+      <NavigationList key={'workspace-nav-DC'}>
+        <NavigationItem
+          key={'folder-0'}
+          href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
+          isActive={isSharedPage}
+          icon={<Key />}
+        >
+          <span css={itemTextStyles}>Data connections</span>
         </NavigationItem>
       </NavigationList>
 
       <NavSpacer />
 
-      <NavDivider />
-
-      <NavigationList key={'workspace-nav-S'}>
-        <NavigationItem
-          key={'folder-0'}
-          href={activeWorkspaceRoute.shared({}).$}
-          isActive={isSharedPage}
-          icon={<Users />}
-        >
-          <span
-            css={[
-              itemTextStyles,
-              isSharedPage && { color: cssVar('textTitle') },
-            ]}
-          >
-            Shared with me
-          </span>
-        </NavigationItem>
-      </NavigationList>
-
       <div key="div-empty-grid-spaces" role="presentation" />
-      <NavigationList key={'navigation-footer-0'}>
+
+      <NavigationList key={'settings-0'}>
         <NavigationItem
           href={'http://www.decipad.com/templates'}
           key={'navfoot-docs-0'}
           icon={<Sparkles />}
         >
-          <span css={itemTextStyles}>
-            Templates <ExternalHrefIcon />
-          </span>
+          <span css={itemTextStyles}>Templates</span>
         </NavigationItem>
-      </NavigationList>
-
-      <NavDivider />
-
-      <NavigationList key={'settings-0'}>
         <NavigationItem
           href={docs({}).$}
           key={'navfoot-docs-0'}
           icon={<Docs />}
         >
-          <span css={itemTextStyles}>
-            Docs & Examples <ExternalHrefIcon />
-          </span>
+          <span css={itemTextStyles}>Documentation</span>
         </NavigationItem>
         <NavigationItem
           key={'navfoot-feedback-1'}
