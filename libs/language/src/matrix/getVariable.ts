@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import {
   InferError,
   Type,
@@ -6,8 +7,8 @@ import {
   RuntimeError,
   AST,
 } from '@decipad/language-types';
-import { Context } from '..';
-import { Realm } from '../interpreter';
+import { type Context } from '..';
+import { type Realm } from '../interpreter/Realm';
 import { getIdentifierString } from '../utils';
 
 export const getIndexName = (type: Type) =>

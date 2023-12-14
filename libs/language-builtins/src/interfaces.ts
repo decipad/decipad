@@ -1,4 +1,5 @@
 import { PromiseOrType } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import type { Value, Type, AST, ContextUtils } from '@decipad/language-types';
 
 export type Functor = (

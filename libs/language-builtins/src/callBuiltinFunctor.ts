@@ -2,6 +2,7 @@ import { getOnly, produce } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { BuiltinSpec, Functor } from './interfaces';
 import { parseFunctor } from './parseFunctor';
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   ContextUtils,

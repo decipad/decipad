@@ -1,5 +1,7 @@
 import { getOnly } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import { AST, Type, Value, typeIsPending } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { valueTransforms } from '@decipad/language-builtins';
 import { inferExpression } from '../infer';
 import { Realm } from '../interpreter';

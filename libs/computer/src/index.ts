@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 export {
   AST,
   Time,
@@ -31,6 +32,8 @@ export {
   parseBlock,
   parseSimpleValue,
   parseSimpleValueUnit,
+  parseUnit,
+  CurrencyUnits,
   runCode,
   STATEMENT_SEP_TOKEN_TYPE,
   prettyPrintAST,
@@ -53,6 +56,7 @@ export {
   type SimpleValueAST,
   type SimpleValue,
   type Token,
+  Type,
   buildType,
 } from '@decipad/language';
 
@@ -87,3 +91,6 @@ export type {
 } from './types';
 
 export * from './result';
+
+export * as Format from './format';
+export { type DeciNumberRep } from './format';

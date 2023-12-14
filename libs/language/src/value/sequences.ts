@@ -1,4 +1,5 @@
 /* eslint-disable no-underscore-dangle */
+// eslint-disable-next-line no-restricted-imports
 import { RuntimeError, Time, Value } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
 import { getDefined, getInstanceof } from '@decipad/utils';

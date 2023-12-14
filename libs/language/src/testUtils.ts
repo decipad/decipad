@@ -2,6 +2,7 @@ import stringify from 'json-stringify-safe';
 import pTime from 'p-time';
 import DeciNumber, { N } from '@decipad/number';
 import { AnyMapping, getDefined, zip, produce } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   type AST,
   type Result,

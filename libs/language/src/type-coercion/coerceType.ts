@@ -1,6 +1,8 @@
-import { columnToTable } from './columnToTable';
+// eslint-disable-next-line no-restricted-imports
 import { Type, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { singular } from '@decipad/language-utils';
+import { columnToTable } from './columnToTable';
 import { Realm } from '../interpreter';
 
 const normalizeTarget = (target: string) => singular(target.toLowerCase());

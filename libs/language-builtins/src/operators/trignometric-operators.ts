@@ -1,7 +1,8 @@
 import { N } from '@decipad/number';
 import { once } from '@decipad/utils';
-import { BuiltinSpec } from '../interfaces';
+// eslint-disable-next-line no-restricted-imports
 import { Type, buildType as t } from '@decipad/language-types';
+import { BuiltinSpec } from '../interfaces';
 
 const radian = once(() =>
   t.number([

@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { Type, Value, buildType as t } from '@decipad/language-types';
 import { N } from '@decipad/number';
 import { once } from '@decipad/utils';

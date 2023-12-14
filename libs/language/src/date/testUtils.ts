@@ -1,4 +1,5 @@
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import { Time } from '@decipad/language-types';
 
 export function parseUTCDate(iso: string) {

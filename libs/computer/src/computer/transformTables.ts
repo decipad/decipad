@@ -1,5 +1,6 @@
 import groupBy from 'lodash.groupby';
-import { type AST } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { type AST } from '@decipad/language';
 import { ProgramBlock } from '../types';
 import { decilang } from '..';
 import { statementToIdentifiedBlock } from '../utils';

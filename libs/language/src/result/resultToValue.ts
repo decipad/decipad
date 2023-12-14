@@ -1,5 +1,6 @@
 import { N } from '@decipad/number';
 import { from, map } from '@decipad/generator-utils';
+// eslint-disable-next-line no-restricted-imports
 import { Result, SerializedTypes, Value } from '@decipad/language-types';
 
 // eslint-disable-next-line complexity

@@ -1,4 +1,5 @@
-import { AST, Unit } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { AST, Unit } from '@decipad/language';
 import DeciNumber, {
   DEFAULT_PRECISION,
   MAX_PRECISION,

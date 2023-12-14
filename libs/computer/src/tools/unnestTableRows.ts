@@ -1,10 +1,11 @@
+// eslint-disable-next-line no-restricted-imports
 import {
   deserializeType,
   serializeType,
   Dimension,
   Result,
   materializeOneResult,
-} from '@decipad/language-types';
+} from '@decipad/language';
 import { getDefined, last } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
 import { getResultGenerator } from '../utils';

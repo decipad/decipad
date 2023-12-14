@@ -1,4 +1,5 @@
 import { PromiseOrType } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import { AST, Type, Value } from '@decipad/language-types';
 import { Realm } from '../interpreter/Realm';
 

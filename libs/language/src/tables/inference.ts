@@ -1,5 +1,7 @@
 import { getDefined, produce } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import { AST, InferError, Type, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { operators } from '@decipad/language-builtins';
 import { getIdentifierString, walkAst, mutateAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';

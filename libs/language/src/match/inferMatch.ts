@@ -1,7 +1,8 @@
 /* eslint-disable no-await-in-loop */
 import { getDefined } from '@decipad/utils';
-import { inferExpression } from '../infer';
+// eslint-disable-next-line no-restricted-imports
 import { AST, Type, buildType as t } from '@decipad/language-types';
+import { inferExpression } from '../infer';
 import { Realm } from '../interpreter';
 
 const inferMatchDef = async (

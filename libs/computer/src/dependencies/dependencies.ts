@@ -1,5 +1,6 @@
 import { unique } from '@decipad/utils';
-import { type AST } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { type AST } from '@decipad/language';
 import { isExprRef } from '..';
 import { getIdentifierString } from '../utils';
 

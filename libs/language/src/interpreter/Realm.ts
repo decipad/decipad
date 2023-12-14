@@ -1,4 +1,5 @@
 import { getDefined, zip } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import { AST, ContextUtils, Value } from '@decipad/language-types';
 import type { ExternalDataMap, Context } from '..';
 import { Stack, StackNamespaceJoiner, StackNamespaceSplitter } from '../stack';

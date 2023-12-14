@@ -1,6 +1,12 @@
 import { all } from '@decipad/generator-utils';
-import { serializeType, buildType as t, Result } from '@decipad/language-types';
-import { astNode, parseBlockOrThrow } from '@decipad/language';
+// eslint-disable-next-line no-restricted-imports
+import {
+  serializeType,
+  buildType as t,
+  Result,
+  astNode,
+  parseBlockOrThrow,
+} from '@decipad/language';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { AnyMapping, produce, timeout } from '@decipad/utils';
 import { filter, firstValueFrom } from 'rxjs';

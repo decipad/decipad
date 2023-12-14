@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { buildType as t, InferError, AST } from '@decipad/language-types';
 import { DirectiveImpl } from './types';
 

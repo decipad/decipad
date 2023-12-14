@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { InferError, buildType as t } from '@decipad/language-types';
 import { Realm, inferBlock } from '..';
 import { getErrSpec } from '../type';

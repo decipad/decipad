@@ -1,4 +1,5 @@
-import { parseUnit, CurrencyUnits } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { parseUnit, CurrencyUnits } from '@decipad/language';
 import { N } from '@decipad/number';
 import { formatNumber, getIsPrecise } from './formatNumber';
 import {

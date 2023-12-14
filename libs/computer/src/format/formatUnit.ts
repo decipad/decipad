@@ -1,11 +1,13 @@
 /* eslint-disable no-param-reassign */
 import DeciNumber, { N, ONE, TWO } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import {
   getUnitByName,
   prettyForSymbol,
   Unit,
   unitIsSymbol,
-} from '@decipad/language-types';
+} from '@decipad/language';
+// eslint-disable-next-line no-restricted-imports
 import { singular } from '@decipad/language-utils';
 import { produce } from '@decipad/utils';
 import type { DeciNumberPart } from './formatNumber';

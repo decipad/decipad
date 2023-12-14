@@ -1,13 +1,14 @@
 import stringify from 'json-stringify-safe';
-import { AST, Result } from '@decipad/language-types';
-import { formatError } from '@decipad/format';
+// eslint-disable-next-line no-restricted-imports
 import {
+  AST,
+  Result,
   astNode,
   parseBlock,
   parseStatementOrThrow,
   validateResult,
 } from '@decipad/language';
-import DeciNumber from '@decipad/number';
+import DeciNumber, { N } from '@decipad/number';
 import { getOnly, timeout } from '@decipad/utils';
 import { all } from '@decipad/generator-utils';
 import { Computer, Program, prettyPrintAST } from '.';
@@ -25,6 +26,31 @@ import {
   getResultGenerator,
 } from './utils';
 import { programToComputerProgram } from './utils/programToComputerProgram';
+import { Unit } from '@decipad/language-units';
+import { formatError } from './format/formatError';
+
+export function u(
+  unit: string | Unit.Unit,
+  opts: Partial<Unit.Unit> = {}
+): Unit.Unit {
+  if (typeof unit === 'string') {
+    unit = {
+      unit,
+      exp: N(1),
+      multiplier: N(1),
+      known: true,
+    };
+  }
+  return { ...unit, ...opts };
+}
+
+export function U(
+  units: string | Unit.Unit | Unit.Unit[],
+  opts?: Partial<Unit.Unit>
+): Unit.Unit[] {
+  const unitsArr = Array.isArray(units) ? units : [units];
+  return unitsArr.map((unit) => u(unit, opts));
+}
 
 export const testProgramBlocks = (
   ...blocks: (AST.Block | string)[]

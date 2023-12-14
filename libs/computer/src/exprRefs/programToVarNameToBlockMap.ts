@@ -1,5 +1,5 @@
-import { type AST } from '@decipad/language-types';
-import { isAssignment } from '@decipad/language';
+// eslint-disable-next-line no-restricted-imports
+import { type AST, isAssignment } from '@decipad/language';
 import { getExprRef } from '..';
 import { VarNameToBlockMap } from '../internalTypes';
 import { Program } from '../types';

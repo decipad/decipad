@@ -1,4 +1,5 @@
-import { Result, Unknown } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Result, Unknown } from '@decipad/language';
 import { IdentifiedError, IdentifiedResult } from '../types';
 
 const errorMessage = (message?: IdentifiedError['errorKind']): string => {

@@ -1,4 +1,5 @@
-import { Result } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Result } from '@decipad/language';
 import { isTable } from './isTable';
 
 export const isTableResult = (

@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
+import { Unknown } from '@decipad/remote-computer';
 import { formatResultPreview } from './formatResultPreview';
-import { Unknown } from '@decipad/language-types';
 
 it('can summarize longer lists', async () => {
   expect(

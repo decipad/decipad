@@ -1,5 +1,6 @@
 import { singular } from 'pluralize';
 import { DateTime } from 'luxon';
+// eslint-disable-next-line no-restricted-imports
 import {
   buildType,
   RuntimeError,

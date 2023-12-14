@@ -1,7 +1,8 @@
 import { N } from '@decipad/number';
-import { Unit } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Unit } from '@decipad/language';
 import { formatUnit, simpleFormatUnit } from './formatUnit';
-import { U, u } from './testUtils';
+import { U, u } from '../testUtils';
 
 const meter = u('meters');
 const second = u('seconds');

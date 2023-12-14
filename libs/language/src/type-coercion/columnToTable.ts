@@ -1,4 +1,5 @@
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   Dimension,
   RuntimeError,

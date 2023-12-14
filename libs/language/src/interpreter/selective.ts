@@ -1,4 +1,5 @@
 import stringify from 'json-stringify-safe';
+// eslint-disable-next-line no-restricted-imports
 import { AST, Value } from '@decipad/language-types';
 import { getIdentifierString } from '../utils';
 import { evaluateStatement } from './evaluate';

@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { type SerializedType } from '@decipad/language-types';
 import { produce } from '@decipad/utils';
 

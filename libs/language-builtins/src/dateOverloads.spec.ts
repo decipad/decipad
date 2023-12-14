@@ -1,4 +1,5 @@
 import { ONE, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import {
   Value,
   buildType as t,

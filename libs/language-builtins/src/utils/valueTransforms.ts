@@ -1,4 +1,5 @@
 import { contiguousSlices, reverseMap, sortMap } from '@decipad/column';
+// eslint-disable-next-line no-restricted-imports
 import { Dimension, Value, compare } from '@decipad/language-types';
 
 export const sort = async (

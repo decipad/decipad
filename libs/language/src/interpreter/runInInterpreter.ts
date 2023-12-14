@@ -1,4 +1,5 @@
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import { AST, Result, materializeOneResult } from '@decipad/language-types';
 import pSeries from 'p-series';
 import { block } from '../utils';

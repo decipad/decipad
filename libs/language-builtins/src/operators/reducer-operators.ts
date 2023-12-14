@@ -1,4 +1,5 @@
 /* eslint-disable no-bitwise */
+// eslint-disable-next-line no-restricted-imports
 import { Value } from '@decipad/language-types';
 import type { BuiltinSpec } from '../interfaces';
 import { coherceToFraction } from '../utils/coherceToFraction';

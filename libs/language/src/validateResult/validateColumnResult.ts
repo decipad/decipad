@@ -1,6 +1,7 @@
 import { getDefined } from '@decipad/utils';
-import { Validate } from './types';
+// eslint-disable-next-line no-restricted-imports
 import { Result, SerializedTypes } from '@decipad/language-types';
+import { Validate } from './types';
 
 export const validateColumnResult = (
   type: SerializedTypes.Column | SerializedTypes.MaterializedColumn,

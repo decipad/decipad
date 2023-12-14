@@ -1,10 +1,11 @@
+// eslint-disable-next-line no-restricted-imports
 import {
   walkAst,
   type SyntaxError,
   type BracketError,
+  type AST,
 } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import { type AST } from '@decipad/language-types';
 import type {
   ComputerProgram,
   IdentifiedBlock,

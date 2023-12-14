@@ -1,6 +1,6 @@
-// TODO fix types
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Value, Time, buildType } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Value, Time, buildType } from '@decipad/language';
 import { testProgramBlocks } from '../testUtils';
 import { ComputationRealm } from './ComputationRealm';
 

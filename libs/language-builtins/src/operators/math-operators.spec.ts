@@ -1,4 +1,5 @@
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import { InferError, Value, buildType as t } from '@decipad/language-types';
 import { mathOperators as operators } from './math-operators';
 import { U, makeContext, l, n, c, col } from '../utils/testUtils';

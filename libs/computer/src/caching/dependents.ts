@@ -1,5 +1,5 @@
-import { type AST } from '@decipad/language-types';
-import { previousRefSymbols } from '@decipad/language';
+// eslint-disable-next-line no-restricted-imports
+import { previousRefSymbols, type AST } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import {
   iterProgram,

@@ -1,8 +1,8 @@
 import { getInstanceof, produce } from '@decipad/utils';
 import DeciNumber, { N, ZERO } from '@decipad/number';
-import { singular } from 'pluralize';
-import { overloadBuiltin } from '../overloadBuiltin';
-import { BuiltinSpec } from '../interfaces';
+// eslint-disable-next-line no-restricted-imports
+import { singular } from '@decipad/language-utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   RuntimeError,
   Time,
@@ -11,6 +11,8 @@ import {
   Unknown,
   Value,
 } from '@decipad/language-types';
+import { overloadBuiltin } from '../overloadBuiltin';
+import { BuiltinSpec } from '../interfaces';
 
 const roundNumberFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
   Type.combine((precision ?? n).isScalar('number'), n.isScalar('number'));

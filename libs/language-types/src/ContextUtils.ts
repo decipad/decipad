@@ -1,5 +1,6 @@
+import { Statement } from './AST';
 import type { Type } from './Type/Type';
-import type { Value, AST } from '@decipad/language-types';
+import { Value } from './Value/Value';
 
 export type VarGroup = 'global' | 'lexical' | 'function';
 
@@ -9,6 +10,6 @@ export interface ContextUtils {
   retrieveVariableValueByGlobalVariableName: (
     varName: string,
     group?: VarGroup
-  ) => Value.Value | null;
-  simpleExpressionEvaluate: (s: AST.Statement) => Promise<Value.Value>;
+  ) => Value | null;
+  simpleExpressionEvaluate: (s: Statement) => Promise<Value>;
 }

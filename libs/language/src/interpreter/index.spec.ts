@@ -1,4 +1,6 @@
 import { N } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
+import { Time, materializeOneResult } from '@decipad/language-types';
 import {
   c,
   l,
@@ -14,7 +16,6 @@ import {
 } from '../utils';
 import { runAST } from '../testUtils';
 import { run, runOne } from './index';
-import { Time, materializeOneResult } from '@decipad/language-types';
 
 it('evaluates and returns', async () => {
   const basicProgram = [

@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { Value, buildType as t } from '@decipad/language-types';
 import { col, categories } from '../utils';
 import { inferCategories } from '.';

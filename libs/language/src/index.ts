@@ -1,6 +1,8 @@
 /* istanbul ignore file: just config and re-export */
 
+// eslint-disable-next-line no-restricted-imports
 import { operators } from '@decipad/language-builtins';
+// eslint-disable-next-line no-restricted-imports
 import {
   serializeType,
   type Result,
@@ -100,5 +102,7 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   return cachedBuiltins;
 };
 
+// eslint-disable-next-line no-restricted-imports
 export { getConstantByName, type Constant } from '@decipad/language-builtins';
+// eslint-disable-next-line no-restricted-imports
 export * from '@decipad/language-types';

@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { type Type } from '@decipad/language-types';
 import { narrowFunctionCall } from './narrowing';
 import { parseFunctionSignature } from './parseType';

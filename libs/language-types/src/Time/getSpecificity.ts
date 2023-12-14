@@ -1,4 +1,5 @@
 import { Unit } from '@decipad/language-units';
+// eslint-disable-next-line no-restricted-imports
 import { singular } from '@decipad/language-utils';
 import { Specificity } from './Time';
 import { allSpecificities } from './allSpecificities';

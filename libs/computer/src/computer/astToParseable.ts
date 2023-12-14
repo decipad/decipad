@@ -1,5 +1,10 @@
-import { Time, AST, SerializedType } from '@decipad/language-types';
-import { getDateFromAstForm } from '@decipad/language';
+// eslint-disable-next-line no-restricted-imports
+import {
+  Time,
+  AST,
+  SerializedType,
+  getDateFromAstForm,
+} from '@decipad/language';
 
 export interface Parseable {
   varName?: string;

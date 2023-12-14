@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { AST, Time, Unit } from '@decipad/language-types';
 import { n, pairwise } from '../utils';
 import { getDefined } from '@decipad/utils';

@@ -1,7 +1,6 @@
 import { getDefined } from '@decipad/utils';
 import type { PromiseOrType } from '@decipad/utils';
-import { BuiltinSpec, Functor } from './interfaces';
-import { parseFunctor } from './parseFunctor';
+// eslint-disable-next-line no-restricted-imports
 import {
   ContextUtils,
   InferError,
@@ -9,6 +8,8 @@ import {
   Value,
   buildType as t,
 } from '@decipad/language-types';
+import { BuiltinSpec, Functor } from './interfaces';
+import { parseFunctor } from './parseFunctor';
 
 export type OverloadTypeName =
   | 'number'

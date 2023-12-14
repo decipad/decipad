@@ -1,4 +1,5 @@
 /* eslint-disable no-await-in-loop */
+// eslint-disable-next-line no-restricted-imports
 import { AST, RuntimeError, Value } from '@decipad/language-types';
 import { evaluate, Realm } from '../interpreter';
 

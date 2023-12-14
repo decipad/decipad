@@ -1,6 +1,7 @@
 import omit from 'lodash.omit';
 import { dequal, getDefined, produce } from '@decipad/utils';
 import { ONE } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   InferError,

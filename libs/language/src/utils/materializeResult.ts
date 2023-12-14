@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/promise-function-async */
+// eslint-disable-next-line no-restricted-imports
 import {
   Result,
   SerializedTypeKind,

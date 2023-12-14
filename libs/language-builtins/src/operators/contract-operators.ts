@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { RuntimeError } from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
 

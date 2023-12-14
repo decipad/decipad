@@ -1,4 +1,5 @@
 import { getDefined, getInstanceof, zip } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   InferError,

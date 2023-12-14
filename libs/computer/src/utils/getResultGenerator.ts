@@ -1,6 +1,7 @@
 import { from, slice } from '@decipad/generator-utils';
+// eslint-disable-next-line no-restricted-imports
+import { type Result } from '@decipad/language';
 import { isResultGenerator } from './isResultGenerator';
-import { Result } from '@decipad/language-types';
 
 export const getResultGenerator = (
   v: Result.OneResult

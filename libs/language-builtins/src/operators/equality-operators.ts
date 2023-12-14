@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { Type, buildType as t, compare } from '@decipad/language-types';
 import { BuiltinSpec } from '../interfaces';
 import { narrowFunctionCall } from '../narrowing';

@@ -1,4 +1,5 @@
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import {
   InferError,
   materializeOneResult,

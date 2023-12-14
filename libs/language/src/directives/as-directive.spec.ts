@@ -1,4 +1,5 @@
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import { buildType as t } from '@decipad/language-types';
 import { c, col, l, U, u, ne, r, n, sortedTable, prop } from '../utils';
 import { date } from '../date';

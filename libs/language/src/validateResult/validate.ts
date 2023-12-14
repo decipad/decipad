@@ -1,6 +1,7 @@
 import DeciNumber from '@decipad/number';
 import { zip } from '@decipad/utils';
 import { empty } from '@decipad/generator-utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   EMPTY,
   Result,

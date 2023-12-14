@@ -2,6 +2,7 @@ import DeciNumber from '@decipad/number';
 import { getDefined, getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { BuiltinSpec } from './interfaces';
+// eslint-disable-next-line no-restricted-imports
 import {
   ContextUtils,
   Dimension,

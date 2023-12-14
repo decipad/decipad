@@ -1,5 +1,6 @@
 import { produce, getDefined, thro } from '@decipad/utils';
 import moo from 'moo';
+// eslint-disable-next-line no-restricted-imports
 import { buildType as t, type Type } from '@decipad/language-types';
 import { type FunctionSignature } from './narrowing';
 

@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { AST, Type, Value } from '@decipad/language-types';
 import type { Realm } from '../interpreter';
 

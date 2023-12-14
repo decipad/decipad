@@ -1,4 +1,6 @@
+// eslint-disable-next-line no-restricted-imports
 import { Type, Value, RuntimeError } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { singular } from '@decipad/language-utils';
 import { columnToTable } from './columnToTable';
 import { Realm } from '../interpreter';

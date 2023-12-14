@@ -1,5 +1,6 @@
 import { getOnly } from '@decipad/utils';
 import { all, map } from '@decipad/generator-utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   Dimension,

@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   buildType as t,
@@ -5,8 +6,6 @@ import {
   Value,
   Type,
   Unknown,
-} from '@decipad/language-types';
-import {
   Context,
   Realm,
   evaluateStatement,

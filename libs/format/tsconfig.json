@@ -9,13 +9,13 @@
       "path": "../number"
     },
     {
-      "path": "../language-types"
-    },
-    {
       "path": "../language-utils"
     },
     {
       "path": "../utils"
+    },
+    {
+      "path": "../remote-computer"
     }
   ]
 }

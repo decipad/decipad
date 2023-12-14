@@ -1,5 +1,8 @@
 import DeciNumber, { N } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import type { AST } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { operators } from '@decipad/language-builtins';
 import { prefixCurrencies } from '../grammar/tokenizer';
 import { getIdentifierString } from '../utils';
 import {
@@ -8,7 +11,6 @@ import {
   SimpleValueAST,
 } from './common';
 import { isValue } from './isValue';
-import { operators } from '@decipad/language-builtins';
 
 /** Turns a simple value (an ast that passed `isValue`) into a string parsable by decilang. Returns undefined on error. */
 export function simpleValueToString(exp?: SimpleValue): string | undefined {

@@ -1,5 +1,7 @@
 import pSeries from 'p-series';
+// eslint-disable-next-line no-restricted-imports
 import { callBuiltin, getConstantByName } from '@decipad/language-builtins';
+// eslint-disable-next-line no-restricted-imports
 import { AST, RuntimeError, Unit, Value } from '@decipad/language-types';
 import { prettyPrintAST } from '..';
 import { getOfType, getIdentifierString } from '../utils';

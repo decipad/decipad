@@ -1,5 +1,5 @@
 import DeciNumber, { DeciNumberInputWithNumerator, N } from '@decipad/number';
-import { parseUnit, Unit } from '@decipad/language-types';
+import { parseUnit, Unit } from '@decipad/remote-computer';
 
 export function F(n: number | bigint, d?: number | bigint): DeciNumber;
 export function F(

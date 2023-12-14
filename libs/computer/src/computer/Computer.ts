@@ -8,6 +8,7 @@ import {
 } from 'rxjs/operators';
 import { fnQueue } from '@decipad/fnqueue';
 
+// eslint-disable-next-line no-restricted-imports
 import {
   AutocompleteName,
   ExternalDataMap,
@@ -17,15 +18,6 @@ import {
   parseExpressionOrThrow,
   runCode,
   serializeResult,
-} from '@decipad/language';
-import {
-  anyMappingToMap,
-  dequal,
-  getDefined,
-  identity,
-  zip,
-} from '@decipad/utils';
-import {
   AST,
   Result,
   SerializedType,
@@ -34,7 +26,14 @@ import {
   deserializeType,
   materializeOneResult,
   serializeType,
-} from '@decipad/language-types';
+} from '@decipad/language';
+import {
+  anyMappingToMap,
+  dequal,
+  getDefined,
+  identity,
+  zip,
+} from '@decipad/utils';
 import { findNames } from '../autocomplete';
 import { computeProgram } from '../compute/computeProgram';
 import { blocksInUse, isInUse, programDependencies } from '../dependencies';

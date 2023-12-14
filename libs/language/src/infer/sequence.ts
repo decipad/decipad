@@ -1,5 +1,6 @@
 import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   InferError,
   Type,

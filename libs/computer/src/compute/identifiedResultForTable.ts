@@ -1,5 +1,9 @@
-import { AST, Result, Value, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import {
+  AST,
+  Result,
+  Value,
+  buildType as t,
   serializeResult,
   tableValueToTableResultValue,
 } from '@decipad/language';

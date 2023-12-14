@@ -1,5 +1,6 @@
 import stringify from 'json-stringify-safe';
 import { AnyMapping } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   Result,

@@ -1,4 +1,4 @@
-import { buildType as t, parseUnit, Time } from '@decipad/language-types';
+import { buildType as t, parseUnit, Time } from '@decipad/remote-computer';
 import { N } from '@decipad/number';
 import { formatResult } from './formatResult';
 

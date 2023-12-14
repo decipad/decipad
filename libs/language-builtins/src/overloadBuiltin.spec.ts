@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { InferError, buildType as t, Value } from '@decipad/language-types';
 import {
   getOverloadedTypeFromType,

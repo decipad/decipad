@@ -1,4 +1,5 @@
-import { Unknown } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { Unknown } from '@decipad/language';
 import type { IdentifiedResult } from '../types';
 
 export const defaultBlockResults = (

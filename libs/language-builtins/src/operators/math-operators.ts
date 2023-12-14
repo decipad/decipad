@@ -2,6 +2,7 @@
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
 import { getDefined, produce, getInstanceof } from '@decipad/utils';
 import { sort } from '@decipad/column';
+// eslint-disable-next-line no-restricted-imports
 import {
   InferError,
   RuntimeError,

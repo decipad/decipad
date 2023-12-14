@@ -5,9 +5,7 @@ import {
   getInstanceof,
   zip,
 } from '@decipad/utils';
-import { all, findIndex, map } from '@decipad/generator-utils';
-import { sortMap } from '@decipad/column';
-import { BuiltinSpec } from '../interfaces';
+// eslint-disable-next-line no-restricted-imports
 import {
   Type,
   Value,
@@ -17,6 +15,9 @@ import {
   Comparable,
   RuntimeError,
 } from '@decipad/language-types';
+import { all, findIndex, map } from '@decipad/generator-utils';
+import { sortMap } from '@decipad/column';
+import { BuiltinSpec } from '../interfaces';
 import { applyFilterMap, applyMap } from '../utils/valueTransforms';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {

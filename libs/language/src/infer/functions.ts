@@ -1,5 +1,6 @@
 import pSeries from 'p-series';
 import { PromiseOrType, getDefined, zip } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   buildType as t,
   InferError,
@@ -7,6 +8,7 @@ import {
   typeIsPending,
   AST,
 } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
 import { callBuiltinFunctor } from '@decipad/language-builtins';
 import { inferExpression, inferStatement } from '.';
 import { Realm } from '..';

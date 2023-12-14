@@ -1,10 +1,11 @@
 import DeciNumber, { ONE, N } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import {
   areUnitsConvertible,
   convertBetweenUnits,
   parseUnit,
   Unit,
-} from '@decipad/remote-computer';
+} from '@decipad/language';
 import pluralize from 'pluralize';
 
 import { Options, prettifyTimeMs as getPrettyPartsOfTime } from './parseMs';

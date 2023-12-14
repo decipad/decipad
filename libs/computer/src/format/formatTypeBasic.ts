@@ -1,4 +1,5 @@
-import { SerializedType } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { SerializedType } from '@decipad/language';
 import { formatUnit } from './formatUnit';
 
 export const formatTypeToBasicString = (

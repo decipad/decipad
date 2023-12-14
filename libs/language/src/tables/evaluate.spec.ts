@@ -1,4 +1,5 @@
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import { AST, materializeOneResult } from '@decipad/language-types';
 import { runAST } from '..';
 import { n, c, l, block, assign, col, r, tableDef, prop } from '../utils';

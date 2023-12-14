@@ -1,7 +1,9 @@
 /* eslint-disable no-await-in-loop */
 import pSeries from 'p-series';
 import { Writable } from 'utility-types';
+// eslint-disable-next-line no-restricted-imports
 import { getConstantByName } from '@decipad/language-builtins';
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   InferError,

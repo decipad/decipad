@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { AST, Value } from '@decipad/language-types';
 import { inferExpression } from '..';
 import { dimSwapTypes, dimSwapValues } from '../dimtools';

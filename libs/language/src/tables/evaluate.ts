@@ -1,4 +1,6 @@
 import { getDefined, getInstanceof } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import { AST, RuntimeError, Value } from '@decipad/language-types';
 import { refersToOtherColumnsByName } from './inference';
 import { mapWithPrevious } from '../interpreter/previous';
 import { walkAst, getIdentifierString, isExpression } from '../utils';
@@ -7,7 +9,6 @@ import { shouldEvaluate } from './shouldEvaluate';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { requiresWholeColumn } from './requiresWholeColumn';
 import { isPrevious } from '../utils/isPrevious';
-import { AST, RuntimeError, Value } from '@decipad/language-types';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&

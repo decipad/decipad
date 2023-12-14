@@ -1,4 +1,5 @@
-import { CurrencyUnits, Unit, getUnitByName } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { CurrencyUnits, Unit, getUnitByName } from '@decipad/language';
 import { N, ONE } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 

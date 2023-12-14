@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { ErrSpec, SerializedType, Type } from '@decipad/language-types';
 
 export function getErrSpec(

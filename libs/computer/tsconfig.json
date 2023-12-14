@@ -12,9 +12,6 @@
       "path": "../language"
     },
     {
-      "path": "../language-types"
-    },
-    {
       "path": "../number"
     },
     {
@@ -22,9 +19,6 @@
     },
     {
       "path": "../fnqueue"
-    },
-    {
-      "path": "../format"
     }
   ]
 }

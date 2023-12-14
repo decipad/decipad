@@ -1,5 +1,6 @@
 import { N } from '@decipad/number';
 import ptime from 'p-time';
+// eslint-disable-next-line no-restricted-imports
 import { buildType as t, Time } from '@decipad/language-types';
 import { u, U } from './utils';
 import {

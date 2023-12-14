@@ -1,7 +1,8 @@
 import DeciNumber, { ONE, ZERO } from '@decipad/number';
 import { getDefined, getInstanceof } from '@decipad/utils';
-import { BuiltinSpec } from '../interfaces';
+// eslint-disable-next-line no-restricted-imports
 import { Type, Value } from '@decipad/language-types';
+import { BuiltinSpec } from '../interfaces';
 
 export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   compoundrate: {

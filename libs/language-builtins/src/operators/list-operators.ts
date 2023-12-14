@@ -1,6 +1,7 @@
 import { getDefined, getInstanceof } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
 import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
 import {
   Dimension,
   Value,

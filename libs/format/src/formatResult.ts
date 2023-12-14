@@ -8,7 +8,7 @@ import {
   Type,
   Unit,
   serializeType,
-} from '@decipad/language-types';
+} from '@decipad/remote-computer';
 import { formatType } from './formatType';
 
 export const formatResult = (

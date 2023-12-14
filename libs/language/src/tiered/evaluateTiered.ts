@@ -1,10 +1,7 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
 import DeciNumber, { min, max, ZERO } from '@decipad/number';
-import { evaluate, Realm } from '../interpreter';
-import { getIdentifierString } from '../utils';
-import { predicateSymbols } from './inferTiered';
-import { cleanInferred } from './cleanInferred';
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   RuntimeError,
@@ -13,6 +10,10 @@ import {
   Value,
   convertBetweenUnits,
 } from '@decipad/language-types';
+import { evaluate, Realm } from '../interpreter';
+import { getIdentifierString } from '../utils';
+import { predicateSymbols } from './inferTiered';
+import { cleanInferred } from './cleanInferred';
 import { getDefined, getInstanceof } from '@decipad/utils';
 
 const maybeConvertBetweenUnits = (

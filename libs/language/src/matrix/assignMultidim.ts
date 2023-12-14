@@ -1,5 +1,6 @@
 import { getDefined } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
+// eslint-disable-next-line no-restricted-imports
 import {
   AST,
   InferError,
