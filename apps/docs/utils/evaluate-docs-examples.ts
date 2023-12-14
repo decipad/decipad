@@ -6,16 +6,9 @@ import {
   deserializeType,
   materializeOneResult,
   RuntimeError,
-} from '@decipad/language-types';
+  createProgramFromMultipleStatements,
+} from '@decipad/remote-computer';
 import { getDefined } from '@decipad/utils';
-
-import {
-  Computer,
-  IdentifiedError,
-  IdentifiedResult,
-  NotebookResults,
-} from '.';
-import { createProgramFromMultipleStatements } from './computer/parseUtils';
 
 type EvaluatedDoc = string | { crash: string };
 
@@ -65,14 +58,13 @@ async function getDocTestString(codeExample: string): Promise<EvaluatedDoc> {
   } catch (error) {
     if (error instanceof TypeError || error instanceof RuntimeError) {
       return error.message;
-    } else {
-      const detail = `${codeExample}\n\n${
-        (error as Error).stack || (error as Error).message
-      }`;
-      return {
-        crash: `Error in getDocTestString for the following code:\n${detail}`,
-      };
     }
+    const detail = `${codeExample}\n\n${
+      (error as Error).stack || (error as Error).message
+    }`;
+    return {
+      crash: `Error in getDocTestString for the following code:\n${detail}`,
+    };
   }
 }
 
@@ -112,6 +104,7 @@ async function main() {
 
 main()
   .then((result) => {
+    // eslint-disable-next-line no-console
     console.log(stringify(result));
   })
   .catch((error) => {

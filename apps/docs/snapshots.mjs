@@ -33,7 +33,7 @@ const runCode = (sources) => {
     pathJoin(docsDir, '../../node_modules/.bin/babel-node'),
     [
       '--extensions=.js,.jsx,.ts,.tsx',
-      pathJoin(docsDir, '../../libs/computer/src/evaluate-docs-examples.ts'),
+      pathJoin(docsDir, '../../apps/docs/utils/evaluate-docs-examples.ts'),
     ],
     {
       input: stringify(Object.fromEntries(sources.entries())),

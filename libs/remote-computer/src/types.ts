@@ -12,15 +12,12 @@ import type {
   Parseable,
   ParseableDate,
 } from '@decipad/computer';
-import { DeciNumberRep } from '@decipad/format';
-import DeciNumber from '@decipad/number';
 import type {
   ErrSpec,
   SerializedType,
   Result,
   Unit,
   AST,
-  SerializedTypes,
 } from '@decipad/language-types';
 import { ProgramBlock } from '../../computer/src/types';
 
@@ -177,10 +174,6 @@ export interface RemoteComputer {
     string | undefined
   >;
 
-  // --------------- utils --------------//
-  formatNumber(type: SerializedTypes.Number, value: DeciNumber): DeciNumberRep;
-  formatUnit(unit: Unit.Unit[], value?: DeciNumber): string;
-  formatError(error: ErrSpec): string;
   getUnitFromText(text: string): Promise<Unit.Unit[] | null>;
   stats: ComputerStats;
 

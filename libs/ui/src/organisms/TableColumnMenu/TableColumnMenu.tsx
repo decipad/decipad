@@ -39,6 +39,7 @@ import {
 } from '../../utils';
 import { getFormulaType } from '../../utils/table';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
+import { formatUnit } from '@decipad/format';
 
 const tableColumnMenuStyles = css({
   mixBlendMode: 'luminosity',
@@ -129,7 +130,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             type.unit != null &&
             !isCurrencyUnit(type.unit) && (
               <MenuItem key="all" icon={<All />} selected>
-                {computer.formatUnit(type.unit, N(1))}
+                {formatUnit('en-US', type.unit, ONE)}
               </MenuItem>
             )}
           <MenuItem

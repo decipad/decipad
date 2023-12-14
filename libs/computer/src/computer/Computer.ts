@@ -7,12 +7,7 @@ import {
   switchMap,
 } from 'rxjs/operators';
 import { fnQueue } from '@decipad/fnqueue';
-import {
-  DeciNumberRep,
-  formatError,
-  formatNumber,
-  formatUnit,
-} from '@decipad/format';
+
 import {
   AutocompleteName,
   ExternalDataMap,
@@ -23,7 +18,6 @@ import {
   runCode,
   serializeResult,
 } from '@decipad/language';
-import DeciNumber from '@decipad/number';
 import {
   anyMappingToMap,
   dequal,
@@ -33,7 +27,6 @@ import {
 } from '@decipad/utils';
 import {
   AST,
-  ErrSpec,
   Result,
   SerializedType,
   SerializedTypes,
@@ -97,7 +90,6 @@ export interface IngestComputeRequestResponse {
 }
 
 export class Computer {
-  private locale = 'en-US';
   private latestProgram: ComputerProgram = emptyComputerProgram();
   private latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm();
@@ -869,30 +861,6 @@ export class Computer {
 
   getLatestProgram(): Readonly<Program> {
     return this.latestProgram.asSequence;
-  }
-
-  // locale
-
-  setLocale(locale: string) {
-    this.locale = locale;
-  }
-
-  formatNumber(type: SerializedTypes.Number, value: DeciNumber): DeciNumberRep {
-    return formatNumber(
-      this.locale,
-      type.unit,
-      value,
-      type.numberFormat,
-      type.numberError === 'month-day-conversion'
-    );
-  }
-
-  formatUnit(unit: Unit.Unit[], value?: DeciNumber): string {
-    return formatUnit(this.locale, unit, value);
-  }
-
-  formatError(error: ErrSpec): string {
-    return formatError(this.locale, error);
   }
 
   // flush

@@ -1,4 +1,5 @@
-import { ErrSpec, serializeType } from '@decipad/language-types';
+import { type ErrSpec } from '@decipad/language-types';
+import { serializeType } from '../../language-types/src/Type/serialization';
 import { formatTypeToBasicString } from './formatTypeBasic';
 import { formatUnit } from './formatUnit';
 

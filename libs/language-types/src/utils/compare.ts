@@ -7,12 +7,20 @@ import DeciNumber, {
 } from '@decipad/number';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
-import { RuntimeError, Unknown, Value } from '@decipad/language-types';
+import { UnknownValue } from '../Value/Unknown';
+import { Unknown } from '../Unknown';
+import { NumberValue } from '../Value/Number';
+import { StringValue } from '../Value/String';
+import { BooleanValue } from '../Value/Boolean';
+import { DateValue } from '../Value/Date';
+import { Column } from '../Value/Column';
+import { RuntimeError } from '../RuntimeError';
+import { Value } from '../Value/Value';
 
 export type CompareResult = -1 | 0 | 1;
 
 export type Comparable =
-  | DeepReadonly<Value.Value>
+  | DeepReadonly<Value>
   | string
   | boolean
   | number
@@ -20,25 +28,25 @@ export type Comparable =
   | symbol
   | DeciNumber
   | DeciNumberInput
-  | Value.Value
+  | Value
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */
 // eslint-disable-next-line complexity
 function compareToNumber(a: Comparable, b: Comparable): number | bigint {
   if (
-    a === Value.UnknownValue ||
+    a === UnknownValue ||
     a === Unknown ||
-    b === Value.UnknownValue ||
+    b === UnknownValue ||
     b === Unknown
   ) {
     if (a === b) {
       return 0;
     }
-    if (a === Value.UnknownValue || a === Unknown) {
+    if (a === UnknownValue || a === Unknown) {
       return -1;
     }
-    if (b === Value.UnknownValue || b === Unknown) {
+    if (b === UnknownValue || b === Unknown) {
       return 1;
     }
   }
@@ -63,16 +71,16 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
   if (isDeciNumberInput(a) && isDeciNumberInput(b)) {
     return N(a).compare(N(b));
   }
-  if (a instanceof Value.NumberValue && b instanceof Value.NumberValue) {
+  if (a instanceof NumberValue && b instanceof NumberValue) {
     return a.value.compare(b.value);
   }
-  if (a instanceof Value.StringValue && b instanceof Value.StringValue) {
+  if (a instanceof StringValue && b instanceof StringValue) {
     return a.value === b.value ? 0 : a.value < b.value ? -1 : 1;
   }
-  if (a instanceof Value.BooleanValue && b instanceof Value.BooleanValue) {
+  if (a instanceof BooleanValue && b instanceof BooleanValue) {
     return ((a.value && 1) || 0) - ((b.value && 1) || 0);
   }
-  if (a instanceof Value.DateValue && b instanceof Value.DateValue) {
+  if (a instanceof DateValue && b instanceof DateValue) {
     if (a.moment == null && b.moment == null) {
       return 0;
     }
@@ -84,7 +92,7 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
     }
     return a.moment < b.moment ? -1 : a.moment === b.moment ? 0 : 1;
   }
-  if (a instanceof Value.Column && b instanceof Value.Column) {
+  if (a instanceof Column && b instanceof Column) {
     return compare(a._values, b._values);
   }
   if (Array.isArray(a) && Array.isArray(b)) {

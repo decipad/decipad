@@ -22,6 +22,7 @@ import { useTableStore } from '../contexts/tableStore';
 import { DropdownOption } from '../types';
 import { useDropdownConsumer } from './useDropdownConsumer';
 import { useTableCellWidth } from './useTableCellWidth';
+import { formatUnit } from '@decipad/format';
 
 interface UseTableCellResult {
   cellType: CellValueType | undefined;
@@ -94,7 +95,7 @@ export const useTableCell = (
     cellType.unit?.length &&
     hasText &&
     isSoleNumber
-      ? computer.formatUnit(cellType.unit)
+      ? formatUnit('en-US', cellType.unit)
       : cellType?.kind === 'constant'
       ? cellType.constant.name
       : undefined;

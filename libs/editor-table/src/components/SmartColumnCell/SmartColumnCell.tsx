@@ -97,12 +97,11 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
       expression &&
         result &&
         onDragSmartCellResultStarted(editor)({
-          computer,
           result,
           expression,
         })(ev);
     },
-    [computer, editor, expression, result]
+    [editor, expression, result]
   );
 
   const onDragEnd = useOnDragEnd();

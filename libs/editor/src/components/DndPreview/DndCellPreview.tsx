@@ -1,10 +1,10 @@
 import { TableCellElement } from '@decipad/editor-types';
 import { ReactNode, useMemo } from 'react';
-import { useComputer } from '@decipad/react-contexts';
 import { isCellAlignRight, useCellType } from '@decipad/editor-table';
 import { getNodeString } from '@udecode/plate-common';
 import { CodeResult, FormulaTableData, TableData } from '@decipad/ui';
 import { useTableColumnFormulaResultForCell } from '@decipad/editor-hooks';
+import { formatUnit } from '@decipad/format';
 
 export const DndCellPreview = ({
   element,
@@ -15,7 +15,6 @@ export const DndCellPreview = ({
   colIndex: number;
   children: ReactNode;
 }) => {
-  const computer = useComputer();
   const formulaResult = useTableColumnFormulaResultForCell(element);
 
   const cellType = useCellType(element);
@@ -29,9 +28,9 @@ export const DndCellPreview = ({
       cellType.unit?.length &&
       hasText &&
       isSoleNumber
-        ? computer.formatUnit(cellType.unit)
+        ? formatUnit('en-US', cellType.unit)
         : undefined,
-    [cellType, computer, hasText, isSoleNumber]
+    [cellType, hasText, isSoleNumber]
   );
 
   if (formulaResult != null) {
