@@ -187,9 +187,6 @@ const resolvers: Resolvers = {
         notebook.parentResourceUriFromRecord
       )(pad as PadRecord);
 
-      console.log(workspaceResource);
-      console.log(pad);
-
       if (
         workspaceResource &&
         pad.workspaceId &&
