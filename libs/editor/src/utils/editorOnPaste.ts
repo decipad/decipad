@@ -1,8 +1,9 @@
-import { ClipboardEvent, cloneElement } from 'react';
+import { ClipboardEvent } from 'react';
 import {
   MyEditor,
   ELEMENT_CALLOUT,
   TopLevelValue,
+  MyNode,
 } from '@decipad/editor-types';
 import { getNode } from '@udecode/plate-common';
 import { RemoteComputer } from '@decipad/remote-computer';
@@ -20,23 +21,25 @@ export const editorOnPaste = (
   if (editor.selection.focus.path[0] !== editor.selection.anchor.path[0])
     return;
 
-  const node = getNode<TopLevelValue>(editor, [
+  const selectedNode = getNode<TopLevelValue>(editor, [
     editor.selection.anchor.path[0],
   ]);
 
-  if (node && node.type === ELEMENT_CALLOUT) {
+  if (selectedNode && selectedNode.type === ELEMENT_CALLOUT) {
     const clipboard = e.clipboardData.getData('text/plain');
     editor.insertText(clipboard, { at: editor.selection.anchor });
     e.preventDefault();
     return;
   }
 
+  // deduplicate ids when pasting slate components
   if (e.clipboardData.types.includes('application/x-slate-fragment')) {
     const data = e.clipboardData.getData('application/x-slate-fragment');
-    const decoded = JSON.parse(decodeURIComponent(window.atob(data)));
+    const decodedData = JSON.parse(decodeURIComponent(window.atob(data))).map(
+      (node: MyNode) => clone(computer, node)
+    );
 
-    const clonedData = decoded.map((node) => clone(computer, node));
     e.preventDefault();
-    editor.insertFragment(clonedData);
+    editor.insertFragment(decodedData);
   }
 };
