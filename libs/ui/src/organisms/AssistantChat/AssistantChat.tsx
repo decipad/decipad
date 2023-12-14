@@ -15,7 +15,7 @@ const wrapperStyles = css({
   position: 'relative',
   display: 'grid',
   overflow: 'hidden',
-  gridTemplateRows: '36px auto max-content',
+  gridTemplateRows: '32px auto max-content',
   height: '100%',
   width: '100%',
   padding: 16,
@@ -36,9 +36,10 @@ type AssistantChatProps = {
   readonly insertNodes: (
     ops: EElementOrText<MyValue> | EElementOrText<MyValue>[]
   ) => void;
-  readonly aiCreditsUsed?: number;
-  readonly aiQuotaLimit?: number;
+  readonly aiCreditsUsed: number;
+  readonly aiQuotaLimit: number;
   readonly isPremium?: boolean;
+  readonly isFirstInteraction: boolean;
 };
 
 export const AssistantChat: React.FC<AssistantChatProps> = ({
@@ -54,7 +55,7 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
   insertNodes,
   aiCreditsUsed,
   aiQuotaLimit,
-  isPremium = false,
+  isFirstInteraction,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -62,7 +63,8 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
         onClear={clearChat}
         creditsUsed={aiCreditsUsed}
         creditsQuotaLimit={aiQuotaLimit}
-        isPremium={isPremium}
+        onStop={stopGenerating}
+        isGenerating={isGenerating}
       />
 
       <AssistantMessageList
@@ -76,9 +78,13 @@ export const AssistantChat: React.FC<AssistantChatProps> = ({
       />
 
       <AssistantMessageInput
+        isFirstInteraction={isFirstInteraction}
         onStop={stopGenerating}
         onSubmit={sendMessage}
         isGenerating={isGenerating}
+        reachedCreditLimit={
+          aiCreditsUsed && aiQuotaLimit ? aiCreditsUsed >= aiQuotaLimit : false
+        }
       />
     </div>
   );

@@ -17,7 +17,7 @@ const storage: StateStorage = {
 };
 
 export type MessageType = 'user' | 'assistant' | 'event';
-export type MessageStatus = 'pending' | 'success' | 'error';
+export type MessageStatus = 'pending' | 'success' | 'error' | 'ui-only-error';
 
 export interface BaseMessage {
   readonly id: string;
@@ -37,6 +37,7 @@ export type SingleEvent = {
   readonly id: string;
   readonly content: string;
   readonly function_call?: unknown;
+  readonly result?: unknown;
   readonly element?: {
     label: string;
     id: string;
@@ -45,7 +46,10 @@ export type SingleEvent = {
 
 export interface EventMessage extends BaseMessage {
   readonly type: 'event';
+  /* Always goes to AI (therefore the real error message) */
   readonly content?: string;
+  /* Used to override content if you want custom UI message. */
+  readonly uiContent?: string;
   readonly replyTo: string | null;
   readonly events?: SingleEvent[];
 }
@@ -68,6 +72,7 @@ type ThreadMap = {
 };
 
 export interface AIChatHistoryStoreType {
+  readonly isFirstInteraction: boolean;
   readonly chats: Chat;
   readonly threads: ThreadMap;
   readonly addMessage: (notebookId: string) => (message: Message) => void;
@@ -80,14 +85,19 @@ export interface AIChatHistoryStoreType {
     notebookId: string
   ) => (messageId: string, event: SingleEvent) => void;
   readonly mapThreadToChat: (notebookId: string) => (threadId: string) => void;
+  readonly startInteraction: () => void;
 }
 
 export const useAIChatHistory = create<AIChatHistoryStoreType>()(
   persist(
     (set) => {
       return {
+        isFirstInteraction: true,
         chats: {},
         threads: {},
+        startInteraction: () => {
+          set({ isFirstInteraction: false });
+        },
         mapThreadToChat: (notebookId: string) => (threadId: string) => {
           set((state) => {
             return {
