@@ -1,9 +1,11 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
 import { CodeResult, DropdownMenu } from '../../organisms';
 import { useMemo, useState } from 'react';
 import { SelectItems } from '../../atoms';
 import { useDropdownConsumer } from '@decipad/editor-hooks';
+import { Caret } from '../../icons';
 
 export const CellEditorDropdown = (cellProps: CellProps) => {
   const { cellType, onChange, value } = cellProps;
@@ -13,8 +15,8 @@ export const CellEditorDropdown = (cellProps: CellProps) => {
 
   const [open, setOpen] = useState(false);
 
-  const groups = useMemo(
-    (): Array<SelectItems> =>
+  const groups: Array<SelectItems> = useMemo(
+    () =>
       dropdownOptions?.options.map((option) => ({
         item: option.id,
         itemName: option.value,
@@ -23,25 +25,26 @@ export const CellEditorDropdown = (cellProps: CellProps) => {
   );
 
   return (
-    <div>
-      <DropdownMenu
-        open={open}
-        setOpen={setOpen}
-        onExecute={(i) => {
-          onChange?.(i.item);
-          setOpen(false);
-        }}
-        groups={groups}
-      >
-        {dropdownOptions?.result ? (
+    <DropdownMenu
+      open={open}
+      setOpen={setOpen}
+      onExecute={(i) => {
+        onChange?.(i.item);
+        setOpen(false);
+      }}
+      groups={groups}
+    >
+      <div css={{ display: 'flex', alignItems: 'center' }}>
+        {dropdownOptions?.result && (
           <CodeResult
             value={dropdownOptions.result.value}
             type={dropdownOptions.result.type}
           />
-        ) : (
-          'Click'
         )}
-      </DropdownMenu>
-    </div>
+        <div css={{ width: 16, height: 16, marginLeft: 'auto' }}>
+          <Caret variant={open ? 'up' : 'down'} />
+        </div>
+      </div>
+    </DropdownMenu>
   );
 };
