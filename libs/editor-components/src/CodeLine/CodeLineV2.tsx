@@ -140,7 +140,7 @@ export const CodeLineV2: PlateComponent = ({
   const teleport = editing?.codeLineId === element.id ? portal : undefined;
 
   const turnIntoProps = useTurnIntoProps(element, computer, lineId);
-  const createSuggestion = useCreateSuggestion(element, computer, lineId);
+  const createSuggestion = useCreateSuggestion(element, lineId);
 
   const onTeleportDismiss = useCallback(() => {
     closeEditor(element.id, focusNumber);
