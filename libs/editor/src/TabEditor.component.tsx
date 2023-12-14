@@ -58,11 +58,16 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const [scenarios, setScenarios] = useState<WithScenarios['scenarios']>(
     controller.scenarios
   );
+  const [activeScenario, setActiveScenario] = useState(
+    controller.activeScenario
+  );
 
   useEffect(() => {
     setScenarios(controller.scenarios);
     controller.observeScenarios(() => {
+      console.log('Scenarios changed, updating');
       setScenarios(controller.scenarios);
+      setActiveScenario(controller.activeScenario);
     });
   }, [controller, setScenarios]);
 
@@ -103,7 +108,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
           zIndex: 1000,
           padding: 20,
           right: 0,
-          width: 500,
+          width: '100vw',
           minHeight: 200,
           color: 'yellow',
           fontFamily: 'monospace',
@@ -123,10 +128,11 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
             <div
               key={scenarioId}
               css={{
-                border: 'solid 1px white',
+                // border: 'solid 1px white',
                 padding: 10,
                 borderRadius: 10,
                 marginBottom: 20,
+                border: '6px dashed white',
               }}
             >
               <h3>

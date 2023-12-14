@@ -24,6 +24,8 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
 ): TScenarioEditor<TEditor> {
   const scenarios = doc.getMap('scenarios');
   const editor = _editor as TScenarioEditor<TEditor>;
+  // HACK will break if observeScenarios called from multiple places
+  let observeCallback: (() => void) | null = null;
 
   Object.defineProperty(editor, 'scenarios', {
     get() {
@@ -64,10 +66,12 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     } else {
       localStorage.setItem(LOCAL_STORAGE_ACTIVE_SCENARIO_KEY, value);
     }
+    observeCallback?.();
     editor.onChange();
   };
 
   editor.observeScenarios = function observeScenario(callback: () => void) {
+    observeCallback = callback;
     scenarios.observeDeep(callback);
   };
 

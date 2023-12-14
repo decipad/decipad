@@ -47,7 +47,7 @@ export class BlockProcessor {
     this.Computing = undefined;
     this.Next = undefined;
 
-    this.MaybeCompute = debounce(this.PushCompute, debounceEditorChangesMs);
+    this.MaybeCompute = debounce(this.PushCompute, 50);
 
     const { apply, onChange } = rootEditor;
 
@@ -82,6 +82,7 @@ export class BlockProcessor {
 
   private async Compute() {
     this.RemoveDirtyBlocks();
+    this.SetAllBlocksDirty();
 
     const wholeProgram = await editorToProgram(
       this.rootEditor,
