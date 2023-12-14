@@ -45,9 +45,7 @@ test.describe('Testing magic numbers', () => {
     await waitForEditorToLoad(page);
   });
 
-  // TODO: Either implement dropdowns or remove them from this notebook
-  // eslint-disable-next-line playwright/no-skipped-test
-  test.skip('Checking if the "currently displayed elsewhere" text is shown', async () => {
+  test('Checking if the "currently displayed elsewhere" text is shown', async () => {
     // Clicking Letter.Name
     await page.getByTestId('code-result:B').click();
     await page.getByTestId('unnamed-label').click();
