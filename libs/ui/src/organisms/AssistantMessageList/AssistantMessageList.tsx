@@ -62,6 +62,7 @@ const listStyles = css({
   display: 'flex',
   flexDirection: 'column',
   padding: 8,
+  paddingBottom: 32,
   width: 608,
 });
 
@@ -189,6 +190,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 message={DEFAULT_GREETING_MESSAGE}
                 isCurrentReply={false}
                 isGenerating={false}
+                sendMessage={noop}
                 regenerateResponse={noop}
                 submitFeedback={noop}
                 submitRating={noop}
