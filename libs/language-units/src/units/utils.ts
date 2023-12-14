@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { singular, addIrregularRule } from '@decipad/language-utils';
 
 export function normalizeUnitName(unit: string): string {

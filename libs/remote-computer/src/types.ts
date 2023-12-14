@@ -11,14 +11,12 @@ import type {
   DimensionExplanation,
   Parseable,
   ParseableDate,
-} from '@decipad/computer';
-import type {
   ErrSpec,
   SerializedType,
   Result,
   Unit,
   AST,
-} from '@decipad/language';
+} from '@decipad/computer';
 import {
   ProgramBlock,
   ComputeRequestWithExternalData,
