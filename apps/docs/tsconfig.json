@@ -19,9 +19,6 @@
     },
     {
       "path": "../../libs/react-contexts"
-    },
-    {
-      "path": "../../libs/format"
     }
   ]
 }
