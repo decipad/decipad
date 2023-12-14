@@ -59,7 +59,6 @@ import {
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
   createTabSelectionPlugin,
-  createVariableNamePlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -138,7 +137,6 @@ export const plugins = ({
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
-      createVariableNamePlugin(computer),
 
       // Drag and drop entities
       createDndSmartRefPlugin(computer),
