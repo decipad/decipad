@@ -163,7 +163,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />
-        {suggestions && suggestions.length > 0 && (
+        {isCurrentReply && suggestions && suggestions.length > 0 && (
           <div css={suggestionContainerStyles}>
             {suggestions.map((s) => (
               <div

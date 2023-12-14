@@ -80,7 +80,6 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         updateUsage(usage);
 
         if (mode === 'creation') {
-          console.log(message);
           if (message.function_call) {
             const { function_call: functionCall } = message;
 
