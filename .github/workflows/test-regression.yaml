@@ -44,8 +44,6 @@ jobs:
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: Build Back-End
-        run: yarn build:backend
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -59,6 +57,8 @@ jobs:
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
           REACT_APP_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
+          TESTMAIL_APIKEY: '${{secrets.TESTMAIL_APIKEY}}'
+          TESTMAIL_NAMESPACE: '${{secrets.TESTMAIL_APIKEY}}'
           DECI_VERBOSE: false
         run: ./scripts/e2e-regression.sh
 

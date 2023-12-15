@@ -2,7 +2,7 @@
   "cookies": [
     {
       "name": "__Host-next-auth.csrf-token",
-      "value": "ea2c4db8d7cad809180338921065ad09ea9713c9cf4e1487972b76839e5dd97c%7Cec62a5b24b51b6df975e4f089227a1d6b0aeb098f83abd2f854325de9509581b",
+      "value": "9b1effb54ddb8703d7d0080f1e916c5b30a6f23043e40f1ee4ce06dd737fcf47%7Cf31ac863a17c6381d369df9afa2500a91ebf7d7d55818728e47b8b353742f31d",
       "domain": "app.decipad.com",
       "path": "/",
       "expires": -1,
@@ -22,20 +22,20 @@
     },
     {
       "name": "__Secure-next-auth.session-token",
-      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..TFZou3OVMaIV609h.NXMVlNDeR8MmGDuc_Jlbr45zUdyYRJBbHAV4MjG_DDfqGErFeyEI87das26Q3sOx4F08VPyTZm8yTAaG9-0d91LsM3aInTg9qyvvdpRYaCInnV8e4OhaEpA8YCGqV6uI_i2SNiqTL57FGUOTXWVF7Z5hc1-jIGK1Xpy65M-j6h5xLSVvYycjsBRt4I8udialf-jB4qCjdi26CKDdk_Ibn6olk1ykFRIBHgeYsajpZ_xFbgIUy59UUlVYQPSe_TShlJtSzbvUALMZZcEREydk4bMg5YcOUK5fJTqBjywZBKM.ovHvL_DfQcsvJZK8Y3pSJw",
+      "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..LhALnuEs7_okzuDv.1zkATuHCME8bFf1Vi9EwEUFEReAON58my5FZZJrXH_V8F4VnnKPnPHnhYlundAveNDKI6lgD56U1GZwejxU36eMG55ELQbE5iY6N2fjQ2JoAy_-RqopUPA4StO2deNx2LEOJkHSQTE-jx5b0yR09MWB2PDuVzAIqvMQ7jKaGOIlteKRGnwaqAz4he4wjwhIyyXP_dvqoQ5Kl1lTriEo2EW6tq9bzRJzYQ1P4KJT-vpqBnUUK4dXCTIJ-r9RAYnzxuiZ_oPZJIiYtXAyLT1MCLHqZoERA84IMO78xNSzwXJI.O4dV2syaRZDmLuVJ5-qVag",
       "domain": "app.decipad.com",
       "path": "/",
-      "expires": 1705234705.508994,
+      "expires": 1705240897.979622,
       "httpOnly": true,
       "secure": true,
       "sameSite": "Lax"
     },
     {
       "name": "ajs_anonymous_id",
-      "value": "a9530526-84b4-4bcc-8cec-802fa5254603",
+      "value": "84e323c0-5381-4cfe-a10e-2083561f8b16",
       "domain": ".decipad.com",
       "path": "/",
-      "expires": 1734178705,
+      "expires": 1734184898,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
@@ -45,27 +45,27 @@
       "value": "VpgEx7T-ADbBCxOf1oJZb",
       "domain": ".decipad.com",
       "path": "/",
-      "expires": 1734178705,
+      "expires": 1734184898,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "intercom-device-id-nzm7wwce",
-      "value": "34417691-1a31-4516-b374-20d96eb983ce",
+      "value": "907d2eec-7c82-4434-8958-a97365419d96",
       "domain": ".decipad.com",
       "path": "/",
-      "expires": 1725972707,
+      "expires": 1725978899,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "intercom-session-nzm7wwce",
-      "value": "MDVqR2tYdVFzd09DYUloOGJtS2d3akhmd1ZlQzl2bnJYUWVEbXNDWGdxL2FJSGRzaFppOXRKWFk0VFlNTFVqei0tK2pZNWhiTGJGcDJWRUxrYWp4RHN6UT09--02f2e2471e7b76deb9931da3b562b9951e724038",
+      "value": "MVFMT2lZczZISHZFMnVFSlNkL2laUkU0R04vN2lYbStxdWE3bDFSWWxOOEpSbUxOeUl5QWJ1aUR6NE5URHZCVS0taFVwRGQrRjJuYllsWWU0MFV1Q09WZz09--cbc57f6d025e9d9dcee712124c1cc008810fe5e0",
       "domain": ".decipad.com",
       "path": "/",
-      "expires": 1703247507,
+      "expires": 1703253699,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
@@ -76,16 +76,16 @@
       "origin": "https://app.decipad.com",
       "localStorage": [
         {
-          "name": "intercom.intercom-state",
-          "value": "{\"app\":{\"color\":\"#161F2C\",\"secondaryColor\":\"#9580f2\",\"openConfig\":{\"layout\":\"default\",\"openTo\":\"home\",\"spaces\":[{\"type\":\"home\",\"label\":\"Home\",\"navigationLabel\":\"Home\",\"badge\":null},{\"type\":\"messages\",\"label\":\"Messages\",\"navigationLabel\":\"Messages\",\"badge\":null},{\"type\":\"tickets\",\"label\":\"Tickets\",\"navigationLabel\":\"Tickets\",\"badge\":null}],\"userHasReceivedChecklists\":false,\"userHasLiveNewsfeed\":false,\"userHasTickets\":false},\"selfServeSuggestionsMatch\":false,\"name\":\"Decipad\",\"features\":{\"anonymousInboundMessages\":true,\"googleAnalytics\":true,\"hubspotInstalled\":false,\"inboundMessages\":true,\"marketoEnrichmentInstalled\":false,\"outboundMessages\":true,\"googleAnalytics4Integration\":true},\"launcherLogoUrl\":null,\"inboundConversationsDisabled\":false,\"isInstantBootEnabled\":true,\"alignment\":\"right\",\"horizontalPadding\":20,\"verticalPadding\":20,\"isDeveloperWorkspace\":false,\"customGoogleAnalyticsTrackerId\":null},\"launcher\":{\"isLauncherEnabled\":false},\"launcherDiscoveryMode\":{\"hasDiscoveredLauncher\":false},\"user\":{\"role\":\"user\",\"locale\":\"en\",\"hasConversations\":true},\"message\":{},\"conversations\":{\"byId\":{}},\"openOnBoot\":{\"type\":null,\"metadata\":{}},\"operator\":{\"lastComposerEvent\":0},\"router\":{\"location\":null,\"action\":null,\"previousLocations\":[]}}"
-        },
-        {
           "name": "ajs_user_id",
           "value": "\"VpgEx7T-ADbBCxOf1oJZb\""
         },
         {
+          "name": "intercom.intercom-state-nzm7wwce",
+          "value": "{\"app\":{\"color\":\"#161F2C\",\"secondaryColor\":\"#9580f2\",\"openConfig\":{\"layout\":\"default\",\"openTo\":\"home\",\"spaces\":[{\"type\":\"home\",\"label\":\"Home\",\"navigationLabel\":\"Home\",\"badge\":null},{\"type\":\"messages\",\"label\":\"Messages\",\"navigationLabel\":\"Messages\",\"badge\":null},{\"type\":\"tickets\",\"label\":\"Tickets\",\"navigationLabel\":\"Tickets\",\"badge\":null}],\"userHasReceivedChecklists\":false,\"userHasLiveNewsfeed\":false,\"userHasTickets\":false},\"selfServeSuggestionsMatch\":false,\"name\":\"Decipad\",\"features\":{\"anonymousInboundMessages\":true,\"googleAnalytics\":true,\"hubspotInstalled\":false,\"inboundMessages\":true,\"marketoEnrichmentInstalled\":false,\"outboundMessages\":true,\"googleAnalytics4Integration\":true},\"launcherLogoUrl\":null,\"inboundConversationsDisabled\":false,\"isInstantBootEnabled\":true,\"alignment\":\"right\",\"horizontalPadding\":20,\"verticalPadding\":20,\"isDeveloperWorkspace\":false,\"customGoogleAnalyticsTrackerId\":null},\"launcher\":{\"isLauncherEnabled\":false},\"launcherDiscoveryMode\":{\"hasDiscoveredLauncher\":false},\"user\":{\"role\":\"user\",\"locale\":\"en\",\"hasConversations\":true},\"message\":{},\"conversations\":{\"byId\":{}},\"openOnBoot\":{\"type\":null,\"metadata\":{}},\"operator\":{\"lastComposerEvent\":0},\"router\":{\"location\":null,\"action\":null,\"previousLocations\":[]}}"
+        },
+        {
           "name": "ajs_anonymous_id",
-          "value": "\"a9530526-84b4-4bcc-8cec-802fa5254603\""
+          "value": "\"84e323c0-5381-4cfe-a10e-2083561f8b16\""
         },
         {
           "name": "ajs_user_traits",
@@ -93,7 +93,7 @@
         },
         {
           "name": "nextauth.message",
-          "value": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1702642705}"
+          "value": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1702648898}"
         }
       ]
     }

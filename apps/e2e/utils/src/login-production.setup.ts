@@ -45,21 +45,17 @@ test('save storage state for reuse', async ({ page }) => {
     )
   ).toBeVisible();
 
-  const TESTMAIL_APIKEY = '25128513-e175-4cd7-be1c-7673e3eab0d4';
-  const TESTMAIL_NAMESPACE = 'q71nx';
-  // Setup our JSON API endpoint
-  const ENDPOINT = `https://api.testmail.app/api/json?apikey=${TESTMAIL_APIKEY}&namespace=${TESTMAIL_NAMESPACE}`;
+  const ENDPOINT = `https://api.testmail.app/api/json?apikey=${process.env.TESTMAIL_APIKEY}&namespace=${process.env.TESTMAIL_NAMESPACE}`;
   const startTimestamp = Date.now();
 
   const response = await axios.get(
     `${ENDPOINT}&tag=${TAG}&timestamp_from=${startTimestamp}&livequery=true`
   );
-
   const inbox = response.data;
   const htmlString = inbox.emails[0].html;
   const regex = /<a\s+class="h2b-button"\s+[^>]*\s+href="([^"]+)"/;
   const match = htmlString.match(regex);
-  const link = match ? match[1] : null;
+  const link = match[1];
 
   page.goto(link);
   const workspace = new Workspace(page);
