@@ -17,18 +17,11 @@
         "command": "yarn tsc -b libs/language-utils"
       }
     },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/language-utils"],
-      "options": {
-        "jestConfig": "libs/language-units/jest.config.js"
-      }
-    },
     "depcheck": {
       "executor": "nx:run-commands",
       "options": {
         "command": "../../node_modules/.bin/madge --circular src",
-        "cwd": "libs/language-units"
+        "cwd": "libs/language-utils"
       }
     }
   },

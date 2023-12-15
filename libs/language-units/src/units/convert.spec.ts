@@ -8,13 +8,13 @@ setupDeciNumberSnapshotSerializer();
 describe('convert', () => {
   it('throws when from unit is unknown', () => {
     expect(() => convertBetweenUnits(N(1), U('apples'), U('meters'))).toThrow(
-      'Inference Error: cannot-convert-between-units'
+      'Cannot convert between units'
     );
   });
 
   it('throws when to unit is unknown', () => {
     expect(() => convertBetweenUnits(N(1), U('meters'), U('jeeters'))).toThrow(
-      'Inference Error: cannot-convert-between-units'
+      'Cannot convert between units'
     );
   });
 
@@ -64,7 +64,7 @@ describe('convert', () => {
 
   it('throws if units are not of the same base quantity', () => {
     expect(() => convertBetweenUnits(N(1), U('meters'), U('grams'))).toThrow(
-      'Inference Error: cannot-convert-between-units'
+      'Cannot convert between units'
     );
   });
 
