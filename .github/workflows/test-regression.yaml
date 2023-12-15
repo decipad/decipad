@@ -58,7 +58,7 @@ jobs:
           REACT_APP_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           TESTMAIL_APIKEY: '${{secrets.TESTMAIL_APIKEY}}'
-          TESTMAIL_NAMESPACE: '${{secrets.TESTMAIL_APIKEY}}'
+          TESTMAIL_NAMESPACE: '${{secrets.TESTMAIL_NAMESPACE}}'
           DECI_VERBOSE: false
         run: ./scripts/e2e-regression.sh
 
