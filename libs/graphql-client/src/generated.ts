@@ -29,8 +29,10 @@ export type Attachment = {
   fileType: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   pad?: Maybe<Pad>;
+  padId: Scalars['String']['output'];
   uploadedBy?: Maybe<User>;
   url: Scalars['String']['output'];
+  userId?: Maybe<Scalars['String']['output']>;
 };
 
 export type CreateAttachmentForm = {
@@ -722,6 +724,7 @@ export type Role = {
   name: Scalars['String']['output'];
   users: Array<User>;
   workspace: Workspace;
+  workspaceId: Scalars['String']['output'];
 };
 
 export type RoleAccess = {
@@ -959,6 +962,7 @@ export type Workspace = {
   name: Scalars['String']['output'];
   pads: PagedPadResult;
   resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
+  roles?: Maybe<Array<Role>>;
   secrets: Array<Secret>;
   sections: Array<Section>;
   workspaceExecutedQuery?: Maybe<WorkspaceExecutedQuery>;
@@ -992,7 +996,7 @@ export type WorkspaceInput = {
 
 export type WorkspaceSubscription = {
   __typename?: 'WorkspaceSubscription';
-  customer_id: Scalars['String']['output'];
+  customer_id?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
   paymentLink: Scalars['String']['output'];
   paymentStatus: SubscriptionPaymentStatus;
@@ -2382,8 +2386,10 @@ export type GraphCacheResolvers = {
     fileType?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['ID'] | string>,
     pad?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, WithTypename<Pad> | string>,
+    padId?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>,
     uploadedBy?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, WithTypename<User> | string>,
-    url?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>
+    url?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>,
+    userId?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Array<WithTypename<KeyValue> | string>>,
@@ -2489,7 +2495,8 @@ export type GraphCacheResolvers = {
     id?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Scalars['ID'] | string>,
     name?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Scalars['String'] | string>,
     users?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Array<WithTypename<User> | string>>,
-    workspace?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, WithTypename<Workspace> | string>
+    workspace?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, WithTypename<Workspace> | string>,
+    workspaceId?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Scalars['String'] | string>
   },
   RoleAccess?: {
     canComment?: GraphCacheResolver<WithTypename<RoleAccess>, Record<string, never>, Scalars['Boolean'] | string>,
@@ -2614,6 +2621,7 @@ export type GraphCacheResolvers = {
     name?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Scalars['String'] | string>,
     pads?: GraphCacheResolver<WithTypename<Workspace>, WorkspacePadsArgs, WithTypename<PagedPadResult> | string>,
     resourceUsages?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<ResourceUsage> | string>>,
+    roles?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Role> | string>>,
     secrets?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Secret> | string>>,
     sections?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Section> | string>>,
     workspaceExecutedQuery?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, WithTypename<WorkspaceExecutedQuery> | string>,
@@ -2801,8 +2809,10 @@ export type GraphCacheUpdaters = {
     fileType?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
     pad?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
+    padId?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
     uploadedBy?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
-    url?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>
+    url?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
+    userId?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>,
@@ -2908,7 +2918,8 @@ export type GraphCacheUpdaters = {
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
     users?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
-    workspace?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>
+    workspace?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
+    workspaceId?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>
   },
   RoleAccess?: {
     canComment?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleAccess>>, Record<string, never>>,
@@ -3033,6 +3044,7 @@ export type GraphCacheUpdaters = {
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     pads?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, WorkspacePadsArgs>,
     resourceUsages?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
+    roles?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     secrets?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     sections?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     workspaceExecutedQuery?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
