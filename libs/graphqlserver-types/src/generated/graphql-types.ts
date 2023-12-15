@@ -955,7 +955,7 @@ export type Workspace = {
   name: Scalars['String']['output'];
   pads: PagedPadResult;
   resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
-  roles?: Maybe<Array<RoleAccess>>;
+  roles?: Maybe<Array<Role>>;
   secrets: Array<Secret>;
   sections: Array<Section>;
   workspaceExecutedQuery?: Maybe<WorkspaceExecutedQuery>;
@@ -1628,7 +1628,7 @@ export type WorkspaceResolvers<ContextType = GraphqlContext, ParentType extends 
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   pads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<WorkspacePadsArgs, 'page'>>;
   resourceUsages?: Resolver<Maybe<Array<Maybe<ResolversTypes['ResourceUsage']>>>, ParentType, ContextType>;
-  roles?: Resolver<Maybe<Array<ResolversTypes['RoleAccess']>>, ParentType, ContextType>;
+  roles?: Resolver<Maybe<Array<ResolversTypes['Role']>>, ParentType, ContextType>;
   secrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType>;
   sections?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType>;
   workspaceExecutedQuery?: Resolver<Maybe<ResolversTypes['WorkspaceExecutedQuery']>, ParentType, ContextType>;

@@ -22,7 +22,6 @@ import {
   PermissionType,
   Resolvers,
   Role,
-  RoleAccess,
   Workspace,
   WorkspaceAccess,
 } from '@decipad/graphqlserver-types';
@@ -247,12 +246,9 @@ const resolvers: Resolvers = {
         }
       }
 
-      const roleAccess = roles.sort(byDesc('name')).map((r) => ({
-        ...r,
-        roleId: r.id,
-      }));
+      const roleAccess = roles.sort(byDesc('name'));
 
-      return roleAccess as unknown as Array<RoleAccess>;
+      return roleAccess as unknown as Array<Role>;
     },
 
     async access(workspace) {
