@@ -54,8 +54,6 @@ describe('onDragStartSmartRef', () => {
       result,
     })(dragEvent);
 
-    expect(dndPreviewActions.previewText).toHaveBeenCalledWith(
-      'FormattedString'
-    );
+    expect(dndPreviewActions.previewText).toHaveBeenCalledWith('2');
   });
 });
