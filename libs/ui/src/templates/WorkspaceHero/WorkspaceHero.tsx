@@ -1,6 +1,8 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../atoms';
 import { Deci } from '../../icons';
 import {
   componentCssVars,
@@ -17,6 +19,7 @@ type WorkspaceHeroProps = {
   membersCount: number;
   membersHref?: string;
   creditsLeft?: number;
+  creditsHref?: string;
   onCreateNotebook?: () => void;
 };
 
@@ -26,6 +29,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   membersCount,
   membersHref,
   creditsLeft,
+  creditsHref,
   onCreateNotebook,
 }) => {
   const plan = isPremium ? (
@@ -34,12 +38,19 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
     'Free plan'
   );
   const members = <MembersCounter number={membersCount} />;
+  const navigate = useNavigate();
 
   const credits = isFlagEnabled('RESOURCE_USAGE_COUNT') && (
     <span>
       <CreditsLabel>Credits</CreditsLabel>
       <CreditsLeft noCreditsLeft={creditsLeft === 0}>{creditsLeft}</CreditsLeft>
-      <button css={addMoreCreditsButton}>Add more</button>
+      <Button
+        type="secondary"
+        styles={addMoreCreditsButton}
+        onClick={() => creditsHref && navigate(creditsHref)}
+      >
+        Add more
+      </Button>
     </span>
   );
 
@@ -49,7 +60,6 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
         membersHref={membersHref}
         onCreateNotebook={onCreateNotebook}
       />
-
       <DeciLogo children={<Deci />} />
       <div data-testid="workspace-hero-title">
         <Title>
@@ -74,6 +84,7 @@ const addMoreCreditsButton = css({
   padding: '4px',
   backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
   color: componentCssVars('ButtonTertiaryAltDefaultText'),
+  display: 'inline',
 });
 
 const Container = styled.div({

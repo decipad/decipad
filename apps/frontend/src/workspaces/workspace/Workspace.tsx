@@ -13,6 +13,7 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
+  AddMoreCreditsModal,
   CreateWorkspaceModal,
   Dashboard,
   DashboardSidebar,
@@ -259,6 +260,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                       membersCount={currentWorkspace.membersCount}
                       onCreateNotebook={handleCreateNotebook}
                       membersHref={currentWorkspaceRoute.members({}).$}
+                      creditsHref={currentWorkspaceRoute.addcredits({}).$}
                       creditsLeft={creditsLeft}
                     />
                     <NotebookList
@@ -368,6 +370,16 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                   closeHref={currentWorkspaceRoute.$}
                   currentWorkspace={currentWorkspace}
                 />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.addcredits.template}
+            element={
+              <LazyRoute>
+                <AddMoreCreditsModal
+                  closeHref={currentWorkspaceRoute.$}
+                ></AddMoreCreditsModal>
               </LazyRoute>
             }
           />
