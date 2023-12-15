@@ -70,13 +70,14 @@ const suggestionContainerStyles = css({
 
 const suggestionStyles = css(p12Medium, {
   border: `1px solid ${cssVar('borderDefault')}`,
-  color: cssVar('textDefault'),
+  color: componentCssVars('AIAssistantHighlightColor'),
   padding: '5px 8px 3px',
   borderRadius: 8,
   cursor: 'pointer',
 
   '&:hover': {
     backgroundColor: cssVar('backgroundDefault'),
+    borderColor: componentCssVars('AIAssistantHighlightColor'),
   },
 });
 

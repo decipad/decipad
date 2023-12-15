@@ -192,14 +192,31 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                 status: 'success',
               });
             } catch (err) {
-              handleAddMessage({
-                type: 'assistant',
-                id: nanoid(),
-                content: message.content,
-                timestamp: Date.now(),
-                replyTo: userMessage.id,
-                status: 'success',
-              });
+              // Try to extract the answer from the message when AI hallucinates
+              // and returns invalid JSON
+              const findAnswer = message.content.match(/"answer":\s*"(.*)"/);
+
+              if (findAnswer) {
+                const answerString = findAnswer[1].replace(/\\n/g, '\n');
+
+                handleAddMessage({
+                  type: 'assistant',
+                  id: nanoid(),
+                  content: answerString,
+                  timestamp: Date.now(),
+                  replyTo: userMessage.id,
+                  status: 'success',
+                });
+              } else {
+                handleAddMessage({
+                  type: 'assistant',
+                  id: nanoid(),
+                  content: message.content,
+                  timestamp: Date.now(),
+                  replyTo: userMessage.id,
+                  status: 'success',
+                });
+              }
             }
           }
         }
