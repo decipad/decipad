@@ -39,8 +39,6 @@ export const getWorkspaceSubscription = async (
     })
   ).Items[0];
 
-  console.log(workspaceSubs);
-
   if (workspaceSubs == null) {
     return null;
   }
