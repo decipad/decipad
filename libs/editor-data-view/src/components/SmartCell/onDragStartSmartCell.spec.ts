@@ -33,7 +33,9 @@ describe('onDragStartSmartCell', () => {
       },
     } as any;
     result = {
-      type: 'number',
+      type: {
+        kind: 'number',
+      },
       value: new DeciNumber('2'),
     };
   });
