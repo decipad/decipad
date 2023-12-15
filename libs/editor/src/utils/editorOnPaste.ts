@@ -6,7 +6,7 @@ import {
   MyNode,
   AnyElement,
 } from '@decipad/editor-types';
-import { getNode } from '@udecode/plate-common';
+import { getNode, insertFragment } from '@udecode/plate-common';
 import { RemoteComputer } from '@decipad/remote-computer';
 import { clone } from '@decipad/editor-utils';
 
@@ -45,8 +45,12 @@ export const editorOnPaste = (
     if (!editorIds.some((ele) => dataIds.includes(ele))) return;
 
     e.preventDefault();
-    editor.insertFragment(
-      decodedData.map((node: MyNode) => clone(computer, node))
+    insertFragment(
+      editor,
+      decodedData.map((node: MyNode) => clone(computer, node)),
+      {
+        at: editor.selection.anchor.path,
+      }
     );
   }
 };
