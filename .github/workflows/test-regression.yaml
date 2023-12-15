@@ -1,10 +1,24 @@
 name: 🔬 Run Production Regression Tests
 
 on:
-  workflow_run:
-    workflows: ["Deploy Prod"]
-    types:
-      - completed
+  push:
+    # Since Percy will auto-approve main, it'll become the new baseline for
+    # future PRs.
+    branches: [main]
+    paths-ignore:
+      - '.github/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/docs/**'
+  pull_request:
+    types: [opened, reopened, synchronize]
+    paths-ignore:
+      - '.github/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/docs/**'
 
 jobs:
   build:
