@@ -12,7 +12,6 @@ import {
   Resolvers,
 } from '@decipad/graphqlserver-types';
 import { getDefined } from '@decipad/utils';
-import cloneDeep from 'lodash.clonedeep';
 
 const isDatabaseSource = new Set<ExternalProvider>([
   'postgresql',
@@ -45,7 +44,7 @@ const externalDataResource = Resource<
   ExternalDataSourceRecord,
   ExternalDataSource,
   ExternalDataSourceCreateInput,
-  ExternalDataSourceUpdateInput
+  { dataSource: ExternalDataSourceUpdateInput }
 >({
   resourceTypeName: 'externaldatasources',
   humanName: 'external data source',
@@ -78,10 +77,10 @@ const externalDataResource = Resource<
     };
     return eds;
   },
-  updateRecordFrom: (record, dataSource) => {
+  updateRecordFrom: (record, { dataSource }) => {
     return {
       ...record,
-      ...cloneDeep(dataSource),
+      ...dataSource,
     };
   },
   skipPermissions: true,
