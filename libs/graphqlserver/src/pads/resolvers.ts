@@ -33,7 +33,6 @@ import { maximumPermissionIn } from 'libs/services/src/authorization/maximum-per
 import { notebook } from 'libs/backend-resources/src/resources';
 import {
   Pad,
-  PadInput,
   PagedPadResult,
   PermissionType,
   Resolvers,
@@ -116,7 +115,7 @@ const resolvers: Resolvers = {
 
       return padResource.create(
         _,
-        { workspaceId: opts.workspaceId, pad: pad as PadInput },
+        { workspaceId: opts.workspaceId, pad },
         context
       );
     },
