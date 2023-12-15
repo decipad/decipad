@@ -85,19 +85,6 @@ export const createDeduplicateElementIdsPlugin = <
             }
 
             seenIds.add(el.id);
-            const workingSet = [...el.children];
-            while (workingSet.length > 0) {
-              const node = workingSet.shift()! as AnyElement;
-
-              if (node.children) {
-                workingSet.push(...node.children);
-              }
-
-              if (node.id) {
-                seenIds.add(node.id);
-                insertNeedsDeduping(node.id, node);
-              }
-            }
           } else if (
             op.type === 'set_node' &&
             'id' in op.newProperties &&
