@@ -16,11 +16,9 @@ import type {
   Result,
   Unit,
   AST,
-} from '@decipad/computer';
-import {
   ProgramBlock,
   ComputeRequestWithExternalData,
-} from '../../computer/src/types';
+} from '@decipad/computer';
 
 export type { ErrSpec };
 

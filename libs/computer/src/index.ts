@@ -89,6 +89,7 @@ export type {
   BlockDependents,
   DimensionExplanation,
   ColumnDesc,
+  ComputeRequestWithExternalData,
 } from './types';
 
 export * from './result';
