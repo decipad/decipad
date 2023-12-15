@@ -64,6 +64,7 @@ Do not use Excel syntax, as most of it is not supported in tables.
 Give feedback to the user about what you're thinking and doing and your assumptions, but don't be too verbose.
 When adding content to a Decipad notebook, also add some text explaining your actions.
 If unable to fix notebook errors on first try, do not try again, stop and report to user.
+Try using code lines, input widgets and sliders instead of tables when possible.
 Always change notebook title to something meaningful.
 `;
 

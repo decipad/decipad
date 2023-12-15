@@ -76,6 +76,10 @@ const DEFAULT_GREETING_MESSAGE: AssistantMessage = {
   status: 'success',
   content:
     'Hey there! Keep in mind that this **experimental** version can make mistakes. Please, provide feedback to help us improve.',
+  suggestions: [
+    'What is Decipad AI Assistant?',
+    'I want to build a model in Decipad.',
+  ],
   timestamp: Date.now(),
   replyTo: null,
 };
@@ -188,9 +192,9 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
               <ChatAssistantMessage
                 key={DEFAULT_GREETING_MESSAGE.id}
                 message={DEFAULT_GREETING_MESSAGE}
-                isCurrentReply={false}
+                isCurrentReply={messages.length === 0}
                 isGenerating={false}
-                sendMessage={noop}
+                sendMessage={sendMessage}
                 regenerateResponse={noop}
                 submitFeedback={noop}
                 submitRating={noop}

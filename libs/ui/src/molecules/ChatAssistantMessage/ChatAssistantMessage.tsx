@@ -22,8 +22,9 @@ import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
 import { Tooltip } from '../../atoms';
 import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import { noop } from '@decipad/utils';
+import { ClientEventsContext } from '@decipad/client-events';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -64,20 +65,24 @@ const contentStyles = css(p14Regular, {
 const suggestionContainerStyles = css({
   display: 'flex',
   alignItems: 'center',
-  padding: '0px 6px',
+  flexWrap: 'wrap',
+  padding: '0px 6px 4px',
   gap: 4,
 });
 
 const suggestionStyles = css(p12Medium, {
   border: `1px solid ${cssVar('borderDefault')}`,
-  color: componentCssVars('AIAssistantHighlightColor'),
+  color: componentCssVars('AIAssistantHighlightTextColor'),
   padding: '5px 8px 3px',
   borderRadius: 8,
   cursor: 'pointer',
 
   '&:hover': {
     backgroundColor: cssVar('backgroundDefault'),
-    borderColor: componentCssVars('AIAssistantHighlightColor'),
+  },
+
+  '&:active': {
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });
 
@@ -139,6 +144,8 @@ export const ChatAssistantMessage: React.FC<Props> = ({
   const [hasRated, setHasRated] = useState(false);
   const [hasSubmittedFeedback, setHasSubmittedFeedback] = useState(false);
 
+  const clientEvent = useContext(ClientEventsContext);
+
   const handleSendRating = useCallback(
     (r: 'like' | 'dislike') => {
       submitRating(r);
@@ -153,6 +160,20 @@ export const ChatAssistantMessage: React.FC<Props> = ({
       setHasSubmittedFeedback(true);
     },
     [submitFeedback]
+  );
+
+  const handleUseSuggestions = useCallback(
+    (s: string) => {
+      sendMessage(s);
+      clientEvent({
+        type: 'action',
+        action: 'ai chat send message',
+        props: {
+          isSuggested: true,
+        },
+      });
+    },
+    [sendMessage, clientEvent]
   );
 
   const { content, suggestions } = message;
@@ -170,7 +191,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({
               <div
                 key={s}
                 css={suggestionStyles}
-                onClick={() => sendMessage(s)}
+                onClick={() => handleUseSuggestions(s)}
               >
                 {s}
               </div>
