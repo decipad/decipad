@@ -44,8 +44,6 @@ jobs:
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: Build Back-End
-        run: yarn build:backend
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
