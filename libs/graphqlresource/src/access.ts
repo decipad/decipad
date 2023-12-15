@@ -41,7 +41,7 @@ export function access<
     const userAccesses = permissions
       .filter((p) => p.user_id !== 'null' && p.role_id === 'null')
       .map((p) => ({
-        user_id: p.user_id,
+        userId: p.user_id,
         permission: p.type,
         canComment: p.can_comment,
         createdAt: p.createdAt,

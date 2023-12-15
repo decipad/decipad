@@ -1,5 +1,4 @@
 import stringify from 'json-stringify-safe';
-import { ID } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import {
   create as createPad2,
@@ -17,7 +16,7 @@ import { ELEMENT_TITLE, RootDocument } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import Boom from '@hapi/boom';
 import { getNodeString } from '@udecode/plate-common';
-import { GraphqlContext, Pad } from '@decipad/graphqlserver-types';
+import { MutationResolvers, Pad } from '@decipad/graphqlserver-types';
 
 const notebooks = resource('notebook');
 const PUBLISHED_SNAPSHOT_NAME = 'Published 1';
@@ -90,15 +89,11 @@ async function getNotebookContent(
   return [publishedDoc.doc, getNodeString(publishedDoc.doc.children[0])];
 }
 
-export const duplicatePad = async (
-  _: unknown,
-  {
-    id,
-    document: _document,
-    targetWorkspace,
-  }: { id: ID; document?: string; targetWorkspace?: string },
-  context: GraphqlContext
-): Promise<Pad> => {
+export const duplicatePad: MutationResolvers['duplicatePad'] = async (
+  _,
+  { id, document: _document, targetWorkspace },
+  context
+) => {
   const user = loadUser(context);
   if (!user) {
     throw new ForbiddenError('Not signed in');
@@ -195,5 +190,5 @@ export const duplicatePad = async (
   // Graphql types mismatch the DB types here.
   // But the mismatch happens because of nested properties
   // and are resolved using their own resolvers.
-  return importedNotebook as unknown as Pad;
+  return importedNotebook as Pad;
 };
