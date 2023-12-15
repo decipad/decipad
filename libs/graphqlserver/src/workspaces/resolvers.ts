@@ -18,7 +18,6 @@ import { getWorkspaceMembersCount } from './workspace.helpers';
 import { workspaceResource } from './workspaceResource';
 import { withSubscriptionSideEffects } from './workspaceStripeEffects';
 import {
-  PagedPadResult,
   PermissionType,
   Resolvers,
   Role,
@@ -27,6 +26,7 @@ import {
 } from '@decipad/graphqlserver-types';
 import { WorkspaceRecord } from '@decipad/backendtypes';
 import by from 'libs/graphqlresource/src/utils/by';
+import { padResource } from '../pads/padResource';
 
 const workspaces = resource('workspace');
 
@@ -344,7 +344,7 @@ const resolvers: Resolvers = {
         },
       });
 
-      const pagedPadsItems = pagedDbPads.items as PagedPadResult['items'];
+      const pagedPadsItems = pagedDbPads.items.map(padResource.toGraphql);
 
       return {
         ...pagedDbPads,
