@@ -65,7 +65,6 @@ const resolvers: Resolvers = {
     },
     async attachFileToPad(_, { handle }, context) {
       const user = requireUser(context);
-      console.log('attach file to pad', handle);
 
       const data = await tables();
       const attachment = await data.futurefileattachments.get({ id: handle });
@@ -97,11 +96,11 @@ const resolvers: Resolvers = {
         id: newFileAttachment.id,
         fileName: newFileAttachment.user_filename,
         fileType: newFileAttachment.filetype,
-        uploadedByUserId: newFileAttachment.user_id,
+        userId: newFileAttachment.user_id,
         padId: parsedResource.id,
         createdAt: newFileAttachment.createdAt,
         fileSize: newFileAttachment.filesize,
-        url: '', // TODO
+        url: newFileAttachment.resource_uri,
       };
     },
 
