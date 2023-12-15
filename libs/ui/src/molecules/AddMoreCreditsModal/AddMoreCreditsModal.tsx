@@ -1,7 +1,9 @@
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../atoms';
 import { ClosableModal } from '../../organisms';
+import { cssVar, p14Regular, p18Medium } from '../../primitives';
 
 type AddMoreCreditsModalProps = {
   onClickAddMore?: () => void;
@@ -20,19 +22,37 @@ export const AddMoreCreditsModal: React.FC<AddMoreCreditsModalProps> = ({
       Heading="h2"
       closeAction={() => navigate(closeHref)}
     >
-      <ModalSubtitle>
-        <p>500 Credits</p>
-        <p>$10</p>
-      </ModalSubtitle>
-      <p>Add 500 credits to your workspace</p>
-      <Button onClick={onClickAddMore} type="primaryBrand">
-        Buy Now
-      </Button>
+      <ModalWrapper>
+        <ModalSubtitle>
+          <p>500 Credits</p>
+          <p>$10</p>
+        </ModalSubtitle>
+        <p css={p14Regular}>Add 500 credits to your workspace</p>
+        <Button
+          onClick={onClickAddMore}
+          type="primaryBrand"
+          styles={buyNowButtonStyles}
+        >
+          Buy Now
+        </Button>
+      </ModalWrapper>
     </ClosableModal>
   );
 };
 
-const ModalSubtitle = styled.div({
+const ModalSubtitle = styled.div(p18Medium, {
   display: 'flex',
   justifyContent: 'space-between',
+  marginBottom: '8px',
+});
+
+const ModalWrapper = styled.div({
+  borderRadius: '12px',
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  padding: '20px',
+});
+
+const buyNowButtonStyles = css({
+  marginTop: '16px',
+  width: '100%',
 });
