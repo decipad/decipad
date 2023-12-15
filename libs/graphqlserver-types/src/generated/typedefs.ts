@@ -24,9 +24,11 @@ type Attachment {
   fileName: String!
   fileType: String!
   fileSize: Int!
+  userId: String
   uploadedBy: User
   createdAt: DateTime
   url: String!
+  padId: String!
   pad: Pad
 }
 
@@ -695,7 +697,7 @@ enum SubscriptionPaymentStatus {
 
 type WorkspaceSubscription {
   id: String!
-  customer_id: String!
+  customer_id: String
   paymentStatus: SubscriptionPaymentStatus!
   paymentLink: String!
   status: SubscriptionStatus

@@ -12,7 +12,6 @@ import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import { requireUser } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
 import { Attachment, Pad, Resolvers, User } from '@decipad/graphqlserver-types';
-import { getDefined } from '@decipad/utils';
 import { FileAttachmentRecord } from '@decipad/backendtypes';
 
 const ONE_HOUR_IN_SECONDS = 60 * 60;
@@ -66,6 +65,7 @@ const resolvers: Resolvers = {
     },
     async attachFileToPad(_, { handle }, context) {
       const user = requireUser(context);
+      console.log('attach file to pad', handle);
 
       const data = await tables();
       const attachment = await data.futurefileattachments.get({ id: handle });
@@ -145,9 +145,10 @@ const resolvers: Resolvers = {
           fileName: fileAttachment.user_filename,
           fileType: fileAttachment.filetype,
           fileSize: fileAttachment.filesize,
-          uploadedByUserId: fileAttachment.user_id,
+          userId: fileAttachment.user_id,
           createdAt: fileAttachment.createdAt,
           url: fileAttachment.resource_uri,
+          padId: pad.id,
         })
       )) {
         if (attachment) {
@@ -162,19 +163,23 @@ const resolvers: Resolvers = {
   Attachment: {
     async uploadedBy(attachment) {
       const data = await tables();
+      if (!attachment.userId) {
+        return null;
+      }
+
       return (await data.users.get({
-        id: getDefined(attachment.uploadedBy?.id),
+        id: attachment.userId,
       })) as User;
     },
 
     url(attachment) {
-      return attachmentUrl(getDefined(attachment.pad?.id), attachment.id);
+      return attachmentUrl(attachment.padId, attachment.id);
     },
 
     async pad(attachment) {
       const data = await tables();
       return (await data.pads.get({
-        id: getDefined(attachment.pad?.id),
+        id: attachment.padId,
       })) as Pad;
     },
   },

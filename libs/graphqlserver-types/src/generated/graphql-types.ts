@@ -28,8 +28,10 @@ export type Attachment = {
   fileType: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   pad?: Maybe<Pad>;
+  padId: Scalars['String']['output'];
   uploadedBy?: Maybe<User>;
   url: Scalars['String']['output'];
+  userId?: Maybe<Scalars['String']['output']>;
 };
 
 export type CreateAttachmentForm = {
@@ -989,7 +991,7 @@ export type WorkspaceInput = {
 
 export type WorkspaceSubscription = {
   __typename?: 'WorkspaceSubscription';
-  customer_id: Scalars['String']['output'];
+  customer_id?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
   paymentLink: Scalars['String']['output'];
   paymentStatus: SubscriptionPaymentStatus;
@@ -1225,8 +1227,10 @@ export type AttachmentResolvers<ContextType = GraphqlContext, ParentType extends
   fileType?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType>;
+  padId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   uploadedBy?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  userId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1653,7 +1657,7 @@ export type WorkspaceExecutedQueryResolvers<ContextType = GraphqlContext, Parent
 };
 
 export type WorkspaceSubscriptionResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['WorkspaceSubscription'] = ResolversParentTypes['WorkspaceSubscription']> = {
-  customer_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  customer_id?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentLink?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   paymentStatus?: Resolver<ResolversTypes['SubscriptionPaymentStatus'], ParentType, ContextType>;

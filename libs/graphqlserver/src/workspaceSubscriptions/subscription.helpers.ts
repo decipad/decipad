@@ -39,6 +39,8 @@ export const getWorkspaceSubscription = async (
     })
   ).Items[0];
 
+  console.log(workspaceSubs);
+
   if (workspaceSubs == null) {
     return null;
   }
@@ -46,7 +48,7 @@ export const getWorkspaceSubscription = async (
   // Cast because the _technical_ type is an enum.
   return {
     ...workspaceSubs,
-    customer_id: getDefined(workspaceSubs.customer_id),
+    customer_id: workspaceSubs.customer_id,
     paymentStatus: workspaceSubs.paymentStatus as SubscriptionPaymentStatus,
   };
 };

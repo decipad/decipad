@@ -14,9 +14,11 @@ type Attachment {
   fileName: String!
   fileType: String!
   fileSize: Int!
+  userId: String
   uploadedBy: User
   createdAt: DateTime
   url: String!
+  padId: String!
   pad: Pad
 }
 
