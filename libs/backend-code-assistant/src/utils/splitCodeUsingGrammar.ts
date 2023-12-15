@@ -1,4 +1,4 @@
-import { AST, parseBlock } from '@decipad/remote-computer';
+import { type AST, parseBlock } from '@decipad/remote-computer';
 import { CodeResult, SplitCodeResult } from '../types';
 
 const getOneCodeResult = (

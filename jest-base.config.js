@@ -28,6 +28,10 @@ module.exports = {
   moduleNameMapper: {
     ...moduleNameMapper,
     '@decipad/editor-types': join(__dirname, 'libs/editor-types/src/index.ts'),
+    '@decipad/remote-computer': join(
+      __dirname,
+      'libs/remote-computer/src/index.ts'
+    ),
   },
 
   setupFilesAfterEnv: [
