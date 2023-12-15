@@ -6,6 +6,8 @@ input RoleInput {
 type Role {
   id: ID!
   name: String!
+  # Helps with resolvers
+  workspaceId: String!
   workspace: Workspace!
   users: [User!]!
   createdAt: DateTime

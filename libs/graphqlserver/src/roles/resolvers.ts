@@ -21,6 +21,7 @@ import {
   Workspace,
   User as GQLUser,
 } from '@decipad/graphqlserver-types';
+import { getDefined } from '@decipad/utils';
 
 const { urlBase } = appConfig();
 const { inviteExpirationSeconds } = authConfig();
@@ -147,12 +148,15 @@ const resolvers: Resolvers = {
 
       const data = await tables();
       await data.workspaceroles.create(newRole);
-      return {
+      const r = {
         ...newRole,
         /* for typescript, other resolvers will take care of this */
-        users: [],
-        workspace: {} as any,
-      } satisfies Role;
+        // users: [],
+        // workspace: {} as any,
+        workspaceId: role.workspaceId,
+      } as unknown as Role;
+
+      return r;
     },
 
     async removeRole(_, { roleId }, context) {
@@ -307,17 +311,17 @@ const resolvers: Resolvers = {
 
   Role: {
     async workspace(role, _, context) {
-      const workspaceResource = `/workspaces/${role.workspace.id}`;
+      const workspaceResource = `/workspaces/${role.workspaceId}`;
       await isAuthenticatedAndAuthorized(workspaceResource, context, 'READ');
 
       const data = await tables();
       return data.workspaces.get({
-        id: role.workspace.id,
+        id: role.workspaceId,
       }) as unknown as Workspace;
     },
     async users(role, _, context) {
       const roleResource = `/roles/${role.id}`;
-      const workspaceResource = `/workspaces/${role.workspace.id}`;
+      const workspaceResource = `/workspaces/${role.workspaceId}`;
       if (
         !(await isAuthorized(roleResource, context, 'READ')) &&
         !(await isAuthorized(workspaceResource, context, 'ADMIN'))
@@ -346,6 +350,20 @@ const resolvers: Resolvers = {
       }
 
       return users as Array<GQLUser>;
+    },
+  },
+  RoleAccess: {
+    async role(r) {
+      const data = await tables();
+      const dbRole = await data.workspaceroles.get({ id: r.roleId });
+      return {
+        ...dbRole,
+        name: getDefined(dbRole).name,
+        id: r.roleId,
+        users: [],
+        workspace: {} as any,
+        workspaceId: getDefined(dbRole).workspace_id,
+      } satisfies Role;
     },
   },
 };

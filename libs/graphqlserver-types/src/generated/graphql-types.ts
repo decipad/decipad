@@ -719,6 +719,7 @@ export type Role = {
   name: Scalars['String']['output'];
   users: Array<User>;
   workspace: Workspace;
+  workspaceId: Scalars['String']['output'];
 };
 
 export type RoleAccess = {
@@ -1448,6 +1449,7 @@ export type RoleResolvers<ContextType = GraphqlContext, ParentType extends Resol
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   users?: Resolver<Array<ResolversTypes['User']>, ParentType, ContextType>;
   workspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType>;
+  workspaceId?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 

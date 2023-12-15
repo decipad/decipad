@@ -37,7 +37,6 @@ import {
   PagedPadResult,
   PermissionType,
   Resolvers,
-  Role,
   Section,
   User,
   Workspace,
@@ -276,20 +275,6 @@ const resolvers: Resolvers = {
 
       const padIds = (await data.pads.query(query)).Items.map((e) => e.id);
       return (await data.pads.batchGet(padIds)) as Array<Pad>;
-    },
-  },
-
-  RoleAccess: {
-    async role({ roleId }) {
-      const data = await tables();
-      const dbRole = await data.workspaceroles.get({ id: roleId });
-      return {
-        ...dbRole,
-        name: getDefined(dbRole).name,
-        id: roleId,
-        users: [],
-        workspace: {} as any,
-      } satisfies Role;
     },
   },
 

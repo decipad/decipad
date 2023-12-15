@@ -22,6 +22,7 @@ import {
   WorkspaceAccess,
 } from '@decipad/graphqlserver-types';
 import { WorkspaceRecord } from '@decipad/backendtypes';
+import by from 'libs/graphqlresource/src/utils/by';
 
 const workspaces = resource('workspace');
 
@@ -31,15 +32,15 @@ function WorkspaceRecordToWorkspace(
   return {
     ...workspaceRecord,
     /* These fields are gathered by sub-resolvers */
-    membersCount: 0,
-    pads: {
-      items: [],
-      count: 0,
-      hasNextPage: false,
-    },
-    secrets: [],
-    sections: [],
-  } satisfies Workspace;
+    // membersCount: 0,
+    // pads: {
+    //   items: [],
+    //   count: 0,
+    //   hasNextPage: false,
+    // },
+    // secrets: [],
+    // sections: [],
+  } as unknown as Workspace;
 }
 
 const getWorkspaceById: NonNullable<
@@ -205,13 +206,83 @@ const resolvers: Resolvers = {
   },
 
   Workspace: {
+    // async roles(workspace, _, context) {
+    //   const user = requireUser(context);
+    //   const data = await tables();
+    //   let roles;
+    //
+    //   const workspaceResourceName = `/workspaces/${workspace.id}`;
+    //   if (await isAuthorized(workspaceResourceName, context, 'ADMIN')) {
+    //     roles = (
+    //       await data.workspaceroles.query({
+    //         IndexName: 'byWorkspaceId',
+    //         KeyConditionExpression: 'workspace_id = :workspace_id',
+    //         ExpressionAttributeValues: {
+    //           ':workspace_id': workspace.id,
+    //         },
+    //       })
+    //     ).Items;
+    //   } else {
+    //     roles = [];
+    //     const roleResources = await queryAccessibleResources({
+    //       userId: user.id,
+    //       resourceType: 'roles',
+    //       parentResourceUri: workspaceResourceName,
+    //     });
+    //
+    //     for (const roleResource of roleResources) {
+    //       // TODO should we use Promise.all?
+    //       // eslint-disable-next-line no-await-in-loop
+    //       const role = await data.workspaceroles.get({
+    //         id: roleResource.id,
+    //       });
+    //       if (role) {
+    //         roles.push(role);
+    //       }
+    //     }
+    //   }
+    //
+    //   return roles.sort(byDesc('name'));
+    // },
+
     async access(workspace) {
+      const workspaceResourceName = `/workspaces/${workspace.id}`;
+      const data = await tables();
+      const permissions = (
+        await data.permissions.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': workspaceResourceName,
+          },
+        })
+      ).Items;
+
+      const roleAccesses = permissions
+        .filter((p) => p.role_id !== 'null')
+        .map((p) => ({
+          role_id: p.role_id,
+          permission: p.type,
+          canComment: p.can_comment,
+          createdAt: p.createdAt,
+        }))
+        .sort(by('permission'));
+
+      const userAccesses = permissions
+        .filter((p) => p.user_id !== 'null' && p.role_id === 'null')
+        .map((p) => ({
+          user_id: p.user_id,
+          permission: p.type,
+          canComment: p.can_comment,
+          createdAt: p.createdAt,
+        }))
+        .sort(by('permission'));
+
       return {
         id: workspace.id,
-        /* Roles and users are fetched using their correct resolvers, not here. */
-        roles: [],
-        users: [],
-      } satisfies WorkspaceAccess;
+        roles: roleAccesses,
+        users: userAccesses,
+      } as unknown as WorkspaceAccess;
     },
 
     async membersCount(workspace: Workspace) {
