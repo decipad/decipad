@@ -3,13 +3,16 @@
 import { resource } from '@decipad/backend-resources';
 import { maximumPermissionType } from '@decipad/graphqlresource';
 import { pads } from '@decipad/services';
-import { removeAllPermissionsFor } from '@decipad/services/permissions';
+import {
+  queryAccessibleResources,
+  removeAllPermissionsFor,
+} from '@decipad/services/permissions';
 import { notifyAllWithAccessTo } from '@decipad/services/pubsub';
 import { create as createWorkspace2 } from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
 import { byDesc } from '@decipad/utils';
 import { UserInputError } from 'apollo-server-lambda';
-import { loadUser, requireUser } from '../authorization';
+import { isAuthorized, loadUser, requireUser } from '../authorization';
 import { cancelSubscriptionFromWorkspaceId } from '../workspaceSubscriptions/subscription.helpers';
 import { getWorkspaceMembersCount } from './workspace.helpers';
 import { workspaceResource } from './workspaceResource';
@@ -18,6 +21,8 @@ import {
   PagedPadResult,
   PermissionType,
   Resolvers,
+  Role,
+  RoleAccess,
   Workspace,
   WorkspaceAccess,
 } from '@decipad/graphqlserver-types';
@@ -206,44 +211,49 @@ const resolvers: Resolvers = {
   },
 
   Workspace: {
-    // async roles(workspace, _, context) {
-    //   const user = requireUser(context);
-    //   const data = await tables();
-    //   let roles;
-    //
-    //   const workspaceResourceName = `/workspaces/${workspace.id}`;
-    //   if (await isAuthorized(workspaceResourceName, context, 'ADMIN')) {
-    //     roles = (
-    //       await data.workspaceroles.query({
-    //         IndexName: 'byWorkspaceId',
-    //         KeyConditionExpression: 'workspace_id = :workspace_id',
-    //         ExpressionAttributeValues: {
-    //           ':workspace_id': workspace.id,
-    //         },
-    //       })
-    //     ).Items;
-    //   } else {
-    //     roles = [];
-    //     const roleResources = await queryAccessibleResources({
-    //       userId: user.id,
-    //       resourceType: 'roles',
-    //       parentResourceUri: workspaceResourceName,
-    //     });
-    //
-    //     for (const roleResource of roleResources) {
-    //       // TODO should we use Promise.all?
-    //       // eslint-disable-next-line no-await-in-loop
-    //       const role = await data.workspaceroles.get({
-    //         id: roleResource.id,
-    //       });
-    //       if (role) {
-    //         roles.push(role);
-    //       }
-    //     }
-    //   }
-    //
-    //   return roles.sort(byDesc('name'));
-    // },
+    async roles(workspace, _, context) {
+      const user = requireUser(context);
+      const data = await tables();
+      let roles;
+
+      const workspaceResourceName = `/workspaces/${workspace.id}`;
+      if (await isAuthorized(workspaceResourceName, context, 'ADMIN')) {
+        roles = (
+          await data.workspaceroles.query({
+            IndexName: 'byWorkspaceId',
+            KeyConditionExpression: 'workspace_id = :workspace_id',
+            ExpressionAttributeValues: {
+              ':workspace_id': workspace.id,
+            },
+          })
+        ).Items;
+      } else {
+        roles = [];
+        const roleResources = await queryAccessibleResources({
+          userId: user.id,
+          resourceType: 'roles',
+          parentResourceUri: workspaceResourceName,
+        });
+
+        for (const roleResource of roleResources) {
+          // TODO should we use Promise.all?
+          // eslint-disable-next-line no-await-in-loop
+          const role = await data.workspaceroles.get({
+            id: roleResource.id,
+          });
+          if (role) {
+            roles.push(role);
+          }
+        }
+      }
+
+      const roleAccess = roles.sort(byDesc('name')).map((r) => ({
+        ...r,
+        roleId: r.id,
+      }));
+
+      return roleAccess as unknown as Array<RoleAccess>;
+    },
 
     async access(workspace) {
       const workspaceResourceName = `/workspaces/${workspace.id}`;
@@ -280,7 +290,10 @@ const resolvers: Resolvers = {
 
       return {
         id: workspace.id,
-        roles: roleAccesses,
+        roles: roleAccesses.map((r) => ({
+          ...r,
+          roleId: r.role_id,
+        })),
         users: userAccesses,
       } as unknown as WorkspaceAccess;
     },

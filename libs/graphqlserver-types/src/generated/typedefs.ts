@@ -639,6 +639,7 @@ type Workspace {
   name: String!
   pads(page: PageInput!): PagedPadResult!
   sections: [Section!]!
+  roles: [RoleAccess!]
   createdAt: DateTime
   isPublic: Boolean
   isPremium: Boolean

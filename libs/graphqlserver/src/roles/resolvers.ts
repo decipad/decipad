@@ -353,13 +353,14 @@ const resolvers: Resolvers = {
     },
   },
   RoleAccess: {
-    async role(r) {
+    async role(roleAccess) {
       const data = await tables();
-      const dbRole = await data.workspaceroles.get({ id: r.roleId });
+      const dbRole = await data.workspaceroles.get({ id: roleAccess.roleId });
       return {
         ...dbRole,
         name: getDefined(dbRole).name,
-        id: r.roleId,
+        id: roleAccess.roleId,
+        // Other resolvers will find this
         users: [],
         workspace: {} as any,
         workspaceId: getDefined(dbRole).workspace_id,
