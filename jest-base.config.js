@@ -32,6 +32,12 @@ module.exports = {
       __dirname,
       'libs/remote-computer/src/index.ts'
     ),
+    '@decipad/computer': join(__dirname, 'libs/computer/src/index.ts'),
+    '@decipad/language': join(__dirname, 'libs/language/src/index.ts'),
+    '@decipad/language-types': join(
+      __dirname,
+      'libs/language-types/src/index.ts'
+    ),
   },
 
   setupFilesAfterEnv: [
