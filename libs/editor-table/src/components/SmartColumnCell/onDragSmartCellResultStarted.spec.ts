@@ -34,7 +34,9 @@ describe('onDragSmartCellResultStarted', () => {
       },
     } as any;
     result = {
-      type: 'number',
+      type: {
+        kind: 'number',
+      },
       value: new DeciNumber('2'),
     };
   });
@@ -53,8 +55,6 @@ describe('onDragSmartCellResultStarted', () => {
       result,
     })(dragEvent);
 
-    expect(dndPreviewActions.previewText).toHaveBeenCalledWith(
-      'FormattedString'
-    );
+    expect(dndPreviewActions.previewText).toHaveBeenCalledWith('2');
   });
 });
