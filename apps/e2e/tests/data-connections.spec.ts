@@ -1,6 +1,6 @@
 import { expect, test } from './manager/decipad-tests';
 
-test('Auto complete menu', async ({ testUser }) => {
+test('Data connections', async ({ testUser }) => {
   const { page } = testUser;
   await test.step('Can see data connections button', async () => {
     await page.goto('/');
