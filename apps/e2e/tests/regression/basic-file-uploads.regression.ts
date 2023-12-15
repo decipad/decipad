@@ -29,7 +29,7 @@ export async function deleteAllWorkspaceNotebooks(
   }).toPass();
 }
 
-test.describe('Use case: building a candle business', () => {
+test.describe('production regression checks', () => {
   let page: Page;
   let notebook: Notebook;
   let workspace: Workspace;

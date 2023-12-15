@@ -62,12 +62,18 @@ const config: PlaywrightTestConfig = {
   /* Configure projects for major browsers */
   projects: [
     {
-      name: 'setup',
-      testMatch: '**/**/*.setup.ts',
+      name: 'setup_localhost',
+      testMatch: '**/**/login-localhost.setup.ts',
+      testDir: './utils/src',
+    },
+    {
+      name: 'setup_production',
+      testMatch: '**/**/login-production.setup.ts',
       testDir: './utils/src',
     },
     {
       name: 'regression',
+      dependencies: ['setup_production'],
       testDir: './tests/regression',
       testMatch: '**/**/*.regression.ts',
       use: {
@@ -82,7 +88,7 @@ const config: PlaywrightTestConfig = {
     },
     {
       name: 'smoke',
-      dependencies: ['setup'],
+      dependencies: ['setup_localhost'],
       testDir: './tests/smoke',
       testMatch: '**/**/*.smoke.ts',
       use: {
@@ -97,7 +103,7 @@ const config: PlaywrightTestConfig = {
     },
     {
       name: 'chromium',
-      dependencies: ['setup'],
+      dependencies: ['setup_localhost'],
       testMatch: '**/*.spec.ts',
       testIgnore: '**/**/*.smoke.ts',
       use: {
