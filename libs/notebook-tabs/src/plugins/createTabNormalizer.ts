@@ -1,12 +1,12 @@
 import { isElement, isText, withoutNormalizing } from '@udecode/plate-common';
 import {
-  createTPluginFactory,
+  createMyPluginFactory,
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   NotebookValue,
 } from '@decipad/editor-types';
 
-export const createTabNormalizer = createTPluginFactory<{}, NotebookValue>({
+export const createTabNormalizer = createMyPluginFactory<{}, NotebookValue>({
   key: 'TITLE_NORMALIZER',
   withOverrides: (editor) => {
     const { normalizeNode } = editor;

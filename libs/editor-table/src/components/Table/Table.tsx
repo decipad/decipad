@@ -5,7 +5,7 @@ import {
   ELEMENT_TABLE,
   PlateComponent,
   UserIconKey,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -33,7 +33,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
 
   const [tableFrozen, setTableFrozen] = useState(false);
   const {

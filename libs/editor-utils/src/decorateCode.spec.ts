@@ -17,7 +17,7 @@ import {
   MyEditor,
   MyElementEntry,
   MyValue,
-  createTPlateEditor,
+  createMyPlateEditor,
 } from '@decipad/editor-types';
 import { getDefined, getOnly } from '@decipad/utils';
 import {
@@ -30,7 +30,7 @@ import { decorateCode, getRootNodeId } from './decorateCode';
 import { insertNodes } from './insertNodes';
 import { ELEMENT_TABLE } from '@udecode/plate-table';
 
-let editor = createTPlateEditor({});
+let editor = createMyPlateEditor({});
 const computer = new Computer();
 let codeLine: CodeLineElement;
 beforeEach(() => {

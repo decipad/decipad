@@ -1,7 +1,7 @@
 import {
   MyElement,
   PlateComponent,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
@@ -17,7 +17,7 @@ describe('usePathMutatorCallback', () => {
     ComponentProps<PlateComponent> & { sideEffects: () => void }
   > = ({ element, attributes, children, sideEffects }) => {
     const [text, setText] = useState('');
-    const editor = useTEditorRef();
+    const editor = useMyEditorRef();
     const mutateElement = usePathMutatorCallback(
       editor,
       findNodePath(editor, element as MyElement),

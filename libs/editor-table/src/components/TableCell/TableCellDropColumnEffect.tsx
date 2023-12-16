@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import {
-  useTEditorRef,
+  useMyEditorRef,
   TableHeaderElement,
   TableCellElement,
 } from '@decipad/editor-types';
@@ -16,7 +16,7 @@ export const TableCellDropColumnEffect = ({
   element,
   dropTargetPipe,
 }: TableCellDropColumnEffectProps) => {
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const [, dropTargetRef] = useDropColumn(editor, element);
 
   useEffect(() => {

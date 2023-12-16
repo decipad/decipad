@@ -9,7 +9,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   ElementKind,
   SlashCommand,
-  createTPlateEditor,
+  createMyPlateEditor,
 } from '@decipad/editor-types';
 import { createCodeBlockPlugin } from '@udecode/plate-code-block';
 import { execute } from './slashCommands';
@@ -30,7 +30,7 @@ const getAvailableIdentifier = (prefix: string, start?: number) =>
 test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
   'command "%s" replaces the block with a "%s" block',
   (command, expectedType) => {
-    const editor = createTPlateEditor({
+    const editor = createMyPlateEditor({
       plugins: [createCodeBlockPlugin()],
     });
     editor.children = [

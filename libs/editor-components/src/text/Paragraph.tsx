@@ -3,7 +3,7 @@ import {
   MyEditor,
   MyElement,
   PlateComponent,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { getRangeSafe, isDragAndDropHorizontal } from '@decipad/editor-utils';
 import {
@@ -72,7 +72,7 @@ export const Paragraph: PlateComponent = ({
     readOnly || !showPlaceHolder ? undefined : <ParagraphPlaceholder />;
 
   const turnIntoProps = useTurnIntoProps(element);
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = useNodePath(element);
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
   const getAxis = useDragAndDropGetAxis({ isHorizontal });

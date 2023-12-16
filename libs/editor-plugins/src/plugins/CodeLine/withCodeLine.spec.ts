@@ -1,6 +1,6 @@
 import { Computer } from '@decipad/computer';
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_CODE_LINE,
   MyEditor,
 } from '@decipad/editor-types';
@@ -13,7 +13,7 @@ describe('withCodeLine', () => {
   let computer: Computer;
   beforeEach(() => {
     computer = new Computer();
-    editor = createTPlateEditor({
+    editor = createMyPlateEditor({
       plugins: [createCodeLinePlugin(computer)],
     });
   });

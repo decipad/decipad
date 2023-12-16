@@ -4,7 +4,7 @@ import {
   CellValueType,
   TableCellElement,
   TableHeaderElement,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
 import { useDelayedTrue } from '@decipad/react-utils';
@@ -46,7 +46,7 @@ const debounceParseErrorMs = 500;
 export const useTableCell = (
   element: TableHeaderElement | TableCellElement
 ): UseTableCellResult => {
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const selected = useIsCellSelected(element!) ?? false;
   const focused = useSelected();
   const collapsed = isCollapsed(useSelection());

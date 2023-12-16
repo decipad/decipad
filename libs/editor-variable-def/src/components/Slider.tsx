@@ -2,7 +2,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import {
   ELEMENT_SLIDER,
   PlateComponent,
-  useTPlateEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { assertElementType } from '@decipad/editor-utils';
@@ -13,7 +13,7 @@ import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_SLIDER);
-  const editor = useTPlateEditorRef();
+  const editor = useMyEditorRef();
 
   const path = useNodePath(element);
   const onValueChange = usePathMutatorCallback(editor, path, 'value', 'Slider');

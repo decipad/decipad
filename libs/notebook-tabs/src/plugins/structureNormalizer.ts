@@ -1,6 +1,6 @@
 import {
   AnyElement,
-  createTPluginFactory,
+  createMyPluginFactory,
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
@@ -11,7 +11,7 @@ import { nanoid } from 'nanoid';
 import { IsTab } from '../utils';
 import { isElement, withoutNormalizing } from '@udecode/plate-common';
 
-export const createStructureNormalizer = createTPluginFactory<
+export const createStructureNormalizer = createMyPluginFactory<
   {},
   NotebookValue
 >({

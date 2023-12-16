@@ -4,7 +4,7 @@ import {
   ELEMENT_TD,
   ELEMENT_TH,
   PlateComponent,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -72,7 +72,7 @@ export const TableCell: PlateComponent = ({
     width,
   } = useTableCell(element);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const dropDirection = useColumnDropDirection(editor, element);
   const isDragging = dndStore.use.isDragging();
 

@@ -4,7 +4,7 @@ import {
   ELEMENT_DATA_VIEW,
   PlateComponent,
   UserIconKey,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useEditorStylesContext } from '@decipad/react-contexts';
@@ -27,7 +27,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
 }) => {
   assertElementType(element, ELEMENT_DATA_VIEW);
   const [deleted, setDeleted] = useState(false);
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
 
   const path = useNodePath(element);
   const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'DataView');

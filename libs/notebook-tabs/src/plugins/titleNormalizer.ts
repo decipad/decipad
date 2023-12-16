@@ -1,6 +1,6 @@
 import { isElement } from '@udecode/plate-common';
 import {
-  createTPluginFactory,
+  createMyPluginFactory,
   ELEMENT_H1,
   ELEMENT_TITLE,
   NotebookValue,
@@ -9,7 +9,7 @@ import cloneDeep from 'lodash.clonedeep';
 import omit from 'lodash.omit';
 import { nanoid } from 'nanoid';
 
-export const createTitleNormalizer = createTPluginFactory<{}, NotebookValue>({
+export const createTitleNormalizer = createMyPluginFactory<{}, NotebookValue>({
   key: 'TITLE_NORMALIZER',
   withOverrides: (editor) => {
     const { normalizeNode } = editor;
