@@ -31,145 +31,203 @@
     "noUnusedParameters": true,
     "noErrorTruncation": true,
     "paths": {
-      "@decipad/frontend": ["apps/frontend/src/index.tsx"],
-      "@decipad/backend-analytics": ["libs/backend-analytics/src/index.ts"],
-      "@decipad/backend-external-db": ["libs/backend-external-db/src/index.ts"],
-      "@decipad/backend-resources": ["libs/backend-resources/src/index.ts"],
+      "@decipad/frontend": ["<rootDir>/apps/frontend/src/index.tsx"],
+      "@decipad/backend-analytics": [
+        "<rootDir>/libs/backend-analytics/src/index.ts"
+      ],
+      "@decipad/backend-external-db": [
+        "<rootDir>/libs/backend-external-db/src/index.ts"
+      ],
+      "@decipad/backend-resources": [
+        "<rootDir>/libs/backend-resources/src/index.ts"
+      ],
       "@decipad/backend-test-sandbox": [
-        "libs/backend-test-sandbox/src/index.ts"
+        "<rootDir>/libs/backend-test-sandbox/src/index.ts"
       ],
-      "@decipad/backend-trace": ["libs/backend-trace/src/index.ts"],
-      "@decipad/backend-utils": ["libs/backend-utils/src/index.ts"],
-      "@decipad/backendtypes": ["libs/backendtypes/src/index.ts"],
-      "@decipad/client-config": ["libs/client-config/src/index.ts"],
-      "@decipad/client-events": ["libs/client-events/src/index.ts"],
-      "@decipad/column": ["libs/column/src/index.ts"],
-      "@decipad/computer": ["libs/computer/src/index.ts"],
-      "@decipad/backend-config": ["libs/backend-config/src/index.ts"],
-      "@decipad/frontend-config": ["libs/frontend-config/src/index.ts"],
+      "@decipad/backend-trace": ["<rootDir>/libs/backend-trace/src/index.ts"],
+      "@decipad/backend-utils": ["<rootDir>/libs/backend-utils/src/index.ts"],
+      "@decipad/backendtypes": ["<rootDir>/libs/backendtypes/src/index.ts"],
+      "@decipad/client-config": ["<rootDir>/libs/client-config/src/index.ts"],
+      "@decipad/client-events": ["<rootDir>/libs/client-events/src/index.ts"],
+      "@decipad/column": ["<rootDir>/libs/column/src/index.ts"],
+      "@decipad/computer": ["<rootDir>/libs/computer/src/index.ts"],
+      "@decipad/backend-config": ["<rootDir>/libs/backend-config/src/index.ts"],
+      "@decipad/frontend-config": [
+        "<rootDir>/libs/frontend-config/src/index.ts"
+      ],
       "@decipad/discord-customerservice-lambda": [
-        "libs/discord-customerservice-lambda/src/index.ts"
+        "<rootDir>/libs/discord-customerservice-lambda/src/index.ts"
       ],
-      "@decipad/docsync": ["libs/docsync/src/index.ts"],
+      "@decipad/docsync": ["<rootDir>/libs/docsync/src/index.ts"],
       "@decipad/notebook-maintenance": [
-        "libs/notebook-maintenance/src/index.ts"
+        "<rootDir>/libs/notebook-maintenance/src/index.ts"
       ],
-      "@decipad/dom-test-utils": ["libs/dom-test-utils/src/index.ts"],
-      "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"],
-      "@decipad/editor": ["libs/editor/src/index.tsx"],
-      "@decipad/editor-ai-assistant": ["libs/editor-ai-assistant/src/index.ts"],
-      "@decipad/editor-config": ["libs/editor-config/src/index.ts"],
-      "@decipad/editor-attachments": ["libs/editor-attachments/src/index.ts"],
-      "@decipad/editor-components": ["libs/editor-components/src/index.ts"],
-      "@decipad/editor-data-view": ["libs/editor-data-view/src/index.ts"],
-      "@decipad/editor-draw": ["libs/editor-draw/src/index.ts"],
-      "@decipad/editor-hooks": ["libs/editor-hooks/src/index.ts"],
-      "@decipad/editor-integrations": ["libs/editor-integrations/src/index.ts"],
+      "@decipad/dom-test-utils": ["<rootDir>/libs/dom-test-utils/src/index.ts"],
+      "@decipad/dynamodb-lock": ["<rootDir>/libs/dynamodb-lock/src/index.ts"],
+      "@decipad/editor": ["<rootDir>/libs/editor/src/index.tsx"],
+      "@decipad/editor-ai-assistant": [
+        "<rootDir>/libs/editor-ai-assistant/src/index.ts"
+      ],
+      "@decipad/editor-config": ["<rootDir>/libs/editor-config/src/index.ts"],
+      "@decipad/editor-attachments": [
+        "<rootDir>/libs/editor-attachments/src/index.ts"
+      ],
+      "@decipad/editor-components": [
+        "<rootDir>/libs/editor-components/src/index.ts"
+      ],
+      "@decipad/editor-data-view": [
+        "<rootDir>/libs/editor-data-view/src/index.ts"
+      ],
+      "@decipad/editor-draw": ["<rootDir>/libs/editor-draw/src/index.ts"],
+      "@decipad/editor-hooks": ["<rootDir>/libs/editor-hooks/src/index.ts"],
+      "@decipad/editor-integrations": [
+        "<rootDir>/libs/editor-integrations/src/index.ts"
+      ],
       "@decipad/editor-language-elements": [
-        "libs/editor-language-elements/src/index.ts"
+        "<rootDir>/libs/editor-language-elements/src/index.ts"
       ],
-      "@decipad/editor-plugins": ["libs/editor-plugins/src/index.ts"],
-      "@decipad/editor-stats": ["libs/editor-stats/src/index.ts"],
-      "@decipad/editor-table": ["libs/editor-table/src/index.ts"],
-      "@decipad/editor-types": ["libs/editor-types/src/index.ts"],
-      "@decipad/editor-utils": ["libs/editor-utils/src/index.ts"],
-      "@decipad/editor-variable-def": ["libs/editor-variable-def/src/index.ts"],
-      "@decipad/email-templates": ["emails/src/index.tsx"],
-      "@decipad/emails": ["libs/emails/src/index.ts"],
-      "@decipad/eslint-config-decipad": ["libs/eslint-config-decipad/index.js"],
+      "@decipad/editor-plugins": ["<rootDir>/libs/editor-plugins/src/index.ts"],
+      "@decipad/editor-stats": ["<rootDir>/libs/editor-stats/src/index.ts"],
+      "@decipad/editor-table": ["<rootDir>/libs/editor-table/src/index.ts"],
+      "@decipad/editor-types": ["<rootDir>/libs/editor-types/src/index.ts"],
+      "@decipad/editor-utils": ["<rootDir>/libs/editor-utils/src/index.ts"],
+      "@decipad/editor-variable-def": [
+        "<rootDir>/libs/editor-variable-def/src/index.ts"
+      ],
+      "@decipad/email-templates": ["<rootDir>/emails/src/index.tsx"],
+      "@decipad/emails": ["<rootDir>/libs/emails/src/index.ts"],
+      "@decipad/eslint-config-decipad": [
+        "<rootDir>/libs/eslint-config-decipad/index.js"
+      ],
       "@decipad/external-data-lambdas": [
-        "libs/external-data-lambdas/src/index.ts"
+        "<rootDir>/libs/external-data-lambdas/src/index.ts"
       ],
-      "@decipad/externaldata": ["libs/externaldata/src/index.ts"],
-      "@decipad/feature-flags": ["libs/feature-flags/src/index.ts"],
-      "@decipad/fetch": ["libs/fetch/src/index.ts"],
-      "@decipad/fnqueue": ["libs/fnqueue/src/index.ts"],
-      "@decipad/format": ["libs/format/src/index.ts"],
-      "@decipad/fraction": ["libs/fraction/src/index.ts"],
-      "@decipad/generator-utils": ["libs/generator-utils/src/index.ts"],
-      "@decipad/graphql-client": ["libs/graphql-client/src/index.ts"],
-      "@decipad/graphqlresource": ["libs/graphqlresource/src/index.ts"],
-      "@decipad/graphqlserver": ["libs/graphqlserver/src/index.ts"],
+      "@decipad/externaldata": ["<rootDir>/libs/externaldata/src/index.ts"],
+      "@decipad/feature-flags": ["<rootDir>/libs/feature-flags/src/index.ts"],
+      "@decipad/fetch": ["<rootDir>/libs/fetch/src/index.ts"],
+      "@decipad/fnqueue": ["<rootDir>/libs/fnqueue/src/index.ts"],
+      "@decipad/format": ["<rootDir>/libs/format/src/index.ts"],
+      "@decipad/fraction": ["<rootDir>/libs/fraction/src/index.ts"],
+      "@decipad/generator-utils": [
+        "<rootDir>/libs/generator-utils/src/index.ts"
+      ],
+      "@decipad/graphql-client": ["<rootDir>/libs/graphql-client/src/index.ts"],
+      "@decipad/graphqlresource": [
+        "<rootDir>/libs/graphqlresource/src/index.ts"
+      ],
+      "@decipad/graphqlserver": ["<rootDir>/libs/graphqlserver/src/index.ts"],
       "@decipad/graphqlserver/resolvers": [
-        "libs/graphqlserver/src/resolvers.ts"
+        "<rootDir>/libs/graphqlserver/src/resolvers.ts"
       ],
-      "@decipad/graphqlserver/schema": ["libs/graphqlserver/src/schema.ts"],
-      "@decipad/import": ["libs/import/src/index.ts"],
-      "@decipad/initial-workspace": ["libs/initial-workspace/src/index.ts"],
-      "@decipad/interfaces": ["libs/interfaces/src/index.ts"],
-      "@decipad/kafka-lite": ["libs/kafka-lite/src/index.ts"],
-      "@decipad/language": ["libs/language/src/index.ts"],
-      "@decipad/language-utils": ["libs/language-utils/src/index.ts"],
-      "@decipad/language-units": ["libs/language-units/src/index.ts"],
-      "@decipad/language-types": ["libs/language-types/src/index.ts"],
-      "@decipad/language-builtins": ["libs/language-builtins/src/index.ts"],
-      "@decipad/live-connect": ["libs/live-connect/src/index.ts"],
-      "@decipad/message-packer": ["libs/message-packer/src/index.ts"],
-      "@decipad/meta": ["libs/meta/src/index.ts"],
-      "@decipad/notebook": ["libs/notebook/src/index.ts"],
-      "@decipad/notebook-state": ["libs/notebook-state/src/index.ts"],
-      "@decipad/notebook-tabs": ["libs/notebook-tabs/src/index.ts"],
-      "@decipad/number": ["libs/number/src/index.ts"],
-      "@decipad/parse": ["libs/parse/src/index.ts"],
-      "@decipad/queries": ["libs/queries/src/index.ts"],
-      "@decipad/react-contexts": ["libs/react-contexts/src/index.ts"],
-      "@decipad/react-utils": ["libs/react-utils/src/index.ts"],
-      "@decipad/remote-computer": ["libs/remote-computer/src/index.ts"],
-      "@decipad/retry": ["libs/retry/src/index.ts"],
-      "@decipad/routing": ["libs/routing/src/index.ts"],
+      "@decipad/graphqlserver/schema": [
+        "<rootDir>/libs/graphqlserver/src/schema.ts"
+      ],
+      "@decipad/import": ["<rootDir>/libs/import/src/index.ts"],
+      "@decipad/initial-workspace": [
+        "<rootDir>/libs/initial-workspace/src/index.ts"
+      ],
+      "@decipad/interfaces": ["<rootDir>/libs/interfaces/src/index.ts"],
+      "@decipad/kafka-lite": ["<rootDir>/libs/kafka-lite/src/index.ts"],
+      "@decipad/language": ["<rootDir>/libs/language/src/index.ts"],
+      "@decipad/language-utils": ["<rootDir>/libs/language-utils/src/index.ts"],
+      "@decipad/language-units": ["<rootDir>/libs/language-units/src/index.ts"],
+      "@decipad/language-types": ["<rootDir>/libs/language-types/src/index.ts"],
+      "@decipad/language-builtins": [
+        "<rootDir>/libs/language-builtins/src/index.ts"
+      ],
+      "@decipad/live-connect": ["<rootDir>/libs/live-connect/src/index.ts"],
+      "@decipad/message-packer": ["<rootDir>/libs/message-packer/src/index.ts"],
+      "@decipad/meta": ["<rootDir>/libs/meta/src/index.ts"],
+      "@decipad/notebook": ["<rootDir>/libs/notebook/src/index.ts"],
+      "@decipad/notebook-state": ["<rootDir>/libs/notebook-state/src/index.ts"],
+      "@decipad/notebook-tabs": ["<rootDir>/libs/notebook-tabs/src/index.ts"],
+      "@decipad/number": ["<rootDir>/libs/number/src/index.ts"],
+      "@decipad/parse": ["<rootDir>/libs/parse/src/index.ts"],
+      "@decipad/queries": ["<rootDir>/libs/queries/src/index.ts"],
+      "@decipad/react-contexts": ["<rootDir>/libs/react-contexts/src/index.ts"],
+      "@decipad/react-utils": ["<rootDir>/libs/react-utils/src/index.ts"],
+      "@decipad/remote-computer": [
+        "<rootDir>/libs/remote-computer/src/index.ts"
+      ],
+      "@decipad/retry": ["<rootDir>/libs/retry/src/index.ts"],
+      "@decipad/routing": ["<rootDir>/libs/routing/src/index.ts"],
       "@decipad/server-side-rendering": [
-        "libs/server-side-rendering/src/index.ts"
+        "<rootDir>/libs/server-side-rendering/src/index.ts"
       ],
-      "@decipad/services": ["libs/services/src/index.ts"],
-      "@decipad/services/authentication": ["libs/services/src/authentication"],
-      "@decipad/services/authorization": ["libs/services/src/authorization"],
+      "@decipad/services": ["<rootDir>/libs/services/src/index.ts"],
+      "@decipad/services/authentication": [
+        "<rootDir>/libs/services/src/authentication"
+      ],
+      "@decipad/services/authorization": [
+        "<rootDir>/libs/services/src/authorization"
+      ],
       "@decipad/services/blobs/attachments": [
-        "libs/services/src/blobs/attachments"
+        "<rootDir>/libs/services/src/blobs/attachments"
       ],
-      "@decipad/services/blobs/pads": ["libs/services/src/blobs/pads"],
-      "@decipad/services/email": ["libs/services/src/email"],
-      "@decipad/services/externaldata": ["libs/services/src/externaldata"],
-      "@decipad/services/images": ["libs/services/src/images"],
-      "@decipad/services/invites": ["libs/services/src/invites"],
-      "@decipad/services/monitor": ["libs/services/src/monitor"],
-      "@decipad/services/notebooks": ["libs/services/src/notebooks/index.ts"],
-      "@decipad/services/permissions": ["libs/services/src/permissions"],
-      "@decipad/services/pubsub": ["libs/services/src/pubsub"],
-      "@decipad/services/users": ["libs/services/src/users"],
-      "@decipad/services/utils": ["libs/services/src/utils"],
-      "@decipad/services/workspaces": ["libs/services/src/workspaces"],
-      "@decipad/services/pad-content": ["libs/services/src/pad-content"],
-      "@decipad/slate-yjs": ["libs/slate-yjs/src/index.ts"],
-      "@decipad/support": ["libs/support/src/index.ts"],
+      "@decipad/services/blobs/pads": [
+        "<rootDir>/libs/services/src/blobs/pads"
+      ],
+      "@decipad/services/email": ["<rootDir>/libs/services/src/email"],
+      "@decipad/services/externaldata": [
+        "<rootDir>/libs/services/src/externaldata"
+      ],
+      "@decipad/services/images": ["<rootDir>/libs/services/src/images"],
+      "@decipad/services/invites": ["<rootDir>/libs/services/src/invites"],
+      "@decipad/services/monitor": ["<rootDir>/libs/services/src/monitor"],
+      "@decipad/services/notebooks": [
+        "<rootDir>/libs/services/src/notebooks/index.ts"
+      ],
+      "@decipad/services/permissions": [
+        "<rootDir>/libs/services/src/permissions"
+      ],
+      "@decipad/services/pubsub": ["<rootDir>/libs/services/src/pubsub"],
+      "@decipad/services/users": ["<rootDir>/libs/services/src/users"],
+      "@decipad/services/utils": ["<rootDir>/libs/services/src/utils"],
+      "@decipad/services/workspaces": [
+        "<rootDir>/libs/services/src/workspaces"
+      ],
+      "@decipad/services/pad-content": [
+        "<rootDir>/libs/services/src/pad-content"
+      ],
+      "@decipad/slate-yjs": ["<rootDir>/libs/slate-yjs/src/index.ts"],
+      "@decipad/support": ["<rootDir>/libs/support/src/index.ts"],
       "@decipad/sync-connection-lambdas": [
-        "libs/sync-connection-lambdas/src/index.ts"
+        "<rootDir>/libs/sync-connection-lambdas/src/index.ts"
       ],
-      "@decipad/tables": ["libs/tables/src/index.ts"],
-      "@decipad/testutils": ["libs/testutils/src/index.ts"],
-      "@decipad/toast": ["libs/toast/src/index.ts"],
-      "@decipad/ui": ["libs/ui/src/index.ts"],
-      "@decipad/universal-compare": ["libs/universal-compare/src/index.ts"],
-      "@decipad/utils": ["libs/utils/src/index.ts"],
-      "@decipad/webpack-config": ["libs/webpack-config/src/index.ts"],
-      "@decipad/y-dynamodb": ["libs/y-dynamodb/src/index.ts"],
-      "@decipad/y-indexeddb": ["libs/y-indexeddb/src/index.ts"],
-      "@decipad/y-lambdawebsocket": ["libs/y-lambdawebsocket/src/index.ts"],
-      "@decipad/y-websocket": ["libs/y-websocket/src/index.ts"],
-      "@decipad/lambdas": ["libs/lambdas/src/index.ts"],
-      "@decipad/backend-search": ["libs/backend-search/src/index.ts"],
+      "@decipad/tables": ["<rootDir>/libs/tables/src/index.ts"],
+      "@decipad/testutils": ["<rootDir>/libs/testutils/src/index.ts"],
+      "@decipad/toast": ["<rootDir>/libs/toast/src/index.ts"],
+      "@decipad/ui": ["<rootDir>/libs/ui/src/index.ts"],
+      "@decipad/universal-compare": [
+        "<rootDir>/libs/universal-compare/src/index.ts"
+      ],
+      "@decipad/utils": ["<rootDir>/libs/utils/src/index.ts"],
+      "@decipad/webpack-config": ["<rootDir>/libs/webpack-config/src/index.ts"],
+      "@decipad/y-dynamodb": ["<rootDir>/libs/y-dynamodb/src/index.ts"],
+      "@decipad/y-indexeddb": ["<rootDir>/libs/y-indexeddb/src/index.ts"],
+      "@decipad/y-lambdawebsocket": [
+        "<rootDir>/libs/y-lambdawebsocket/src/index.ts"
+      ],
+      "@decipad/y-websocket": ["<rootDir>/libs/y-websocket/src/index.ts"],
+      "@decipad/lambdas": ["<rootDir>/libs/lambdas/src/index.ts"],
+      "@decipad/backend-search": ["<rootDir>/libs/backend-search/src/index.ts"],
       "@decipad/backend-notebook-assistant": [
-        "libs/backend-notebook-assistant/src/index.ts"
+        "<rootDir>/libs/backend-notebook-assistant/src/index.ts"
       ],
       "@decipad/backend-code-assistant": [
-        "libs/backend-code-assistant/src/index.ts"
+        "<rootDir>/libs/backend-code-assistant/src/index.ts"
       ],
       "@decipad/backend-notebook-content": [
-        "libs/backend-notebook-content/src/index.ts"
+        "<rootDir>/libs/backend-notebook-content/src/index.ts"
       ],
-      "@decipad/doc-verbalizer": ["libs/doc-verbalizer/src/index.ts"],
-      "@decipad/backend-notebook": ["libs/backend-notebook/src/index.ts"],
-      "@decipad/backend-auth": ["libs/backend-auth/src/index.ts"],
-      "@decipad/notebook-open-api": ["libs/notebook-open-api/src/index.ts"]
+      "@decipad/doc-verbalizer": ["<rootDir>/libs/doc-verbalizer/src/index.ts"],
+      "@decipad/backend-notebook": [
+        "<rootDir>/libs/backend-notebook/src/index.ts"
+      ],
+      "@decipad/backend-auth": ["<rootDir>/libs/backend-auth/src/index.ts"],
+      "@decipad/notebook-open-api": [
+        "<rootDir>/libs/notebook-open-api/src/index.ts"
+      ]
     }
   },
   "files": [],
