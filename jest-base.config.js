@@ -2,7 +2,6 @@
 // we need to also ensure a defined TZ for the tests here just in case of e.g. `yarn nx test ui`.
 process.env.TZ = process.env.TZ || 'America/Los_Angeles';
 
-const { join } = require('path');
 const { presets, plugins, moduleNameMapper } = require('./babel-web.config');
 
 module.exports = {
@@ -27,21 +26,6 @@ module.exports = {
 
   moduleNameMapper: {
     ...moduleNameMapper,
-    // '@decipad/editor-types': join(__dirname, 'libs/editor-types/src/index.ts'),
-    // '@decipad/remote-computer': join(
-    //   __dirname,
-    //   'libs/remote-computer/src/index.ts'
-    // ),
-    // '@decipad/computer': join(__dirname, 'libs/computer/src/index.ts'),
-    // '@decipad/language': join(__dirname, 'libs/language/src/index.ts'),
-    // '@decipad/language-types': join(
-    //   __dirname,
-    //   'libs/language-types/src/index.ts'
-    // ),
-    // '@decipad/language-utils': join(
-    //   __dirname,
-    //   'libs/language-utils/src/index.ts'
-    // ),
   },
 
   setupFilesAfterEnv: [
