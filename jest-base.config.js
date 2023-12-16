@@ -38,6 +38,10 @@ module.exports = {
       __dirname,
       'libs/language-types/src/index.ts'
     ),
+    '@decipad/language-utils': join(
+      __dirname,
+      'libs/language-utils/src/index.ts'
+    ),
   },
 
   setupFilesAfterEnv: [
