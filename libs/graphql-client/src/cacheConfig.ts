@@ -142,6 +142,12 @@ export const graphCacheConfig: GraphCacheConfig = {
         );
       },
       updatePad: (_result, args, cache) => {
+        //
+        // Updating Pad!
+        // - The workspace is aware of pads by `GetWorkspaces` query.
+        // - Therefore, we need to update both the notebook query and this workspace query.
+        //
+
         cache.updateQuery<GetNotebookByIdQuery>(
           {
             query: GetNotebookByIdDocument,
@@ -160,21 +166,45 @@ export const graphCacheConfig: GraphCacheConfig = {
             return data;
           }
         );
-        cache.updateQuery<GetNotebookMetaQuery>(
+
+        cache.updateQuery<GetWorkspacesQuery>(
           {
-            query: GetNotebookMetaDocument,
-            variables: {
-              id: args.id,
-            },
+            query: GetWorkspacesDocument,
           },
           (data) => {
-            if (!data?.getPadById) return data;
+            if (!data) return data;
+
+            // The updatePad doesnt know about the workspace of the pad.
+            // So we must search workspaces until we find the pad we want.
+            // O(n^2) but most users only have 1 workspace, and either way
+            // number of workspaces is usually small.
+
+            let workspaceIndex: number | undefined;
+            let padIndex: number | undefined;
+
+            outerLoop: for (let i = 0; i < data.workspaces.length; i += 1) {
+              const workspace = data.workspaces[i];
+              for (let j = 0; j < workspace.pads.items.length; j += 1) {
+                const pad = workspace.pads.items[j];
+                if (pad.id === args.id) {
+                  workspaceIndex = i;
+                  padIndex = j;
+                  break outerLoop;
+                }
+              }
+            }
+
+            if (workspaceIndex == null) return data;
+            if (padIndex == null) return data;
 
             for (const [k, v] of Object.entries(args.pad)) {
               if (v != null) {
-                data.getPadById[k as keyof typeof data.getPadById] = v;
+                data.workspaces[workspaceIndex].pads.items[padIndex][
+                  k as keyof typeof data.workspaces[number]['pads']['items'][number]
+                ] = v;
               }
             }
+
             return data;
           }
         );
