@@ -53,6 +53,9 @@ const addSectionToItsWorkspace = (
 export const graphCacheConfig: GraphCacheConfig = {
   schema: schema as GraphCacheConfig['schema'],
   keys: {
+    Pad(data) {
+      return `${data.id}-section-${data.sectionId}`;
+    },
     UserAccess(data) {
       return data.user?.id ?? null;
     },
