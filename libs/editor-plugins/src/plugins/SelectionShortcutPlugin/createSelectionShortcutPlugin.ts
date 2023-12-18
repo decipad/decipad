@@ -1,31 +1,13 @@
-import {
-  ENode,
-  TEditor,
-  Value,
-  getNodeEntries,
-  getRange,
-  isBlock,
-} from '@udecode/plate-common';
-import { Location, Range } from 'slate';
-import { setSelection } from '@decipad/editor-utils';
+import { Value, isCollapsed } from '@udecode/plate-common';
+import { BaseEditor, Transforms } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
+import { blockSelectionStore } from '@udecode/plate-selection';
+import { MyGenericEditor } from '@decipad/editor-types';
 
-const getEntries = <TV extends Value, TE extends TEditor<TV>>(
-  editor: TE,
-  at: Location
-) => {
-  const entriesGen = getNodeEntries<ENode<TV>, TV>(editor, {
-    at,
-    voids: true,
-    match: (n) => isBlock(editor, n),
-  });
-
-  const entries = [];
-  for (const entry of entriesGen) {
-    entries.push(entry);
-  }
-  return entries;
-};
+function selectAll(editor: MyGenericEditor<Value>): void {
+  const ids = editor.children.map((n) => n.id);
+  blockSelectionStore.set.selectedIds(new Set(ids));
+}
 
 export const createSelectionShortcutPlugin = createOnKeyDownPluginFactory({
   name: 'SELECTION_SHORTCUT_PLUGIN',
@@ -33,27 +15,26 @@ export const createSelectionShortcutPlugin = createOnKeyDownPluginFactory({
     const { selection } = editor;
 
     if ((event.metaKey || event.ctrlKey) && event.key === 'a') {
+      event.preventDefault();
+
       if (!selection) {
         // The cursor is not on any node inside the editor, select everything.
+        selectAll(editor);
         return;
       }
 
-      const entries = getEntries(editor, selection);
-      if (entries.length !== 1) {
-        // The selection spans multiple nodes, select everything.
+      if (!isCollapsed(selection)) {
+        // NOT isCollapsed means we are selecting something, cursor is not at a single point.
+        selectAll(editor);
+
+        // Lets deselect the editor, just because we don't want to have the browser selection (ugly, blue overlay).
+        // And the nice blocks selected.
+        editor.deselect();
         return;
       }
 
-      const range = getRange(editor, entries[0][1]);
-
-      if (Range.equals(selection, range)) {
-        // The node is already selected, select everything.
-        return;
-      }
-
-      setSelection(editor, range);
-
-      event.preventDefault();
+      // Otherwise, lets fully select the current block.
+      Transforms.select(editor as BaseEditor, selection.anchor.path);
     }
   },
 });
