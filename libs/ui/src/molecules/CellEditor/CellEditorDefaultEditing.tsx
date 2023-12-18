@@ -60,6 +60,14 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
       textAlign={textAlign}
       onChange={(newValue) => onChange(newValue)}
       onKeyDown={handleKeyDown}
+      /**
+       * COMPAT: In Chrome and WebKit, pressing the up arrow when on the first
+       * line of a nested contenteditable, or the down arrow on the last line,
+       * moves the cursor to the parent contenteditable. In the absence of a
+       * workaround to prevent this, we should ensure that the cell editor
+       * stops editing when this happens.
+       */
+      onBlur={onConfirm}
     />,
     props
   );
@@ -82,6 +90,7 @@ interface CellInputProps {
   textAlign?: React.CSSProperties['textAlign'];
   onChange?: (value: string) => void;
   onKeyDown?: (event: React.KeyboardEvent) => void;
+  onBlur?: (event: React.FocusEvent) => void;
 }
 
 type CellInputValue = [
@@ -121,6 +130,7 @@ const CellInput = ({
   textAlign,
   onChange,
   onKeyDown,
+  onBlur,
 }: CellInputProps) => {
   const [editor] = useState(() => withHistory(withReact(createEditor())));
 
@@ -168,7 +178,7 @@ const CellInput = ({
         initialValue={initialSlateValue}
         onChange={handleChange as any}
       >
-        <Editable onKeyDown={handleKeyDown} />
+        <Editable onKeyDown={handleKeyDown} onBlur={onBlur} />
       </Slate>
     </div>
   );
