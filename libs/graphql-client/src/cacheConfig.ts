@@ -86,11 +86,20 @@ const getWorkspaceIndexAndPadIndex = (
   return [workspaceIndex, padIndex];
 };
 
+//
+// Important that we include section ID as a composite key,
+// otherwise we will not regiser that notebooks are part of sections.
+//
+// This is likely a misunderstaing of Urql cache on my part, but
+// until I figure it out we need to have this as a key.
+//
+const getPadId = (pad: Pad) => `${pad.id}-section-${pad.sectionId}`;
+
 export const graphCacheConfig: GraphCacheConfig = {
   schema: schema as GraphCacheConfig['schema'],
   keys: {
     Pad(data) {
-      return `${data.id}-section-${data.sectionId}`;
+      return getPadId(data as Pad);
     },
     UserAccess(data) {
       return data.user?.id ?? null;
