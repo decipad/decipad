@@ -9,6 +9,7 @@ import { createEditor } from 'slate';
 import isHotkey from 'is-hotkey';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
+import { toDOMNode, useEditorRef } from '@udecode/plate-common';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const { cellProps, value, onChange, onConfirm, onCancel } = props;
@@ -19,6 +20,8 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     onConvertToFormula,
     onSelectNextCell,
   } = cellProps;
+
+  const editor = useEditorRef();
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     switch (event.key) {
@@ -52,12 +55,13 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
    * prevent this, we should ensure that the cell editor stops editing when
    * this happens.
    */
-  const handleBlur = (event: React.FocusEvent) => {
-    // Exception: Do not stop editing when interacting with the date picker
-    if (!event.relatedTarget?.closest('#date-picker-portal')) {
-      onConfirm();
-    }
-  };
+  useEffect(() => {
+    const editorEl = toDOMNode(editor, editor);
+    editorEl?.addEventListener('focus', onConfirm);
+    return () => {
+      editorEl?.removeEventListener('focus', onConfirm);
+    };
+  }, [onConfirm, editor]);
 
   const useRenderAboveTextEditor = usePipedCellPluginOption(
     plugins,
@@ -74,7 +78,6 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
       textAlign={textAlign}
       onChange={(newValue) => onChange(newValue)}
       onKeyDown={handleKeyDown}
-      onBlur={handleBlur}
     />,
     props
   );
@@ -97,7 +100,6 @@ interface CellInputProps {
   textAlign?: React.CSSProperties['textAlign'];
   onChange?: (value: string) => void;
   onKeyDown?: (event: React.KeyboardEvent) => void;
-  onBlur?: (event: React.FocusEvent) => void;
 }
 
 type CellInputValue = [
@@ -137,7 +139,6 @@ const CellInput = ({
   textAlign,
   onChange,
   onKeyDown,
-  onBlur,
 }: CellInputProps) => {
   const [editor] = useState(() => withHistory(withReact(createEditor())));
 
@@ -185,7 +186,7 @@ const CellInput = ({
         initialValue={initialSlateValue}
         onChange={handleChange as any}
       >
-        <Editable onKeyDown={handleKeyDown} onBlur={onBlur} />
+        <Editable onKeyDown={handleKeyDown} />
       </Slate>
     </div>
   );
