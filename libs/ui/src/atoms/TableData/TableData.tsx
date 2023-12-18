@@ -7,7 +7,6 @@ import { table } from '../../styles';
 import {
   innerTablesNoBottomBorderStyles,
   innerTablesNoTopBorderStyles,
-  tdAnchorStyles,
   tdBaseStyles,
   tdHorizontalPadding,
 } from '../../styles/table';
@@ -23,8 +22,8 @@ const tdPlaceholderStyles = css({
 
   '&:first-of-type': {
     paddingLeft: table.firstTdPaddingLeft,
-    // Treat the edge of the padding as the edge of the cell
-    '--td-padding-left': 0,
+    '--td-placeholder-width': `${table.firstTdPaddingLeft}px`,
+    '--td-no-padding-left': '0px',
   },
 
   '&:first-of-type::before': {
@@ -44,12 +43,6 @@ const tdPlaceholderStyles = css({
 });
 
 const editableStyles = css({
-  /**
-   * Since the padding-left of a table cell varies depending on whether it's
-   * the first cell of a row, `--td-padding-left` is used to tell the default
-   * cell editor and formula result cells how much padding-left to account for.
-   */
-  '--td-padding-left': `${tdHorizontalPadding}px`,
   paddingLeft: tdHorizontalPadding,
   paddingRight: tdHorizontalPadding,
 });
@@ -68,6 +61,10 @@ const selectedStyles = ({ isFormulaResult }: { isFormulaResult: boolean }) =>
       ? cssVar('backgroundHeavy')
       : componentCssVars('TableSelectionBackgroundColor'),
   });
+
+const tdAnchorStyles = css({
+  boxShadow: `0 0 0 2px ${componentCssVars('TableFocusColor')} inset`,
+});
 
 const editingStyles = css({
   filter: componentCssVars('TableEditingShadowFilter'),

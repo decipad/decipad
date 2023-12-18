@@ -14,7 +14,12 @@ const NO_PADDING_RESULT_KINDS = ['table', 'column', 'row'];
 const noPaddingStyles = css({
   marginTop: -tdVerticalPadding,
   marginBottom: -tdVerticalPadding,
-  marginLeft: 'calc(-1 * var(--td-padding-left))',
+  /**
+   * --td-no-padding-left sets marginLeft to 0 when inside a table cell with a
+   * placeholder. This prevents the cell content from overlapping with the
+   * placeholder.
+   */
+  marginLeft: `var(--td-no-padding-left, -${tdHorizontalPadding}px)`,
   marginRight: -tdHorizontalPadding,
 });
 

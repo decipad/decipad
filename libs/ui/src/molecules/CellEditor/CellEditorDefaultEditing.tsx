@@ -2,16 +2,11 @@
 import { useEffect, useState, useMemo } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
-import {
-  tdAnchorStyles,
-  tdHorizontalPadding,
-  tdVerticalPadding,
-} from '../../styles/table';
+import { tdHorizontalPadding, tdVerticalPadding } from '../../styles/table';
 import { withHistory } from 'slate-history';
 import { Editable, ReactEditor, Slate, withReact } from 'slate-react';
 import { createEditor } from 'slate';
 import isHotkey from 'is-hotkey';
-import { cssVar } from '../../primitives';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 
@@ -96,7 +91,6 @@ type CellInputValue = [
 
 const cellInputStyles = css({
   cursor: 'text',
-  background: cssVar('backgroundMain'),
   // Ensure the input is flush against the cell border
   position: 'absolute',
   top: 0,
@@ -107,7 +101,11 @@ const cellInputStyles = css({
   },
   paddingTop: tdVerticalPadding,
   paddingBottom: tdVerticalPadding,
-  paddingLeft: 'var(--td-padding-left)',
+  /**
+   * --td-placeholder-width ensures that the content of the cell input does not
+   * overlap with the placeholder.
+   */
+  paddingLeft: `var(--td-placeholder-width, ${tdHorizontalPadding}px)`,
   paddingRight: tdHorizontalPadding,
 });
 
@@ -151,7 +149,7 @@ const CellInput = ({ initialValue, onChange, onKeyDown }: CellInputProps) => {
     <div
       // Prevent keyboard shortcuts from interfering with the outer editor
       onKeyDown={(event) => event.stopPropagation()}
-      css={[cellInputStyles, tdAnchorStyles]}
+      css={cellInputStyles}
     >
       <Slate
         editor={editor}
