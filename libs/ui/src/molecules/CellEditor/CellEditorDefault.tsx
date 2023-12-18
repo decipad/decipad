@@ -97,15 +97,15 @@ export const CellEditorDefault = (cellProps: CellProps) => {
         return;
       }
 
+      const { key, ctrlKey, metaKey, altKey } = event;
+      const hasModifier = ctrlKey || metaKey || altKey;
+
       // Convert to formula on '='
-      if (isHotkey('=', event)) {
+      if (!hasModifier && key === '=') {
         onConvertToFormula?.();
         event.preventDefault();
         return;
       }
-
-      const { key, ctrlKey, metaKey, altKey } = event;
-      const hasModifier = ctrlKey || metaKey || altKey;
 
       // Start editing on type
       // Heuristic: Printable characters tend to have length 1
