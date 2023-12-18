@@ -50,6 +50,42 @@ const addSectionToItsWorkspace = (
   );
 };
 
+/**
+ * Returns workspace index and pad index as a tuple type.
+ * or undefined if any aren't found.
+ *
+ * Useful when you want to get a workspace based on a padId.
+ */
+const getWorkspaceIndexAndPadIndex = (
+  workspaces: Array<Workspace>,
+  padId: string
+): [number, number] | undefined => {
+  // The updatePad doesnt know about the workspace of the pad.
+  // So we must search workspaces until we find the pad we want.
+  // O(n^2) but most users only have 1 workspace, and either way
+  // number of workspaces is usually small.
+
+  let workspaceIndex: number | undefined;
+  let padIndex: number | undefined;
+
+  outerLoop: for (let i = 0; i < workspaces.length; i += 1) {
+    const workspace = workspaces[i];
+    for (let j = 0; j < workspace.pads.items.length; j += 1) {
+      const pad = workspace.pads.items[j];
+      if (pad.id === padId) {
+        workspaceIndex = i;
+        padIndex = j;
+        break outerLoop;
+      }
+    }
+  }
+
+  if (workspaceIndex == null) return undefined;
+  if (padIndex == null) return undefined;
+
+  return [workspaceIndex, padIndex];
+};
+
 export const graphCacheConfig: GraphCacheConfig = {
   schema: schema as GraphCacheConfig['schema'],
   keys: {
@@ -174,28 +210,13 @@ export const graphCacheConfig: GraphCacheConfig = {
           (data) => {
             if (!data) return data;
 
-            // The updatePad doesnt know about the workspace of the pad.
-            // So we must search workspaces until we find the pad we want.
-            // O(n^2) but most users only have 1 workspace, and either way
-            // number of workspaces is usually small.
+            const indexes = getWorkspaceIndexAndPadIndex(
+              data.workspaces as Array<Workspace>,
+              args.id.toString()
+            );
 
-            let workspaceIndex: number | undefined;
-            let padIndex: number | undefined;
-
-            outerLoop: for (let i = 0; i < data.workspaces.length; i += 1) {
-              const workspace = data.workspaces[i];
-              for (let j = 0; j < workspace.pads.items.length; j += 1) {
-                const pad = workspace.pads.items[j];
-                if (pad.id === args.id) {
-                  workspaceIndex = i;
-                  padIndex = j;
-                  break outerLoop;
-                }
-              }
-            }
-
-            if (workspaceIndex == null) return data;
-            if (padIndex == null) return data;
+            if (!indexes) return data;
+            const [workspaceIndex, padIndex] = indexes;
 
             for (const [k, v] of Object.entries(args.pad)) {
               if (v != null) {
@@ -228,7 +249,26 @@ export const graphCacheConfig: GraphCacheConfig = {
         );
       },
       removePad: (_result, args, cache) => {
-        cache.invalidate({ __typename: 'Pad', id: args.id });
+        cache.updateQuery<GetWorkspacesQuery>(
+          {
+            query: GetWorkspacesDocument,
+          },
+          (data) => {
+            if (!data) return data;
+
+            const indexes = getWorkspaceIndexAndPadIndex(
+              data.workspaces as Array<Workspace>,
+              args.id.toString()
+            );
+
+            if (!indexes) return data;
+            const [workspaceIndex, padIndex] = indexes;
+
+            data.workspaces[workspaceIndex].pads.items.splice(padIndex, 1);
+
+            return data;
+          }
+        );
       },
       movePad: (_result, args, cache) => {
         cache.updateQuery<GetWorkspacesQuery>(
