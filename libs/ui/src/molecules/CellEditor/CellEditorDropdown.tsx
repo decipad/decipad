@@ -2,18 +2,21 @@
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
 import { CodeResult, DropdownMenu } from '../../organisms';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SelectItems } from '../../atoms';
 import { useDropdownConsumer } from '@decipad/editor-hooks';
 import { Caret } from '../../icons';
+import { focusEditor, useEditorRef } from '@udecode/plate-common';
 
 export const CellEditorDropdown = (cellProps: CellProps) => {
   const { cellType, onChange, value } = cellProps;
   assertCellType(cellType!, 'dropdown');
 
+  const editor = useEditorRef();
   const dropdownOptions = useDropdownConsumer({ blockId: value, cellType });
 
   const [open, setOpen] = useState(false);
+  const wasOpenRef = useRef(open);
 
   const groups: Array<SelectItems> = useMemo(
     () =>
@@ -23,6 +26,28 @@ export const CellEditorDropdown = (cellProps: CellProps) => {
       })) ?? [],
     [dropdownOptions?.options]
   );
+
+  /**
+   * TODO: Uncomment this code to enable opening the dropdown using
+   * space/enter, but only after DropdownMenu is made keyboard accessible.
+   */
+  // const onKeyDown = useCallback(
+  //   (event: KeyboardEvent) => {
+  //     if (isHotkey(['space', 'enter'], event)) {
+  //       setOpen(true);
+  //     }
+  //   },
+  //   [setOpen]
+  // );
+  // useCellDOMEvents(eventTarget, { onKeyDown });
+
+  useEffect(() => {
+    if (wasOpenRef.current && !open) {
+      focusEditor(editor);
+    }
+
+    wasOpenRef.current = open;
+  }, [open, editor]);
 
   return (
     <div data-testid="dropdown-editor">

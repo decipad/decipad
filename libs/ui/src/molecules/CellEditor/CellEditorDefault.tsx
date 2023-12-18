@@ -14,6 +14,7 @@ import { CellEditorDefaultEditing } from './CellEditorDefaultEditing';
 import { focusEditor } from '@udecode/plate-common';
 import { useTEditorRef } from '@decipad/editor-types';
 import isHotkey from 'is-hotkey';
+import { useCellDOMEvents } from './useCellDOMEvents';
 
 export const CellEditorDefault = (cellProps: CellProps) => {
   const {
@@ -87,10 +88,9 @@ export const CellEditorDefault = (cellProps: CellProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused]);
 
-  useEffect(() => {
-    if (!eventTarget) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      // Start editing on Enter
       if (isHotkey('enter', event)) {
         startEditing();
         event.preventDefault();
@@ -113,26 +113,13 @@ export const CellEditorDefault = (cellProps: CellProps) => {
         startEditing(key);
         event.preventDefault();
       }
-    };
+    },
+    [onConvertToFormula, startEditing]
+  );
 
-    const onDoubleClick = () => {
-      startEditing();
-    };
+  const onDoubleClick = useCallback(() => startEditing(), [startEditing]);
 
-    eventTarget.addEventListener(
-      'keydown',
-      onKeyDown as unknown as EventListener
-    );
-    eventTarget.addEventListener('dblclick', onDoubleClick);
-
-    return () => {
-      eventTarget.removeEventListener(
-        'keydown',
-        onKeyDown as unknown as EventListener
-      );
-      eventTarget.removeEventListener('dblclick', onDoubleClick);
-    };
-  }, [eventTarget, startEditing, onConvertToFormula]);
+  useCellDOMEvents(eventTarget, { onKeyDown, onDoubleClick });
 
   return editing ? (
     <CellEditorDefaultEditing

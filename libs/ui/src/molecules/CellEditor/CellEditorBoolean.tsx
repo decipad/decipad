@@ -1,7 +1,8 @@
 import isHotkey from 'is-hotkey';
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 import { Toggle } from '../../atoms';
 import type { CellProps } from './types';
+import { useCellDOMEvents } from './useCellDOMEvents';
 import { useIsCellEditable } from './useIsCellEditable';
 
 export const CellEditorBoolean = (cellProps: CellProps) => {
@@ -13,27 +14,16 @@ export const CellEditorBoolean = (cellProps: CellProps) => {
     onChange?.(value === 'true' ? 'false' : 'true');
   }, [onChange, value]);
 
-  useEffect(() => {
-    if (!eventTarget) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent) => {
       if (isHotkey(['space', 'enter'], event)) {
         toggleValue();
       }
-    };
+    },
+    [toggleValue]
+  );
 
-    eventTarget.addEventListener(
-      'keydown',
-      onKeyDown as unknown as EventListener
-    );
-
-    return () => {
-      eventTarget.removeEventListener(
-        'keydown',
-        onKeyDown as unknown as EventListener
-      );
-    };
-  }, [eventTarget, toggleValue]);
+  useCellDOMEvents(eventTarget, { onKeyDown });
 
   return (
     <Toggle
