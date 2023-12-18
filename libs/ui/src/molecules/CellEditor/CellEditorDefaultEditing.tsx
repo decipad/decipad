@@ -11,18 +11,14 @@ import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
+  const { cellProps, value, onChange, onConfirm, onCancel } = props;
+
   const {
-    cellProps: {
-      value: initialValue,
-      plugins,
-      onConvertToFormula,
-      onSelectNextCell,
-    },
-    value,
-    onChange,
-    onConfirm,
-    onCancel,
-  } = props;
+    value: initialValue,
+    plugins,
+    onConvertToFormula,
+    onSelectNextCell,
+  } = cellProps;
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     switch (event.key) {
@@ -54,9 +50,14 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     'useRenderAboveTextEditor'
   );
 
+  const useTextAlign = usePipedCellPluginOption(plugins, 'useTextAlign');
+
+  const textAlign = useTextAlign('left', cellProps);
+
   const cellInput = useRenderAboveTextEditor(
     <CellInput
       initialValue={value}
+      textAlign={textAlign}
       onChange={(newValue) => onChange(newValue)}
       onKeyDown={handleKeyDown}
     />,
@@ -78,6 +79,7 @@ const ValueContentSize = styled.div`
 
 interface CellInputProps {
   initialValue: string;
+  textAlign?: React.CSSProperties['textAlign'];
   onChange?: (value: string) => void;
   onKeyDown?: (event: React.KeyboardEvent) => void;
 }
@@ -99,6 +101,11 @@ const cellInputStyles = css({
   '&, & [data-slate-editor], & [data-slate-node=element]': {
     height: '100%',
   },
+  '& [data-slate-node=element]': {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+  },
   paddingTop: tdVerticalPadding,
   paddingBottom: tdVerticalPadding,
   /**
@@ -109,7 +116,12 @@ const cellInputStyles = css({
   paddingRight: tdHorizontalPadding,
 });
 
-const CellInput = ({ initialValue, onChange, onKeyDown }: CellInputProps) => {
+const CellInput = ({
+  initialValue,
+  textAlign,
+  onChange,
+  onKeyDown,
+}: CellInputProps) => {
   const [editor] = useState(() => withHistory(withReact(createEditor())));
 
   const initialSlateValue: CellInputValue = useMemo(
@@ -149,7 +161,7 @@ const CellInput = ({ initialValue, onChange, onKeyDown }: CellInputProps) => {
     <div
       // Prevent keyboard shortcuts from interfering with the outer editor
       onKeyDown={(event) => event.stopPropagation()}
-      css={cellInputStyles}
+      css={[cellInputStyles, { textAlign }]}
     >
       <Slate
         editor={editor}
