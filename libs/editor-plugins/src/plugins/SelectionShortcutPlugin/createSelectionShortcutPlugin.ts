@@ -1,4 +1,4 @@
-import { Value, isCollapsed } from '@udecode/plate-common';
+import { TElement, Value, isCollapsed, isText } from '@udecode/plate-common';
 import { BaseEditor, Transforms } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { blockSelectionStore } from '@udecode/plate-selection';
@@ -7,6 +7,14 @@ import { MyGenericEditor } from '@decipad/editor-types';
 function selectAll(editor: MyGenericEditor<Value>): void {
   const ids = editor.children.map((n) => n.id);
   blockSelectionStore.set.selectedIds(new Set(ids));
+}
+
+function isEmptyNode(node: TElement): boolean {
+  return (
+    node.children.length === 1 &&
+    isText(node.children[0]) &&
+    node.children[0].text.length === 0
+  );
 }
 
 export const createSelectionShortcutPlugin = createOnKeyDownPluginFactory({
@@ -23,7 +31,10 @@ export const createSelectionShortcutPlugin = createOnKeyDownPluginFactory({
         return;
       }
 
-      if (!isCollapsed(selection)) {
+      if (
+        !isCollapsed(selection) ||
+        isEmptyNode(editor.children[selection.anchor.path[0]])
+      ) {
         // NOT isCollapsed means we are selecting something, cursor is not at a single point.
         selectAll(editor);
 
