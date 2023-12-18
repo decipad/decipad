@@ -31,13 +31,6 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     switch (event.key) {
-      // Must convert to formula inside keydown handler to auto-focus formula
-      case '=':
-        if (value.length === 0) {
-          onConvertToFormula?.();
-          onCancel();
-        }
-        break;
       case 'Tab':
         onSelectNextCell?.();
         onConfirm();
@@ -52,6 +45,14 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
         break;
     }
   };
+
+  // Convert to formula if the value becomes '='
+  useEffect(() => {
+    if (value === '=') {
+      onConvertToFormula?.();
+      onCancel();
+    }
+  }, [value, onConvertToFormula, onCancel]);
 
   const useRenderAboveTextEditor = usePipedCellPluginOption(
     plugins,
