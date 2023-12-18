@@ -45,6 +45,20 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
     }
   }, [value, onConvertToFormula, onCancel]);
 
+  /**
+   * COMPAT: In Chrome and WebKit, pressing the up arrow when on the first line
+   * of a nested contenteditable, or the down arrow on the last line, moves the
+   * cursor to the parent contenteditable. In the absence of a workaround to
+   * prevent this, we should ensure that the cell editor stops editing when
+   * this happens.
+   */
+  const handleBlur = (event: React.FocusEvent) => {
+    // Exception: Do not stop editing when interacting with the date picker
+    if (!event.relatedTarget?.closest('#date-picker-portal')) {
+      onConfirm();
+    }
+  };
+
   const useRenderAboveTextEditor = usePipedCellPluginOption(
     plugins,
     'useRenderAboveTextEditor'
@@ -60,14 +74,7 @@ export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
       textAlign={textAlign}
       onChange={(newValue) => onChange(newValue)}
       onKeyDown={handleKeyDown}
-      /**
-       * COMPAT: In Chrome and WebKit, pressing the up arrow when on the first
-       * line of a nested contenteditable, or the down arrow on the last line,
-       * moves the cursor to the parent contenteditable. In the absence of a
-       * workaround to prevent this, we should ensure that the cell editor
-       * stops editing when this happens.
-       */
-      onBlur={onConfirm}
+      onBlur={handleBlur}
     />,
     props
   );
