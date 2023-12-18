@@ -1,16 +1,16 @@
 import { produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import {
-  AST,
+  type AST,
   Dimension,
   InferError,
-  Type,
+  type Type,
   buildType as t,
 } from '@decipad/language-types';
 import { inferExpression } from '..';
-import { evaluate, Realm } from '../interpreter';
+import { evaluate, type Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
-import { DirectiveImpl } from './types';
+import { type DirectiveImpl } from './types';
 
 export const getType: DirectiveImpl<AST.OfDirective>['getType'] = async (
   realm: Realm,

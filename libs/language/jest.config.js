@@ -3,7 +3,7 @@ const {
   collectCoverageFrom,
   coveragePathIgnorePatterns,
   ...baseConfig
-} = require('../../jest-base.swc.config');
+} = require('../../jest-base.config');
 
 module.exports = {
   ...baseConfig,

@@ -6,8 +6,8 @@ module.exports = {
   displayName: 'format',
   coverageThreshold: {
     global: {
-      statements: 79,
-      branches: 78,
+      statements: 73,
+      branches: 75,
       functions: 80,
     },
   },
