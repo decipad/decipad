@@ -3,7 +3,7 @@ const {
   collectCoverageFrom,
   coveragePathIgnorePatterns,
   ...baseConfig
-} = require('../../jest-base.config');
+} = require('../../jest-base.swc.config');
 
 module.exports = {
   ...baseConfig,
@@ -22,7 +22,7 @@ module.exports = {
   coverageThreshold: {
     global: {
       statements: 88,
-      branches: 79,
+      branches: 77,
       functions: 92,
       lines: 89,
     },

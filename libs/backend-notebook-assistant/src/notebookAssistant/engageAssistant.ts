@@ -1,6 +1,6 @@
 import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
-import { thirdParty, app } from '@decipad/backend-config';
+import { thirdParty, app, limits } from '@decipad/backend-config';
 import { resource } from '@decipad/backend-resources';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
@@ -10,11 +10,7 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { track } from '@decipad/backend-analytics';
-import {
-  OPEN_AI_TOKENS_LIMIT,
-  User,
-  OPEN_AI_PREMIUM_TOKENS_LIMIT,
-} from '@decipad/backendtypes';
+import { User } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { openApiSchema } from '@decipad/notebook-open-api';
 import { getRemoteComputer } from '@decipad/remote-computer';
@@ -102,7 +98,7 @@ export const engageAssistant = async ({
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
-  const limit = isPremium ? OPEN_AI_PREMIUM_TOKENS_LIMIT : OPEN_AI_TOKENS_LIMIT;
+  const limit = limits().openAiTokensLimit[isPremium ? 'pro' : 'free'];
 
   if (!isDevOrStaging && workspaceTotalTokensUsed > limit) {
     throw Boom.tooManyRequests("You've exceeded AI quota");
@@ -222,6 +218,7 @@ export const engageAssistant = async ({
         elementIdsMessage,
       ],
       functions: openApiSchema,
+      response_format: { type: 'json_object' },
       temperature: 0,
       max_tokens: 1200,
     });
@@ -301,6 +298,7 @@ export const engageAssistant = async ({
         docMessage,
         elementIdsMessage,
       ],
+      response_format: { type: 'json_object' },
       temperature: 0.2,
       max_tokens: 800,
     });
