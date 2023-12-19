@@ -98,6 +98,7 @@ jobs:
           INTERCOM_SECRET_ID: '${{secrets.DEV_INTERCOM_SECRET_ID}}'
           STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           STRIPE_SECRET_KEY: '${{secrets.DEV_STRIPE_SECRET_KEY}}'
+          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
           STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
           REACT_APP_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'

@@ -13,7 +13,7 @@ import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
-  AddMoreCreditsModal,
+  AddCreditsModal,
   CreateWorkspaceModal,
   Dashboard,
   DashboardSidebar,
@@ -377,9 +377,10 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             path={currentWorkspaceRoute.addcredits.template}
             element={
               <LazyRoute>
-                <AddMoreCreditsModal
+                <AddCreditsModal
                   closeHref={currentWorkspaceRoute.$}
-                ></AddMoreCreditsModal>
+                  resourceId={currentWorkspace.id}
+                ></AddCreditsModal>
               </LazyRoute>
             }
           />

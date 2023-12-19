@@ -1,20 +1,24 @@
-import { css } from '@emotion/react';
 import styled from '@emotion/styled';
+import { Elements } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../../atoms';
 import { ClosableModal } from '../../organisms';
 import { cssVar, p14Regular, p18Medium } from '../../primitives';
+import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 
-type AddMoreCreditsModalProps = {
-  onClickAddMore?: () => void;
+type AddCreditsModalProps = {
   closeHref: string;
+  resourceId: string;
 };
 
-export const AddMoreCreditsModal: React.FC<AddMoreCreditsModalProps> = ({
-  onClickAddMore,
+export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
   closeHref,
+  resourceId,
 }) => {
   const navigate = useNavigate();
+  const stripePromise = loadStripe(
+    'pk_test_51J3IJaB0kCiHMJmLLVOuP3EvQydQUapNq7cUlEJs7WxIuv6AOFix7iz7urY9vJu8mQR0q6D9KIRb5zbf9184ykzJ00w67LiHvu'
+  );
 
   return (
     <ClosableModal
@@ -28,14 +32,12 @@ export const AddMoreCreditsModal: React.FC<AddMoreCreditsModalProps> = ({
           <p>$10</p>
         </ModalSubtitle>
         <p css={p14Regular}>Add 500 credits to your workspace</p>
-        <Button
-          onClick={onClickAddMore}
-          type="primaryBrand"
-          styles={buyNowButtonStyles}
-        >
-          Buy Now
-        </Button>
       </ModalWrapper>
+      <StripeWrapper>
+        <Elements stripe={stripePromise}>
+          <AddCreditsPaymentComponent resourceId={resourceId} />
+        </Elements>
+      </StripeWrapper>
     </ClosableModal>
   );
 };
@@ -52,7 +54,6 @@ const ModalWrapper = styled.div({
   padding: '20px',
 });
 
-const buyNowButtonStyles = css({
+const StripeWrapper = styled.div({
   marginTop: '16px',
-  width: '100%',
 });

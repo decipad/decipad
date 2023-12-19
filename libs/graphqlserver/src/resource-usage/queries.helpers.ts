@@ -1,12 +1,15 @@
+import { thirdParty } from '@decipad/backend-config';
 import {
   OPEN_AI_TOKENS_LIMIT,
   ResourceUsageRecord,
   ResourceUsageTypes,
+  TOKENS_TO_CREDITS,
 } from '@decipad/backendtypes';
 import tables, {
   ResourceKeyParams,
   getResourceUsageKey,
 } from '@decipad/tables';
+import Stripe from 'stripe';
 
 // TODO: Add to a more generic place.
 const GPT_MODEL = 'gpt-4-1106-preview';
@@ -57,4 +60,87 @@ export const getAiUsage = async (
       quotaLimit: OPEN_AI_TOKENS_LIMIT,
       resourceType: 'openai',
     }));
+};
+
+export const updateExtraAiAllowance = async (
+  consumer: 'users' | 'workspaces',
+  consumerId: string,
+  paymentMethodId: string,
+  userEmail?: string | null
+) => {
+  const data = await tables();
+  const stripeConfig = thirdParty().stripe;
+  const { secretKey, extraCreditsProdId } = stripeConfig;
+  const stripe = new Stripe(secretKey, {
+    apiVersion: '2023-08-16',
+  });
+
+  const product = await stripe.products.retrieve(extraCreditsProdId);
+  /* eslint-disable camelcase */
+  const {
+    default_price,
+    metadata: { credits },
+  } = product;
+  let price;
+
+  if (typeof default_price === 'string') {
+    const priceObj = await stripe.prices.retrieve(default_price);
+    price = priceObj.unit_amount ?? 0;
+  } else {
+    price = default_price?.unit_amount ?? 0;
+  }
+
+  await stripe.paymentIntents.create({
+    amount: price,
+    currency: 'usd',
+    receipt_email: userEmail ?? undefined,
+    metadata: {
+      product_id: extraCreditsProdId,
+      workspace_id: consumerId,
+    },
+    confirm: true,
+    payment_method: paymentMethodId,
+    automatic_payment_methods: {
+      enabled: true,
+      allow_redirects: 'never',
+    },
+  });
+
+  const tokensUsed: Array<ResourceUsageRecord | undefined> = await getResources(
+    [
+      {
+        resource: 'openai',
+        subType: GPT_MODEL,
+        field: PROMPT_TOKENS_USED,
+        consumer,
+        consumerId,
+      },
+      {
+        resource: 'openai',
+        subType: GPT_MODEL,
+        field: COMPLETION_TOKENS_USED,
+        consumer,
+        consumerId,
+      },
+    ]
+  );
+
+  let extraAllowance = 0;
+  // TODO: implement a batchUpdate
+  tokensUsed
+    .filter((t): t is ResourceUsageRecord => t != null)
+    .forEach(async (t) => {
+      extraAllowance = t.extraAllowance
+        ? t.extraAllowance + Number(credits)
+        : Number(credits);
+
+      await data.resourceusages.put({
+        ...t,
+        extraAllowance,
+      });
+    });
+
+  return {
+    newQuotaLimit: OPEN_AI_TOKENS_LIMIT / TOKENS_TO_CREDITS + extraAllowance,
+  };
 };
