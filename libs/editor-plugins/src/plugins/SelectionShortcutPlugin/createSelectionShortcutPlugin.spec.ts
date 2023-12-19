@@ -64,23 +64,11 @@ describe('pressing cmd+a', () => {
   });
 
   describe('when selection spans an entire element', () => {
-    it('default behaviour should happen', () => {
+    it('removes editor selection', () => {
       const previousSelection = getRange(editor, [1]);
       editor.selection = previousSelection;
       triggerKeyDownEvent(editor, 'a', { metaKey: true });
-      expect(editor.selection).toEqual(previousSelection);
-    });
-  });
-
-  describe('when selection spans the entire editor', () => {
-    it('default behaviour should happen', () => {
-      const previousSelection: Selection = {
-        anchor: getStartPoint(editor, [0]),
-        focus: getEndPoint(editor, [1]),
-      };
-      editor.selection = previousSelection;
-      triggerKeyDownEvent(editor, 'a', { metaKey: true });
-      expect(editor.selection).toEqual(previousSelection);
+      expect(editor.selection).toEqual(null);
     });
   });
 
