@@ -54,7 +54,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   };
   const { show, showNewMessage } = useIntercom();
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
-  const { updateUsage, updateUsageQuotaLimit } = useAiUsage();
+  const { updateUsage } = useAiUsage();
 
   const showFeedback = useCallback(() => {
     show();
@@ -183,7 +183,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     updateUsage(aiUsage);
     creditsLeft =
       quotaLimit - Math.floor((promptTokens + completionTokens) / 2_000);
-    console.log('creditsLeft: ', creditsLeft);
   }, [currentWorkspace, setCurrentWorkspaceInfo, updateUsage]);
 
   const pageInfo = useMemo(() => {
@@ -268,7 +267,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       />
     </Frame>
   );
-
   return (
     <>
       <Routes>
