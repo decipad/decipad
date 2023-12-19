@@ -1,12 +1,10 @@
-import { thirdParty } from '@decipad/backend-config';
-import {
-  OPEN_AI_TOKENS_LIMIT,
+import { thirdParty, limits } from '@decipad/backend-config';
+import type {
   ResourceUsageRecord,
   ResourceUsageTypes,
-  TOKENS_TO_CREDITS,
 } from '@decipad/backendtypes';
 import tables, {
-  ResourceKeyParams,
+  type ResourceKeyParams,
   getResourceUsageKey,
 } from '@decipad/tables';
 import Stripe from 'stripe';
@@ -53,13 +51,24 @@ export const getAiUsage = async (
     ]
   );
 
+  const { workspaces } = await tables();
+  const workspace = await workspaces.get({ id: consumerId });
+  const { maxCredits } = limits();
+  const maxCreditsPerWs = workspace?.isPremium
+    ? maxCredits.pro
+    : maxCredits.free;
+
   return tokensUsed
     .filter((t): t is ResourceUsageRecord => t != null)
     .map((t) => ({
       ...t,
-      quotaLimit: OPEN_AI_TOKENS_LIMIT,
+      quotaLimit: getQuotaLimit(maxCreditsPerWs, t.extraAllowance),
       resourceType: 'openai',
     }));
+};
+
+const getQuotaLimit = (maxCredits: number, extraAllowance?: number) => {
+  return extraAllowance ? extraAllowance + maxCredits : maxCredits;
 };
 
 export const updateExtraAiAllowance = async (
@@ -139,8 +148,12 @@ export const updateExtraAiAllowance = async (
         extraAllowance,
       });
     });
+  const { workspaces } = await tables();
+  const workspace = await workspaces.get({ id: consumerId });
+  const { maxCredits } = limits();
+  const quotaLimit = workspace?.isPremium ? maxCredits.pro : maxCredits.free;
 
   return {
-    newQuotaLimit: OPEN_AI_TOKENS_LIMIT / TOKENS_TO_CREDITS + extraAllowance,
+    newQuotaLimit: quotaLimit + extraAllowance,
   };
 };

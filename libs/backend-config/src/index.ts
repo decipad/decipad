@@ -123,6 +123,12 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_TOKEN);
     case 'DISCORD_FEEDBACK_CHANNEL_ID':
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_ID);
+    case 'DECI_MAX_CREDITS_FREE':
+      return valueOrDefault(name, process.env.DECI_MAX_CREDITS_FREE);
+    case 'DECI_MAX_CREDITS_PRO':
+      return valueOrDefault(name, process.env.DECI_MAX_CREDITS_PRO);
+    case 'DECI_TOKENS_TO_CREDITS':
+      return valueOrDefault(name, process.env.DECI_TOKENS_TO_CREDITS);
   }
 }
 
@@ -207,6 +213,22 @@ export function auth() {
       maxAge: Number(env('JWT_MAX_AGE')),
     },
     testUserSecret: env('DECI_TEST_USER_SECRET'),
+  };
+}
+
+export function limits() {
+  const maxCredits = {
+    free: Number(env('DECI_MAX_CREDITS_FREE')),
+    pro: Number(env('DECI_MAX_CREDITS_PRO')),
+  };
+  const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
+  return {
+    maxCredits,
+    openAiTokensLimit: {
+      free: maxCredits.free * TOKENS_TO_CREDITS,
+      pro: maxCredits.pro * TOKENS_TO_CREDITS,
+    },
+    tokensToCredits: TOKENS_TO_CREDITS,
   };
 }
 
