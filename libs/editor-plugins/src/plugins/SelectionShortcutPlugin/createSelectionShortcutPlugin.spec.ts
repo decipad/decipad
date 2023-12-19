@@ -4,8 +4,7 @@ import {
   ELEMENT_PARAGRAPH,
   MyEditor,
 } from '@decipad/editor-types';
-import { getEndPoint, getRange, getStartPoint } from '@udecode/plate-common';
-import { Selection } from 'slate';
+import { getRange, getStartPoint } from '@udecode/plate-common';
 import { createSelectionShortcutPlugin } from './createSelectionShortcutPlugin';
 
 const triggerKeyDownEvent = (
