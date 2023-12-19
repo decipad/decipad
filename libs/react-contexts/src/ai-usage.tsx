@@ -5,11 +5,14 @@ import { create } from 'zustand';
 const AiUsageContext = createContext<
   AiUsage & {
     updateUsage: (usage: AiUsage) => void;
+    updateUsageQuotaLimit: (quotalimit: number) => void;
   }
 >({
   promptTokensUsed: 0,
   completionTokensUsed: 0,
+  tokensQuotaLimit: 0,
   updateUsage: () => {},
+  updateUsageQuotaLimit: () => {},
 });
 
 /**
@@ -22,26 +25,42 @@ const AiUsageContext = createContext<
 const persistentAiUsage = create<{
   promptTokens: number | undefined;
   completionTokens: number | undefined;
+  quotaLimit: number | undefined;
   updateAiTokens: (prompt: number, completion: number) => void;
+  updateQuotaLimit: (newLimit: number) => void;
 }>((set) => ({
   promptTokens: undefined,
   completionTokens: undefined,
+  quotaLimit: undefined,
   updateAiTokens(promptTokens, completionTokens) {
     set(() => ({ promptTokens, completionTokens }));
+  },
+  updateQuotaLimit(quotaLimit: number) {
+    set(() => ({ quotaLimit }));
   },
 }));
 
 export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
   promptTokensUsed,
   completionTokensUsed,
+  tokensQuotaLimit,
   children,
 }) => {
-  const { promptTokens, completionTokens, updateAiTokens } =
-    persistentAiUsage();
+  const {
+    promptTokens,
+    completionTokens,
+    quotaLimit,
+    updateAiTokens,
+    updateQuotaLimit,
+  } = persistentAiUsage();
 
   useEffect(() => {
     if (promptTokens == null && completionTokens == null) {
       updateAiTokens(promptTokensUsed, completionTokensUsed);
+    }
+
+    if (quotaLimit == null) {
+      updateQuotaLimit(tokensQuotaLimit ?? 0);
     }
   }, [
     completionTokens,
@@ -49,6 +68,7 @@ export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
     promptTokens,
     promptTokensUsed,
     updateAiTokens,
+    updateQuotaLimit,
   ]);
 
   const updateUsage = useCallback(
@@ -58,12 +78,18 @@ export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
     [updateAiTokens]
   );
 
+  const updateUsageQuotaLimit = useCallback(
+    (newLimit: number) => updateQuotaLimit(newLimit),
+    [updateQuotaLimit]
+  );
+
   return (
     <AiUsageContext.Provider
       value={{
         promptTokensUsed: promptTokens ?? 0,
         completionTokensUsed: completionTokens ?? 0,
         updateUsage,
+        updateUsageQuotaLimit,
       }}
     >
       {children}

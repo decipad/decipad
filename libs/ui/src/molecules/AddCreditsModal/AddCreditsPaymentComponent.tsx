@@ -3,19 +3,22 @@ import { useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
 import { Button } from '../../atoms';
 import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { useCallback } from 'react';
+import { useAiUsage } from '@decipad/react-contexts';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;
+  closeHref: string;
 };
 
 export const AddCreditsPaymentComponent: React.FC<
   AddCreditsPaymentComponentProps
-> = ({ resourceId }) => {
+> = ({ resourceId, closeHref }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [, UpdateResourceQuotaLimit] = useUpdateResourceQuotaLimitMutation();
 
-  const updateQueryExecutionCount = useCallback(
+  const updateNewQuotaLimit = useCallback(
     async (paymentMethodId: string) => {
       return UpdateResourceQuotaLimit({
         resourceType: 'workspaces',
@@ -25,6 +28,9 @@ export const AddCreditsPaymentComponent: React.FC<
     },
     [resourceId, UpdateResourceQuotaLimit]
   );
+
+  const { updateUsageQuotaLimit } = useAiUsage();
+  const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -44,19 +50,18 @@ export const AddCreditsPaymentComponent: React.FC<
       if (result.error) {
         console.error(result.error.message);
       } else {
-        const newCreditsLimitResult = await updateQueryExecutionCount(
+        const newCreditsLimitResult = await updateNewQuotaLimit(
           result.paymentMethod.id
         );
 
         if (newCreditsLimitResult.data) {
           const newLimit =
-            newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit;
+            newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??
+            0;
 
-          // update store
+          updateUsageQuotaLimit(newLimit);
+          navigate(closeHref);
         }
-        // newCreditsLimit.data
-
-        //console.log('new: ', x);
       }
     }
   };

@@ -9,7 +9,7 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -47,8 +47,14 @@ type WorkspaceProps = {
 };
 
 const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
+  // Move this to a single place
+  const MAX_CREDITS_EXEC_COUNT = {
+    free: 50,
+    pro: 500,
+  };
   const { show, showNewMessage } = useIntercom();
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+  const { updateUsage, updateUsageQuotaLimit } = useAiUsage();
 
   const showFeedback = useCallback(() => {
     show();
@@ -136,18 +142,30 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
-  const currentOpenAiUsage =
-    currentWorkspace?.resourceUsages?.filter(
-      (u) => u?.resourceType === 'openai'
-    ) ?? [];
+  const currentOpenAiUsage = useMemo(
+    () =>
+      currentWorkspace?.resourceUsages?.filter(
+        (u) => u?.resourceType === 'openai'
+      ) ?? [],
+    [currentWorkspace?.resourceUsages]
+  );
+
   const promptTokens =
     currentOpenAiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
   const completionTokens =
     currentOpenAiUsage.find((u) => u?.id.includes('completion'))?.consumption ??
     0;
-  const quotaLimit = currentWorkspace?.isPremium ? 500 : 50;
+  const usageFromWs = currentOpenAiUsage.find((u) => u?.quotaLimit)?.quotaLimit;
+  let quotaLimit = 0;
+  if (usageFromWs) {
+    quotaLimit = usageFromWs;
+  } else {
+    quotaLimit = currentWorkspace?.isPremium
+      ? MAX_CREDITS_EXEC_COUNT.pro
+      : MAX_CREDITS_EXEC_COUNT.free;
+  }
 
-  const creditsLeft =
+  let creditsLeft =
     quotaLimit - Math.floor((promptTokens + completionTokens) / 2_000);
 
   useEffect(() => {
@@ -157,7 +175,16 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       quotaLimit: currentWorkspace?.workspaceExecutedQuery?.quotaLimit,
       queryCount: currentWorkspace?.workspaceExecutedQuery?.queryCount,
     });
-  }, [currentWorkspace, setCurrentWorkspaceInfo]);
+    const aiUsage = {
+      promptTokensUsed: promptTokens,
+      completionTokensUsed: completionTokens,
+      tokensQuotaLimit: quotaLimit,
+    };
+    updateUsage(aiUsage);
+    creditsLeft =
+      quotaLimit - Math.floor((promptTokens + completionTokens) / 2_000);
+    console.log('creditsLeft: ', creditsLeft);
+  }, [currentWorkspace, setCurrentWorkspaceInfo, updateUsage]);
 
   const pageInfo = useMemo(() => {
     if (isArchivePage) return 'archived';

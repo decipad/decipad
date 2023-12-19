@@ -35,7 +35,10 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
       </ModalWrapper>
       <StripeWrapper>
         <Elements stripe={stripePromise}>
-          <AddCreditsPaymentComponent resourceId={resourceId} />
+          <AddCreditsPaymentComponent
+            resourceId={resourceId}
+            closeHref={closeHref}
+          />
         </Elements>
       </StripeWrapper>
     </ClosableModal>
