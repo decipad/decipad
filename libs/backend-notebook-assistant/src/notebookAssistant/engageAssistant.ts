@@ -36,8 +36,8 @@ const isDevOrStaging =
   app().urlBase.includes('dev.decipad.com') ||
   app().urlBase.includes('localhost');
 
-function isN1N(workspaceName: string) {
-  return workspaceName.includes('n1n.co');
+function isTesting(workspaceName: string) {
+  return workspaceName.includes('testing-ai-limits');
 }
 
 const notebooks = resource('notebook');
@@ -114,7 +114,7 @@ export const engageAssistant = async ({
   //
 
   if (
-    !(isDevOrStaging && isN1N(workspaceName)) &&
+    !(isDevOrStaging && !isTesting(workspaceName)) &&
     workspaceTotalTokensUsed > limit
   ) {
     throw Boom.tooManyRequests("You've exceeded AI quota");
