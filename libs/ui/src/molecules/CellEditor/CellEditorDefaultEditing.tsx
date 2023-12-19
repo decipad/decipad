@@ -4,12 +4,17 @@ import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
 import { tdHorizontalPadding, tdVerticalPadding } from '../../styles/table';
 import { withHistory } from 'slate-history';
-import { Editable, ReactEditor, Slate, withReact } from 'slate-react';
+import { Editable, Slate, withReact } from 'slate-react';
 import { createEditor } from 'slate';
 import isHotkey from 'is-hotkey';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { toDOMNode, useEditorRef } from '@udecode/plate-common';
+import {
+  toDOMNode,
+  useEditorRef,
+  focusEditor,
+  getEndPoint,
+} from '@udecode/plate-common';
 
 export const CellEditorDefaultEditing = (props: CellTextEditingProps) => {
   const { cellProps, value, onChange, onConfirm, onCancel } = props;
@@ -168,10 +173,7 @@ const CellInput = ({
 
   // Auto-focus end of input
   useEffect(() => {
-    setTimeout(() => {
-      ReactEditor.focus(editor);
-      editor.select(editor.end([]));
-    }, 0);
+    focusEditor(editor as any, getEndPoint(editor as any, []));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
