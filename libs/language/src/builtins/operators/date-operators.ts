@@ -50,4 +50,16 @@ export const dateOperators: Record<string, BuiltinSpec> = {
     example: 'pick(date(2020-03-15), day)',
     formulaGroup: 'Dates',
   },
+  now: {
+    argCount: 0,
+    functor: undefined,
+    fnValues: () => {
+      return NumberValue.fromValue(DateTime.now().toUnixInteger());
+    },
+
+    explanation: 'Returns the current date',
+    syntax: 'now()',
+    example: 'now()',
+    formulaGroup: 'Dates',
+  },
 };

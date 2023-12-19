@@ -248,3 +248,9 @@ describe('extract operators', () => {
     `);
   });
 });
+
+describe.only('Now operator', () => {
+  it('returns the current date', async () => {
+    expect(await runCode('now()')).toMatchInlineSnapshot();
+  });
+});
