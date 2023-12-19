@@ -1,6 +1,11 @@
 import { Type } from '..';
 import type { Interpreter } from '../interpreter';
-import { SerializedType, SerializedTypeKind, serializeType } from '../type';
+import {
+  SerializedType,
+  SerializedTypeKind,
+  SerializedTypes,
+  serializeType,
+} from '../type';
 import { UnknownValue, Unknown } from '../value';
 import { validateResult } from '../validateResult';
 
