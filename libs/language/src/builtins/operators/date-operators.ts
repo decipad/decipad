@@ -4,6 +4,7 @@ import { Type, buildType } from '../../type';
 import { BuiltinSpec } from '../interfaces';
 import { isTimeSpecificity } from '../../date/index';
 import { NumberValue, RuntimeError } from '../../value';
+import { buildType as t } from '../../type';
 
 const extractFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
   (await Type.combine(precision.isTimeQuantity(), n.isDate())).mapType((t) => {
@@ -51,11 +52,12 @@ export const dateOperators: Record<string, BuiltinSpec> = {
     formulaGroup: 'Dates',
   },
   now: {
-    argCount: 0,
     functor: undefined,
     fnValues: () => {
       return NumberValue.fromValue(DateTime.now().toUnixInteger());
     },
+    argCount: 0,
+    noAutoconvert: true,
 
     explanation: 'Returns the current date',
     syntax: 'now()',
