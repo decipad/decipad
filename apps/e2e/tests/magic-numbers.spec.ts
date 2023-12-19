@@ -88,9 +88,9 @@ test.describe('Testing magic numbers', () => {
       .getByTestId('unit-picker-button')
       .click();
     await page.getByText('Currency').click();
-    await page.getByText('CAD').click();
+    await page.getByText('EUR').click();
     await expect(
-      page.getByTestId('code-result:2042').getByText('$2,042')
+      page.getByTestId('code-result:2042').getByText('€2,042')
     ).toBeVisible();
   });
 
