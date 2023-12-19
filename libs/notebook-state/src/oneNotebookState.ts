@@ -14,6 +14,7 @@ import { isNewNotebook } from './isNewNotebook';
 import { CursorAwarenessSchedule } from './cursors';
 import debounce from 'lodash.debounce';
 import { getNodeString } from '@udecode/plate-common';
+import * as idb from 'lib0/indexeddb';
 
 const LOAD_TIMEOUT_MS = 5000;
 const HAS_NOT_SAVED_IN_A_WHILE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
@@ -50,6 +51,7 @@ const initialState = (): Omit<
     resolveNotebookLoadedPromise: () => {
       return resolveNotebookLoadedPromise;
     },
+    clearAll: () => {},
   };
 };
 
@@ -85,6 +87,8 @@ export const createNotebookStore = (onDestroy: () => void) =>
       if (!computer) {
         throw new Error('Where is my computer');
       }
+
+      debugger;
 
       const controller = new EditorController(notebookId, plugins);
       const blockProcessor = new BlockProcessor(
@@ -218,5 +222,23 @@ export const createNotebookStore = (onDestroy: () => void) =>
         set({ ...initialState(), destroyed: true });
         onDestroy();
       }
+    },
+    clearAll: (callback: () => void) => {
+      const { editor, destroy } = get();
+      if (!editor) {
+        throw new Error('No editor?');
+      }
+
+      const isReadOnly = Boolean(editor.isReadOnly);
+      if (!isReadOnly) {
+        throw new Error(
+          'Dont call this when not isReadOnly, youll destroy your notebook'
+        );
+      }
+
+      idb.deleteDB(`${editor.id}:readonly`).then(() => {
+        destroy();
+        callback();
+      });
     },
   }));

@@ -39,4 +39,5 @@ export interface NotebookState {
   initialFocusDone: boolean;
   destroyed?: boolean;
   isNewNotebook: boolean;
+  clearAll: (callback: () => void) => void;
 }

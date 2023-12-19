@@ -43,6 +43,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     timedOutLoadingFromRemote,
     destroy,
     hasNotSavedRemotelyInAWhile,
+    clearAll,
   } = useNotebookState(notebookId);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
@@ -55,6 +56,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   });
 
   const init = useCallback(() => {
+    debugger;
     if (notebookMetaLoaded && plugins) {
       initEditor(
         notebookId,
@@ -152,6 +154,17 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
             data-editorloaded={loaded}
             data-hydrated={!isServerSideRendering() && loaded}
           >
+            <button
+              css={{
+                position: 'fixed',
+                zIndex: 100,
+              }}
+              onClick={() => {
+                clearAll(init);
+              }}
+            >
+              Clear Alllll
+            </button>
             <TabEditorComponent
               notebookId={notebookId}
               workspaceId={workspaceId}
