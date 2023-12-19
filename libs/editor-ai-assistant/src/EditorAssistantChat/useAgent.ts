@@ -227,10 +227,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         handleDeleteMessage(eventMessage.id);
 
         // We show a different error message if the user has ran out of AI credits
-        if (
-          err instanceof Error &&
-          err.message === `You've exceeded AI quota`
-        ) {
+        if (err instanceof DOMException && err.name === 'QuotaExceededError') {
           handleAddMessage({
             type: 'event',
             id: nanoid(),
