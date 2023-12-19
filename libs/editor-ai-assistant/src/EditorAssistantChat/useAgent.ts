@@ -21,8 +21,8 @@ import {
 import { EditorController } from '@decipad/notebook-tabs';
 import { parseIntegration } from '@decipad/utils';
 import { useRemoteAgent } from './useRemoteAgent';
-import { OutOfCreditsError } from './OutOfCreditsError';
 import { useActiveEditor } from '@decipad/editor-hooks';
+import { objectToHumanReadableString } from './helpers';
 
 type AgentParams = {
   notebookId: string;
@@ -127,7 +127,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
                         // Fallback summary for better UX
                         'Updated notebook data',
                   function_call: functionCall,
-                  result: JSON.stringify(result),
+                  result: `Result is: ${objectToHumanReadableString(result)}`,
                 };
 
                 handleAddEventToMessage(eventMessage.id, newEvent);
@@ -178,28 +178,73 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           }
           handleUpdateMessageStatus(eventMessage.id, 'success');
           if (message.content) {
-            handleAddMessage({
-              type: 'assistant',
-              id: nanoid(),
-              content: message.content,
-              timestamp: Date.now(),
-              replyTo: userMessage.id,
-              status: 'success',
-            });
+            try {
+              const { answer, suggestions } = JSON.parse(message.content);
+
+              handleAddMessage({
+                type: 'assistant',
+                id: nanoid(),
+                content: answer,
+                suggestions,
+                timestamp: Date.now(),
+                replyTo: userMessage.id,
+                status: 'success',
+              });
+            } catch (err) {
+              // Try to extract the answer from the message when AI hallucinates
+              // and returns invalid JSON
+              const findAnswer = message.content.match(/"answer":\s*"(.*)"/);
+
+              if (findAnswer) {
+                const answerString = findAnswer[1].replace(/\\n/g, '\n');
+
+                handleAddMessage({
+                  type: 'assistant',
+                  id: nanoid(),
+                  content: answerString,
+                  timestamp: Date.now(),
+                  replyTo: userMessage.id,
+                  status: 'success',
+                });
+              } else {
+                handleAddMessage({
+                  type: 'assistant',
+                  id: nanoid(),
+                  content: message.content,
+                  timestamp: Date.now(),
+                  replyTo: userMessage.id,
+                  status: 'success',
+                });
+              }
+            }
           }
         }
         if (mode === 'conversation') {
           handleDeleteMessage(eventMessage.id);
 
           if (message.content) {
-            handleAddMessage({
-              type: 'assistant',
-              id: nanoid(),
-              content: message.content,
-              timestamp: Date.now(),
-              replyTo: userMessage.id,
-              status: 'success',
-            });
+            try {
+              const { answer, suggestions } = JSON.parse(message.content);
+
+              handleAddMessage({
+                type: 'assistant',
+                id: nanoid(),
+                content: answer,
+                suggestions,
+                timestamp: Date.now(),
+                replyTo: userMessage.id,
+                status: 'success',
+              });
+            } catch (err) {
+              handleAddMessage({
+                type: 'assistant',
+                id: nanoid(),
+                content: message.content,
+                timestamp: Date.now(),
+                replyTo: userMessage.id,
+                status: 'success',
+              });
+            }
           }
         }
 
@@ -225,10 +270,10 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           }
         }
       } catch (err) {
-        console.error(err);
         handleDeleteMessage(eventMessage.id);
 
-        if (err instanceof OutOfCreditsError) {
+        // We show a different error message if the user has ran out of AI credits
+        if (err instanceof DOMException && err.name === 'QuotaExceededError') {
           handleAddMessage({
             type: 'event',
             id: nanoid(),
@@ -241,14 +286,8 @@ export const useAgent = ({ notebookId }: AgentParams) => {
         }
 
         if (err instanceof DOMException && err.name === 'AbortError') {
-          handleAddMessage({
-            type: 'event',
-            id: nanoid(),
-            content: 'Request aborted',
-            timestamp: Date.now(),
-            replyTo: userMessage.id,
-            status: 'ui-only-error',
-          });
+          // Clear the last user message when aborting
+          handleDeleteMessage(userMessage.id);
           return;
         }
 
