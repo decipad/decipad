@@ -65,11 +65,10 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   useEffect(() => {
     setScenarios(controller.scenarios);
     controller.observeScenarios(() => {
-      console.log('Scenarios changed, updating');
       setScenarios(controller.scenarios);
       setActiveScenario(controller.activeScenario);
     });
-  }, [controller, setScenarios]);
+  }, [controller, setScenarios, setActiveScenario]);
 
   useUndo(controller);
   const [showRecovery, unsetTimer] = useRecoverNotebook();
@@ -103,21 +102,18 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
       <div
         css={{
           position: 'fixed',
-          background: 'red',
-          bottom: 0,
+          background: cssVarHex('backgroundHeavy'),
+          top: 70,
           zIndex: 1000,
           padding: 20,
-          right: 0,
-          width: '100vw',
+          right: 23,
+          borderRadius: 5,
           minHeight: 200,
-          color: 'yellow',
-          fontFamily: 'monospace',
           table: {
             width: '100%',
           },
           input: {
             background: 'none',
-            border: 'solid 1px white',
           },
         }}
       >
@@ -132,7 +128,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
                 padding: 10,
                 borderRadius: 10,
                 marginBottom: 20,
-                border: '6px dashed white',
+                background: cssVar('backgroundAccent'),
+                border:
+                  scenarioId === activeScenario ? `solid 1px white` : 'none',
               }}
             >
               <h3>
@@ -155,54 +153,13 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
                   />
                 </label>
               </h3>
-              <br />
-              <table>
-                <tbody>
-                  {Object.entries(scenario.suggestions).map(([key, value]) => {
-                    const entry = findNode<AnyElement>(subEditor, {
-                      match: { id: key },
-                      block: true,
-                    });
-                    const varName = entry?.[0].children?.[0].children[0].text;
-
-                    return (
-                      <tr key={key}>
-                        <td>{varName}</td>
-                        <td>
-                          <input
-                            type="text"
-                            value={value}
-                            onChange={(e) => {
-                              controller.setSuggestion(
-                                scenarioId,
-                                key,
-                                e.target.value
-                              );
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <button
-                            onClick={() => {
-                              controller.deleteSuggestion(scenarioId, key);
-                            }}
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <br />
-              <button
+              <Button
                 onClick={() => {
                   controller.deleteScenario(scenarioId);
                 }}
               >
-                Delete scenario
-              </button>
+                Delete
+              </Button>
             </div>
           );
         })}

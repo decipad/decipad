@@ -25,7 +25,7 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
   const scenarios = doc.getMap('scenarios');
   const editor = _editor as TScenarioEditor<TEditor>;
   // HACK will break if observeScenarios called from multiple places
-  let observeCallback: (() => void) | null = null;
+  const observeCallback: (() => void)[] = [];
 
   Object.defineProperty(editor, 'scenarios', {
     get() {
@@ -54,6 +54,14 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     editor.onChange();
   };
 
+  editor.applySuggestion = function applySuggestion(
+    scenarioId: string,
+    suggestionId: string
+  ) {
+    const scenario = parse(instance(Y.Map), scenarios.get(scenarioId));
+    const suggestion = parse(instance(Y.Map), scenario.get('suggestions'));
+  };
+
   Object.defineProperty(editor, 'activeScenario', {
     get() {
       return localStorage.getItem(LOCAL_STORAGE_ACTIVE_SCENARIO_KEY);
@@ -66,18 +74,35 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     } else {
       localStorage.setItem(LOCAL_STORAGE_ACTIVE_SCENARIO_KEY, value);
     }
-    observeCallback?.();
+    console.log('observeCallback', observeCallback);
+    observeCallback.forEach((callback) => callback());
+
     editor.onChange();
   };
 
   editor.observeScenarios = function observeScenario(callback: () => void) {
-    observeCallback = callback;
+    observeCallback.push(callback);
     scenarios.observeDeep(callback);
   };
 
-  editor.createScenario = function createScenario(id: string, name = '') {
+  editor.createScenario = function createScenario(id: string, name?: string) {
     const scenario = new Y.Map();
-    scenario.set('name', name);
+    let _name: string;
+    if (name === undefined) {
+      const scenarioNames = [...scenarios.values()].map((scenario) =>
+        scenario.get('name')
+      );
+      let i = 1;
+      while (scenarioNames.includes(`Scenario ${i}`)) {
+        // eslint-disable-next-line no-param-reassign
+        i += 1;
+      }
+      _name = `Scenario ${i}`;
+    } else {
+      _name = name;
+    }
+
+    scenario.set('name', _name);
     scenario.set('suggestions', new Y.Map());
     scenarios.set(id, scenario);
     editor.setActiveScenario(id);

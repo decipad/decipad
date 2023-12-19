@@ -102,7 +102,7 @@ export interface WithScenarios {
     };
   };
   activeScenario: string | null;
-  createScenario: (id: string) => void;
+  createScenario: (id: string, name?: string) => void;
   setActiveScenario: (value: string | null) => void;
   deleteScenario: (id: string) => void;
   setScenarioName: (id: string, name: string) => void;
@@ -112,6 +112,7 @@ export interface WithScenarios {
     value: string
   ) => void;
   deleteSuggestion: (scenarioId: string, suggestionId: string) => void;
+  applySuggestion: (scenarioId: string, suggestionId: string[]) => void;
   observeScenarios: (callback: () => void) => void;
 }
 interface WithTabs {

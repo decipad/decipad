@@ -4,6 +4,7 @@ import type {
   SimpleValue,
 } from '@decipad/computer';
 import {
+  AnyElement,
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -19,6 +20,7 @@ import {
   isStructuredElement,
 } from '@decipad/editor-utils';
 import {
+  useEditorController,
   useEnsureValidVariableName,
   useNodeText,
   usePathMutatorCallback,
@@ -36,6 +38,7 @@ import {
   Tooltip,
 } from '@decipad/ui';
 import {
+  findNode,
   findNodePath,
   getNodeString,
   getPreviousNode,
@@ -70,10 +73,92 @@ import { useTurnIntoProps } from './useTurnIntoProps';
 import { useCreateSuggestion } from './useCreateSuggestion';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
+import { useRouteParams } from 'typesafe-routes/react-router';
+import { notebooks } from '@decipad/routing';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
 const codeLineDebounceResultMs = 500;
+
+// TODO move this somewhere else!
+
+const codeLineSuggestionsStyles = css({
+  position: 'absolute',
+  height: 36,
+  bottom: 0,
+  left: 'calc(100% + 65px)',
+  zIndex: 1000,
+  padding: 5,
+  borderRadius: 5,
+  border: '1px solid white',
+  display: 'flex',
+  alignItems: 'center',
+  gridGap: 10,
+  input: {
+    background: 'none',
+  },
+});
+
+const CodeLineSuggestions = ({ id }: { id: string }) => {
+  const controller = useEditorController();
+  if (!controller) {
+    return null;
+  }
+
+  const [scenarios, setScenarios] = useState<typeof controller['scenarios']>(
+    controller.scenarios
+  );
+
+  const [activeScenario, setActiveScenario] = useState(
+    controller.activeScenario
+  );
+
+  useEffect(() => {
+    setScenarios(controller.scenarios);
+    controller.observeScenarios(() => {
+      setScenarios(controller.scenarios);
+      setActiveScenario(controller.activeScenario);
+    });
+  }, [controller, setScenarios, setActiveScenario]);
+
+  const scenario = Object.entries(scenarios).find(([scenarioId]) => {
+    return scenarioId === activeScenario;
+  });
+  if (!activeScenario || !scenario) {
+    return null;
+  }
+  const suggestion = Object.entries(scenario?.[1].suggestions).find(
+    ([key]) => key === id
+  )?.[1];
+  if (suggestion === undefined) {
+    return null;
+  }
+  return (
+    <div css={codeLineSuggestionsStyles} contentEditable={false}>
+      <input
+        type="text"
+        value={suggestion}
+        onChange={(e) => {
+          controller.setSuggestion(activeScenario, id, e.target.value);
+        }}
+      />
+      <button
+        onClick={() => {
+          controller.applySuggestion(activeScenario, id);
+        }}
+      >
+        ✓
+      </button>
+      <button
+        onClick={() => {
+          controller.deleteSuggestion(activeScenario, id);
+        }}
+      >
+        X
+      </button>
+    </div>
+  );
+};
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -218,6 +303,7 @@ export const CodeLineV2: PlateComponent = ({
             setShowResult={setShowResult}
           />
         )}
+        <CodeLineSuggestions id={lineId} />
       </CodeLineTeleport>
     </DraggableBlock>
   );
