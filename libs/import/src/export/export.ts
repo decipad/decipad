@@ -42,37 +42,37 @@ async function getSingleResult(
     };
   }
 
-  if (kind === 'table') {
-    const { value: columns, type } = result as Result<'materialized-table'>;
-
-    const colValues: Array<ColumnResult> = [];
-    // TODO: make a function to get only the result, and then wrap it.
-
-    return {
-      id,
-      varName: 'no-varname-for-now',
-      result: {
-        type: 'table',
-        value: await Promise.all(columns.map(
-          async (c, colIndex): Promise<ExportedResult> => ({
-            id,
-            varName: 'no-varname-for-now',
-            result: {
-              type: 'column',
-              value: (await Promise.all(
-                c.map((v) =>
-                  getSingleResult(id, {
-                    type: type.columnTypes[colIndex],
-                    value: v,
-                  })
-                )
-              )).filter((t): t is ExportedResult => t != null),
-            },
-          })
-        ),
-      },
-    };
-  }
+  // if (kind === 'table') {
+  //   const { value: columns, type } = result as Result<'materialized-table'>;
+  //
+  //   const colValues: Array<ColumnResult> = [];
+  //   // TODO: make a function to get only the result, and then wrap it.
+  //
+  //   return {
+  //     id,
+  //     varName: 'no-varname-for-now',
+  //     result: {
+  //       type: 'table',
+  //       value: await Promise.all(columns.map(
+  //         async (c, colIndex): Promise<ExportedResult> => ({
+  //           id,
+  //           varName: 'no-varname-for-now',
+  //           result: {
+  //             type: 'column',
+  //             value: (await Promise.all(
+  //               c.map((v) =>
+  //                 getSingleResult(id, {
+  //                   type: type.columnTypes[colIndex],
+  //                   value: v,
+  //                 })
+  //               )
+  //             )).filter((t): t is ExportedResult => t != null),
+  //           },
+  //         })
+  //       ),
+  //     },
+  //   };
+  // }
 
   return undefined;
 }
