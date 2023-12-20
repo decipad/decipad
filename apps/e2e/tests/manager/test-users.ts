@@ -226,18 +226,4 @@ export class User {
       }
     }, values);
   }
-
-  async getVerificationRequest() {
-    const data = await arc.tables();
-    const verificationRequests = (
-      await data.verificationrequests.query({
-        IndexName: 'byIdentifier',
-        KeyConditionExpression: 'identifier = :email',
-        ExpressionAttributeValues: {
-          ':email': this.email,
-        },
-      })
-    ).Items;
-    console.log('verificationRequests', verificationRequests);
-  }
 }
