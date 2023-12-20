@@ -207,7 +207,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
             } catch (err) {
               // Try to extract the answer from the message when AI hallucinates
               // and returns invalid JSON
-              const findAnswer = message.content.match(/"answer":\s*"(.*)"/);
+              const findAnswer = message.content.match(/"answer":\s*"(.*?)"/);
 
               if (findAnswer) {
                 const answerString = findAnswer[1].replace(/\\n/g, '\n');
