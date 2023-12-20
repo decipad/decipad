@@ -398,7 +398,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             element={
               <LazyRoute>
                 <AddCreditsModal
-                  closeHref={currentWorkspaceRoute.$}
+                  closeAction={() => navigate(currentWorkspaceRoute.$)}
                   resourceId={currentWorkspace.id}
                 ></AddCreditsModal>
               </LazyRoute>

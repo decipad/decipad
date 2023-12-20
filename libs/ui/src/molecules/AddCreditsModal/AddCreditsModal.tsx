@@ -7,24 +7,21 @@ import { cssVar, p14Regular, p18Medium } from '../../primitives';
 import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 
 type AddCreditsModalProps = {
-  closeHref: string;
+  closeAction: () => void;
   resourceId: string;
 };
 
 export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
-  closeHref,
+  closeAction,
   resourceId,
 }) => {
-  const navigate = useNavigate();
-  const stripePromise = loadStripe(
-    'pk_test_51J3IJaB0kCiHMJmLLVOuP3EvQydQUapNq7cUlEJs7WxIuv6AOFix7iz7urY9vJu8mQR0q6D9KIRb5zbf9184ykzJ00w67LiHvu'
-  );
+  const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_API_KEY || '');
 
   return (
     <ClosableModal
       title="Add AI Credits"
       Heading="h2"
-      closeAction={() => navigate(closeHref)}
+      closeAction={closeAction}
     >
       <ModalWrapper>
         <ModalSubtitle>
@@ -37,7 +34,7 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
         <Elements stripe={stripePromise}>
           <AddCreditsPaymentComponent
             resourceId={resourceId}
-            closeHref={closeHref}
+            closeAction={closeAction}
           />
         </Elements>
       </StripeWrapper>

@@ -9,12 +9,12 @@ import { LoadingIndicator } from '../../templates';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;
-  closeHref: string;
+  closeAction: () => void;
 };
 
 export const AddCreditsPaymentComponent: React.FC<
   AddCreditsPaymentComponentProps
-> = ({ resourceId, closeHref }) => {
+> = ({ resourceId, closeAction }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [, UpdateResourceQuotaLimit] = useUpdateResourceQuotaLimitMutation();
@@ -32,7 +32,6 @@ export const AddCreditsPaymentComponent: React.FC<
 
   const { updateUsageQuotaLimit } = useAiUsage();
   const [loading, setLoadingState] = useState(false);
-  const navigate = useNavigate();
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
@@ -64,7 +63,7 @@ export const AddCreditsPaymentComponent: React.FC<
 
           updateUsageQuotaLimit(newLimit);
           setLoadingState(false);
-          navigate(closeHref);
+          closeAction();
         }
       }
     }
