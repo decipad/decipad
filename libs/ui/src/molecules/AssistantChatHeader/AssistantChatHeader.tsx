@@ -11,6 +11,7 @@ import { Magic, Trash } from '../../icons';
 import { Button, Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCallback } from 'react';
+import { useAiUsage } from '@decipad/react-contexts';
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -133,34 +134,38 @@ const addMoreCreditsButton = css(p12Medium, {
   display: 'inline',
 });
 
-const Credits: React.FC<{ creditsUsed: number; creditsQuota: number }> = ({
-  creditsUsed,
-  creditsQuota,
-}) => (
-  <Tooltip
-    trigger={
-      <div css={creditsStyles}>
-        <span>Credits</span>
-        <label>
-          <span>{Math.max(0, creditsQuota - creditsUsed)}</span>
-        </label>
-        <Button
-          type="secondary"
-          styles={addMoreCreditsButton}
-          onClick={() => {}}
-        >
-          Add more
-        </Button>
+const Credits: React.FC<{
+  creditsUsed: number;
+  creditsQuota: number;
+}> = ({ creditsUsed, creditsQuota }) => {
+  const { setAddCreditsDialogOpen } = useAiUsage();
+
+  return (
+    <Tooltip
+      trigger={
+        <div css={creditsStyles}>
+          <span>Credits</span>
+          <label>
+            <span>{Math.max(0, creditsQuota - creditsUsed)}</span>
+          </label>
+          <Button
+            type="secondary"
+            styles={addMoreCreditsButton}
+            onClick={() => setAddCreditsDialogOpen(true)}
+          >
+            Add more
+          </Button>
+        </div>
+      }
+      side="bottom"
+      variant="small"
+    >
+      <div css={tooltipTitleStyles}>
+        {Math.min(creditsQuota, creditsUsed)}/{creditsQuota} used
       </div>
-    }
-    side="bottom"
-    variant="small"
-  >
-    <div css={tooltipTitleStyles}>
-      {Math.min(creditsQuota, creditsUsed)}/{creditsQuota} used
-    </div>
-  </Tooltip>
-);
+    </Tooltip>
+  );
+};
 
 type AssistantChatHeaderProps = {
   onClear: () => void;
@@ -168,6 +173,7 @@ type AssistantChatHeaderProps = {
   creditsQuotaLimit: number;
   onStop: () => void;
   isGenerating: boolean;
+  onClickAddCredits: () => void;
 };
 
 export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
@@ -176,6 +182,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   creditsQuotaLimit,
   onStop,
   isGenerating,
+  onClickAddCredits,
 }) => {
   const handleStop = useCallback(() => {
     onClear();
@@ -212,6 +219,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
             <Credits
               creditsUsed={creditsUsed}
               creditsQuota={creditsQuotaLimit}
+              onClickAddCredits={onClickAddCredits}
             />
           </>
         )}

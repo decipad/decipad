@@ -11,15 +11,19 @@ import { create } from 'zustand';
 
 const AiUsageContext = createContext<
   AiUsage & {
+    addCreditsDialogOpen: boolean;
     updateUsage: (usage: AiUsage) => void;
     updateUsageQuotaLimit: (quotalimit: number) => void;
+    setAddCreditsDialogOpen: (isOpen: boolean) => void;
   }
 >({
   promptTokensUsed: 0,
   completionTokensUsed: 0,
   tokensQuotaLimit: 0,
+  addCreditsDialogOpen: false,
   updateUsage: () => {},
   updateUsageQuotaLimit: () => {},
+  setAddCreditsDialogOpen: () => {},
 });
 
 /**
@@ -33,18 +37,23 @@ const persistentAiUsage = create<{
   promptTokens: number | undefined;
   completionTokens: number | undefined;
   quotaLimit: number | undefined;
+  addCreditsDialogOpen: boolean;
   updateAiTokens: (prompt: number, completion: number) => void;
   updateQuotaLimit: (newLimit: number) => void;
+  setAddCreditsDialogOpen: (isOpen: boolean) => void;
 }>((set) => ({
   promptTokens: undefined,
   completionTokens: undefined,
   quotaLimit: undefined,
+  addCreditsDialogOpen: false,
   updateAiTokens(promptTokens, completionTokens) {
     set(() => ({ promptTokens, completionTokens }));
   },
   updateQuotaLimit(quotaLimit: number) {
     set(() => ({ quotaLimit }));
   },
+  setAddCreditsDialogOpen: (isOpen: boolean) =>
+    set(() => ({ addCreditsDialogOpen: isOpen })),
 }));
 
 export const AiUsageProvider: FC<AiUsage & { children: ReactNode }> = ({
@@ -62,6 +71,8 @@ export const AiUsageProvider: FC<AiUsage & { children: ReactNode }> = ({
     quotaLimit,
     updateAiTokens,
     updateQuotaLimit,
+    addCreditsDialogOpen,
+    setAddCreditsDialogOpen,
   } = persistentAiUsage();
 
   useEffect(() => {
@@ -72,6 +83,8 @@ export const AiUsageProvider: FC<AiUsage & { children: ReactNode }> = ({
     if (quotaLimit == null) {
       updateQuotaLimit(tokensQuotaLimit ?? 0);
     }
+
+    setAddCreditsDialogOpen(addCreditsDialogOpen);
   }, [
     completionTokens,
     completionTokensUsed,
@@ -79,8 +92,10 @@ export const AiUsageProvider: FC<AiUsage & { children: ReactNode }> = ({
     promptTokensUsed,
     quotaLimit,
     tokensQuotaLimit,
+    addCreditsDialogOpen,
     updateAiTokens,
     updateQuotaLimit,
+    setAddCreditsDialogOpen,
   ]);
 
   const updateUsage = useCallback(
@@ -107,6 +122,8 @@ export const AiUsageProvider: FC<AiUsage & { children: ReactNode }> = ({
         tokensQuotaLimit: quotaLimit ?? tokensQuotaLimit,
         updateUsage,
         updateUsageQuotaLimit,
+        addCreditsDialogOpen,
+        setAddCreditsDialogOpen,
       }}
     >
       {children}
