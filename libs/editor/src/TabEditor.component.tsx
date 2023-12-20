@@ -83,7 +83,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
         tabIndex={tabs.findIndex((t) => t.id === tab.id)}
         titleEditor={
           <TitleEditor
-            // tab={tab.id}
+            tab={tab.id}
             editor={titleEditor}
             initialValue={titleEditor.children}
             readOnly={readOnly}
