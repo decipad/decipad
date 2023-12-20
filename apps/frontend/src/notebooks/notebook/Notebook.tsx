@@ -57,7 +57,6 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
-import { processInvoiceCreated } from '../../../../../libs/lambdas/src/http/post-api-stripe-webhook/processStripeEvents';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -577,17 +576,12 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
       aiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
     const completionTokens =
       aiUsage.find((u) => u?.id.includes('completion'))?.consumption ?? 0;
-    const tokensQuotaLimit =
+    const tokensLimit =
       aiUsage[0]?.quotaLimit ??
       (isWorkspacePremium
-        ? process.env.REACT_APP_MAX_CREDITS_PRO
-        : process.env.REACT_APP_MAX_CREDITs_FREE);
-    return [
-      promptTokens,
-      completionTokens,
-      isWorkspacePremium,
-      tokensQuotaLimit,
-    ];
+        ? Number(process.env.REACT_APP_MAX_CREDITS_PRO)
+        : Number(process.env.REACT_APP_MAX_CREDITs_FREE));
+    return [promptTokens, completionTokens, isWorkspacePremium, tokensLimit];
   }, [meta.data?.getPadById?.workspace]);
 
   if (isAssistantOpen && !isEmbed && editor && !isReadOnly) {

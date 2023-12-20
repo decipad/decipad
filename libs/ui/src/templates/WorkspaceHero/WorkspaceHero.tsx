@@ -44,8 +44,8 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   const limit =
     tokensQuotaLimit ??
     (isPremium
-      ? process.env.REACT_APP_MAX_CREDITS_PRO
-      : process.env.REACT_APP_MAX_CREDITS_FREE);
+      ? Number(process.env.REACT_APP_MAX_CREDITS_PRO)
+      : Number(process.env.REACT_APP_MAX_CREDITS_FREE));
   const creditsUsed = Math.floor(
     (promptTokensUsed + completionTokensUsed) / 2_000
   );

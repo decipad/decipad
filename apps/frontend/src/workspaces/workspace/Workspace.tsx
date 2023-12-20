@@ -146,8 +146,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
 
   const currentOpenAiUsage = useMemo(() => {
     let quotaLimit = currentWorkspace?.isPremium
-      ? process.env.REACT_APP_MAX_CREDITS_PRO
-      : process.env.REACT_APP_MAX_CREDITS_FREE;
+      ? Number(process.env.REACT_APP_MAX_CREDITS_PRO)
+      : Number(process.env.REACT_APP_MAX_CREDITS_FREE);
     let pTokens = 0;
     let cTokens = 0;
     (currentWorkspace?.resourceUsages || [])

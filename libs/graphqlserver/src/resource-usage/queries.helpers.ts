@@ -53,8 +53,6 @@ export const getAiUsage = async (
     ]
   );
 
-  console.log(tokensUsed);
-
   const { workspaces } = await tables();
   const workspace = await workspaces.get({ id: consumerId });
   const { maxCredits } = limits();
@@ -137,8 +135,6 @@ export const updateExtraAiAllowance = async (
       },
     ]
   );
-
-  console.log('tokensused:', tokensUsed);
 
   if (tokensUsed.length === 0) {
     await updateWorkspaceAndUserResourceUsage({
