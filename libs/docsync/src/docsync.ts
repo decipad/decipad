@@ -155,7 +155,6 @@ export function createDocSyncEditor(
   let synced = false;
 
   const onceSynced = () => {
-    debugger;
     if (synced) {
       return;
     }

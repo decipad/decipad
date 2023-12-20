@@ -51,7 +51,6 @@ const initialState = (): Omit<
     resolveNotebookLoadedPromise: () => {
       return resolveNotebookLoadedPromise;
     },
-    clearAll: () => {},
   };
 };
 
@@ -88,8 +87,6 @@ export const createNotebookStore = (onDestroy: () => void) =>
         throw new Error('Where is my computer');
       }
 
-      debugger;
-
       const controller = new EditorController(notebookId, plugins);
       const blockProcessor = new BlockProcessor(
         controller,
@@ -125,6 +122,28 @@ export const createNotebookStore = (onDestroy: () => void) =>
         },
         getSession
       );
+
+      //
+      // Only to be used in read mode.
+      // It clears all the current read mode changes and resets notebook
+      // back to the latest published versions state.
+      //
+      docSyncEditor.clearAll = function overridenClearAll() {
+        const isReadOnly = Boolean(docSyncEditor.isReadOnly);
+        if (!isReadOnly) {
+          throw new Error(
+            'Dont call this when not isReadOnly, youll destroy your notebook'
+          );
+        }
+
+        idb.deleteDB(`${docSyncEditor.id}:readonly`).then(() => {
+          docSyncEditor.destroy();
+          // Forces us to get a new editor.
+          set(() => ({
+            editor: undefined,
+          }));
+        });
+      };
 
       // ==== Cursor awareness ====
 
@@ -222,23 +241,5 @@ export const createNotebookStore = (onDestroy: () => void) =>
         set({ ...initialState(), destroyed: true });
         onDestroy();
       }
-    },
-    clearAll: (callback: () => void) => {
-      const { editor, destroy } = get();
-      if (!editor) {
-        throw new Error('No editor?');
-      }
-
-      const isReadOnly = Boolean(editor.isReadOnly);
-      if (!isReadOnly) {
-        throw new Error(
-          'Dont call this when not isReadOnly, youll destroy your notebook'
-        );
-      }
-
-      idb.deleteDB(`${editor.id}:readonly`).then(() => {
-        destroy();
-        callback();
-      });
     },
   }));
