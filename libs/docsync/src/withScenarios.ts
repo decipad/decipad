@@ -1,6 +1,11 @@
 import * as Y from 'yjs';
 import { instance, parse, object, map, string, type Output } from 'valibot';
-import { MinimalRootEditor, WithScenarios } from '@decipad/editor-types';
+import {
+  MinimalRootEditor,
+  MyElement,
+  WithScenarios,
+} from '@decipad/editor-types';
+import { findNode, setNodes } from '@udecode/plate-common';
 
 const LOCAL_STORAGE_ACTIVE_SCENARIO_KEY = '__DECIPAD_active_scenario';
 
@@ -54,12 +59,15 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     editor.onChange();
   };
 
-  editor.applySuggestion = function applySuggestion(
-    scenarioId: string,
-    suggestionId: string
-  ) {
-    const scenario = parse(instance(Y.Map), scenarios.get(scenarioId));
-    const suggestion = parse(instance(Y.Map), scenario.get('suggestions'));
+  editor.applySuggestion = function applySuggestion(id: string, value: string) {
+    console.log('id', id);
+    console.log('editor', editor);
+    const entry = findNode<MyElement>(editor as any, { match: { id } });
+    console.log('entry', entry);
+    if (entry) {
+      const [, path] = entry;
+      setNodes(editor as any, { children: value }, { at: path });
+    }
   };
 
   Object.defineProperty(editor, 'activeScenario', {
@@ -74,7 +82,6 @@ export function withScenarios<TEditor extends MinimalRootEditor>(
     } else {
       localStorage.setItem(LOCAL_STORAGE_ACTIVE_SCENARIO_KEY, value);
     }
-    console.log('observeCallback', observeCallback);
     observeCallback.forEach((callback) => callback());
 
     editor.onChange();

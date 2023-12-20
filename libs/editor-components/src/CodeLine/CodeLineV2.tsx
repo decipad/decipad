@@ -127,12 +127,14 @@ const CodeLineSuggestions = ({ id }: { id: string }) => {
   if (!activeScenario || !scenario) {
     return null;
   }
-  const suggestion = Object.entries(scenario?.[1].suggestions).find(
+  const idAndSuggestion = Object.entries(scenario?.[1].suggestions).find(
     ([key]) => key === id
-  )?.[1];
-  if (suggestion === undefined) {
+  );
+  if (idAndSuggestion === undefined) {
     return null;
   }
+  const [, suggestion] = idAndSuggestion;
+
   return (
     <div css={codeLineSuggestionsStyles} contentEditable={false}>
       <input
@@ -144,7 +146,8 @@ const CodeLineSuggestions = ({ id }: { id: string }) => {
       />
       <button
         onClick={() => {
-          controller.applySuggestion(activeScenario, id);
+          console.log('suggestion', id, suggestion);
+          controller.applySuggestion(id, suggestion);
         }}
       >
         ✓
