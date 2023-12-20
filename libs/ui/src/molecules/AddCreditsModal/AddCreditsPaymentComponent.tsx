@@ -54,6 +54,8 @@ export const AddCreditsPaymentComponent: React.FC<
           result.paymentMethod.id
         );
 
+        debugger;
+
         if (newCreditsLimitResult.data) {
           const newLimit =
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??

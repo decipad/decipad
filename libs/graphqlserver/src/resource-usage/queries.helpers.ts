@@ -143,6 +143,9 @@ export const updateExtraAiAllowance = async (
         ? t.extraAllowance + Number(credits)
         : Number(credits);
 
+      console.log('>>>>>>>>>>>>>>>>>>>>  Number(credits): ', Number(credits));
+      console.log('>>>>>>>>>>>>>>>>> extraAllowance: ', t.extraAllowance);
+
       await data.resourceusages.put({
         ...t,
         extraAllowance,
