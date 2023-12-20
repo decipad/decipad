@@ -1,8 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { componentCssVars, cssVar, p12Bold, p13Medium } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p12Bold,
+  p12Medium,
+  p13Medium,
+} from '../../primitives';
 import { Magic, Trash } from '../../icons';
-import { Tooltip } from '../../atoms';
+import { Button, Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCallback } from 'react';
 
@@ -51,7 +57,7 @@ export const titleStyles = css(p13Medium, {
 const tagStyles = css(p13Medium, {
   color: cssVar('textSubdued'),
   height: 32,
-  padding: '0px 8px',
+  padding: '2px 8px',
   margin: '-4px -8px',
   display: 'flex',
   alignItems: 'center',
@@ -112,11 +118,19 @@ const creditsStyles = css(tagStyles, {
     backgroundColor: cssVar('backgroundHeavier'),
     display: 'flex',
     height: '16px',
-    padding: '0px 4px',
+    padding: '10px 4px',
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: '4px',
   },
+});
+
+const addMoreCreditsButton = css(p12Medium, {
+  borderRadius: '4px',
+  padding: '2px 4px',
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  color: componentCssVars('ButtonTertiaryAltDefaultText'),
+  display: 'inline',
 });
 
 const Credits: React.FC<{ creditsUsed: number; creditsQuota: number }> = ({
@@ -130,6 +144,13 @@ const Credits: React.FC<{ creditsUsed: number; creditsQuota: number }> = ({
         <label>
           <span>{Math.max(0, creditsQuota - creditsUsed)}</span>
         </label>
+        <Button
+          type="secondary"
+          styles={addMoreCreditsButton}
+          onClick={() => {}}
+        >
+          Add more
+        </Button>
       </div>
     }
     side="bottom"
@@ -187,7 +208,12 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
       </div>
       <div css={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
-          <Credits creditsUsed={creditsUsed} creditsQuota={creditsQuotaLimit} />
+          <>
+            <Credits
+              creditsUsed={creditsUsed}
+              creditsQuota={creditsQuotaLimit}
+            />
+          </>
         )}
         <Tooltip
           trigger={

@@ -50,11 +50,6 @@ type WorkspaceProps = {
 };
 
 const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
-  // Move this to a single place
-  const MAX_CREDITS_EXEC_COUNT = {
-    free: 50,
-    pro: 500,
-  };
   const { show, showNewMessage } = useIntercom();
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
@@ -171,12 +166,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       completionTokensUsed: cTokens,
       tokensQuotaLimit: quotaLimit,
     };
-  }, [
-    currentWorkspace?.resourceUsages,
-    MAX_CREDITS_EXEC_COUNT.free,
-    MAX_CREDITS_EXEC_COUNT.pro,
-    currentWorkspace?.isPremium,
-  ]);
+  }, [currentWorkspace?.resourceUsages, currentWorkspace?.isPremium]);
 
   useEffect(() => {
     setCurrentWorkspaceInfo({
