@@ -53,6 +53,9 @@ export const AiUsageProvider: FC<AiUsage & { children: ReactNode }> = ({
   tokensQuotaLimit,
   children,
 }) => {
+  // TODO: maybe a store is pretty overkill.
+  // We can use context and have it a few levels up.
+
   const {
     promptTokens,
     completionTokens,

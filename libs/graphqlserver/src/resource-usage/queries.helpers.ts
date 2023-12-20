@@ -2,10 +2,12 @@ import { thirdParty, limits } from '@decipad/backend-config';
 import type {
   ResourceUsageRecord,
   ResourceUsageTypes,
+  User,
 } from '@decipad/backendtypes';
 import tables, {
   type ResourceKeyParams,
   getResourceUsageKey,
+  updateWorkspaceAndUserResourceUsage,
 } from '@decipad/tables';
 import Stripe from 'stripe';
 
@@ -27,10 +29,6 @@ async function getResources(
   const ids = keys.map(getResourceUsageKey);
   return resourceusages.batchGet(ids);
 }
-
-const getQuotaLimit = (maxCredits: number, extraAllowance?: number) => {
-  return extraAllowance ? extraAllowance + maxCredits : maxCredits;
-};
 
 export const getAiUsage = async (
   consumer: 'users' | 'workspaces',
@@ -55,6 +53,8 @@ export const getAiUsage = async (
     ]
   );
 
+  console.log(tokensUsed);
+
   const { workspaces } = await tables();
   const workspace = await workspaces.get({ id: consumerId });
   const { maxCredits } = limits();
@@ -66,7 +66,7 @@ export const getAiUsage = async (
     .filter((t): t is ResourceUsageRecord => t != null)
     .map((t) => ({
       ...t,
-      quotaLimit: getQuotaLimit(maxCreditsPerWs, t.extraAllowance),
+      quotaLimit: t.quotaLimit ?? maxCreditsPerWs,
       resourceType: 'openai',
     }));
 };
@@ -75,9 +75,8 @@ export const updateExtraAiAllowance = async (
   consumer: 'users' | 'workspaces',
   consumerId: string,
   paymentMethodId: string,
-  userEmail?: string | null
+  user: User
 ) => {
-  const data = await tables();
   const stripeConfig = thirdParty().stripe;
   const { secretKey, extraCreditsProdId } = stripeConfig;
   const stripe = new Stripe(secretKey, {
@@ -102,7 +101,7 @@ export const updateExtraAiAllowance = async (
   await stripe.paymentIntents.create({
     amount: price,
     currency: 'usd',
-    receipt_email: userEmail ?? undefined,
+    receipt_email: user.email ?? undefined,
     metadata: {
       product_id: extraCreditsProdId,
       workspace_id: consumerId,
@@ -114,6 +113,11 @@ export const updateExtraAiAllowance = async (
       allow_redirects: 'never',
     },
   });
+
+  const { workspaces } = await tables();
+  const workspace = await workspaces.get({ id: consumerId });
+  const { maxCredits } = limits();
+  const quotaLimit = workspace?.isPremium ? maxCredits.pro : maxCredits.free;
 
   const tokensUsed: Array<ResourceUsageRecord | undefined> = await getResources(
     [
@@ -134,29 +138,51 @@ export const updateExtraAiAllowance = async (
     ]
   );
 
-  let extraAllowance = 0;
-  // TODO: implement a batchUpdate
-  tokensUsed
-    .filter((t): t is ResourceUsageRecord => t != null)
-    .forEach(async (t) => {
-      extraAllowance = t.extraAllowance
-        ? t.extraAllowance + Number(credits)
-        : Number(credits);
+  console.log('tokensused:', tokensUsed);
 
-      console.log('>>>>>>>>>>>>>>>>>>>>  Number(credits): ', Number(credits));
-      console.log('>>>>>>>>>>>>>>>>> extraAllowance: ', t.extraAllowance);
-
-      await data.resourceusages.put({
-        ...t,
-        extraAllowance,
-      });
+  if (tokensUsed.length === 0) {
+    await updateWorkspaceAndUserResourceUsage({
+      userId: user.id,
+      workspaceId: consumerId,
+      aiModel: 'gpt-4-1106-preview',
+      tokensUsed: {
+        completionTokensUsed: 0,
+        promptTokensUsed: 0,
+      },
+      quotaLimit: quotaLimit + Number(credits),
     });
-  const { workspaces } = await tables();
-  const workspace = await workspaces.get({ id: consumerId });
-  const { maxCredits } = limits();
-  const quotaLimit = workspace?.isPremium ? maxCredits.pro : maxCredits.free;
+
+    return {
+      newQuotaLimit: quotaLimit + Number(credits),
+    };
+  }
+
+  let newCredits = 0;
+
+  await Promise.all(
+    tokensUsed
+      .filter((t): t is ResourceUsageRecord => t != null)
+      .map(async (usage) => {
+        newCredits = usage.quotaLimit
+          ? usage.quotaLimit + Number(credits)
+          : quotaLimit + Number(credits);
+
+        await updateWorkspaceAndUserResourceUsage({
+          userId: user.id,
+          workspaceId: consumerId,
+          aiModel: 'gpt-4-1106-preview',
+          tokensUsed: {
+            completionTokensUsed: 0,
+            promptTokensUsed: 0,
+          },
+          quotaLimit: usage.quotaLimit
+            ? usage.quotaLimit + Number(credits)
+            : quotaLimit + Number(credits),
+        });
+      })
+  );
 
   return {
-    newQuotaLimit: quotaLimit + extraAllowance,
+    newQuotaLimit: newCredits,
   };
 };
