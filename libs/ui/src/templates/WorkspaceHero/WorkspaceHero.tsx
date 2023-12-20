@@ -1,7 +1,8 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useAiUsage } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../../atoms';
 import { Deci } from '../../icons';
 import {
@@ -18,7 +19,6 @@ type WorkspaceHeroProps = {
   isPremium: boolean;
   membersCount: number;
   membersHref?: string;
-  creditsLeft?: number;
   creditsHref?: string;
   onCreateNotebook?: () => void;
 };
@@ -28,7 +28,6 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   isPremium,
   membersCount,
   membersHref,
-  creditsLeft,
   creditsHref,
   onCreateNotebook,
 }) => {
@@ -39,6 +38,14 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   );
   const members = <MembersCounter number={membersCount} />;
   const navigate = useNavigate();
+  const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
+    useAiUsage();
+
+  const limit = tokensQuotaLimit ?? (isPremium ? 500 : 50);
+  const creditsUsed = Math.floor(
+    (promptTokensUsed + completionTokensUsed) / 2_000
+  );
+  const creditsLeft = limit - creditsUsed;
 
   const credits = isFlagEnabled('RESOURCE_USAGE_COUNT') && (
     <span>

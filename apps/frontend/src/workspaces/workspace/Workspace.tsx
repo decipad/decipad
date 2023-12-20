@@ -9,7 +9,11 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import {
+  AiUsageProvider,
+  useAiUsage,
+  useCurrentWorkspaceStore,
+} from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -54,7 +58,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   };
   const { show, showNewMessage } = useIntercom();
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
-  const { updateUsage } = useAiUsage();
+  const { updateUsage, updateUsageQuotaLimit } = useAiUsage();
 
   const showFeedback = useCallback(() => {
     show();
@@ -142,31 +146,42 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
-  const currentOpenAiUsage = useMemo(
-    () =>
-      currentWorkspace?.resourceUsages?.filter(
-        (u) => u?.resourceType === 'openai'
-      ) ?? [],
-    [currentWorkspace?.resourceUsages]
-  );
-
-  const promptTokens =
-    currentOpenAiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
-  const completionTokens =
-    currentOpenAiUsage.find((u) => u?.id.includes('completion'))?.consumption ??
-    0;
-  const usageFromWs = currentOpenAiUsage.find((u) => u?.quotaLimit)?.quotaLimit;
-  let quotaLimit = 0;
-  if (usageFromWs) {
-    quotaLimit = usageFromWs;
-  } else {
-    quotaLimit = currentWorkspace?.isPremium
+  const currentOpenAiUsage = useMemo(() => {
+    let quotaLimit = currentWorkspace?.isPremium
       ? MAX_CREDITS_EXEC_COUNT.pro
       : MAX_CREDITS_EXEC_COUNT.free;
-  }
+    let pTokens = 0;
+    let cTokens = 0;
+    (currentWorkspace?.resourceUsages || [])
+      .filter((u) => u?.resourceType === 'openai')
+      .forEach((u) => {
+        if (u?.id.includes('prompt')) {
+          pTokens = u.consumption;
+        }
 
-  let creditsLeft =
-    quotaLimit - Math.floor((promptTokens + completionTokens) / 2_000);
+        if (u?.id.includes('completion')) {
+          cTokens = u.consumption;
+        }
+
+        if (u?.quotaLimit) {
+          quotaLimit = u.quotaLimit;
+        }
+      });
+
+    return {
+      promptTokensUsed: pTokens,
+      completionTokensUsed: cTokens,
+      tokensQuotaLimit: quotaLimit,
+    };
+  }, [currentWorkspace?.resourceUsages]);
+
+  // useEffect(() => {
+  //   const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
+  //     currentOpenAiUsage;
+
+  //   updateUsage({ promptTokensUsed, completionTokensUsed });
+  //   updateUsageQuotaLimit(tokensQuotaLimit);
+  // }, [updateUsage, currentOpenAiUsage]);
 
   useEffect(() => {
     setCurrentWorkspaceInfo({
@@ -175,15 +190,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       quotaLimit: currentWorkspace?.workspaceExecutedQuery?.quotaLimit,
       queryCount: currentWorkspace?.workspaceExecutedQuery?.queryCount,
     });
-    const aiUsage = {
-      promptTokensUsed: promptTokens,
-      completionTokensUsed: completionTokens,
-      tokensQuotaLimit: quotaLimit,
-    };
-    updateUsage(aiUsage);
-    creditsLeft =
-      quotaLimit - Math.floor((promptTokens + completionTokens) / 2_000);
-  }, [currentWorkspace, setCurrentWorkspaceInfo, updateUsage]);
+  }, [currentWorkspace, setCurrentWorkspaceInfo]);
 
   const pageInfo = useMemo(() => {
     if (isArchivePage) return 'archived';
@@ -279,15 +286,22 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                 topbar={null}
                 notebookList={
                   <>
-                    <WorkspaceHero
-                      name={currentWorkspace.name}
-                      isPremium={!!currentWorkspace.isPremium}
-                      membersCount={currentWorkspace.membersCount}
-                      onCreateNotebook={handleCreateNotebook}
-                      membersHref={currentWorkspaceRoute.members({}).$}
-                      creditsHref={currentWorkspaceRoute.addcredits({}).$}
-                      creditsLeft={creditsLeft}
-                    />
+                    <AiUsageProvider
+                      promptTokensUsed={currentOpenAiUsage.promptTokensUsed}
+                      completionTokensUsed={
+                        currentOpenAiUsage.completionTokensUsed
+                      }
+                      tokensQuotaLimit={currentOpenAiUsage.tokensQuotaLimit}
+                    >
+                      <WorkspaceHero
+                        name={currentWorkspace.name}
+                        isPremium={!!currentWorkspace.isPremium}
+                        membersCount={currentWorkspace.membersCount}
+                        onCreateNotebook={handleCreateNotebook}
+                        membersHref={currentWorkspaceRoute.members({}).$}
+                        creditsHref={currentWorkspaceRoute.addcredits({}).$}
+                      />
+                    </AiUsageProvider>
                     <NotebookList
                       pageType={pageInfo}
                       notebooks={currentWorkspace.pads.items}

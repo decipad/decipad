@@ -79,7 +79,9 @@ export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
   );
 
   const updateUsageQuotaLimit = useCallback(
-    (newLimit: number) => updateQuotaLimit(newLimit),
+    (newLimit: number) => {
+      updateQuotaLimit(newLimit);
+    },
     [updateQuotaLimit]
   );
 
@@ -88,6 +90,7 @@ export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
       value={{
         promptTokensUsed: promptTokens ?? 0,
         completionTokensUsed: completionTokens ?? 0,
+        tokensQuotaLimit: tokensQuotaLimit,
         updateUsage,
         updateUsageQuotaLimit,
       }}

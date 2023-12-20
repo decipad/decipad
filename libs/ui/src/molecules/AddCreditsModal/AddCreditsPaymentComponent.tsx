@@ -4,7 +4,7 @@ import { Button } from '../../atoms';
 import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { useCallback } from 'react';
 import { useAiUsage } from '@decipad/react-contexts';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;

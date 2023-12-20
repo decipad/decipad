@@ -566,7 +566,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  const [prompt, completion, isPremium] = useMemo(() => {
+  const [prompt, completion, isPremium, tokensQuotaLimit] = useMemo(() => {
     const workspace = meta.data?.getPadById?.workspace;
     const usageList = workspace?.resourceUsages ?? [];
     const isWorkspacePremium = workspace?.isPremium;
@@ -576,8 +576,14 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
       aiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
     const completionTokens =
       aiUsage.find((u) => u?.id.includes('completion'))?.consumption ?? 0;
-
-    return [promptTokens, completionTokens, isWorkspacePremium];
+    const tokensQuotaLimit =
+      aiUsage[0]?.quotaLimit ?? (isWorkspacePremium ? 500 : 50);
+    return [
+      promptTokens,
+      completionTokens,
+      isWorkspacePremium,
+      tokensQuotaLimit,
+    ];
   }, [meta.data?.getPadById?.workspace]);
 
   if (isAssistantOpen && !isEmbed && editor && !isReadOnly) {
@@ -585,6 +591,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
       <AiUsageProvider
         promptTokensUsed={prompt}
         completionTokensUsed={completion}
+        tokensQuotaLimit={tokensQuotaLimit}
       >
         <AssistantChat
           notebookId={notebookId}
