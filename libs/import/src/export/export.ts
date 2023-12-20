@@ -1,7 +1,7 @@
 import { NotebookResults } from '@decipad/remote-computer';
 import { ExportedResult } from '.';
 import { Result } from 'libs/language/src/result';
-import { simpleFormatUnit } from '@decipad/format';
+import { formatUnit } from '@decipad/format';
 
 export function exportProgram(results: NotebookResults): Array<ExportedResult> {
   const toExport: Array<ExportedResult> = [];
@@ -21,13 +21,19 @@ export function exportProgram(results: NotebookResults): Array<ExportedResult> {
       });
     } else if (kind === 'number') {
       const { value, type } = result.result as Result<'number'>;
+      let adjustedValue = value;
+
+      for (const unit of type.unit ?? []) {
+        adjustedValue = adjustedValue.div(unit.multiplier);
+      }
+
       toExport.push({
         id: blockId,
         varName: 'no-varname-for-now',
         result: {
           type: 'number',
-          value: Number(value.toString()),
-          unit: type.unit ? simpleFormatUnit(type.unit) : null,
+          value: Number(adjustedValue.toString()),
+          unit: type.unit ? formatUnit('eu-GB', type.unit, value, true) : null,
         },
       });
     }

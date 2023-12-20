@@ -46,6 +46,9 @@ describe('Export computer results', () => {
     const statement2 = await runCode(
       'y = 50 tonys per computer * 5 tonys per computer'
     );
+    const statement3 = await runCode('z = 50 kilograms');
+    const statement4 = await runCode('a = 1 mile + 1 kilometer');
+
     const res1: IdentifiedResult = {
       type: 'computer-result',
       id: '1',
@@ -58,12 +61,26 @@ describe('Export computer results', () => {
       result: serializeResult(statement2.type, statement2.value),
       epoch: 1n,
     };
+    const res3: IdentifiedResult = {
+      type: 'computer-result',
+      id: '3',
+      result: serializeResult(statement3.type, statement3.value),
+      epoch: 1n,
+    };
+    const res4: IdentifiedResult = {
+      type: 'computer-result',
+      id: '4',
+      result: serializeResult(statement4.type, statement4.value),
+      epoch: 1n,
+    };
 
     expect(
       exportProgram({
         blockResults: {
           '1': res1,
           '2': res2,
+          '3': res3,
+          '4': res4,
         },
         indexLabels: new Map(),
       })
@@ -73,8 +90,8 @@ describe('Export computer results', () => {
           "id": "1",
           "result": {
             "type": "number",
-            "unit": "kmeters",
-            "value": 3001,
+            "unit": "kilometers",
+            "value": 3.001,
           },
           "varName": "no-varname-for-now",
         },
@@ -82,8 +99,26 @@ describe('Export computer results', () => {
           "id": "2",
           "result": {
             "type": "number",
-            "unit": "computers^-2 * tonys^2",
+            "unit": "tonys²·computer⁻²",
             "value": 250,
+          },
+          "varName": "no-varname-for-now",
+        },
+        {
+          "id": "3",
+          "result": {
+            "type": "number",
+            "unit": "kilograms",
+            "value": 50,
+          },
+          "varName": "no-varname-for-now",
+        },
+        {
+          "id": "4",
+          "result": {
+            "type": "number",
+            "unit": "kilometers",
+            "value": 2.609344,
           },
           "varName": "no-varname-for-now",
         },
