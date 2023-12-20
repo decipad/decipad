@@ -1,6 +1,6 @@
 import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
-import { thirdParty, app } from '@decipad/backend-config';
+import { thirdParty, app, limits } from '@decipad/backend-config';
 import { resource } from '@decipad/backend-resources';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
@@ -10,11 +10,7 @@ import {
   ChatCompletionMessageParam,
 } from 'openai/resources';
 import { track } from '@decipad/backend-analytics';
-import {
-  OPEN_AI_TOKENS_LIMIT,
-  User,
-  OPEN_AI_PREMIUM_TOKENS_LIMIT,
-} from '@decipad/backendtypes';
+import { User } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { openApiSchema } from '@decipad/notebook-open-api';
 import { getRemoteComputer } from '@decipad/remote-computer';
@@ -39,6 +35,10 @@ const isDevOrStaging =
   app().urlBase.includes('staging.decipad.com') ||
   app().urlBase.includes('dev.decipad.com') ||
   app().urlBase.includes('localhost');
+
+function isTesting(workspaceName: string) {
+  return workspaceName.includes('testing-ai-limits');
+}
 
 const notebooks = resource('notebook');
 
@@ -73,11 +73,16 @@ export const engageAssistant = async ({
   event,
   forceMode,
 }: EngageAssistantParams): Promise<EngageAssistantResponse> => {
-  const { pads } = await tables();
+  const { pads, workspaces } = await tables();
   const workspaceId = (await pads.get({ id: notebookId }))?.workspace_id;
 
   if (!workspaceId) {
     throw Boom.badRequest('AI cannot be used on a pad without workspace');
+  }
+
+  const workspaceName = (await workspaces.get({ id: workspaceId }))?.name;
+  if (!workspaceName) {
+    throw Boom.badRequest('Workspace has no name');
   }
 
   const [promptTokens, completionTokens] = await getResources([
@@ -102,9 +107,16 @@ export const engageAssistant = async ({
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
-  const limit = isPremium ? OPEN_AI_PREMIUM_TOKENS_LIMIT : OPEN_AI_TOKENS_LIMIT;
+  const limit = limits().openAiTokensLimit[isPremium ? 'pro' : 'free'];
 
-  if (!isDevOrStaging && workspaceTotalTokensUsed > limit) {
+  //
+  // Lets not have limits for dev/staging with n1n.co workspace names.
+  //
+
+  if (
+    !(isDevOrStaging && !isTesting(workspaceName)) &&
+    workspaceTotalTokensUsed > limit
+  ) {
     throw Boom.tooManyRequests("You've exceeded AI quota");
   }
 
@@ -222,6 +234,7 @@ export const engageAssistant = async ({
         elementIdsMessage,
       ],
       functions: openApiSchema,
+      response_format: { type: 'json_object' },
       temperature: 0,
       max_tokens: 1200,
     });
@@ -301,6 +314,7 @@ export const engageAssistant = async ({
         docMessage,
         elementIdsMessage,
       ],
+      response_format: { type: 'json_object' },
       temperature: 0.2,
       max_tokens: 800,
     });
