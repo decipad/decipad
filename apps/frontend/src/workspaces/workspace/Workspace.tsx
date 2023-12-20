@@ -11,7 +11,6 @@ import {
 } from '@decipad/graphql-client';
 import {
   AiUsageProvider,
-  useAiUsage,
   useCurrentWorkspaceStore,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
@@ -58,7 +57,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   };
   const { show, showNewMessage } = useIntercom();
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
-  const { updateUsage, updateUsageQuotaLimit } = useAiUsage();
 
   const showFeedback = useCallback(() => {
     show();
@@ -173,15 +171,12 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       completionTokensUsed: cTokens,
       tokensQuotaLimit: quotaLimit,
     };
-  }, [currentWorkspace?.resourceUsages]);
-
-  // useEffect(() => {
-  //   const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
-  //     currentOpenAiUsage;
-
-  //   updateUsage({ promptTokensUsed, completionTokensUsed });
-  //   updateUsageQuotaLimit(tokensQuotaLimit);
-  // }, [updateUsage, currentOpenAiUsage]);
+  }, [
+    currentWorkspace?.resourceUsages,
+    MAX_CREDITS_EXEC_COUNT.free,
+    MAX_CREDITS_EXEC_COUNT.pro,
+    currentWorkspace?.isPremium,
+  ]);
 
   useEffect(() => {
     setCurrentWorkspaceInfo({
@@ -296,7 +291,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                       <WorkspaceHero
                         name={currentWorkspace.name}
                         isPremium={!!currentWorkspace.isPremium}
-                        membersCount={currentWorkspace.membersCount}
+                        membersCount={currentWorkspace.membersCount ?? 1}
                         onCreateNotebook={handleCreateNotebook}
                         membersHref={currentWorkspaceRoute.members({}).$}
                         creditsHref={currentWorkspaceRoute.addcredits({}).$}

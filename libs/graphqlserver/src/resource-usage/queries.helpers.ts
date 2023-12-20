@@ -16,7 +16,7 @@ const PROMPT_TOKENS_USED = 'promptTokensUsed';
 const COMPLETION_TOKENS_USED = 'completionTokensUsed';
 
 export type FrontendAiUsageRecord = ResourceUsageRecord & {
-  quotaLimit?: number;
+  quotaLimit: number;
   resourceType: ResourceUsageTypes;
 };
 
@@ -27,6 +27,10 @@ async function getResources(
   const ids = keys.map(getResourceUsageKey);
   return resourceusages.batchGet(ids);
 }
+
+const getQuotaLimit = (maxCredits: number, extraAllowance?: number) => {
+  return extraAllowance ? extraAllowance + maxCredits : maxCredits;
+};
 
 export const getAiUsage = async (
   consumer: 'users' | 'workspaces',
@@ -65,10 +69,6 @@ export const getAiUsage = async (
       quotaLimit: getQuotaLimit(maxCreditsPerWs, t.extraAllowance),
       resourceType: 'openai',
     }));
-};
-
-const getQuotaLimit = (maxCredits: number, extraAllowance?: number) => {
-  return extraAllowance ? extraAllowance + maxCredits : maxCredits;
 };
 
 export const updateExtraAiAllowance = async (

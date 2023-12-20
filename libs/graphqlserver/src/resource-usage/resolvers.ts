@@ -1,24 +1,12 @@
-import { GraphqlContext, User, Workspace } from '@decipad/backendtypes';
-import {
-  getAiUsage,
-  FrontendAiUsageRecord,
-  updateExtraAiAllowance,
-} from './queries.helpers';
+import { getAiUsage, updateExtraAiAllowance } from './queries.helpers';
+import { Resolvers } from '@decipad/graphqlserver-types';
 
-export default {
+const resolvers: Resolvers = {
   Mutation: {
     async updateExtraAiAllowance(
-      _: unknown,
-      {
-        resourceType,
-        resourceId,
-        paymentMethodId,
-      }: {
-        resourceType: 'users' | 'workspaces';
-        resourceId: string;
-        paymentMethodId: string;
-      },
-      ctx: GraphqlContext
+      _,
+      { resourceType, resourceId, paymentMethodId },
+      ctx
     ) {
       return updateExtraAiAllowance(
         resourceType,
@@ -29,15 +17,15 @@ export default {
     },
   },
   User: {
-    async resourceUsages(user: User): Promise<Array<FrontendAiUsageRecord>> {
+    async resourceUsages(user) {
       return getAiUsage('users', user.id);
     },
   },
   Workspace: {
-    async resourceUsages(
-      workspace: Workspace
-    ): Promise<Array<FrontendAiUsageRecord>> {
+    async resourceUsages(workspace) {
       return getAiUsage('workspaces', workspace.id);
     },
   },
 };
+
+export default resolvers;
