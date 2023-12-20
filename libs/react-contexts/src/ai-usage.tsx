@@ -1,5 +1,12 @@
 import { AiUsage } from '@decipad/interfaces';
-import { FC, createContext, useCallback, useContext, useEffect } from 'react';
+import {
+  FC,
+  ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+} from 'react';
 import { create } from 'zustand';
 
 const AiUsageContext = createContext<
@@ -40,7 +47,7 @@ const persistentAiUsage = create<{
   },
 }));
 
-export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
+export const AiUsageProvider: FC<AiUsage & { children: ReactNode }> = ({
   promptTokensUsed,
   completionTokensUsed,
   tokensQuotaLimit,
@@ -67,6 +74,8 @@ export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
     completionTokensUsed,
     promptTokens,
     promptTokensUsed,
+    quotaLimit,
+    tokensQuotaLimit,
     updateAiTokens,
     updateQuotaLimit,
   ]);
@@ -90,7 +99,9 @@ export const AiUsageProvider: FC<AiUsage & { children: JSX.Element }> = ({
       value={{
         promptTokensUsed: promptTokens ?? 0,
         completionTokensUsed: completionTokens ?? 0,
-        tokensQuotaLimit: tokensQuotaLimit,
+        // If we have an override quota limit (IE, user bought more tokens, then use it).
+        // Otherwise default is fine.
+        tokensQuotaLimit: quotaLimit ?? tokensQuotaLimit,
         updateUsage,
         updateUsageQuotaLimit,
       }}

@@ -270,7 +270,11 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     </Frame>
   );
   return (
-    <>
+    <AiUsageProvider
+      promptTokensUsed={currentOpenAiUsage.promptTokensUsed}
+      completionTokensUsed={currentOpenAiUsage.completionTokensUsed}
+      tokensQuotaLimit={currentOpenAiUsage.tokensQuotaLimit}
+    >
       <Routes>
         <Route
           path="/"
@@ -281,22 +285,14 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                 topbar={null}
                 notebookList={
                   <>
-                    <AiUsageProvider
-                      promptTokensUsed={currentOpenAiUsage.promptTokensUsed}
-                      completionTokensUsed={
-                        currentOpenAiUsage.completionTokensUsed
-                      }
-                      tokensQuotaLimit={currentOpenAiUsage.tokensQuotaLimit}
-                    >
-                      <WorkspaceHero
-                        name={currentWorkspace.name}
-                        isPremium={!!currentWorkspace.isPremium}
-                        membersCount={currentWorkspace.membersCount ?? 1}
-                        onCreateNotebook={handleCreateNotebook}
-                        membersHref={currentWorkspaceRoute.members({}).$}
-                        creditsHref={currentWorkspaceRoute.addcredits({}).$}
-                      />
-                    </AiUsageProvider>
+                    <WorkspaceHero
+                      name={currentWorkspace.name}
+                      isPremium={!!currentWorkspace.isPremium}
+                      membersCount={currentWorkspace.membersCount ?? 1}
+                      onCreateNotebook={handleCreateNotebook}
+                      membersHref={currentWorkspaceRoute.members({}).$}
+                      creditsHref={currentWorkspaceRoute.addcredits({}).$}
+                    />
                     <NotebookList
                       pageType={pageInfo}
                       notebooks={currentWorkspace.pads.items}
@@ -432,7 +428,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           />
         </LazyRoute>
       )}
-    </>
+    </AiUsageProvider>
   );
 };
 

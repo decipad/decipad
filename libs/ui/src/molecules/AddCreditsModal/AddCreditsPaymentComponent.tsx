@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
 import { Button } from '../../atoms';
 import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
-import { useCallback } from 'react';
+import { FormEventHandler, useCallback } from 'react';
 import { useAiUsage } from '@decipad/react-contexts';
 import { useNavigate } from 'react-router-dom';
 
@@ -32,7 +32,7 @@ export const AddCreditsPaymentComponent: React.FC<
   const { updateUsageQuotaLimit } = useAiUsage();
   const navigate = useNavigate();
 
-  const handleSubmit = async (event) => {
+  const handleSubmit: FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
 
     if (!stripe || !elements) {
@@ -53,8 +53,6 @@ export const AddCreditsPaymentComponent: React.FC<
         const newCreditsLimitResult = await updateNewQuotaLimit(
           result.paymentMethod.id
         );
-
-        debugger;
 
         if (newCreditsLimitResult.data) {
           const newLimit =
