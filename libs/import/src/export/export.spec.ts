@@ -5,7 +5,7 @@ import { exportProgram } from './export';
 describe('Export computer results', () => {
   it('returns empty on no results', async () => {
     expect(
-      exportProgram({
+      await exportProgram({
         blockResults: {},
         indexLabels: new Map(),
       })
@@ -21,7 +21,7 @@ describe('Export computer results', () => {
     };
 
     expect(
-      exportProgram({
+      await exportProgram({
         blockResults: {
           '1': res,
         },
@@ -42,46 +42,187 @@ describe('Export computer results', () => {
     `);
   });
   it('returns more complex numbers', async () => {
-    const statement1 = await runCode('x = 1 + 3 kilometers');
-    const statement2 = await runCode(
-      'y = 50 tonys per computer * 5 tonys per computer'
-    );
-    const statement3 = await runCode('z = 50 kilograms');
-    const statement4 = await runCode('a = 1 mile + 1 kilometer');
+    const statements = [
+      await runCode('b = { col1 = [1, 2, 3], col2 = [5 miles, 6, 10] }'),
+      await runCode('x = 1 + 3 kilometers'),
+      await runCode('y = 50 tonys per computer * 5 tonys per computer'),
+      await runCode('z = 50 kilograms'),
+      await runCode('a = 1 mile + 1 kilometer'),
+    ];
 
-    const res1: IdentifiedResult = {
-      type: 'computer-result',
-      id: '1',
-      result: serializeResult(statement1.type, statement1.value),
-      epoch: 1n,
-    };
-    const res2: IdentifiedResult = {
-      type: 'computer-result',
-      id: '2',
-      result: serializeResult(statement2.type, statement2.value),
-      epoch: 1n,
-    };
-    const res3: IdentifiedResult = {
-      type: 'computer-result',
-      id: '3',
-      result: serializeResult(statement3.type, statement3.value),
-      epoch: 1n,
-    };
-    const res4: IdentifiedResult = {
-      type: 'computer-result',
-      id: '4',
-      result: serializeResult(statement4.type, statement4.value),
-      epoch: 1n,
-    };
+    const results = statements.reduce(
+      (prev, s, i) => ({
+        ...prev,
+        [i.toString()]: {
+          type: 'computer-result' as const,
+          id: i.toString(),
+          result: serializeResult(s.type, s.value),
+          epoch: 1n,
+        },
+      }),
+      {} as Record<string, IdentifiedResult>
+    );
+
+    expect(statements[0]).toMatchInlineSnapshot(`
+      {
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": [
+            "col1",
+            "col2",
+          ],
+          "columnTypes": [
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "b",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "b",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": [
+                {
+                  "baseQuantity": "length",
+                  "baseSuperQuantity": "length",
+                  "exp": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "known": true,
+                  "multiplier": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "unit": "miles",
+                },
+              ],
+              Symbol(immer-draftable): true,
+            },
+          ],
+          "date": null,
+          "delegatesIndexTo": "b",
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": "b",
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": [
+          [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
+          ],
+          [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 5n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 6n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 10n,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
 
     expect(
-      exportProgram({
-        blockResults: {
-          '1': res1,
-          '2': res2,
-          '3': res3,
-          '4': res4,
-        },
+      await exportProgram({
+        blockResults: results,
         indexLabels: new Map(),
       })
     ).toMatchInlineSnapshot(`
