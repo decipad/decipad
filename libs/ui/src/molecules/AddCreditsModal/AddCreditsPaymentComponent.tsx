@@ -4,7 +4,6 @@ import { Button } from '../../atoms';
 import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { FormEventHandler, useCallback, useState } from 'react';
 import { useAiUsage } from '@decipad/react-contexts';
-import { useNavigate } from 'react-router-dom';
 import { LoadingIndicator } from '../../templates';
 
 type AddCreditsPaymentComponentProps = {
@@ -30,7 +29,7 @@ export const AddCreditsPaymentComponent: React.FC<
     [resourceId, UpdateResourceQuotaLimit]
   );
 
-  const { updateUsageQuotaLimit } = useAiUsage();
+  const { updateUsage } = useAiUsage();
   const [loading, setLoadingState] = useState(false);
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = async (event) => {
@@ -61,7 +60,7 @@ export const AddCreditsPaymentComponent: React.FC<
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??
             0;
 
-          updateUsageQuotaLimit(newLimit);
+          updateUsage({ tokensQuotaLimit: newLimit });
           setLoadingState(false);
           closeAction();
         }

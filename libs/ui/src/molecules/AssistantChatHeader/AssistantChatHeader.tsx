@@ -11,7 +11,7 @@ import { Magic, Trash } from '../../icons';
 import { Button, Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCallback } from 'react';
-import { useAiUsage } from '@decipad/react-contexts';
+import { useNavigate } from 'react-router-dom';
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -138,7 +138,7 @@ const Credits: React.FC<{
   creditsUsed: number;
   creditsQuota: number;
 }> = ({ creditsUsed, creditsQuota }) => {
-  const { setAddCreditsDialogOpen } = useAiUsage();
+  const navigate = useNavigate();
 
   return (
     <Tooltip
@@ -151,7 +151,7 @@ const Credits: React.FC<{
           <Button
             type="secondary"
             styles={addMoreCreditsButton}
-            onClick={() => setAddCreditsDialogOpen(true)}
+            onClick={() => navigate('add-credits', { relative: 'path' })}
           >
             Add more
           </Button>
@@ -173,7 +173,6 @@ type AssistantChatHeaderProps = {
   creditsQuotaLimit: number;
   onStop: () => void;
   isGenerating: boolean;
-  onClickAddCredits: () => void;
 };
 
 export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
@@ -182,7 +181,6 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
   creditsQuotaLimit,
   onStop,
   isGenerating,
-  onClickAddCredits,
 }) => {
   const handleStop = useCallback(() => {
     onClear();
@@ -215,13 +213,7 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
       </div>
       <div css={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         {isFlagEnabled('RESOURCE_USAGE_COUNT') && (
-          <>
-            <Credits
-              creditsUsed={creditsUsed}
-              creditsQuota={creditsQuotaLimit}
-              onClickAddCredits={onClickAddCredits}
-            />
-          </>
+          <Credits creditsUsed={creditsUsed} creditsQuota={creditsQuotaLimit} />
         )}
         <Tooltip
           trigger={
