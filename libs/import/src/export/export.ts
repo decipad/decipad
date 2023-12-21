@@ -1,4 +1,3 @@
-/* eslint-disable no-await-in-loop */
 import { NotebookResults } from '@decipad/remote-computer';
 import { ExportedResult } from '.';
 import { Result } from 'libs/language/src/result';
@@ -58,20 +57,20 @@ async function getSingleResult(
   if (kind === 'table') {
     const { value: columns, type } = result as Result<'materialized-table'>;
 
-    const colValues: Array<ColumnValue> = [];
-    for (let i = 0; i < columns.length; i++) {
-      const col = columns[i];
-      const colType = type.columnTypes[i];
+    const colValues: Array<ColumnValue> = await Promise.all(
+      columns.map(async (col, i) => {
+        const colType = type.columnTypes[i];
 
-      const colCells: Array<FormattedResult | undefined> = await Promise.all(
-        col.map((cell) => getSingleResult(cell, colType))
-      );
+        const colCells: Array<FormattedResult | undefined> = await Promise.all(
+          col.map((cell) => getSingleResult(cell, colType))
+        );
 
-      colValues.push({
-        type: 'column',
-        value: colCells.filter((c): c is FormattedResult => c != null),
-      });
-    }
+        return {
+          type: 'column',
+          value: colCells.filter((c): c is FormattedResult => c != null),
+        };
+      })
+    );
 
     return {
       type: 'table',
