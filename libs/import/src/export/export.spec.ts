@@ -63,12 +63,14 @@ describe('Export computer results', () => {
       {} as Record<string, IdentifiedResult>
     );
 
-    expect(
-      await exportProgram({
-        blockResults: results,
-        indexLabels: new Map(),
-      })
-    ).toMatchInlineSnapshot(`
+    const res = await exportProgram({
+      blockResults: results,
+      indexLabels: new Map(),
+    });
+
+    expect(res).toHaveLength(5);
+
+    expect(res).toMatchInlineSnapshot(`
       [
         {
           "id": "0",
