@@ -5,10 +5,19 @@ import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { FormEventHandler, useCallback, useState } from 'react';
 import { useAiUsage } from '@decipad/react-contexts';
 import { LoadingIndicator } from '../../templates';
+import { componentCssVarHex } from '../../primitives';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;
   closeAction: () => void;
+};
+
+const test = {
+  style: {
+    base: {
+      color: componentCssVarHex('TooltipTextSecondary'),
+    },
+  },
 };
 
 export const AddCreditsPaymentComponent: React.FC<
@@ -71,7 +80,7 @@ export const AddCreditsPaymentComponent: React.FC<
   return (
     <div>
       <form onSubmit={handleSubmit}>
-        <CardElement />
+        <CardElement options={test} />
         {!loading && (
           <Button type="primaryBrand" styles={buyNowButtonStyles}>
             Buy Now
