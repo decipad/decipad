@@ -84,7 +84,7 @@ describe('pressing cmd+a', () => {
   });
 
   describe('when selection is a sub-range of one element', () => {
-    it('should select the entire element', () => {
+    it('should deselect editor and select using blockSelectionStore', () => {
       editor.selection = {
         focus: getStartPoint(editor, [0, 0]),
         anchor: getStartPoint(editor, [0, 1]),
