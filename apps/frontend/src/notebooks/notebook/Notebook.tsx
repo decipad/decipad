@@ -582,7 +582,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
       aiUsage[0]?.quotaLimit ??
       (isWorkspacePremium
         ? Number(process.env.REACT_APP_MAX_CREDITS_PRO)
-        : Number(process.env.REACT_APP_MAX_CREDITs_FREE));
+        : Number(process.env.REACT_APP_MAX_CREDITS_FREE));
 
     updateUsage({
       promptTokensUsed: promptTokens,
