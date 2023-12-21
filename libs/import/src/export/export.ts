@@ -65,24 +65,24 @@ async function getSingleResult(
 export async function exportProgram(
   results: NotebookResults
 ): Promise<Array<ExportedResult>> {
-  const toExport: Array<ExportedResult> = [];
-  for (const [blockId, result] of Object.entries(results.blockResults)) {
-    if (result.type === 'identified-error') continue;
+  const toExport: Array<ExportedResult | undefined> = await Promise.all(
+    Object.entries(results.blockResults).map(async ([blockId, result]) => {
+      if (result.type === 'identified-error') return;
 
-    // TODO: Promise.all
-    // eslint-disable-next-line no-await-in-loop
-    const res = await getSingleResult(result.result.value, result.result.type);
+      const res = await getSingleResult(
+        result.result.value,
+        result.result.type
+      );
 
-    if (!res) continue;
+      if (!res) return;
 
-    toExport.push({
-      id: blockId,
-      varName: 'no-varname-for-now',
-      result: res,
-    });
-  }
-
-  return (await Promise.all(toExport)).filter(
-    (r): r is ExportedResult => r != null
+      return {
+        id: blockId,
+        varName: 'no-varname-for-now',
+        result: res,
+      };
+    })
   );
+
+  return toExport.filter((t): t is ExportedResult => t != null);
 }
