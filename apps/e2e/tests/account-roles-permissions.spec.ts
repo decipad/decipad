@@ -52,9 +52,9 @@ test('workspace permissions', async ({
     await randomFreeUser.notebook.addParapraph('I am editing');
     await expect(randomFreeUser.page.getByText('I am editing')).toBeVisible();
 
-    await premiumUser.notebook.checkNotebookTitle('Test Notepad');
-    await premiumUser.notebook.updateNotebookTitle('Standard member update');
-    await premiumUser.notebook.checkNotebookTitle('Standard member update');
+    await randomFreeUser.notebook.checkNotebookTitle('Test Notepad');
+    await randomFreeUser.notebook.updateNotebookTitle('Standard member update');
+    await randomFreeUser.notebook.checkNotebookTitle('Standard member update');
   });
 
   await test.step('standard member checks', async () => {
@@ -73,8 +73,14 @@ test('workspace permissions', async ({
     await expect(
       anotherRandomFreeUser.page.getByTestId('paragraph-content')
     ).toBeEditable();
-    await premiumUser.notebook.checkNotebookTitle('Standard member update');
-    await premiumUser.notebook.updateNotebookTitle('admin member update');
-    await premiumUser.notebook.checkNotebookTitle('admin member update');
+    await anotherRandomFreeUser.notebook.checkNotebookTitle(
+      'Standard member update'
+    );
+    await anotherRandomFreeUser.notebook.updateNotebookTitle(
+      'admin member update'
+    );
+    await anotherRandomFreeUser.notebook.checkNotebookTitle(
+      'admin member update'
+    );
   });
 });
