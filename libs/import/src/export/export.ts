@@ -42,6 +42,22 @@ async function getSingleResult(
     };
   }
 
+  if (kind === 'column') {
+    const { value, type } = result as Result<'materialized-column'>;
+
+    const colCells: Array<FormattedResult> = [];
+    for (const cell of value) {
+      const res = await getSingleResult(cell, type.cellType);
+      if (!res) continue;
+      colCells.push(res);
+    }
+
+    return {
+      type: 'column',
+      value: colCells,
+    };
+  }
+
   if (kind === 'table') {
     const { value: columns, type } = result as Result<'materialized-table'>;
 

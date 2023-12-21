@@ -173,4 +173,170 @@ describe('Export computer results', () => {
       ]
     `);
   });
+
+  it('returns a single column', async () => {
+    const statements = [await runCode('list = [1, 2, 3]')];
+
+    const results = statements.reduce(
+      (prev, s, i) => ({
+        ...prev,
+        [i.toString()]: {
+          type: 'computer-result' as const,
+          id: i.toString(),
+          result: serializeResult(s.type, s.value),
+          epoch: 1n,
+        },
+      }),
+      {} as Record<string, IdentifiedResult>
+    );
+
+    const res = await exportProgram(
+      {
+        blockResults: results,
+        indexLabels: new Map(),
+      },
+      mockedVarName
+    );
+
+    expect(res).toMatchInlineSnapshot(`
+      [
+        {
+          "id": "0",
+          "result": {
+            "type": "column",
+            "value": [
+              {
+                "type": "number",
+                "unit": null,
+                "value": 1,
+              },
+              {
+                "type": "number",
+                "unit": null,
+                "value": 2,
+              },
+              {
+                "type": "number",
+                "unit": null,
+                "value": 3,
+              },
+            ],
+          },
+          "varName": "varname-0",
+        },
+      ]
+    `);
+  });
+
+  it('returns formatted tables', async () => {
+    const statements = [
+      await runCode('nested = { col1 = [1, 2, 3], col2 = col1 * [10, 20] }'),
+    ];
+
+    const results = statements.reduce(
+      (prev, s, i) => ({
+        ...prev,
+        [i.toString()]: {
+          type: 'computer-result' as const,
+          id: i.toString(),
+          result: serializeResult(s.type, s.value),
+          epoch: 1n,
+        },
+      }),
+      {} as Record<string, IdentifiedResult>
+    );
+
+    const res = await exportProgram(
+      {
+        blockResults: results,
+        indexLabels: new Map(),
+      },
+      mockedVarName
+    );
+
+    expect(res).toHaveLength(1);
+    expect(res).toMatchInlineSnapshot(`
+      [
+        {
+          "id": "0",
+          "result": {
+            "type": "table",
+            "value": [
+              {
+                "type": "column",
+                "value": [
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 1,
+                  },
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 2,
+                  },
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 3,
+                  },
+                ],
+              },
+              {
+                "type": "column",
+                "value": [
+                  {
+                    "type": "column",
+                    "value": [
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 10,
+                      },
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 20,
+                      },
+                    ],
+                  },
+                  {
+                    "type": "column",
+                    "value": [
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 20,
+                      },
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 40,
+                      },
+                    ],
+                  },
+                  {
+                    "type": "column",
+                    "value": [
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 30,
+                      },
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 60,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          "varName": "varname-0",
+        },
+      ]
+    `);
+  });
 });

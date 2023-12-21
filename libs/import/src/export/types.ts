@@ -28,7 +28,8 @@ export type FormattedResult =
   | StringResult
   | BooleanResult
   | NumberResult
-  | TableResult;
+  | TableResult
+  | ColumnValue;
 
 export interface ExportedResult {
   // Block ID
