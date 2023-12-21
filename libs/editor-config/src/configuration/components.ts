@@ -18,7 +18,7 @@ import {
   MediaEmbed,
   OrderedList,
   Strikethrough,
-  SubmissionForm,
+  SubmitForm,
   Title,
   Underline,
   UnorderedList,
@@ -75,7 +75,7 @@ export const components = (computer: RemoteComputer): PlateComponents => ({
   [ELEMENT_IFRAME]: IframeEmbed,
 
   // Submit
-  [ELEMENT_SUBMISSION_FORM]: SubmissionForm,
+  [ELEMENT_SUBMISSION_FORM]: SubmitForm,
 
   // Lists
   [ELEMENT_UL]: UnorderedList,

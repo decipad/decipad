@@ -210,7 +210,7 @@ export interface InlineNumberElement extends BaseElement {
   children: [EmptyText];
 }
 
-export interface SubmissionForm extends BaseElement {
+export interface SubmitForm extends BaseElement {
   type: typeof ELEMENT_SUBMISSION_FORM;
   blockId: string;
   children: [EmptyText];
@@ -306,7 +306,7 @@ export type BlockElement =
   // Draw Elements
   | DrawElementDescendant
   // Submission elements
-  | SubmissionForm;
+  | SubmitForm;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
@@ -349,7 +349,7 @@ export type TopLevelValue =
   | InteractiveElement
   | DataViewElement
   | IframeEmbedElement
-  | SubmissionForm
+  | SubmitForm
   | IntegrationTypes.IntegrationBlock;
 
 export type NotebookValue = [TitleElement, ...Array<TabElement>];
