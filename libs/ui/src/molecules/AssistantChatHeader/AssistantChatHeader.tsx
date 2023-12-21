@@ -11,7 +11,7 @@ import { Magic, Trash } from '../../icons';
 import { Button, Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCallback } from 'react';
-import { useAiUsage } from '@decipad/react-contexts';
+import { useNavigate } from 'react-router-dom';
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -138,7 +138,7 @@ const Credits: React.FC<{
   creditsUsed: number;
   creditsQuota: number;
 }> = ({ creditsUsed, creditsQuota }) => {
-  const { setAddCreditsDialogOpen } = useAiUsage();
+  const navigate = useNavigate();
 
   return (
     <Tooltip
@@ -151,7 +151,7 @@ const Credits: React.FC<{
           <Button
             type="secondary"
             styles={addMoreCreditsButton}
-            onClick={() => setAddCreditsDialogOpen(true)}
+            onClick={() => navigate('add-credits', { relative: true })}
           >
             Add more
           </Button>

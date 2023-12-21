@@ -4,7 +4,6 @@ import { Button } from '../../atoms';
 import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { FormEventHandler, useCallback, useState } from 'react';
 import { useAiUsage } from '@decipad/react-contexts';
-import { useNavigate } from 'react-router-dom';
 import { LoadingIndicator } from '../../templates';
 
 type AddCreditsPaymentComponentProps = {
@@ -74,11 +73,7 @@ export const AddCreditsPaymentComponent: React.FC<
       <form onSubmit={handleSubmit}>
         <CardElement />
         {!loading && (
-          <Button
-            // onClick={onClickAddMore}
-            type="primaryBrand"
-            styles={buyNowButtonStyles}
-          >
+          <Button type="primaryBrand" styles={buyNowButtonStyles}>
             Buy Now
           </Button>
         )}

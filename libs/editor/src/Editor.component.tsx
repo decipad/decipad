@@ -110,8 +110,6 @@ export const Editor = (props: EditorProps) => {
   );
 
   const canUseDom = useCanUseDom();
-  const { setAddCreditsDialogOpen, addCreditsDialogOpen } = useAiUsage();
-
   if (!editor) {
     return <EditorPlaceholder />;
   }
@@ -150,12 +148,6 @@ export const Editor = (props: EditorProps) => {
                     <InsidePlate {...props} containerRef={containerRef} />
                     <UploadFile notebookId={notebookId} />
                     <Integrations workspaceId={workspaceId} />
-                    {addCreditsDialogOpen && (
-                      <AddCreditsModal
-                        resourceId={workspaceId ?? ''}
-                        closeAction={() => setAddCreditsDialogOpen(false)}
-                      />
-                    )}
                   </Plate>
                 </TeleportEditor>
               </BlockLengthSynchronizationProvider>

@@ -1,14 +1,32 @@
+import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import { notebooks, useRouteParams } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { useNavigate } from 'react-router-dom';
 import { ClosableModal } from '../../organisms';
 import { cssVar, p14Regular, p18Medium } from '../../primitives';
 import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 
 type AddCreditsModalProps = {
   closeAction: () => void;
-  resourceId: string;
+  resourceId?: string;
+};
+
+const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
+  closeAction,
+}) => {
+  const { notebook } = useRouteParams(notebooks({}).notebook);
+  const [meta] = useGetNotebookMetaQuery({
+    variables: { id: notebook.id },
+  });
+  const workspaceId = meta.data?.getPadById?.workspace?.id ?? '';
+
+  return (
+    <AddCreditsPaymentComponent
+      resourceId={workspaceId}
+      closeAction={closeAction}
+    />
+  );
 };
 
 export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
@@ -32,10 +50,13 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
       </ModalWrapper>
       <StripeWrapper>
         <Elements stripe={stripePromise}>
-          <AddCreditsPaymentComponent
-            resourceId={resourceId}
-            closeAction={closeAction}
-          />
+          {resourceId && (
+            <AddCreditsPaymentComponent
+              resourceId={resourceId}
+              closeAction={closeAction}
+            />
+          )}
+          {!resourceId && <WrapperAddCreditsModal closeAction={closeAction} />}
         </Elements>
       </StripeWrapper>
     </ClosableModal>
