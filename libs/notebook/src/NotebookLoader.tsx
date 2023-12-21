@@ -85,6 +85,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   ]);
 
   // notebook initialization: client-side rendering
+  // We take `editor`, because if that dependency changes
+  // we want to force `init` to run to get us an up to date editor.
   useEffect(init, [init, editor]);
 
   // notebook initialization: SSR
