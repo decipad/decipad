@@ -109,6 +109,7 @@ export const Editor = (props: EditorProps) => {
   );
 
   const canUseDom = useCanUseDom();
+
   if (!editor) {
     return <EditorPlaceholder />;
   }

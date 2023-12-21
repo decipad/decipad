@@ -9,10 +9,7 @@ import {
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import {
-  AiUsageProvider,
-  useCurrentWorkspaceStore,
-} from '@decipad/react-contexts';
+import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -139,7 +136,9 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
-  const currentOpenAiUsage = useMemo(() => {
+  const { updateUsage } = useAiUsage();
+
+  useEffect(() => {
     let quotaLimit = currentWorkspace?.isPremium
       ? Number(process.env.REACT_APP_MAX_CREDITS_PRO)
       : Number(process.env.REACT_APP_MAX_CREDITS_FREE);
@@ -161,12 +160,16 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         }
       });
 
-    return {
+    updateUsage({
       promptTokensUsed: pTokens,
       completionTokensUsed: cTokens,
       tokensQuotaLimit: quotaLimit,
-    };
-  }, [currentWorkspace?.resourceUsages, currentWorkspace?.isPremium]);
+    });
+  }, [
+    updateUsage,
+    currentWorkspace?.isPremium,
+    currentWorkspace?.resourceUsages,
+  ]);
 
   useEffect(() => {
     setCurrentWorkspaceInfo({
@@ -260,11 +263,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     </Frame>
   );
   return (
-    <AiUsageProvider
-      promptTokensUsed={currentOpenAiUsage.promptTokensUsed}
-      completionTokensUsed={currentOpenAiUsage.completionTokensUsed}
-      tokensQuotaLimit={currentOpenAiUsage.tokensQuotaLimit}
-    >
+    <>
       <Routes>
         <Route
           path="/"
@@ -418,7 +417,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           />
         </LazyRoute>
       )}
-    </AiUsageProvider>
+    </>
   );
 };
 

@@ -5,108 +5,48 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useState,
 } from 'react';
-import { create } from 'zustand';
 
-const AiUsageContext = createContext<
-  AiUsage & {
-    updateUsage: (usage: AiUsage) => void;
-    updateUsageQuotaLimit: (quotalimit: number) => void;
-  }
->({
+type AiUsageActions = AiUsage & {
+  updateUsage: (usage: Partial<AiUsage>) => void;
+};
+
+const AiUsageContext = createContext<AiUsageActions>({
   promptTokensUsed: 0,
   completionTokensUsed: 0,
   tokensQuotaLimit: 0,
   updateUsage: () => {},
-  updateUsageQuotaLimit: () => {},
 });
 
-/**
- * We store is in a store because the user might go back to workspace.
- * at which point we would not do a graphql refetch, and so it would
- * default to whatever the tokens were when the user first loaded the app.
- *
- * Like this we can keep track.
- */
-const persistentAiUsage = create<{
-  promptTokens: number | undefined;
-  completionTokens: number | undefined;
-  quotaLimit: number | undefined;
-  updateAiTokens: (prompt: number, completion: number) => void;
-  updateQuotaLimit: (newLimit: number) => void;
-}>((set) => ({
-  promptTokens: undefined,
-  completionTokens: undefined,
-  quotaLimit: undefined,
-  updateAiTokens(promptTokens, completionTokens) {
-    set(() => ({ promptTokens, completionTokens }));
-  },
-  updateQuotaLimit(quotaLimit: number) {
-    set(() => ({ quotaLimit }));
-  },
-}));
+export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
+  const [promptTokensUsed, setPromptTokensUsed] = useState(0);
+  const [completionTokensUsed, setCompletionTokensUsed] = useState(0);
+  const [quotaLimit, setQuotaLimit] = useState(0);
 
-export const AiUsageProvider: FC<AiUsage & { children: ReactNode }> = ({
-  promptTokensUsed,
-  completionTokensUsed,
-  tokensQuotaLimit,
-  children,
-}) => {
-  // TODO: maybe a store is pretty overkill.
-  // We can use context and have it a few levels up.
+  // TODO: maybe get rid of this completely, and rely purely on graphql.
 
-  const {
-    promptTokens,
-    completionTokens,
-    quotaLimit,
-    updateAiTokens,
-    updateQuotaLimit,
-  } = persistentAiUsage();
-
-  useEffect(() => {
-    if (promptTokens == null && completionTokens == null) {
-      updateAiTokens(promptTokensUsed, completionTokensUsed);
+  const updateUsage = useCallback<AiUsageActions['updateUsage']>((usage) => {
+    if (usage.promptTokensUsed) {
+      setPromptTokensUsed(usage.promptTokensUsed);
     }
 
-    if (quotaLimit == null) {
-      updateQuotaLimit(tokensQuotaLimit ?? 0);
+    if (usage.completionTokensUsed) {
+      setCompletionTokensUsed(usage.completionTokensUsed);
     }
-  }, [
-    completionTokens,
-    completionTokensUsed,
-    promptTokens,
-    promptTokensUsed,
-    quotaLimit,
-    tokensQuotaLimit,
-    updateAiTokens,
-    updateQuotaLimit,
-  ]);
 
-  const updateUsage = useCallback(
-    (usage: AiUsage) => {
-      updateAiTokens(usage.promptTokensUsed, usage.completionTokensUsed);
-    },
-    [updateAiTokens]
-  );
-
-  const updateUsageQuotaLimit = useCallback(
-    (newLimit: number) => {
-      updateQuotaLimit(newLimit);
-    },
-    [updateQuotaLimit]
-  );
+    if (usage.tokensQuotaLimit != null) {
+      setQuotaLimit(usage.tokensQuotaLimit);
+    }
+  }, []);
 
   return (
     <AiUsageContext.Provider
       value={{
-        promptTokensUsed: promptTokens ?? 0,
-        completionTokensUsed: completionTokens ?? 0,
-        // If we have an override quota limit (IE, user bought more tokens, then use it).
-        // Otherwise default is fine.
-        tokensQuotaLimit: quotaLimit ?? tokensQuotaLimit,
+        promptTokensUsed,
+        completionTokensUsed,
+        tokensQuotaLimit: quotaLimit,
         updateUsage,
-        updateUsageQuotaLimit,
       }}
     >
       {children}
