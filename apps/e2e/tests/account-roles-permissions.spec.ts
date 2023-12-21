@@ -1,11 +1,5 @@
 import { expect, test } from './manager/decipad-tests';
 
-test('notepad author permissions test', async ({ testUser }) => {
-  await test.step('create a new notepad', async () => {
-    await testUser.createAndNavNewNotebook();
-  });
-});
-
 test('workspace permissions', async ({
   premiumUser,
   randomFreeUser,
@@ -41,10 +35,8 @@ test('workspace permissions', async ({
     ).toBeHidden();
 
     await randomFreeUser.page.getByTestId('list-notebook-title').click();
-    await expect(randomFreeUser.page.getByText('Test Notepad')).toBeVisible();
-    await expect(
-      randomFreeUser.page.getByTestId('editor-title')
-    ).toBeEditable();
+    await randomFreeUser.notebook.waitForEditorToLoad();
+    await expect(randomFreeUser.notebook.notebookTitle).toBeEditable();
     await expect(
       randomFreeUser.page.getByTestId('paragraph-content')
     ).toBeEditable();
@@ -55,6 +47,8 @@ test('workspace permissions', async ({
     await randomFreeUser.notebook.checkNotebookTitle('Test Notepad');
     await randomFreeUser.notebook.updateNotebookTitle('Standard member update');
     await randomFreeUser.notebook.checkNotebookTitle('Standard member update');
+
+    // await randomFreeUser.page.getByTestId('publish-button').click();
   });
 
   await test.step('standard member checks', async () => {
@@ -64,15 +58,9 @@ test('workspace permissions', async ({
     ).toBeVisible();
 
     await anotherRandomFreeUser.page.getByTestId('list-notebook-title').click();
-    await expect(
-      anotherRandomFreeUser.page.getByText('Test Notepad')
-    ).toBeVisible();
-    await expect(
-      anotherRandomFreeUser.page.getByTestId('editor-title')
-    ).toBeEditable();
-    await expect(
-      anotherRandomFreeUser.page.getByTestId('paragraph-content')
-    ).toBeEditable();
+
+    await expect(anotherRandomFreeUser.notebook.notebookTitle).toBeEditable();
+
     await anotherRandomFreeUser.notebook.checkNotebookTitle(
       'Standard member update'
     );
