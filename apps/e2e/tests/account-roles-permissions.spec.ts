@@ -48,7 +48,12 @@ test('workspace permissions', async ({
     await randomFreeUser.notebook.updateNotebookTitle('Standard member update');
     await randomFreeUser.notebook.checkNotebookTitle('Standard member update');
 
-    // await randomFreeUser.page.getByTestId('publish-button').click();
+    await randomFreeUser.page.getByTestId('publish-button').click();
+    await expect(
+      randomFreeUser.page.getByText(
+        'Request access to have more sharing options'
+      )
+    ).toBeVisible();
   });
 
   await test.step('standard member checks', async () => {
@@ -70,5 +75,12 @@ test('workspace permissions', async ({
     await anotherRandomFreeUser.notebook.checkNotebookTitle(
       'admin member update'
     );
+
+    await anotherRandomFreeUser.page.getByTestId('publish-button').click();
+    await expect(
+      anotherRandomFreeUser.page.getByText(
+        'Invited users will receive an email to the provided email address'
+      )
+    ).toBeVisible();
   });
 });
