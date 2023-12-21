@@ -5,7 +5,7 @@ import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { FormEventHandler, useCallback, useState } from 'react';
 import { useAiUsage } from '@decipad/react-contexts';
 import { LoadingIndicator } from '../../templates';
-import { componentCssVarHex } from '../../primitives';
+import { cssVarHex } from '../../primitives';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;
@@ -15,7 +15,7 @@ type AddCreditsPaymentComponentProps = {
 const test = {
   style: {
     base: {
-      color: componentCssVarHex('TooltipTextSecondary'),
+      color: cssVarHex('textHeavy'),
     },
   },
 };
