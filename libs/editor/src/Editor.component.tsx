@@ -9,10 +9,9 @@ import {
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
   useComputer,
-  useAiUsage,
 } from '@decipad/react-contexts';
 import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
-import { AddCreditsModal, EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate-common';
 import { EditorLayout } from 'libs/ui/src/atoms';
