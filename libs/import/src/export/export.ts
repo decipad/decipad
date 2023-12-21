@@ -45,16 +45,13 @@ async function getSingleResult(
   if (kind === 'column') {
     const { value, type } = result as Result<'materialized-column'>;
 
-    const colCells: Array<FormattedResult> = [];
-    for (const cell of value) {
-      const res = await getSingleResult(cell, type.cellType);
-      if (!res) continue;
-      colCells.push(res);
-    }
+    const colCells: Array<FormattedResult | undefined> = await Promise.all(
+      value.map((cell) => getSingleResult(cell, type.cellType))
+    );
 
     return {
       type: 'column',
-      value: colCells,
+      value: colCells.filter((c): c is FormattedResult => c != null),
     };
   }
 
@@ -66,14 +63,14 @@ async function getSingleResult(
       const col = columns[i];
       const colType = type.columnTypes[i];
 
-      const colCells: Array<FormattedResult> = [];
-      for (const cell of col) {
-        const res = await getSingleResult(cell, colType);
-        if (res == null) continue;
-        colCells.push(res);
-      }
+      const colCells: Array<FormattedResult | undefined> = await Promise.all(
+        col.map((cell) => getSingleResult(cell, colType))
+      );
 
-      colValues.push({ type: 'column', value: colCells });
+      colValues.push({
+        type: 'column',
+        value: colCells.filter((c): c is FormattedResult => c != null),
+      });
     }
 
     return {
