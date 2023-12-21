@@ -9,10 +9,9 @@ import {
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
   useComputer,
-  useAiUsage,
 } from '@decipad/react-contexts';
 import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
-import { AddCreditsModal, EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate-common';
 import { EditorLayout } from 'libs/ui/src/atoms';
@@ -110,7 +109,6 @@ export const Editor = (props: EditorProps) => {
   );
 
   const canUseDom = useCanUseDom();
-  const { setAddCreditsDialogOpen, addCreditsDialogOpen } = useAiUsage();
 
   if (!editor) {
     return <EditorPlaceholder />;
@@ -150,12 +148,6 @@ export const Editor = (props: EditorProps) => {
                     <InsidePlate {...props} containerRef={containerRef} />
                     <UploadFile notebookId={notebookId} />
                     <Integrations workspaceId={workspaceId} />
-                    {addCreditsDialogOpen && (
-                      <AddCreditsModal
-                        resourceId={workspaceId ?? ''}
-                        closeAction={() => setAddCreditsDialogOpen(false)}
-                      />
-                    )}
                   </Plate>
                 </TeleportEditor>
               </BlockLengthSynchronizationProvider>

@@ -24,6 +24,8 @@ export const AiUsageProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [completionTokensUsed, setCompletionTokensUsed] = useState(0);
   const [quotaLimit, setQuotaLimit] = useState(0);
 
+  // TODO: maybe get rid of this completely, and rely purely on graphql.
+
   const updateUsage = useCallback<AiUsageActions['updateUsage']>((usage) => {
     if (usage.promptTokensUsed) {
       setPromptTokensUsed(usage.promptTokensUsed);
