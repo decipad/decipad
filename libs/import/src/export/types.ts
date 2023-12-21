@@ -33,6 +33,6 @@ export type FormattedResult =
 export interface ExportedResult {
   // Block ID
   id: string;
-  varName: string;
+  varName: string | undefined;
   result: FormattedResult;
 }

@@ -2,13 +2,20 @@ import { IdentifiedResult } from '@decipad/remote-computer';
 import { runCode, serializeResult } from '@decipad/language';
 import { exportProgram } from './export';
 
+function mockedVarName(blockId: string): string | undefined {
+  return `varname-${blockId}`;
+}
+
 describe('Export computer results', () => {
   it('returns empty on no results', async () => {
     expect(
-      await exportProgram({
-        blockResults: {},
-        indexLabels: new Map(),
-      })
+      await exportProgram(
+        {
+          blockResults: {},
+          indexLabels: new Map(),
+        },
+        mockedVarName
+      )
     ).toMatchInlineSnapshot(`[]`);
   });
   it('returns simple number result', async () => {
@@ -21,12 +28,15 @@ describe('Export computer results', () => {
     };
 
     expect(
-      await exportProgram({
-        blockResults: {
-          '1': res,
+      await exportProgram(
+        {
+          blockResults: {
+            '1': res,
+          },
+          indexLabels: new Map(),
         },
-        indexLabels: new Map(),
-      })
+        mockedVarName
+      )
     ).toMatchInlineSnapshot(`
       [
         {
@@ -36,7 +46,7 @@ describe('Export computer results', () => {
             "unit": null,
             "value": 2,
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-1",
         },
       ]
     `);
@@ -63,10 +73,13 @@ describe('Export computer results', () => {
       {} as Record<string, IdentifiedResult>
     );
 
-    const res = await exportProgram({
-      blockResults: results,
-      indexLabels: new Map(),
-    });
+    const res = await exportProgram(
+      {
+        blockResults: results,
+        indexLabels: new Map(),
+      },
+      mockedVarName
+    );
 
     expect(res).toHaveLength(5);
 
@@ -119,7 +132,7 @@ describe('Export computer results', () => {
               },
             ],
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-0",
         },
         {
           "id": "1",
@@ -128,7 +141,7 @@ describe('Export computer results', () => {
             "unit": "kilometers",
             "value": 3.001,
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-1",
         },
         {
           "id": "2",
@@ -137,7 +150,7 @@ describe('Export computer results', () => {
             "unit": "tonys²·computer⁻²",
             "value": 250,
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-2",
         },
         {
           "id": "3",
@@ -146,7 +159,7 @@ describe('Export computer results', () => {
             "unit": "kilograms",
             "value": 50,
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-3",
         },
         {
           "id": "4",
@@ -155,7 +168,7 @@ describe('Export computer results', () => {
             "unit": "kilometers",
             "value": 2.609344,
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-4",
         },
       ]
     `);

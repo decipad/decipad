@@ -24,6 +24,13 @@ async function getSingleResult(
     const { value, type } = result as Result<'number'>;
     let adjustedValue = value;
 
+    //
+    // If you have `kilometers`, the unit is `meter` with a multiplier of 1000.
+    // So we have to do an inverse operation based on this multiplier,
+    // to bring out value to the expected result.
+    //
+    // Test this out by commenting out this loop and checking the spec file.
+    //
     for (const unit of type.unit ?? []) {
       adjustedValue = adjustedValue.div(unit.multiplier);
     }
@@ -62,8 +69,16 @@ async function getSingleResult(
   return undefined;
 }
 
+//
+// Export program takes a record of blockId -> results.
+// Which you can get from `computer.results.value()`
+//
+// And a nice JSON object - meant for sending to API is returned.
+// Take a look at `types.ts` to see what to expect.
+//
 export async function exportProgram(
-  results: NotebookResults
+  results: NotebookResults,
+  getNamesCallback: (blockId: string) => string | undefined
 ): Promise<Array<ExportedResult>> {
   const toExport: Array<ExportedResult | undefined> = await Promise.all(
     Object.entries(results.blockResults).map(async ([blockId, result]) => {
@@ -78,7 +93,7 @@ export async function exportProgram(
 
       return {
         id: blockId,
-        varName: 'no-varname-for-now',
+        varName: getNamesCallback(blockId),
         result: res,
       };
     })
