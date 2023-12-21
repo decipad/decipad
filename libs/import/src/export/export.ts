@@ -1,25 +1,21 @@
-import { NotebookResults, materializeResult } from '@decipad/remote-computer';
+import { NotebookResults } from '@decipad/remote-computer';
 import { ExportedResult } from '.';
 import { Result } from 'libs/language/src/result';
 import { formatUnit } from '@decipad/format';
-import { ColumnResult } from './types';
+import { ColumnResult, FormattedResult } from './types';
 
 async function getSingleResult(
-  id: string,
-  _result: Result
-): Promise<ExportedResult | undefined> {
-  const result = await materializeResult(_result);
+  _value: Result['value'],
+  _type: Result['type']
+): Promise<FormattedResult | undefined> {
+  const { kind } = _type;
+  const result: Result = { value: _value, type: _type };
 
-  const { kind } = result.type;
   if (kind === 'string') {
     const { value } = result as Result<'string'>;
     return {
-      id,
-      varName: 'no-varname-for-now',
-      result: {
-        type: 'string',
-        value,
-      },
+      type: 'string',
+      value,
     };
   }
 
@@ -32,14 +28,21 @@ async function getSingleResult(
     }
 
     return {
-      id,
-      varName: 'no-varname-for-now',
-      result: {
-        type: 'number',
-        value: Number(adjustedValue.toString()),
-        unit: type.unit ? formatUnit('eu-GB', type.unit, value, true) : null,
-      },
+      type: 'number',
+      value: Number(adjustedValue.toString()),
+      unit: type.unit ? formatUnit('eu-GB', type.unit, value, true) : null,
     };
+  }
+
+  if (kind === 'table') {
+    const { value: columns, type } = result as Result<'materialized-table'>;
+
+    const colValues: Array<ColumnResult> = [];
+    for (const col of columns) {
+      const colCells: Array<Result> = [];
+      for (const cell of col) {
+      }
+    }
   }
 
   // if (kind === 'table') {
@@ -80,11 +83,21 @@ async function getSingleResult(
 export async function exportProgram(
   results: NotebookResults
 ): Promise<Array<ExportedResult>> {
-  const toExport: Array<Promise<ExportedResult | undefined>> = [];
+  const toExport: Array<ExportedResult> = [];
   for (const [blockId, result] of Object.entries(results.blockResults)) {
     if (result.type === 'identified-error') continue;
 
-    toExport.push(getSingleResult(blockId, result.result));
+    // TODO: Promise.all
+    // eslint-disable-next-line no-await-in-loop
+    const res = await getSingleResult(result.result.value, result.result.type);
+
+    if (!res) continue;
+
+    toExport.push({
+      id: blockId,
+      varName: 'no-varname-for-now',
+      result: res,
+    });
   }
 
   return (await Promise.all(toExport)).filter(

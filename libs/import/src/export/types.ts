@@ -16,7 +16,7 @@ export interface NumberResult {
 
 export interface ColumnResult {
   type: 'column';
-  value: Array<Result>;
+  value: Array<FormattedResult>;
 }
 
 export interface TableResult {
@@ -24,7 +24,7 @@ export interface TableResult {
   value: Array<ColumnResult>;
 }
 
-export type Result =
+export type FormattedResult =
   | StringResult
   | BooleanResult
   | NumberResult
@@ -35,5 +35,5 @@ export interface ExportedResult {
   // Block ID
   id: string;
   varName: string;
-  result: Result;
+  result: FormattedResult;
 }
