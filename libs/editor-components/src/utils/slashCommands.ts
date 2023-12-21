@@ -7,6 +7,7 @@ import {
   ELEMENT_HR,
   FileType,
   MyEditor,
+  ELEMENT_SUBMISSION_FORM,
   SlashCommand,
 } from '@decipad/editor-types';
 import {
@@ -131,6 +132,9 @@ export const execute = ({
         break;
       case 'import':
         insertBlockOfTypeBelow(editor, path, ELEMENT_FETCH);
+        break;
+      case 'submission-form':
+        insertBlockOfTypeBelow(editor, path, ELEMENT_SUBMISSION_FORM);
         break;
       case 'heading1':
         insertBlockOfTypeBelow(editor, path, ELEMENT_H2);

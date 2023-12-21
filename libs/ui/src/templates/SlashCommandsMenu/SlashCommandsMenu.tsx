@@ -136,6 +136,32 @@ const modelGroup = (paint: boolean) => ({
   items: dataItems(paint),
 });
 
+const submissionItems = (paint: boolean) => {
+  const color = paint ? 'Orange' : undefined;
+  return [
+    {
+      command: 'submission-form',
+      title: 'Submission form',
+      description: 'Make document submittable to readers',
+      // TODO change
+      icon: paintIcon(<FormulaSlash />, color),
+      enabled: true,
+      extraSearchTerms: [
+        'submit',
+        'zappier',
+        'form',
+        'submission',
+        'integration',
+      ],
+    },
+  ];
+};
+
+const submissionGroup = (paint: boolean) => ({
+  title: 'Submission',
+  items: submissionItems(paint),
+});
+
 const integrationsGroups = (paint: boolean) => ({
   title: 'Integrations',
   items: [
@@ -331,6 +357,7 @@ const groups = (paint: boolean) => [
   mostFrequentlyUsedGroup(paint),
   modelGroup(paint),
   integrationsGroups(paint),
+  submissionGroup(paint),
   widgetGroup(paint),
   visualisationGroup(paint),
   writingGroup(paint),

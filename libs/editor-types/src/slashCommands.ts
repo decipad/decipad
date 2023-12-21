@@ -26,4 +26,5 @@ export type SlashCommand =
   | 'sketch'
   | 'upload-image'
   | 'upload-csv'
-  | 'upload-embed';
+  | 'upload-embed'
+  | 'submission-form';
