@@ -136,7 +136,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
-  const aiusage = useAiUsage();
+  const { updateUsage } = useAiUsage();
 
   useEffect(() => {
     let quotaLimit = currentWorkspace?.isPremium
@@ -160,12 +160,16 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         }
       });
 
-    aiusage.updateUsage({
+    updateUsage({
       promptTokensUsed: pTokens,
       completionTokensUsed: cTokens,
       tokensQuotaLimit: quotaLimit,
     });
-  }, [aiusage, currentWorkspace?.isPremium, currentWorkspace?.resourceUsages]);
+  }, [
+    updateUsage,
+    currentWorkspace?.isPremium,
+    currentWorkspace?.resourceUsages,
+  ]);
 
   useEffect(() => {
     setCurrentWorkspaceInfo({
