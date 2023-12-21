@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ComponentProps, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { redirect } from 'react-router-dom';
 import { ClosableModalHeader, Modal } from '../../molecules';
 
 type ClosableModalProps = ComponentProps<typeof Modal> &
@@ -18,15 +18,13 @@ export const ClosableModal = ({
   testId,
   ...props
 }: ClosableModalProps): ReturnType<React.FC> => {
-  const navigate = useNavigate();
-
   const handleClose = useCallback(() => {
     if (typeof closeAction === 'string') {
-      navigate(closeAction);
+      redirect(closeAction);
     } else {
       closeAction();
     }
-  }, [closeAction, navigate]);
+  }, [closeAction]);
 
   const header =
     'title' in props ? (

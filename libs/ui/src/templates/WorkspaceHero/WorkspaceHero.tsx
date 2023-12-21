@@ -51,19 +51,26 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   );
   const creditsLeft = limit - creditsUsed;
 
-  const credits = isFlagEnabled('RESOURCE_USAGE_COUNT') && (
-    <span>
-      <CreditsLabel>Credits</CreditsLabel>
-      <CreditsLeft noCreditsLeft={creditsLeft === 0}>{creditsLeft}</CreditsLeft>
-      <Button
-        type="secondary"
-        styles={addMoreCreditsButton}
-        onClick={() => creditsHref && navigate(creditsHref)}
-      >
-        Buy more
-      </Button>
-    </span>
-  );
+  const credits = isFlagEnabled('RESOURCE_USAGE_COUNT') &&
+    isFlagEnabled('AI_BUY_MORE_CREDITS') && (
+      <>
+        {' '}
+        •{' '}
+        <span>
+          <CreditsLabel>Credits</CreditsLabel>
+          <CreditsLeft noCreditsLeft={creditsLeft === 0}>
+            {creditsLeft}
+          </CreditsLeft>
+          <Button
+            type="secondary"
+            styles={addMoreCreditsButton}
+            onClick={() => creditsHref && navigate(creditsHref)}
+          >
+            Buy more
+          </Button>
+        </span>
+      </>
+    );
 
   return (
     <Container>
@@ -81,7 +88,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
       </div>
 
       <StatusLine>
-        {members} • {plan} • {credits}
+        {members} • {plan} {credits}
       </StatusLine>
     </Container>
   );

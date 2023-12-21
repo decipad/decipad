@@ -11,7 +11,7 @@ import { Magic, Trash } from '../../icons';
 import { Button, Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { redirect } from 'react-router-dom';
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -138,8 +138,6 @@ const Credits: React.FC<{
   creditsUsed: number;
   creditsQuota: number;
 }> = ({ creditsUsed, creditsQuota }) => {
-  const navigate = useNavigate();
-
   return (
     <Tooltip
       trigger={
@@ -148,13 +146,15 @@ const Credits: React.FC<{
           <label>
             <span>{Math.max(0, creditsQuota - creditsUsed)}</span>
           </label>
-          <Button
-            type="secondary"
-            styles={addMoreCreditsButton}
-            onClick={() => navigate('add-credits', { relative: 'path' })}
-          >
-            Buy more
-          </Button>
+          {isFlagEnabled('AI_BUY_MORE_CREDITS') && (
+            <Button
+              type="secondary"
+              styles={addMoreCreditsButton}
+              onClick={() => redirect('add-credits', { relative: 'path' })}
+            >
+              Buy more
+            </Button>
+          )}
         </div>
       }
       side="bottom"
