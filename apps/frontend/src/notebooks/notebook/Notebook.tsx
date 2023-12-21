@@ -557,7 +557,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
     variables: { id: notebookId },
   });
   const isPremium = Boolean(meta.data?.getPadById?.workspace?.isPremium);
-  const aiusage = useAiUsage();
+  const { updateUsage } = useAiUsage();
 
   const isReadOnly =
     meta.data?.getPadById?.myPermissionType === PermissionType.Read ||
@@ -584,12 +584,12 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
         ? Number(process.env.REACT_APP_MAX_CREDITS_PRO)
         : Number(process.env.REACT_APP_MAX_CREDITs_FREE));
 
-    aiusage.updateUsage({
+    updateUsage({
       promptTokensUsed: promptTokens,
       completionTokensUsed: completionTokens,
       tokensQuotaLimit: tokensLimit,
     });
-  }, [aiusage, meta.data?.getPadById?.workspace]);
+  }, [updateUsage, meta.data?.getPadById?.workspace]);
 
   if (isAssistantOpen && !isEmbed && editor && !isReadOnly) {
     return (
