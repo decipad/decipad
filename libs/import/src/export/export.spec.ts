@@ -2,13 +2,20 @@ import { IdentifiedResult } from '@decipad/remote-computer';
 import { runCode, serializeResult } from '@decipad/language';
 import { exportProgram } from './export';
 
+function mockedVarName(blockId: string): string | undefined {
+  return `varname-${blockId}`;
+}
+
 describe('Export computer results', () => {
   it('returns empty on no results', async () => {
     expect(
-      exportProgram({
-        blockResults: {},
-        indexLabels: new Map(),
-      })
+      await exportProgram(
+        {
+          blockResults: {},
+          indexLabels: new Map(),
+        },
+        mockedVarName
+      )
     ).toMatchInlineSnapshot(`[]`);
   });
   it('returns simple number result', async () => {
@@ -21,12 +28,15 @@ describe('Export computer results', () => {
     };
 
     expect(
-      exportProgram({
-        blockResults: {
-          '1': res,
+      await exportProgram(
+        {
+          blockResults: {
+            '1': res,
+          },
+          indexLabels: new Map(),
         },
-        indexLabels: new Map(),
-      })
+        mockedVarName
+      )
     ).toMatchInlineSnapshot(`
       [
         {
@@ -36,56 +46,295 @@ describe('Export computer results', () => {
             "unit": null,
             "value": 2,
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-1",
         },
       ]
     `);
   });
   it('returns more complex numbers', async () => {
-    const statement1 = await runCode('x = 1 + 3 kilometers');
-    const statement2 = await runCode(
-      'y = 50 tonys per computer * 5 tonys per computer'
-    );
-    const res1: IdentifiedResult = {
-      type: 'computer-result',
-      id: '1',
-      result: serializeResult(statement1.type, statement1.value),
-      epoch: 1n,
-    };
-    const res2: IdentifiedResult = {
-      type: 'computer-result',
-      id: '2',
-      result: serializeResult(statement2.type, statement2.value),
-      epoch: 1n,
-    };
+    const statements = [
+      await runCode('b = { col1 = [1, 2, 3], col2 = [5 miles, 6, 10] }'),
+      await runCode('x = 1 + 3 kilometers'),
+      await runCode('y = 50 tonys per computer * 5 tonys per computer'),
+      await runCode('z = 50 kilograms'),
+      await runCode('a = 1 mile + 1 kilometer'),
+    ];
 
-    expect(
-      exportProgram({
-        blockResults: {
-          '1': res1,
-          '2': res2,
+    const results = statements.reduce(
+      (prev, s, i) => ({
+        ...prev,
+        [i.toString()]: {
+          type: 'computer-result' as const,
+          id: i.toString(),
+          result: serializeResult(s.type, s.value),
+          epoch: 1n,
         },
+      }),
+      {} as Record<string, IdentifiedResult>
+    );
+
+    const res = await exportProgram(
+      {
+        blockResults: results,
         indexLabels: new Map(),
-      })
-    ).toMatchInlineSnapshot(`
+      },
+      mockedVarName
+    );
+
+    expect(res).toHaveLength(5);
+
+    expect(res).toMatchInlineSnapshot(`
       [
+        {
+          "id": "0",
+          "result": {
+            "type": "table",
+            "value": [
+              {
+                "type": "column",
+                "value": [
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 1,
+                  },
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 2,
+                  },
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 3,
+                  },
+                ],
+              },
+              {
+                "type": "column",
+                "value": [
+                  {
+                    "type": "number",
+                    "unit": "miles",
+                    "value": 5,
+                  },
+                  {
+                    "type": "number",
+                    "unit": "miles",
+                    "value": 6,
+                  },
+                  {
+                    "type": "number",
+                    "unit": "miles",
+                    "value": 10,
+                  },
+                ],
+              },
+            ],
+          },
+          "varName": "varname-0",
+        },
         {
           "id": "1",
           "result": {
             "type": "number",
-            "unit": "kmeters",
-            "value": 3001,
+            "unit": "kilometers",
+            "value": 3.001,
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-1",
         },
         {
           "id": "2",
           "result": {
             "type": "number",
-            "unit": "computers^-2 * tonys^2",
+            "unit": "tonys²·computer⁻²",
             "value": 250,
           },
-          "varName": "no-varname-for-now",
+          "varName": "varname-2",
+        },
+        {
+          "id": "3",
+          "result": {
+            "type": "number",
+            "unit": "kilograms",
+            "value": 50,
+          },
+          "varName": "varname-3",
+        },
+        {
+          "id": "4",
+          "result": {
+            "type": "number",
+            "unit": "kilometers",
+            "value": 2.609344,
+          },
+          "varName": "varname-4",
+        },
+      ]
+    `);
+  });
+
+  it('returns a single column', async () => {
+    const statements = [await runCode('list = [1, 2, 3]')];
+
+    const results = statements.reduce(
+      (prev, s, i) => ({
+        ...prev,
+        [i.toString()]: {
+          type: 'computer-result' as const,
+          id: i.toString(),
+          result: serializeResult(s.type, s.value),
+          epoch: 1n,
+        },
+      }),
+      {} as Record<string, IdentifiedResult>
+    );
+
+    const res = await exportProgram(
+      {
+        blockResults: results,
+        indexLabels: new Map(),
+      },
+      mockedVarName
+    );
+
+    expect(res).toMatchInlineSnapshot(`
+      [
+        {
+          "id": "0",
+          "result": {
+            "type": "column",
+            "value": [
+              {
+                "type": "number",
+                "unit": null,
+                "value": 1,
+              },
+              {
+                "type": "number",
+                "unit": null,
+                "value": 2,
+              },
+              {
+                "type": "number",
+                "unit": null,
+                "value": 3,
+              },
+            ],
+          },
+          "varName": "varname-0",
+        },
+      ]
+    `);
+  });
+
+  it('returns formatted tables', async () => {
+    const statements = [
+      await runCode('nested = { col1 = [1, 2, 3], col2 = col1 * [10, 20] }'),
+    ];
+
+    const results = statements.reduce(
+      (prev, s, i) => ({
+        ...prev,
+        [i.toString()]: {
+          type: 'computer-result' as const,
+          id: i.toString(),
+          result: serializeResult(s.type, s.value),
+          epoch: 1n,
+        },
+      }),
+      {} as Record<string, IdentifiedResult>
+    );
+
+    const res = await exportProgram(
+      {
+        blockResults: results,
+        indexLabels: new Map(),
+      },
+      mockedVarName
+    );
+
+    expect(res).toHaveLength(1);
+    expect(res).toMatchInlineSnapshot(`
+      [
+        {
+          "id": "0",
+          "result": {
+            "type": "table",
+            "value": [
+              {
+                "type": "column",
+                "value": [
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 1,
+                  },
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 2,
+                  },
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 3,
+                  },
+                ],
+              },
+              {
+                "type": "column",
+                "value": [
+                  {
+                    "type": "column",
+                    "value": [
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 10,
+                      },
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 20,
+                      },
+                    ],
+                  },
+                  {
+                    "type": "column",
+                    "value": [
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 20,
+                      },
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 40,
+                      },
+                    ],
+                  },
+                  {
+                    "type": "column",
+                    "value": [
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 30,
+                      },
+                      {
+                        "type": "number",
+                        "unit": null,
+                        "value": 60,
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+          "varName": "varname-0",
         },
       ]
     `);
