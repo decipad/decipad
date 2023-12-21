@@ -71,6 +71,55 @@ describe('Export computer results', () => {
     ).toMatchInlineSnapshot(`
       [
         {
+          "id": "0",
+          "result": {
+            "type": "table",
+            "value": [
+              {
+                "type": "column",
+                "value": [
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 1,
+                  },
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 2,
+                  },
+                  {
+                    "type": "number",
+                    "unit": null,
+                    "value": 3,
+                  },
+                ],
+              },
+              {
+                "type": "column",
+                "value": [
+                  {
+                    "type": "number",
+                    "unit": "miles",
+                    "value": 5,
+                  },
+                  {
+                    "type": "number",
+                    "unit": "miles",
+                    "value": 6,
+                  },
+                  {
+                    "type": "number",
+                    "unit": "miles",
+                    "value": 10,
+                  },
+                ],
+              },
+            ],
+          },
+          "varName": "no-varname-for-now",
+        },
+        {
           "id": "1",
           "result": {
             "type": "number",

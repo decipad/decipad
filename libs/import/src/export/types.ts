@@ -14,22 +14,21 @@ export interface NumberResult {
   unit: string | null;
 }
 
-export interface ColumnResult {
+export interface ColumnValue {
   type: 'column';
   value: Array<FormattedResult>;
 }
 
 export interface TableResult {
   type: 'table';
-  value: Array<ColumnResult>;
+  value: Array<ColumnValue>;
 }
 
 export type FormattedResult =
   | StringResult
   | BooleanResult
   | NumberResult
-  | TableResult
-  | ColumnResult;
+  | TableResult;
 
 export interface ExportedResult {
   // Block ID

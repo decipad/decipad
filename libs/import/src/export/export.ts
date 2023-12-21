@@ -1,8 +1,9 @@
+/* eslint-disable no-await-in-loop */
 import { NotebookResults } from '@decipad/remote-computer';
 import { ExportedResult } from '.';
 import { Result } from 'libs/language/src/result';
 import { formatUnit } from '@decipad/format';
-import { ColumnResult, FormattedResult } from './types';
+import { ColumnValue, FormattedResult } from './types';
 
 async function getSingleResult(
   _value: Result['value'],
@@ -37,45 +38,26 @@ async function getSingleResult(
   if (kind === 'table') {
     const { value: columns, type } = result as Result<'materialized-table'>;
 
-    const colValues: Array<ColumnResult> = [];
-    for (const col of columns) {
-      const colCells: Array<Result> = [];
-      for (const cell of col) {
-      }
-    }
-  }
+    const colValues: Array<ColumnValue> = [];
+    for (let i = 0; i < columns.length; i++) {
+      const col = columns[i];
+      const colType = type.columnTypes[i];
 
-  // if (kind === 'table') {
-  //   const { value: columns, type } = result as Result<'materialized-table'>;
-  //
-  //   const colValues: Array<ColumnResult> = [];
-  //   // TODO: make a function to get only the result, and then wrap it.
-  //
-  //   return {
-  //     id,
-  //     varName: 'no-varname-for-now',
-  //     result: {
-  //       type: 'table',
-  //       value: await Promise.all(columns.map(
-  //         async (c, colIndex): Promise<ExportedResult> => ({
-  //           id,
-  //           varName: 'no-varname-for-now',
-  //           result: {
-  //             type: 'column',
-  //             value: (await Promise.all(
-  //               c.map((v) =>
-  //                 getSingleResult(id, {
-  //                   type: type.columnTypes[colIndex],
-  //                   value: v,
-  //                 })
-  //               )
-  //             )).filter((t): t is ExportedResult => t != null),
-  //           },
-  //         })
-  //       ),
-  //     },
-  //   };
-  // }
+      const colCells: Array<FormattedResult> = [];
+      for (const cell of col) {
+        const res = await getSingleResult(cell, colType);
+        if (res == null) continue;
+        colCells.push(res);
+      }
+
+      colValues.push({ type: 'column', value: colCells });
+    }
+
+    return {
+      type: 'table',
+      value: colValues,
+    };
+  }
 
   return undefined;
 }
