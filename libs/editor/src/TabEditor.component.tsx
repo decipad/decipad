@@ -40,7 +40,6 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   workspaceId,
   loaded,
 }) => {
-  // console.log(controller.children);
   const { tab: tabId } = useRouteParams(notebooks({}).notebook);
   const tabs = useTabs(readOnly);
 
@@ -74,7 +73,7 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   return (
     <EditorIdContext.Provider value={notebookId}>
       <Editor
-        // key={tab.id}
+        key={tab.id}
         notebookId={notebookId}
         workspaceId={workspaceId}
         readOnly={readOnly}
