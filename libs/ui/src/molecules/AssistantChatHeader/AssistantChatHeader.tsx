@@ -153,7 +153,7 @@ const Credits: React.FC<{
             styles={addMoreCreditsButton}
             onClick={() => navigate('add-credits', { relative: 'path' })}
           >
-            Add more
+            Buy more
           </Button>
         </div>
       }

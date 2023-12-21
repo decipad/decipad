@@ -60,7 +60,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
         styles={addMoreCreditsButton}
         onClick={() => creditsHref && navigate(creditsHref)}
       >
-        Add more
+        Buy more
       </Button>
     </span>
   );
