@@ -41,7 +41,7 @@ test('workspace permissions', async ({
       randomFreeUser.page.getByTestId('paragraph-content')
     ).toBeEditable();
 
-    await randomFreeUser.notebook.addParapraph('I am editing');
+    await randomFreeUser.notebook.addParagraph('I am editing');
     await expect(randomFreeUser.page.getByText('I am editing')).toBeVisible();
 
     await randomFreeUser.notebook.checkNotebookTitle('Test Notepad');
@@ -82,5 +82,69 @@ test('workspace permissions', async ({
         'Invited users will receive an email to the provided email address'
       )
     ).toBeVisible();
+  });
+});
+
+test('reader and collaborator permissions', async ({
+  premiumUser,
+  randomFreeUser,
+  anotherRandomFreeUser,
+}) => {
+  let notebook: string;
+
+  await test.step('invite reader and collaborator to notebook', async () => {
+    await premiumUser.createAndNavNewNotebook();
+    await premiumUser.notebook.inviteUser(randomFreeUser.email, 'reader');
+    await premiumUser.notebook.inviteUser(
+      anotherRandomFreeUser.email,
+      'collaborator'
+    );
+    notebook = premiumUser.page.url();
+  });
+
+  await test.step('reader checks', async () => {
+    await randomFreeUser.page.goto(notebook);
+    await randomFreeUser.notebook.waitForEditorToLoad();
+    await expect(
+      randomFreeUser.page.getByText('You are in reading mode')
+    ).toBeVisible();
+
+    expect(
+      await randomFreeUser.notebook.notebookTitle.evaluate(
+        (e: HTMLElement) => e.isContentEditable
+      )
+    ).toBeFalsy();
+
+    expect(
+      await randomFreeUser.notebook.notebookParagraph.evaluate(
+        (e: HTMLElement) => e.isContentEditable
+      )
+    ).toBeFalsy();
+  });
+
+  await test.step('collaborator checks', async () => {
+    await anotherRandomFreeUser.page.goto(notebook);
+    await anotherRandomFreeUser.notebook.waitForEditorToLoad();
+    await expect(
+      anotherRandomFreeUser.page.getByText('You are in reading mode')
+    ).toBeHidden();
+
+    await anotherRandomFreeUser.page.getByTestId('publish-button').click();
+    await expect(
+      anotherRandomFreeUser.page.getByText(
+        'Request access to have more sharing options'
+      )
+    ).toBeVisible();
+    await anotherRandomFreeUser.notebook.focusOnBody();
+    await anotherRandomFreeUser.notebook.addParagraph('I am editing');
+    await expect(
+      anotherRandomFreeUser.page.getByText('I am editing')
+    ).toBeVisible();
+    await anotherRandomFreeUser.notebook.updateNotebookTitle(
+      'edited by collaborator'
+    );
+    await anotherRandomFreeUser.notebook.checkNotebookTitle(
+      'edited by collaborator'
+    );
   });
 });
