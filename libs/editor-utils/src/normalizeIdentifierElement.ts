@@ -1,5 +1,10 @@
 import { identifierRegExpGlobal } from '@decipad/computer';
-import { ENodeEntry, getNodeString, insertText, Value } from '@udecode/plate';
+import {
+  ENodeEntry,
+  getNodeString,
+  insertText,
+  Value,
+} from '@udecode/plate-common';
 import { MyGenericEditor, MyValue } from '@decipad/editor-types';
 import { Path } from 'slate';
 
@@ -15,7 +20,10 @@ export const normalizeIdentifierElement = <
   const { selection } = editor;
 
   const replacement =
-    text.match(new RegExp(identifierRegExpGlobal))?.join('') || '';
+    text
+      .replaceAll(' ', '')
+      .match(new RegExp(identifierRegExpGlobal))
+      ?.join('') || '';
   if (replacement !== text) {
     return () => insertText(editor, replacement, { at: path });
   }

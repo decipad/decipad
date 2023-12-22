@@ -178,16 +178,45 @@ const errorIs = (err: unknown, errMessage: string): boolean =>
     (err as Error).message.includes(errMessage) ||
     err.name.includes(errMessage));
 
-const nonSeriousErrors = ['Gone', 'LimitExceeded'];
+const nonSeriousErrors = ['Gone', 'LimitExceeded', 'InvalidSignature'];
 const isSeriousError = (err: Error) =>
   !nonSeriousErrors.some((errMessage) => errorIs(err, errMessage));
 
 const retryableErrors = ['LimitExceeded', 'InvalidSignature'];
-const isRetryableError = (err: unknown) =>
-  retryableErrors.some((errMessage) => errorIs(err, errMessage));
+const isRetryableError = (err: unknown): boolean | number => {
+  const shouldRetry = retryableErrors.some((errMessage) =>
+    errorIs(err, errMessage)
+  );
+  if (shouldRetry) {
+    if (
+      err instanceof Error &&
+      '$retryable' in err &&
+      (err as { $retryable: { throttling?: boolean } }).$retryable?.throttling
+    ) {
+      return false;
+    }
+  }
+  return shouldRetry;
+};
 
 const justSend = (connId: string, payload: string) =>
   ws.send({ id: connId, payload });
+
+const PERSIST_RETRY_INTERVAL_MS = 1000;
+
+const persistentSend = async (connId: string, payload: string) => {
+  try {
+    await ws.send({ id: connId, payload });
+  } catch (err) {
+    if (!isSeriousError(err as Error)) {
+      // try again a bit later
+      setTimeout(
+        () => persistentSend(connId, payload),
+        PERSIST_RETRY_INTERVAL_MS
+      );
+    }
+  }
+};
 
 const onSendError = async (err: unknown, isFinal = true) => {
   if (isFinal && err instanceof Error && isSeriousError(err)) {
@@ -245,7 +274,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     this.name = name;
     this.connId = connId;
     const { awareness, protocolVersion } = options;
-    this.protocolVersion = protocolVersion ?? 1;
+    this.protocolVersion = protocolVersion ?? 2;
 
     this.doc = doc;
 
@@ -281,7 +310,9 @@ export class LambdaWebsocketProvider extends Observable<string> {
     if (this.destroyed || !to) {
       return;
     }
-    this.sendQueue.push(() => justSend(to, message));
+    this.sendQueue.push(() =>
+      to === this.connId ? persistentSend(to, message) : justSend(to, message)
+    );
   }
 
   private send(message: Buffer) {

@@ -1,29 +1,59 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { Message } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
+import { LayoutGroup, motion } from 'framer-motion';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
-import { ThumbsDown, ThumbsUp } from '../../icons';
-import {
-  componentCssVars,
-  cssVar,
-  p13Medium,
-  p14Medium,
-} from '../../primitives';
-import {
-  AssistantAIMessage,
-  AssistantFeedbackPopUp,
-  AssistantUserMessage,
-} from '../../molecules';
 
-const wrapperStyles = css(
+import {
+  ChatAssistantMessage,
+  ChatUserMessage,
+  ChatEventMessage,
+  ChatEventGroupMessage,
+  ChatIntegrationMessage,
+} from '../../molecules';
+import {
+  AssistantMessage,
+  Message,
+  UserMessage,
+} from '@decipad/react-contexts';
+import { useCallback, useEffect, useRef } from 'react';
+import { useSession } from 'next-auth/react';
+import { User } from '@decipad/interfaces';
+import { EElementOrText } from '@udecode/plate-common';
+import { MyValue } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
+import { noop } from '@decipad/utils';
+import { cssVar } from '../../primitives';
+
+const wrapperStyles = css({
+  position: 'relative',
+  width: 608,
+  height: '100%',
+
+  '::before': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    width: 608,
+    height: 40,
+    zIndex: 1,
+    backgroundImage: `linear-gradient(to bottom, ${cssVar(
+      'backgroundMain'
+    )} 0%, transparent 100%)`,
+  },
+});
+
+const containerStyles = css(
   {
-    position: 'relative',
+    position: 'absolute',
     overflowX: 'hidden',
-    width: 640,
+    width: 624,
     height: '100%',
     display: 'flex',
-    flexDirection: 'column-reverse',
+    paddingTop: 8,
+    flexDirection: 'column',
   },
   deciOverflowYStyles
 );
@@ -31,160 +61,253 @@ const wrapperStyles = css(
 const listStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  padding: '8px 16px',
-  width: 632,
+  padding: 8,
+  paddingBottom: 32,
+  width: 608,
 });
 
-const buttonContainerStyles = css({
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  padding: '12px 20px',
+const messageWrapperStyles = css({
   width: '100%',
 });
 
-const buttonStyles = css(p14Medium, {
-  height: 28,
-  padding: '1px 8px 0px',
-  borderRadius: 4,
-  backgroundColor: componentCssVars('AIAssistantBackgroundColor'),
-  color: componentCssVars('AIAssistantTextColor'),
-  cursor: 'pointer',
-
-  '&:hover': {
-    backgroundColor: componentCssVars('AIAssistantBackgroundHoverColor'),
-    color: componentCssVars('AIAssistantTextColor'),
-  },
-
-  '&:active': {
-    boxShadow: `0px 0px 0px 2px ${cssVar('backgroundDefault')}`,
-  },
-
-  '&:disabled': {
-    opacity: 0.5,
-    cursor: 'not-allowed',
-    pointerEvents: 'none',
-  },
-});
-
-const secondaryButtonStyles = css(p13Medium, {
-  height: 24,
-  width: 'auto',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 4,
-  padding: '0px 8px 0px 6px',
-  borderRadius: 4,
-  cursor: 'pointer',
-
-  span: {
-    marginTop: 2,
-  },
-
-  '& > svg': {
-    width: 14,
-    height: 14,
-  },
-
-  '&:hover': {
-    backgroundColor: cssVar('backgroundDefault'),
-  },
-
-  '&:active': {
-    backgroundColor: cssVar('backgroundHeavy'),
-  },
-
-  '&:disabled': {
-    opacity: 0.5,
-    cursor: 'not-allowed',
-    pointerEvents: 'none',
-  },
-});
+const DEFAULT_GREETING_MESSAGE: AssistantMessage = {
+  id: nanoid(),
+  type: 'assistant',
+  status: 'success',
+  content:
+    'Hey there! Keep in mind that this **experimental** version can make mistakes. Please, provide feedback to help us improve.',
+  suggestions: [
+    'What is Decipad AI Assistant?',
+    'I want to build a model in Decipad.',
+  ],
+  timestamp: Date.now(),
+  replyTo: null,
+};
 
 type AssistantMessageListProps = {
   readonly messages: Message[];
-  readonly isProcessing: boolean;
-  readonly canRegenerateResponse: boolean;
-  readonly canSubmitFeedback: boolean;
-  readonly handleRegenerateResponse: () => void;
-  readonly handleSendPositiveFeedback: (message: string) => void;
-  readonly handleSendNegativeFeedback: (message: string) => void;
+  readonly isGenerating: boolean;
+  readonly currentUserMessage?: UserMessage;
+  readonly sendMessage: (content: string) => void;
+  readonly regenerateResponse: () => void;
+  readonly notebookId: string;
+  readonly workspaceId: string;
+  readonly insertNodes: (
+    op: EElementOrText<MyValue> | EElementOrText<MyValue>[]
+  ) => void;
 };
 
 export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
   messages,
-  isProcessing,
-  canRegenerateResponse,
-  canSubmitFeedback,
-  handleRegenerateResponse,
-  handleSendPositiveFeedback,
-  handleSendNegativeFeedback,
+  isGenerating,
+  currentUserMessage,
+  regenerateResponse,
+  sendMessage,
+  notebookId,
+  workspaceId,
+  insertNodes,
 }) => {
+  const { data: session } = useSession();
+  const user = session?.user;
+
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    const container = chatContainerRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const submitFeedback = useCallback(
+    async (message: string) => {
+      const body = {
+        user,
+        history: messages,
+        message,
+      };
+
+      const response = await fetch(`/api/ai/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (response.status !== 200) {
+        const err = await response.json();
+
+        throw new Error(err.message);
+      }
+    },
+    [messages, user]
+  );
+
+  const submitRating = useCallback(
+    async (rating: 'like' | 'dislike') => {
+      const body = {
+        user,
+        history: messages,
+        rating,
+      };
+
+      const response = await fetch(`/api/ai/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (response.status !== 200) {
+        const err = await response.json();
+
+        throw new Error(err.message);
+      }
+    },
+    [messages, user]
+  );
+
   return (
-    <div css={wrapperStyles}>
-      <div css={buttonContainerStyles}>
-        <button
-          onClick={handleRegenerateResponse}
-          disabled={isProcessing || !canRegenerateResponse}
-          css={buttonStyles}
+    <motion.div css={wrapperStyles}>
+      <motion.div css={containerStyles} layoutScroll ref={chatContainerRef}>
+        <motion.div
+          css={listStyles}
+          data-testid="assistant-message-list"
+          layout
         >
-          Regenerate
-        </button>
-        {canSubmitFeedback && (
-          <>
-            <AssistantFeedbackPopUp
-              onSubmit={handleSendPositiveFeedback}
-              trigger={
-                <button
-                  css={secondaryButtonStyles}
-                  disabled={isProcessing}
-                  data-testid="like-button"
-                >
-                  <ThumbsUp />
-                  <span>Like</span>
-                </button>
-              }
-            />
-            <AssistantFeedbackPopUp
-              onSubmit={handleSendNegativeFeedback}
-              trigger={
-                <button
-                  css={secondaryButtonStyles}
-                  disabled={isProcessing}
-                  data-testid="dislike-button"
-                >
-                  <ThumbsDown />
-                  <span>Dislike</span>
-                </button>
-              }
-            />
-          </>
-        )}
-      </div>
-      <div css={listStyles} data-testid="assistant-message-list">
-        {messages.map((message) => {
-          const { id, role, status } = message;
-
-          if (role === 'user') {
-            return (
-              <AssistantUserMessage key={id} text={message.content || ''} />
-            );
-          }
-
-          if (role === 'assistant' && 'content' in message) {
-            return (
-              <AssistantAIMessage
-                key={id}
-                status={status}
-                text={message.content}
+          <LayoutGroup>
+            <motion.div
+              layout="position"
+              css={messageWrapperStyles}
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.15 }}
+            >
+              <ChatAssistantMessage
+                key={DEFAULT_GREETING_MESSAGE.id}
+                message={DEFAULT_GREETING_MESSAGE}
+                isCurrentReply={messages.length === 0}
+                isGenerating={false}
+                sendMessage={sendMessage}
+                regenerateResponse={noop}
+                submitFeedback={noop}
+                submitRating={noop}
               />
-            );
-          }
+            </motion.div>
+            {messages.map((entry) => {
+              const { id, type, replyTo } = entry;
 
-          return null;
-        })}
-      </div>
-    </div>
+              if (type === 'user') {
+                return (
+                  <motion.div
+                    layout="position"
+                    css={messageWrapperStyles}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.15 }}
+                  >
+                    <ChatUserMessage
+                      key={id}
+                      message={entry}
+                      user={user as User}
+                    />
+                  </motion.div>
+                );
+              }
+
+              if (type === 'assistant') {
+                const { integrationData } = entry;
+                if (integrationData) {
+                  return (
+                    <motion.div
+                      layout="position"
+                      css={messageWrapperStyles}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.15 }}
+                    >
+                      <ChatIntegrationMessage
+                        key={id}
+                        message={entry}
+                        notebookId={notebookId}
+                        workspaceId={workspaceId}
+                        insertNodes={insertNodes}
+                      />
+                    </motion.div>
+                  );
+                }
+                return (
+                  <motion.div
+                    layout="position"
+                    css={messageWrapperStyles}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.15 }}
+                  >
+                    <ChatAssistantMessage
+                      key={id}
+                      message={entry}
+                      sendMessage={sendMessage}
+                      isCurrentReply={currentUserMessage?.id === replyTo}
+                      isGenerating={isGenerating}
+                      regenerateResponse={regenerateResponse}
+                      submitFeedback={submitFeedback}
+                      submitRating={submitRating}
+                    />
+                  </motion.div>
+                );
+              }
+
+              if (type === 'event') {
+                const { events, status } = entry;
+                if (events) {
+                  return (
+                    <motion.div
+                      layout="position"
+                      css={messageWrapperStyles}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.15 }}
+                    >
+                      <ChatEventGroupMessage
+                        key={id}
+                        status={status}
+                        events={events}
+                      />
+                    </motion.div>
+                  );
+                }
+                return (
+                  <motion.div
+                    layout="position"
+                    css={messageWrapperStyles}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.15 }}
+                  >
+                    <ChatEventMessage
+                      key={id}
+                      message={entry}
+                      isCurrentReply={currentUserMessage?.id === replyTo}
+                      isGenerating={isGenerating}
+                      regenerateResponse={regenerateResponse}
+                      submitFeedback={submitFeedback}
+                    />
+                  </motion.div>
+                );
+              }
+
+              return null;
+            })}
+          </LayoutGroup>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
 };

@@ -68,6 +68,10 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DECI_S3_ENDPOINT);
     case 'DECI_S3_PADS_BUCKET':
       return valueOrDefault(name, process.env.DECI_S3_PADS_BUCKET);
+    case 'DECI_S3_PAD_BACKUPS_BUCKET':
+      return valueOrDefault(name, process.env.DECI_S3_PAD_BACKUPS_BUCKET);
+    case 'DECI_S3_THIRD_PARTIES_BUCKET':
+      return valueOrDefault(name, process.env.DECI_S3_THIRD_PARTIES_BUCKET);
     case 'DECI_S3_SECRET_ACCESS_KEY':
       return valueOrDefault(name, process.env.DECI_S3_SECRET_ACCESS_KEY);
     case 'DECI_SES_ACCESS_KEY_ID':
@@ -117,6 +121,12 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_TOKEN);
     case 'DISCORD_FEEDBACK_CHANNEL_ID':
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_ID);
+    case 'DECI_MAX_CREDITS_FREE':
+      return valueOrDefault(name, process.env.DECI_MAX_CREDITS_FREE);
+    case 'DECI_MAX_CREDITS_PRO':
+      return valueOrDefault(name, process.env.DECI_MAX_CREDITS_PRO);
+    case 'DECI_TOKENS_TO_CREDITS':
+      return valueOrDefault(name, process.env.DECI_TOKENS_TO_CREDITS);
   }
 }
 
@@ -150,6 +160,8 @@ const awsEndpoint = (_url: string) => {
 export interface BucketsConfig {
   pads: string;
   attachments: string;
+  padBackups: string;
+  thirdParties: string;
 }
 
 export function s3(): S3ClientConfig & { buckets: BucketsConfig } {
@@ -168,6 +180,8 @@ export function s3(): S3ClientConfig & { buckets: BucketsConfig } {
     buckets: {
       pads: env('DECI_S3_PADS_BUCKET'),
       attachments: env('DECI_S3_ATTACHMENTS_BUCKET'),
+      padBackups: env('DECI_S3_PAD_BACKUPS_BUCKET'),
+      thirdParties: env('DECI_S3_THIRD_PARTIES_BUCKET'),
     },
   };
 }
@@ -197,6 +211,21 @@ export function auth() {
       maxAge: Number(env('JWT_MAX_AGE')),
     },
     testUserSecret: env('DECI_TEST_USER_SECRET'),
+  };
+}
+
+export function limits() {
+  const maxCredits = {
+    free: Number(env('DECI_MAX_CREDITS_FREE')),
+    pro: Number(env('DECI_MAX_CREDITS_PRO')),
+  };
+  const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
+  return {
+    maxCredits,
+    openAiTokensLimit: {
+      free: maxCredits.free * TOKENS_TO_CREDITS,
+      pro: maxCredits.pro * TOKENS_TO_CREDITS,
+    },
   };
 }
 

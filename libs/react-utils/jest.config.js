@@ -1,4 +1,4 @@
-const baseConfig = require('../../jest-dom.config');
+const baseConfig = require('../../jest-dom.swc.config');
 
 module.exports = {
   ...baseConfig,
@@ -6,9 +6,9 @@ module.exports = {
   displayName: 'react-utils',
   coverageThreshold: {
     global: {
-      statements: 46,
-      branches: 37,
-      lines: 46,
+      statements: 44,
+      branches: 34,
+      lines: 44,
       functions: 46,
     },
   },

@@ -2,12 +2,14 @@ import tables from '@decipad/tables';
 import { Stripe } from 'stripe';
 import { thirdParty } from '@decipad/backend-config';
 import { resource } from '@decipad/backend-resources';
-import {
-  GraphqlContext,
-  ID,
-  WorkspaceSubscriptionRecord,
-} from '@decipad/backendtypes';
+import { GraphqlContext, ID } from '@decipad/backendtypes';
 import { track } from '@decipad/backend-analytics';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
+import {
+  SubscriptionPaymentStatus,
+  WorkspaceSubscription,
+} from '@decipad/graphqlserver-types';
+import { getDefined } from '@decipad/utils';
 
 const stripeConfig = thirdParty().stripe;
 const stripe = new Stripe(stripeConfig.secretKey, {
@@ -19,7 +21,7 @@ const workspacesResource = resource('workspace');
 export const getWorkspaceSubscription = async (
   workspaceId: string,
   context: GraphqlContext
-): Promise<WorkspaceSubscriptionRecord | undefined> => {
+): Promise<WorkspaceSubscription | null> => {
   await workspacesResource.expectAuthorizedForGraphql({
     context,
     recordId: workspaceId,
@@ -27,7 +29,7 @@ export const getWorkspaceSubscription = async (
   });
 
   const data = await tables();
-  return (
+  const workspaceSubs = (
     await data.workspacesubscriptions.query({
       IndexName: 'byWorkspace',
       KeyConditionExpression: 'workspace_id = :workspace_id',
@@ -36,9 +38,22 @@ export const getWorkspaceSubscription = async (
       },
     })
   ).Items[0];
+
+  if (workspaceSubs == null) {
+    return null;
+  }
+
+  // Cast because the _technical_ type is an enum.
+  return {
+    ...workspaceSubs,
+    customer_id: workspaceSubs.customer_id,
+    paymentStatus: workspaceSubs.paymentStatus as SubscriptionPaymentStatus,
+  };
 };
 
-export const findSubscriptionByWorkspaceId = async (workspaceId: string) => {
+export const findSubscriptionByWorkspaceId = async (
+  workspaceId: string
+): Promise<WorkspaceSubscription> => {
   const data = await tables();
 
   const workspaces = await data.workspacesubscriptions.query({
@@ -53,14 +68,22 @@ export const findSubscriptionByWorkspaceId = async (workspaceId: string) => {
     throw new Error('Workspace not found');
   }
 
-  return workspaces.Items[0];
+  const sub = workspaces.Items[0];
+
+  // Cast because the _technical_ type is an enum.
+  return {
+    ...sub,
+    customer_id: getDefined(sub.customer_id),
+    paymentStatus: sub.paymentStatus as SubscriptionPaymentStatus,
+  };
 };
 
 export const updateStripeIfNeeded = async (
-  subscriptionId: string,
+  event: APIGatewayProxyEventV2,
+  subs: WorkspaceSubscription,
   newQuantity: number
 ) => {
-  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const subscription = await stripe.subscriptions.retrieve(subs.id);
 
   if (subscription.items.data.length === 0) {
     throw new Error('Subscription has no items');
@@ -69,12 +92,19 @@ export const updateStripeIfNeeded = async (
   const subscriptionItemID = subscription.items.data[0].id;
   const previousQuantity = subscription.items.data[0].quantity;
 
-  if (newQuantity === previousQuantity) {
-    return;
-  }
-
   await stripe.subscriptionItems.update(subscriptionItemID, {
     quantity: newQuantity,
+  });
+
+  await track(event, {
+    event: 'update Stripe subscription seats',
+    properties: {
+      stripeSubscriptionId: subscription.id,
+      previousQuantity: previousQuantity?.toString(),
+      newQuantity: newQuantity.toString(),
+      // TODO
+      // billingEmail: subs.email,
+    },
   });
 };
 
@@ -88,19 +118,23 @@ export const cancelStripeSubscription = async (subscriptionId: ID) => {
   await stripe.subscriptions.cancel(subscriptionId);
 };
 
-export const cancelSubscriptionFromWorkspaceId = async (workspaceId: ID) => {
+export const cancelSubscriptionFromWorkspaceId = async (
+  event: APIGatewayProxyEventV2,
+  workspaceId: ID
+) => {
   const subscription = await findSubscriptionByWorkspaceId(workspaceId);
 
   if (!subscription) {
     throw new Error('Stripe Subscription does not exist');
   }
 
-  await track({
+  await track(event, {
     event: 'Stripe subscription deleted',
     properties: {
       id: subscription.id,
-      workspaceId: subscription.workspace_id,
-      billingEmail: subscription.email,
+      workspaceId: subscription.id,
+      // TODO
+      // billingEmail: subscription.email,
     },
   });
 

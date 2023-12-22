@@ -21,6 +21,8 @@ import DeciNumber from '@decipad/number';
 import { ProgramBlock } from '../../computer/src/types';
 import { ErrSpec, SerializedType } from '@decipad/language';
 
+export type { ErrSpec };
+
 export interface ContextStats {
   inferProgramCount: number;
   inferStatementCount: number;
@@ -28,6 +30,23 @@ export interface ContextStats {
   totalInferProgramTimeMs: number;
 }
 
+export type ResultType = Result.Result<
+  | 'string'
+  | 'number'
+  | 'boolean'
+  | 'function'
+  | 'column'
+  | 'materialized-column'
+  | 'table'
+  | 'materialized-table'
+  | 'row'
+  | 'date'
+  | 'range'
+  | 'pending'
+  | 'nothing'
+  | 'anything'
+  | 'type-error'
+>;
 export interface ListenerHelper<Args extends unknown[], Ret> {
   observe(...a: Args): Observable<Ret>;
   observeWithSelector<T>(selector: (item: Ret) => T, ...a: Args): Observable<T>;
@@ -77,7 +96,7 @@ export interface RemoteComputer {
   results: NotebookResultStream;
   getBlockIdResult(
     blockId: string
-  ): Readonly<IdentifiedError | IdentifiedResult>;
+  ): Readonly<IdentifiedError | IdentifiedResult> | undefined;
   expressionResult(_expression: AST.Expression): Promise<Result.Result>;
 
   // --------------- symbols --------------//
@@ -112,27 +131,9 @@ export interface RemoteComputer {
     [_blockId?: string | null | undefined],
     Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined
   >;
-  expressionResultFromText$(
-    decilang: string
-  ): Observable<
-    Result.Result<
-      | 'string'
-      | 'number'
-      | 'boolean'
-      | 'function'
-      | 'column'
-      | 'materialized-column'
-      | 'table'
-      | 'materialized-table'
-      | 'row'
-      | 'date'
-      | 'range'
-      | 'pending'
-      | 'nothing'
-      | 'anything'
-      | 'type-error'
-    >
-  >;
+
+  expressionResultFromText$(decilang: string): Observable<ResultType>;
+  blockResultFromText$(decilang: string): Observable<ResultType>;
   getVarResult$: ListenerHelper<
     [varName: string],
     IdentifiedError | IdentifiedResult | undefined
@@ -178,4 +179,7 @@ export interface RemoteComputer {
   formatError(error: ErrSpec): string;
   getUnitFromText(text: string): Promise<Unit[] | null>;
   stats: ComputerStats;
+
+  // flush
+  flush(): Promise<void>;
 }

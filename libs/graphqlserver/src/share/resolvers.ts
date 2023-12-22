@@ -50,6 +50,11 @@ function parseResource(resource: URI): Resource {
   };
 }
 
+//
+// TODO: This file isn't being used anywhere.
+// Will need to be cleaned up.
+//
+
 const resolvers = {
   Query: {
     async resourceSharedWith(
@@ -240,10 +245,13 @@ const resolvers = {
       }
 
       const newUser = (
-        await createUser({
-          name: email,
-          email,
-        })
+        await createUser(
+          {
+            name: email,
+            email,
+          },
+          context.event
+        )
       ).user;
 
       const parsedResource = parseResource(resource);

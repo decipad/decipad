@@ -22,6 +22,8 @@ export const availableFlags = [
   'TABS',
   // Enable AI assistant
   'AI_ASSISTANT_CHAT',
+  // Enable UI tokens usage
+  'RESOURCE_USAGE_COUNT',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -71,6 +73,8 @@ let overrides: Flags = {
   TABS: true,
   POPULATED_NEW_NOTEBOOK: false,
   SILLY_NAMES: false,
+  RESOURCE_USAGE_COUNT: true,
+  AI_ASSISTANT_CHAT: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
@@ -95,7 +99,9 @@ export const isFlagEnabled = (flag: Flag): boolean =>
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
   (!inE2E &&
     'location' in globalThis &&
-    /localhost|.*dev.decipad.com/.test(globalThis.location.hostname));
+    /localhost|.*staging.decipad.com|.*dev.decipad.com/.test(
+      globalThis.location.hostname
+    ));
 
 export const getOverrides = (): Flags => overrides;
 

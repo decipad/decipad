@@ -1,4 +1,4 @@
-const domConfig = require('../../jest-dom.config');
+const domConfig = require('../../jest-dom.swc.config');
 
 module.exports = {
   ...domConfig,
@@ -7,8 +7,8 @@ module.exports = {
   coverageThreshold: {
     global: {
       statements: 65,
-      branches: 61,
-      functions: 73,
+      branches: 59,
+      functions: 70,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat

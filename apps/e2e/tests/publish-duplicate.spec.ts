@@ -1,37 +1,34 @@
-import { BrowserContext, expect, Page, test } from './manager/decipad-tests';
-import {
-  keyPress,
-  setUp,
-  waitForEditorToLoad,
-  waitForNotebookToLoad,
-  editorTitleLocator,
-  editorLocator,
-} from '../utils/page/Editor';
-import { Timeouts, withTestUser, getWorkspaces } from '../utils/src';
+import { expect, test } from './manager/decipad-tests';
+import { keyPress, editorLocator } from '../utils/page/Editor';
+import { Timeouts, getWorkspaces } from '../utils/src';
 
 import {
-  clickNewPadButton,
   duplicatePad,
   exportPad,
   followPad,
   getPadList,
   navigateToWorkspacePage,
 } from '../utils/page/Workspace';
+import { timeout } from '@decipad/utils';
 
-test('simple notebook publish', async ({
+const someText = 'Some text to show in the editor';
+const moreText = 'Should work even with some delay';
+const justOneMore = 'One more time we gonna celibate';
+const unpublishedParagraph = 'This paragraph isnt published';
+
+test('publish notebook, check logged out reader + logged in duplication', async ({
   testUser,
-  randomFreeUser,
+  anotherTestUser,
   unregisteredUser,
 }) => {
+  test.setTimeout(120000);
+  test.slow();
   let sharedPageLocation: string | null;
   const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
     unregisteredUser;
   const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
-    randomFreeUser;
+    anotherTestUser;
   const { page: testUserPage, notebook: testUserNotebook } = testUser;
-  const someText = 'Some text to show in the editor';
-  const moreText = 'Should work even with some delay';
-  const justOneMore = 'One more time we gonna celibate';
 
   await test.step('create notebook', async () => {
     await expect(testUserPage.getByTestId('paragraph-content')).toHaveText('');
@@ -52,7 +49,9 @@ test('simple notebook publish', async ({
   });
 
   await test.step('share notebook', async () => {
-    sharedPageLocation = await testUser.notebook.publishNotebook();
+    sharedPageLocation = await testUser.notebook.publishNotebook(
+      'Welcome-to-Decipad'
+    );
   });
 
   await test.step('[unregisteredUser] navigates to published notebook link', async () => {
@@ -70,7 +69,7 @@ test('simple notebook publish', async ({
   await test.step('[randomFreeUser] navigates to published notebook link', async () => {
     await randomFreeUserPage.goto(sharedPageLocation!);
 
-    await waitForNotebookToLoad(randomFreeUserPage);
+    await randomFreeUserNotebook.waitForEditorToLoad();
     await expect(randomFreeUserNotebook.notebookParagraph.nth(0)).toHaveText(
       someText
     );
@@ -113,7 +112,7 @@ test('simple notebook publish', async ({
 
   await test.step('[unregisteredUser] see the republished state', async () => {
     await unregisteredUserPage.goto(sharedPageLocation!);
-    await waitForNotebookToLoad(unregisteredUserPage);
+    await unregisteredUserNotebook.waitForEditorToLoad();
     await expect(
       unregisteredUserPage.getByTestId('paragraph-wrapper').nth(1)
     ).toHaveText(justOneMore);
@@ -126,29 +125,93 @@ test('simple notebook publish', async ({
   });
 });
 
-test.describe('Duplicating a notebook', () => {
-  test.describe.configure({ mode: 'serial' });
+test('duplicating only the published changes', async ({
+  testUser,
+  anotherTestUser,
+}) => {
+  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const { page: anotherTestUserPage, notebook: anotherTestUserNotebook } =
+    anotherTestUser;
 
-  let page: Page;
-  let context: BrowserContext;
+  let sharedPageLocation = '';
+
+  await test.step('create notebook', async () => {
+    await expect(testUserPage.getByTestId('paragraph-content')).toHaveText('');
+    await testUserNotebook.focusOnBody();
+    await testUserPage.keyboard.type(someText);
+    await expect(testUserNotebook.notebookParagraph.nth(0)).toHaveText(
+      someText
+    );
+    await testUserPage.keyboard.press('Enter');
+    await testUserPage.keyboard.type(moreText);
+    await expect(testUserNotebook.notebookParagraph.nth(1)).toHaveText(
+      moreText
+    );
+    await testUserPage.keyboard.press('Enter');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUserPage.waitForTimeout(Timeouts.syncDelay);
+  });
+
+  await test.step('share notebook', async () => {
+    sharedPageLocation = await testUser.notebook.publishNotebook(
+      'Welcome-to-Decipad'
+    );
+  });
+
+  await test.step('add paragraph but dont publish (and checks the unpublished notification)', async () => {
+    await testUserPage.keyboard.type(unpublishedParagraph);
+    await expect(testUserNotebook.notebookParagraph.nth(2)).toHaveText(
+      unpublishedParagraph
+    );
+    await expect(testUserNotebook.republishNotification).toBeVisible();
+    await testUserPage.goBack();
+    await testUserPage.goForward();
+    await expect(testUserNotebook.republishNotification).toBeVisible();
+  });
+
+  await test.step('[anotherTestUser] should only see the published changes', async () => {
+    await anotherTestUserPage.goto(sharedPageLocation);
+    await anotherTestUserNotebook.waitForEditorToLoad();
+
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(0)
+    ).toHaveText(someText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(1)
+    ).toHaveText(moreText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(2)
+    ).toHaveText('');
+
+    await anotherTestUserNotebook.topRightDuplicateNotebook.click();
+    await expect(anotherTestUserNotebook.notebookActions).toBeVisible();
+
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(0)
+    ).toHaveText(someText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(1)
+    ).toHaveText(moreText);
+    await expect(
+      anotherTestUserPage.getByTestId('paragraph-wrapper').nth(2)
+    ).toHaveText('');
+  });
+});
+
+test('duplicate in workspace with single workspace', async ({
+  randomFreeUser,
+}) => {
+  test.slow();
   let padToCopyIndex = -1;
   let padCopyIndex = -1;
+  const { page, notebook } = randomFreeUser;
+  await randomFreeUser.createAndNavNewNotebook();
 
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
-    withTestUser({ page, context });
-    await page.getByTestId('new-notebook').click();
-    await waitForEditorToLoad(page);
-  });
+  await test.step('Makes up a notebook', async () => {
+    await notebook.updateNotebookTitle('pad title here');
 
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('Makes up a notebook', async () => {
-    await page.locator(editorTitleLocator()).first().fill('pad title here');
-
+    await page.getByTestId('paragraph-content').last().click();
     await page
       .getByTestId('paragraph-content')
       .last()
@@ -163,29 +226,31 @@ test.describe('Duplicating a notebook', () => {
       .getByTestId('paragraph-content')
       .last()
       .fill('this is the third paragraph');
+
+    await timeout(Timeouts.syncDelay);
   });
 
-  test('Can reload', async () => {
+  await test.step('Can reload', async () => {
     await page.reload();
-    await waitForEditorToLoad(page);
+    await notebook.waitForEditorToLoad();
     await expect(page.locator(editorLocator()).first()).toBeVisible();
   });
 
-  test('Check if notebook has 4 paragraphs', async () => {
+  await test.step('Check if notebook has 4 paragraphs', async () => {
     await page.getByTestId('notebook-title').click();
     await expect(page.getByText('this is the third paragraph')).toBeVisible();
     await expect(page.getByTestId('paragraph-wrapper')).toHaveCount(4);
     await page.getByTestId('go-to-workspace').click();
   });
 
-  test('Notebook is listed', async () => {
+  await test.step('Notebook is listed', async () => {
     await page.getByText('pad title here').waitFor();
     const pads = await getPadList(page);
     padToCopyIndex = pads.findIndex((pad) => pad.name === 'pad title here');
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
   });
 
-  test('It can duplicate a pad', async () => {
+  await test.step('It can duplicate a pad', async () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
     await duplicatePad(page, padToCopyIndex);
     await page.getByText('Copy of pad title here').waitFor();
@@ -196,7 +261,7 @@ test.describe('Duplicating a notebook', () => {
 
     expect(padCopyIndex).toBeGreaterThanOrEqual(0);
     await followPad(page, padCopyIndex);
-    await waitForEditorToLoad(page);
+    await notebook.waitForEditorToLoad();
     await expect(page.getByTestId('editor-title')).toHaveText(
       'Copy of pad title here'
     );
@@ -204,7 +269,7 @@ test.describe('Duplicating a notebook', () => {
     await navigateToWorkspacePage(page);
   });
 
-  test('Notebook is listed again', async () => {
+  await test.step('Notebook is listed again', async () => {
     await page.getByText('pad title here').last().waitFor();
     const pads = await getPadList(page);
     padToCopyIndex = pads.findIndex(
@@ -214,7 +279,7 @@ test.describe('Duplicating a notebook', () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
   });
 
-  test('Can export a notebook', async () => {
+  await test.step('Can export a notebook', async () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
 
     expect(JSON.parse(await exportPad(page, padToCopyIndex))).toMatchObject({
@@ -276,31 +341,16 @@ test.describe('Duplicating a notebook', () => {
   });
 });
 
-test.describe('check notebook duplicate stays in the same workspace', () => {
-  test.describe.configure({ mode: 'serial' });
-
-  let page: Page;
-  let context: BrowserContext;
+test('duplicate in workspace with multiple workspaces', async ({
+  randomFreeUser,
+}) => {
+  test.slow();
+  const { page, notebook } = randomFreeUser;
   const NewWorkspaceName = 'NewWorkspace';
-  let originalWorkspace: string | undefined;
+  const workspaces = await getWorkspaces(page);
+  const originalWorkspace = workspaces[0].name;
 
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = page.context();
-
-    await setUp(
-      { page, context },
-      {
-        randomUser: true,
-      }
-    );
-    await waitForEditorToLoad(page);
-    const workspaces = await getWorkspaces(page);
-    originalWorkspace = workspaces[0].name;
-  });
-
-  test('create new workspace', async () => {
-    await page.getByTestId('go-to-workspace').click();
+  await test.step('create new workspace', async () => {
     await page.getByTestId('workspace-selector-button').click();
     await page.getByTestId('create-workspace-button').click();
     await page.getByPlaceholder('Team workspace').click();
@@ -311,19 +361,19 @@ test.describe('check notebook duplicate stays in the same workspace', () => {
     );
   });
 
-  test('new notebook', async () => {
-    await clickNewPadButton(page);
-    await waitForEditorToLoad(page);
+  await test.step('new notebook', async () => {
+    await randomFreeUser.newNotebook.click();
+    await notebook.waitForEditorToLoad();
     await page.getByTestId('go-to-workspace').click();
     expect(page.url()).toMatch(/\/w\/[^/]+/);
   });
 
-  test('duplicate notebook to same workspace', async () => {
+  await test.step('duplicate notebook to same workspace', async () => {
     await duplicatePad(page, 0, NewWorkspaceName);
     await expect(page.getByText('Copy of')).toBeVisible();
   });
 
-  test('duplicate notebook to original workspace', async () => {
+  await test.step('duplicate notebook to original workspace', async () => {
     await duplicatePad(page, 0, originalWorkspace);
     // go back to orginal workspace
     await page.getByTestId('workspace-selector-button').click();
@@ -335,5 +385,219 @@ test.describe('check notebook duplicate stays in the same workspace', () => {
       `Welcome to${originalWorkspace}`
     );
     await expect(page.getByText('Copy of')).toBeVisible();
+  });
+});
+
+test('duplicate inside notebook with single workspace', async ({
+  randomFreeUser,
+}) => {
+  test.slow();
+  const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
+    randomFreeUser;
+  await randomFreeUser.createAndNavNewNotebook();
+  const currentDate = new Date().getTime();
+  const notebookTitle =
+    currentDate.toString() + Math.round(Math.random() * 10000);
+  await randomFreeUserNotebook.updateNotebookTitle(notebookTitle);
+  await randomFreeUserNotebook.duplicate();
+  await randomFreeUserPage.getByTestId('go-to-workspace').click();
+  await expect(
+    randomFreeUserPage.getByText(`Copy of ${notebookTitle}`)
+  ).toBeVisible();
+});
+
+test('duplicate inside notebook with multiple workspaces', async ({
+  randomFreeUser,
+}) => {
+  test.slow();
+  const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
+    randomFreeUser;
+
+  const NewWorkspaceName = `New Workspace${Math.round(Math.random() * 10000)}`;
+  let notebookUrl = '';
+  let newWorkspaceURL = '';
+  await randomFreeUser.createAndNavNewNotebook();
+
+  await test.step('create new workspace', async () => {
+    notebookUrl = randomFreeUserPage.url();
+    await randomFreeUserPage.getByTestId('go-to-workspace').click();
+    await randomFreeUserPage.getByTestId('workspace-selector-button').click();
+    await randomFreeUserPage.getByTestId('create-workspace-button').click();
+    await randomFreeUserPage.getByPlaceholder('Team workspace').click();
+    await randomFreeUserPage
+      .getByPlaceholder('Team workspace')
+      .fill(NewWorkspaceName);
+    await randomFreeUserPage
+      .getByRole('button', { name: 'Create Workspace' })
+      .click();
+    await expect(
+      randomFreeUserPage.getByTestId('workspace-hero-title')
+    ).toHaveText(`Welcome to${NewWorkspaceName}`);
+    newWorkspaceURL = randomFreeUserPage.url();
+  });
+
+  await test.step('create notebook', async () => {
+    await randomFreeUserPage.goto(notebookUrl);
+    const currentDate = new Date().getTime();
+    const notebookTitle =
+      currentDate.toString() + Math.round(Math.random() * 10000);
+    await randomFreeUserNotebook.updateNotebookTitle(notebookTitle);
+    await randomFreeUserNotebook.duplicate(NewWorkspaceName);
+    await randomFreeUserPage.goto(newWorkspaceURL);
+    await expect(
+      randomFreeUserPage.getByText(`${notebookTitle}`)
+    ).toBeVisible();
+  });
+});
+
+test('check collaborator duplicate single workspace', async ({
+  testUser,
+  randomFreeUser,
+}) => {
+  test.slow();
+  const { page: randomFreeUserPage, notebook: randomFreeUserNotebook } =
+    randomFreeUser;
+  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const currentDate = new Date().getTime();
+  const notebookTitle =
+    currentDate.toString() + Math.round(Math.random() * 10000);
+  let notebookURL = '';
+
+  await test.step('create notebook', async () => {
+    await testUserNotebook.updateNotebookTitle(notebookTitle);
+    notebookURL = testUserPage.url();
+  });
+
+  await test.step('invite to collaborate', async () => {
+    await testUserPage.getByTestId('publish-button').click();
+    await testUserPage
+      .getByPlaceholder('Enter email address')
+      .fill(randomFreeUser.email);
+    await testUserPage.keyboard.press('Tab');
+    await testUserPage.getByTestId('send-invitation').click();
+  });
+
+  await test.step('invite to collaborate', async () => {
+    await randomFreeUserPage.goto(notebookURL);
+    await randomFreeUserNotebook.checkNotebookTitle(notebookTitle);
+    await randomFreeUserNotebook.duplicate();
+    await randomFreeUserPage.goto(randomFreeUser.workspace.baseWorkspaceID);
+    await expect(
+      randomFreeUserPage.getByText(`${notebookTitle}`)
+    ).toBeVisible();
+  });
+});
+
+test('check collaborator duplicate mulpliple workspaces', async ({
+  testUser,
+  anotherTestUser,
+}) => {
+  test.slow();
+  const {
+    page: randomFreeUserPage,
+    notebook: randomFreeUserNotebook,
+    workspace: randomFreeUserWorkspace,
+  } = anotherTestUser;
+  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const currentDate = new Date().getTime();
+  const notebookTitle =
+    currentDate.toString() + Math.round(Math.random() * 10000);
+  let notebookURL = '';
+  let newWorkspaceURL = '';
+  const NewWorkspaceName = `New workspace${Math.round(Math.random() * 10000)}`;
+
+  await test.step('create notebook and invite [randomFreeUser] to collaborate', async () => {
+    await testUserNotebook.updateNotebookTitle(notebookTitle);
+    notebookURL = testUserPage.url();
+    await testUserNotebook.inviteUser(anotherTestUser.email, 'collaborator');
+  });
+
+  await test.step('[randomFreeUser] create new workspace to duplicate shared notebook', async () => {
+    await anotherTestUser.goToWorkspace();
+    newWorkspaceURL = await randomFreeUserWorkspace.newWorkspace(
+      NewWorkspaceName
+    );
+    await randomFreeUserPage.goto(notebookURL);
+    await randomFreeUserNotebook.checkNotebookTitle(notebookTitle);
+    await randomFreeUserNotebook.duplicate(NewWorkspaceName);
+    await randomFreeUserPage.goto(newWorkspaceURL);
+    await expect(
+      randomFreeUserPage.getByText(`${notebookTitle}`)
+    ).toBeVisible();
+  });
+});
+
+test('reader can load notebook where the first tab is hidden @tabs', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  const { notebook: testUserNotebook } = testUser;
+  const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
+    unregisteredUser;
+  let sharedPageLocation: string;
+  const notebookName = 'Check Redirects';
+
+  await test.step('publish notebook with first tab hidden', async () => {
+    await testUserNotebook.updateNotebookTitle(notebookName);
+    await testUserNotebook.createTabs(['Tab 2', 'Tab 3']);
+    expect(await testUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await testUserNotebook.hideTab('New Tab');
+    sharedPageLocation = await testUser.notebook.publishNotebook();
+  });
+
+  await test.step('[unregisteredUser] can navigate to notebook with first tab hidden', async () => {
+    await unregisteredUserPage.goto(sharedPageLocation!);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+    await unregisteredUserPage.getByText('Try Decipad').waitFor();
+    expect(await unregisteredUserNotebook.getTabNames()).toEqual([
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await unregisteredUserPage.reload();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+  });
+});
+
+test('reader can load notebook with link to deleted tab @tabs', async ({
+  testUser,
+  unregisteredUser,
+}) => {
+  const { page: testUserPage, notebook: testUserNotebook } = testUser;
+  const { page: unregisteredUserPage, notebook: unregisteredUserNotebook } =
+    unregisteredUser;
+  let notebookDeletedTabLink: string;
+  const notebookName = 'Check deleted tab redirects';
+
+  await test.step('publish notebook with first tab hidden', async () => {
+    await testUserNotebook.updateNotebookTitle(notebookName);
+    await testUserNotebook.createTabs(['Tab 2', 'Tab 3']);
+    expect(await testUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 2',
+      'Tab 3',
+    ]);
+    await testUserNotebook.selectTab('Tab 2');
+    // publish and get link from tab that will be deleted
+    notebookDeletedTabLink = testUserPage.url();
+    await testUserNotebook.deleteTab('Tab 2');
+    await testUser.notebook.publishNotebook();
+  });
+
+  await test.step('[unregisteredUser] can navigate to notebook link of deleted tab', async () => {
+    await unregisteredUserPage.goto(notebookDeletedTabLink!);
+    await unregisteredUserNotebook.waitForEditorToLoad();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
+    await unregisteredUserPage.getByText('Try Decipad').waitFor();
+    expect(await unregisteredUserNotebook.getTabNames()).toEqual([
+      'New Tab',
+      'Tab 3',
+    ]);
+    await unregisteredUserPage.reload();
+    await unregisteredUserNotebook.checkNotebookTitle(notebookName);
   });
 });

@@ -1,38 +1,63 @@
-import { TopLevelValue } from '@decipad/editor-types';
 import {
-  ControllerProvider,
-  useTabs as _useTabs,
-} from '@decipad/notebook-tabs';
+  MinimalRootEditorWithEventsAndTabs,
+  TabElement,
+  TopLevelValue,
+} from '@decipad/editor-types';
+import { ControllerProvider } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
-import { insertNodes } from '@udecode/plate';
-import { useCallback, useContext } from 'react';
+import { insertNodes } from '@udecode/plate-common';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
+
+// eslint-disable-next-line no-underscore-dangle
+function _useTabs(
+  controller: MinimalRootEditorWithEventsAndTabs | undefined
+): Array<TabElement> {
+  const [, setRender] = useState(0);
+
+  useEffect(() => {
+    if (!controller) return;
+    const sub = controller.events.subscribe((v) => {
+      if (v.type !== 'new-tab' && v.type !== 'remove-tab') return;
+      setRender((r) => r + 1);
+    });
+
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [controller]);
+
+  return (controller?.children.slice(1) as Array<TabElement>) ?? [];
+}
+
 /**
  * Wrapper for `useTabs` in `notebook-tabs`, so you don't need to
  * provide a controller.
+ *
+ * if `isReadOnly` is true, then hidden tabs will not be returned;
  */
-export const useTabs = (): ReturnType<typeof _useTabs> => {
+export const useTabs = (isReadOnly?: boolean): ReturnType<typeof _useTabs> => {
   const controller = useContext(ControllerProvider);
-  return _useTabs(controller);
+  const tabs = _useTabs(controller);
+
+  if (!isReadOnly) {
+    return tabs;
+  }
+
+  return tabs.filter((t) => !t.isHidden);
 };
 
 /**
  * Returns an active tab id, or null if there is no active tab.
  */
-export const useActiveTabId = (): string | null => {
+export const useActiveTabId = (): string | undefined => {
   const controller = useContext(ControllerProvider);
   const tabs = _useTabs(controller);
   const { tab } = useRouteParams(notebooks({}).notebook);
 
-  if (tabs.length === 0) return null;
+  if (tabs.length === 0) return undefined;
 
   const activeTabId = !tab ? tabs[0].id : tabs.find((t) => t.id === tab)?.id;
-
-  if (!activeTabId) {
-    throw new Error(
-      'Tab ID must always be found, there is likely a disconnect between URL param and tabID'
-    );
-  }
 
   return activeTabId;
 };
@@ -69,7 +94,7 @@ export const useMoveToTab = (): MoveTabCallback => {
 
       if (!controller) return;
 
-      const editor = controller.SubEditors[tabIndex];
+      const editor = controller.getTabEditorAt(tabIndex);
       insertNodes(editor, node, { at: [editor.children.length - 1] });
     },
     [controller, tabs]

@@ -15,7 +15,7 @@ import {
   isElement,
   nanoid,
   setNodes,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import { Element } from 'slate';
 
 const key = 'DEDUPLICATE_ELEMENT_IDS_PLUGIN';
@@ -83,6 +83,7 @@ export const createDeduplicateElementIdsPlugin = <
             if (el.id && seenIds.has(el.id)) {
               insertNeedsDeduping(el.id, op.node);
             }
+
             seenIds.add(el.id);
           } else if (
             op.type === 'set_node' &&

@@ -17,7 +17,9 @@ const defaultEnvValues = {
   DECI_S3_ACCESS_KEY_ID: 'S3RVER',
   DECI_S3_SECRET_ACCESS_KEY: 'S3RVER',
   DECI_S3_PADS_BUCKET: 'pads',
+  DECI_S3_PAD_BACKUPS_BUCKET: 'padBackups',
   DECI_S3_ATTACHMENTS_BUCKET: 'attachments',
+  DECI_S3_THIRD_PARTIES_BUCKET: 'decipad-staging-third-parties',
   DECI_INVITE_EXPIRATION_SECONDS: '604800',
 
   DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '2592000',
@@ -71,6 +73,12 @@ const defaultEnvValues = {
   DISCORD_FEEDBACK_CHANNEL_TOKEN:
     'rJLUz9bxS-oRyvOEH5dW8ZBM-9qi4Wme0do7JJ_T7Dpg0ZLQo4-pyNCTy8TmhWg9uyJB',
   DISCORD_FEEDBACK_CHANNEL_ID: '1164225554824826961',
+  // DECI_MAX_CREDITS_FREE: '50',
+  // DECI_MAX_CREDITS_PRO: '500',
+  // Christmas Gift!! Extra 100 credits to everyone!.
+  DECI_MAX_CREDITS_FREE: '150',
+  DECI_MAX_CREDITS_PRO: '600',
+  DECI_TOKENS_TO_CREDITS: '2000',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

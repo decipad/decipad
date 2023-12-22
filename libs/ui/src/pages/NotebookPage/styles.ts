@@ -32,8 +32,8 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
     height: 'unset',
   }),
 
-  'header:first-of-type': {
-    height: '76px',
+  '& > header': {
+    height: '64px',
     width: '100%',
     padding: '0px 32px',
     backgroundColor: cssVar('backgroundAccent'),
@@ -91,6 +91,7 @@ type ArticleWrapperProps = {
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
+  position: 'relative',
   backgroundColor: cssVar('backgroundHeavy'),
   height: '100%',
   width: props.isSidebarOpen
@@ -142,8 +143,8 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
     : props.isAssistantOpen
     ? ASSISTANT_WIDTH
     : '0px',
-  backgroundColor: cssVar('backgroundMain'),
   height: '100%',
+  paddingBottom: 12,
   borderRadius: '16px 0px 0px 16px',
   zIndex: 40,
 
@@ -152,9 +153,11 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   },
   [tabletScreenQuery]: {
     position: 'fixed',
-    height: 'calc(100vh - 82px)',
+    // this is an offset to account for the header and bottom margin
+    height: 'calc(100vh - 80px)',
     border: `solid 1px ${cssVar('borderDefault')}`,
     borderRight: 'none',
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+    padding: 0,
   },
 }));

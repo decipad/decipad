@@ -57,6 +57,7 @@
       "@decipad/dom-test-utils": ["libs/dom-test-utils/src/index.ts"],
       "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"],
       "@decipad/editor": ["libs/editor/src/index.tsx"],
+      "@decipad/editor-ai-assistant": ["libs/editor-ai-assistant/src/index.ts"],
       "@decipad/editor-config": ["libs/editor-config/src/index.ts"],
       "@decipad/editor-attachments": ["libs/editor-attachments/src/index.ts"],
       "@decipad/editor-components": ["libs/editor-components/src/index.ts"],
@@ -89,6 +90,7 @@
       "@decipad/graphql-client": ["libs/graphql-client/src/index.ts"],
       "@decipad/graphqlresource": ["libs/graphqlresource/src/index.ts"],
       "@decipad/graphqlserver": ["libs/graphqlserver/src/index.ts"],
+      "@decipad/graphqlserver-types": ["libs/graphqlserver-types/src/index.ts"],
       "@decipad/graphqlserver/resolvers": [
         "libs/graphqlserver/src/resolvers.ts"
       ],
@@ -162,7 +164,9 @@
         "libs/backend-notebook-content/src/index.ts"
       ],
       "@decipad/doc-verbalizer": ["libs/doc-verbalizer/src/index.ts"],
-      "@decipad/backend-notebook": ["libs/backend-notebook/src/index.ts"]
+      "@decipad/backend-notebook": ["libs/backend-notebook/src/index.ts"],
+      "@decipad/backend-auth": ["libs/backend-auth/src/index.ts"],
+      "@decipad/notebook-open-api": ["libs/notebook-open-api/src/index.ts"]
     }
   },
   "files": [],

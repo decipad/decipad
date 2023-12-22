@@ -1,11 +1,21 @@
 /* eslint-disable prefer-destructuring */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import {
+  NotebookMetaDataFragment,
+  NotebookWorkspacesDataFragment,
+  PermissionType,
+} from '@decipad/graphql-client';
+import {
+  NotebookAccessActionsReturn,
+  NotebookMetaActionsReturn,
+} from '@decipad/interfaces';
 import {
   useCanUseDom,
   useStripeCollaborationRules,
 } from '@decipad/react-utils';
-import { workspaces, docs } from '@decipad/routing';
+import { docs, workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -46,16 +56,6 @@ import {
 import { closeButtonStyles } from '../../styles/buttons';
 import { Anchor, TColorStatus } from '../../utils';
 import * as Styled from './styles';
-import {
-  NotebookMetaDataFragment,
-  NotebookWorkspacesDataFragment,
-  PermissionType,
-} from '@decipad/graphql-client';
-import {
-  NotebookAccessActionsReturn,
-  NotebookMetaActionsReturn,
-} from '@decipad/interfaces';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { deciOverflowXStyles } from '../../styles/scrollbars';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
@@ -289,7 +289,7 @@ export const NotebookTopbar = ({
   const readModeTopbar = (
     <Styled.LeftContainer>
       <Styled.IconWrap>
-        <Link href="https://decipad.com">
+        <Link target="_blank" rel="noreferrer" href="https://decipad.com">
           <Deci />
         </Link>
       </Styled.IconWrap>
@@ -370,15 +370,16 @@ export const NotebookTopbar = ({
             )}
             <Styled.TitleContainer>
               <NotebookOptions
+                canDelete={false}
                 permissionType={permissionType}
                 notebookId={notebookId}
                 isArchived={isArchived}
                 workspaces={userWorkspaces}
                 trigger={
-                  <div data-testId="notebook-actions">
+                  <Styled.MenuItemButton data-testId="notebook-actions">
                     <NotebookPath concatName notebookName={notebookName} />
                     <Caret variant="down" />
-                  </div>
+                  </Styled.MenuItemButton>
                 }
                 notebookStatus={
                   <NotebookStatusDropdown
@@ -396,7 +397,7 @@ export const NotebookTopbar = ({
                 workspaceId={workspace?.id ?? ''}
               />
               <Styled.Status data-testId="notebook-status">
-                {status}
+                {isArchived ? 'Archive' : status}
               </Styled.Status>
             </Styled.TitleContainer>
             {!(isReadOnly || isEmbed) && undoButtons}
@@ -411,13 +412,14 @@ export const NotebookTopbar = ({
                 Clear All
               </Button>
             )}
+            {isWriter && !isEmbed && isFlagEnabled('AI_ASSISTANT_CHAT') && (
+              <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
+            )}
           </Styled.LeftContainer>
         ) : (
           readModeTopbar
         )}
-        {isWriter && !isEmbed && isFlagEnabled('AI_ASSISTANT_CHAT') && (
-          <AIModeSwitch value={aiMode} onChange={toggleAIMode} />
-        )}
+
         {/* Right side */}
         {isEmbed ? (
           undoButtons
@@ -443,6 +445,7 @@ export const NotebookTopbar = ({
                           gridTemplateColumns: '1fr auto',
                           gap: '8px',
                           alignItems: 'center',
+                          userSelect: 'none',
                           color: cssVar('textHeavy'),
                         }}
                       >
@@ -579,7 +582,9 @@ export const NotebookTopbar = ({
               ) : null
             ) : (
               <Button
-                href="/"
+                href={`/?redirectAfterLogin=${encodeURIComponent(
+                  window.location.pathname
+                )}`}
                 // Analytics
                 type={'primaryBrand'}
                 onClick={onTryDecipadClick}

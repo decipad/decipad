@@ -7,7 +7,7 @@ import {
   getIdentifierString,
   multiplyMultipliers,
 } from '../utils';
-import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
+import { getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
 
 import { Realm } from './Realm';
@@ -36,6 +36,7 @@ import { getDependencies } from '../dependencies/getDependencies';
 import { CURRENT_COLUMN_SYMBOL, usingPrevious } from './previous';
 import { sortValue } from './sortValue';
 import { Expression } from '../parser/ast-types';
+import { isPrevious } from '../utils/isPrevious';
 
 // Gets a single value from an expanded AST.
 
@@ -108,7 +109,7 @@ async function internalEvaluate(
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
 
-      if (funcName === 'previous') {
+      if (isPrevious(funcName)) {
         const defaultValue = await evaluate(realm, funcArgs[0]);
         if (realm.previousRow === null) {
           return defaultValue;
@@ -175,14 +176,24 @@ async function internalEvaluate(
       const end = await evaluate(realm, getDefined(node.args[1]));
 
       if (start instanceof DateValue && end instanceof DateValue) {
-        const startUnit = dateNodeToTimeUnit(
-          getOfType('date', node.args[0]).args
-        );
-        const endUnit = dateNodeToTimeUnit(
-          getOfType('date', node.args[1]).args
-        );
+        const startUnit = realm.getTypeAt(node.args[0]);
+        if (!startUnit.date) {
+          throw new Error(
+            'Unexpected type of start unit. It should have been a date'
+          );
+        }
+        const endUnit = realm.getTypeAt(node.args[1]);
+        if (!endUnit.date) {
+          throw new Error(
+            'Unexpected type of start unit. It should have been a date'
+          );
+        }
 
-        const step = getDateSequenceIncrement(node.args[2], startUnit, endUnit);
+        const step = getDateSequenceIncrement(
+          node.args[2],
+          startUnit.date,
+          endUnit.date
+        );
         return getDefined(await columnFromDateSequence(start, end, step));
       } else {
         const step = node.args[2]
