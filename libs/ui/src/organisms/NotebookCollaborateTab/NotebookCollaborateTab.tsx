@@ -77,7 +77,7 @@ interface NotebookCollaborateTabProps {
   readonly workspaceId: string;
   readonly isAdmin: boolean;
   readonly usersWithAccess?: UserAccessMetaFragment[] | null;
-  readonly nrOfTeamMembers?: number;
+  readonly nrOfTeamMembers?: number | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
 
@@ -167,6 +167,7 @@ export const NotebookCollaborateTab = ({
         <div css={invitationFormStyles}>
           <div css={inputContainerStyles}>
             <InputField
+              type="email"
               placeholder="Enter email address"
               value={email}
               onChange={setEmail}

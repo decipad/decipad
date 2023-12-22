@@ -36,6 +36,22 @@ const isDevOrStaging =
   app().urlBase.includes('dev.decipad.com') ||
   app().urlBase.includes('localhost');
 
+function isTesting(workspaceName: string) {
+  return workspaceName.includes('testing-ai-limits');
+}
+
+function getEmailDomain(email: string): string | undefined {
+  return email.split('@').at(-1);
+}
+
+function isInternalEmail(email: string | null | undefined): boolean {
+  if (email == null) return false;
+  const domain = getEmailDomain(email);
+  if (!domain) return false;
+
+  return domain === 'decipad.com' || domain === 'n1n.co';
+}
+
 const notebooks = resource('notebook');
 
 const openai = new OpenAI({
@@ -69,11 +85,16 @@ export const engageAssistant = async ({
   event,
   forceMode,
 }: EngageAssistantParams): Promise<EngageAssistantResponse> => {
-  const { pads } = await tables();
+  const { pads, workspaces } = await tables();
   const workspaceId = (await pads.get({ id: notebookId }))?.workspace_id;
 
   if (!workspaceId) {
     throw Boom.badRequest('AI cannot be used on a pad without workspace');
+  }
+
+  const workspaceName = (await workspaces.get({ id: workspaceId }))?.name;
+  if (!workspaceName) {
+    throw Boom.badRequest('Workspace has no name');
   }
 
   const [promptTokens, completionTokens] = await getResources([
@@ -94,13 +115,23 @@ export const engageAssistant = async ({
   ]);
 
   const isPremium = await isPremiumWorkspace(workspaceId);
+  const internalEmail = isInternalEmail(user.email);
 
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
   const limit = limits().openAiTokensLimit[isPremium ? 'pro' : 'free'];
 
-  if (!isDevOrStaging && workspaceTotalTokensUsed > limit) {
+  //
+  // Lets not have limits for dev/staging with n1n.co workspace names.
+  // Let's also not limit "internal" emails. Look at `isInternalEmail`.
+  //
+
+  if (
+    !internalEmail &&
+    !(isDevOrStaging && !isTesting(workspaceName)) &&
+    workspaceTotalTokensUsed > limit
+  ) {
     throw Boom.tooManyRequests("You've exceeded AI quota");
   }
 
@@ -218,6 +249,7 @@ export const engageAssistant = async ({
         elementIdsMessage,
       ],
       functions: openApiSchema,
+      response_format: { type: 'json_object' },
       temperature: 0,
       max_tokens: 1200,
     });
@@ -297,6 +329,7 @@ export const engageAssistant = async ({
         docMessage,
         elementIdsMessage,
       ],
+      response_format: { type: 'json_object' },
       temperature: 0.2,
       max_tokens: 800,
     });
