@@ -2,7 +2,7 @@ import { NotebookResults } from '@decipad/remote-computer';
 import { ExportedResult } from '.';
 import { Result } from 'libs/language/src/result';
 import { formatUnit } from '@decipad/format';
-import { ColumnValue, FormattedResult } from './types';
+import { ColumnValue, FormattedResult, VarnameExportedResult } from './types';
 
 async function getSingleResult(
   _value: Result['value'],
@@ -119,4 +119,19 @@ export async function exportProgram(
   );
 
   return toExport.filter((t): t is ExportedResult => t != null);
+}
+
+export async function exportProgramByVarname(
+  results: NotebookResults,
+  getNamesCallback: (blockId: string) => string | undefined
+): Promise<VarnameExportedResult> {
+  const values = await exportProgram(results, getNamesCallback);
+
+  const varnameValues: VarnameExportedResult = {};
+  for (const value of values) {
+    if (!value.varName) continue;
+    varnameValues[value.varName] = { id: value.id, result: value.result };
+  }
+
+  return varnameValues;
 }
