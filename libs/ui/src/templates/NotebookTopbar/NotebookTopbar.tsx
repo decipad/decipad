@@ -304,11 +304,7 @@ export const NotebookTopbar = ({
         </button>
       </div>
       {isEmbed && (
-        <button
-          type="button"
-          disabled={!canRedo && !canUndo}
-          onClick={onRevertChanges}
-        >
+        <button type="button" onClick={onRevertChanges}>
           <CircularArrow />
           <span css={p12Bold}>Clear Changes</span>
         </button>
@@ -365,6 +361,7 @@ export const NotebookTopbar = ({
             )}
             <Styled.TitleContainer>
               <NotebookOptions
+                canDelete={false}
                 permissionType={permissionType}
                 notebookId={notebookId}
                 isArchived={isArchived}
@@ -391,7 +388,7 @@ export const NotebookTopbar = ({
                 workspaceId={workspace?.id ?? ''}
               />
               <Styled.Status data-testId="notebook-status">
-                {status}
+                {isArchived ? 'Archive' : status}
               </Styled.Status>
             </Styled.TitleContainer>
             {!(isReadOnly || isEmbed) && undoButtons}

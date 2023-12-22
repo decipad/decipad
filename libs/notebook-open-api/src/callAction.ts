@@ -1,15 +1,16 @@
 /* eslint-disable no-underscore-dangle */
 import { type MyEditor } from '@decipad/editor-types';
 import { type RemoteComputer } from '@decipad/remote-computer';
-import { EditorController } from '@decipad/notebook-tabs';
+import { type RootEditorController } from '@decipad/notebook-tabs';
 import { notAcceptable } from '@hapi/boom';
 import { ZodFormattedError } from 'zod';
-import { CustomAction } from './actions/types';
+import { type CustomAction } from './actions/types';
 import { gatherNotebookErrors } from './utils/gatherNotebookErrors';
-import { NotebookError } from './types';
+import { type NotebookError } from './types';
+import { debug } from './debug';
 
 export interface CallActionOptions<Args extends Record<string, unknown>, Ret> {
-  editor: EditorController;
+  editor: RootEditorController;
   subEditor: MyEditor;
   computer: RemoteComputer;
   action: CustomAction<Args, Ret>;
@@ -36,8 +37,10 @@ const parseParams = <Args extends Record<string, unknown>, Ret>(
   action: CustomAction<Args, Ret>,
   params: unknown
 ): Args => {
+  debug('parseParams', params);
   const parseResult = action.parameterSchema().safeParse(params);
   if (!parseResult.success) {
+    debug('params parsed successfully');
     throw notAcceptable(formatError(parseResult.error.format()));
   }
   // } catch (err) {
@@ -57,9 +60,12 @@ export const callAction = async <Args extends Record<string, unknown>, Ret>({
   params,
 }: CallActionOptions<Args, Ret>): Promise<CallActionResult<Ret>> => {
   const parsedParams = parseParams(action, params);
+  const context = { computer };
   let result: CallActionResult<Ret> = await (action.requiresNotebook
-    ? action.handler(subEditor, parsedParams)
-    : action.handler(parsedParams));
+    ? action.requiresRootEditor
+      ? action.handler(editor, parsedParams, context)
+      : action.handler(subEditor, parsedParams, context)
+    : action.handler(parsedParams, context));
 
   if (action.requiresNotebook && action.returnsActionResultWithNotebookError) {
     result = {

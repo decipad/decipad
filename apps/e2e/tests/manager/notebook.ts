@@ -51,12 +51,14 @@ export class Notebook {
     this.notebookHelpButton = page.getByTestId(
       'segment-button-trigger-top-bar-help'
     );
-    this.archiveNotebook = page.getByRole('menuitem', { name: 'Archive' });
+    this.archiveNotebook = page.getByRole('menuitem', {
+      name: 'Archive Archive',
+    });
     this.downloadNotebook = page.getByRole('menuitem', { name: 'Download' });
     this.duplicateNotebook = page.getByRole('menuitem', { name: 'Duplicate' });
     this.topRightDuplicateNotebook = page.getByTestId('duplicate-button');
     this.restoreArchiveNotebook = page.getByRole('menuitem', {
-      name: 'Put Back',
+      name: 'Folder Open Unarchive',
     });
     this.republishNotification = page.getByTestId('publish-notification');
   }
@@ -1007,15 +1009,15 @@ export class Notebook {
   }
 
   /**
-   * FIX: Add parapraph.
+   * FIX: Add paragraph.
    *
    * **Usage**
    *
    * ```js
-   * await notebook.addParapraph();
+   * await notebook.addParagraph();
    * ```
    */
-  async addParapraph(text: string) {
+  async addParagraph(text: string) {
     await this.focusOnBody(-1);
     const paragraphNumber = await this.notebookParagraph.count();
     await this.page.keyboard.type(text);
@@ -1047,9 +1049,7 @@ export class Notebook {
    * ```
    */
   async waitForEditorToLoad() {
-    await expect(async () => {
-      await expect(this.notebookTitle).toBeVisible();
-    }).toPass();
+    await this.notebookTitle.waitFor({ state: 'visible' });
     await this.notebookTitle.click();
   }
 
@@ -1307,11 +1307,18 @@ export class Notebook {
    * await inviteNotebookCollaborator('test-email@gmal.com')
    * ```
    */
-  async inviteNotebookCollaborator(email: string) {
+  async inviteUser(email: string, role: 'reader' | 'collaborator') {
     await this.page.getByRole('button', { name: 'Share' }).click();
     await this.page.getByPlaceholder('Enter email address').fill(email);
-    await this.page.keyboard.press('Tab');
+
+    if (role === 'reader') {
+      await this.page.keyboard.press('Tab');
+      await this.page.keyboard.press('Enter');
+      await this.page.getByTestId('notebook-reader').click();
+    }
+
     await this.page.getByTestId('send-invitation').click();
+    await this.focusOnBody();
   }
 
   /**

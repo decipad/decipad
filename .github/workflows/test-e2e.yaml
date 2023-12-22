@@ -79,6 +79,11 @@ jobs:
           name: all-blob-reports
           path: /home/runner/actions-runner/_work/decipad/decipad/blob-report
           retention-days: 1
+      - name: Finalize Percy
+        env:
+          PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
+        if: failure() || cancelled()
+        run: npx percy build:finalize
 
   merge-reports:
     name: 📋 Create Report
@@ -127,7 +132,7 @@ jobs:
 
     steps:
       - name: Notify
-        uses: nobrayner/discord-webhook@v1
+        uses: decipad/discord-webhook@v5
         with:
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}

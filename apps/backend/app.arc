@@ -55,7 +55,6 @@ any /api/ai/generate-sql
 any /api/ai/rewrite-paragraph
 any /api/ai/generate-fetch-js
 any /api/ai/complete-column
-post /api/ai/chat/:padid
 post /api/ai/feedback
 
 # Server-side rendering
@@ -285,6 +284,13 @@ secrets
   secret String
   encrypt true
 
+# Big composite key
+# /resource_type/sub_type/field_name/[users/workspaces]/id
+# /openai/gpt-4-1106/users
+resourceusages
+  id *String
+  consumption Number
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
@@ -473,8 +479,8 @@ reset-querycount cron(0 0 1 * ? *)
 @search
 availabilityZoneCount 1
 instanceCount 1
-instanceType t3.medium.search
-volumeSize 100
+instanceType t3.small.search
+volumeSize 50
 
 @plugins
 s3
