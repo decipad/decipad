@@ -1,0 +1,27 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom"]
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../libs/backend-test-sandbox"
+    },
+    {
+      "path": "../../libs/utils"
+    },
+    {
+      "path": "../../libs/backend-config"
+    },
+    {
+      "path": "../../libs/lambdas"
+    },
+    {
+      "path": "../../libs/graphql-client"
+    },
+    {
+      "path": "../../libs/graphqlserver-types"
+    }
+  ]
+}

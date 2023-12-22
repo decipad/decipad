@@ -14,7 +14,7 @@ import {
   Value,
   TEditor,
   TNode,
-} from '@udecode/plate';
+} from '@udecode/plate-common';
 import type { RefObject } from 'react';
 import type { UndoManager } from 'yjs';
 import type { Observable, Subject } from 'rxjs';
@@ -141,7 +141,6 @@ interface WithEvents {
 export interface WithUndo {
   undo: () => void;
   redo: () => void;
-  clearAll: () => void;
 }
 
 export type MinimalRootEditorWithEventsAndObserver = MinimalRootEditor &

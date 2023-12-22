@@ -11,8 +11,8 @@ import {
 } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import {
-  TWebSocketProvider,
   createWebsocketProvider,
+  TWebSocketProvider,
 } from '@decipad/y-websocket';
 import { supports } from '@decipad/support';
 import { MinimalRootEditor } from '@decipad/editor-types';
@@ -217,6 +217,9 @@ export function createDocSyncEditor(
   const onLoaded = (source: 'remote' | 'local') => {
     if (source === 'local' && !isTesting) {
       interval = setInterval(async () => {
+        if (!docId) {
+          return;
+        }
         const arr = await getLocalNotebookUpdates(docId);
         if (!arr) return;
         // convert uint8Array to string

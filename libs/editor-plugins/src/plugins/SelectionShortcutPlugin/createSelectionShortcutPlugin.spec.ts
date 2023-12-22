@@ -4,8 +4,7 @@ import {
   ELEMENT_PARAGRAPH,
   MyEditor,
 } from '@decipad/editor-types';
-import { getEndPoint, getRange, getStartPoint } from '@udecode/plate';
-import { Selection } from 'slate';
+import { getRange, getStartPoint } from '@udecode/plate-common';
 import { createSelectionShortcutPlugin } from './createSelectionShortcutPlugin';
 
 const triggerKeyDownEvent = (
@@ -64,23 +63,11 @@ describe('pressing cmd+a', () => {
   });
 
   describe('when selection spans an entire element', () => {
-    it('default behaviour should happen', () => {
+    it('removes editor selection', () => {
       const previousSelection = getRange(editor, [1]);
       editor.selection = previousSelection;
       triggerKeyDownEvent(editor, 'a', { metaKey: true });
-      expect(editor.selection).toEqual(previousSelection);
-    });
-  });
-
-  describe('when selection spans the entire editor', () => {
-    it('default behaviour should happen', () => {
-      const previousSelection: Selection = {
-        anchor: getStartPoint(editor, [0]),
-        focus: getEndPoint(editor, [1]),
-      };
-      editor.selection = previousSelection;
-      triggerKeyDownEvent(editor, 'a', { metaKey: true });
-      expect(editor.selection).toEqual(previousSelection);
+      expect(editor.selection).toEqual(null);
     });
   });
 
@@ -97,14 +84,13 @@ describe('pressing cmd+a', () => {
   });
 
   describe('when selection is a sub-range of one element', () => {
-    it('should select the entire element', () => {
-      const expectedSelection = getRange(editor, [0]);
+    it('should deselect editor and select using blockSelectionStore', () => {
       editor.selection = {
         focus: getStartPoint(editor, [0, 0]),
         anchor: getStartPoint(editor, [0, 1]),
       };
       triggerKeyDownEvent(editor, 'a', { metaKey: true });
-      expect(editor.selection).toEqual(expectedSelection);
+      expect(editor.selection).toEqual(null);
     });
   });
 });

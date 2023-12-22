@@ -55,6 +55,13 @@ jobs:
       - name: Build Back-End
         run: yarn build:backend
 
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.DEV_AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-2
+
       - name: Run e2e & Visual Regression Tests (${{ matrix.shard }}/${{ strategy.job-total }})
         env:
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
@@ -62,6 +69,7 @@ jobs:
           REACT_APP_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           DECI_VERBOSE: true
+          PERCY_PARALLEL_TOTAL: 2
         run: ./scripts/e2e.sh ${{ matrix.shard }} ${{ strategy.job-total }}
 
       - name: Upload Blob Report to GitHub Actions Artifacts
@@ -71,6 +79,11 @@ jobs:
           name: all-blob-reports
           path: /home/runner/actions-runner/_work/decipad/decipad/blob-report
           retention-days: 1
+      - name: Finalize Percy
+        env:
+          PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
+        if: failure() || cancelled()
+        run: npx percy build:finalize
 
   merge-reports:
     name: 📋 Create Report
@@ -119,7 +132,7 @@ jobs:
 
     steps:
       - name: Notify
-        uses: nobrayner/discord-webhook@v1
+        uses: decipad/discord-webhook@v5
         with:
           github-token: ${{ secrets.github_token }}
           discord-webhook: ${{ secrets.DISCORD_WEBHOOK }}

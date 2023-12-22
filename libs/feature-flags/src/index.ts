@@ -22,6 +22,8 @@ export const availableFlags = [
   'TABS',
   // Enable AI assistant
   'AI_ASSISTANT_CHAT',
+  // Enable UI tokens usage
+  'RESOURCE_USAGE_COUNT',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -71,6 +73,8 @@ let overrides: Flags = {
   TABS: true,
   POPULATED_NEW_NOTEBOOK: false,
   SILLY_NAMES: false,
+  RESOURCE_USAGE_COUNT: true,
+  AI_ASSISTANT_CHAT: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();

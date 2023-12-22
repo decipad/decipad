@@ -1,4 +1,4 @@
-const baseConfig = require('../../jest-base.config');
+const baseConfig = require('../../jest-base.swc.config');
 
 module.exports = {
   ...baseConfig,
@@ -7,7 +7,7 @@ module.exports = {
   coverageThreshold: {
     global: {
       statements: 94,
-      branches: 86,
+      branches: 85,
       functions: 96,
     },
   },

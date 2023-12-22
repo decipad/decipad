@@ -86,7 +86,7 @@ test.describe('date Widget', () => {
     await page.close();
   });
 
-  test('Test Date Widget', async () => {
+  test('Date Widget', async () => {
     await keyPress(page, 'ArrowDown');
     await createDateBelow(page, 'Input3');
 
@@ -189,7 +189,7 @@ test.describe('slider Widget', () => {
     await page.close();
   });
 
-  test('Test Slider Widget', async () => {
+  test('Slider Widget', async () => {
     await keyPress(page, 'ArrowDown');
     await createSliderBelow(page, 'Input3', '$5 per hotdog');
     await page.getByRole('slider').click();
@@ -204,19 +204,21 @@ test('dropdown widget', async ({ testUser }) => {
   const { page, notebook } = testUser;
   await test.step('creates an empty dropdown widget', async () => {
     await createDropdownBelow(page, 'Dropdown');
-    expect(await page.getByText('Dropdown').count()).toBe(1);
+    await expect(await page.getByText('Dropdown').count()).toBe(1);
   });
 
   await test.step('Open dropdown and view box to add option', async () => {
     await page.getByText('Select').click();
-    await expect(page.locator('div >> div >> input')).toBeVisible();
+    await expect(async () => {
+      await expect(page.getByPlaceholder('Type here')).toBeVisible();
+    }).toPass();
   });
 
   await test.step('New option gets added to list', async () => {
     // Input box should be focused, so we can just start typing
     await page.keyboard.type('50%');
     await page.keyboard.press('Enter');
-    expect(await notebook.getDropdownOptions()).toEqual(['50%']);
+    await expect(await notebook.getDropdownOptions()).toEqual(['50%']);
   });
 
   await test.step('Add another option to dropdown', async () => {
@@ -226,7 +228,7 @@ test('dropdown widget', async ({ testUser }) => {
     // Dropdown should autofocus on input
     await page.keyboard.type('75%');
     await page.keyboard.press('Enter');
-    expect(await notebook.getDropdownOptions()).toEqual(['50%', '75%']);
+    await expect(await notebook.getDropdownOptions()).toEqual(['50%', '75%']);
   });
 
   await test.step('Select option', async () => {
@@ -235,7 +237,7 @@ test('dropdown widget', async ({ testUser }) => {
       '[aria-roledescription="dropdownOption"]'
     );
     // Dropdown should have hidden.
-    expect(await dropdownOptions.count()).toBe(0);
+    await expect(await dropdownOptions.count()).toBe(0);
   });
 
   await test.step('update first option', async () => {
@@ -252,7 +254,25 @@ test('dropdown widget', async ({ testUser }) => {
     await page.keyboard.type('55%');
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('dropdown-display')).toHaveText(/55%/);
-    expect(await notebook.getDropdownOptions()).toEqual(['55%', '75%']);
+    await expect(await notebook.getDropdownOptions()).toEqual(['55%', '75%']);
+  });
+
+  await test.step('refresh notebook and see it still can edit', async () => {
+    await page.reload();
+    await page.getByText('55%').click();
+    await page.getByTestId('dropdown-option').getByText('55%').hover();
+    await page
+      .getByRole('dialog')
+      .getByRole('complementary')
+      .locator('div')
+      .filter({ hasText: 'Edit' })
+      .click();
+    ControlPlus(page, 'A');
+    page.keyboard.press('Delete');
+    await page.keyboard.type('50%');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('dropdown-display')).toHaveText(/50%/);
+    expect(await notebook.getDropdownOptions()).toEqual(['50%', '75%']);
   });
 
   await test.step('Dropdown option should appear in table column menu', async () => {
@@ -276,10 +296,10 @@ test('dropdown widget', async ({ testUser }) => {
     expect(await dropdownOptions.count()).toBe(2);
     await page
       .locator('[aria-roledescription="dropdownOption"]')
-      .getByText('55%')
+      .getByText('50%')
       .click();
     await expect(dropdownOptions).toBeHidden();
-    await expect(page.locator(tableCellLocator(1, 2))).toContainText('55%');
+    await expect(page.locator(tableCellLocator(1, 2))).toContainText('50%');
   });
 
   await test.step('Changing original dropdown value, also changes the cells value', async () => {
@@ -287,7 +307,7 @@ test('dropdown widget', async ({ testUser }) => {
 
     await page
       .locator('[aria-roledescription="dropdownOption"]')
-      .getByText('55%')
+      .getByText('50%')
       .hover();
 
     await page
@@ -300,7 +320,7 @@ test('dropdown widget', async ({ testUser }) => {
     await page.keyboard.insertText('0');
     await page.keyboard.press('Enter');
 
-    await expect(page.locator(tableCellLocator(1, 2))).toHaveText(/550%/, {
+    await expect(page.locator(tableCellLocator(1, 2))).toHaveText(/500%/, {
       timeout: 5000,
     });
   });

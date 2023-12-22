@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import stringify from 'json-stringify-safe';
-import globby from 'globby';
+import { globby } from 'globby';
 import esbuild from 'esbuild';
 import { join, dirname } from 'path';
 import { exec, spawn } from 'child_process';
@@ -34,7 +34,6 @@ const envVarNames = [
   'DECI_S3_PADS_BUCKET',
   'DECI_S3_PAD_BACKUPS_BUCKET',
   'DECI_S3_ATTACHMENTS_BUCKET',
-  'DECI_S3_THIRD_PARTIES_BUCKET',
   'DECI_GOOGLESHEETS_API_KEY',
   'DECI_GOOGLESHEETS_CLIENT_ID',
   'DECI_GOOGLESHEETS_CLIENT_SECRET',
@@ -53,6 +52,9 @@ const envVarNames = [
   'DISCORD_FEEDBACK_CHANNEL_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_ID',
   'DEBUG',
+  'DECI_MAX_CREDITS_FREE',
+  'DECI_MAX_CREDITS_PRO',
+  'DECI_TOKENS_TO_CREDITS',
 ];
 
 function getEnvVar(name) {
@@ -153,6 +155,10 @@ const installLambdaDependencies = async () => {
   await pExec(join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs'));
 };
 
+const hackyGraphqlBuild = async () => {
+  await pExec(join(__dirname, 'hacky-build-graphql.sh'));
+};
+
 const buildTraditionalLambdas = async () => {
   const { watch, ...buildOptions } = await esBuildOptions(env);
 
@@ -180,6 +186,7 @@ const buildSSRLambdas = async (watch) => {
 };
 
 (async () => {
+  await hackyGraphqlBuild();
   await installLambdaDependencies();
   await buildTraditionalLambdas();
   if (process.env.DECI_SSR) {

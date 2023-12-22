@@ -1,10 +1,11 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src"],
+  "include": ["src", "scripts"],
   "compilerOptions": {
     "lib": ["esnext"]
   },
   "references": [
+    { "path": "../backend-analytics" },
     { "path": "../backend-notebook-content" },
     { "path": "../editor-types" },
     { "path": "../editor-config" },
@@ -20,6 +21,10 @@
     { "path": "../editor-language-elements" },
     { "path": "../format" },
     { "path": "../doc-verbalizer" },
-    { "path": "../editor-language-elements" }
+    { "path": "../editor-language-elements" },
+    { "path": "../notebook-open-api" },
+    { "path": "../tables" },
+    { "path": "../backend-search" },
+    { "path": "../editor-utils" }
   ]
 }

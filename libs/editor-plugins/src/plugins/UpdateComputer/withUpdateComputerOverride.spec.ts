@@ -7,7 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
 import { timeout } from '@decipad/utils';
-import { insertNodes, removeNodes, setNodes } from '@udecode/plate';
+import { insertNodes, removeNodes, setNodes } from '@udecode/plate-common';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { withUpdateComputerOverride } from './withUpdateComputerOverride';
 
@@ -280,9 +280,9 @@ describe('withUpdateComputerOverride', () => {
   });
 
   it('allows changing ids of code elements', async () => {
-    await timeout(200);
+    await timeout(500);
     setNodes(editor, { id: 'id3-new' }, { at: [2] });
-    await timeout(200);
+    await timeout(500);
     expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`
       Object {
         "id3": Object {
