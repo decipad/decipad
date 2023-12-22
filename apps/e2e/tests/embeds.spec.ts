@@ -28,14 +28,15 @@ test('Embeds', async ({ testUser, unregisteredUser }) => {
     await unregisteredUser.notebook.updateSlider(1, '40%');
     await unregisteredUser.notebook.updateSlider(2, '20$ / unit');
     await unregisteredUser.page.getByText('Clear Changes').click();
+    await unregisteredUser.notebook.waitForEditorToLoad();
 
     const [slider1Text, slider2Text, slider3Text] = await Promise.all([
       unregisteredUser.page.getByTestId('widget-input').nth(0).textContent(),
       unregisteredUser.page.getByTestId('widget-input').nth(1).textContent(),
       unregisteredUser.page.getByTestId('widget-input').nth(2).textContent(),
     ]);
-    expect(slider1Text).toBe('1000 unit');
-    expect(slider2Text).toBe('40%');
-    expect(slider3Text).toBe('20$ / unit');
+    expect(slider1Text).toBe('1200 unit');
+    expect(slider2Text).toBe('45%');
+    expect(slider3Text).toContain('25$');
   });
 });
