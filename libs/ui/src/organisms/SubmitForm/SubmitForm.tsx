@@ -4,114 +4,117 @@ import {
   SubmitForm as SubmitFormType,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { exportProgram } from '@decipad/import';
 import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
-import {
-  ComponentProps,
-  FC,
-  ReactNode,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { ComponentProps, FC, ReactNode, useCallback, useState } from 'react';
 import {
   PermissionType,
   useGetNotebookMetaQuery,
   useWorkspaceSecrets,
 } from '@decipad/graphql-client';
-import { Button } from '../../atoms';
+import { Button, InputField } from '../../atoms';
 import {
+  useComputer,
   useCurrentWorkspaceStore,
+  useIsEditorReadOnly,
   useNotebookId,
 } from '@decipad/react-contexts';
 import { BackendUrl } from '@decipad/utils';
-import { setNodes } from 'slate';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import { useNavigate } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
+import { css } from '@emotion/react';
+import { SelectInput } from '../../SelectInput';
 
-type SubmitFormProps = PlateComponent<{
-  draggableBlock: FC<
-    ComponentProps<typeof DraggableBlock> & {
-      readonly element: MyElement;
-      readonly children: ReactNode;
-    }
-  >;
-  onDrop?: any;
-}>;
+const documentownerContainerStyles = css({
+  display: 'grid',
+  gridTemplateColumns: '1fr 32px 1fr',
+});
 
 const DocumentOwnerUI = ({
   targetUrl,
   setTargetUrl,
   secrets,
+  workspaceId,
 }: {
   targetUrl: string | undefined;
   setTargetUrl: (e: string) => void;
+  workspaceId: string;
   secrets: {
     id: string;
     name: string;
   }[];
 }) => {
+  const navigate = useNavigate();
+
+  const onNavigateToSecrets = useCallback(() => {
+    setTimeout(() => {
+      navigate(workspaces({}).workspace({ workspaceId }).connections({}).$, {
+        replace: true,
+      });
+    }, 0);
+  }, [navigate, workspaceId]);
+
   return (
-    <>
-      <label htmlFor="">Zap</label>
-      {/* Secrets dropdown  */}
-      <select
-        name="secrets"
+    <div css={documentownerContainerStyles}>
+      <SelectInput
+        labelText="Submission URL"
         value={targetUrl}
-        onChange={(e) => setTargetUrl(e.target.value)}
+        setValue={(s) => {
+          setTargetUrl(s);
+        }}
       >
         <option value="">Select a target url</option>
         {secrets.map((s) => (
-          <option value={s.id}>{s.name}</option>
+          <option key={s.id} value={s.name}>
+            {s.name}
+          </option>
         ))}
-      </select>
-      <p>{secrets.find((s) => s.id === targetUrl)?.name || ''}</p>
-    </>
+      </SelectInput>
+      <Button type="secondary" onClick={onNavigateToSecrets}>
+        +
+      </Button>
+    </div>
   );
 };
+
+const documentGuestContainerStyles = css({
+  display: 'grid',
+  gridTemplateColumns: 'auto 1fr auto',
+});
 
 const DocumentGuestUI = ({
   email,
   setEmail,
-  submitData,
+  onSubmit,
 }: {
   email: string;
   setEmail: (e: string) => void;
-  submitData: () => void;
+  onSubmit: () => void;
 }) => {
   return (
-    <>
+    <div css={documentGuestContainerStyles}>
       <label htmlFor="">Email</label>
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <Button onClick={submitData}>Submit</Button>
-    </>
+      <InputField type="email" size="small" value={email} onChange={setEmail} />
+      <Button onClick={onSubmit}>Submit</Button>
+    </div>
   );
 };
 
-export const SubmitForm: SubmitFormProps = ({
-  draggableBlock: Draggable,
-  onDrop,
-  ...props
-}) => {
+type SubmitFormProps = PlateComponent<{
+  onDrop?: any;
+}>;
+
+export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
   const { children, element } = props;
   const [email, setEmail] = useState('');
   const {
     workspaceInfo: { id: workspaceId },
   } = useCurrentWorkspaceStore();
   if (!workspaceId) return null;
-  const { secrets } = useWorkspaceSecrets(workspaceId);
-  if (!secrets) return null;
   const notebookId = useNotebookId();
-  secrets;
-  const [meta] = useGetNotebookMetaQuery({
-    variables: { id: notebookId },
-  });
 
-  const isReadOnly =
-    meta.data?.getPadById?.myPermissionType === PermissionType.Read ||
-    meta.data?.getPadById?.myPermissionType == null;
+  const isReadOnly = useIsEditorReadOnly();
 
   const proxyUrl = BackendUrl.fetchProxy(notebookId).toString();
 
@@ -125,43 +128,49 @@ export const SubmitForm: SubmitFormProps = ({
     'endpointUrlSecretName',
     'submit form'
   );
-  const secret = secrets.find((s) => s.id === element?.endpointUrlSecretName);
-  console.log('secret', secret);
-  const submitData = useCallback(() => {
+  const { secrets } = useWorkspaceSecrets(workspaceId);
+  const secret = element?.endpointUrlSecretName as string;
+  const computer = useComputer();
+
+  const handleSubmit = useCallback(async () => {
+    // TODO show an error
     if (!secret) return;
+
+    const exportedProgram = await exportProgram(
+      computer.results.value,
+      computer.getSymbolDefinedInBlock.bind(computer)
+    );
+
     fetch(proxyUrl, {
       method: 'POST',
       body: JSON.stringify({
-        body: JSON.stringify({ email, pad_data: { a: 5 } }),
+        body: JSON.stringify({ data: exportedProgram }),
         isBase64Encoded: false,
         method: 'POST',
-        url: `{{{secrets.${secret?.name}}}}`,
+        url: `{{{secrets.${secret}}}}`,
       }),
     });
   }, [element, email]);
+  console.log('element', secret, element);
 
   return (
-    <Draggable
-      blockKind="media"
-      element={element as SubmitFormType}
-      onDrop={onDrop}
-    >
-      <div contentEditable={false}>
-        {/* {isReadOnly ? ( */}
-        <DocumentGuestUI
-          email={email}
-          setEmail={setEmail}
-          submitData={submitData}
-        />
-        {/* ) : ( */}
-        <DocumentOwnerUI
-          targetUrl={element?.endpointUrlSecretName as string}
-          setTargetUrl={updatePath}
-          secrets={secrets}
-        />
-        {/* )} */}
-      </div>
-      {children}
-    </Draggable>
+    <div contentEditable={false}>
+      {isReadOnly
+        ? (element?.endpointUrlSecretName as string) && (
+            <DocumentGuestUI
+              email={email}
+              setEmail={setEmail}
+              onSubmit={handleSubmit}
+            />
+          )
+        : secrets !== undefined && (
+            <DocumentOwnerUI
+              targetUrl={element?.endpointUrlSecretName as string}
+              setTargetUrl={updatePath}
+              secrets={secrets}
+              workspaceId={workspaceId}
+            />
+          )}
+    </div>
   );
 };
