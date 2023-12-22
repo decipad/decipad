@@ -20,7 +20,7 @@ import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 import { nanoid } from 'nanoid';
 import { getLocalNotebookUpdates } from './getLocalNotebookUpdates';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const tokenTimeoutMs = 60 * 1000;
 

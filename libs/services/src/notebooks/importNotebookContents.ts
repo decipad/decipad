@@ -24,6 +24,7 @@ export const importNotebookContent = async ({
   replaceList,
 }: ImportNotebookContentProps): Promise<PadRecord> => {
   let doc: MyValue | undefined;
+  let extra;
   if (typeof source === 'string') {
     try {
       const root = JSON.parse(source) as Document;
@@ -33,6 +34,7 @@ export const importNotebookContent = async ({
         );
       }
       doc = root.children as MyValue;
+      extra = root['icon-data'];
     } catch (err) {
       throw Boom.notAcceptable(
         `Error parsing import content: ${(err as Error).message}`
@@ -53,12 +55,12 @@ export const importNotebookContent = async ({
   if (!pad) {
     pad = await createPad(
       workspaceId,
-      { name: 'Imported notebook' },
+      { name: 'Imported notebook', icon: `${extra.icon}-${extra.color}` },
       user,
       padId
     );
   }
 
-  await createContent(pad.id, doc);
+  await createContent(pad.id, doc, extra);
   return pad;
 };

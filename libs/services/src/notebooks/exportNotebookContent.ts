@@ -18,7 +18,13 @@ export const exportNotebookContent = <
           applyUpdate(doc, update, 'remote');
         }
         try {
-          resolve({ children: doc.getArray().toJSON() } as T);
+          resolve({
+            children: doc.getArray().toJSON(),
+            'icon-data': {
+              icon: doc.getMap('icon-data').get('icon'),
+              color: doc.getMap('icon-data').get('color'),
+            },
+          } as T);
         } catch (err2) {
           reject(err2);
         }
