@@ -59,7 +59,7 @@ import * as Styled from './styles';
 import { deciOverflowXStyles } from '../../styles/scrollbars';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
-  css({
+  css(deciOverflowXStyles, {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -69,7 +69,7 @@ const topBarWrapperStyles = (isEmbed: boolean) =>
     padding: isEmbed ? '0' : '16px 0',
 
     [smallScreenQuery]: {
-      ...deciOverflowXStyles,
+      padding: 0,
 
       '& > div': {
         width: 'auto',
