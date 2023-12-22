@@ -67,7 +67,7 @@ export const AddCreditsPaymentComponent: React.FC<
         if (newCreditsLimitResult.data) {
           const newLimit =
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??
-            0;
+            2;
 
           updateUsage({ tokensQuotaLimit: newLimit });
           setLoadingState(false);
