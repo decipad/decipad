@@ -83,10 +83,17 @@ async function getSingleResult(
 
 //
 // Export program takes a record of blockId -> results.
-// Which you can get from `computer.results.value()`
+// Which you can get from `computer.results.value`
 //
 // And a nice JSON object - meant for sending to API is returned.
 // Take a look at `types.ts` to see what to expect.
+//
+// @example
+// ```ts
+// const results = await exportProgram(computer.results.value, computer.getSymbolDefinedInBlock.bind(computer));
+// ```
+// @note we use .bind(computer), because computer is a class and we want to
+// bind `this` to be the instant of that object.
 //
 export async function exportProgram(
   results: NotebookResults,
