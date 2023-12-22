@@ -1,4 +1,8 @@
-import { MinimalRootEditor } from '@decipad/editor-types';
+import {
+  AvailableSwatchColor,
+  MinimalRootEditor,
+  UserIconKey,
+} from '@decipad/editor-types';
 import {
   type TCursorEditor as GTCursorEditor,
   type TYjsEditor as GTYjsEditor,
@@ -27,13 +31,22 @@ interface UndoEditor {
   clearAll: () => void;
 }
 
+interface IconEditor {
+  icon: UserIconKey;
+  color: AvailableSwatchColor;
+  setIcon: (icon: UserIconKey) => void;
+  setColor: (color: AvailableSwatchColor) => void;
+  useIconAndColor: () => [UserIconKey, AvailableSwatchColor];
+}
+
 type TYjsEditor = GTYjsEditor<MinimalRootEditor>;
 type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
 
 export type DocSyncEditor = TYjsEditor &
   TCursorEditor &
   MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor &
-  UndoEditor & {
+  UndoEditor &
+  IconEditor & {
     withoutCapturingUndo?: (cb: () => void) => void;
     isReadOnly?: boolean;
     isLoadedLocally: boolean;

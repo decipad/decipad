@@ -20,6 +20,7 @@ import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 import { nanoid } from 'nanoid';
 import { getLocalNotebookUpdates } from './getLocalNotebookUpdates';
+import { useCallback, useEffect, useState } from 'react';
 
 const tokenTimeoutMs = 60 * 1000;
 
@@ -260,6 +261,38 @@ export function createDocSyncEditor(
   syncEditor.onLoaded(onLoaded);
 
   syncEditor = setupUndo(syncEditor);
+
+  // ======= ICON =======
+
+  const iconMap = doc.getMap('icon-data');
+
+  syncEditor.setIcon = function setDocsyncIcon(icon) {
+    iconMap.set('icon', icon);
+  };
+
+  syncEditor.setColor = function setDocsyncColor(color) {
+    iconMap.set('color', color);
+  };
+
+  syncEditor.useIconAndColor = function useDocsyncIconAndColor() {
+    // React hook.
+    const [, setCounter] = useState(0);
+
+    useEffect(() => {
+      const observe = () => {
+        setCounter((c) => c + 1);
+      };
+      iconMap.observeDeep(observe);
+      return () => {
+        iconMap.unobserveDeep(observe);
+      };
+    }, []);
+
+    const iconColor = [iconMap.get('icon'), iconMap.get('color')];
+    return iconColor;
+  };
+
+  // ===== END ICON =====
 
   syncEditor.isReadOnly = readOnly;
 

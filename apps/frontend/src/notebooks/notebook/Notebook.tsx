@@ -237,6 +237,22 @@ const NewTabs: FC<{
   );
 };
 
+const WithEditorIcon: FC<{ docsync: DocSyncEditor }> = ({ docsync }) => {
+  const [icon, color] = docsync.useIconAndColor();
+
+  return (
+    <>
+      <GlobalThemeStyles color={color ?? 'Catskill'} />
+      <EditorIcon
+        icon={icon ?? 'Deci'}
+        color={color ?? 'Catskill'}
+        onChangeIcon={docsync.setIcon}
+        onChangeColor={docsync.setColor}
+      />
+    </>
+  );
+};
+
 /**
  * Entire Editor Wrapper.
  *
@@ -280,20 +296,14 @@ const NewEditor: FC<{
     return () => clearInterval(intv);
   }, [pageTitle]);
 
+  const renderIcon = !isEmbed && docsync != null;
+
   return (
     <EditorStylesContext.Provider value={{ color: actions.iconColor }}>
       <Helmet title={pageTitle}>
         <meta property="og:title" content={pageTitle} />
       </Helmet>
-      <GlobalThemeStyles color={actions.iconColor} />
-      {!isEmbed && (
-        <EditorIcon
-          icon={actions.icon ?? 'Deci'}
-          color={actions.iconColor}
-          onChangeIcon={actions.updateIcon}
-          onChangeColor={actions.updateIconColor}
-        />
-      )}
+      {renderIcon && <WithEditorIcon docsync={docsync} />}
       <Editor
         secret={undefined}
         notebookId={notebookId}
