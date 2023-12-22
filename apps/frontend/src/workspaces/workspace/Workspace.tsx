@@ -165,6 +165,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         }
       });
 
+    // we only want to update the usage with the DB values when the user refreshes the page
     if (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) {
       updateUsage({
         promptTokensUsed: pTokens,
