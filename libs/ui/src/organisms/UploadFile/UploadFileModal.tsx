@@ -9,11 +9,14 @@ import { cssVar, p12Medium, p15Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 import { isValidURL } from '../../utils';
+import { Progress } from '../../molecules/Progress/Progress';
 
 interface UploadFileModalProps {
   fileType?: FileType;
   onCancel: () => void;
   onUpload: (file: any, uploadType: string) => void;
+  uploading: boolean;
+  uploadProgress?: number;
 }
 
 interface FileCfg {
@@ -66,6 +69,8 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   fileType,
   onCancel,
   onUpload,
+  uploading,
+  uploadProgress,
 }) => {
   const { title, maxSize, accept, description } =
     getConfigForFileType(fileType);
@@ -167,10 +172,14 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             <Button
               key="upload-button"
               type="primary"
+              disabled={uploading}
               onClick={handleButtonClick}
             >
               Choose file
             </Button>
+            {uploading && uploadProgress != null && (
+              <Progress progress={uploadProgress} />
+            )}
           </div>
         </TabsContent>
       </div>
