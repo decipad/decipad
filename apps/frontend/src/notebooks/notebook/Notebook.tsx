@@ -17,9 +17,11 @@ import {
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
+  EditorIdContext,
   EditorStylesContext,
   useAiUsage,
   useCurrentWorkspaceStore,
+  useNotebookId,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
@@ -108,39 +110,41 @@ export const NewNotebook: FC = () => {
   return (
     <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
       <ControllerProvider.Provider value={docsync}>
-        <ComputerContextProvider computer={computer}>
-          <NotebookPage
-            notebook={
-              <Suspense fallback={<EditorPlaceholder />}>
-                <NewEditor
-                  notebookId={notebookId}
-                  setDocsync={setDocsync}
-                  setComputer={setComputer}
-                  setError={setError}
-                />
-              </Suspense>
-            }
-            topbar={
-              <Suspense fallback={<TopbarPlaceholder />}>
-                <NewTopbar notebookId={notebookId} />
-              </Suspense>
-            }
-            sidebar={<NewSidebar docsync={docsync} />}
-            tabs={
-              !isEmbed && docsync && isFlagEnabled('TABS') ? (
-                <NewTabs notebookId={notebookId} controller={docsync} />
-              ) : null
-            }
-            assistant={
-              isFlagEnabled('AI_ASSISTANT_CHAT') ? (
-                <Suspense fallback={<AssistantChatPlaceholder />}>
-                  <NewAssistant notebookId={notebookId} />
+        <EditorIdContext.Provider value={notebookId}>
+          <ComputerContextProvider computer={computer}>
+            <NotebookPage
+              notebook={
+                <Suspense fallback={<EditorPlaceholder />}>
+                  <NewEditor
+                    notebookId={notebookId}
+                    setDocsync={setDocsync}
+                    setComputer={setComputer}
+                    setError={setError}
+                  />
                 </Suspense>
-              ) : null
-            }
-            isEmbed={isEmbed}
-          />
-        </ComputerContextProvider>
+              }
+              topbar={
+                <Suspense fallback={<TopbarPlaceholder />}>
+                  <NewTopbar notebookId={notebookId} />
+                </Suspense>
+              }
+              sidebar={<NewSidebar docsync={docsync} />}
+              tabs={
+                !isEmbed && docsync && isFlagEnabled('TABS') ? (
+                  <NewTabs notebookId={notebookId} controller={docsync} />
+                ) : null
+              }
+              assistant={
+                isFlagEnabled('AI_ASSISTANT_CHAT') ? (
+                  <Suspense fallback={<AssistantChatPlaceholder />}>
+                    <NewAssistant notebookId={notebookId} />
+                  </Suspense>
+                ) : null
+              }
+              isEmbed={isEmbed}
+            />
+          </ComputerContextProvider>
+        </EditorIdContext.Provider>
       </ControllerProvider.Provider>
     </DocsyncEditorProvider.Provider>
   );
@@ -239,6 +243,11 @@ const NewTabs: FC<{
 
 const WithEditorIcon: FC<{ docsync: DocSyncEditor }> = ({ docsync }) => {
   const [icon, color] = docsync.useIconAndColor();
+  const notebookId = useNotebookId();
+  const actions = useNotebookStateAndActions({
+    notebookId,
+    docsync,
+  });
 
   return (
     <>
@@ -246,10 +255,29 @@ const WithEditorIcon: FC<{ docsync: DocSyncEditor }> = ({ docsync }) => {
       <EditorIcon
         icon={icon ?? 'Deci'}
         color={color ?? 'Catskill'}
-        onChangeIcon={docsync.setIcon}
-        onChangeColor={docsync.setColor}
+        onChangeIcon={(i) => {
+          docsync.setIcon(i);
+          actions.updateIcon(i, color);
+        }}
+        onChangeColor={(c) => {
+          docsync.setColor(c);
+          actions.updateIcon(icon, c);
+        }}
       />
     </>
+  );
+};
+
+const WithEditorStyles: FC<{
+  children: React.ReactNode;
+  docsync: DocSyncEditor;
+}> = ({ children, docsync }) => {
+  const [, color] = docsync.useIconAndColor();
+
+  return (
+    <EditorStylesContext.Provider value={{ color }}>
+      {children}
+    </EditorStylesContext.Provider>
   );
 };
 
@@ -298,8 +326,8 @@ const NewEditor: FC<{
 
   const renderIcon = !isEmbed && docsync != null;
 
-  return (
-    <EditorStylesContext.Provider value={{ color: actions.iconColor }}>
+  const inside = (
+    <>
       <Helmet title={pageTitle}>
         <meta property="og:title" content={pageTitle} />
       </Helmet>
@@ -318,8 +346,14 @@ const NewEditor: FC<{
         getAttachmentForm={actions.getAttachmentForm}
         onAttached={actions.onAttached}
       />
-    </EditorStylesContext.Provider>
+    </>
   );
+
+  if (!docsync) {
+    return inside;
+  }
+
+  return <WithEditorStyles docsync={docsync}>{inside}</WithEditorStyles>;
 };
 
 function useSetWorkspaceQuota(workspace: EditorNotebookFragment['workspace']) {

@@ -71,27 +71,25 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const titleEditor = controller.getTitleEditor();
 
   return (
-    <EditorIdContext.Provider value={notebookId}>
-      <Editor
-        key={tab.id}
-        notebookId={notebookId}
-        workspaceId={workspaceId}
-        readOnly={readOnly}
-        loaded={loaded}
-        editor={subEditor}
-        tabIndex={tabs.findIndex((t) => t.id === tab.id)}
-        titleEditor={
-          <TitleEditor
-            tab={tab.id}
-            editor={titleEditor}
-            initialValue={titleEditor.children}
-            readOnly={readOnly}
-            onUndo={controller.undo}
-            onRedo={controller.redo}
-          />
-        }
-      />
-    </EditorIdContext.Provider>
+    <Editor
+      key={tab.id}
+      notebookId={notebookId}
+      workspaceId={workspaceId}
+      readOnly={readOnly}
+      loaded={loaded}
+      editor={subEditor}
+      tabIndex={tabs.findIndex((t) => t.id === tab.id)}
+      titleEditor={
+        <TitleEditor
+          tab={tab.id}
+          editor={titleEditor}
+          initialValue={titleEditor.children}
+          readOnly={readOnly}
+          onUndo={controller.undo}
+          onRedo={controller.redo}
+        />
+      }
+    />
   );
 };
 

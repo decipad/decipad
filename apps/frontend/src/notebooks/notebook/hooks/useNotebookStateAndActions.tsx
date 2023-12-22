@@ -25,19 +25,14 @@ import {
   PermissionType,
   useCreateNotebookSnapshotMutation,
 } from '@decipad/graphql-client';
-import EditorIcon from '../EditorIcon';
-import { TColorStatus } from '@decipad/ui';
-import {
-  isNewNotebook,
-  parseIconColorFromIdentifier,
-} from 'apps/frontend/src/utils';
+import { AvailableSwatchColor, TColorStatus } from '@decipad/ui';
+import { isNewNotebook } from 'apps/frontend/src/utils';
 import { useExternalDataSources } from './useExternalDataSources';
 import { ExternalDataSourcesContextValue } from '@decipad/interfaces';
+import { UserIconKey } from '@decipad/editor-types';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 
-type Icon = ComponentProps<typeof EditorIcon>['icon'];
-type IconColor = ComponentProps<typeof EditorIcon>['color'];
 export type Notebook = GetNotebookByIdQuery['getPadById'];
 
 interface useNotebookStateAndActionsProps {
@@ -69,8 +64,6 @@ interface UseNotebookStateAndActionsResult {
   isReadOnly: boolean;
   isPublic: boolean;
   isPublishing?: boolean;
-  icon: Icon | undefined;
-  iconColor: IconColor;
   hasLocalChanges: BehaviorSubject<boolean> | undefined;
   isSavedRemotely: BehaviorSubject<boolean> | undefined;
   connectionParams?: NotebookConnectionParams;
@@ -81,9 +74,8 @@ interface UseNotebookStateAndActionsResult {
   externalData: ExternalDataSourcesContextValue;
   access?: UserAccess;
 
+  updateIcon: (icon: UserIconKey, color: AvailableSwatchColor) => void;
   removeLocalChanges: () => Promise<void>;
-  updateIcon: (icon: Icon) => void;
-  updateIconColor: (icon: IconColor) => void;
   setNotebookPublic: (isPublic: boolean) => void;
   publishNotebook: () => void;
   unpublishNotebook: () => void;
@@ -125,13 +117,6 @@ export const useNotebookStateAndActions = ({
   const externalData = useExternalDataSources(notebookId);
 
   const notebookStatus = (notebook?.status as TColorStatus) || 'Draft';
-
-  // Icon.
-  // We need to have local state, because otherwise even updating cache,
-  // feels super slow.
-  const { icon, iconColor } = parseIconColorFromIdentifier(notebook?.icon);
-  const [cacheIcon, setCacheIcon] = useState(icon);
-  const [cacheIconColor, setCacheIconColor] = useState(iconColor);
 
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
@@ -228,50 +213,17 @@ export const useNotebookStateAndActions = ({
 
   // -------- user callbacks -------------
   const updateIcon = useCallback(
-    (newIcon: Icon) => {
-      if (!iconColor) return;
-
-      setCacheIcon(newIcon);
-
-      const iconString = `${newIcon}-${iconColor}`;
-      if (iconString !== notebook?.icon) {
-        remoteUpdateNotebookIcon({
-          id: notebookId,
-          icon: iconString,
-        }).catch((err) => {
-          toast(`Error updating icon: ${(err as Error).message}`, 'error');
-        });
-        event({ type: 'action', action: 'notebook icon changed' });
-      }
+    (newIcon: UserIconKey, newColor: AvailableSwatchColor) => {
+      const iconString = `${newIcon}-${newColor}`;
+      remoteUpdateNotebookIcon({
+        id: notebookId,
+        icon: iconString,
+      }).catch((err) => {
+        toast(`Error updating icon: ${(err as Error).message}`, 'error');
+      });
+      event({ type: 'action', action: 'notebook icon changed' });
     },
-    [
-      event,
-      iconColor,
-      notebook?.icon,
-      notebookId,
-      remoteUpdateNotebookIcon,
-      toast,
-    ]
-  );
-
-  const updateIconColor = useCallback(
-    (newIconColor: IconColor) => {
-      if (!icon) return;
-
-      setCacheIconColor(newIconColor);
-
-      const iconString = `${icon}-${newIconColor}`;
-      if (iconString !== notebook?.icon) {
-        remoteUpdateNotebookIcon({
-          id: notebookId,
-          icon: iconString,
-        }).catch((err) => {
-          toast(`Error updating icon: ${(err as Error).message}`, 'error');
-        });
-        event({ type: 'action', action: 'notebook icon color changed' });
-      }
-    },
-    [event, icon, notebook?.icon, notebookId, remoteUpdateNotebookIcon, toast]
+    [event, notebookId, remoteUpdateNotebookIcon, toast]
   );
 
   // -------- publishing -------------
@@ -373,6 +325,7 @@ export const useNotebookStateAndActions = ({
   );
 
   return {
+    updateIcon,
     error:
       error ??
       getNotebookResult.error?.graphQLErrors?.[0] ??
@@ -381,8 +334,6 @@ export const useNotebookStateAndActions = ({
     isReadOnly,
     isPublic,
     isPublishing,
-    icon: cacheIcon,
-    iconColor: cacheIconColor,
     hasLocalChanges,
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,
@@ -392,8 +343,6 @@ export const useNotebookStateAndActions = ({
     isNew,
     removeLocalChanges,
     setNotebookPublic,
-    updateIcon,
-    updateIconColor,
     createdAt: new Date(notebook?.createdAt),
     publishNotebook,
     unpublishNotebook,
