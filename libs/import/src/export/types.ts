@@ -37,3 +37,8 @@ export interface ExportedResult {
   varName: string | undefined;
   result: FormattedResult;
 }
+
+export type VarnameExportedResult = Record<
+  string,
+  Omit<ExportedResult, 'varName'>
+>;
