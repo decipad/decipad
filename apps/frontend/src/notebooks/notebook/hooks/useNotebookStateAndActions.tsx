@@ -1,11 +1,4 @@
-import {
-  ComponentProps,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { DocSyncEditor } from '@decipad/docsync';
 import { useToast } from '@decipad/toast';
@@ -74,7 +67,9 @@ interface UseNotebookStateAndActionsResult {
   externalData: ExternalDataSourcesContextValue;
   access?: UserAccess;
 
+  icon: string | null | undefined;
   updateIcon: (icon: UserIconKey, color: AvailableSwatchColor) => void;
+
   removeLocalChanges: () => Promise<void>;
   setNotebookPublic: (isPublic: boolean) => void;
   publishNotebook: () => void;
@@ -215,6 +210,8 @@ export const useNotebookStateAndActions = ({
   const updateIcon = useCallback(
     (newIcon: UserIconKey, newColor: AvailableSwatchColor) => {
       const iconString = `${newIcon}-${newColor}`;
+      if (notebook?.icon === iconString) return;
+
       remoteUpdateNotebookIcon({
         id: notebookId,
         icon: iconString,
@@ -223,7 +220,7 @@ export const useNotebookStateAndActions = ({
       });
       event({ type: 'action', action: 'notebook icon changed' });
     },
-    [event, notebookId, remoteUpdateNotebookIcon, toast]
+    [event, notebook?.icon, notebookId, remoteUpdateNotebookIcon, toast]
   );
 
   // -------- publishing -------------
@@ -325,6 +322,7 @@ export const useNotebookStateAndActions = ({
   );
 
   return {
+    icon: notebook?.icon,
     updateIcon,
     error:
       error ??

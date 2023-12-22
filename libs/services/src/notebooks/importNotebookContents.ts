@@ -1,5 +1,11 @@
 import { PadRecord, User } from '@decipad/backendtypes';
-import { Document, MyValue } from '@decipad/editor-types';
+import {
+  Document,
+  ELEMENT_H1,
+  ELEMENT_TITLE,
+  MyValue,
+  RootDocument,
+} from '@decipad/editor-types';
 import Boom from '@hapi/boom';
 import { Element as SlateElement } from 'slate';
 import { create as createContent } from '../pad-content';
@@ -13,6 +19,22 @@ export interface ImportNotebookContentProps {
   pad?: PadRecord;
   padId?: string;
   replaceList?: Record<string, string>;
+}
+
+function isRootDocument(doc: RootDocument | Document): doc is RootDocument {
+  return doc.children[0].type === ELEMENT_TITLE;
+}
+
+function getTitle(doc: RootDocument | Document): string {
+  if (isRootDocument(doc)) {
+    return doc.children[0].children[0].text;
+  }
+
+  if (doc.children[0].type === ELEMENT_H1) {
+    return doc.children[0].children[0].text;
+  }
+
+  throw new Error('This notebook is broken!');
 }
 
 export const importNotebookContent = async ({
@@ -55,7 +77,12 @@ export const importNotebookContent = async ({
   if (!pad) {
     pad = await createPad(
       workspaceId,
-      { name: 'Imported notebook', icon: `${extra.icon}-${extra.color}` },
+      {
+        name: getTitle(
+          typeof source === 'string' ? JSON.parse(source) : source
+        ),
+        icon: `${extra.icon}-${extra.color}`,
+      },
       user,
       padId
     );

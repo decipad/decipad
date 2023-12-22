@@ -59,6 +59,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
+import { parseIconColorFromIdentifier } from '../../utils';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -242,12 +243,22 @@ const NewTabs: FC<{
 };
 
 const WithEditorIcon: FC<{ docsync: DocSyncEditor }> = ({ docsync }) => {
-  const [icon, color] = docsync.useIconAndColor();
+  // Potential Problem: Remote user changing icon _without_ telling the DB.
+
   const notebookId = useNotebookId();
-  const actions = useNotebookStateAndActions({
+  const { icon: dbIcon, updateIcon } = useNotebookStateAndActions({
     notebookId,
     docsync,
   });
+  const [icon, color] = docsync.useIconAndColor(updateIcon);
+
+  useEffect(() => {
+    if ((icon == null || color == null) && dbIcon != null) {
+      const { icon: i, iconColor: c } = parseIconColorFromIdentifier(icon);
+      docsync.setIcon(i);
+      docsync.setColor(c);
+    }
+  }, [color, icon, docsync, dbIcon]);
 
   return (
     <>
@@ -257,11 +268,11 @@ const WithEditorIcon: FC<{ docsync: DocSyncEditor }> = ({ docsync }) => {
         color={color ?? 'Catskill'}
         onChangeIcon={(i) => {
           docsync.setIcon(i);
-          actions.updateIcon(i, color);
+          updateIcon(i, color);
         }}
         onChangeColor={(c) => {
           docsync.setColor(c);
-          actions.updateIcon(icon, c);
+          updateIcon(icon, c);
         }}
       />
     </>

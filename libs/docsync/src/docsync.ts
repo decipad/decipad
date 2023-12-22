@@ -15,7 +15,11 @@ import {
   TWebSocketProvider,
 } from '@decipad/y-websocket';
 import { supports } from '@decipad/support';
-import { MinimalRootEditor } from '@decipad/editor-types';
+import {
+  AvailableSwatchColor,
+  MinimalRootEditor,
+  UserIconKey,
+} from '@decipad/editor-types';
 import { docSyncEditor } from './docSyncEditor';
 import { setupUndo } from './setupUndo';
 import { nanoid } from 'nanoid';
@@ -274,13 +278,23 @@ export function createDocSyncEditor(
     iconMap.set('color', color);
   };
 
-  syncEditor.useIconAndColor = function useDocsyncIconAndColor() {
+  syncEditor.useIconAndColor = function useDocsyncIconAndColor(callback) {
     // React hook.
     const [, setCounter] = useState(0);
 
     useEffect(() => {
       const observe = () => {
         setCounter((c) => c + 1);
+
+        // Lets update the callback of our change as well!
+        // This could be a database.
+        if (callback != null) {
+          const [i, c] = [iconMap.get('icon'), iconMap.get('color')] as [
+            UserIconKey,
+            AvailableSwatchColor
+          ];
+          callback(i, c);
+        }
       };
       iconMap.observeDeep(observe);
       return () => {
@@ -288,7 +302,10 @@ export function createDocSyncEditor(
       };
     }, []);
 
-    const iconColor = [iconMap.get('icon'), iconMap.get('color')];
+    const iconColor = [iconMap.get('icon'), iconMap.get('color')] as [
+      UserIconKey,
+      AvailableSwatchColor
+    ];
     return iconColor;
   };
 

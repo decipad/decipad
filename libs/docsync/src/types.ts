@@ -36,7 +36,9 @@ interface IconEditor {
   color: AvailableSwatchColor;
   setIcon: (icon: UserIconKey) => void;
   setColor: (color: AvailableSwatchColor) => void;
-  useIconAndColor: () => [UserIconKey, AvailableSwatchColor];
+  useIconAndColor: (
+    updateIcon?: (icon: UserIconKey, color: AvailableSwatchColor) => void
+  ) => [UserIconKey, AvailableSwatchColor];
 }
 
 type TYjsEditor = GTYjsEditor<MinimalRootEditor>;
