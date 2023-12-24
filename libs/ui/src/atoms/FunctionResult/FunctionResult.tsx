@@ -3,7 +3,6 @@ import { FC, useEffect, useState } from 'react';
 import MathJax from 'react-mathjax-preview';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { isElement } from '@udecode/plate-common';
 import { useComputer } from '@decipad/react-contexts';
 import { getDefined } from '@decipad/utils';
 
@@ -25,14 +24,15 @@ export const FunctionResult: FC<CodeResultProps<'function'>> = ({
     const sub = computer.blockToMathML$(id).subscribe(setMath);
     return () => sub.unsubscribe();
   }, [computer, id]);
-  const trigger =
-    isElement(element) && math ? (
-      <span data-highlight-changes css={functionResultStyles}>
-        <MathJax math={math}></MathJax>
-      </span>
-    ) : (
-      <span>ƒ</span>
-    );
+  const trigger = (
+    <span data-highlight-changes css={functionResultStyles}>
+      ƒ
+    </span>
+  );
 
-  return <Tooltip trigger={trigger}>Function</Tooltip>;
+  return (
+    <Tooltip trigger={trigger}>
+      <MathJax math={math}></MathJax>
+    </Tooltip>
+  );
 };
