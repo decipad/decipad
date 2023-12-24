@@ -77,6 +77,7 @@ import { ColumnDesc, DimensionExplanation, TableDesc } from '../types';
 import { programToComputerProgram } from '../utils/programToComputerProgram';
 import { emptyComputerProgram } from '../utils/emptyComputerProgram';
 import { linearizeType } from 'libs/language-types/src/Dimension';
+import { statementToML } from '../mathML/statementToML';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -602,6 +603,13 @@ export class Computer {
       map((result) => serializeResult(result.type, result.value)),
       distinctUntilChanged((cur, next) => dequal(cur, next))
     );
+  }
+
+  toMathML(blockId: string): string {
+    const statement =
+      this.latestProgram.asBlockIdMap.get(blockId)?.block?.args[0];
+
+    return statement ? statementToML(statement) : '';
   }
 
   private computationQueue = fnQueue();

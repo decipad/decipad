@@ -8,7 +8,12 @@ export type Functor = (
   utils: ContextUtils
 ) => Type | Promise<Type>;
 
-export interface BuiltinSpec {
+export interface AliasBuiltinSpec {
+  aliasFor: string;
+}
+
+export interface FullBuiltinSpec {
+  aliasFor?: undefined;
   argCount?: number | number[];
   /**
    * Use this to indicate desired cardinality per argument (1 for 1D, 2 for 2D, etc.)
@@ -16,7 +21,6 @@ export interface BuiltinSpec {
    */
   argCardinalities?: number[];
   isReducer?: boolean;
-  aliasFor?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fn?: (args: any[], types?: Type[]) => any;
   likesUnknowns?: boolean;
@@ -49,4 +53,7 @@ export interface BuiltinSpec {
   syntax?: string;
   example?: string;
   formulaGroup?: string;
+  toMathML: (args: string[]) => string;
 }
+
+export type BuiltinSpec = FullBuiltinSpec | AliasBuiltinSpec;
