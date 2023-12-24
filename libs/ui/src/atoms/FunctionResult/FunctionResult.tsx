@@ -1,7 +1,12 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
+import MathJax from 'react-mathjax-preview';
+import usePromise from 'react-use-promise';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { isElement } from '@udecode/plate-common';
+import { useComputer } from '@decipad/react-contexts';
+import { getDefined } from '@decipad/utils';
 
 const functionResultStyles = css({
   textOverflow: 'ellipsis',
@@ -11,12 +16,22 @@ const functionResultStyles = css({
   lineHeight: 1.2,
 });
 
-export const FunctionResult: FC<CodeResultProps<'function'>> = () => {
-  const trigger = (
-    <span data-highlight-changes css={functionResultStyles}>
-      ƒ
-    </span>
-  );
+export const FunctionResult: FC<CodeResultProps<'function'>> = ({
+  element,
+}) => {
+  const computer = useComputer();
+  const { id } = getDefined(element);
+  const mathP = computer.blockToMathML$.use(id) ?? Promise.resolve('');
+  const [math] = usePromise(mathP, [mathP]);
+  console.log('math', math);
+  const trigger =
+    isElement(element) && math ? (
+      <span data-highlight-changes css={functionResultStyles}>
+        <MathJax math={math}></MathJax>
+      </span>
+    ) : (
+      <span>ƒ</span>
+    );
 
   return <Tooltip trigger={trigger}>Function</Tooltip>;
 };

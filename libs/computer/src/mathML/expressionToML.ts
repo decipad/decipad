@@ -27,6 +27,9 @@ export const expressionToML = async (
   expression: AST.Expression
 ): Promise<string> => {
   switch (expression?.type) {
+    case 'ref': {
+      return `<mi>${expression.args[0]}</mi>`;
+    }
     case 'function-call': {
       return functionCallToML(expression);
     }

@@ -10,6 +10,11 @@ export type Functor = (
 
 export interface AliasBuiltinSpec {
   aliasFor: string;
+  explanation?: string;
+  syntax?: string;
+  example?: string;
+  formulaGroup?: string;
+  operatorKind?: 'infix' | 'prefix';
 }
 
 export interface FullBuiltinSpec {
@@ -53,7 +58,7 @@ export interface FullBuiltinSpec {
   syntax?: string;
   example?: string;
   formulaGroup?: string;
-  toMathML: (args: string[]) => string;
+  toMathML?: (args: string[]) => string;
 }
 
 export type BuiltinSpec = FullBuiltinSpec | AliasBuiltinSpec;

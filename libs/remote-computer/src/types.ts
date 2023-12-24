@@ -172,6 +172,7 @@ export interface RemoteComputer {
     [blockId: string, columnId: string | null],
     string | undefined
   >;
+  blockToMathML$: ListenerHelper<[blockId: string], Promise<string>>;
 
   // immediate compute
   computeRequest(

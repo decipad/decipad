@@ -163,6 +163,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     formulaGroup: 'Numbers',
     syntax: 'abs(Number)',
     example: 'abs(-$300)',
+    toMathML: ([n]) => `<mo>|</mo>${n}<mo>|</mo>`,
   },
   max: {
     argCount: 1,
@@ -363,42 +364,45 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     example: 'factorial(5)',
     formulaGroup: 'Numbers',
   },
-  '+': overloadBuiltin(
-    '+',
-    2,
-    [
-      {
-        argTypes: ['number', 'number'],
-        fnValues: async ([n1, n2], types) => {
-          if (secondArgIsPercentage(types)) {
+  '+': {
+    ...overloadBuiltin(
+      '+',
+      2,
+      [
+        {
+          argTypes: ['number', 'number'],
+          fnValues: async ([n1, n2], types) => {
+            if (secondArgIsPercentage(types)) {
+              return Value.Scalar.fromValue(
+                coherceToFraction(await n1.getData()).mul(
+                  coherceToFraction(await n2.getData()).add(ONE)
+                )
+              );
+            }
+
             return Value.Scalar.fromValue(
-              coherceToFraction(await n1.getData()).mul(
-                coherceToFraction(await n2.getData()).add(ONE)
+              coherceToFraction(await n1.getData()).add(
+                coherceToFraction(await n2.getData())
               )
             );
-          }
-
-          return Value.Scalar.fromValue(
-            coherceToFraction(await n1.getData()).add(
-              coherceToFraction(await n2.getData())
-            )
-          );
+          },
+          functor: binopFunctor,
         },
-        functor: binopFunctor,
-      },
-      {
-        argTypes: ['string', 'string'],
-        fnValues: async ([n1, n2]) =>
-          Value.Scalar.fromValue(
-            String(await n1.getData()) + String(await n2.getData())
-          ),
-        functor: async ([a, b]) =>
-          Type.combine(a.isScalar('string'), b.isScalar('string')),
-      },
-      ...dateOverloads['+'],
-    ],
-    'infix'
-  ),
+        {
+          argTypes: ['string', 'string'],
+          fnValues: async ([n1, n2]) =>
+            Value.Scalar.fromValue(
+              String(await n1.getData()) + String(await n2.getData())
+            ),
+          functor: async ([a, b]) =>
+            Type.combine(a.isScalar('string'), b.isScalar('string')),
+        },
+        ...dateOverloads['+'],
+      ],
+      'infix'
+    ),
+    toMathML: ([a, b]) => `${a}<mo>+</mo>${b}`,
+  },
   '-': overloadBuiltin(
     '-',
     2,

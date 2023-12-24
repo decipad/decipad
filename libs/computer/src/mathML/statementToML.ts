@@ -1,6 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { AST } from '@decipad/language';
 import { functionDefinitionToML } from './functionDefinitionToML';
+import { expressionToML } from './expressionToML';
 
 export const statementToML = async (
   statement: AST.Statement
@@ -19,7 +20,7 @@ export const statementToML = async (
     case 'categories':
       break;
     default:
-      return statementToML(statement);
+      return expressionToML(statement);
   }
   return '';
 };

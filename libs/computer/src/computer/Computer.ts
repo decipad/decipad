@@ -42,7 +42,7 @@ import {
   programWithAbstractNamesAndReferences,
   statementWithAbstractRefs,
 } from '../exprRefs';
-import { listenerHelper } from '../hooks';
+import { ListenerHelper, listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
 import { ResultStreams } from '../resultStreams';
 import { dropWhileComputing } from '../tools/dropWhileComputing';
@@ -605,12 +605,13 @@ export class Computer {
     );
   }
 
-  toMathML(blockId: string): string {
-    const statement =
-      this.latestProgram.asBlockIdMap.get(blockId)?.block?.args[0];
+  blockToMathML$: ListenerHelper<[blockId: string], Promise<string>> =
+    listenerHelper(this.results, async (_, blockId) => {
+      const statement =
+        this.latestProgram.asBlockIdMap.get(blockId)?.block?.args[0];
 
-    return statement ? statementToML(statement) : '';
-  }
+      return statement ? `<math>${await statementToML(statement)}</math>` : '';
+    });
 
   private computationQueue = fnQueue();
   private async enqueueComputation<T>(
