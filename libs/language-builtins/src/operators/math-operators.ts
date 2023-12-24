@@ -306,6 +306,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     formulaGroup: 'Numbers',
     syntax: 'sqrt(Number)',
     example: 'sqrt(9ft)',
+    toMathML: ([n]) => `<msqrt>${n}</msqrt>`,
   },
   ln: {
     argCount: 1,
@@ -401,35 +402,38 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       ],
       'infix'
     ),
-    toMathML: ([a, b]) => `${a}<mo>+</mo>${b}`,
+    toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>+</mo>${b}<mo>)</mo>`,
   },
-  '-': overloadBuiltin(
-    '-',
-    2,
-    [
-      {
-        argTypes: ['number', 'number'],
-        fnValues: async ([a, b], types) => {
-          if (secondArgIsPercentage(types)) {
+  '-': {
+    ...overloadBuiltin(
+      '-',
+      2,
+      [
+        {
+          argTypes: ['number', 'number'],
+          fnValues: async ([a, b], types) => {
+            if (secondArgIsPercentage(types)) {
+              return Value.Scalar.fromValue(
+                coherceToFraction(await a.getData()).mul(
+                  ONE.sub((await b.getData()) as DeciNumber)
+                )
+              );
+            }
+
             return Value.Scalar.fromValue(
-              coherceToFraction(await a.getData()).mul(
-                ONE.sub((await b.getData()) as DeciNumber)
+              coherceToFraction(await a.getData()).sub(
+                (await b.getData()) as DeciNumber
               )
             );
-          }
-
-          return Value.Scalar.fromValue(
-            coherceToFraction(await a.getData()).sub(
-              (await b.getData()) as DeciNumber
-            )
-          );
+          },
+          functor: binopFunctor,
         },
-        functor: binopFunctor,
-      },
-      ...dateOverloads['-'],
-    ],
-    'infix'
-  ),
+        ...dateOverloads['-'],
+      ],
+      'infix'
+    ),
+    toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>-</mo>${b}<mo>)</mo>`,
+  },
   'unary-': {
     argCount: 1,
     noAutoconvert: true,
@@ -447,6 +451,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         (await a.sharePercentage(b)).multiplyUnit(b.unit)
       ),
     operatorKind: 'infix',
+    toMathML: ([a, b]) => `${a}<mo>*</mo>${b}`,
   },
   // this is added when we use implicit multiplication instead of '*'
   // there is a separate function because this way we can tell it apart from '*'
@@ -468,6 +473,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         (await a.sharePercentage(b)).divideUnit(b.unit)
       ),
     operatorKind: 'infix',
+    toMathML: ([a, b]) => `<mfrac>
+      <mrow>${a}</mrow>
+      <mrow>${b}</mrow>
+    </mfrac>`,
   },
   per: {
     aliasFor: '/',
@@ -482,6 +491,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     formulaGroup: 'Numbers',
     syntax: 'Number mod Number',
     example: '5 mod 2',
+    toMathML: ([a, b]) => `${a}<mspace /><mo>mod</mo><mspace />${b}`,
   },
   modulo: {
     aliasFor: 'mod',
@@ -498,6 +508,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     absoluteNumberInput: true,
     functor: exponentiationFunctor,
     operatorKind: 'infix',
+    toMathML: ([a, b]) =>
+      `<msup><mrow><mo>(</mo>${a}<mo>)</mo></mrow>${b}</msup>`,
   },
   '^': {
     aliasFor: '**',

@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
-import { FC, useMemo } from 'react';
+import { FC, useEffect, useState } from 'react';
 import MathJax from 'react-mathjax-preview';
-import usePromise from 'react-use-promise';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { isElement } from '@udecode/plate-common';
@@ -21,9 +20,11 @@ export const FunctionResult: FC<CodeResultProps<'function'>> = ({
 }) => {
   const computer = useComputer();
   const { id } = getDefined(element);
-  const mathP = computer.blockToMathML$.use(id) ?? Promise.resolve('');
-  const [math] = usePromise(mathP, [mathP]);
-  console.log('math', math);
+  const [math, setMath] = useState('');
+  useEffect(() => {
+    const sub = computer.blockToMathML$(id).subscribe(setMath);
+    return () => sub.unsubscribe();
+  }, [computer, id]);
   const trigger =
     isElement(element) && math ? (
       <span data-highlight-changes css={functionResultStyles}>

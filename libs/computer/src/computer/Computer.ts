@@ -1,4 +1,4 @@
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import {
   combineLatestWith,
   distinctUntilChanged,
@@ -42,7 +42,7 @@ import {
   programWithAbstractNamesAndReferences,
   statementWithAbstractRefs,
 } from '../exprRefs';
-import { ListenerHelper, listenerHelper } from '../hooks';
+import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
 import { ResultStreams } from '../resultStreams';
 import { dropWhileComputing } from '../tools/dropWhileComputing';
@@ -605,13 +605,14 @@ export class Computer {
     );
   }
 
-  blockToMathML$: ListenerHelper<[blockId: string], Promise<string>> =
-    listenerHelper(this.results, async (_, blockId) => {
-      const statement =
-        this.latestProgram.asBlockIdMap.get(blockId)?.block?.args[0];
-
-      return statement ? `<math>${await statementToML(statement)}</math>` : '';
-    });
+  blockToMathML$(blockId: string): Observable<string> {
+    return this.results.pipe(
+      map(() => this.latestProgram.asBlockIdMap.get(blockId)?.block?.args[0]),
+      switchMap(async (statement) =>
+        statement ? `<math>${await statementToML(statement)}</math>` : ''
+      )
+    );
+  }
 
   private computationQueue = fnQueue();
   private async enqueueComputation<T>(

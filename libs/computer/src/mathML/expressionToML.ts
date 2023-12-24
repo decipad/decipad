@@ -48,7 +48,7 @@ export const expressionToML = async (
       switch (litArgs[0]) {
         case 'string': {
           return `<mo fence="true">"</mo>
-            <mo>${htmlescape(litArgs[1])}</mo>
+            <ms>${htmlescape(litArgs[1])}</ms>
             <mo fence="true">"</mo>`;
         }
         case 'number': {
