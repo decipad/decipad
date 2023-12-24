@@ -609,7 +609,7 @@ export class Computer {
     return this.results.pipe(
       map(() => this.latestProgram.asBlockIdMap.get(blockId)?.block?.args[0]),
       switchMap(async (statement) =>
-        statement ? `<math>${await statementToML(statement)}</math>` : ''
+        statement ? `<math>${await statementToML(statement, this)}</math>` : ''
       )
     );
   }

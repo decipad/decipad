@@ -3,6 +3,7 @@ import { AST, Time, getDateFromAstForm } from '@decipad/language';
 import { functionCallToML } from './functionCallToML';
 import { formatDate } from '@decipad/utils';
 import htmlescape from 'htmlescape';
+import { Computer } from '../computer/Computer';
 
 const defaultFormatForSpecificity = (s: Time.Specificity) => {
   switch (s) {
@@ -24,14 +25,15 @@ const defaultFormatForSpecificity = (s: Time.Specificity) => {
 };
 
 export const expressionToML = async (
-  expression: AST.Expression
+  expression: AST.Expression,
+  computer: Computer
 ): Promise<string> => {
   switch (expression?.type) {
     case 'ref': {
       return `<mi>${expression.args[0]}</mi>`;
     }
     case 'function-call': {
-      return functionCallToML(expression);
+      return functionCallToML(expression, computer);
     }
     case 'date': {
       const [dateMs, specificity] = getDateFromAstForm(expression.args);
