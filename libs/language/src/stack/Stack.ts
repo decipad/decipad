@@ -3,8 +3,6 @@ import { AnyMapping, anyMappingToMap, getDefined } from '@decipad/utils';
 export type VarGroup =
   // Global variables
   | 'global'
-  // Arguments and variables in the current function
-  | 'function'
   // The temporary scope (and if not found, function and global)
   | 'lexical';
 
@@ -74,10 +72,7 @@ export class Stack<T> {
         yield this.temporaryScopes[i];
       }
     }
-    if (
-      this.functionScope &&
-      (varGroup === 'lexical' || varGroup === 'function')
-    ) {
+    if (this.functionScope && varGroup === 'lexical') {
       yield this.functionScope;
     }
     yield this.globalScope;
@@ -87,10 +82,7 @@ export class Stack<T> {
     if (varGroup === 'lexical' && this.temporaryScopes.length) {
       return this.temporaryScopes[this.temporaryScopes.length - 1];
     }
-    if (
-      this.functionScope &&
-      (varGroup === 'function' || varGroup === 'lexical')
-    ) {
+    if (this.functionScope && varGroup === 'lexical') {
       return this.functionScope;
     }
     return this.globalScope;

@@ -17,7 +17,7 @@ let realm: Realm;
 beforeEach(() => {
   ctx = makeContext();
   realm = new Realm(ctx);
-  ctx.stack.setNamespaced(['Table', 'Col1'], t.number(), 'function');
+  ctx.stack.setNamespaced(['Table', 'Col1'], t.number(), 'lexical');
   ctx.stack.set('ColumnOfUnknownLength', t.column(t.number()));
   ctx.stack.createNamespace('Empty');
 });
@@ -335,7 +335,7 @@ describe('Column assignment evaluation', () => {
   beforeEach(async () => {
     realm = new Realm(ctx);
     realm.stack.createNamespace('Table');
-    realm.stack.setNamespaced(['Table', 'Col1'], jsCol([1, 2]), 'function');
+    realm.stack.setNamespaced(['Table', 'Col1'], jsCol([1, 2]), 'lexical');
     await inferStatement(realm, columnFormula);
     await inferStatement(realm, columnFormulaWithPrevious);
   });

@@ -2,7 +2,7 @@ import { Statement } from './AST';
 import type { Type } from './Type/Type';
 import { Value } from './Value/Value';
 
-export type VarGroup = 'global' | 'lexical' | 'function';
+export type VarGroup = 'global' | 'lexical';
 
 export interface ContextUtils {
   retrieveIndexByName: (indexName: string) => Type | null;

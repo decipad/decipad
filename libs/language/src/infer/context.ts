@@ -92,8 +92,7 @@ export const makeContext = ({
   );
 
   const utils: InferContextUtils = {
-    retrieveIndexByName: (indexName: string) =>
-      stack.get(indexName, 'function'),
+    retrieveIndexByName: (indexName: string) => stack.get(indexName, 'lexical'),
     retrieveVariableTypeByGlobalVariableName: (varName: string) =>
       stack.get(varName),
   };

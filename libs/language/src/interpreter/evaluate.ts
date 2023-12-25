@@ -60,7 +60,7 @@ async function internalEvaluate(
     case 'assign': {
       const varName = getIdentifierString(node.args[0]);
       const value = await evaluate(realm, node.args[1]);
-      realm.stack.set(varName, value, 'function', realm.statementId);
+      realm.stack.set(varName, value, 'lexical', realm.statementId);
       return value;
     }
     case 'ref': {

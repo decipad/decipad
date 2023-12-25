@@ -92,8 +92,7 @@ export const inferExpression = wrap(
         }
 
         console.log('ctx.stack', ctx.stack);
-        const fromStack =
-          ctx.stack.get(name) ?? ctx.stack.get(name, 'function');
+        const fromStack = ctx.stack.get(name);
         console.log('fromStack', name, fromStack);
         if (fromStack) {
           logRetrievedName(ctx, name);
@@ -280,11 +279,11 @@ const inferStatementInternal = wrap(
 
         const constant = getConstantByName(varName);
         const type =
-          constant || ctx.stack.has(varName, 'function')
+          constant || ctx.stack.has(varName)
             ? t.impossible(InferError.duplicatedName(varName))
             : await inferExpression(realm, nValue);
 
-        ctx.stack.set(varName, type, 'function', ctx.statementId);
+        ctx.stack.set(varName, type, 'lexical', ctx.statementId);
         return type;
       }
       case 'table': {

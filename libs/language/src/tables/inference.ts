@@ -2,7 +2,7 @@ import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { AST, InferError, Type, buildType as t } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { operators } from '@decipad/language-builtins';
+import { FullBuiltinSpec, operators } from '@decipad/language-builtins';
 import { getIdentifierString, walkAst, mutateAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
 import { pushTableContext } from '../infer/context';
@@ -19,12 +19,12 @@ export const inferTable = async (realm: Realm, table: AST.Table) => {
 
   const tableDef = table.args[0];
   const tableName = getIdentifierString(tableDef);
-  if (ctx.stack.has(tableName, 'function')) {
+  if (ctx.stack.has(tableName, 'lexical')) {
     return t.impossible(InferError.duplicatedName(tableName));
   }
 
   const tableType = await pushTableContext(ctx, tableName, async () => {
-    ctx.stack.createNamespace(tableName, 'function');
+    ctx.stack.createNamespace(tableName, 'lexical');
 
     for (const tableItem of table.args.slice(1)) {
       if (tableItem.type === 'table-column') {
@@ -39,7 +39,7 @@ export const inferTable = async (realm: Realm, table: AST.Table) => {
       }
     }
 
-    return sortType(getDefined(ctx.stack.get(tableName, 'function')));
+    return sortType(getDefined(ctx.stack.get(tableName, 'lexical')));
   });
 
   return produce(tableType, (type) => {
@@ -75,7 +75,7 @@ const fixColumnExp = (
             path
           );
         }
-        if (builtIn.coerceToColumn) {
+        if ((builtIn as FullBuiltinSpec).coerceToColumn) {
           insideColumnCoercionPaths.push(path);
         }
       }
@@ -127,10 +127,8 @@ export async function inferTableColumn(
   }
 ): Promise<Type> {
   const { inferContext: ctx } = realm;
-  ctx.stack.createNamespace(tableName, 'function');
-  const otherColumns = getDefined(
-    ctx.stack.getNamespace(tableName, 'function')
-  );
+  ctx.stack.createNamespace(tableName, 'lexical');
+  const otherColumns = getDefined(ctx.stack.getNamespace(tableName, 'lexical'));
 
   // eslint-disable-next-line no-underscore-dangle
   const _exp: AST.Expression =
@@ -169,7 +167,7 @@ export async function inferTableColumn(
   ctx.stack.setNamespaced(
     [tableName, columnName],
     type,
-    'function',
+    'lexical',
     ctx.statementId
   );
 

@@ -8,7 +8,7 @@ export const shouldEvaluate = (
 ) => {
   const type = realm.inferContext.stack.getNamespaced(
     [tableName, columnName],
-    'function'
+    'lexical'
   );
   return type != null && type.errorCause == null;
 };

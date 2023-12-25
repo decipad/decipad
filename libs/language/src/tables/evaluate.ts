@@ -109,7 +109,7 @@ export const evaluateTable = async (
   const tableName = getIdentifierString(tName);
   const indexName = getDefined(realm.getTypeAt(table).indexName);
 
-  realm.stack.createNamespace(tableName, 'function');
+  realm.stack.createNamespace(tableName, 'lexical');
 
   const tableDef = table.args[0];
   let tableLength: number | undefined = tableDef.args[1];
@@ -127,7 +127,7 @@ export const evaluateTable = async (
       realm.stack.setNamespaced(
         [tableName, name],
         value,
-        'function',
+        'lexical',
         realm.statementId
       );
     };
@@ -162,7 +162,7 @@ export const evaluateTable = async (
     return Value.sortValue(
       tableType,
       getInstanceof(
-        getDefined(realm.stack.get(tableName, 'function')),
+        getDefined(realm.stack.get(tableName, 'lexical')),
         Value.Table
       )
     )[1];
