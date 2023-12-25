@@ -91,9 +91,7 @@ export const inferExpression = wrap(
           return c.type;
         }
 
-        console.log('ctx.stack', ctx.stack);
         const fromStack = ctx.stack.get(name);
-        console.log('fromStack', name, fromStack);
         if (fromStack) {
           logRetrievedName(ctx, name);
           return sortType(fromStack);
