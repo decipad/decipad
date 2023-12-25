@@ -4,7 +4,6 @@ import MathJax from 'react-mathjax-preview';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { useComputer } from '@decipad/react-contexts';
-import { getDefined } from '@decipad/utils';
 
 const functionResultStyles = css({
   textOverflow: 'ellipsis',
@@ -18,12 +17,14 @@ export const FunctionResult: FC<CodeResultProps<'function'>> = ({
   element,
 }) => {
   const computer = useComputer();
-  const { id } = getDefined(element);
   const [math, setMath] = useState('');
   useEffect(() => {
-    const sub = computer.blockToMathML$(id).subscribe(setMath);
-    return () => sub.unsubscribe();
-  }, [computer, id]);
+    if (element) {
+      const sub = computer.blockToMathML$(element.id).subscribe(setMath);
+      return () => sub.unsubscribe();
+    }
+    return undefined;
+  }, [computer, element]);
   const trigger = (
     <span data-highlight-changes css={functionResultStyles}>
       ƒ
