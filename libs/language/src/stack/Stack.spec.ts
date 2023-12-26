@@ -69,20 +69,18 @@ it('checks for the presence of a variable', async () => {
 });
 
 it('can push a function call', async () => {
-  stack.set('GlobalScope', 'GlobalScope', 'global');
+  stack.set('name', 'value1');
 
   await stack.withPush(async () => {
-    stack.set('GlobalScope', 'garbage');
-    stack.set('garbage', 'garbage');
+    stack.set('name', 'value2');
 
     await stack.withPush(() => {
-      expect(stack.get('GlobalScope')).toEqual('GlobalScope');
-      expect(stack.get('garbage')).toEqual(null);
+      expect(stack.get('name')).toEqual('value2');
     });
 
-    expect(stack.get('GlobalScope')).toEqual('garbage');
-    expect(stack.get('garbage')).toEqual('garbage');
+    expect(stack.get('name')).toEqual('value2');
   });
+  expect(stack.get('name')).toEqual('value1');
 });
 
 it('can use namespaces', () => {
