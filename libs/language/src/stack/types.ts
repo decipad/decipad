@@ -37,7 +37,7 @@ export interface Stack<T> {
   setNamespaced(
     [ns, name]: readonly [namespace: string, name: string],
     value: T,
-    id: string | undefined
+    id?: string | undefined
   ): void;
 
   setMulti(variables: AnyMapping<T>): void;

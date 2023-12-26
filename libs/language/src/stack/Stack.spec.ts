@@ -30,7 +30,7 @@ it('can push and pop contexts', async () => {
 it('can check if names are global', async () => {
   stack.set('variable', '1');
   stack.set('globalVariable', '1');
-  stack.setNamespaced(['Table', 'Column'], '1', 'lexical');
+  stack.setNamespaced(['Table', 'Column'], '1');
 
   await stack.withPush(() => {
     expect(stack.isNameGlobal(['', 'variable'])).toEqual(true);
