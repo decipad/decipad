@@ -2,7 +2,11 @@ import { getDefined, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { AST, ContextUtils, Value } from '@decipad/language-types';
 import type { ExternalDataMap, Context } from '..';
-import { Stack, StackNamespaceJoiner, StackNamespaceSplitter } from '../stack';
+import {
+  StackNamespaceJoiner,
+  StackNamespaceSplitter,
+  createStack,
+} from '../stack';
 import { ExpressionCache } from '../expression-cache';
 import { InterpreterStats, initialInterpreterStats } from './interpreterStats';
 import { simpleExpressionEvaluate } from './simpleExpressionEvaluate';
@@ -12,7 +16,7 @@ import { simpleExpressionEvaluate } from './simpleExpressionEvaluate';
 // contains a stack of variables and a map of
 // function names to AST.FunctionDefinition.
 export class Realm {
-  stack = new Stack<Value.Value>(
+  stack = createStack<Value.Value>(
     undefined,
     tableItemsToTable,
     tableToTableItems

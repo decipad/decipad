@@ -14,6 +14,7 @@ import {
   StackNamespaceJoiner,
   StackNamespaceSplitter,
   StackNamespaceRetrieverHackForTypesystemTables,
+  createStack,
 } from '../stack';
 import { sortType } from './sortType';
 import { ContextStats, initialInferStats } from './inferStats';
@@ -83,7 +84,7 @@ export const makeContext = ({
     return sortedTable;
   };
 
-  const stack = new Stack(
+  const stack = createStack(
     initialGlobalScope,
     typesToTable,
     tableToTypes,

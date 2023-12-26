@@ -4,26 +4,12 @@ import {
   anyMappingToMap,
   getDefined,
 } from '@decipad/utils';
-
-/** Take a mapping of keys to values and join it. Used to join tables */
-export type StackNamespaceJoiner<T> = (
-  x: ReadonlyMap<string, T>,
-  nsName: string
-) => T;
-
-/** Take a stack item and split it. Used to split tables ondemand */
-export type StackNamespaceSplitter<T> = (
-  x: T
-) => Iterable<[string, T]> | undefined;
-
-/**
- * MASSIVE HACK
- * Language tables contain the types of "CELLS", not the types of the columns. So we need a callback to raise the dimension of the cells to the column-level.
- */
-export type StackNamespaceRetrieverHackForTypesystemTables<T> = (
-  x: T,
-  container: T
-) => T;
+import {
+  Stack,
+  StackNamespaceJoiner,
+  StackNamespaceRetrieverHackForTypesystemTables,
+  StackNamespaceSplitter,
+} from './types';
 
 /**
  * Holds scopes, which are maps of variable names to things like Type,
@@ -36,7 +22,7 @@ export type StackNamespaceRetrieverHackForTypesystemTables<T> = (
  * When calling a function, use .pushFunction and .popFunction to replace the
  * temporary scopes and leave only the global variables and a local scope available.
  */
-export class Stack<T> {
+export class StackImpl<T> {
   private globalScope: Map<string, Map<string, T>>;
 
   /** Non-call scopes that can be pushed and popped. Used within tables for storing column names */
@@ -255,3 +241,17 @@ export class Stack<T> {
     }
   }
 }
+
+export const createStack = <T>(
+  initialGlobalScope: AnyMapping<T> | undefined,
+  namespaceJoiner: StackNamespaceJoiner<T>,
+  namespaceSplitter: StackNamespaceSplitter<T>,
+  namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T> = (x) =>
+    x
+): Stack<T> =>
+  new StackImpl(
+    initialGlobalScope,
+    namespaceJoiner,
+    namespaceSplitter,
+    namespaceRetriever
+  );

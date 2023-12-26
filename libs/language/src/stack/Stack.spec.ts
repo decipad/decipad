@@ -1,9 +1,9 @@
 import stringify from 'json-stringify-safe';
-import { Stack } from './index';
+import { Stack, createStack } from './index';
 
 let stack: Stack<string>;
 beforeEach(() => {
-  stack = new Stack(
+  stack = createStack(
     undefined,
     (nsContents) => stringify([...nsContents]),
     (table) => {
@@ -223,7 +223,7 @@ describe('can set with an ID', () => {
 });
 
 it('has a weird namespace retriever for language tables', () => {
-  const stack = new Stack<string>(
+  const stack = createStack<string>(
     undefined,
     (nsContents) => stringify([...nsContents]),
     (table) => {
