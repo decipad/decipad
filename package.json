@@ -528,7 +528,7 @@
     "webpack": "5.89.0",
     "webpack-bundle-analyzer": "^4.10.0",
     "worker-loader": "^3.0.8",
-    "ws": "8.14.0"
+    "ws": "8.16.0"
   },
   "resolutions": {
     "@types/react": "18.2.7",
