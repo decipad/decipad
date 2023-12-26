@@ -57,7 +57,7 @@ export class Realm {
     const parentExpressionCache = this.expressionCache;
     this.expressionCache = new ExpressionCache(parentExpressionCache);
     try {
-      return await this.stack.withPushCall(wrapper);
+      return await this.stack.withPush(wrapper);
     } finally {
       this.expressionCache = parentExpressionCache;
     }
@@ -80,8 +80,8 @@ export class Realm {
       ...this.inferContext.utils,
       simpleExpressionEvaluate: async (s: AST.Statement) =>
         simpleExpressionEvaluate(this, s),
-      retrieveVariableValueByGlobalVariableName: (varName, group) =>
-        this.stack.get(varName, group),
+      retrieveVariableValueByGlobalVariableName: (varName) =>
+        this.stack.get(varName),
     };
   }
 

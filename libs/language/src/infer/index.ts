@@ -281,7 +281,7 @@ const inferStatementInternal = wrap(
             ? t.impossible(InferError.duplicatedName(varName))
             : await inferExpression(realm, nValue);
 
-        ctx.stack.set(varName, type, 'lexical', ctx.statementId);
+        ctx.stack.set(varName, type, ctx.statementId);
         return type;
       }
       case 'table': {

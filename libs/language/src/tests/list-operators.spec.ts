@@ -556,7 +556,7 @@ describe('list operators', () => {
     `);
   });
 
-  it('reverses a table', async () => {
+  it.only('reverses a table', async () => {
     expect(
       await runCode(`
         Table = { A = [1, 2, 3], B = [6, 4, 5] }

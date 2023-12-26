@@ -19,12 +19,12 @@ export const inferTable = async (realm: Realm, table: AST.Table) => {
 
   const tableDef = table.args[0];
   const tableName = getIdentifierString(tableDef);
-  if (ctx.stack.has(tableName, 'lexical')) {
+  if (ctx.stack.has(tableName)) {
     return t.impossible(InferError.duplicatedName(tableName));
   }
 
   const tableType = await pushTableContext(ctx, tableName, async () => {
-    ctx.stack.createNamespace(tableName, 'lexical');
+    ctx.stack.createNamespace(tableName);
 
     for (const tableItem of table.args.slice(1)) {
       if (tableItem.type === 'table-column') {
@@ -39,7 +39,7 @@ export const inferTable = async (realm: Realm, table: AST.Table) => {
       }
     }
 
-    return sortType(getDefined(ctx.stack.get(tableName, 'lexical')));
+    return sortType(getDefined(ctx.stack.get(tableName)));
   });
 
   return produce(tableType, (type) => {
@@ -127,8 +127,8 @@ export async function inferTableColumn(
   }
 ): Promise<Type> {
   const { inferContext: ctx } = realm;
-  ctx.stack.createNamespace(tableName, 'lexical');
-  const otherColumns = getDefined(ctx.stack.getNamespace(tableName, 'lexical'));
+  ctx.stack.createNamespace(tableName);
+  const otherColumns = getDefined(ctx.stack.getNamespace(tableName));
 
   // eslint-disable-next-line no-underscore-dangle
   const _exp: AST.Expression =
@@ -164,12 +164,7 @@ export async function inferTableColumn(
     return type;
   }
 
-  ctx.stack.setNamespaced(
-    [tableName, columnName],
-    type,
-    'lexical',
-    ctx.statementId
-  );
+  ctx.stack.setNamespaced([tableName, columnName], type, ctx.statementId);
 
   return type;
 }

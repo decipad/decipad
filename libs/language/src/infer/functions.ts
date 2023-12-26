@@ -34,7 +34,7 @@ export const inferFunction = async (
   givenArguments: Type[]
 ): Promise<Type> => {
   const { inferContext: ctx } = realm;
-  return ctx.stack.withPushCall(async () => {
+  return ctx.stack.withPush(async () => {
     const [fName, fArgs, fBody] = func.args;
 
     if (givenArguments.length !== fArgs.args.length) {

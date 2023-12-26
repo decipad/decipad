@@ -32,7 +32,7 @@ export const inferColumnAssign = async (
     return table ?? t.impossible(InferError.missingVariable(tableName));
   }
 
-  if (ctx.stack.hasNamespaced([tableName, columnName], 'lexical')) {
+  if (ctx.stack.hasNamespaced([tableName, columnName])) {
     return t.impossible(InferError.duplicateTableColumn(columnName));
   }
 
@@ -83,11 +83,8 @@ export async function evaluateColumnAssign(
   realm.stack.setNamespaced(
     [tableName, columnName],
     newColumn,
-    'lexical',
     realm.statementId
   );
 
-  return getDefined(
-    realm.stack.getNamespaced([tableName, columnName], 'lexical')
-  );
+  return getDefined(realm.stack.getNamespaced([tableName, columnName]));
 }

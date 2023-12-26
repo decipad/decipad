@@ -14,7 +14,6 @@ import {
   StackNamespaceJoiner,
   StackNamespaceSplitter,
   StackNamespaceRetrieverHackForTypesystemTables,
-  VarGroup,
 } from '../stack';
 import { sortType } from './sortType';
 import { ContextStats, initialInferStats } from './inferStats';
@@ -92,7 +91,7 @@ export const makeContext = ({
   );
 
   const utils: InferContextUtils = {
-    retrieveIndexByName: (indexName: string) => stack.get(indexName, 'lexical'),
+    retrieveIndexByName: (indexName: string) => stack.get(indexName),
     retrieveVariableTypeByGlobalVariableName: (varName: string) =>
       stack.get(varName),
   };
@@ -146,11 +145,10 @@ export const pushTableContext = async <T>(
 
 export const logRetrievedName = (
   ctx: Context,
-  name: string | readonly [string, string],
-  group: VarGroup = 'lexical'
+  name: string | readonly [string, string]
 ) => {
   const nsName = typeof name === 'string' ? (['', name] as const) : name;
-  if (ctx.usedNames && ctx.stack.isNameGlobal(nsName, group)) {
+  if (ctx.usedNames && ctx.stack.isNameGlobal(nsName)) {
     ctx.usedNames.push(nsName);
   }
 };

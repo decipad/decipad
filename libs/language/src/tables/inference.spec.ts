@@ -37,7 +37,7 @@ it('allows empty tables', async () => {
 });
 
 it('forbids tables inside functions', async () => {
-  await nilCtx.stack.withPushCall(async () => {
+  await nilCtx.stack.withPush(async () => {
     const tbl = table('TableName', {
       Calculated: n('ref', 'SomeCol'),
     });

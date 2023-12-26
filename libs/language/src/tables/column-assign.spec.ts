@@ -285,7 +285,7 @@ describe('Column assignment inference', () => {
   });
 
   it('only works in global scope', async () => {
-    await ctx.stack.withPushCall(async () => {
+    await ctx.stack.withPush(async () => {
       const error = await inferColumnAssign(
         realm,
         tableColAssign('Table', 'Col2', col(1, 2))
