@@ -1,17 +1,11 @@
 import {
-  MyElement,
   PlateComponent,
   SubmitForm as SubmitFormType,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { exportProgram } from '@decipad/import';
-import { DraggableBlock } from '../DraggableBlock/DraggableBlock';
-import { ComponentProps, FC, ReactNode, useCallback, useState } from 'react';
-import {
-  PermissionType,
-  useGetNotebookMetaQuery,
-  useWorkspaceSecrets,
-} from '@decipad/graphql-client';
+import { exportProgramByVarname } from '@decipad/import';
+import { useCallback, useState } from 'react';
+import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { Button, InputField } from '../../atoms';
 import {
   useComputer,
@@ -81,6 +75,8 @@ const DocumentOwnerUI = ({
 const documentGuestContainerStyles = css({
   display: 'grid',
   gridTemplateColumns: 'auto 1fr auto',
+  alignItems: 'center',
+  gap: '8px',
 });
 
 const DocumentGuestUI = ({
@@ -136,7 +132,7 @@ export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
     // TODO show an error
     if (!secret) return;
 
-    const exportedProgram = await exportProgram(
+    const exportedProgram = await exportProgramByVarname(
       computer.results.value,
       computer.getSymbolDefinedInBlock.bind(computer)
     );
@@ -144,14 +140,13 @@ export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
     fetch(proxyUrl, {
       method: 'POST',
       body: JSON.stringify({
-        body: JSON.stringify({ data: exportedProgram }),
+        body: JSON.stringify({ data: exportedProgram, email }),
         isBase64Encoded: false,
         method: 'POST',
         url: `{{{secrets.${secret}}}}`,
       }),
     });
   }, [element, email]);
-  console.log('element', secret, element);
 
   return (
     <div contentEditable={false}>
