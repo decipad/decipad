@@ -161,11 +161,11 @@ export async function inferTableColumn(
 
   linkToAST(columnAst, type);
 
+  ctx.stack.setNamespaced([tableName, columnName], type, ctx.statementId);
+
   if (type.errorCause) {
     return type;
   }
-
-  ctx.stack.setNamespaced([tableName, columnName], type, ctx.statementId);
 
   return type;
 }
