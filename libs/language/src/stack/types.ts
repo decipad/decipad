@@ -25,6 +25,8 @@ export interface Stack<T> {
   isNameGlobal([ns, name]: readonly [string, string]): boolean;
   globalVariables: ReadonlyMap<string, T>;
 
+  availableVariables: ReadonlyMap<string, T>;
+
   namespaces: Iterable<[string, ReadonlyMap<string, T>]>;
 
   getNamespace(ns: string): Map<string, T> | undefined;

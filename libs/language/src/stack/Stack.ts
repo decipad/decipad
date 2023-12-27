@@ -91,6 +91,22 @@ export class StackImpl<T> {
     return out;
   }
 
+  get availableVariables(): ReadonlyMap<string, T> {
+    const out = new Map<string, T>();
+    for (const oneScope of this.getVisibleScopes()) {
+      for (const [ns, scope] of oneScope.entries()) {
+        if (ns !== '') out.set(ns, this.namespaceJoiner(scope, ns));
+        else {
+          for (const [key, val] of scope.entries()) {
+            out.set(key, val);
+          }
+        }
+      }
+    }
+
+    return out;
+  }
+
   get namespaces(): Iterable<[string, ReadonlyMap<string, T>]> {
     return (function* getNs(globals) {
       for (const [ns, items] of globals.entries()) {

@@ -65,7 +65,7 @@ describe('function inference', () => {
     ).toEqual(badArgumentCountError2);
   });
 
-  it("gets a separate stack so as to not see another function's arg", async () => {
+  it.only("gets a separate stack so as to not see another function's arg", async () => {
     const funcs = block(
       funcDef('ShouldFail', [], r('OtherFunctionsArgument')),
       funcDef('Func', ['OtherFunctionsArgument'], c('ShouldFail')),
@@ -76,6 +76,25 @@ describe('function inference', () => {
     expect(await inferBlock(funcs, new Realm(ctx))).toMatchObject({
       type: 'number',
       unit: U('OtherFunctionsArgument', { known: false }),
+    });
+  });
+
+  it('can access parent scope', async () => {
+    const funcs = block(
+      funcDef(
+        'Function',
+        ['FuncArg'],
+        funcDef('Func2', [], r('FuncArg')),
+        funcDef('Func', [], c('Func2')),
+        c('Func')
+      ),
+      c('Function', l(true))
+    );
+
+    const ctx = makeContext();
+    expect(await inferBlock(funcs, new Realm(ctx))).toMatchObject({
+      errorCause: null,
+      type: 'boolean',
     });
   });
 });

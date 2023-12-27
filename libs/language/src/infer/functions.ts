@@ -36,6 +36,7 @@ export const inferFunction = async (
   const { inferContext: ctx } = realm;
   return ctx.stack.withPush(async () => {
     const [fName, fArgs, fBody] = func.args;
+    console.log('--->', getIdentifierString(fName), givenArguments);
 
     if (givenArguments.length !== fArgs.args.length) {
       const error = InferError.expectedArgCount(
@@ -47,15 +48,21 @@ export const inferFunction = async (
       return t.impossible(error);
     }
 
+    console.log('Args', fArgs.args.map(getIdentifierString));
+
     for (const [argDef, arg] of zip(fArgs.args, givenArguments)) {
       ctx.stack.set(getIdentifierString(argDef), arg);
     }
+
+    console.log('availble variables', ctx.stack.availableVariables);
 
     let returned;
     for (const statement of fBody.args) {
       // eslint-disable-next-line no-await-in-loop
       returned = await inferStatement(realm, statement);
     }
+
+    console.log('<---- fName', getIdentifierString(fName));
 
     return getDefined(returned, 'panic: function did not return');
   });
