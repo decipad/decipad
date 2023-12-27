@@ -121,10 +121,6 @@ export const evaluateTable = async (
     }
     tableLength ??= valueCount;
 
-    if (!realm.stack.isInGlobalScope) {
-      throw new Error('should be in global scope');
-    }
-
     tableColumns.set(name, value);
     realm.stack.setNamespaced([tableName, name], value, realm.statementId);
   };
