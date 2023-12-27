@@ -1,4 +1,4 @@
-import { getDefined, zip } from '@decipad/utils';
+import { PromiseOrType, getDefined, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { AST, ContextUtils, Value } from '@decipad/language-types';
 import type { ExternalDataMap, Context } from '..';
@@ -45,6 +45,19 @@ export class Realm {
       this.maybeGetTypeAt(node),
       `Could not find type for ${node.type}`
     );
+  }
+
+  async scopedToDepth<T>(
+    depth: number,
+    wrapper: () => PromiseOrType<T>
+  ): Promise<T> {
+    const stackBefore = this.stack;
+    this.stack = stackBefore.scopedToDepth(depth);
+    try {
+      return await wrapper();
+    } finally {
+      this.stack = stackBefore;
+    }
   }
 
   async withPush<T>(wrapper: () => Promise<T>): Promise<T> {

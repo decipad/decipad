@@ -22,6 +22,8 @@ export type StackNamespaceRetrieverHackForTypesystemTables<T> = (
 
 export interface Stack<T> {
   isInGlobalScope: boolean;
+  depth: number;
+  scopedToDepth(depth: number): Stack<T>;
   isNameGlobal([ns, name]: readonly [string, string]): boolean;
   globalVariables: ReadonlyMap<string, T>;
 

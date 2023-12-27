@@ -65,7 +65,7 @@ describe('function inference', () => {
     ).toEqual(badArgumentCountError2);
   });
 
-  it.only("gets a separate stack so as to not see another function's arg", async () => {
+  it("gets a separate stack so as to not see another function's arg", async () => {
     const funcs = block(
       funcDef('ShouldFail', [], r('OtherFunctionsArgument')),
       funcDef('Func', ['OtherFunctionsArgument'], c('ShouldFail')),

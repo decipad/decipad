@@ -1,8 +1,9 @@
 import {
-  AnyMapping,
+  AnyReadonlyMapping,
   PromiseOrType,
   anyMappingToMap,
   getDefined,
+  identity,
 } from '@decipad/utils';
 import {
   Stack,
@@ -26,7 +27,7 @@ export class StackImpl<T> {
   private globalScope: Map<string, Map<string, T>>;
 
   /** Non-call scopes that can be pushed and popped. Used within tables for storing column names */
-  private temporaryScopes: Map<string, Map<string, T>>[] = [];
+  private temporaryScopes: Map<string, Map<string, T>>[];
   private namespaceJoiner: StackNamespaceJoiner<T>;
   private namespaceSplitter: StackNamespaceSplitter<T>;
   private namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T>;
@@ -34,16 +35,16 @@ export class StackImpl<T> {
   private idMap = new Map<string, readonly [string, string]>();
 
   constructor(
-    initialGlobalScope: AnyMapping<T> | undefined,
+    initialGlobalScope: AnyReadonlyMapping<T> | undefined,
     namespaceJoiner: StackNamespaceJoiner<T>,
     namespaceSplitter: StackNamespaceSplitter<T>,
-    namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T> = (
-      x
-    ) => x
+    namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T> = identity,
+    temporaryScopes: Map<string, Map<string, T>>[] = []
   ) {
     this.globalScope = new Map([
       ['', anyMappingToMap(initialGlobalScope ?? new Map())],
     ]);
+    this.temporaryScopes = temporaryScopes;
     this.namespaceJoiner = namespaceJoiner;
     this.namespaceSplitter = namespaceSplitter;
     this.namespaceRetriever = namespaceRetriever;
@@ -105,6 +106,20 @@ export class StackImpl<T> {
     }
 
     return out;
+  }
+
+  get depth(): number {
+    return this.temporaryScopes.length;
+  }
+
+  scopedToDepth(depth: number) {
+    return new StackImpl(
+      this.globalVariables,
+      this.namespaceJoiner as StackNamespaceJoiner<T>,
+      this.namespaceSplitter,
+      this.namespaceRetriever,
+      this.temporaryScopes.slice(0, depth)
+    );
   }
 
   get namespaces(): Iterable<[string, ReadonlyMap<string, T>]> {
@@ -178,7 +193,7 @@ export class StackImpl<T> {
     subMap.set(name, value);
   }
 
-  setMulti(variables: AnyMapping<T>) {
+  setMulti(variables: AnyReadonlyMapping<T>) {
     for (const [k, v] of anyMappingToMap(variables).entries()) {
       this.set(k, v);
     }
@@ -259,11 +274,10 @@ export class StackImpl<T> {
 }
 
 export const createStack = <T>(
-  initialGlobalScope: AnyMapping<T> | undefined,
+  initialGlobalScope: AnyReadonlyMapping<T> | undefined,
   namespaceJoiner: StackNamespaceJoiner<T>,
   namespaceSplitter: StackNamespaceSplitter<T>,
-  namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T> = (x) =>
-    x
+  namespaceRetriever?: StackNamespaceRetrieverHackForTypesystemTables<T>
 ): Stack<T> =>
   new StackImpl(
     initialGlobalScope,
