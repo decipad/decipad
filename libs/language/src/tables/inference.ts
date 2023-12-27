@@ -13,9 +13,6 @@ import { Realm } from '../interpreter';
 
 export const inferTable = async (realm: Realm, table: AST.Table) => {
   const { inferContext: ctx } = realm;
-  if (!ctx.stack.isInGlobalScope) {
-    return t.impossible(InferError.forbiddenInsideFunction('table'));
-  }
 
   const tableDef = table.args[0];
   const tableName = getIdentifierString(tableDef);

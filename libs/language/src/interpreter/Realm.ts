@@ -57,16 +57,6 @@ export class Realm {
     }
   }
 
-  async withPushCall<T>(wrapper: () => Promise<T>): Promise<T> {
-    const parentExpressionCache = this.expressionCache;
-    this.expressionCache = new ExpressionCache(parentExpressionCache);
-    try {
-      return await this.stack.withPush(wrapper);
-    } finally {
-      this.expressionCache = parentExpressionCache;
-    }
-  }
-
   clearCacheForSymbols(symbols: string[]): void {
     this.expressionCache.clearCacheResultsForSymbols(symbols);
   }

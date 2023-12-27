@@ -115,7 +115,7 @@ async function internalEvaluate(
         );
         const customFunc = getDefined(realm.functions.get(funcName));
 
-        return realm.withPushCall(async () => {
+        return realm.withPush(async () => {
           for (let i = 0; i < args.length; i++) {
             const argName = getIdentifierString(customFunc.args[1].args[i]);
 
