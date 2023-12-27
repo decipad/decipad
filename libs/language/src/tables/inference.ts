@@ -39,9 +39,13 @@ export const inferTable = async (realm: Realm, table: AST.Table) => {
     return sortType(getDefined(ctx.stack.get(tableName)));
   });
 
-  return produce(tableType, (type) => {
+  const tableFinalType = produce(tableType, (type) => {
     [, type.rowCount] = tableDef.args;
   });
+
+  ctx.stack.set(tableName, tableFinalType);
+
+  return tableFinalType;
 };
 
 const fixColumnExp = (
