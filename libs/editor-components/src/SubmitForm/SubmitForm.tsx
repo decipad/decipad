@@ -6,7 +6,6 @@ import { SubmitForm as SubmitFormComponent } from '@decipad/ui';
 export const SubmitForm: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_SUBMIT_FORM);
 
-  console.log('SUBMIT FORM');
   return (
     <DraggableBlock blockKind="codeLine" element={props.element}>
       <SubmitFormComponent {...props} />
