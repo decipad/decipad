@@ -24,6 +24,7 @@ export const availableFlags = [
   'AI_ASSISTANT_CHAT',
   // Enable UI tokens usage
   'RESOURCE_USAGE_COUNT',
+  'ENABLE_SUBMIT_FORM',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -75,6 +76,7 @@ let overrides: Flags = {
   SILLY_NAMES: false,
   RESOURCE_USAGE_COUNT: true,
   AI_ASSISTANT_CHAT: true,
+  ENABLE_SUBMIT_FORM: false,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();

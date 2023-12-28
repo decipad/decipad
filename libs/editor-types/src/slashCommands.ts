@@ -27,4 +27,4 @@ export type SlashCommand =
   | 'upload-image'
   | 'upload-csv'
   | 'upload-embed'
-  | 'submission-form';
+  | 'submit-form';

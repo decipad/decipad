@@ -53,7 +53,7 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_STRUCTURED_VARNAME,
-  ELEMENT_SUBMISSION_FORM,
+  ELEMENT_SUBMIT_FORM,
   ELEMENT_TAB,
   ELEMENT_TITLE,
   ELEMENT_VARIABLE_DEF,
@@ -211,7 +211,7 @@ export interface InlineNumberElement extends BaseElement {
 }
 
 export interface SubmitForm extends BaseElement {
-  type: typeof ELEMENT_SUBMISSION_FORM;
+  type: typeof ELEMENT_SUBMIT_FORM;
   blockId: string;
   children: [EmptyText];
 }
@@ -305,7 +305,7 @@ export type BlockElement =
   | IframeEmbedElement
   // Draw Elements
   | DrawElementDescendant
-  // Submission elements
+  // Submit form elements
   | SubmitForm;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
@@ -411,5 +411,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DISPLAY,
   ELEMENT_IFRAME,
   ELEMENT_MEDIA_EMBED,
-  ELEMENT_SUBMISSION_FORM,
+  ELEMENT_SUBMIT_FORM,
 ];

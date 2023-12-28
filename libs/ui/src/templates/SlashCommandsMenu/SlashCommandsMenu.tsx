@@ -29,6 +29,7 @@ import {
   Value,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 type Theme = 'Ocean' | 'Mint' | 'Orange' | 'Wine' | 'Daffodil';
 
@@ -136,12 +137,12 @@ const modelGroup = (paint: boolean) => ({
   items: dataItems(paint),
 });
 
-const submissionItems = (paint: boolean) => {
+const submitFormItems = (paint: boolean) => {
   const color = paint ? 'Orange' : undefined;
   return [
     {
-      command: 'submission-form',
-      title: 'Submission form',
+      command: 'submit-form',
+      title: 'Submit form',
       description: 'Make document submittable to readers',
       // TODO change
       icon: paintIcon(<FormulaSlash />, color),
@@ -157,9 +158,9 @@ const submissionItems = (paint: boolean) => {
   ];
 };
 
-const submissionGroup = (paint: boolean) => ({
-  title: 'Submission',
-  items: submissionItems(paint),
+const submitGroup = (paint: boolean) => ({
+  title: 'Submit form',
+  items: submitFormItems(paint),
 });
 
 const integrationsGroups = (paint: boolean) => ({
@@ -357,7 +358,7 @@ const groups = (paint: boolean) => [
   mostFrequentlyUsedGroup(paint),
   modelGroup(paint),
   integrationsGroups(paint),
-  submissionGroup(paint),
+  ...(isFlagEnabled('ENABLE_SUBMIT_FORM') ? [submitGroup(paint)] : []),
   widgetGroup(paint),
   visualisationGroup(paint),
   writingGroup(paint),

@@ -39,7 +39,7 @@ import {
   ELEMENT_MEDIA_EMBED,
   ELEMENT_OL,
   ELEMENT_PARAGRAPH,
-  ELEMENT_SUBMISSION_FORM,
+  ELEMENT_SUBMIT_FORM,
   ELEMENT_UL,
   ElementKind,
   MARK_BOLD,
@@ -75,7 +75,7 @@ export const components = (computer: RemoteComputer): PlateComponents => ({
   [ELEMENT_IFRAME]: IframeEmbed,
 
   // Submit
-  [ELEMENT_SUBMISSION_FORM]: SubmitForm,
+  [ELEMENT_SUBMIT_FORM]: SubmitForm,
 
   // Lists
   [ELEMENT_UL]: UnorderedList,

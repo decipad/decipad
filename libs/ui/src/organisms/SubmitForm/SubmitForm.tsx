@@ -1,8 +1,4 @@
-import {
-  PlateComponent,
-  SubmitForm as SubmitFormType,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
 import { exportProgramByVarname } from '@decipad/import';
 import { useCallback, useState } from 'react';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
@@ -19,6 +15,8 @@ import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { SelectInput } from '../../SelectInput';
+import { Loading } from '../../icons';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const documentownerContainerStyles = css({
   display: 'grid',
@@ -52,7 +50,7 @@ const DocumentOwnerUI = ({
   return (
     <div css={documentownerContainerStyles}>
       <SelectInput
-        labelText="Submission URL"
+        labelText="Endpoint URL"
         value={targetUrl}
         setValue={(s) => {
           setTargetUrl(s);
@@ -79,21 +77,46 @@ const documentGuestContainerStyles = css({
   gap: '8px',
 });
 
+const documentGuestSuccessStyles = css({});
+const documentGuestErrorStyles = css({});
+
 const DocumentGuestUI = ({
   email,
   setEmail,
   onSubmit,
+  formStatus,
 }: {
   email: string;
   setEmail: (e: string) => void;
   onSubmit: () => void;
+  formStatus: FormStatus;
 }) => {
+  if (formStatus.status === 'success') {
+    return <div css={documentGuestSuccessStyles}>Thank you for submitting</div>;
+  }
+
   return (
-    <div css={documentGuestContainerStyles}>
-      <label htmlFor="">Email</label>
-      <InputField type="email" size="small" value={email} onChange={setEmail} />
-      <Button onClick={onSubmit}>Submit</Button>
-    </div>
+    <>
+      <div css={documentGuestContainerStyles}>
+        <label htmlFor="">Email</label>
+        <InputField
+          type="email"
+          size="small"
+          value={email}
+          onChange={setEmail}
+        />
+        {formStatus.status === 'loading' ? (
+          <Loading />
+        ) : (
+          <Button onClick={onSubmit}>Submit</Button>
+        )}
+      </div>
+      {formStatus.status === 'error' && (
+        <div css={documentGuestErrorStyles}>
+          {formStatus.error || 'An error occured.'}
+        </div>
+      )}
+    </>
   );
 };
 
@@ -101,8 +124,17 @@ type SubmitFormProps = PlateComponent<{
   onDrop?: any;
 }>;
 
+type FormStatus =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'success' }
+  | { status: 'error'; error: string };
+
 export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
-  const { children, element } = props;
+  if (!isFlagEnabled('ENABLE_SUBMIT_FORM')) {
+    return null;
+  }
+  const { element } = props;
   const [email, setEmail] = useState('');
   const {
     workspaceInfo: { id: workspaceId },
@@ -118,6 +150,8 @@ export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
 
   const path = useNodePath(element);
 
+  const [formStatus, setFormStatus] = useState<FormStatus>({ status: 'idle' });
+
   const updatePath = usePathMutatorCallback(
     editor,
     path,
@@ -129,24 +163,44 @@ export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
   const computer = useComputer();
 
   const handleSubmit = useCallback(async () => {
-    // TODO show an error
-    if (!secret) return;
+    // We don't show submit UI unless secret is present, so this should never happen.
+    if (!secret) {
+      console.error('Form submitted when no secret is present.');
+      return;
+    }
 
     const exportedProgram = await exportProgramByVarname(
       computer.results.value,
       computer.getSymbolDefinedInBlock.bind(computer)
     );
 
-    fetch(proxyUrl, {
-      method: 'POST',
-      body: JSON.stringify({
-        body: JSON.stringify({ data: exportedProgram, email }),
-        isBase64Encoded: false,
+    if (!email) {
+      setFormStatus({ status: 'error', error: 'Email is required' });
+      return;
+    }
+    if (!email.match(/.+@.+\..+/)) {
+      setFormStatus({ status: 'error', error: 'Invalid email' });
+      return;
+    }
+
+    setFormStatus({ status: 'loading' });
+
+    try {
+      await fetch(proxyUrl, {
         method: 'POST',
-        url: `{{{secrets.${secret}}}}`,
-      }),
-    });
-  }, [element, email]);
+        body: JSON.stringify({
+          body: JSON.stringify({ data: exportedProgram, email }),
+          isBase64Encoded: false,
+          method: 'POST',
+          url: `{{{secrets.${secret}}}}`,
+        }),
+      });
+    } catch (e) {
+      setFormStatus({ status: 'error', error: 'Failed to submit form.' });
+      return;
+    }
+    setFormStatus({ status: 'success' });
+  }, [element, email, secret, computer]);
 
   return (
     <div contentEditable={false}>
@@ -154,6 +208,7 @@ export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
         ? (element?.endpointUrlSecretName as string) && (
             <DocumentGuestUI
               email={email}
+              formStatus={formStatus}
               setEmail={setEmail}
               onSubmit={handleSubmit}
             />
