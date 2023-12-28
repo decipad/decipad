@@ -229,10 +229,9 @@ async function internalEvaluate(
     case 'function-definition': {
       const funcName = getIdentifierString(getDefined(node.args[0]));
       realm.functions.set(funcName, node);
-
-      // Typecheck ensures this isn't used as a result
-      // but we want to always return something
-      return Value.UnknownValue;
+      const value = Value.UnknownValue;
+      realm.stack.set(funcName, value, realm.statementId);
+      return value;
     }
     case 'directive': {
       return expandDirectiveToValue(realm, node);

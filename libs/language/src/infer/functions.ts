@@ -89,8 +89,6 @@ const continueInferFunctionCall = async (
 
   const functionDefinition = ctx.functionDefinitions.get(fName);
 
-  // console.log('functionDefinition', functionDefinition);
-
   if (functionDefinition != null) {
     return inferFunction(
       realm,

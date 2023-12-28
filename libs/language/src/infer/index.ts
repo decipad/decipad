@@ -297,7 +297,14 @@ const inferStatementInternal = wrap(
         return inferCategories(realm, statement);
       }
       case 'function-definition': {
-        return inferFunctionDefinition(ctx, statement);
+        const [fName] = statement.args;
+        const functionType = inferFunctionDefinition(ctx, statement);
+        ctx.stack.set(
+          getIdentifierString(fName),
+          functionType,
+          ctx.statementId
+        );
+        return functionType;
       }
       default: {
         return inferExpression(realm, statement);

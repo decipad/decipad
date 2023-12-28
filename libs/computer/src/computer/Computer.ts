@@ -608,6 +608,22 @@ export class Computer {
   blockToMathML$(blockId: string): Observable<string> {
     return this.results.pipe(
       map(() => this.latestProgram.asBlockIdMap.get(blockId)?.block?.args[0]),
+      map((_statement) => {
+        let statement = _statement;
+        if (statement?.type === 'assign') {
+          [, statement] = statement.args;
+        }
+        if (statement?.type === 'ref') {
+          const refName = statement.args[0];
+          const block = this.latestProgram.asSequence.find(
+            (block) => getExprRef(block.id) === refName
+          );
+          if (block) {
+            statement = block.block?.args[0];
+          }
+        }
+        return statement;
+      }),
       switchMap(async (statement) =>
         statement ? `<math>${await statementToML(statement, this)}</math>` : ''
       )
