@@ -347,6 +347,7 @@ const insertSameNodeType = (
 };
 const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const currentLine = getNodeString(element);
+
   const currentPath = findNodePath(editor, element);
   const nextNode = getNextNode(editor, { at: currentPath });
   const [nextElement, nextPath] = nextNode || [];
