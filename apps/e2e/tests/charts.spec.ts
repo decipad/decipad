@@ -46,7 +46,6 @@ test('Charts', async ({ testUser: { page } }) => {
 
   await test.step('creates a pie chart', async () => {
     await page.getByTestId('create-chart-from-table-button').click();
-
     await page.getByTestId('create-chart:arc').click();
 
     await page.evaluate(() =>
