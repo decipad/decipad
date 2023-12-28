@@ -25,6 +25,8 @@ export const availableFlags = [
   // Enable UI tokens usage
   'RESOURCE_USAGE_COUNT',
   'ENABLE_SUBMIT_FORM',
+  // Enable buy more AI credits
+  'AI_BUY_MORE_CREDITS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
