@@ -115,6 +115,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         data={
           sortedColumns && tableName ? (
             <DataViewData
+              element={element}
               tableName={tableName}
               columns={sortedColumns}
               aggregationTypes={selectedAggregationTypes}

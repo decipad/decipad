@@ -141,7 +141,7 @@ export const DataView: FC<DataViewProps> = ({
         <div
           css={[dataViewControlsStyles, !readOnly && { marginBottom: '8px' }]}
         >
-          <div css={{ display: 'none' }}>{caption}</div>
+          <div>{caption}</div>
           {!readOnly && (
             <VariableNameSelector
               label=""

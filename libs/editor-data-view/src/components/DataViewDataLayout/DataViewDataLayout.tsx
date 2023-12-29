@@ -7,8 +7,11 @@ import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
+import { usePushDataViewToComputer } from '../../hooks/usePushDataViewToComputer';
+import { DataViewElement } from '@decipad/editor-types';
 
 export interface DataViewLayoutProps {
+  element: DataViewElement;
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
@@ -29,6 +32,7 @@ const paginationWrapperStyles = css({
 });
 
 export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
+  element,
   tableName,
   columns,
   aggregationTypes,
@@ -98,6 +102,12 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     () => (groups ? Math.ceil(groups.length / MAX_PAGE_SIZE) : 0),
     [groups]
   );
+
+  usePushDataViewToComputer({
+    element,
+    groups,
+    tableName,
+  });
 
   return (
     <>
