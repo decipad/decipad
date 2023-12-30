@@ -1,5 +1,6 @@
 import { Result, SerializedType } from '@decipad/remote-computer';
 import { Column, DataGroup } from '../types';
+import { all } from '@decipad/generator-utils';
 
 const concatenate = (a: Column[], b: Column[]): Column[] => {
   return b.map((col, i) => ({
@@ -8,7 +9,9 @@ const concatenate = (a: Column[], b: Column[]): Column[] => {
   }));
 };
 
-export const groupsToColumns = (groups: DataGroup[]): Column[] => {
+export const groupsToColumns = async (
+  groups: DataGroup[]
+): Promise<Column[]> => {
   // console.log('groupsToColumns', stringify(groups, null, '\t'));
   let type: SerializedType | undefined;
   let values: Result.OneResult[] = [];
@@ -38,13 +41,29 @@ export const groupsToColumns = (groups: DataGroup[]): Column[] => {
       if (!columnName && group.column) {
         columnName = group.column.name;
       }
+    } else {
+      // group.elementType === 'smartrow'
+      const { name, type: columnType, value } = group.column;
+      if (!columnName) {
+        columnName = name;
+      }
+      if (!type && columnType) {
+        type = columnType;
+      }
+      if (value) {
+        values = values.concat(
+          // eslint-disable-next-line no-await-in-loop
+          (await all(value.values())) as Result.OneResult[]
+        );
+      }
     }
 
     // recurse next columns
     if (group.children.length) {
       childrenColumns = concatenate(
         childrenColumns,
-        groupsToColumns(group.children)
+        // eslint-disable-next-line no-await-in-loop
+        await groupsToColumns(group.children)
       );
     }
 

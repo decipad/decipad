@@ -12,7 +12,7 @@ import {
 import { DataGroup } from '../types';
 import { useComputer } from '@decipad/react-contexts';
 import { dequal } from '@decipad/utils';
-import { groupsToColumns } from '../utils/groupsToColumns';
+import { useGroupsToColumns } from './useGroupsToColumns';
 
 export interface UsePushDataViewToComputerOptions {
   element: DataViewElement;
@@ -22,11 +22,14 @@ export interface UsePushDataViewToComputerOptions {
 
 export const usePushDataViewToComputer = ({
   element,
-  groups,
+  groups = [],
   tableName,
 }: UsePushDataViewToComputerOptions): void => {
   const computer = useComputer();
   const lastPushed = useRef(groups);
+  const columns = useGroupsToColumns(groups);
+
+  console.log('usePushDataViewToComputer', groups);
 
   useEffect(() => {
     let canceled = false;
@@ -57,7 +60,6 @@ export const usePushDataViewToComputer = ({
           },
         ];
         let index = -1;
-        const columns = groupsToColumns(groups);
         for (const { type: colType, name: colName, value } of columns) {
           index += 1;
           const dataRef = `${blockId}--${index}`;
