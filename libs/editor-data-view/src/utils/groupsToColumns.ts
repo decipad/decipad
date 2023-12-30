@@ -1,0 +1,52 @@
+import { Result, SerializedType } from '@decipad/remote-computer';
+import { Column, DataGroup } from '../types';
+
+const concatenate = (a: Column[], b: Column[]): Column[] => {
+  return b.map((col, i) => ({
+    ...col,
+    value: (a[i]?.value ?? []).concat(col.value),
+  }));
+};
+
+export const groupsToColumns = (groups: DataGroup[]): Column[] => {
+  // console.log('groupsToColumns', stringify(groups, null, '\t'));
+  let type: SerializedType | undefined;
+  let values: Result.OneResult[] = [];
+  let columnName: string | undefined;
+  let childrenColumns: Column[] = [];
+  for (const group of groups) {
+    if (group.elementType === 'group') {
+      // type
+      if (!type && group.type) {
+        type = group.type;
+      }
+
+      // value
+      const value: Result.OneResult =
+        (group.value as Result.OneResult) ?? Result.Unknown;
+      // console.log('value', value);
+      if (Array.isArray(value)) {
+        values = values.concat(value);
+      } else {
+        values.push(value);
+      }
+
+      // name
+      if (!columnName && group.column) {
+        columnName = group.column.name;
+      }
+    }
+    childrenColumns = concatenate(
+      childrenColumns,
+      groupsToColumns(group.children)
+    );
+  }
+  return [
+    {
+      type: type ?? { kind: 'pending' },
+      value: values,
+      name: columnName ?? 'unknown',
+    },
+    ...childrenColumns,
+  ];
+};

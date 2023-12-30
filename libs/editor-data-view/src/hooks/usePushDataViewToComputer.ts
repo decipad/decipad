@@ -9,10 +9,10 @@ import {
   deserializeType,
   buildType,
 } from '@decipad/computer';
-import { DataGroup, SmartRowColumn } from '../types';
+import { DataGroup } from '../types';
 import { useComputer } from '@decipad/react-contexts';
 import { dequal } from '@decipad/utils';
-import { all } from '@decipad/generator-utils';
+import { groupsToColumns } from '../utils/groupsToColumns';
 
 export interface UsePushDataViewToComputerOptions {
   element: DataViewElement;
@@ -57,10 +57,8 @@ export const usePushDataViewToComputer = ({
           },
         ];
         let index = -1;
-        const columns: SmartRowColumn[] = groups
-          .map((g) => g.column)
-          .filter(Boolean) as SmartRowColumn[];
-        for (const { type: colType, name: colName } of columns) {
+        const columns = groupsToColumns(groups);
+        for (const { type: colType, name: colName, value } of columns) {
           index += 1;
           const dataRef = `${blockId}--${index}`;
 
@@ -83,9 +81,6 @@ export const usePushDataViewToComputer = ({
             definesTableColumn: [dataViewName, colName],
           });
 
-          const values = columns[index]?.value?.values();
-          // eslint-disable-next-line no-await-in-loop
-          const data = values ? ((await all(values)) as Result.OneResult) : [];
           if (!canceled) {
             externalDatas.push([
               dataRef,
@@ -98,7 +93,7 @@ export const usePushDataViewToComputer = ({
                   )
                 ),
                 // eslint-disable-next-line no-await-in-loop
-                value: data,
+                value,
               },
             ]);
           }
