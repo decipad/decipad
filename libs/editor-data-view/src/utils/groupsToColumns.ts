@@ -15,6 +15,9 @@ export const groupsToColumns = (groups: DataGroup[]): Column[] => {
   let columnName: string | undefined;
   let childrenColumns: Column[] = [];
   for (const group of groups) {
+    if (group.id === 'total') {
+      continue;
+    }
     if (group.elementType === 'group') {
       // type
       if (!type && group.type) {
@@ -24,7 +27,7 @@ export const groupsToColumns = (groups: DataGroup[]): Column[] => {
       // value
       const value: Result.OneResult =
         (group.value as Result.OneResult) ?? Result.Unknown;
-      // console.log('value', value);
+      console.log('value', value);
       if (Array.isArray(value)) {
         values = values.concat(value);
       } else {
@@ -36,10 +39,23 @@ export const groupsToColumns = (groups: DataGroup[]): Column[] => {
         columnName = group.column.name;
       }
     }
-    childrenColumns = concatenate(
-      childrenColumns,
-      groupsToColumns(group.children)
-    );
+
+    // recurse next columns
+    if (group.children.length) {
+      childrenColumns = concatenate(
+        childrenColumns,
+        groupsToColumns(group.children)
+      );
+    }
+
+    // extend current column to match length of next column
+
+    const nextColumn = childrenColumns[0];
+    if (nextColumn && values.length) {
+      while (nextColumn.value.length > values.length) {
+        values.push(values[values.length - 1]);
+      }
+    }
   }
   return [
     {
