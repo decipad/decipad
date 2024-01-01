@@ -46,12 +46,19 @@ const envVarNames = [
   'STRIPE_API_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'STRIPE_SECRET_KEY',
+  'STRIPE_EXTRA_CREDITS_PRODUCT_ID',
   'REACT_APP_STRIPE_PAYMENT_LINK',
   'REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK',
+  'REACT_APP_STRIPE_API_KEY',
+  'REACT_APP_MAX_CREDITS_FREE',
+  'REACT_APP_MAX_CREDITS_PRO',
   'NOTION_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_TOKEN',
   'DISCORD_FEEDBACK_CHANNEL_ID',
   'DEBUG',
+  'DECI_MAX_CREDITS_FREE',
+  'DECI_MAX_CREDITS_PRO',
+  'DECI_TOKENS_TO_CREDITS',
 ];
 
 function getEnvVar(name) {
@@ -152,6 +159,10 @@ const installLambdaDependencies = async () => {
   await pExec(join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs'));
 };
 
+const hackyGraphqlBuild = async () => {
+  await pExec(join(__dirname, 'hacky-build-graphql.sh'));
+};
+
 const buildTraditionalLambdas = async () => {
   const { watch, ...buildOptions } = await esBuildOptions(env);
 
@@ -179,6 +190,7 @@ const buildSSRLambdas = async (watch) => {
 };
 
 (async () => {
+  await hackyGraphqlBuild();
   await installLambdaDependencies();
   await buildTraditionalLambdas();
   if (process.env.DECI_SSR) {

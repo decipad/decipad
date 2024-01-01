@@ -1,7 +1,6 @@
 import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
 import { thirdParty, app, limits } from '@decipad/backend-config';
-import { resource } from '@decipad/backend-resources';
 import { exportNotebookContent } from '@decipad/services/notebooks';
 import { RootDocument } from '@decipad/editor-types';
 import { verbalizeDoc } from '@decipad/doc-verbalizer';
@@ -11,7 +10,13 @@ import {
 } from 'openai/resources';
 import { track } from '@decipad/backend-analytics';
 import { User } from '@decipad/backendtypes';
-import tables from '@decipad/tables';
+import tables, {
+  COMPLETION_TOKENS_USED,
+  PROMPT_TOKENS_USED,
+  getResources,
+  isPremiumWorkspace,
+  updateWorkspaceAndUserResourceUsage,
+} from '@decipad/tables';
 import { openApiSchema } from '@decipad/notebook-open-api';
 import { getRemoteComputer } from '@decipad/remote-computer';
 import {
@@ -20,13 +25,7 @@ import {
   FETCH_DATA_SYSTEM_PROMPT,
   MODE_DETECTION_PROMPT,
 } from './constants';
-import {
-  COMPLETION_TOKENS_USED,
-  PROMPT_TOKENS_USED,
-  getResources,
-  isPremiumWorkspace,
-  updateWorkspaceAndUserResourceUsage,
-} from './helpers';
+import { resource } from '@decipad/backend-resources';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 const GPT_MODEL = 'gpt-4-1106-preview';
@@ -35,6 +34,22 @@ const isDevOrStaging =
   app().urlBase.includes('staging.decipad.com') ||
   app().urlBase.includes('dev.decipad.com') ||
   app().urlBase.includes('localhost');
+
+function isTesting(workspaceName: string) {
+  return workspaceName.includes('testing-ai-limits');
+}
+
+function getEmailDomain(email: string): string | undefined {
+  return email.split('@').at(-1);
+}
+
+function isInternalEmail(email: string | null | undefined): boolean {
+  if (email == null) return false;
+  const domain = getEmailDomain(email);
+  if (!domain) return false;
+
+  return domain === 'decipad.com' || domain === 'n1n.co';
+}
 
 const notebooks = resource('notebook');
 
@@ -69,11 +84,16 @@ export const engageAssistant = async ({
   event,
   forceMode,
 }: EngageAssistantParams): Promise<EngageAssistantResponse> => {
-  const { pads } = await tables();
+  const { pads, workspaces } = await tables();
   const workspaceId = (await pads.get({ id: notebookId }))?.workspace_id;
 
   if (!workspaceId) {
     throw Boom.badRequest('AI cannot be used on a pad without workspace');
+  }
+
+  const workspaceName = (await workspaces.get({ id: workspaceId }))?.name;
+  if (!workspaceName) {
+    throw Boom.badRequest('Workspace has no name');
   }
 
   const [promptTokens, completionTokens] = await getResources([
@@ -94,13 +114,23 @@ export const engageAssistant = async ({
   ]);
 
   const isPremium = await isPremiumWorkspace(workspaceId);
+  const internalEmail = isInternalEmail(user.email);
 
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
   const limit = limits().openAiTokensLimit[isPremium ? 'pro' : 'free'];
 
-  if (!isDevOrStaging && workspaceTotalTokensUsed > limit) {
+  //
+  // Lets not have limits for dev/staging with n1n.co workspace names.
+  // Let's also not limit "internal" emails. Look at `isInternalEmail`.
+  //
+
+  if (
+    !internalEmail &&
+    !(isDevOrStaging && !isTesting(workspaceName)) &&
+    workspaceTotalTokensUsed > limit
+  ) {
     throw Boom.tooManyRequests("You've exceeded AI quota");
   }
 
@@ -218,6 +248,7 @@ export const engageAssistant = async ({
         elementIdsMessage,
       ],
       functions: openApiSchema,
+      response_format: { type: 'json_object' },
       temperature: 0,
       max_tokens: 1200,
     });
@@ -297,6 +328,7 @@ export const engageAssistant = async ({
         docMessage,
         elementIdsMessage,
       ],
+      response_format: { type: 'json_object' },
       temperature: 0.2,
       max_tokens: 800,
     });
