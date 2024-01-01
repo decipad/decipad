@@ -36,7 +36,8 @@ export const TableCellFormulaTableData = ({
   return (
     <FormulaTableData
       result={
-        formulaResult && (
+        formulaResult &&
+        formulaResult.type.kind !== 'type-error' && (
           <CodeResult
             parentType={{ kind: 'table' } as SerializedType}
             {...formulaResult}
