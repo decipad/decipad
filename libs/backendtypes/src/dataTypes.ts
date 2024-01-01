@@ -226,7 +226,7 @@ export type ExternalDataSourceProvider =
 /* Pagination */
 
 export type PageInput = {
-  cursor?: string;
+  cursor?: string | null;
   maxItems: number;
 };
 
@@ -701,6 +701,7 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // /openai/gpt-4-1106/users
   id: ID;
   consumption: number;
+  quotaLimit?: number;
 }
 
 export type ResourceConsumer = 'users' | 'workspaces';
