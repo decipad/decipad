@@ -1068,8 +1068,7 @@ export class Notebook {
     await this.page
       .locator('[aria-roledescription="enable publishing"]')
       .click();
-    // eslint-disable-next-line playwright/no-networkidle
-    await this.page.waitForLoadState('networkidle');
+    await this.page.getByTestId('copy-published-link').waitFor();
     await expect(
       this.page.getByText('Anyone with link can view')
     ).toBeVisible();
@@ -1344,5 +1343,18 @@ export class Notebook {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
+  }
+
+  async updateSlider(index: number, value: string) {
+    const sliderInput = this.page.getByTestId('widget-input').nth(index);
+    await sliderInput.waitFor({ state: 'visible' });
+    await sliderInput.click();
+    const { length } = await sliderInput.innerText();
+
+    for (let i = 0; i < length; i += 1) {
+      await this.page.keyboard.press('Backspace');
+    }
+
+    await this.page.keyboard.type(value);
   }
 }
