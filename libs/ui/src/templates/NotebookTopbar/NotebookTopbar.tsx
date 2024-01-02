@@ -73,6 +73,7 @@ const topBarWrapperStyles = (isEmbed: boolean) =>
 
       '& > div': {
         width: 'auto',
+        minWidth: '100%',
       },
     },
   });
