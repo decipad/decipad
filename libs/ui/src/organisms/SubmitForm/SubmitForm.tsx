@@ -130,16 +130,12 @@ type FormStatus =
   | { status: 'success' }
   | { status: 'error'; error: string };
 
-export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
-  if (!isFlagEnabled('ENABLE_SUBMIT_FORM')) {
-    return null;
-  }
+export const SubmitForm: SubmitFormProps = ({ ...props }) => {
   const { element } = props;
   const [email, setEmail] = useState('');
   const {
     workspaceInfo: { id: workspaceId },
   } = useCurrentWorkspaceStore();
-  if (!workspaceId) return null;
   const notebookId = useNotebookId();
 
   const isReadOnly = useIsEditorReadOnly();
@@ -158,7 +154,7 @@ export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
     'endpointUrlSecretName',
     'submit form'
   );
-  const { secrets } = useWorkspaceSecrets(workspaceId);
+  const { secrets } = useWorkspaceSecrets(workspaceId as string);
   const secret = element?.endpointUrlSecretName as string;
   const computer = useComputer();
 
@@ -200,8 +196,11 @@ export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
       return;
     }
     setFormStatus({ status: 'success' });
-  }, [element, email, secret, computer]);
+  }, [email, secret, computer, proxyUrl]);
 
+  if (!isFlagEnabled('ENABLE_SUBMIT_FORM')) {
+    return null;
+  }
   return (
     <div contentEditable={false}>
       {isReadOnly
@@ -218,7 +217,7 @@ export const SubmitForm: SubmitFormProps = ({ onDrop, ...props }) => {
               targetUrl={element?.endpointUrlSecretName as string}
               setTargetUrl={updatePath}
               secrets={secrets}
-              workspaceId={workspaceId}
+              workspaceId={workspaceId as string}
             />
           )}
     </div>
