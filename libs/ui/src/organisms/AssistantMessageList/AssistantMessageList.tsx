@@ -300,6 +300,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                       isGenerating={isGenerating}
                       regenerateResponse={regenerateResponse}
                       submitFeedback={submitFeedback}
+                      container={chatContainerRef.current}
                     />
                   </motion.div>
                 );
