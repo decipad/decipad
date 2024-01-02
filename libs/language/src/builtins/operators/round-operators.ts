@@ -95,8 +95,7 @@ export const roundOperators: Record<string, BuiltinSpec> = {
             return DateValue.fromDateAndSpecificity(d, unitName);
           },
         },
-      ],
-      'prefix'
+      ]
     ),
     explanation: 'Rounds a number.',
     formulaGroup: 'Numbers',
