@@ -260,6 +260,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                       regenerateResponse={regenerateResponse}
                       submitFeedback={submitFeedback}
                       submitRating={submitRating}
+                      container={chatContainerRef.current}
                     />
                   </motion.div>
                 );
