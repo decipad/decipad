@@ -45,9 +45,7 @@ test('Executed queries', (ctx) => {
       })
     ).data.incrementQueryCount;
     expect(workspaceQueryCount.queryCount).toBe(1);
-    // expect(workspaceQueryCount.quotaLimit).toBe(50);
-    // Christmas gift
-    expect(workspaceQueryCount.quotaLimit).toBe(150);
+    expect(workspaceQueryCount.quotaLimit).toBe(50);
   });
 
   it('can reset the query count when the scheduled job is executed', async () => {

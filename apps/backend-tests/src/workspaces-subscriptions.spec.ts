@@ -283,8 +283,6 @@ test('workspaces', (ctx) => {
 
     expect(workspaceSubscription).toBeNull();
     expect(isPremium).toBeFalsy();
-    // expect(workspaceExecutedQuery.quotaLimit).toBe(50);
-    // Christmas Gift - 150 for free users
-    expect(workspaceExecutedQuery.quotaLimit).toBe(150);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(50);
   });
 });
