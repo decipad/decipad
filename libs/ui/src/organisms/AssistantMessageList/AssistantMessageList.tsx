@@ -198,6 +198,7 @@ export const AssistantMessageList: React.FC<AssistantMessageListProps> = ({
                 regenerateResponse={noop}
                 submitFeedback={noop}
                 submitRating={noop}
+                container={chatContainerRef.current}
               />
             </motion.div>
             {messages.map((entry) => {
