@@ -43,11 +43,6 @@ export const AppWrapper = styled.div<{ isEmbed: boolean }>((props) => ({
     [smallScreenQuery]: {
       padding: '4px 8px 0px',
     },
-
-    /* Embed conditional styles */
-    ...(props.isEmbed && {
-      order: 2,
-    }),
   },
 }));
 
@@ -73,14 +68,6 @@ export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
         paddingBottom: '0px',
       }),
     },
-
-    /* Embed conditional styles */
-    ...(props.isEmbed && {
-      order: 1,
-      padding: '0px',
-    }),
-
-    // !isE2E && { height: isEmbed ? 'fit-content' : '100%' },
   })
 );
 
