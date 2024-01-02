@@ -160,7 +160,7 @@ export const NotebookPublishTab = ({
             >
               <div css={titleStyles}>
                 <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
-                  Publish Online
+                  Publish online
                 </p>
                 <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
                   {!isPublished && isPublishing

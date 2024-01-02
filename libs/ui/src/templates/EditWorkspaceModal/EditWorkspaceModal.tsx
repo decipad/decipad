@@ -71,10 +71,10 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
     >
       <div css={modalStyles}>
         <form css={formStyles} onSubmit={renameWorkspace}>
-          <h3 css={headingStyles}>Rename Workspace</h3>
+          <h3 css={headingStyles}>Rename workspace</h3>
           <InputField
             required
-            placeholder="My Renamed Workspace"
+            placeholder="My renamed workspace"
             value={newName}
             onChange={setNewName}
           />

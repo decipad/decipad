@@ -36,7 +36,7 @@ export const EditDataConnectionsModal: React.FC<
   return (
     <ClosableModal
       {...modalProps}
-      title="Data Connections"
+      title="Data connections"
       closeAction={closeHref}
     >
       <div css={modalWrapper}>

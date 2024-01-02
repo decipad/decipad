@@ -158,7 +158,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 setIsOpen(false);
               }}
             >
-              Version History
+              Version history
             </MenuItem>
           </>
         )}

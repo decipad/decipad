@@ -22,7 +22,7 @@ import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { FC, useCallback, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
+import { Button, Link, SegmentButtons, Tooltip } from '../../atoms';
 import {
   Cards,
   Caret,
@@ -108,8 +108,8 @@ const VerticalDivider = () => (
   <div
     css={[
       {
-        width: '1px',
-        height: '100%',
+        flex: '0 0 1px',
+        height: '32px',
         backgroundColor: cssVar('borderSubdued'),
       },
       hideForSmallScreenStyles,
@@ -347,11 +347,21 @@ export const NotebookTopbar = ({
         {!isReadOnly ? (
           <Styled.LeftContainer>
             {workspaceAccess || isSharedNotebook ? (
-              <Styled.IconWrap>
-                <IconButton onClick={onBack} testId="go-to-workspace">
-                  <LeftArrowShort />
-                </IconButton>
-              </Styled.IconWrap>
+              <SegmentButtons
+                variant="darker"
+                buttons={[
+                  {
+                    children: (
+                      <div css={{ width: '20px', height: '20px', padding: 2 }}>
+                        <LeftArrowShort />
+                      </div>
+                    ),
+                    onClick: onBack,
+                    tooltip: 'Back to workspace',
+                    testId: 'go-to-workspace',
+                  },
+                ]}
+              />
             ) : (
               <Styled.IconWrap>
                 <Link href="https://decipad.com">

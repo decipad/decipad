@@ -234,7 +234,7 @@ export const HelpMenu = ({
     >
       <CustomMenuItem
         onSelect={show}
-        title="Contact Live Support"
+        title="Contact live support"
         description="Chat with our team"
         icon={statusIcon}
         onClick={() => {
@@ -249,7 +249,7 @@ export const HelpMenu = ({
       <CustomMenuItem
         to={releaseUrl}
         external
-        title="What's New"
+        title="What's new"
         icon={<LightBulb background />}
         onClick={() =>
           clientEvent({
@@ -262,7 +262,7 @@ export const HelpMenu = ({
       <CustomMenuItem
         to={docsUrl}
         external
-        title="Docs & Examples"
+        title="Docs & examples"
         icon={<Docs />}
         onClick={() =>
           clientEvent({
@@ -277,7 +277,7 @@ export const HelpMenu = ({
       />
       <CustomMenuItem
         onSelect={showFeedback}
-        title="Share Feedback"
+        title="Share feedback"
         icon={<Chat />}
         onClick={() => {
           clientEvent({

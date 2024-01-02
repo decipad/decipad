@@ -1184,11 +1184,11 @@ export class Notebook {
    */
   async changeStatus(newSatus: 'Draft' | 'Review' | 'Approval' | 'Done') {
     await this.notebookActions.click();
-    await this.page.getByRole('menuitem', { name: 'Change Status' }).click();
+    await this.page.getByRole('menuitem', { name: 'Change status' }).click();
     await this.page.getByRole('menuitem', { name: newSatus }).click();
     // check menu closed
     await expect(
-      this.page.getByRole('menuitem', { name: 'Change Status' })
+      this.page.getByRole('menuitem', { name: 'Change status' })
     ).toBeHidden();
   }
   /**

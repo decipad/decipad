@@ -53,7 +53,7 @@ export const ConnectionsMenu: FC<ConnectionMenuProps> = ({
               {/* Without text the icon has no line height, and so floats
                             upwards, hence the non-breaking space */}
               {'\uFEFF'}
-              {selectedDataSource ?? 'Data Connections'}
+              {selectedDataSource ?? 'Data connections'}
             </span>
             <span css={iconStyles} data-testid="insert-data-connections-button">
               <Caret variant="down" />

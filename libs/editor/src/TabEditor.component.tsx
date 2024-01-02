@@ -124,7 +124,7 @@ const InfiniteLoadingWarning: FC = () => {
                 showNewMessage();
               }}
             >
-              Contact Live Support
+              Contact live support
             </Button>
             <Button type="primary" href="http://discord.gg/decipad">
               Join our Discord

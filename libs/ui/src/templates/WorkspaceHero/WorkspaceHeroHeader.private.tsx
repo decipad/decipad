@@ -50,7 +50,7 @@ export const WorkspaceHeroHeader: React.FC<WorkspaceHeroHeaderProps> = ({
         >
           <TextWithIcon>
             <Plus variant="black" />
-            <span>New Notebook</span>
+            <span>New notebook</span>
           </TextWithIcon>
         </Button>
       </Buttons>

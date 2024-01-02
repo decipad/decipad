@@ -42,7 +42,7 @@ export const NotebookStatusDropdown: FC<NotebookStatusDropdownProps> = ({
         : ({
             itemTrigger: (
               <TriggerMenuItem icon={<CheckboxSelected />}>
-                Change Status
+                Change status
               </TriggerMenuItem>
             ),
           } satisfies MenuItemMenuListProps),

@@ -204,7 +204,7 @@ export const WorkspaceNavigation = ({
                 isActive={isSharedPage}
                 icon={<Key />}
               >
-                <span css={itemTextStyles}>Data Connections</span>
+                <span css={itemTextStyles}>Data connections</span>
               </NavigationItem>
             </NavigationList>
           }
@@ -224,7 +224,7 @@ export const WorkspaceNavigation = ({
             css={[itemTextStyles, isHomePage && { color: cssVar('textTitle') }]}
             data-testid="my-notebooks-button"
           >
-            My Notebooks
+            My notebooks
           </span>
         </NavigationItem>
       </NavigationList>
@@ -345,7 +345,7 @@ export const WorkspaceNavigation = ({
                     icon={<Plus />}
                   >
                     <span css={itemTextStyles} data-testid="new-section-button">
-                      New Section
+                      New section
                     </span>
                   </NavigationItem>
                 </NavigationList>
@@ -447,7 +447,7 @@ export const WorkspaceNavigation = ({
           icon={<Docs />}
         >
           <span css={itemTextStyles}>
-            Docs & Examples <ExternalHrefIcon />
+            Docs & examples <ExternalHrefIcon />
           </span>
         </NavigationItem>
         <NavigationItem
