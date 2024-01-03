@@ -18,7 +18,7 @@ export interface UsePushDataViewToComputerOptions {
   element: DataViewElement;
   groups: DataGroup[] | undefined;
   tableName?: string;
-  aggregationTypes?: (AggregationKind | undefined)[];
+  aggregationTypes: (AggregationKind | undefined)[];
   roundings: Array<string | undefined>;
 }
 
@@ -30,12 +30,14 @@ export const usePushDataViewToComputer = ({
   roundings,
 }: UsePushDataViewToComputerOptions): void => {
   const computer = useComputer();
-  const columns = useGroupsToColumns(groups);
-  const lastPushed = useRef(columns);
-
-  const { results } = useAggregations({
+  const columns = useGroupsToColumns({
+    computer,
     tableName,
+    groups,
+    aggregationTypes,
+    roundings,
   });
+  const lastPushed = useRef(columns);
 
   console.log('columns', columns);
 

@@ -1,5 +1,10 @@
-import { Result, SerializedType } from '@decipad/remote-computer';
-import { Column, DataGroup } from '../types';
+import {
+  RemoteComputer,
+  Result,
+  SerializedType,
+} from '@decipad/remote-computer';
+import { AggregationKind, Column, DataGroup } from '../types';
+import { aggregate } from './aggregate';
 
 const concatenate = (a: Column[], b: Column[]): Column[] => {
   return b.map((col, i) => ({
@@ -8,9 +13,21 @@ const concatenate = (a: Column[], b: Column[]): Column[] => {
   }));
 };
 
-export const groupsToColumns = async (
-  groups: DataGroup[]
-): Promise<Column[]> => {
+export interface GroupsToColumnsOptions {
+  computer: RemoteComputer;
+  tableName?: string;
+  groups: DataGroup[];
+  aggregationTypes: (AggregationKind | undefined)[];
+  roundings: Array<string | undefined>;
+}
+
+export const groupsToColumns = async ({
+  computer,
+  tableName,
+  groups,
+  aggregationTypes,
+  roundings,
+}: GroupsToColumnsOptions): Promise<Column[]> => {
   // console.log('groupsToColumns', stringify(groups, null, '\t'));
   let type: SerializedType | undefined;
   let values: Result.OneResult[] = [];
@@ -48,6 +65,18 @@ export const groupsToColumns = async (
       if (!type && columnType) {
         type = columnType;
       }
+      // eslint-disable-next-line no-await-in-loop
+      const { result } = await aggregate({
+        computer,
+        tableName,
+        aggregationType: aggregationTypes[0],
+        column: group.column,
+        previousColumns: group.previousColumns,
+        roundings,
+      });
+      if (result.value != null) {
+        values.push(result.value);
+      }
     }
 
     // recurse next columns
@@ -55,7 +84,13 @@ export const groupsToColumns = async (
       childrenColumns = concatenate(
         childrenColumns,
         // eslint-disable-next-line no-await-in-loop
-        await groupsToColumns(group.children)
+        await groupsToColumns({
+          computer,
+          tableName,
+          groups: group.children,
+          aggregationTypes: aggregationTypes.slice(1),
+          roundings: roundings.slice(1),
+        })
       );
     }
 
