@@ -351,7 +351,6 @@ test('tests table date pickers', async ({ testUser }) => {
 });
 
 test('Number Parsing Checks', async ({ testUser }) => {
-  let url;
   await test.step('setup new notebook', async () => {
     await testUser.notebook.focusOnBody();
   });
