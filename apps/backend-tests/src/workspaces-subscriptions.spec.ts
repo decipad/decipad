@@ -210,7 +210,7 @@ test('workspaces', (ctx) => {
 
     expect(workspaceSubscription).not.toBeNull();
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(500);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(600);
   });
 
   it('can reset the query count when a subscription is renewed', async () => {
