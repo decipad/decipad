@@ -26,24 +26,22 @@ export const usePushDataViewToComputer = ({
   tableName,
 }: UsePushDataViewToComputerOptions): void => {
   const computer = useComputer();
-  const lastPushed = useRef(groups);
   const columns = useGroupsToColumns(groups);
+  const lastPushed = useRef(columns);
 
-  console.log('usePushDataViewToComputer', groups);
+  console.log('columns', columns);
 
   useEffect(() => {
-    let canceled = false;
     if (groups && tableName) {
-      if (dequal(groups, lastPushed.current)) {
+      if (dequal(columns, lastPushed.current)) {
         // IMPORTANT: keeps the computer from triggering a data view change and cycle
         return;
       }
-      lastPushed.current = groups;
+      lastPushed.current = columns;
       (async () => {
         const blockId = element.id;
         // send the result to the computer
         const dataViewName = getNodeString(element.children[0].children[0]);
-        console.log('groups', groups);
 
         const externalDatas = [] as [string, Result.Result][];
         const programBlocks: ProgramBlock[] = [
@@ -57,6 +55,7 @@ export const usePushDataViewToComputer = ({
               args: [astNode('table', astNode('tabledef', dataViewName))],
             },
             definesVariable: dataViewName,
+            isArtificial: true,
           },
         ];
         let index = -1;
@@ -81,33 +80,25 @@ export const usePushDataViewToComputer = ({
               ],
             },
             definesTableColumn: [dataViewName, colName],
+            isArtificial: true,
           });
 
-          if (!canceled) {
-            externalDatas.push([
-              dataRef,
-              {
-                type: serializeType(
-                  buildType.column(
-                    deserializeType(colType),
-                    dataViewName,
-                    index
-                  )
-                ),
-                // eslint-disable-next-line no-await-in-loop
-                value,
-              },
-            ]);
-          }
+          externalDatas.push([
+            dataRef,
+            {
+              type: serializeType(
+                buildType.column(deserializeType(colType), dataViewName, index)
+              ),
+              value,
+            },
+          ]);
         }
 
+        console.log('pushing external data', externalDatas);
         computer.pushExternalDataUpdate(blockId, externalDatas);
+        console.log('pushing program blocks', programBlocks);
         computer.pushExtraProgramBlocks(blockId, programBlocks);
       })();
     }
-
-    return () => {
-      canceled = true;
-    };
-  }, [computer, element.children, element.id, groups, tableName]);
+  }, [columns, computer, element.children, element.id, groups, tableName]);
 };

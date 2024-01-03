@@ -30,7 +30,6 @@ export const groupsToColumns = async (
       // value
       const value: Result.OneResult =
         (group.value as Result.OneResult) ?? Result.Unknown;
-      console.log('value', value);
       if (Array.isArray(value)) {
         values = values.concat(value);
       } else {
