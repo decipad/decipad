@@ -35,7 +35,7 @@ export const CellEditorFormula = ({ element }: CellProps) => {
 
   // Causes re-renders even when the result is the same
   const formulaResult = useTableColumnFormulaResultForCell(element);
-  if (!formulaResult || formulaResult.type.kind === 'type-error') return null;
+  if (!formulaResult) return null;
 
   const noPadding = NO_PADDING_RESULT_KINDS.includes(formulaResult.type.kind);
 
