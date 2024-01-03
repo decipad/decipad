@@ -46,6 +46,7 @@ export interface TabsProps {
   readonly tabs: UITab[];
   readonly isReadOnly: boolean;
   readonly isEmbed: boolean;
+  readonly isOnlyTab: boolean;
   readonly activeTabId: string | undefined;
   readonly onClick: (id: string) => void;
   readonly onCreateTab: () => string;
@@ -61,6 +62,7 @@ export const NotebookTabs: FC<TabsProps> = ({
   isEmbed,
   activeTabId,
   isReadOnly,
+  isOnlyTab,
   onClick,
   onCreateTab,
   onRenameTab,
@@ -345,6 +347,7 @@ export const NotebookTabs: FC<TabsProps> = ({
                 onDelete={onDelete(id)}
                 onMove={onMove(id)}
                 onToggleShowHide={onShowHide(id)}
+                isOnlyTab={isOnlyTab}
               />
             );
           })}
@@ -370,6 +373,7 @@ interface TabProps {
   isHidden: boolean;
   isActive: boolean;
   isReadOnly: boolean;
+  isOnlyTab: boolean;
   canHideDelete: boolean;
   canMove: (direction: 'left' | 'right') => boolean;
   onClick: () => void;
@@ -389,6 +393,7 @@ const Tab: FC<TabProps> = ({
   canHideDelete,
   canMove,
   isHidden,
+  isOnlyTab,
   onMove,
   onClick,
   onRename,
@@ -475,46 +480,47 @@ const Tab: FC<TabProps> = ({
           <MenuItem icon={<Edit />} onSelect={onRename}>
             Rename tab
           </MenuItem>
-
-          <MenuList
-            itemTrigger={
-              <TriggerMenuItem
-                disabled={!(canMove('left') || canMove('right'))}
-                icon={<Switch />}
+          {!isOnlyTab && (
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem
+                  disabled={!(canMove('left') || canMove('right'))}
+                  icon={<Switch />}
+                >
+                  Move tab
+                </TriggerMenuItem>
+              }
+            >
+              <MenuItem
+                icon={<ArrowLeft />}
+                onSelect={() => onMove('left')}
+                disabled={!canMove('left')}
               >
-                Move tab
-              </TriggerMenuItem>
-            }
-          >
-            <MenuItem
-              icon={<ArrowLeft />}
-              onSelect={() => onMove('left')}
-              disabled={!canMove('left')}
-            >
-              <div css={{ minWidth: '64px' }}>Left</div>
-            </MenuItem>
-            <MenuItem
-              icon={<ArrowRight />}
-              onSelect={() => onMove('right')}
-              disabled={!canMove('right')}
-            >
-              <div css={{ minWidth: '64px' }}>Right</div>
-            </MenuItem>
-            <MenuItem
-              icon={<AlignArrowLeftAlt />}
-              onSelect={() => onMove('start')}
-              disabled={!canMove('left')}
-            >
-              <div css={{ minWidth: '64px' }}>To the start</div>
-            </MenuItem>
-            <MenuItem
-              icon={<AlignArrowRightAlt />}
-              onSelect={() => onMove('end')}
-              disabled={!canMove('right')}
-            >
-              <div css={{ minWidth: '64px' }}>To the end</div>
-            </MenuItem>
-          </MenuList>
+                <div css={{ minWidth: '64px' }}>Left</div>
+              </MenuItem>
+              <MenuItem
+                icon={<ArrowRight />}
+                onSelect={() => onMove('right')}
+                disabled={!canMove('right')}
+              >
+                <div css={{ minWidth: '64px' }}>Right</div>
+              </MenuItem>
+              <MenuItem
+                icon={<AlignArrowLeftAlt />}
+                onSelect={() => onMove('start')}
+                disabled={!canMove('left')}
+              >
+                <div css={{ minWidth: '64px' }}>To the start</div>
+              </MenuItem>
+              <MenuItem
+                icon={<AlignArrowRightAlt />}
+                onSelect={() => onMove('end')}
+                disabled={!canMove('right')}
+              >
+                <div css={{ minWidth: '64px' }}>To the end</div>
+              </MenuItem>
+            </MenuList>
+          )}
 
           <MenuItem
             icon={<Brush />}
