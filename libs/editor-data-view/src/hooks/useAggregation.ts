@@ -1,5 +1,5 @@
 import { ColumnLike, Comparable } from '@decipad/column';
-import { Result, SerializedType } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/remote-computer';
 import { useEffect, useState } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import { PreviousColumns } from '../types';
