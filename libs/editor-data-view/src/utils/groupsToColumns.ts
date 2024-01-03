@@ -41,7 +41,7 @@ export const groupsToColumns = async (
       }
     } else {
       // group.elementType === 'smartrow'
-      const { name, type: columnType, value } = group.column;
+      const { name, type: columnType } = group.column;
       if (!columnName) {
         columnName = name;
       }

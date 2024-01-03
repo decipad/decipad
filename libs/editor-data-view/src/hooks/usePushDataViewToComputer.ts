@@ -9,7 +9,7 @@ import {
   deserializeType,
   buildType,
 } from '@decipad/computer';
-import { DataGroup } from '../types';
+import { AggregationKind, DataGroup } from '../types';
 import { useComputer } from '@decipad/react-contexts';
 import { dequal } from '@decipad/utils';
 import { useGroupsToColumns } from './useGroupsToColumns';
@@ -18,16 +18,24 @@ export interface UsePushDataViewToComputerOptions {
   element: DataViewElement;
   groups: DataGroup[] | undefined;
   tableName?: string;
+  aggregationTypes?: (AggregationKind | undefined)[];
+  roundings: Array<string | undefined>;
 }
 
 export const usePushDataViewToComputer = ({
   element,
   groups = [],
   tableName,
+  aggregationTypes,
+  roundings,
 }: UsePushDataViewToComputerOptions): void => {
   const computer = useComputer();
   const columns = useGroupsToColumns(groups);
   const lastPushed = useRef(columns);
+
+  const { results } = useAggregations({
+    tableName,
+  });
 
   console.log('columns', columns);
 

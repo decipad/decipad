@@ -107,6 +107,8 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     element,
     groups,
     tableName,
+    aggregationTypes,
+    roundings,
   });
 
   return (
