@@ -179,7 +179,7 @@ test('workspaces', (ctx) => {
 
     expect(workspaceSubscription.paymentStatus).toBe('paid');
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(500);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(600);
   });
 
   it('can update a subscription', async () => {
@@ -283,6 +283,6 @@ test('workspaces', (ctx) => {
 
     expect(workspaceSubscription).toBeNull();
     expect(isPremium).toBeFalsy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(50);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(150);
   });
 });
