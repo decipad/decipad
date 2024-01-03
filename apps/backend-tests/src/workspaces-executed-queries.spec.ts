@@ -172,8 +172,6 @@ test('Executed queries', (ctx) => {
     const { workspaceExecutedQuery } = workspaces[0];
 
     expect(workspaceExecutedQuery.queryCount).toBe(0);
-    // expect(workspaceExecutedQuery.quotaLimit).toBe(50);
-    // Christmas gift!
-    expect(workspaceExecutedQuery.quotaLimit).toBe(150);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(50);
   });
 });
