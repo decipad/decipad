@@ -88,7 +88,7 @@ export const UploadFile: FC<{ notebookId: string }> = ({ notebookId }) => {
           },
         });
         if (response.status >= 400) {
-          toast('There was an error uploading your file', 'warning');
+          toast.warning('There was an error uploading your file');
           return;
         }
         const url = response.data;
