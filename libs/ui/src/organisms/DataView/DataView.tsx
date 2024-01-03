@@ -26,6 +26,10 @@ const dataViewControlsStyles = css({
   lineBreak: 'unset',
 });
 
+const captionStyles = css({
+  display: 'inline-block',
+});
+
 const buttonRowStyles = css({
   height: Height.ActionButtons,
   display: 'flex',
@@ -87,11 +91,6 @@ const dataViewTableOverflowStyles = css({
   display: 'inline-block',
   height: '20px',
   minWidth: `calc((100vw - 700px) / 2)`,
-});
-
-const captionStyles = css({
-  display: 'inline-block',
-  minWidth: '0',
 });
 
 interface DataViewProps {
