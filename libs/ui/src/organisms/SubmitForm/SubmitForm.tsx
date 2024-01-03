@@ -15,15 +15,18 @@ import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { SelectInput } from '../../SelectInput';
-import { Loading } from '../../icons';
+import { Loading, Email } from '../../icons';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { grey200 } from '../../primitives';
 
-const documentownerContainerStyles = css({
+const configContainerStyles = css({
   display: 'grid',
-  gridTemplateColumns: '1fr 32px 1fr',
+  gridTemplateColumns: 'auto 32px',
+  justifyContent: 'start',
+  gridGap: '8px',
 });
 
-const DocumentOwnerUI = ({
+const Config = ({
   targetUrl,
   setTargetUrl,
   secrets,
@@ -48,15 +51,15 @@ const DocumentOwnerUI = ({
   }, [navigate, workspaceId]);
 
   return (
-    <div css={documentownerContainerStyles}>
+    <div css={configContainerStyles}>
       <SelectInput
-        labelText="Endpoint URL"
+        labelText=""
         value={targetUrl}
         setValue={(s) => {
           setTargetUrl(s);
         }}
       >
-        <option value="">Select a target url</option>
+        <option value="">Choose a Target URL</option>
         {secrets.map((s) => (
           <option key={s.id} value={s.name}>
             {s.name}
@@ -70,17 +73,24 @@ const DocumentOwnerUI = ({
   );
 };
 
-const documentGuestContainerStyles = css({
+const formContainerStyles = css({
   display: 'grid',
-  gridTemplateColumns: 'auto 1fr auto',
+  gridTemplateColumns: '13px 1fr auto',
   alignItems: 'center',
   gap: '8px',
+  borderRadius: 12,
+  padding: 8,
+  border: `1px solid ${grey200.rgb}`,
+  borderLeftWidth: 6,
+  input: {
+    border: 'none',
+  },
 });
 
 const documentGuestSuccessStyles = css({});
 const documentGuestErrorStyles = css({});
 
-const DocumentGuestUI = ({
+const Form = ({
   email,
   setEmail,
   onSubmit,
@@ -97,12 +107,13 @@ const DocumentGuestUI = ({
 
   return (
     <>
-      <div css={documentGuestContainerStyles}>
-        <label htmlFor="">Email</label>
+      <div css={formContainerStyles}>
+        <Email />
         <InputField
           type="email"
           size="small"
           value={email}
+          placeholder="Email"
           onChange={setEmail}
         />
         {formStatus.status === 'loading' ? (
@@ -203,23 +214,22 @@ export const SubmitForm: SubmitFormProps = ({ ...props }) => {
   }
   return (
     <div contentEditable={false}>
-      {isReadOnly
-        ? (element?.endpointUrlSecretName as string) && (
-            <DocumentGuestUI
-              email={email}
-              formStatus={formStatus}
-              setEmail={setEmail}
-              onSubmit={handleSubmit}
-            />
-          )
-        : secrets !== undefined && (
-            <DocumentOwnerUI
-              targetUrl={element?.endpointUrlSecretName as string}
-              setTargetUrl={updatePath}
-              secrets={secrets}
-              workspaceId={workspaceId as string}
-            />
-          )}
+      {secrets !== undefined && !isReadOnly && (
+        <Config
+          targetUrl={element?.endpointUrlSecretName as string}
+          setTargetUrl={updatePath}
+          secrets={secrets}
+          workspaceId={workspaceId as string}
+        />
+      )}
+      {(element?.endpointUrlSecretName as string) && (
+        <Form
+          email={email}
+          formStatus={formStatus}
+          setEmail={setEmail}
+          onSubmit={handleSubmit}
+        />
+      )}
     </div>
   );
 };
