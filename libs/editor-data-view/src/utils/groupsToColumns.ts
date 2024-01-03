@@ -2,6 +2,7 @@ import {
   RemoteComputer,
   Result,
   SerializedType,
+  Unknown,
 } from '@decipad/remote-computer';
 import { AggregationKind, Column, DataGroup } from '../types';
 import { aggregate } from './aggregate';
@@ -45,7 +46,7 @@ export const groupsToColumns = async ({
 
       // value
       const value: Result.OneResult =
-        (group.value as Result.OneResult) ?? Result.Unknown;
+        (group.value as Result.OneResult) ?? Unknown;
       if (Array.isArray(value)) {
         values = values.concat(value);
       } else {

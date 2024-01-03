@@ -1,5 +1,5 @@
 import { ColumnLike, Comparable } from '@decipad/column';
-import { Result, SerializedType } from '@decipad/remote-computer';
+import { Result, SerializedType, Unknown } from '@decipad/remote-computer';
 import { useEffect, useState } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import { PreviousColumns } from '../types';
@@ -26,7 +26,7 @@ const unknownResult: Result.Result = {
   type: {
     kind: 'pending',
   },
-  value: Result.Unknown,
+  value: Unknown,
 };
 
 export const useAggregation = ({
