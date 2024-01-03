@@ -1,6 +1,5 @@
 import { Result, SerializedType } from '@decipad/remote-computer';
 import { Column, DataGroup } from '../types';
-import { all } from '@decipad/generator-utils';
 
 const concatenate = (a: Column[], b: Column[]): Column[] => {
   return b.map((col, i) => ({
@@ -48,12 +47,6 @@ export const groupsToColumns = async (
       }
       if (!type && columnType) {
         type = columnType;
-      }
-      if (value) {
-        values = values.concat(
-          // eslint-disable-next-line no-await-in-loop
-          (await all(value.values())) as Result.OneResult[]
-        );
       }
     }
 
