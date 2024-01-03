@@ -12,7 +12,7 @@ import { maybeAggregate } from './maybeAggregate';
 
 export interface AggregateProps {
   computer: RemoteComputer;
-  tableName: string;
+  tableName?: string;
   aggregationType?: string;
   column?: {
     type: SerializedType;
@@ -24,7 +24,7 @@ export interface AggregateProps {
 }
 
 export interface AggregationResult {
-  result?: Result.Result;
+  result: Result.Result;
   expression?: string | Error;
 }
 

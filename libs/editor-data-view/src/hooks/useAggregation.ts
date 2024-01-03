@@ -18,9 +18,16 @@ export interface UseAggregationProps {
 }
 
 export interface UseAggregationResult {
-  result?: Result.Result;
+  result: Result.Result;
   expression?: string | Error;
 }
+
+const unknownResult: Result.Result = {
+  type: {
+    kind: 'pending',
+  },
+  value: Result.Unknown,
+};
 
 export const useAggregation = ({
   tableName,
@@ -30,7 +37,7 @@ export const useAggregation = ({
   roundings,
 }: UseAggregationProps): UseAggregationResult => {
   const computer = useComputer();
-  const [result, setResult] = useState<Result.Result | undefined>();
+  const [result, setResult] = useState<Result.Result>(unknownResult);
   const [expression, setExpression] = useState<string | Error | undefined>();
 
   useEffect(() => {
@@ -42,7 +49,9 @@ export const useAggregation = ({
       previousColumns,
       roundings,
     }).then(({ result: newResult, expression: newExpression }) => {
-      setResult(newResult);
+      if (newResult) {
+        setResult(newResult);
+      }
       setExpression(newExpression);
     });
   }, [

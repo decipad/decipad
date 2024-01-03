@@ -2,60 +2,42 @@ import { ColumnLike, Comparable } from '@decipad/column';
 import { Result, SerializedType } from '@decipad/computer';
 import { useEffect, useState } from 'react';
 import { useComputer } from '@decipad/react-contexts';
-import { PreviousColumns } from '../types';
-import { aggregate } from '../utils/aggregate';
+import { aggregateMany } from '../utils/aggregateMany';
 
-export interface UseAggregationProps {
-  tableName: string;
+export interface UseAggregationsProps {
+  tableName?: string;
   aggregationTypes: Array<string | undefined>;
   columns: Array<{
     type: SerializedType;
     value: ColumnLike<Comparable>;
     name: string;
   }>;
-  previousColumns: PreviousColumns;
   roundings: Array<string | undefined>;
 }
 
-export interface UseAggregationResult {
-  result?: Result.Result;
+export type UseAggregationsResult = Array<{
+  result: Result.Result;
   expression?: string | Error;
-}
+}>;
 
-export const useAggregation = ({
+export const useAggregations = ({
   tableName,
-  aggregationType,
-  column,
-  previousColumns,
+  aggregationTypes,
+  columns,
   roundings,
-}: UseAggregationProps): UseAggregationResult => {
+}: UseAggregationsProps): UseAggregationsResult => {
   const computer = useComputer();
-  const [result, setResult] = useState<Result.Result | undefined>();
-  const [expression, setExpression] = useState<string | Error | undefined>();
+  const [results, setResults] = useState<UseAggregationsResult>([]);
 
   useEffect(() => {
-    aggregate({
+    aggregateMany({
       computer,
       tableName,
-      aggregationType,
-      column,
-      previousColumns,
+      aggregationTypes,
+      columns,
       roundings,
-    }).then(({ result: newResult, expression: newExpression }) => {
-      setResult(newResult);
-      setExpression(newExpression);
-    });
-  }, [
-    aggregationType,
-    column,
-    computer,
-    previousColumns,
-    roundings,
-    tableName,
-  ]);
+    }).then(setResults);
+  }, [aggregationTypes, columns, computer, roundings, tableName]);
 
-  return {
-    result,
-    expression: typeof expression === 'string' ? expression : undefined,
-  };
+  return results;
 };
