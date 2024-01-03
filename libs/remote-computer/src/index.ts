@@ -2,10 +2,6 @@ export * from './types';
 export * from './remoteComputer';
 export * from './isRemoteComputer';
 
-// re-export the basic types needed by the remote computer clients
-// eslint-disable-next-line no-restricted-imports
-export type {} from '@decipad/computer';
-
 // export utils
 
 // eslint-disable-next-line no-restricted-imports
