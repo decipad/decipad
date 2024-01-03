@@ -2165,6 +2165,7 @@ describe('Tables', () => {
           Symbol(immer-draftable): true,
         },
         "value": Array [
+          Array [],
           Array [
             DeciNumber {
               "d": 1n,
@@ -2173,7 +2174,6 @@ describe('Tables', () => {
               "s": 1n,
             },
           ],
-          Array [],
         ],
       }
     `);
