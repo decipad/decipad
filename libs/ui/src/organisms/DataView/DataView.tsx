@@ -89,6 +89,11 @@ const dataViewTableOverflowStyles = css({
   minWidth: `calc((100vw - 700px) / 2)`,
 });
 
+const captionStyles = css({
+  display: 'inline-block',
+  minWidth: '0',
+});
+
 interface DataViewProps {
   readonly availableVariableNames: AutocompleteName[];
   readonly variableName: string;
@@ -141,7 +146,7 @@ export const DataView: FC<DataViewProps> = ({
         <div
           css={[dataViewControlsStyles, !readOnly && { marginBottom: '8px' }]}
         >
-          <div>{caption}</div>
+          <div css={captionStyles}>{caption}</div>
           {!readOnly && (
             <VariableNameSelector
               label=""
