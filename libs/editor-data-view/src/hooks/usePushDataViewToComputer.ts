@@ -39,8 +39,6 @@ export const usePushDataViewToComputer = ({
   });
   const lastPushed = useRef(columns);
 
-  console.log('columns', columns);
-
   useEffect(() => {
     if (groups && tableName) {
       if (dequal(columns, lastPushed.current)) {
@@ -104,9 +102,7 @@ export const usePushDataViewToComputer = ({
           ]);
         }
 
-        console.log('pushing external data', externalDatas);
         computer.pushExternalDataUpdate(blockId, externalDatas);
-        console.log('pushing program blocks', programBlocks);
         computer.pushExtraProgramBlocks(blockId, programBlocks);
       })();
     }
