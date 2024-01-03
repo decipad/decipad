@@ -105,7 +105,7 @@ export const TableResultCell: FC<TableResultCellProps> = ({
           colIndex === 0 && table.cellLeftPaddingStyles,
         ]}
       >
-        {columnType.kind !== 'type-error' && (
+        {columnType?.kind !== 'type-error' && (
           <CodeResult
             parentType={tableType}
             type={columnType}
