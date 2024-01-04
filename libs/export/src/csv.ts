@@ -1,5 +1,8 @@
 import { Result } from '@decipad/remote-computer';
 import { simpleFormatResult } from './simpleFormat';
+import { formatUnit } from '@decipad/format';
+
+const defaultLocale = 'en-US';
 
 export const exportCsv = (
   table: Result.Result<'materialized-table'>
@@ -7,7 +10,18 @@ export const exportCsv = (
   let output = '';
 
   // columns
-  output += table.type.columnNames.join();
+  output += table.type.columnNames
+    .map((name, index) => {
+      const type = table.type.columnTypes[index];
+      if (type?.kind === 'number' && type.unit) {
+        const unit = formatUnit(defaultLocale, type.unit);
+        if (unit) {
+          return `${name} (${unit})`;
+        }
+      }
+      return name;
+    })
+    .join();
 
   const columns = table.value;
   const maxRows = columns.reduce((acc, col) => {
@@ -19,7 +33,7 @@ export const exportCsv = (
     for (let colIndex = 0; colIndex < columns.length; colIndex++) {
       const column = columns[colIndex];
       const value = column[rowIndex];
-      output += simpleFormatResult('en-US', value, columnTypes[colIndex]);
+      output += simpleFormatResult(defaultLocale, value, columnTypes[colIndex]);
       if (colIndex < columns.length - 1) {
         output += ',';
       }
