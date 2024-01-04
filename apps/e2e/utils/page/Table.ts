@@ -208,7 +208,7 @@ export async function addRow(page: Page, tableName?: string) {
 export async function removeRow(page: Page, line: number, tableName?: string) {
   await focusOnTable(page, tableName);
   // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.tableDelay);
+  await page.waitForTimeout(Timeouts.computerDelay);
   await openRowMenu(page, line, tableName);
   await page.getByTestId('delete-row').click();
 }
