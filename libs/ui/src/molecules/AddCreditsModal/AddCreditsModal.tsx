@@ -44,7 +44,7 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
       <ModalWrapper>
         <ModalSubtitle>
           <p>500 Credits</p>
-          <p>$10</p>
+          <p>$15</p>
         </ModalSubtitle>
         <p css={p14Regular}>Add 500 credits to your workspace</p>
       </ModalWrapper>
