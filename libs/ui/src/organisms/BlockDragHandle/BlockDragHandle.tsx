@@ -225,7 +225,7 @@ export const BlockDragHandle = ({
           )}
           {isDownloadable && (
             <MenuItem icon={<icons.Download />} onSelect={onDownload}>
-              Download
+              Download as CSV
             </MenuItem>
           )}
           {children}
