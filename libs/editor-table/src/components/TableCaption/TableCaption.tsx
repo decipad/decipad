@@ -12,7 +12,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, getAboveNodeSafe } from '@decipad/editor-utils';
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { EditableTableCaption, Tooltip } from '@decipad/ui';
 import {
   findNodePath,
@@ -31,6 +31,7 @@ export const TableCaption: PlateComponent = ({
   children,
 }) => {
   const readOnly = useIsEditorReadOnly();
+  const computer = useComputer();
 
   assertElementType(element, ELEMENT_TABLE_CAPTION);
   const columnCount = useTableColumnCount(element);
@@ -65,6 +66,7 @@ export const TableCaption: PlateComponent = ({
       insertDataViewBelow(
         editor,
         parentPath,
+        computer,
         tableElement.id,
         getNodeString(getNodeChild(element, 0))
       )
