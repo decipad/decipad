@@ -83,6 +83,8 @@ export const AddCreditsPaymentComponent: React.FC<
         if (newCreditsLimitResult.data) {
           if (analytics) {
             analytics.track('Purchase', {
+              category: 'Credits',
+              subCategory: 'AI',
               resource: {
                 type: 'workspace',
                 id: resourceId,
