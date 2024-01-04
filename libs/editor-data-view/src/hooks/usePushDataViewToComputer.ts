@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { getNodeString } from '@udecode/plate-common';
 import { DataViewElement } from '@decipad/editor-types';
 import {
@@ -37,15 +37,20 @@ export const usePushDataViewToComputer = ({
     aggregationTypes,
     roundings,
   });
-  const lastPushed = useRef(columns);
+  const computeDeps = useMemo(
+    () => [columns, groups, tableName, aggregationTypes, roundings],
+    [aggregationTypes, columns, groups, roundings, tableName]
+  );
+  const lastPushed = useRef(computeDeps);
 
   useEffect(() => {
-    if (groups && tableName) {
-      if (dequal(columns, lastPushed.current)) {
+    if (tableName) {
+      if (dequal(computeDeps, lastPushed.current)) {
         // IMPORTANT: keeps the computer from triggering a data view change and cycle
         return;
       }
-      lastPushed.current = columns;
+
+      lastPushed.current = computeDeps;
       (async () => {
         const blockId = element.id;
         // send the result to the computer
@@ -106,5 +111,5 @@ export const usePushDataViewToComputer = ({
         computer.pushExtraProgramBlocks(blockId, programBlocks);
       })();
     }
-  }, [columns, computer, element.children, element.id, groups, tableName]);
+  }, [columns, computeDeps, computer, element.children, element.id, tableName]);
 };

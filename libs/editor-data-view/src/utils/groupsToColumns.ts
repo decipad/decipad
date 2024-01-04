@@ -22,6 +22,7 @@ export interface GroupsToColumnsOptions {
   roundings: Array<string | undefined>;
 }
 
+// eslint-disable-next-line complexity
 export const groupsToColumns = async ({
   computer,
   tableName,
@@ -29,11 +30,11 @@ export const groupsToColumns = async ({
   aggregationTypes,
   roundings,
 }: GroupsToColumnsOptions): Promise<Column[]> => {
-  // console.log('groupsToColumns', stringify(groups, null, '\t'));
   let type: SerializedType | undefined;
   let values: Result.OneResult[] = [];
   let columnName: string | undefined;
   let childrenColumns: Column[] = [];
+
   for (const group of groups) {
     if (group.id === 'total') {
       continue;
@@ -66,17 +67,22 @@ export const groupsToColumns = async ({
       if (!type && columnType) {
         type = columnType;
       }
-      // eslint-disable-next-line no-await-in-loop
-      const { result } = await aggregate({
-        computer,
-        tableName,
-        aggregationType: aggregationTypes[0],
-        column: group.column,
-        previousColumns: group.previousColumns,
-        roundings,
-      });
-      if (result.value != null) {
-        values.push(result.value);
+      const aggregationType = aggregationTypes[0];
+      if (!aggregationType) {
+        values.push(Unknown);
+      } else {
+        // eslint-disable-next-line no-await-in-loop
+        const { result } = await aggregate({
+          computer,
+          tableName,
+          aggregationType,
+          column: group.column,
+          previousColumns: group.previousColumns,
+          roundings,
+        });
+        if (result.value != null) {
+          values.push(result.value);
+        }
       }
     }
 
@@ -93,21 +99,46 @@ export const groupsToColumns = async ({
           roundings: roundings.slice(1),
         })
       );
+    } else if (aggregationTypes.length > 1) {
+      const missing: Array<undefined> = Array.from({
+        length: aggregationTypes.length - 1,
+      });
+      childrenColumns = concatenate(
+        childrenColumns,
+        // eslint-disable-next-line no-await-in-loop
+        await groupsToColumns({
+          computer,
+          tableName,
+          groups: [
+            {
+              elementType: 'group',
+              children: [],
+              previousColumns: [],
+              replicaCount: 1,
+              columnIndex: 0,
+            },
+          ],
+          aggregationTypes: missing,
+          roundings: missing,
+        })
+      );
     }
 
     // extend current column to match length of next column
-
     const nextColumn = childrenColumns[0];
     if (nextColumn && values.length) {
       while (nextColumn.value.length > values.length) {
         values.push(values[values.length - 1]);
+      }
+      while (nextColumn.value.length < values.length) {
+        nextColumn.value.push(Unknown);
       }
     }
   }
   return [
     {
       type: type ?? { kind: 'pending' },
-      value: values,
+      value: values.length ? values : [Unknown],
       name: columnName ?? 'unknown',
     },
     ...childrenColumns,
