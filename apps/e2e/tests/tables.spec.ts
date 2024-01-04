@@ -355,83 +355,50 @@ test('Number Parsing Checks', async ({ testUser }) => {
     await testUser.notebook.focusOnBody();
   });
 
-  // can't make copy and paste work on our tests
-  // eslint-disable-next-line playwright/no-skipped-test, jest/no-commented-out-tests
-  // test.skip('copy google sheet table', async () => {
-  //   url = testUser.page.url();
-  //   await testUser.page.goto(
-  //     'https://docs.google.com/spreadsheets/d/1CimD6WcVrqqyqI7u7LqOmDIbfDYdh6SIhyUdLfnPQM0/edit#gid=0'
-  //   );
-  //   await testUser.page.locator('#waffle-rich-text-editor').press('ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowDown');
-  //   await testUser.page
-  //     .locator('#waffle-rich-text-editor')
-  //     .press('Shift+ArrowRight');
-  //   testUser.page.locator('#waffle-rich-text-editor');
-  //   await ControlPlus(testUser.page, 'C');
-  //   await testUser.page.goto(url);
-  //   await focusOnBody(testUser.page);
-  //   await testUser.page.getByTestId('paragraph-content').click();
-  //   await ControlPlus(testUser.page, 'V');
+  /**
+   * Table pasted
+   * +------+----------------+
+   * | Type | Number         |
+   * | 0    | $1.00          |
+   * | 1    | $10.00         |
+   * | 2    | $100.00        |
+   * | 3    | $1,000.00      |
+   * | 4    | $10,000.00     |
+   * | 5    | $100,000.00    |
+   * | 6    | $1,000,000.00  |
+   * | 7    | $10,000,000.00 |
+   * | 8    | $100,000,000.00|
+   * +------+----------------+
+   */
+  await test.step('copy google sheet table', async () => {
+    const textTable = fs.readFileSync(
+      path.join(__dirname, '../__fixtures__/clipboard/google-sheets.txt'),
+      'utf-8'
+    );
 
-  //   // eslint-disable-next-line playwright/no-wait-for-timeout
-  //   await testUser.page.waitForTimeout(Timeouts.syncDelay);
-  // });
+    await testUser.writeToClipboard({
+      'text/html': textTable,
+    });
 
-  await test.step('create table', async () => {
-    await createTable(testUser.page);
-    await writeInTable(testUser.page, 'Thousand', 1, 0);
-    expect(await getFromTable(testUser.page, 1, 0)).toBe('Thousand');
-    await writeInTable(testUser.page, '$1,000.00', 1, 1);
-    expect(await getFromTable(testUser.page, 1, 1)).toBe('$1,000.00');
-    await writeInTable(testUser.page, 'Million', 2, 0);
-    expect(await getFromTable(testUser.page, 2, 0)).toBe('Million');
-    await writeInTable(testUser.page, '$1,000,000.00', 2, 1);
-    expect(await getFromTable(testUser.page, 2, 1)).toBe('$1,000,000.00');
-    await writeInTable(testUser.page, 'Billion', 3, 0);
-    expect(await getFromTable(testUser.page, 3, 0)).toBe('Billion');
-    await writeInTable(testUser.page, '$1,000,000,000.00', 3, 1);
-    expect(await getFromTable(testUser.page, 3, 1)).toBe('$1,000,000,000.00');
+    await testUser.notebook.focusOnBody();
+    await ControlPlus(testUser.page, 'V');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await testUser.page.waitForTimeout(Timeouts.syncDelay);
   });
 
   await test.step('update data type to number', async () => {
-    await testUser.page
-      .getByRole('cell', { name: 'Column2' })
-      .getByTestId('table-column-menu-button')
-      .click();
+    await testUser.page.getByTestId('table-column-menu-button').nth(1).click();
     await testUser.page.getByRole('menuitem', { name: 'Number' }).click();
-    await focusOnBody(testUser.page);
+    await testUser.notebook.focusOnBody();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.syncDelay);
-    await testUser.page.getByText('$1,000,000,000.00').click();
+    await testUser.page.getByText('$100,000,000.00').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.syncDelay);
     await expect(
-      testUser.page.getByText('Cannot parse number out of "$1,000,000,000.00"')
-    ).toContainText('Cannot parse number out of "$1,000,000,000.00');
+      testUser.page.getByText('Cannot parse number out of "$100,000,000.00"')
+    ).toContainText('Cannot parse number out of "$100,000,000.00');
   });
 });
 
