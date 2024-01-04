@@ -12,6 +12,9 @@ type AddCreditsModalProps = {
   resourceId?: string;
 };
 
+// TODO: refactor this when we have multiple plans.
+const nrOfCredits = 500;
+
 const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
   closeAction,
 }) => {
@@ -25,6 +28,7 @@ const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
     <AddCreditsPaymentComponent
       resourceId={workspaceId}
       closeAction={closeAction}
+      nrOfCredits={nrOfCredits}
     />
   );
 };
@@ -34,8 +38,6 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
   resourceId,
 }) => {
   const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_API_KEY || '');
-  // TODO: refactor this when we have multiple plans.
-  const nrOfCredits = 500;
 
   return (
     <ClosableModal
