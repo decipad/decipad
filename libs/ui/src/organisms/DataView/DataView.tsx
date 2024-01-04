@@ -6,12 +6,20 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { Invisible, SegmentButtons, Spinner } from '../../atoms';
-import { Move, Transpose } from '../../icons';
+import { Move, Transpose, Zap } from '../../icons';
 import { VariableNameSelector } from '../../molecules';
-import { p14Regular, smallScreenQuery } from '../../primitives';
+import {
+  p13Medium,
+  p14Regular,
+  smallScreenQuery,
+  yellow400,
+  yellow800,
+} from '../../primitives';
 import { Height, editorLayout, scrollbars } from '../../styles';
 import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { UserIconKey } from '@decipad/editor-types';
+import { slimBlockWidth } from '../../styles/editor-layout';
+import { icons } from '@decipad/ui';
 
 const dataViewWrapperStyles = css({
   display: 'flex',
@@ -26,8 +34,35 @@ const dataViewControlsStyles = css({
   lineBreak: 'unset',
 });
 
-const captionStyles = css({
-  display: 'inline-block',
+const titleWrapperWrapperStyles = css({
+  maxWidth: `${slimBlockWidth}px`,
+  marginBottom: '8px',
+});
+
+const titleWrapperStyles = css({
+  alignItems: 'center',
+  display: 'flex',
+  gap: '9px',
+  lineBreak: 'unset',
+  width: 'min-content',
+  background: yellow400.hex,
+  borderRadius: '6px',
+  padding: '2px 8px',
+  marginTop: '2px',
+});
+
+const iconWrapperStyles = css({
+  padding: '4px',
+  height: '16px',
+  width: '16px',
+  marginTop: '0',
+  transform: 'translateY(-7%)',
+});
+
+const captionStyles = css(p13Medium, {
+  color: yellow800.hex,
+  minWidth: '1rem',
+  whiteSpace: 'nowrap',
 });
 
 const buttonRowStyles = css({
@@ -127,6 +162,8 @@ export const DataView: FC<DataViewProps> = ({
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
 
+  const Icon = icons[icon];
+
   return (
     <TableStyleContext.Provider
       value={{
@@ -145,7 +182,14 @@ export const DataView: FC<DataViewProps> = ({
         <div
           css={[dataViewControlsStyles, !readOnly && { marginBottom: '8px' }]}
         >
-          <div css={captionStyles}>{caption}</div>
+          <div css={titleWrapperWrapperStyles}>
+            <div css={titleWrapperStyles}>
+              <div css={iconWrapperStyles}>
+                <Icon />
+              </div>
+              <div css={captionStyles}>{caption}</div>
+            </div>
+          </div>
           {!readOnly && (
             <VariableNameSelector
               label=""
