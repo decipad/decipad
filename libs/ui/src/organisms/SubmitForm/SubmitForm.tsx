@@ -93,6 +93,9 @@ const formContainerErrorStyles = css({
   input: {
     background: cssVar('stateDangerIconBackground'),
     color: cssVar('stateDangerIconOutline'),
+    ':focus': {
+      background: cssVar('stateDangerIconBackground'),
+    },
     '::placeholder': {
       color: cssVar('stateDangerBackground'),
     },
