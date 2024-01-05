@@ -52,11 +52,22 @@ test('save storage state for reuse', async ({ page }) => {
     `${ENDPOINT}&tag=${TAG}&timestamp_from=${startTimestamp}&livequery=true`
   );
   const inbox = response.data;
+
+  expect(
+    inbox.emails.length,
+    "the email wasn't sent to the test email or retrieved"
+  ).toBeGreaterThan(0);
+
   const htmlString = inbox.emails[0].html;
+
+  expect(htmlString.trim(), 'The email was empty').not.toBe('');
+
   const regex = /<a\s+class="h2b-button"\s+[^>]*\s+href="([^"]+)"/;
   const match = htmlString.match(regex);
-  const link = match[1];
 
+  expect(match && match.length > 1, 'Button with link not found').toBeTruthy();
+
+  const link = match[1];
   page.goto(link);
   const workspace = new Workspace(page);
   // if there are notebooks there from previous fails remove eveything
