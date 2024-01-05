@@ -15,7 +15,6 @@ import {
   snapshot,
   withTestUser,
 } from '../utils/src';
-import { TestScheduler } from 'rxjs/testing';
 
 const waitForPageLoad = async (page: Page) =>
   Promise.all([
@@ -97,12 +96,12 @@ test.describe('Loading and snapshot of big notebook', () => {
         expect(localStorageValue).toMatch('light');
       }
     }).toPass();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(5000);
+    await page.reload({ waitUntil: 'load' });
   });
 
   test('click publish button and extract text', async () => {
-    await waitForPageLoad(page);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(5000);
     await page.getByRole('button', { name: 'Share' }).click();
     await page.getByTestId('publish-tab').click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
