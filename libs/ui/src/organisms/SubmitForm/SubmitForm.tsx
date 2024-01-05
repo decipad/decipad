@@ -25,6 +25,10 @@ const configContainerStyles = css({
   gridTemplateColumns: 'auto 32px',
   justifyContent: 'start',
   gridGap: '8px',
+  marginBottom: 10,
+  div: {
+    height: `100%`,
+  },
 });
 
 const Config = ({
@@ -53,13 +57,7 @@ const Config = ({
 
   return (
     <div css={configContainerStyles}>
-      <SelectInput
-        labelText=""
-        value={targetUrl}
-        setValue={(s) => {
-          setTargetUrl(s);
-        }}
-      >
+      <SelectInput labelText="" value={targetUrl} setValue={setTargetUrl}>
         <option value="">Choose a Target URL</option>
         {secrets.map((s) => (
           <option key={s.id} value={s.name}>
