@@ -619,6 +619,7 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
+  frozeninputs: DataTable<FrozenInputsRecord>;
 }
 
 export type ConcreteRecord =
@@ -645,7 +646,8 @@ export type ConcreteRecord =
   | SecretRecord
   | WorkspaceSubscriptionRecord
   | WorkspaceExecutedQueryRecord
-  | ResourceUsageRecord;
+  | ResourceUsageRecord
+  | FrozenInputsRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -702,6 +704,13 @@ export interface ResourceUsageRecord extends TableRecordBase {
   id: ID;
   consumption: number;
   quotaLimit?: number;
+}
+
+export interface FrozenInputsRecord extends TableRecordBase {
+  id: ID;
+  seq: string;
+  createdBy?: ID;
+  content: string;
 }
 
 export type ResourceConsumer = 'users' | 'workspaces';
