@@ -69,7 +69,11 @@ export const VariableNameSelector: FC<VariableNameProps> = ({
   onChangeVariableName,
 }) => {
   return (
-    <div css={hideOnPrint} contentEditable={false}>
+    <div
+      css={hideOnPrint}
+      contentEditable={false}
+      data-testid="data-view-source"
+    >
       <SelectInput
         labelText={label}
         value={selectedVariableName}
