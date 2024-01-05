@@ -15,7 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { SelectInput } from '../../SelectInput';
-import { Loading, Email, Send, Close, Spinner } from '../../icons';
+import { Email, Send, Close, Spinner } from '../../icons';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { brand200, cssVar, grey200 } from '../../primitives';
 import { useToast } from '@decipad/toast';
@@ -72,7 +72,7 @@ const Config = ({
   );
 };
 
-const formContainerStyles = css({
+const baseFormContainerStyles = css({
   display: 'grid',
   gridTemplateColumns: '13px 1fr auto',
   alignItems: 'center',
@@ -136,11 +136,11 @@ const Form = ({
     if (formStatus.status === 'error') {
       toast.error(formStatus.error);
     }
-  }, [formStatus]);
+  }, [formStatus, toast]);
 
   if (formStatus.status === 'success') {
     return (
-      <div css={[formContainerStyles]}>
+      <div css={baseFormContainerStyles}>
         <div css={documentGuestSuccessStyles}>
           <div>All done!</div>
           {
@@ -153,13 +153,15 @@ const Form = ({
     );
   }
 
+  const formContainerStyles = [
+    baseFormContainerStyles,
+    formStatus.status === 'error' && formContainerErrorStyles,
+  ];
+
   return (
     <>
       <form
-        css={[
-          formContainerStyles,
-          ...(formStatus.status === 'error' ? [formContainerErrorStyles] : []),
-        ]}
+        css={formContainerStyles}
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit();
