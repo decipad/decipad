@@ -1,12 +1,15 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import {
+  ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
+  ELEMENT_VARIABLE_DEF,
+  ExpressionElement,
+  MyEditor,
   PlateComponent,
   SliderElement,
-  VariableSliderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useNodePath, useParentNode } from '@decipad/editor-hooks';
+import { useNodePath } from '@decipad/editor-hooks';
 import { assertElementType, mutateText } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { Slider as UISlider } from '@decipad/ui';
@@ -15,7 +18,16 @@ import { useVariableEditorContext } from './VariableEditorContext';
 import assert from 'assert';
 import { parseNumberWithUnit } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate-common';
-import debounce from 'lodash.debounce';
+import { Path } from 'slate';
+
+function getParentExpression(editor: MyEditor, path: Path): ExpressionElement {
+  const parent = editor.children[path[0]];
+  assertElementType(parent, ELEMENT_VARIABLE_DEF);
+  const [, expression] = parent.children;
+  assertElementType(expression, ELEMENT_EXPRESSION);
+
+  return expression;
+}
 
 /**
  * Returns a tuple with the current sliders value,
@@ -26,16 +38,13 @@ function useOnSliderChange(
 ): [number, (newValue: number) => void, (toggleSync: boolean) => void] {
   const editor = useTEditorRef();
   const path = useNodePath(element);
+  assert(path != null, 'path must always be defined');
 
-  const parent: VariableSliderElement | undefined = useParentNode(element);
-  assert(parent != null, 'parent cannot be null');
-
-  const [, expression] = parent.children;
+  const expression = getParentExpression(editor, path);
 
   // We keep an extra state, just so the feedback to the user
   // from dragging the slider is instant.
   const [sliderValue, setSliderValue] = useState(0);
-
   const [syncValues, setSyncValues] = useState(true);
 
   useEffect(() => {
@@ -45,11 +54,16 @@ function useOnSliderChange(
     if (sliderValue !== value) {
       setSliderValue(value ?? 0);
     }
-  }, [syncValues, sliderValue, expression]);
+  }, [editor, path, sliderValue, syncValues, element, expression]);
 
   const onChange = useCallback(
     (newValue: number) => {
       if (!path) return;
+
+      // The path of the expression is 1.
+      // It goes: Caption -> Expression -> Slider.
+      const expressionPath = [...path];
+      expressionPath[expressionPath.length - 1] = 1;
 
       const [value, rest, prefix] =
         parseNumberWithUnit(getNodeString(expression)) ?? [];
@@ -59,11 +73,6 @@ function useOnSliderChange(
       }
 
       setSliderValue(newValue);
-
-      // The path of the expression is 1.
-      // It goes: Caption -> Expression -> Slider.
-      const expressionPath = [...path];
-      expressionPath[expressionPath.length - 1] = 1;
 
       mutateText(
         editor,
