@@ -288,6 +288,7 @@ export const NotebookTopbar = ({
         notebookName={'Decipad — smart document'}
         href="https://decipad.com"
       />
+      {UndoButtons}
     </Styled.LeftContainer>
   );
 
@@ -371,7 +372,7 @@ export const NotebookTopbar = ({
                 {isArchived ? 'Archive' : status}
               </Styled.Status>
             </Styled.TitleContainer>
-            {!(isReadOnly || isEmbed) && UndoButtons}
+            {!isEmbed && UndoButtons}
             {isNewNotebook && showClearAll && (
               <Button
                 type="primary"

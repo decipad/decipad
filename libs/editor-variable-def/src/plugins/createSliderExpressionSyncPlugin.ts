@@ -25,13 +25,22 @@ const isExpression = (n: TNode) =>
   isElement(n) && n.type === ELEMENT_EXPRESSION;
 const isSlider = (n: TNode) => isElement(n) && n.type === ELEMENT_SLIDER;
 
+function mockWithoutCapturingUndo(cb: () => void) {
+  cb();
+}
+
 export const createSliderExpressionSyncPlugin =
   createOverrideApplyPluginFactory({
     name: 'SLIDER_EXPRESSION_SYNC_PLUGIN',
     plugin: (editor, apply) => {
+      const withoutCapturingUndo =
+        editor.withoutCapturingUndo ?? mockWithoutCapturingUndo;
+      console.log(editor);
+
       // eslint-disable-next-line complexity
       return (op) => {
         apply(op);
+        return;
         if (
           op.type !== 'set_node' &&
           op.type !== 'insert_text' &&
@@ -70,10 +79,12 @@ export const createSliderExpressionSyncPlugin =
             return;
           }
 
-          mutateText(
-            editor,
-            expressionPath
-          )(`${prefix}${sliderNode.value}${rest ?? expression ?? ''}`);
+          withoutCapturingUndo(() => {
+            mutateText(
+              editor,
+              expressionPath
+            )(`${prefix}${sliderNode.value}${rest ?? expression ?? ''}`);
+          });
         }
 
         if (
@@ -97,11 +108,13 @@ export const createSliderExpressionSyncPlugin =
             return;
           }
 
-          setNodes(
-            editor,
-            { value: value.toString() },
-            { at: sliderPath, match: isSlider }
-          );
+          withoutCapturingUndo(() => {
+            setNodes(
+              editor,
+              { value: value.toString() },
+              { at: sliderPath, match: isSlider }
+            );
+          });
         }
       };
     },
