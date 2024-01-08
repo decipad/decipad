@@ -1,18 +1,18 @@
-import { NotebookResults } from '@decipad/remote-computer';
-import { ExportedResult } from '.';
-import { Result } from 'libs/language/src/result';
+import { NotebookResults, Result } from '@decipad/remote-computer';
 import { formatUnit } from '@decipad/format';
+import { ExportedResult } from '.';
 import { ColumnValue, FormattedResult, VarnameExportedResult } from './types';
+import { Result } from 'libs/language/src/result';
 
 async function getSingleResult(
-  _value: Result['value'],
-  _type: Result['type']
+  _value: Result.Result['value'],
+  _type: Result.Result['type']
 ): Promise<FormattedResult | undefined> {
   const { kind } = _type;
-  const result: Result = { value: _value, type: _type };
+  const result: Result.Result = { value: _value, type: _type };
 
   if (kind === 'string') {
-    const { value } = result as Result<'string'>;
+    const { value } = result as Result.Result<'string'>;
     return {
       type: 'string',
       value,
@@ -20,7 +20,7 @@ async function getSingleResult(
   }
 
   if (kind === 'number') {
-    const { value, type } = result as Result<'number'>;
+    const { value, type } = result as Result.Result<'number'>;
     let adjustedValue = value;
 
     //
@@ -42,7 +42,7 @@ async function getSingleResult(
   }
 
   if (kind === 'column') {
-    const { value, type } = result as Result<'materialized-column'>;
+    const { value, type } = result as Result.Result<'materialized-column'>;
 
     const colCells: Array<FormattedResult | undefined> = await Promise.all(
       value.map((cell) => getSingleResult(cell, type.cellType))
@@ -55,7 +55,8 @@ async function getSingleResult(
   }
 
   if (kind === 'table') {
-    const { value: columns, type } = result as Result<'materialized-table'>;
+    const { value: columns, type } =
+      result as Result.Result<'materialized-table'>;
 
     const colValues: Array<ColumnValue> = await Promise.all(
       columns.map(async (col, i) => {

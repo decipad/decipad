@@ -1,4 +1,4 @@
-import { Result } from '@decipad/computer';
+import { type Result } from '@decipad/remote-computer';
 import { DraggableBlock } from '@decipad/editor-components';
 import { useNodePath } from '@decipad/editor-hooks';
 import {
@@ -45,6 +45,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     onSetHideFormulas,
     onSaveColor,
     onSaveIcon,
+    onDownload,
   } = useTableActions(editor, element);
   const selectedCells = useTableStore().get.selectedCells();
 
@@ -97,6 +98,8 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
         id={blockId}
         dependencyId={blockId}
         key={blockId}
+        isDownloadable
+        onDownload={onDownload}
       >
         <EditorTableContext.Provider value={contextValue}>
           <EditorTableResultContext.Provider

@@ -1,6 +1,8 @@
-import { AST } from '..';
+// eslint-disable-next-line no-restricted-imports
+import { AST } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { FullBuiltinSpec, operators } from '@decipad/language-builtins';
 import { walkAst, getIdentifierString } from '../utils';
-import { operators } from '../builtins/index';
 
 export const fakeFunctionCall = (
   fnCall: AST.FunctionCall,
@@ -27,7 +29,7 @@ export const requiresWholeColumn = (expr: AST.Expression): boolean => {
       if (builtIn.aliasFor) {
         return visitFunctionCall(fakeFunctionCall(fnCall, builtIn.aliasFor));
       }
-      if (builtIn.coerceToColumn) {
+      if ((builtIn as FullBuiltinSpec).coerceToColumn) {
         requires = true;
       }
     }

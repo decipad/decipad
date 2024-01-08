@@ -53,6 +53,7 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_SUBMIT_FORM,
   ELEMENT_TAB,
   ELEMENT_TITLE,
   ELEMENT_VARIABLE_DEF,
@@ -166,7 +167,7 @@ export interface DeprecatedCodeBlockElement extends BaseElement {
 
 export interface StructuredInputElement extends BaseElement {
   type: typeof ELEMENT_STRUCTURED_IN;
-  unit?: string | Unit[];
+  unit?: string | Unit.Unit[];
   children: [StructuredVarnameElement, StructuredInputElementChildren];
 }
 
@@ -205,6 +206,12 @@ export interface LinkElement extends BaseElement {
 
 export interface InlineNumberElement extends BaseElement {
   type: typeof ELEMENT_INLINE_NUMBER;
+  blockId: string;
+  children: [EmptyText];
+}
+
+export interface SubmitForm extends BaseElement {
+  type: typeof ELEMENT_SUBMIT_FORM;
   blockId: string;
   children: [EmptyText];
 }
@@ -297,7 +304,9 @@ export type BlockElement =
   | TableColumnFormulaElement
   | IframeEmbedElement
   // Draw Elements
-  | DrawElementDescendant;
+  | DrawElementDescendant
+  // Submit form elements
+  | SubmitForm;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
@@ -340,6 +349,7 @@ export type TopLevelValue =
   | InteractiveElement
   | DataViewElement
   | IframeEmbedElement
+  | SubmitForm
   | IntegrationTypes.IntegrationBlock;
 
 export type NotebookValue = [TitleElement, ...Array<TabElement>];
@@ -401,4 +411,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DISPLAY,
   ELEMENT_IFRAME,
   ELEMENT_MEDIA_EMBED,
+  ELEMENT_SUBMIT_FORM,
 ];

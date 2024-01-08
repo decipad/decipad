@@ -1,32 +1,32 @@
 import { getDefined, produce } from '@decipad/utils';
-import { type AST } from '..';
-import { Type, buildType as t, InferError } from '../type';
+// eslint-disable-next-line no-restricted-imports
+import { AST, InferError, Type, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { FullBuiltinSpec, operators } from '@decipad/language-builtins';
 import { getIdentifierString, walkAst, mutateAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
-import { Context, pushTableContext } from '../infer/context';
+import { pushTableContext } from '../infer/context';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 import { sortType } from '../infer/sortType';
 import { fakeFunctionCall, requiresWholeColumn } from './requiresWholeColumn';
-import { operators } from '../builtins';
+import { Realm } from '../interpreter';
 
-export const inferTable = async (ctx: Context, table: AST.Table) => {
-  if (!ctx.stack.isInGlobalScope) {
-    return t.impossible(InferError.forbiddenInsideFunction('table'));
-  }
+export const inferTable = async (realm: Realm, table: AST.Table) => {
+  const { inferContext: ctx } = realm;
 
   const tableDef = table.args[0];
   const tableName = getIdentifierString(tableDef);
-  if (ctx.stack.has(tableName, 'function')) {
+  if (ctx.stack.has(tableName)) {
     return t.impossible(InferError.duplicatedName(tableName));
   }
 
   const tableType = await pushTableContext(ctx, tableName, async () => {
-    ctx.stack.createNamespace(tableName, 'function');
+    ctx.stack.createNamespace(tableName);
 
     for (const tableItem of table.args.slice(1)) {
       if (tableItem.type === 'table-column') {
         // eslint-disable-next-line no-await-in-loop
-        await inferTableColumn(ctx, {
+        await inferTableColumn(realm, {
           tableName,
           columnAst: tableItem,
           columnName: getIdentifierString(tableItem.args[0]),
@@ -36,12 +36,16 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
       }
     }
 
-    return sortType(getDefined(ctx.stack.get(tableName, 'function')));
+    return sortType(getDefined(ctx.stack.get(tableName)));
   });
 
-  return produce(tableType, (type) => {
+  const tableFinalType = produce(tableType, (type) => {
     [, type.rowCount] = tableDef.args;
   });
+
+  ctx.stack.set(tableName, tableFinalType);
+
+  return tableFinalType;
 };
 
 const fixColumnExp = (
@@ -72,7 +76,7 @@ const fixColumnExp = (
             path
           );
         }
-        if (builtIn.coerceToColumn) {
+        if ((builtIn as FullBuiltinSpec).coerceToColumn) {
           insideColumnCoercionPaths.push(path);
         }
       }
@@ -112,7 +116,7 @@ const fixColumnExp = (
 };
 
 export async function inferTableColumn(
-  ctx: Context,
+  realm: Realm,
   {
     columnAst,
     tableName,
@@ -123,10 +127,9 @@ export async function inferTableColumn(
     columnName: string;
   }
 ): Promise<Type> {
-  ctx.stack.createNamespace(tableName, 'function');
-  const otherColumns = getDefined(
-    ctx.stack.getNamespace(tableName, 'function')
-  );
+  const { inferContext: ctx } = realm;
+  ctx.stack.createNamespace(tableName);
+  const otherColumns = getDefined(ctx.stack.getNamespace(tableName));
 
   // eslint-disable-next-line no-underscore-dangle
   const _exp: AST.Expression =
@@ -135,54 +138,50 @@ export async function inferTableColumn(
   let type = await pushTableContext(ctx, tableName, async () => {
     const exp = fixColumnExp(_exp, tableName, otherColumns);
     if (refersToOtherColumnsByName(exp, otherColumns)) {
-      return inferTableColumnPerCell(ctx, otherColumns, exp);
+      return inferTableColumnPerCell(realm, otherColumns, exp);
     } else {
       return coerceTableColumnTypeIndices(
-        await inferExpression(ctx, exp),
+        await inferExpression(realm, exp),
         tableName
       );
     }
   });
 
   if (columnAst.type === 'table-column-assign') {
-    type = produce(type, (t) => {
+    type = produce(type, (t: Type) => {
       t.atParentIndex ??= columnAst.args[3] ?? null;
     });
   }
 
   if (!type.indexedBy) {
-    type = produce(type, (t) => {
+    type = produce(type, (t: Type) => {
       t.indexedBy = tableName;
     });
   }
 
   linkToAST(columnAst, type);
 
+  ctx.stack.setNamespaced([tableName, columnName], type, ctx.statementId);
+
   if (type.errorCause) {
     return type;
   }
-
-  ctx.stack.setNamespaced(
-    [tableName, columnName],
-    type,
-    'function',
-    ctx.statementId
-  );
 
   return type;
 }
 
 export async function inferTableColumnPerCell(
-  ctx: Context,
+  realm: Realm,
   otherColumns: Map<string, Type>,
   columnAst: AST.Expression
 ) {
+  const { inferContext: ctx } = realm;
   // Make other cells in this row available
   for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
     ctx.stack.set(otherColumnName, otherColumn);
   }
 
-  return inferExpression(ctx, columnAst);
+  return inferExpression(realm, columnAst);
 }
 
 function* nodeNames(node: AST.Ref) {
