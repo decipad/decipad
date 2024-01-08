@@ -62,13 +62,7 @@ export const TextAndIconButton = ({
   const textElement = (
     <span
       data-testid={`text-icon-button:${text}`}
-      css={[
-        buttonTextStyles(notSelectedLook, color),
-        notSelectedLook &&
-          {
-            // color: cssVar('textDisabled'),
-          },
-      ]}
+      css={buttonTextStyles(notSelectedLook, color)}
     >
       {text}
     </span>
