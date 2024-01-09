@@ -76,10 +76,13 @@ export const updateExtraAiAllowance = async (
   user: User
 ) => {
   const stripeConfig = thirdParty().stripe;
-  const { secretKey, extraCreditsProdId } = stripeConfig;
+  const { secretKey, extraCreditsProdIds } = stripeConfig;
   const stripe = new Stripe(secretKey, {
     apiVersion: '2023-08-16',
   });
+
+  // TODO: refactor this and pass product Id as argument
+  const extraCreditsProdId = extraCreditsProdIds.split('|')[0];
 
   const product = await stripe.products.retrieve(extraCreditsProdId);
   /* eslint-disable camelcase */
