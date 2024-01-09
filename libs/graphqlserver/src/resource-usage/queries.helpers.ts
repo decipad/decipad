@@ -76,13 +76,10 @@ export const updateExtraAiAllowance = async (
   user: User
 ) => {
   const stripeConfig = thirdParty().stripe;
-  const { secretKey, extraCreditsProdIds } = stripeConfig;
+  const { secretKey, extraCreditsProdId } = stripeConfig;
   const stripe = new Stripe(secretKey, {
     apiVersion: '2023-08-16',
   });
-
-  // TODO: refactor this and pass product Id as argument
-  const extraCreditsProdId = extraCreditsProdIds.split('|')[0];
 
   const product = await stripe.products.retrieve(extraCreditsProdId);
   /* eslint-disable camelcase */
@@ -92,6 +89,7 @@ export const updateExtraAiAllowance = async (
   } = product;
   let price;
 
+  // TODO: refactor this to pass the price id as an argument
   if (typeof default_price === 'string') {
     const priceObj = await stripe.prices.retrieve(default_price);
     price = priceObj.unit_amount ?? 0;
