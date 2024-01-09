@@ -1,6 +1,5 @@
 /* eslint-disable no-param-reassign */
 import { getDefined } from '@decipad/utils';
-import { Buffer } from 'buffer';
 import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
 import { Observable } from 'lib0/observable';
