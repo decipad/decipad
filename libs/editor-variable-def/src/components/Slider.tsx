@@ -1,5 +1,6 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import {
+  ELEMENT_COLUMNS,
   ELEMENT_EXPRESSION,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
@@ -20,8 +21,16 @@ import { parseNumberWithUnit } from '@decipad/computer';
 import { getNodeString } from '@udecode/plate-common';
 import { Path } from 'slate';
 
+/**
+ * Grabs the expression element from a slider.
+ * Taking into account that it could be part of a column element.
+ */
 function getParentExpression(editor: MyEditor, path: Path): ExpressionElement {
-  const parent = editor.children[path[0]];
+  let parent = editor.children[path[0]];
+  if (parent.type === ELEMENT_COLUMNS) {
+    parent = parent.children[path[1]];
+  }
+
   assertElementType(parent, ELEMENT_VARIABLE_DEF);
   const [, expression] = parent.children;
   assertElementType(expression, ELEMENT_EXPRESSION);
