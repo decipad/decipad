@@ -288,7 +288,7 @@ export const NotebookTopbar = ({
         notebookName={'Decipad — smart document'}
         href="https://decipad.com"
       />
-      {UndoButtons}
+      {!isEmbed && UndoButtons}
     </Styled.LeftContainer>
   );
 
