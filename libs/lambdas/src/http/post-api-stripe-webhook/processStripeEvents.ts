@@ -4,7 +4,7 @@ import { Stripe } from 'stripe';
 import Boom from '@hapi/boom';
 import { track } from '@decipad/backend-analytics';
 import { timestamp, tables } from '@decipad/tables';
-import { limits } from '@decipad/backend-config';
+import { limits, plans } from '@decipad/backend-config';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
@@ -96,6 +96,7 @@ export const processSessionComplete = async (
   await data.workspaces.put({
     ...workspace,
     isPremium: payment_status === 'paid',
+    plan: payment_status === 'unpaid' ? plans().free : plans().pro,
   });
   updateQueryExecutionTable(workspace.id, payment_status === 'paid');
 
@@ -143,6 +144,7 @@ export const processSubscriptionDeleted = async (
     await data.workspaces.put({
       ...workspace,
       isPremium: false,
+      plan: plans().free,
     });
     updateQueryExecutionTable(workspace.id, false);
 
@@ -170,6 +172,7 @@ export const processSubscriptionUpdated = async (
     .object as Stripe.Subscription;
   const data = await tables();
   let isPremium = false;
+  let wsPlan: string | undefined = plans().free;
 
   const wsSubscription = await data.workspacesubscriptions.get({
     id,
@@ -191,6 +194,7 @@ export const processSubscriptionUpdated = async (
 
   if (VALID_SUBSCRIPTION_STATES.includes(status)) {
     isPremium = true;
+    wsPlan = plans().pro;
   }
 
   if (cancel_at_period_end) {
@@ -206,6 +210,7 @@ export const processSubscriptionUpdated = async (
 
   await data.workspaces.put({
     ...workspace,
+    plan: wsPlan,
     isPremium,
   });
   updateQueryExecutionTable(workspace.id, isPremium);

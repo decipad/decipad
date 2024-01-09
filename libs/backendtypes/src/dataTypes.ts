@@ -80,6 +80,7 @@ export type Workspace = {
 export type WorkspaceInput = {
   name: string;
   isPublic?: boolean;
+  plan?: string;
 };
 
 export type UserAccess = {
@@ -354,6 +355,7 @@ export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
   isPremium?: boolean;
+  plan?: string;
 }
 
 export interface TagRecord extends TableRecordBase {
