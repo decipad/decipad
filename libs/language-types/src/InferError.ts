@@ -116,6 +116,10 @@ export type ErrSpec = {
       tableName: string;
       columnName: string;
     }
+  | {
+      errType: 'force-requires-boolean';
+      got: Type;
+    }
 );
 
 // exhaustive switch
@@ -317,6 +321,13 @@ export class InferError extends Error implements IInferError {
       errType: 'unknown-table-column',
       tableName,
       columnName,
+    });
+  }
+
+  static forceRequiresBoolean(got: Type) {
+    return new InferError({
+      errType: 'force-requires-boolean',
+      got,
     });
   }
 

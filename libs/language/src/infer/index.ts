@@ -306,6 +306,14 @@ const inferStatementInternal = wrap(
         );
         return functionType;
       }
+      case 'force': {
+        const [expr] = statement.args;
+        const exprType = await inferExpression(realm, expr);
+        if (!(await exprType.isScalar('boolean'))) {
+          return t.impossible(InferError.forceRequiresBoolean(exprType));
+        }
+        return t.domain();
+      }
       default: {
         return inferExpression(realm, statement);
       }

@@ -3,6 +3,8 @@ import type { Value } from './Value';
 import { Column } from './Column';
 import type { ValueGeneratorFunction } from './ValueGenerator';
 import { Scalar } from './Scalar';
+import { constraints } from '..';
+import { DomainValue } from './DomainValue';
 
 type ValidFromJSArg =
   | string
@@ -12,7 +14,8 @@ type ValidFromJSArg =
   | Date
   | DeciNumber
   // eslint-disable-next-line @typescript-eslint/ban-types
-  | Function;
+  | Function
+  | constraints.Domain;
 
 export type FromJSArg = symbol | undefined | FromJSArg[] | ValidFromJSArg;
 
@@ -37,6 +40,9 @@ export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
     return Column.fromGenerator(thing as ValueGeneratorFunction);
   }
   if (!Array.isArray(thing)) {
+    if (constraints.isDomain(thing)) {
+      return DomainValue.fromDomain(thing as constraints.Domain);
+    }
     return Scalar.fromValue(thing);
   }
   if (thing.length === 0) {

@@ -22,6 +22,7 @@ import { getDependencies } from '../dependencies/getDependencies';
 import { CURRENT_COLUMN_SYMBOL, usingPrevious } from './previous';
 import { isPrevious } from '../utils/isPrevious';
 import { getDefined } from '@decipad/utils';
+import { evaluateForce } from './force';
 
 // Gets a single value from an expanded AST.
 
@@ -241,6 +242,9 @@ async function internalEvaluate(
     }
     case 'tiered': {
       return evaluateTiered(realm, node);
+    }
+    case 'force': {
+      return evaluateForce(realm, node);
     }
   }
 }

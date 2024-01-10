@@ -72,6 +72,9 @@ export class Type {
   functionArgCount: number | undefined;
   functionScopeDepth: number | undefined;
 
+  // Set to true when it's a logic domain
+  domainness = false;
+
   // Set to true when the type is still pending inference
   pending = false;
 
@@ -377,4 +380,9 @@ export const impossible = (
     // IMPORTANT!: prevent circular structures
     const sanitized = inNode && omit(inNode, 'inferredType');
     impossibleType.node = sanitized as AST.Node;
+  });
+
+export const domain = (): Type =>
+  produce(new Type(), (domainType) => {
+    domainType.domainness = true;
   });

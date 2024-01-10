@@ -13,6 +13,7 @@ import { tokenizer } from '../tokenizer'
 @include "./utils.ne"
 @include "./white-space.ne"
 @include "./assign.ne"
+@include "./force.ne"
 @include "./column_assign.ne"
 @include "./categories.ne"
 @include "./matrix.ne"
@@ -51,6 +52,7 @@ block         -> (%statementSep | %ws):? statement (%statementSep statement):* (
                                                         %}
 
 statement     -> assign                                 {% id %}
+statement     -> force                                  {% id %}
 statement     -> table                                  {% id %}
 statement     -> columnAssign                           {% id %}
 statement     -> matrixAssign                           {% id %}

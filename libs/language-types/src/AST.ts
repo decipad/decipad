@@ -63,6 +63,11 @@ export interface FuncDef extends BasicNode {
   args: [functionName: string];
 }
 
+export interface Force extends BasicNode {
+  type: 'force';
+  args: [expression: Expression];
+}
+
 export interface ColDef extends BasicNode {
   type: 'coldef';
   args: [colName: string];
@@ -317,6 +322,7 @@ export type Statement =
   | Table
   | MatrixAssign
   | Categories
+  | Force
   | Expression;
 
 type Lists =
