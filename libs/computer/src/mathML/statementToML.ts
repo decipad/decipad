@@ -109,7 +109,7 @@ export const expressionToML = async (
 ): Promise<string> => {
   switch (expression?.type) {
     case 'ref': {
-      return `<mi>${expression.args[0]}</mi>`;
+      return `<mi>${expression.previousVarName ?? expression.args[0]}</mi>`;
     }
     case 'function-call': {
       return functionCallToML(expression, computer);
