@@ -115,7 +115,7 @@ export const engageAssistant = async ({
 
   const isPremium = await isPremiumWorkspace(workspaceId);
   const internalEmail = isInternalEmail(user.email);
-  const isN1NEmail = user.email && getEmailDomain(user.email) !== 'n1n.co';
+  const isN1NEmail = user.email && getEmailDomain(user.email) === 'n1n.co';
 
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
