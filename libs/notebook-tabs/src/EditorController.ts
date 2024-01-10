@@ -108,12 +108,14 @@ export class EditorController implements RootEditorController {
     this.mirrorEditor = this.createMirrorEditor();
   }
 
-  private debugMirrorState() {
+  private debugPrintMirrorState() {
     // eslint-disable-next-line no-console
     console.log(
       'mirror editor children:',
       stringify(this.mirrorEditor.children)
     );
+    // eslint-disable-next-line no-console
+    console.log('title editor children:', stringify(this.titleEditor.children));
     this.tabEditors.forEach((editor, index) => {
       // eslint-disable-next-line no-console
       console.log(`tab editor ${index} children:`, stringify(editor.children));
@@ -156,7 +158,7 @@ export class EditorController implements RootEditorController {
         apply(op);
       } catch (err) {
         console.error('Error applying op to mirror', stringify(op, null, '\t'));
-        this.debugMirrorState();
+        this.debugPrintMirrorState();
         console.error(err);
         throw err;
       }
