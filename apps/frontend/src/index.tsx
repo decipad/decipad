@@ -12,8 +12,11 @@ import suppressWarnings from './suppressWarnings';
 import AppLoader from './AppLoader';
 import { requiresHydration } from './utils/requiresHydration';
 import { loadCrucialDependencies } from './loadCrucialDependencies';
+import { Buffer } from 'buffer';
 
 suppressWarnings();
+
+globalThis.Buffer = Buffer;
 
 const cache = createCache({ key: 'deci' });
 

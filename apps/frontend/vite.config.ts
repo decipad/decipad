@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
+// import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -14,7 +14,6 @@ export default defineConfig({
       plugins: [['@swc/plugin-emotion', {}]],
     }),
     tsconfigPaths(),
-    nodePolyfills(),
   ],
   build: {
     rollupOptions: {
@@ -23,6 +22,7 @@ export default defineConfig({
   },
   define: {
     'process.env': process.env,
+    global: 'globalThis',
   },
   server: {
     port: 3000,

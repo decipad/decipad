@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-import './utils/workerPolyfills';
+// import './utils/workerPolyfills';
 import { ImportResult, tryImport } from '@decipad/import';
 import {
   RemoteComputer,
@@ -18,6 +18,9 @@ import type {
   SubscriptionId,
 } from './types';
 import { materializeImportResult } from './utils/materializeImportResult';
+import { Buffer } from 'buffer';
+
+globalThis.Buffer = Buffer;
 
 setErrorReporter((err) => {
   console.error('Error caught on computer', err);
