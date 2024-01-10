@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
-// import { nodePolyfills } from 'vite-plugin-node-polyfills';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -19,6 +18,7 @@ export default defineConfig({
     rollupOptions: {
       external: ['../../libs/live-connect/src/LiveConnectBundle.worker.js'],
     },
+    outDir: '../../dist/apps/frontend',
   },
   define: {
     'process.env': process.env,
