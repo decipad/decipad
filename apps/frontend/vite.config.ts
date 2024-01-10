@@ -16,6 +16,11 @@ export default defineConfig({
     tsconfigPaths(),
     nodePolyfills(),
   ],
+  build: {
+    rollupOptions: {
+      external: ['../../libs/live-connect/src/LiveConnectBundle.worker.js'],
+    },
+  },
   define: {
     'process.env': process.env,
   },
