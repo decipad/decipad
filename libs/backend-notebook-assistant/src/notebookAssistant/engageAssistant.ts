@@ -126,12 +126,15 @@ export const engageAssistant = async ({
   // Lets not have limits for dev/staging with n1n.co workspace names.
   // Let's also not limit "internal" emails. Look at `isInternalEmail`.
   //
-
-  if (
-    !internalEmail &&
-    !(isDevOrStaging && !isTesting(workspaceName) && !isN1NEmail) &&
-    workspaceTotalTokensUsed > limit
-  ) {
+  if (isDevOrStaging) {
+    if (
+      isTesting(workspaceName) &&
+      !isN1NEmail &&
+      workspaceTotalTokensUsed > limit
+    ) {
+      throw Boom.tooManyRequests("You've exceeded AI quota");
+    }
+  } else if (!internalEmail && workspaceTotalTokensUsed > limit) {
     throw Boom.tooManyRequests("You've exceeded AI quota");
   }
 
