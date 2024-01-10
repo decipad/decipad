@@ -380,7 +380,7 @@ class WebsocketProvider
 
     if (typeof window !== 'undefined') {
       window.addEventListener('beforeunload', this._beforeUnloadHandler);
-    } else if (typeof process !== 'undefined') {
+    } else if (typeof process !== 'undefined' && process.on != null) {
       process.on('exit', () => this._beforeUnloadHandler);
     }
     if (!readOnly) {
