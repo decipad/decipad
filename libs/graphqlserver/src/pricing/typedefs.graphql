@@ -1,0 +1,16 @@
+type Plan {
+  price: String!
+  credits: number!
+  description: String
+}
+
+type CreditsPlan {
+  id: ID!
+  name: String
+  description: String
+  plans: [plan!]!
+}
+
+extend type Query {
+  getCreditsPlan(creditsPlanId: ID!): CreditsPlan
+}

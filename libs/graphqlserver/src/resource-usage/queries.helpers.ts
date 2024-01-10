@@ -76,7 +76,7 @@ export const updateExtraAiAllowance = async (
   user: User
 ) => {
   const stripeConfig = thirdParty().stripe;
-  const { secretKey, extraCreditsProdId } = stripeConfig;
+  const { secretKey, extraCreditsProdId, apiVersion } = stripeConfig;
   const stripe = new Stripe(secretKey, {
     apiVersion: '2023-08-16',
   });
