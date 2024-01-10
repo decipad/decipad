@@ -23,7 +23,7 @@ import { css } from '@emotion/react';
 import { SelectInput } from '../../SelectInput';
 import { Email, Send, Close, Spinner } from '../../icons';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { brand200, cssVar, grey200, white } from '../../primitives';
+import { brand200, cssVar, white } from '../../primitives';
 import { useToast } from '@decipad/toast';
 import { wrapperStyles } from '../VariableEditor/VariableEditor';
 import { swatchesThemed } from '../../utils';
@@ -144,6 +144,15 @@ const Form = ({
 }) => {
   const toast = useToast();
 
+  const { color } = useEditorStylesContext();
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = useMemo(() => swatchesThemed(darkTheme), [darkTheme]);
+  const formContainerStyles = [
+    wrapperStyles(baseSwatches[color as AvailableSwatchColor].rgb),
+    baseFormContainerStyles,
+    formStatus.status === 'error' && formContainerErrorStyles,
+  ];
+
   useEffect(() => {
     if (formStatus.status === 'error') {
       toast.error(formStatus.error);
@@ -164,17 +173,6 @@ const Form = ({
       </div>
     );
   }
-
-  const { color } = useEditorStylesContext();
-  const [darkTheme] = useThemeFromStore();
-  const baseSwatches = useMemo(() => swatchesThemed(darkTheme), [darkTheme]);
-  const formContainerStyles = [
-    wrapperStyles(baseSwatches[color as AvailableSwatchColor].rgb),
-    baseFormContainerStyles,
-    formStatus.status === 'error' && formContainerErrorStyles,
-  ];
-
-  wrapperStyles;
 
   return (
     <>
