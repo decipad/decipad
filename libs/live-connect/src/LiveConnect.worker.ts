@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-// import './utils/workerPolyfills';
+import './utils/workerPolyfills';
 import { ImportResult, tryImport } from '@decipad/import';
 import {
   RemoteComputer,

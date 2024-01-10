@@ -7,6 +7,7 @@ build({
   outfile: './libs/live-connect/src/LiveConnectBundle.worker.js',
   plugins: [polyfillNode()],
   treeShaking: true,
+  minify: true,
   define: {
     global: 'self',
   },
