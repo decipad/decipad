@@ -51,6 +51,7 @@ import { BaseEditor, isNormalizing, Path, setNormalizing } from 'slate';
 import { RootEditorController } from './types';
 import { getMirrorEditorNormalizers } from './plugins/index';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
+import stringify from 'json-stringify-safe';
 
 const INITIAL_TAB_NAME = 'New Tab';
 const TITLE_EDITOR_INDEX = 0;
@@ -142,7 +143,7 @@ export class EditorController implements RootEditorController {
       try {
         apply(op);
       } catch (err) {
-        console.error('Error applying op to mirror', op);
+        console.error('Error applying op to mirror', stringify(op, null, '\t'));
         console.error(err);
         throw err;
       }
