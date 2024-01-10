@@ -2,7 +2,6 @@
 import DeciNumber, { ZERO } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { constraints } from '@decipad/language-types';
-import type { Val } from './Binding';
 import {
   greaterThanOrEqualTo,
   lessThanOrEqualTo,
@@ -17,7 +16,7 @@ import {
   equals,
   isInfinity,
 } from './Infinity';
-import { isLvar, LogicVar } from './LogicVar';
+import { isLvar } from './LogicVar';
 import { Package } from './Package';
 
 export const isDomain = (d: unknown): d is Domain => d instanceof Domain;
@@ -111,7 +110,7 @@ export const REAL_DOMAIN = makeDomain(constraints.minusInf, constraints.inf);
 
 export function getDomain(
   pack: Package,
-  x: LogicVar | Val | undefined
+  x: constraints.LogicVar | constraints.Val | undefined
 ): Domain {
   if (x == null) {
     return REAL_DOMAIN;

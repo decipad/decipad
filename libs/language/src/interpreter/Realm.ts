@@ -15,7 +15,7 @@ import {
 import { ExpressionCache } from '../expression-cache';
 import { InterpreterStats, initialInterpreterStats } from './interpreterStats';
 import { simpleExpressionEvaluate } from './simpleExpressionEvaluate';
-import { REAL_DOMAIN } from '../constraints/Domain';
+import { EMPTY_PACKAGE } from '../constraints';
 
 // The name "realm" comes from V8.
 // It's passed around during interpretation and
@@ -33,7 +33,7 @@ export class Realm {
   previousStatementValue?: Value.Value;
   statementId?: string;
   expressionCache = new ExpressionCache<Value.Value>();
-  domain: constraintTypes.Domain = REAL_DOMAIN;
+  logicPackage: constraintTypes.Package = EMPTY_PACKAGE;
   stats: InterpreterStats = initialInterpreterStats();
 
   get externalData() {

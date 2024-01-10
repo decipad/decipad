@@ -35,7 +35,7 @@ const evaluateExpressionDomain = async (
         return makeDomain(node.args[1], node.args[1]);
       }
       throw new RuntimeError(
-        `not implemented: solving for literals with type ${node.args[0]}`
+        `not implemented: solving for literals of type ${node.args[0]}`
       );
     }
     case 'function-call': {
@@ -48,6 +48,8 @@ const evaluateExpressionDomain = async (
         )
       );
       if (realm.functions.has(funcName)) {
+        const fn = getDefined(realm.functions.get(funcName));
+        const [, argNames, body] = fn.args;
       } else {
         // let's try built-in functions
         return evaluateBuiltinCallDomain(funcName, args);

@@ -1,43 +1,43 @@
 import { getDefined } from '@decipad/utils';
-import type { Val } from './Binding';
+// eslint-disable-next-line no-restricted-imports
+import type { constraints as constraintTypes } from '@decipad/language-types';
 import type { List } from './List';
-import type { LogicVar } from './LogicVar';
 import type { Package } from './Package';
 
-export type ConstraintFn = (
-  ...args: Array<LogicVar | Val>
-) => (p: Package) => Package | false;
+export type ConstraintStore = List<constraintTypes.Constraint>;
 
-export type ConstraintStore = List<Constraint>;
-
-export class Constraint {
-  fn: ConstraintFn;
-  args: Array<LogicVar | Val>;
+export class Constraint implements constraintTypes.Constraint {
+  fn: constraintTypes.ConstraintFn;
+  args: Array<constraintTypes.LogicVar | constraintTypes.Val>;
   name: string;
 
-  constructor(fn: ConstraintFn, args: Array<LogicVar | Val> = [], name = '') {
+  constructor(
+    fn: constraintTypes.ConstraintFn,
+    args: Array<constraintTypes.LogicVar | constraintTypes.Val> = [],
+    name = ''
+  ) {
     this.fn = fn;
     this.args = args;
-    this.name = name || '';
+    this.name = name;
   }
 
   // calls constraint
   // c->proc takes a package and returns a modified package or false
-  proc(p: Package): Package | false {
+  proc(p: Package): constraintTypes.Package | false {
     return this.fn(...this.args)(p);
   }
 }
 
 export const makeConstraint = (
-  fn: ConstraintFn,
-  args: Array<LogicVar | Val>,
+  fn: constraintTypes.ConstraintFn,
+  args: Array<constraintTypes.LogicVar | constraintTypes.Val>,
   name: string
-) => {
+): constraintTypes.Constraint => {
   return new Constraint(fn, args, name);
 };
 
 export const runConstraints = (store: ConstraintStore, p0: Package) => {
-  let p: Package | false = p0;
+  let p: constraintTypes.Package | false = p0;
   let cs = store;
   while (!cs.isEmpty()) {
     const c = cs.first;

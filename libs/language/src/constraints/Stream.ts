@@ -1,4 +1,6 @@
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import { constraints } from '@decipad/language-types';
 import { ToStringable } from './types';
 import { hasType } from './utils';
 
@@ -6,15 +8,16 @@ type MapFn<T, R> = (a: T) => R;
 type IteratorFn<T> = (a: T) => unknown;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-const isStream = <T extends ToStringable>(o: unknown): o is Stream<T> =>
-  hasType(o, 'stream');
+const isStream = <T extends ToStringable>(
+  o: unknown
+): o is constraints.Stream<T> => hasType(o, 'stream');
 
-export class Stream<T extends ToStringable> {
-  type = 'stream';
-  first: T;
-  rest: (() => Stream<T>) | undefined;
+export class Stream<T extends ToStringable> implements constraints.Stream<T> {
+  readonly type = 'stream';
+  readonly first: T;
+  readonly rest: (() => constraints.Stream<T>) | undefined;
 
-  constructor(a: T, b: (() => Stream<T>) | undefined) {
+  constructor(a: T, b: (() => constraints.Stream<T>) | undefined) {
     this.first = a;
     this.rest = b;
   }
@@ -47,19 +50,19 @@ export class Stream<T extends ToStringable> {
     }
   }
 
-  map<R extends ToStringable>(f: MapFn<T, R>): Stream<R> {
-    if (this.isEmpty()) return EMPTY_STREAM;
+  map<R extends ToStringable>(f: MapFn<T, R>): constraints.Stream<R> {
+    if (this.isEmpty()) return EMPTY_STREAM as constraints.Stream<R>;
     else {
       const rest = getDefined(this.rest)().map(f);
       return makeStream(f(this.first), () => rest);
     }
   }
 
-  flatMap<R extends Stream<T>>(f: MapFn<T, R>): R {
+  flatMap<R extends constraints.Stream<T>>(f: MapFn<T, R>): R {
     return this.map(f).flatten() as unknown as R;
   }
 
-  flatten(): Stream<T> {
+  flatten(): constraints.Stream<T> {
     if (this.isEmpty()) return this;
     else if (isStream(this.first)) {
       const s1 = this.first;
@@ -69,7 +72,7 @@ export class Stream<T extends ToStringable> {
       return makeStream(this.first).append(getDefined(this.rest)().flatten());
   }
 
-  append(s2: Stream<T>): Stream<T> {
+  append(s2: constraints.Stream<T>): constraints.Stream<T> {
     if (this.isEmpty()) return s2;
     else
       return makeStream(this.first, () => {
@@ -77,7 +80,7 @@ export class Stream<T extends ToStringable> {
       });
   }
 
-  interleave(s2: Stream<T>): Stream<T> {
+  interleave(s2: constraints.Stream<T>): constraints.Stream<T> {
     if (this.isEmpty()) return s2;
     else
       return makeStream(this.first, () => {
@@ -85,7 +88,7 @@ export class Stream<T extends ToStringable> {
       });
   }
 
-  extend(val: T): Stream<T> {
+  extend(val: T): constraints.Stream<T> {
     return makeStream(val, () => this);
   }
 }
@@ -95,5 +98,5 @@ export const EMPTY_STREAM = new Stream<any>(undefined, undefined);
 
 export const makeStream = <T extends ToStringable>(
   a: T,
-  b: () => Stream<T> = () => EMPTY_STREAM
-): Stream<T> => new Stream(a, b);
+  b: () => Stream<T> = () => EMPTY_STREAM as constraints.Stream<T>
+): constraints.Stream<T> => new Stream(a, b);

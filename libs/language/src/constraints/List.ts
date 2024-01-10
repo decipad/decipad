@@ -1,20 +1,24 @@
-/* eslint-disable no-underscore-dangle */
 /* eslint-disable @typescript-eslint/no-this-alias */
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import {
+  constraints as constraintTypes,
+  constraints,
+} from '@decipad/language-types';
 import { ToStringable } from './types';
-import { isBinding, Val } from './Binding';
-import { LogicVar, isLvar } from './LogicVar';
+import { isBinding } from './Binding';
+import { isLvar } from './LogicVar';
 
 type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-export class List<T extends ToStringable> {
+export class List<T extends ToStringable> implements constraintTypes.List<T> {
   readonly type = 'list';
   first: T;
-  rest: List<T> | undefined;
+  rest: constraints.List<T> | undefined;
 
-  constructor(a: T, b: List<T> | undefined) {
+  constructor(a: T, b: constraints.List<T> | undefined) {
     this.first = a;
     this.rest = b;
   }
@@ -23,13 +27,13 @@ export class List<T extends ToStringable> {
     return s.rest == null;
   }
 
-  append(s2: List<T>): List<T> {
+  append(s2: constraints.List<T>): constraints.List<T> {
     const s1 = this;
     if (s1.isEmpty()) return s2;
     else return makeList(s1.first, s1.append(s2));
   }
 
-  interleave(s2: List<T>): List<T> {
+  interleave(s2: constraints.List<T>): constraints.List<T> {
     const s1 = this;
     if (s1.isEmpty()) return s2;
     else return makeList(s1.first, s2.interleave(getDefined(s1.rest)));
@@ -51,7 +55,7 @@ export class List<T extends ToStringable> {
     }
   }
 
-  map<R extends ToStringable>(f: MapFn<T, R>): List<R> {
+  map<R extends ToStringable>(f: MapFn<T, R>): constraints.List<R> {
     if (this.isEmpty()) return EMPTY_LIST;
     else {
       const _rest = getDefined(this.rest).map(f);
@@ -75,7 +79,9 @@ export class List<T extends ToStringable> {
     return undefined;
   }
 
-  find(variable: LogicVar | Val | undefined): Val | LogicVar | undefined {
+  find(
+    variable: constraintTypes.LogicVar | constraintTypes.Val | undefined
+  ): constraintTypes.Val | constraintTypes.LogicVar | undefined {
     if (isLvar(variable)) {
       const result = this.walk((binding: T) =>
         isBinding(binding) && binding.variable === variable

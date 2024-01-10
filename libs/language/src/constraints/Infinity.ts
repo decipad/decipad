@@ -3,20 +3,23 @@ import DeciNumber, {
   lessThan as lessThanF,
   ZERO,
 } from '@decipad/number';
-import { inf, minusInf } from './consts';
-import { LogicNumber, Infinity } from './types';
+// eslint-disable-next-line no-restricted-imports
+import { constraints as constraintTypes } from '@decipad/language-types';
 
-export const isInfinity = (n: unknown): n is Infinity => {
-  return n === inf || n === minusInf;
+export const isInfinity = (n: unknown): n is constraintTypes.Infinity => {
+  return n === constraintTypes.inf || n === constraintTypes.minusInf;
 };
 
 // comparations
 
-export const lessThanOrEqualTo = (a: LogicNumber, b: LogicNumber): boolean => {
-  if (a === minusInf && b !== minusInf) {
+export const lessThanOrEqualTo = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+): boolean => {
+  if (a === constraintTypes.minusInf && b !== constraintTypes.minusInf) {
     return true;
   }
-  if (b === inf && a !== inf) {
+  if (b === constraintTypes.inf && a !== constraintTypes.inf) {
     return true;
   }
   if (!isInfinity(a) && !isInfinity(b)) {
@@ -25,11 +28,14 @@ export const lessThanOrEqualTo = (a: LogicNumber, b: LogicNumber): boolean => {
   return false;
 };
 
-export const lessThan = (a: LogicNumber, b: LogicNumber): boolean => {
-  if (a === minusInf && b !== minusInf) {
+export const lessThan = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+): boolean => {
+  if (a === constraintTypes.minusInf && b !== constraintTypes.minusInf) {
     return true;
   }
-  if (b === inf && a !== inf) {
+  if (b === constraintTypes.inf && a !== constraintTypes.inf) {
     return true;
   }
 
@@ -39,13 +45,20 @@ export const lessThan = (a: LogicNumber, b: LogicNumber): boolean => {
   return false;
 };
 
-export const greaterThanOrEqualTo = (a: LogicNumber, b: LogicNumber) =>
-  lessThan(b, a);
+export const greaterThanOrEqualTo = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+) => lessThan(b, a);
 
-export const greaterThan = (a: LogicNumber, b: LogicNumber) =>
-  lessThanOrEqualTo(b, a);
+export const greaterThan = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+) => lessThanOrEqualTo(b, a);
 
-export const equals = (a: LogicNumber, b: LogicNumber): boolean => {
+export const equals = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+): boolean => {
   if (isInfinity(a) || isInfinity(b)) {
     return a === b;
   }
@@ -54,7 +67,10 @@ export const equals = (a: LogicNumber, b: LogicNumber): boolean => {
 
 // operations
 
-export const add = (a: LogicNumber, b: LogicNumber): LogicNumber => {
+export const add = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+): constraintTypes.LogicNumber => {
   if (isInfinity(a) && !isInfinity(b)) {
     return a;
   }
@@ -71,7 +87,10 @@ export const add = (a: LogicNumber, b: LogicNumber): LogicNumber => {
 };
 
 // eslint-disable-next-line complexity
-export const sub = (a: LogicNumber, b: LogicNumber): LogicNumber => {
+export const sub = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+): constraintTypes.LogicNumber => {
   if (isInfinity(a) && !isInfinity(b)) {
     return a;
   }
@@ -82,10 +101,10 @@ export const sub = (a: LogicNumber, b: LogicNumber): LogicNumber => {
     return a;
   }
   if (isInfinity(a) && isInfinity(b)) {
-    if (a === b && b === minusInf) {
-      return minusInf;
+    if (a === b && b === constraintTypes.minusInf) {
+      return constraintTypes.minusInf;
     }
-    return inf;
+    return constraintTypes.inf;
   }
   if (isInfinity(a) || isInfinity(b)) {
     throw new Error(
@@ -95,7 +114,10 @@ export const sub = (a: LogicNumber, b: LogicNumber): LogicNumber => {
   return a.sub(b);
 };
 
-export const mul = (a: LogicNumber, b: LogicNumber): LogicNumber => {
+export const mul = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+): constraintTypes.LogicNumber => {
   if (isInfinity(a) && isInfinity(b) && a === b) {
     return a;
   }
@@ -114,7 +136,10 @@ export const mul = (a: LogicNumber, b: LogicNumber): LogicNumber => {
 };
 
 // eslint-disable-next-line complexity
-export const div = (a: LogicNumber, b: LogicNumber): LogicNumber => {
+export const div = (
+  a: constraintTypes.LogicNumber,
+  b: constraintTypes.LogicNumber
+): constraintTypes.LogicNumber => {
   if (isInfinity(a) && isInfinity(b)) {
     throw new Error('dont know how to divide two infinite numbers');
   }
@@ -131,9 +156,9 @@ export const div = (a: LogicNumber, b: LogicNumber): LogicNumber => {
     !a.equals(ZERO)
   ) {
     if (a.compare(ZERO) < 0) {
-      return minusInf;
+      return constraintTypes.minusInf;
     }
-    return inf;
+    return constraintTypes.inf;
   }
   if (isInfinity(a) || isInfinity(b)) {
     throw new Error(
@@ -145,7 +170,9 @@ export const div = (a: LogicNumber, b: LogicNumber): LogicNumber => {
 
 // min and nax
 
-export const min = (...ns: LogicNumber[]): LogicNumber => {
+export const min = (
+  ...ns: constraintTypes.LogicNumber[]
+): constraintTypes.LogicNumber => {
   if (ns.length < 1) {
     throw new Error("don't know the minimum of an empty set");
   }
@@ -156,31 +183,33 @@ export const min = (...ns: LogicNumber[]): LogicNumber => {
       return a;
     }
     if (isInfinity(a) && !isInfinity(b)) {
-      if (a === minusInf) {
+      if (a === constraintTypes.minusInf) {
         return a;
       }
       return b;
     }
 
     if (isInfinity(b) && !isInfinity(a)) {
-      if (b === minusInf) {
+      if (b === constraintTypes.minusInf) {
         return b;
       }
       return a;
     }
 
     if (isInfinity(a) || isInfinity(b)) {
-      if (a === minusInf || b === minusInf) {
-        return minusInf;
+      if (a === constraintTypes.minusInf || b === constraintTypes.minusInf) {
+        return constraintTypes.minusInf;
       }
-      return inf;
+      return constraintTypes.inf;
     }
 
     return a.compare(b) < 0 ? a : b;
   });
 };
 
-export const max = (...ns: LogicNumber[]): LogicNumber => {
+export const max = (
+  ...ns: constraintTypes.LogicNumber[]
+): constraintTypes.LogicNumber => {
   if (ns.length < 1) {
     throw new Error('dont know the maximum of an empty set');
   }
@@ -191,24 +220,24 @@ export const max = (...ns: LogicNumber[]): LogicNumber => {
       return a;
     }
     if (isInfinity(a) && !isInfinity(b)) {
-      if (a === inf) {
+      if (a === constraintTypes.inf) {
         return a;
       }
       return b;
     }
 
     if (isInfinity(b) && !isInfinity(a)) {
-      if (b === inf) {
+      if (b === constraintTypes.inf) {
         return b;
       }
       return a;
     }
 
     if (isInfinity(a) || isInfinity(b)) {
-      if (a === inf || b === inf) {
-        return inf;
+      if (a === constraintTypes.inf || b === constraintTypes.inf) {
+        return constraintTypes.inf;
       }
-      return minusInf;
+      return constraintTypes.minusInf;
     }
 
     return a.compare(b) > 0 ? a : b;

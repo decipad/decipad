@@ -1,28 +1,36 @@
 import { getDefined } from '@decipad/utils';
+// eslint-disable-next-line no-restricted-imports
+import type { constraints as constraintTypes } from '@decipad/language-types';
 import type { Domain } from './Domain';
 import { EMPTY_LIST, List } from './List';
-import { Binding, isBinding, makeBinding, Val } from './Binding';
-import { isLvar, LogicVar } from './LogicVar';
+import { Binding, isBinding, makeBinding } from './Binding';
+import { isLvar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 import { ToStringable } from './types';
 import { equals } from './Infinity';
 
-export class Package {
+export class Package implements constraintTypes.Package {
   readonly type = 'package';
-  readonly frame: Frame;
-  readonly store: List<Constraint>;
-  readonly domains: List<Domain | Binding>;
+  readonly frame: constraintTypes.Frame;
+  readonly store: constraintTypes.List<constraintTypes.Constraint>;
+  readonly domains: constraintTypes.List<
+    constraintTypes.Domain | constraintTypes.Binding
+  >;
 
-  constructor(f: Frame, cs: List<Constraint>, d: List<Domain | Binding>) {
+  constructor(
+    f: constraintTypes.Frame,
+    cs: constraintTypes.List<constraintTypes.Constraint>,
+    d: constraintTypes.List<constraintTypes.Domain | constraintTypes.Binding>
+  ) {
     this.frame = f;
     this.store = cs;
     this.domains = d;
   }
 
   lookupBindingHelper<T extends ToStringable>(
-    list: List<T>,
-    variable: LogicVar
+    list: constraintTypes.List<T>,
+    variable: constraintTypes.LogicVar
   ): Binding | false {
     if (list === EMPTY_LIST || list.isEmpty()) {
       return false;
@@ -33,11 +41,11 @@ export class Package {
     }
   }
 
-  lookupBinding(variable: LogicVar) {
+  lookupBinding(variable: constraintTypes.LogicVar) {
     return this.lookupBindingHelper(this.frame, variable);
   }
 
-  lookupDomainBinding(variable: LogicVar): Binding | false {
+  lookupDomainBinding(variable: constraintTypes.LogicVar): Binding | false {
     return this.lookupBindingHelper(this.domains, variable);
   }
 
@@ -49,7 +57,7 @@ export class Package {
     return makePackage(f, this.store, this.domains);
   }
 
-  extendBinding(variable: LogicVar, val: Val) {
+  extendBinding(variable: constraintTypes.LogicVar, val: constraintTypes.Val) {
     return makePackage(
       this.frame.extend(makeBinding(variable, val)),
       this.store,
@@ -57,7 +65,10 @@ export class Package {
     );
   }
 
-  extendDomain(v: LogicVar | Val, d: Domain): Package {
+  extendDomain(
+    v: constraintTypes.LogicVar | constraintTypes.Val,
+    d: Domain
+  ): Package {
     if (equals(d.min, d.max)) {
       if (isLvar(v)) return this.extendBinding(v, d.min);
       else return this;
@@ -65,7 +76,7 @@ export class Package {
     return new Package(
       this.frame,
       this.store,
-      this.domains.extend(makeBinding(v as LogicVar, d))
+      this.domains.extend(makeBinding(v as constraintTypes.LogicVar, d))
     );
   }
 
@@ -82,11 +93,17 @@ export class Package {
   // walk(x, |x=y|) ==> y
   // walk(x, |x=y;y=w;w=2|) ==> 2
   // walk(x, |w=y|) ==> x
-  find(variable: LogicVar | Val): LogicVar | Val {
-    return this.frame.find(variable) as LogicVar | Val;
+  find(
+    variable: constraintTypes.LogicVar | constraintTypes.Val
+  ): constraintTypes.LogicVar | constraintTypes.Val {
+    return this.frame.find(variable) as
+      | constraintTypes.LogicVar
+      | constraintTypes.Val;
   }
 
-  getValue(variable: LogicVar): Val | undefined {
+  getValue(
+    variable: constraintTypes.LogicVar
+  ): constraintTypes.Val | undefined {
     const result = this.lookupBinding(variable);
     if (result) {
       return result.val;

@@ -1,3 +1,11 @@
 export * from './Domain';
-export { type LogicNumber } from './types';
+export { type LogicNumber, type Infinity, type Val } from './types';
 export * from './consts';
+export * from './LogicVar';
+export * from './Binding';
+export * from './Constraint';
+export * from './List';
+export * from './Package';
+export * from './Frame';
+export * from './Goal';
+export * from './Stream';
