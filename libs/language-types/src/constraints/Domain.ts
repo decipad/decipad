@@ -1,7 +1,7 @@
 import DeciNumber from '@decipad/number';
 import { LogicNumber } from './types';
 
-export interface Domain {
+export interface DomainObject {
   readonly type: 'domain';
   readonly min: LogicNumber;
   readonly max: LogicNumber;
@@ -14,7 +14,9 @@ export interface Domain {
   div(d2: Domain): Domain;
 }
 
+export type Domain = DomainObject;
+
 export const isDomain = (thing: unknown): thing is Domain =>
   thing != null &&
   typeof thing === 'object' &&
-  (thing as Domain).type === 'domain';
+  (thing as DomainObject).type === 'domain';

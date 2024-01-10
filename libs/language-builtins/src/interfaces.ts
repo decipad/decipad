@@ -1,6 +1,12 @@
 import { PromiseOrType } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import type { Value, Type, AST, ContextUtils } from '@decipad/language-types';
+import type {
+  Value,
+  Type,
+  AST,
+  ContextUtils,
+  constraints,
+} from '@decipad/language-types';
 
 export type Functor = (
   types: Type[],
@@ -56,6 +62,8 @@ export interface FullBuiltinSpec extends GenericBuiltinSpec {
     utils: ContextUtils
   ) => PromiseOrType<Type>;
   toMathML?: (args: string[]) => string;
+
+  inferCounterDomain?: (args: constraints.Domain[]) => constraints.Domain;
 }
 
 export type BuiltinSpec = FullBuiltinSpec | AliasBuiltinSpec;

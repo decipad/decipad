@@ -1,6 +1,11 @@
 import { PromiseOrType, getDefined, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import { AST, ContextUtils, Value } from '@decipad/language-types';
+import {
+  AST,
+  ContextUtils,
+  Value,
+  constraints as constraintTypes,
+} from '@decipad/language-types';
 import type { ExternalDataMap, Context } from '..';
 import {
   StackNamespaceJoiner,
@@ -10,6 +15,7 @@ import {
 import { ExpressionCache } from '../expression-cache';
 import { InterpreterStats, initialInterpreterStats } from './interpreterStats';
 import { simpleExpressionEvaluate } from './simpleExpressionEvaluate';
+import { REAL_DOMAIN } from '../constraints/Domain';
 
 // The name "realm" comes from V8.
 // It's passed around during interpretation and
@@ -27,6 +33,7 @@ export class Realm {
   previousStatementValue?: Value.Value;
   statementId?: string;
   expressionCache = new ExpressionCache<Value.Value>();
+  domain: constraintTypes.Domain = REAL_DOMAIN;
   stats: InterpreterStats = initialInterpreterStats();
 
   get externalData() {

@@ -22,7 +22,7 @@ import { Package } from './Package';
 
 export const isDomain = (d: unknown): d is Domain => d instanceof Domain;
 
-export class Domain {
+export class Domain implements constraints.Domain {
   readonly type = 'domain';
   readonly min: constraints.LogicNumber;
   readonly max: constraints.LogicNumber;
@@ -36,15 +36,15 @@ export class Domain {
     return greaterThanOrEqualTo(v, this.min) && lessThanOrEqualTo(v, this.max);
   }
 
-  add(d2: Domain) {
+  add(d2: constraints.Domain): constraints.Domain {
     return makeDomain(add(this.min, d2.min), add(this.max, d2.max));
   }
 
-  sub(d2: Domain) {
+  sub(d2: constraints.Domain) {
     return makeDomain(sub(this.min, d2.max), sub(this.max, d2.min));
   }
 
-  mul(d2: Domain) {
+  mul(d2: constraints.Domain) {
     const obj: Array<constraints.LogicNumber> = [
       mul(this.min, d2.min),
       mul(this.min, d2.max),
@@ -56,13 +56,13 @@ export class Domain {
     return makeDomain(min, max);
   }
 
-  div(d2: Domain) {
+  div(d2: constraints.Domain): constraints.Domain {
     let min: constraints.LogicNumber;
     let max: constraints.LogicNumber;
     if (lessThanOrEqualTo(d2.min, ZERO) && greaterThanOrEqualTo(d2.max, ZERO)) {
       // zero is involved.
       if (equals(d2.min, ZERO) && equals(d2.max, ZERO)) {
-        return false;
+        return false as unknown as constraints.Domain; // TODO: fix this
       } else if (equals(d2.min, ZERO)) {
         max = constraints.inf;
         return makeDomain(
@@ -95,7 +95,7 @@ export class Domain {
 export function makeDomain(
   min: constraints.LogicNumber,
   max: constraints.LogicNumber
-) {
+): constraints.Domain {
   return new Domain(min, max);
 }
 

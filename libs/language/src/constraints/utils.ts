@@ -1,6 +1,7 @@
 import DeciNumber from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
+import { constraints } from '@decipad/language-types';
 import { isInfinity } from './Infinity';
-import { LogicNumber } from './types';
 
 interface WithType {
   type: string;
@@ -14,6 +15,6 @@ export const hasType = (obj: unknown, type: string): boolean => {
   );
 };
 
-export const isLogicNumber = (o: unknown): o is LogicNumber => {
+export const isLogicNumber = (o: unknown): o is constraints.LogicNumber => {
   return isInfinity(o) || o instanceof DeciNumber;
 };

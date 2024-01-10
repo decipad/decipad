@@ -1,19 +1,8 @@
 /* eslint-disable camelcase */
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
-import {
-  or,
-  and,
-  eq,
-  run,
-  lvar,
-  add,
-  lessEqual,
-  mul,
-  div,
-  sub,
-  implies,
-  fail,
-} from '.';
+import { lvar } from './LogicVar';
+import { add, div, eq, lessEqual, mul, sub } from './Logic';
+import { and, implies, or, run } from './Goal';
 
 setupDeciNumberSnapshotSerializer();
 
