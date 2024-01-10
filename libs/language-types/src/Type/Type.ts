@@ -73,7 +73,7 @@ export class Type {
   functionScopeDepth: number | undefined;
 
   // Set to true when it's a logic domain
-  domainness = false;
+  logicness = false;
 
   // Set to true when the type is still pending inference
   pending = false;
@@ -382,7 +382,7 @@ export const impossible = (
     impossibleType.node = sanitized as AST.Node;
   });
 
-export const domain = (): Type =>
+export const logic = (): Type =>
   produce(new Type(), (domainType) => {
-    domainType.domainness = true;
+    domainType.logicness = true;
   });

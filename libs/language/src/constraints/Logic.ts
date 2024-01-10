@@ -1,17 +1,21 @@
 import DeciNumber from '@decipad/number';
-import { inf, minusInf } from './consts';
+// eslint-disable-next-line no-restricted-imports
+import { constraints } from '@decipad/language-types';
 import { Domain, getDomain, intersection, makeDomain } from './Domain';
 import { Package } from './Package';
-import { ConstraintFn, runConstraints } from './Constraint';
-import { isLvar, LogicVar } from './LogicVar';
-import { makeBinding, Val } from './Binding';
-import { Frame } from './Frame';
-import { Goal, makeGoal } from './Goal';
+import { runConstraints } from './Constraint';
+import { isLvar } from './LogicVar';
+import { makeBinding } from './Binding';
+import { makeGoal } from './Goal';
 import { isLogicNumber } from './utils';
 import { equals } from './Infinity';
 import { win, fail } from './logicUtils';
 
-export const dom = (x: LogicVar, min: DeciNumber, max: DeciNumber) => {
+export const dom = (
+  x: constraints.LogicVar,
+  min: DeciNumber,
+  max: DeciNumber
+) => {
   return (p: Package) => {
     const d = makeDomain(min, max);
     // const wx = p.walk(x);
@@ -25,53 +29,56 @@ export const dom = (x: LogicVar, min: DeciNumber, max: DeciNumber) => {
 };
 
 export const add = (
-  x: LogicVar | Val,
-  y: LogicVar | Val,
-  z: LogicVar | Val
+  x: constraints.LogicVar | constraints.Val,
+  y: constraints.LogicVar | constraints.Val,
+  z: constraints.LogicVar | constraints.Val
 ) => {
   return makeGoal(addC, [x, y, z], '+');
 };
 
 export const sub = (
-  x: LogicVar | Val,
-  y: LogicVar | Val,
-  z: LogicVar | Val
+  x: constraints.LogicVar | constraints.Val,
+  y: constraints.LogicVar | constraints.Val,
+  z: constraints.LogicVar | constraints.Val
 ) => {
   return add(z, y, x); // x-y=z is the same as x=z+y
 };
 
 export const mul = (
-  x: LogicVar | Val,
-  y: LogicVar | Val,
-  z: LogicVar | Val
+  x: constraints.LogicVar | constraints.Val,
+  y: constraints.LogicVar | constraints.Val,
+  z: constraints.LogicVar | constraints.Val
 ) => {
   return makeGoal(mulC, [x, y, z], '*');
 };
 
 export const div = (
-  x: LogicVar | Val,
-  y: LogicVar | Val,
-  z: LogicVar | Val
+  x: constraints.LogicVar | constraints.Val,
+  y: constraints.LogicVar | constraints.Val,
+  z: constraints.LogicVar | constraints.Val
 ) => {
   return mul(z, y, x); // x/y=z is the same as x=z*y
 };
 
-export const lessEqual = (x: LogicVar | Val, y: LogicVar | Val): Goal => {
+export const lessEqual = (
+  x: constraints.LogicVar | constraints.Val,
+  y: constraints.LogicVar | constraints.Val
+): constraints.Goal => {
   return makeGoal(lessEqualC, [x, y], '<=');
 };
 
-export const lessEqualC: ConstraintFn = (
-  x: LogicVar | Val,
-  y: LogicVar | Val
+export const lessEqualC: constraints.ConstraintFn = (
+  x: constraints.LogicVar | constraints.Val,
+  y: constraints.LogicVar | constraints.Val
 ) => {
-  return (p: Package) => {
+  return (p: constraints.Package) => {
     const wx = p.find(x);
     const wy = p.find(y);
     const dx = getDomain(p, wx);
     const dy = getDomain(p, wy);
-    const di = intersection(dx, makeDomain(minusInf, dy.max));
+    const di = intersection(dx, makeDomain(constraints.minusInf, dy.max));
     if (di) {
-      const di2 = intersection(dy, makeDomain(dx.min, inf));
+      const di2 = intersection(dy, makeDomain(dx.min, constraints.inf));
       if (di2) {
         const p1 = p.extendDomain(x, di);
         const p2 = p1.extendDomain(y, di2);
@@ -82,16 +89,16 @@ export const lessEqualC: ConstraintFn = (
   };
 };
 
-export const addC: ConstraintFn = (
-  x: LogicVar | Val,
-  y: LogicVar | Val,
-  z: LogicVar | Val
+export const addC: constraints.ConstraintFn = (
+  x: constraints.LogicVar | constraints.Val,
+  y: constraints.LogicVar | constraints.Val,
+  z: constraints.LogicVar | constraints.Val
 ) => {
   // X + Y = Z
   // z=x+y
   // x=z-y
   // y=z-x
-  return (p: Package) => {
+  return (p: constraints.Package) => {
     const wx = p.find(x);
     const wy = p.find(y);
     const wz = p.find(z);
@@ -112,16 +119,16 @@ export const addC: ConstraintFn = (
   };
 };
 
-export const mulC: ConstraintFn = (
-  x: LogicVar | Val,
-  y: LogicVar | Val,
-  z: LogicVar | Val
+export const mulC: constraints.ConstraintFn = (
+  x: constraints.LogicVar | constraints.Val,
+  y: constraints.LogicVar | constraints.Val,
+  z: constraints.LogicVar | constraints.Val
 ) => {
   // X * Y = Z
   // z=x*y
   // x=z/y
   // y=z/x
-  return (p: Package): Package | false => {
+  return (p: constraints.Package): constraints.Package | false => {
     const wx = p.find(x);
     const wy = p.find(y);
     const wz = p.find(z);
@@ -152,10 +159,10 @@ export const mulC: ConstraintFn = (
 };
 
 export const unify = (
-  a: LogicVar | Val | undefined,
-  b: LogicVar | Val | undefined,
-  frame: Frame | false
-): Frame | false => {
+  a: constraints.LogicVar | constraints.Val | undefined,
+  b: constraints.LogicVar | constraints.Val | undefined,
+  frame: constraints.Frame | false
+): constraints.Frame | false => {
   if (frame === false) return false;
   a = frame.find(a);
   b = frame.find(b);
@@ -163,10 +170,10 @@ export const unify = (
     return frame;
   else if (isLvar(a)) {
     // is variable
-    return frame.extend(makeBinding(a, b as Val));
+    return frame.extend(makeBinding(a, b as constraints.Val | undefined));
   } else if (isLvar(b)) {
     // is variable
-    return frame.extend(makeBinding(b, a as Val));
+    return frame.extend(makeBinding(b, a));
   } else return false;
 };
 
@@ -174,9 +181,12 @@ export const unify = (
 	a goal/relation takes a package and returns a stream of packages (an empty stream stands for a 'fail'/'false' goal)
 */
 
-export const eq = (a: LogicVar | Val, b: LogicVar | Val) => {
+export const eq = (
+  a: constraints.LogicVar | constraints.Val,
+  b: constraints.LogicVar | constraints.Val
+) => {
   // 'goal' version of unify
-  return (p: Package) => {
+  return (p: constraints.Package) => {
     const f = p.frame;
     const f2 = unify(a, b, f);
     if (f2) {

@@ -74,8 +74,8 @@ export type Function = {
   readonly argCount?: number;
   readonly ast?: AST.Node | null;
 } & Common;
-export type DomainType = {
-  readonly kind: 'domain';
+export type Logic = {
+  readonly kind: 'logic';
 } & Common;
 export type TypeError = {
   readonly kind: 'type-error';

@@ -312,7 +312,7 @@ const inferStatementInternal = wrap(
         if (!(await exprType.isScalar('boolean'))) {
           return t.impossible(InferError.forceRequiresBoolean(exprType));
         }
-        return t.domain();
+        return t.logic();
       }
       default: {
         return inferExpression(realm, statement);

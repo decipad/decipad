@@ -17,7 +17,7 @@ export type ResultMaterializedColumn = OneResult[];
 export type ResultRow = OneResult[];
 export type ResultTable = Array<ResultColumn>;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
-export type ResultDomain = constraints.Domain;
+export type ResultLogic = constraints.Package;
 export type ResultUnknown = symbol;
 
 export type OneMaterializedResult =
@@ -29,6 +29,7 @@ export type OneMaterializedResult =
   | ResultMaterializedColumn
   | ResultRow
   | ResultMaterializedTable
+  | ResultLogic
   | ResultUnknown;
 
 export type OneResult =
@@ -42,7 +43,7 @@ export type OneResult =
   | ResultRow
   | ResultTable
   | ResultMaterializedTable
-  | ResultDomain
+  | ResultLogic
   | ResultUnknown;
 
 // Can be used as Result to represent the entire spectrum of possible result values and types or
@@ -70,8 +71,8 @@ export type Result<T extends SerializedTypeKind = SerializedTypeKind> = {
     ? ResultRow
     : T extends 'function'
     ? ResultUnknown | null
-    : T extends 'domain'
-    ? ResultDomain
+    : T extends 'logic'
+    ? ResultLogic
     : T extends 'type-error'
     ? ResultUnknown | null
     : T extends 'pending'

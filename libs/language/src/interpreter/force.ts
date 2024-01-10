@@ -3,14 +3,14 @@ import { AST, RuntimeError, Value, constraints } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { getBuiltinByName } from '@decipad/language-builtins';
 import { Realm } from './Realm';
-import { makeDomain } from '../constraints/Domain';
+import { makeDomain } from '../constraints';
 import { getOfType, getIdentifierString } from '../utils';
 import pSeries from 'p-series';
 import { getDefined } from '@decipad/utils';
 
-const evaluateBuiltinCallDomain = async (
+const evaluateBuiltinCallPackage = async (
   funcName: string,
-  args: constraints.Domain[]
+  args: constraints.Package[]
 ): Promise<constraints.Domain> => {
   const op = getDefined(
     getBuiltinByName(funcName),
@@ -24,11 +24,11 @@ const evaluateBuiltinCallDomain = async (
   return op.inferCounterDomain(args);
 };
 
-const evaluateExpressionDomain = async (
+const evaluateExpressionPackage = async (
   realm: Realm,
-  domain: constraints.Domain,
+  pkg: constraints.Package,
   node: AST.Expression
-): Promise<constraints.Domain> => {
+): Promise<constraints.Package> => {
   switch (node.type) {
     case 'literal': {
       if (node.args[0] === 'number') {
@@ -44,7 +44,7 @@ const evaluateExpressionDomain = async (
 
       const args = await pSeries(
         funcArgs.map(
-          (arg) => async () => evaluateExpressionDomain(realm, domain, arg)
+          (arg) => async () => evaluateExpressionPackage(realm, pkg, arg)
         )
       );
       if (realm.functions.has(funcName)) {
@@ -52,7 +52,7 @@ const evaluateExpressionDomain = async (
         const [, argNames, body] = fn.args;
       } else {
         // let's try built-in functions
-        return evaluateBuiltinCallDomain(funcName, args);
+        return evaluateBuiltinCallPackage(funcName, args);
       }
     }
   }
@@ -61,12 +61,12 @@ const evaluateExpressionDomain = async (
 export const evaluateForce = async (
   realm: Realm,
   node: AST.Force
-): Promise<Value.DomainValue> => {
-  const domain = await evaluateExpressionDomain(
+): Promise<Value.LogicValue> => {
+  const newPackage = await evaluateExpressionPackage(
     realm,
-    realm.domain,
+    realm.logicPackage,
     node.args[0]
   );
-  realm.domain = domain;
-  return Value.DomainValue.fromDomain(domain);
+  realm.logicPackage = newPackage;
+  return Value.LogicValue.fromPackage(newPackage);
 };

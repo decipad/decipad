@@ -7,9 +7,12 @@ export const isBinding = (v: unknown): v is Binding => v instanceof Binding;
 export class Binding implements constraintTypes.Binding {
   readonly type = 'binding';
   variable: constraintTypes.LogicVar;
-  val: constraintTypes.Val;
+  val: constraintTypes.Val | undefined;
 
-  constructor(variable: constraintTypes.LogicVar, val: constraintTypes.Val) {
+  constructor(
+    variable: constraintTypes.LogicVar,
+    val: constraintTypes.Val | undefined
+  ) {
     // frame is a list of bindings
     this.variable = variable;
     this.val = val;
@@ -18,5 +21,5 @@ export class Binding implements constraintTypes.Binding {
 
 export const makeBinding = (
   variable: constraintTypes.LogicVar,
-  val: constraintTypes.Val
+  val: constraintTypes.Val | undefined
 ) => new Binding(variable, val);

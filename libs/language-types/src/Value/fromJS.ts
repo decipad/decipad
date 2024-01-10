@@ -4,7 +4,7 @@ import { Column } from './Column';
 import type { ValueGeneratorFunction } from './ValueGenerator';
 import { Scalar } from './Scalar';
 import { constraints } from '..';
-import { DomainValue } from './DomainValue';
+import { LogicValue } from './LogicValue';
 
 type ValidFromJSArg =
   | string
@@ -15,7 +15,7 @@ type ValidFromJSArg =
   | DeciNumber
   // eslint-disable-next-line @typescript-eslint/ban-types
   | Function
-  | constraints.Domain;
+  | constraints.Package;
 
 export type FromJSArg = symbol | undefined | FromJSArg[] | ValidFromJSArg;
 
@@ -40,8 +40,8 @@ export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
     return Column.fromGenerator(thing as ValueGeneratorFunction);
   }
   if (!Array.isArray(thing)) {
-    if (constraints.isDomain(thing)) {
-      return DomainValue.fromDomain(thing as constraints.Domain);
+    if (constraints.isPackage(thing)) {
+      return LogicValue.fromPackage(thing as constraints.Package);
     }
     return Scalar.fromValue(thing);
   }

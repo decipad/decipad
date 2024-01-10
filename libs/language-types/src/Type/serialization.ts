@@ -159,6 +159,8 @@ export function deserializeType(type: Type | SerializedType): Type {
           return t.nothing();
         case 'function':
           return t.functionPlaceholder(type.name, type.argCount);
+        case 'logic':
+          return t.logic();
         case 'type-error':
           return t.impossible(new InferError(type.errorCause));
       }

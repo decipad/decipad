@@ -4,10 +4,12 @@ import { LogicVar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 import { Val } from './types';
+import { List } from './List';
 
 export interface Package {
   readonly type: 'package';
   readonly frame: Frame;
+  readonly store: List<Constraint>;
 
   lookupBinding(variable: LogicVar): Binding | false;
   lookupDomainBinding(varible: LogicVar): Binding | false;
@@ -26,3 +28,8 @@ export interface Package {
   find(variable: LogicVar | Val): LogicVar | Val;
   getValue(variable: LogicVar): Val | undefined;
 }
+
+export const isPackage = (thing: unknown): thing is Package =>
+  typeof thing === 'object' &&
+  thing != null &&
+  (thing as Package).type === 'package';

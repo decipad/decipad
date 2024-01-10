@@ -5,7 +5,6 @@ import { getDefined } from '@decipad/utils';
 import { constraints } from '@decipad/language-types';
 import { win, fail, nil } from './logicUtils';
 import { isLvar } from './LogicVar';
-import type { Package } from './Package';
 import { makeConstraint } from './Constraint';
 
 export const makeGoal = (
@@ -24,7 +23,7 @@ export const makeGoal = (
 
 export const disj =
   (g1: constraints.Goal, g2: constraints.Goal): constraints.Goal =>
-  (f: Package) =>
+  (f: constraints.Package) =>
     g1(f).append(g2(f));
 
 export const or = (...args: constraints.Goal[]): constraints.Goal => {
@@ -53,7 +52,7 @@ export const implies = (
   g3?: constraints.Goal
 ): constraints.Goal => {
   // g1 -> g2 ; g3
-  return (p: Package) => {
+  return (p: constraints.Package) => {
     const s1 = g1(p);
     if (s1.isEmpty()) return g3 ? g3(p) : win(p);
     else return s1.flatMap(g2);

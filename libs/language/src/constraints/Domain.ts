@@ -17,7 +17,6 @@ import {
   isInfinity,
 } from './Infinity';
 import { isLvar } from './LogicVar';
-import { Package } from './Package';
 
 export const isDomain = (d: unknown): d is Domain => d instanceof Domain;
 
@@ -109,7 +108,7 @@ export function intersection(d1: Domain, d2: Domain) {
 export const REAL_DOMAIN = makeDomain(constraints.minusInf, constraints.inf);
 
 export function getDomain(
-  pack: Package,
+  pack: constraints.Package,
   x: constraints.LogicVar | constraints.Val | undefined
 ): Domain {
   if (x == null) {

@@ -1,10 +1,9 @@
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import type { constraints as constraintTypes } from '@decipad/language-types';
-import type { List } from './List';
+import { constraints as constraintTypes } from '@decipad/language-types';
 import type { Package } from './Package';
 
-export type ConstraintStore = List<constraintTypes.Constraint>;
+export type ConstraintStore = constraintTypes.List<constraintTypes.Constraint>;
 
 export class Constraint implements constraintTypes.Constraint {
   fn: constraintTypes.ConstraintFn;
@@ -36,7 +35,10 @@ export const makeConstraint = (
   return new Constraint(fn, args, name);
 };
 
-export const runConstraints = (store: ConstraintStore, p0: Package) => {
+export const runConstraints = (
+  store: ConstraintStore,
+  p0: constraintTypes.Package
+) => {
   let p: constraintTypes.Package | false = p0;
   let cs = store;
   while (!cs.isEmpty()) {

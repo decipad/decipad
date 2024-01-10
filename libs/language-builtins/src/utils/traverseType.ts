@@ -17,6 +17,7 @@ export function traverseType(
     case 'boolean':
     case 'string':
     case 'number':
+    case 'logic':
     case 'date': {
       return type;
     }

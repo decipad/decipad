@@ -258,6 +258,10 @@ export const snapshotType = (type: Type | SerializedType): string => {
     case 'type-error': {
       return `InferError ${type.errorCause.errType}`;
     }
+
+    case 'logic': {
+      return `logic`;
+    }
   }
 };
 
