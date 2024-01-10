@@ -26,6 +26,7 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    open: 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
     proxy: {
       '/api': {
         target: 'http://localhost:3333',
