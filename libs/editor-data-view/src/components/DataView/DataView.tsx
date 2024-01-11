@@ -69,11 +69,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const onBlockDelete = useCallback(() => {
-    setDeleted(true);
-    onDelete();
-  }, [onDelete]);
-
   const rotate = element.rotate ?? false;
   const headers = useMemo((): ReactNode[] => {
     // optimization: these headers are only used on rotated data views
@@ -97,7 +92,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     <DraggableBlock
       element={element}
       blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
-      onDelete={onBlockDelete}
       {...attributes}
     >
       <UIDataView
