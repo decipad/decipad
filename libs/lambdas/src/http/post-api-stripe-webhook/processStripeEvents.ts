@@ -144,6 +144,7 @@ export const processSubscriptionDeleted = async (
     await data.workspaces.put({
       ...workspace,
       isPremium: false,
+      plan: plans().free,
     });
     updateQueryExecutionTable(workspace.id, false);
 
@@ -171,6 +172,7 @@ export const processSubscriptionUpdated = async (
     .object as Stripe.Subscription;
   const data = await tables();
   let isPremium = false;
+  let plan = plans().free;
 
   const wsSubscription = await data.workspacesubscriptions.get({
     id,
@@ -192,6 +194,7 @@ export const processSubscriptionUpdated = async (
 
   if (VALID_SUBSCRIPTION_STATES.includes(status)) {
     isPremium = true;
+    plan = plans().pro;
   }
 
   if (cancel_at_period_end) {
@@ -208,6 +211,7 @@ export const processSubscriptionUpdated = async (
   await data.workspaces.put({
     ...workspace,
     isPremium,
+    plan,
   });
   updateQueryExecutionTable(workspace.id, isPremium);
 
