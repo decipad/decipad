@@ -129,5 +129,5 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         </VoidBlock>
       </UIDataView>
     </DraggableBlock>
-  ) : null;
+  );
 };
