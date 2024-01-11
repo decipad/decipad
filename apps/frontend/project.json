@@ -14,7 +14,7 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "yarn vite build",
+        "command": "node ../../build-worker.mjs && yarn vite build",
         "cwd": "apps/frontend"
       }
     },
