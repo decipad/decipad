@@ -1,11 +1,20 @@
 import { useAIChatHistory, UserMessage } from '@decipad/react-contexts';
 
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useChatAssistantHelper } from './useChatAssistantHelper';
+import { Observable } from 'rxjs';
 
-export const useAssistantChat = (notebookId: string) => {
+interface UseAssistantChatProps {
+  notebookId: string;
+  fileDrop$: Observable<File>;
+}
+
+export const useAssistantChat = ({
+  notebookId,
+  fileDrop$,
+}: UseAssistantChatProps) => {
   const [
     chats,
     addMessage,
@@ -84,6 +93,37 @@ export const useAssistantChat = (notebookId: string) => {
     },
     [handleAddMessage, messages, getChatResponse, startInteraction]
   );
+
+  // file drop
+  useEffect(() => {
+    const subscription = fileDrop$.subscribe(async (file) => {
+      // send this file over HTTP
+
+      const newMessage: UserMessage = {
+        type: 'user',
+        content: file.name,
+        status: 'success',
+        id: nanoid(),
+        timestamp: Date.now(),
+      };
+
+      handleAddMessage(newMessage);
+
+      currentUserMessage.current = newMessage;
+
+      const newMessages = [...messages, newMessage];
+
+      setGeneratingResponse(true);
+
+      await getChatResponse(newMessages, newMessage);
+
+      setGeneratingResponse(false);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [fileDrop$, getChatResponse, handleAddMessage, messages]);
 
   return {
     messages,

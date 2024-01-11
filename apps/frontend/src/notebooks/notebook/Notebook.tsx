@@ -45,7 +45,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { Subject, interval, debounce } from 'rxjs';
+import { Subject, interval, debounce, Observable } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
@@ -58,7 +58,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
-import { fi } from 'date-fns/locale';
+import { useNotebookFileDrop } from '../../hooks/useNotebookFileDrop';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -99,10 +99,7 @@ export const NewNotebook: FC = () => {
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
   const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
   const [error, setError] = useState<Error | undefined>(undefined);
-
-  const onFileDropped = useCallback((file: File) => {
-    console.log('File dropped', file);
-  }, []);
+  const { onDrop: onFileDropped, fileDrop$ } = useNotebookFileDrop();
 
   useAnimateMutations();
   useFinishOnboarding();
@@ -140,7 +137,7 @@ export const NewNotebook: FC = () => {
             assistant={
               isFlagEnabled('AI_ASSISTANT_CHAT') ? (
                 <Suspense fallback={<AssistantChatPlaceholder />}>
-                  <NewAssistant notebookId={notebookId} />
+                  <NewAssistant notebookId={notebookId} fileDrop$={fileDrop$} />
                 </Suspense>
               ) : null
             }
@@ -547,9 +544,10 @@ const NewSidebar: FC<{ docsync: DocSyncEditor | undefined }> = ({
 
 type NewAssistantProps = {
   notebookId: string;
+  fileDrop$: Observable<File>;
 };
 
-const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
+const NewAssistant: FC<NewAssistantProps> = ({ notebookId, fileDrop$ }) => {
   const docsync = useContext(DocsyncEditorProvider);
 
   const actions = useNotebookStateAndActions({
@@ -617,6 +615,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
         workspaceId={actions.notebook?.workspace?.id ?? ''}
         editor={editor}
         isPremium={isPremium}
+        fileDrop$={fileDrop$}
       />
     );
   }

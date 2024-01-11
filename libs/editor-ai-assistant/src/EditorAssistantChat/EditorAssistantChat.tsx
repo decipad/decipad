@@ -7,12 +7,14 @@ import { useCallback } from 'react';
 import { EElementOrText, insertNodes } from '@udecode/plate-common';
 import { setSelection } from '@decipad/editor-utils';
 import { TOKENS_TO_CREDITS, getLimit } from './limits';
+import { Observable } from 'rxjs';
 
 type EditorAssistantChatProps = {
   notebookId: string;
   workspaceId: string;
   editor: MyEditor;
   isPremium: boolean;
+  fileDrop$: Observable<File>;
 };
 
 export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
@@ -20,6 +22,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
   workspaceId,
   editor,
   isPremium,
+  fileDrop$,
 }) => {
   const {
     messages,
@@ -30,7 +33,7 @@ export const EditorAssistantChat: React.FC<EditorAssistantChatProps> = ({
     isGeneratingResponse,
     isFirstInteraction,
     currentUserMessage,
-  } = useAssistantChat(notebookId);
+  } = useAssistantChat({ notebookId, fileDrop$ });
 
   const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
     useAiUsage();
