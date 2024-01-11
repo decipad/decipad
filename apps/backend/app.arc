@@ -44,7 +44,7 @@ get /api/pads/:padid/backups/export
 post /api/pads/:padid/backups
 get /api/pads/:padid
 post /api/pads/:padid/fetch
-post /api/pads/:padid/ai-attachments
+post /api/pads/:padid/aiattachments
 post /api/discord
 get /api/ws
 get /api/import/url

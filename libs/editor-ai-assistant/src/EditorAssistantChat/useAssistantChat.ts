@@ -103,7 +103,12 @@ export const useAssistantChat = ({
       // send this file over HTTP
 
       axios
-        .post(`/api/pads/${notebookId}/ai-attachments`, file)
+        .post(
+          `/api/pads/${notebookId}/aiattachments?filename=${encodeURIComponent(
+            file.name
+          )}`,
+          file
+        )
         .then(async (res) => {
           if (res.status !== 201) {
             throw new Error('Error uploading file');
