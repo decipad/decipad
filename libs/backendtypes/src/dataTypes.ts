@@ -354,6 +354,7 @@ export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
   isPremium?: boolean;
+  plan?: string;
 }
 
 export interface TagRecord extends TableRecordBase {
