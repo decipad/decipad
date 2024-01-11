@@ -2,9 +2,11 @@ import { useAIChatHistory, UserMessage } from '@decipad/react-contexts';
 
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import axios from 'axios';
 
 import { useChatAssistantHelper } from './useChatAssistantHelper';
 import { Observable } from 'rxjs';
+import { useToast } from '@decipad/toast';
 
 interface UseAssistantChatProps {
   notebookId: string;
@@ -15,6 +17,7 @@ export const useAssistantChat = ({
   notebookId,
   fileDrop$,
 }: UseAssistantChatProps) => {
+  const toast = useToast();
   const [
     chats,
     addMessage,
@@ -99,31 +102,31 @@ export const useAssistantChat = ({
     const subscription = fileDrop$.subscribe(async (file) => {
       // send this file over HTTP
 
-      const newMessage: UserMessage = {
-        type: 'user',
-        content: file.name,
-        status: 'success',
-        id: nanoid(),
-        timestamp: Date.now(),
-      };
-
-      handleAddMessage(newMessage);
-
-      currentUserMessage.current = newMessage;
-
-      const newMessages = [...messages, newMessage];
-
-      setGeneratingResponse(true);
-
-      await getChatResponse(newMessages, newMessage);
-
-      setGeneratingResponse(false);
+      axios
+        .post(`/api/pads/${notebookId}/ai-attachments`, file)
+        .then(async (res) => {
+          if (res.status !== 201) {
+            throw new Error('Error uploading file');
+          }
+          return sendUserMessage(`Uploaded file ${file.name}`);
+        })
+        .catch((err) => {
+          toast.error(`Error uploading file: ${err.message}`);
+        });
     });
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [fileDrop$, getChatResponse, handleAddMessage, messages]);
+  }, [
+    fileDrop$,
+    getChatResponse,
+    handleAddMessage,
+    messages,
+    notebookId,
+    sendUserMessage,
+    toast,
+  ]);
 
   return {
     messages,
