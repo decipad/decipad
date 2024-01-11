@@ -4,7 +4,7 @@ import { Stripe } from 'stripe';
 import Boom from '@hapi/boom';
 import { track } from '@decipad/backend-analytics';
 import { timestamp, tables } from '@decipad/tables';
-import { limits } from '@decipad/backend-config';
+import { limits, plans } from '@decipad/backend-config';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
@@ -96,6 +96,7 @@ export const processSessionComplete = async (
   await data.workspaces.put({
     ...workspace,
     isPremium: payment_status === 'paid',
+    plan: payment_status === 'paid' ? plans().pro : plans().free,
   });
   updateQueryExecutionTable(workspace.id, payment_status === 'paid');
 
