@@ -7,7 +7,9 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
 import {
   EditorNotebookFragment,
+  Gist,
   PermissionType,
+  useClaimNotebookMutation,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
   useGetWorkspacesQuery,
@@ -400,6 +402,8 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
+  const [, claimNotebook] = useClaimNotebookMutation();
+
   /**
    * Edge case. We default to a closed sidebar,
    * so that in read mode we don't get any jumps on the sidebar.
@@ -517,6 +521,19 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
           onUndo={() => docsync?.undoManager?.undo() || noop}
           onRevertChanges={() => docsync?.clearAll()}
         />
+      }
+      ClaimNotebook={
+        meta.data.getPadById.gist !== Gist.Ai ? null : (
+          <button
+            onClick={() => {
+              claimNotebook({ notebookId }).then(() => {
+                window.location.reload();
+              });
+            }}
+          >
+            Claim Me
+          </button>
+        )
       }
     />
   );

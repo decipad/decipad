@@ -147,6 +147,7 @@ export type NotebookTopbarProps = {
   readonly onClearAll: () => void;
 
   readonly UndoButtons: React.ReactNode;
+  readonly ClaimNotebook: React.ReactNode;
 
   readonly isEmbed: boolean;
 
@@ -184,6 +185,7 @@ export const NotebookTopbar = ({
 
   // Composition components
   UndoButtons,
+  ClaimNotebook,
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
 
@@ -195,7 +197,9 @@ export const NotebookTopbar = ({
   const permission = notebookMeta?.myPermissionType ?? 'READ';
   const status = (notebookMeta?.status ?? 'Draft') as TColorStatus;
   const isArchived = Boolean(notebookMeta?.archived);
-  const isReadOnly = notebookMeta?.myPermissionType === 'READ';
+  const isReadOnly =
+    notebookMeta?.myPermissionType == null ||
+    notebookMeta?.myPermissionType === 'READ';
   const notebookName = notebookMeta?.name ?? 'My Notebook';
   const snapshots = notebookMeta?.snapshots ?? [];
   const workspaceAccess = notebookMeta?.workspace?.myPermissionType;
@@ -289,6 +293,7 @@ export const NotebookTopbar = ({
         href="https://decipad.com"
       />
       {!isEmbed && UndoButtons}
+      {!isEmbed && ClaimNotebook}
     </Styled.LeftContainer>
   );
 
