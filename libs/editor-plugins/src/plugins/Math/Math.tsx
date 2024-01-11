@@ -5,7 +5,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, setSelection } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { MathBlock as UIMathBlock } from '@decipad/ui';
 import {
@@ -21,6 +21,7 @@ const Math: PlateComponent = ({ attributes, element, children }) => {
 
   const editor = useTEditorRef();
   const computer = useComputer();
+  const readOnly = useIsEditorReadOnly();
 
   const sourceId = element.blockId;
 
@@ -76,6 +77,7 @@ const Math: PlateComponent = ({ attributes, element, children }) => {
       {...attributes}
     >
       <UIMathBlock
+        readOnly={readOnly}
         onReference={onScrollToRef}
         onDelete={onDelete}
         hasReference={hasReference}

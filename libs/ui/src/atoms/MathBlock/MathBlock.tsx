@@ -3,6 +3,7 @@ import { FC } from 'react';
 import MathJax from 'react-mathjax-preview';
 import { cssVar } from '../../primitives';
 import { Warning } from '../../icons';
+import { noop } from '@decipad/utils';
 
 const wrapperStyles = css({
   border: '1px solid',
@@ -34,8 +35,9 @@ const iconStyles = css({
 type MathBlockProps = {
   onReference: () => void;
   onDelete: () => void;
-  hasReference?: boolean;
-  math?: string;
+  hasReference: boolean;
+  math: string;
+  readOnly: boolean;
 };
 
 export const MathBlock: FC<MathBlockProps> = ({
@@ -43,12 +45,13 @@ export const MathBlock: FC<MathBlockProps> = ({
   onReference,
   hasReference,
   math,
+  readOnly,
 }) => {
   return (
     <div
       data-highlight-changes
       css={wrapperStyles}
-      onClick={hasReference ? onReference : onDelete}
+      onClick={hasReference ? onReference : readOnly ? noop : onDelete}
     >
       {math ? (
         <MathJax math={math}></MathJax>
@@ -58,10 +61,11 @@ export const MathBlock: FC<MathBlockProps> = ({
             <Warning />
           </span>
           {hasReference ? (
-            <span>Looks like original formula is broken.</span>
+            <span>There seems to be an error in this formula.</span>
           ) : (
             <span>
-              Looks like original formula is missing. Click to remove.
+              Looks like original formula is missing.{' '}
+              {!readOnly && 'Click to remove.'}
             </span>
           )}
         </span>
