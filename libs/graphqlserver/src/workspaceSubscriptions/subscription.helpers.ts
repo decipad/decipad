@@ -10,9 +10,9 @@ import {
   WorkspaceSubscription,
 } from '@decipad/graphqlserver-types';
 
-const stripeConfig = thirdParty().stripe;
-const stripe = new Stripe(stripeConfig.secretKey, {
-  apiVersion: '2023-08-16',
+const { secretKey, apiVersion } = thirdParty().stripe;
+const stripe = new Stripe(secretKey, {
+  apiVersion,
 });
 
 const workspacesResource = resource('workspace');
