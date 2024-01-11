@@ -19,6 +19,7 @@ import type {
 } from './types';
 import { materializeImportResult } from './utils/materializeImportResult';
 import { Buffer } from 'buffer';
+import { startNotebook } from './notebook';
 
 globalThis.Buffer = Buffer;
 
@@ -210,7 +211,6 @@ const subscribeInternal = async (
   subscriptions.set(subscriptionId, subscription);
   const { params } = subscription;
   if (params.source === 'decipad') {
-    const { startNotebook } = await import('./notebook');
     const { docId } = getURLComponents(subscription.params.url);
     const { hasAccess, exists } = await getNotebook(docId);
     const error = !exists
@@ -222,7 +222,7 @@ const subscribeInternal = async (
       deferError(error);
       return;
     }
-    await startNotebook(
+    startNotebook(
       subscription,
       observe(subscriptionId),
       onError(subscriptionId, params)
