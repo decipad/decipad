@@ -7,6 +7,7 @@ import {
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { FileDropzone } from '../../organisms/FileDropZone/FileDropZone';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
@@ -15,6 +16,7 @@ interface NotebookPageProps {
   readonly tabs: ReactNode;
   readonly assistant: ReactNode;
   readonly isEmbed: boolean;
+  readonly onFileDropped?: (file: File) => void;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
@@ -24,6 +26,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   tabs,
   assistant,
   isEmbed = false,
+  onFileDropped,
 }) => {
   const [sidebarOpen, assistantOpen] = useNotebookMetaData((state) => [
     state.sidebarOpen,
@@ -39,39 +42,44 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   const articleRef = useSetCssVarWidth('editorWidth');
 
   return (
-    <S.AppWrapper isEmbed={isEmbed}>
-      {topbar && <header>{topbar}</header>}
+    <FileDropzone
+      enabled={!isEmbed && onFileDropped != null}
+      onFileDropped={onFileDropped}
+    >
+      <S.AppWrapper isEmbed={isEmbed}>
+        {topbar && <header>{topbar}</header>}
 
-      <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
-        <S.ArticleWrapper
-          isEmbed={isEmbed}
-          isAssistantOpen={assistantOpen}
-          isSidebarOpen={sidebarOpen && !isEmbed}
-          ref={articleRef}
-          onDragEnd={onDragEnd}
-          onDragOver={onDragOver}
-        >
-          <S.NotebookSpacingWrapper
-            ref={overflowingDiv}
-            id="overflowing-editor"
-          >
-            {notebook}
-          </S.NotebookSpacingWrapper>
-          {tabs}
-        </S.ArticleWrapper>
-
-        {!isEmbed && (!!sidebar || !!assistant) && (
-          <S.AsideWrapper
-            isSidebarOpen={sidebarOpen}
+        <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
+          <S.ArticleWrapper
+            isEmbed={isEmbed}
             isAssistantOpen={assistantOpen}
+            isSidebarOpen={sidebarOpen && !isEmbed}
+            ref={articleRef}
+            onDragEnd={onDragEnd}
+            onDragOver={onDragOver}
           >
-            <>
-              {sidebar}
-              {isFlagEnabled('AI_ASSISTANT_CHAT') ? assistant : null}
-            </>
-          </S.AsideWrapper>
-        )}
-      </S.MainWrapper>
-    </S.AppWrapper>
+            <S.NotebookSpacingWrapper
+              ref={overflowingDiv}
+              id="overflowing-editor"
+            >
+              {notebook}
+            </S.NotebookSpacingWrapper>
+            {tabs}
+          </S.ArticleWrapper>
+
+          {!isEmbed && (!!sidebar || !!assistant) && (
+            <S.AsideWrapper
+              isSidebarOpen={sidebarOpen}
+              isAssistantOpen={assistantOpen}
+            >
+              <>
+                {sidebar}
+                {isFlagEnabled('AI_ASSISTANT_CHAT') ? assistant : null}
+              </>
+            </S.AsideWrapper>
+          )}
+        </S.MainWrapper>
+      </S.AppWrapper>
+    </FileDropzone>
   );
 };

@@ -58,6 +58,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
+import { fi } from 'date-fns/locale';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -98,6 +99,10 @@ export const NewNotebook: FC = () => {
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
   const [computer, setComputer] = useState<RemoteComputer>(getRemoteComputer());
   const [error, setError] = useState<Error | undefined>(undefined);
+
+  const onFileDropped = useCallback((file: File) => {
+    console.log('File dropped', file);
+  }, []);
 
   useAnimateMutations();
   useFinishOnboarding();
@@ -140,6 +145,7 @@ export const NewNotebook: FC = () => {
               ) : null
             }
             isEmbed={isEmbed}
+            onFileDropped={onFileDropped}
           />
         </ComputerContextProvider>
       </ControllerProvider.Provider>
