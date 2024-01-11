@@ -59,5 +59,7 @@ arc env staging STRIPE_SECRET_KEY "${STRIPE_SECRET_KEY}"
 arc env staging STRIPE_EXTRA_CREDITS_PRODUCT_ID "${STRIPE_EXTRA_CREDITS_PRODUCT_ID}"
 arc env staging STRIPE_WEBHOOK_SECRET "${STRIPE_WEBHOOK_SECRET}"
 arc env staging NOTION_TOKEN "${NOTION_TOKEN}"
+arc env staging WORKSPACE_FREE_PLAN "${WORKSPACE_FREE_PLAN}"
+arc env staging WORKSPACE_PRO_PLAN "${WORKSPACE_PRO_PLAN}"
 
 arc deploy --prune --no-hydrate --name "$DEPLOY_NAME"

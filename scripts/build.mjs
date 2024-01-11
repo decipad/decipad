@@ -59,6 +59,8 @@ const envVarNames = [
   'DECI_MAX_CREDITS_FREE',
   'DECI_MAX_CREDITS_PRO',
   'DECI_TOKENS_TO_CREDITS',
+  'WORKSPACE_PRO_PLAN',
+  'WORKSPACE_FREE_PLAN',
 ];
 
 function getEnvVar(name) {
