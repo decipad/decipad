@@ -129,6 +129,10 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.DECI_MAX_CREDITS_PRO);
     case 'DECI_TOKENS_TO_CREDITS':
       return valueOrDefault(name, process.env.DECI_TOKENS_TO_CREDITS);
+    case 'WORKSPACE_FREE_PLAN':
+      return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN);
+    case 'WORKSPACE_PRO_PLAN':
+      return valueOrDefault(name, process.env.WORKSPACE_PRO_PLAN);
   }
 }
 
@@ -213,6 +217,13 @@ export function auth() {
       maxAge: Number(env('JWT_MAX_AGE')),
     },
     testUserSecret: env('DECI_TEST_USER_SECRET'),
+  };
+}
+
+export function plans() {
+  return {
+    free: env('WORKSPACE_FREE_PLAN'),
+    pro: env('WORKSPACE_PRO_PLAN'),
   };
 }
 

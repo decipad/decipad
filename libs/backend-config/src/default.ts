@@ -76,6 +76,8 @@ const defaultEnvValues = {
   DECI_MAX_CREDITS_FREE: '50',
   DECI_MAX_CREDITS_PRO: '500',
   DECI_TOKENS_TO_CREDITS: '2000',
+  WORKSPACE_FREE_PLAN: 'FREE',
+  WORKSPACE_PRO_PLAN: 'PRO',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

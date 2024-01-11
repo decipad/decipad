@@ -109,6 +109,8 @@ jobs:
           REACT_APP_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
           REACT_APP_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
           NOTION_TOKEN: '${{secrets.NOTION_TOKEN}}'
+          WORKSPACE_PRO_PLAN: '${{secrets.WORKSPACE_PRO_PLAN}}'
+          WORKSPACE_FREE_PLAN: '${{secrets.WORKSPACE_FREE_PLAN}}'
           DISCORD_FEEDBACK_CHANNEL_TOKEN: '${{secrets.DISCORD_FEEDBACK_CHANNEL_TOKEN}}'
           DISCORD_FEEDBACK_CHANNEL_ID: '${{secrets.DISCORD_FEEDBACK_CHANNEL_ID}}'
           DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistan/*t,@decipad/backend-code-assistant,@decipad/notebook-open-api,@decipad/backend-notebook,@decipad/backend-search'
