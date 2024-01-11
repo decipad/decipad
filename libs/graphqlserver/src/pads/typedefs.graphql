@@ -28,6 +28,7 @@ type Pad {
   # Helps with resolvers and frontend.
   workspaceId: ID
   workspace: Workspace
+
   createdAt: DateTime!
   isPublic: Boolean
   icon: String
@@ -37,6 +38,7 @@ type Pad {
   # Helps with resolvers and frontend.
   sectionId: ID
   section: Section
+
   padConnectionParams: PadConnectionParams!
   initialState: String
   snapshots: [PadSnapshot!]!

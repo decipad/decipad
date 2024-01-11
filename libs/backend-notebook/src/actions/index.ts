@@ -4,6 +4,7 @@ import { evalCode } from './evalCode';
 import { generateCode } from './generateCode';
 import { searchForNotebookTemplates } from './searchForNotebookTemplates';
 import { injectNotebookTemplate } from './injectNotebookTemplate';
+import { assignNotebook } from './assignNotebook';
 
 export const actions = {
   ...baseActions,
@@ -12,4 +13,5 @@ export const actions = {
   generateCode,
   searchForNotebookTemplates,
   injectNotebookTemplate,
+  assignNotebook,
 };

@@ -51,6 +51,7 @@ export const createNotebook: CustomAction<
       name: title,
       isPublic: true,
       isPublicWritable: true,
+      gist: 'ai',
     });
     await createNotebookContent<NotebookValue>(notebook.id, [
       {

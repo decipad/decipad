@@ -226,6 +226,21 @@ const resolvers: Resolvers = {
         params,
         context
       );
+
+      // TODO: Refactor
+      // Move this into own helper function.
+      // + Add `gist` field to graphql
+      if (pad.workspaceId == null) {
+        const initialState = await getNotebookInitialState(pad.id);
+        if (initialState.length >= MAX_INITIAL_STATE_PAYLOAD_SIZE) {
+          return null;
+        }
+        return Buffer.from(initialState).toString('base64');
+      }
+
+      // TODO: Refactor before merge.
+      // if you see this in code review, dont approve :)
+
       const snapshotName =
         (permissionType == null || permissionType === 'READ') &&
         !context.snapshotName
