@@ -6,6 +6,7 @@ module.exports = {
     '<rootDir>/libs/language-utils',
     '<rootDir>/libs/language-units',
     '<rootDir>/libs/language-types',
+    '<rootDir>/libs/language-logic',
     '<rootDir>/libs/language',
     '<rootDir>/libs/language-builtins',
     '<rootDir>/libs/ui',

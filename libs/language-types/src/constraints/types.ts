@@ -8,7 +8,3 @@ export type Infinity = typeof inf | typeof minusInf;
 export type LogicNumber = DeciNumber | Infinity;
 
 export type Val = Domain | LogicNumber;
-
-export interface ToStringable {
-  toString: () => string;
-}
