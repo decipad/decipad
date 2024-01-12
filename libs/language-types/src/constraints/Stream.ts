@@ -2,7 +2,7 @@ type MapFn<T, R> = (a: T) => R;
 type IteratorFn<T> = (a: T) => unknown;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-export type FlattenStream<Arr, Depth extends number> = {
+export type FlattenStream<Arr, Depth extends number = 20> = {
   done: Arr;
   recur: Arr extends Stream<infer InnerArr>
     ? FlattenStream<
@@ -41,11 +41,10 @@ export interface Stream<T> {
   readonly rest: (() => Stream<T>) | undefined;
 
   isEmpty(): boolean;
-  iterate(f: IteratorFn<T>, j?: number, i?: number): void;
   forEach(f: IteratorFn<T>): void;
   foldr(f: ReducerFn<T>, initial: T): T;
   map<R>(f: MapFn<T, R>): Stream<R>;
-  flatMap<R extends Stream<T>>(f: MapFn<T, R>): R;
+  flatMap<R extends Stream<T>>(f: MapFn<T, R>): FlattenStream<Stream<R>>;
   flatten(): Stream<FlattenStream<T, 20>>;
   append(s2: Stream<T>): Stream<T>;
   interleave(s2: Stream<T>): Stream<T>;

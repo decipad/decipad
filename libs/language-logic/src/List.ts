@@ -73,7 +73,7 @@ export class List<T> implements constraintTypes.List<T | undefined> {
 
   walk<R>(fn: (v: T) => R | undefined): R | undefined {
     let l: constraintTypes.List<T> | undefined = this;
-    while (l && !l.isEmpty()) {
+    while (l != null && !l.isEmpty()) {
       const last = fn(getDefined(l.first));
       if (last != null) {
         return last;
