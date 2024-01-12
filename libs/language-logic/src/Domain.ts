@@ -20,7 +20,8 @@ import {
 import { isLvar } from './LogicVar';
 import { getDefined } from '@decipad/utils';
 
-export const isDomain = (d: unknown): d is Domain => d instanceof Domain;
+export const isDomain = (d: unknown): d is logic.DomainObject =>
+  d instanceof Domain;
 
 export function makeDomain(
   min: logic.LogicNumber,
