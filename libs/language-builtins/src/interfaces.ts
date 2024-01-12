@@ -5,7 +5,7 @@ import type {
   Type,
   AST,
   ContextUtils,
-  constraints,
+  logic,
 } from '@decipad/language-types';
 
 export type Functor = (
@@ -63,7 +63,7 @@ export interface FullBuiltinSpec extends GenericBuiltinSpec {
   ) => PromiseOrType<Type>;
   toMathML?: (args: string[]) => string;
 
-  inferCounterDomain?: (args: constraints.Domain[]) => constraints.Domain;
+  inferCounterDomain?: (args: logic.Domain[]) => logic.Domain;
 }
 
 export type BuiltinSpec = FullBuiltinSpec | AliasBuiltinSpec;

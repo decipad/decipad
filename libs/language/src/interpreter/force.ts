@@ -1,17 +1,18 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST, RuntimeError, Value, constraints } from '@decipad/language-types';
+import { AST, RuntimeError, Value, logic } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { getBuiltinByName } from '@decipad/language-builtins';
+// eslint-disable-next-line no-restricted-imports
+import { makeDomain } from '@decipad/language-logic';
 import { Realm } from './Realm';
-import { makeDomain } from '../constraints';
 import { getOfType, getIdentifierString } from '../utils';
 import pSeries from 'p-series';
 import { getDefined } from '@decipad/utils';
 
 const evaluateBuiltinCallPackage = async (
   funcName: string,
-  args: constraints.Package[]
-): Promise<constraints.Domain> => {
+  args: logic.Package[]
+): Promise<logic.Domain> => {
   const op = getDefined(
     getBuiltinByName(funcName),
     `panic: builtin not found: ${funcName}`
@@ -26,9 +27,9 @@ const evaluateBuiltinCallPackage = async (
 
 const evaluateExpressionPackage = async (
   realm: Realm,
-  pkg: constraints.Package,
+  pkg: logic.Package,
   node: AST.Expression
-): Promise<constraints.Package> => {
+): Promise<logic.Package> => {
   switch (node.type) {
     case 'literal': {
       if (node.args[0] === 'number') {

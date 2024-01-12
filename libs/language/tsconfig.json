@@ -25,6 +25,9 @@
       "path": "../language-builtins"
     },
     {
+      "path": "../language-logic"
+    },
+    {
       "path": "../language-utils"
     }
   ]

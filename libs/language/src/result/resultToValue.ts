@@ -1,12 +1,7 @@
 import { N } from '@decipad/number';
 import { from, map } from '@decipad/generator-utils';
 // eslint-disable-next-line no-restricted-imports
-import {
-  Result,
-  SerializedTypes,
-  Value,
-  constraints,
-} from '@decipad/language-types';
+import { Result, SerializedTypes, Value, logic } from '@decipad/language-types';
 
 // eslint-disable-next-line complexity
 export const resultToValue = async (
@@ -136,6 +131,6 @@ export const resultToValue = async (
       );
 
     case 'logic':
-      return Value.LogicValue.fromPackage(value as constraints.Package);
+      return Value.LogicValue.fromPackage(value as logic.Package);
   }
 };

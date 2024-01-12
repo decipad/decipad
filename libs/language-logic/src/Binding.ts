@@ -1,16 +1,13 @@
 // eslint-disable-next-line no-restricted-imports
-import type { constraints as constraintTypes } from '@decipad/language-types';
+import type { logic } from '@decipad/language-types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export class Binding implements constraintTypes.Binding {
+export class Binding implements logic.Binding {
   readonly type = 'binding';
-  variable: constraintTypes.LogicVar;
-  val: constraintTypes.Val | undefined;
+  variable: logic.LogicVar;
+  val: logic.Val | undefined;
 
-  constructor(
-    variable: constraintTypes.LogicVar,
-    val: constraintTypes.Val | undefined
-  ) {
+  constructor(variable: logic.LogicVar, val: logic.Val | undefined) {
     // frame is a list of bindings
     this.variable = variable;
     this.val = val;
@@ -18,8 +15,8 @@ export class Binding implements constraintTypes.Binding {
 }
 
 export const makeBinding = (
-  variable: constraintTypes.LogicVar,
-  val: constraintTypes.Val | undefined
+  variable: logic.LogicVar,
+  val: logic.Val | undefined
 ) => new Binding(variable, val);
 
 export const isBinding = (v: unknown): v is Binding => v instanceof Binding;

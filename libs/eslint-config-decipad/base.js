@@ -110,6 +110,11 @@ module.exports = {
               'Use @decipad/remote-computer instead of @decipad/language-utils',
           },
           {
+            name: '@decipad/language-logic',
+            message:
+              'Use @decipad/remote-computer instead of @decipad/language-logic',
+          },
+          {
             name: 'fraction.js',
             message: 'Use @decipad/number instead of fraction.js',
           },

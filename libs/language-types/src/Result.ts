@@ -1,6 +1,6 @@
 import DeciNumber from '@decipad/number';
 import { SerializedType, SerializedTypeKind } from './SerializedType';
-import * as constraints from './constraints';
+import { Package as LogicPackage } from './logic';
 
 export type ResultGenerator = (
   start?: number,
@@ -17,7 +17,7 @@ export type ResultMaterializedColumn = OneResult[];
 export type ResultRow = OneResult[];
 export type ResultTable = Array<ResultColumn>;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
-export type ResultLogic = constraints.Package;
+export type ResultLogic = LogicPackage;
 export type ResultUnknown = symbol;
 
 export type OneMaterializedResult =

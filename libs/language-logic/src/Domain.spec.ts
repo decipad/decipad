@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { constraints } from '@decipad/language-types';
+import { logic } from '@decipad/language-types';
 import { makeDomain } from './Domain';
 
 describe('Domain', () => {
@@ -39,7 +39,7 @@ describe('Domain', () => {
   });
 
   it('should be able to handle infinity', () => {
-    const d1 = makeDomain(N(1), constraints.inf);
+    const d1 = makeDomain(N(1), logic.inf);
     const d2 = makeDomain(N(4), N(6));
     const d3 = d1.div(d2);
     expect(d3.toString()).toEqual('[0.1(6),Symbol(+INFINITY)]');

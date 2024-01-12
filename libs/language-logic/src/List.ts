@@ -2,10 +2,7 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import {
-  constraints as constraintTypes,
-  constraints,
-} from '@decipad/language-types';
+import { logic } from '@decipad/language-types';
 import { isBinding } from './Binding';
 import { isLvar } from './LogicVar';
 import { hasType } from './utils';
@@ -14,14 +11,14 @@ type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-const isList = <T>(o: unknown): o is constraints.List<T> => hasType(o, 'list');
+const isList = <T>(o: unknown): o is logic.List<T> => hasType(o, 'list');
 
-export class List<T> implements constraintTypes.List<T | undefined> {
+export class List<T> implements logic.List<T | undefined> {
   readonly type = 'list';
   first: T | undefined;
-  rest: constraints.List<T> | undefined;
+  rest: logic.List<T> | undefined;
 
-  constructor(a: T | undefined, b: constraints.List<T> | undefined) {
+  constructor(a: T | undefined, b: logic.List<T> | undefined) {
     this.first = a;
     this.rest = b;
   }
@@ -29,18 +26,18 @@ export class List<T> implements constraintTypes.List<T | undefined> {
     return this.first == null;
   }
 
-  append(s2: constraints.List<T>): constraints.List<T> {
+  append(s2: logic.List<T>): logic.List<T> {
     const s1 = this;
     if (s1.isEmpty()) return s2;
     if (s2.isEmpty()) return s1;
     return makeList(getDefined(s1.first), getDefined(s1.rest).append(s2));
   }
 
-  interleave(s2: constraints.List<T>): constraints.List<T> {
+  interleave(s2: logic.List<T>): logic.List<T> {
     if (this.isEmpty()) return s2;
     return makeList(
       getDefined(this.first),
-      s2.interleave(this.rest ?? (EMPTY_LIST as constraints.List<T>))
+      s2.interleave(this.rest ?? (EMPTY_LIST as logic.List<T>))
     );
   }
 
@@ -57,22 +54,22 @@ export class List<T> implements constraintTypes.List<T | undefined> {
     }
     return f(
       getDefined(this.first),
-      (this.rest ?? (EMPTY_LIST as constraints.List<T>)).foldr(f, initial)
+      (this.rest ?? (EMPTY_LIST as logic.List<T>)).foldr(f, initial)
     );
   }
 
-  map<R>(f: MapFn<T, R>): constraints.List<R> {
-    if (this.isEmpty()) return EMPTY_LIST as constraints.List<R>;
+  map<R>(f: MapFn<T, R>): logic.List<R> {
+    if (this.isEmpty()) return EMPTY_LIST as logic.List<R>;
 
     return makeList(f(getDefined(this.first)), this.rest?.map(f));
   }
 
-  extend(val: T): constraintTypes.List<T> {
-    return makeList(val, this as constraintTypes.List<T>);
+  extend(val: T): logic.List<T> {
+    return makeList(val, this as logic.List<T>);
   }
 
   walk<R>(fn: (v: T) => R | undefined): R | undefined {
-    let l: constraintTypes.List<T> | undefined = this;
+    let l: logic.List<T> | undefined = this;
     while (l != null && !l.isEmpty()) {
       const last = fn(getDefined(l.first));
       if (last != null) {
@@ -84,8 +81,8 @@ export class List<T> implements constraintTypes.List<T | undefined> {
   }
 
   find(
-    variable: constraintTypes.LogicVar | constraintTypes.Val | undefined
-  ): constraintTypes.Val | constraintTypes.LogicVar | undefined {
+    variable: logic.LogicVar | logic.Val | undefined
+  ): logic.Val | logic.LogicVar | undefined {
     if (isLvar(variable)) {
       const result = this.walk((binding: T) =>
         isBinding(binding) && binding.variable === variable
@@ -99,18 +96,15 @@ export class List<T> implements constraintTypes.List<T | undefined> {
     return variable;
   }
 
-  flatten(): constraintTypes.List<constraintTypes.FlattenList<T>> {
-    if (this.isEmpty())
-      return this as constraintTypes.List<constraintTypes.FlattenList<T>>;
-    return makeList<constraintTypes.List<constraintTypes.FlattenList<T>>>(
+  flatten(): logic.List<logic.FlattenList<T>> {
+    if (this.isEmpty()) return this as logic.List<logic.FlattenList<T>>;
+    return makeList<logic.List<logic.FlattenList<T>>>(
       (isList(this.first)
         ? this.first.flatten()
-        : this.first) as unknown as constraintTypes.List<
-        constraintTypes.FlattenList<T>
-      >,
+        : this.first) as unknown as logic.List<logic.FlattenList<T>>,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (this.rest ?? (EMPTY_LIST as constraints.List<T>)).flatten() as any
-    ) as unknown as constraintTypes.List<constraintTypes.FlattenList<T>>;
+      (this.rest ?? (EMPTY_LIST as logic.List<T>)).flatten() as any
+    ) as unknown as logic.List<logic.FlattenList<T>>;
   }
 
   toString(): string {
@@ -125,5 +119,5 @@ export const EMPTY_LIST = new List<unknown>(undefined, undefined);
 
 export const makeList = <T>(
   a: T,
-  b: constraintTypes.List<T> = EMPTY_LIST as constraintTypes.List<T>
-): constraintTypes.List<T> => new List<T>(a, b);
+  b: logic.List<T> = EMPTY_LIST as logic.List<T>
+): logic.List<T> => new List<T>(a, b);

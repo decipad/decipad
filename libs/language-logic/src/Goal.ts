@@ -2,18 +2,18 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import { constraints } from '@decipad/language-types';
+import { logic } from '@decipad/language-types';
 import { win, fail, nil } from './logicUtils';
 import { isLvar } from './LogicVar';
 import { makeConstraint } from './Constraint';
 
 export const makeGoal = (
-  fn: constraints.ConstraintFn,
-  args: Array<constraints.LogicVar | constraints.Val>,
+  fn: logic.ConstraintFn,
+  args: Array<logic.LogicVar | logic.Val>,
   name: string
-): constraints.Goal => {
+): logic.Goal => {
   const c = makeConstraint(fn, args, name);
-  return (p: constraints.Package) => {
+  return (p: logic.Package) => {
     const pc = p.extendConstraint(c);
     const p2 = c.proc(pc);
     if (p2) return win(p2);
@@ -22,37 +22,36 @@ export const makeGoal = (
 };
 
 export const disj =
-  (g1: constraints.Goal, g2: constraints.Goal): constraints.Goal =>
-  (f: constraints.Package) =>
+  (g1: logic.Goal, g2: logic.Goal): logic.Goal =>
+  (f: logic.Package) =>
     g1(f).append(g2(f));
 
-export const or = (...args: constraints.Goal[]): constraints.Goal => {
+export const or = (...args: logic.Goal[]): logic.Goal => {
   if (args.length === 0) return fail;
   if (args.length === 1) return args[0];
-  const g = disj(args[0], or(...args.slice(1)));
-  return g;
+  return disj(args[0], or(...args.slice(1)));
 };
 
 export const conj =
-  (g1: constraints.Goal, g2: constraints.Goal): constraints.Goal =>
-  (f: constraints.Package): constraints.Stream<constraints.Package> => {
+  (g1: logic.Goal, g2: logic.Goal): logic.Goal =>
+  (f: logic.Package): logic.Stream<logic.Package> => {
     const s1 = g1(f);
     return s1.flatMap(g2);
   };
 
-export const and = (...args: constraints.Goal[]): constraints.Goal => {
+export const and = (...args: logic.Goal[]): logic.Goal => {
   if (args.length === 0) return win;
   if (args.length === 1) return args[0];
   return conj(args[0], and(...args.slice(1)));
 };
 
 export const implies = (
-  g1: constraints.Goal,
-  g2: constraints.Goal,
-  g3?: constraints.Goal
-): constraints.Goal => {
+  g1: logic.Goal,
+  g2: logic.Goal,
+  g3?: logic.Goal
+): logic.Goal => {
   // g1 -> g2 ; g3
-  return (p: constraints.Package) => {
+  return (p: logic.Package) => {
     const s1 = g1(p);
     if (s1.isEmpty()) return g3 ? g3(p) : win(p);
     return s1.flatMap(g2);
@@ -60,8 +59,8 @@ export const implies = (
 };
 
 export const run = (
-  g: constraints.Goal,
-  v1: constraints.LogicVar | constraints.LogicVar[],
+  g: logic.Goal,
+  v1: logic.LogicVar | logic.LogicVar[],
   n = Infinity
 ) => {
   // runs goal getting the first n results of variables
@@ -72,7 +71,7 @@ export const run = (
   const vs = Array.isArray(v1) ? v1 : [v1];
   for (let i = 0; i < n && !s.isEmpty(); ++i) {
     const pack = s.first;
-    if (!pack) {
+    if (pack == null) {
       continue;
     }
     const { frame } = pack;

@@ -1,14 +1,14 @@
-import { constraints } from '..';
+import { logic } from '..';
 import type { Value } from './Value';
 
 export class LogicValue implements Value {
-  value: constraints.Package;
+  value: logic.Package;
 
-  constructor(value: constraints.Package) {
+  constructor(value: logic.Package) {
     this.value = value;
   }
 
-  static fromPackage(value: constraints.Package): LogicValue {
+  static fromPackage(value: logic.Package): LogicValue {
     return new LogicValue(value);
   }
 

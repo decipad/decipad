@@ -1,30 +1,26 @@
 /* eslint-disable no-use-before-define */
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import type { constraints as constraintTypes } from '@decipad/language-types';
+import type { logic } from '@decipad/language-types';
 import type { Domain } from './Domain';
-import { EMPTY_LIST, List } from './List';
+import { EMPTY_LIST } from './List';
 import { Binding, isBinding, makeBinding } from './Binding';
 import { isLvar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 import { equals } from './Infinity';
 
-export class Package implements constraintTypes.Package {
+export class Package implements logic.Package {
   readonly type = 'package';
-  readonly frame: constraintTypes.Frame;
-  readonly store: constraintTypes.List<constraintTypes.Constraint>;
-  readonly domains: constraintTypes.List<
-    constraintTypes.Domain | constraintTypes.Binding
-  >;
+  readonly frame: logic.Frame;
+  readonly store: logic.List<logic.Constraint>;
+  readonly domains: logic.List<logic.Domain | logic.Binding>;
 
   constructor(
-    f: constraintTypes.Frame = EMPTY_LIST as Frame,
-    cs: constraintTypes.List<constraintTypes.Constraint> = EMPTY_LIST as constraintTypes.List<constraintTypes.Constraint>,
-    d: constraintTypes.List<
-      constraintTypes.Domain | constraintTypes.Binding
-    > = EMPTY_LIST as constraintTypes.List<
-      constraintTypes.Domain | constraintTypes.Binding
+    f: logic.Frame = EMPTY_LIST as Frame,
+    cs: logic.List<logic.Constraint> = EMPTY_LIST as logic.List<logic.Constraint>,
+    d: logic.List<logic.Domain | logic.Binding> = EMPTY_LIST as logic.List<
+      logic.Domain | logic.Binding
     >
   ) {
     this.frame = f;
@@ -33,8 +29,8 @@ export class Package implements constraintTypes.Package {
   }
 
   lookupBindingHelper<T>(
-    list: constraintTypes.List<T>,
-    variable: constraintTypes.LogicVar
+    list: logic.List<T>,
+    variable: logic.LogicVar
   ): Binding | false {
     if (list.isEmpty()) {
       return false;
@@ -46,11 +42,11 @@ export class Package implements constraintTypes.Package {
     return this.lookupBindingHelper(getDefined(list.rest), variable);
   }
 
-  lookupBinding(variable: constraintTypes.LogicVar) {
+  lookupBinding(variable: logic.LogicVar) {
     return this.lookupBindingHelper(this.frame, variable);
   }
 
-  lookupDomainBinding(variable: constraintTypes.LogicVar): Binding | false {
+  lookupDomainBinding(variable: logic.LogicVar): Binding | false {
     return this.lookupBindingHelper(this.domains, variable);
   }
 
@@ -58,14 +54,11 @@ export class Package implements constraintTypes.Package {
     return this.frame.isEmpty();
   }
 
-  setFrame(f: Frame): constraintTypes.Package {
+  setFrame(f: Frame): logic.Package {
     return makePackage(f, this.store, this.domains);
   }
 
-  extendBinding(
-    variable: constraintTypes.LogicVar,
-    val: constraintTypes.Val
-  ): constraintTypes.Package {
+  extendBinding(variable: logic.LogicVar, val: logic.Val): logic.Package {
     return makePackage(
       this.frame.extend(makeBinding(variable, val)),
       this.store,
@@ -73,10 +66,7 @@ export class Package implements constraintTypes.Package {
     );
   }
 
-  extendDomain(
-    v: constraintTypes.LogicVar | constraintTypes.Val,
-    d: Domain
-  ): constraintTypes.Package {
+  extendDomain(v: logic.LogicVar | logic.Val, d: Domain): logic.Package {
     if (equals(d.min, d.max)) {
       if (isLvar(v)) return this.extendBinding(v, d.min);
       return this;
@@ -84,11 +74,11 @@ export class Package implements constraintTypes.Package {
     return new Package(
       this.frame,
       this.store,
-      this.domains.extend(makeBinding(v as constraintTypes.LogicVar, d))
+      this.domains.extend(makeBinding(v as logic.LogicVar, d))
     );
   }
 
-  extendConstraint(c: Constraint): Package {
+  extendConstraint(c: Constraint): logic.Package {
     return makePackage(this.frame, this.store.extend(c), this.domains);
   }
 
@@ -102,14 +92,12 @@ export class Package implements constraintTypes.Package {
   // walk(x, |x=y;y=w;w=2|) ==> 2
   // walk(x, |w=y|) ==> x
   find(
-    variable: constraintTypes.LogicVar | constraintTypes.Val
-  ): constraintTypes.LogicVar | constraintTypes.Val | undefined {
+    variable: logic.LogicVar | logic.Val
+  ): logic.LogicVar | logic.Val | undefined {
     return this.frame.find(variable);
   }
 
-  getValue(
-    variable: constraintTypes.LogicVar
-  ): constraintTypes.Val | undefined {
+  getValue(variable: logic.LogicVar): logic.Val | undefined {
     const result = this.lookupBinding(variable);
     if (result) {
       return result.val;
@@ -122,9 +110,9 @@ export class Package implements constraintTypes.Package {
 export const EMPTY_PACKAGE = new Package();
 
 export const makePackage = (
-  f: Frame,
-  cs: List<Constraint>,
-  ds: List<Domain | Binding>
-) => {
+  f: logic.Frame,
+  cs: logic.List<logic.Constraint>,
+  ds: logic.List<logic.Domain | logic.Binding>
+): logic.Package => {
   return new Package(f, cs, ds);
 };

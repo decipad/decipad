@@ -2,7 +2,7 @@
 /* eslint-disable camelcase */
 import DeciNumber, { ZERO } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { constraints } from '@decipad/language-types';
+import { logic } from '@decipad/language-types';
 import {
   greaterThanOrEqualTo,
   lessThanOrEqualTo,
@@ -23,17 +23,17 @@ import { getDefined } from '@decipad/utils';
 export const isDomain = (d: unknown): d is Domain => d instanceof Domain;
 
 export function makeDomain(
-  min: constraints.LogicNumber,
-  max: constraints.LogicNumber
-): constraints.Domain {
+  min: logic.LogicNumber,
+  max: logic.LogicNumber
+): logic.DomainObject {
   return new Domain(min, max);
 }
-export class Domain implements constraints.Domain {
+export class Domain implements logic.DomainObject {
   readonly type = 'domain';
-  readonly min: constraints.LogicNumber;
-  readonly max: constraints.LogicNumber;
+  readonly min: logic.LogicNumber;
+  readonly max: logic.LogicNumber;
 
-  constructor(min: constraints.LogicNumber, max: constraints.LogicNumber) {
+  constructor(min: logic.LogicNumber, max: logic.LogicNumber) {
     this.min = min;
     this.max = max;
   }
@@ -42,16 +42,25 @@ export class Domain implements constraints.Domain {
     return greaterThanOrEqualTo(v, this.min) && lessThanOrEqualTo(v, this.max);
   }
 
-  add(d2: constraints.Domain): constraints.Domain {
+  add(d2: logic.Domain): logic.Domain {
+    if (d2 === false) {
+      return false;
+    }
     return makeDomain(add(this.min, d2.min), add(this.max, d2.max));
   }
 
-  sub(d2: constraints.Domain) {
+  sub(d2: logic.Domain) {
+    if (d2 === false) {
+      return false;
+    }
     return makeDomain(sub(this.min, d2.max), sub(this.max, d2.min));
   }
 
-  mul(d2: constraints.Domain) {
-    const obj: Array<constraints.LogicNumber> = [
+  mul(d2: logic.Domain) {
+    if (d2 === false) {
+      return false;
+    }
+    const obj: Array<logic.LogicNumber> = [
       mul(this.min, d2.min),
       mul(this.min, d2.max),
       mul(this.max, d2.min),
@@ -62,33 +71,36 @@ export class Domain implements constraints.Domain {
     return makeDomain(min, max);
   }
 
-  div(d2: constraints.Domain): constraints.Domain {
-    let min: constraints.LogicNumber;
-    let max: constraints.LogicNumber;
+  div(d2: logic.Domain): logic.Domain {
+    if (d2 === false) {
+      return false;
+    }
+    let min: logic.LogicNumber;
+    let max: logic.LogicNumber;
     if (lessThanOrEqualTo(d2.min, ZERO) && greaterThanOrEqualTo(d2.max, ZERO)) {
       // zero is involved.
       if (equals(d2.min, ZERO) && equals(d2.max, ZERO)) {
-        return false as unknown as constraints.Domain; // TODO: fix this
+        return false as unknown as logic.Domain; // TODO: fix this
       }
       if (equals(d2.min, ZERO)) {
-        max = constraints.inf;
+        max = logic.inf;
         return makeDomain(
           minNumber(div(this.min, d2.max), div(this.max, d2.max)),
-          constraints.inf
+          logic.inf
         );
       }
       if (equals(d2.max, ZERO)) {
-        min = constraints.minusInf;
+        min = logic.minusInf;
         return makeDomain(
-          constraints.minusInf,
+          logic.minusInf,
           maxNumber(div(this.min, d2.min), div(this.max, d2.max))
         );
       }
     }
-    if (d2.min === constraints.minusInf && d2.max === constraints.inf) {
+    if (d2.min === logic.minusInf && d2.max === logic.inf) {
       return REAL_DOMAIN;
     }
-    const obj: Array<constraints.LogicNumber> = [
+    const obj: Array<logic.LogicNumber> = [
       div(this.min, d2.min),
       div(this.min, d2.max),
       div(this.max, d2.min),
@@ -104,7 +116,10 @@ export class Domain implements constraints.Domain {
   }
 }
 
-export function intersection(d1: Domain, d2: Domain) {
+export function intersection(d1: logic.Domain, d2: logic.Domain): logic.Domain {
+  if (d1 === false || d2 === false) {
+    return false;
+  }
   const min = lessThan(d1.min, d2.min) && !isInfinity(d2.min) ? d2.min : d1.min;
   const max =
     greaterThan(d1.max, d2.max) && !isInfinity(d2.max) ? d2.max : d1.max;
@@ -112,12 +127,12 @@ export function intersection(d1: Domain, d2: Domain) {
   return makeDomain(min, max);
 }
 
-export const REAL_DOMAIN = makeDomain(constraints.minusInf, constraints.inf);
+export const REAL_DOMAIN = makeDomain(logic.minusInf, logic.inf);
 
 export function getDomain(
-  pack: constraints.Package,
-  x: constraints.LogicVar | constraints.Val | undefined
-): Domain {
+  pack: logic.Package,
+  x: logic.LogicVar | logic.Val | undefined
+): logic.Domain {
   if (x == null) {
     return REAL_DOMAIN;
   }
@@ -125,12 +140,16 @@ export function getDomain(
     return x;
   }
   if (isLvar(x)) {
-    const d = pack.lookupDomainBinding(x);
-    if (!d) return REAL_DOMAIN;
-    if (isDomain(d.val)) {
-      return d.val;
+    const b = pack.lookupDomainBinding(x);
+    if (!b) return REAL_DOMAIN;
+    if (isDomain(b.val)) {
+      return b.val;
     }
-    return makeDomain(getDefined(d.val), getDefined(d.val));
+    if (b.val === false) {
+      return false;
+    }
+    return makeDomain(getDefined(b.val), getDefined(b.val));
   }
+  if (x === false) return false;
   return makeDomain(x, x);
 }

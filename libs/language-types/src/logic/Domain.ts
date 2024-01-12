@@ -14,7 +14,7 @@ export interface DomainObject {
   div(d2: Domain): Domain;
 }
 
-export type Domain = DomainObject;
+export type Domain = DomainObject | false;
 
 export const isDomain = (thing: unknown): thing is Domain =>
   thing != null &&
