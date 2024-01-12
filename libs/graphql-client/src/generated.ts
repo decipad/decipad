@@ -103,9 +103,8 @@ export type ExternalProvider =
   | 'postgresql'
   | 'redshift';
 
-export enum Gist {
-  Ai = 'AI'
-}
+export type Gist =
+  | 'AI';
 
 export type GoalFulfilmentInput = {
   goalName: Scalars['String']['input'];
