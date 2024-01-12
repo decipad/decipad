@@ -152,8 +152,8 @@ const resolvers: Resolvers = {
 
       const data = await tables();
 
-      const notebook = await data.pads.get({ id: notebookId });
-      if (notebook == null || notebook.gist !== 'ai') {
+      const toClaimNotebook = await data.pads.get({ id: notebookId });
+      if (toClaimNotebook == null || toClaimNotebook.gist !== 'ai') {
         throw badRequest('Bad notebook');
       }
 

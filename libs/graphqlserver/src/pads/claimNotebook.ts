@@ -31,13 +31,6 @@ export async function claimNotebook(
 
   const firstWorkspaceId = perms[0].resource_id;
 
-  console.log({
-    ...pad,
-    workspace_id: firstWorkspaceId,
-    gist: undefined,
-    isPublic: false,
-  });
-
   await pads.put({
     ...pad,
     workspace_id: firstWorkspaceId,
