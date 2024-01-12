@@ -504,9 +504,8 @@ export const NotebookTopbar = ({
               )
             ) : isGPTGenerated ? (
               <Anchor href={'http://www.decipad.com/templates'}>
+                {/* TODO: #FORJOHN we'll need to link this back to plugin */}
                 <Styled.GPTAuthorContainer>
-                  {/* TODO: don't forget to link to chatgpt plugin */}
-
                   <p>Created using Decipad GPT</p>
                   <Styled.GPTIcon>
                     <OpenAI />
@@ -552,22 +551,24 @@ export const NotebookTopbar = ({
                   onRemove={notebookAccessActions.onRemoveAccess}
                 />
               ) : isPublished || permissionType !== PermissionType.Read ? (
-                <Button
-                  disabled={isDuplicating}
-                  type="primaryBrand"
-                  onClick={duplicateNotebook}
-                  testId="duplicate-button"
-                >
-                  {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
-                </Button>
+                isGPTGenerated ? (
+                  <Button
+                    type={'primaryBrand'}
+                    onClick={onTryDecipadClick} // TODO: #FORJOHN Change this to claim notebook
+                  >
+                    Claim notebook
+                  </Button>
+                ) : (
+                  <Button
+                    disabled={isDuplicating}
+                    type="primaryBrand"
+                    onClick={duplicateNotebook}
+                    testId="duplicate-button"
+                  >
+                    {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
+                  </Button>
+                )
               ) : null
-            ) : isGPTGenerated ? (
-              <Button
-                type={'primaryBrand'}
-                onClick={onTryDecipadClick} // TODO: #FORJOHN Change this to claim notebook
-              >
-                Claim notebook
-              </Button>
             ) : (
               <Button
                 href={`/?redirectAfterLogin=${encodeURIComponent(
@@ -577,23 +578,24 @@ export const NotebookTopbar = ({
                 type={'primaryBrand'}
                 onClick={onTryDecipadClick}
               >
-                Sign up to edit
+                {isGPTGenerated ? 'Sign up to edit' : 'Try Decipad'}
               </Button>
             )}
           </div>
         )}
       </div>
-      {sessionStatus !== 'authenticated' && (
+      {sessionStatus !== 'authenticated' && isGPTGenerated && (
         <Styled.GPTNotification>
-          <Link
-            color="plain"
-            href={`/?redirectAfterLogin=${encodeURIComponent(
-              window.location.pathname
-            )}`}
-          >
-            Sign in to your Decipad account
-          </Link>
-          to continue editing and save your changes.
+          <p>
+            <Anchor
+              href={`/?redirectAfterLogin=${encodeURIComponent(
+                window.location.pathname
+              )}`}
+            >
+              Sign in to your Decipad account
+            </Anchor>{' '}
+            to continue editing and save your changes.
+          </p>
         </Styled.GPTNotification>
       )}
     </div>

@@ -139,4 +139,17 @@ export const GPTNotification = styled.div(p13Medium, {
   backgroundColor: cssVar('stateNeutralBackground'),
   color: cssVar('stateNeutralText'),
   borderRadius: '0 0 8px 8px',
+
+  '& > p > a': {
+    textDecoration: 'underline',
+
+    '& > span': {
+      display: 'inline',
+    },
+  },
+
+  [tinyPhone]: {
+    height: 56,
+    bottom: '-56px',
+  },
 });
