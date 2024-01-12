@@ -1,3 +1,5 @@
-export { Domain, makeDomain } from './Domain';
-export { EMPTY_STREAM } from './Stream';
-export { type Package, EMPTY_PACKAGE } from './Package';
+export { nil } from './logicUtils';
+export { conj } from './Goal';
+export { eq } from './Logic';
+export { lvar } from './LogicVar';
+export { isStream } from './Stream';

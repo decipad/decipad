@@ -8,7 +8,8 @@ type MapFn<T, R> = (a: T) => R;
 type IteratorFn<T> = (a: T) => unknown;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-const isStream = <T>(o: unknown): o is logic.Stream<T> => hasType(o, 'stream');
+export const isStream = <T>(o: unknown): o is logic.Stream<T> =>
+  hasType(o, 'stream');
 
 export class Stream<T> implements logic.Stream<T> {
   readonly type = 'stream';

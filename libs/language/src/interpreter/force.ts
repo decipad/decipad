@@ -3,7 +3,7 @@ import { AST, RuntimeError, Value, logic } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { getBuiltinByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
-import { makeDomain } from '@decipad/language-logic';
+import { conj, isStream, lvar } from '@decipad/language-logic';
 import { Realm } from './Realm';
 import { getOfType, getIdentifierString } from '../utils';
 import pSeries from 'p-series';
@@ -11,7 +11,7 @@ import { getDefined } from '@decipad/utils';
 
 const evaluateBuiltinCallPackage = async (
   funcName: string,
-  args: logic.Package[]
+  args: Array<logic.Goal | logic.Val>
 ): Promise<logic.Domain> => {
   const op = getDefined(
     getBuiltinByName(funcName),
@@ -25,28 +25,28 @@ const evaluateBuiltinCallPackage = async (
   return op.inferCounterDomain(args);
 };
 
-const evaluateExpressionPackage = async (
+const evaluateExpressionLogic = async (
   realm: Realm,
-  pkg: logic.Package,
   node: AST.Expression
-): Promise<logic.Package> => {
+): Promise<logic.Goal | logic.Val | logic.LogicVar | logic.Domain> => {
   switch (node.type) {
     case 'literal': {
       if (node.args[0] === 'number') {
-        return makeDomain(node.args[1], node.args[1]);
+        return node.args[1];
       }
       throw new RuntimeError(
         `not implemented: solving for literals of type ${node.args[0]}`
       );
+    }
+    case 'ref': {
+      return lvar(node.args[0]);
     }
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
 
       const args = await pSeries(
-        funcArgs.map(
-          (arg) => async () => evaluateExpressionPackage(realm, pkg, arg)
-        )
+        funcArgs.map((arg) => async () => evaluateExpressionLogic(realm, arg))
       );
       if (realm.functions.has(funcName)) {
         const fn = getDefined(realm.functions.get(funcName));
@@ -57,17 +57,21 @@ const evaluateExpressionPackage = async (
       }
     }
   }
+  throw new Error('should not reach here');
 };
+
+const isGoal = (
+  value: logic.Goal | logic.Val | logic.LogicVar | logic.Domain
+): value is logic.Goal => isStream(value);
 
 export const evaluateForce = async (
   realm: Realm,
   node: AST.Force
-): Promise<Value.LogicValue> => {
-  const newPackage = await evaluateExpressionPackage(
-    realm,
-    realm.logicPackage,
-    node.args[0]
-  );
-  realm.logicPackage = newPackage;
-  return Value.LogicValue.fromPackage(newPackage);
+): Promise<Value.LogicGoal> => {
+  const newGoal = await evaluateExpressionLogic(realm, node.args[0]);
+  if (!isGoal(newGoal)) {
+    throw new RuntimeError('force expects a goal');
+  }
+  realm.logicGoal = conj(realm.logicGoal, newGoal);
+  return Value.LogicGoal.fromGoal(newGoal);
 };

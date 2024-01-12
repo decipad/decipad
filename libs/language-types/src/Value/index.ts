@@ -17,6 +17,6 @@ export * from './String';
 export * from './Table';
 export * from './Unknown';
 export * from './ValueGenerator';
-export * from './LogicValue';
+export * from './LogicGoal';
 export * from './defaultValue';
 export * from './sortValue';
