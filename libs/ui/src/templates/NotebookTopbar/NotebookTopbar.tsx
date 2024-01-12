@@ -27,6 +27,7 @@ import {
   Cards,
   Caret,
   Deci,
+  OpenAI,
   LeftArrowShort,
   Show,
   SidebarOpen,
@@ -150,6 +151,7 @@ export type NotebookTopbarProps = {
   readonly ClaimNotebook: React.ReactNode;
 
   readonly isEmbed: boolean;
+  readonly isGPTGenerated: boolean;
 
   // Important that this can be undefined
   // Because when you re-fetch the query, its going to be
@@ -172,17 +174,13 @@ export const NotebookTopbar = ({
   aiMode,
   isNewNotebook,
   hasUnpublishedChanges,
-
   onClearAll,
-
-  // Status dropdown
   isEmbed,
-
+  isGPTGenerated,
   notebookMeta,
   notebookMetaActions,
   notebookAccessActions,
   userWorkspaces,
-
   // Composition components
   UndoButtons,
   ClaimNotebook,
@@ -509,6 +507,16 @@ export const NotebookTopbar = ({
                   </span>
                 </div>
               )
+            ) : isGPTGenerated ? (
+              <Anchor href={'http://www.decipad.com/templates'}>
+                {/* TODO: #FORJOHN we'll need to link this back to plugin */}
+                <Styled.GPTAuthorContainer>
+                  <p>Created using Decipad GPT</p>
+                  <Styled.GPTIcon>
+                    <OpenAI />
+                  </Styled.GPTIcon>
+                </Styled.GPTAuthorContainer>
+              </Anchor>
             ) : (
               <p
                 css={css(p13Medium, {
@@ -548,14 +556,23 @@ export const NotebookTopbar = ({
                   onRemove={notebookAccessActions.onRemoveAccess}
                 />
               ) : isPublished || permissionType !== PermissionType.Read ? (
-                <Button
-                  disabled={isDuplicating}
-                  type="primaryBrand"
-                  onClick={duplicateNotebook}
-                  testId="duplicate-button"
-                >
-                  {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
-                </Button>
+                isGPTGenerated ? (
+                  <Button
+                    type={'primaryBrand'}
+                    onClick={onTryDecipadClick} // TODO: #FORJOHN Change this to claim notebook
+                  >
+                    Claim notebook
+                  </Button>
+                ) : (
+                  <Button
+                    disabled={isDuplicating}
+                    type="primaryBrand"
+                    onClick={duplicateNotebook}
+                    testId="duplicate-button"
+                  >
+                    {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
+                  </Button>
+                )
               ) : null
             ) : (
               <Button
@@ -566,12 +583,26 @@ export const NotebookTopbar = ({
                 type={'primaryBrand'}
                 onClick={onTryDecipadClick}
               >
-                Try Decipad
+                {isGPTGenerated ? 'Sign up to edit' : 'Try Decipad'}
               </Button>
             )}
           </div>
         )}
       </div>
+      {sessionStatus !== 'authenticated' && isGPTGenerated && (
+        <Styled.GPTNotification>
+          <p>
+            <Anchor
+              href={`/?redirectAfterLogin=${encodeURIComponent(
+                window.location.pathname
+              )}`}
+            >
+              Sign in to your Decipad account
+            </Anchor>{' '}
+            to continue editing and save your changes.
+          </p>
+        </Styled.GPTNotification>
+      )}
     </div>
   );
 };
