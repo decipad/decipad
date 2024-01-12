@@ -1,3 +1,4 @@
+/* eslint-disable no-use-before-define */
 /* eslint-disable camelcase */
 import DeciNumber, { ZERO } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
@@ -21,6 +22,12 @@ import { getDefined } from '@decipad/utils';
 
 export const isDomain = (d: unknown): d is Domain => d instanceof Domain;
 
+export function makeDomain(
+  min: constraints.LogicNumber,
+  max: constraints.LogicNumber
+): constraints.Domain {
+  return new Domain(min, max);
+}
 export class Domain implements constraints.Domain {
   readonly type = 'domain';
   readonly min: constraints.LogicNumber;
@@ -91,13 +98,10 @@ export class Domain implements constraints.Domain {
     max = maxNumber(...obj);
     return makeDomain(min, max);
   }
-}
 
-export function makeDomain(
-  min: constraints.LogicNumber,
-  max: constraints.LogicNumber
-): constraints.Domain {
-  return new Domain(min, max);
+  toString() {
+    return `[${String(this.min)},${String(this.max)}]`;
+  }
 }
 
 export function intersection(d1: Domain, d2: Domain) {
