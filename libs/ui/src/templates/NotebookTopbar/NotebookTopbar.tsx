@@ -27,6 +27,7 @@ import {
   Cards,
   Caret,
   Deci,
+  OpenAI,
   LeftArrowShort,
   Show,
   SidebarOpen,
@@ -149,6 +150,7 @@ export type NotebookTopbarProps = {
   readonly UndoButtons: React.ReactNode;
 
   readonly isEmbed: boolean;
+  readonly isGPTGenerated: boolean;
 
   // Important that this can be undefined
   // Because when you re-fetch the query, its going to be
@@ -171,17 +173,13 @@ export const NotebookTopbar = ({
   aiMode,
   isNewNotebook,
   hasUnpublishedChanges,
-
   onClearAll,
-
-  // Status dropdown
   isEmbed,
-
+  isGPTGenerated,
   notebookMeta,
   notebookMetaActions,
   notebookAccessActions,
   userWorkspaces,
-
   // Composition components
   UndoButtons,
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -504,6 +502,17 @@ export const NotebookTopbar = ({
                   </span>
                 </div>
               )
+            ) : isGPTGenerated ? (
+              <Anchor href={'http://www.decipad.com/templates'}>
+                <Styled.GPTAuthorContainer>
+                  {/* TODO: don't forget to link to chatgpt plugin */}
+
+                  <p>Created using Decipad GPT</p>
+                  <Styled.GPTIcon>
+                    <OpenAI />
+                  </Styled.GPTIcon>
+                </Styled.GPTAuthorContainer>
+              </Anchor>
             ) : (
               <p
                 css={css(p13Medium, {
@@ -552,6 +561,13 @@ export const NotebookTopbar = ({
                   {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
                 </Button>
               ) : null
+            ) : isGPTGenerated ? (
+              <Button
+                type={'primaryBrand'}
+                onClick={onTryDecipadClick} // TODO: #FORJOHN Change this to claim notebook
+              >
+                Claim notebook
+              </Button>
             ) : (
               <Button
                 href={`/?redirectAfterLogin=${encodeURIComponent(
@@ -561,12 +577,25 @@ export const NotebookTopbar = ({
                 type={'primaryBrand'}
                 onClick={onTryDecipadClick}
               >
-                Try Decipad
+                Sign up to edit
               </Button>
             )}
           </div>
         )}
       </div>
+      {sessionStatus !== 'authenticated' && (
+        <Styled.GPTNotification>
+          <Link
+            color="plain"
+            href={`/?redirectAfterLogin=${encodeURIComponent(
+              window.location.pathname
+            )}`}
+          >
+            Sign in to your Decipad account
+          </Link>
+          to continue editing and save your changes.
+        </Styled.GPTNotification>
+      )}
     </div>
   );
 };
