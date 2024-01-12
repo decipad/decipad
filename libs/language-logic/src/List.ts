@@ -8,10 +8,13 @@ import {
 } from '@decipad/language-types';
 import { isBinding } from './Binding';
 import { isLvar } from './LogicVar';
+import { hasType } from './utils';
 
 type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
 type ReducerFn<T> = (initial: T, other: T) => T;
+
+const isList = <T>(o: unknown): o is constraints.List<T> => hasType(o, 'list');
 
 export class List<T> implements constraintTypes.List<T | undefined> {
   readonly type = 'list';
@@ -65,7 +68,7 @@ export class List<T> implements constraintTypes.List<T | undefined> {
   }
 
   extend(val: T): constraintTypes.List<T> {
-    return makeList(val, this);
+    return makeList(val, this as constraintTypes.List<T>);
   }
 
   walk<R>(fn: (v: T) => R | undefined): R | undefined {
@@ -96,9 +99,18 @@ export class List<T> implements constraintTypes.List<T | undefined> {
     return variable;
   }
 
-  flatten(): constraints.List<T> {
-    if (this.isEmpty()) return this;
-    return makeList(getDefined(this.first), getDefined(this.rest).flatten());
+  flatten(): constraintTypes.List<constraintTypes.FlattenList<T>> {
+    if (this.isEmpty())
+      return this as constraintTypes.List<constraintTypes.FlattenList<T>>;
+    return makeList<constraintTypes.List<constraintTypes.FlattenList<T>>>(
+      (isList(this.first)
+        ? this.first.flatten()
+        : this.first) as unknown as constraintTypes.List<
+        constraintTypes.FlattenList<T>
+      >,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (this.rest ?? (EMPTY_LIST as constraints.List<T>)).flatten() as any
+    ) as unknown as constraintTypes.List<constraintTypes.FlattenList<T>>;
   }
 
   toString(): string {

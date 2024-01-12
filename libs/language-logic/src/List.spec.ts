@@ -52,5 +52,8 @@ describe('List', () => {
     const l3 = makeList(l1, makeList(l2));
     const l4 = l3.flatten();
     expect(l4.toString()).toEqual('1,2,3,4,5,6');
+
+    const l5 = l1.flatten();
+    expect(l5.toString()).toEqual('1,2,3');
   });
 });

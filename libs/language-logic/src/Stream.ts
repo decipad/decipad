@@ -1,44 +1,45 @@
+/* eslint-disable no-use-before-define */
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { constraints } from '@decipad/language-types';
-import { ToStringable } from './types';
 import { hasType } from './utils';
 
 type MapFn<T, R> = (a: T) => R;
 type IteratorFn<T> = (a: T) => unknown;
 type ReducerFn<T> = (initial: T, other: T) => T;
 
-const isStream = <T extends ToStringable>(
-  o: unknown
-): o is constraints.Stream<T> => hasType(o, 'stream');
+const isStream = <T>(o: unknown): o is constraints.Stream<T> =>
+  hasType(o, 'stream');
 
-export class Stream<T extends ToStringable> implements constraints.Stream<T> {
+export class Stream<T> implements constraints.Stream<T> {
   readonly type = 'stream';
-  readonly first: T;
+  readonly first: T | undefined;
   readonly rest: (() => constraints.Stream<T>) | undefined;
 
-  constructor(a: T, b: (() => constraints.Stream<T>) | undefined) {
+  constructor(a: T | undefined, b: (() => constraints.Stream<T>) | undefined) {
     this.first = a;
     this.rest = b;
   }
 
   isEmpty() {
-    return this.rest == null;
+    return this.first == null;
   }
 
   iterate(f: IteratorFn<T>, j = 0, i = 0): void {
-    if (i < j) {
-      f(this.first);
-      if (!this.isEmpty()) {
+    if (i < j && !this.isEmpty()) {
+      f(getDefined(this.first));
+      if (this.rest != null) {
         getDefined(this.rest)().iterate(f, j, i + 1);
       }
     }
   }
 
   forEach(f: IteratorFn<T>) {
-    f(this.first);
     if (!this.isEmpty()) {
-      getDefined(this.rest)().iterate(f);
+      f(getDefined(this.first));
+      if (this.rest != null) {
+        getDefined(this.rest)().iterate(f);
+      }
     }
   }
 
@@ -46,26 +47,32 @@ export class Stream<T extends ToStringable> implements constraints.Stream<T> {
     if (this.isEmpty()) {
       return initial;
     }
-    return f(this.first, getDefined(this.rest)().foldr(f, initial));
+    return f(
+      getDefined(this.first),
+      this.rest?.().foldr(f, initial) ?? (EMPTY_STREAM as constraints.Stream<T>)
+    );
   }
 
-  map<R extends ToStringable>(f: MapFn<T, R>): constraints.Stream<R> {
+  map<R>(f: MapFn<T, R>): constraints.Stream<R> {
     if (this.isEmpty()) return EMPTY_STREAM as constraints.Stream<R>;
 
     const rest = getDefined(this.rest)().map(f);
-    return makeStream(f(this.first), () => rest);
+    return makeStream(f(getDefined(this.first)), () =>
+      (rest ?? (EMPTY_STREAM as constraints.Stream<T>)).map(f)
+    );
   }
 
-  flatMap<R extends constraints.Stream<T>>(f: MapFn<T, R>): R {
-    return this.map(f).flatten() as unknown as R;
+  flatMap<R extends constraints.Stream<T>>(f: MapFn<T, R>): Stream<R> {
+    return this.map(f).flatten();
   }
 
   flatten(): constraints.Stream<T> {
     if (this.isEmpty()) return this;
-    if (isStream(this.first)) {
-      const s1 = this.first;
-      const s2 = getDefined(this.rest)();
-      return s1.append(s2.flatten()) as Stream<T>;
+    const s1 = this.first;
+    if (isStream(s1)) {
+      return s1.append(
+        (this.rest ?? (EMPTY_STREAM as constraints.Stream<T>))().flatten()
+      ) as Stream<T>;
     }
     return makeStream(this.first).append(getDefined(this.rest)().flatten());
   }
