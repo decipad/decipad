@@ -27,7 +27,6 @@ import {
   Cards,
   Caret,
   Deci,
-  OpenAI,
   LeftArrowShort,
   Show,
   SidebarOpen,
@@ -55,6 +54,7 @@ import { closeButtonStyles } from '../../styles/buttons';
 import { Anchor, TColorStatus } from '../../utils';
 import * as Styled from './styles';
 import { deciOverflowXStyles } from '../../styles/scrollbars';
+import { GeneratedByAi } from './GeneratedByAi';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
   css(deciOverflowXStyles, {
@@ -144,11 +144,10 @@ export type NotebookTopbarProps = {
   // AI Assistant
   readonly aiMode: boolean;
   readonly toggleAIMode: () => void;
-
   readonly onClearAll: () => void;
+  readonly onClaimNotebook: () => void;
 
   readonly UndoButtons: React.ReactNode;
-  readonly ClaimNotebook: React.ReactNode;
 
   readonly isEmbed: boolean;
   readonly isGPTGenerated: boolean;
@@ -181,9 +180,9 @@ export const NotebookTopbar = ({
   notebookMetaActions,
   notebookAccessActions,
   userWorkspaces,
+  onClaimNotebook,
   // Composition components
   UndoButtons,
-  ClaimNotebook,
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
 
@@ -291,7 +290,6 @@ export const NotebookTopbar = ({
         href="https://decipad.com"
       />
       {!isEmbed && UndoButtons}
-      {!isEmbed && ClaimNotebook}
     </Styled.LeftContainer>
   );
 
@@ -433,15 +431,6 @@ export const NotebookTopbar = ({
                   </em>
                 </div>
               )}
-              {canUseDom && sessionStatus === 'authenticated' && !isEmbed && (
-                <div>
-                  <HelpMenu
-                    discordUrl="http://discord.gg/decipad"
-                    docsUrl={docs({}).$}
-                    releaseUrl={docs({}).page({ name: 'releases' }).$}
-                  />
-                </div>
-              )}
               {isWriter && (
                 <div
                   css={{
@@ -469,8 +458,11 @@ export const NotebookTopbar = ({
                 </div>
               )}
             </div>
+            {/* for the love of everything, please refactor me */}
             {isWriter && <VerticalDivider />}
-            {sessionStatus === 'authenticated' ? (
+            {isGPTGenerated ? (
+              <GeneratedByAi />
+            ) : sessionStatus === 'authenticated' ? (
               isWriter && !isServerSideRendering() ? null : (
                 <div
                   css={css(p13Medium, {
@@ -507,16 +499,6 @@ export const NotebookTopbar = ({
                   </span>
                 </div>
               )
-            ) : isGPTGenerated ? (
-              <Anchor href={'http://www.decipad.com/templates'}>
-                {/* TODO: #FORJOHN we'll need to link this back to plugin */}
-                <Styled.GPTAuthorContainer>
-                  <p>Created using Decipad GPT</p>
-                  <Styled.GPTIcon>
-                    <OpenAI />
-                  </Styled.GPTIcon>
-                </Styled.GPTAuthorContainer>
-              </Anchor>
             ) : (
               <p
                 css={css(p13Medium, {
@@ -529,10 +511,23 @@ export const NotebookTopbar = ({
                 Authors behind this notebook
               </p>
             )}
-            <NotebookAvatars
-              isWriter={!!isWriter}
-              invitedUsers={usersWithAccess}
-            />
+
+            {usersWithAccess.length > 0 && (
+              <NotebookAvatars
+                isWriter={!!isWriter}
+                invitedUsers={usersWithAccess}
+              />
+            )}
+
+            {canUseDom && sessionStatus === 'authenticated' && !isEmbed && (
+              <div>
+                <HelpMenu
+                  discordUrl="http://discord.gg/decipad"
+                  docsUrl={docs({}).$}
+                  releaseUrl={docs({}).page({ name: 'releases' }).$}
+                />
+              </div>
+            )}
 
             {sessionStatus === 'authenticated' ? (
               (isAdmin || isWriter) && !isServerSideRendering() ? (
@@ -557,10 +552,7 @@ export const NotebookTopbar = ({
                 />
               ) : isPublished || permissionType !== PermissionType.Read ? (
                 isGPTGenerated ? (
-                  <Button
-                    type={'primaryBrand'}
-                    onClick={onTryDecipadClick} // TODO: #FORJOHN Change this to claim notebook
-                  >
+                  <Button type={'primaryBrand'} onClick={onClaimNotebook}>
                     Claim notebook
                   </Button>
                 ) : (
