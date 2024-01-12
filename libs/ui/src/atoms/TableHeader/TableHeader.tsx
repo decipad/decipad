@@ -138,7 +138,6 @@ export const TableHeader = ({
   isFirst,
   error,
 }: TableHeaderProps): ReturnType<FC> => {
-  // const tempWidth = useRef<number | undefined>(undefined);
   const [tempWidth, setTempWidth] = useState<number | undefined>(undefined);
   const [open, onChangeOpen] = useState(false);
   const {
@@ -185,15 +184,12 @@ export const TableHeader = ({
         startSize - startPosition + mouseMoveEvent.pageX,
         tdMinWidth
       );
-      // tempWidth.current = newWidth;
       setTempWidth(newWidth);
     };
 
     const onMouseUp = () => {
       document.body.removeEventListener('mousemove', onMouseMove);
       if (newWidth) setWidth?.(newWidth);
-      // tempWidth.current = undefined;
-      // setTempWidth(undefined);
       document.body.style.cursor = 'auto';
     };
 
@@ -336,7 +332,7 @@ export const TableHeader = ({
         <span
           onMouseDown={isEditable ? handleResize : noop}
           contentEditable={false}
-          css={[resizeStyles, readOnly && { cursor: 'default' }]}
+          css={[resizeStyles, readOnly && { cursor: 'initial' }]}
         ></span>
         <div css={tableHeaderMenuStyles} contentEditable={false}>
           {leftSide}
