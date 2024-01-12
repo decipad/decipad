@@ -17,7 +17,7 @@ export const makeGoal = (
     const pc = p.extendConstraint(c);
     const p2 = c.proc(pc);
     if (p2) return win(p2);
-    else return fail();
+    return fail();
   };
 };
 
@@ -55,7 +55,7 @@ export const implies = (
   return (p: constraints.Package) => {
     const s1 = g1(p);
     if (s1.isEmpty()) return g3 ? g3(p) : win(p);
-    else return s1.flatMap(g2);
+    return s1.flatMap(g2);
   };
 };
 
@@ -72,6 +72,9 @@ export const run = (
   const vs = Array.isArray(v1) ? v1 : [v1];
   for (let i = 0; i < n && !s.isEmpty(); ++i) {
     const pack = s.first;
+    if (!pack) {
+      continue;
+    }
     const { frame } = pack;
     // get array of variables into result
     const vals = [];
@@ -81,6 +84,9 @@ export const run = (
       vals.push(_temp);
     }
     result.push(vals);
+    if (s.rest == null) {
+      break;
+    }
     s = getDefined(s.rest)();
   }
   return result;

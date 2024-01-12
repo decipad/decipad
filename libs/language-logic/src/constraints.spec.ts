@@ -3,6 +3,7 @@ import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { lvar } from './LogicVar';
 import { add, div, eq, lessEqual, mul, sub } from './Logic';
 import { and, implies, or, run } from './Goal';
+import { fail } from './logicUtils';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -11,8 +12,8 @@ describe('constraints', () => {
     const x = lvar('X');
     const g = eq(x, N(3));
     expect(run(g, x)).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -29,8 +30,8 @@ describe('constraints', () => {
 
     const g = add(x, N(3), N(8)); // x + 3 = 8
     expect(run(g, [x])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -50,8 +51,8 @@ describe('constraints', () => {
     const g2 = eq(x, N(10)); // x = 10
     const g = and(g1, g2);
     expect(run(g, [x, y])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -79,8 +80,8 @@ describe('constraints', () => {
     );
     // (x <= 8.4 and x > 3.2) and (y = x + 100.1)
     expect(run(g, [x, y])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           Domain {
             "max": DeciNumber {
               "d": 5n,
@@ -124,8 +125,8 @@ describe('constraints', () => {
     // z = x + 1 and x = 2
     const g1 = and(mul(x, N(2.5), z), eq(x, N(2)));
     expect(run(g1, [x, y, z])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -151,8 +152,8 @@ describe('constraints', () => {
       and(div(x, y, z), and(eq(x, N(2)), eq(z, N(3))))
     );
     expect(run(g2, [x, y, z])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -167,7 +168,7 @@ describe('constraints', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -194,8 +195,8 @@ describe('constraints', () => {
     const g = or(g1, g2);
 
     expect(run(g, [x, y, z])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -210,7 +211,7 @@ describe('constraints', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -225,7 +226,7 @@ describe('constraints', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -259,8 +260,8 @@ describe('constraints', () => {
     const g1 = and(add(x, N(1), z), eq(x, N(2)));
 
     expect(run(g1, [x, z])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -279,8 +280,8 @@ describe('constraints', () => {
 
     const g2 = and(add(x, N(1), z), eq(z, N(2)));
     expect(run(g2, [x, y, z])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -307,8 +308,8 @@ describe('constraints', () => {
     );
     // solutions: [ [ 2, undefined, 3 ], [ 2, undefined, 1 ], [ 2, 3, -1 ] ]
     expect(run(g3, [x, y, z])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -323,7 +324,7 @@ describe('constraints', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -338,7 +339,7 @@ describe('constraints', () => {
             "s": 1n,
           },
         ],
-        Array [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -371,8 +372,8 @@ describe('constraints', () => {
     const g3 = eq(y, N(2));
 
     expect(run(implies(g1, g2, g3), [x, y])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -389,8 +390,8 @@ describe('constraints', () => {
       ]
     `);
     expect(run(implies(fail, g2, g3), [x, y])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           undefined,
           DeciNumber {
             "d": 1n,
@@ -402,8 +403,8 @@ describe('constraints', () => {
       ]
     `);
     expect(run(implies(g1, g2), [x, y])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           DeciNumber {
             "d": 1n,
             "infinite": false,
@@ -420,8 +421,8 @@ describe('constraints', () => {
       ]
     `);
     expect(run(implies(fail, g2), [x, y])).toMatchInlineSnapshot(`
-      Array [
-        Array [
+      [
+        [
           undefined,
           undefined,
         ],

@@ -25,7 +25,7 @@ export interface Package {
   // walk(x, |x=y|) ==> y
   // walk(x, |x=y;y=w;w=2|) ==> 2
   // walk(x, |w=y|) ==> x
-  find(variable: LogicVar | Val): LogicVar | Val;
+  find(variable: LogicVar | Val): LogicVar | Val | undefined;
   getValue(variable: LogicVar): Val | undefined;
 }
 

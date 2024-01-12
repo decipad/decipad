@@ -19,9 +19,13 @@ export class Package implements constraintTypes.Package {
   >;
 
   constructor(
-    f: constraintTypes.Frame,
-    cs: constraintTypes.List<constraintTypes.Constraint>,
-    d: constraintTypes.List<constraintTypes.Domain | constraintTypes.Binding>
+    f: constraintTypes.Frame = EMPTY_LIST as Frame,
+    cs: constraintTypes.List<constraintTypes.Constraint> = EMPTY_LIST as constraintTypes.List<constraintTypes.Constraint>,
+    d: constraintTypes.List<
+      constraintTypes.Domain | constraintTypes.Binding
+    > = EMPTY_LIST as constraintTypes.List<
+      constraintTypes.Domain | constraintTypes.Binding
+    >
   ) {
     this.frame = f;
     this.store = cs;
@@ -32,11 +36,12 @@ export class Package implements constraintTypes.Package {
     list: constraintTypes.List<T>,
     variable: constraintTypes.LogicVar
   ): Binding | false {
-    if (list === EMPTY_LIST || list.isEmpty()) {
+    if (list.isEmpty()) {
       return false;
     }
-    if (isBinding(list.first) && list.first.variable === variable) {
-      return list.first;
+    const { first } = list;
+    if (isBinding(first) && first.variable === variable) {
+      return first;
     }
     return this.lookupBindingHelper(getDefined(list.rest), variable);
   }
@@ -98,10 +103,8 @@ export class Package implements constraintTypes.Package {
   // walk(x, |w=y|) ==> x
   find(
     variable: constraintTypes.LogicVar | constraintTypes.Val
-  ): constraintTypes.LogicVar | constraintTypes.Val {
-    return this.frame.find(variable) as
-      | constraintTypes.LogicVar
-      | constraintTypes.Val;
+  ): constraintTypes.LogicVar | constraintTypes.Val | undefined {
+    return this.frame.find(variable);
   }
 
   getValue(
@@ -116,11 +119,7 @@ export class Package implements constraintTypes.Package {
   }
 }
 
-export const EMPTY_PACKAGE = new Package(
-  EMPTY_LIST as Frame,
-  EMPTY_LIST,
-  EMPTY_LIST
-);
+export const EMPTY_PACKAGE = new Package();
 
 export const makePackage = (
   f: Frame,

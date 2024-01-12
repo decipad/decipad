@@ -71,10 +71,8 @@ export class Stream<T> implements constraints.Stream<T> {
 
   flatMap<R extends constraints.Stream<T>>(
     f: MapFn<T, R>
-  ): constraints.FlattenStream<constraints.Stream<R>> {
-    return this.map(f).flatten() as constraints.FlattenStream<
-      constraints.Stream<R>
-    >;
+  ): constraints.Stream<constraints.FlattenStream<R>> {
+    return this.map(f).flatten();
   }
 
   append(s2: constraints.Stream<T>): constraints.Stream<T> {

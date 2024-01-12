@@ -1,3 +1,4 @@
+/* eslint-disable no-use-before-define */
 import DeciNumber from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { constraints } from '@decipad/language-types';
@@ -24,7 +25,7 @@ export const dom = (
     // di returns false when it fails
     // in that case, the goal will fail
     if (di) return win(p.extendDomain(x, di));
-    else return fail();
+    return fail();
   };
 };
 
@@ -159,22 +160,24 @@ export const mulC: constraints.ConstraintFn = (
 };
 
 export const unify = (
-  a: constraints.LogicVar | constraints.Val | undefined,
-  b: constraints.LogicVar | constraints.Val | undefined,
+  _a: constraints.LogicVar | constraints.Val | undefined,
+  _b: constraints.LogicVar | constraints.Val | undefined,
   frame: constraints.Frame | false
 ): constraints.Frame | false => {
   if (frame === false) return false;
-  a = frame.find(a);
-  b = frame.find(b);
+  const a = frame.find(_a);
+  const b = frame.find(_b);
   if (a === b || (isLogicNumber(a) && isLogicNumber(b) && equals(a, b)))
     return frame;
-  else if (isLvar(a)) {
+  if (isLvar(a)) {
     // is variable
     return frame.extend(makeBinding(a, b as constraints.Val | undefined));
-  } else if (isLvar(b)) {
+  }
+  if (isLvar(b)) {
     // is variable
     return frame.extend(makeBinding(b, a));
-  } else return false;
+  }
+  return false;
 };
 
 /*

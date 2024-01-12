@@ -42,7 +42,7 @@ export const runConstraints = (
   let p: constraintTypes.Package | false = p0;
   let cs = store;
   while (!cs.isEmpty()) {
-    const c = cs.first;
+    const c = getDefined(cs.first);
     p = c.proc(p);
     if (p === false) return false;
     cs = getDefined(cs.rest);

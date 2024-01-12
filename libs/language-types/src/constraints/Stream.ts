@@ -44,7 +44,7 @@ export interface Stream<T> {
   forEach(f: IteratorFn<T>): void;
   foldr(f: ReducerFn<T>, initial: T): T;
   map<R>(f: MapFn<T, R>): Stream<R>;
-  flatMap<R extends Stream<T>>(f: MapFn<T, R>): FlattenStream<Stream<R>>;
+  flatMap<R extends Stream<T>>(f: MapFn<T, R>): Stream<FlattenStream<R>>;
   flatten(): Stream<FlattenStream<T, 20>>;
   append(s2: Stream<T>): Stream<T>;
   interleave(s2: Stream<T>): Stream<T>;
