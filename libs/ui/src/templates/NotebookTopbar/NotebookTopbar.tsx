@@ -542,7 +542,7 @@ export const NotebookTopbar = ({
                   onChange={notebookAccessActions.onChangeAccess}
                   onRemove={notebookAccessActions.onRemoveAccess}
                 />
-              ) : isPublished || permissionType !== PermissionType.Read ? (
+              ) : isPublished || permissionType !== 'READ' ? (
                 <Button
                   disabled={isDuplicating}
                   type="primaryBrand"

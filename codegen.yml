@@ -10,6 +10,7 @@ generates:
       - 'typescript-urql-graphcache'
     config:
       withHooks: true
+      enumsAsTypes: true
   libs/graphql-client/src/schema.generated.json:
     plugins:
       - 'introspection'
