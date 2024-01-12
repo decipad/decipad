@@ -9,21 +9,20 @@ import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 const VALID_SUBSCRIPTION_STATES = ['trialing', 'active'];
 
-const updateQueryExecutionTable = async (
-  workspaceId: string,
-  isPremium: boolean
-) => {
+const updateQueryExecutionTable = async (workspaceId: string, plan: string) => {
   const data = await tables();
   const queryExecutionRecord = await data.workspacexecutedqueries.get({
     id: workspaceId,
   });
 
+  const limitsPerPlan = (limits().maxCredits as { [key: string]: number })[
+    plan
+  ];
+
   if (queryExecutionRecord) {
     await data.workspacexecutedqueries.put({
       ...queryExecutionRecord,
-      quotaLimit: isPremium
-        ? limits().maxCredits.pro
-        : limits().maxCredits.free,
+      quotaLimit: limitsPerPlan ?? limits().maxCredits.free,
     });
   }
 };
@@ -60,6 +59,7 @@ export const processSessionComplete = async (
     typeof payment_link === 'string' ? payment_link : payment_link?.id || '';
   const subscriptionId =
     typeof subscription === 'string' ? subscription : subscription?.id || '';
+  const plan = payment_status === 'paid' ? plans().pro : plans().free;
 
   if (!client_reference_id) {
     throw Boom.badRequest('Webhook Error: invalid client reference');
@@ -96,9 +96,9 @@ export const processSessionComplete = async (
   await data.workspaces.put({
     ...workspace,
     isPremium: payment_status === 'paid',
-    plan: payment_status === 'paid' ? plans().pro : plans().free,
+    plan,
   });
-  updateQueryExecutionTable(workspace.id, payment_status === 'paid');
+  updateQueryExecutionTable(workspace.id, plan);
 
   await track(req, {
     event: 'Stripe subscription created',
@@ -121,6 +121,7 @@ export const processSubscriptionDeleted = async (
 ) => {
   const { id, status } = event.data.object as Stripe.Subscription;
   const data = await tables();
+  const freePlan = plans().free;
 
   const wsSubscription = await data.workspacesubscriptions.get({
     id,
@@ -144,9 +145,9 @@ export const processSubscriptionDeleted = async (
     await data.workspaces.put({
       ...workspace,
       isPremium: false,
-      plan: plans().free,
+      plan: freePlan,
     });
-    updateQueryExecutionTable(workspace.id, false);
+    updateQueryExecutionTable(workspace.id, freePlan);
 
     await track(req, {
       event: 'Stripe subscription immediately cancelled',
@@ -213,7 +214,7 @@ export const processSubscriptionUpdated = async (
     isPremium,
     plan,
   });
-  updateQueryExecutionTable(workspace.id, isPremium);
+  updateQueryExecutionTable(workspace.id, plan);
 
   return {
     statusCode: 200,
