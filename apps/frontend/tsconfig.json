@@ -7,18 +7,20 @@
     "module": "ESNext",
     "skipLibCheck": true,
 
+    /* Bundler mode */
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react",
 
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
+  "exclude": ["vite.config.ts"],
   "references": [
     { "path": "./tsconfig.node.json" },
     {
