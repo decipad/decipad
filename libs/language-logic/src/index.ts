@@ -3,3 +3,4 @@ export { conj } from './Goal';
 export { eq } from './Logic';
 export { lvar } from './LogicVar';
 export { isStream } from './Stream';
+export { makeGoal } from './Goal';

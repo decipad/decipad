@@ -3,32 +3,32 @@ import { AST, RuntimeError, Value, logic } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { getBuiltinByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
-import { conj, isStream, lvar } from '@decipad/language-logic';
+import { isStream, lvar, makeGoal } from '@decipad/language-logic';
 import { Realm } from './Realm';
 import { getOfType, getIdentifierString } from '../utils';
 import pSeries from 'p-series';
 import { getDefined } from '@decipad/utils';
 
-const evaluateBuiltinCallPackage = async (
+const evaluateBuiltinCallPackage = (
   funcName: string,
-  args: Array<logic.Goal | logic.Val>
-): Promise<logic.Domain> => {
+  args: Array<logic.LogicVar | logic.Val>
+): logic.ConstraintFn => {
   const op = getDefined(
     getBuiltinByName(funcName),
     `panic: builtin not found: ${funcName}`
   );
 
-  if (!op.inferCounterDomain) {
+  if (!op.constraint) {
     throw new RuntimeError(`Cannot infer domain for builtin ${funcName}`);
   }
 
-  return op.inferCounterDomain(args);
+  return op.constraint(args);
 };
 
 const evaluateExpressionLogic = async (
   realm: Realm,
   node: AST.Expression
-): Promise<logic.Goal | logic.Val | logic.LogicVar | logic.Domain> => {
+): Promise<logic.Val | logic.LogicVar | logic.ConstraintFn> => {
   switch (node.type) {
     case 'literal': {
       if (node.args[0] === 'number') {
@@ -68,10 +68,18 @@ export const evaluateForce = async (
   realm: Realm,
   node: AST.Force
 ): Promise<Value.LogicGoal> => {
-  const newGoal = await evaluateExpressionLogic(realm, node.args[0]);
-  if (!isGoal(newGoal)) {
-    throw new RuntimeError('force expects a goal');
+  const newConstraint = await evaluateExpressionLogic(realm, node.args[0]);
+  if (
+    newConstraint === false ||
+    (newConstraint != null &&
+      typeof newConstraint === 'object' &&
+      ((newConstraint as logic.LogicVar).type === 'logic_var' ||
+        (newConstraint as logic.DomainObject).type === 'domain'))
+  ) {
+    throw new RuntimeError('Expected a constraint');
   }
-  realm.logicGoal = conj(realm.logicGoal, newGoal);
-  return Value.LogicGoal.fromGoal(newGoal);
+
+  const newGoal = makeGoal();
+
+  return Value.LogicGoal.fromGoal();
 };
