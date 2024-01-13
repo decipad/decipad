@@ -65,6 +65,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
     // eslint-disable-next-line complexity
     async (
       messages: Message[],
+      fileIds: string[],
       userMessage: UserMessage,
       eventMessage: EventMessage,
       forceMode?: 'creation' | 'conversation',
@@ -77,6 +78,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
           {
             forceMode,
             messages,
+            fileIds,
           },
           signal
         );
@@ -185,6 +187,7 @@ export const useAgent = ({ notebookId }: AgentParams) => {
             // Recursively call the agent again until we get a response without a function call
             return submitChat(
               newMessages,
+              fileIds,
               userMessage,
               newEventMessage,
               errorCount === 3 ? 'conversation' : 'creation',

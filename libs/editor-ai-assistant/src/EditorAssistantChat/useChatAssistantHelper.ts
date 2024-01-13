@@ -18,7 +18,10 @@ export const useChatAssistantHelper = ({
 }: ChatAssistantHelperOptions) => {
   const toast = useToast();
 
-  const addMessage = useAIChatHistory((state) => state.addMessage);
+  const [addMessage, fileIds] = useAIChatHistory((state) => [
+    state.addMessage,
+    state.fileIds,
+  ]);
 
   const handleAddMessage = addMessage(notebookId);
 
@@ -42,7 +45,7 @@ export const useChatAssistantHelper = ({
 
         const newMessages = [...messages, eventMessage];
 
-        await submitChat(newMessages, userMessage, eventMessage);
+        await submitChat(newMessages, fileIds, userMessage, eventMessage);
       } catch (err) {
         console.error(err);
         toast.error(
@@ -50,7 +53,7 @@ export const useChatAssistantHelper = ({
         );
       }
     },
-    [submitChat, toast, handleAddMessage]
+    [handleAddMessage, submitChat, fileIds, toast]
   );
 
   return {

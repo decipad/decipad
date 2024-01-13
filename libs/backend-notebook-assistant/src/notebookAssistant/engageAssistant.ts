@@ -30,10 +30,11 @@ import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 const GPT_MODEL = 'gpt-4-1106-preview';
 
+const { urlBase } = app();
 const isDevOrStaging =
-  app().urlBase.includes('staging.decipad.com') ||
-  app().urlBase.includes('dev.decipad.com') ||
-  app().urlBase.includes('localhost');
+  urlBase.includes('staging.decipad.com') ||
+  urlBase.includes('dev.decipad.com') ||
+  urlBase.includes('localhost');
 
 function isTesting(workspaceName: string) {
   return workspaceName.includes('testing-ai-limits');
@@ -60,6 +61,7 @@ const openai = new OpenAI({
 export interface EngageAssistantParams {
   notebookId: string;
   messages: ChatCompletionMessage[];
+  fileIds: string[];
   user: User;
   event: APIGatewayProxyEventV2;
   forceMode: string;
@@ -80,6 +82,7 @@ export interface EngageAssistantResponse {
 export const engageAssistant = async ({
   notebookId,
   messages,
+  fileIds,
   user,
   event,
   forceMode,

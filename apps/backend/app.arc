@@ -292,6 +292,16 @@ resourceusages
   id *String
   consumption Number
 
+aiattachments
+  id *String
+  pad_id String
+  user_id String
+  resource_uri String
+  filename String
+  filetype String
+  filesize Number
+  createdAt Number
+
 @tables-indexes
 workspacesubscriptions
   workspace_id *String
@@ -458,6 +468,10 @@ docsyncsnapshots
 secrets
   workspace_id *String
   name byWorkspace
+
+aiattachments
+  pad_id *String
+  name byPadId
 
 @queues
 sendemail

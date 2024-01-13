@@ -25,6 +25,7 @@ export const useAssistantChat = ({
     clearMessages,
     isFirstInteraction,
     startInteraction,
+    addFile,
   ] = useAIChatHistory((state) => [
     state.chats,
     state.addMessage,
@@ -32,6 +33,7 @@ export const useAssistantChat = ({
     state.clearMessages,
     state.isFirstInteraction,
     state.startInteraction,
+    state.addFile,
   ]);
 
   const [isGeneratingResponse, setGeneratingResponse] = useState(false);
@@ -113,6 +115,12 @@ export const useAssistantChat = ({
           if (res.status !== 201) {
             throw new Error('Error uploading file');
           }
+          const { fileId } = res.data;
+          if (!fileId) {
+            throw new Error('No file id in the response');
+          }
+          addFile(fileId);
+
           return sendUserMessage(`Uploaded file ${file.name}`);
         })
         .catch((err) => {
@@ -124,6 +132,7 @@ export const useAssistantChat = ({
       subscription.unsubscribe();
     };
   }, [
+    addFile,
     fileDrop$,
     getChatResponse,
     handleAddMessage,

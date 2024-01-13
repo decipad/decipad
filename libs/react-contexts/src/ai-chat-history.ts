@@ -77,7 +77,9 @@ export interface AIChatHistoryStoreType {
   readonly isFirstInteraction: boolean;
   readonly chats: Chat;
   readonly threads: ThreadMap;
+  readonly fileIds: string[];
   readonly addMessage: (notebookId: string) => (message: Message) => void;
+  readonly addFile: (notebookId: string) => (fileId: string) => void;
   readonly deleteMessage: (notebookId: string) => (messageId: string) => void;
   readonly clearMessages: (notebookId: string) => () => void;
   readonly updateMessageStatus: (
@@ -97,6 +99,7 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
         isFirstInteraction: true,
         chats: {},
         threads: {},
+        fileIds: [],
         startInteraction: () => {
           set({ isFirstInteraction: false });
         },
@@ -132,6 +135,13 @@ export const useAIChatHistory = create<AIChatHistoryStoreType>()(
                   (m) => m.id !== messageId
                 ),
               },
+            };
+          });
+        },
+        addFile: () => (fileId: string) => {
+          set((state) => {
+            return {
+              fileIds: [...state.fileIds, fileId],
             };
           });
         },

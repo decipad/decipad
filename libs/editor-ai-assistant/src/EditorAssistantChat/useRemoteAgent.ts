@@ -26,11 +26,13 @@ type ConnectState = 'disconnected' | 'connecting' | 'connected';
 type MessageWrapper = {
   messages: ChatCompletionMessageParam[];
   forceMode: 'creation' | 'conversation' | undefined;
+  fileIds: string[];
 };
 
 type InputMessageWrapper = {
   messages: Message[];
   forceMode: 'creation' | 'conversation' | undefined;
+  fileIds: string[];
 };
 
 export interface UseRemoteAgentResult {
@@ -124,6 +126,7 @@ export const useRemoteAgent = ({
             (m) => !(m.type === 'event' && m.status === 'ui-only-error')
           )
         ),
+        fileIds: message.fileIds,
       });
 
       const onAbort = () => {

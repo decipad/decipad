@@ -4,6 +4,7 @@ import { thirdParty } from '@decipad/backend-config';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { resource } from '@decipad/backend-resources';
 import handle from '../handle';
+import tables, { timestamp } from '@decipad/tables';
 
 const notebooks = resource('notebook');
 
@@ -42,6 +43,20 @@ export const handler = handle(async (event) => {
   const fileCreation = await openai.files.create({
     file: new File([file], fileName),
     purpose: 'assistants',
+  });
+
+  const data = await tables();
+  await data.aiattachments.create({
+    id: fileCreation.id,
+    pad_id: padId,
+    user_id: user.id,
+    resource_uri: `https://api.openai.com/v1/files/${encodeURIComponent(
+      fileCreation.id
+    )}`,
+    user_filename: fileName,
+    filename: fileName,
+    filesize: fileCreation.bytes,
+    createdAt: timestamp(),
   });
 
   return {

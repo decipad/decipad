@@ -544,6 +544,15 @@ export interface LogRecord extends TableRecordBase {
   expiresAt: number;
 }
 
+export interface AiAttachmentRecord extends TableRecordBase {
+  pad_id: string;
+  user_id: string;
+  resource_uri: string;
+  user_filename: string;
+  filename: string;
+  filesize: number;
+}
+
 type UpdateParams<T> = Parameters<ArcTable<T>['update']>[0];
 type UpdateOutput = DynamoDB.DocumentClient.UpdateItemOutput;
 
@@ -619,6 +628,7 @@ export interface DataTables extends EnhancedDataTables {
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
   logs: DataTable<LogRecord>;
+  aiattachments: DataTable<AiAttachmentRecord>;
 }
 
 export type ConcreteRecord =
