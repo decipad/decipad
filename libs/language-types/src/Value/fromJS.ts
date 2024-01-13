@@ -4,7 +4,7 @@ import { Column } from './Column';
 import type { ValueGeneratorFunction } from './ValueGenerator';
 import { Scalar } from './Scalar';
 import { logic } from '..';
-import { LogicValue } from './LogicValue';
+import { LogicGoal } from './LogicGoal';
 
 type ValidFromJSArg =
   | string
@@ -15,7 +15,7 @@ type ValidFromJSArg =
   | DeciNumber
   // eslint-disable-next-line @typescript-eslint/ban-types
   | Function
-  | logic.Package;
+  | LogicGoal;
 
 export type FromJSArg = symbol | undefined | FromJSArg[] | ValidFromJSArg;
 
@@ -31,6 +31,11 @@ const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
   return true;
 };
 
+const isGoal = (thing: unknown): thing is logic.Goal =>
+  typeof thing === 'object' &&
+  thing != null &&
+  (thing as logic.Goal).type === 'stream';
+
 export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
   if (!validateFromJsArg(thing)) {
@@ -40,8 +45,8 @@ export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
     return Column.fromGenerator(thing as ValueGeneratorFunction);
   }
   if (!Array.isArray(thing)) {
-    if (logic.isPackage(thing)) {
-      return LogicValue.fromPackage(thing as logic.Package);
+    if (isGoal(thing)) {
+      return LogicGoal.fromGoal(thing as logic.Goal);
     }
     return Scalar.fromValue(thing);
   }
