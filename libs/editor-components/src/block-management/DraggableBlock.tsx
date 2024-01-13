@@ -350,10 +350,7 @@ const insertSameNodeType = (
 const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const currentLine = getNodeString(element);
   let currentPath = findNodePath(editor, element);
-  const nextNode = getNextNode(editor, {
-    at: currentPath,
-    match: (_, path) => path.at(0) !== currentPath?.at(0),
-  });
+  const nextNode = getNextNode(editor, { at: currentPath });
   const [nextElement, nextPath] = nextNode || [];
   if (currentLine === '/') return;
   if (!currentPath) return;
