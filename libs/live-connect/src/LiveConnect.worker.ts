@@ -221,9 +221,9 @@ const subscribeInternal = async (
     }
 
     // Hacky, but gets types working!
+    // eslint-ignore-next-line import/no-unresolved
     const { startNotebook: _startNotebook } = await import(
-      // @ts-ignore
-      './notebook.bundle'
+      './notebook.bundle' as string
     );
 
     const startNotebook = _startNotebook as StartNotebook;

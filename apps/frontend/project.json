@@ -18,6 +18,13 @@
         "cwd": "apps/frontend"
       }
     },
+    "preview": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node build-worker.mjs && yarn vite build --mode development && vite preview",
+        "cwd": "apps/frontend"
+      }
+    },
     "lint": {
       "executor": "@nx/linter:eslint",
       "options": {
