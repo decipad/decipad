@@ -4,7 +4,10 @@
 // across the project in a typesafe way.
 // If also lets you mock them with Jest.
 //
+// TODO: Change process.env to use import.meta.
+// But this doesnt work for now :(
+//
 
 export const env = {
-  ...import.meta.env,
-} as const;
+  ...process.env,
+} as ImportMetaEnv;
