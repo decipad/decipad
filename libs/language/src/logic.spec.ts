@@ -1,4 +1,4 @@
-// eslint-disable-next-line no-restricted-imports
+import { logic } from '@decipad/language-types';
 import { N } from '@decipad/number';
 import { runCode } from '.';
 
@@ -32,7 +32,7 @@ describe('logic: solve', () => {
     });
   });
 
-  it('can solve after force', async () => {
+  it('can solve after force equals', async () => {
     expect(
       await runCode(
         `force X == 3
@@ -45,6 +45,57 @@ describe('logic: solve', () => {
       value: {
         type: 'solutions',
         value: [[N(3)]],
+      },
+    });
+  });
+
+  it('can solve after force gt', async () => {
+    expect(
+      await runCode(
+        `force X > 3
+         solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [
+          [
+            {
+              max: logic.inf,
+              min: N(3),
+              type: 'domain',
+            },
+          ],
+        ],
+      },
+    });
+  });
+
+  it('can solve after several convergent forces', async () => {
+    expect(
+      await runCode(
+        `force X > 3
+         force X < 5
+         solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [
+          [
+            {
+              max: N(5),
+              min: N(3),
+              type: 'domain',
+            },
+          ],
+        ],
       },
     });
   });
