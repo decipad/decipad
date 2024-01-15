@@ -3,5 +3,5 @@ export { conj } from './Goal';
 export { eq } from './Logic';
 export { lvar } from './LogicVar';
 export { isStream } from './Stream';
-export { makeGoalFromConstraint } from './Goal';
+export { and, makeGoalFromConstraint } from './Goal';
 export { makeConstraint } from './Constraint';
