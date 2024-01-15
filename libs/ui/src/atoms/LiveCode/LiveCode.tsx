@@ -40,6 +40,8 @@ type Kind =
   | 'row'
   | 'date'
   | 'range'
+  | 'logic'
+  | 'solution'
   | 'pending'
   | 'nothing'
   | 'anything'

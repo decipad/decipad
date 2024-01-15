@@ -9,6 +9,7 @@ export type Comparable =
   | number
   | bigint
   | symbol
+  | object
   | undefined
   | DeciNumber
   | DeciNumberInput

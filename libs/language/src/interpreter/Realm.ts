@@ -97,6 +97,7 @@ export class Realm {
   }
 
   logicVar(name: string | object): logic.LogicVar {
+    // TODO: remove garbage from this map
     let lVar = this.logicVars.get(name);
     if (!lVar) {
       lVar = lvar(name);
