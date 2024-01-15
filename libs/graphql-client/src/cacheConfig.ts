@@ -208,8 +208,6 @@ export const graphCacheConfig: GraphCacheConfig = {
             return data;
           }
         );
-
-        // Urql.useQuery<GetExternalDataSourcesWorkspaceQuery, GetExternalDataSourcesWorkspaceQueryVariables>({ query: GetExternalDataSourcesWorkspaceDocument, ...options });
       },
       updatePad: (_result, args, cache) => {
         //
