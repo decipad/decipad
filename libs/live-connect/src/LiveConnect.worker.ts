@@ -17,6 +17,7 @@ import type {
   Subscription,
   SubscriptionId,
 } from './types';
+import type { StartNotebook } from './notebook';
 import { materializeImportResult } from './utils/materializeImportResult';
 
 setErrorReporter((err) => {
@@ -218,7 +219,15 @@ const subscribeInternal = async (
       deferError(error);
       return;
     }
-    const { startNotebook } = await import('./notebook');
+
+    // Hacky, but gets types working!
+    const { startNotebook: _startNotebook } = await import(
+      // @ts-ignore
+      './notebook.bundle'
+    );
+
+    const startNotebook = _startNotebook as StartNotebook;
+
     startNotebook(
       subscription,
       observe(subscriptionId),

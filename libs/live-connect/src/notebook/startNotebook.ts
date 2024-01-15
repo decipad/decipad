@@ -20,6 +20,12 @@ const debounceGetValueMs = 500;
 
 export type OnErrorCallback = (error: Error) => void;
 
+export type StartNotebook = (
+  subscription: Subscription,
+  observeExternal: Observe,
+  onError: OnErrorCallback
+) => RemoteComputer;
+
 export const startNotebook = (
   subscription: Subscription,
   observeExternal: Observe,

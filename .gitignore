@@ -306,3 +306,4 @@ build
 # SWC
 
 apps/frontend/.swc
+libs/live-connect/src/**/*.bundle.js
