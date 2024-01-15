@@ -99,4 +99,29 @@ describe('logic: solve', () => {
       },
     });
   });
+
+  it('can solve conjunction', async () => {
+    expect(
+      await runCode(
+        `force X > 3 and X < 5
+         solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [
+          [
+            {
+              max: N(5),
+              min: N(3),
+              type: 'domain',
+            },
+          ],
+        ],
+      },
+    });
+  });
 });

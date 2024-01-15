@@ -1,6 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { and, run } from '@decipad/language-logic';
-import type { Realm } from './Realm';
+import type { Realm } from '../interpreter/Realm';
 import { Value } from '..';
 
 export const evaluateSolution = (

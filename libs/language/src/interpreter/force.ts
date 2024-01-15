@@ -3,7 +3,7 @@ import { RuntimeError, type AST, Value } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { makeGoalFromConstraint } from '@decipad/language-logic';
 import { Realm } from './Realm';
-import { evaluateASTNodeLogic } from './logic';
+import { evaluateASTNodeLogic } from '../logic';
 
 export const evaluateForce = (
   realm: Realm,

@@ -1,7 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { AST, RuntimeError, logic } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { getBuiltinByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import {
   eqC,
@@ -10,6 +9,7 @@ import {
 } from '@decipad/language-logic';
 import { Realm } from './Realm';
 import { getIdentifierString } from '../utils';
+import { evaluateFunctionCallLogic } from './functionCall';
 
 const internalEvaluateASTNodeLogic = (
   realm: Realm,
@@ -86,50 +86,7 @@ const internalEvaluateASTNodeLogic = (
       };
     }
     case 'function-call': {
-      const [fn, ...args] = node.args;
-      const funcName = getIdentifierString(fn);
-
-      const constraintsLastArg: logic.LogicVar = realm.logicVar(node);
-
-      const userFunc = realm.functions.get(funcName);
-
-      let constraintFn: logic.ConstraintFn | undefined;
-      if (userFunc) {
-        const userFuncLogicValue = evaluateASTNodeLogic(realm, userFunc);
-        if (userFuncLogicValue.type !== 'constraint-function') {
-          throw new RuntimeError(
-            `Unexpected user function logic value of type${userFuncLogicValue.type}`
-          );
-        }
-        constraintFn = userFuncLogicValue.value;
-      } else {
-        const builtin = getBuiltinByName(funcName);
-        if (!builtin) {
-          throw new RuntimeError(`Unknown function ${funcName}`);
-        }
-        constraintFn = builtin.constraint;
-      }
-      if (constraintFn == null) {
-        throw new RuntimeError(`No constraint function for ${funcName}`);
-      }
-
-      const constraintArgs: Array<logic.LogicVar | logic.Val> = args[0].args
-        .map((arg) => {
-          const argLogicValue = evaluateASTNodeLogic(realm, arg);
-          if (argLogicValue.type === 'constraint') {
-            throw new RuntimeError('unexpected constraint as argument');
-          }
-          if (argLogicValue.type === 'constraint-function') {
-            return realm.logicVar(arg);
-          }
-          return argLogicValue.value;
-        })
-        .concat(constraintsLastArg);
-
-      return {
-        type: 'constraint' as const,
-        value: makeConstraint(constraintFn, constraintArgs, funcName),
-      };
+      return evaluateFunctionCallLogic(realm, node, evaluateASTNodeLogic);
     }
   }
   throw new RuntimeError(
