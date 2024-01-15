@@ -37,11 +37,11 @@ const constraintFunctionCall = (
   };
 };
 
-export const evaluateFunctionCallLogic = (
+const maybeConstraintFunctionCall = (
   realm: Realm,
   node: AST.FunctionCall,
   evaluate: EvaluateFn
-): AST.NodeLogicConstraintValue => {
+): AST.NodeLogicConstraintValue | undefined => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
 
@@ -66,5 +66,20 @@ export const evaluateFunctionCallLogic = (
   if (constraintFn != null) {
     return constraintFunctionCall(realm, constraintFn, node, evaluate);
   }
-  throw new RuntimeError(`No constraint function for ${funcName}`);
+  return undefined;
+};
+
+export const evaluateFunctionCallLogic = (
+  realm: Realm,
+  node: AST.FunctionCall,
+  evaluate: EvaluateFn
+): AST.NodeLogicConstraintValue => {
+  const [fn] = node.args;
+  const funcName = getIdentifierString(fn);
+
+  const result = maybeConstraintFunctionCall(realm, node, evaluate);
+  if (result == null) {
+    throw new RuntimeError(`No constraint function for ${funcName}`);
+  }
+  return result;
 };
