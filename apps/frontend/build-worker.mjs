@@ -1,9 +1,9 @@
 import { build } from 'esbuild';
 
 build({
-  entryPoints: ['./libs/live-connect/src/LiveConnect.worker.ts'],
+  entryPoints: ['../../libs/live-connect/src/LiveConnect.worker.ts'],
   bundle: true,
-  outfile: './libs/live-connect/src/LiveConnect.worker.bundle.js',
+  outfile: '../../libs/live-connect/src/LiveConnect.worker.bundle.js',
   treeShaking: true,
   minify: true,
   metafile: true,
@@ -16,9 +16,9 @@ build({
 });
 
 build({
-  entryPoints: ['./libs/live-connect/src/notebook/index.ts'],
+  entryPoints: ['../../libs/live-connect/src/notebook/index.ts'],
   bundle: true,
-  outfile: './libs/live-connect/src/notebook.bundle.js',
+  outfile: '../../libs/live-connect/src/notebook.bundle.js',
   treeShaking: true,
   minify: true,
   metafile: true,

@@ -26,11 +26,11 @@ export type StartNotebook = (
   onError: OnErrorCallback
 ) => RemoteComputer;
 
-export const startNotebook = (
-  subscription: Subscription,
-  observeExternal: Observe,
-  onError: OnErrorCallback
-): RemoteComputer => {
+export const startNotebook: StartNotebook = (
+  subscription,
+  observeExternal,
+  onError
+) => {
   const { docId, blockId } = getURLComponents(subscription.params.url);
   const editor = new EditorController(docId);
   const syncEditor = createDocSyncEditor(docId, {
