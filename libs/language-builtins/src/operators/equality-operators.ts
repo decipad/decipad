@@ -1,8 +1,9 @@
 // eslint-disable-next-line no-restricted-imports
 import { Type, buildType as t, compare } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { eqC } from '@decipad/language-logic';
 import { BuiltinSpec, FullBuiltinSpec } from '../interfaces';
 import { narrowFunctionCall } from '../narrowing';
-import { eqC } from '@decipad/language-logic';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isEqual = (a: any, b: any) => {

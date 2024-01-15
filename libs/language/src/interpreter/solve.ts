@@ -1,6 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
-import { and, lvar, run } from '@decipad/language-logic';
-import { Realm } from './Realm';
+import { and, run } from '@decipad/language-logic';
+import type { Realm } from './Realm';
 import { Value } from '..';
 
 export const evaluateSolution = (
@@ -8,7 +8,9 @@ export const evaluateSolution = (
   name: string
 ): Value.LogicSolutionsValue => {
   const allGoals = and(...realm.logicGoals);
-  const result = run(allGoals, lvar(name));
+  const result = run(allGoals, realm.logicVar(name));
+
+  console.log('SOLVE', name);
 
   return Value.LogicSolutionsValue.fromResult({
     type: 'solutions',

@@ -2,6 +2,7 @@ import { PromiseOrType, getDefined, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { AST, ContextUtils, Value, logic } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
+import { lvar } from '@decipad/language-logic';
 import type { ExternalDataMap, Context } from '..';
 import {
   StackNamespaceJoiner,
@@ -30,6 +31,7 @@ export class Realm {
   expressionCache = new ExpressionCache<Value.Value>();
   logicGoals: logic.Goal[] = [];
   stats: InterpreterStats = initialInterpreterStats();
+  logicVars = new Map<string | object, logic.LogicVar>();
 
   get externalData() {
     return this.inferContext.externalData;
@@ -92,6 +94,15 @@ export class Realm {
       retrieveVariableValueByGlobalVariableName: (varName) =>
         this.stack.get(varName),
     };
+  }
+
+  logicVar(name: string | object): logic.LogicVar {
+    let lVar = this.logicVars.get(name);
+    if (!lVar) {
+      lVar = lvar(name);
+      this.logicVars.set(name, lVar);
+    }
+    return lVar;
   }
 
   constructor(context: Context) {

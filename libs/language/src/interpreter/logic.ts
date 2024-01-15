@@ -5,7 +5,6 @@ import { getBuiltinByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import {
   eqC,
-  lvar,
   makeConstraint,
   makeGoalFromConstraint,
 } from '@decipad/language-logic';
@@ -46,7 +45,7 @@ const internalEvaluateASTNodeLogic = (
         throw new RuntimeError('unexpected constraint');
       }
       const args = [
-        lvar(identifierString),
+        realm.logicVar(identifierString),
         valueLogic.value as logic.Val | logic.LogicVar,
       ];
       return {
@@ -127,7 +126,7 @@ const internalEvaluateASTNodeLogic = (
             throw new RuntimeError('unexpected constraint as argument');
           }
           if (argLogicValue.type === 'constraint-function') {
-            return lvar(arg);
+            return realm.logicVar(arg);
           }
           return argLogicValue.value;
         })

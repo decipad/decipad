@@ -1,7 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { runCode } from '.';
 
-// https://observablehq.com/d/0c4bca59558d2985
 describe('logic: force by itself', () => {
   it('can use force harmlessly', async () => {
     expect(
@@ -85,7 +84,7 @@ describe('logic: solve', () => {
     `);
   });
 
-  it.only('can solve after force', async () => {
+  it('can solve after force', async () => {
     expect(
       await runCode(
         `
