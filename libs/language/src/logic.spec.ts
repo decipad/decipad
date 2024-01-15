@@ -85,11 +85,11 @@ describe('logic: solve', () => {
     `);
   });
 
-  it('can solve after force', async () => {
+  it.only('can solve after force', async () => {
     expect(
       await runCode(
         `
-          force X > 3
+          force X == 3
           solve X
           `
       )

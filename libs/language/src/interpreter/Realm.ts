@@ -2,7 +2,6 @@ import { PromiseOrType, getDefined, zip } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { AST, ContextUtils, Value, logic } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { win } from '@decipad/language-logic';
 import type { ExternalDataMap, Context } from '..';
 import {
   StackNamespaceJoiner,
@@ -29,7 +28,7 @@ export class Realm {
   previousStatementValue?: Value.Value;
   statementId?: string;
   expressionCache = new ExpressionCache<Value.Value>();
-  logicGoal: logic.Goal = win;
+  logicGoals: logic.Goal[] = [];
   stats: InterpreterStats = initialInterpreterStats();
 
   get externalData() {

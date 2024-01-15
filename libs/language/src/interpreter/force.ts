@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { RuntimeError, type AST, Value } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { and, makeGoalFromConstraint } from '@decipad/language-logic';
+import { makeGoalFromConstraint } from '@decipad/language-logic';
 import { Realm } from './Realm';
 import { evaluateASTNodeLogic } from './logic';
 
@@ -13,7 +13,7 @@ export const evaluateForce = (
   if (newConstraint.type !== 'constraint') {
     throw new RuntimeError(`force: unexpected ${newConstraint.type}`);
   }
-  const goal = makeGoalFromConstraint(newConstraint.value);
-  realm.logicGoal = and(realm.logicGoal, goal);
-  return Value.LogicGoalValue.fromGoal(goal);
+  return Value.LogicGoalValue.fromGoal(
+    makeGoalFromConstraint(newConstraint.value)
+  );
 };

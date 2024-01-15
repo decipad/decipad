@@ -3,7 +3,12 @@ import { AST, RuntimeError, logic } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { getBuiltinByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
-import { lvar, makeConstraint } from '@decipad/language-logic';
+import {
+  eqC,
+  lvar,
+  makeConstraint,
+  makeGoalFromConstraint,
+} from '@decipad/language-logic';
 import { Realm } from './Realm';
 import { getIdentifierString } from '../utils';
 
@@ -31,6 +36,22 @@ const internalEvaluateASTNodeLogic = (
           type: 'logic_var',
           name: node.args[0],
         },
+      };
+    }
+    case 'assign': {
+      const [identifier, value] = node.args;
+      const identifierString = getIdentifierString(identifier);
+      const valueLogic = evaluateASTNodeLogic(realm, value);
+      if (valueLogic.type === 'constraint') {
+        throw new RuntimeError('unexpected constraint');
+      }
+      const args = [
+        lvar(identifierString),
+        valueLogic.value as logic.Val | logic.LogicVar,
+      ];
+      return {
+        type: 'constraint' as const,
+        value: makeConstraint(eqC, args, '='),
       };
     }
     case 'function-definition': {
@@ -112,6 +133,8 @@ const internalEvaluateASTNodeLogic = (
         })
         .concat(constraintsLastArg);
 
+      console.log('constraintArgs', constraintArgs);
+      console.log('funcName', funcName);
       return {
         type: 'constraint' as const,
         value: makeConstraint(constraintFn, constraintArgs, funcName),
@@ -131,6 +154,10 @@ export const evaluateASTNodeLogic = (
     return node.logicValue;
   }
   const value = internalEvaluateASTNodeLogic(realm, node);
+  if (value.type === 'constraint') {
+    console.log('is constraint');
+    realm.logicGoals.push(makeGoalFromConstraint(value.value));
+  }
   node.logicValue = value;
   return value;
 };

@@ -183,25 +183,21 @@ export const unify = (
 	a goal/relation takes a package and returns a stream of packages (an empty stream stands for a 'fail'/'false' goal)
 */
 
+export const eqC: logic.ConstraintFn = (a, b) => (p: logic.Package) => {
+  const f = p.frame;
+  const f2 = unify(a, b, f);
+  if (f2) {
+    const p2 = p.setFrame(f2);
+    if (f === f2 || p.store.isEmpty()) {
+      return p2;
+    }
+    // check constraints first
+    return runConstraints(p2.store, p2);
+  }
+  return false;
+};
+
 export const eq = (
   a: logic.LogicVar | logic.Val,
   b: logic.LogicVar | logic.Val
-) => {
-  // 'goal' version of unify
-  return (p: logic.Package) => {
-    const f = p.frame;
-    const f2 = unify(a, b, f);
-    if (f2) {
-      const p2 = p.setFrame(f2);
-      if (f === f2 || p.store.isEmpty()) {
-        return win(p2);
-      }
-      // check constraints first
-      const p3 = runConstraints(p2.store, p2);
-      if (p3) {
-        return win(p3);
-      }
-    }
-    return fail();
-  };
-};
+) => makeGoal(eqC, [a, b], '=');
