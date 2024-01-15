@@ -280,6 +280,17 @@ export class AiAssistant {
   }
 
   /**
+   * Close AI Assistant Pannel.
+   */
+  async closePannel() {
+    await expect(async () => {
+      await expect(this.messageInput).toBeVisible();
+      await this.chatToggle.click();
+      await expect(this.messageInput).toBeHidden();
+    }, "AI didn't close").toPass();
+  }
+
+  /**
    * Return ai chat messages.
    *
    * **Usage**
