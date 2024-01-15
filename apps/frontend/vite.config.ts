@@ -22,7 +22,6 @@ const serverOptions: UserConfig['server'] = {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: './',
   plugins: [
     react({
       jsxImportSource: '@emotion/react',
