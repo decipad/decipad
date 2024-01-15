@@ -2,9 +2,10 @@ import DeciNumber from '@decipad/number';
 import type { Value } from './Value';
 import { Column } from './Column';
 import type { ValueGeneratorFunction } from './ValueGenerator';
-import { Scalar } from './Scalar';
 import { LogicGoalValue } from './LogicGoal';
 import type { Result } from '..';
+import { LogicSolutionsValue } from './LogicSolutions';
+import { Scalar } from './Scalar';
 
 type ValidFromJSArg =
   | string
@@ -15,7 +16,8 @@ type ValidFromJSArg =
   | DeciNumber
   // eslint-disable-next-line @typescript-eslint/ban-types
   | Function
-  | Result.ResultLogic;
+  | Result.ResultLogic
+  | Result.ResultSolutions;
 
 export type FromJSArg = symbol | undefined | FromJSArg[] | ValidFromJSArg;
 
@@ -36,6 +38,11 @@ const isLogicResult = (thing: unknown): thing is Result.ResultLogic =>
   thing != null &&
   (thing as Result.ResultLogic).type === 'goal';
 
+const isLogicSolution = (thing: unknown): thing is Result.ResultSolutions =>
+  typeof thing === 'object' &&
+  thing != null &&
+  (thing as Result.ResultSolutions).type === 'solutions';
+
 export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
   if (!validateFromJsArg(thing)) {
@@ -47,6 +54,9 @@ export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
   if (!Array.isArray(thing)) {
     if (isLogicResult(thing)) {
       return LogicGoalValue.fromResult(thing);
+    }
+    if (isLogicSolution(thing)) {
+      return LogicSolutionsValue.fromResult(thing);
     }
     return Scalar.fromValue(thing);
   }

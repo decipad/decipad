@@ -175,6 +175,7 @@ export const statementToML = async (
     case 'matrix-assign':
     case 'categories':
     case 'force':
+    case 'solve':
       break;
     default:
       return expressionToML(statement, computer);

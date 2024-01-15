@@ -132,5 +132,10 @@ export const resultToValue = async (
 
     case 'logic':
       return Value.LogicGoalValue.fromResult(value as Result.ResultLogic);
+
+    case 'solution':
+      return Value.LogicSolutionsValue.fromResult(
+        value as Result.ResultSolutions
+      );
   }
 };

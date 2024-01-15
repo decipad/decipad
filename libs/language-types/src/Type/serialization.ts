@@ -92,6 +92,9 @@ export function serializeType(type: Type | SerializedType): SerializedType {
     if (type.logicness) {
       return { kind: 'logic' };
     }
+    if (type.solution) {
+      return { kind: 'solution' };
+    }
     if (type.errorCause) {
       return {
         kind: 'type-error',
@@ -164,6 +167,8 @@ export function deserializeType(type: Type | SerializedType): Type {
           return t.functionPlaceholder(type.name, type.argCount);
         case 'logic':
           return t.logic();
+        case 'solution':
+          return t.solution();
         case 'type-error':
           return t.impossible(new InferError(type.errorCause));
       }

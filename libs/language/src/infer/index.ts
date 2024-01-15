@@ -314,6 +314,9 @@ const inferStatementInternal = wrap(
         }
         return t.logic();
       }
+      case 'solve': {
+        return t.solution();
+      }
       default: {
         return inferExpression(realm, statement);
       }

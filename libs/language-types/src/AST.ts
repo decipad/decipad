@@ -96,6 +96,11 @@ export interface Force extends BasicNode {
   args: [expression: Expression];
 }
 
+export interface Solve extends BasicNode {
+  type: 'solve';
+  args: [ref: Ref];
+}
+
 export interface ColDef extends BasicNode {
   type: 'coldef';
   args: [colName: string];
@@ -351,6 +356,7 @@ export type Statement =
   | MatrixAssign
   | Categories
   | Force
+  | Solve
   | Expression;
 
 type Lists =

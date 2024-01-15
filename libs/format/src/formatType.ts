@@ -1,3 +1,4 @@
+/* eslint-disable complexity */
 import { type SerializedType, Format } from '@decipad/remote-computer';
 import { zip } from '@decipad/utils';
 
@@ -66,6 +67,8 @@ export function formatTypeInner(
     }
     case 'logic':
       return '<logic>';
+    case 'solution':
+      return '<solution>';
     case 'type-error':
       return `Error: ${Format.formatError(locale, type.errorCause)}`;
   }

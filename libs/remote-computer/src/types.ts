@@ -42,6 +42,7 @@ export type ResultType = Result.Result<
   | 'date'
   | 'range'
   | 'logic'
+  | 'solution'
   | 'pending'
   | 'nothing'
   | 'anything'

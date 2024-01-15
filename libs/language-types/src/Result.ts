@@ -1,6 +1,6 @@
 import DeciNumber from '@decipad/number';
 import { SerializedType, SerializedTypeKind } from './SerializedType';
-import { Goal as LogicGoal } from './logic';
+import { Goal as LogicGoal, Val as LogicVal } from './logic';
 
 export type ResultGenerator = (
   start?: number,
@@ -21,6 +21,10 @@ export type ResultLogic = {
   type: 'goal';
   value: LogicGoal;
 };
+export type ResultSolutions = {
+  type: 'solutions';
+  value: Array<Array<undefined | boolean | LogicVal>>;
+};
 export type ResultUnknown = symbol;
 
 export type OneMaterializedResult =
@@ -33,6 +37,7 @@ export type OneMaterializedResult =
   | ResultRow
   | ResultMaterializedTable
   | ResultLogic
+  | ResultSolutions
   | ResultUnknown;
 
 export type OneResult =
@@ -47,6 +52,7 @@ export type OneResult =
   | ResultTable
   | ResultMaterializedTable
   | ResultLogic
+  | ResultSolutions
   | ResultUnknown;
 
 // Can be used as Result to represent the entire spectrum of possible result values and types or
@@ -76,6 +82,8 @@ export type Result<T extends SerializedTypeKind = SerializedTypeKind> = {
     ? ResultUnknown | null
     : T extends 'logic'
     ? ResultLogic
+    : T extends 'solution'
+    ? ResultSolutions
     : T extends 'type-error'
     ? ResultUnknown | null
     : T extends 'pending'

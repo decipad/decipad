@@ -61,11 +61,13 @@ export const implies = (
   };
 };
 
+export type RunResult = Array<Array<undefined | boolean | logic.Val>>;
+
 export const run = (
   g: logic.Goal,
   v1: logic.LogicVar | logic.LogicVar[],
   n = Infinity
-) => {
+): RunResult => {
   // runs goal getting the first n results of variables
   // n is optional (n=n or infinity)
   // v is variable or array of variables

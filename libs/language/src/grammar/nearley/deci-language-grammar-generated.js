@@ -36,6 +36,7 @@ const initialReservedWords = new Set([
   'when',
   'over',
   'force',
+  'solve',
 ]);
 
 const monthStrings = new Set([
@@ -410,6 +411,18 @@ let ParserRules = [
       addArrayLoc(
         {
           type: 'force',
+          args: [d[2]],
+        },
+        d
+      ),
+  },
+  {
+    name: 'solve',
+    symbols: [{ literal: 'solve' }, '__', 'ref'],
+    postprocess: (d) =>
+      addArrayLoc(
+        {
+          type: 'solve',
           args: [d[2]],
         },
         d
@@ -2477,6 +2490,7 @@ let ParserRules = [
   },
   { name: 'statement', symbols: ['assign'], postprocess: id },
   { name: 'statement', symbols: ['force'], postprocess: id },
+  { name: 'statement', symbols: ['solve'], postprocess: id },
   { name: 'statement', symbols: ['table'], postprocess: id },
   { name: 'statement', symbols: ['columnAssign'], postprocess: id },
   { name: 'statement', symbols: ['matrixAssign'], postprocess: id },

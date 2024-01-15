@@ -67,49 +67,19 @@ describe('logic: solve', () => {
           "rowCellTypes": null,
           "rowCount": undefined,
           "rowIndexName": null,
+          "solution": true,
           "symbol": null,
-          "type": "number",
-          "unit": Array [
-            Object {
-              "exp": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
-              "known": false,
-              "multiplier": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
-              "unit": "solves",
-            },
-            Object {
-              "exp": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
-              "known": false,
-              "multiplier": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
-              "unit": "XES",
-            },
-          ],
+          "type": null,
+          "unit": null,
           Symbol(immer-draftable): true,
         },
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
+        "value": Object {
+          "type": "solutions",
+          "value": Array [
+            Array [
+              undefined,
+            ],
+          ],
         },
       }
     `);

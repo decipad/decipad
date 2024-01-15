@@ -58,6 +58,7 @@ export async function narrowTypes(
       case 'boolean':
       case 'type-error':
       case 'logic':
+      case 'solution':
       case 'string': {
         return t1;
       }

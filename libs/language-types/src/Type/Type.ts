@@ -72,8 +72,11 @@ export class Type {
   functionArgCount: number | undefined;
   functionScopeDepth: number | undefined;
 
-  // Set to true when it's a logic domain
+  // Set to true when it's a logic goal
   logicness = false;
+
+  // Set to true when it's a logic solution
+  solution = false;
 
   // Set to true when the type is still pending inference
   pending = false;
@@ -385,4 +388,9 @@ export const impossible = (
 export const logic = (): Type =>
   produce(new Type(), (domainType) => {
     domainType.logicness = true;
+  });
+
+export const solution = (): Type =>
+  produce(new Type(), (domainType) => {
+    domainType.solution = true;
   });

@@ -77,6 +77,9 @@ export type Function = {
 export type Logic = {
   readonly kind: 'logic';
 } & Common;
+export type LogicSolution = {
+  readonly kind: 'solution';
+} & Common;
 export type TypeError = {
   readonly kind: 'type-error';
   errorCause: ErrSpec;

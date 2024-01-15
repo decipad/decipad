@@ -198,6 +198,9 @@ export const dependencies = (
         const [expr] = node.args;
         return findRefs(expr);
       }
+      case 'solve': {
+        return findRefs(node.args[0]);
+      }
     }
   }
   return findRefs(initialNode);

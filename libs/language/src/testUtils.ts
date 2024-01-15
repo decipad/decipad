@@ -262,6 +262,10 @@ export const snapshotType = (type: Type | SerializedType): string => {
     case 'logic': {
       return `logic`;
     }
+
+    case 'solution': {
+      return `solution`;
+    }
   }
 };
 

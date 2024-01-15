@@ -23,6 +23,7 @@ import { CURRENT_COLUMN_SYMBOL, usingPrevious } from './previous';
 import { isPrevious } from '../utils/isPrevious';
 import { getDefined } from '@decipad/utils';
 import { evaluateForce } from './force';
+import { evaluateSolution } from './solve';
 
 // Gets a single value from an expanded AST.
 
@@ -245,6 +246,9 @@ async function internalEvaluate(
     }
     case 'force': {
       return evaluateForce(realm, node);
+    }
+    case 'solve': {
+      return evaluateSolution(realm, getIdentifierString(node.args[0]));
     }
   }
 }

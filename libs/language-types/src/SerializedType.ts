@@ -17,6 +17,7 @@ export type SerializedType =
   | SerializedTypes.Date
   | SerializedTypes.Range
   | SerializedTypes.Logic
+  | SerializedTypes.LogicSolution
 
   // Oddball
   | SerializedTypes.Pending

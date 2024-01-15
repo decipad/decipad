@@ -17,6 +17,7 @@ export function formatResultPreview({ type, value }: Result.Result): string {
     case 'row':
     case 'function':
     case 'logic':
+    case 'solution':
     case 'pending':
     case 'nothing': {
       // Rarely seen in the wild

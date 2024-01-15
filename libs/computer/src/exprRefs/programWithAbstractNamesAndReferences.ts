@@ -58,7 +58,11 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     // replace assignments with expression ref assignments
     if (isAssignment(statement)) {
       maybeReplaceIdentifier(statement.args[0]);
-    } else if (statement.type !== 'categories' && statement.type !== 'force') {
+    } else if (
+      statement.type !== 'categories' &&
+      statement.type !== 'force' &&
+      statement.type !== 'solve'
+    ) {
       // turn into assignment
       block.block.args[0] = {
         ...statement,
