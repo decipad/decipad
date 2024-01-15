@@ -1,12 +1,28 @@
-import { defineConfig } from 'vite';
+import { UserConfig, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
+const serverOptions: UserConfig['server'] = {
+  port: 3000,
+  open: 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
+  proxy: {
+    '/api': {
+      target: 'http://localhost:3333',
+      changeOrigin: true,
+    },
+    '/graphql': {
+      target: 'http://localhost:3333',
+      changeOrigin: true,
+    },
+  },
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
+  base: './',
   plugins: [
     react({
       jsxImportSource: '@emotion/react',
@@ -24,31 +40,6 @@ export default defineConfig({
     'process.env': process.env,
     global: 'globalThis',
   },
-  server: {
-    port: 3000,
-    open: 'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3333',
-        changeOrigin: true,
-      },
-      '/graphql': {
-        target: 'http://localhost:3333',
-        changeOrigin: true,
-      },
-    },
-  },
-  preview: {
-    port: 3000,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3333',
-        changeOrigin: true,
-      },
-      '/graphql': {
-        target: 'http://localhost:3333',
-        changeOrigin: true,
-      },
-    },
-  },
+  server: serverOptions,
+  preview: serverOptions,
 });
