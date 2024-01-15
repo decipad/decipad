@@ -12,7 +12,7 @@ export interface Package {
   readonly store: List<Constraint>;
 
   lookupBinding(variable: LogicVar): Binding | false;
-  lookupDomainBinding(varible: LogicVar): Binding | false;
+  lookupDomainBinding(variable: LogicVar): Binding | false;
   isEmpty(): boolean;
   setFrame(f: Frame): Package;
   extendBinding(variable: LogicVar, val: Val): Package;

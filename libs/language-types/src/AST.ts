@@ -1,12 +1,34 @@
 import DeciNumber from '@decipad/number';
 import { Type } from './Type';
 import * as Time from './Time';
+import type { Constraint, LogicVar, Val } from './logic';
+
+export interface NodeLogicConstraintValue {
+  type: 'constraint';
+  value: Constraint;
+}
+
+export interface NodeLogicValueValue {
+  type: 'value';
+  value: Val;
+}
+
+export interface NodeLogicRefValue {
+  type: 'ref';
+  value: LogicVar;
+}
+
+export type NodeLogicValue =
+  | NodeLogicConstraintValue
+  | NodeLogicValueValue
+  | NodeLogicRefValue;
 
 interface BasicNode {
   cacheKey?: string;
   start?: Pos;
   end?: Pos;
   inferredType?: Type;
+  logicValue?: NodeLogicValue;
 }
 
 export interface Pos {
