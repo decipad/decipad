@@ -1,4 +1,7 @@
-import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import {
+  useGetCreditsPlansQuery,
+  useGetNotebookMetaQuery,
+} from '@decipad/graphql-client';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { Elements } from '@stripe/react-stripe-js';
@@ -38,19 +41,23 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
   resourceId,
 }) => {
   const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_API_KEY || '');
+  const [creditsPlans] = useGetCreditsPlansQuery();
+  const data = creditsPlans.data?.getCreditsPlans;
+  const defaultPlan = data?.plans[0];
+  const defaultPrice = (defaultPlan?.price ?? 0) / 100;
 
   return (
     <ClosableModal
-      title="Add AI Credits"
+      title={data?.title ?? ''}
       Heading="h2"
       closeAction={closeAction}
     >
       <ModalWrapper>
         <ModalSubtitle>
-          <p>{nrOfCredits} Credits</p>
-          <p>$15</p>
+          <p>{defaultPlan?.nrOfCredits} Credits</p>
+          <p>${defaultPrice}</p>
         </ModalSubtitle>
-        <p css={p14Regular}>Add 500 credits to your workspace</p>
+        <p css={p14Regular}>{defaultPlan?.description}</p>
       </ModalWrapper>
       <StripeWrapper>
         <Elements stripe={stripePromise}>

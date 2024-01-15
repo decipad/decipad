@@ -224,6 +224,21 @@ export type ExternalDataSourceProvider =
   | 'redshift'
   | 'mariadb';
 
+export interface CreditsPricePlan {
+  id: ID;
+  name?: string;
+  description?: string;
+  price: number;
+  nrOfCredits: number;
+}
+
+export interface CreditsPlan {
+  id: ID;
+  title?: string;
+  description?: string;
+  plans: CreditsPricePlan[];
+}
+
 /* Pagination */
 
 export type PageInput = {
