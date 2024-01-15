@@ -11,7 +11,7 @@ export const evaluateForce = (
 ): Value.LogicGoalValue => {
   const newConstraint = evaluateASTNodeLogic(realm, node.args[0]);
   if (newConstraint.type !== 'constraint') {
-    throw new RuntimeError(`force: unexpected type ${newConstraint.type}`);
+    throw new RuntimeError(`force: unexpected ${newConstraint.type}`);
   }
   const goal = makeGoalFromConstraint(newConstraint.value);
   realm.logicGoal = and(realm.logicGoal, goal);

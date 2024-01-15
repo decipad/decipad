@@ -2,7 +2,7 @@
 import { runCode } from '.';
 
 // https://observablehq.com/d/0c4bca59558d2985
-describe('logic', () => {
+describe('logic: force', () => {
   it('can use force harmlessly', async () => {
     expect(
       await runCode(
@@ -49,5 +49,15 @@ describe('logic', () => {
         },
       }
     `);
+  });
+
+  it('can use force wrecklessly', async () => {
+    await expect(
+      runCode(
+        `
+          force 3
+          `
+      )
+    ).rejects.toThrow('force: unexpected value');
   });
 });
