@@ -17,6 +17,9 @@
     },
     {
       "path": "../column"
+    },
+    {
+      "path": "../language-logic"
     }
   ]
 }

@@ -89,6 +89,9 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         ast: type.node,
       };
     }
+    if (type.logicness) {
+      return { kind: 'logic' };
+    }
     if (type.errorCause) {
       return {
         kind: 'type-error',

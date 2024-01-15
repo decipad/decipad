@@ -99,7 +99,7 @@ const internalEvaluateASTNodeLogic = (
         throw new RuntimeError(`No constraint function for ${funcName}`);
       }
 
-      const constraintArgs: Array<logic.LogicVar | logic.Val> = args
+      const constraintArgs: Array<logic.LogicVar | logic.Val> = args[0].args
         .map((arg) => {
           const argLogicValue = evaluateASTNodeLogic(realm, arg);
           if (argLogicValue.type === 'constraint') {
@@ -118,7 +118,9 @@ const internalEvaluateASTNodeLogic = (
       };
     }
   }
-  throw new RuntimeError(`logic not implemented for note of type ${node.type}`);
+  throw new RuntimeError(
+    `logic not implemented for AST node of type ${node.type}`
+  );
 };
 
 export const evaluateASTNodeLogic = (
