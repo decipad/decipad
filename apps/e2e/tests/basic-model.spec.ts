@@ -119,7 +119,6 @@ test('Creating a basic model', async ({ testUser }) => {
       .nth(1)
       .dragTo(page.getByTestId('drag-handle').nth(0));
     await page.getByTestId('plus-block-button').nth(0).click();
-    await page.pause();
     await expect(page.getByRole('menu')).toBeVisible();
     await notebook.deleteBlock(2);
     await expect(page.getByRole('menu')).toBeHidden();
