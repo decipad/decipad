@@ -364,7 +364,9 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
 
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
-  const isNotebookCreated = searchParams.get('openAiPanel') === 'true';
+  const [isNotebookCreated, setIsNotebookCreated] = useState(
+    searchParams.get('openAiPanel') === 'true'
+  );
 
   const [result] = useGetWorkspacesQuery();
   const { data: workspaceData } = result;
@@ -394,6 +396,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   useEffect(() => {
     if (isNotebookCreated && !aiModeData.aiMode) {
       aiModeData.toggleAiMode();
+      setIsNotebookCreated(false);
     }
   }, [isNotebookCreated, aiModeData]);
 
