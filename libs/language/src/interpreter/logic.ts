@@ -31,10 +31,7 @@ const internalEvaluateASTNodeLogic = (
     case 'ref': {
       return {
         type: 'ref',
-        value: {
-          type: 'logic_var',
-          name: node.args[0],
-        },
+        value: realm.logicVar(node.args[0]),
       };
     }
     case 'assign': {
@@ -92,10 +89,7 @@ const internalEvaluateASTNodeLogic = (
       const [fn, ...args] = node.args;
       const funcName = getIdentifierString(fn);
 
-      const constraintsLastArg: logic.LogicVar = {
-        type: 'logic_var',
-        name: node,
-      };
+      const constraintsLastArg: logic.LogicVar = realm.logicVar(node);
 
       const userFunc = realm.functions.get(funcName);
 
@@ -132,8 +126,6 @@ const internalEvaluateASTNodeLogic = (
         })
         .concat(constraintsLastArg);
 
-      console.log('constraintArgs', constraintArgs);
-      console.log('funcName', funcName);
       return {
         type: 'constraint' as const,
         value: makeConstraint(constraintFn, constraintArgs, funcName),
@@ -154,7 +146,6 @@ export const evaluateASTNodeLogic = (
   }
   const value = internalEvaluateASTNodeLogic(realm, node);
   if (value.type === 'constraint') {
-    console.log('is constraint');
     realm.logicGoals.push(makeGoalFromConstraint(value.value));
   }
   node.logicValue = value;

@@ -10,8 +10,6 @@ export const evaluateSolution = (
   const allGoals = and(...realm.logicGoals);
   const result = run(allGoals, realm.logicVar(name));
 
-  console.log('SOLVE', name);
-
   return Value.LogicSolutionsValue.fromResult({
     type: 'solutions',
     value: result,

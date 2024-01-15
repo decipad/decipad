@@ -191,7 +191,6 @@ export const eqC: logic.ConstraintFn = (a, b) => (p: logic.Package) => {
     if (f === f2 || p.store.isEmpty()) {
       return p2;
     }
-    // check constraints first
     return runConstraints(p2.store, p2);
   }
   return false;
