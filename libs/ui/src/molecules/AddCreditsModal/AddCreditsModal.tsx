@@ -37,7 +37,7 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
   closeAction,
   resourceId,
 }) => {
-  const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_API_KEY || '');
+  const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_API_KEY || '');
 
   return (
     <ClosableModal
