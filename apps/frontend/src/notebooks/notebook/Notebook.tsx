@@ -53,7 +53,7 @@ import { lazyLoad } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
@@ -360,9 +360,11 @@ const SNAPSHOT_NAME = 'Published 1';
  */
 const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
+  const [searchParams] = useSearchParams();
 
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
+  const isNotebookCreated = searchParams.get('openAiPanel') === 'true';
 
   const [result] = useGetWorkspacesQuery();
   const { data: workspaceData } = result;
@@ -388,6 +390,12 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     aiMode: state.aiMode,
     toggleAiMode: state.toggleAIMode,
   }));
+
+  useEffect(() => {
+    if (isNotebookCreated && !aiModeData.aiMode) {
+      aiModeData.toggleAiMode();
+    }
+  }, [isNotebookCreated, aiModeData]);
 
   const [canUndo, canRedo] = useEditorUndoState(docsync);
 
