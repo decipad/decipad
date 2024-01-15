@@ -1,4 +1,4 @@
 export interface LogicVar {
   type: 'logic_var';
-  name?: string;
+  name?: string | object;
 }

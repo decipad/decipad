@@ -7,18 +7,21 @@ import { win, fail, nil } from './logicUtils';
 import { isLvar } from './LogicVar';
 import { makeConstraint } from './Constraint';
 
-export const makeGoal = (
-  fn: logic.ConstraintFn,
-  args: Array<logic.LogicVar | logic.Val>,
-  name: string
-): logic.Goal => {
-  const c = makeConstraint(fn, args, name);
+export const makeGoalFromConstraint = (c: logic.Constraint): logic.Goal => {
   return (p: logic.Package) => {
     const pc = p.extendConstraint(c);
     const p2 = c.proc(pc);
     if (p2) return win(p2);
     return fail();
   };
+};
+
+export const makeGoal = (
+  fn: logic.ConstraintFn,
+  args: Array<logic.LogicVar | logic.Val>,
+  name: string
+): logic.Goal => {
+  return makeGoalFromConstraint(makeConstraint(fn, args, name));
 };
 
 export const disj =

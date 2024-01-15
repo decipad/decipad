@@ -62,9 +62,7 @@ export interface FullBuiltinSpec extends GenericBuiltinSpec {
     utils: ContextUtils
   ) => PromiseOrType<Type>;
   toMathML?: (args: string[]) => string;
-  constraint?: (
-    args: ReadonlyArray<logic.Val | logic.LogicVar>
-  ) => logic.ConstraintFn;
+  constraint?: logic.ConstraintFn;
 }
 
 export type BuiltinSpec = FullBuiltinSpec | AliasBuiltinSpec;

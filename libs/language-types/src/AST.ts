@@ -1,11 +1,16 @@
 import DeciNumber from '@decipad/number';
 import { Type } from './Type';
 import * as Time from './Time';
-import type { Constraint, LogicVar, Val } from './logic';
+import type { Constraint, ConstraintFn, LogicVar, Val } from './logic';
 
 export interface NodeLogicConstraintValue {
   type: 'constraint';
   value: Constraint;
+}
+
+export interface NodeLogicConstraintFunctionValue {
+  type: 'constraint-function';
+  value: ConstraintFn;
 }
 
 export interface NodeLogicValueValue {
@@ -19,6 +24,7 @@ export interface NodeLogicRefValue {
 }
 
 export type NodeLogicValue =
+  | NodeLogicConstraintFunctionValue
   | NodeLogicConstraintValue
   | NodeLogicValueValue
   | NodeLogicRefValue;
