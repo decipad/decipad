@@ -2,7 +2,7 @@ import { useWorkspaceExternalData } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { FC, useCallback, useEffect, useState } from 'react';
+import { FC, useCallback, useState } from 'react';
 import { Divider, MenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { ArrowDiagonalTopRight, Caret } from '../../icons';
