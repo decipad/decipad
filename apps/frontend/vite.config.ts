@@ -31,7 +31,10 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
-      external: ['../../libs/live-connect/src/LiveConnectBundle.worker.js'],
+      external: [
+        '../../libs/live-connect/src/LiveConnect.worker.bundle.js',
+        '../../libs/live-connect/src/notebook.bundle.js',
+      ],
     },
     outDir: '../../dist/apps/frontend',
   },

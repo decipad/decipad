@@ -14,7 +14,7 @@ interface StartWorkerResult {
 
 const createRPCWorker = async (): Promise<StartWorkerResult> => {
   const worker = new Worker(
-    new URL('./LiveConnectBundle.worker.bundle.js', import.meta.url),
+    new URL('./LiveConnect.worker.bundle.js', import.meta.url),
     { type: 'module' }
   );
 
