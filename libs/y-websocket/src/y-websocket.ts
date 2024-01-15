@@ -379,8 +379,10 @@ class WebsocketProvider
     }
 
     if (typeof window !== 'undefined') {
+      // We must be running in the browser.
       window.addEventListener('beforeunload', this._beforeUnloadHandler);
-    } else if (typeof process !== 'undefined' && process.on != null) {
+    } else {
+      // We must be running in node.
       process.on('exit', () => this._beforeUnloadHandler);
     }
     if (!readOnly) {

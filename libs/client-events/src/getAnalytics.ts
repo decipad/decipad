@@ -11,7 +11,7 @@ export const getAnalytics = (): AnalyticsBrowser | undefined => {
   if (isServerSideRendering()) {
     return undefined;
   }
-  const writeKey = import.meta.env.VITE_ANALYTICS_WRITE_KEY;
+  const writeKey = process.env.VITE_ANALYTICS_WRITE_KEY;
   if (writeKey) {
     try {
       globalAnalytics = AnalyticsBrowser.load({ writeKey });

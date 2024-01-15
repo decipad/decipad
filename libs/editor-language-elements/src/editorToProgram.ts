@@ -15,7 +15,7 @@ export const editorToProgram = async (
   const program: Program = [];
 
   for (const element of blocks) {
-    if (element == null || !('type' in element) || !('id' in element)) {
+    if (!('type' in element) || !('id' in element)) {
       continue;
     }
 

@@ -1,12 +1,28 @@
 import { build } from 'esbuild';
 
-const out = await build({
+build({
   entryPoints: ['./libs/live-connect/src/LiveConnect.worker.ts'],
   bundle: true,
   outfile: './libs/live-connect/src/LiveConnectBundle.worker.js',
   treeShaking: true,
   minify: true,
   metafile: true,
+  format: 'esm',
+  logLevel: 'info',
+  define: {
+    global: 'globalThis',
+    'process.env.NODE_ENV': '"production"',
+  },
+});
+
+build({
+  entryPoints: ['./libs/live-connect/src/notebook/index.ts'],
+  bundle: true,
+  outfile: './libs/live-connect/src/notebook.js',
+  treeShaking: true,
+  minify: true,
+  metafile: true,
+  format: 'esm',
   logLevel: 'info',
   define: {
     global: 'globalThis',

@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-// import './utils/workerPolyfills';
+import './utils/workerPolyfills';
 import { ImportResult, tryImport } from '@decipad/import';
 import {
   RemoteComputer,
@@ -18,10 +18,6 @@ import type {
   SubscriptionId,
 } from './types';
 import { materializeImportResult } from './utils/materializeImportResult';
-import { Buffer } from 'buffer';
-import { startNotebook } from './notebook';
-
-globalThis.Buffer = Buffer;
 
 setErrorReporter((err) => {
   console.error('Error caught on computer', err);
@@ -222,6 +218,7 @@ const subscribeInternal = async (
       deferError(error);
       return;
     }
+    const { startNotebook } = await import('./notebook');
     startNotebook(
       subscription,
       observe(subscriptionId),
