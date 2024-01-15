@@ -394,9 +394,11 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   }));
 
   useEffect(() => {
-    if (isNotebookCreated && !aiModeData.aiMode) {
-      aiModeData.toggleAiMode();
+    if (isNotebookCreated) {
       setIsNotebookCreated(false);
+      if (!aiModeData.aiMode) {
+        aiModeData.toggleAiMode();
+      }
     }
   }, [isNotebookCreated, aiModeData]);
 
