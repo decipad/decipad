@@ -271,6 +271,7 @@ export const CodeConnection: FC<ConnectionProps> = ({
         const res = importFromUnknownJson(jsonMsg, {
           columnTypeCoercions: columnTypeCoercionsToRec(typeMapping),
         });
+
         setResultPreview(res);
 
         onExecute({ status: 'success', ok: true });

@@ -66,6 +66,7 @@ export const SQLIntegration: FC<ConcreteIntegrationBlock<'mysql'>> = ({
       store.setVarName(varName);
       store.changeOpen(true);
 
+      console.log('blockoptions', blockOptions);
       sqlStore.Set({
         Query: blockOptions.query,
         latestResult: blockOptions.latestResult,

@@ -201,6 +201,7 @@ function NewDataConnection({
       connMethod === 'full-url'
         ? fullUrl
         : `${protocol}://${username}:${password}@${host}:${port}/${databaseName}`;
+    console.log(connMethod, url);
 
     fetch(BackendUrl.pingDatabase(), {
       method: 'POST',
