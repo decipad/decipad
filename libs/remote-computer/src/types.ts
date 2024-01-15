@@ -41,6 +41,7 @@ export type ResultType = Result.Result<
   | 'row'
   | 'date'
   | 'range'
+  | 'logic'
   | 'pending'
   | 'nothing'
   | 'anything'

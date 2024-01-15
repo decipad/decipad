@@ -1,4 +1,4 @@
-export { nil } from './logicUtils';
+export { nil, win } from './logicUtils';
 export { conj } from './Goal';
 export { eq } from './Logic';
 export { lvar } from './LogicVar';

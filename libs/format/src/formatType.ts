@@ -64,6 +64,8 @@ export function formatTypeInner(
       }
       return columnStr;
     }
+    case 'logic':
+      return '<logic>';
     case 'type-error':
       return `Error: ${Format.formatError(locale, type.errorCause)}`;
   }

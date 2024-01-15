@@ -17,7 +17,10 @@ export type ResultMaterializedColumn = OneResult[];
 export type ResultRow = OneResult[];
 export type ResultTable = Array<ResultColumn>;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
-export type ResultLogic = LogicGoal;
+export type ResultLogic = {
+  type: 'goal';
+  value: LogicGoal;
+};
 export type ResultUnknown = symbol;
 
 export type OneMaterializedResult =

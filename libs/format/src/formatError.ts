@@ -135,6 +135,9 @@ const formatErrorWithoutContext = (locale: string, spec: ErrSpec): string => {
     case 'retired-feature': {
       return "You're using a feature that's been retired";
     }
+    case 'force-requires-boolean': {
+      return `Force requires a boolean expression`;
+    }
   }
 };
 

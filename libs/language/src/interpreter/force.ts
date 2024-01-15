@@ -8,12 +8,12 @@ import { evaluateASTNodeLogic } from './logic';
 export const evaluateForce = (
   realm: Realm,
   node: AST.Force
-): Value.LogicGoal => {
+): Value.LogicGoalValue => {
   const newConstraint = evaluateASTNodeLogic(realm, node.args[0]);
   if (newConstraint.type !== 'constraint') {
     throw new RuntimeError(`force: unexpected type ${newConstraint.type}`);
   }
   const goal = makeGoalFromConstraint(newConstraint.value);
   realm.logicGoal = and(realm.logicGoal, goal);
-  return Value.LogicGoal.fromGoal(goal);
+  return Value.LogicGoalValue.fromGoal(goal);
 };

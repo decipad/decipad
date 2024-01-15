@@ -3,8 +3,8 @@ import type { Value } from './Value';
 import { Column } from './Column';
 import type { ValueGeneratorFunction } from './ValueGenerator';
 import { Scalar } from './Scalar';
-import { logic } from '..';
-import { LogicGoal } from './LogicGoal';
+import { LogicGoalValue } from './LogicGoal';
+import type { Result } from '..';
 
 type ValidFromJSArg =
   | string
@@ -15,7 +15,7 @@ type ValidFromJSArg =
   | DeciNumber
   // eslint-disable-next-line @typescript-eslint/ban-types
   | Function
-  | LogicGoal;
+  | Result.ResultLogic;
 
 export type FromJSArg = symbol | undefined | FromJSArg[] | ValidFromJSArg;
 
@@ -31,10 +31,10 @@ const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
   return true;
 };
 
-const isGoal = (thing: unknown): thing is logic.Goal =>
+const isLogicResult = (thing: unknown): thing is Result.ResultLogic =>
   typeof thing === 'object' &&
   thing != null &&
-  (thing as logic.Goal).type === 'stream';
+  (thing as Result.ResultLogic).type === 'goal';
 
 export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
@@ -45,8 +45,8 @@ export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
     return Column.fromGenerator(thing as ValueGeneratorFunction);
   }
   if (!Array.isArray(thing)) {
-    if (isGoal(thing)) {
-      return LogicGoal.fromGoal(thing as logic.Goal);
+    if (isLogicResult(thing)) {
+      return LogicGoalValue.fromResult(thing);
     }
     return Scalar.fromValue(thing);
   }

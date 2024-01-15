@@ -170,14 +170,11 @@ export const statementToML = async (
     case 'function-definition':
       return functionDefinitionToML(statement, computer);
     case 'assign':
-      break;
     case 'table-column-assign':
-      break;
     case 'table':
-      break;
     case 'matrix-assign':
-      break;
     case 'categories':
+    case 'force':
       break;
     default:
       return expressionToML(statement, computer);

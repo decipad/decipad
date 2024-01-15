@@ -194,6 +194,10 @@ export const dependencies = (
         const [, column] = node.args;
         return findRefs(column);
       }
+      case 'force': {
+        const [expr] = node.args;
+        return findRefs(expr);
+      }
     }
   }
   return findRefs(initialNode);
