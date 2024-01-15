@@ -3,7 +3,10 @@ import { RuntimeError, logic, type AST } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { getBuiltinByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
-import { makeConstraint } from '@decipad/language-logic';
+import {
+  makeConstraint,
+  makeGoalFromConstraint,
+} from '@decipad/language-logic';
 import { type Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
 
@@ -26,6 +29,9 @@ const constraintFunctionCall = (
       }
       if (argLogicValue.type === 'constraint-function') {
         throw new RuntimeError('unexpected constraint function as argument');
+      }
+      if (argLogicValue.type === 'goal') {
+        throw new RuntimeError('unexpected goal as argument');
       }
       return argLogicValue.value;
     })
@@ -69,15 +75,47 @@ const maybeConstraintFunctionCall = (
   return undefined;
 };
 
+const maybeUnifyFunctionCall = (
+  realm: Realm,
+  node: AST.FunctionCall,
+  evaluate: EvaluateFn
+): AST.NodeLogicGoalValue | undefined => {
+  const [fn, ...args] = node.args;
+  const funcName = getIdentifierString(fn);
+  const builtin = getBuiltinByName(funcName);
+  if (!builtin) {
+    throw new RuntimeError(`Unknown function ${funcName}`);
+  }
+  const { unifyGoals } = builtin;
+  if (!unifyGoals) {
+    return undefined;
+  }
+  const constraintArgs: Array<logic.Goal> = args[0].args.map((arg) => {
+    const argLogicValue = evaluate(realm, arg);
+    if (argLogicValue.type === 'constraint') {
+      return makeGoalFromConstraint(argLogicValue.value);
+    }
+
+    throw new RuntimeError(`unexpected ${argLogicValue.type} as argument`);
+  });
+
+  return {
+    type: 'goal',
+    value: unifyGoals(...constraintArgs),
+  };
+};
+
 export const evaluateFunctionCallLogic = (
   realm: Realm,
   node: AST.FunctionCall,
   evaluate: EvaluateFn
-): AST.NodeLogicConstraintValue => {
+): AST.NodeLogicValue => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
 
-  const result = maybeConstraintFunctionCall(realm, node, evaluate);
+  const result =
+    maybeConstraintFunctionCall(realm, node, evaluate) ??
+    maybeUnifyFunctionCall(realm, node, evaluate);
   if (result == null) {
     throw new RuntimeError(`No constraint function for ${funcName}`);
   }

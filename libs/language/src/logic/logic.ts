@@ -7,9 +7,9 @@ import {
   makeConstraint,
   makeGoalFromConstraint,
 } from '@decipad/language-logic';
-import { Realm } from './Realm';
 import { getIdentifierString } from '../utils';
 import { evaluateFunctionCallLogic } from './functionCall';
+import { type Realm } from '../interpreter';
 
 const internalEvaluateASTNodeLogic = (
   realm: Realm,
@@ -104,6 +104,8 @@ export const evaluateASTNodeLogic = (
   const value = internalEvaluateASTNodeLogic(realm, node);
   if (value.type === 'constraint') {
     realm.logicGoals.push(makeGoalFromConstraint(value.value));
+  } else if (value.type === 'goal') {
+    realm.logicGoals.push(value.value);
   }
   node.logicValue = value;
   return value;

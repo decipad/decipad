@@ -27,6 +27,8 @@ export interface AliasBuiltinSpec extends GenericBuiltinSpec {
   aliasFor: string;
 }
 
+export type UnifyGoalsFn = (...goals: logic.Goal[]) => logic.Goal;
+
 export interface FullBuiltinSpec extends GenericBuiltinSpec {
   aliasFor?: undefined;
   argCount?: number | number[];
@@ -63,6 +65,7 @@ export interface FullBuiltinSpec extends GenericBuiltinSpec {
   ) => PromiseOrType<Type>;
   toMathML?: (args: string[]) => string;
   constraint?: logic.ConstraintFn;
+  unifyGoals?: UnifyGoalsFn;
 }
 
 export type BuiltinSpec = FullBuiltinSpec | AliasBuiltinSpec;

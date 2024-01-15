@@ -1,3 +1,5 @@
+// eslint-disable-next-line no-restricted-imports
+import { and, or } from '@decipad/language-logic';
 import { BuiltinSpec } from '../interfaces';
 
 export const booleanOperators: Record<string, BuiltinSpec> = {
@@ -17,6 +19,7 @@ export const booleanOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'boolean, boolean -> boolean',
     operatorKind: 'infix',
     toMathML: (args) => `${args[0]}<mspace /><mo>&&</mo><mspace />${args[1]}`,
+    unifyGoals: and,
   },
   and: {
     aliasFor: '&&',
@@ -27,6 +30,7 @@ export const booleanOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'boolean, boolean -> boolean',
     operatorKind: 'infix',
     toMathML: (args) => `${args[0]}<mspace /><mo>||</mo><mspace />${args[1]}`,
+    unifyGoals: or,
   },
   or: {
     aliasFor: '||',
