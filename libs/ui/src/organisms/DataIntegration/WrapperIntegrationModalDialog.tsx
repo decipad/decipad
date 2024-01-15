@@ -187,6 +187,7 @@ export const WrapperIntegrationModalDialog: FC<
       </TabsList>
     </TabsRoot>
   );
+
   return (
     <div css={intWrapperStyles}>
       <div css={titleWrapperStyles}>
