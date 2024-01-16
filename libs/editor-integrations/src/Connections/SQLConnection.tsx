@@ -23,7 +23,6 @@ export const SQLConnection: FC<ConnectionProps> = ({
 
   const { onExecute, info } = useContext(ExecutionContext);
   const runCode = useCallback(async () => {
-    console.log(sqlStore);
     if (sqlStore.ExternalDataId) {
       const queryExec = await fetchQuery(
         sqlStore.ExternalDataId,
