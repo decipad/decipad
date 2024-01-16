@@ -26,6 +26,7 @@ module.exports = {
     '<rootDir>/libs/editor-data-view',
     '<rootDir>/libs/editor-utils',
     '<rootDir>/libs/editor-hooks',
+    '<rootDir>/libs/editor-config',
     '<rootDir>/libs/y-websocket',
     '<rootDir>/libs/format',
     '<rootDir>/libs/repl',
@@ -43,6 +44,7 @@ module.exports = {
     '<rootDir>/libs/doc-verbalizer',
     '<rootDir>/libs/backend-notebook',
     '<rootDir>/libs/notebook-open-api',
+    '<rootDir>/libs/notebook-tests',
     '<rootDir>/apps/backend-tests',
   ],
 };
