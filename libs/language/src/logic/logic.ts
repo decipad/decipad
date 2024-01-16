@@ -70,10 +70,14 @@ export const evaluateASTNodeLogic = async (
     return node.logicValue;
   }
   const value = await internalEvaluateASTNodeLogic(realm, node);
+  let goal: logic.Goal | undefined;
   if (value.type === 'constraint' && value.isRoot) {
-    realm.logicGoals.push(makeGoalFromConstraint(value.value));
+    goal = makeGoalFromConstraint(value.value);
   } else if (value.type === 'goal') {
-    realm.logicGoals.push(value.value);
+    goal = value.value;
+  }
+  if (goal) {
+    realm.logicGoals.push(goal);
   }
   node.logicValue = value;
   return value;

@@ -36,7 +36,7 @@ const constraintFunctionCall = async (
     })
   );
 
-  const isRoot = constraintFn.length < constraintArgs.length;
+  const isRoot = constraintFn.length > constraintArgs.length;
   if (isRoot) {
     constraintArgs.push(constraintsLastArg);
   }

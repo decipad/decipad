@@ -211,4 +211,21 @@ describe('logic: solve', () => {
       },
     });
   });
+
+  it('can use add', async () => {
+    expect(
+      await runCode(
+        `force X + 3 == 5
+        solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [N(2)],
+      },
+    });
+  });
 });

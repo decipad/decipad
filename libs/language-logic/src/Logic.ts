@@ -87,11 +87,7 @@ export const lessEqualC: logic.ConstraintFn = (
   };
 };
 
-export const addC: logic.ConstraintFn = (
-  x: logic.LogicVar | logic.Val,
-  y: logic.LogicVar | logic.Val,
-  z: logic.LogicVar | logic.Val
-) => {
+export const addC: logic.ConstraintFn = (x, y, z) => {
   // X + Y = Z
   // z=x+y
   // x=z-y
@@ -117,6 +113,8 @@ export const addC: logic.ConstraintFn = (
     return false;
   };
 };
+
+export const subC: logic.ConstraintFn = (x, y, z) => addC(z, y, x);
 
 export const mulC: logic.ConstraintFn = (
   x: logic.LogicVar | logic.Val,

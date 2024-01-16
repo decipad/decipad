@@ -11,6 +11,8 @@ import {
   compare,
   buildType as t,
 } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { addC, subC } from '@decipad/language-logic';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec, Functor } from '../interfaces';
@@ -403,6 +405,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       'infix'
     ),
     toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>+</mo>${b}<mo>)</mo>`,
+    constraint: addC,
   },
   '-': {
     ...overloadBuiltin(
@@ -433,6 +436,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       'infix'
     ),
     toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>-</mo>${b}<mo>)</mo>`,
+    constraint: subC,
   },
   'unary-': {
     argCount: 1,
