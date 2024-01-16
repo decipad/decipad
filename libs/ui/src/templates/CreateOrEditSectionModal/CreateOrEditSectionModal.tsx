@@ -5,7 +5,8 @@ import { css } from '@emotion/react';
 import { useState } from 'react';
 import { Button, ColorPicker, InputField } from '../../atoms';
 import { ClosableModal } from '../../organisms';
-import { OpaqueColor, p13Regular } from '../../primitives';
+import { p13Regular } from '../../primitives';
+import {OpaqueColor} from '@decipad/utils';
 import { AvailableSwatchColor, swatchNames, swatchesThemed } from '../../utils';
 
 type CreateSectionModalProps = {

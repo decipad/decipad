@@ -9,11 +9,11 @@ import { MenuList } from '../../molecules';
 import {
   cssVar,
   normalOpacity,
-  OpaqueColor,
   p14Regular,
   transparency,
   weakOpacity,
 } from '../../primitives';
+import { OpaqueColor } from '@decipad/utils';
 import { Anchor, DNDItemTypes } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 

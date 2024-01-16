@@ -28,12 +28,12 @@ import {
 import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 import { NavigationList } from '../../molecules';
 import {
-  OpaqueColor,
   cssVar,
   hexToOpaqueColor,
   opaqueColorToHex,
   smallScreenQuery,
 } from '../../primitives';
+import { OpaqueColor } from '@decipad/utils';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { CreateOrEditSectionModal } from '../../templates';
 import {

@@ -13,7 +13,7 @@ import { useMemoPath } from '@decipad/react-utils';
 import { findNodePath, getNodeString } from '@udecode/plate-common';
 import { setCellText } from '../../utils/setCellText';
 import { useTableCellWidth } from '../../hooks/useTableCellWidth';
-import { useEditorTableContext } from '@decipad/react-contexts';
+import { /*cursorStore,*/ useEditorTableContext } from '@decipad/react-contexts';
 import { TableData, CellEditor } from '@decipad/ui';
 import { changeColumnType } from '../../utils/changeColumnType';
 import { last } from '@decipad/utils';
@@ -64,6 +64,11 @@ export const TableCell: PlateComponent = ({
   const value = getNodeString(element);
   const [editing, setEditing] = useState(false); // Controlled by CellEditor
   const [cellEventTarget] = useState<EventTarget>(() => new EventTarget());
+
+  // const cursor = cursorStore.useStore(({ cursors: _cursors }) => {
+  //   const cursors = Array.isArray(_cursors) ? _cursors : [];
+  //   return cursors.find((c) => c.selection?.anchor.path === path);
+  // });
 
   const setValue = useCallback(
     (newValue: string) => setCellText(editor, path, newValue),
