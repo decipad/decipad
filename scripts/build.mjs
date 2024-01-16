@@ -195,6 +195,6 @@ const buildSSRLambdas = async (watch) => {
   await installLambdaDependencies();
   await buildTraditionalLambdas();
   if (process.env.DECI_SSR) {
-    await buildSSRLambdas();
+    // await buildSSRLambdas();
   }
 })();
