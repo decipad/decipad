@@ -60,6 +60,8 @@ jobs:
           REACT_APP_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           REACT_APP_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
           REACT_APP_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
+          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
+          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
           DECI_VERBOSE: false
         run: ./scripts/e2e-smoke.sh
 
