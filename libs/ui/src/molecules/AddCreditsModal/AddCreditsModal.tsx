@@ -1,3 +1,4 @@
+import { formatNumber } from '@decipad/format';
 import {
   useGetCreditsPlansQuery,
   useGetNotebookMetaQuery,
@@ -43,8 +44,11 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
   const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_API_KEY || '');
   const [creditsPlans] = useGetCreditsPlansQuery();
   const data = creditsPlans.data?.getCreditsPlans;
-  const defaultPlan = data?.plans[0];
-  const defaultPrice = (defaultPlan?.price ?? 0) / 100;
+  const defaultPlan = data?.plans.find((p) => p.isDefault);
+  const defaultPrice = Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'usd',
+  }).format((defaultPlan?.price ?? 0) / 100);
 
   return (
     <ClosableModal
@@ -55,7 +59,7 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
       <ModalWrapper>
         <ModalSubtitle>
           <p>{defaultPlan?.nrOfCredits} Credits</p>
-          <p>${defaultPrice}</p>
+          <p>{defaultPrice}</p>
         </ModalSubtitle>
         <p css={p14Regular}>{defaultPlan?.description}</p>
       </ModalWrapper>

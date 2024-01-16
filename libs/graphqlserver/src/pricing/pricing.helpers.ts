@@ -17,13 +17,14 @@ export const getPlansForCredits = async (): Promise<CreditsPlan> => {
 
   const filteredPlans = creditsPlans.data.map((p) => {
     // eslint-disable-next-line camelcase
-    const { id, metadata, unit_amount } = p;
+    const { id, metadata, unit_amount, currency } = p;
     return {
       id,
       title: metadata.title,
       description: metadata.description,
       // eslint-disable-next-line camelcase
       price: unit_amount ?? 0,
+      currency,
       nrOfCredits: Number(metadata.credits),
       isDefault: metadata.isDefault === 'true',
       // not used yet

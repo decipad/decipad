@@ -51,6 +51,7 @@ export type CreateOrUpdateSnapshotInput = {
 
 export type CreditPricePlan = {
   __typename?: 'CreditPricePlan';
+  currency: Scalars['String']['output'];
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   isDefault?: Maybe<Scalars['Boolean']['output']>;
@@ -1292,6 +1293,7 @@ export type CreateAttachmentFormResolvers<ContextType = GraphqlContext, ParentTy
 };
 
 export type CreditPricePlanResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['CreditPricePlan'] = ResolversParentTypes['CreditPricePlan']> = {
+  currency?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   description?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   isDefault?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;

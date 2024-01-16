@@ -52,6 +52,7 @@ export type CreateOrUpdateSnapshotInput = {
 
 export type CreditPricePlan = {
   __typename?: 'CreditPricePlan';
+  currency: Scalars['String']['output'];
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   isDefault?: Maybe<Scalars['Boolean']['output']>;
@@ -1390,7 +1391,7 @@ export type IncrementQueryCountMutation = { __typename?: 'Mutation', incrementQu
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetCreditsPlansQuery = { __typename?: 'Query', getCreditsPlans?: { __typename?: 'CreditsPlan', id: string, title?: string | null, description?: string | null, plans: Array<{ __typename?: 'CreditPricePlan', id: string, title?: string | null, description?: string | null, price: number, nrOfCredits: number, isDefault?: boolean | null, promotionTag?: string | null }> } | null };
+export type GetCreditsPlansQuery = { __typename?: 'Query', getCreditsPlans?: { __typename?: 'CreditsPlan', id: string, title?: string | null, description?: string | null, plans: Array<{ __typename?: 'CreditPricePlan', id: string, title?: string | null, description?: string | null, price: number, nrOfCredits: number, isDefault?: boolean | null, promotionTag?: string | null, currency: string }> } | null };
 
 export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, workspace_id?: string | null, padId?: string | null, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> };
 
@@ -2281,6 +2282,7 @@ export const GetCreditsPlansDocument = gql`
       nrOfCredits
       isDefault
       promotionTag
+      currency
     }
   }
 }
@@ -2513,6 +2515,7 @@ export type GraphCacheResolvers = {
     url?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Scalars['String'] | string>
   },
   CreditPricePlan?: {
+    currency?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['String'] | string>,
     description?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['ID'] | string>,
     isDefault?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['Boolean'] | string>,
@@ -2960,6 +2963,7 @@ export type GraphCacheUpdaters = {
     url?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>
   },
   CreditPricePlan?: {
+    currency?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
     description?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
     isDefault?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,

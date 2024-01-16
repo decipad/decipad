@@ -11,6 +11,7 @@ query GetCreditsPlans {
       nrOfCredits
       isDefault
       promotionTag
+      currency
     }
   }
 }

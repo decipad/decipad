@@ -230,6 +230,9 @@ export interface CreditsPricePlan {
   description?: string;
   price: number;
   nrOfCredits: number;
+  isDefault?: boolean;
+  promotionTag?: string;
+  currency: string;
 }
 
 export interface CreditsPlan {
@@ -237,8 +240,6 @@ export interface CreditsPlan {
   title?: string;
   description?: string;
   plans: CreditsPricePlan[];
-  isDefault?: boolean;
-  promotionTag?: string;
 }
 
 /* Pagination */

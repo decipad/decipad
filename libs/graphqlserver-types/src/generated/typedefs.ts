@@ -375,6 +375,7 @@ type CreditPricePlan {
   title: String
   description: String
   price: Int!
+  currency: String!
   nrOfCredits: Int!
   isDefault: Boolean
   promotionTag: String
