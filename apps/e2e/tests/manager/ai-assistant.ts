@@ -170,15 +170,6 @@ export class AiAssistant {
   }
 
   /**
-   * Send AI Assistant Message
-   */
-  async sendChatMessage(message: string) {
-    await this.messageInput.click();
-    await this.messageInput.fill(message);
-    await this.sendMessage.click();
-  }
-
-  /**
    * Mock AI Assistant adding a formula.
    */
   async mockAddFormula() {
