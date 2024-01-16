@@ -16,12 +16,18 @@ export const getPlansForCredits = async (): Promise<CreditsPlan> => {
   });
 
   const filteredPlans = creditsPlans.data.map((p) => {
+    // eslint-disable-next-line camelcase
+    const { id, metadata, unit_amount } = p;
     return {
-      id: p.id,
-      title: p.metadata.title,
-      description: p.metadata.description,
-      price: p.unit_amount ?? 0,
-      nrOfCredits: Number(p.metadata.credits),
+      id,
+      title: metadata.title,
+      description: metadata.description,
+      // eslint-disable-next-line camelcase
+      price: unit_amount ?? 0,
+      nrOfCredits: Number(metadata.credits),
+      isDefault: metadata.isDefault === 'true',
+      // not used yet
+      promotionTag: metadata.promotionTag,
     };
   });
 

@@ -9,6 +9,8 @@ query GetCreditsPlans {
       description
       price
       nrOfCredits
+      isDefault
+      promotionTag
     }
   }
 }

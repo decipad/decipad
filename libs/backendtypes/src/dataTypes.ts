@@ -237,6 +237,8 @@ export interface CreditsPlan {
   title?: string;
   description?: string;
   plans: CreditsPricePlan[];
+  isDefault?: boolean;
+  promotionTag?: string;
 }
 
 /* Pagination */

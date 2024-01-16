@@ -54,8 +54,10 @@ export type CreditPricePlan = {
   __typename?: 'CreditPricePlan';
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  isDefault?: Maybe<Scalars['Boolean']['output']>;
   nrOfCredits: Scalars['Int']['output'];
   price: Scalars['Int']['output'];
+  promotionTag?: Maybe<Scalars['String']['output']>;
   title?: Maybe<Scalars['String']['output']>;
 };
 
@@ -1388,7 +1390,7 @@ export type IncrementQueryCountMutation = { __typename?: 'Mutation', incrementQu
 export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetCreditsPlansQuery = { __typename?: 'Query', getCreditsPlans?: { __typename?: 'CreditsPlan', id: string, title?: string | null, description?: string | null, plans: Array<{ __typename?: 'CreditPricePlan', id: string, title?: string | null, description?: string | null, price: number, nrOfCredits: number }> } | null };
+export type GetCreditsPlansQuery = { __typename?: 'Query', getCreditsPlans?: { __typename?: 'CreditsPlan', id: string, title?: string | null, description?: string | null, plans: Array<{ __typename?: 'CreditPricePlan', id: string, title?: string | null, description?: string | null, price: number, nrOfCredits: number, isDefault?: boolean | null, promotionTag?: string | null }> } | null };
 
 export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, workspace_id?: string | null, padId?: string | null, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> };
 
@@ -2277,6 +2279,8 @@ export const GetCreditsPlansDocument = gql`
       description
       price
       nrOfCredits
+      isDefault
+      promotionTag
     }
   }
 }
@@ -2511,8 +2515,10 @@ export type GraphCacheResolvers = {
   CreditPricePlan?: {
     description?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['ID'] | string>,
+    isDefault?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['Boolean'] | string>,
     nrOfCredits?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['Int'] | string>,
     price?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['Int'] | string>,
+    promotionTag?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['String'] | string>,
     title?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['String'] | string>
   },
   CreditsPlan?: {
@@ -2956,8 +2962,10 @@ export type GraphCacheUpdaters = {
   CreditPricePlan?: {
     description?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
+    isDefault?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
     nrOfCredits?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
     price?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
+    promotionTag?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
     title?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>
   },
   CreditsPlan?: {
