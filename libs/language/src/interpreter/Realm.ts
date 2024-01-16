@@ -31,7 +31,7 @@ export class Realm {
   expressionCache = new ExpressionCache<Value.Value>();
   logicGoals: logic.Goal[] = [];
   stats: InterpreterStats = initialInterpreterStats();
-  logicVars = new Map<string | object, logic.LogicVar>();
+  private logicVars = new Map<string | object, logic.LogicVar>();
 
   get externalData() {
     return this.inferContext.externalData;

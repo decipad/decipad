@@ -152,4 +152,21 @@ describe('logic: solve', () => {
       },
     });
   });
+
+  it('can use existing variables outside of force', async () => {
+    expect(
+      await runCode(
+        `X = 3
+        solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [N(3)],
+      },
+    });
+  });
 });

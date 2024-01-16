@@ -5,11 +5,11 @@ import { makeGoalFromConstraint } from '@decipad/language-logic';
 import { Realm } from './Realm';
 import { evaluateASTNodeLogic } from '../logic/logic';
 
-export const evaluateForce = (
+export const evaluateForce = async (
   realm: Realm,
   node: AST.Force
-): Value.LogicGoalValue => {
-  const nodeLogic = evaluateASTNodeLogic(realm, node.args[0]);
+): Promise<Value.LogicGoalValue> => {
+  const nodeLogic = await evaluateASTNodeLogic(realm, node.args[0]);
   let goal: logic.Goal | undefined;
   if (nodeLogic.type === 'constraint') {
     goal = makeGoalFromConstraint(nodeLogic.value);

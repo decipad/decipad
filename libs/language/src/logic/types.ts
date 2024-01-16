@@ -2,4 +2,7 @@
 import { type AST } from '@decipad/language-types';
 import { type Realm } from '../interpreter/Realm';
 
-export type EvaluateFn = (realm: Realm, node: AST.Node) => AST.NodeLogicValue;
+export type EvaluateFn = (
+  realm: Realm,
+  node: AST.Node
+) => Promise<AST.NodeLogicValue>;

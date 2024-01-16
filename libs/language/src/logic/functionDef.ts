@@ -4,21 +4,21 @@ import { EvaluateFn } from './types';
 import { getIdentifierString } from '../utils';
 import { type Realm } from '../interpreter';
 
-export const evaluateFunctionDefLogic = (
+export const evaluateFunctionDefLogic = async (
   realm: Realm,
   node: AST.FunctionDefinition,
   evaluate: EvaluateFn
-): AST.NodeLogicConstraintFunctionValue => {
+): Promise<AST.NodeLogicConstraintFunctionValue> => {
   const [, args, body] = node.args;
   const argValues = args.args.map((arg) => ({
     type: 'logic_var' as const,
     name: getIdentifierString(arg),
   }));
+  const bodyVal = await evaluate(realm, body);
 
   const constraintFn: logic.ConstraintFn =
     (...args) =>
     (pkg) => {
-      const bodyVal = evaluate(realm, body);
       if (bodyVal.type === 'constraint-function') {
         const pkg2 = args.reduce<logic.Package>((p, v, argIndex) => {
           const argValue = p.find(v);

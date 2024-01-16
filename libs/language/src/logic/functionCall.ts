@@ -11,18 +11,18 @@ import { type Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
 import { EvaluateFn } from './types';
 
-const constraintFunctionCall = (
+const constraintFunctionCall = async (
   realm: Realm,
   constraintFn: logic.ConstraintFn,
   node: AST.FunctionCall,
   evaluate: EvaluateFn
-): AST.NodeLogicConstraintValue => {
+): Promise<AST.NodeLogicConstraintValue> => {
   const constraintsLastArg: logic.LogicVar = realm.logicVar(node);
   const [fn, ...args] = node.args;
   const funcName = getIdentifierString(fn);
-  const constraintArgs: Array<logic.LogicVar | logic.Val> = args[0].args.map(
-    (arg) => {
-      const argLogicValue = evaluate(realm, arg);
+  const constraintArgs: Array<logic.LogicVar | logic.Val> = await Promise.all(
+    args[0].args.map(async (arg) => {
+      const argLogicValue = await evaluate(realm, arg);
       if (argLogicValue.type === 'constraint') {
         return realm.logicVar(arg);
       }
@@ -33,7 +33,7 @@ const constraintFunctionCall = (
         throw new RuntimeError('unexpected goal as argument');
       }
       return argLogicValue.value;
-    }
+    })
   );
 
   const isRoot = constraintFn.length < constraintArgs.length;
@@ -48,11 +48,11 @@ const constraintFunctionCall = (
   };
 };
 
-const maybeConstraintFunctionCall = (
+const maybeConstraintFunctionCall = async (
   realm: Realm,
   node: AST.FunctionCall,
   evaluate: EvaluateFn
-): AST.NodeLogicConstraintValue | undefined => {
+): Promise<AST.NodeLogicConstraintValue | undefined> => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
 
@@ -60,7 +60,7 @@ const maybeConstraintFunctionCall = (
 
   let constraintFn: logic.ConstraintFn | undefined;
   if (userFunc) {
-    const userFuncLogicValue = evaluate(realm, userFunc);
+    const userFuncLogicValue = await evaluate(realm, userFunc);
     if (userFuncLogicValue.type !== 'constraint-function') {
       throw new RuntimeError(
         `Unexpected user function logic value of type${userFuncLogicValue.type}`
@@ -80,11 +80,11 @@ const maybeConstraintFunctionCall = (
   return undefined;
 };
 
-const maybeUnifyFunctionCall = (
+const maybeUnifyFunctionCall = async (
   realm: Realm,
   node: AST.FunctionCall,
   evaluate: EvaluateFn
-): AST.NodeLogicGoalValue | undefined => {
+): Promise<AST.NodeLogicGoalValue | undefined> => {
   const [fn, ...args] = node.args;
   const funcName = getIdentifierString(fn);
   const builtin = getBuiltinByName(funcName);
@@ -95,14 +95,16 @@ const maybeUnifyFunctionCall = (
   if (!unifyGoals) {
     return undefined;
   }
-  const constraintArgs: Array<logic.Goal> = args[0].args.map((arg) => {
-    const argLogicValue = evaluate(realm, arg);
-    if (argLogicValue.type === 'constraint') {
-      return makeGoalFromConstraint(argLogicValue.value);
-    }
+  const constraintArgs: Array<logic.Goal> = await Promise.all(
+    args[0].args.map(async (arg) => {
+      const argLogicValue = await evaluate(realm, arg);
+      if (argLogicValue.type === 'constraint') {
+        return makeGoalFromConstraint(argLogicValue.value);
+      }
 
-    throw new RuntimeError(`unexpected ${argLogicValue.type} as argument`);
-  });
+      throw new RuntimeError(`unexpected ${argLogicValue.type} as argument`);
+    })
+  );
 
   return {
     type: 'goal',
@@ -110,17 +112,17 @@ const maybeUnifyFunctionCall = (
   };
 };
 
-export const evaluateFunctionCallLogic = (
+export const evaluateFunctionCallLogic = async (
   realm: Realm,
   node: AST.FunctionCall,
   evaluate: EvaluateFn
-): AST.NodeLogicValue => {
+): Promise<AST.NodeLogicValue> => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
 
   const result =
-    maybeConstraintFunctionCall(realm, node, evaluate) ??
-    maybeUnifyFunctionCall(realm, node, evaluate);
+    (await maybeConstraintFunctionCall(realm, node, evaluate)) ??
+    (await maybeUnifyFunctionCall(realm, node, evaluate));
   if (result == null) {
     throw new RuntimeError(`No constraint function for ${funcName}`);
   }

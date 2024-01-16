@@ -11,11 +11,12 @@ import { getIdentifierString } from '../utils';
 import { evaluateFunctionCallLogic } from './functionCall';
 import { type Realm } from '../interpreter';
 import { evaluateFunctionDefLogic } from './functionDef';
+import { evaluateRefLogic } from './ref';
 
-const internalEvaluateASTNodeLogic = (
+const internalEvaluateASTNodeLogic = async (
   realm: Realm,
   node: AST.Node
-): AST.NodeLogicValue => {
+): Promise<AST.NodeLogicValue> => {
   switch (node.type) {
     case 'literal': {
       const [subType, value] = node.args;
@@ -30,15 +31,12 @@ const internalEvaluateASTNodeLogic = (
       };
     }
     case 'ref': {
-      return {
-        type: 'ref',
-        value: realm.logicVar(node.args[0]),
-      };
+      return evaluateRefLogic(realm, node.args[0]);
     }
     case 'assign': {
       const [identifier, value] = node.args;
       const identifierString = getIdentifierString(identifier);
-      const valueLogic = evaluateASTNodeLogic(realm, value);
+      const valueLogic = await evaluateASTNodeLogic(realm, value);
       if (valueLogic.type === 'constraint') {
         throw new RuntimeError('unexpected constraint');
       }
@@ -64,14 +62,14 @@ const internalEvaluateASTNodeLogic = (
   );
 };
 
-export const evaluateASTNodeLogic = (
+export const evaluateASTNodeLogic = async (
   realm: Realm,
   node: AST.Node
-): AST.NodeLogicValue => {
+): Promise<AST.NodeLogicValue> => {
   if (node.logicValue != null) {
     return node.logicValue;
   }
-  const value = internalEvaluateASTNodeLogic(realm, node);
+  const value = await internalEvaluateASTNodeLogic(realm, node);
   if (value.type === 'constraint' && value.isRoot) {
     realm.logicGoals.push(makeGoalFromConstraint(value.value));
   } else if (value.type === 'goal') {
