@@ -20,8 +20,8 @@ const constraintFunctionCall = (
   const constraintsLastArg: logic.LogicVar = realm.logicVar(node);
   const [fn, ...args] = node.args;
   const funcName = getIdentifierString(fn);
-  const constraintArgs: Array<logic.LogicVar | logic.Val> = args[0].args
-    .map((arg) => {
+  const constraintArgs: Array<logic.LogicVar | logic.Val> = args[0].args.map(
+    (arg) => {
       const argLogicValue = evaluate(realm, arg);
       if (argLogicValue.type === 'constraint') {
         return realm.logicVar(arg);
@@ -33,12 +33,18 @@ const constraintFunctionCall = (
         throw new RuntimeError('unexpected goal as argument');
       }
       return argLogicValue.value;
-    })
-    .concat(constraintsLastArg);
+    }
+  );
+
+  const isRoot = constraintFn.length < constraintArgs.length;
+  if (isRoot) {
+    constraintArgs.push(constraintsLastArg);
+  }
 
   return {
     type: 'constraint' as const,
     value: makeConstraint(constraintFn, constraintArgs, funcName),
+    isRoot,
   };
 };
 

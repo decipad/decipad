@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { RuntimeError, type AST, Value } from '@decipad/language-types';
+import { RuntimeError, type AST, Value, logic } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { makeGoalFromConstraint } from '@decipad/language-logic';
 import { Realm } from './Realm';
@@ -9,14 +9,17 @@ export const evaluateForce = (
   realm: Realm,
   node: AST.Force
 ): Value.LogicGoalValue => {
-  const newConstraint = evaluateASTNodeLogic(realm, node.args[0]);
-  if (newConstraint.type === 'constraint') {
-    return Value.LogicGoalValue.fromGoal(
-      makeGoalFromConstraint(newConstraint.value)
-    );
+  const nodeLogic = evaluateASTNodeLogic(realm, node.args[0]);
+  let goal: logic.Goal | undefined;
+  if (nodeLogic.type === 'constraint') {
+    goal = makeGoalFromConstraint(nodeLogic.value);
   }
-  if (newConstraint.type === 'goal') {
-    return Value.LogicGoalValue.fromGoal(newConstraint.value);
+  if (nodeLogic.type === 'goal') {
+    goal = nodeLogic.value;
   }
-  throw new RuntimeError(`force: unexpected ${newConstraint.type}`);
+  if (goal) {
+    realm.logicGoals.push(goal);
+    return Value.LogicGoalValue.fromGoal(goal);
+  }
+  throw new RuntimeError(`force: unexpected ${nodeLogic.type}`);
 };

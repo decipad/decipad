@@ -23,7 +23,7 @@ export type ResultLogic = {
 };
 export type ResultSolutions = {
   type: 'solutions';
-  value: Array<Array<undefined | boolean | LogicVal>>;
+  value: Array<undefined | boolean | LogicVal>;
 };
 export type ResultUnknown = symbol;
 

@@ -1,7 +1,17 @@
 // eslint-disable-next-line no-restricted-imports
-import { and, run } from '@decipad/language-logic';
+import { and, run, type RunResult } from '@decipad/language-logic';
+import { customUnique, dequal } from '@decipad/utils';
 import type { Realm } from '../interpreter/Realm';
-import { Value } from '..';
+import { Value, logic } from '..';
+
+export type FilteredRunResult = Array<boolean | logic.Val>;
+
+const filterResult = (result: RunResult): FilteredRunResult => {
+  return customUnique(
+    result.map((r) => r[0]).filter(Boolean),
+    dequal
+  ) as FilteredRunResult;
+};
 
 export const evaluateSolution = (
   realm: Realm,
@@ -12,6 +22,6 @@ export const evaluateSolution = (
 
   return Value.LogicSolutionsValue.fromResult({
     type: 'solutions',
-    value: result,
+    value: filterResult(result),
   });
 };

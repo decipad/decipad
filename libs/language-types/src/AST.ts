@@ -11,6 +11,7 @@ export interface NodeLogicGoalValue {
 export interface NodeLogicConstraintValue {
   type: 'constraint';
   value: Constraint;
+  isRoot: boolean;
 }
 
 export interface NodeLogicConstraintFunctionValue {

@@ -7,6 +7,7 @@ export * from './bigint';
 export * from './byDesc';
 export * from './chunks';
 export * from './containsNumber';
+export * from './customUnique';
 export * from './date';
 export * from './deepequal';
 export * from './equalOrUndefined';

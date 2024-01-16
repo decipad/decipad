@@ -49,6 +49,7 @@ const internalEvaluateASTNodeLogic = (
       return {
         type: 'constraint' as const,
         value: makeConstraint(eqC, args, '='),
+        isRoot: true,
       };
     }
     case 'function-definition': {
@@ -71,7 +72,7 @@ export const evaluateASTNodeLogic = (
     return node.logicValue;
   }
   const value = internalEvaluateASTNodeLogic(realm, node);
-  if (value.type === 'constraint') {
+  if (value.type === 'constraint' && value.isRoot) {
     realm.logicGoals.push(makeGoalFromConstraint(value.value));
   } else if (value.type === 'goal') {
     realm.logicGoals.push(value.value);
