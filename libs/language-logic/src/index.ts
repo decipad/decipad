@@ -1,6 +1,6 @@
 export { nil, win } from './logicUtils';
 export { conj } from './Goal';
-export { eqC } from './Logic';
+export { eq, eqC } from './Logic';
 export { lvar } from './LogicVar';
 export { isStream } from './Stream';
 export { and, or, makeGoalFromConstraint, run, type RunResult } from './Goal';

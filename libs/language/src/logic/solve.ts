@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { and, run, type RunResult } from '@decipad/language-logic';
+import { and, eq, run, type RunResult } from '@decipad/language-logic';
 import { customUnique, dequal } from '@decipad/utils';
 import type { Realm } from '../interpreter/Realm';
 import { Value, logic } from '..';
@@ -19,13 +19,12 @@ export const evaluateSolution = async (
   name: string
 ): Promise<Value.LogicSolutionsValue> => {
   const isDefined = await evaluateRefLogic(realm, name);
+  const goals = realm.logicGoals;
   if (isDefined?.type === 'value') {
-    return Value.LogicSolutionsValue.fromResult({
-      type: 'solutions',
-      value: [isDefined.value],
-    });
+    const newGoal = eq(realm.logicVar(name), isDefined.value);
+    goals.push(newGoal);
   }
-  const allGoals = and(...realm.logicGoals);
+  const allGoals = and(...goals);
   const result = run(allGoals, realm.logicVar(name));
 
   return Value.LogicSolutionsValue.fromResult({

@@ -169,4 +169,46 @@ describe('logic: solve', () => {
       },
     });
   });
+
+  it('can combine existing variable and force', async () => {
+    expect(
+      await runCode(
+        `X = 3
+        force X > 4
+        solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [],
+      },
+    });
+  });
+
+  it('can combine existing variable and force 2', async () => {
+    expect(
+      await runCode(
+        `X = 3
+        force Y > X
+        solve Y`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [
+          {
+            max: logic.inf,
+            min: N(3),
+            type: 'domain',
+          },
+        ],
+      },
+    });
+  });
 });
