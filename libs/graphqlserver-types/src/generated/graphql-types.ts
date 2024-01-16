@@ -655,6 +655,7 @@ export type Query = {
   getExternalDataSourcesWorkspace: PagedResult;
   getNotion: Scalars['String']['output'];
   getPadById?: Maybe<Pad>;
+  getSubscriptionsPlans?: Maybe<Array<Maybe<SubscriptionPlan>>>;
   getWorkspaceById?: Maybe<Workspace>;
   getWorkspaceSecrets: Array<Secret>;
   me?: Maybe<User>;
@@ -920,6 +921,22 @@ export type SubscriptionPaymentStatus =
   | 'paid'
   | 'unpaid';
 
+export type SubscriptionPlan = {
+  __typename?: 'SubscriptionPlan';
+  collaborators?: Maybe<Scalars['Int']['output']>;
+  credits?: Maybe<Scalars['Int']['output']>;
+  currency: Scalars['String']['output'];
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  isDefault?: Maybe<Scalars['Boolean']['output']>;
+  key: Scalars['String']['output'];
+  paymentLink: Scalars['String']['output'];
+  price: Scalars['Int']['output'];
+  queries?: Maybe<Scalars['Int']['output']>;
+  storage?: Maybe<Scalars['Int']['output']>;
+  title?: Maybe<Scalars['String']['output']>;
+};
+
 export type SubscriptionStatus =
   | 'active'
   | 'canceled'
@@ -1183,6 +1200,7 @@ export type ResolversTypes = {
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   Subscription: ResolverTypeWrapper<{}>;
   SubscriptionPaymentStatus: SubscriptionPaymentStatus;
+  SubscriptionPlan: ResolverTypeWrapper<SubscriptionPlan>;
   SubscriptionStatus: SubscriptionStatus;
   TagChanges: ResolverTypeWrapper<TagChanges>;
   TagRecord: ResolverTypeWrapper<TagRecord>;
@@ -1255,6 +1273,7 @@ export type ResolversParentTypes = {
   SharedWithUser: SharedWithUser;
   String: Scalars['String']['output'];
   Subscription: {};
+  SubscriptionPlan: SubscriptionPlan;
   TagChanges: TagChanges;
   TagRecord: TagRecord;
   UnshareWithRoleInput: UnshareWithRoleInput;
@@ -1498,6 +1517,7 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   getExternalDataSourcesWorkspace?: Resolver<ResolversTypes['PagedResult'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesWorkspaceArgs, 'page' | 'workspaceId'>>;
   getNotion?: Resolver<ResolversTypes['String'], ParentType, ContextType, RequireFields<QueryGetNotionArgs, 'notebookId' | 'url'>>;
   getPadById?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<QueryGetPadByIdArgs, 'id'>>;
+  getSubscriptionsPlans?: Resolver<Maybe<Array<Maybe<ResolversTypes['SubscriptionPlan']>>>, ParentType, ContextType>;
   getWorkspaceById?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceByIdArgs, 'id'>>;
   getWorkspaceSecrets?: Resolver<Array<ResolversTypes['Secret']>, ParentType, ContextType, RequireFields<QueryGetWorkspaceSecretsArgs, 'workspaceId'>>;
   me?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
@@ -1654,6 +1674,22 @@ export type SubscriptionResolvers<ContextType = GraphqlContext, ParentType exten
   workspacesChanged?: SubscriptionResolver<ResolversTypes['WorkspacesChanges'], "workspacesChanged", ParentType, ContextType>;
 };
 
+export type SubscriptionPlanResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['SubscriptionPlan'] = ResolversParentTypes['SubscriptionPlan']> = {
+  collaborators?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  credits?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  currency?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  description?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  isDefault?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  paymentLink?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  price?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  queries?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  storage?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  title?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
 export type TagChangesResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['TagChanges'] = ResolversParentTypes['TagChanges']> = {
   added?: Resolver<Array<ResolversTypes['TagRecord']>, ParentType, ContextType>;
   removed?: Resolver<Array<ResolversTypes['TagRecord']>, ParentType, ContextType>;
@@ -1793,6 +1829,7 @@ export type Resolvers<ContextType = GraphqlContext> = {
   SharedWithRole?: SharedWithRoleResolvers<ContextType>;
   SharedWithUser?: SharedWithUserResolvers<ContextType>;
   Subscription?: SubscriptionResolvers<ContextType>;
+  SubscriptionPlan?: SubscriptionPlanResolvers<ContextType>;
   TagChanges?: TagChangesResolvers<ContextType>;
   TagRecord?: TagRecordResolvers<ContextType>;
   UnshareWithRoleInput?: UnshareWithRoleInputResolvers<ContextType>;

@@ -388,8 +388,24 @@ type CreditsPlan {
   plans: [CreditPricePlan!]!
 }
 
+type SubscriptionPlan {
+  paymentLink: String!
+  credits: Int
+  queries: Int
+  collaborators: Int
+  storage: Int
+  description: String
+  price: Int!
+  currency: String!
+  title: String
+  id: ID!
+  key: String!
+  isDefault: Boolean
+}
+
 extend type Query {
   getCreditsPlans: CreditsPlan
+  getSubscriptionsPlans: [SubscriptionPlan]
 }
 extend type Mutation {
   createUserViaMagicLink(email: String!): User!

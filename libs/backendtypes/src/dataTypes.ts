@@ -242,6 +242,21 @@ export interface CreditsPlan {
   plans: CreditsPricePlan[];
 }
 
+export interface SubscriptionPlan {
+  paymentLink: string;
+  nrOfCredits?: number;
+  nrOfQueries?: number;
+  nrOfCollaborators?: number;
+  description?: string;
+  price: number;
+  currency: string;
+  title: string;
+  id: string;
+  key: string;
+  isDefault?: boolean;
+  storage?: number;
+}
+
 /* Pagination */
 
 export type PageInput = {

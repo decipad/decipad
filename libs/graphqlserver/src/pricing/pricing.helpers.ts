@@ -1,9 +1,10 @@
 import { thirdParty } from '@decipad/backend-config';
-import { CreditsPlan } from '@decipad/backendtypes';
+import { CreditsPlan, SubscriptionPlan } from '@decipad/backendtypes';
 import Boom from '@hapi/boom';
 import Stripe from 'stripe';
 
-const { secretKey, apiVersion, extraCreditsProdId } = thirdParty().stripe;
+const { secretKey, apiVersion, extraCreditsProdId, subscriptionsProdId } =
+  thirdParty().stripe;
 const stripe = new Stripe(secretKey, {
   apiVersion,
 });
@@ -41,6 +42,38 @@ export const getPlansForCredits = async (): Promise<
       title: metadata.title,
       plans: filteredPlans,
     };
+  } catch (err) {
+    throw Boom.badImplementation('Error on Stripe configuration: ', err);
+  }
+};
+
+export const getPlansForSubscriptions = async (): Promise<
+  SubscriptionPlan[] | undefined
+> => {
+  try {
+    const subscriptionPlans = await stripe.prices.list({
+      product: subscriptionsProdId,
+    });
+
+    return subscriptionPlans.data.map((p) => {
+      // eslint-disable-next-line camelcase
+      const { id, metadata, unit_amount, currency } = p;
+      return {
+        id,
+        currency,
+        title: metadata.title,
+        key: metadata.key,
+        paymentLink: metadata.paymentLink,
+        // eslint-disable-next-line camelcase
+        price: unit_amount ?? 0,
+        nrOfCollaborators: Number(metadata.collaborators),
+        nrOfCredits: Number(metadata.credits),
+        nrOfQueries: Number(metadata.queries),
+        description: metadata.description,
+        storage: Number(metadata.storage),
+        isDefault: metadata.isDefault === 'true',
+      };
+    });
   } catch (err) {
     throw Boom.badImplementation('Error on Stripe configuration: ', err);
   }

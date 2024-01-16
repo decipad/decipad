@@ -110,6 +110,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.STRIPE_SECRET_KEY);
     case 'STRIPE_EXTRA_CREDITS_PRODUCT_ID':
       return valueOrDefault(name, process.env.STRIPE_EXTRA_CREDITS_PRODUCT_ID);
+    case 'STRIPE_SUBSCRIPTIONS_PRODUCT_ID':
+      return valueOrDefault(name, process.env.STRIPE_SUBSCRIPTIONS_PRODUCT_ID);
     case 'REACT_APP_STRIPE_PAYMENT_LINK':
       return valueOrDefault(name, process.env.REACT_APP_STRIPE_PAYMENT_LINK);
     case 'REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK':
@@ -288,6 +290,7 @@ export function thirdParty() {
       secretKey: env('STRIPE_SECRET_KEY'), // 'sk_test_...
       apiKey: env('STRIPE_API_KEY'), // 'pk_test_...
       extraCreditsProdId: env('STRIPE_EXTRA_CREDITS_PRODUCT_ID'), // prod_...
+      subscriptionsProdId: env('STRIPE_SUBSCRIPTIONS_PRODUCT_ID'),
     },
     defaultTokenExpirationSeconds: Number(
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')
