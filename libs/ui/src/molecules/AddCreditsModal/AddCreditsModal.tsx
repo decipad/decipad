@@ -1,4 +1,3 @@
-import { formatNumber } from '@decipad/format';
 import {
   useGetCreditsPlansQuery,
   useGetNotebookMetaQuery,
@@ -13,14 +12,13 @@ import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 
 type AddCreditsModalProps = {
   closeAction: () => void;
+  nrOfCredits: number;
   resourceId?: string;
 };
 
-// TODO: refactor this when we have multiple plans.
-const nrOfCredits = 500;
-
 const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
   closeAction,
+  nrOfCredits,
 }) => {
   const { notebook } = useRouteParams(notebooks({}).notebook);
   const [meta] = useGetNotebookMetaQuery({
@@ -69,10 +67,15 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
             <AddCreditsPaymentComponent
               resourceId={resourceId}
               closeAction={closeAction}
-              nrOfCredits={nrOfCredits}
+              nrOfCredits={defaultPlan?.nrOfCredits ?? 0}
             />
           )}
-          {!resourceId && <WrapperAddCreditsModal closeAction={closeAction} />}
+          {!resourceId && (
+            <WrapperAddCreditsModal
+              closeAction={closeAction}
+              nrOfCredits={defaultPlan?.nrOfCredits ?? 0}
+            />
+          )}
         </Elements>
       </StripeWrapper>
     </ClosableModal>

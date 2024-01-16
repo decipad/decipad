@@ -8,7 +8,9 @@ const stripe = new Stripe(secretKey, {
   apiVersion,
 });
 
-export const getPlansForCredits = async (): Promise<CreditsPlan> => {
+export const getPlansForCredits = async (): Promise<
+  CreditsPlan | undefined
+> => {
   try {
     const product = await stripe.products.retrieve(extraCreditsProdId);
 
