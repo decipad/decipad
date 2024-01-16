@@ -9,8 +9,7 @@ import {
 } from '@decipad/language-logic';
 import { type Realm } from '../interpreter';
 import { getIdentifierString } from '../utils';
-
-export type EvaluateFn = (realm: Realm, node: AST.Node) => AST.NodeLogicValue;
+import { EvaluateFn } from './types';
 
 const constraintFunctionCall = (
   realm: Realm,

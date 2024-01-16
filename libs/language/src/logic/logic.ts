@@ -10,6 +10,7 @@ import {
 import { getIdentifierString } from '../utils';
 import { evaluateFunctionCallLogic } from './functionCall';
 import { type Realm } from '../interpreter';
+import { evaluateFunctionDefLogic } from './functionDef';
 
 const internalEvaluateASTNodeLogic = (
   realm: Realm,
@@ -51,39 +52,7 @@ const internalEvaluateASTNodeLogic = (
       };
     }
     case 'function-definition': {
-      const [, args, body] = node.args;
-      const argValues = args.args.map((arg) => ({
-        type: 'logic_var' as const,
-        name: getIdentifierString(arg),
-      }));
-
-      const constraintFn: logic.ConstraintFn =
-        (...args) =>
-        (pkg) => {
-          const bodyVal = evaluateASTNodeLogic(realm, body);
-          if (bodyVal.type === 'constraint-function') {
-            const pkg2 = args.reduce<logic.Package>((p, v, argIndex) => {
-              const argValue = p.find(v);
-              if (argValue == null) {
-                throw new RuntimeError('unexpected missing argument');
-              }
-              if ((argValue as logic.LogicVar).type !== 'logic_var') {
-                return p.extendBinding(
-                  argValues[argIndex],
-                  argValue as logic.Val
-                );
-              }
-              return p;
-            }, pkg);
-            return bodyVal.value(...args)(pkg2);
-          }
-          return pkg;
-        };
-
-      return {
-        type: 'constraint-function',
-        value: constraintFn,
-      };
+      return evaluateFunctionDefLogic(realm, node, evaluateASTNodeLogic);
     }
     case 'function-call': {
       return evaluateFunctionCallLogic(realm, node, evaluateASTNodeLogic);
