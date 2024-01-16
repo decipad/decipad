@@ -2,7 +2,11 @@ import { ComponentProps, FC, useMemo, useEffect } from 'react';
 import { Editor } from './Editor.component';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
-import { EditorIdContext, useNotebookMetaData } from '@decipad/react-contexts';
+import {
+  EditorIdContext,
+  TabEditorContext,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
 import { useUndo } from './hooks/useUndo';
 import { MinimalRootEditorWithEventsAndTabsAndUndoAndTitleEditor } from '@decipad/editor-types';
@@ -70,27 +74,30 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const subEditor = controller.getTabEditor(tab.id);
   const titleEditor = controller.getTitleEditor();
 
+  const tabIndex = tabs.findIndex((t) => t.id === tab.id);
+
   return (
     <EditorIdContext.Provider value={notebookId}>
-      <Editor
-        key={tab.id}
-        notebookId={notebookId}
-        workspaceId={workspaceId}
-        readOnly={readOnly}
-        loaded={loaded}
-        editor={subEditor}
-        tabIndex={tabs.findIndex((t) => t.id === tab.id)}
-        titleEditor={
-          <TitleEditor
-            tab={tab.id}
-            editor={titleEditor}
-            initialValue={titleEditor.children}
-            readOnly={readOnly}
-            onUndo={controller.undo}
-            onRedo={controller.redo}
-          />
-        }
-      />
+      <TabEditorContext.Provider value={{ tabIndex }}>
+        <Editor
+          key={tab.id}
+          notebookId={notebookId}
+          workspaceId={workspaceId}
+          readOnly={readOnly}
+          loaded={loaded}
+          editor={subEditor}
+          titleEditor={
+            <TitleEditor
+              tab={tab.id}
+              editor={titleEditor}
+              initialValue={titleEditor.children}
+              readOnly={readOnly}
+              onUndo={controller.undo}
+              onRedo={controller.redo}
+            />
+          }
+        />
+      </TabEditorContext.Provider>
     </EditorIdContext.Provider>
   );
 };

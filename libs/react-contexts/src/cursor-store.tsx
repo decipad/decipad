@@ -21,11 +21,36 @@ export type CursorState<TCursorData extends CursorData = CursorData> = {
 
 export type UserCursorState = CursorState<UserCursorData>;
 
+export const cursorsForTab = <TCursorData extends CursorData>(
+  cursors: CursorState<TCursorData>[],
+  tabIndex: number
+) =>
+  cursors
+    .filter((c) => c.selection.anchor.path[0] === tabIndex)
+    .map((c) => ({
+      ...c,
+      selection: {
+        anchor: {
+          path: c.selection.anchor.path.slice(1),
+          offset: c.selection.anchor.offset,
+        },
+        focus: {
+          path: c.selection.focus.path.slice(1),
+          offset: c.selection.focus.offset,
+        },
+      },
+    }));
+
 export const cursorStore = createStore('cursor')({
   userCursors: [] as UserCursorState[],
   dragCursor: null as CursorState | null,
-}).extendActions((set) => ({
-  resetDragCursor() {
-    set.dragCursor(null);
-  },
-}));
+})
+  .extendSelectors((_state, get) => ({
+    userCursorsForTab: (tabIndex: number) =>
+      cursorsForTab(get.userCursors(), tabIndex),
+  }))
+  .extendActions((set) => ({
+    resetDragCursor() {
+      set.dragCursor(null);
+    },
+  }));
