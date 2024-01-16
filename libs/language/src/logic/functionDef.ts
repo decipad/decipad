@@ -10,10 +10,9 @@ export const evaluateFunctionDefLogic = async (
   evaluate: EvaluateFn
 ): Promise<AST.NodeLogicConstraintFunctionValue> => {
   const [, args, body] = node.args;
-  const argValues = args.args.map((arg) => ({
-    type: 'logic_var' as const,
-    name: getIdentifierString(arg),
-  }));
+  const argValues = args.args.map((arg) =>
+    realm.logicVar(getIdentifierString(arg))
+  );
   const bodyVal = await evaluate(realm, body);
 
   const constraintFn: logic.ConstraintFn =

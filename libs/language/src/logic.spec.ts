@@ -16,7 +16,9 @@ describe('logic: force by itself', () => {
   });
 
   it('can use force wrecklessly', async () => {
-    await expect(runCode(`force 3`)).rejects.toThrow('force: unexpected value');
+    await expect(runCode(`force 3 + 1`)).rejects.toThrow(
+      'force: unexpected value'
+    );
   });
 });
 
@@ -225,6 +227,46 @@ describe('logic: solve', () => {
       value: {
         type: 'solutions',
         value: [N(2)],
+      },
+    });
+  });
+
+  it('can use subtract', async () => {
+    expect(
+      await runCode(
+        `force X - 3 == 5
+        solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [N(8)],
+      },
+    });
+  });
+
+  it.only('can use subtract in inequations', async () => {
+    expect(
+      await runCode(
+        `force X - 3 > 5
+        solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [
+          {
+            max: logic.inf,
+            min: N(8),
+            type: 'domain',
+          },
+        ],
       },
     });
   });

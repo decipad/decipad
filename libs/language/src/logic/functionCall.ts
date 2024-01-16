@@ -17,7 +17,6 @@ const constraintFunctionCall = async (
   node: AST.FunctionCall,
   evaluate: EvaluateFn
 ): Promise<AST.NodeLogicConstraintValue> => {
-  const constraintsLastArg: logic.LogicVar = realm.logicVar(node);
   const [fn, ...args] = node.args;
   const funcName = getIdentifierString(fn);
   const constraintArgs: Array<logic.LogicVar | logic.Val> = await Promise.all(
@@ -38,7 +37,7 @@ const constraintFunctionCall = async (
 
   const isRoot = constraintFn.length > constraintArgs.length;
   if (isRoot) {
-    constraintArgs.push(constraintsLastArg);
+    constraintArgs.push(realm.logicVar(node));
   }
 
   return {

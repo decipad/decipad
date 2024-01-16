@@ -156,6 +156,8 @@ export const mulC: logic.ConstraintFn = (
   };
 };
 
+export const divC: logic.ConstraintFn = (x, y, z) => mulC(z, y, x);
+
 export const unify = (
   _a: logic.LogicVar | logic.Val | undefined,
   _b: logic.LogicVar | logic.Val | undefined,

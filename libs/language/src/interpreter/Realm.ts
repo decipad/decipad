@@ -100,8 +100,11 @@ export class Realm {
     // TODO: remove garbage from this map when AST nodes are removed
     let lVar = this.logicVars.get(name);
     if (!lVar) {
+      console.log('creating new lvar', name);
       lVar = lvar(name);
       this.logicVars.set(name, lVar);
+    } else {
+      console.log('found existing lvar', name);
     }
     return lVar;
   }

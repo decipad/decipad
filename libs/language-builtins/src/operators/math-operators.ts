@@ -12,7 +12,7 @@ import {
   buildType as t,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { addC, subC } from '@decipad/language-logic';
+import { addC, divC, mulC, subC } from '@decipad/language-logic';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec, Functor } from '../interfaces';
@@ -456,6 +456,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       ),
     operatorKind: 'infix',
     toMathML: ([a, b]) => `${a}<mo>*</mo>${b}`,
+    constraint: mulC,
   },
   // this is added when we use implicit multiplication instead of '*'
   // there is a separate function because this way we can tell it apart from '*'
@@ -481,6 +482,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       <mrow>${a}</mrow>
       <mrow>${b}</mrow>
     </mfrac>`,
+    constraint: divC,
   },
   per: {
     aliasFor: '/',

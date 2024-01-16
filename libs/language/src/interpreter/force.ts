@@ -10,6 +10,7 @@ export const evaluateForce = async (
   node: AST.Force
 ): Promise<Value.LogicGoalValue> => {
   const nodeLogic = await evaluateASTNodeLogic(realm, node.args[0]);
+  console.log('evaluateForce: nodeLogic', nodeLogic);
   let goal: logic.Goal | undefined;
   if (nodeLogic.type === 'constraint') {
     goal = makeGoalFromConstraint(nodeLogic.value);
