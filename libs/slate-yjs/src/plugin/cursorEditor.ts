@@ -6,11 +6,11 @@ import { type Session } from 'next-auth';
 import { jsonify } from '../utils/jsonify';
 import { MinimalRootEditor } from '@decipad/editor-types';
 import type {
-  TYjsEditor as GTYjsEditor,
+  // TYjsEditor as GTYjsEditor,
   TCursorEditor as GTCursorEditor,
 } from './types';
 
-type TYjsEditor = GTYjsEditor<MinimalRootEditor>;
+// type TYjsEditor = GTYjsEditor<MinimalRootEditor>;
 type TCursorEditor = GTCursorEditor<MinimalRootEditor>;
 
 const AWARENESS: WeakMap<TCursorEditor, Awareness> = new WeakMap();
@@ -77,7 +77,7 @@ export function withCursor<Editor extends MinimalRootEditor>(
 
   editor.destroy = () => {
     editor.onChange = onChange.bind(editor);
-    destroy.call(editor);
+    (destroy as any).call(editor); // HACK
   };
 
   const cursorEditor = editor as unknown as GTCursorEditor<Editor>;

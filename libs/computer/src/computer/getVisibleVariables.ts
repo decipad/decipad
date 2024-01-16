@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import type { Context } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { getExprRef } from '../exprRefs';
@@ -55,7 +56,7 @@ export const getVisibleVariables = (
       if (sym) {
         globalVars.add(sym);
 
-        const type = inferContext.stack.get(sym, 'global');
+        const type = inferContext.stack.get(sym);
         if (type?.columnNames != null) {
           for (const rootSymbol of [sym, toUserSymbol(sym)]) {
             if (rootSymbol) {

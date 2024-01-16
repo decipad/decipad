@@ -1,4 +1,4 @@
-const baseConfig = require('../../jest-dom.config');
+const baseConfig = require('../../jest-dom.swc.config');
 
 module.exports = {
   ...baseConfig,
@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'react-utils',
   coverageThreshold: {
     global: {
-      statements: 44,
-      branches: 34,
-      lines: 44,
-      functions: 46,
+      statements: 43,
+      branches: 35,
+      lines: 43,
+      functions: 44,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat

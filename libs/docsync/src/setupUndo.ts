@@ -41,5 +41,10 @@ export const setupUndo = <Editor extends DocSyncEditor>(
     editor.undoManager?.redo();
   };
 
+  // Overriden in `oneNotebookState` in `initEditor`;
+  editor.clearAll = () => {
+    throw new Error('Clear all not overridden');
+  };
+
   return editor;
 };

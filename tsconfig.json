@@ -77,6 +77,7 @@
       "@decipad/email-templates": ["emails/src/index.tsx"],
       "@decipad/emails": ["libs/emails/src/index.ts"],
       "@decipad/eslint-config-decipad": ["libs/eslint-config-decipad/index.js"],
+      "@decipad/export": ["libs/export/src/index.ts"],
       "@decipad/external-data-lambdas": [
         "libs/external-data-lambdas/src/index.ts"
       ],
@@ -90,6 +91,7 @@
       "@decipad/graphql-client": ["libs/graphql-client/src/index.ts"],
       "@decipad/graphqlresource": ["libs/graphqlresource/src/index.ts"],
       "@decipad/graphqlserver": ["libs/graphqlserver/src/index.ts"],
+      "@decipad/graphqlserver-types": ["libs/graphqlserver-types/src/index.ts"],
       "@decipad/graphqlserver/resolvers": [
         "libs/graphqlserver/src/resolvers.ts"
       ],
@@ -99,6 +101,10 @@
       "@decipad/interfaces": ["libs/interfaces/src/index.ts"],
       "@decipad/kafka-lite": ["libs/kafka-lite/src/index.ts"],
       "@decipad/language": ["libs/language/src/index.ts"],
+      "@decipad/language-utils": ["libs/language-utils/src/index.ts"],
+      "@decipad/language-units": ["libs/language-units/src/index.ts"],
+      "@decipad/language-types": ["libs/language-types/src/index.ts"],
+      "@decipad/language-builtins": ["libs/language-builtins/src/index.ts"],
       "@decipad/live-connect": ["libs/live-connect/src/index.ts"],
       "@decipad/message-packer": ["libs/message-packer/src/index.ts"],
       "@decipad/meta": ["libs/meta/src/index.ts"],

@@ -34,8 +34,8 @@ export class BlockProcessor {
 
   constructor(
     rootEditor: RootEditorController,
-    computer: RemoteComputer,
-    debounceEditorChangesMs: number
+    computer: RemoteComputer
+    // debounceEditorChangesMs: number
   ) {
     this.isFirst = true;
     this.rootEditor = rootEditor;
@@ -97,6 +97,7 @@ export class BlockProcessor {
     this.Computer.pushCompute({
       program: Array.from(this.ProgramCache.values()),
     });
+
     this.DirtyBlocksSet = new Map();
   }
 

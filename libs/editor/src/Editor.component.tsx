@@ -15,7 +15,15 @@ import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate-common';
 import { EditorLayout } from 'libs/ui/src/atoms';
-import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
+import {
+  ReactNode,
+  RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
 import { EditorChangeContext } from '../../react-contexts/src/editor-change';
@@ -23,7 +31,7 @@ import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { useAutoAnimate } from './hooks';
 import { useWriteLock } from './utils/useWriteLock';
-import { Scrubber } from 'slate';
+import { BaseEditor, Scrubber, Editor as SlateEditor } from 'slate';
 import { editorOnCopy } from './utils/editorOnCopy';
 import { editorOnPaste } from './utils/editorOnPaste';
 
@@ -73,14 +81,33 @@ const InsidePlate = ({
   </>
 );
 
-/**
- * TODO: remove Plate.id after plate patch
- */
 export const Editor = (props: EditorProps) => {
   const { editor, readOnly, workspaceId, notebookId } = props;
 
-  // Cursor remote presence
-  // useCursors(editor);
+  //
+  // It's important we don't run this in a useEffect.
+  // Because, React will render before the useEffect can run.
+  // At which point we will crash if the children make any assumptions.
+  //
+  // Like this, we can run normalizations on load.
+  // And this component will no re-render when user is simply editing.
+  //
+  if (editor != null) {
+    SlateEditor.normalize(editor as BaseEditor, { force: true });
+  }
+
+  //
+  // Why do we need this?
+  // - When you update `editor`, the component doesnt change state,
+  // - because as react sees it, nothing much changed. So it will not re-render
+  // - the children.
+  //
+  // Like this, we can tell react that it really is a new component.
+  //
+  const [key, setKey] = useState(0);
+  useEffect(() => {
+    setKey((k) => k + 1);
+  }, [editor]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const changeSubject = useContext(EditorChangeContext);
@@ -129,6 +156,7 @@ export const Editor = (props: EditorProps) => {
               <BlockLengthSynchronizationProvider editor={editor}>
                 <TeleportEditor editor={editor}>
                   <Plate<MyValue>
+                    key={key}
                     editor={editor}
                     onChange={onChange}
                     readOnly={
