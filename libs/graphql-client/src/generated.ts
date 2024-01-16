@@ -50,6 +50,23 @@ export type CreateOrUpdateSnapshotInput = {
   snapshotName: Scalars['String']['input'];
 };
 
+export type CreditPricePlan = {
+  __typename?: 'CreditPricePlan';
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  nrOfCredits: Scalars['Int']['output'];
+  price: Scalars['Int']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+};
+
+export type CreditsPlan = {
+  __typename?: 'CreditsPlan';
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  plans: Array<CreditPricePlan>;
+  title?: Maybe<Scalars['String']['output']>;
+};
+
 export type ExternalDataSource = {
   __typename?: 'ExternalDataSource';
   access: ResourceAccess;
@@ -622,6 +639,7 @@ export enum PermissionType {
 export type Query = {
   __typename?: 'Query';
   featuredPad?: Maybe<Pad>;
+  getCreditsPlans?: Maybe<CreditsPlan>;
   getExternalDataSource: ExternalDataSource;
   getExternalDataSources: PagedResult;
   getExternalDataSourcesWorkspace: PagedResult;
@@ -1353,6 +1371,11 @@ export type IncrementQueryCountMutationVariables = Exact<{
 
 
 export type IncrementQueryCountMutation = { __typename?: 'Mutation', incrementQueryCount: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } };
+
+export type GetCreditsPlansQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetCreditsPlansQuery = { __typename?: 'Query', getCreditsPlans?: { __typename?: 'CreditsPlan', id: string, title?: string | null, description?: string | null, plans: Array<{ __typename?: 'CreditPricePlan', id: string, title?: string | null, description?: string | null, price: number, nrOfCredits: number }> } | null };
 
 export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, dataSourceName?: string | null, name: string, workspace_id?: string | null, padId?: string | null, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, externalId?: string | null, keys: Array<{ __typename?: 'ExternalKey', lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> };
 
@@ -2218,6 +2241,26 @@ export const IncrementQueryCountDocument = gql`
 export function useIncrementQueryCountMutation() {
   return Urql.useMutation<IncrementQueryCountMutation, IncrementQueryCountMutationVariables>(IncrementQueryCountDocument);
 };
+export const GetCreditsPlansDocument = gql`
+    query GetCreditsPlans {
+  getCreditsPlans {
+    id
+    title
+    description
+    plans {
+      id
+      title
+      description
+      price
+      nrOfCredits
+    }
+  }
+}
+    `;
+
+export function useGetCreditsPlansQuery(options?: Omit<Urql.UseQueryArgs<GetCreditsPlansQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetCreditsPlansQuery, GetCreditsPlansQueryVariables>({ query: GetCreditsPlansDocument, ...options });
+};
 export const GetExternalDataSourcesDocument = gql`
     query GetExternalDataSources($notebookId: ID!) {
   getExternalDataSources(notebookId: $notebookId, page: {maxItems: 10000}) {
@@ -2357,6 +2400,8 @@ export type WithTypename<T extends { __typename?: any }> = Partial<T> & { __type
 export type GraphCacheKeysConfig = {
   Attachment?: (data: WithTypename<Attachment>) => null | string,
   CreateAttachmentForm?: (data: WithTypename<CreateAttachmentForm>) => null | string,
+  CreditPricePlan?: (data: WithTypename<CreditPricePlan>) => null | string,
+  CreditsPlan?: (data: WithTypename<CreditsPlan>) => null | string,
   ExternalDataSource?: (data: WithTypename<ExternalDataSource>) => null | string,
   ExternalKey?: (data: WithTypename<ExternalKey>) => null | string,
   KeyValue?: (data: WithTypename<KeyValue>) => null | string,
@@ -2402,6 +2447,7 @@ export type GraphCacheKeysConfig = {
 export type GraphCacheResolvers = {
   Query?: {
     featuredPad?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, WithTypename<Pad> | string>,
+    getCreditsPlans?: GraphCacheResolver<WithTypename<Query>, Record<string, never>, WithTypename<CreditsPlan> | string>,
     getExternalDataSource?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourceArgs, WithTypename<ExternalDataSource> | string>,
     getExternalDataSources?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesArgs, WithTypename<PagedResult> | string>,
     getExternalDataSourcesWorkspace?: GraphCacheResolver<WithTypename<Query>, QueryGetExternalDataSourcesWorkspaceArgs, WithTypename<PagedResult> | string>,
@@ -2437,6 +2483,19 @@ export type GraphCacheResolvers = {
     fields?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Array<WithTypename<KeyValue> | string>>,
     handle?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Scalars['String'] | string>,
     url?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Scalars['String'] | string>
+  },
+  CreditPricePlan?: {
+    description?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['String'] | string>,
+    id?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['ID'] | string>,
+    nrOfCredits?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['Int'] | string>,
+    price?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['Int'] | string>,
+    title?: GraphCacheResolver<WithTypename<CreditPricePlan>, Record<string, never>, Scalars['String'] | string>
+  },
+  CreditsPlan?: {
+    description?: GraphCacheResolver<WithTypename<CreditsPlan>, Record<string, never>, Scalars['String'] | string>,
+    id?: GraphCacheResolver<WithTypename<CreditsPlan>, Record<string, never>, Scalars['ID'] | string>,
+    plans?: GraphCacheResolver<WithTypename<CreditsPlan>, Record<string, never>, Array<WithTypename<CreditPricePlan> | string>>,
+    title?: GraphCacheResolver<WithTypename<CreditsPlan>, Record<string, never>, Scalars['String'] | string>
   },
   ExternalDataSource?: {
     access?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, WithTypename<ResourceAccess> | string>,
@@ -2763,6 +2822,7 @@ export type GraphCacheOptimisticUpdaters = {
 export type GraphCacheUpdaters = {
   Query?: {
     featuredPad?: GraphCacheUpdateResolver<{ featuredPad: Maybe<WithTypename<Pad>> }, Record<string, never>>,
+    getCreditsPlans?: GraphCacheUpdateResolver<{ getCreditsPlans: Maybe<WithTypename<CreditsPlan>> }, Record<string, never>>,
     getExternalDataSource?: GraphCacheUpdateResolver<{ getExternalDataSource: WithTypename<ExternalDataSource> }, QueryGetExternalDataSourceArgs>,
     getExternalDataSources?: GraphCacheUpdateResolver<{ getExternalDataSources: WithTypename<PagedResult> }, QueryGetExternalDataSourcesArgs>,
     getExternalDataSourcesWorkspace?: GraphCacheUpdateResolver<{ getExternalDataSourcesWorkspace: WithTypename<PagedResult> }, QueryGetExternalDataSourcesWorkspaceArgs>,
@@ -2865,6 +2925,19 @@ export type GraphCacheUpdaters = {
     fields?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>,
     handle?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>,
     url?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>
+  },
+  CreditPricePlan?: {
+    description?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
+    nrOfCredits?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
+    price?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>,
+    title?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditPricePlan>>, Record<string, never>>
+  },
+  CreditsPlan?: {
+    description?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditsPlan>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditsPlan>>, Record<string, never>>,
+    plans?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditsPlan>>, Record<string, never>>,
+    title?: GraphCacheUpdateResolver<Maybe<WithTypename<CreditsPlan>>, Record<string, never>>
   },
   ExternalDataSource?: {
     access?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>,
