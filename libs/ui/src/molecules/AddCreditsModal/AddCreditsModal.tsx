@@ -47,7 +47,7 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
   const defaultPlan = data?.plans.find((p) => p.isDefault);
   const defaultPrice = Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'usd',
+    currency: defaultPlan?.currency ?? 'usd',
   }).format((defaultPlan?.price ?? 0) / 100);
 
   return (
