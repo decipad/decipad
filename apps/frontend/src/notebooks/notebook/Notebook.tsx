@@ -44,6 +44,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
 } from 'react';
 import { Subject, interval, debounce } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
@@ -370,6 +371,7 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const [isNotebookCreated, setIsNotebookCreated] = useState(
     searchParams.get('openAiPanel') === 'true'
   );
+  const isNotebookCreatedRef = useRef(false);
 
   const allWorkspaces = useMemo(
     () =>
@@ -394,11 +396,12 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   }));
 
   useEffect(() => {
-    if (isNotebookCreated) {
+    if (isNotebookCreated && !isNotebookCreatedRef.current) {
       setIsNotebookCreated(false);
       if (!aiModeData.aiMode) {
         aiModeData.toggleAiMode();
       }
+      isNotebookCreatedRef.current = true;
     }
   }, [isNotebookCreated, aiModeData]);
 
