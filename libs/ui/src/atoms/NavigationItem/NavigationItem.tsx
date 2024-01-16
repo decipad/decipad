@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { noop } from '@decipad/utils';
+import { noop, OpaqueColor } from '@decipad/utils';
 import { css, SerializedStyles } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { useDrop } from 'react-dnd';
@@ -13,7 +13,6 @@ import {
   transparency,
   weakOpacity,
 } from '../../primitives';
-import { OpaqueColor } from '@decipad/utils';
 import { Anchor, DNDItemTypes } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
