@@ -170,6 +170,15 @@ export class AiAssistant {
   }
 
   /**
+   * Send AI Assistant Message
+   */
+  async sendChatMessage(message: string) {
+    await this.messageInput.click();
+    await this.messageInput.fill(message);
+    await this.sendMessage.click();
+  }
+
+  /**
    * Mock AI Assistant adding a formula.
    */
   async mockAddFormula() {
@@ -268,17 +277,6 @@ export class AiAssistant {
         'Hey there! Keep in mind that this experimental version can make mistakes. Please, provide feedback to help us improve.',
       ]);
     }, "AI show didn't open").toPass();
-  }
-
-  /**
-   * Close AI Assistant Pannel.
-   */
-  async closePannel() {
-    await expect(async () => {
-      await expect(this.messageInput).toBeVisible();
-      await this.chatToggle.click();
-      await expect(this.messageInput).toBeHidden();
-    }, "AI didn't close").toPass();
   }
 
   /**
