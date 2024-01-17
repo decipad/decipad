@@ -1,5 +1,7 @@
 /* eslint-disable camelcase */
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+// eslint-disable-next-line no-restricted-imports
+import { logic } from '@decipad/language-types';
 import { lvar } from './LogicVar';
 import { add, div, eq, lessEqual, mul, sub } from './Logic';
 import { and, implies, or, run } from './Goal';
@@ -7,7 +9,7 @@ import { fail } from './logicUtils';
 
 setupDeciNumberSnapshotSerializer();
 
-describe('constraints', () => {
+describe('logic goals', () => {
   it('can equal a var to a number', () => {
     const x = lvar('X');
     const g = eq(x, N(3));
@@ -428,5 +430,57 @@ describe('constraints', () => {
         ],
       ]
     `);
+  });
+
+  it.only('does X + 3 > 5', () => {
+    const x = lvar('X');
+    const y = lvar('Y');
+    const g1 = add(x, N(3), y);
+    expect(run(g1, [x])).toMatchObject([
+      [
+        {
+          max: logic.inf,
+          min: logic.minusInf,
+          type: 'domain',
+        },
+      ],
+    ]);
+    const g2 = lessEqual(N(5), y);
+    expect(run(g2, [y])).toMatchObject([
+      [
+        {
+          max: logic.inf,
+          min: N(5),
+          type: 'domain',
+        },
+      ],
+    ]);
+    const g = and(g1, g1);
+    expect(run(g, [x])).toMatchObject([
+      [
+        {
+          max: logic.inf,
+          min: N(2),
+          type: 'domain',
+        },
+      ],
+    ]);
+  });
+
+  it('does X * 3 > 10', () => {
+    const x = lvar('X');
+    const y = lvar('Y');
+    const g1 = mul(x, N(3), y);
+    const g2 = lessEqual(N(5), y);
+    const g = and(g2, g1);
+    expect(run(g, [x])).toMatchObject([
+      [
+        {
+          max: logic.inf,
+          min: N(2),
+          type: 'domain',
+        },
+      ],
+    ]);
   });
 });

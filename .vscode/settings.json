@@ -32,6 +32,7 @@
     "graphqlserver",
     "groupable",
     "indexeddb",
+    "inequations",
     "jsonify",
     "jsurl",
     "lambdawebsocket",

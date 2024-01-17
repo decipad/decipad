@@ -22,7 +22,7 @@ export const evaluateSolution = async (
   const goals = realm.logicGoals;
   if (isDefined?.type === 'value') {
     const newGoal = eq(realm.logicVar(name), isDefined.value);
-    goals.push(newGoal);
+    goals.unshift(newGoal);
   }
   const allGoals = and(...goals);
   const result = run(allGoals, realm.logicVar(name));
