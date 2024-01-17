@@ -55,11 +55,6 @@ export const processSessionComplete = async (
     metadata,
   } = event.data.object as Stripe.Checkout.Session;
 
-  console.log(
-    '====================================================== ',
-    event.data.object
-  );
-
   const data = await tables();
   const paymentLink = metadata?.paymentLink ?? '';
   const subscriptionId =
@@ -100,10 +95,10 @@ export const processSessionComplete = async (
     paymentLink,
     paymentStatus: payment_status,
     email: customer_details?.email || '',
-    // credits,
-    // queries,
-    // seats,
-    // storage,
+    credits,
+    queries,
+    seats,
+    storage,
   });
 
   await data.workspaces.put({
