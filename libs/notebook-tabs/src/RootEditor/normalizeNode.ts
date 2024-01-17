@@ -60,7 +60,7 @@ export const normalizeCurried =
         for (const plugin of plugins) {
           const pluginNormalized = plugin(topLevelEntry as MyNodeEntry);
           if (pluginNormalized) {
-            continue;
+            continue topLoop;
           }
         }
 
