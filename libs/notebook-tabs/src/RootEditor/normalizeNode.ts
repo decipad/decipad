@@ -1,4 +1,5 @@
-import { Element, type BaseEditor, NodeEntry, Node } from 'slate';
+import { MyNodeEntry } from '@decipad/editor-types';
+import { Element, type BaseEditor, NodeEntry, Node, Editor } from 'slate';
 
 //
 // An override of Slate's default normalizeNode behavior.
@@ -30,8 +31,6 @@ const normalizeNode = (editor: BaseEditor, entry: NodeEntry): boolean => {
   return false;
 };
 
-export type NormalizePlugin = (entry: NodeEntry) => boolean;
-
 //
 // An override to the normal `editor.normalize` that slate provides.
 //
@@ -40,46 +39,52 @@ export type NormalizePlugin = (entry: NodeEntry) => boolean;
 // 2) Plugins
 //
 export const normalizeCurried =
-  (editor: BaseEditor, plugins: Array<(entry: NodeEntry) => boolean>) => () => {
+  (editor: BaseEditor, plugins: Array<(entry: MyNodeEntry) => boolean>) =>
+  (): void => {
+    if (!Editor.isNormalizing(editor)) {
+      return;
+    }
+
     let normalizeMax = 0;
 
-    topLoop: while (normalizeMax < 200) {
-      normalizeMax++;
+    Editor.withoutNormalizing(editor, () => {
+      topLoop: while (normalizeMax < 200) {
+        normalizeMax++;
 
-      const topLevelEntry: NodeEntry = [editor, []];
-      const topLevelNormalized = normalizeNode(editor, topLevelEntry);
-      if (topLevelNormalized) {
-        continue;
-      }
-
-      for (const plugin of plugins) {
-        const pluginNormalized = plugin(topLevelEntry);
-        if (pluginNormalized) {
+        const topLevelEntry: NodeEntry = [editor, []];
+        const topLevelNormalized = normalizeNode(editor, topLevelEntry);
+        if (topLevelNormalized) {
           continue;
-        }
-      }
-
-      for (let i = 0; i < editor.children.length; i++) {
-        const entry: NodeEntry = [editor.children[i], [i]];
-        const normalized = normalizeNode(editor, entry);
-        if (normalized) {
-          continue topLoop;
         }
 
         for (const plugin of plugins) {
-          const pluginNormalized = plugin(entry);
+          const pluginNormalized = plugin(topLevelEntry as MyNodeEntry);
           if (pluginNormalized) {
-            continue topLoop;
+            continue;
           }
         }
+
+        for (let i = 0; i < editor.children.length; i++) {
+          const entry: NodeEntry = [editor.children[i], [i]];
+          const normalized = normalizeNode(editor, entry);
+          if (normalized) {
+            continue topLoop;
+          }
+
+          for (const plugin of plugins) {
+            const pluginNormalized = plugin(entry as MyNodeEntry);
+            if (pluginNormalized) {
+              continue topLoop;
+            }
+          }
+        }
+
+        // If we reach the end of all the loops, without continuing the loop.
+        // We're good.
+        break;
       }
-
-      // If we reach the end of all the loops, without continuing the loop.
-      // We're good.
-      break;
-    }
-
-    if (normalizeMax >= 200) {
-      throw new Error('Normalization couldnt finish after 200 iterations');
-    }
+      if (normalizeMax >= 200) {
+        throw new Error('Normalization couldnt finish after 200 iterations');
+      }
+    });
   };

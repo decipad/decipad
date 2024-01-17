@@ -1,18 +1,21 @@
 import { BaseEditor, Editor, Element } from 'slate';
-import { NormalizePlugin } from './normalizeNode';
 import {
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
+  MyNodeEntry,
 } from '@decipad/editor-types';
 
+type NormalizePlugin = (entry: MyNodeEntry) => boolean;
 type CurriedNormalizePlugin = (editor: BaseEditor) => NormalizePlugin;
 
 const ensureStructurePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node] = entry;
   if (!Editor.isEditor(node)) return false;
 
-  if (editor.children.length === 0) {
+  const firstChild = editor.children[0] as any;
+
+  if (editor.children.length === 0 || firstChild.type !== ELEMENT_TITLE) {
     editor.apply({
       type: 'insert_node',
       path: [0],
@@ -20,17 +23,6 @@ const ensureStructurePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
         type: ELEMENT_TITLE,
         children: [{ text: 'Welcome to Decipad!' }],
       } as any,
-    });
-    return true;
-  }
-
-  const firstChild = editor.children[0] as any;
-
-  if (firstChild.type !== ELEMENT_TITLE) {
-    editor.apply({
-      type: 'remove_node',
-      path: [0],
-      node: firstChild,
     });
     return true;
   }
@@ -47,32 +39,27 @@ const ensureStructurePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
     return true;
   }
 
-  const secondChild = editor.children[1] as any;
-
-  if (secondChild.type !== 'tab') {
-    editor.apply({
-      type: 'remove_node',
-      path: [1],
-      node: secondChild,
-    });
-    return true;
-  }
-
-  if (editor.children.length > 2) {
-    editor.apply({
-      type: 'remove_node',
-      path: [2],
-      node: editor.children[2],
-    });
-    return true;
-  }
-
   return false;
+};
+
+const removeOtherNodes: CurriedNormalizePlugin = (editor) => (entry) => {
+  const [node, path] = entry;
+
+  if (Editor.isEditor(node)) return false;
+  if (!Element.isElement(node)) return false;
+
+  if (node.type === ELEMENT_TITLE || node.type === ELEMENT_TAB) return false;
+
+  editor.apply({
+    type: 'remove_node',
+    node,
+    path,
+  });
+  return true;
 };
 
 const ensureParagraphInTab: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node, path] = entry;
-
   if (!Element.isElement(node)) return false;
 
   if (node.type !== ELEMENT_TAB) return false;
@@ -94,5 +81,6 @@ const ensureParagraphInTab: CurriedNormalizePlugin = (editor) => (entry) => {
 
 export const normalizers = (editor: BaseEditor): Array<NormalizePlugin> => [
   ensureStructurePlugin(editor),
+  removeOtherNodes(editor),
   ensureParagraphInTab(editor),
 ];
