@@ -10,6 +10,7 @@ import {
   useClaimNotebookMutation,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
+  useGetSubscriptionsPlansQuery,
   useGetWorkspacesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
@@ -598,21 +599,32 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
+  const [subscriptionPlansResult] = useGetSubscriptionsPlansQuery();
+
   useEffect(() => {
     const workspace = meta.data?.getPadById?.workspace;
     const usageList = workspace?.resourceUsages ?? [];
     const isWorkspacePremium = workspace?.isPremium;
+    const subscriptionPlans =
+      subscriptionPlansResult.data?.getSubscriptionsPlans;
+    const workspacePlan = workspace?.plan;
+    let quotaLimitFromPlan;
+
+    if (!workspacePlan) {
+      quotaLimitFromPlan = isWorkspacePremium
+        ? subscriptionPlans?.find((p) => p?.isDefault)?.credits
+        : subscriptionPlans?.find((p) => p?.key === 'free')?.credits;
+    }
+
+    quotaLimitFromPlan =
+      subscriptionPlans?.find((p) => p?.key === workspacePlan)?.credits ?? 0;
 
     const aiUsage = usageList.filter((u) => u?.resourceType === 'openai') ?? [];
     const promptTokens =
       aiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
     const completionTokens =
       aiUsage.find((u) => u?.id.includes('completion'))?.consumption ?? 0;
-    const tokensLimit =
-      aiUsage[0]?.quotaLimit ??
-      (isWorkspacePremium
-        ? Number(import.meta.env.VITE_MAX_CREDITS_PRO)
-        : Number(import.meta.env.VITE_MAX_CREDITS_FREE));
+    const tokensLimit = aiUsage[0]?.quotaLimit ?? quotaLimitFromPlan;
 
     // we only want to update the usage with the DB values when the user refreshes the page
     if (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) {
@@ -628,6 +640,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
     promptTokensUsed,
     completionTokensUsed,
     tokensQuotaLimit,
+    subscriptionPlansResult.data?.getSubscriptionsPlans,
   ]);
 
   if (isAssistantOpen && !isEmbed && editor && !isReadOnly) {
