@@ -604,19 +604,10 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   useEffect(() => {
     const workspace = meta.data?.getPadById?.workspace;
     const usageList = workspace?.resourceUsages ?? [];
-    const isWorkspacePremium = workspace?.isPremium;
     const subscriptionPlans =
       subscriptionPlansResult.data?.getSubscriptionsPlans;
     const workspacePlan = workspace?.plan;
-    let quotaLimitFromPlan;
-
-    if (!workspacePlan) {
-      quotaLimitFromPlan = isWorkspacePremium
-        ? subscriptionPlans?.find((p) => p?.isDefault)?.credits
-        : subscriptionPlans?.find((p) => p?.key === 'free')?.credits;
-    }
-
-    quotaLimitFromPlan =
+    const quotaLimitFromPlan =
       subscriptionPlans?.find((p) => p?.key === workspacePlan)?.credits ?? 0;
 
     const aiUsage = usageList.filter((u) => u?.resourceType === 'openai') ?? [];

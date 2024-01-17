@@ -142,18 +142,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const currentSubscriptionPlan = useMemo(() => {
     const plans = subscriptionPlans.data?.getSubscriptionsPlans ?? [];
 
-    if (!currentWorkspace?.plan) {
-      return currentWorkspace?.isPremium
-        ? plans.find((p) => p?.isDefault)
-        : plans.find((p) => p?.key === 'free');
-    }
-
     return plans.find((p) => p?.key === currentWorkspace?.plan);
-  }, [
-    currentWorkspace?.isPremium,
-    currentWorkspace?.plan,
-    subscriptionPlans.data?.getSubscriptionsPlans,
-  ]);
+  }, [currentWorkspace?.plan, subscriptionPlans.data?.getSubscriptionsPlans]);
 
   const {
     updateUsage,
