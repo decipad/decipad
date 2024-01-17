@@ -29,7 +29,7 @@ export const getPlansForCredits = async (): Promise<
         // eslint-disable-next-line camelcase
         price: unit_amount ?? 0,
         currency,
-        nrOfCredits: Number(metadata.credits),
+        credits: Number(metadata.credits),
         isDefault: metadata.isDefault === 'true',
         // not used yet
         promotionTag: metadata.promotionTag,
