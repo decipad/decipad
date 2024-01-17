@@ -49,9 +49,10 @@ import { ElementObserver } from './ElementObserver';
 import { createTitleEditor, TitleEditor } from './TitleEditor';
 import { BaseEditor, isNormalizing, Path, setNormalizing } from 'slate';
 import { RootEditorController } from './types';
-import { getMirrorEditorNormalizers } from './plugins/index';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
 import stringify from 'json-stringify-safe';
+import { normalizeCurried } from './RootEditor/normalizeNode';
+import { normalizers } from './RootEditor/plugins';
 
 const INITIAL_TAB_NAME = 'New Tab';
 const TITLE_EDITOR_INDEX = 0;
@@ -149,9 +150,14 @@ export class EditorController implements RootEditorController {
 
   private createMirrorEditor(): PlateEditor<NotebookValue> {
     const mirrorEditor = createPlateEditor<NotebookValue>({
-      plugins: getMirrorEditorNormalizers(),
+      plugins: [],
     }) as PlateEditor<NotebookValue>;
     const { apply, onChange } = mirrorEditor;
+
+    mirrorEditor.normalize = normalizeCurried(
+      mirrorEditor as BaseEditor,
+      normalizers(mirrorEditor as BaseEditor)
+    );
 
     const tryApplyingOpToMirror = (op: TOperation) => {
       try {
