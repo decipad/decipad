@@ -82,6 +82,9 @@ export class Realm {
 
   clearCacheForSymbols(symbols: string[]): void {
     this.expressionCache.clearCacheResultsForSymbols(symbols);
+    for (const sym of symbols) {
+      this.logicVars.delete(sym);
+    }
   }
 
   clearStats() {
