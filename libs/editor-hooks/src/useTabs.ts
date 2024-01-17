@@ -31,7 +31,7 @@ function _useTabs(
   return useMemo(
     () => (controller?.children.slice(1) as Array<TabElement>) ?? [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [renderKey]
+    [controller, renderKey]
   );
 }
 
