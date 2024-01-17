@@ -243,13 +243,13 @@ export interface CreditsPlan {
 }
 
 export interface SubscriptionPlan {
-  paymentLink: string;
+  paymentLink?: string;
   credits?: number;
   queries?: number;
   seats?: number;
   description?: string;
-  price: number;
-  currency: string;
+  price?: number;
+  currency?: string;
   title: string;
   id: string;
   key: string;

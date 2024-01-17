@@ -66,6 +66,7 @@ fragment DashboardWorkspace on Workspace {
   id
   name
   isPremium
+  plan
   pads(page: { maxItems: 10000 }) {
     items {
       ...WorkspaceNotebook

@@ -1,4 +1,4 @@
-import { thirdParty } from '@decipad/backend-config';
+import { limits, plans, thirdParty } from '@decipad/backend-config';
 import { CreditsPlan, SubscriptionPlan } from '@decipad/backendtypes';
 import Boom from '@hapi/boom';
 import Stripe from 'stripe';
@@ -55,7 +55,7 @@ export const getPlansForSubscriptions = async (): Promise<
       product: subscriptionsProdId,
     });
 
-    return subscriptionPlans.data.map((p) => {
+    const allPlans = subscriptionPlans.data.map((p) => {
       // eslint-disable-next-line camelcase
       const { id, metadata, unit_amount, currency } = p;
       return {
@@ -74,6 +74,20 @@ export const getPlansForSubscriptions = async (): Promise<
         isDefault: metadata.isDefault === 'true',
       };
     });
+
+    // small hack to include free plan so we don't have to read env variables in the FE
+    allPlans.push({
+      id: plans().free,
+      key: plans().free,
+      credits: limits().maxCredits.free,
+      title: 'Free plan',
+      currency: '',
+      seats: 1,
+      price: 0,
+      queries: limits().maxCredits.free,
+    });
+
+    return allPlans;
   } catch (err) {
     throw Boom.badImplementation('Error on Stripe configuration: ', err);
   }

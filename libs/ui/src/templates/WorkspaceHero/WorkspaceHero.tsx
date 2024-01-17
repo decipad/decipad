@@ -17,6 +17,8 @@ import { WorkspaceHeroHeader } from './WorkspaceHeroHeader.private';
 type WorkspaceHeroProps = {
   name: string;
   isPremium: boolean;
+  planName: string;
+  creditsPlan: number;
   membersCount: number;
   membersHref?: string;
   creditsHref?: string;
@@ -27,25 +29,19 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   name,
   isPremium,
   membersCount,
+  planName,
+  creditsPlan,
   membersHref,
   creditsHref,
   onCreateNotebook,
 }) => {
-  const plan = isPremium ? (
-    <span css={RainbowText}>Pro Plan</span>
-  ) : (
-    'Free plan'
-  );
+  const plan = isPremium ? <span css={RainbowText}>planName</span> : planName;
   const members = <MembersCounter number={membersCount} />;
   const navigate = useNavigate();
   const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
     useAiUsage();
 
-  const limit =
-    tokensQuotaLimit ??
-    (isPremium
-      ? Number(process.env.REACT_APP_MAX_CREDITS_PRO)
-      : Number(process.env.REACT_APP_MAX_CREDITS_FREE));
+  const limit = tokensQuotaLimit ?? creditsPlan;
   const creditsUsed = Math.floor(
     (promptTokensUsed + completionTokensUsed) / 2_000
   );

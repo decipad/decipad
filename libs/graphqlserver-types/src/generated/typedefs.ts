@@ -389,7 +389,7 @@ type CreditsPlan {
 }
 
 type SubscriptionPlan {
-  paymentLink: String!
+  paymentLink: String
   credits: Int
   queries: Int
   seats: Int
