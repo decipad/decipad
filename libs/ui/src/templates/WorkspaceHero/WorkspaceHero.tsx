@@ -13,6 +13,7 @@ import {
 } from '../../primitives';
 import { RainbowText } from '../../styles/card';
 import { WorkspaceHeroHeader } from './WorkspaceHeroHeader.private';
+import { env } from '@decipad/utils';
 
 type WorkspaceHeroProps = {
   name: string;
