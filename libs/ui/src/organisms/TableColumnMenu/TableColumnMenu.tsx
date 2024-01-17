@@ -27,6 +27,7 @@ import {
   Leaf,
   Number,
   Text,
+  List,
 } from '../../icons';
 import { MenuList, UnitMenuItem } from '../../molecules';
 import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
@@ -140,6 +141,14 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             selected={type.kind === 'number' && type.unit == null}
           >
             Number
+          </MenuItem>
+          <MenuItem
+            key="category"
+            icon={<List />}
+            onSelect={() => onChangeColumnType({ kind: 'category' })}
+            selected={type.kind === 'category'}
+          >
+            Category
           </MenuItem>
           <MenuList
             key="currency"
