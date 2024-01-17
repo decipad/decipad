@@ -5,6 +5,7 @@ import { notebooks } from '@decipad/routing';
 import {
   EditorIdContext,
   TabEditorContext,
+  TabEditorContextValue,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
 import { TitleEditor } from './TitleEditor.component';
@@ -60,6 +61,13 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
     return tabs.at(0);
   }, [tabId, tabs]);
 
+  const tabEditorContextValue: TabEditorContextValue = useMemo(
+    () => ({
+      tabIndex: tab ? tabs.findIndex((t) => t.id === tab.id) : -1,
+    }),
+    [tab, tabs]
+  );
+
   if (!tab) {
     if (showRecovery) {
       if (readOnly) {
@@ -74,11 +82,9 @@ export const TabEditorComponent: FC<TabEditorComponentProps> = ({
   const subEditor = controller.getTabEditor(tab.id);
   const titleEditor = controller.getTitleEditor();
 
-  const tabIndex = tabs.findIndex((t) => t.id === tab.id);
-
   return (
     <EditorIdContext.Provider value={notebookId}>
-      <TabEditorContext.Provider value={{ tabIndex }}>
+      <TabEditorContext.Provider value={tabEditorContextValue}>
         <Editor
           key={tab.id}
           notebookId={notebookId}
