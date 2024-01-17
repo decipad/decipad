@@ -17,6 +17,7 @@ import { getDefinedSymbol, getStatementFromProgram } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { createComputerStats } from './computerStats';
 import { ReadOnlyVarNameToBlockMap } from '../internalTypes';
+import { flattenNodes } from '../utils/flattenNodes';
 
 export type CacheContents = {
   result: IdentifiedResult;
@@ -59,6 +60,14 @@ export class ComputationRealm {
         this.interpreterRealm.functions.delete(sym);
         this.interpreterRealm.clearCacheForSymbols([sym]);
         this.inferContext.functionDefinitions.delete(sym);
+      }
+      if (this.interpreterRealm.logicGoals?.length) {
+        // evict logic goals that depend on this statement
+        const nodesBeingRemoved = new Set(flattenNodes(statement));
+        const goals = this.interpreterRealm.logicGoals.filter(
+          (goal) => !nodesBeingRemoved.has(goal.node)
+        );
+        this.interpreterRealm.logicGoals = goals;
       }
     }
   }

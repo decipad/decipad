@@ -23,6 +23,7 @@ export const evaluateForce = async (
     realm.logicGoals.push({
       priority,
       goal,
+      node,
     });
     return Value.LogicGoalValue.fromGoal(goal);
   }

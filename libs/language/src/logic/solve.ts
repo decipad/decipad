@@ -2,7 +2,7 @@
 import { and, eq, run, type RunResult } from '@decipad/language-logic';
 import { customUnique, dequal } from '@decipad/utils';
 import type { PrioritizedGoal, Realm } from '../interpreter/Realm';
-import { Value, logic } from '..';
+import { AST, Value, logic } from '..';
 import { evaluateRefLogic } from './ref';
 
 export type FilteredRunResult = Array<boolean | logic.Val>;
@@ -20,7 +20,8 @@ const sortGoals = (a: PrioritizedGoal, b: PrioritizedGoal): number => {
 
 export const evaluateSolution = async (
   realm: Realm,
-  name: string
+  name: string,
+  node: AST.Node
 ): Promise<Value.LogicSolutionsValue> => {
   const refLogic = await evaluateRefLogic(realm, name);
   const goals = realm.logicGoals;
@@ -29,6 +30,7 @@ export const evaluateSolution = async (
     goals.push({
       goal: newGoal,
       priority: 0,
+      node,
     });
   }
   const allGoals = and(...goals.sort(sortGoals).map((g) => g.goal));

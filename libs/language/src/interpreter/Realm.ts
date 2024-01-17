@@ -16,6 +16,7 @@ import { simpleExpressionEvaluate } from './simpleExpressionEvaluate';
 export interface PrioritizedGoal {
   goal: logic.Goal;
   priority: number;
+  node: AST.Node;
 }
 
 // The name "realm" comes from V8.

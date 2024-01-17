@@ -248,7 +248,7 @@ async function internalEvaluate(
       return evaluateForce(realm, node);
     }
     case 'solve': {
-      return evaluateSolution(realm, getIdentifierString(node.args[0]));
+      return evaluateSolution(realm, getIdentifierString(node.args[0]), node);
     }
   }
 }

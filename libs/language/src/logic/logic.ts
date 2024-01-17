@@ -77,11 +77,13 @@ export const evaluateASTNodeLogic = async (
     goal = {
       goal: makeGoalFromConstraint(value.value),
       priority: value.priority,
+      node,
     };
   } else if (value.type === 'goal') {
     goal = {
       goal: value.value,
       priority: value.priority,
+      node,
     };
   }
   if (goal) {
