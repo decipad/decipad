@@ -66,9 +66,9 @@ export const getPlansForSubscriptions = async (): Promise<
         paymentLink: metadata.paymentLink,
         // eslint-disable-next-line camelcase
         price: unit_amount ?? 0,
-        nrOfCollaborators: Number(metadata.collaborators),
-        nrOfCredits: Number(metadata.credits),
-        nrOfQueries: Number(metadata.queries),
+        seats: Number(metadata.seats),
+        credits: Number(metadata.credits),
+        queries: Number(metadata.queries),
         description: metadata.description,
         storage: Number(metadata.storage),
         isDefault: metadata.isDefault === 'true',

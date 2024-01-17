@@ -376,7 +376,7 @@ type CreditPricePlan {
   description: String
   price: Int!
   currency: String!
-  nrOfCredits: Int!
+  credits: Int!
   isDefault: Boolean
   promotionTag: String
 }
@@ -392,7 +392,7 @@ type SubscriptionPlan {
   paymentLink: String!
   credits: Int
   queries: Int
-  collaborators: Int
+  seats: Int
   storage: Int
   description: String
   price: Int!
@@ -711,6 +711,9 @@ type WorkspaceSubscription {
   status: SubscriptionStatus
   workspace: Workspace
   seats: Int
+  credits: Int
+  queries: Int
+  storage: Int
 }
 
 extend type Mutation {

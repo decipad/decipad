@@ -3,7 +3,7 @@ query GetSubscriptionsPlans {
     paymentLink
     credits
     queries
-    collaborators
+    seats
     storage
     description
     price

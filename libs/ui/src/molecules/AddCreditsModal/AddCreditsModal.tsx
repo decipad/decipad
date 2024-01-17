@@ -12,13 +12,13 @@ import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 
 type AddCreditsModalProps = {
   closeAction: () => void;
-  nrOfCredits: number;
+  credits: number;
   resourceId?: string;
 };
 
 const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
   closeAction,
-  nrOfCredits,
+  credits,
 }) => {
   const { notebook } = useRouteParams(notebooks({}).notebook);
   const [meta] = useGetNotebookMetaQuery({
@@ -30,7 +30,7 @@ const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
     <AddCreditsPaymentComponent
       resourceId={workspaceId}
       closeAction={closeAction}
-      nrOfCredits={nrOfCredits}
+      credits={credits}
     />
   );
 };
@@ -56,7 +56,7 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
     >
       <ModalWrapper>
         <ModalSubtitle>
-          <p>{defaultPlan?.nrOfCredits} Credits</p>
+          <p>{defaultPlan?.credits} Credits</p>
           <p>{defaultPrice}</p>
         </ModalSubtitle>
         <p css={p14Regular}>{defaultPlan?.description}</p>
@@ -67,13 +67,13 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
             <AddCreditsPaymentComponent
               resourceId={resourceId}
               closeAction={closeAction}
-              nrOfCredits={defaultPlan?.nrOfCredits ?? 0}
+              credits={defaultPlan?.credits ?? 0}
             />
           )}
           {!resourceId && (
             <WrapperAddCreditsModal
               closeAction={closeAction}
-              nrOfCredits={defaultPlan?.nrOfCredits ?? 0}
+              credits={defaultPlan?.credits ?? 0}
             />
           )}
         </Elements>

@@ -4,6 +4,7 @@ import {
   useCreateWorkspaceMutation,
   useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
+  useGetSubscriptionsPlansQuery,
   useGetWorkspacesQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
@@ -135,6 +136,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     () => allWorkspaces.find((w) => w.id === workspaceId),
     [allWorkspaces, workspaceId]
   );
+
+  //  const [defaultPlan] = useGetSubscriptionsPlansQuery();
 
   const {
     updateUsage,

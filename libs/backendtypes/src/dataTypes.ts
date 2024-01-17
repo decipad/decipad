@@ -229,7 +229,7 @@ export interface CreditsPricePlan {
   name?: string;
   description?: string;
   price: number;
-  nrOfCredits: number;
+  credits: number;
   isDefault?: boolean;
   promotionTag?: string;
   currency: string;
@@ -244,9 +244,9 @@ export interface CreditsPlan {
 
 export interface SubscriptionPlan {
   paymentLink: string;
-  nrOfCredits?: number;
-  nrOfQueries?: number;
-  nrOfCollaborators?: number;
+  credits?: number;
+  queries?: number;
+  seats?: number;
   description?: string;
   price: number;
   currency: string;

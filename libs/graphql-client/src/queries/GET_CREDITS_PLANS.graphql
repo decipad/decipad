@@ -8,7 +8,7 @@ query GetCreditsPlans {
       title
       description
       price
-      nrOfCredits
+      credits
       isDefault
       promotionTag
       currency
