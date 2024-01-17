@@ -12,11 +12,16 @@ import {
   buildType as t,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { addC, divC, mulC, subC } from '@decipad/language-logic';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { dateOverloads } from '../dateOverloads';
 import { BuiltinSpec, Functor } from '../interfaces';
 import { coherceToFraction } from '../utils/coherceToFraction';
+import {
+  addConstraint,
+  divConstraint,
+  mulConstraint,
+  subConstraint,
+} from '../logic/constraints';
 
 const binopFunctor = async ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -405,7 +410,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       'infix'
     ),
     toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>+</mo>${b}<mo>)</mo>`,
-    constraint: addC,
+    constraint: addConstraint,
   },
   '-': {
     ...overloadBuiltin(
@@ -436,7 +441,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       'infix'
     ),
     toMathML: ([a, b]) => `<mo>(</mo>${a}<mo>-</mo>${b}<mo>)</mo>`,
-    constraint: subC,
+    constraint: subConstraint,
   },
   'unary-': {
     argCount: 1,
@@ -456,7 +461,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       ),
     operatorKind: 'infix',
     toMathML: ([a, b]) => `${a}<mo>*</mo>${b}`,
-    constraint: mulC,
+    constraint: mulConstraint,
   },
   // this is added when we use implicit multiplication instead of '*'
   // there is a separate function because this way we can tell it apart from '*'
@@ -482,7 +487,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       <mrow>${a}</mrow>
       <mrow>${b}</mrow>
     </mfrac>`,
-    constraint: divC,
+    constraint: divConstraint,
   },
   per: {
     aliasFor: '/',

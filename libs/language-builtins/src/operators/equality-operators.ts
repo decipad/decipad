@@ -1,9 +1,8 @@
 // eslint-disable-next-line no-restricted-imports
 import { Type, buildType as t, compare } from '@decipad/language-types';
-// eslint-disable-next-line no-restricted-imports
-import { eqC } from '@decipad/language-logic';
 import { BuiltinSpec, FullBuiltinSpec } from '../interfaces';
 import { narrowFunctionCall } from '../narrowing';
+import { eqConstraint } from '../logic/constraints';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isEqual = (a: any, b: any) => {
@@ -35,7 +34,7 @@ export const equalityOperators: Record<string, BuiltinSpec> = {
     functor: equalityFunctor,
     operatorKind: 'infix',
     likesUnknowns: true,
-    constraint: eqC,
+    constraint: eqConstraint,
   },
   '!=': {
     argCount: 2,

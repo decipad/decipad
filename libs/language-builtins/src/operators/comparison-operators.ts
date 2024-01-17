@@ -4,12 +4,13 @@ import {
   InferError,
   buildType as t,
   compare,
-  logic,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { intersection, makeDomain } from '@decipad/language-logic';
 import { BuiltinSpec } from '../interfaces';
-import { binaryOpConstraint } from '../utils/logicHelpers';
+import {
+  greaterThanOrEqualConstraint,
+  lesserThanOrEqualConstraint,
+} from '../logic/constraints';
 
 const cmpFunctor = async ([left, right]: Type[]) => {
   if (left.type === 'boolean') {
@@ -17,22 +18,6 @@ const cmpFunctor = async ([left, right]: Type[]) => {
   }
   return Type.combine(right.sameAs(left), t.boolean());
 };
-
-const lesserThanOrEqualConstraint = binaryOpConstraint((p, x, dx, y, dy) => {
-  const di = intersection(dx, makeDomain(logic.minusInf, dy.max));
-  if (di) {
-    const di2 = intersection(dy, makeDomain(dx.min, logic.inf));
-    if (di2) {
-      const p1 = p.extendDomain(x, di);
-      const p2 = p1.extendDomain(y, di2);
-      return p2;
-    }
-  }
-  return false;
-});
-
-const greaterThanOrEqualConstraint: logic.ConstraintFn = (x, y) =>
-  lesserThanOrEqualConstraint(y, x);
 
 export const comparisonOperators: Record<string, BuiltinSpec> = {
   '<': {

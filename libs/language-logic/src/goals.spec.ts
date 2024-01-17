@@ -455,7 +455,7 @@ describe('logic goals', () => {
         },
       ],
     ]);
-    const g = and(g1, g1);
+    const g = and(g1, g2);
     expect(run(g, [x])).toMatchObject([
       [
         {

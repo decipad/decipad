@@ -37,5 +37,11 @@ export const evaluateFunctionDefLogic = async (
   return {
     type: 'constraint-function',
     value: constraintFn,
+    priority:
+      bodyVal.type === 'constraint-function' ||
+      bodyVal.type === 'constraint' ||
+      bodyVal.type === 'goal'
+        ? bodyVal.priority
+        : 0,
   };
 };

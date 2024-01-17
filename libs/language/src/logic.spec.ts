@@ -319,7 +319,7 @@ describe('inequations', () => {
     });
   });
 
-  it.only('can use mul in inequations', async () => {
+  it('can use mul in inequations', async () => {
     expect(
       await runCode(
         `force X * 3 > 9

@@ -13,6 +13,11 @@ import { ExpressionCache } from '../expression-cache';
 import { InterpreterStats, initialInterpreterStats } from './interpreterStats';
 import { simpleExpressionEvaluate } from './simpleExpressionEvaluate';
 
+export interface PrioritizedGoal {
+  goal: logic.Goal;
+  priority: number;
+}
+
 // The name "realm" comes from V8.
 // It's passed around during interpretation and
 // contains a stack of variables and a map of
@@ -29,7 +34,7 @@ export class Realm {
   previousStatementValue?: Value.Value;
   statementId?: string;
   expressionCache = new ExpressionCache<Value.Value>();
-  logicGoals: logic.Goal[] = [];
+  logicGoals: PrioritizedGoal[] = [];
   stats: InterpreterStats = initialInterpreterStats();
   private logicVars = new Map<string | object, logic.LogicVar>();
 

@@ -1,7 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
 import { RuntimeError, logic, type AST } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { getBuiltinByName } from '@decipad/language-builtins';
+import {
+  PrioritizedConstraintFn,
+  getBuiltinByName,
+} from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import {
   makeConstraint,
@@ -13,7 +16,7 @@ import { EvaluateFn } from './types';
 
 const constraintFunctionCall = async (
   realm: Realm,
-  constraintFn: logic.ConstraintFn,
+  constraintFn: PrioritizedConstraintFn,
   node: AST.FunctionCall,
   evaluate: EvaluateFn
 ): Promise<AST.NodeLogicConstraintValue> => {
@@ -35,15 +38,16 @@ const constraintFunctionCall = async (
     })
   );
 
-  const isRoot = constraintFn.length > constraintArgs.length;
+  const isRoot = constraintFn.constraint.length > constraintArgs.length;
   if (isRoot) {
     constraintArgs.push(realm.logicVar(node));
   }
 
   return {
     type: 'constraint' as const,
-    value: makeConstraint(constraintFn, constraintArgs, funcName),
+    value: makeConstraint(constraintFn.constraint, constraintArgs, funcName),
     isRoot,
+    priority: constraintFn.priority,
   };
 };
 
@@ -57,7 +61,7 @@ const maybeConstraintFunctionCall = async (
 
   const userFunc = realm.functions.get(funcName);
 
-  let constraintFn: logic.ConstraintFn | undefined;
+  let constraintFn: PrioritizedConstraintFn | undefined;
   if (userFunc) {
     const userFuncLogicValue = await evaluate(realm, userFunc);
     if (userFuncLogicValue.type !== 'constraint-function') {
@@ -65,7 +69,10 @@ const maybeConstraintFunctionCall = async (
         `Unexpected user function logic value of type${userFuncLogicValue.type}`
       );
     }
-    constraintFn = userFuncLogicValue.value;
+    constraintFn = {
+      constraint: userFuncLogicValue.value,
+      priority: userFuncLogicValue.priority,
+    };
   } else {
     const builtin = getBuiltinByName(funcName);
     if (!builtin) {
@@ -94,10 +101,12 @@ const maybeUnifyFunctionCall = async (
   if (!unifyGoals) {
     return undefined;
   }
+  let maxPriority = 0;
   const constraintArgs: Array<logic.Goal> = await Promise.all(
     args[0].args.map(async (arg) => {
       const argLogicValue = await evaluate(realm, arg);
       if (argLogicValue.type === 'constraint') {
+        maxPriority = Math.max(maxPriority, argLogicValue.priority);
         return makeGoalFromConstraint(argLogicValue.value);
       }
 
@@ -108,6 +117,7 @@ const maybeUnifyFunctionCall = async (
   return {
     type: 'goal',
     value: unifyGoals(...constraintArgs),
+    priority: maxPriority,
   };
 };
 

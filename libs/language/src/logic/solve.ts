@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { and, eq, run, type RunResult } from '@decipad/language-logic';
 import { customUnique, dequal } from '@decipad/utils';
-import type { Realm } from '../interpreter/Realm';
+import type { PrioritizedGoal, Realm } from '../interpreter/Realm';
 import { Value, logic } from '..';
 import { evaluateRefLogic } from './ref';
 
@@ -14,17 +14,24 @@ const filterResult = (result: RunResult): FilteredRunResult => {
   ) as FilteredRunResult;
 };
 
+const sortGoals = (a: PrioritizedGoal, b: PrioritizedGoal): number => {
+  return b.priority - a.priority;
+};
+
 export const evaluateSolution = async (
   realm: Realm,
   name: string
 ): Promise<Value.LogicSolutionsValue> => {
-  const isDefined = await evaluateRefLogic(realm, name);
+  const refLogic = await evaluateRefLogic(realm, name);
   const goals = realm.logicGoals;
-  if (isDefined?.type === 'value') {
-    const newGoal = eq(realm.logicVar(name), isDefined.value);
-    goals.unshift(newGoal);
+  if (refLogic?.type === 'value') {
+    const newGoal = eq(realm.logicVar(name), refLogic.value);
+    goals.push({
+      goal: newGoal,
+      priority: 0,
+    });
   }
-  const allGoals = and(...goals);
+  const allGoals = and(...goals.sort(sortGoals).map((g) => g.goal));
   const result = run(allGoals, realm.logicVar(name));
 
   return Value.LogicSolutionsValue.fromResult({

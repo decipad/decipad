@@ -12,6 +12,7 @@ import { evaluateFunctionCallLogic } from './functionCall';
 import { type Realm } from '../interpreter';
 import { evaluateFunctionDefLogic } from './functionDef';
 import { evaluateRefLogic } from './ref';
+import { type PrioritizedGoal } from '../interpreter/Realm';
 
 const internalEvaluateASTNodeLogic = async (
   realm: Realm,
@@ -48,6 +49,7 @@ const internalEvaluateASTNodeLogic = async (
         type: 'constraint' as const,
         value: makeConstraint(eqC, args, '='),
         isRoot: true,
+        priority: 0,
       };
     }
     case 'function-definition': {
@@ -70,11 +72,17 @@ export const evaluateASTNodeLogic = async (
     return node.logicValue;
   }
   const value = await internalEvaluateASTNodeLogic(realm, node);
-  let goal: logic.Goal | undefined;
+  let goal: PrioritizedGoal | undefined;
   if (value.type === 'constraint' && value.isRoot) {
-    goal = makeGoalFromConstraint(value.value);
+    goal = {
+      goal: makeGoalFromConstraint(value.value),
+      priority: value.priority,
+    };
   } else if (value.type === 'goal') {
-    goal = value.value;
+    goal = {
+      goal: value.value,
+      priority: value.priority,
+    };
   }
   if (goal) {
     realm.logicGoals.push(goal);

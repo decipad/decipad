@@ -6,17 +6,20 @@ import type { Constraint, ConstraintFn, Goal, LogicVar, Val } from './logic';
 export interface NodeLogicGoalValue {
   type: 'goal';
   value: Goal;
+  priority: number;
 }
 
 export interface NodeLogicConstraintValue {
   type: 'constraint';
   value: Constraint;
   isRoot: boolean;
+  priority: number;
 }
 
 export interface NodeLogicConstraintFunctionValue {
   type: 'constraint-function';
   value: ConstraintFn;
+  priority: number;
 }
 
 export interface NodeLogicValueValue {

@@ -11,13 +11,19 @@ export const evaluateForce = async (
 ): Promise<Value.LogicGoalValue> => {
   const nodeLogic = await evaluateASTNodeLogic(realm, node.args[0]);
   let goal: logic.Goal | undefined;
+  let priority = 0;
   if (nodeLogic.type === 'constraint') {
+    priority = nodeLogic.priority;
     goal = makeGoalFromConstraint(nodeLogic.value);
   } else if (nodeLogic.type === 'goal') {
+    priority = nodeLogic.priority;
     goal = nodeLogic.value;
   }
   if (goal) {
-    realm.logicGoals.unshift(goal);
+    realm.logicGoals.push({
+      priority,
+      goal,
+    });
     return Value.LogicGoalValue.fromGoal(goal);
   }
   throw new RuntimeError(`force: unexpected ${nodeLogic.type}`);
