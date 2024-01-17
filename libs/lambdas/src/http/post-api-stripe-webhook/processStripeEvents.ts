@@ -203,7 +203,7 @@ export const processSubscriptionUpdated = async (
 
   if (VALID_SUBSCRIPTION_STATES.includes(status)) {
     isPremium = true;
-    plan = plans().pro;
+    plan = workspace.plan ?? plans().pro;
   }
 
   if (cancel_at_period_end) {

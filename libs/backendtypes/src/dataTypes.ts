@@ -536,6 +536,10 @@ export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   paymentLink: string;
   paymentStatus: string;
   email: string;
+  credits?: number;
+  queries?: number;
+  storage?: number;
+  seats?: number;
 }
 
 export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
