@@ -1,6 +1,6 @@
 import DeciNumber from '@decipad/number';
 import { SerializedType, SerializedTypeKind } from './SerializedType';
-import { Goal as LogicGoal, Val as LogicVal } from './logic';
+import { Goal as LogicGoal } from './logic';
 
 export type ResultGenerator = (
   start?: number,
@@ -21,9 +21,12 @@ export type ResultLogic = {
   type: 'goal';
   value: LogicGoal;
 };
+
+export type LogicDomain = [DeciNumber, DeciNumber];
+
 export type ResultSolutions = {
   type: 'solutions';
-  value: Array<undefined | boolean | LogicVal>;
+  value: Array<DeciNumber | LogicDomain>;
 };
 export type ResultUnknown = symbol;
 

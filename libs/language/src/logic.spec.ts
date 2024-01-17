@@ -1,5 +1,4 @@
 // eslint-disable-next-line no-restricted-imports
-import { logic } from '@decipad/language-types';
 import { N } from '@decipad/number';
 import { runCode } from '.';
 
@@ -62,13 +61,7 @@ describe('logic: solve', () => {
       },
       value: {
         type: 'solutions',
-        value: [
-          {
-            max: logic.inf,
-            min: N(3),
-            type: 'domain',
-          },
-        ],
+        value: [[N(3), N(Infinity)]],
       },
     });
   });
@@ -86,13 +79,7 @@ describe('logic: solve', () => {
       },
       value: {
         type: 'solutions',
-        value: [
-          {
-            max: N(5),
-            min: N(3),
-            type: 'domain',
-          },
-        ],
+        value: [[N(3), N(5)]],
       },
     });
   });
@@ -110,13 +97,7 @@ describe('logic: solve', () => {
       },
       value: {
         type: 'solutions',
-        value: [
-          {
-            max: logic.inf,
-            min: N(3),
-            type: 'domain',
-          },
-        ],
+        value: [[N(3), N(Infinity)]],
       },
     });
   });
@@ -134,13 +115,7 @@ describe('logic: solve', () => {
       },
       value: {
         type: 'solutions',
-        value: [
-          {
-            max: logic.inf,
-            min: N(2),
-            type: 'domain',
-          },
-        ],
+        value: [[N(2), N(Infinity)]],
       },
     });
   });
@@ -157,13 +132,7 @@ describe('logic: solve', () => {
       },
       value: {
         type: 'solutions',
-        value: [
-          {
-            max: N(5),
-            min: N(3),
-            type: 'domain',
-          },
-        ],
+        value: [[N(3), N(5)]],
       },
     });
   });
@@ -181,21 +150,9 @@ describe('logic: solve', () => {
       value: {
         type: 'solutions',
         value: [
-          {
-            max: logic.inf,
-            min: N(3),
-            type: 'domain',
-          },
-          {
-            max: N(5),
-            min: N(3),
-            type: 'domain',
-          },
-          {
-            max: N(5),
-            min: logic.minusInf,
-            type: 'domain',
-          },
+          [N(3), N(Infinity)],
+          [N(3), N(5)],
+          [N(-Infinity), N(5)],
         ],
       },
     });
@@ -249,13 +206,7 @@ describe('logic: solve', () => {
       },
       value: {
         type: 'solutions',
-        value: [
-          {
-            max: logic.inf,
-            min: N(3),
-            type: 'domain',
-          },
-        ],
+        value: [[N(3), N(Infinity)]],
       },
     });
   });
@@ -308,13 +259,7 @@ describe('inequations', () => {
       },
       value: {
         type: 'solutions',
-        value: [
-          {
-            max: logic.inf,
-            min: N(2),
-            type: 'domain',
-          },
-        ],
+        value: [[N(2), N(Infinity)]],
       },
     });
   });
@@ -331,13 +276,7 @@ describe('inequations', () => {
       },
       value: {
         type: 'solutions',
-        value: [
-          {
-            max: logic.inf,
-            min: N(3),
-            type: 'domain',
-          },
-        ],
+        value: [[N(3), N(Infinity)]],
       },
     });
   });

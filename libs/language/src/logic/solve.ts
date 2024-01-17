@@ -1,18 +1,62 @@
 // eslint-disable-next-line no-restricted-imports
-import { and, eq, run, type RunResult } from '@decipad/language-logic';
+import {
+  and,
+  eq,
+  isDomain,
+  REAL_DOMAIN,
+  run,
+  type RunResult,
+} from '@decipad/language-logic';
+// eslint-disable-next-line no-restricted-imports
+import { Result } from '@decipad/language-types';
 import { customUnique, dequal } from '@decipad/utils';
 import type { PrioritizedGoal, Realm } from '../interpreter/Realm';
 import { AST, Value, logic } from '..';
 import { evaluateRefLogic } from './ref';
+import DeciNumber, { N } from '@decipad/number';
 
-export type FilteredRunResult = Array<boolean | logic.Val>;
+export type FilteredRunResult = Array<logic.Val>;
 
 const filterResult = (result: RunResult): FilteredRunResult => {
   return customUnique(
-    result.map((r) => r[0]).filter(Boolean),
+    result
+      .map((r) => r[0])
+      .filter(Boolean)
+      .map((r) => (r === true ? REAL_DOMAIN : r)),
     dequal
   ) as FilteredRunResult;
 };
+
+const logicNumberToNumber = (n: logic.LogicNumber): DeciNumber => {
+  switch (n) {
+    case logic.inf:
+      return N(Infinity);
+    case logic.minusInf:
+      return N(-Infinity);
+  }
+  return n;
+};
+
+const UNIVERSAL: Result.LogicDomain = [N(Infinity), N(-Infinity)];
+
+const domainToResultSolution = (
+  domain: logic.Domain
+): Result.ResultSolutions['value'][number] =>
+  typeof domain === 'boolean'
+    ? UNIVERSAL
+    : [logicNumberToNumber(domain.min), logicNumberToNumber(domain.max)];
+
+const oneFilteredRunResultToSolutionResult = (
+  result: FilteredRunResult[number]
+): Result.ResultSolutions['value'][number] =>
+  isDomain(result) || typeof result === 'boolean'
+    ? domainToResultSolution(result)
+    : logicNumberToNumber(result);
+
+const toValueResult = (result: FilteredRunResult): Result.ResultSolutions => ({
+  type: 'solutions',
+  value: result.map(oneFilteredRunResultToSolutionResult),
+});
 
 const sortGoals = (a: PrioritizedGoal, b: PrioritizedGoal): number => {
   return b.priority - a.priority;
@@ -36,8 +80,7 @@ export const evaluateSolution = async (
   const allGoals = and(...goals.sort(sortGoals).map((g) => g.goal));
   const result = run(allGoals, realm.logicVar(name));
 
-  return Value.LogicSolutionsValue.fromResult({
-    type: 'solutions',
-    value: filterResult(result),
-  });
+  return Value.LogicSolutionsValue.fromResult(
+    toValueResult(filterResult(result))
+  );
 };

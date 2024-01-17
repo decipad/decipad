@@ -5,4 +5,10 @@ export { lvar } from './LogicVar';
 export { isStream } from './Stream';
 export { and, or, makeGoalFromConstraint, run, type RunResult } from './Goal';
 export { makeConstraint } from './Constraint';
-export { getDomain, makeDomain, intersection } from './Domain';
+export {
+  getDomain,
+  makeDomain,
+  intersection,
+  REAL_DOMAIN,
+  isDomain,
+} from './Domain';
