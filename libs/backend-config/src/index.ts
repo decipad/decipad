@@ -135,6 +135,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN);
     case 'WORKSPACE_PRO_PLAN':
       return valueOrDefault(name, process.env.WORKSPACE_PRO_PLAN);
+    case 'WORKSPACE_FREE_PLAN_NAME':
+      return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN_NAME);
     case 'OPENAI_DECIPAD_GPT_BEARER_KEY':
       return valueOrDefault(name, process.env.OPENAI_DECIPAD_GPT_BEARER_KEY);
   }
@@ -227,6 +229,7 @@ export function auth() {
 export function plans() {
   return {
     free: env('WORKSPACE_FREE_PLAN'),
+    freePlanName: env('WORKSPACE_FREE_PLAN_NAME'),
     pro: env('WORKSPACE_PRO_PLAN'),
   };
 }

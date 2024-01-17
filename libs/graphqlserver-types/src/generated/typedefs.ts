@@ -395,8 +395,8 @@ type SubscriptionPlan {
   seats: Int
   storage: Int
   description: String
-  price: Int!
-  currency: String!
+  price: Int
+  currency: String
   title: String
   id: ID!
   key: String!

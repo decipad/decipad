@@ -925,13 +925,13 @@ export type SubscriptionPaymentStatus =
 export type SubscriptionPlan = {
   __typename?: 'SubscriptionPlan';
   credits?: Maybe<Scalars['Int']['output']>;
-  currency: Scalars['String']['output'];
+  currency?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   isDefault?: Maybe<Scalars['Boolean']['output']>;
   key: Scalars['String']['output'];
   paymentLink?: Maybe<Scalars['String']['output']>;
-  price: Scalars['Int']['output'];
+  price?: Maybe<Scalars['Int']['output']>;
   queries?: Maybe<Scalars['Int']['output']>;
   seats?: Maybe<Scalars['Int']['output']>;
   storage?: Maybe<Scalars['Int']['output']>;
@@ -1469,7 +1469,7 @@ export type GetNotionQuery = { __typename?: 'Query', getNotion: string };
 export type GetSubscriptionsPlansQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetSubscriptionsPlansQuery = { __typename?: 'Query', getSubscriptionsPlans?: Array<{ __typename?: 'SubscriptionPlan', paymentLink?: string | null, credits?: number | null, queries?: number | null, seats?: number | null, storage?: number | null, description?: string | null, price: number, currency: string, title?: string | null, id: string, key: string, isDefault?: boolean | null } | null> | null };
+export type GetSubscriptionsPlansQuery = { __typename?: 'Query', getSubscriptionsPlans?: Array<{ __typename?: 'SubscriptionPlan', paymentLink?: string | null, credits?: number | null, queries?: number | null, seats?: number | null, storage?: number | null, description?: string | null, price?: number | null, currency?: string | null, title?: string | null, id: string, key: string, isDefault?: boolean | null } | null> | null };
 
 export type UserQueryVariables = Exact<{ [key: string]: never; }>;
 

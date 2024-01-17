@@ -55,7 +55,7 @@ export const getPlansForSubscriptions = async (): Promise<
       product: subscriptionsProdId,
     });
 
-    const allPlans = subscriptionPlans.data.map((p) => {
+    const allPlans: SubscriptionPlan[] = subscriptionPlans.data.map((p) => {
       // eslint-disable-next-line camelcase
       const { id, metadata, unit_amount, currency } = p;
       return {
@@ -80,10 +80,8 @@ export const getPlansForSubscriptions = async (): Promise<
       id: plans().free,
       key: plans().free,
       credits: limits().maxCredits.free,
-      title: 'Free plan',
-      currency: '',
+      title: plans().freePlanName,
       seats: 1,
-      price: 0,
       queries: limits().maxCredits.free,
     });
 

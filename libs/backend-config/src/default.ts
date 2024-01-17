@@ -79,6 +79,7 @@ const defaultEnvValues = {
   DECI_TOKENS_TO_CREDITS: '2000',
   WORKSPACE_FREE_PLAN: 'free',
   WORKSPACE_PRO_PLAN: 'pro',
+  WORKSPACE_FREE_PLAN_NAME: 'Free plan',
   OPENAI_DECIPAD_GPT_BEARER_KEY: 'hello',
 };
 

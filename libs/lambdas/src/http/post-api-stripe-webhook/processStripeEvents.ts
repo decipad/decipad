@@ -49,6 +49,7 @@ export const processSessionComplete = async (
 ) => {
   const {
     client_reference_id,
+    payment_link,
     payment_status,
     customer_details,
     subscription,
@@ -56,14 +57,19 @@ export const processSessionComplete = async (
   } = event.data.object as Stripe.Checkout.Session;
 
   const data = await tables();
-  const paymentLink = metadata?.paymentLink ?? '';
+  let plan = plans().free;
+
+  if (payment_status === 'paid') {
+    plan = metadata?.key ?? plans().pro;
+  }
+  const paymentLink =
+    typeof payment_link === 'string' ? payment_link : payment_link?.id || '';
   const subscriptionId =
     typeof subscription === 'string' ? subscription : subscription?.id ?? '';
-  const plan = payment_status === 'paid' ? plans().pro : plans().free;
-  const credits = metadata?.credits;
-  const seats = metadata?.seats;
-  const storage = metadata?.storage;
-  const queries = metadata?.queries;
+  const credits = Number(metadata?.credits);
+  const seats = Number(metadata?.seats);
+  const storage = Number(metadata?.storage);
+  const queries = Number(metadata?.queries);
 
   if (!client_reference_id) {
     throw Boom.badRequest('Webhook Error: invalid client reference');

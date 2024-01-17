@@ -63,6 +63,7 @@ const envVarNames = [
   'DECI_TOKENS_TO_CREDITS',
   'WORKSPACE_PRO_PLAN',
   'WORKSPACE_FREE_PLAN',
+  'WORKSPACE_FREE_PLAN_NAME',
 ];
 
 function getEnvVar(name) {
