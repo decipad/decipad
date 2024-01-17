@@ -136,7 +136,7 @@ export const div = (
   b: logic.LogicNumber
 ): logic.LogicNumber => {
   if (isInfinity(a) && isInfinity(b)) {
-    throw new Error('dont know how to divide two infinite numbers');
+    return a;
   }
   if (isInfinity(b) && !isInfinity(a)) {
     return ZERO;

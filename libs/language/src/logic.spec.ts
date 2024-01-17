@@ -334,7 +334,7 @@ describe('inequations', () => {
         value: [
           {
             max: logic.inf,
-            min: N(2),
+            min: N(3),
             type: 'domain',
           },
         ],

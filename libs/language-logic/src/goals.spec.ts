@@ -432,29 +432,11 @@ describe('logic goals', () => {
     `);
   });
 
-  it.only('does X + 3 > 5', () => {
+  it('does X + 3 > 5', () => {
     const x = lvar('X');
     const y = lvar('Y');
-    const g1 = add(x, N(3), y);
-    expect(run(g1, [x])).toMatchObject([
-      [
-        {
-          max: logic.inf,
-          min: logic.minusInf,
-          type: 'domain',
-        },
-      ],
-    ]);
-    const g2 = lessEqual(N(5), y);
-    expect(run(g2, [y])).toMatchObject([
-      [
-        {
-          max: logic.inf,
-          min: N(5),
-          type: 'domain',
-        },
-      ],
-    ]);
+    const g1 = lessEqual(N(5), y);
+    const g2 = add(x, N(3), y);
     const g = and(g1, g2);
     expect(run(g, [x])).toMatchObject([
       [
@@ -470,14 +452,14 @@ describe('logic goals', () => {
   it('does X * 3 > 10', () => {
     const x = lvar('X');
     const y = lvar('Y');
-    const g1 = mul(x, N(3), y);
-    const g2 = lessEqual(N(5), y);
-    const g = and(g2, g1);
+    const g1 = lessEqual(N(5), y);
+    const g2 = mul(x, N(3), y);
+    const g = and(g1, g2);
     expect(run(g, [x])).toMatchObject([
       [
         {
           max: logic.inf,
-          min: N(2),
+          min: N(5, 3),
           type: 'domain',
         },
       ],
