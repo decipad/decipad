@@ -12,7 +12,7 @@ import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 
 type AddCreditsModalProps = {
   closeAction: () => void;
-  credits: number;
+  credits?: number;
   resourceId?: string;
 };
 
@@ -30,7 +30,7 @@ const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
     <AddCreditsPaymentComponent
       resourceId={workspaceId}
       closeAction={closeAction}
-      credits={credits}
+      credits={credits ?? 0}
     />
   );
 };
@@ -73,7 +73,7 @@ export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
           {!resourceId && (
             <WrapperAddCreditsModal
               closeAction={closeAction}
-              credits={defaultPlan?.credits ?? 0}
+              credits={defaultPlan?.credits}
             />
           )}
         </Elements>
