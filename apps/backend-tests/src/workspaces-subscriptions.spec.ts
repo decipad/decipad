@@ -109,7 +109,12 @@ test('workspaces', (ctx) => {
           invoice_creation: null,
           livemode: false,
           locale: 'auto',
-          metadata: {},
+          metadata: {
+            credits: '50',
+            queries: '50',
+            seats: '1',
+            storage: '0',
+          },
           mode: 'subscription',
           payment_intent: null,
           payment_link: 'foo.bar',
