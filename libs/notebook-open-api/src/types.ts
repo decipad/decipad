@@ -54,7 +54,7 @@ export interface NotebookOpenApi {
     params:
       | { varName: string; elementId?: undefined }
       | { elementId: string; varName?: undefined }
-  ) => string;
+  ) => GenericSummaryResult;
 
   // basic element manipulation
   getElementById: (params: {
@@ -63,7 +63,8 @@ export interface NotebookOpenApi {
   removeElement: (params: { elementId: string }) => GenericSummaryResult;
   appendElement: (params: { element: AnyElement }) => GenericSummaryResult; // internal
 
-  // manipulate elements
+  // notebook title
+  changeNotebookTitle: (params: { newTitle: string }) => GenericSummaryResult;
 
   // text
   appendText: (params: {

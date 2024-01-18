@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/computer';
+import { RemoteComputer } from '@decipad/remote-computer';
 import { DocSyncEditor, DocSyncOptions } from '@decipad/docsync';
 import { BlockProcessor } from '@decipad/notebook-tabs';
 import { MyPlatePlugin } from '@decipad/editor-types';
@@ -8,7 +8,6 @@ interface InitNotebookStateOptions {
   docsync: Omit<DocSyncOptions, 'editor' | 'controller'>;
   plugins: MyPlatePlugin[];
   onChangeTitle: (title: string) => void;
-  onCreateSnapshot: () => void;
 }
 
 export type EnhancedPromise<T> = typeof Promise & {
@@ -22,7 +21,7 @@ export interface NotebookState {
   notebookId?: string | undefined;
   syncClientState: 'idle' | 'created';
   editor?: DocSyncEditor | undefined;
-  computer: Computer | undefined;
+  computer: RemoteComputer | undefined;
   initEditor: (
     notebookId: string,
     options: InitNotebookStateOptions,

@@ -42,7 +42,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     <S.AppWrapper isEmbed={isEmbed}>
       {topbar && <header>{topbar}</header>}
 
-      <S.MainWrapper isEmbed={isEmbed} ref={scrollToRef}>
+      <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
         <S.ArticleWrapper
           isEmbed={isEmbed}
           isAssistantOpen={assistantOpen}
@@ -51,7 +51,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
         >
-          <S.NotebookSpacingWrapper ref={overflowingDiv}>
+          <S.NotebookSpacingWrapper
+            ref={overflowingDiv}
+            id="overflowing-editor"
+          >
             {notebook}
           </S.NotebookSpacingWrapper>
           {tabs}

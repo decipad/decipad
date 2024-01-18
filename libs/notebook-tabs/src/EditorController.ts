@@ -51,6 +51,7 @@ import { BaseEditor, isNormalizing, Path, setNormalizing } from 'slate';
 import { RootEditorController } from './types';
 import { getMirrorEditorNormalizers } from './plugins/index';
 import { withoutNormalizingEditors } from './withoutNormalizingEditors';
+import stringify from 'json-stringify-safe';
 
 const INITIAL_TAB_NAME = 'New Tab';
 const TITLE_EDITOR_INDEX = 0;
@@ -107,6 +108,20 @@ export class EditorController implements RootEditorController {
     this.mirrorEditor = this.createMirrorEditor();
   }
 
+  private debugPrintMirrorState() {
+    // eslint-disable-next-line no-console
+    console.log(
+      'mirror editor children:',
+      stringify(this.mirrorEditor.children)
+    );
+    // eslint-disable-next-line no-console
+    console.log('title editor children:', stringify(this.titleEditor.children));
+    this.tabEditors.forEach((editor, index) => {
+      // eslint-disable-next-line no-console
+      console.log(`tab editor ${index} children:`, stringify(editor.children));
+    });
+  }
+
   private createTitleEditor(): TitleEditor {
     const titleEditor = createTitleEditor();
     titleEditor.children = [];
@@ -142,7 +157,8 @@ export class EditorController implements RootEditorController {
       try {
         apply(op);
       } catch (err) {
-        console.error('Error applying op to mirror', op);
+        console.error('Error applying op to mirror', stringify(op, null, '\t'));
+        this.debugPrintMirrorState();
         console.error(err);
         throw err;
       }
@@ -285,6 +301,10 @@ export class EditorController implements RootEditorController {
 
   // ======== Slate Editor Stubs ========
 
+  public withoutCapturingUndo(cb: () => void): void {
+    cb();
+  }
+
   public withoutNormalizing(cb: () => void): void {
     // Here we subscribe to new editors that may be created while processing an operation.
     // This allows us to prevent normalization from occurring immediately after the new sub-editor apply,
@@ -303,7 +323,14 @@ export class EditorController implements RootEditorController {
         });
       }
     });
-    withoutNormalizingEditors([this.mirrorEditor, ...this.tabEditors], cb);
+    withoutNormalizingEditors(
+      [
+        this.mirrorEditor,
+        this.titleEditor as unknown as TEditor,
+        ...this.tabEditors,
+      ],
+      cb
+    );
     sub.unsubscribe();
     for (const after of afterNormalizing) {
       // here we return the normalization of any new editor to the previous "isNormalizing" state.
@@ -769,6 +796,8 @@ export class EditorController implements RootEditorController {
         withoutNormalizing(callback);
       });
     };
+
+    editor.withoutCapturingUndo = this.withoutCapturingUndo;
 
     editor.apply = (op) => {
       if (op.FROM_ROOT) {

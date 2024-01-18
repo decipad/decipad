@@ -1,7 +1,7 @@
-const domConfig = require('../../jest-dom.config');
+const baseConfig = require('../../jest-dom.swc.config');
 
 module.exports = {
-  ...domConfig,
+  ...baseConfig,
   rootDir: __dirname,
   displayName: 'editor-hooks',
 };

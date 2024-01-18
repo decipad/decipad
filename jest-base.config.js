@@ -2,7 +2,6 @@
 // we need to also ensure a defined TZ for the tests here just in case of e.g. `yarn nx test ui`.
 process.env.TZ = process.env.TZ || 'America/Los_Angeles';
 
-const { join } = require('path');
 const { presets, plugins, moduleNameMapper } = require('./babel-web.config');
 
 module.exports = {
@@ -21,13 +20,12 @@ module.exports = {
     '^.+\\.mjs$': ['babel-jest', { presets, plugins }],
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(lib0|y-protocols|@udecode/plate-.*|nanoid|@decipad/safejs|@formkit/auto-animate|.*dnd.*|next-auth|is-stream|get-stream|langchain|jsonpath-plus|react-tweet|p-time|mimic-function)/)',
+    'node_modules/(?!(lib0|y-protocols|@udecode/plate-.*|nanoid|@decipad/safejs|@formkit/auto-animate|.*dnd.*|next-auth|is-stream|get-stream|langchain|csv-parse|jsonpath-plus|react-tweet|p-time|mimic-function)/)',
     '\\.pnp\\.[^\\/]+$',
   ],
 
   moduleNameMapper: {
     ...moduleNameMapper,
-    '@decipad/editor-types': join(__dirname, 'libs/editor-types/src/index.ts'),
   },
 
   setupFilesAfterEnv: [
