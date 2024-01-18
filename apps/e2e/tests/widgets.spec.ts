@@ -286,7 +286,7 @@ test('dropdown widget', async ({ testUser }) => {
   });
 
   await test.step('You can open dropdown in the cell', async () => {
-    await page.getByRole('menuitem').getByText('Categories').click();
+    await page.getByRole('menuitem').getByText('From Dropdown').click();
     await page.getByRole('menuitem').getByText('Dropdown').click();
 
     await expect(page.getByTestId('dropdown-editor')).toHaveCount(3);
