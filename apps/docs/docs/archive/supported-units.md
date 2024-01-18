@@ -364,15 +364,15 @@ Currencies can be expressed as their symbol or by their name.
 | 🇪🇺 Euro                 | EUR  | €      |
 | 🇯🇵 Japanese yen         | JPY  | ¥      |
 | 🇬🇧 Pound sterling       | GBP  | £      |
-| 🇦🇺 Australian dollar    | AUD  | $AUD   |
-| 🇨🇦 Canadian dollar      | CAD  | $CAD   |
+| 🇦🇺 Australian dollar    | AUD  | A$     |
+| 🇨🇦 Canadian dollar      | CAD  | C$     |
 | 🇨🇭 Swiss franc          | CHF  | CHF    |
 | 🇨🇳 Renminbi             | CNY  | ¥      |
-| 🇭🇰 Hong Kong dollar     | HKD  | $HKD   |
-| 🇳🇿 New Zealand dollar   | NZD  | $NZD   |
+| 🇭🇰 Hong Kong dollar     | HKD  | HK$    |
+| 🇳🇿 New Zealand dollar   | NZD  | NZ$    |
 | 🇸🇪 Swedish krona        | SEK  | skr    |
 | 🇰🇷 South Korean won     | KRW  | ₩      |
-| 🇸🇬 Singapore dollar     | SGD  | $SGD   |
+| 🇸🇬 Singapore dollar     | SGD  | S$     |
 | 🇳🇴 Norwegian krone      | NOK  | nkr    |
 | 🇲🇽 Mexican peso         | MXN  | $      |
 | 🇮🇳 Indian rupee         | INR  | ₹      |
@@ -380,7 +380,7 @@ Currencies can be expressed as their symbol or by their name.
 | 🇿🇦 South African rand   | ZAR  | R      |
 | 🇹🇷 Turkish lira         | TRY  | ₺      |
 | 🇧🇷 Brazilian real       | BRL  | R$     |
-| 🇹🇼 New Taiwan dollar    | TWD  | $TWD   |
+| 🇹🇼 New Taiwan dollar    | TWD  | NT$    |
 | 🇩🇰 Danish krone         | DKK  | dkr    |
 | 🇵🇱 Polish złoty         | PLN  | zł     |
 | 🇹🇭 Thai baht            | THB  | ฿      |
