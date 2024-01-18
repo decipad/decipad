@@ -573,6 +573,7 @@ export class EditorController implements RootEditorController {
    */
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
+    debugger;
     try {
       this.unguardedApply(op);
     } catch (err) {

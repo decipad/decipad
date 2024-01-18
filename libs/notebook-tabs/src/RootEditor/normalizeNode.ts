@@ -44,23 +44,22 @@ export const normalizeCurried =
     if (!Editor.isNormalizing(editor)) {
       return;
     }
+    editor.setNormalizing(false);
 
     let normalizeMax = 0;
 
     topLoop: while (normalizeMax < 200) {
       normalizeMax++;
 
+      //
+      // First, run the normalizeNode default
+      // on the editor, and every child.
+      //
+
       const topLevelEntry: NodeEntry = [editor, []];
       const topLevelNormalized = normalizeNode(editor, topLevelEntry);
       if (topLevelNormalized) {
         continue;
-      }
-
-      for (const plugin of plugins) {
-        const pluginNormalized = plugin(topLevelEntry as MyNodeEntry);
-        if (pluginNormalized) {
-          continue topLoop;
-        }
       }
 
       for (let i = 0; i < editor.children.length; i++) {
@@ -69,8 +68,20 @@ export const normalizeCurried =
         if (normalized) {
           continue topLoop;
         }
+      }
 
-        for (const plugin of plugins) {
+      //
+      // Second, run the plugins on the editor, and every child.
+      //
+
+      for (const plugin of plugins) {
+        const topLevelPluginNormalized = plugin(topLevelEntry as MyNodeEntry);
+        if (topLevelPluginNormalized) {
+          continue topLoop;
+        }
+
+        for (let i = 0; i < editor.children.length; i++) {
+          const entry: NodeEntry = [editor.children[i], [i]];
           const pluginNormalized = plugin(entry as MyNodeEntry);
           if (pluginNormalized) {
             continue topLoop;
@@ -85,4 +96,6 @@ export const normalizeCurried =
     if (normalizeMax >= 200) {
       throw new Error('Normalization couldnt finish after 200 iterations');
     }
+
+    editor.setNormalizing(true);
   };

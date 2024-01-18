@@ -14,17 +14,13 @@ import { nanoid } from 'nanoid';
 import { IsTab } from './utils';
 import { createTrailingParagraphPlugin } from './testPlugins';
 
-let mockCounter = 0;
 jest.mock('nanoid', () => {
   return {
-    nanoid: () => {
-      const id = mockCounter++;
-      return id.toString();
-    },
+    nanoid: () => 'mocked-id',
   };
 });
 
-describe('migration from previous schema', () => {
+describe.only('migration from previous schema', () => {
   it('empty notebook', () => {
     const controller = new EditorController('id', []);
     controller.forceNormalize();

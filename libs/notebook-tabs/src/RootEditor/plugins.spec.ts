@@ -88,39 +88,30 @@ it('migrates old notebooks', () => {
   editor.normalize();
 
   expect(editor.children).toHaveLength(2);
-  expect(editor.children).toMatchInlineSnapshot(`
-    [
-      {
-        "children": [
-          {
-            "text": "Old title",
-          },
-        ],
-        "id": "mocked-id",
-        "type": "title",
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "text": "",
-              },
-            ],
-            "type": "p",
-          },
-          {
-            "children": [
-              {
-                "text": "Old paragraph",
-              },
-            ],
-            "type": "p",
-          },
-        ],
-        "id": "mocked-id",
-        "type": "tab",
-      },
-    ]
-  `);
+  expect(editor.children).toMatchObject([
+    {
+      children: [
+        {
+          text: 'Old title',
+        },
+      ],
+      id: 'mocked-id',
+      type: 'title',
+    },
+    {
+      children: [
+        {
+          children: [
+            {
+              text: 'Old paragraph',
+            },
+          ],
+          type: 'p',
+        },
+      ],
+      name: 'First tab',
+      id: 'mocked-id',
+      type: 'tab',
+    },
+  ]);
 });

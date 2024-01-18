@@ -6,6 +6,7 @@ import {
   ELEMENT_TITLE,
   MyNodeEntry,
   TabElement,
+  TitleElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import assert from 'assert';
@@ -71,6 +72,7 @@ const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
       node: {
         type: ELEMENT_TAB,
         id: nanoid(),
+        name: 'First tab',
         children: [],
       } as any,
     });
@@ -97,14 +99,24 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
       node,
     });
 
+    const title = editor.children[0] as TitleElement;
+    assert(
+      title?.type === ELEMENT_TITLE,
+      `0th child should always be title. Got ${JSON.stringify(title)}`
+    );
+
     editor.apply({
-      type: 'insert_node',
-      path: [0],
-      node: {
-        type: ELEMENT_TITLE,
-        id: nanoid(),
-        children: [{ text: oldTitle }],
-      } as any,
+      type: 'remove_text',
+      path: [0, 0],
+      offset: 0,
+      text: title.children[0].text,
+    });
+
+    editor.apply({
+      type: 'insert_text',
+      path: [0, 0],
+      offset: 0,
+      text: oldTitle,
     });
     return true;
   }
@@ -117,7 +129,10 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   const tab = editor.children[1] as TabElement;
 
   // Null chaining, just in case.
-  assert(tab?.type === ELEMENT_TAB, 'First element should always be a tab');
+  assert(
+    tab?.type === ELEMENT_TAB,
+    `First element should always be a tab. Got ${JSON.stringify(tab)}`
+  );
 
   editor.apply({
     type: 'move_node',
