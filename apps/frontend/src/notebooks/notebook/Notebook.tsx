@@ -582,7 +582,6 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
-  const isPremium = Boolean(meta.data?.getPadById?.workspace?.isPremium);
   const {
     updateUsage,
     promptTokensUsed,
@@ -600,15 +599,14 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const isEmbed = Boolean(_embed);
 
   const [subscriptionPlansResult] = useGetSubscriptionsPlansQuery();
+  const subscriptionPlans = subscriptionPlansResult.data?.getSubscriptionsPlans;
+  const workspacePlan = meta.data?.getPadById?.workspace?.plan;
+  const quotaLimitFromPlan =
+    subscriptionPlans?.find((p) => p?.key === workspacePlan)?.credits ?? 0;
 
   useEffect(() => {
     const workspace = meta.data?.getPadById?.workspace;
     const usageList = workspace?.resourceUsages ?? [];
-    const subscriptionPlans =
-      subscriptionPlansResult.data?.getSubscriptionsPlans;
-    const workspacePlan = workspace?.plan;
-    const quotaLimitFromPlan =
-      subscriptionPlans?.find((p) => p?.key === workspacePlan)?.credits ?? 0;
 
     const aiUsage = usageList.filter((u) => u?.resourceType === 'openai') ?? [];
     const promptTokens =
@@ -631,7 +629,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
     promptTokensUsed,
     completionTokensUsed,
     tokensQuotaLimit,
-    subscriptionPlansResult.data?.getSubscriptionsPlans,
+    quotaLimitFromPlan,
   ]);
 
   if (isAssistantOpen && !isEmbed && editor && !isReadOnly) {
@@ -640,7 +638,7 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
         notebookId={notebookId}
         workspaceId={actions.notebook?.workspace?.id ?? ''}
         editor={editor}
-        isPremium={isPremium}
+        limitPerPlan={quotaLimitFromPlan}
       />
     );
   }
