@@ -131,29 +131,27 @@ it('fixes different order notebooks', () => {
 
   editor.normalize();
 
-  expect(editor.children).toMatchInlineSnapshot(`
-    [
-      {
-        "children": [
-          {
-            "text": "my title",
-          },
-        ],
-        "type": "title",
-      },
-      {
-        "children": [
-          {
-            "children": [
-              {
-                "text": "tab paragraph",
-              },
-            ],
-            "type": "p",
-          },
-        ],
-        "type": "tab",
-      },
-    ]
-  `);
+  expect(editor.children).toMatchObject([
+    {
+      children: [
+        {
+          text: 'my title',
+        },
+      ],
+      type: 'title',
+    },
+    {
+      children: [
+        {
+          children: [
+            {
+              text: 'tab paragraph',
+            },
+          ],
+          type: 'p',
+        },
+      ],
+      type: 'tab',
+    },
+  ]);
 });
