@@ -27,7 +27,7 @@ import {
   Leaf,
   Number,
   Text,
-  List,
+  BulletList,
 } from '../../icons';
 import { MenuList, UnitMenuItem } from '../../molecules';
 import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
@@ -142,14 +142,6 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           >
             Number
           </MenuItem>
-          <MenuItem
-            key="category"
-            icon={<List />}
-            onSelect={() => onChangeColumnType({ kind: 'category' })}
-            selected={type.kind === 'category'}
-          >
-            Category
-          </MenuItem>
           <MenuList
             key="currency"
             itemTrigger={
@@ -212,7 +204,14 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
           >
             Text
           </MenuItem>
-
+          <MenuItem
+            key="category"
+            icon={<BulletList />}
+            onSelect={() => onChangeColumnType({ kind: 'category' })}
+            selected={type.kind === 'category'}
+          >
+            Category
+          </MenuItem>
           {!isFirst && dropdownNames.length > 0 && (
             <MenuList
               key="dropdown-tables"
@@ -221,7 +220,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                   icon={<AddToWorkspace />}
                   selected={type.kind === 'date'}
                 >
-                  <div css={{ minWidth: '116px' }}>Categories</div>
+                  <div css={{ minWidth: '116px' }}>From Dropdown</div>
                 </TriggerMenuItem>
               }
               open={currentOpen === 'dropdowns'}

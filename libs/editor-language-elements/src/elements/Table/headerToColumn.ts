@@ -198,7 +198,7 @@ export const headerToColumn = (
   if (cellType.kind === 'series' && dataRows.length > 0) {
     return seriesColumnToColumn(props);
   }
-  debugger;
+
   if (cellType.kind === 'dropdown' || cellType.kind === 'category') {
     return dropdownOrCategoryColumnToColumn(props);
   }

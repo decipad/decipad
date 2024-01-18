@@ -40,11 +40,10 @@ export const CellEditorCategory = (cellProps: CellProps) => {
 
   const removeCategory = (id: string) => {
     const categoryValues = getCategories();
-    categoryValues.filter((c) => c.id !== id);
     const header = getNode(editor, [path[0], 1, path[2]]) as TableHeaderElement;
     setNodes(
       editor,
-      { ...header, categoryValues },
+      { ...header, categoryValues: categoryValues.filter((c) => c.id !== id) },
       {
         at: [path[0], 1, path[2]],
       }
@@ -53,9 +52,9 @@ export const CellEditorCategory = (cellProps: CellProps) => {
 
   const editCategory = (id: string, newValue: string) => {
     const categoryValues = getCategories();
-    const category = categoryValues.find((c) => c.id === id);
-    if (!category) return false;
-    category.value = newValue;
+    const index = categoryValues.findIndex((c) => c.id === id);
+    if (index < 0) return false;
+    categoryValues[index] = { id, value: newValue };
     const header = getNode(editor, [path[0], 1, path[2]]) as TableHeaderElement;
     setNodes(
       editor,
@@ -70,7 +69,12 @@ export const CellEditorCategory = (cellProps: CellProps) => {
   const updateList = useCallback(() => {
     const categories = getCategories();
     if (categories) {
-      setGroups(categories.map((e) => ({ item: e.id, itemName: e.value })));
+      setGroups(
+        categories.map((e) => ({
+          item: e.value,
+          blockId: e.id,
+        }))
+      );
     }
   }, [getCategories]);
 
@@ -84,8 +88,8 @@ export const CellEditorCategory = (cellProps: CellProps) => {
       <DropdownMenu
         open={open}
         setOpen={setOpen}
-        onExecute={(i) => {
-          onChange?.(i.item);
+        onExecute={(o) => {
+          if (o.blockId) onChange?.(o.blockId);
           setOpen(false);
         }}
         addOption={(o) => {
@@ -93,12 +97,13 @@ export const CellEditorCategory = (cellProps: CellProps) => {
           updateList();
         }}
         onEditOption={(o, n) => {
-          const val = editCategory(o.item, n);
+          if (!o.blockId) return false;
+          const val = editCategory(o.blockId, n);
           updateList();
           return val;
         }}
         onRemoveOption={(o) => {
-          removeCategory(o.item);
+          if (o.blockId) removeCategory(o.blockId);
           updateList();
         }}
         groups={groups}
