@@ -1,10 +1,11 @@
 import { getNodeString } from '@udecode/plate-common';
-import { ELEMENT_TABLE } from '@decipad/editor-types';
+import { ELEMENT_TABLE, TableHeaderElement } from '@decipad/editor-types';
 import {
   Program,
   AST,
   statementToIdentifiedBlock,
   getExprRef,
+  RemoteComputer,
 } from '@decipad/remote-computer';
 import { assertElementType } from '@decipad/editor-utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../../utils/weakMapMemoizeInteractiveElementOutput';
@@ -29,7 +30,8 @@ export const Table: InteractiveLanguageElement = {
       } as AST.Table);
 
       const columnAssigns: Program = [];
-      const categoriesAssigns: Program[] = [];
+      const categoriesAssigns: Program = [];
+      const categoriesAssignsPromises: Array<Promise<Program>> = [];
 
       for (const [columnIndex, th] of headerRow.children.entries()) {
         const { columnName, errors, elementId, expression } =
@@ -62,35 +64,49 @@ export const Table: InteractiveLanguageElement = {
           columnAssigns.push(...errors);
         }
 
-        // eslint-disable-next-line no-await-in-loop
-        const dropdownOptions = await Promise.all(
-          th.categoryValues?.map(async (option) => {
-            let dropdownExpression: string | AST.Expression;
-            const dropdownType = await inferType(computer, option.value);
-            if (
-              dropdownType.type.kind === 'anything' ||
-              dropdownType.type.kind === 'nothing'
-            ) {
-              dropdownExpression = {
-                type: 'noop',
-                args: [],
-              };
-            } else {
-              dropdownExpression = dropdownType.coerced!;
-            }
-            return parseElementAsVariableAssignment(
-              option.id,
-              getExprRef(option.id),
-              dropdownExpression,
-              true, // isArtificial
-              th.id // origin block id
-            );
-          }) ?? []
-        );
-        categoriesAssigns.push(...dropdownOptions);
+        categoriesAssignsPromises.push(parseCategoryOptions(computer, th));
       }
+      categoriesAssigns.push(
+        ...(await Promise.all(categoriesAssignsPromises)).flat()
+      );
 
-      return [tableItself, ...columnAssigns, ...categoriesAssigns.flat()];
+      return [tableItself, ...columnAssigns, ...categoriesAssigns];
     }
   ),
 };
+
+async function parseCategoryOptions(
+  computer: RemoteComputer,
+  element: TableHeaderElement
+) {
+  const dropdownOptions = await Promise.all(
+    element.categoryValues?.map(async (option) => {
+      let dropdownExpression: string | AST.Expression;
+      const dropdownType = await inferType(computer, option.value, {
+        type: {
+          kind: 'string',
+        },
+      });
+      if (
+        dropdownType.type.kind === 'anything' ||
+        dropdownType.type.kind === 'nothing'
+      ) {
+        dropdownExpression = {
+          type: 'noop',
+          args: [],
+        };
+      } else {
+        dropdownExpression = dropdownType.coerced!;
+      }
+      return parseElementAsVariableAssignment(
+        option.id,
+        getExprRef(option.id),
+        dropdownExpression,
+        true, // isArtificial
+        element.id // origin block id
+      );
+    }) ?? []
+  );
+
+  return dropdownOptions.flat();
+}

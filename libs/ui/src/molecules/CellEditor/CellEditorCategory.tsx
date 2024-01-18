@@ -67,12 +67,16 @@ export const CellEditorCategory = (cellProps: CellProps) => {
     return true;
   };
 
-  useEffect(() => {
+  const updateList = useCallback(() => {
     const categories = getCategories();
     if (categories) {
       setGroups(categories.map((e) => ({ item: e.id, itemName: e.value })));
     }
-  }, [editor, getCategories, path, open]);
+  }, [getCategories]);
+
+  useEffect(() => {
+    updateList();
+  }, [updateList, open]);
 
   const result = computer.getBlockIdResult(value);
   return (
@@ -84,9 +88,19 @@ export const CellEditorCategory = (cellProps: CellProps) => {
           onChange?.(i.item);
           setOpen(false);
         }}
-        addOption={(o) => addCategory(o)}
-        onEditOption={(o, n) => editCategory(o.item, n)}
-        onRemoveOption={(o) => removeCategory(o.item)}
+        addOption={(o) => {
+          addCategory(o);
+          updateList();
+        }}
+        onEditOption={(o, n) => {
+          const val = editCategory(o.item, n);
+          updateList();
+          return val;
+        }}
+        onRemoveOption={(o) => {
+          removeCategory(o.item);
+          updateList();
+        }}
         groups={groups}
         isEditingAllowed
       >
