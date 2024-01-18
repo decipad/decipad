@@ -44,6 +44,8 @@ jobs:
 
       - name: Typecheck
         run: yarn typecheck
+        env:
+          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
 
       - name: Depcheck
         run: yarn depcheck
