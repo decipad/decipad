@@ -1,19 +1,24 @@
-import { BaseEditor, Editor, Element } from 'slate';
+import { Editor, Element } from 'slate';
 import {
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
   ELEMENT_TAB,
   ELEMENT_TITLE,
-  MyNodeEntry,
   TabElement,
   TitleElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import assert from 'assert';
 import { IsTitle } from '../utils';
+import {
+  type TNodeEntry,
+  type TEditor,
+  isEditor,
+  isElement,
+} from '@udecode/plate-common';
 
-type NormalizePlugin = (entry: MyNodeEntry) => boolean;
-type CurriedNormalizePlugin = (editor: BaseEditor) => NormalizePlugin;
+type NormalizePlugin = (entry: TNodeEntry) => boolean;
+type CurriedNormalizePlugin = (editor: TEditor) => NormalizePlugin;
 
 //
 // Responsible for either:
@@ -25,9 +30,9 @@ const findOrInsertTitlePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
 
   if (!Editor.isEditor(node)) return false;
 
-  const titleIndex = editor.children.findIndex(
-    (n: any) => n.type === ELEMENT_TITLE
-  );
+  const titleIndex = editor.children
+    .filter((n) => n.type)
+    .findIndex((n) => n.type === ELEMENT_TITLE);
 
   if (titleIndex === -1) {
     editor.apply({
@@ -102,13 +107,13 @@ const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
 const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node, path] = entry;
 
-  if (Editor.isEditor(node)) return false;
-  if (!Element.isElement(node)) return false;
+  if (isEditor(node)) return false;
+  if (!isElement(node)) return false;
 
   if (node.type === ELEMENT_TITLE || node.type === ELEMENT_TAB) return false;
 
   if (node.type === ELEMENT_H1) {
-    const oldTitle = node.children[0].text;
+    const oldTitle = node.children[0].text as string;
 
     editor.apply({
       type: 'remove_node',
@@ -184,7 +189,7 @@ const ensureParagraphInTab: CurriedNormalizePlugin = (editor) => (entry) => {
 const removeExtraTitles: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node, path] = entry;
 
-  if (Editor.isEditor(node)) return false;
+  if (isEditor(node)) return false;
   if (path[0] === 0) return false;
   if ((node as any).type !== ELEMENT_TITLE) return false;
 
@@ -203,7 +208,7 @@ const removeExtraTitles: CurriedNormalizePlugin = (editor) => (entry) => {
   return true;
 };
 
-export const normalizers = (editor: BaseEditor): Array<NormalizePlugin> => [
+export const normalizers = (editor: TEditor): Array<NormalizePlugin> => [
   findOrInsertTitlePlugin(editor),
   ensureOneTabPlugin(editor),
   migrateOlderNodes(editor),

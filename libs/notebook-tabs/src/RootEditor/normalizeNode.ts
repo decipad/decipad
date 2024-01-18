@@ -1,4 +1,5 @@
 import { MyNodeEntry } from '@decipad/editor-types';
+import { TDescendant, TEditor } from '@udecode/plate-common';
 import { Element, type BaseEditor, NodeEntry, Node, Editor } from 'slate';
 
 //
@@ -16,14 +17,14 @@ import { Element, type BaseEditor, NodeEntry, Node, Editor } from 'slate';
 // - Only allow Elements at the top level, remove other nodes.
 // - Ignore anything inside `children` array, thats that components problem.
 //
-const normalizeNode = (editor: BaseEditor, entry: NodeEntry): boolean => {
+const normalizeNode = (editor: TEditor, entry: NodeEntry): boolean => {
   const [node, path] = entry;
 
   if (path.length === 0) return false;
 
   if (!Element.isElement(node)) {
     // Transforms.removeNodes(editor, { at: path, voids: true });
-    const n = Node.get(editor, path);
+    const n = Node.get(editor, path) as TDescendant;
     editor.apply({ type: 'remove_node', node: n, path });
     return true;
   }
@@ -39,9 +40,9 @@ const normalizeNode = (editor: BaseEditor, entry: NodeEntry): boolean => {
 // 2) Plugins
 //
 export const normalizeCurried =
-  (editor: BaseEditor, plugins: Array<(entry: MyNodeEntry) => boolean>) =>
+  (editor: TEditor, plugins: Array<(entry: MyNodeEntry) => boolean>) =>
   (): void => {
-    if (!Editor.isNormalizing(editor)) {
+    if (!Editor.isNormalizing(editor as BaseEditor)) {
       return;
     }
     editor.setNormalizing(false);

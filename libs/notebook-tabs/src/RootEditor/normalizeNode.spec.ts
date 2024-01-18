@@ -1,5 +1,15 @@
-import { Editor, Element, NodeEntry, createEditor } from 'slate';
+import {
+  Editor,
+  Element,
+  NodeEntry,
+  createEditor as createEditorSlate,
+} from 'slate';
 import { normalizeCurried } from './normalizeNode';
+import { TEditor } from '@udecode/plate-common';
+
+function createEditor() {
+  return createEditorSlate() as TEditor;
+}
 
 describe('Normalize node', () => {
   const editor = createEditor();
@@ -84,7 +94,7 @@ describe('Normalizes with plugins', () => {
       return false;
     };
 
-    editor.children = [{ children: [] }];
+    editor.children = [{ children: [] }] as any;
     editor.normalize = normalizeCurried(editor, [oneTextNode]);
     editor.normalize();
 
@@ -98,7 +108,7 @@ describe('Normalizes with plugins', () => {
     editor.apply({
       type: 'insert_node',
       path: [1],
-      node: { children: [] },
+      node: { children: [] } as any,
     });
 
     expect(editor.children).toHaveLength(2);
@@ -187,7 +197,7 @@ describe('Normalizes with plugins', () => {
   });
 
   it('throws error if plugin is poorly written', () => {
-    const infinitePlugin: NormalizePlugin = () => {
+    const infinitePlugin = () => {
       return true;
     };
 

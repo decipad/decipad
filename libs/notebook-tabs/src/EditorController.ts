@@ -154,8 +154,8 @@ export class EditorController implements RootEditorController {
     const { apply, onChange } = mirrorEditor;
 
     mirrorEditor.normalize = normalizeCurried(
-      mirrorEditor as BaseEditor,
-      normalizers(mirrorEditor as BaseEditor)
+      mirrorEditor,
+      normalizers(mirrorEditor)
     );
 
     const tryApplyingOpToMirror = (op: TOperation) => {
@@ -572,7 +572,6 @@ export class EditorController implements RootEditorController {
    */
   // eslint-disable-next-line complexity
   public apply(op: TOperation): void {
-    debugger;
     try {
       this.unguardedApply(op);
     } catch (err) {

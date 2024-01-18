@@ -3,13 +3,14 @@ import { normalizeCurried } from './normalizeNode';
 import { normalizers } from './plugins';
 import { ELEMENT_H1 } from '@udecode/plate-heading';
 import { ELEMENT_PARAGRAPH } from '@udecode/plate-paragraph';
+import { TEditor } from '@udecode/plate-common';
 
 jest.mock('nanoid', () => ({
   nanoid: () => 'mocked-id',
 }));
 
-const editor = createEditor();
-editor.normalize = normalizeCurried(editor, normalizers(editor));
+const editor = createEditor() as TEditor;
+editor.normalize = normalizeCurried(editor, normalizers(editor as TEditor));
 
 const EXPECTED_NOTEBOOK = [
   {
