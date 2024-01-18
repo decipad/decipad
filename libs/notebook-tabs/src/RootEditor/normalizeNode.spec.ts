@@ -1,5 +1,5 @@
 import { Editor, Element, NodeEntry, createEditor } from 'slate';
-import { NormalizePlugin, normalizeCurried } from './normalizeNode';
+import { normalizeCurried } from './normalizeNode';
 
 describe('Normalize node', () => {
   const editor = createEditor();

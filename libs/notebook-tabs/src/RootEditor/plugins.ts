@@ -7,36 +7,70 @@ import {
   MyNodeEntry,
   TabElement,
 } from '@decipad/editor-types';
+import { nanoid } from 'nanoid';
+import assert from 'assert';
 
 type NormalizePlugin = (entry: MyNodeEntry) => boolean;
 type CurriedNormalizePlugin = (editor: BaseEditor) => NormalizePlugin;
 
-const ensureStructurePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
+//
+// Responsible for either:
+// - Finding a good title in the notebook
+// - If none can be found, insert a new one
+//
+const findOrInsertTitlePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   const [node] = entry;
+
   if (!Editor.isEditor(node)) return false;
 
-  const firstChild = editor.children[0] as any;
+  const titleIndex = editor.children.findIndex(
+    (n: any) => n.type === ELEMENT_TITLE
+  );
 
-  if (editor.children.length === 0 || firstChild.type !== ELEMENT_TITLE) {
+  if (titleIndex === -1) {
     editor.apply({
       type: 'insert_node',
       path: [0],
       node: {
         type: ELEMENT_TITLE,
+        id: nanoid(),
         children: [{ text: 'Welcome to Decipad!' }],
       } as any,
+    });
+
+    return true;
+  }
+
+  if (titleIndex !== 0) {
+    editor.apply({
+      type: 'move_node',
+      path: [titleIndex],
+      newPath: [0],
     });
     return true;
   }
 
-  const secondChild = editor.children[1] as any;
+  return false;
+};
 
-  if (editor.children.length === 1 || secondChild.type !== ELEMENT_TAB) {
+const ensureOneTabPlugin: CurriedNormalizePlugin = (editor) => (entry) => {
+  const [node] = entry;
+  if (!Editor.isEditor(node)) return false;
+
+  assert(
+    editor.children.length >= 1,
+    '`findOrInsertTitlePlugin` should have ran before this, and ensured a title'
+  );
+
+  const tab = editor.children.find((n: any) => n.type === ELEMENT_TAB);
+
+  if (tab == null) {
     editor.apply({
       type: 'insert_node',
       path: [1],
       node: {
         type: ELEMENT_TAB,
+        id: nanoid(),
         children: [],
       } as any,
     });
@@ -55,23 +89,40 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
   if (node.type === ELEMENT_TITLE || node.type === ELEMENT_TAB) return false;
 
   if (node.type === ELEMENT_H1) {
+    const oldTitle = node.children[0].text;
+
     editor.apply({
-      type: 'move_node',
+      type: 'remove_node',
       path,
-      newPath: [0],
+      node,
+    });
+
+    editor.apply({
+      type: 'insert_node',
+      path: [0],
+      node: {
+        type: ELEMENT_TITLE,
+        id: nanoid(),
+        children: [{ text: oldTitle }],
+      } as any,
     });
     return true;
   }
 
-  const firstChild = editor.children[1] as any;
-  if (firstChild.type !== ELEMENT_TAB) return false;
+  //
+  // Any other node present here at the top level.
+  // Needs to be moved into the tab (This plugin runs AFTER the ensureOneTabPlugin).
+  //
 
-  const firstTab = editor.children[1] as TabElement;
+  const tab = editor.children[1] as TabElement;
+
+  // Null chaining, just in case.
+  assert(tab?.type === ELEMENT_TAB, 'First element should always be a tab');
 
   editor.apply({
     type: 'move_node',
     path,
-    newPath: [1, firstTab.children.length],
+    newPath: [1, tab.children.length],
   });
 
   return true;
@@ -98,8 +149,32 @@ const ensureParagraphInTab: CurriedNormalizePlugin = (editor) => (entry) => {
   return false;
 };
 
+const removeExtraTitles: CurriedNormalizePlugin = (editor) => (entry) => {
+  const [node, path] = entry;
+
+  if (Editor.isEditor(node)) return false;
+  if (path[0] === 0) return false;
+  if ((node as any).type !== ELEMENT_TITLE) return false;
+
+  //
+  // At this point we have title elements.
+  // That are not in path 0.
+  // Remove them
+  //
+
+  editor.apply({
+    type: 'remove_node',
+    path,
+    node,
+  });
+
+  return true;
+};
+
 export const normalizers = (editor: BaseEditor): Array<NormalizePlugin> => [
-  ensureStructurePlugin(editor),
+  findOrInsertTitlePlugin(editor),
+  ensureOneTabPlugin(editor),
   migrateOlderNodes(editor),
   ensureParagraphInTab(editor),
+  removeExtraTitles(editor),
 ];

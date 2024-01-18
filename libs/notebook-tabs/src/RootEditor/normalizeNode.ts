@@ -47,44 +47,42 @@ export const normalizeCurried =
 
     let normalizeMax = 0;
 
-    Editor.withoutNormalizing(editor, () => {
-      topLoop: while (normalizeMax < 200) {
-        normalizeMax++;
+    topLoop: while (normalizeMax < 200) {
+      normalizeMax++;
 
-        const topLevelEntry: NodeEntry = [editor, []];
-        const topLevelNormalized = normalizeNode(editor, topLevelEntry);
-        if (topLevelNormalized) {
-          continue;
+      const topLevelEntry: NodeEntry = [editor, []];
+      const topLevelNormalized = normalizeNode(editor, topLevelEntry);
+      if (topLevelNormalized) {
+        continue;
+      }
+
+      for (const plugin of plugins) {
+        const pluginNormalized = plugin(topLevelEntry as MyNodeEntry);
+        if (pluginNormalized) {
+          continue topLoop;
+        }
+      }
+
+      for (let i = 0; i < editor.children.length; i++) {
+        const entry: NodeEntry = [editor.children[i], [i]];
+        const normalized = normalizeNode(editor, entry);
+        if (normalized) {
+          continue topLoop;
         }
 
         for (const plugin of plugins) {
-          const pluginNormalized = plugin(topLevelEntry as MyNodeEntry);
+          const pluginNormalized = plugin(entry as MyNodeEntry);
           if (pluginNormalized) {
             continue topLoop;
           }
         }
-
-        for (let i = 0; i < editor.children.length; i++) {
-          const entry: NodeEntry = [editor.children[i], [i]];
-          const normalized = normalizeNode(editor, entry);
-          if (normalized) {
-            continue topLoop;
-          }
-
-          for (const plugin of plugins) {
-            const pluginNormalized = plugin(entry as MyNodeEntry);
-            if (pluginNormalized) {
-              continue topLoop;
-            }
-          }
-        }
-
-        // If we reach the end of all the loops, without continuing the loop.
-        // We're good.
-        break;
       }
-      if (normalizeMax >= 200) {
-        throw new Error('Normalization couldnt finish after 200 iterations');
-      }
-    });
+
+      // If we reach the end of all the loops, without continuing the loop.
+      // We're good.
+      break;
+    }
+    if (normalizeMax >= 200) {
+      throw new Error('Normalization couldnt finish after 200 iterations');
+    }
   };
