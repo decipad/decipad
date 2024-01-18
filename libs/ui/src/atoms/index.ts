@@ -79,6 +79,7 @@ export * from './SelectItem/SelectItem';
 export { SidebarIcon } from './SidebarIcon';
 export { Slider } from './Slider/Slider';
 export { SmartRef } from './SmartRef/SmartRef';
+export { GenericResult } from './GenericResult/GenericResult';
 export { Spinner } from './Spinner/Spinner';
 export { Spoiler } from './Spoiler/Spoiler';
 export { Strikethrough } from './Strikethrough/Strikethrough';

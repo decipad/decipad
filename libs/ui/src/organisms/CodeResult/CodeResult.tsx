@@ -22,6 +22,7 @@ import {
   FunctionResult,
   NumberResult,
   PendingResult,
+  GenericResult,
 } from '../../atoms';
 import TextResult from '../../atoms/TextResult/TextResult';
 import { useMaterializedResult } from '../../hooks';
@@ -34,9 +35,6 @@ type CodeResultComponentType<T extends SerializedTypeKind> = (
   props: CodeResultProps<T>
 ) => ReturnType<React.FC>;
 
-const DefaultResult: CodeResultComponentType<SerializedTypeKind> = ({
-  value,
-}) => <span>{String(value ?? '')}</span>;
 const InlineTableResult: CodeResultComponentType<'table'> = () => (
   <span>Table</span>
 );
@@ -140,7 +138,7 @@ function getResultComponent<T extends SerializedTypeKind>(
   return (
     (props.type &&
       ((getResultMatchers().find(({ match }) => match(props))?.component ??
-        DefaultResult) as CodeResultComponentType<T>)) ||
+        GenericResult) as CodeResultComponentType<T>)) ||
     undefined
   );
 }

@@ -16,9 +16,7 @@ const booleanResultStyles = css({
   },
 });
 
-export const BooleanResult = ({
-  value,
-}: CodeResultProps<'boolean'>): ReturnType<FC> => {
+export const BooleanResult: FC<CodeResultProps<'boolean'>> = ({ value }) => {
   return (
     <span
       data-highlight-changes

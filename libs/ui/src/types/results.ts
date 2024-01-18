@@ -18,8 +18,9 @@ export type ResultFormatting =
   | 'financial'
   | 'scientific';
 
-export interface CodeResultProps<T extends SerializedTypeKind>
-  extends Result.Result<T> {
+export interface CodeResultProps<
+  T extends SerializedTypeKind = SerializedTypeKind
+> extends Result.Result<T> {
   readonly parentType?: SerializedType;
   readonly variant?: 'block' | 'inline';
   readonly expanded?: boolean;

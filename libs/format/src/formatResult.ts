@@ -4,12 +4,14 @@ import { getDefined, identity, zip } from '@decipad/utils';
 import {
   Result,
   SerializedType,
+  SerializedTypes,
   Time,
   Type,
   Unit,
   serializeType,
 } from '@decipad/remote-computer';
 import { formatType } from './formatType';
+import { once } from 'ramda';
 
 export type FormatResult = (
   locale: string,
@@ -18,6 +20,8 @@ export type FormatResult = (
   color?: (s: string) => string,
   recurse?: FormatResult
 ) => string;
+
+const NUMBER_TYPE = once((): SerializedTypes.Number => ({ kind: 'number' }));
 
 export const formatResult: FormatResult = (
   locale,
@@ -96,6 +100,28 @@ export const formatResult: FormatResult = (
       )
       .join(',\n');
     return `{\n${cols}\n}`;
+  }
+
+  if (type.kind === 'solution') {
+    const solutions = (result as Result.ResultSolutions).value;
+    if (solutions.length === 0) return color('no solution');
+    return color(
+      solutions
+        .map((solution) =>
+          Array.isArray(solution)
+            ? `[${formatResult(
+                locale,
+                solution[0],
+                NUMBER_TYPE()
+              )} → ${formatResult(locale, solution[1], NUMBER_TYPE())}]`
+            : formatResult(locale, solution, NUMBER_TYPE())
+        )
+        .join(' or ')
+    );
+  }
+
+  if (type.kind === 'logic') {
+    return 'goal';
   }
 
   return [color(util.inspect(result)), formatType(locale, type)].join(' ');
