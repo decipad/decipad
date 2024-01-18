@@ -1,7 +1,7 @@
 import type { Val } from './types';
 import type { List } from './List';
 import type { LogicVar } from './LogicVar';
-import type { Package } from './Package';
+import type { Package } from './LogicPackage';
 
 export type ConstraintFn = (
   ...args: Array<LogicVar | Val>

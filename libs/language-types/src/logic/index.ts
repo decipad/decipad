@@ -5,7 +5,7 @@ export * from './LogicVar';
 export * from './Binding';
 export * from './Constraint';
 export * from './List';
-export * from './Package';
+export * from './LogicPackage';
 export * from './Frame';
 export * from './Goal';
 export * from './Stream';
