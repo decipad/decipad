@@ -839,6 +839,6 @@ export class EditorController implements RootEditorController {
 
   // for tests only
   public forceNormalize() {
-    normalizeEditor(this.mirrorEditor, { force: true });
+    this.mirrorEditor.normalize();
   }
 }
