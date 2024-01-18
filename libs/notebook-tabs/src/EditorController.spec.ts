@@ -1369,16 +1369,3 @@ describe('With sub-editor plugins', () => {
     ]);
   });
 });
-
-describe('Title Editor - Containing H1 and Title', () => {
-  it.todo('keeps title editor children consistent', () => {
-    // const controller = new EditorController('id', []);
-    //
-    // controller.withoutNormalizing(() => {
-    //   controller.apply({
-    //     type: 'insert_node',
-    //     path: [0],
-    //   });
-    // });
-  });
-});

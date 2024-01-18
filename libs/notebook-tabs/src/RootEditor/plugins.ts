@@ -16,6 +16,7 @@ import {
   isEditor,
   isElement,
 } from '@udecode/plate-common';
+import { isFirstOfOldNodes } from './utils';
 
 type NormalizePlugin = (entry: TNodeEntry) => boolean;
 type CurriedNormalizePlugin = (editor: TEditor) => NormalizePlugin;
@@ -112,7 +113,7 @@ const migrateOlderNodes: CurriedNormalizePlugin = (editor) => (entry) => {
 
   if (node.type === ELEMENT_TITLE || node.type === ELEMENT_TAB) return false;
 
-  if (node.type === ELEMENT_H1) {
+  if (node.type === ELEMENT_H1 && isFirstOfOldNodes(path)) {
     const oldTitle = node.children[0].text as string;
 
     editor.apply({
