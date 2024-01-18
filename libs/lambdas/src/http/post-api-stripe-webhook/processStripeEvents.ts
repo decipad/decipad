@@ -66,10 +66,10 @@ export const processSessionComplete = async (
     typeof payment_link === 'string' ? payment_link : payment_link?.id || '';
   const subscriptionId =
     typeof subscription === 'string' ? subscription : subscription?.id ?? '';
-  const credits = Number(metadata?.credits);
-  const seats = Number(metadata?.seats);
-  const storage = Number(metadata?.storage);
-  const queries = Number(metadata?.queries);
+  const credits = Number(metadata?.credits) || 0;
+  const seats = Number(metadata?.seats) || 0;
+  const storage = Number(metadata?.storage) || 0;
+  const queries = Number(metadata?.queries) || 0;
 
   if (!client_reference_id) {
     throw Boom.badRequest('Webhook Error: invalid client reference');

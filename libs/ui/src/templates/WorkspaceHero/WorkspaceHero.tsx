@@ -35,7 +35,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   creditsHref,
   onCreateNotebook,
 }) => {
-  const plan = isPremium ? <span css={RainbowText}>planName</span> : planName;
+  const plan = isPremium ? <span css={RainbowText}>{planName}</span> : planName;
   const members = <MembersCounter number={membersCount} />;
   const navigate = useNavigate();
   const { promptTokensUsed, completionTokensUsed, tokensQuotaLimit } =
