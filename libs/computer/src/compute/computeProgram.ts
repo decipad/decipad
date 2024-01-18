@@ -22,6 +22,7 @@ import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef, toUserlandResult } from '../exprRefs';
 import { identifiedResultForTable } from './identifiedResultForTable';
 import { Computer } from '../computer';
+import { shouldCacheResult } from '../caching/shouldCacheResult';
 
 /*
  - Skip cached stuff
@@ -211,7 +212,9 @@ export const computeProgram = async (
   }));
 
   for (const [block, result] of zip(program.asSequence, resultsToCache)) {
-    realm.addToCache(block.id, result);
+    if (shouldCacheResult(result.result)) {
+      realm.addToCache(block.id, result);
+    }
   }
   // same here:
   return resultsToCache.map((resultToCache) => resultToCache.result);

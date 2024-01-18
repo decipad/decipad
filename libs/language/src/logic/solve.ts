@@ -78,7 +78,9 @@ export const evaluateSolution = async (
     });
   }
   const allGoals = and(...goals.sort(sortGoals).map((g) => g.goal));
+  console.log(`solving ${allGoals.length} goals`);
   const result = run(allGoals, realm.logicVar(name));
+  console.log('solved', result);
 
   return Value.LogicSolutionsValue.fromResult(
     toValueResult(filterResult(result))

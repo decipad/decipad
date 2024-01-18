@@ -68,9 +68,6 @@ export const evaluateASTNodeLogic = async (
   realm: Realm,
   node: AST.Node
 ): Promise<AST.NodeLogicValue> => {
-  if (node.logicValue != null) {
-    return node.logicValue;
-  }
   const value = await internalEvaluateASTNodeLogic(realm, node);
   let goal: PrioritizedGoal | undefined;
   if (value.type === 'constraint' && value.isRoot) {
@@ -89,6 +86,5 @@ export const evaluateASTNodeLogic = async (
   if (goal) {
     realm.logicGoals.push(goal);
   }
-  node.logicValue = value;
   return value;
 };

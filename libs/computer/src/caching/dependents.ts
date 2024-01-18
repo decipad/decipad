@@ -40,6 +40,11 @@ export const getDependents = (
     for (const s of previousRefSymbols) {
       dependencySymbols.add(s);
     }
+
+    // solve should always be re-evaluated
+    if (stmt.type === 'solve') {
+      dependents.push(blockId);
+    }
   });
 
   // Perform a second pass, wherein we know what tables are dependents and check *their* dependencies.

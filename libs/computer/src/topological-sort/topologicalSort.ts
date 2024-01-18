@@ -5,6 +5,7 @@ import { IdentifiedBlock, IdentifiedError, ProgramBlock } from '../types';
 import { dependencies, findAllTables } from '../dependencies';
 import { getIdentifierString } from '../utils';
 import { getExprRef } from '../exprRefs';
+import { extractStatementReferences } from './extractStatementReferences';
 
 interface Node {
   entities: Set<string>;
@@ -29,7 +30,15 @@ const blockEntities = ({ block }: IdentifiedBlock): Set<string> => {
     return new Set();
   }
   const statement = block.args[0];
-  if (!statement || !isAssignment(statement)) {
+  if (!statement) {
+    return new Set();
+  }
+
+  // force statements can change the value of any reference in them
+  if (statement.type === 'force') {
+    return extractStatementReferences(statement);
+  }
+  if (!isAssignment(statement)) {
     return new Set();
   }
 

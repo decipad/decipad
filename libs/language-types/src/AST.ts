@@ -44,7 +44,6 @@ interface BasicNode {
   start?: Pos;
   end?: Pos;
   inferredType?: Type;
-  logicValue?: NodeLogicValue;
 }
 
 export interface Pos {
