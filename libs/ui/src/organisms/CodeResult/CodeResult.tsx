@@ -35,6 +35,10 @@ type CodeResultComponentType<T extends SerializedTypeKind> = (
   props: CodeResultProps<T>
 ) => ReturnType<React.FC>;
 
+const DefaultResult: CodeResultComponentType<SerializedTypeKind> = ({
+  value,
+}) => <span>{String(value ?? '')}</span>;
+
 const InlineTableResult: CodeResultComponentType<'table'> = () => (
   <span>Table</span>
 );
@@ -130,6 +134,10 @@ const getResultMatchers = (): ResultMatcher[] => [
     component: PendingResult,
     match: ({ type }) => type.kind === 'pending',
   },
+  {
+    component: GenericResult,
+    match: ({ type }) => type.kind === 'logic' || type.kind === 'solution',
+  },
 ];
 
 function getResultComponent<T extends SerializedTypeKind>(
@@ -138,7 +146,7 @@ function getResultComponent<T extends SerializedTypeKind>(
   return (
     (props.type &&
       ((getResultMatchers().find(({ match }) => match(props))?.component ??
-        GenericResult) as CodeResultComponentType<T>)) ||
+        DefaultResult) as CodeResultComponentType<T>)) ||
     undefined
   );
 }
