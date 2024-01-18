@@ -115,3 +115,44 @@ it('migrates old notebooks', () => {
     },
   ]);
 });
+
+it('fixes different order notebooks', () => {
+  editor.children = [
+    {
+      type: 'tab',
+      children: [{ type: 'p', children: [{ text: 'tab paragraph' }] }],
+    },
+    {
+      type: 'title',
+      children: [{ text: 'my title' }],
+    },
+  ] as any;
+
+  editor.normalize();
+
+  expect(editor.children).toMatchInlineSnapshot(`
+    [
+      {
+        "children": [
+          {
+            "text": "my title",
+          },
+        ],
+        "type": "title",
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "text": "tab paragraph",
+              },
+            ],
+            "type": "p",
+          },
+        ],
+        "type": "tab",
+      },
+    ]
+  `);
+});

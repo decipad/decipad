@@ -10,6 +10,7 @@ import {
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import assert from 'assert';
+import { IsTitle } from '../utils';
 
 type NormalizePlugin = (entry: MyNodeEntry) => boolean;
 type CurriedNormalizePlugin = (editor: BaseEditor) => NormalizePlugin;
@@ -43,10 +44,26 @@ const findOrInsertTitlePlugin: CurriedNormalizePlugin = (editor) => (entry) => {
   }
 
   if (titleIndex !== 0) {
+    //
+    // Important Note.
+    // Don't move, but delete and create.
+    // This is to keep state cleaner in EditorController
+    // as it will need to create `titleEditor`
+    //
+
+    const title = editor.children[titleIndex] as TitleElement;
+    assert(IsTitle(title), 'Should be a title');
+
     editor.apply({
-      type: 'move_node',
+      type: 'remove_node',
       path: [titleIndex],
-      newPath: [0],
+      node: title,
+    });
+
+    editor.apply({
+      type: 'insert_node',
+      path: [0],
+      node: title,
     });
     return true;
   }

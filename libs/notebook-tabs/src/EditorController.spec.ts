@@ -12,7 +12,6 @@ import { EditorController } from './EditorController';
 import { nanoid } from 'nanoid';
 import { IsTab } from './utils';
 import { createTrailingParagraphPlugin } from './testPlugins';
-import { Plate } from '@udecode/plate-common';
 
 let mockedId = 0;
 jest.mock('nanoid', () => {
@@ -847,17 +846,14 @@ describe('Migrating old documents into tabs (hard tests)', () => {
     expect(controller.children[1].type).toBe(ELEMENT_TAB);
     expect(controller.children[1].children.length).toBe(21);
 
-    expect(controller.children[0]).toMatchInlineSnapshot(`
-      {
-        "children": [
-          {
-            "text": "How rich would you be if you invested in bitcoin",
-          },
-        ],
-        "id": "mocked-id",
-        "type": "title",
-      }
-    `);
+    expect(controller.children[0]).toMatchObject({
+      children: [
+        {
+          text: 'How rich would you be if you invested in bitcoin',
+        },
+      ],
+      type: 'title',
+    });
 
     // Really just making sure
     expect(
@@ -1163,7 +1159,7 @@ describe('Resilience of existing notebooks with broken structure', () => {
     ]);
   });
 
-  it.only('doesnt insert titles and tabs in wrong orders', () => {
+  it('doesnt insert titles and tabs in wrong orders', () => {
     const controller = new EditorController('id', []);
 
     controller.withoutNormalizing(() => {
@@ -1191,29 +1187,34 @@ describe('Resilience of existing notebooks with broken structure', () => {
       });
     });
 
-    expect(controller.children).toMatchInlineSnapshot(`
-      [
-        undefined,
-        {
-          "children": [
-            {
-              "children": [
-                {
-                  "text": "",
-                },
-              ],
-              "id": "0",
-              "type": "p",
-            },
-          ],
-          "icon": undefined,
-          "id": "tabid",
-          "isHidden": undefined,
-          "name": "tabname",
-          "type": "tab",
-        },
-      ]
-    `);
+    controller.forceNormalize();
+
+    expect(controller.children).toMatchObject([
+      {
+        children: [
+          {
+            text: 'title',
+          },
+        ],
+        type: 'title',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            type: 'p',
+          },
+        ],
+        icon: undefined,
+        isHidden: undefined,
+        name: 'tabname',
+        type: 'tab',
+      },
+    ]);
   });
 
   it('adds a paragraph to a tab if it is empty', () => {
@@ -1243,7 +1244,6 @@ describe('Resilience of existing notebooks with broken structure', () => {
     });
 
     expect(controller.children[1]).toMatchObject({
-      id: 'tabid',
       type: 'tab',
       name: 'tabname',
       children: [

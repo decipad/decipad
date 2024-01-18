@@ -11,7 +11,6 @@ import {
   getNode,
   isEditorNormalizing,
   isElement,
-  normalizeEditor,
   PlateEditor,
   removeNodes,
   TDescendant,
