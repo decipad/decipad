@@ -92,10 +92,7 @@ export const AddCreditsPaymentComponent: React.FC<
               amount: credits,
             });
           }
-          console.log(
-            'newCreditsLimitResult.data.updateExtraAiAllowance: ',
-            newCreditsLimitResult.data.updateExtraAiAllowance
-          );
+
           const newLimit =
             newCreditsLimitResult.data.updateExtraAiAllowance?.newQuotaLimit ??
             0;
