@@ -3,7 +3,7 @@ import DeciNumber from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { logic } from '@decipad/language-types';
 import { Domain, getDomain, intersection, makeDomain } from './Domain';
-import { Package } from './Package';
+import { Package } from './LogicPackage';
 import { runConstraints } from './Constraint';
 import { isLvar } from './LogicVar';
 import { makeBinding } from './Binding';

@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { logic } from '@decipad/language-types';
-import type { Package } from './Package';
+import type { Package } from './LogicPackage';
 
 export type ConstraintStore = logic.List<logic.Constraint>;
 
