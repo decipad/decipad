@@ -9,7 +9,6 @@ export const evaluateForce = async (
   realm: Realm,
   node: AST.Force
 ): Promise<Value.LogicGoalValue> => {
-  console.log('evaluateForce');
   const nodeLogic = await evaluateASTNodeLogic(realm, node.args[0]);
   let goal: logic.Goal | undefined;
   let priority = 0;
