@@ -281,7 +281,7 @@ test('dropdown widget', async ({ testUser }) => {
     await createTable(page);
     await openColTypeMenu(page, 2);
     await expect(
-      page.getByRole('menuitem').getByText('Categories')
+      page.getByRole('menuitem').getByText('From Dropdown')
     ).toBeVisible();
   });
 
