@@ -56,12 +56,10 @@ async function createInitialWorkspace(
       );
       await createContent(pad.id, notebook.content.children as MyElement[]);
       notebooks.push(pad);
-
-      // Giving it some time so the notebooks won't end up with the same timestamp and therefore
-      // random order in the frontend.
-      await timeout(1000);
     })
   );
+
+  notebooks.sort((a, b) => (a.name > b.name ? 1 : -1));
 
   const data = await tables();
 
