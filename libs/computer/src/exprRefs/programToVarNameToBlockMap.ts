@@ -83,13 +83,15 @@ export const programToVarNameToBlockMap = (
       }
       varNameToBlockMap.set(identifier, block);
     }
+
     const exprRef = getExprRef(block.id);
-    if (!block.definesVariable && !block.definesTableColumn) {
-      block.definesVariable = exprRef;
+    if (block.block.args[0].type !== 'force') {
+      if (!block.definesVariable && !block.definesTableColumn) {
+        block.definesVariable = exprRef;
+      }
+      varNameToBlockMap.set(exprRef, block);
     }
-    varNameToBlockMap.set(exprRef, block);
   }
 
-  // console.log('varNameToBlockMap', varNameToBlockMap);
   return { varNameToBlockMap, tableToColumnsMap };
 };

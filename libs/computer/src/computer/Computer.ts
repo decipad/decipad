@@ -714,11 +714,9 @@ export class Computer {
       varNameToBlockMap,
       blockDependents,
     } = programWithAbstractNamesAndReferences(
-      topologicalSort(flattenTableDeclarations(program)),
-      this.latestVarNameToBlockMap
+      topologicalSort(flattenTableDeclarations(program))
     );
 
-    // console.log('newProgram', program);
     const newParse = topologicalSort(
       updateChangedProgramBlocks(
         programToComputerProgram(newProgram),

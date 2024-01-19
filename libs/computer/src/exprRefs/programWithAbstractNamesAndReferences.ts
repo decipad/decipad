@@ -19,8 +19,7 @@ import { programToVarNameToBlockMap } from './programToVarNameToBlockMap';
 const identifiedBlockWithAbstractNamesAndReferences = (
   varNameToBlockMap: ReadOnlyVarNameToBlockMap,
   blockDependents: BlockDependentsMap,
-  tableToColumnsMap: ReadonlyMap<string, Set<string>>,
-  previousVarNameToBlockMap: ReadOnlyVarNameToBlockMap
+  tableToColumnsMap: ReadonlyMap<string, Set<string>>
 ) => {
   const toUserlandRef = (ref: string) => {
     const block = varNameToBlockMap.get(ref);
@@ -87,8 +86,7 @@ const identifiedBlockWithAbstractNamesAndReferences = (
       varNameToBlockMap,
       toUserlandRef,
       maybeReplaceIdentifier,
-      tableColumns,
-      previousVarNameToBlockMap
+      tableColumns
     );
     for (const dep of dependencies) {
       addDependent(dep, block.id);
@@ -100,15 +98,13 @@ const identifiedBlockWithAbstractNamesAndReferences = (
 const blockWithAbstractNamesAndReferences = (
   varNameToBlockMap: ReadOnlyVarNameToBlockMap,
   blockDependencies: BlockDependentsMap,
-  tableColumns: Map<string, Set<string>>,
-  previousVarNameToBlockMap: ReadOnlyVarNameToBlockMap
+  tableColumns: Map<string, Set<string>>
 ) => {
   const toIdentifiedBlockWithAbstractNamesAndReferences =
     identifiedBlockWithAbstractNamesAndReferences(
       varNameToBlockMap,
       blockDependencies,
-      tableColumns,
-      previousVarNameToBlockMap
+      tableColumns
     );
   return (block: ProgramBlock) => {
     if (block.type === 'identified-error') {
@@ -125,8 +121,7 @@ interface ProgramWithAbstractNamesAndReferencesResult {
 }
 
 export const programWithAbstractNamesAndReferences = (
-  program: Program,
-  previousVarNameToBlockMap: ReadOnlyVarNameToBlockMap = new Map()
+  program: Program
 ): ProgramWithAbstractNamesAndReferencesResult => {
   const blockDependents = new Map<string, string[]>();
   const { varNameToBlockMap, tableToColumnsMap } =
@@ -141,8 +136,7 @@ export const programWithAbstractNamesAndReferences = (
       blockWithAbstractNamesAndReferences(
         varNameToBlockMap,
         blockDependents,
-        tableToColumnsMap,
-        previousVarNameToBlockMap
+        tableToColumnsMap
       )
     ),
     varNameToBlockMap,

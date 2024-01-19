@@ -19,8 +19,7 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
   maybeReplaceIdentifier: (
     identifier: AST.Identifier
   ) => string | false = maybeReplaceIdentifierWith(varNameToBlockMap),
-  localIdentifiers = new Set<string>(),
-  previousVarNameToBlockMap: ReadOnlyVarNameToBlockMap = new Map()
+  localIdentifiers = new Set<string>()
 ): [T, string[]] => {
   const blockDependencies: string[] = [];
 
@@ -49,7 +48,7 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
           }
         } else if (
           node.previousVarName &&
-          !previousVarNameToBlockMap.has(originalRef)
+          !varNameToBlockMap.has(originalRef)
         ) {
           node.args[0] = node.previousVarName;
         }
