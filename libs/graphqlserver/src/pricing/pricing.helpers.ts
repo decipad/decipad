@@ -1,5 +1,5 @@
 import { limits, plans, thirdParty } from '@decipad/backend-config';
-import { CreditsPlan, SubscriptionPlan } from '@decipad/backendtypes';
+import { SubscriptionPlan } from '@decipad/backendtypes';
 import Boom from '@hapi/boom';
 import Stripe from 'stripe';
 
@@ -9,9 +9,7 @@ const stripe = new Stripe(secretKey, {
   apiVersion,
 });
 
-export const getPlansForCredits = async (): Promise<
-  CreditsPlan | undefined
-> => {
+export const getPlansForCredits = async () => {
   try {
     const product = await stripe.products.retrieve(extraCreditsProdId);
 
@@ -47,9 +45,7 @@ export const getPlansForCredits = async (): Promise<
   }
 };
 
-export const getPlansForSubscriptions = async (): Promise<
-  SubscriptionPlan[] | undefined
-> => {
+export const getPlansForSubscriptions = async () => {
   try {
     const subscriptionPlans = await stripe.prices.list({
       product: subscriptionsProdId,
