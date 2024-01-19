@@ -293,35 +293,29 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           path="/"
           element={
             <LazyRoute title={currentWorkspace.name}>
-              <Dashboard
-                sidebar={sidebarWrapper}
-                topbar={null}
-                notebookList={
-                  <>
-                    <WorkspaceHero
-                      name={currentWorkspace.name}
-                      isPremium={!!currentWorkspace.isPremium}
-                      membersCount={currentWorkspace.membersCount ?? 1}
-                      onCreateNotebook={handleCreateNotebook}
-                      membersHref={currentWorkspaceRoute.members({}).$}
-                      creditsHref={currentWorkspaceRoute.addcredits({}).$}
-                    />
-                    <NotebookList
-                      pageType={pageInfo}
-                      notebooks={currentWorkspace.pads.items}
-                      sharedNotebooks={workspaceData.padsSharedWithMe.items}
-                      workspaces={allWorkspaces}
-                      onImport={(source) =>
-                        importNotebook({
-                          workspaceId: currentWorkspace.id,
-                          source,
-                        })
-                      }
-                      workspaceId={currentWorkspace.id}
-                    />
-                  </>
-                }
-              />
+              <Dashboard SidebarComponent={sidebarWrapper} MetaComponent={null}>
+                <WorkspaceHero
+                  name={currentWorkspace.name}
+                  isPremium={!!currentWorkspace.isPremium}
+                  membersCount={currentWorkspace.membersCount ?? 1}
+                  onCreateNotebook={handleCreateNotebook}
+                  membersHref={currentWorkspaceRoute.members({}).$}
+                  creditsHref={currentWorkspaceRoute.addcredits({}).$}
+                />
+                <NotebookList
+                  pageType={pageInfo}
+                  notebooks={currentWorkspace.pads.items}
+                  sharedNotebooks={workspaceData.padsSharedWithMe.items}
+                  workspaces={allWorkspaces}
+                  onImport={(source) =>
+                    importNotebook({
+                      workspaceId: currentWorkspace.id,
+                      source,
+                    })
+                  }
+                  workspaceId={currentWorkspace.id}
+                />
+              </Dashboard>
               <Outlet />
             </LazyRoute>
           }

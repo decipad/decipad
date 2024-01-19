@@ -1,0 +1,34 @@
+import styled from '@emotion/styled';
+import { cssVar, p13Bold } from '../../primitives';
+
+export const SidebarWrapper = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100%',
+  width: '100%',
+});
+
+export const ToggleButton = styled.button(p13Bold, {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  backgroundColor: cssVar('backgroundSubdued'),
+  border: 'none',
+  outline: 'none',
+  cursor: 'pointer',
+  borderRadius: '6px',
+});
+
+export const DrawerContainer = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100%',
+  width: '100%',
+  backgroundColor: cssVar('backgroundMain'),
+  borderRadius: '16px 16px 0 0',
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  borderBottom: 'none',
+  padding: 8,
+});

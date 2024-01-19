@@ -32,12 +32,10 @@ const animationsDialog = css({
   '@keyframes fadeIn': {
     from: {
       opacity: 0,
-      transform: 'scale(0.95)',
     },
 
     to: {
       opacity: 1,
-      transform: 'scale(1)',
     },
   },
 
@@ -92,8 +90,8 @@ export const Modal = ({
   testId,
   ...props
 }: ModalProps): ReturnType<React.FC> => {
-  const animatedDialog = css(animationsDialog, modalDialogStyles);
-  const animatedOverlay = css(animationsOverlay, overlayStyles);
+  const animatedDialog = css(modalDialogStyles);
+  const animatedOverlay = css(overlayStyles);
 
   return (
     <div css={pageCoverStyles} data-testid={testId}>
