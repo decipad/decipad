@@ -34,7 +34,7 @@ const DEFAULT_CURRENCY_OPTIONS: Intl.NumberFormatOptions = {
   minimumFractionDigits: 0,
   compactDisplay: 'long', // 18 thousand instead of 18K
   style: 'currency',
-  currencyDisplay: 'narrowSymbol',
+  currencyDisplay: 'symbol',
 };
 const LONG_NUMBER_OPTIONS: Intl.NumberFormatOptions = {
   maximumFractionDigits: 20,
