@@ -40,26 +40,28 @@ async function createInitialWorkspace(
 
   const initialWorkspaceSpec = initialWorkspace();
 
-  const notebooks = [];
+  const notebooks: Array<PadRecord> = [];
   /* eslint-disable no-await-in-loop */
-  for (const notebook of initialWorkspaceSpec.notebooks) {
-    const pad = await createPad(
-      workspace.id,
-      {
-        name: notebook.title,
-        icon: notebook.icon,
-        status: notebook.status,
-      },
-      user
-    );
-    await createContent(pad.id, notebook.content.children as MyElement[]);
-    notebooks.push(pad);
 
-    // Giving it some time so the notebooks won't end up with the same timestamp and therefore
-    // random order in the frontend.
-    await timeout(1000);
-  }
-  /* eslint-enable no-await-in-loop */
+  await Promise.all(
+    initialWorkspaceSpec.notebooks.map(async (notebook) => {
+      const pad = await createPad(
+        workspace.id,
+        {
+          name: notebook.title,
+          icon: notebook.icon,
+          status: notebook.status,
+        },
+        user
+      );
+      await createContent(pad.id, notebook.content.children as MyElement[]);
+      notebooks.push(pad);
+
+      // Giving it some time so the notebooks won't end up with the same timestamp and therefore
+      // random order in the frontend.
+      await timeout(1000);
+    })
+  );
 
   const data = await tables();
 
