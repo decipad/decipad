@@ -200,7 +200,6 @@ describe('Normalizes with plugins', () => {
     const infinitePlugin = () => {
       return true;
     };
-
     editor.normalize = normalizeCurried(editor, [infinitePlugin]);
 
     expect(() => editor.normalize()).toThrow();
