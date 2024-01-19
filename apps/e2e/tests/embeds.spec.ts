@@ -18,6 +18,10 @@ test('Embeds', async ({ testUser, unregisteredUser }) => {
   });
 
   await test.step('check embed', async () => {
+    // We need this to let the backend catch up, with its latest version.
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await unregisteredUser.page.waitForTimeout(5000);
+
     await unregisteredUser.page.goto(embedUrl);
     await unregisteredUser.page.getByTestId('widget-input').nth(0).click();
     for (let i = 0; i < 7; i++) {
