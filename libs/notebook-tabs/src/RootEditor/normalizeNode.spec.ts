@@ -42,7 +42,7 @@ describe('Normalize node', () => {
 describe('Normalizes with plugins', () => {
   const editor = createEditor();
 
-  it('Adds one child to the editor always', () => {
+  it('Simple plugin to maintain structure - Keep at least one node', () => {
     const oneChildPlugin = (entry: NodeEntry): boolean => {
       const [, path] = entry;
 
@@ -73,7 +73,7 @@ describe('Normalizes with plugins', () => {
     ]);
   });
 
-  it('Makes sure every node has one text node in children', () => {
+  it('Runs plugin to add text node to elements with empty children arrays', () => {
     const oneTextNode = (entry: NodeEntry): boolean => {
       const [node, path] = entry;
 

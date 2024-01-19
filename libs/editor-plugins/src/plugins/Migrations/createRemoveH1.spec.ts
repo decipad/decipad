@@ -27,7 +27,7 @@ it('Removes H1 nodes', () => {
   expect(editor.children).toHaveLength(0);
 });
 
-it('Removes H1 nodes but removes others', () => {
+it('Removes H1 nodes but leaves others', () => {
   editor.children = [
     {
       type: ELEMENT_PARAGRAPH,
