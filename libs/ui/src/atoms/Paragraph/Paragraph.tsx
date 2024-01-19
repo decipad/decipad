@@ -6,6 +6,7 @@ import { blockAlignment } from '../../styles';
 
 const placeholderStyles = css({
   cursor: 'text',
+  lineHeight: 1.75,
 
   // overlap content (blinking caret) and placeholder
   display: 'grid',
