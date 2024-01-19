@@ -59,7 +59,19 @@ async function createInitialWorkspace(
     })
   );
 
+  let createdAt = new Date().getTime();
+
+  //
+  // Sort by name, and assign a different createdAt for each.
+  // That way we have a consistent order of notebooks in the frontend,
+  // as they are arranged by creation time.
+  //
+
   notebooks.sort((a, b) => (a.name > b.name ? 1 : -1));
+  for (const notebook of notebooks) {
+    notebook.createdAt = createdAt;
+    createdAt += 1000;
+  }
 
   const data = await tables();
 
