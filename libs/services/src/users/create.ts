@@ -10,7 +10,6 @@ import {
 import { MyElement } from '@decipad/editor-types';
 import { initialWorkspace } from '@decipad/initial-workspace';
 import tables from '@decipad/tables';
-import { timeout } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { forbidden, notAcceptable } from '@hapi/boom';
