@@ -22,6 +22,7 @@ import {
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createIframePlugin,
+  createSubmitFormPlugin,
   createImagePlugin,
   createImportPlugin,
   createLayoutColumnsPlugin,
@@ -59,6 +60,7 @@ import {
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
   createTabSelectionPlugin,
+  createMathPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -119,6 +121,7 @@ export const plugins = ({
       createIframePlugin(),
       createIntegrationPlugin(),
       createCrossBlockSelection(),
+      createSubmitFormPlugin(),
 
       // Layout blocks
       createLayoutColumnsPlugin(),
@@ -232,6 +235,9 @@ export const plugins = ({
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
+
+      // math display
+      createMathPlugin(),
     ],
     {
       components: components(computer),

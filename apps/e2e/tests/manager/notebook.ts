@@ -76,8 +76,11 @@ export class Notebook {
   async createTab(name: string | null = null) {
     await this.newTab.click();
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.computerDelay);
+
     if (name) {
-      await this.page.keyboard.type(name);
+      await this.page.keyboard.type(name, { delay: 100 });
     }
     await this.page.keyboard.press('Enter');
   }
@@ -516,7 +519,8 @@ export class Notebook {
    * ```
    */
   async updateNotebookTitle(title: string) {
-    await this.notebookTitle.click();
+    // make sure notebook is editable in 3s
+    await this.notebookTitle.click({ timeout: 3000 });
     await ControlPlus(this.page, 'A');
     await this.page.keyboard.press('Delete');
     await this.notebookTitle.fill(title);
@@ -1068,8 +1072,7 @@ export class Notebook {
     await this.page
       .locator('[aria-roledescription="enable publishing"]')
       .click();
-    // eslint-disable-next-line playwright/no-networkidle
-    await this.page.waitForLoadState('networkidle');
+    await this.page.getByTestId('copy-published-link').waitFor();
     await expect(
       this.page.getByText('Anyone with link can view')
     ).toBeVisible();
@@ -1344,5 +1347,23 @@ export class Notebook {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
+  }
+
+  async updateSlider(index: number, value: string) {
+    const sliderInput = this.page.getByTestId('widget-input').nth(index);
+    await sliderInput.waitFor({ state: 'visible' });
+    await sliderInput.click();
+    const { length } = await sliderInput.innerText();
+
+    for (let i = 0; i < length; i += 1) {
+      await this.page.keyboard.press('Backspace');
+    }
+
+    await this.page.keyboard.type(value);
+  }
+
+  async deleteBlock(index: number) {
+    await this.page.getByTestId('drag-handle').nth(index).click();
+    await this.page.getByRole('menuitem', { name: 'Delete Delete' }).click();
   }
 }
