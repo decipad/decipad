@@ -302,7 +302,7 @@ enum PUBLISH_STATE {
   # Anyone with a link can access the notebook.
   PUBLIC
   # Anyone with a link, but also featured on our website.
-  GLOBAL_PUBLIC
+  PUBLICLY_HIGHLIGHTED
 }
 
 extend type Query {

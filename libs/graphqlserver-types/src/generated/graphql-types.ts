@@ -531,9 +531,9 @@ export type NewResourceQuotaLimit = {
 };
 
 export type Publish_State =
-  | 'GLOBAL_PUBLIC'
   | 'PRIVATE'
-  | 'PUBLIC';
+  | 'PUBLIC'
+  | 'PUBLICLY_HIGHLIGHTED';
 
 export type Pad = {
   __typename?: 'Pad';
