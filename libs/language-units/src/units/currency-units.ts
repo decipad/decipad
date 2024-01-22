@@ -179,7 +179,7 @@ export const units: UnitOfMeasure[] = [
     name: 'canadiandollar',
     symbols: ['C$', 'CAN$', 'cad'],
     baseQuantity: 'CAD',
-    pretty: 'C$',
+    pretty: 'CA$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
