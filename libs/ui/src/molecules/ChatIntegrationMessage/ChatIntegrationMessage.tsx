@@ -262,34 +262,14 @@ const Integration = ({
   const insertIntegration = useCallback(() => {
     if (!functionBody) throw new Error('no code');
     if (resultJSON.status !== 'success') throw new Error('no results');
-    const vars = [...paramValues.entries()].map(
-      ([name, value]): EElementOrText<MyValue> => {
-        return {
-          id: nanoid(),
-          type: ELEMENT_CODE_LINE_V2,
-          children: [
-            {
-              id: nanoid(),
-              type: ELEMENT_STRUCTURED_VARNAME,
-              children: [
-                {
-                  text: name,
-                },
-              ],
-            },
-            {
-              id: nanoid(),
-              type: ELEMENT_CODE_LINE_V2_CODE,
-              children: [
-                {
-                  text: `"${value}"`,
-                },
-              ],
-            },
-          ],
-        };
-      }
-    );
+
+    const varsString = [...paramValues.entries()]
+      .map(([name, value]) => {
+        return `this.${name} = "${value}"`;
+      })
+      .join(';\n');
+    const code = `${varsString}\n\n${addEnvVars(functionBody, envVarValues)}`;
+
     const newIntegration: EElementOrText<MyValue> = {
       id: nanoid(),
       type: ELEMENT_INTEGRATION,
@@ -297,12 +277,12 @@ const Integration = ({
       typeMappings: [],
       integrationType: {
         type: 'codeconnection',
-        code: addEnvVars(functionBody, envVarValues),
+        code,
         latestResult: resultJSON.result,
         timeOfLastRun,
       },
     };
-    insertNodes([...vars, newIntegration]);
+    insertNodes([newIntegration]);
   }, [
     functionBody,
     resultJSON,
