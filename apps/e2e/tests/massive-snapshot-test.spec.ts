@@ -180,12 +180,8 @@ test.describe('Loading and snapshot of big notebook', () => {
 
     // Magic numbers are delayed
     await page.getByText('The requested URL was not found').isVisible();
-    await snapshot(
-      publishedNotebookPage,
-      'Notebook: Published mode (incognito)',
-      {
-        mobile: true,
-      }
-    );
+    await snapshot(publishedNotebookPage, 'Decipad: Error Page', {
+      mobile: true,
+    });
   });
 });
