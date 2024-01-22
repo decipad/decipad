@@ -75,6 +75,7 @@ export const run = (
   const result = [];
   const vs = Array.isArray(v1) ? v1 : [v1];
   for (let i = 0; i < n && !s.isEmpty(); ++i) {
+    // eslint-disable-next-line no-await-in-loop
     const pack = s.first;
     if (pack == null) {
       continue;

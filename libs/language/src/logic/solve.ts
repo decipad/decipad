@@ -17,6 +17,8 @@ import DeciNumber, { N } from '@decipad/number';
 
 export type FilteredRunResult = Array<logic.Val>;
 
+const MAX_GOAL_RUN_CYCLES = 100;
+
 const filterResult = (result: RunResult): FilteredRunResult => {
   return customUnique(
     result
@@ -78,7 +80,7 @@ export const evaluateSolution = async (
     });
   }
   const allGoals = and(...goals.sort(sortGoals).map((g) => g.goal));
-  const result = run(allGoals, realm.logicVar(name));
+  const result = run(allGoals, realm.logicVar(name), MAX_GOAL_RUN_CYCLES);
 
   return Value.LogicSolutionsValue.fromResult(
     toValueResult(filterResult(result))

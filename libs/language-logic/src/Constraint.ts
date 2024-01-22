@@ -23,7 +23,10 @@ export class Constraint implements logic.Constraint {
   // calls constraint
   // c->proc takes a package and returns a modified package or false
   proc(p: Package): logic.Package | false {
-    return this.fn(...this.args)(p);
+    // console.log('before proc', this.fn);
+    const ret = this.fn(...this.args)(p);
+    // console.log('after proc', this.fn);
+    return ret;
   }
 }
 

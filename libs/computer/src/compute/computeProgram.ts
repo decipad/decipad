@@ -72,6 +72,9 @@ const internalComputeStatement = async (
     try {
       value = await evaluateStatement(realm.interpreterRealm, statement);
     } catch (err) {
+      if (!(err instanceof RuntimeError)) {
+        console.error(err);
+      }
       // early return with error
       return [
         {
@@ -182,12 +185,15 @@ export const computeProgram = async (
   let resultsToCache: CacheContents[] = [];
   for (const block of program.asSequence) {
     try {
+      // console.log('computing statement', stringify(block));
       // eslint-disable-next-line no-await-in-loop
       const [result, value] = await computeStatement(
         program,
         block.id,
         computer
       );
+
+      // console.log('computed statement', block);
 
       realm.inferContext.previousStatement = result.result.type;
       realm.interpreterRealm.previousStatementValue = value;
