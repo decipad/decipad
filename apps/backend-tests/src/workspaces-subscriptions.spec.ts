@@ -7,7 +7,7 @@ import { ensureGraphqlResponseIsErrorFree } from './utils/ensureGraphqlResponseI
 import { defaultEnv } from '../../../libs/backend-config/src/default';
 // eslint-disable-next-line import/no-relative-packages
 import { GetWorkspacesDocument } from '../../../libs/graphql-client/src/generated';
-import { thirdParty } from '@decipad/backend-config';
+import { limits, thirdParty } from '@decipad/backend-config';
 
 const stripeApiVersion = thirdParty().stripe.apiVersion;
 
@@ -18,6 +18,12 @@ test('workspaces', (ctx) => {
   const { test: it } = ctx;
   let workspace: Workspace;
   let stripeEvent: Stripe.Event;
+
+  const freeSusbcriptionObect = {
+    credits: limits().maxCredits.free,
+    queries: limits().maxCredits.free,
+    paymentStatus: 'unpaid',
+  };
 
   beforeAll(async () => {
     const auth = await ctx.auth();
@@ -290,8 +296,8 @@ test('workspaces', (ctx) => {
     const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
       workspaces[0];
 
-    expect(workspaceSubscription).toBeNull();
+    expect(workspaceSubscription).toBe(freeSusbcriptionObect);
     expect(isPremium).toBeFalsy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(50);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.free);
   });
 });
