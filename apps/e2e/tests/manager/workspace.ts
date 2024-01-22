@@ -316,10 +316,15 @@ export class Workspace {
     await this.page.locator('input[type="email"]').fill(email);
 
     if (role === 'Admin') {
-      await this.page.getByTestId('text-icon-button:member').click();
+      await this.page.getByTestId('text-icon-button:member').first().click();
       await this.page.getByText('Workspace admin').click();
     }
     await this.page.getByText('Send invitation').click();
-    await this.page.getByTestId('closable-modal').click();
+    await expect(async () => {
+      await this.page.getByTestId('closable-modal').click();
+      await expect(
+        this.page.getByTestId('manage-workspace-members')
+      ).toBeVisible();
+    }).toPass();
   }
 }

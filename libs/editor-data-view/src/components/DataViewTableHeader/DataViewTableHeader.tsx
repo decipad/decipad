@@ -1,5 +1,5 @@
-import { Result } from '@decipad/computer';
-import { AnyElement, useMyEditorRef } from '@decipad/editor-types';
+import { Result } from '@decipad/remote-computer';
+import { AnyElement, useTEditorRef } from '@decipad/editor-types';
 import {
   CodeResult,
   DataViewTableHeader as DataViewTableHeaderUI,

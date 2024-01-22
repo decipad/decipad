@@ -1,4 +1,3 @@
-import { Computer } from '@decipad/computer';
 import {
   createMyAutoformatPlugin,
   createMyPlateEditor,
@@ -11,6 +10,7 @@ import {
   MyValue,
 } from '@decipad/editor-types';
 import { select } from '@udecode/plate-common';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import { autoformatRules } from './index';
 
 let editor: MyEditor;
@@ -18,7 +18,7 @@ beforeEach(() => {
   editor = createMyPlateEditor({
     plugins: [
       createMyAutoformatPlugin({
-        options: { rules: autoformatRules(new Computer()) },
+        options: { rules: autoformatRules(getRemoteComputer()) },
       }),
     ],
   });

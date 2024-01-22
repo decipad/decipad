@@ -140,6 +140,7 @@ export const ImageElement: ImageComponent = withHOC(
                   readOnly={readOnly}
                   placeholder="Description of your image..."
                   css={[p14Regular]}
+                  data-testid="notebook-image-caption"
                 />
               </Caption>
             </figure>

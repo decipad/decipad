@@ -2,6 +2,7 @@ import { ClientEventContextType } from '@decipad/client-events';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import {
+  createCrossBlockSelection,
   createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
@@ -11,7 +12,6 @@ import {
   createCodeLinePlugin,
   createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
-  createCrossBlockSelection,
   createDeduplicateElementIdsPlugin,
   createDisplayPlugin,
   createDividerPlugin,
@@ -22,6 +22,7 @@ import {
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createIframePlugin,
+  createSubmitFormPlugin,
   createImagePlugin,
   createImportPlugin,
   createLayoutColumnsPlugin,
@@ -55,10 +56,12 @@ import {
   createSmartRefPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
-  createTabSelectionPlugin,
   createTrailingParagraphPlugin,
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
+  createTabSelectionPlugin,
+  createMathPlugin,
+  createRemoveH1,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -117,6 +120,7 @@ export const plugins = ({
       createIframePlugin(),
       createIntegrationPlugin(),
       createCrossBlockSelection(),
+      createSubmitFormPlugin(),
 
       // Layout blocks
       createLayoutColumnsPlugin(),
@@ -230,6 +234,10 @@ export const plugins = ({
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
+      createRemoveH1(),
+
+      // math display
+      createMathPlugin(),
     ],
     {
       components: components(computer),

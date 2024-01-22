@@ -1,4 +1,3 @@
-import { Computer } from '@decipad/computer';
 import {
   CodeLineElement,
   createMyPlateEditor,
@@ -15,6 +14,7 @@ import {
   createNormalizeCodeLineV2Plugin,
   createNormalizeCodeLineVarnamePlugin,
 } from './normalization';
+import { getRemoteComputer } from '@decipad/remote-computer';
 
 jest.mock('nanoid', () => ({ nanoid: () => 'mocked-id' }));
 
@@ -44,7 +44,7 @@ function codeLine(varName?: string, code?: string): CodeLineElement {
 
 let editor: PlateEditor;
 beforeEach(() => {
-  const computer = new Computer();
+  const computer = getRemoteComputer();
   const plugins = createMyPlugins([
     createNormalizeCodeLineV2Plugin(),
     createNormalizeCodeLineCodePlugin(computer),

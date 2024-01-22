@@ -26,8 +26,6 @@ import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
 import {
   Cards,
   Caret,
-  CircularArrow,
-  CurvedArrow,
   Deci,
   LeftArrowShort,
   Show,
@@ -47,7 +45,6 @@ import {
 import {
   componentCssVars,
   cssVar,
-  p12Bold,
   p13Bold,
   p13Medium,
   smallScreenQuery,
@@ -56,17 +53,27 @@ import {
 import { closeButtonStyles } from '../../styles/buttons';
 import { Anchor, TColorStatus } from '../../utils';
 import * as Styled from './styles';
+import { deciOverflowXStyles } from '../../styles/scrollbars';
+import { GeneratedByAi } from './GeneratedByAi';
 
 const topBarWrapperStyles = (isEmbed: boolean) =>
-  css({
+  css(deciOverflowXStyles, {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     rowGap: '8px',
     width: '100%',
     height: '100%',
-
     padding: isEmbed ? '0' : '16px 0',
+
+    [smallScreenQuery]: {
+      padding: 0,
+
+      '& > div': {
+        width: 'auto',
+        minWidth: '100%',
+      },
+    },
   });
 
 const rightSideStyles = css({
@@ -119,7 +126,6 @@ const VerticalDivider = () => (
 
 export type NotebookTopbarProps = {
   readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
-  readonly onRevertChanges: () => void;
   readonly onRemove?: (userId: string) => Promise<void>;
   readonly onInvite?: (
     email: string,
@@ -138,16 +144,13 @@ export type NotebookTopbarProps = {
   // AI Assistant
   readonly aiMode: boolean;
   readonly toggleAIMode: () => void;
-
-  // Undo buttons
-  readonly canUndo: boolean;
-  readonly canRedo: boolean;
-  readonly onUndo: () => void;
-  readonly onRedo: () => void;
-
   readonly onClearAll: () => void;
+  readonly onClaimNotebook: () => void;
+
+  readonly UndoButtons: React.ReactNode;
 
   readonly isEmbed: boolean;
+  readonly isGPTGenerated: boolean;
 
   // Important that this can be undefined
   // Because when you re-fetch the query, its going to be
@@ -170,22 +173,16 @@ export const NotebookTopbar = ({
   aiMode,
   isNewNotebook,
   hasUnpublishedChanges,
-
-  canUndo,
-  canRedo,
-  onUndo,
-  onRedo,
-  onRevertChanges,
-
   onClearAll,
-
-  // Status dropdown
   isEmbed,
-
+  isGPTGenerated,
   notebookMeta,
   notebookMetaActions,
   notebookAccessActions,
   userWorkspaces,
+  onClaimNotebook,
+  // Composition components
+  UndoButtons,
 }: NotebookTopbarProps): ReturnType<FC> => {
   // --------------------------------------------------
 
@@ -197,7 +194,9 @@ export const NotebookTopbar = ({
   const permission = notebookMeta?.myPermissionType ?? 'READ';
   const status = (notebookMeta?.status ?? 'Draft') as TColorStatus;
   const isArchived = Boolean(notebookMeta?.archived);
-  const isReadOnly = notebookMeta?.myPermissionType === 'READ';
+  const isReadOnly =
+    notebookMeta?.myPermissionType == null ||
+    notebookMeta?.myPermissionType === 'READ';
   const notebookName = notebookMeta?.name ?? 'My Notebook';
   const snapshots = notebookMeta?.snapshots ?? [];
   const workspaceAccess = notebookMeta?.workspace?.myPermissionType;
@@ -290,26 +289,8 @@ export const NotebookTopbar = ({
         notebookName={'Decipad — smart document'}
         href="https://decipad.com"
       />
+      {!isEmbed && UndoButtons}
     </Styled.LeftContainer>
-  );
-
-  const undoButtons = (
-    <Styled.ActionButtons>
-      <div>
-        <button type="button" onClick={onUndo} disabled={!canUndo}>
-          <CurvedArrow direction="left" active={canUndo} />
-        </button>
-        <button type="button" onClick={onRedo} disabled={!canRedo}>
-          <CurvedArrow direction="right" active={canRedo} />
-        </button>
-      </div>
-      {isEmbed && (
-        <button type="button" onClick={onRevertChanges}>
-          <CircularArrow />
-          <span css={p12Bold}>Clear Changes</span>
-        </button>
-      )}
-    </Styled.ActionButtons>
   );
 
   const [isDuplicating, setIsDuplicating] = useState(false);
@@ -338,6 +319,7 @@ export const NotebookTopbar = ({
         css={{
           width: '100%',
           height: '32px',
+          gap: '8px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -391,7 +373,7 @@ export const NotebookTopbar = ({
                 {isArchived ? 'Archive' : status}
               </Styled.Status>
             </Styled.TitleContainer>
-            {!(isReadOnly || isEmbed) && undoButtons}
+            {!isEmbed && UndoButtons}
             {isNewNotebook && showClearAll && (
               <Button
                 type="primary"
@@ -413,7 +395,7 @@ export const NotebookTopbar = ({
 
         {/* Right side */}
         {isEmbed ? (
-          undoButtons
+          UndoButtons
         ) : (
           <div css={rightSideStyles}>
             <div
@@ -449,15 +431,6 @@ export const NotebookTopbar = ({
                   </em>
                 </div>
               )}
-              {canUseDom && sessionStatus === 'authenticated' && !isEmbed && (
-                <div>
-                  <HelpMenu
-                    discordUrl="http://discord.gg/decipad"
-                    docsUrl={docs({}).$}
-                    releaseUrl={docs({}).page({ name: 'releases' }).$}
-                  />
-                </div>
-              )}
               {isWriter && (
                 <div
                   css={{
@@ -485,8 +458,11 @@ export const NotebookTopbar = ({
                 </div>
               )}
             </div>
+            {/* for the love of everything, please refactor me */}
             {isWriter && <VerticalDivider />}
-            {sessionStatus === 'authenticated' ? (
+            {isGPTGenerated ? (
+              <GeneratedByAi />
+            ) : sessionStatus === 'authenticated' ? (
               isWriter && !isServerSideRendering() ? null : (
                 <div
                   css={css(p13Medium, {
@@ -535,10 +511,23 @@ export const NotebookTopbar = ({
                 Authors behind this notebook
               </p>
             )}
-            <NotebookAvatars
-              isWriter={!!isWriter}
-              invitedUsers={usersWithAccess}
-            />
+
+            {usersWithAccess.length > 0 && (
+              <NotebookAvatars
+                isWriter={!!isWriter}
+                invitedUsers={usersWithAccess}
+              />
+            )}
+
+            {canUseDom && sessionStatus === 'authenticated' && !isEmbed && (
+              <div>
+                <HelpMenu
+                  discordUrl="http://discord.gg/decipad"
+                  docsUrl={docs({}).$}
+                  releaseUrl={docs({}).page({ name: 'releases' }).$}
+                />
+              </div>
+            )}
 
             {sessionStatus === 'authenticated' ? (
               (isAdmin || isWriter) && !isServerSideRendering() ? (
@@ -561,15 +550,21 @@ export const NotebookTopbar = ({
                   onChange={notebookAccessActions.onChangeAccess}
                   onRemove={notebookAccessActions.onRemoveAccess}
                 />
-              ) : isPublished || permissionType !== PermissionType.Read ? (
-                <Button
-                  disabled={isDuplicating}
-                  type="primaryBrand"
-                  onClick={duplicateNotebook}
-                  testId="duplicate-button"
-                >
-                  {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
-                </Button>
+              ) : isPublished || permissionType !== 'READ' ? (
+                isGPTGenerated ? (
+                  <Button type={'primaryBrand'} onClick={onClaimNotebook}>
+                    Claim notebook
+                  </Button>
+                ) : (
+                  <Button
+                    disabled={isDuplicating}
+                    type="primaryBrand"
+                    onClick={duplicateNotebook}
+                    testId="duplicate-button"
+                  >
+                    {isDuplicating ? 'Duplicating...' : 'Duplicate notebook'}
+                  </Button>
+                )
               ) : null
             ) : (
               <Button
@@ -580,12 +575,26 @@ export const NotebookTopbar = ({
                 type={'primaryBrand'}
                 onClick={onTryDecipadClick}
               >
-                Try Decipad
+                {isGPTGenerated ? 'Sign up to edit' : 'Try Decipad'}
               </Button>
             )}
           </div>
         )}
       </div>
+      {sessionStatus !== 'authenticated' && isGPTGenerated && (
+        <Styled.GPTNotification>
+          <p>
+            <Anchor
+              href={`/?redirectAfterLogin=${encodeURIComponent(
+                window.location.pathname
+              )}`}
+            >
+              Sign in to your Decipad account
+            </Anchor>{' '}
+            to continue editing and save your changes.
+          </p>
+        </Styled.GPTNotification>
+      )}
     </div>
   );
 };

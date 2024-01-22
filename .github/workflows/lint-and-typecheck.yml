@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    timeout-minutes: 30
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     concurrency:
       group: lint-typecheck-${{ github.head_ref }}
@@ -44,9 +44,13 @@ jobs:
 
       - name: Typecheck
         run: yarn typecheck
+        env:
+          NODE_OPTIONS: --max_old_space_size=32768
 
       - name: Depcheck
         run: yarn depcheck
+        env:
+          NODE_OPTIONS: '--max_old_space_size=32768'
 
   notify:
     name: Discord Notification

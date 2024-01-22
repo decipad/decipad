@@ -142,6 +142,7 @@ export type PadInput = {
   isTemplate?: number;
   isPublic?: boolean;
   isPublicWritable?: boolean;
+  gist?: PadRecord['gist'];
 };
 
 export type SectionInput = {
@@ -341,6 +342,8 @@ export interface PadRecord extends TableRecordBase {
   section_id?: string;
   archived?: boolean;
   isTemplate?: number;
+
+  gist?: 'ai';
 }
 
 export interface SectionRecord extends TableRecordBase {
@@ -495,7 +498,6 @@ export interface SecretRecord extends TableRecordBase {
 }
 export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   workspace_id: ID;
-  customer_id?: string;
   clientReferenceId: string;
   paymentLink: string;
   paymentStatus: string;
@@ -701,6 +703,7 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // /openai/gpt-4-1106/users
   id: ID;
   consumption: number;
+  quotaLimit?: number;
 }
 
 export type ResourceConsumer = 'users' | 'workspaces';
