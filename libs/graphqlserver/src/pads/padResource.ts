@@ -43,6 +43,7 @@ export const padResource = Resource<
     workspaceId: d.workspace_id,
     sectionId: d.section_id,
     gist: d.gist === 'ai' ? 'AI' : undefined,
+    isGlobalPublic: Boolean(d.isGlobalPublic),
   }),
   isPublic: (d) => Boolean(d.isPublic),
 

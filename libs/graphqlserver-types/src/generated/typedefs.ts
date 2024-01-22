@@ -243,7 +243,12 @@ type Pad {
   workspace: Workspace
 
   createdAt: DateTime!
+
   isPublic: Boolean
+
+  # Is the notebook showcased in our website?
+  isGlobalPublic: Boolean
+
   icon: String
   status: String
   archived: Boolean
