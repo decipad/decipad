@@ -311,6 +311,7 @@ extend type Query {
   padsSharedWithMe(page: PageInput!): PagedPadResult!
   featuredPad: Pad
   searchTemplates(query: String!, page: PageInput!): PagedPadResult!
+  publiclyHighlightedPads(page: PageInput!): PagedPadResult!
 }
 
 extend type Mutation {

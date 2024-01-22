@@ -454,6 +454,10 @@ docsyncsnapshots
   snapshotName **String
   name byDocsyncIdAndSnapshotName
 
+docsyncsnapshots
+  snapshotName *String
+  name bySnapshotName
+
 secrets
   workspace_id *String
   name byWorkspace

@@ -646,6 +646,7 @@ export type Query = {
   pads: PagedPadResult;
   padsByTag: PagedPadResult;
   padsSharedWithMe: PagedPadResult;
+  publiclyHighlightedPads: PagedPadResult;
   searchTemplates: PagedPadResult;
   sections: Array<Section>;
   self?: Maybe<User>;
@@ -709,6 +710,11 @@ export type QueryPadsByTagArgs = {
 
 
 export type QueryPadsSharedWithMeArgs = {
+  page: PageInput;
+};
+
+
+export type QueryPubliclyHighlightedPadsArgs = {
   page: PageInput;
 };
 
@@ -1465,6 +1471,7 @@ export type QueryResolvers<ContextType = GraphqlContext, ParentType extends Reso
   pads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPadsArgs, 'page' | 'workspaceId'>>;
   padsByTag?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPadsByTagArgs, 'page' | 'tag' | 'workspaceId'>>;
   padsSharedWithMe?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPadsSharedWithMeArgs, 'page'>>;
+  publiclyHighlightedPads?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QueryPubliclyHighlightedPadsArgs, 'page'>>;
   searchTemplates?: Resolver<ResolversTypes['PagedPadResult'], ParentType, ContextType, RequireFields<QuerySearchTemplatesArgs, 'page' | 'query'>>;
   sections?: Resolver<Array<ResolversTypes['Section']>, ParentType, ContextType, RequireFields<QuerySectionsArgs, 'workspaceId'>>;
   self?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
