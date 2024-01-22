@@ -1,4 +1,5 @@
 import {
+  createTPlateEditor,
   ELEMENT_CODE_LINE,
   ELEMENT_FETCH,
   ELEMENT_H2,
@@ -9,7 +10,6 @@ import {
   ELEMENT_VARIABLE_DEF,
   ElementKind,
   SlashCommand,
-  createTPlateEditor,
 } from '@decipad/editor-types';
 import { createCodeBlockPlugin } from '@udecode/plate-code-block';
 import { execute } from './slashCommands';
@@ -44,8 +44,7 @@ test.each(Object.entries(expectedTypes) as [SlashCommand, ElementKind][])(
       getAvailableIdentifier,
       select: false,
     });
-    expect(editor.children).toEqual([
-      expect.objectContaining({ type: expectedType }),
-    ]);
+
+    expect(editor.children[0]).toHaveType(expectedType);
   }
 );
