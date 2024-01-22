@@ -120,14 +120,9 @@ it('can delete the block', async () => {
   const [, secondDragHandle] = dragHandles;
   await userEvent.click(secondDragHandle);
 
-  expect(editor.children).toEqual([
-    expect.objectContaining({ children: [{ text: 'first' }] }),
-    expect.objectContaining({ children: [{ text: 'second' }] }),
-  ]);
+  expect(editor.children).toHaveChildrenText(['first', 'second']);
   await userEvent.click(getByTitle(/delete/i));
-  expect(editor.children).toEqual([
-    expect.objectContaining({ children: [{ text: 'first' }] }),
-  ]);
+  expect(editor.children).toHaveChildrenText(['first']);
 });
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -174,10 +169,7 @@ it('can move the block', async () => {
     fireEvent.dragEnter(getByText('second'), { clientX: 100, clientY: 100 });
     fireEvent.dragOver(getByText('second'), { clientX: 100, clientY: 100 });
   });
-  expect(editor.children).toEqual([
-    expect.objectContaining({ children: [{ text: 'first' }] }),
-    expect.objectContaining({ children: [{ text: 'second' }] }),
-  ]);
+  expect(editor.children).toHaveChildrenText(['first', 'second']);
 
   await act(async () => {
     fireEvent.drop(getByText('second'), {
@@ -185,8 +177,5 @@ it('can move the block', async () => {
       clientY: 100,
     });
   });
-  expect(editor.children).toEqual([
-    expect.objectContaining({ children: [{ text: 'second' }] }),
-    expect.objectContaining({ children: [{ text: 'first' }] }),
-  ]);
+  expect(editor.children).toHaveChildrenText(['second', 'first']);
 });
