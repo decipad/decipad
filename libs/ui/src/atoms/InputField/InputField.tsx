@@ -6,7 +6,6 @@ import { cssVar, p13Medium, p14Regular } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 
 const containerStyles = css({
-  height: '100%',
   display: 'grid',
   gap: 8,
   gridTemplateColumns: 'auto 1fr auto',

@@ -140,7 +140,7 @@ export const p13Bold: TypographyStyles = {
 export const p14Regular: TypographyStyles = {
   ...pDefault,
   fontSize: `${14 / usualRemPxs}rem`,
-  lineHeight: `${16 / usualRemPxs}rem`,
+  lineHeight: `${18 / usualRemPxs}rem`,
 };
 export const p14Medium: TypographyStyles = {
   ...p14Regular,
