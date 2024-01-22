@@ -56,7 +56,6 @@ export { UploadFileModal } from './UploadFile/UploadFileModal';
 export { UploadProgressModal } from './UploadProgressModal/UploadProgressModal';
 export { VariableEditor } from './VariableEditor/VariableEditor';
 export { VariableEditorMenu } from './VariableEditorMenu/VariableEditorMenu';
-export { WorkspaceLogo } from './WorkspaceLogo/WorkspaceLogo';
 export { WorkspaceMembers } from './WorkspaceMembers/WorkspaceMembers';
 export type { WorkspaceMembersProps } from './WorkspaceMembers/WorkspaceMembers';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';

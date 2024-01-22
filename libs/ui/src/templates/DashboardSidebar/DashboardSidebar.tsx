@@ -11,6 +11,7 @@ import {
   WorkspaceLogo,
   WorkspaceNavigation,
   WorkspaceOptions,
+  WorkspaceSelector,
 } from '../../organisms';
 
 import { smallScreenQuery } from '../../primitives';
@@ -85,7 +86,7 @@ export const DashboardSidebar = ({
   return (
     <Styled.SidebarWrapper>
       <WorkspaceLogo {...props} />
-
+      <WorkspaceSelector {...props} />
       <WorkspaceNavigation
         {...props}
         enableSettingsAndMembers={showSettingsAndMembers}

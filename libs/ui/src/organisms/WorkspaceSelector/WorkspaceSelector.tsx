@@ -1,106 +1,120 @@
-/* eslint decipad/css-prop-named-variable: 0 */
-import { noop } from '@decipad/utils';
+import { useLocalStorage } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC } from 'react';
-import { IconButton, Tooltip } from '../../atoms';
-import { Create } from '../../icons';
-import { WorkspaceItem } from '../../molecules';
-import { smallScreenQuery } from '../../primitives';
-import { WorkspaceButtonSelector } from './WorkspaceSelectorButton';
+import { ComponentProps, FC, useCallback } from 'react';
+import { WorkspaceMenu } from '..';
+import { Avatar } from '../../atoms';
+import { Caret } from '../../icons';
+import { cssVar, mediumShadow, p18Regular } from '../../primitives';
+import * as Popover from '@radix-ui/react-popover';
 
-interface WorkspaceSelectorProps {
-  readonly activeWorkspace: ComponentProps<typeof WorkspaceItem>;
-  readonly allWorkspaces: ReadonlyArray<ComponentProps<typeof WorkspaceItem>>;
-  readonly onCreateWorkspace?: () => void;
-  readonly onClickWorkspace?: (id: string) => void;
-}
+type WorkspaceSelectorProps = ComponentProps<typeof WorkspaceMenu>;
 
-export const WorkspaceSelector = ({
-  activeWorkspace,
-  allWorkspaces,
-  onCreateWorkspace = noop,
-  onClickWorkspace = noop,
-}: WorkspaceSelectorProps): ReturnType<FC> => {
+const SELECTED_WORKSPACE_KEY = 'selectedWorkspace';
+
+export const WorkspaceSelector = (
+  props: WorkspaceSelectorProps
+): ReturnType<FC> => {
+  const [, setSelectedWorkspace] = useLocalStorage(SELECTED_WORKSPACE_KEY, '');
+
+  const { onCreateWorkspace } = props;
+
+  const createWorkspaceAndHideMenu = useCallback(() => {
+    onCreateWorkspace?.();
+  }, [onCreateWorkspace, hideMenu]);
+
+  const saveWorkspaceAndHideMenu = useCallback(
+    (id: string) => {
+      setSelectedWorkspace(id);
+    },
+    [hideMenu, setSelectedWorkspace]
+  );
+
   return (
-    <div css={workspaceSelectorStyles}>
-      <div
-        css={{
-          margin: '20px 10.5px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          [smallScreenQuery]: {
-            flexDirection: 'row',
-            margin: '10.5px 20px',
-            width: '100%',
-          },
-        }}
-      >
-        {allWorkspaces.map((thisWorkspace, i) => (
-          <div key={i} css={workspaceAvatars}>
-            <Tooltip
-              side="right"
-              variant="small"
-              hoverOnly
-              trigger={
-                <WorkspaceButtonSelector
-                  activeWorkspace={activeWorkspace}
-                  thisWorkspace={thisWorkspace}
-                  onClickWorkspace={onClickWorkspace}
-                ></WorkspaceButtonSelector>
-              }
-            >
-              {thisWorkspace.name}
-            </Tooltip>
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <div css={containerStyles} data-testid="workspace-selector-button">
+          <div css={nameStyles}>
+            <span css={avatarStyles}>
+              <Avatar
+                useSecondLetter={false}
+                name={props.activeWorkspace.name}
+              />
+            </span>
+            <span css={nameTextStyles}>
+              <strong>{props.activeWorkspace.name}</strong>
+            </span>
           </div>
-        ))}
-        <Tooltip
-          side="right"
-          variant="small"
-          trigger={
-            <div
-              css={createWorkspaceButton}
-              data-testid="create-workspace-button"
-            >
-              <IconButton roundedSquare onClick={onCreateWorkspace}>
-                <Create />
-              </IconButton>
-            </div>
-          }
-        >
-          Create a new workspace
-        </Tooltip>
-      </div>
-    </div>
+          <span css={arrowDownButtonStyles}>
+            <Caret variant="down" />
+          </span>
+        </div>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content sideOffset={5}>
+          <div css={workspaceSelectorStyles}>
+            <WorkspaceMenu
+              Heading="h1"
+              allWorkspaces={props.allWorkspaces}
+              onCreateWorkspace={createWorkspaceAndHideMenu}
+              onWorkspaceNavigate={saveWorkspaceAndHideMenu}
+              activeWorkspace={props.activeWorkspace}
+            />
+          </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 };
 
 const workspaceSelectorStyles = css({
-  width: '55px',
-  overflowX: 'hidden',
-  display: 'inline-flex',
-  flexShrink: 0,
-  flexDirection: 'column',
-  [smallScreenQuery]: {
-    width: '100%',
-    flexDirection: 'row',
-    height: '55px',
-  },
+  position: 'absolute',
+  minWidth: '256px',
+  width: 'max-content',
+  maxWidth: '50vw',
+  top: '60px',
+  left: '8px',
+  zIndex: 2,
+  backgroundColor: cssVar('backgroundMain'),
+  border: `1px solid ${cssVar('borderDefault')}`,
+
+  boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
+  borderRadius: '16px',
+  overflow: 'hidden',
 });
 
-const workspaceAvatars = css({
+const containerStyles = css({
+  position: 'relative',
+  display: 'flex',
+  padding: '8px',
   cursor: 'pointer',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+  textOverflow: 'ellipsis',
+  justifyContent: 'space-between',
 });
 
-const createWorkspaceButton = css({
+const nameStyles = css({
+  maxWidth: '276px',
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  '& button': {
-    width: '32px',
-    height: '32px',
-  },
+  gap: 12,
+});
+
+const nameTextStyles = css(p18Regular, {
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+});
+
+const arrowDownButtonStyles = css({
+  backgroundColor: cssVar('borderDefault'),
+  borderRadius: '50%',
+  height: '24px',
+  width: '24px',
+  padding: '2px',
+  flexShrink: 0,
+});
+
+const avatarStyles = css({
+  height: 24,
+  width: 24,
 });
