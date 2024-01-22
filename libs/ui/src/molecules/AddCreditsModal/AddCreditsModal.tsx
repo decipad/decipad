@@ -1,7 +1,4 @@
-import {
-  useGetCreditsPlansQuery,
-  useGetNotebookMetaQuery,
-} from '@decipad/graphql-client';
+import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { Elements } from '@stripe/react-stripe-js';
@@ -11,10 +8,19 @@ import { cssVar, p14Regular, p18Medium } from '../../primitives';
 import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 import { env } from '@decipad/utils';
 
+type CreditsPlan = {
+  credits?: number | null;
+  description?: string | null;
+  price?: number | null;
+  currency?: string | null;
+};
+
 type AddCreditsModalProps = {
   closeAction: () => void;
   credits?: number;
   resourceId?: string;
+  title?: string | null;
+  plans?: CreditsPlan[];
 };
 
 const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
@@ -39,46 +45,47 @@ const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
 export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
   closeAction,
   resourceId,
+  plans,
+  title,
 }) => {
   const stripePromise = loadStripe(env.VITE_STRIPE_API_KEY);
-  const [creditsPlans] = useGetCreditsPlansQuery();
-  const data = creditsPlans.data?.getCreditsPlans;
-  const defaultPlan = data?.plans.find((p) => p.isDefault);
-  const defaultPrice = Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: defaultPlan?.currency ?? 'usd',
-  }).format((defaultPlan?.price ?? 0) / 100);
 
   return (
-    <ClosableModal
-      title={data?.title ?? ''}
-      Heading="h2"
-      closeAction={closeAction}
-    >
-      <ModalWrapper>
-        <ModalSubtitle>
-          <p>{defaultPlan?.credits} Credits</p>
-          <p>{defaultPrice}</p>
-        </ModalSubtitle>
-        <p css={p14Regular}>{defaultPlan?.description}</p>
-      </ModalWrapper>
-      <StripeWrapper>
-        <Elements stripe={stripePromise}>
-          {resourceId && (
-            <AddCreditsPaymentComponent
-              resourceId={resourceId}
-              closeAction={closeAction}
-              credits={defaultPlan?.credits ?? 0}
-            />
-          )}
-          {!resourceId && (
-            <WrapperAddCreditsModal
-              closeAction={closeAction}
-              credits={defaultPlan?.credits}
-            />
-          )}
-        </Elements>
-      </StripeWrapper>
+    <ClosableModal title={title ?? ''} Heading="h2" closeAction={closeAction}>
+      {(plans || []).map((plan) => {
+        const price = Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: plan.currency ?? 'usd',
+        }).format((plan?.price ?? 0) / 100);
+        return (
+          <>
+            <ModalWrapper>
+              <ModalSubtitle>
+                <p>{plan?.credits} Credits</p>
+                <p>{price}</p>
+              </ModalSubtitle>
+              <p css={p14Regular}>{plan?.description}</p>
+            </ModalWrapper>
+            <StripeWrapper>
+              <Elements stripe={stripePromise}>
+                {resourceId && (
+                  <AddCreditsPaymentComponent
+                    resourceId={resourceId}
+                    closeAction={closeAction}
+                    credits={plan?.credits ?? 0}
+                  />
+                )}
+                {!resourceId && (
+                  <WrapperAddCreditsModal
+                    closeAction={closeAction}
+                    credits={plan?.credits ?? 0}
+                  />
+                )}
+              </Elements>
+            </StripeWrapper>
+          </>
+        );
+      })}
     </ClosableModal>
   );
 };

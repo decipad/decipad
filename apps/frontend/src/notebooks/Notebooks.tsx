@@ -5,10 +5,16 @@ import Notebook from './notebook/Notebook';
 import NotebookInvite from './notebookInvite/notebookInvite';
 import { WelcomeNotebookRedirect } from '../Onboard/WelcomeNotebookRedirect';
 import { AddCreditsModal } from '@decipad/ui';
+import { useGetCreditsPlansQuery } from '@decipad/graphql-client';
 
 const Notebooks: React.FC = () => {
   const routeDefs = notebooks({});
   const navigate = useNavigate();
+
+  const [creditsPlans] = useGetCreditsPlansQuery();
+
+  const creditsPlanData = creditsPlans.data?.getCreditsPlans;
+  const defaultPlan = creditsPlanData?.plans.filter((p) => p.isDefault);
 
   return (
     <Routes>
@@ -23,7 +29,13 @@ const Notebooks: React.FC = () => {
       >
         <Route
           path="add-credits"
-          element={<AddCreditsModal closeAction={() => navigate(-1)} />}
+          element={
+            <AddCreditsModal
+              closeAction={() => navigate(-1)}
+              plans={defaultPlan}
+              title={creditsPlanData?.title}
+            />
+          }
         />
       </Route>
       <Route

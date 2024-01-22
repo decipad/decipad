@@ -4,6 +4,7 @@ import {
   useCreateWorkspaceMutation,
   useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
+  useGetCreditsPlansQuery,
   useGetSubscriptionsPlansQuery,
   useGetWorkspacesQuery,
   useImportNotebookMutation,
@@ -144,6 +145,16 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
 
     return plans.find((p) => p?.key === currentWorkspace?.plan);
   }, [currentWorkspace?.plan, subscriptionPlans.data?.getSubscriptionsPlans]);
+
+  const [creditsPlansResult] = useGetCreditsPlansQuery();
+
+  const creditsPlansData = useMemo(() => {
+    const data = creditsPlansResult.data?.getCreditsPlans;
+    return {
+      plans: data?.plans.filter((p) => p.isDefault),
+      title: data?.title,
+    };
+  }, [creditsPlansResult.data?.getCreditsPlans]);
 
   const {
     updateUsage,
@@ -433,6 +444,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                 <AddCreditsModal
                   closeAction={() => navigate(currentWorkspaceRoute.$)}
                   resourceId={currentWorkspace.id}
+                  title={creditsPlansData.title}
+                  plans={creditsPlansData.plans}
                 ></AddCreditsModal>
               </LazyRoute>
             }
