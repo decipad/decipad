@@ -1,4 +1,4 @@
-/* eslint-disable func-names,no-extend-native,no-param-reassign */
+/* eslint-disable no-underscore-dangle,func-names,no-extend-native,no-param-reassign */
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
