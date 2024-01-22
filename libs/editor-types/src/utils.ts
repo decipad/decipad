@@ -10,7 +10,6 @@ import {
   type PluginOptions,
   TEditor,
   useEditorRef,
-  usePlateSelectors,
   Value,
 } from '@udecode/plate-common';
 import {
@@ -34,9 +33,6 @@ export const getMyEditor = <
 
 export const useMyEditorRef = (id?: string) =>
   useEditorRef<MyValue, MyEditor>(id);
-
-export const useMyPlateSelectors = (id?: string) =>
-  usePlateSelectors<MyValue, MyEditor>(id);
 
 /**
  * Utils

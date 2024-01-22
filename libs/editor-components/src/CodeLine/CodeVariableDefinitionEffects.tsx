@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
-import { useMyPlateSelectors } from '@decipad/editor-types';
+import { usePlateSelectors } from '@udecode/plate-common';
 
 export const CodeVariableDefinitionEffects = ({
   onEditorChange,
 }: {
   onEditorChange: () => void;
 }) => {
-  const versionEditor = useMyPlateSelectors().versionEditor();
+  const versionEditor = usePlateSelectors().versionEditor();
 
   useEffect(() => {
     onEditorChange();
