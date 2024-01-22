@@ -34,6 +34,7 @@ import {
 import { ResultPreview } from './ResultPreview';
 import { SecretInput } from './SecretInput';
 import { CodeEditor } from '../../organisms';
+import { useToast } from '@decipad/toast';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -215,9 +216,11 @@ const Integration = ({
   const [resultJSON, setResultJSON] = useState<DataPreview>({
     status: 'not asked',
   });
+  const [tempCode, setTempCode] = useState(functionBody);
   const [timeOfLastRun, setTimeofLastRun] = useState<string | null>(null);
   const { onExecute } = useContext(ExecutionContext);
   const { secrets } = useWorkspaceSecrets(workspaceId);
+  const toast = useToast();
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -254,14 +257,19 @@ const Integration = ({
   const [worker] = useWorker(msgStream, errorStream, notebookId);
 
   const runCode = useCallback(() => {
-    const codeWithEnvVars = addEnvVars(functionBody, envVarValues);
+    const codeWithEnvVars = addEnvVars(tempCode, envVarValues);
 
     worker?.execute(codeWithEnvVars, Object.fromEntries(paramValues));
-  }, [worker, functionBody, paramValues, envVarValues]);
+  }, [worker, paramValues, envVarValues, tempCode]);
 
   const insertIntegration = useCallback(() => {
     if (!functionBody) throw new Error('no code');
-    if (resultJSON.status !== 'success') throw new Error('no results');
+    if (resultJSON.status !== 'success') {
+      toast.error(
+        'No results to insert. You have to run an integration before inserting it.'
+      );
+      throw new Error('no results');
+    }
     const vars = [...paramValues.entries()].map(
       ([name, value]): EElementOrText<MyValue> => {
         return {
@@ -329,8 +337,10 @@ const Integration = ({
         </div>
         {showCode && (
           <CodeEditor
-            code={functionBody}
-            setCode={() => {}}
+            code={tempCode}
+            setCode={(code) => {
+              setTempCode(code);
+            }}
             lang="javascript"
             log={[]}
             setLog={() => {}}
