@@ -373,7 +373,7 @@ export type MutationResendRegistrationMagicLinkEmailArgs = {
 
 export type MutationSetPadPublicArgs = {
   id: Scalars['ID']['input'];
-  isPublic: Scalars['Boolean']['input'];
+  publishState: Publish_State;
 };
 
 
@@ -529,6 +529,11 @@ export type NewResourceQuotaLimit = {
   __typename?: 'NewResourceQuotaLimit';
   newQuotaLimit: Scalars['Int']['output'];
 };
+
+export type Publish_State =
+  | 'GLOBAL_PUBLIC'
+  | 'PRIVATE'
+  | 'PUBLIC';
 
 export type Pad = {
   __typename?: 'Pad';
@@ -1124,6 +1129,7 @@ export type ResolversTypes = {
   LogInput: LogInput;
   Mutation: ResolverTypeWrapper<{}>;
   NewResourceQuotaLimit: ResolverTypeWrapper<NewResourceQuotaLimit>;
+  PUBLISH_STATE: Publish_State;
   Pad: ResolverTypeWrapper<Pad>;
   PadChanges: ResolverTypeWrapper<PadChanges>;
   PadConnectionParams: ResolverTypeWrapper<PadConnectionParams>;
@@ -1336,7 +1342,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   removeUserFromRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveUserFromRoleArgs, 'roleId' | 'userId'>>;
   removeWorkspace?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationRemoveWorkspaceArgs, 'id'>>;
   resendRegistrationMagicLinkEmail?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationResendRegistrationMagicLinkEmailArgs, 'email'>>;
-  setPadPublic?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetPadPublicArgs, 'id' | 'isPublic'>>;
+  setPadPublic?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetPadPublicArgs, 'id' | 'publishState'>>;
   setUsername?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationSetUsernameArgs, 'props'>>;
   shareExternalDataSourceWithEmail?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithEmailArgs, 'email' | 'id' | 'permissionType'>>;
   shareExternalDataSourceWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationShareExternalDataSourceWithRoleArgs, 'id' | 'permissionType' | 'roleId'>>;
