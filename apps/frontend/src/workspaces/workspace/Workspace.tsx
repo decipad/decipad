@@ -156,7 +156,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);
 
   useEffect(() => {
-    let quotaLimit = currentSubscriptionPlan?.credits || 0;
+    let quotaLimit = currentWorkspace?.workspaceSubscription?.credits || 0;
     let pTokens = 0;
     let cTokens = 0;
     (currentWorkspace?.resourceUsages || [])
@@ -198,7 +198,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     tokensQuotaLimit,
     currentWorkspace?.id,
     prevWorkspaceId,
-    currentSubscriptionPlan?.credits,
+    currentWorkspace?.workspaceSubscription?.credits,
   ]);
 
   useEffect(() => {

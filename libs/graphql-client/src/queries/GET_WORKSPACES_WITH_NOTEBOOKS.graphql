@@ -55,6 +55,8 @@ fragment WorkspaceMembers on Workspace {
 
 fragment WorkspaceSubscriptionWithData on WorkspaceSubscription {
   paymentStatus
+  credits
+  queries
 }
 
 fragment WorkspaceExecutedQueryData on WorkspaceExecutedQuery {

@@ -10,7 +10,6 @@ import {
   useClaimNotebookMutation,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
-  useGetSubscriptionsPlansQuery,
   useGetWorkspacesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
@@ -263,7 +262,6 @@ const NewEditor: FC<{
       setError(actions.error);
     }
   }, [actions.error, setError]);
-
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
   const onNotebookTitleChange = useNotebookTitleChange(
@@ -598,11 +596,8 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  const [subscriptionPlansResult] = useGetSubscriptionsPlansQuery();
-  const subscriptionPlans = subscriptionPlansResult.data?.getSubscriptionsPlans;
-  const workspacePlan = meta.data?.getPadById?.workspace?.plan;
   const quotaLimitFromPlan =
-    subscriptionPlans?.find((p) => p?.key === workspacePlan)?.credits ?? 0;
+    actions.notebook?.workspace?.workspaceSubscription?.credits ?? 0;
 
   useEffect(() => {
     const workspace = meta.data?.getPadById?.workspace;
