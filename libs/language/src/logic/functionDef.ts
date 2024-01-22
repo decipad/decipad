@@ -8,30 +8,37 @@ export const evaluateFunctionDefLogic = async (
   realm: Realm,
   node: AST.FunctionDefinition,
   evaluate: EvaluateFn
-): Promise<AST.NodeLogicConstraintFunctionValue> => {
+): Promise<AST.NodeLogicValue> => {
   const [, args, body] = node.args;
   const argValues = args.args.map((arg) =>
     realm.logicVar(getIdentifierString(arg))
   );
-  const bodyVal = await evaluate(realm, body);
+  const bodyVal = await evaluate(realm, body.args[0]);
+  if (bodyVal.type === 'value') {
+    return bodyVal;
+  }
 
   const constraintFn: logic.ConstraintFn =
     (...args) =>
     (pkg) => {
-      if (bodyVal.type === 'constraint-function') {
-        const pkg2 = args.reduce<logic.Package>((p, v, argIndex) => {
-          const argValue = p.find(v);
-          if (argValue == null) {
-            throw new RuntimeError('unexpected missing argument');
+      const pkg2 = args.reduce<logic.Package>((p, v, argIndex) => {
+        const argValue = p.find(v);
+        if (argValue !== null) {
+          const name = argValues[argIndex];
+          if (name && (argValue as logic.LogicVar).type !== 'logic_var') {
+            return p.extendBinding(name, argValue as logic.Val);
           }
-          if ((argValue as logic.LogicVar).type !== 'logic_var') {
-            return p.extendBinding(argValues[argIndex], argValue as logic.Val);
-          }
-          return p;
-        }, pkg);
-        return bodyVal.value(...args)(pkg2);
+        }
+        return p;
+      }, pkg);
+      switch (bodyVal.type) {
+        case 'constraint-function':
+          return bodyVal.value(...args)(pkg2);
+        case 'constraint':
+          return bodyVal.value.proc(pkg2);
+        default:
+          throw new RuntimeError(`unexpected ${bodyVal.type} as body`);
       }
-      return pkg;
     };
 
   return {

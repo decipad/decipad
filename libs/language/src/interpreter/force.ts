@@ -4,6 +4,7 @@ import { RuntimeError, type AST, Value, logic } from '@decipad/language-types';
 import { makeGoalFromConstraint } from '@decipad/language-logic';
 import { Realm } from './Realm';
 import { evaluateASTNodeLogic } from '../logic/logic';
+import { prettyPrintAST } from '../parser/utils';
 
 export const evaluateForce = async (
   realm: Realm,
@@ -20,6 +21,7 @@ export const evaluateForce = async (
     goal = nodeLogic.value;
   }
   if (goal) {
+    console.log('pushing goal 2', goal, prettyPrintAST(node));
     realm.logicGoals.push({
       priority,
       goal,

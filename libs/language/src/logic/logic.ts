@@ -13,6 +13,7 @@ import { type Realm } from '../interpreter';
 import { evaluateFunctionDefLogic } from './functionDef';
 import { evaluateRefLogic } from './ref';
 import { type PrioritizedGoal } from '../interpreter/Realm';
+import { prettyPrintAST } from '../parser/utils';
 
 const internalEvaluateASTNodeLogic = async (
   realm: Realm,
@@ -59,6 +60,7 @@ const internalEvaluateASTNodeLogic = async (
       return evaluateFunctionCallLogic(realm, node, evaluateASTNodeLogic);
     }
   }
+  console.trace(`logic not implemented for AST node of type ${node.type}`);
   throw new RuntimeError(
     `logic not implemented for AST node of type ${node.type}`
   );
@@ -84,7 +86,10 @@ export const evaluateASTNodeLogic = async (
     };
   }
   if (goal) {
+    console.log('pushing goal', goal, prettyPrintAST(node));
     realm.logicGoals.push(goal);
+  } else {
+    console.log('not pushing goal', value, prettyPrintAST(node));
   }
   return value;
 };

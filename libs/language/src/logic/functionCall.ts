@@ -18,7 +18,8 @@ const constraintFunctionCall = async (
   realm: Realm,
   constraintFn: PrioritizedConstraintFn,
   node: AST.FunctionCall,
-  evaluate: EvaluateFn
+  evaluate: EvaluateFn,
+  _isRoot = false
 ): Promise<AST.NodeLogicConstraintValue> => {
   const [fn, ...args] = node.args;
   const funcName = getIdentifierString(fn);
@@ -28,24 +29,26 @@ const constraintFunctionCall = async (
       if (argLogicValue.type === 'constraint') {
         return realm.logicVar(arg);
       }
-      if (argLogicValue.type === 'constraint-function') {
-        throw new RuntimeError('unexpected constraint function as argument');
-      }
-      if (argLogicValue.type === 'goal') {
-        throw new RuntimeError('unexpected goal as argument');
+      if (
+        argLogicValue.type === 'constraint-function' ||
+        argLogicValue.type === 'goal'
+      ) {
+        throw new RuntimeError(`unexpected ${argLogicValue} as argument`);
       }
       return argLogicValue.value;
     })
   );
 
-  const isRoot = constraintFn.constraint.length > constraintArgs.length;
+  const { constraint } = constraintFn;
+  const isMissingArgs = constraint.length > constraintArgs.length;
+  const isRoot = _isRoot || isMissingArgs;
   if (isRoot) {
     constraintArgs.push(realm.logicVar(node));
   }
 
   return {
     type: 'constraint' as const,
-    value: makeConstraint(constraintFn.constraint, constraintArgs, funcName),
+    value: makeConstraint(constraint, constraintArgs, funcName),
     isRoot,
     priority: constraintFn.priority,
   };
@@ -55,7 +58,7 @@ const maybeConstraintFunctionCall = async (
   realm: Realm,
   node: AST.FunctionCall,
   evaluate: EvaluateFn
-): Promise<AST.NodeLogicConstraintValue | undefined> => {
+): Promise<AST.NodeLogicValue | undefined> => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
 
@@ -64,11 +67,13 @@ const maybeConstraintFunctionCall = async (
   let constraintFn: PrioritizedConstraintFn | undefined;
   if (userFunc) {
     const userFuncLogicValue = await evaluate(realm, userFunc);
+    console.log('CONSTDSDIFJDSFIJSDFERIREW', userFuncLogicValue.type);
     if (userFuncLogicValue.type !== 'constraint-function') {
-      throw new RuntimeError(
-        `Unexpected user function logic value of type${userFuncLogicValue.type}`
-      );
+      return userFuncLogicValue;
     }
+
+    console.log('constraint:', userFuncLogicValue.value);
+
     constraintFn = {
       constraint: userFuncLogicValue.value,
       priority: userFuncLogicValue.priority,
@@ -81,7 +86,13 @@ const maybeConstraintFunctionCall = async (
     constraintFn = builtin.constraint;
   }
   if (constraintFn != null) {
-    return constraintFunctionCall(realm, constraintFn, node, evaluate);
+    return constraintFunctionCall(
+      realm,
+      constraintFn,
+      node,
+      evaluate,
+      userFunc != null // isRoot
+    );
   }
   return undefined;
 };

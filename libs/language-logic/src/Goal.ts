@@ -6,6 +6,7 @@ import { logic } from '@decipad/language-types';
 import { win, fail, nil } from './logicUtils';
 import { isLvar } from './LogicVar';
 import { makeConstraint } from './Constraint';
+import stringify from 'json-stringify-safe';
 
 export const makeGoalFromConstraint = (c: logic.Constraint): logic.Goal => {
   return (p: logic.Package) => {
@@ -77,6 +78,7 @@ export const run = (
   for (let i = 0; i < n && !s.isEmpty(); ++i) {
     // eslint-disable-next-line no-await-in-loop
     const pack = s.first;
+    console.log('pack', stringify(pack));
     if (pack == null) {
       continue;
     }
@@ -85,7 +87,9 @@ export const run = (
     const vals = [];
     for (const v of vs) {
       const v2 = frame.find(v);
+      console.log('v2', v2);
       const _temp = isLvar(v2) ? pack.getValue(v2) : v2;
+      console.log('_temp', _temp);
       vals.push(_temp);
     }
     result.push(vals);
