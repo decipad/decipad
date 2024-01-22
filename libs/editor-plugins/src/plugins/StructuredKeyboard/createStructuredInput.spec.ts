@@ -1,5 +1,5 @@
 import { getRemoteComputer } from '@decipad/remote-computer';
-import { createTPlateEditor, MyEditor } from '@decipad/editor-types';
+import { createMyPlateEditor, MyEditor } from '@decipad/editor-types';
 import { reset } from '@decipad/feature-flags';
 import { createStructuredKeyboard } from './createStructuredKeyboardPlugin';
 import { getSmartRef, getStructuredCalc } from './test_utils';

@@ -1,12 +1,12 @@
 import {
+  createMyPlateEditor,
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
-  createTPlateEditor,
 } from '@decipad/editor-types';
 import { createRemoveH1 } from './createRemoveH1';
 import { normalizeEditor } from '@udecode/plate-common';
 
-const editor = createTPlateEditor({
+const editor = createMyPlateEditor({
   plugins: [createRemoveH1()],
 });
 

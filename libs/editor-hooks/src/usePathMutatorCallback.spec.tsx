@@ -24,7 +24,7 @@ describe('usePathMutatorCallback', () => {
       'url',
       'test',
       sideEffects
-    );
+    ) as any;
     return (
       <div {...attributes}>
         <div contentEditable={false}>

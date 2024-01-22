@@ -2,14 +2,11 @@ import { getRemoteComputer } from '@decipad/remote-computer';
 import {
   CodeLineElement,
   createMyPlateEditor,
+  createMyPlugins,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import {
-  createMyPlugins,
-  normalizeEditor,
-  PlateEditor,
-} from '@udecode/plate-common';
+import { normalizeEditor, PlateEditor } from '@udecode/plate-common';
 import { createNormalizeCodeLinePlugin } from './createNormalizeCodeLinePlugin';
 
 function codeLine(code: string): CodeLineElement {
