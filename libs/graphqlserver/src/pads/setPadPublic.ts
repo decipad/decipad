@@ -23,10 +23,10 @@ export const setPadPublic: MutationResolvers['setPadPublic'] = async (
   }
 
   const isPublic = publishState !== 'PRIVATE';
-  const isGlobalPublic = publishState === 'GLOBAL_PUBLIC';
+  const isPubliclyHighlighted = publishState === 'GLOBAL_PUBLIC';
 
   pad.isPublic = isPublic;
-  pad.isGlobalPublic = isGlobalPublic;
+  pad.isPubliclyHighlighted = isPubliclyHighlighted;
 
   await data.pads.put(pad);
 

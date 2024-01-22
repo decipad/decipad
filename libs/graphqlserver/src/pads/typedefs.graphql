@@ -38,7 +38,7 @@ type Pad {
   isPublic: Boolean
 
   # Is the notebook showcased in our website?
-  isGlobalPublic: Boolean
+  isPubliclyHighlighted: Boolean
 
   icon: String
   status: String
