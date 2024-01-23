@@ -61,6 +61,7 @@ import {
   createUserEventPlugin,
   createTabSelectionPlugin,
   createMathPlugin,
+  createTransformH1,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -235,6 +236,7 @@ export const plugins = ({
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
+      createTransformH1(),
 
       // math display
       createMathPlugin(),
