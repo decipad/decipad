@@ -31,7 +31,6 @@ import {
   componentCssVars,
 } from '../../primitives';
 import { defaultScrollbarWidth } from '../../styles/scrollbars';
-import { slimBlockWidth } from '../../styles/editor-layout';
 
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 

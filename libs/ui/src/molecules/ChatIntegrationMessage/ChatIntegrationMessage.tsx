@@ -7,13 +7,7 @@ import { IntegrationMessageData, addEnvVars } from '@decipad/utils';
 import { ErrorMessageType, WorkerMessageType } from '@decipad/safejs';
 import { AssistantMessage, ExecutionContext } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
-import {
-  ELEMENT_CODE_LINE_V2,
-  ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_INTEGRATION,
-  ELEMENT_STRUCTURED_VARNAME,
-  MyValue,
-} from '@decipad/editor-types';
+import { ELEMENT_INTEGRATION, MyValue } from '@decipad/editor-types';
 import { EElementOrText } from '@udecode/plate-common';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { useWorker } from '@decipad/editor-hooks';
