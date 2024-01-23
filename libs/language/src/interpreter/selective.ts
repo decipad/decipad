@@ -1,7 +1,6 @@
 import stringify from 'json-stringify-safe';
 // eslint-disable-next-line no-restricted-imports
-import { AST, Value } from '@decipad/language-types';
-import { getIdentifierString } from '../utils';
+import { AST, Value, getIdentifierString } from '@decipad/language-types';
 import { evaluateStatement } from './evaluate';
 import { Realm } from './Realm';
 import { getDefined } from '@decipad/utils';

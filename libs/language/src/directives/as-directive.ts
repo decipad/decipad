@@ -11,12 +11,13 @@ import {
   Value,
   areUnitsConvertible,
   convertBetweenUnits,
+  getIdentifierString,
   parseUnit,
   buildType as t,
 } from '@decipad/language-types';
 import { evaluate } from '../interpreter';
 import type { DirectiveImpl } from './types';
-import { getIdentifierString, U } from '../utils';
+import { U } from '../utils';
 import { inferExpression } from '../infer';
 import {
   isTypeCoercionTarget,

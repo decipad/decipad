@@ -1,5 +1,6 @@
+// eslint-disable-next-line no-restricted-imports
+import { prettyPrintAST } from '@decipad/language-types';
 import { assign, block, c, col, l, prop, table } from '../../utils';
-import { prettyPrintAST } from '../utils';
 
 it('can pretty print the AST', () => {
   expect(

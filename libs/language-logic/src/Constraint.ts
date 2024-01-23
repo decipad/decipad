@@ -2,6 +2,7 @@ import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { logic } from '@decipad/language-types';
 import type { Package } from './LogicPackage';
+import { vToString } from './utils';
 
 export type ConstraintStore = logic.List<logic.Constraint>;
 
@@ -27,6 +28,10 @@ export class Constraint implements logic.Constraint {
     const ret = this.fn(...this.args)(p);
     // console.log('after proc', this.fn);
     return ret;
+  }
+
+  toString() {
+    return `${this.name}(${this.args.map(vToString).join(', ')})`;
   }
 }
 

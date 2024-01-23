@@ -2,8 +2,8 @@ import { canonicalize } from 'json-canonicalize';
 import md5 from 'md5';
 import omit from 'lodash.omit';
 // eslint-disable-next-line no-restricted-imports
-import { AST } from '@decipad/language-types';
-import { isNode, walkAst } from '../utils';
+import { AST, isNode } from '@decipad/language-types';
+import { walkAst } from '../utils';
 
 const annotateWithCacheKeyNodeTypes = new Set<AST.Node['type']>([
   'function-call',

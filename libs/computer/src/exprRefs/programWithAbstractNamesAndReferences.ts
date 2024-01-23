@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { isAssignment } from '@decipad/language';
+import { getIdentifierString, isAssignment } from '@decipad/language';
 import uniq from 'lodash.uniq';
 import {
   getExprRef,
@@ -7,7 +7,6 @@ import {
   type Program,
   type ProgramBlock,
 } from '..';
-import { getIdentifierString } from '../utils';
 import { statementWithAbstractRefs } from './statementWithAbstractRefs';
 import {
   BlockDependentsMap,

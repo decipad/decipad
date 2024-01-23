@@ -4,6 +4,7 @@ import {
   AST,
   Result,
   astNode,
+  getIdentifierString,
   parseBlock,
   parseStatementOrThrow,
   validateResult,
@@ -20,11 +21,7 @@ import {
   NotebookResults,
   ProgramBlock,
 } from './types';
-import {
-  getDefinedSymbol,
-  getIdentifierString,
-  getResultGenerator,
-} from './utils';
+import { getDefinedSymbol, getResultGenerator } from './utils';
 import { programToComputerProgram } from './utils/programToComputerProgram';
 import { Unit } from '@decipad/language-units';
 import { formatError } from './format/formatError';

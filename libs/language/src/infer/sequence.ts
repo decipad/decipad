@@ -9,9 +9,10 @@ import {
   Time,
   Value,
   AST,
+  getIdentifierString,
 } from '@decipad/language-types';
 import { Realm } from '..';
-import { getIdentifierString, getOfType } from '../utils';
+import { getOfType } from '../utils';
 import { getJSDateUnitAndMultiplier, sortTimeUnits } from '../date';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;

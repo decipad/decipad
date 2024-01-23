@@ -1,5 +1,10 @@
 // eslint-disable-next-line no-restricted-imports
-import { RuntimeError, logic, type AST } from '@decipad/language-types';
+import {
+  RuntimeError,
+  logic,
+  type AST,
+  getIdentifierString,
+} from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
   PrioritizedConstraintFn,
@@ -11,7 +16,6 @@ import {
   makeGoalFromConstraint,
 } from '@decipad/language-logic';
 import { type Realm } from '../interpreter';
-import { getIdentifierString } from '../utils';
 import { EvaluateFn } from './types';
 
 const constraintFunctionCall = async (

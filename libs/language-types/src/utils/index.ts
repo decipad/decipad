@@ -4,3 +4,8 @@ export * from './materialize';
 export * from './valueToResultValue';
 export * from './compare';
 export * from './columnValueToResultValue';
+export * from './isNode';
+export * from './isStatement';
+export * from './isIdentifier';
+export * from './prettyPrintAST';
+export * from './getIdentifierString';

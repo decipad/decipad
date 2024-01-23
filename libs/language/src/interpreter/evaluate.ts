@@ -2,9 +2,15 @@ import pSeries from 'p-series';
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltin, getConstantByName } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
-import { AST, RuntimeError, Unit, Value } from '@decipad/language-types';
+import {
+  AST,
+  RuntimeError,
+  Unit,
+  Value,
+  getIdentifierString,
+} from '@decipad/language-types';
 import { prettyPrintAST } from '..';
-import { getOfType, getIdentifierString } from '../utils';
+import { getOfType } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
 import { Realm } from './Realm';

@@ -9,9 +9,9 @@ import {
   Unit,
   Value,
   convertBetweenUnits,
+  getIdentifierString,
 } from '@decipad/language-types';
 import { evaluate, Realm } from '../interpreter';
-import { getIdentifierString } from '../utils';
 import { predicateSymbols } from './inferTiered';
 import { cleanInferred } from './cleanInferred';
 import { getDefined, getInstanceof } from '@decipad/utils';

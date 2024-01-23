@@ -13,8 +13,8 @@ import {
   parseUnit,
   buildType as t,
   typeIsPending,
+  getIdentifierString,
 } from '@decipad/language-types';
-import { getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToType } from '../directives';
 import { inferTable } from '../tables/inference';

@@ -349,7 +349,58 @@ describe('inequations', () => {
           DeciNumber {
             "d": 1n,
             "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
+  it.skip('can solve user function call with more complex body', async () => {
+    expect(
+      (
+        await runCode(
+          `
+        Function(X) = X + 1
+        force MyVar == Function(3)
+        solve MyVar`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
             "n": 4n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
+  it.skip("can solve user function call that's used elsewhere", async () => {
+    expect(
+      (
+        await runCode(
+          `
+        Function(X) = X + 1
+        force MyVar == Function(3)
+        force MyVar2 == Function(10)
+        solve MyVar2`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 11n,
             "s": 1n,
           },
         ],

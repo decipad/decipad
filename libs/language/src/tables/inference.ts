@@ -1,9 +1,15 @@
 import { getDefined, produce } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import { AST, InferError, Type, buildType as t } from '@decipad/language-types';
+import {
+  AST,
+  InferError,
+  Type,
+  getIdentifierString,
+  buildType as t,
+} from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { FullBuiltinSpec, operators } from '@decipad/language-builtins';
-import { getIdentifierString, walkAst, mutateAst } from '../utils';
+import { walkAst, mutateAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
 import { pushTableContext } from '../infer/context';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';

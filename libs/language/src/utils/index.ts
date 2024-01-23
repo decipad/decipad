@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST, Unit } from '@decipad/language-types';
+import { AST, Unit, isNode } from '@decipad/language-types';
 import DeciNumber, { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 
@@ -254,17 +254,6 @@ export function getOfType<
   }
 }
 
-export const isNode = (value: unknown | AST.Node): value is AST.Node => {
-  if (value == null || typeof value !== 'object' || Array.isArray(value)) {
-    return false;
-  } else {
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    const v = value as any;
-
-    return typeof v.type === 'string' && Array.isArray(v.args);
-  }
-};
-
 const expressionTypesSet = new Set([
   'function-call',
   'ref',
@@ -286,17 +275,6 @@ export const isExpression = (
 ): value is AST.Expression =>
   isNode(value) && expressionTypesSet.has(value.type);
 
-const statementTypesSet = new Set([
-  'matrix-assign',
-  'categories',
-  'assign',
-  'table',
-  'function-definition',
-]);
-
-export const isStatement = (value: unknown): value is AST.Statement =>
-  isNode(value) && statementTypesSet.has(value.type);
-
 const assignmentTypesSet = new Set([
   'assign',
   'table',
@@ -309,41 +287,6 @@ export const isAssignment = (value: AST.Node): value is AST.GenericAssignment =>
   isNode(value) && assignmentTypesSet.has(value.type);
 
 /** complete list of identifiers. It's a record so that TS will assert that all identifiers are covered. */
-const identifierTypes: Record<AST.Identifier['type'], true> = {
-  ref: true,
-  catdef: true,
-  def: true,
-  tabledef: true,
-  tablepartialdef: true,
-  funcdef: true,
-  'generic-identifier': true,
-  funcref: true,
-  coldef: true,
-  colref: true,
-  externalref: true,
-};
-
-export const isIdentifier = (value: unknown): value is AST.Identifier =>
-  isNode(value) && identifierTypes[(value as AST.Identifier).type] === true;
-
-export function assertIdentifier(
-  value: unknown
-): asserts value is AST.Identifier {
-  if (!isIdentifier(value)) {
-    throw new TypeError(
-      `panic: identifier expected on node of type ${
-        (value as AST.Statement)?.type
-      } and arg[0] of type ${typeof (value as AST.Statement)?.args[0]}`
-    );
-  }
-}
-
-export const getIdentifierString = (node: AST.Identifier): string => {
-  assertIdentifier(node);
-  const { args } = node;
-  return args[0];
-};
-
 export type ErrorMessage = string | (() => string);
 
 /** Filter two same-length arrays. Calls `filterFn` with each pair. */

@@ -5,11 +5,11 @@ import {
   FullBuiltinSpec,
   Time,
   getDateFromAstForm,
+  getIdentifierString,
   operators,
 } from '@decipad/language';
 import { formatDate } from '@decipad/utils';
 import type { Computer } from '../computer/Computer';
-import { getIdentifierString } from '../utils/many';
 
 const blockToML = async (
   block: AST.Block,

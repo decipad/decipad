@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST } from '@decipad/language-types';
+import { AST, isIdentifier, isNode } from '@decipad/language-types';
 import { parseStatementOrThrow } from '..';
-import { mutateAst, isNode, isIdentifier } from '../utils';
+import { mutateAst } from '../utils';
 
 /**
  * Construct a bit of decilang, and interpolate identifiers or other

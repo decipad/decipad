@@ -1,7 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
-import { type AST, walkAst } from '@decipad/language';
+import { type AST, walkAst, getIdentifierString } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import { getIdentifierString } from '../utils';
 import { ReadOnlyVarNameToBlockMap } from '../internalTypes';
 import { maybeReplaceIdentifierWith } from './maybeReplaceIdentifierWith';
 import { isExprRef } from '.';

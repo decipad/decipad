@@ -1,12 +1,15 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST, RuntimeError, logic } from '@decipad/language-types';
+import {
+  AST,
+  RuntimeError,
+  getIdentifierString,
+  logic,
+  prettyPrintAST,
+} from '@decipad/language-types';
 import { EvaluateFn } from './types';
-import { getIdentifierString } from '../utils';
 import { type Realm } from '../interpreter';
-import { prettyPrintAST } from '../parser/utils';
 
 const immediateBodyValTypes = new Set<AST.NodeLogicValue['type']>([
-  'goal',
   'ref',
   'value',
 ]);

@@ -4,11 +4,11 @@ import {
   InferError,
   Type,
   Value,
+  getIdentifierString,
   buildType as t,
 } from '@decipad/language-types';
 import { inferExpression } from '../infer';
 import { evaluate, Realm } from '../interpreter';
-import { getIdentifierString } from '../utils';
 
 export const inferCategories = async (
   realm: Realm,

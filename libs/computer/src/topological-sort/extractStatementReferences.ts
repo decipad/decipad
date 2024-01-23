@@ -1,6 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST, walkAst } from '@decipad/language';
-import { getIdentifierString } from '../utils';
+import { AST, getIdentifierString, walkAst } from '@decipad/language';
 
 export const extractStatementReferences = (
   statement: AST.Statement

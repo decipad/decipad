@@ -1,10 +1,15 @@
 // eslint-disable-next-line no-restricted-imports
-import { RuntimeError, type AST, Value, logic } from '@decipad/language-types';
+import {
+  RuntimeError,
+  type AST,
+  Value,
+  logic,
+  prettyPrintAST,
+} from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { makeGoalFromConstraint } from '@decipad/language-logic';
 import { Realm } from './Realm';
 import { evaluateASTNodeLogic } from '../logic/logic';
-import { prettyPrintAST } from '../parser/utils';
 
 export const evaluateForce = async (
   realm: Realm,

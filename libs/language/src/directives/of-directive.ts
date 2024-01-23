@@ -6,10 +6,10 @@ import {
   InferError,
   type Type,
   buildType as t,
+  getIdentifierString,
 } from '@decipad/language-types';
 import { inferExpression } from '..';
 import { evaluate, type Realm } from '../interpreter';
-import { getIdentifierString } from '../utils';
 import { type DirectiveImpl } from './types';
 
 export const getType: DirectiveImpl<AST.OfDirective>['getType'] = async (

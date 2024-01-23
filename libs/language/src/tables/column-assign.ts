@@ -5,9 +5,9 @@ import {
   InferError,
   Type,
   Value,
+  getIdentifierString,
   buildType as t,
 } from '@decipad/language-types';
-import { getIdentifierString } from '../utils';
 import { Realm } from '../interpreter';
 import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';

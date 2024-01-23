@@ -7,12 +7,13 @@ import {
   Type,
   typeIsPending,
   AST,
+  getIdentifierString,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { callBuiltinFunctor } from '@decipad/language-builtins';
 import { inferExpression, inferStatement } from '.';
 import { Realm } from '..';
-import { getIdentifierString, getOfType } from '../utils';
+import { getOfType } from '../utils';
 import { Context, logRetrievedFunctionName } from './context';
 import { isPrevious } from '../utils/isPrevious';
 

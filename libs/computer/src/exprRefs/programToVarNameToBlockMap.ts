@@ -1,9 +1,8 @@
 // eslint-disable-next-line no-restricted-imports
-import { type AST, isAssignment } from '@decipad/language';
+import { type AST, isAssignment, getIdentifierString } from '@decipad/language';
 import { getExprRef } from '..';
 import { VarNameToBlockMap } from '../internalTypes';
 import { Program } from '../types';
-import { getIdentifierString } from '../utils';
 
 interface ProgramToVarNameToBlockMapResult {
   varNameToBlockMap: VarNameToBlockMap;

@@ -1,6 +1,7 @@
 import DeciNumber, { N } from '@decipad/number';
 import { Unit } from '@decipad/language-units';
 import { AST } from '.';
+import { isNode } from './utils/isNode';
 
 export function u(
   unit: string | Unit.Unit,
@@ -56,17 +57,6 @@ export function l(value: LitType): AST.Literal {
 export function c(fName: string, ...args: AST.Expression[]) {
   return n('function-call', n('funcref', fName), n('argument-list', ...args));
 }
-
-export const isNode = (value: unknown | AST.Node): value is AST.Node => {
-  if (value == null || typeof value !== 'object' || Array.isArray(value)) {
-    return false;
-  } else {
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-    const v = value as any;
-
-    return typeof v.type === 'string' && Array.isArray(v.args);
-  }
-};
 
 const expressionTypesSet = new Set([
   'function-call',

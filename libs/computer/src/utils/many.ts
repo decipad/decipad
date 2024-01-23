@@ -4,6 +4,7 @@ import {
   type SyntaxError,
   type BracketError,
   type AST,
+  getIdentifierString,
 } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import type {
@@ -61,9 +62,6 @@ export const getExistingBlockIds = (
   blockIds: Set<string>
 ): string[] =>
   blocks.flatMap((block) => (blockIds.has(block.id) ? [block.id] : []));
-
-export const getIdentifierString = (ident: AST.Identifier): string =>
-  ident.args[0];
 
 export const getDefinedSymbol = (
   stmt: AST.Statement,

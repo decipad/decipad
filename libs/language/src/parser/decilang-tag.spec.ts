@@ -1,6 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST } from '@decipad/language-types';
-import { prettyPrintAST } from './utils';
+import { AST, prettyPrintAST } from '@decipad/language-types';
 import { decilang } from './decilang-tag';
 
 it('creates ASTs with interpolations', () => {

@@ -6,10 +6,10 @@ import {
   Value,
   RuntimeError,
   AST,
+  getIdentifierString,
 } from '@decipad/language-types';
 import { type Context } from '..';
 import { type Realm } from '../interpreter/Realm';
-import { getIdentifierString } from '../utils';
 
 export const getIndexName = (type: Type) =>
   type.indexedBy ?? type.indexName ?? null;

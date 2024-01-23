@@ -26,6 +26,7 @@ import {
   deserializeType,
   materializeOneResult,
   serializeType,
+  getIdentifierString,
 } from '@decipad/language';
 import {
   anyMappingToMap,
@@ -57,12 +58,7 @@ import type {
   Program,
   ProgramBlock,
 } from '../types';
-import {
-  getDefinedSymbol,
-  getGoodBlocks,
-  getIdentifierString,
-  isTableResult,
-} from '../utils';
+import { getDefinedSymbol, getGoodBlocks, isTableResult } from '../utils';
 import { isColumn } from '../utils/isColumn';
 import { isTable } from '../utils/isTable';
 import { ComputationRealm } from './ComputationRealm';

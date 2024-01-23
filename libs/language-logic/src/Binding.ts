@@ -1,5 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
-import type { logic } from '@decipad/language-types';
+import { type logic } from '@decipad/language-types';
+import { vToString } from './utils';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export class Binding implements logic.Binding {
@@ -11,6 +12,10 @@ export class Binding implements logic.Binding {
     // frame is a list of bindings
     this.variable = variable;
     this.val = val;
+  }
+
+  toString() {
+    return `Binding(${vToString(this.variable)} = ${vToString(this.val)})`;
   }
 }
 

@@ -107,10 +107,12 @@ export class List<T> implements logic.List<T | undefined> {
     ) as unknown as logic.List<logic.FlattenList<T>>;
   }
 
-  toString(): string {
-    if (this.isEmpty()) return '';
-    return `${this.first}${
-      this.rest?.isEmpty() ? '' : `,${getDefined(this.rest).toString()}`
+  toString(root = true): string {
+    if (this.isEmpty()) return '[]';
+    return `${root ? '[' : ''}${this.first?.toString()}${
+      this.rest?.isEmpty()
+        ? `${root ? ']' : ''}`
+        : ` ,${getDefined(this.rest).toString(false)}${root ? ']' : ''}`
     }`;
   }
 }

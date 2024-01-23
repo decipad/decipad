@@ -1,8 +1,10 @@
 import stringify from 'json-stringify-safe';
 import DeciNumber, { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import { AST } from '@decipad/language-types';
-import { getIdentifierString, isNode, isStatement } from '../utils';
+import { type AST } from '..';
+import { isNode } from './isNode';
+import { isStatement } from './isStatement';
+import { getIdentifierString } from './getIdentifierString';
 
 // eslint-disable-next-line complexity
 export const prettyPrintAST = (node: AST.Node, indent = 0): string => {

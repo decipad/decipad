@@ -1,4 +1,5 @@
-import { c, getIdentifierString } from '../utils';
+import { getIdentifierString } from '@decipad/language-types';
+import { c } from '../utils';
 import { findLiteralNumber, SimpleValueAST } from './common';
 
 export function getSimpleValueUnit(

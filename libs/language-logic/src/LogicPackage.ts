@@ -59,7 +59,11 @@ export class Package implements logic.Package {
     return makePackage(f, this.store, this.domains);
   }
 
-  extendBinding(variable: logic.LogicVar, val: logic.Val): logic.Package {
+  extendBinding(variable: logic.LogicVar, _val: logic.Val): logic.Package {
+    let val: logic.Val | undefined = _val;
+    if (isLvar(val)) {
+      val = this.getValue(val);
+    }
     return makePackage(
       this.frame.extend(makeBinding(variable, val)),
       this.store,
@@ -70,7 +74,6 @@ export class Package implements logic.Package {
   extendDomain(v: logic.LogicVar | logic.Val, d: Domain): logic.Package {
     if (equals(d.min, d.max)) {
       if (isLvar(v)) {
-        console.log('extendDomain', v, d);
         return this.extendBinding(v, d.min);
       }
       return this;
@@ -86,7 +89,14 @@ export class Package implements logic.Package {
     return makePackage(this.frame, this.store.extend(c), this.domains);
   }
 
-  extend(binding: Binding) {
+  extend(_binding: Binding) {
+    let binding = _binding;
+    let { val } = binding;
+    if (isLvar(val)) {
+      val = this.getValue(val);
+      // eslint-disable-next-line no-param-reassign
+      binding = new Binding(binding.variable, val);
+    }
     return makePackage(this.frame.extend(binding), this.store, this.domains);
   }
 
@@ -111,6 +121,14 @@ export class Package implements logic.Package {
     const inDomain = this.lookupDomainBinding(variable);
     console.log('inDomain', inDomain);
     return inDomain ? inDomain.val : undefined;
+  }
+
+  toString() {
+    return `Package\n  frame: ${this.frame.toString(
+      true
+    )}\n  store: ${this.store.toString(
+      true
+    )}\n  domains: ${this.domains.toString(true)}`;
   }
 }
 

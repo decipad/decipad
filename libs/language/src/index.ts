@@ -45,7 +45,6 @@ export {
   Parser,
   SyntaxError,
 } from './parser';
-export { prettyPrintAST } from './parser/utils';
 export { previousRefSymbols } from './previous-ref';
 export { serializeResult } from './result';
 export { validateResult } from './validateResult';
@@ -53,11 +52,9 @@ export * from './run';
 export {
   isAssignment,
   isExpression,
-  isIdentifier,
   n as astNode,
   walkAst,
   mutateAst,
-  isStatement,
 } from './utils';
 export { materializeResult } from './utils/materializeResult';
 export * from './simpleValues';

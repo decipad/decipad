@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import { AST } from '@decipad/language-types';
-import { getIdentifierString, walkAst } from '../utils';
+import { AST, getIdentifierString } from '@decipad/language-types';
+import { walkAst } from '../utils';
 
 const getReferredSymbol = (node: AST.Node) => {
   switch (node.type) {

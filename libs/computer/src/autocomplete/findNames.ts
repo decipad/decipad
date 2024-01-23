@@ -1,6 +1,11 @@
 // eslint-disable-next-line no-restricted-imports
-import { AutocompleteName, AST, serializeType } from '@decipad/language';
-import { getDefinedSymbol, getIdentifierString } from '../utils';
+import {
+  AutocompleteName,
+  AST,
+  serializeType,
+  getIdentifierString,
+} from '@decipad/language';
+import { getDefinedSymbol } from '../utils';
 import { getExprRef, isExprRef } from '../exprRefs';
 import type { Computer, Program } from '..';
 

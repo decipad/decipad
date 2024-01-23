@@ -8,12 +8,13 @@ import {
   Type,
   Value,
   compare,
+  getIdentifierString,
   buildType as t,
 } from '@decipad/language-types';
 import { Context } from '..';
 import { inferExpression, logRetrievedName } from '../infer';
 import { evaluate, Realm } from '../interpreter';
-import { getIdentifierString, getOfType } from '../utils';
+import { getOfType } from '../utils';
 import { evaluateVariable, getIndexName } from './getVariable';
 import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
 

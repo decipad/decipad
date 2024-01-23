@@ -1,10 +1,9 @@
 import DeciNumber, { N } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
-import type { AST } from '@decipad/language-types';
+import { getIdentifierString, type AST } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import { operators } from '@decipad/language-builtins';
 import { prefixCurrencies } from '../grammar/tokenizer';
-import { getIdentifierString } from '../utils';
 import {
   deciNumberToSimpleString,
   SimpleValue,

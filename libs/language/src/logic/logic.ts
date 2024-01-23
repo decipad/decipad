@@ -1,5 +1,11 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST, RuntimeError, logic } from '@decipad/language-types';
+import {
+  AST,
+  RuntimeError,
+  getIdentifierString,
+  logic,
+  prettyPrintAST,
+} from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -7,13 +13,11 @@ import {
   makeConstraint,
   makeGoalFromConstraint,
 } from '@decipad/language-logic';
-import { getIdentifierString } from '../utils';
 import { evaluateFunctionCallLogic } from './functionCall';
 import { type Realm } from '../interpreter';
 import { evaluateFunctionDefLogic } from './functionDef';
 import { evaluateRefLogic } from './ref';
 import { type PrioritizedGoal } from '../interpreter/Realm';
-import { prettyPrintAST } from '../parser/utils';
 
 const internalEvaluateASTNodeLogic = async (
   realm: Realm,

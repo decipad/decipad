@@ -1,6 +1,12 @@
 // eslint-disable-next-line no-restricted-imports
-import { AST, Type, Value, buildType as t } from '@decipad/language-types';
-import { isExpression, isNode } from '../utils';
+import {
+  AST,
+  Type,
+  Value,
+  buildType as t,
+  isNode,
+} from '@decipad/language-types';
+import { isExpression } from '../utils';
 import { Realm } from '../interpreter';
 import { inferExpression, makeContext } from '../infer';
 import { DirectiveImpl } from './types';

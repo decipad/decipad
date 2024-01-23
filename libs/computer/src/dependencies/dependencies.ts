@@ -1,8 +1,7 @@
 import { unique } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
-import { type AST } from '@decipad/language';
+import { getIdentifierString, type AST } from '@decipad/language';
 import { isExprRef } from '..';
-import { getIdentifierString } from '../utils';
 
 export type TableNamespaces = Map<string, Set<string>>;
 

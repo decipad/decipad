@@ -1,8 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
-import { type AST } from '@decipad/language';
+import { getIdentifierString, type AST } from '@decipad/language';
 import { type ReadOnlyVarNameToBlockMap } from '../internalTypes';
 import { getExprRef } from '..';
-import { getIdentifierString } from '../utils';
 
 export const maybeReplaceIdentifierWith =
   (varNameToBlockMap: ReadOnlyVarNameToBlockMap) =>
