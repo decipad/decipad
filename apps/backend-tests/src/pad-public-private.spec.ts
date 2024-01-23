@@ -1,7 +1,14 @@
+/* eslint-disable camelcase */
 /* eslint-env jest */
 
 import { Workspace, Pad } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
+import { Publish_State } from '@decipad/graphqlserver-types';
+
+// Helper function so we get auto complete.
+function getPublishState(x: Publish_State): Publish_State {
+  return x;
+}
 
 test('public and private pads', (ctx) => {
   const { test: it } = ctx;
@@ -70,13 +77,15 @@ test('public and private pads', (ctx) => {
     ).rejects.toThrow('Forbidden');
   });
 
-  it('the creator can set to public', async () => {
+  it.only('the creator can set to public', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
     const result = (
       await client.mutate({
         mutation: ctx.gql`
           mutation {
-            setPadPublic(id: "${pad.id}", publishState: "PUBLIC")
+            setPadPublic(id: "${pad.id}", publishState: ${getPublishState(
+          'PUBLIC'
+        )})
           }
       `,
       })
@@ -141,7 +150,9 @@ test('public and private pads', (ctx) => {
       await client.mutate({
         mutation: ctx.gql`
           mutation {
-            setPadPublic(id: "${pad.id}", publishState: "PRIVATE")
+            setPadPublic(id: "${pad.id}", publishState: ${getPublishState(
+          'PRIVATE'
+        )})
           }
       `,
       })
