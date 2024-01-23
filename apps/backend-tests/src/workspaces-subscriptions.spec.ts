@@ -19,12 +19,6 @@ test('workspaces', (ctx) => {
   let workspace: Workspace;
   let stripeEvent: Stripe.Event;
 
-  const freeSusbcriptionObect = {
-    credits: limits().maxCredits.free,
-    queries: limits().maxCredits.free,
-    paymentStatus: 'unpaid',
-  };
-
   beforeAll(async () => {
     const auth = await ctx.auth();
     const client = ctx.graphql.withAuth(auth);
@@ -193,8 +187,9 @@ test('workspaces', (ctx) => {
       workspaces[0];
 
     expect(workspaceSubscription.paymentStatus).toBe('paid');
+    expect(workspaceSubscription.credits).toBe(limits().maxCredits.pro);
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(500);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.pro);
   });
 
   it('can update a subscription', async () => {
@@ -223,9 +218,10 @@ test('workspaces', (ctx) => {
     const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
       workspaces[0];
 
-    expect(workspaceSubscription).not.toBeNull();
+    expect(workspaceSubscription.paymentStatus).toBe('paid');
+    expect(workspaceSubscription.credits).toBe(limits().maxCredits.pro);
     expect(isPremium).toBeTruthy();
-    expect(workspaceExecutedQuery.quotaLimit).toBe(500);
+    expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.pro);
   });
 
   it('can reset the query count when a subscription is renewed', async () => {
@@ -256,7 +252,7 @@ test('workspaces', (ctx) => {
 
     const { workspaceSubscription, workspaceExecutedQuery } = workspaces[0];
 
-    expect(workspaceSubscription).not.toBeNull();
+    expect(workspaceSubscription.paymentStatus).toBe('paid');
     expect(workspaceExecutedQuery.queryCount).toBe(0);
   });
 
@@ -296,7 +292,8 @@ test('workspaces', (ctx) => {
     const { workspaceSubscription, isPremium, workspaceExecutedQuery } =
       workspaces[0];
 
-    expect(workspaceSubscription).toBe(freeSusbcriptionObect);
+    expect(workspaceSubscription.paymentStatus).toBe('unpaid');
+    expect(workspaceSubscription.credits).toBe(limits().maxCredits.free);
     expect(isPremium).toBeFalsy();
     expect(workspaceExecutedQuery.quotaLimit).toBe(limits().maxCredits.free);
   });
