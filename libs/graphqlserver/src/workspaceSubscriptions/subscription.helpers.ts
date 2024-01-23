@@ -1,8 +1,7 @@
 import tables from '@decipad/tables';
 import { Stripe } from 'stripe';
 import { limits, plans, thirdParty } from '@decipad/backend-config';
-import { resource } from '@decipad/backend-resources';
-import { GraphqlContext, ID } from '@decipad/backendtypes';
+import { ID } from '@decipad/backendtypes';
 import { track } from '@decipad/backend-analytics';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import {
@@ -15,18 +14,9 @@ const stripe = new Stripe(secretKey, {
   apiVersion,
 });
 
-const workspacesResource = resource('workspace');
-
 export const getWorkspaceSubscription = async (
-  workspaceId: string,
-  context: GraphqlContext
+  workspaceId: string
 ): Promise<WorkspaceSubscription | null> => {
-  await workspacesResource.expectAuthorizedForGraphql({
-    context,
-    recordId: workspaceId,
-    minimumPermissionType: 'READ',
-  });
-
   const data = await tables();
   const workspaceSubs = (
     await data.workspacesubscriptions.query({
