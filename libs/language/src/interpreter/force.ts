@@ -15,7 +15,7 @@ export const evaluateForce = async (
   realm: Realm,
   node: AST.Force
 ): Promise<Value.LogicGoalValue> => {
-  const nodeLogic = await evaluateASTNodeLogic(realm, node.args[0], true);
+  const nodeLogic = await evaluateASTNodeLogic(realm, node.args[0]);
   let goal: logic.Goal | undefined;
   let priority = 0;
   if (nodeLogic.type === 'constraint') {

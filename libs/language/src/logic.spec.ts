@@ -311,10 +311,10 @@ describe('inequations', () => {
       (
         await runCode(
           `
-        Function(X) = 1
-        force MyVar == Function(3) + 1
-        force MyVar2 == Function(6) + 2
-        solve MyVar2`
+          Function(X) = 1
+          force MyVar == Function(3) + 1
+          force MyVar2 == Function(6) + 2
+          solve MyVar2`
         )
       ).value
     ).toMatchInlineSnapshot(`
@@ -337,9 +337,9 @@ describe('inequations', () => {
       (
         await runCode(
           `
-        Function(X) = X
-        force MyVar == Function(3)
-        solve MyVar`
+          Function(X) = X
+          force MyVar == Function(3)
+          solve MyVar`
         )
       ).value
     ).toMatchInlineSnapshot(`

@@ -6,6 +6,7 @@ import { logic } from '@decipad/language-types';
 import { win, fail, nil } from './logicUtils';
 import { isLvar } from './LogicVar';
 import { makeConstraint } from './Constraint';
+import { vToString } from './utils';
 
 export const makeGoalFromConstraint = (c: logic.Constraint): logic.Goal => {
   return (p: logic.Package) => {
@@ -87,7 +88,7 @@ export const run = (
     const vals = [];
     for (const v of vs) {
       const v2 = frame.find(v);
-      console.log('v2', v2);
+      console.log('v2', vToString(v2));
       const _temp = isLvar(v2) ? pack.getValue(v2) : v2;
       console.log('_temp', _temp);
       vals.push(_temp);

@@ -4,6 +4,7 @@ import {
   logic,
   type AST,
   getIdentifierString,
+  prettyPrintAST,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -44,8 +45,12 @@ const constraintFunctionCall = async (
     })
   );
 
-  const { constraint } = constraintFn;
-  constraintArgs.push(realm.logicVar(node));
+  const { constraint, overflows } = constraintFn;
+  if (overflows) {
+    constraintArgs.push(realm.logicVar(node));
+  }
+
+  console.log('making constraint', prettyPrintAST(node), funcName);
 
   return {
     type: 'constraint' as const,
@@ -75,6 +80,7 @@ const maybeConstraintFunctionCall = async (
       evaluate,
       node
     );
+    console.log('userFuncLogicValue.type', userFuncLogicValue.type);
     if (userFuncLogicValue.type !== 'constraint-function') {
       return userFuncLogicValue;
     }
@@ -88,18 +94,23 @@ const maybeConstraintFunctionCall = async (
   } else {
     const builtin = getBuiltinByName(funcName);
     if (!builtin) {
-      throw new RuntimeError(`Unknown function ${funcName}`);
+      return undefined;
     }
     constraintFn = builtin.constraint;
     overflows = constraintFn?.overflows ?? false;
   }
   if (constraintFn != null) {
+    console.log(
+      'will constraintFunctionCall',
+      prettyPrintAST(node),
+      constraintFn
+    );
     return constraintFunctionCall(
       realm,
       constraintFn,
       node,
       evaluate,
-      overflows // isRoot if and only if it overflows
+      overflows || !!userFunc // isRoot if and only if it overflows
     );
   }
   return undefined;

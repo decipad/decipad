@@ -8,7 +8,7 @@ import { runConstraints } from './Constraint';
 import { isLvar } from './LogicVar';
 import { makeBinding } from './Binding';
 import { makeGoal } from './Goal';
-import { isLogicNumber, vToString } from './utils';
+import { isLogicNumber } from './utils';
 import { equals } from './Infinity';
 import { win, fail } from './logicUtils';
 import stringify from 'json-stringify-safe';
@@ -189,13 +189,10 @@ export const eqC: logic.ConstraintFn = (a, b) => (p: logic.Package) => {
   const f = p.frame;
   const f2 = unify(a, b, f);
   if (f2) {
-    console.log('eqC', vToString(a), vToString(b));
     const p2 = p.setFrame(f2);
     if (f === f2 || p.store.isEmpty()) {
-      console.log('eqC A');
       return p2;
     }
-    console.log('eqC B');
     return runConstraints(p2.store, p2);
   }
   return false;

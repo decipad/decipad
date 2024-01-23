@@ -64,11 +64,16 @@ export class Package implements logic.Package {
     if (isLvar(val)) {
       val = this.getValue(val);
     }
-    return makePackage(
+    console.log('EXTEND BINSING', vToString(variable), vToString(val));
+    const p2 = makePackage(
       this.frame.extend(makeBinding(variable, val)),
       this.store,
       this.domains
     );
+
+    console.log('EXTENDED', p2.toString());
+
+    return p2;
   }
 
   removeBinding(variable: logic.LogicVar): logic.Package {

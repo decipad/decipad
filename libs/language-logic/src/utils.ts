@@ -24,7 +24,7 @@ export const vToString = (v?: logic.LogicVar | logic.Val): string => {
   if (isLvar(v)) {
     const { name } = v;
     if (typeof v === 'object' && isNode(name)) {
-      return `LogicVar<${prettyPrintAST(name)}>`;
+      return `LogicVar<AST<${prettyPrintAST(name)}>>`;
     }
     return `LogicVar<${name?.toString() ?? 'undefined'}>`;
   }

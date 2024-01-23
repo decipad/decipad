@@ -9,6 +9,7 @@ import {
 import { EvaluateFn } from './types';
 import { type Realm } from '../interpreter';
 import { isLvar } from 'libs/language-logic/src/LogicVar';
+import { vToString } from 'libs/language-logic/src/utils';
 
 const immediateBodyValTypes = new Set<AST.NodeLogicValue['type']>(['value']);
 
@@ -53,11 +54,17 @@ export const evaluateFunctionDefLogic = async (
           fn = bodyVal.value.fn;
           break;
         case 'ref': {
+          console.log('is ref 1');
           const value = pkg2.find(bodyVal.value);
           if (value != null && !isLvar(value) && callingNode) {
-            return pkg2.extendBinding(realm.logicVar(callingNode), value);
+            console.log(
+              'is ref 2',
+              prettyPrintAST(callingNode),
+              vToString(value)
+            );
+            return pkg.extendBinding(realm.logicVar(callingNode), value);
           }
-          return pkg2;
+          return pkg;
         }
         default:
           throw new RuntimeError(
@@ -65,28 +72,14 @@ export const evaluateFunctionDefLogic = async (
           );
       }
       if (fn) {
-        return fn(...args)(pkg2);
+        return fn(...args)(pkg2); // TODO: we don't want the parameter crap mixed in the returned bindings...
       }
       return pkg;
     };
 
-  const wrappingConstraintFn: logic.ConstraintFn =
-    (...args) =>
-    (pkg) => {
-      const result = constraintFn(...args)(pkg);
-      if (!result) {
-        return result;
-      }
-      // we have to remove the argument bindings from the result
-      return argValues.reduce(
-        (p, argValue: logic.LogicVar) => p.removeBinding(argValue),
-        result
-      );
-    };
-
   return {
     type: 'constraint-function',
-    value: wrappingConstraintFn,
+    value: constraintFn,
     overflows,
     priority:
       bodyVal.type === 'constraint-function' ||
