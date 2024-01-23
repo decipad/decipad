@@ -1,4 +1,4 @@
-import { notFound, unauthorized } from '@hapi/boom';
+import { badRequest, notFound, unauthorized } from '@hapi/boom';
 import { getDefined } from '@decipad/utils';
 import handle from '../handle';
 import { tables, timestamp } from '@decipad/tables';
@@ -56,6 +56,10 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   const notebook = await data.pads.get({ id: notebookId });
   if (!notebook) {
     throw notFound('notebook not found');
+  }
+
+  if (!notebook.isPubliclyHighlighted) {
+    throw badRequest('notebook is not publicly highlighted');
   }
 
   const notebookContent = await getNotebookInitialState(

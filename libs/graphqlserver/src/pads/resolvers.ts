@@ -102,7 +102,7 @@ const resolvers: Resolvers = {
       };
     },
 
-    async publiclyHighlightedPads(_, { page }, _context) {
+    async publiclyHighlightedPads(_, { page }) {
       // TODO: Move into helper function
 
       const data = await tables();
