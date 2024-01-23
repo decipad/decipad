@@ -31,7 +31,7 @@ export class Constraint implements logic.Constraint {
   }
 
   toString() {
-    return `${this.name}(${this.args.map(vToString).join(', ')})`;
+    return `${this.name} (${this.args.map(vToString).join(', ')})`;
   }
 }
 

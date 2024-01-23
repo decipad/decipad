@@ -46,11 +46,17 @@ const constraintFunctionCall = async (
   );
 
   const { constraint, overflows } = constraintFn;
+  console.log('overflows', overflows);
   if (overflows) {
     constraintArgs.push(realm.logicVar(node));
   }
 
-  console.log('making constraint', prettyPrintAST(node), funcName);
+  console.log(
+    'making constraint',
+    prettyPrintAST(node),
+    funcName,
+    constraintArgs
+  );
 
   return {
     type: 'constraint' as const,
@@ -58,6 +64,7 @@ const constraintFunctionCall = async (
     isRoot,
     priority: constraintFn.priority,
     overflows: constraintFn.overflows,
+    node,
   };
 };
 

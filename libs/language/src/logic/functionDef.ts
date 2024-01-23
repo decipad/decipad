@@ -10,6 +10,7 @@ import { EvaluateFn } from './types';
 import { type Realm } from '../interpreter';
 import { isLvar } from 'libs/language-logic/src/LogicVar';
 import { eqC } from '@decipad/language-logic';
+import { vToString } from 'libs/language-logic/src/utils';
 
 const immediateBodyValTypes = new Set<AST.NodeLogicValue['type']>(['value']);
 
@@ -50,9 +51,22 @@ export const evaluateFunctionDefLogic = async (
         case 'constraint-function':
           fn = bodyVal.value;
           break;
-        case 'constraint':
-          fn = bodyVal.value.fn;
-          break;
+        case 'constraint': {
+          const pkg3 = bodyVal.value.proc(pkg2);
+          if (pkg3 === false) {
+            return pkg3;
+          }
+
+          if (callingNode) {
+            return pkg3.extendBinding(
+              realm.logicVar(callingNode),
+              pkg3.find(realm.logicVar(bodyVal.node)) as logic.Val
+            );
+          }
+          return pkg3;
+        }
+        // fn = bodyVal.value.fn;
+        // break;
         case 'ref': {
           console.log('is ref 1');
           const value = pkg2.find(bodyVal.value);
@@ -67,9 +81,17 @@ export const evaluateFunctionDefLogic = async (
           );
       }
       if (fn) {
+        if (callingNode) {
+          args.push(realm.logicVar(callingNode));
+        }
+        console.log(
+          'fn args',
+          callingNode && prettyPrintAST(callingNode),
+          args.map(vToString)
+        );
         return fn(...args)(pkg2); // TODO: we don't want the parameter crap mixed in the returned bindings...
       }
-      return pkg;
+      throw new RuntimeError('unexpected');
     };
 
   return {

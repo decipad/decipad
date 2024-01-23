@@ -27,6 +27,8 @@ export class Package implements logic.Package {
     this.frame = f;
     this.store = cs;
     this.domains = d;
+
+    console.log('NEW PACKAGE', this.toString());
   }
 
   lookupBindingHelper<T>(
@@ -64,14 +66,12 @@ export class Package implements logic.Package {
     if (isLvar(val)) {
       val = this.getValue(val);
     }
-    console.log('EXTEND BINSING', vToString(variable), vToString(val));
+    console.log('EXTEND BINDING', vToString(variable), vToString(val));
     const p2 = makePackage(
       this.frame.extend(makeBinding(variable, val)),
       this.store,
       this.domains
     );
-
-    console.log('EXTENDED', p2.toString());
 
     return p2;
   }

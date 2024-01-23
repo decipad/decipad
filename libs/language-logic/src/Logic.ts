@@ -8,10 +8,9 @@ import { runConstraints } from './Constraint';
 import { isLvar } from './LogicVar';
 import { makeBinding } from './Binding';
 import { makeGoal } from './Goal';
-import { isLogicNumber } from './utils';
+import { isLogicNumber, vToString } from './utils';
 import { equals } from './Infinity';
 import { win, fail } from './logicUtils';
-import stringify from 'json-stringify-safe';
 
 export const dom = (x: logic.LogicVar, min: DeciNumber, max: DeciNumber) => {
   return (p: Package) => {
@@ -94,7 +93,7 @@ export const addC: logic.ConstraintFn = (x, y, z) => {
   // x=z-y
   // y=z-x
   return (p: logic.Package) => {
-    console.log('addC', stringify(x), stringify(y), stringify(z));
+    console.log('addC', vToString(x), vToString(y), vToString(z));
     const wx = p.find(x);
     const wy = p.find(y);
     const wz = p.find(z);

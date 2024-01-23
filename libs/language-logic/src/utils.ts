@@ -1,3 +1,4 @@
+import indentString from 'indent-string';
 import DeciNumber from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { logic, prettyPrintAST, isNode } from '@decipad/language-types';
@@ -24,7 +25,7 @@ export const vToString = (v?: logic.LogicVar | logic.Val): string => {
   if (isLvar(v)) {
     const { name } = v;
     if (typeof v === 'object' && isNode(name)) {
-      return `LogicVar<AST<${prettyPrintAST(name)}>>`;
+      return `LogicVar<AST<${indentString(prettyPrintAST(name), 4).trim()}>>`;
     }
     return `LogicVar<${name?.toString() ?? 'undefined'}>`;
   }

@@ -9,13 +9,16 @@ export class Binding implements logic.Binding {
   val: logic.Val | undefined;
 
   constructor(variable: logic.LogicVar, val: logic.Val | undefined) {
+    if (variable == null) {
+      throw new Error('variable is required');
+    }
     // frame is a list of bindings
     this.variable = variable;
     this.val = val;
   }
 
   toString() {
-    return `Binding(${vToString(this.variable)} = ${vToString(this.val)})`;
+    return `Binding<${vToString(this.variable)}\n    = ${vToString(this.val)}>`;
   }
 }
 

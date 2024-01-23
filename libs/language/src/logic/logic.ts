@@ -56,6 +56,7 @@ const internalEvaluateASTNodeLogic = async (
         isRoot: true,
         priority: 0,
         overflows: false,
+        node,
       };
     }
     case 'function-definition': {

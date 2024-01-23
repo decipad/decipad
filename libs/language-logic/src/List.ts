@@ -6,6 +6,7 @@ import { logic } from '@decipad/language-types';
 import { isBinding } from './Binding';
 import { isLvar } from './LogicVar';
 import { hasType } from './utils';
+import indentString from 'indent-string';
 
 type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
@@ -119,10 +120,13 @@ export class List<T> implements logic.List<T | undefined> {
 
   toString(root = true): string {
     if (this.isEmpty()) return '[]';
-    return `${root ? '[' : ''}${this.first?.toString()}${
+    return `${root ? '[\n' : ''}${indentString(
+      this.first?.toString() ?? 'undefined',
+      4
+    )}${
       this.rest?.isEmpty()
-        ? `${root ? ']' : ''}`
-        : `, ${getDefined(this.rest).toString(false)}${root ? ']' : ''}`
+        ? `${root ? '\n]' : ''}`
+        : `,\n${getDefined(this.rest).toString(false)}${root ? '\n]' : ''}`
     }`;
   }
 }

@@ -244,6 +244,23 @@ describe('logic: solve', () => {
       },
     });
   });
+
+  it('can use both', async () => {
+    expect(
+      await runCode(
+        `force X - 3 + 1 == 5
+        solve X`
+      )
+    ).toMatchObject({
+      type: {
+        solution: true,
+      },
+      value: {
+        type: 'solutions',
+        value: [N(7)],
+      },
+    });
+  });
 });
 
 describe('inequations', () => {
@@ -280,7 +297,9 @@ describe('inequations', () => {
       },
     });
   });
+});
 
+describe('user function calls', () => {
   it('can solve user function call that returns a static value', async () => {
     expect(
       (
@@ -423,7 +442,7 @@ describe('inequations', () => {
     `);
   });
 
-  it.only('can solve user function call with more complex body', async () => {
+  it('can solve user function call with more complex body', async () => {
     expect(
       (
         await runCode(
@@ -448,7 +467,7 @@ describe('inequations', () => {
     `);
   });
 
-  it.skip("can solve user function call that's used elsewhere", async () => {
+  it.only("can solve user function call that's used elsewhere", async () => {
     expect(
       (
         await runCode(
