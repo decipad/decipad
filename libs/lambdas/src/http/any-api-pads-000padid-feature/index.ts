@@ -9,8 +9,8 @@ import * as Y from 'yjs';
 import { toSlateDoc } from '@decipad/slate-yjs';
 import md5 from 'md5';
 import { canonicalize } from 'json-canonicalize';
-
-const VERY_SECRET_API_KEY = 'sudo';
+import { expectAuthenticated } from '@decipad/services/authentication';
+import { z } from 'zod';
 
 function getHash(content: Uint8Array): string {
   const doc = new Y.Doc();
@@ -22,9 +22,32 @@ function getHash(content: Uint8Array): string {
   return version;
 }
 
+function getEmailDomain(email: string): string | undefined {
+  const splitAt = email.split('@');
+  if (splitAt.length !== 1) return undefined;
+
+  return splitAt[0];
+}
+
+function isInternalEmail(email: string | null | undefined): boolean {
+  if (email == null) return false;
+  const domain = getEmailDomain(email);
+  if (!domain) return false;
+
+  return domain === 'decipad.com' || domain === 'n1n.co';
+}
+
+const emailParsing = z.string().email().refine(isInternalEmail);
+
 export const handler = handle(async (event: APIGatewayProxyEventV2) => {
-  if (event.headers.secret !== VERY_SECRET_API_KEY) {
-    throw unauthorized('You dont have permission for this!');
+  const [{ user }] = await expectAuthenticated(event);
+  if (!user) {
+    throw unauthorized('Needs authentication');
+  }
+
+  const parsedEmail = emailParsing.safeParse(user.email);
+  if (!parsedEmail.success) {
+    throw unauthorized('Needs authentication');
   }
 
   const notebookId = getDefined(getDefined(event.pathParameters).padid);
