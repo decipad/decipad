@@ -1,4 +1,7 @@
-import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import {
+  useGetCreditsPlansQuery,
+  useGetNotebookMetaQuery,
+} from '@decipad/graphql-client';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { Elements } from '@stripe/react-stripe-js';
@@ -8,19 +11,10 @@ import { cssVar, p14Regular, p18Medium } from '../../primitives';
 import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 import { env } from '@decipad/utils';
 
-type CreditsPlan = {
-  credits?: number | null;
-  description?: string | null;
-  price?: number | null;
-  currency?: string | null;
-};
-
 type AddCreditsModalProps = {
   closeAction: () => void;
   credits?: number;
   resourceId?: string;
-  title?: string | null;
-  plans?: CreditsPlan[];
 };
 
 const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
@@ -45,14 +39,20 @@ const WrapperAddCreditsModal: React.FC<AddCreditsModalProps> = ({
 export const AddCreditsModal: React.FC<AddCreditsModalProps> = ({
   closeAction,
   resourceId,
-  plans,
-  title,
 }) => {
   const stripePromise = loadStripe(env.VITE_STRIPE_API_KEY);
+  const [creditsPlans] = useGetCreditsPlansQuery();
+
+  const creditsPlanData = creditsPlans.data?.getCreditsPlans;
+  const defaultPlan = creditsPlanData?.plans.filter((p) => p.isDefault);
 
   return (
-    <ClosableModal title={title ?? ''} Heading="h2" closeAction={closeAction}>
-      {(plans || []).map((plan) => {
+    <ClosableModal
+      title={creditsPlanData?.title ?? ''}
+      Heading="h2"
+      closeAction={closeAction}
+    >
+      {(defaultPlan || []).map((plan) => {
         const price = Intl.NumberFormat('en-US', {
           style: 'currency',
           currency: plan.currency ?? 'usd',

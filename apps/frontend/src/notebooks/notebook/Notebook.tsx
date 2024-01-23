@@ -18,6 +18,7 @@ import {
   ControllerProvider,
   EditorChangeContextProvider,
   EditorStylesContext,
+  useAiCreditsStore,
   useAiUsage,
   useCurrentWorkspaceStore,
   useNotebookMetaData,
@@ -34,6 +35,7 @@ import {
   EditorIcon,
   NotebookTabs,
   AssistantChatPlaceholder,
+  AddCreditsModal,
 } from '@decipad/ui';
 import {
   FC,
@@ -103,6 +105,9 @@ export const NewNotebook: FC = () => {
   useAnimateMutations();
   useFinishOnboarding();
 
+  const { isBuyCreditsModalOpen, setIsBuyCreditsModalOpen } =
+    useAiCreditsStore();
+
   if (error) {
     return getNotebookError(error);
   }
@@ -142,6 +147,15 @@ export const NewNotebook: FC = () => {
             }
             isEmbed={isEmbed}
           />
+          {
+            <Suspense>
+              {isBuyCreditsModalOpen && (
+                <AddCreditsModal
+                  closeAction={() => setIsBuyCreditsModalOpen(false)}
+                />
+              )}
+            </Suspense>
+          }
         </ComputerContextProvider>
       </ControllerProvider.Provider>
     </DocsyncEditorProvider.Provider>
