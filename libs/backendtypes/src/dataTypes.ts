@@ -339,7 +339,7 @@ export interface PadRecord extends TableRecordBase {
   isPublic?: boolean;
   isPublicWritable?: boolean;
 
-  isPubliclyHighlighted?: boolean;
+  userAllowsPublicHighlighting?: boolean;
 
   icon?: string;
   createdAt: number;

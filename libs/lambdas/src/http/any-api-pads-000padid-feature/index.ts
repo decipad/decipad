@@ -58,7 +58,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     throw notFound('notebook not found');
   }
 
-  if (!notebook.isPubliclyHighlighted) {
+  if (!notebook.userAllowsPublicHighlighting) {
     throw badRequest('notebook is not publicly highlighted');
   }
 
