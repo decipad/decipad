@@ -332,7 +332,7 @@ describe('inequations', () => {
     `);
   });
 
-  it.only('can solve user function call', async () => {
+  it('can solve user function call', async () => {
     expect(
       (
         await runCode(

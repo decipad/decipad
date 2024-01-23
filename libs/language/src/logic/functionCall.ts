@@ -17,13 +17,14 @@ import {
 } from '@decipad/language-logic';
 import { type Realm } from '../interpreter';
 import { EvaluateFn } from './types';
+import { evaluateFunctionDefLogic } from './functionDef';
 
 const constraintFunctionCall = async (
   realm: Realm,
   constraintFn: PrioritizedConstraintFn,
   node: AST.FunctionCall,
   evaluate: EvaluateFn,
-  _isRoot = false
+  isRoot = false
 ): Promise<AST.NodeLogicConstraintValue> => {
   const [fn, ...args] = node.args;
   const funcName = getIdentifierString(fn);
@@ -44,25 +45,21 @@ const constraintFunctionCall = async (
   );
 
   const { constraint } = constraintFn;
-  const isMissingArgs = constraint.length > constraintArgs.length;
-  const isRoot = _isRoot || isMissingArgs;
-  if (isRoot) {
-    constraintArgs.push(realm.logicVar(node));
-  }
+  constraintArgs.push(realm.logicVar(node));
 
   return {
     type: 'constraint' as const,
     value: makeConstraint(constraint, constraintArgs, funcName),
     isRoot,
     priority: constraintFn.priority,
+    overflows: constraintFn.overflows,
   };
 };
 
 const maybeConstraintFunctionCall = async (
   realm: Realm,
   node: AST.FunctionCall,
-  evaluate: EvaluateFn,
-  isRoot = false
+  evaluate: EvaluateFn
 ): Promise<AST.NodeLogicValue | undefined> => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
@@ -70,15 +67,23 @@ const maybeConstraintFunctionCall = async (
   const userFunc = realm.functions.get(funcName);
 
   let constraintFn: PrioritizedConstraintFn | undefined;
+  let overflows = false;
   if (userFunc) {
-    const userFuncLogicValue = await evaluate(realm, userFunc);
+    const userFuncLogicValue = await evaluateFunctionDefLogic(
+      realm,
+      userFunc,
+      evaluate,
+      node
+    );
     if (userFuncLogicValue.type !== 'constraint-function') {
       return userFuncLogicValue;
     }
 
+    overflows = userFuncLogicValue.overflows;
     constraintFn = {
       constraint: userFuncLogicValue.value,
       priority: userFuncLogicValue.priority,
+      overflows: userFuncLogicValue.overflows,
     };
   } else {
     const builtin = getBuiltinByName(funcName);
@@ -86,16 +91,15 @@ const maybeConstraintFunctionCall = async (
       throw new RuntimeError(`Unknown function ${funcName}`);
     }
     constraintFn = builtin.constraint;
+    overflows = constraintFn?.overflows ?? false;
   }
   if (constraintFn != null) {
-    const finalIsRoot = isRoot || userFunc != null;
-    console.log('constraint function call', funcName, finalIsRoot);
     return constraintFunctionCall(
       realm,
       constraintFn,
       node,
       evaluate,
-      finalIsRoot
+      overflows // isRoot if and only if it overflows
     );
   }
   return undefined;
@@ -122,12 +126,15 @@ const maybeUnifyFunctionCall = async (
       const argLogicValue = await evaluate(realm, arg);
       if (argLogicValue.type === 'constraint') {
         maxPriority = Math.max(maxPriority, argLogicValue.priority);
+        console.log('maybeUnifyFunctionCall', argLogicValue.value);
         return makeGoalFromConstraint(argLogicValue.value);
       }
 
       throw new RuntimeError(`unexpected ${argLogicValue.type} as argument`);
     })
   );
+
+  console.log('maybeUnifyFunctionCall going to unify using', unifyGoals.name);
 
   return {
     type: 'goal',
@@ -139,14 +146,13 @@ const maybeUnifyFunctionCall = async (
 export const evaluateFunctionCallLogic = async (
   realm: Realm,
   node: AST.FunctionCall,
-  evaluate: EvaluateFn,
-  isRoot = false
+  evaluate: EvaluateFn
 ): Promise<AST.NodeLogicValue> => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
 
   const result =
-    (await maybeConstraintFunctionCall(realm, node, evaluate, isRoot)) ??
+    (await maybeConstraintFunctionCall(realm, node, evaluate)) ??
     (await maybeUnifyFunctionCall(realm, node, evaluate));
   if (result == null) {
     throw new RuntimeError(`No constraint function for ${funcName}`);

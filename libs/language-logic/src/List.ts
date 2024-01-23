@@ -64,6 +64,16 @@ export class List<T> implements logic.List<T | undefined> {
     return makeList(f(getDefined(this.first)), this.rest?.map(f));
   }
 
+  filter(filterFn: (v: T) => boolean): logic.List<T> {
+    if (this.isEmpty()) return EMPTY_LIST as logic.List<T>;
+
+    const first = getDefined(this.first);
+    if (filterFn(first)) {
+      return makeList(first, this.rest?.filter(filterFn));
+    }
+    return this.rest?.filter(filterFn) ?? (EMPTY_LIST as logic.List<T>);
+  }
+
   extend(val: T): logic.List<T> {
     return makeList(val, this as logic.List<T>);
   }
@@ -112,7 +122,7 @@ export class List<T> implements logic.List<T | undefined> {
     return `${root ? '[' : ''}${this.first?.toString()}${
       this.rest?.isEmpty()
         ? `${root ? ']' : ''}`
-        : ` ,${getDefined(this.rest).toString(false)}${root ? ']' : ''}`
+        : `, ${getDefined(this.rest).toString(false)}${root ? ']' : ''}`
     }`;
   }
 }

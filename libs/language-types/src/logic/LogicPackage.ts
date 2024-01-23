@@ -16,6 +16,7 @@ export interface Package {
   isEmpty(): boolean;
   setFrame(f: Frame): Package;
   extendBinding(variable: LogicVar, val: Val): Package;
+  removeBinding(variable: LogicVar): Package;
   extendDomain(v: LogicVar | Val, d: Domain): Package;
   extendConstraint(c: Constraint): Package;
   extend(binding: Binding): Package;

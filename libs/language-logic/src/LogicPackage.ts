@@ -9,7 +9,7 @@ import { isLvar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 import { equals } from './Infinity';
-import stringify from 'json-stringify-safe';
+import { vToString } from './utils';
 
 export class Package implements logic.Package {
   readonly type = 'package';
@@ -71,6 +71,14 @@ export class Package implements logic.Package {
     );
   }
 
+  removeBinding(variable: logic.LogicVar): logic.Package {
+    return makePackage(
+      this.frame.filter((b) => b.variable === variable),
+      this.store,
+      this.domains
+    );
+  }
+
   extendDomain(v: logic.LogicVar | logic.Val, d: Domain): logic.Package {
     if (equals(d.min, d.max)) {
       if (isLvar(v)) {
@@ -112,7 +120,7 @@ export class Package implements logic.Package {
   }
 
   getValue(variable: logic.LogicVar): logic.Val | undefined {
-    console.log('getValue', stringify(variable));
+    console.log('getValue', vToString(variable));
     const result = this.lookupBinding(variable);
     console.log('result', result);
     if (result) {

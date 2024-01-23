@@ -4,7 +4,6 @@ import {
   RuntimeError,
   getIdentifierString,
   logic,
-  prettyPrintAST,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 // eslint-disable-next-line no-restricted-imports
@@ -21,8 +20,7 @@ import { type PrioritizedGoal } from '../interpreter/Realm';
 
 const internalEvaluateASTNodeLogic = async (
   realm: Realm,
-  node: AST.Node,
-  isRoot = false
+  node: AST.Node
 ): Promise<AST.NodeLogicValue> => {
   switch (node.type) {
     case 'literal': {
@@ -56,18 +54,14 @@ const internalEvaluateASTNodeLogic = async (
         value: makeConstraint(eqC, args, '='),
         isRoot: true,
         priority: 0,
+        overflows: false,
       };
     }
     case 'function-definition': {
       return evaluateFunctionDefLogic(realm, node, evaluateASTNodeLogic);
     }
     case 'function-call': {
-      return evaluateFunctionCallLogic(
-        realm,
-        node,
-        evaluateASTNodeLogic,
-        isRoot
-      );
+      return evaluateFunctionCallLogic(realm, node, evaluateASTNodeLogic);
     }
   }
   console.trace(`logic not implemented for AST node of type ${node.type}`);
@@ -78,10 +72,9 @@ const internalEvaluateASTNodeLogic = async (
 
 export const evaluateASTNodeLogic = async (
   realm: Realm,
-  node: AST.Node,
-  isRoot = false
+  node: AST.Node
 ): Promise<AST.NodeLogicValue> => {
-  const value = await internalEvaluateASTNodeLogic(realm, node, isRoot);
+  const value = await internalEvaluateASTNodeLogic(realm, node);
   let goal: PrioritizedGoal | undefined;
   if (value.type === 'constraint' && value.isRoot) {
     goal = {
@@ -97,10 +90,8 @@ export const evaluateASTNodeLogic = async (
     };
   }
   if (goal) {
-    console.log('pushing goal', goal, prettyPrintAST(node));
+    console.log('adding goal', goal);
     realm.logicGoals.push(goal);
-  } else {
-    console.log('not pushing goal', value, prettyPrintAST(node));
   }
   return value;
 };

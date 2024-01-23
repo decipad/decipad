@@ -53,6 +53,7 @@ export interface List<T> {
   extend(val: T): List<T>;
   walk<R>(fn: (v: T) => R | undefined): R | undefined;
   find(variable: LogicVar | Val | undefined): Val | LogicVar | undefined;
+  filter(filterFn: (v: T) => boolean): List<T>;
 
   toString(first?: boolean): string;
 }

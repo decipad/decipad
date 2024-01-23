@@ -30,6 +30,7 @@ export interface AliasBuiltinSpec extends GenericBuiltinSpec {
 export interface PrioritizedConstraintFn {
   constraint: logic.ConstraintFn;
   priority: number;
+  overflows: boolean;
 }
 
 export type UnifyGoalsFn = (...goals: logic.Goal[]) => logic.Goal;

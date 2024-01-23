@@ -14,12 +14,14 @@ export interface NodeLogicConstraintValue {
   value: Constraint;
   isRoot: boolean;
   priority: number;
+  overflows: boolean;
 }
 
 export interface NodeLogicConstraintFunctionValue {
   type: 'constraint-function';
   value: ConstraintFn;
   priority: number;
+  overflows: boolean;
 }
 
 export interface NodeLogicValueValue {

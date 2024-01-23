@@ -30,6 +30,7 @@ export const disj =
     g1(f).append(g2(f));
 
 export const or = (...args: logic.Goal[]): logic.Goal => {
+  console.log(`OR ${args.length} goals`);
   if (args.length === 0) return fail;
   if (args.length === 1) return args[0];
   return disj(args[0], or(...args.slice(1)));
