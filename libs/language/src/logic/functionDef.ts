@@ -9,7 +9,7 @@ import {
 import { EvaluateFn } from './types';
 import { type Realm } from '../interpreter';
 import { isLvar } from 'libs/language-logic/src/LogicVar';
-import { vToString } from 'libs/language-logic/src/utils';
+import { eqC } from '@decipad/language-logic';
 
 const immediateBodyValTypes = new Set<AST.NodeLogicValue['type']>(['value']);
 
@@ -57,12 +57,7 @@ export const evaluateFunctionDefLogic = async (
           console.log('is ref 1');
           const value = pkg2.find(bodyVal.value);
           if (value != null && !isLvar(value) && callingNode) {
-            console.log(
-              'is ref 2',
-              prettyPrintAST(callingNode),
-              vToString(value)
-            );
-            return pkg.extendBinding(realm.logicVar(callingNode), value);
+            return eqC(realm.logicVar(callingNode), value)(pkg);
           }
           return pkg;
         }

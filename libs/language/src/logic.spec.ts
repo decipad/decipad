@@ -306,6 +306,39 @@ describe('inequations', () => {
     `);
   });
 
+  it('can solve user function call that returns a static value forcing >', async () => {
+    expect(
+      (
+        await runCode(
+          `
+        Function(X) = 1
+        force MyVar > Function(3)
+        solve MyVar`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          Array [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": undefined,
+              "infinite": true,
+              "n": undefined,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
+  });
+
   it('can solve user function call that returns a static value that is also used elsewhere', async () => {
     expect(
       (
@@ -357,7 +390,40 @@ describe('inequations', () => {
     `);
   });
 
-  it.skip('can solve user function call with more complex body', async () => {
+  it('can solve user function call that forces with >', async () => {
+    expect(
+      (
+        await runCode(
+          `
+          Function(X) = X
+          force MyVar > Function(3)
+          solve MyVar`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          Array [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": undefined,
+              "infinite": true,
+              "n": undefined,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
+  });
+
+  it.only('can solve user function call with more complex body', async () => {
     expect(
       (
         await runCode(
