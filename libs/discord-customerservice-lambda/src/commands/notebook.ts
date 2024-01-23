@@ -5,6 +5,7 @@ import {
   NotebookWriteApplicationCommandDataOption,
   NotebookReadApplicationCommandDataOption,
   NotebookApplicationCommandDataOption,
+  NotebookFeatureCommandDataOption,
 } from '../command';
 
 async function write(
