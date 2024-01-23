@@ -69,7 +69,10 @@ export class Package implements logic.Package {
 
   extendDomain(v: logic.LogicVar | logic.Val, d: Domain): logic.Package {
     if (equals(d.min, d.max)) {
-      if (isLvar(v)) return this.extendBinding(v, d.min);
+      if (isLvar(v)) {
+        console.log('extendDomain', v, d);
+        return this.extendBinding(v, d.min);
+      }
       return this;
     }
     return new Package(

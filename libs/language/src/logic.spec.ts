@@ -306,12 +306,38 @@ describe('inequations', () => {
     `);
   });
 
+  it('can solve user function call that returns a static value that is also used elsewhere', async () => {
+    expect(
+      (
+        await runCode(
+          `
+        Function(X) = 1
+        force MyVar == Function(3) + 1
+        force MyVar2 == Function(6) + 2
+        solve MyVar2`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
   it.only('can solve user function call', async () => {
     expect(
       (
         await runCode(
           `
-        Function(X) = X + 1
+        Function(X) = X
         force MyVar == Function(3)
         solve MyVar`
         )
@@ -319,7 +345,14 @@ describe('inequations', () => {
     ).toMatchInlineSnapshot(`
       Object {
         "type": "solutions",
-        "value": Array [],
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 4n,
+            "s": 1n,
+          },
+        ],
       }
     `);
   });

@@ -17,7 +17,8 @@ import { prettyPrintAST } from '../parser/utils';
 
 const internalEvaluateASTNodeLogic = async (
   realm: Realm,
-  node: AST.Node
+  node: AST.Node,
+  isRoot = false
 ): Promise<AST.NodeLogicValue> => {
   switch (node.type) {
     case 'literal': {
@@ -57,7 +58,12 @@ const internalEvaluateASTNodeLogic = async (
       return evaluateFunctionDefLogic(realm, node, evaluateASTNodeLogic);
     }
     case 'function-call': {
-      return evaluateFunctionCallLogic(realm, node, evaluateASTNodeLogic);
+      return evaluateFunctionCallLogic(
+        realm,
+        node,
+        evaluateASTNodeLogic,
+        isRoot
+      );
     }
   }
   console.trace(`logic not implemented for AST node of type ${node.type}`);
@@ -68,9 +74,10 @@ const internalEvaluateASTNodeLogic = async (
 
 export const evaluateASTNodeLogic = async (
   realm: Realm,
-  node: AST.Node
+  node: AST.Node,
+  isRoot = false
 ): Promise<AST.NodeLogicValue> => {
-  const value = await internalEvaluateASTNodeLogic(realm, node);
+  const value = await internalEvaluateASTNodeLogic(realm, node, isRoot);
   let goal: PrioritizedGoal | undefined;
   if (value.type === 'constraint' && value.isRoot) {
     goal = {

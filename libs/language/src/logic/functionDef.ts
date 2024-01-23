@@ -3,6 +3,13 @@ import { AST, RuntimeError, logic } from '@decipad/language-types';
 import { EvaluateFn } from './types';
 import { getIdentifierString } from '../utils';
 import { type Realm } from '../interpreter';
+import { prettyPrintAST } from '../parser/utils';
+
+const immediateBodyValTypes = new Set<AST.NodeLogicValue['type']>([
+  'goal',
+  'ref',
+  'value',
+]);
 
 export const evaluateFunctionDefLogic = async (
   realm: Realm,
@@ -14,7 +21,7 @@ export const evaluateFunctionDefLogic = async (
     realm.logicVar(getIdentifierString(arg))
   );
   const bodyVal = await evaluate(realm, body.args[0]);
-  if (bodyVal.type === 'value') {
+  if (immediateBodyValTypes.has(bodyVal.type)) {
     return bodyVal;
   }
 
@@ -25,7 +32,7 @@ export const evaluateFunctionDefLogic = async (
         const argValue = p.find(v);
         if (argValue !== null) {
           const name = argValues[argIndex];
-          if (name && (argValue as logic.LogicVar).type !== 'logic_var') {
+          if (name) {
             return p.extendBinding(name, argValue as logic.Val);
           }
         }
@@ -35,9 +42,11 @@ export const evaluateFunctionDefLogic = async (
         case 'constraint-function':
           return bodyVal.value(...args)(pkg2);
         case 'constraint':
-          return bodyVal.value.proc(pkg2);
+          return bodyVal.value.fn(...args)(pkg2);
         default:
-          throw new RuntimeError(`unexpected ${bodyVal.type} as body`);
+          throw new RuntimeError(
+            `unexpected ${bodyVal.type} as body of ${prettyPrintAST(node)})}`
+          );
       }
     };
 

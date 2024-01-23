@@ -57,7 +57,8 @@ const constraintFunctionCall = async (
 const maybeConstraintFunctionCall = async (
   realm: Realm,
   node: AST.FunctionCall,
-  evaluate: EvaluateFn
+  evaluate: EvaluateFn,
+  isRoot = false
 ): Promise<AST.NodeLogicValue | undefined> => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
@@ -67,12 +68,9 @@ const maybeConstraintFunctionCall = async (
   let constraintFn: PrioritizedConstraintFn | undefined;
   if (userFunc) {
     const userFuncLogicValue = await evaluate(realm, userFunc);
-    console.log('CONSTDSDIFJDSFIJSDFERIREW', userFuncLogicValue.type);
     if (userFuncLogicValue.type !== 'constraint-function') {
       return userFuncLogicValue;
     }
-
-    console.log('constraint:', userFuncLogicValue.value);
 
     constraintFn = {
       constraint: userFuncLogicValue.value,
@@ -86,12 +84,14 @@ const maybeConstraintFunctionCall = async (
     constraintFn = builtin.constraint;
   }
   if (constraintFn != null) {
+    const finalIsRoot = isRoot || userFunc != null;
+    console.log('constraint function call', funcName, finalIsRoot);
     return constraintFunctionCall(
       realm,
       constraintFn,
       node,
       evaluate,
-      userFunc != null // isRoot
+      finalIsRoot
     );
   }
   return undefined;
@@ -135,13 +135,14 @@ const maybeUnifyFunctionCall = async (
 export const evaluateFunctionCallLogic = async (
   realm: Realm,
   node: AST.FunctionCall,
-  evaluate: EvaluateFn
+  evaluate: EvaluateFn,
+  isRoot = false
 ): Promise<AST.NodeLogicValue> => {
   const [fn] = node.args;
   const funcName = getIdentifierString(fn);
 
   const result =
-    (await maybeConstraintFunctionCall(realm, node, evaluate)) ??
+    (await maybeConstraintFunctionCall(realm, node, evaluate, isRoot)) ??
     (await maybeUnifyFunctionCall(realm, node, evaluate));
   if (result == null) {
     throw new RuntimeError(`No constraint function for ${funcName}`);

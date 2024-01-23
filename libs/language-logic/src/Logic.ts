@@ -11,6 +11,7 @@ import { makeGoal } from './Goal';
 import { isLogicNumber } from './utils';
 import { equals } from './Infinity';
 import { win, fail } from './logicUtils';
+import stringify from 'json-stringify-safe';
 
 export const dom = (x: logic.LogicVar, min: DeciNumber, max: DeciNumber) => {
   return (p: Package) => {
@@ -93,6 +94,7 @@ export const addC: logic.ConstraintFn = (x, y, z) => {
   // x=z-y
   // y=z-x
   return (p: logic.Package) => {
+    console.log('addC', stringify(x), stringify(y), stringify(z));
     const wx = p.find(x);
     const wy = p.find(y);
     const wz = p.find(z);
@@ -187,10 +189,13 @@ export const eqC: logic.ConstraintFn = (a, b) => (p: logic.Package) => {
   const f = p.frame;
   const f2 = unify(a, b, f);
   if (f2) {
+    console.log('eqC', stringify(a), stringify(b));
     const p2 = p.setFrame(f2);
     if (f === f2 || p.store.isEmpty()) {
+      console.log('eqC A');
       return p2;
     }
+    console.log('eqC B');
     return runConstraints(p2.store, p2);
   }
   return false;
