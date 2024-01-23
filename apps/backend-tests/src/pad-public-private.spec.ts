@@ -76,7 +76,7 @@ test('public and private pads', (ctx) => {
       await client.mutate({
         mutation: ctx.gql`
           mutation {
-            setPadPublic(id: "${pad.id}", isPublic: true)
+            setPadPublic(id: "${pad.id}", publishState: "PUBLIC")
           }
       `,
       })
@@ -141,7 +141,7 @@ test('public and private pads', (ctx) => {
       await client.mutate({
         mutation: ctx.gql`
           mutation {
-            setPadPublic(id: "${pad.id}", isPublic: false)
+            setPadPublic(id: "${pad.id}", publishState: "PRIVATE")
           }
       `,
       })
