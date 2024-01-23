@@ -6,6 +6,10 @@ import * as Y from 'yjs';
 import { toSlateDoc } from '@decipad/slate-yjs';
 import md5 from 'md5';
 import { canonicalize } from 'json-canonicalize';
+import { DynamoDbQuery } from '@decipad/backendtypes';
+
+// ss = snapshot
+const FEATURED_SS_NAME = 'Featured 1';
 
 function getHash(content: Uint8Array): string {
   const doc = new Y.Doc();
@@ -30,7 +34,7 @@ export async function featureNotebook(notebookId: string): Promise<void> {
 
   const notebookContent = await getNotebookInitialState(
     notebookId,
-    'Published 1'
+    FEATURED_SS_NAME
   );
 
   if (notebookContent.length === 0) {
@@ -40,9 +44,38 @@ export async function featureNotebook(notebookId: string): Promise<void> {
   await data.docsyncsnapshots.put({
     id: nanoid(),
     docsync_id: notebookId,
-    snapshotName: 'Featured 1',
+    snapshotName: FEATURED_SS_NAME,
     updatedAt: timestamp(),
     createdAt: timestamp(),
     version: getHash(notebookContent),
   });
+}
+
+export async function removeFeaturedNotebook(
+  notebookId: string
+): Promise<void> {
+  const data = await tables();
+  const notebook = await data.pads.get({ id: notebookId });
+  if (!notebook) {
+    throw notFound('notebook not found');
+  }
+
+  const query: DynamoDbQuery = {
+    IndexName: 'byDocsyncIdAndSnapshotName',
+    KeyConditionExpression:
+      'snapshotName = :snapshotName AND docsync_id = :docsync_id',
+    ExpressionAttributeValues: {
+      ':snapshotName': FEATURED_SS_NAME,
+      ':docsync_id': notebookId,
+    },
+  };
+
+  const ss = (await data.docsyncsnapshots.query(query)).Items;
+  if (ss.length === 0) {
+    throw notFound('notebook does not have featured snapshot');
+  }
+
+  const { id } = ss[0];
+
+  await data.docsyncsnapshots.delete({ id });
 }

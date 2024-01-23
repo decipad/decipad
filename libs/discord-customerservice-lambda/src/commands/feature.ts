@@ -1,40 +1,37 @@
 import Boom from '@hapi/boom';
-import { getDefined } from '@decipad/utils';
 import { parseNotebookUrl } from '@decipad/backend-utils';
 import {
-  NotebookWriteApplicationCommandDataOption,
-  NotebookReadApplicationCommandDataOption,
+  featureNotebook,
+  removeFeaturedNotebook,
+} from '@decipad/services/notebooks';
+import {
   NotebookApplicationCommandDataOption,
   FeatureApplicationCommandDataOption,
   FeatureAddCommandDataOption,
 } from '../command';
-
-async function write(
-  options: NotebookWriteApplicationCommandDataOption['options']
-): Promise<string> {
-  const option = getDefined(
-    options.find((o) => o.name === 'url'),
-    'no option named url'
-  );
-  const user = options.find((o) => o.name === 'user');
-
-  const url = (option.value ?? '').toLowerCase();
-  const { prEnvId, notebookId } = parseNotebookUrl(url);
-
-  if (!user) {
-    throw Boom.notAcceptable('Not implemented yet');
-  }
-
-  const userId = user;
-
-  return `${prEnvId} ${userId} ${notebookId}`;
-}
 
 async function add(
   options: FeatureAddCommandDataOption['options']
 ): Promise<string> {
   const { value } = options[0];
   const { notebookId } = parseNotebookUrl(value);
+
+  // throws if error
+  await featureNotebook(notebookId);
+
+  return 'Notebook successfully added to feature list!';
+}
+
+async function remove(
+  options: FeatureAddCommandDataOption['options']
+): Promise<string> {
+  const { value } = options[0];
+  const { notebookId } = parseNotebookUrl(value);
+
+  // throws if error
+  await removeFeaturedNotebook(notebookId);
+
+  return 'Notebook successfully removed from feature list!';
 }
 
 export default function feature(
@@ -47,6 +44,9 @@ export default function feature(
   switch (option.name) {
     case 'add': {
       return add(option.options);
+    }
+    case 'remove': {
+      return remove(option.options);
     }
     default: {
       throw Boom.notAcceptable(
