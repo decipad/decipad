@@ -17,7 +17,7 @@ import {
   equals,
   isInfinity,
 } from './Infinity';
-import { isLvar } from './LogicVar';
+import { isLvar } from './utils';
 import { getDefined } from '@decipad/utils';
 
 export const isDomain = (d: unknown): d is logic.DomainObject =>

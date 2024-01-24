@@ -5,7 +5,7 @@ import type { logic } from '@decipad/language-types';
 import type { Domain } from './Domain';
 import { EMPTY_LIST } from './List';
 import { Binding, isBinding, makeBinding } from './Binding';
-import { isLvar } from './LogicVar';
+import { isLvar } from './utils';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 import { equals } from './Infinity';

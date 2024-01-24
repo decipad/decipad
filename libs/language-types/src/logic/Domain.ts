@@ -1,5 +1,5 @@
 import DeciNumber from '@decipad/number';
-import { LogicNumber } from './types';
+import type { LogicNumber } from './types';
 
 export interface DomainObject {
   readonly type: 'domain';

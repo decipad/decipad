@@ -5,10 +5,9 @@ import { logic } from '@decipad/language-types';
 import { Domain, getDomain, intersection, makeDomain } from './Domain';
 import { Package } from './LogicPackage';
 import { runConstraints } from './Constraint';
-import { isLvar } from './LogicVar';
+import { isLvar, isLogicNumber } from './utils';
 import { makeBinding } from './Binding';
 import { makeGoal } from './Goal';
-import { isLogicNumber } from './utils';
 import { equals } from './Infinity';
 import { win, fail } from './logicUtils';
 

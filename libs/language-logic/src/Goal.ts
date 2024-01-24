@@ -4,7 +4,7 @@ import { getDefined } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { logic } from '@decipad/language-types';
 import { win, fail, nil } from './logicUtils';
-import { isLvar } from './LogicVar';
+import { isLvar } from './utils';
 import { makeConstraint } from './Constraint';
 
 export const makeGoalFromConstraint = (c: logic.Constraint): logic.Goal => {

@@ -1,7 +1,7 @@
 export { nil, win } from './logicUtils';
 export { conj } from './Goal';
 export { eq, eqC, addC, subC, mulC, divC } from './Logic';
-export { lvar } from './LogicVar';
+export { lvar, isLvar } from './utils';
 export { isStream } from './Stream';
 export {
   and,

@@ -4,8 +4,7 @@ import { getDefined, indentString } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { logic } from '@decipad/language-types';
 import { isBinding } from './Binding';
-import { isLvar } from './LogicVar';
-import { hasType } from './utils';
+import { hasType, isLvar } from './utils';
 
 type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;

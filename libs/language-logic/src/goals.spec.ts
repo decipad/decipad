@@ -2,7 +2,7 @@
 import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { logic } from '@decipad/language-types';
-import { lvar } from './LogicVar';
+import { lvar } from './utils';
 import { add, div, eq, lessEqual, mul, sub } from './Logic';
 import { and, implies, or, run } from './Goal';
 import { fail } from './logicUtils';

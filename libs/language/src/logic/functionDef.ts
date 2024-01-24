@@ -7,10 +7,9 @@ import {
   prettyPrintAST,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
-import { eqC } from '@decipad/language-logic';
+import { eqC, isLvar } from '@decipad/language-logic';
 import { EvaluateFn } from './types';
 import { type Realm } from '../interpreter';
-import { isLvar } from 'libs/language-logic/src/LogicVar';
 
 const immediateBodyValTypes = new Set<AST.NodeLogicValue['type']>(['value']);
 
