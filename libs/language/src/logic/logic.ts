@@ -4,7 +4,6 @@ import {
   RuntimeError,
   getIdentifierString,
   logic,
-  prettyPrintAST,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 // eslint-disable-next-line no-restricted-imports
@@ -92,7 +91,6 @@ export const evaluateASTNodeLogic = async (
     };
   }
   if (goal) {
-    console.log('adding goal', goal, prettyPrintAST(node));
     realm.logicGoals.push(goal);
   }
   return value;

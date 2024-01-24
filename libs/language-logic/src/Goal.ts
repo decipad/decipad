@@ -6,7 +6,6 @@ import { logic } from '@decipad/language-types';
 import { win, fail, nil } from './logicUtils';
 import { isLvar } from './LogicVar';
 import { makeConstraint } from './Constraint';
-import { vToString } from './utils';
 
 export const makeGoalFromConstraint = (c: logic.Constraint): logic.Goal => {
   return (p: logic.Package) => {
@@ -31,7 +30,6 @@ export const disj =
     g1(f).append(g2(f));
 
 export const or = (...args: logic.Goal[]): logic.Goal => {
-  console.log(`OR ${args.length} goals`);
   if (args.length === 0) return fail;
   if (args.length === 1) return args[0];
   return disj(args[0], or(...args.slice(1)));
@@ -79,7 +77,6 @@ export const run = (
   for (let i = 0; i < n && !s.isEmpty(); ++i) {
     // eslint-disable-next-line no-await-in-loop
     const pack = s.first;
-    console.log(pack?.toString());
     if (pack == null) {
       continue;
     }
@@ -88,10 +85,7 @@ export const run = (
     const vals = [];
     for (const v of vs) {
       const v2 = frame.find(v);
-      console.log('v2', vToString(v2));
-      const _temp = isLvar(v2) ? pack.getValue(v2) : v2;
-      console.log('_temp', _temp);
-      vals.push(_temp);
+      vals.push(isLvar(v2) ? pack.getValue(v2) : v2);
     }
     result.push(vals);
     if (s.rest == null) {

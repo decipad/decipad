@@ -467,14 +467,14 @@ describe('user function calls', () => {
     `);
   });
 
-  it.only("can solve user function call that's used elsewhere", async () => {
+  it("can solve user function call that's used elsewhere", async () => {
     expect(
       (
         await runCode(
           `
         Function(X) = X + 1
         force MyVar == Function(3)
-        force MyVar2 == Function(10)
+        force MyVar2 == Function(10) + 1
         solve MyVar2`
         )
       ).value
@@ -485,7 +485,7 @@ describe('user function calls', () => {
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 11n,
+            "n": 12n,
             "s": 1n,
           },
         ],

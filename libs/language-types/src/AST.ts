@@ -24,6 +24,7 @@ export interface NodeLogicConstraintFunctionValue {
   value: ConstraintFn;
   priority: number;
   overflows: boolean;
+  node: AST.Node;
 }
 
 export interface NodeLogicValueValue {

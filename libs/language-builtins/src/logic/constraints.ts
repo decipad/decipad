@@ -12,7 +12,6 @@ import {
 // eslint-disable-next-line no-restricted-imports
 import { logic } from '@decipad/language-types';
 import * as Priorities from './priorities';
-import { vToString } from 'libs/language-logic/src/utils';
 
 export interface PrioritizedConstraintFn {
   constraint: logic.ConstraintFn;
@@ -68,7 +67,6 @@ export const binaryOpConstraint: BinaryOpConstraintHelperFn =
 
 export const lesserThanOrEqualConstraint: PrioritizedConstraintFn = {
   constraint: binaryOpConstraint((p, x, dx, y, dy) => {
-    console.log('lesserThanOrEqualConstraint', vToString(x), vToString(y));
     const di = intersection(dx, makeDomain(logic.minusInf, dy.max));
     if (di) {
       const di2 = intersection(dy, makeDomain(dx.min, logic.inf));

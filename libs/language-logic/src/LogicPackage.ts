@@ -9,7 +9,6 @@ import { isLvar } from './LogicVar';
 import { Constraint } from './Constraint';
 import { Frame } from './Frame';
 import { equals } from './Infinity';
-import { vToString } from './utils';
 
 export class Package implements logic.Package {
   readonly type = 'package';
@@ -27,8 +26,6 @@ export class Package implements logic.Package {
     this.frame = f;
     this.store = cs;
     this.domains = d;
-
-    console.log('NEW PACKAGE', this.toString());
   }
 
   lookupBindingHelper<T>(
@@ -66,7 +63,6 @@ export class Package implements logic.Package {
     if (isLvar(val)) {
       val = this.getValue(val);
     }
-    console.log('EXTEND BINDING', vToString(variable), vToString(val));
     const p2 = makePackage(
       this.frame.extend(makeBinding(variable, val)),
       this.store,
@@ -125,14 +121,11 @@ export class Package implements logic.Package {
   }
 
   getValue(variable: logic.LogicVar): logic.Val | undefined {
-    console.log('getValue', vToString(variable));
     const result = this.lookupBinding(variable);
-    console.log('result', result);
     if (result) {
       return result.val;
     }
     const inDomain = this.lookupDomainBinding(variable);
-    console.log('inDomain', inDomain);
     return inDomain ? inDomain.val : undefined;
   }
 

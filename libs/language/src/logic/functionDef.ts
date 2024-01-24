@@ -6,11 +6,11 @@ import {
   logic,
   prettyPrintAST,
 } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { eqC } from '@decipad/language-logic';
 import { EvaluateFn } from './types';
 import { type Realm } from '../interpreter';
 import { isLvar } from 'libs/language-logic/src/LogicVar';
-import { eqC } from '@decipad/language-logic';
-import { vToString } from 'libs/language-logic/src/utils';
 
 const immediateBodyValTypes = new Set<AST.NodeLogicValue['type']>(['value']);
 
@@ -46,11 +46,23 @@ export const evaluateFunctionDefLogic = async (
         }
         return p;
       }, pkg);
-      let fn: logic.ConstraintFn | undefined;
       switch (bodyVal.type) {
-        case 'constraint-function':
-          fn = bodyVal.value;
-          break;
+        case 'constraint-function': {
+          if (callingNode) {
+            args.push(realm.logicVar(callingNode));
+          }
+          const pkg3 = bodyVal.value(...args)(pkg2);
+          if (pkg3 === false) {
+            return pkg3;
+          }
+          if (callingNode) {
+            return eqC(
+              realm.logicVar(callingNode),
+              pkg3.find(realm.logicVar(bodyVal.node)) as logic.Val
+            )(pkg);
+          }
+          return pkg;
+        }
         case 'constraint': {
           const pkg3 = bodyVal.value.proc(pkg2);
           if (pkg3 === false) {
@@ -58,17 +70,16 @@ export const evaluateFunctionDefLogic = async (
           }
 
           if (callingNode) {
-            return pkg3.extendBinding(
+            return eqC(
               realm.logicVar(callingNode),
               pkg3.find(realm.logicVar(bodyVal.node)) as logic.Val
-            );
+            )(pkg);
           }
-          return pkg3;
+          return pkg;
         }
         // fn = bodyVal.value.fn;
         // break;
         case 'ref': {
-          console.log('is ref 1');
           const value = pkg2.find(bodyVal.value);
           if (value != null && !isLvar(value) && callingNode) {
             return eqC(realm.logicVar(callingNode), value)(pkg);
@@ -80,18 +91,6 @@ export const evaluateFunctionDefLogic = async (
             `unexpected ${bodyVal.type} as body of ${prettyPrintAST(node)})}`
           );
       }
-      if (fn) {
-        if (callingNode) {
-          args.push(realm.logicVar(callingNode));
-        }
-        console.log(
-          'fn args',
-          callingNode && prettyPrintAST(callingNode),
-          args.map(vToString)
-        );
-        return fn(...args)(pkg2); // TODO: we don't want the parameter crap mixed in the returned bindings...
-      }
-      throw new RuntimeError('unexpected');
     };
 
   return {
@@ -104,5 +103,6 @@ export const evaluateFunctionDefLogic = async (
       bodyVal.type === 'goal'
         ? bodyVal.priority
         : 0,
+    node,
   };
 };

@@ -4,7 +4,6 @@ import {
   logic,
   type AST,
   getIdentifierString,
-  prettyPrintAST,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -46,17 +45,9 @@ const constraintFunctionCall = async (
   );
 
   const { constraint, overflows } = constraintFn;
-  console.log('overflows', overflows);
   if (overflows) {
     constraintArgs.push(realm.logicVar(node));
   }
-
-  console.log(
-    'making constraint',
-    prettyPrintAST(node),
-    funcName,
-    constraintArgs
-  );
 
   return {
     type: 'constraint' as const,
@@ -87,7 +78,6 @@ const maybeConstraintFunctionCall = async (
       evaluate,
       node
     );
-    console.log('userFuncLogicValue.type', userFuncLogicValue.type);
     if (userFuncLogicValue.type !== 'constraint-function') {
       return userFuncLogicValue;
     }
@@ -107,11 +97,6 @@ const maybeConstraintFunctionCall = async (
     overflows = constraintFn?.overflows ?? false;
   }
   if (constraintFn != null) {
-    console.log(
-      'will constraintFunctionCall',
-      prettyPrintAST(node),
-      constraintFn
-    );
     return constraintFunctionCall(
       realm,
       constraintFn,
@@ -144,15 +129,12 @@ const maybeUnifyFunctionCall = async (
       const argLogicValue = await evaluate(realm, arg);
       if (argLogicValue.type === 'constraint') {
         maxPriority = Math.max(maxPriority, argLogicValue.priority);
-        console.log('maybeUnifyFunctionCall', argLogicValue.value);
         return makeGoalFromConstraint(argLogicValue.value);
       }
 
       throw new RuntimeError(`unexpected ${argLogicValue.type} as argument`);
     })
   );
-
-  console.log('maybeUnifyFunctionCall going to unify using', unifyGoals.name);
 
   return {
     type: 'goal',

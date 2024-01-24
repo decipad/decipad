@@ -8,7 +8,7 @@ import { runConstraints } from './Constraint';
 import { isLvar } from './LogicVar';
 import { makeBinding } from './Binding';
 import { makeGoal } from './Goal';
-import { isLogicNumber, vToString } from './utils';
+import { isLogicNumber } from './utils';
 import { equals } from './Infinity';
 import { win, fail } from './logicUtils';
 
@@ -93,7 +93,6 @@ export const addC: logic.ConstraintFn = (x, y, z) => {
   // x=z-y
   // y=z-x
   return (p: logic.Package) => {
-    console.log('addC', vToString(x), vToString(y), vToString(z));
     const wx = p.find(x);
     const wy = p.find(y);
     const wz = p.find(z);
