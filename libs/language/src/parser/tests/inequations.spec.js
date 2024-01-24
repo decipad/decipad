@@ -1,5 +1,6 @@
+// eslint-disable-next-line no-restricted-imports
+import { prettyPrintAST } from '@decipad/language-types';
 import { parseBlockOrThrow } from '../../run';
-import { prettyPrintAST } from '../utils';
 
 describe('inequations', () => {
   it('should parse simple inequation', () => {

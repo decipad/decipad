@@ -1,4 +1,4 @@
-import indentString from 'indent-string';
+import { indentString } from '@decipad/utils';
 import DeciNumber from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { logic, prettyPrintAST, isNode } from '@decipad/language-types';

@@ -266,7 +266,6 @@
     "htmlescape": "^1.1.1",
     "idb-keyval": "^6.2.1",
     "immer": "10.0.2",
-    "indent-string": "^5.0.0",
     "is-hotkey": "0.2.0",
     "is-promise": "^4.0.0",
     "is-stream": "^3.0.0",

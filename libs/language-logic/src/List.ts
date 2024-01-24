@@ -1,12 +1,11 @@
 /* eslint-disable no-use-before-define */
 /* eslint-disable @typescript-eslint/no-this-alias */
-import { getDefined } from '@decipad/utils';
+import { getDefined, indentString } from '@decipad/utils';
 // eslint-disable-next-line no-restricted-imports
 import { logic } from '@decipad/language-types';
 import { isBinding } from './Binding';
 import { isLvar } from './LogicVar';
 import { hasType } from './utils';
-import indentString from 'indent-string';
 
 type IteratorFn<T> = (a: T) => unknown;
 type MapFn<T, R> = (a: T) => R;
