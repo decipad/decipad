@@ -3,6 +3,7 @@ import { createParagraphPlugin } from '@udecode/plate-paragraph';
 import {
   createPlateEditor,
   createPlugins,
+  deselect,
   focusEditor,
   insertText,
   Plate,
@@ -120,6 +121,7 @@ it('does not render the menu when the paragraph is not selected', async () => {
         offset: '/'.length,
       },
     });
+    deselect(editor);
     await timeout(500);
   });
 
