@@ -8,6 +8,7 @@ export interface NodeLogicGoalValue {
   type: 'goal';
   value: Goal;
   priority: number;
+  node: AST.Node;
 }
 
 export interface NodeLogicConstraintValue {

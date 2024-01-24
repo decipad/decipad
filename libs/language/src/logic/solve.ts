@@ -45,7 +45,7 @@ const domainToResultSolution = (
   domain: logic.Domain
 ): Result.ResultSolutions['value'][number] =>
   typeof domain === 'boolean'
-    ? UNIVERSAL
+    ? UNIVERSAL // booleans are only true at this point
     : [logicNumberToNumber(domain.min), logicNumberToNumber(domain.max)];
 
 const oneFilteredRunResultToSolutionResult = (
@@ -80,9 +80,14 @@ export const evaluateSolution = async (
     });
   }
   const allGoals = and(...goals.sort(sortGoals).map((g) => g.goal));
-  const result = run(allGoals, realm.logicVar(name), MAX_GOAL_RUN_CYCLES);
+  try {
+    const result = run(allGoals, realm.logicVar(name), MAX_GOAL_RUN_CYCLES);
 
-  return Value.LogicSolutionsValue.fromResult(
-    toValueResult(filterResult(result))
-  );
+    return Value.LogicSolutionsValue.fromResult(
+      toValueResult(filterResult(result))
+    );
+  } catch (err) {
+    console.error('Error evaluating solution', err);
+    throw err;
+  }
 };

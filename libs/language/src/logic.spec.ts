@@ -493,3 +493,129 @@ describe('user function calls', () => {
     `);
   });
 });
+
+describe('if then else', () => {
+  it('can solve if then else with static values', async () => {
+    expect(
+      (
+        await runCode(
+          `
+          force MyVar == (if 3 > 5 then 1 else 2)
+          solve MyVar`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
+  it('can solve if then else with ref to static value', async () => {
+    expect(
+      (
+        await runCode(
+          `
+          force MyVar1 == 10
+          force MyVar2 == (if MyVar1 > 5 then 1 else 2)
+          solve MyVar2`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
+  it('can solve if then else with ref to domain value', async () => {
+    expect(
+      (
+        await runCode(
+          `
+          force MyVar1 > 10
+          force MyVar2 == (if MyVar1 > 5 then 1 else 2)
+          solve MyVar2`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
+  it('can solve if then else with ref to domain value 2', async () => {
+    expect(
+      (
+        await runCode(
+          `
+          force MyVar1 < 3
+          force MyVar2 == (if MyVar1 > 5 then 1 else 2)
+          solve MyVar2`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
+  it('can solve if then else with ref to domain value 3', async () => {
+    expect(
+      (
+        await runCode(
+          `
+          force MyVar1 < 10
+          force MyVar2 == (if MyVar1 > 5 then 1 else 2)
+          solve MyVar2`
+        )
+      ).value
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": "solutions",
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+});

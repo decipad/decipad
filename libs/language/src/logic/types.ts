@@ -5,5 +5,5 @@ import { type Realm } from '../interpreter/Realm';
 export type EvaluateFn = (
   realm: Realm,
   node: AST.Node,
-  isRoot?: boolean
+  forceNoRoot?: boolean
 ) => Promise<AST.NodeLogicValue>;

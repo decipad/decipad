@@ -3,7 +3,15 @@ export { conj } from './Goal';
 export { eq, eqC, addC, subC, mulC, divC } from './Logic';
 export { lvar } from './LogicVar';
 export { isStream } from './Stream';
-export { and, or, makeGoalFromConstraint, run, type RunResult } from './Goal';
+export {
+  and,
+  or,
+  implies,
+  makeGoal,
+  makeGoalFromConstraint,
+  run,
+  type RunResult,
+} from './Goal';
 export { makeConstraint } from './Constraint';
 export {
   getDomain,

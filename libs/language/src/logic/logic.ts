@@ -4,6 +4,7 @@ import {
   RuntimeError,
   getIdentifierString,
   logic,
+  prettyPrintAST,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 // eslint-disable-next-line no-restricted-imports
@@ -18,7 +19,7 @@ import { evaluateFunctionDefLogic } from './functionDef';
 import { evaluateRefLogic } from './ref';
 import { type PrioritizedGoal } from '../interpreter/Realm';
 
-const internalEvaluateASTNodeLogic = async (
+const sideEffectFreeEvaluateASTNodeLogic = async (
   realm: Realm,
   node: AST.Node
 ): Promise<AST.NodeLogicValue> => {
@@ -51,7 +52,7 @@ const internalEvaluateASTNodeLogic = async (
       ];
       return {
         type: 'constraint' as const,
-        value: makeConstraint(eqC, args, '='),
+        value: makeConstraint(eqC, args, '=='),
         isRoot: true,
         priority: 0,
         overflows: false,
@@ -71,27 +72,53 @@ const internalEvaluateASTNodeLogic = async (
   );
 };
 
-export const evaluateASTNodeLogic = async (
+const unguardedEvaluateASTNodeLogic = async (
   realm: Realm,
-  node: AST.Node
+  node: AST.Node,
+  forceNoRoot: boolean
 ): Promise<AST.NodeLogicValue> => {
-  const value = await internalEvaluateASTNodeLogic(realm, node);
+  const value = await sideEffectFreeEvaluateASTNodeLogic(realm, node);
   let goal: PrioritizedGoal | undefined;
-  if (value.type === 'constraint' && value.isRoot) {
-    goal = {
-      goal: makeGoalFromConstraint(value.value),
-      priority: value.priority,
-      node,
-    };
-  } else if (value.type === 'goal') {
-    goal = {
-      goal: value.value,
-      priority: value.priority,
-      node,
-    };
+  if (!forceNoRoot) {
+    if (value.type === 'constraint' && value.isRoot) {
+      goal = {
+        goal: makeGoalFromConstraint(value.value),
+        priority: value.priority,
+        node,
+      };
+    } else if (value.type === 'goal') {
+      goal = {
+        goal: value.value,
+        priority: value.priority,
+        node,
+      };
+    }
   }
   if (goal) {
+    // console.log(
+    //   'adding goal from',
+    //   value.type !== 'ref' && value.type !== 'value'
+    //     ? prettyPrintAST(value.node)
+    //     : value
+    // );
     realm.logicGoals.push(goal);
   }
   return value;
+};
+
+export const evaluateASTNodeLogic = async (
+  realm: Realm,
+  node: AST.Node,
+  forceNoRoot = false
+): Promise<AST.NodeLogicValue> => {
+  try {
+    return await unguardedEvaluateASTNodeLogic(realm, node, forceNoRoot);
+  } catch (err) {
+    console.error(
+      `Error caught while evaluating AST node logic for node ${prettyPrintAST(
+        node
+      )}`
+    );
+    throw err;
+  }
 };

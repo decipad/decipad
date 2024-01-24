@@ -4,6 +4,7 @@ import {
   logic,
   type AST,
   getIdentifierString,
+  prettyPrintAST,
 } from '@decipad/language-types';
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -12,7 +13,9 @@ import {
 } from '@decipad/language-builtins';
 // eslint-disable-next-line no-restricted-imports
 import {
+  eqC,
   makeConstraint,
+  makeGoal,
   makeGoalFromConstraint,
 } from '@decipad/language-logic';
 import { type Realm } from '../interpreter';
@@ -31,14 +34,16 @@ const constraintFunctionCall = async (
   const constraintArgs: Array<logic.LogicVar | logic.Val> = await Promise.all(
     args[0].args.map(async (arg) => {
       const argLogicValue = await evaluate(realm, arg);
-      if (argLogicValue.type === 'constraint') {
-        return realm.logicVar(arg);
-      }
-      if (
-        argLogicValue.type === 'constraint-function' ||
-        argLogicValue.type === 'goal'
-      ) {
-        throw new RuntimeError(`unexpected ${argLogicValue} as argument`);
+      switch (argLogicValue.type) {
+        case 'constraint':
+          return realm.logicVar(arg);
+        case 'goal':
+          return realm.logicVar(argLogicValue.node);
+        case 'constraint-function':
+          console.log('constraintFunctionCall', prettyPrintAST(node));
+          throw new RuntimeError(
+            `unexpected ${argLogicValue.type} as argument`
+          );
       }
       return argLogicValue.value;
     })
@@ -126,10 +131,25 @@ const maybeUnifyFunctionCall = async (
   let maxPriority = 0;
   const constraintArgs: Array<logic.Goal> = await Promise.all(
     args[0].args.map(async (arg) => {
-      const argLogicValue = await evaluate(realm, arg);
-      if (argLogicValue.type === 'constraint') {
-        maxPriority = Math.max(maxPriority, argLogicValue.priority);
-        return makeGoalFromConstraint(argLogicValue.value);
+      const argLogicValue = await evaluate(realm, arg, true);
+      // console.log(
+      //   'argLogicValue',
+      //   argLogicValue.type,
+      //   argLogicValue.value.toString()
+      // );
+      switch (argLogicValue.type) {
+        case 'constraint': {
+          maxPriority = Math.max(maxPriority, argLogicValue.priority);
+          return makeGoalFromConstraint(argLogicValue.value);
+        }
+
+        case 'value': {
+          return makeGoal(
+            eqC,
+            [realm.logicVar(node), argLogicValue.value],
+            '='
+          );
+        }
       }
 
       throw new RuntimeError(`unexpected ${argLogicValue.type} as argument`);
@@ -140,6 +160,7 @@ const maybeUnifyFunctionCall = async (
     type: 'goal',
     value: unifyGoals(...constraintArgs),
     priority: maxPriority,
+    node,
   };
 };
 
@@ -155,7 +176,9 @@ export const evaluateFunctionCallLogic = async (
     (await maybeConstraintFunctionCall(realm, node, evaluate)) ??
     (await maybeUnifyFunctionCall(realm, node, evaluate));
   if (result == null) {
-    throw new RuntimeError(`No constraint function for ${funcName}`);
+    throw new RuntimeError(
+      `No constraint or unifying function for ${funcName}`
+    );
   }
   return result;
 };

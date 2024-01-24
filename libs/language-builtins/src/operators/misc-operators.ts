@@ -4,6 +4,7 @@ import { Type, Value, compare, buildType as t } from '@decipad/language-types';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { BuiltinSpec } from '../interfaces';
 import { getDefined, getInstanceof } from '@decipad/utils';
+import { implies } from '@decipad/language-logic';
 
 const extractDateValues = async (a: Value.Value) => {
   const aVal = getInstanceof(a, Value.DateValue);
@@ -21,6 +22,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     formulaGroup: 'Conditions',
     syntax: 'if ...Condition then ...ResultTrue else ...ResultFalse',
     example: 'if Sales > $5000 then 5% else 10%',
+    unifyGoals: implies,
   },
 
   // Range stuff

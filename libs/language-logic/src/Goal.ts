@@ -80,6 +80,7 @@ export const run = (
     if (pack == null) {
       continue;
     }
+    // console.log('run pack', pack.toString());
     const { frame } = pack;
     // get array of variables into result
     const vals = [];
