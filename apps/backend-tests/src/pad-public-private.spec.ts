@@ -77,7 +77,7 @@ test('public and private pads', (ctx) => {
     ).rejects.toThrow('Forbidden');
   });
 
-  it.only('the creator can set to public', async () => {
+  it('the creator can set to public', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
     const result = (
       await client.mutate({
