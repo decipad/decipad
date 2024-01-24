@@ -6,6 +6,8 @@ import tables from '@decipad/tables';
 const resolvers: Resolvers = {
   Query: {
     getCommentsByPadId: async (_, { padId }, context) => {
+      if (context.user?.id) {
+      }
       const data = await tables();
       const query = {
         // IndexName: 'bySection',
@@ -21,7 +23,19 @@ const resolvers: Resolvers = {
       return comments;
     },
   },
-  Mutation: {},
+  Mutation: {
+    // createComment: async (_, { padId, content }, context) => {
+    //   const data = await tables();
+    //   const comment: CommentRecord = {
+    //     id: resource.generateId(),
+    //     pad_id: padId,
+    //     content,
+    //     created_at: new Date().toISOString(),
+    //   };
+    //   await data.comments.put(comment);
+    //   return comment;
+    // },
+  },
 };
 
 export default resolvers;
