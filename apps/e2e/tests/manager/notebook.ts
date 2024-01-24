@@ -77,10 +77,10 @@ export class Notebook {
     await this.newTab.click();
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await this.page.waitForTimeout(Timeouts.computerDelay);
+    await this.page.waitForTimeout(Timeouts.syncDelay);
 
     if (name) {
-      await this.page.keyboard.type(name, { delay: 100 });
+      await this.page.keyboard.type(name, { delay: 200 });
     }
     await this.page.keyboard.press('Enter');
   }
@@ -234,7 +234,10 @@ export class Notebook {
     } else {
       await this.getTab(oldTab).dblclick();
     }
-    await this.page.keyboard.type(newName);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+
+    await this.page.keyboard.type(newName, { delay: 200 });
     await this.page.keyboard.press('Enter');
   }
 
@@ -1355,13 +1358,13 @@ export class Notebook {
   async updateSlider(index: number, value: string) {
     const sliderInput = this.page.getByTestId('widget-input').nth(index);
     await sliderInput.waitFor({ state: 'visible' });
+
+    // Selection sometimes isn't selected fully by a single click.
     await sliderInput.click();
-    const { length } = await sliderInput.innerText();
+    await sliderInput.click();
 
-    for (let i = 0; i < length; i += 1) {
-      await this.page.keyboard.press('Backspace');
-    }
-
+    await this.page.keyboard.press('Control+a');
+    await this.page.keyboard.press('Backspace');
     await this.page.keyboard.type(value);
   }
 
