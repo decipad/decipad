@@ -48,12 +48,15 @@
           "echo DECI_GOOGLESHEETS_API_KEY=$DECI_GOOGLESHEETS_API_KEY",
           "echo DECI_GOOGLESHEETS_CLIENT_ID=$DECI_GOOGLESHEETS_CLIENT_ID",
           "echo DECI_GOOGLESHEETS_CLIENT_SECRET=$DECI_GOOGLESHEETS_CLIENT_SECRET",
+          "echo DECI_MAX_CREDITS_FREE",
+          "echo DECI_MAX_CREDITS_PRO",
           "echo DISCORD_PUBLIC_KEY=$DISCORD_PUBLIC_KEY",
           "echo DISCORD_APP_ID=$DISCORD_APP_ID",
           "echo ARC_STATIC_SPA=$ARC_STATIC_SPA",
           "echo OPENAI_API_KEY=$OPENAI_API_KEY",
           "echo STRIPE_API_KEY=$STRIPE_API_KEY",
           "echo STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY",
+          "echo STRIPE_EXTRA_CREDITS_PRODUCT_ID=$STRIPE_EXTRA_CREDITS_PRODUCT_ID",
           "echo STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET",
           "echo NOTION_TOKEN=$NOTION_TOKEN"
         ],
@@ -71,6 +74,14 @@
     },
     "test": {
       "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"]
+    },
+    "build-storybook": {
+      "inputs": [
+        "default",
+        "^production",
+        "{projectRoot}/.storybook/**/*",
+        "{projectRoot}/tsconfig.json"
+      ]
     }
   },
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
@@ -88,7 +99,9 @@
       "default",
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
       "!{projectRoot}/tsconfig.spec.json",
-      "!{projectRoot}/jest.config.[jt]s"
+      "!{projectRoot}/jest.config.[jt]s",
+      "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
+      "!{projectRoot}/.storybook/**/*"
     ],
     "projectSpecificFiles": []
   }

@@ -60,7 +60,7 @@ export type NotebookSharingPopUpProps = Pick<
   readonly snapshots: NotebookMetaDataFragment['snapshots'];
   readonly hasPaywall?: boolean;
   readonly invitedUsers?: UserAccessMetaFragment[] | null;
-  readonly nrOfTeamMembers?: number;
+  readonly nrOfTeamMembers?: number | null;
   readonly manageTeamURL?: string;
   readonly teamName?: string;
   readonly isAdmin?: boolean;
@@ -135,7 +135,7 @@ export const NotebookPublishingPopUp = ({
           isFlagEnabled('TABS')
             ? {
                 notebook: { id: notebookId, name: notebookName },
-                tab: activeTabId ?? undefined,
+                tab: activeTabId,
               }
             : {
                 notebook: { id: notebookId, name: notebookName },

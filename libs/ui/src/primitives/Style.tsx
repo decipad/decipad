@@ -481,6 +481,7 @@ export interface ComponentCssVariables {
   DroplineColor: string;
   TableSelectionBackgroundColor: string;
   TableFocusColor: string;
+  TableEditingShadowFilter: string;
   // ------------ End Droplines ---------------
 
   // REMOVE ME
@@ -522,6 +523,7 @@ export interface ComponentCssVariables {
   AIAssistantTextColor: string;
   AIAssistantTextSubduedColor: string;
   AIAssistantHighlightColor: string;
+  AIAssistantHighlightTextColor: string;
   AIAssistantCodeBackgroundColor: string;
   // ----------- End AI Assistant -------------
 }
@@ -605,6 +607,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       DroplineColor: blue300.hex,
       TableSelectionBackgroundColor: blue50.hex,
       TableFocusColor: blue300.hex,
+      TableEditingShadowFilter: `drop-shadow(0 0 0.5rem ${black.hex}30)`,
 
       WeakerSlashIconColor: blue100.hex,
       WeakSlashIconColor: blue200.hex,
@@ -633,10 +636,11 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AIAssistantBackgroundColor: offBlack.hex,
       AIAssistantBackgroundHoverColor: grey700.hex,
       AIAssistantElevationColor: grey600.hex,
-      AIAssistantBorderColor: grey100.hex,
+      AIAssistantBorderColor: offBlack.hex,
       AIAssistantTextColor: offWhite.hex,
       AIAssistantTextSubduedColor: grey400.hex,
-      AIAssistantHighlightColor: teal500.hex,
+      AIAssistantHighlightColor: brand500.hex,
+      AIAssistantHighlightTextColor: brand700.hex,
       AIAssistantCodeBackgroundColor: teal900.hex,
     },
     Dark: {
@@ -712,6 +716,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       DroplineColor: blue600.hex,
       TableSelectionBackgroundColor: blue900.hex,
       TableFocusColor: blue600.hex,
+      TableEditingShadowFilter: `drop-shadow(0 0 0.5rem ${black.hex}90)`,
 
       WeakerSlashIconColor: blue100.hex,
       WeakSlashIconColor: blue200.hex,
@@ -740,10 +745,11 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AIAssistantBackgroundColor: offWhite.hex,
       AIAssistantBackgroundHoverColor: grey700.hex,
       AIAssistantElevationColor: grey600.hex,
-      AIAssistantBorderColor: dark600.hex,
+      AIAssistantBorderColor: offWhite.hex,
       AIAssistantTextColor: offBlack.hex,
       AIAssistantTextSubduedColor: grey400.hex,
-      AIAssistantHighlightColor: teal500.hex,
+      AIAssistantHighlightColor: purple300.hex,
+      AIAssistantHighlightTextColor: purple500.hex,
       AIAssistantCodeBackgroundColor: teal900.hex,
     },
   } as const;

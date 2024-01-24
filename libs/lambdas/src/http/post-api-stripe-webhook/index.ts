@@ -11,10 +11,10 @@ import {
   processInvoiceCreated,
 } from './processStripeEvents';
 
-const stripeConfig = thirdParty().stripe;
+const { apiKey, apiVersion, webhookSecret } = thirdParty().stripe;
 
-export const stripe = new Stripe(stripeConfig.apiKey, {
-  apiVersion: '2023-08-16',
+export const stripe = new Stripe(apiKey, {
+  apiVersion,
 });
 
 export const handler = handle(async (event: APIGatewayProxyEventV2) => {
@@ -29,18 +29,18 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     stripeEvent = stripe.webhooks.constructEvent(
       event.body,
       sig || '',
-      stripeConfig.webhookSecret || ''
+      webhookSecret || ''
     );
 
     switch (stripeEvent.type) {
       case 'invoice.created':
         return processInvoiceCreated(stripeEvent);
       case 'checkout.session.completed':
-        return processSessionComplete(stripeEvent);
+        return processSessionComplete(event, stripeEvent);
       case 'customer.subscription.updated':
-        return processSubscriptionUpdated(stripeEvent);
+        return processSubscriptionUpdated(event, stripeEvent);
       case 'customer.subscription.deleted':
-        return processSubscriptionDeleted(stripeEvent);
+        return processSubscriptionDeleted(event, stripeEvent);
       default:
         throw Boom.teapot(`webhook ignored: ${stripeEvent.type}`);
     }

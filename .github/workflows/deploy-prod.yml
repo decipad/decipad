@@ -23,12 +23,14 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: '18'
+          architecture: 'x64'
           cache: yarn
 
       - name: Install
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
+          DECI_IMAGE_LAMBDA_LAYER: 'arn:aws:lambda:eu-west-2:974894071214:layer:sharp:1'
         run: yarn install --ignore-engines
 
       - name: Cache NX things
@@ -73,23 +75,30 @@ jobs:
           DECI_GOOGLESHEETS_API_KEY: '${{secrets.ALPHA_DECI_GOOGLESHEETS_API_KEY}}'
           DECI_GOOGLESHEETS_CLIENT_ID: '${{secrets.ALPHA_DECI_GOOGLESHEETS_CLIENT_ID}}'
           DECI_GOOGLESHEETS_CLIENT_SECRET: '${{secrets.ALPHA_DECI_GOOGLESHEETS_CLIENT_SECRET}}'
+          DECI_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
+          DECI_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
           DISCORD_PUBLIC_KEY: '${{secrets.DISCORD_PUBLIC_KEY}}'
           DISCORD_APP_ID: '${{secrets.DISCORD_APP_ID}}'
-          REACT_APP_HOTJAR_SITE_ID: '${{secrets.ALPHA_HOTJAR_SITE_ID}}'
-          REACT_APP_ANALYTICS_WRITE_KEY: '${{secrets.ALPHA_ANALYTICS_WRITE_KEY}}'
-          REACT_APP_INTERCOM_APP_ID: '${{secrets.ALPHA_INTERCOM_APP_ID}}'
-          REACT_APP_INTERCOM_API_BASE: '${{secrets.INTERCOM_API_BASE}}'
+          VITE_HOTJAR_SITE_ID: '${{secrets.ALPHA_HOTJAR_SITE_ID}}'
+          VITE_ANALYTICS_WRITE_KEY: '${{secrets.ALPHA_ANALYTICS_WRITE_KEY}}'
+          VITE_INTERCOM_APP_ID: '${{secrets.ALPHA_INTERCOM_APP_ID}}'
+          VITE_INTERCOM_API_BASE: '${{secrets.INTERCOM_API_BASE}}'
           INTERCOM_SECRET_ID: '${{secrets.ALPHA_INTERCOM_SECRET_ID}}'
           STRIPE_API_KEY: '${{secrets.ALPHA_STRIPE_API_KEY}}'
           STRIPE_SECRET_KEY: '${{secrets.ALPHA_STRIPE_SECRET_KEY}}'
+          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.ALPHA_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
           STRIPE_WEBHOOK_SECRET: '${{secrets.ALPHA_STRIPE_WEBHOOK_SECRET}}'
-          REACT_APP_STRIPE_PAYMENT_LINK: '${{secrets.ALPHA_STRIPE_PAYMENT_LINK}}'
-          REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.ALPHA_STRIPE_CUSTOMER_PORTAL_LINK}}'
+          VITE_STRIPE_PAYMENT_LINK: '${{secrets.ALPHA_STRIPE_PAYMENT_LINK}}'
+          VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.ALPHA_STRIPE_CUSTOMER_PORTAL_LINK}}'
+          VITE_STRIPE_API_KEY: '${{secrets.ALPHA_STRIPE_API_KEY}}'
+          VITE_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
+          VITE_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=32768'
           GIT_COMMIT_HASH: '${{github.sha}}'
           NOTION_TOKEN: '${{secrets.NOTION_TOKEN}}'
           DISCORD_FEEDBACK_CHANNEL_TOKEN: '${{secrets.DISCORD_FEEDBACK_CHANNEL_TOKEN}}'
           DISCORD_FEEDBACK_CHANNEL_ID: '${{secrets.DISCORD_FEEDBACK_CHANNEL_ID}}'
+          OPENAI_DECIPAD_GPT_BEARER_KEY: '${{ secrets.OPENAI_DECIPAD_GPT_BEARER_KEY }}'
 
         run: |
           export SAM_BUCKET="decipad-backend-sam"
@@ -119,7 +128,7 @@ jobs:
       - deploy
     steps:
       - name: Notify
-        uses: nobrayner/discord-webhook@v1
+        uses: decipad/discord-webhook@v5
         with:
           title: "${{ needs.deploy.result == 'failure' && '🔴' || '💚'}} Deploy Prod"
           github-token: ${{ secrets.github_token }}

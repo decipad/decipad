@@ -1,4 +1,4 @@
-import { offlineExchange } from '@urql/exchange-graphcache';
+import { cacheExchange } from '@urql/exchange-graphcache';
 import { Resolver as GraphCacheResolver, UpdateResolver as GraphCacheUpdateResolver, OptimisticMutationResolver as GraphCacheOptimisticMutationResolver } from '@urql/exchange-graphcache';
 
 import gql from 'graphql-tag';
@@ -29,8 +29,10 @@ export type Attachment = {
   fileType: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   pad?: Maybe<Pad>;
+  padId: Scalars['String']['output'];
   uploadedBy?: Maybe<User>;
   url: Scalars['String']['output'];
+  userId?: Maybe<Scalars['String']['output']>;
 };
 
 export type CreateAttachmentForm = {
@@ -40,9 +42,17 @@ export type CreateAttachmentForm = {
   url: Scalars['String']['output'];
 };
 
+export type CreateOrUpdateSnapshotInput = {
+  forceSearchIndexUpdate?: InputMaybe<Scalars['Boolean']['input']>;
+  localVersionHash?: InputMaybe<Scalars['String']['input']>;
+  notebookId: Scalars['ID']['input'];
+  remoteState?: InputMaybe<Scalars['String']['input']>;
+  snapshotName: Scalars['String']['input'];
+};
+
 export type ExternalDataSource = {
   __typename?: 'ExternalDataSource';
-  access: ExternalDataSourceAccess;
+  access: ResourceAccess;
   authUrl?: Maybe<Scalars['String']['output']>;
   dataSourceName?: Maybe<Scalars['String']['output']>;
   dataUrl?: Maybe<Scalars['String']['output']>;
@@ -53,12 +63,6 @@ export type ExternalDataSource = {
   padId?: Maybe<Scalars['ID']['output']>;
   provider: ExternalProvider;
   workspace_id?: Maybe<Scalars['ID']['output']>;
-};
-
-export type ExternalDataSourceAccess = {
-  __typename?: 'ExternalDataSourceAccess';
-  roles: Array<RoleAccess>;
-  users: Array<UserAccess>;
 };
 
 export type ExternalDataSourceCreateInput = {
@@ -85,20 +89,22 @@ export type ExternalKey = {
   lastUsedAt?: Maybe<Scalars['DateTime']['output']>;
 };
 
-export enum ExternalProvider {
-  Cockroachdb = 'cockroachdb',
-  Csv = 'csv',
-  Decipad = 'decipad',
-  Gsheets = 'gsheets',
-  Json = 'json',
-  Mariadb = 'mariadb',
-  Mssql = 'mssql',
-  Mysql = 'mysql',
-  Notion = 'notion',
-  Oracledb = 'oracledb',
-  Postgresql = 'postgresql',
-  Redshift = 'redshift'
-}
+export type ExternalProvider =
+  | 'cockroachdb'
+  | 'csv'
+  | 'decipad'
+  | 'gsheets'
+  | 'json'
+  | 'mariadb'
+  | 'mssql'
+  | 'mysql'
+  | 'notion'
+  | 'oracledb'
+  | 'postgresql'
+  | 'redshift';
+
+export type Gist =
+  | 'AI';
 
 export type GoalFulfilmentInput = {
   goalName: Scalars['String']['input'];
@@ -127,6 +133,7 @@ export type Mutation = {
   addSectionToWorkspace?: Maybe<Section>;
   addTagToPad?: Maybe<Scalars['Boolean']['output']>;
   attachFileToPad?: Maybe<Attachment>;
+  claimNotebook: Scalars['Boolean']['output'];
   createExternalDataSource?: Maybe<ExternalDataSource>;
   createLogs?: Maybe<Scalars['Boolean']['output']>;
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
@@ -174,6 +181,7 @@ export type Mutation = {
   unsharePadWithUser?: Maybe<Pad>;
   unshareWorkspaceWithUser?: Maybe<Workspace>;
   updateExternalDataSource?: Maybe<ExternalDataSource>;
+  updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
   updatePad: Pad;
   updateSecret: Secret;
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
@@ -205,6 +213,11 @@ export type MutationAttachFileToPadArgs = {
 };
 
 
+export type MutationClaimNotebookArgs = {
+  notebookId: Scalars['ID']['input'];
+};
+
+
 export type MutationCreateExternalDataSourceArgs = {
   dataSource: ExternalDataSourceCreateInput;
 };
@@ -216,11 +229,7 @@ export type MutationCreateLogsArgs = {
 
 
 export type MutationCreateOrUpdateSnapshotArgs = {
-  forceSearchIndexUpdate?: InputMaybe<Scalars['Boolean']['input']>;
-  localVersionHash?: InputMaybe<Scalars['String']['input']>;
-  notebookId: Scalars['ID']['input'];
-  remoteState?: InputMaybe<Scalars['String']['input']>;
-  snapshotName: Scalars['String']['input'];
+  params: CreateOrUpdateSnapshotInput;
 };
 
 
@@ -232,7 +241,7 @@ export type MutationCreatePadArgs = {
 
 
 export type MutationCreateRoleArgs = {
-  role?: InputMaybe<RoleInput>;
+  role: RoleInput;
 };
 
 
@@ -375,7 +384,7 @@ export type MutationSetUsernameArgs = {
 
 
 export type MutationShareExternalDataSourceWithEmailArgs = {
-  email?: InputMaybe<Scalars['String']['input']>;
+  email: Scalars['String']['input'];
   id: Scalars['ID']['input'];
   permissionType: PermissionType;
 };
@@ -481,6 +490,13 @@ export type MutationUpdateExternalDataSourceArgs = {
 };
 
 
+export type MutationUpdateExtraAiAllowanceArgs = {
+  paymentMethodId: Scalars['String']['input'];
+  resourceId: Scalars['String']['input'];
+  resourceType: Scalars['String']['input'];
+};
+
+
 export type MutationUpdatePadArgs = {
   id: Scalars['ID']['input'];
   pad: PadInput;
@@ -510,13 +526,19 @@ export type MutationUpdateWorkspaceArgs = {
   workspace: WorkspaceInput;
 };
 
+export type NewResourceQuotaLimit = {
+  __typename?: 'NewResourceQuotaLimit';
+  newQuotaLimit: Scalars['Int']['output'];
+};
+
 export type Pad = {
   __typename?: 'Pad';
-  access: PadAccess;
+  access: ResourceAccess;
   archived?: Maybe<Scalars['Boolean']['output']>;
   attachments: Array<Attachment>;
-  createdAt?: Maybe<Scalars['DateTime']['output']>;
+  createdAt: Scalars['DateTime']['output'];
   document: Scalars['String']['output'];
+  gist?: Maybe<Gist>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   initialState?: Maybe<Scalars['String']['output']>;
@@ -526,18 +548,12 @@ export type Pad = {
   name: Scalars['String']['output'];
   padConnectionParams: PadConnectionParams;
   section?: Maybe<Section>;
+  sectionId?: Maybe<Scalars['ID']['output']>;
   snapshots: Array<PadSnapshot>;
   status?: Maybe<Scalars['String']['output']>;
   tags: Array<Scalars['String']['output']>;
   workspace?: Maybe<Workspace>;
-};
-
-export type PadAccess = {
-  __typename?: 'PadAccess';
-  id: Scalars['ID']['output'];
-  roles?: Maybe<Array<RoleAccess>>;
-  secrets?: Maybe<Array<SecretAccess>>;
-  users?: Maybe<Array<UserAccess>>;
+  workspaceId?: Maybe<Scalars['ID']['output']>;
 };
 
 export type PadChanges = {
@@ -606,11 +622,10 @@ export type Permission = {
   user: User;
 };
 
-export enum PermissionType {
-  Admin = 'ADMIN',
-  Read = 'READ',
-  Write = 'WRITE'
-}
+export type PermissionType =
+  | 'ADMIN'
+  | 'READ'
+  | 'WRITE';
 
 export type Query = {
   __typename?: 'Query';
@@ -708,6 +723,21 @@ export type QueryTagsArgs = {
   workspaceId: Scalars['ID']['input'];
 };
 
+export type ResourceAccess = {
+  __typename?: 'ResourceAccess';
+  id: Scalars['ID']['output'];
+  roles: Array<RoleAccess>;
+  users: Array<UserAccess>;
+};
+
+export type ResourceUsage = {
+  __typename?: 'ResourceUsage';
+  consumption: Scalars['Int']['output'];
+  id: Scalars['ID']['output'];
+  quotaLimit: Scalars['Int']['output'];
+  resourceType: Scalars['String']['output'];
+};
+
 export type Role = {
   __typename?: 'Role';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -715,6 +745,7 @@ export type Role = {
   name: Scalars['String']['output'];
   users: Array<User>;
   workspace: Workspace;
+  workspaceId: Scalars['String']['output'];
 };
 
 export type RoleAccess = {
@@ -722,6 +753,7 @@ export type RoleAccess = {
   canComment: Scalars['Boolean']['output'];
   permission: PermissionType;
   role: Role;
+  roleId: Scalars['ID']['output'];
 };
 
 export type RoleInput = {
@@ -783,6 +815,33 @@ export type ShareInvitation = {
   email?: Maybe<Scalars['String']['output']>;
 };
 
+export type ShareWithEmailInput = {
+  __typename?: 'ShareWithEmailInput';
+  email: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  permissionType: PermissionType;
+};
+
+export type ShareWithRoleInput = {
+  __typename?: 'ShareWithRoleInput';
+  id: Scalars['ID']['output'];
+  permissionType: PermissionType;
+  roleId: Scalars['ID']['output'];
+};
+
+export type ShareWithSecretInput = {
+  __typename?: 'ShareWithSecretInput';
+  id: Scalars['ID']['output'];
+  permissionType: PermissionType;
+};
+
+export type ShareWithUserInput = {
+  __typename?: 'ShareWithUserInput';
+  id: Scalars['ID']['output'];
+  permissionType: PermissionType;
+  userId: Scalars['ID']['output'];
+};
+
 export type SharedResource = {
   __typename?: 'SharedResource';
   canComment?: Maybe<Scalars['Boolean']['output']>;
@@ -836,22 +895,20 @@ export type SubscriptionTagsChangedArgs = {
   workspaceId: Scalars['ID']['input'];
 };
 
-export enum SubscriptionPaymentStatus {
-  NoPaymentRequired = 'no_payment_required',
-  Paid = 'paid',
-  Unpaid = 'unpaid'
-}
+export type SubscriptionPaymentStatus =
+  | 'no_payment_required'
+  | 'paid'
+  | 'unpaid';
 
-export enum SubscriptionStatus {
-  Active = 'active',
-  Canceled = 'canceled',
-  Incomplete = 'incomplete',
-  IncompleteExpired = 'incomplete_expired',
-  PastDue = 'past_due',
-  Paused = 'paused',
-  Trialing = 'trialing',
-  Unpaid = 'unpaid'
-}
+export type SubscriptionStatus =
+  | 'active'
+  | 'canceled'
+  | 'incomplete'
+  | 'incomplete_expired'
+  | 'past_due'
+  | 'paused'
+  | 'trialing'
+  | 'unpaid';
 
 export type TagChanges = {
   __typename?: 'TagChanges';
@@ -865,6 +922,18 @@ export type TagRecord = {
   workspaceId: Scalars['ID']['output'];
 };
 
+export type UnshareWithRoleInput = {
+  __typename?: 'UnshareWithRoleInput';
+  id: Scalars['ID']['output'];
+  roleId: Scalars['ID']['output'];
+};
+
+export type UnshareWithUserInput = {
+  __typename?: 'UnshareWithUserInput';
+  id: Scalars['ID']['output'];
+  userId: Scalars['ID']['output'];
+};
+
 export type User = {
   __typename?: 'User';
   createdAt?: Maybe<Scalars['DateTime']['output']>;
@@ -876,6 +945,7 @@ export type User = {
   image?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   onboarded?: Maybe<Scalars['Boolean']['output']>;
+  resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
   username?: Maybe<Scalars['String']['output']>;
 };
 
@@ -884,6 +954,7 @@ export type UserAccess = {
   canComment: Scalars['Boolean']['output'];
   permission: PermissionType;
   user?: Maybe<User>;
+  userId?: Maybe<Scalars['ID']['output']>;
 };
 
 export type UserInput = {
@@ -905,11 +976,12 @@ export type Workspace = {
   id: Scalars['ID']['output'];
   isPremium?: Maybe<Scalars['Boolean']['output']>;
   isPublic?: Maybe<Scalars['Boolean']['output']>;
-  membersCount: Scalars['Int']['output'];
+  membersCount?: Maybe<Scalars['Int']['output']>;
   myPermissionType?: Maybe<PermissionType>;
   name: Scalars['String']['output'];
   pads: PagedPadResult;
-  roles: Array<Role>;
+  resourceUsages?: Maybe<Array<Maybe<ResourceUsage>>>;
+  roles?: Maybe<Array<Role>>;
   secrets: Array<Secret>;
   sections: Array<Section>;
   workspaceExecutedQuery?: Maybe<WorkspaceExecutedQuery>;
@@ -943,10 +1015,9 @@ export type WorkspaceInput = {
 
 export type WorkspaceSubscription = {
   __typename?: 'WorkspaceSubscription';
-  customer_id?: Maybe<Scalars['String']['output']>;
-  id?: Maybe<Scalars['String']['output']>;
-  paymentLink?: Maybe<Scalars['String']['output']>;
-  paymentStatus?: Maybe<SubscriptionPaymentStatus>;
+  id: Scalars['String']['output'];
+  paymentLink: Scalars['String']['output'];
+  paymentStatus: SubscriptionPaymentStatus;
   seats?: Maybe<Scalars['Int']['output']>;
   status?: Maybe<SubscriptionStatus>;
   workspace?: Maybe<Workspace>;
@@ -976,6 +1047,13 @@ export type ChangeWorkspaceAccessLevelMutationVariables = Exact<{
 
 export type ChangeWorkspaceAccessLevelMutation = { __typename?: 'Mutation', shareWorkspaceWithEmail: { __typename?: 'Workspace', id: string, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null } };
 
+export type ClaimNotebookMutationVariables = Exact<{
+  notebookId: Scalars['ID']['input'];
+}>;
+
+
+export type ClaimNotebookMutation = { __typename?: 'Mutation', claimNotebook: boolean };
+
 export type CreateExternalDataSourceMutationVariables = Exact<{
   dataSource: ExternalDataSourceCreateInput;
 }>;
@@ -998,7 +1076,7 @@ export type CreateNotebookMutationVariables = Exact<{
 }>;
 
 
-export type CreateNotebookMutation = { __typename?: 'Mutation', createPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
+export type CreateNotebookMutation = { __typename?: 'Mutation', createPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, sectionId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
 
 export type CreateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1017,10 +1095,7 @@ export type CreateNotebookSnapshotMutationVariables = Exact<{
 export type CreateNotebookSnapshotMutation = { __typename?: 'Mutation', createSnapshot: boolean };
 
 export type CreateOrUpdateNotebookSnapshotMutationVariables = Exact<{
-  notebookId: Scalars['ID']['input'];
-  snapshotName: Scalars['String']['input'];
-  remoteState?: InputMaybe<Scalars['String']['input']>;
-  localVersionHash?: InputMaybe<Scalars['String']['input']>;
+  params: CreateOrUpdateSnapshotInput;
 }>;
 
 
@@ -1031,7 +1106,7 @@ export type CreateWorkspaceMutationVariables = Exact<{
 }>;
 
 
-export type CreateWorkspaceMutation = { __typename?: 'Mutation', createWorkspace: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, membersCount: number, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', paymentStatus?: SubscriptionPaymentStatus | null } | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null, sections: Array<{ __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }>, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null } };
+export type CreateWorkspaceMutation = { __typename?: 'Mutation', createWorkspace: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, membersCount?: number | null, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', paymentStatus: SubscriptionPaymentStatus } | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null, sections: Array<{ __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }>, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: string, consumption: number, quotaLimit: number } | null> | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null } };
 
 export type CreateWorkspaceSecretMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1084,7 +1159,7 @@ export type DuplicateNotebookMutationVariables = Exact<{
 }>;
 
 
-export type DuplicateNotebookMutation = { __typename?: 'Mutation', duplicatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
+export type DuplicateNotebookMutation = { __typename?: 'Mutation', duplicatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, sectionId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
 
 export type FulfilGoalMutationVariables = Exact<{
   props: GoalFulfilmentInput;
@@ -1108,7 +1183,7 @@ export type ImportNotebookMutationVariables = Exact<{
 }>;
 
 
-export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
+export type ImportNotebookMutation = { __typename?: 'Mutation', importPad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, sectionId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
 
 export type MoveNotebookMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1116,7 +1191,7 @@ export type MoveNotebookMutationVariables = Exact<{
 }>;
 
 
-export type MoveNotebookMutation = { __typename?: 'Mutation', movePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
+export type MoveNotebookMutation = { __typename?: 'Mutation', movePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, sectionId?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string }, section?: { __typename?: 'Section', id: string, name: string } | null } };
 
 export type RenameNotebookMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1166,7 +1241,7 @@ export type SharePadWithEmailMutationVariables = Exact<{
 }>;
 
 
-export type SharePadWithEmailMutation = { __typename?: 'Mutation', sharePadWithEmail: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'PadAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } | null }> | null } } };
+export type SharePadWithEmailMutation = { __typename?: 'Mutation', sharePadWithEmail: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } | null }> } } };
 
 export type ShareWorkspaceWithEmailMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1183,7 +1258,7 @@ export type UnarchiveNotebookMutationVariables = Exact<{
 }>;
 
 
-export type UnarchiveNotebookMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } };
+export type UnarchiveNotebookMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } };
 
 export type UnshareNotebookWithSecretMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1199,7 +1274,7 @@ export type UnsharePadWithUserMutationVariables = Exact<{
 }>;
 
 
-export type UnsharePadWithUserMutation = { __typename?: 'Mutation', unsharePadWithUser?: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'PadAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } | null }> | null } } | null };
+export type UnsharePadWithUserMutation = { __typename?: 'Mutation', unsharePadWithUser?: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } | null }> } } | null };
 
 export type UnshareWorkspaceWithUserMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1222,7 +1297,7 @@ export type UpdateNotebookArchiveMutationVariables = Exact<{
 }>;
 
 
-export type UpdateNotebookArchiveMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } };
+export type UpdateNotebookArchiveMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } };
 
 export type UpdateNotebookIconMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1230,7 +1305,7 @@ export type UpdateNotebookIconMutationVariables = Exact<{
 }>;
 
 
-export type UpdateNotebookIconMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } };
+export type UpdateNotebookIconMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } };
 
 export type UpdateNotebookStatusMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1238,7 +1313,7 @@ export type UpdateNotebookStatusMutationVariables = Exact<{
 }>;
 
 
-export type UpdateNotebookStatusMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } };
+export type UpdateNotebookStatusMutation = { __typename?: 'Mutation', updatePad: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } };
 
 export type UpdatePadPermissionMutationVariables = Exact<{
   padId: Scalars['ID']['input'];
@@ -1248,7 +1323,16 @@ export type UpdatePadPermissionMutationVariables = Exact<{
 }>;
 
 
-export type UpdatePadPermissionMutation = { __typename?: 'Mutation', unsharePadWithUser?: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'PadAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } | null }> | null } } | null, sharePadWithUser?: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'PadAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } | null }> | null } } | null };
+export type UpdatePadPermissionMutation = { __typename?: 'Mutation', unsharePadWithUser?: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } | null }> } } | null, sharePadWithUser?: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null, emailValidatedAt?: any | null } | null }> } } | null };
+
+export type UpdateResourceQuotaLimitMutationVariables = Exact<{
+  resourceType: Scalars['String']['input'];
+  resourceId: Scalars['String']['input'];
+  paymentMethodId: Scalars['String']['input'];
+}>;
+
+
+export type UpdateResourceQuotaLimitMutation = { __typename?: 'Mutation', updateExtraAiAllowance?: { __typename?: 'NewResourceQuotaLimit', newQuotaLimit: number } | null };
 
 export type UpdateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1304,7 +1388,7 @@ export type CollaboratorFragment = { __typename?: 'User', id: string, image?: st
 
 export type WorkspaceExecutedQueryDataFragment = { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number };
 
-export type EditorNotebookFragment = { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } };
+export type EditorNotebookFragment = { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } };
 
 export type GetNotebookByIdQueryVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -1312,11 +1396,11 @@ export type GetNotebookByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookByIdQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt?: any | null, archived?: boolean | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } | null };
+export type GetNotebookByIdQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, myPermissionType?: PermissionType | null, icon?: string | null, status?: string | null, isPublic?: boolean | null, createdAt: any, archived?: boolean | null, gist?: Gist | null, initialState?: string | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null } | null, padConnectionParams: { __typename?: 'PadConnectionParams', url: string, token: string } } | null };
 
 export type UserAccessMetaFragment = { __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null };
 
-export type NotebookMetaDataFragment = { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, createdAt?: any | null, initialState?: string | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, myPermissionType?: PermissionType | null, membersCount: number, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'PadAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } };
+export type NotebookMetaDataFragment = { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: string, consumption: number, quotaLimit: number } | null> | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } };
 
 export type NotebookWorkspacesDataFragment = { __typename?: 'Workspace', id: string, name: string };
 
@@ -1325,7 +1409,7 @@ export type GetNotebookMetaQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, createdAt?: any | null, initialState?: string | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, myPermissionType?: PermissionType | null, membersCount: number, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'PadAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
+export type GetNotebookMetaQuery = { __typename?: 'Query', getPadById?: { __typename?: 'Pad', id: string, name: string, status?: string | null, myPermissionType?: PermissionType | null, isPublic?: boolean | null, createdAt: any, initialState?: string | null, gist?: Gist | null, archived?: boolean | null, workspace?: { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, myPermissionType?: PermissionType | null, membersCount?: number | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> | null } | null, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: string, consumption: number, quotaLimit: number } | null> | null } | null, snapshots: Array<{ __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, version?: string | null }>, access: { __typename?: 'ResourceAccess', id: string, users: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } | null }> } } | null, workspaces: Array<{ __typename?: 'Workspace', id: string, name: string }> };
 
 export type GetNotionQueryVariables = Exact<{
   url: Scalars['String']['input'];
@@ -1347,20 +1431,20 @@ export type GetWorkspacesIDsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetWorkspacesIDsQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string, myPermissionType?: PermissionType | null }> };
 
-export type WorkspaceNotebookFragment = { __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null };
+export type WorkspaceNotebookFragment = { __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null };
 
-export type WorkspaceSectionFragment = { __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> };
+export type WorkspaceSectionFragment = { __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> };
 
 export type WorkspaceMembersFragment = { __typename?: 'Workspace', access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null };
 
-export type WorkspaceSubscriptionWithDataFragment = { __typename?: 'WorkspaceSubscription', paymentStatus?: SubscriptionPaymentStatus | null };
+export type WorkspaceSubscriptionWithDataFragment = { __typename?: 'WorkspaceSubscription', paymentStatus: SubscriptionPaymentStatus };
 
-export type DashboardWorkspaceFragment = { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, membersCount: number, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', paymentStatus?: SubscriptionPaymentStatus | null } | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null, sections: Array<{ __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }>, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null };
+export type DashboardWorkspaceFragment = { __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, membersCount?: number | null, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', paymentStatus: SubscriptionPaymentStatus } | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null, sections: Array<{ __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }>, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: string, consumption: number, quotaLimit: number } | null> | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null };
 
 export type GetWorkspacesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetWorkspacesQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, membersCount: number, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', paymentStatus?: SubscriptionPaymentStatus | null } | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null, sections: Array<{ __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }>, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null }>, padsSharedWithMe: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> } };
+export type GetWorkspacesQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string, isPremium?: boolean | null, membersCount?: number | null, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }, workspaceSubscription?: { __typename?: 'WorkspaceSubscription', paymentStatus: SubscriptionPaymentStatus } | null, workspaceExecutedQuery?: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } | null, sections: Array<{ __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }>, resourceUsages?: Array<{ __typename?: 'ResourceUsage', id: string, resourceType: string, consumption: number, quotaLimit: number } | null> | null, access?: { __typename?: 'WorkspaceAccess', id: string, users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user?: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null } | null }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null, emailValidatedAt?: any | null }> } }> | null } | null }>, padsSharedWithMe: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt: any, archived?: boolean | null, isPublic?: boolean | null, sectionId?: string | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> } };
 
 export type GetWorkspaceMembersQueryVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -1431,6 +1515,7 @@ export const EditorNotebookFragmentDoc = gql`
   isPublic
   createdAt
   archived
+  gist
   workspace {
     id
     name
@@ -1467,6 +1552,7 @@ export const NotebookMetaDataFragmentDoc = gql`
   isPublic
   createdAt
   initialState
+  gist
   workspace {
     id
     name
@@ -1479,6 +1565,12 @@ export const NotebookMetaDataFragmentDoc = gql`
       }
     }
     membersCount
+    resourceUsages {
+      id
+      resourceType
+      consumption
+      quotaLimit
+    }
   }
   snapshots {
     snapshotName
@@ -1517,6 +1609,7 @@ export const WorkspaceNotebookFragmentDoc = gql`
   createdAt
   archived
   isPublic
+  sectionId
   section {
     id
     name
@@ -1591,6 +1684,12 @@ export const DashboardWorkspaceFragmentDoc = gql`
     ...WorkspaceSection
   }
   ...WorkspaceMembers
+  resourceUsages {
+    id
+    resourceType
+    consumption
+    quotaLimit
+  }
 }
     ${WorkspaceNotebookFragmentDoc}
 ${WorkspaceSubscriptionWithDataFragmentDoc}
@@ -1624,6 +1723,15 @@ export const ChangeWorkspaceAccessLevelDocument = gql`
 
 export function useChangeWorkspaceAccessLevelMutation() {
   return Urql.useMutation<ChangeWorkspaceAccessLevelMutation, ChangeWorkspaceAccessLevelMutationVariables>(ChangeWorkspaceAccessLevelDocument);
+};
+export const ClaimNotebookDocument = gql`
+    mutation ClaimNotebook($notebookId: ID!) {
+  claimNotebook(notebookId: $notebookId)
+}
+    `;
+
+export function useClaimNotebookMutation() {
+  return Urql.useMutation<ClaimNotebookMutation, ClaimNotebookMutationVariables>(ClaimNotebookDocument);
 };
 export const CreateExternalDataSourceDocument = gql`
     mutation CreateExternalDataSource($dataSource: ExternalDataSourceCreateInput!) {
@@ -1685,13 +1793,8 @@ export function useCreateNotebookSnapshotMutation() {
   return Urql.useMutation<CreateNotebookSnapshotMutation, CreateNotebookSnapshotMutationVariables>(CreateNotebookSnapshotDocument);
 };
 export const CreateOrUpdateNotebookSnapshotDocument = gql`
-    mutation CreateOrUpdateNotebookSnapshot($notebookId: ID!, $snapshotName: String!, $remoteState: String, $localVersionHash: String) {
-  createOrUpdateSnapshot(
-    notebookId: $notebookId
-    snapshotName: $snapshotName
-    remoteState: $remoteState
-    localVersionHash: $localVersionHash
-  )
+    mutation CreateOrUpdateNotebookSnapshot($params: CreateOrUpdateSnapshotInput!) {
+  createOrUpdateSnapshot(params: $params)
 }
     `;
 
@@ -2072,6 +2175,21 @@ export const UpdatePadPermissionDocument = gql`
 export function useUpdatePadPermissionMutation() {
   return Urql.useMutation<UpdatePadPermissionMutation, UpdatePadPermissionMutationVariables>(UpdatePadPermissionDocument);
 };
+export const UpdateResourceQuotaLimitDocument = gql`
+    mutation UpdateResourceQuotaLimit($resourceType: String!, $resourceId: String!, $paymentMethodId: String!) {
+  updateExtraAiAllowance(
+    resourceType: $resourceType
+    resourceId: $resourceId
+    paymentMethodId: $paymentMethodId
+  ) {
+    newQuotaLimit
+  }
+}
+    `;
+
+export function useUpdateResourceQuotaLimitMutation() {
+  return Urql.useMutation<UpdateResourceQuotaLimitMutation, UpdateResourceQuotaLimitMutationVariables>(UpdateResourceQuotaLimitDocument);
+};
 export const UpdateSectionDocument = gql`
     mutation UpdateSection($workspaceId: ID!, $sectionId: ID!, $name: String!, $color: String!) {
   updateSectionInWorkspace(
@@ -2260,17 +2378,18 @@ export type GraphCacheKeysConfig = {
   Attachment?: (data: WithTypename<Attachment>) => null | string,
   CreateAttachmentForm?: (data: WithTypename<CreateAttachmentForm>) => null | string,
   ExternalDataSource?: (data: WithTypename<ExternalDataSource>) => null | string,
-  ExternalDataSourceAccess?: (data: WithTypename<ExternalDataSourceAccess>) => null | string,
   ExternalKey?: (data: WithTypename<ExternalKey>) => null | string,
   KeyValue?: (data: WithTypename<KeyValue>) => null | string,
+  NewResourceQuotaLimit?: (data: WithTypename<NewResourceQuotaLimit>) => null | string,
   Pad?: (data: WithTypename<Pad>) => null | string,
-  PadAccess?: (data: WithTypename<PadAccess>) => null | string,
   PadChanges?: (data: WithTypename<PadChanges>) => null | string,
   PadConnectionParams?: (data: WithTypename<PadConnectionParams>) => null | string,
   PadSnapshot?: (data: WithTypename<PadSnapshot>) => null | string,
   PagedPadResult?: (data: WithTypename<PagedPadResult>) => null | string,
   PagedResult?: (data: WithTypename<PagedResult>) => null | string,
   Permission?: (data: WithTypename<Permission>) => null | string,
+  ResourceAccess?: (data: WithTypename<ResourceAccess>) => null | string,
+  ResourceUsage?: (data: WithTypename<ResourceUsage>) => null | string,
   Role?: (data: WithTypename<Role>) => null | string,
   RoleAccess?: (data: WithTypename<RoleAccess>) => null | string,
   RoleInvitation?: (data: WithTypename<RoleInvitation>) => null | string,
@@ -2279,12 +2398,18 @@ export type GraphCacheKeysConfig = {
   Section?: (data: WithTypename<Section>) => null | string,
   SectionChanges?: (data: WithTypename<SectionChanges>) => null | string,
   ShareInvitation?: (data: WithTypename<ShareInvitation>) => null | string,
+  ShareWithEmailInput?: (data: WithTypename<ShareWithEmailInput>) => null | string,
+  ShareWithRoleInput?: (data: WithTypename<ShareWithRoleInput>) => null | string,
+  ShareWithSecretInput?: (data: WithTypename<ShareWithSecretInput>) => null | string,
+  ShareWithUserInput?: (data: WithTypename<ShareWithUserInput>) => null | string,
   SharedResource?: (data: WithTypename<SharedResource>) => null | string,
   SharedWith?: (data: WithTypename<SharedWith>) => null | string,
   SharedWithRole?: (data: WithTypename<SharedWithRole>) => null | string,
   SharedWithUser?: (data: WithTypename<SharedWithUser>) => null | string,
   TagChanges?: (data: WithTypename<TagChanges>) => null | string,
   TagRecord?: (data: WithTypename<TagRecord>) => null | string,
+  UnshareWithRoleInput?: (data: WithTypename<UnshareWithRoleInput>) => null | string,
+  UnshareWithUserInput?: (data: WithTypename<UnshareWithUserInput>) => null | string,
   User?: (data: WithTypename<User>) => null | string,
   UserAccess?: (data: WithTypename<UserAccess>) => null | string,
   Workspace?: (data: WithTypename<Workspace>) => null | string,
@@ -2323,8 +2448,10 @@ export type GraphCacheResolvers = {
     fileType?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['ID'] | string>,
     pad?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, WithTypename<Pad> | string>,
+    padId?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>,
     uploadedBy?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, WithTypename<User> | string>,
-    url?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>
+    url?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>,
+    userId?: GraphCacheResolver<WithTypename<Attachment>, Record<string, never>, Scalars['String'] | string>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Array<WithTypename<KeyValue> | string>>,
@@ -2332,7 +2459,7 @@ export type GraphCacheResolvers = {
     url?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Scalars['String'] | string>
   },
   ExternalDataSource?: {
-    access?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, WithTypename<ExternalDataSourceAccess> | string>,
+    access?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, WithTypename<ResourceAccess> | string>,
     authUrl?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Scalars['String'] | string>,
     dataSourceName?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Scalars['String'] | string>,
     dataUrl?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Scalars['String'] | string>,
@@ -2343,10 +2470,6 @@ export type GraphCacheResolvers = {
     padId?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Scalars['ID'] | string>,
     provider?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, ExternalProvider | string>,
     workspace_id?: GraphCacheResolver<WithTypename<ExternalDataSource>, Record<string, never>, Scalars['ID'] | string>
-  },
-  ExternalDataSourceAccess?: {
-    roles?: GraphCacheResolver<WithTypename<ExternalDataSourceAccess>, Record<string, never>, Array<WithTypename<RoleAccess> | string>>,
-    users?: GraphCacheResolver<WithTypename<ExternalDataSourceAccess>, Record<string, never>, Array<WithTypename<UserAccess> | string>>
   },
   ExternalKey?: {
     createdAt?: GraphCacheResolver<WithTypename<ExternalKey>, Record<string, never>, Scalars['DateTime'] | string>,
@@ -2359,12 +2482,16 @@ export type GraphCacheResolvers = {
     key?: GraphCacheResolver<WithTypename<KeyValue>, Record<string, never>, Scalars['String'] | string>,
     value?: GraphCacheResolver<WithTypename<KeyValue>, Record<string, never>, Scalars['String'] | string>
   },
+  NewResourceQuotaLimit?: {
+    newQuotaLimit?: GraphCacheResolver<WithTypename<NewResourceQuotaLimit>, Record<string, never>, Scalars['Int'] | string>
+  },
   Pad?: {
-    access?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<PadAccess> | string>,
+    access?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<ResourceAccess> | string>,
     archived?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['Boolean'] | string>,
     attachments?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Array<WithTypename<Attachment> | string>>,
     createdAt?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['DateTime'] | string>,
     document?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['String'] | string>,
+    gist?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Gist | string>,
     icon?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['ID'] | string>,
     initialState?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['String'] | string>,
@@ -2374,16 +2501,12 @@ export type GraphCacheResolvers = {
     name?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['String'] | string>,
     padConnectionParams?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<PadConnectionParams> | string>,
     section?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<Section> | string>,
+    sectionId?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['ID'] | string>,
     snapshots?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Array<WithTypename<PadSnapshot> | string>>,
     status?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['String'] | string>,
     tags?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Array<Scalars['String'] | string>>,
-    workspace?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<Workspace> | string>
-  },
-  PadAccess?: {
-    id?: GraphCacheResolver<WithTypename<PadAccess>, Record<string, never>, Scalars['ID'] | string>,
-    roles?: GraphCacheResolver<WithTypename<PadAccess>, Record<string, never>, Array<WithTypename<RoleAccess> | string>>,
-    secrets?: GraphCacheResolver<WithTypename<PadAccess>, Record<string, never>, Array<WithTypename<SecretAccess> | string>>,
-    users?: GraphCacheResolver<WithTypename<PadAccess>, Record<string, never>, Array<WithTypename<UserAccess> | string>>
+    workspace?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, WithTypename<Workspace> | string>,
+    workspaceId?: GraphCacheResolver<WithTypename<Pad>, Record<string, never>, Scalars['ID'] | string>
   },
   PadChanges?: {
     added?: GraphCacheResolver<WithTypename<PadChanges>, Record<string, never>, Array<WithTypename<Pad> | string>>,
@@ -2422,17 +2545,30 @@ export type GraphCacheResolvers = {
     type?: GraphCacheResolver<WithTypename<Permission>, Record<string, never>, PermissionType | string>,
     user?: GraphCacheResolver<WithTypename<Permission>, Record<string, never>, WithTypename<User> | string>
   },
+  ResourceAccess?: {
+    id?: GraphCacheResolver<WithTypename<ResourceAccess>, Record<string, never>, Scalars['ID'] | string>,
+    roles?: GraphCacheResolver<WithTypename<ResourceAccess>, Record<string, never>, Array<WithTypename<RoleAccess> | string>>,
+    users?: GraphCacheResolver<WithTypename<ResourceAccess>, Record<string, never>, Array<WithTypename<UserAccess> | string>>
+  },
+  ResourceUsage?: {
+    consumption?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['Int'] | string>,
+    id?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['ID'] | string>,
+    quotaLimit?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['Int'] | string>,
+    resourceType?: GraphCacheResolver<WithTypename<ResourceUsage>, Record<string, never>, Scalars['String'] | string>
+  },
   Role?: {
     createdAt?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Scalars['DateTime'] | string>,
     id?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Scalars['ID'] | string>,
     name?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Scalars['String'] | string>,
     users?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Array<WithTypename<User> | string>>,
-    workspace?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, WithTypename<Workspace> | string>
+    workspace?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, WithTypename<Workspace> | string>,
+    workspaceId?: GraphCacheResolver<WithTypename<Role>, Record<string, never>, Scalars['String'] | string>
   },
   RoleAccess?: {
     canComment?: GraphCacheResolver<WithTypename<RoleAccess>, Record<string, never>, Scalars['Boolean'] | string>,
     permission?: GraphCacheResolver<WithTypename<RoleAccess>, Record<string, never>, PermissionType | string>,
-    role?: GraphCacheResolver<WithTypename<RoleAccess>, Record<string, never>, WithTypename<Role> | string>
+    role?: GraphCacheResolver<WithTypename<RoleAccess>, Record<string, never>, WithTypename<Role> | string>,
+    roleId?: GraphCacheResolver<WithTypename<RoleAccess>, Record<string, never>, Scalars['ID'] | string>
   },
   RoleInvitation?: {
     expires_at?: GraphCacheResolver<WithTypename<RoleInvitation>, Record<string, never>, Scalars['DateTime'] | string>,
@@ -2466,6 +2602,25 @@ export type GraphCacheResolvers = {
   ShareInvitation?: {
     email?: GraphCacheResolver<WithTypename<ShareInvitation>, Record<string, never>, Scalars['String'] | string>
   },
+  ShareWithEmailInput?: {
+    email?: GraphCacheResolver<WithTypename<ShareWithEmailInput>, Record<string, never>, Scalars['String'] | string>,
+    id?: GraphCacheResolver<WithTypename<ShareWithEmailInput>, Record<string, never>, Scalars['ID'] | string>,
+    permissionType?: GraphCacheResolver<WithTypename<ShareWithEmailInput>, Record<string, never>, PermissionType | string>
+  },
+  ShareWithRoleInput?: {
+    id?: GraphCacheResolver<WithTypename<ShareWithRoleInput>, Record<string, never>, Scalars['ID'] | string>,
+    permissionType?: GraphCacheResolver<WithTypename<ShareWithRoleInput>, Record<string, never>, PermissionType | string>,
+    roleId?: GraphCacheResolver<WithTypename<ShareWithRoleInput>, Record<string, never>, Scalars['ID'] | string>
+  },
+  ShareWithSecretInput?: {
+    id?: GraphCacheResolver<WithTypename<ShareWithSecretInput>, Record<string, never>, Scalars['ID'] | string>,
+    permissionType?: GraphCacheResolver<WithTypename<ShareWithSecretInput>, Record<string, never>, PermissionType | string>
+  },
+  ShareWithUserInput?: {
+    id?: GraphCacheResolver<WithTypename<ShareWithUserInput>, Record<string, never>, Scalars['ID'] | string>,
+    permissionType?: GraphCacheResolver<WithTypename<ShareWithUserInput>, Record<string, never>, PermissionType | string>,
+    userId?: GraphCacheResolver<WithTypename<ShareWithUserInput>, Record<string, never>, Scalars['ID'] | string>
+  },
   SharedResource?: {
     canComment?: GraphCacheResolver<WithTypename<SharedResource>, Record<string, never>, Scalars['Boolean'] | string>,
     permission?: GraphCacheResolver<WithTypename<SharedResource>, Record<string, never>, PermissionType | string>,
@@ -2494,6 +2649,14 @@ export type GraphCacheResolvers = {
     tag?: GraphCacheResolver<WithTypename<TagRecord>, Record<string, never>, Scalars['String'] | string>,
     workspaceId?: GraphCacheResolver<WithTypename<TagRecord>, Record<string, never>, Scalars['ID'] | string>
   },
+  UnshareWithRoleInput?: {
+    id?: GraphCacheResolver<WithTypename<UnshareWithRoleInput>, Record<string, never>, Scalars['ID'] | string>,
+    roleId?: GraphCacheResolver<WithTypename<UnshareWithRoleInput>, Record<string, never>, Scalars['ID'] | string>
+  },
+  UnshareWithUserInput?: {
+    id?: GraphCacheResolver<WithTypename<UnshareWithUserInput>, Record<string, never>, Scalars['ID'] | string>,
+    userId?: GraphCacheResolver<WithTypename<UnshareWithUserInput>, Record<string, never>, Scalars['ID'] | string>
+  },
   User?: {
     createdAt?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['DateTime'] | string>,
     description?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['String'] | string>,
@@ -2504,12 +2667,14 @@ export type GraphCacheResolvers = {
     image?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['String'] | string>,
     name?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['String'] | string>,
     onboarded?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['Boolean'] | string>,
+    resourceUsages?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Array<WithTypename<ResourceUsage> | string>>,
     username?: GraphCacheResolver<WithTypename<User>, Record<string, never>, Scalars['String'] | string>
   },
   UserAccess?: {
     canComment?: GraphCacheResolver<WithTypename<UserAccess>, Record<string, never>, Scalars['Boolean'] | string>,
     permission?: GraphCacheResolver<WithTypename<UserAccess>, Record<string, never>, PermissionType | string>,
-    user?: GraphCacheResolver<WithTypename<UserAccess>, Record<string, never>, WithTypename<User> | string>
+    user?: GraphCacheResolver<WithTypename<UserAccess>, Record<string, never>, WithTypename<User> | string>,
+    userId?: GraphCacheResolver<WithTypename<UserAccess>, Record<string, never>, Scalars['ID'] | string>
   },
   Workspace?: {
     access?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, WithTypename<WorkspaceAccess> | string>,
@@ -2521,6 +2686,7 @@ export type GraphCacheResolvers = {
     myPermissionType?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, PermissionType | string>,
     name?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Scalars['String'] | string>,
     pads?: GraphCacheResolver<WithTypename<Workspace>, WorkspacePadsArgs, WithTypename<PagedPadResult> | string>,
+    resourceUsages?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<ResourceUsage> | string>>,
     roles?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Role> | string>>,
     secrets?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Secret> | string>>,
     sections?: GraphCacheResolver<WithTypename<Workspace>, Record<string, never>, Array<WithTypename<Section> | string>>,
@@ -2540,7 +2706,6 @@ export type GraphCacheResolvers = {
     workspace?: GraphCacheResolver<WithTypename<WorkspaceExecutedQuery>, Record<string, never>, WithTypename<Workspace> | string>
   },
   WorkspaceSubscription?: {
-    customer_id?: GraphCacheResolver<WithTypename<WorkspaceSubscription>, Record<string, never>, Scalars['String'] | string>,
     id?: GraphCacheResolver<WithTypename<WorkspaceSubscription>, Record<string, never>, Scalars['String'] | string>,
     paymentLink?: GraphCacheResolver<WithTypename<WorkspaceSubscription>, Record<string, never>, Scalars['String'] | string>,
     paymentStatus?: GraphCacheResolver<WithTypename<WorkspaceSubscription>, Record<string, never>, SubscriptionPaymentStatus | string>,
@@ -2560,6 +2725,7 @@ export type GraphCacheOptimisticUpdaters = {
   addSectionToWorkspace?: GraphCacheOptimisticMutationResolver<MutationAddSectionToWorkspaceArgs, Maybe<WithTypename<Section>>>,
   addTagToPad?: GraphCacheOptimisticMutationResolver<MutationAddTagToPadArgs, Maybe<Scalars['Boolean']>>,
   attachFileToPad?: GraphCacheOptimisticMutationResolver<MutationAttachFileToPadArgs, Maybe<WithTypename<Attachment>>>,
+  claimNotebook?: GraphCacheOptimisticMutationResolver<MutationClaimNotebookArgs, Scalars['Boolean']>,
   createExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationCreateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
   createLogs?: GraphCacheOptimisticMutationResolver<MutationCreateLogsArgs, Maybe<Scalars['Boolean']>>,
   createOrUpdateSnapshot?: GraphCacheOptimisticMutationResolver<MutationCreateOrUpdateSnapshotArgs, Scalars['Boolean']>,
@@ -2607,6 +2773,7 @@ export type GraphCacheOptimisticUpdaters = {
   unsharePadWithUser?: GraphCacheOptimisticMutationResolver<MutationUnsharePadWithUserArgs, Maybe<WithTypename<Pad>>>,
   unshareWorkspaceWithUser?: GraphCacheOptimisticMutationResolver<MutationUnshareWorkspaceWithUserArgs, Maybe<WithTypename<Workspace>>>,
   updateExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationUpdateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
+  updateExtraAiAllowance?: GraphCacheOptimisticMutationResolver<MutationUpdateExtraAiAllowanceArgs, Maybe<WithTypename<NewResourceQuotaLimit>>>,
   updatePad?: GraphCacheOptimisticMutationResolver<MutationUpdatePadArgs, WithTypename<Pad>>,
   updateSecret?: GraphCacheOptimisticMutationResolver<MutationUpdateSecretArgs, WithTypename<Secret>>,
   updateSectionInWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateSectionInWorkspaceArgs, Maybe<Scalars['Boolean']>>,
@@ -2641,6 +2808,7 @@ export type GraphCacheUpdaters = {
     addSectionToWorkspace?: GraphCacheUpdateResolver<{ addSectionToWorkspace: Maybe<WithTypename<Section>> }, MutationAddSectionToWorkspaceArgs>,
     addTagToPad?: GraphCacheUpdateResolver<{ addTagToPad: Maybe<Scalars['Boolean']> }, MutationAddTagToPadArgs>,
     attachFileToPad?: GraphCacheUpdateResolver<{ attachFileToPad: Maybe<WithTypename<Attachment>> }, MutationAttachFileToPadArgs>,
+    claimNotebook?: GraphCacheUpdateResolver<{ claimNotebook: Scalars['Boolean'] }, MutationClaimNotebookArgs>,
     createExternalDataSource?: GraphCacheUpdateResolver<{ createExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationCreateExternalDataSourceArgs>,
     createLogs?: GraphCacheUpdateResolver<{ createLogs: Maybe<Scalars['Boolean']> }, MutationCreateLogsArgs>,
     createOrUpdateSnapshot?: GraphCacheUpdateResolver<{ createOrUpdateSnapshot: Scalars['Boolean'] }, MutationCreateOrUpdateSnapshotArgs>,
@@ -2688,6 +2856,7 @@ export type GraphCacheUpdaters = {
     unsharePadWithUser?: GraphCacheUpdateResolver<{ unsharePadWithUser: Maybe<WithTypename<Pad>> }, MutationUnsharePadWithUserArgs>,
     unshareWorkspaceWithUser?: GraphCacheUpdateResolver<{ unshareWorkspaceWithUser: Maybe<WithTypename<Workspace>> }, MutationUnshareWorkspaceWithUserArgs>,
     updateExternalDataSource?: GraphCacheUpdateResolver<{ updateExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationUpdateExternalDataSourceArgs>,
+    updateExtraAiAllowance?: GraphCacheUpdateResolver<{ updateExtraAiAllowance: Maybe<WithTypename<NewResourceQuotaLimit>> }, MutationUpdateExtraAiAllowanceArgs>,
     updatePad?: GraphCacheUpdateResolver<{ updatePad: WithTypename<Pad> }, MutationUpdatePadArgs>,
     updateSecret?: GraphCacheUpdateResolver<{ updateSecret: WithTypename<Secret> }, MutationUpdateSecretArgs>,
     updateSectionInWorkspace?: GraphCacheUpdateResolver<{ updateSectionInWorkspace: Maybe<Scalars['Boolean']> }, MutationUpdateSectionInWorkspaceArgs>,
@@ -2709,8 +2878,10 @@ export type GraphCacheUpdaters = {
     fileType?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
     pad?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
+    padId?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
     uploadedBy?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
-    url?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>
+    url?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>,
+    userId?: GraphCacheUpdateResolver<Maybe<WithTypename<Attachment>>, Record<string, never>>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>,
@@ -2730,10 +2901,6 @@ export type GraphCacheUpdaters = {
     provider?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>,
     workspace_id?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSource>>, Record<string, never>>
   },
-  ExternalDataSourceAccess?: {
-    roles?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSourceAccess>>, Record<string, never>>,
-    users?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalDataSourceAccess>>, Record<string, never>>
-  },
   ExternalKey?: {
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalKey>>, Record<string, never>>,
     expiresAt?: GraphCacheUpdateResolver<Maybe<WithTypename<ExternalKey>>, Record<string, never>>,
@@ -2745,12 +2912,16 @@ export type GraphCacheUpdaters = {
     key?: GraphCacheUpdateResolver<Maybe<WithTypename<KeyValue>>, Record<string, never>>,
     value?: GraphCacheUpdateResolver<Maybe<WithTypename<KeyValue>>, Record<string, never>>
   },
+  NewResourceQuotaLimit?: {
+    newQuotaLimit?: GraphCacheUpdateResolver<Maybe<WithTypename<NewResourceQuotaLimit>>, Record<string, never>>
+  },
   Pad?: {
     access?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     archived?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     attachments?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     document?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
+    gist?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     icon?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     initialState?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
@@ -2760,16 +2931,12 @@ export type GraphCacheUpdaters = {
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     padConnectionParams?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     section?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
+    sectionId?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     snapshots?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     status?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
     tags?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
-    workspace?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>
-  },
-  PadAccess?: {
-    id?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAccess>>, Record<string, never>>,
-    roles?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAccess>>, Record<string, never>>,
-    secrets?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAccess>>, Record<string, never>>,
-    users?: GraphCacheUpdateResolver<Maybe<WithTypename<PadAccess>>, Record<string, never>>
+    workspace?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>,
+    workspaceId?: GraphCacheUpdateResolver<Maybe<WithTypename<Pad>>, Record<string, never>>
   },
   PadChanges?: {
     added?: GraphCacheUpdateResolver<Maybe<WithTypename<PadChanges>>, Record<string, never>>,
@@ -2808,17 +2975,30 @@ export type GraphCacheUpdaters = {
     type?: GraphCacheUpdateResolver<Maybe<WithTypename<Permission>>, Record<string, never>>,
     user?: GraphCacheUpdateResolver<Maybe<WithTypename<Permission>>, Record<string, never>>
   },
+  ResourceAccess?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ResourceAccess>>, Record<string, never>>,
+    roles?: GraphCacheUpdateResolver<Maybe<WithTypename<ResourceAccess>>, Record<string, never>>,
+    users?: GraphCacheUpdateResolver<Maybe<WithTypename<ResourceAccess>>, Record<string, never>>
+  },
+  ResourceUsage?: {
+    consumption?: GraphCacheUpdateResolver<Maybe<WithTypename<ResourceUsage>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ResourceUsage>>, Record<string, never>>,
+    quotaLimit?: GraphCacheUpdateResolver<Maybe<WithTypename<ResourceUsage>>, Record<string, never>>,
+    resourceType?: GraphCacheUpdateResolver<Maybe<WithTypename<ResourceUsage>>, Record<string, never>>
+  },
   Role?: {
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
     users?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
-    workspace?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>
+    workspace?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>,
+    workspaceId?: GraphCacheUpdateResolver<Maybe<WithTypename<Role>>, Record<string, never>>
   },
   RoleAccess?: {
     canComment?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleAccess>>, Record<string, never>>,
     permission?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleAccess>>, Record<string, never>>,
-    role?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleAccess>>, Record<string, never>>
+    role?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleAccess>>, Record<string, never>>,
+    roleId?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleAccess>>, Record<string, never>>
   },
   RoleInvitation?: {
     expires_at?: GraphCacheUpdateResolver<Maybe<WithTypename<RoleInvitation>>, Record<string, never>>,
@@ -2852,6 +3032,25 @@ export type GraphCacheUpdaters = {
   ShareInvitation?: {
     email?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareInvitation>>, Record<string, never>>
   },
+  ShareWithEmailInput?: {
+    email?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithEmailInput>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithEmailInput>>, Record<string, never>>,
+    permissionType?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithEmailInput>>, Record<string, never>>
+  },
+  ShareWithRoleInput?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithRoleInput>>, Record<string, never>>,
+    permissionType?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithRoleInput>>, Record<string, never>>,
+    roleId?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithRoleInput>>, Record<string, never>>
+  },
+  ShareWithSecretInput?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithSecretInput>>, Record<string, never>>,
+    permissionType?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithSecretInput>>, Record<string, never>>
+  },
+  ShareWithUserInput?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithUserInput>>, Record<string, never>>,
+    permissionType?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithUserInput>>, Record<string, never>>,
+    userId?: GraphCacheUpdateResolver<Maybe<WithTypename<ShareWithUserInput>>, Record<string, never>>
+  },
   SharedResource?: {
     canComment?: GraphCacheUpdateResolver<Maybe<WithTypename<SharedResource>>, Record<string, never>>,
     permission?: GraphCacheUpdateResolver<Maybe<WithTypename<SharedResource>>, Record<string, never>>,
@@ -2880,6 +3079,14 @@ export type GraphCacheUpdaters = {
     tag?: GraphCacheUpdateResolver<Maybe<WithTypename<TagRecord>>, Record<string, never>>,
     workspaceId?: GraphCacheUpdateResolver<Maybe<WithTypename<TagRecord>>, Record<string, never>>
   },
+  UnshareWithRoleInput?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<UnshareWithRoleInput>>, Record<string, never>>,
+    roleId?: GraphCacheUpdateResolver<Maybe<WithTypename<UnshareWithRoleInput>>, Record<string, never>>
+  },
+  UnshareWithUserInput?: {
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<UnshareWithUserInput>>, Record<string, never>>,
+    userId?: GraphCacheUpdateResolver<Maybe<WithTypename<UnshareWithUserInput>>, Record<string, never>>
+  },
   User?: {
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<User>>, Record<string, never>>,
     description?: GraphCacheUpdateResolver<Maybe<WithTypename<User>>, Record<string, never>>,
@@ -2890,12 +3097,14 @@ export type GraphCacheUpdaters = {
     image?: GraphCacheUpdateResolver<Maybe<WithTypename<User>>, Record<string, never>>,
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<User>>, Record<string, never>>,
     onboarded?: GraphCacheUpdateResolver<Maybe<WithTypename<User>>, Record<string, never>>,
+    resourceUsages?: GraphCacheUpdateResolver<Maybe<WithTypename<User>>, Record<string, never>>,
     username?: GraphCacheUpdateResolver<Maybe<WithTypename<User>>, Record<string, never>>
   },
   UserAccess?: {
     canComment?: GraphCacheUpdateResolver<Maybe<WithTypename<UserAccess>>, Record<string, never>>,
     permission?: GraphCacheUpdateResolver<Maybe<WithTypename<UserAccess>>, Record<string, never>>,
-    user?: GraphCacheUpdateResolver<Maybe<WithTypename<UserAccess>>, Record<string, never>>
+    user?: GraphCacheUpdateResolver<Maybe<WithTypename<UserAccess>>, Record<string, never>>,
+    userId?: GraphCacheUpdateResolver<Maybe<WithTypename<UserAccess>>, Record<string, never>>
   },
   Workspace?: {
     access?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
@@ -2907,6 +3116,7 @@ export type GraphCacheUpdaters = {
     myPermissionType?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     pads?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, WorkspacePadsArgs>,
+    resourceUsages?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     roles?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     secrets?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
     sections?: GraphCacheUpdateResolver<Maybe<WithTypename<Workspace>>, Record<string, never>>,
@@ -2926,7 +3136,6 @@ export type GraphCacheUpdaters = {
     workspace?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceExecutedQuery>>, Record<string, never>>
   },
   WorkspaceSubscription?: {
-    customer_id?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceSubscription>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceSubscription>>, Record<string, never>>,
     paymentLink?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceSubscription>>, Record<string, never>>,
     paymentStatus?: GraphCacheUpdateResolver<Maybe<WithTypename<WorkspaceSubscription>>, Record<string, never>>,
@@ -2941,7 +3150,7 @@ export type GraphCacheUpdaters = {
   },
 };
 
-export type GraphCacheConfig = Parameters<typeof offlineExchange>[0] & {
+export type GraphCacheConfig = Parameters<typeof cacheExchange>[0] & {
   updates?: GraphCacheUpdaters,
   keys?: GraphCacheKeysConfig,
   optimistic?: GraphCacheOptimisticUpdaters,

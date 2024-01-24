@@ -2,8 +2,10 @@ import { expect, test, Page, BrowserContext } from './manager/decipad-tests';
 import {
   clickCell,
   createTable,
+  downloadTableCSV,
+  getFromTable,
   openColTypeMenu,
-  tableCellLocator,
+  writeInTable,
 } from '../utils/page/Table';
 import {
   createDropdownBelow,
@@ -71,7 +73,7 @@ test.describe('toggle Widget', () => {
   });
 });
 
-test.describe('date Widget', () => {
+test.describe('Date Widget', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
@@ -86,7 +88,7 @@ test.describe('date Widget', () => {
     await page.close();
   });
 
-  test('Test Date Widget', async () => {
+  test('Date Widget', async () => {
     await keyPress(page, 'ArrowDown');
     await createDateBelow(page, 'Input3');
 
@@ -148,8 +150,6 @@ test.describe('date widget read mode', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
     await page.locator('[aria-roledescription="enable publishing"]').click();
-    // eslint-disable-next-line playwright/no-networkidle
-    await page.waitForLoadState('networkidle');
     await page.getByTestId('copy-published-link').click();
     sharedPageLocation = (
       (await page.evaluate('navigator.clipboard.readText()')) as string
@@ -189,7 +189,7 @@ test.describe('slider Widget', () => {
     await page.close();
   });
 
-  test('Test Slider Widget', async () => {
+  test('Slider Widget', async () => {
     await keyPress(page, 'ArrowDown');
     await createSliderBelow(page, 'Input3', '$5 per hotdog');
     await page.getByRole('slider').click();
@@ -204,7 +204,7 @@ test('dropdown widget', async ({ testUser }) => {
   const { page, notebook } = testUser;
   await test.step('creates an empty dropdown widget', async () => {
     await createDropdownBelow(page, 'Dropdown');
-    await expect(await page.getByText('Dropdown').count()).toBe(1);
+    expect(await page.getByText('Dropdown').count()).toBe(1);
   });
 
   await test.step('Open dropdown and view box to add option', async () => {
@@ -218,7 +218,7 @@ test('dropdown widget', async ({ testUser }) => {
     // Input box should be focused, so we can just start typing
     await page.keyboard.type('50%');
     await page.keyboard.press('Enter');
-    await expect(await notebook.getDropdownOptions()).toEqual(['50%']);
+    expect(await notebook.getDropdownOptions()).toEqual(['50%']);
   });
 
   await test.step('Add another option to dropdown', async () => {
@@ -228,7 +228,7 @@ test('dropdown widget', async ({ testUser }) => {
     // Dropdown should autofocus on input
     await page.keyboard.type('75%');
     await page.keyboard.press('Enter');
-    await expect(await notebook.getDropdownOptions()).toEqual(['50%', '75%']);
+    expect(await notebook.getDropdownOptions()).toEqual(['50%', '75%']);
   });
 
   await test.step('Select option', async () => {
@@ -237,7 +237,7 @@ test('dropdown widget', async ({ testUser }) => {
       '[aria-roledescription="dropdownOption"]'
     );
     // Dropdown should have hidden.
-    await expect(await dropdownOptions.count()).toBe(0);
+    expect(await dropdownOptions.count()).toBe(0);
   });
 
   await test.step('update first option', async () => {
@@ -249,12 +249,30 @@ test('dropdown widget', async ({ testUser }) => {
       .locator('div')
       .filter({ hasText: 'Edit' })
       .click();
-    ControlPlus(page, 'A');
-    page.keyboard.press('Delete');
+    await ControlPlus(page, 'A');
+    await page.keyboard.press('Delete');
     await page.keyboard.type('55%');
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('dropdown-display')).toHaveText(/55%/);
-    await expect(await notebook.getDropdownOptions()).toEqual(['55%', '75%']);
+    expect(await notebook.getDropdownOptions()).toEqual(['55%', '75%']);
+  });
+
+  await test.step('refresh notebook and see it still can edit', async () => {
+    await page.reload();
+    await page.getByText('55%').click();
+    await page.getByTestId('dropdown-option').getByText('55%').hover();
+    await page
+      .getByRole('dialog')
+      .getByRole('complementary')
+      .locator('div')
+      .filter({ hasText: 'Edit' })
+      .click();
+    await ControlPlus(page, 'A');
+    await page.keyboard.press('Delete');
+    await page.keyboard.type('50%');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('dropdown-display')).toHaveText(/50%/);
+    expect(await notebook.getDropdownOptions()).toEqual(['50%', '75%']);
   });
 
   await test.step('Dropdown option should appear in table column menu', async () => {
@@ -269,7 +287,7 @@ test('dropdown widget', async ({ testUser }) => {
     await page.getByRole('menuitem').getByText('Categories').click();
     await page.getByRole('menuitem').getByText('Dropdown').click();
 
-    await page.waitForSelector('[aria-roledescription="dropdown-editor"]');
+    await expect(page.getByTestId('dropdown-editor')).toHaveCount(3);
     await clickCell(page, 1, 2);
 
     const dropdownOptions = page.locator(
@@ -278,10 +296,10 @@ test('dropdown widget', async ({ testUser }) => {
     expect(await dropdownOptions.count()).toBe(2);
     await page
       .locator('[aria-roledescription="dropdownOption"]')
-      .getByText('55%')
+      .getByText('50%')
       .click();
     await expect(dropdownOptions).toBeHidden();
-    await expect(page.locator(tableCellLocator(1, 2))).toContainText('55%');
+    expect(await getFromTable(page, 1, 2)).toBe('50%');
   });
 
   await test.step('Changing original dropdown value, also changes the cells value', async () => {
@@ -289,7 +307,7 @@ test('dropdown widget', async ({ testUser }) => {
 
     await page
       .locator('[aria-roledescription="dropdownOption"]')
-      .getByText('55%')
+      .getByText('50%')
       .hover();
 
     await page
@@ -302,9 +320,10 @@ test('dropdown widget', async ({ testUser }) => {
     await page.keyboard.insertText('0');
     await page.keyboard.press('Enter');
 
-    await expect(page.locator(tableCellLocator(1, 2))).toHaveText(/550%/, {
-      timeout: 5000,
-    });
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
+    expect(await getFromTable(page, 1, 2)).toBe('500%');
   });
 
   await test.step('Load Drop down with values from table column', async () => {
@@ -312,14 +331,9 @@ test('dropdown widget', async ({ testUser }) => {
     await page.getByRole('menuitem', { name: 'Change type' }).click();
     await page.getByRole('menuitem', { name: 'From existing column' }).click();
 
-    await clickCell(page, 1, 0);
-    await page.keyboard.type('One');
-
-    await clickCell(page, 2, 0);
-    await page.keyboard.type('Two');
-
-    await clickCell(page, 3, 0);
-    await page.keyboard.type('Three');
+    await writeInTable(page, 'One', 1, 0);
+    await writeInTable(page, 'Two', 2, 0);
+    await writeInTable(page, 'Three', 3, 0);
 
     await page.locator('[aria-roledescription="dropdown-open"]').click();
 
@@ -367,6 +381,13 @@ test('dropdown widget', async ({ testUser }) => {
       .innerText();
 
     expect(dropDownText).toBe('One');
+  });
+
+  await test.step('Get CSV for table', async () => {
+    const csvData = await downloadTableCSV(page, 'Table');
+    expect(csvData).toBe(
+      'Column1,Column2,Column3\n"One","","500%"\n"Two","",""\n"Three","",""'
+    );
   });
 });
 

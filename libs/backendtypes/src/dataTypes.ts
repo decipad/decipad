@@ -1,6 +1,9 @@
 import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
+import { OBSERVED } from './constants';
+import { ArcTable } from '@architect/functions/types/tables';
+import type { DynamoDB } from 'aws-sdk';
 
 /* Basic */
 
@@ -139,6 +142,7 @@ export type PadInput = {
   isTemplate?: number;
   isPublic?: boolean;
   isPublicWritable?: boolean;
+  gist?: PadRecord['gist'];
 };
 
 export type SectionInput = {
@@ -223,7 +227,7 @@ export type ExternalDataSourceProvider =
 /* Pagination */
 
 export type PageInput = {
-  cursor?: string;
+  cursor?: string | null;
   maxItems: number;
 };
 
@@ -338,6 +342,8 @@ export interface PadRecord extends TableRecordBase {
   section_id?: string;
   archived?: boolean;
   isTemplate?: number;
+
+  gist?: 'ai';
 }
 
 export interface SectionRecord extends TableRecordBase {
@@ -492,7 +498,6 @@ export interface SecretRecord extends TableRecordBase {
 }
 export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   workspace_id: ID;
-  customer_id?: string;
   clientReferenceId: string;
   paymentLink: string;
   paymentStatus: string;
@@ -541,6 +546,9 @@ export interface LogRecord extends TableRecordBase {
   expiresAt: number;
 }
 
+type UpdateParams<T> = Parameters<ArcTable<T>['update']>[0];
+type UpdateOutput = DynamoDB.DocumentClient.UpdateItemOutput;
+
 export interface DataTable<T extends TableRecordBase> {
   delete(
     key: TableRecordIdentifier | (TableRecordIdentifier & { seq: string }),
@@ -565,7 +573,8 @@ export interface DataTable<T extends TableRecordBase> {
     Count: number;
     LastEvaluatedKey?: string;
   }>;
-  __deci_observed__?: boolean;
+  update(params: UpdateParams<T>): Promise<UpdateOutput>;
+  [OBSERVED]?: boolean;
 }
 
 export interface EnhancedDataTable<T extends TableRecordBase>
@@ -594,6 +603,7 @@ export interface EnhancedDataTables {
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
+  resourceusages: EnhancedDataTable<ResourceUsageRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -636,13 +646,14 @@ export type ConcreteRecord =
   | LogRecord
   | SecretRecord
   | WorkspaceSubscriptionRecord
-  | WorkspaceExecutedQueryRecord;
+  | WorkspaceExecutedQueryRecord
+  | ResourceUsageRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
 export type ConcreteDataTable = DataTable<ConcreteRecord>;
 
-export type TableName = keyof ConcreteDataTable;
+export type TableName = keyof Omit<ConcreteDataTable, typeof OBSERVED>;
 
 /* DynamoDB */
 
@@ -653,6 +664,7 @@ export interface DynamoDbQuery {
   ExpressionAttributeNames?: Record<string, string>;
   ExclusiveStartKey?: string;
   FilterExpression?: string;
+  UpdateExpression?: string;
   Limit?: number;
   ConsistentRead?: boolean;
   Select?: 'COUNT' | 'SPECIFIC_ATTRIBUTES';
@@ -684,6 +696,18 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   version: string;
   isBackup?: boolean;
 }
+
+export interface ResourceUsageRecord extends TableRecordBase {
+  // Big composite key
+  // /resource_type/sub_type/field_name/[users/workspaces]
+  // /openai/gpt-4-1106/users
+  id: ID;
+  consumption: number;
+  quotaLimit?: number;
+}
+
+export type ResourceConsumer = 'users' | 'workspaces';
+export type ResourceUsageTypes = 'openai';
 
 export type AllowListRecord = TableRecordBase;
 
@@ -740,3 +764,9 @@ export interface CreateAttachmentFormResult {
   fileType: string;
   fields: Record<string, string>;
 }
+
+export type TokensUsedProps = {
+  promptTokensUsed: number;
+  completionTokensUsed: number;
+  quotaLimit?: number;
+};

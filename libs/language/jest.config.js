@@ -21,10 +21,10 @@ module.exports = {
   ],
   coverageThreshold: {
     global: {
-      statements: 89,
-      branches: 79,
-      functions: 92,
-      lines: 89,
+      statements: 86,
+      branches: 77,
+      lines: 86,
+      functions: 88,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat

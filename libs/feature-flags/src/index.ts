@@ -22,6 +22,11 @@ export const availableFlags = [
   'TABS',
   // Enable AI assistant
   'AI_ASSISTANT_CHAT',
+  // Enable UI tokens usage
+  'RESOURCE_USAGE_COUNT',
+  'ENABLE_SUBMIT_FORM',
+  // Enable buy more AI credits
+  'AI_BUY_MORE_CREDITS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -71,11 +76,16 @@ let overrides: Flags = {
   TABS: true,
   POPULATED_NEW_NOTEBOOK: false,
   SILLY_NAMES: false,
+  RESOURCE_USAGE_COUNT: true,
+  AI_ASSISTANT_CHAT: true,
+  AI_BUY_MORE_CREDITS: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
-const testOverrides: Flags = {};
+const testOverrides: Flags = {
+  COUNT_TABLE_CELL_RENDERS: true,
+};
 
 const queryStringOverrides: Flags = getQueryStringOverrides();
 

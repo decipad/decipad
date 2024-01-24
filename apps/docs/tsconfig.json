@@ -5,7 +5,7 @@
     "jsx": "preserve",
     "noEmit": false
   },
-  "include": ["src"],
+  "include": ["src", "utils"],
   "exclude": [],
   "references": [
     {
@@ -15,10 +15,10 @@
       "path": "../../libs/remote-computer"
     },
     {
-      "path": "../../libs/react-contexts"
+      "path": "../../libs/format"
     },
     {
-      "path": "../../libs/format"
+      "path": "../../libs/react-contexts"
     }
   ]
 }

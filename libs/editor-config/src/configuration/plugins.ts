@@ -22,6 +22,7 @@ import {
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createIframePlugin,
+  createSubmitFormPlugin,
   createImagePlugin,
   createImportPlugin,
   createLayoutColumnsPlugin,
@@ -59,6 +60,8 @@ import {
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
   createTabSelectionPlugin,
+  createMathPlugin,
+  createTransformH1,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -88,6 +91,7 @@ import { createHeadingPlugin } from '@udecode/plate-heading';
 import { createResetNodePlugin } from '@udecode/plate-reset-node';
 import { createSelectOnBackspacePlugin } from '@udecode/plate-select';
 import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
+import { createDeserializeMdPlugin } from '@udecode/plate-serializer-md';
 import { createCaptionPlugin } from '@udecode/plate-caption';
 
 interface PluginOptions {
@@ -118,6 +122,7 @@ export const plugins = ({
       createIframePlugin(),
       createIntegrationPlugin(),
       createCrossBlockSelection(),
+      createSubmitFormPlugin(),
 
       // Layout blocks
       createLayoutColumnsPlugin(),
@@ -209,6 +214,7 @@ export const plugins = ({
 
       // deserializers
       createDeserializeDocxPlugin(),
+      createDeserializeMdPlugin(),
       createJuicePlugin({}),
 
       createUserEventPlugin(events),
@@ -230,6 +236,10 @@ export const plugins = ({
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
+      createTransformH1(),
+
+      // math display
+      createMathPlugin(),
     ],
     {
       components: components(computer),
