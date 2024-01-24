@@ -293,6 +293,7 @@ const Integration = ({
     fnName,
     envVarValues,
     paramValues,
+    toast,
   ]);
 
   return (
