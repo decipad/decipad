@@ -35,6 +35,10 @@ export const changeColumnType = (
   columnIndex: number,
   computer?: RemoteComputer // Needed when changing from dropdown to other types
 ) => {
+  debugger;
+  insertText(editor, 'Hello, World!', {
+    at: [0, 0],
+  });
   withoutNormalizing(editor, () => {
     if (cellType?.kind === 'table-formula') {
       setNodes<TableElement>(
@@ -81,7 +85,11 @@ export const changeColumnType = (
           }
         }
 
-        if (node.cellType.kind === 'dropdown' && computer) {
+        if (
+          (node.cellType.kind === 'dropdown' ||
+            node.cellType.kind === 'category') &&
+          computer
+        ) {
           let counter = 2;
           let entry = getNodeEntrySafe(editor, [...path, counter, columnIndex]);
           while (entry) {
@@ -90,14 +98,23 @@ export const changeColumnType = (
             if (!entry) continue;
             assertElementType(entry[0], ELEMENT_TD);
 
-            const result = computer.getVarResult$.get(
+            const result = computer.getBlockIdResult$.get(
               entry[0].children[0].text
             )?.result;
             if (!result) continue;
 
             const textResult = formatResultPreview(result);
+            debugger;
+            const something = getNode(editor, [
+              ...path,
+              counter - 1,
+              columnIndex,
+              0,
+            ]);
+            console.log('path', [...path, counter - 1, columnIndex, 0]);
+            editor.insertText('Hello, World!');
             insertText(editor, textResult, {
-              at: [...path, counter - 1, columnIndex, 0],
+              at: [0],
             });
           }
         }
