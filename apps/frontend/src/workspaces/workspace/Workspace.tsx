@@ -4,15 +4,17 @@ import {
   useCreateWorkspaceMutation,
   useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
+  useGetSubscriptionsPlansQuery,
   useGetWorkspacesQuery,
   useImportNotebookMutation,
   useRenameWorkspaceMutation,
   useUpdateSectionMutation,
 } from '@decipad/graphql-client';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useAiUsage, useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
+  AddCreditsModal,
   CreateWorkspaceModal,
   Dashboard,
   DashboardSidebar,
@@ -26,7 +28,7 @@ import {
 } from '@decipad/ui';
 import { useIntercom } from '@decipad/react-utils';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, useCallback, useEffect, useMemo } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Outlet,
   Route,
@@ -135,6 +137,70 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
+  const [subscriptionPlans] = useGetSubscriptionsPlansQuery();
+
+  const currentSubscriptionPlan = useMemo(() => {
+    const plans = subscriptionPlans.data?.getSubscriptionsPlans ?? [];
+
+    return plans.find((p) => p?.key === currentWorkspace?.plan);
+  }, [currentWorkspace?.plan, subscriptionPlans.data?.getSubscriptionsPlans]);
+
+  const {
+    updateUsage,
+    promptTokensUsed,
+    tokensQuotaLimit,
+    completionTokensUsed,
+  } = useAiUsage();
+
+  // hack to check if the workspace Id has changed
+  const [prevWorkspaceId, setPrevWorkspaceId] = useState(currentWorkspace?.id);
+
+  useEffect(() => {
+    let quotaLimit = currentWorkspace?.workspaceSubscription?.credits || 0;
+    let pTokens = 0;
+    let cTokens = 0;
+    (currentWorkspace?.resourceUsages || [])
+      .filter((u) => u?.resourceType === 'openai')
+      .forEach((u) => {
+        if (u?.id.includes('prompt')) {
+          pTokens = u.consumption;
+        }
+
+        if (u?.id.includes('completion')) {
+          cTokens = u.consumption;
+        }
+
+        if (u?.quotaLimit) {
+          quotaLimit = u.quotaLimit;
+        }
+      });
+
+    /* we only want to update the usage with the DB values when the user refreshes the page OR
+     * if the workspace Id has changed
+     */
+    if (
+      (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) ||
+      prevWorkspaceId !== currentWorkspace?.id
+    ) {
+      updateUsage({
+        promptTokensUsed: pTokens,
+        completionTokensUsed: cTokens,
+        tokensQuotaLimit: quotaLimit,
+      });
+      setPrevWorkspaceId(currentWorkspace?.id);
+    }
+  }, [
+    updateUsage,
+    currentWorkspace?.isPremium,
+    currentWorkspace?.resourceUsages,
+    promptTokensUsed,
+    completionTokensUsed,
+    tokensQuotaLimit,
+    currentWorkspace?.id,
+    prevWorkspaceId,
+    currentWorkspace?.workspaceSubscription?.credits,
+  ]);
+
   useEffect(() => {
     setCurrentWorkspaceInfo({
       id: currentWorkspace?.id,
@@ -177,9 +243,11 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     try {
       await initNewDocument(createdNotebookData.createPad.id);
       navigate(
-        notebooks({}).notebook({
-          notebook: createdNotebookData.createPad,
-        }).$
+        `${
+          notebooks({}).notebook({
+            notebook: createdNotebookData.createPad,
+          }).$
+        }?openAiPanel=true`
       );
     } catch (e) {
       console.error(e);
@@ -226,7 +294,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       />
     </Frame>
   );
-
   return (
     <>
       <Routes>
@@ -242,9 +309,12 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                     <WorkspaceHero
                       name={currentWorkspace.name}
                       isPremium={!!currentWorkspace.isPremium}
-                      membersCount={currentWorkspace.membersCount}
+                      planName={currentSubscriptionPlan?.title ?? ''}
+                      creditsPlan={currentSubscriptionPlan?.credits ?? 0}
+                      membersCount={currentWorkspace.membersCount ?? 1}
                       onCreateNotebook={handleCreateNotebook}
                       membersHref={currentWorkspaceRoute.members({}).$}
+                      creditsHref={currentWorkspaceRoute.addcredits({}).$}
                     />
                     <NotebookList
                       pageType={pageInfo}
@@ -353,6 +423,17 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                   closeHref={currentWorkspaceRoute.$}
                   currentWorkspace={currentWorkspace}
                 />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.addcredits.template}
+            element={
+              <LazyRoute>
+                <AddCreditsModal
+                  closeAction={() => navigate(currentWorkspaceRoute.$)}
+                  resourceId={currentWorkspace.id}
+                ></AddCreditsModal>
               </LazyRoute>
             }
           />

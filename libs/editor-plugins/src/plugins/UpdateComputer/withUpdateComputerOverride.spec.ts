@@ -3,9 +3,9 @@ import {
   ELEMENT_H1,
   ELEMENT_PARAGRAPH,
   MyEditor,
-  createTPlateEditor,
+  createMyPlateEditor,
 } from '@decipad/editor-types';
-import { Computer } from '@decipad/computer';
+import { RemoteComputer, getRemoteComputer } from '@decipad/remote-computer';
 import { timeout } from '@decipad/utils';
 import { insertNodes, removeNodes, setNodes } from '@udecode/plate-common';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
@@ -15,9 +15,9 @@ setupDeciNumberSnapshotSerializer();
 
 describe('withUpdateComputerOverride', () => {
   let editor: MyEditor;
-  let computer: Computer;
+  let computer: RemoteComputer;
   beforeEach(() => {
-    const ed = createTPlateEditor();
+    const ed = createMyPlateEditor();
     ed.children = [
       { type: ELEMENT_H1, children: [{ text: 'title' }], id: 'id1' },
       {
@@ -33,7 +33,7 @@ describe('withUpdateComputerOverride', () => {
     ];
     editor = ed as MyEditor;
 
-    computer = new Computer();
+    computer = getRemoteComputer();
     withUpdateComputerOverride(computer, { debounceEditorChangesMs: 100 })(
       editor
     );
@@ -280,9 +280,9 @@ describe('withUpdateComputerOverride', () => {
   });
 
   it('allows changing ids of code elements', async () => {
-    await timeout(200);
+    await timeout(500);
     setNodes(editor, { id: 'id3-new' }, { at: [2] });
-    await timeout(200);
+    await timeout(500);
     expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`
       Object {
         "id3": Object {

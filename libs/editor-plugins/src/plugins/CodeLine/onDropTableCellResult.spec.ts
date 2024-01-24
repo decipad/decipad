@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-empty-function */
 /* eslint-disable import/no-extraneous-dependencies */
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
   MyEditor,
@@ -22,11 +22,10 @@ const testStorage = new Map();
 describe('onDropTableCellResult', () => {
   let editor: MyEditor;
   let testEvent: DragEvent<HTMLDivElement>;
-  let computer: any;
   let result: any;
 
   beforeEach(() => {
-    editor = createTPlateEditor();
+    editor = createMyPlateEditor();
 
     testEvent = {
       preventDefault: () => {},
@@ -59,9 +58,7 @@ describe('onDropTableCellResult', () => {
         focus: { path: [0, 0], offset: 0 },
       });
 
-      onDragStartTableCellResult(editor, {
-        computer,
-      })(
+      onDragStartTableCellResult(editor)(
         {
           columnName: 'col',
           tableName: 'table',
@@ -98,9 +95,7 @@ describe('onDropTableCellResult', () => {
         focus: { path: [0, 0], offset: 2 },
       });
 
-      onDragStartTableCellResult(editor, {
-        computer,
-      })(
+      onDragStartTableCellResult(editor)(
         {
           columnName: 'col',
           tableName: 'table',
@@ -138,7 +133,7 @@ describe('onDropTableCellResult', () => {
         focus: { path: [0, 0], offset: 0 },
       });
 
-      onDragStartTableCellResult(editor, { computer })(
+      onDragStartTableCellResult(editor)(
         {
           columnName: 'col',
           tableName: 'table',

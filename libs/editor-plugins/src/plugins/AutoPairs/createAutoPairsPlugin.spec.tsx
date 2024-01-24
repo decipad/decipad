@@ -1,16 +1,23 @@
-import { Computer } from '@decipad/computer';
 import {
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
   MyEditor,
 } from '@decipad/editor-types';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import { createAutoPairsPlugin } from './createAutoPairsPlugin';
 
 const insert = (editor: MyEditor, key: string) => {
   const event = new KeyboardEvent('keydown', { key, cancelable: true });
-  // @ts-expect-error DOM KeyboardEvent vs React event
-  createAutoPairsPlugin(new Computer()).handlers?.onKeyDown?.(editor)(event);
+  const plugin = createAutoPairsPlugin(getRemoteComputer());
+  plugin.handlers?.onKeyDown?.(
+    // @ts-expect-error
+    editor,
+    plugin
+  )(
+    // @ts-expect-error DOM KeyboardEvent vs React event
+    event
+  );
   if (!event.defaultPrevented) {
     switch (true) {
       case '()[]{}'.includes(key):
@@ -32,7 +39,7 @@ describe('in a code block', () => {
     ${'['} | ${'[]'}
     ${'{'} | ${'{}'}
   `('expands to $pair when pressing $key', ({ key, pair }) => {
-    const editor = createTPlateEditor();
+    const editor = createMyPlateEditor();
     editor.children = [
       { type: ELEMENT_CODE_LINE, children: [{ text: 'fn' }] } as never,
     ];
@@ -53,7 +60,7 @@ describe('in a code block', () => {
     ${'['}
     ${'{'}
   `('does not expand when $key is pressed with text on right', ({ key }) => {
-    const editor = createTPlateEditor();
+    const editor = createMyPlateEditor();
     editor.children = [
       { type: ELEMENT_CODE_LINE, children: [{ text: 'fn' }] } as never,
     ];
@@ -76,7 +83,7 @@ describe('in a code block', () => {
   `(
     'skips the $key in $pair when pressing it at the end of a pair',
     ({ key, pair }) => {
-      const editor = createTPlateEditor();
+      const editor = createMyPlateEditor();
       editor.children = [
         { type: ELEMENT_CODE_LINE, children: [{ text: pair }] } as never,
       ];
@@ -101,7 +108,7 @@ describe('in a code block', () => {
   `(
     'deletes the whole pair when pressing backspace in the middle of a pair',
     ({ pair }) => {
-      const editor = createTPlateEditor();
+      const editor = createMyPlateEditor();
       editor.children = [
         { type: ELEMENT_CODE_LINE, children: [{ text: pair }] } as never,
       ];
@@ -118,7 +125,7 @@ describe('in a code block', () => {
   );
 
   it('supports closing a paren before a \\n (not before the end of the code)', () => {
-    const editor = createTPlateEditor();
+    const editor = createMyPlateEditor();
     const fname = 'func';
     const text = '[\nfunc\n]';
     editor.children = [
@@ -138,7 +145,7 @@ describe('in a code block', () => {
 
 describe('outside a code block', () => {
   it('does not expand a parenthesis', () => {
-    const editor = createTPlateEditor();
+    const editor = createMyPlateEditor();
     editor.children = [
       { type: ELEMENT_PARAGRAPH, children: [{ text: 'John' }] } as never,
     ];

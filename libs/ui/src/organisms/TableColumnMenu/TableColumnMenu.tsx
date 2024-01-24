@@ -1,12 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { currencyUnits, Unit, UnitOfMeasure } from '@decipad/remote-computer';
 import type {
   CellValueType,
   ColumnMenuDropdown,
   TableCellType,
 } from '@decipad/editor-types';
+import { formatUnit } from '@decipad/format';
+import { commonCurrencies } from '@decipad/language-units';
 import { N, ONE } from '@decipad/number';
 import { useComputer } from '@decipad/react-contexts';
+import { Unit, UnitOfMeasure, currencyUnits } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
@@ -44,8 +46,8 @@ const tableColumnMenuStyles = css({
   mixBlendMode: 'luminosity',
 });
 
-const presentableCurrencyUnits = currencyUnits.filter((f) => {
-  return !!f.pretty && f.pretty.length <= 3;
+const presentableCurrencyUnits = currencyUnits.filter((unit) => {
+  return commonCurrencies.includes(unit.name);
 });
 
 type ExpandableColumns = 'currency' | 'date' | 'series' | 'dropdowns' | null;
@@ -62,7 +64,7 @@ interface TableColumnMenuProps
   readonly dropdownNames?: ColumnMenuDropdown[];
 }
 
-const isCurrencyUnit = (unit?: Unit[]): boolean => {
+const isCurrencyUnit = (unit?: Unit.Unit[]): boolean => {
   return (
     (unit && unit.length === 1 && unit[0].baseSuperQuantity === 'currency') ||
     false
@@ -70,7 +72,7 @@ const isCurrencyUnit = (unit?: Unit[]): boolean => {
 };
 
 const sameUnits = (
-  unit: Unit[] | null | undefined,
+  unit: Unit.Unit[] | null | undefined,
   um: UnitOfMeasure
 ): boolean => {
   if (!unit || unit.length !== 1) {
@@ -129,7 +131,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             type.unit != null &&
             !isCurrencyUnit(type.unit) && (
               <MenuItem key="all" icon={<All />} selected>
-                {computer.formatUnit(type.unit, N(1))}
+                {formatUnit('en-US', type.unit, ONE)}
               </MenuItem>
             )}
           <MenuItem
@@ -163,7 +165,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                         known: true,
                         unit: unit.name,
                         baseSuperQuantity: unit.superBaseQuantity,
-                        baseQuantity: unit.name as Unit['baseQuantity'],
+                        baseQuantity: unit.name as Unit.Unit['baseQuantity'],
                       },
                     ])
                   )
@@ -171,7 +173,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 selected={type.kind === 'number' && sameUnits(type.unit, unit)}
                 itemAlignment="center"
               >
-                <span css={{ marginLeft: '2px' }}>{unit.baseQuantity}</span>
+                <span css={{ marginLeft: '6px' }}>{unit.baseQuantity}</span>
               </MenuItem>
             ))}
           </MenuList>

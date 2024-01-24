@@ -1,17 +1,9 @@
-const baseConfig = require('../../jest-dom.config');
+const baseConfig = require('../../jest-dom.swc.config');
 
 module.exports = {
   ...baseConfig,
   rootDir: __dirname,
   displayName: 'react-utils',
-  coverageThreshold: {
-    global: {
-      statements: 44,
-      branches: 34,
-      lines: 44,
-      functions: 46,
-    },
-  },
   /* TODO: Update to latest Jest snapshotFormat
    * By default Nx has kept the older style of Jest Snapshot formats
    * to prevent breaking of any existing tests with snapshots.

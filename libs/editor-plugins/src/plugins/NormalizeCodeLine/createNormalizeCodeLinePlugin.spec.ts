@@ -1,15 +1,12 @@
-import { Computer } from '@decipad/computer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 import {
   CodeLineElement,
-  createTPlateEditor,
+  createMyPlateEditor,
+  createMyPlugins,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import {
-  createPlugins,
-  normalizeEditor,
-  PlateEditor,
-} from '@udecode/plate-common';
+import { normalizeEditor, PlateEditor } from '@udecode/plate-common';
 import { createNormalizeCodeLinePlugin } from './createNormalizeCodeLinePlugin';
 
 function codeLine(code: string): CodeLineElement {
@@ -21,9 +18,9 @@ function codeLine(code: string): CodeLineElement {
 
 let editor: PlateEditor;
 beforeEach(() => {
-  const computer = new Computer();
-  const plugins = createPlugins([createNormalizeCodeLinePlugin(computer)]);
-  editor = createTPlateEditor({
+  const computer = getRemoteComputer();
+  const plugins = createMyPlugins([createNormalizeCodeLinePlugin(computer)]);
+  editor = createMyPlateEditor({
     plugins,
   }) as never;
 });

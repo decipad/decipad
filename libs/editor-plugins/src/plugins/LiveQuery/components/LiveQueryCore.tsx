@@ -1,12 +1,12 @@
 import { getAnalytics } from '@decipad/client-events';
-import { Result } from '@decipad/computer';
+import { Result } from '@decipad/remote-computer';
 import { useNodePath } from '@decipad/editor-hooks';
 import {
   LiveQueryElement,
   MyEditor,
   MyValue,
   TableCellType,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
 import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
@@ -46,7 +46,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   element,
   showLiveQueryResults = false,
 }) => {
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = useNodePath(element);
 
   const liveQuery = useLiveQuery({

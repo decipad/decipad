@@ -142,6 +142,7 @@ export type PadInput = {
   isTemplate?: number;
   isPublic?: boolean;
   isPublicWritable?: boolean;
+  gist?: PadRecord['gist'];
 };
 
 export type SectionInput = {
@@ -223,10 +224,43 @@ export type ExternalDataSourceProvider =
   | 'redshift'
   | 'mariadb';
 
+export interface CreditsPricePlan {
+  id: ID;
+  name?: string;
+  description?: string;
+  price: number;
+  credits: number;
+  isDefault?: boolean;
+  promotionTag?: string;
+  currency: string;
+}
+
+export interface CreditsPlan {
+  id: ID;
+  title?: string;
+  description?: string;
+  plans: CreditsPricePlan[];
+}
+
+export interface SubscriptionPlan {
+  paymentLink?: string;
+  credits?: number;
+  queries?: number;
+  seats?: number;
+  description?: string;
+  price?: number;
+  currency?: string;
+  title: string;
+  id: string;
+  key: string;
+  isDefault?: boolean;
+  storage?: number;
+}
+
 /* Pagination */
 
 export type PageInput = {
-  cursor?: string;
+  cursor?: string | null;
   maxItems: number;
 };
 
@@ -341,6 +375,8 @@ export interface PadRecord extends TableRecordBase {
   section_id?: string;
   archived?: boolean;
   isTemplate?: number;
+
+  gist?: 'ai';
 }
 
 export interface SectionRecord extends TableRecordBase {
@@ -354,6 +390,7 @@ export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
   isPremium?: boolean;
+  plan?: string;
 }
 
 export interface TagRecord extends TableRecordBase {
@@ -495,11 +532,14 @@ export interface SecretRecord extends TableRecordBase {
 }
 export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   workspace_id: ID;
-  customer_id?: string;
   clientReferenceId: string;
   paymentLink: string;
   paymentStatus: string;
   email: string;
+  credits?: number;
+  queries?: number;
+  storage?: number;
+  seats?: number;
 }
 
 export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
@@ -701,6 +741,7 @@ export interface ResourceUsageRecord extends TableRecordBase {
   // /openai/gpt-4-1106/users
   id: ID;
   consumption: number;
+  quotaLimit?: number;
 }
 
 export type ResourceConsumer = 'users' | 'workspaces';

@@ -36,7 +36,9 @@ export interface UserMessage extends BaseMessage {
 export type SingleEvent = {
   readonly id: string;
   readonly content: string;
+  readonly uiContent?: string;
   readonly function_call?: unknown;
+  readonly result?: unknown;
   readonly element?: {
     label: string;
     id: string;
@@ -57,6 +59,7 @@ export interface AssistantMessage extends BaseMessage {
   readonly type: 'assistant';
   readonly content: string;
   readonly replyTo: string | null;
+  readonly suggestions?: string[];
   readonly integrationData?: IntegrationMessageData;
 }
 

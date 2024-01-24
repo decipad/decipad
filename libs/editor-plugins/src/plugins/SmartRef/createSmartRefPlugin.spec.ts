@@ -1,7 +1,7 @@
-import { Computer } from '@decipad/computer';
+import { getRemoteComputer, RemoteComputer } from '@decipad/remote-computer';
 import {
   CodeLineElement,
-  createTPlateEditor,
+  createMyPlateEditor,
   ELEMENT_CODE_LINE,
   ELEMENT_SMART_REF,
   ELEMENT_TABLE,
@@ -26,9 +26,9 @@ jest.mock('nanoid', () => ({
 }));
 
 let editor: MyEditor;
-let computer: Computer;
+let computer: RemoteComputer;
 beforeEach(() => {
-  editor = createTPlateEditor({
+  editor = createMyPlateEditor({
     plugins: [createSmartRefPlugin()],
   });
   editor.children = [
@@ -64,7 +64,7 @@ beforeEach(() => {
     createCodeLine({ id: 'varId', code: 'var = 1' }),
   ] as unknown as MyValue;
 
-  computer = new Computer();
+  computer = getRemoteComputer();
 });
 
 it('can turn text into smartrefs', async () => {

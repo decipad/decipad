@@ -7,17 +7,19 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { EditorSidebar } from '@decipad/editor-components';
 import {
   EditorNotebookFragment,
+  useClaimNotebookMutation,
   useFinishOnboarding,
   useGetNotebookMetaQuery,
   useGetWorkspacesQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
 import {
-  AiUsageProvider,
   ComputerContextProvider,
   ControllerProvider,
   EditorChangeContextProvider,
   EditorStylesContext,
+  useAiCreditsStore,
+  useAiUsage,
   useCurrentWorkspaceStore,
   useNotebookMetaData,
 } from '@decipad/react-contexts';
@@ -29,9 +31,11 @@ import {
   GlobalThemeStyles,
   TopbarPlaceholder,
   NotebookTopbar,
+  UndoButtons,
   EditorIcon,
   NotebookTabs,
   AssistantChatPlaceholder,
+  AddCreditsModal,
 } from '@decipad/ui';
 import {
   FC,
@@ -42,6 +46,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
 } from 'react';
 import { Subject, interval, debounce } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
@@ -51,7 +56,7 @@ import { lazyLoad } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { useEditorUndoState } from './hooks';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
@@ -100,6 +105,9 @@ export const NewNotebook: FC = () => {
   useAnimateMutations();
   useFinishOnboarding();
 
+  const { isBuyCreditsModalOpen, setIsBuyCreditsModalOpen } =
+    useAiCreditsStore();
+
   if (error) {
     return getNotebookError(error);
   }
@@ -139,6 +147,15 @@ export const NewNotebook: FC = () => {
             }
             isEmbed={isEmbed}
           />
+          {
+            <Suspense>
+              {isBuyCreditsModalOpen && (
+                <AddCreditsModal
+                  closeAction={() => setIsBuyCreditsModalOpen(false)}
+                />
+              )}
+            </Suspense>
+          }
         </ComputerContextProvider>
       </ControllerProvider.Provider>
     </DocsyncEditorProvider.Provider>
@@ -259,7 +276,6 @@ const NewEditor: FC<{
       setError(actions.error);
     }
   }, [actions.error, setError]);
-
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
   const onNotebookTitleChange = useNotebookTitleChange(
@@ -306,7 +322,6 @@ const NewEditor: FC<{
         initialState={actions.initialState}
         getAttachmentForm={actions.getAttachmentForm}
         onAttached={actions.onAttached}
-        onCreateSnapshot={actions.onCreateSnapshot}
       />
     </EditorStylesContext.Provider>
   );
@@ -359,12 +374,17 @@ const SNAPSHOT_NAME = 'Published 1';
  */
 const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
   const docsync = useContext(DocsyncEditorProvider);
+  const [searchParams] = useSearchParams();
 
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
 
   const [result] = useGetWorkspacesQuery();
   const { data: workspaceData } = result;
+  const [isNotebookCreated, setIsNotebookCreated] = useState(
+    searchParams.get('openAiPanel') === 'true'
+  );
+  const isNotebookCreatedRef = useRef(false);
 
   const allWorkspaces = useMemo(
     () =>
@@ -388,16 +408,30 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     toggleAiMode: state.toggleAIMode,
   }));
 
+  useEffect(() => {
+    if (isNotebookCreated && !isNotebookCreatedRef.current) {
+      setIsNotebookCreated(false);
+      if (!aiModeData.aiMode) {
+        aiModeData.toggleAiMode();
+      }
+      isNotebookCreatedRef.current = true;
+    }
+  }, [isNotebookCreated, aiModeData]);
+
   const [canUndo, canRedo] = useEditorUndoState(docsync);
 
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
 
+  const isGPTGenerated = meta.data?.getPadById?.gist === 'AI';
+
   const permission = meta.data?.getPadById?.myPermissionType;
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
+
+  const [, claimNotebook] = useClaimNotebookMutation();
 
   /**
    * Edge case. We default to a closed sidebar,
@@ -488,19 +522,12 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
     meta.data?.getPadById?.isPublic,
   ]);
 
-  const revertChanges = useCallback(() => {
-    while (docsync?.undoManager?.canUndo()) {
-      docsync.undoManager.undo();
-    }
-  }, [docsync?.undoManager]);
-
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
 
   return (
     <NotebookTopbar
-      onRevertChanges={revertChanges}
       permissionType={permission}
       hasUnpublishedChanges={hasUnpublishedChanges}
       notebookMeta={meta.data?.getPadById}
@@ -508,16 +535,28 @@ const NewTopbar: FC<{ notebookId: string }> = ({ notebookId }) => {
       notebookMetaActions={actions}
       notebookAccessActions={accessActions}
       isNewNotebook={false}
-      canUndo={canUndo}
-      canRedo={canRedo}
+      onClearAll={() => {}}
       isEmbed={isEmbed}
-      onRedo={() => docsync?.undoManager?.redo() || noop}
-      onUndo={() => docsync?.undoManager?.undo() || noop}
-      onClearAll={() => docsync?.clearAll()}
       sidebarOpen={sidebarData.sidebarOpen}
       toggleSidebar={sidebarData.toggleSidebar}
       aiMode={aiModeData.aiMode}
       toggleAIMode={aiModeData.toggleAiMode}
+      isGPTGenerated={isGPTGenerated}
+      onClaimNotebook={() => {
+        claimNotebook({ notebookId }).then(() => {
+          window.location.reload();
+        });
+      }}
+      UndoButtons={
+        <UndoButtons
+          canUndo={canUndo}
+          canRedo={canRedo}
+          isEmbed={isEmbed}
+          onRedo={() => docsync?.undoManager?.redo() || noop}
+          onUndo={() => docsync?.undoManager?.undo() || noop}
+          onRevertChanges={() => docsync?.clearAll()}
+        />
+      }
     />
   );
 };
@@ -555,39 +594,61 @@ const NewAssistant: FC<NewAssistantProps> = ({ notebookId }) => {
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+  const {
+    updateUsage,
+    promptTokensUsed,
+    completionTokensUsed,
+    tokensQuotaLimit,
+  } = useAiUsage();
+
+  const isReadOnly =
+    meta.data?.getPadById?.myPermissionType === 'READ' ||
+    meta.data?.getPadById?.myPermissionType == null;
 
   const [isAssistantOpen] = useNotebookMetaData((state) => [state.aiMode]);
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
-  const [prompt, completion, isPremium] = useMemo(() => {
+  const quotaLimitFromPlan =
+    actions.notebook?.workspace?.workspaceSubscription?.credits ?? 0;
+
+  useEffect(() => {
     const workspace = meta.data?.getPadById?.workspace;
     const usageList = workspace?.resourceUsages ?? [];
-    const isWorkspacePremium = workspace?.isPremium;
 
     const aiUsage = usageList.filter((u) => u?.resourceType === 'openai') ?? [];
     const promptTokens =
       aiUsage.find((u) => u?.id.includes('prompt'))?.consumption ?? 0;
     const completionTokens =
       aiUsage.find((u) => u?.id.includes('completion'))?.consumption ?? 0;
+    const tokensLimit = aiUsage[0]?.quotaLimit ?? quotaLimitFromPlan;
 
-    return [promptTokens, completionTokens, isWorkspacePremium];
-  }, [meta.data?.getPadById?.workspace]);
+    // we only want to update the usage with the DB values when the user refreshes the page
+    if (!promptTokensUsed && !completionTokensUsed && !tokensQuotaLimit) {
+      updateUsage({
+        promptTokensUsed: promptTokens,
+        completionTokensUsed: completionTokens,
+        tokensQuotaLimit: tokensLimit,
+      });
+    }
+  }, [
+    updateUsage,
+    meta.data?.getPadById?.workspace,
+    promptTokensUsed,
+    completionTokensUsed,
+    tokensQuotaLimit,
+    quotaLimitFromPlan,
+  ]);
 
-  if (isAssistantOpen && !isEmbed && editor) {
+  if (isAssistantOpen && !isEmbed && editor && !isReadOnly) {
     return (
-      <AiUsageProvider
-        promptTokensUsed={prompt}
-        completionTokensUsed={completion}
-      >
-        <AssistantChat
-          notebookId={notebookId}
-          workspaceId={actions.notebook?.workspace?.id ?? ''}
-          editor={editor}
-          isPremium={Boolean(isPremium)}
-        />
-      </AiUsageProvider>
+      <AssistantChat
+        notebookId={notebookId}
+        workspaceId={actions.notebook?.workspace?.id ?? ''}
+        editor={editor}
+        limitPerPlan={quotaLimitFromPlan}
+      />
     );
   }
 

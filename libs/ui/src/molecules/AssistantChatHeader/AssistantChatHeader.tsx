@@ -1,10 +1,17 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { componentCssVars, cssVar, p12Bold, p13Medium } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p12Bold,
+  p12Medium,
+  p13Medium,
+} from '../../primitives';
 import { Magic, Trash } from '../../icons';
-import { Tooltip } from '../../atoms';
+import { Button, Tooltip } from '../../atoms';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCallback } from 'react';
+import { useAiCreditsStore } from '@decipad/react-contexts';
 
 export const wrapperStyles = css({
   display: 'flex',
@@ -51,7 +58,7 @@ export const titleStyles = css(p13Medium, {
 const tagStyles = css(p13Medium, {
   color: cssVar('textSubdued'),
   height: 32,
-  padding: '0px 8px',
+  padding: '2px 8px',
   margin: '-4px -8px',
   display: 'flex',
   alignItems: 'center',
@@ -103,43 +110,67 @@ const tooltipTextStyles = css({
   color: componentCssVars('TooltipTextSecondary'),
 });
 
-const creditsStyles = css(tagStyles, {
-  display: 'flex',
-  alignItems: 'center',
-  gap: '4px',
-  label: {
-    ...p12Bold,
-    backgroundColor: cssVar('backgroundHeavier'),
+const creditsStyles = (noCreditsLeft: boolean) =>
+  css(tagStyles, {
     display: 'flex',
-    height: '16px',
-    padding: '0px 4px',
-    justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: '4px',
-  },
+    gap: '4px',
+    label: {
+      ...p12Bold,
+      backgroundColor: noCreditsLeft
+        ? componentCssVars('ErrorBlockError')
+        : cssVar('backgroundHeavier'),
+      display: 'flex',
+      height: '16px',
+      padding: '10px 4px',
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderRadius: '4px',
+    },
+  });
+
+const addMoreCreditsButton = css(p12Medium, {
+  borderRadius: '4px',
+  padding: '2px 4px',
+  backgroundColor: componentCssVars('ButtonTertiaryAltDefaultBackground'),
+  color: componentCssVars('ButtonTertiaryAltDefaultText'),
+  display: 'inline',
 });
 
-const Credits: React.FC<{ creditsUsed: number; creditsQuota: number }> = ({
-  creditsUsed,
-  creditsQuota,
-}) => (
-  <Tooltip
-    trigger={
-      <div css={creditsStyles}>
-        <span>Credits</span>
-        <label>
-          <span>{Math.max(0, creditsQuota - creditsUsed)}</span>
-        </label>
+const Credits: React.FC<{
+  creditsUsed: number;
+  creditsQuota: number;
+}> = ({ creditsUsed, creditsQuota }) => {
+  const { setIsBuyCreditsModalOpen } = useAiCreditsStore();
+  const creditsLeft = Math.max(0, creditsQuota - creditsUsed);
+  return (
+    <Tooltip
+      trigger={
+        <div css={creditsStyles(creditsLeft === 0)}>
+          <span>Credits</span>
+          <label>
+            <span>{Math.max(0, creditsLeft)}</span>
+          </label>
+          {isFlagEnabled('AI_BUY_MORE_CREDITS') && (
+            <Button
+              type="secondary"
+              styles={addMoreCreditsButton}
+              onClick={() => setIsBuyCreditsModalOpen(true)}
+            >
+              Buy more
+            </Button>
+          )}
+        </div>
+      }
+      side="bottom"
+      variant="small"
+    >
+      <div css={tooltipTitleStyles}>
+        {Math.min(creditsQuota, creditsUsed)}/{creditsQuota} used
       </div>
-    }
-    side="bottom"
-    variant="small"
-  >
-    <div css={tooltipTitleStyles}>
-      {Math.min(creditsQuota, creditsUsed)}/{creditsQuota} used
-    </div>
-  </Tooltip>
-);
+    </Tooltip>
+  );
+};
 
 type AssistantChatHeaderProps = {
   onClear: () => void;
@@ -191,7 +222,11 @@ export const AssistantChatHeader: React.FC<AssistantChatHeaderProps> = ({
         )}
         <Tooltip
           trigger={
-            <button css={buttonStyles} onClick={handleStop}>
+            <button
+              css={buttonStyles}
+              onClick={handleStop}
+              data-testid="ai-chat-clear"
+            >
               <Trash />
             </button>
           }
