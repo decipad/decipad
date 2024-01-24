@@ -19,6 +19,7 @@ describe('contract operators', () => {
           "functionness": false,
           "indexName": null,
           "indexedBy": null,
+          "logicness": false,
           "node": Object {
             "args": Array [
               Object {
@@ -69,6 +70,7 @@ describe('contract operators', () => {
                       "functionness": false,
                       "indexName": null,
                       "indexedBy": null,
+                      "logicness": false,
                       "node": null,
                       "nothingness": false,
                       "numberError": null,
@@ -79,6 +81,7 @@ describe('contract operators', () => {
                       "rowCellTypes": null,
                       "rowCount": undefined,
                       "rowIndexName": null,
+                      "solution": false,
                       "symbol": null,
                       "type": "number",
                       "unit": null,
@@ -126,6 +129,7 @@ describe('contract operators', () => {
           "rowCellTypes": null,
           "rowCount": undefined,
           "rowIndexName": null,
+          "solution": false,
           "symbol": null,
           "type": null,
           "unit": null,

@@ -307,3 +307,6 @@ build
 
 apps/frontend/.swc
 libs/live-connect/**/*.bundle.js
+
+# Vite
+vite.config.*

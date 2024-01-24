@@ -1,10 +1,11 @@
 import DeciNumber from '@decipad/number';
 // eslint-disable-next-line no-restricted-imports
 import { Type, Value, compare, buildType as t } from '@decipad/language-types';
+// eslint-disable-next-line no-restricted-imports
+import { implies } from '@decipad/language-logic';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { BuiltinSpec } from '../interfaces';
 import { getDefined, getInstanceof } from '@decipad/utils';
-import { implies } from '@decipad/language-logic';
 
 const extractDateValues = async (a: Value.Value) => {
   const aVal = getInstanceof(a, Value.DateValue);

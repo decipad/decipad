@@ -1,7 +1,6 @@
 import { zip } from '@decipad/utils';
 import { parseBlock } from '.';
 import { walkAst } from '../utils';
-import { prettyPrintAST } from './utils';
 
 function cleanSourceMap(ast) {
   walkAst(ast, (node) => {
