@@ -309,4 +309,5 @@ apps/frontend/.swc
 libs/live-connect/**/*.bundle.js
 
 # Vite
-vite.config.*
+apps/frontend/vite.config.d.ts
+apps/frontend/vite.config.js
