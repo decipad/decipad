@@ -76,7 +76,7 @@ export const changeColumnType = (
             assertElementType(entry[0], ELEMENT_TD);
 
             replaceNodeChildren(editor, {
-              at: [...path, counter - 1, columnIndex, 0],
+              at: entry[1],
               nodes: { text: '' },
               removeOptions: { voids: true },
             });
