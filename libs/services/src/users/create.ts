@@ -42,7 +42,7 @@ async function createInitialWorkspace(
   const notebooks: Array<PadRecord> = [];
   /* eslint-disable no-await-in-loop */
 
-  const createdAt = new Date().getTime() / 1000; // for database
+  const createdAt = Math.floor(new Date().getTime()) / 1000; // for database
 
   await Promise.all(
     initialWorkspaceSpec.notebooks.map(async (notebook, i) => {
