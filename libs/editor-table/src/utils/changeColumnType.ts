@@ -19,7 +19,7 @@ import { formatResultPreview } from '@decipad/format';
 import {
   getNode,
   hasNode,
-  insertText,
+  replaceNodeChildren,
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate-common';
@@ -35,10 +35,6 @@ export const changeColumnType = (
   columnIndex: number,
   computer?: RemoteComputer // Needed when changing from dropdown to other types
 ) => {
-  debugger;
-  insertText(editor, 'Hello, World!', {
-    at: [0, 0],
-  });
   withoutNormalizing(editor, () => {
     if (cellType?.kind === 'table-formula') {
       setNodes<TableElement>(
@@ -79,8 +75,10 @@ export const changeColumnType = (
             if (!entry) continue;
             assertElementType(entry[0], ELEMENT_TD);
 
-            insertText(editor, '', {
+            replaceNodeChildren(editor, {
               at: [...path, counter - 1, columnIndex, 0],
+              nodes: { text: '' },
+              removeOptions: { voids: true },
             });
           }
         }
@@ -94,9 +92,13 @@ export const changeColumnType = (
           let entry = getNodeEntrySafe(editor, [...path, counter, columnIndex]);
           while (entry) {
             entry = getNodeEntrySafe(editor, [...path, counter, columnIndex]);
+
             counter += 1;
             if (!entry) continue;
+
             assertElementType(entry[0], ELEMENT_TD);
+
+            const nodePath = entry[1];
 
             const result = computer.getBlockIdResult$.get(
               entry[0].children[0].text
@@ -104,17 +106,11 @@ export const changeColumnType = (
             if (!result) continue;
 
             const textResult = formatResultPreview(result);
-            debugger;
-            const something = getNode(editor, [
-              ...path,
-              counter - 1,
-              columnIndex,
-              0,
-            ]);
-            console.log('path', [...path, counter - 1, columnIndex, 0]);
-            editor.insertText('Hello, World!');
-            insertText(editor, textResult, {
-              at: [0],
+
+            replaceNodeChildren(editor, {
+              at: nodePath,
+              nodes: { text: textResult },
+              removeOptions: { voids: true },
             });
           }
         }
