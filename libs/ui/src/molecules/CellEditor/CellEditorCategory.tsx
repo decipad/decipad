@@ -8,7 +8,7 @@ import { getNode, setNodes } from '@udecode/plate-common';
 import { useTEditorRef, TableHeaderElement } from '@decipad/editor-types';
 import { Caret } from '../../icons';
 import { nanoid } from 'nanoid';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 
 export const CellEditorCategory = (cellProps: CellProps) => {
   const { cellType, path, value, onChange } = cellProps;
@@ -82,6 +82,7 @@ export const CellEditorCategory = (cellProps: CellProps) => {
     updateList();
   }, [updateList, open]);
 
+  const isReadOnly = useIsEditorReadOnly();
   const result = computer.getBlockIdResult(value);
   return (
     <div>
@@ -107,7 +108,7 @@ export const CellEditorCategory = (cellProps: CellProps) => {
           updateList();
         }}
         groups={groups}
-        isEditingAllowed
+        isEditingAllowed={!isReadOnly}
       >
         <div css={{ display: 'flex', alignItems: 'center' }}>
           <div css={{ display: 'flex', alignItems: 'center', width: '100%' }}>

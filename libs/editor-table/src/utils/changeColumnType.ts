@@ -66,7 +66,7 @@ export const changeColumnType = (
           }
         );
 
-        if (cellType?.kind === 'dropdown') {
+        if (cellType?.kind === 'dropdown' || cellType?.kind === 'category') {
           let counter = 2;
           let entry = getNodeEntrySafe(editor, [...path, counter, columnIndex]);
           while (entry) {

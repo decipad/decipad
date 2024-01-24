@@ -4,7 +4,6 @@ import { createSliderBelow } from 'apps/e2e/utils/page/Block';
 import {
   addColumn,
   createTable,
-  downloadTableCSV,
   focusOnTableColumnFormula,
   getFromTable,
   renameColumn,
