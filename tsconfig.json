@@ -112,13 +112,9 @@
       "@decipad/lambdas": ["libs/lambdas/src/index.ts"],
       "@decipad/language": ["libs/language/src/index.ts"],
       "@decipad/language-builtins": ["libs/language-builtins/src/index.ts"],
-<<<<<<< HEAD
       "@decipad/language-logic": ["libs/language-logic/src/index.ts"],
-=======
       "@decipad/language-types": ["libs/language-types/src/index.ts"],
       "@decipad/language-units": ["libs/language-units/src/index.ts"],
-      "@decipad/language-utils": ["libs/language-utils/src/index.ts"],
->>>>>>> main
       "@decipad/live-connect": ["libs/live-connect/src/index.ts"],
       "@decipad/message-packer": ["libs/message-packer/src/index.ts"],
       "@decipad/meta": ["libs/meta/src/index.ts"],

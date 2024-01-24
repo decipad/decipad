@@ -79,7 +79,7 @@ export const evaluateSolution = async (
       node,
     });
   }
-  const allGoals = and(...goals.sort(sortGoals).map((g) => g.goal));
+  const allGoals = and(...goals.map((g) => g.goal));
   const result = run(allGoals, realm.logicVar(name), MAX_GOAL_RUN_CYCLES);
 
   return Value.LogicSolutionsValue.fromResult(
