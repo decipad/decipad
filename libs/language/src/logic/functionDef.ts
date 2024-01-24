@@ -77,8 +77,6 @@ export const evaluateFunctionDefLogic = async (
           }
           return pkg;
         }
-        // fn = bodyVal.value.fn;
-        // break;
         case 'ref': {
           const value = pkg2.find(bodyVal.value);
           if (value != null && !isLvar(value) && callingNode) {
