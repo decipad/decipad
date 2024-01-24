@@ -106,10 +106,11 @@ export const changeColumnType = (
             if (!result) continue;
 
             const textResult = formatResultPreview(result);
-
             replaceNodeChildren(editor, {
               at: nodePath,
-              nodes: { text: textResult },
+              nodes: {
+                text: result.type.kind === 'string' ? textResult : '',
+              },
               removeOptions: { voids: true },
             });
           }
