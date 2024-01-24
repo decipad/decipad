@@ -34,6 +34,17 @@ export type Attachment = {
   userId?: Maybe<Scalars['String']['output']>;
 };
 
+export type Comment = {
+  __typename?: 'Comment';
+  block_id: Scalars['String']['output'];
+  content: Scalars['String']['output'];
+  dateCreated: Scalars['Int']['output'];
+  dateUpdated?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['ID']['output'];
+  pad_id: Scalars['String']['output'];
+  user_id: Scalars['String']['output'];
+};
+
 export type CreateAttachmentForm = {
   __typename?: 'CreateAttachmentForm';
   fields: Array<KeyValue>;
@@ -649,6 +660,7 @@ export type PermissionType =
 export type Query = {
   __typename?: 'Query';
   featuredPad?: Maybe<Pad>;
+  getCommentsByPadId?: Maybe<Array<Maybe<Comment>>>;
   getCreditsPlans?: Maybe<CreditsPlan>;
   getExternalDataSource: ExternalDataSource;
   getExternalDataSources: PagedResult;
@@ -669,6 +681,11 @@ export type Query = {
   tags: Array<Scalars['String']['output']>;
   version?: Maybe<Scalars['String']['output']>;
   workspaces: Array<Workspace>;
+};
+
+
+export type QueryGetCommentsByPadIdArgs = {
+  padId: Scalars['String']['input'];
 };
 
 
@@ -1148,6 +1165,7 @@ export type ResolversUnionTypes<RefType extends Record<string, unknown>> = {
 export type ResolversTypes = {
   Attachment: ResolverTypeWrapper<Attachment>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  Comment: ResolverTypeWrapper<Comment>;
   CreateAttachmentForm: ResolverTypeWrapper<CreateAttachmentForm>;
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   CreditPricePlan: ResolverTypeWrapper<CreditPricePlan>;
@@ -1225,6 +1243,7 @@ export type ResolversTypes = {
 export type ResolversParentTypes = {
   Attachment: Attachment;
   Boolean: Scalars['Boolean']['output'];
+  Comment: Comment;
   CreateAttachmentForm: CreateAttachmentForm;
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   CreditPricePlan: CreditPricePlan;
@@ -1304,6 +1323,17 @@ export type AttachmentResolvers<ContextType = GraphqlContext, ParentType extends
   uploadedBy?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   userId?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CommentResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Comment'] = ResolversParentTypes['Comment']> = {
+  block_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  content?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  dateCreated?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  dateUpdated?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1514,6 +1544,7 @@ export type PermissionResolvers<ContextType = GraphqlContext, ParentType extends
 
 export type QueryResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   featuredPad?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType>;
+  getCommentsByPadId?: Resolver<Maybe<Array<Maybe<ResolversTypes['Comment']>>>, ParentType, ContextType, RequireFields<QueryGetCommentsByPadIdArgs, 'padId'>>;
   getCreditsPlans?: Resolver<Maybe<ResolversTypes['CreditsPlan']>, ParentType, ContextType>;
   getExternalDataSource?: Resolver<ResolversTypes['ExternalDataSource'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourceArgs, 'id'>>;
   getExternalDataSources?: Resolver<ResolversTypes['PagedResult'], ParentType, ContextType, RequireFields<QueryGetExternalDataSourcesArgs, 'notebookId' | 'page'>>;
@@ -1798,6 +1829,7 @@ export type WorkspacesChangesResolvers<ContextType = GraphqlContext, ParentType 
 
 export type Resolvers<ContextType = GraphqlContext> = {
   Attachment?: AttachmentResolvers<ContextType>;
+  Comment?: CommentResolvers<ContextType>;
   CreateAttachmentForm?: CreateAttachmentFormResolvers<ContextType>;
   CreditPricePlan?: CreditPricePlanResolvers<ContextType>;
   CreditsPlan?: CreditsPlanResolvers<ContextType>;

@@ -59,6 +59,19 @@ type Mutation {
 type Subscription {
   subscribeToNothing: Boolean
 }
+type Comment {
+  id: ID!
+  content: String!
+  user_id: String!
+  pad_id: String!
+  block_id: String!
+  dateCreated: Int!
+  dateUpdated: Int
+}
+
+extend type Query {
+  getCommentsByPadId(padId: String!): [Comment]
+}
 scalar DateTime
 enum ExternalProvider {
   decipad

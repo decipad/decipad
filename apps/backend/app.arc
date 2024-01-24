@@ -284,6 +284,14 @@ secrets
   secret String
   encrypt true
 
+comments
+  id *String
+  content String
+  user_id String
+  pad_id String
+  block_id String
+  dateUpdated Number
+
 # Big composite key
 # /resource_type/sub_type/field_name/[users/workspaces]/id
 # /openai/gpt-4-1106/users

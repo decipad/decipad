@@ -575,6 +575,15 @@ export interface ExternalKeyRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
 }
 
+export interface CommentRecord extends TableRecordBase {
+  content: string;
+  pad_id: string;
+  user_id: string;
+  block_id: string;
+  dateCreated: number;
+  dateUpdated: number;
+}
+
 export interface LogRecord extends TableRecordBase {
   resource: string;
   seq: string;
@@ -642,6 +651,7 @@ export interface EnhancedDataTables {
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
   workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
   resourceusages: EnhancedDataTable<ResourceUsageRecord>;
+  comments: EnhancedDataTable<CommentRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
