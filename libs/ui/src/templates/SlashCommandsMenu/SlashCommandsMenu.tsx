@@ -145,7 +145,6 @@ const submitFormItems = (paint: boolean) => {
       command: 'submit-form',
       title: 'Submit form',
       description: 'Make document submittable to readers',
-      // TODO change
       icon: paintIcon(<EmailSlash />, color),
       enabled: true,
       extraSearchTerms: [
