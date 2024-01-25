@@ -131,7 +131,11 @@ const TryOrDuplicate: FC<TopbarActions & AccessInfo> = ({
 
   if (isAuthenticated) {
     return (
-      <Button type="primaryBrand" onClick={onDuplicateNotebook}>
+      <Button
+        type="primaryBrand"
+        onClick={onDuplicateNotebook}
+        data-testId="duplicate-button"
+      >
         Duplicate Notebook
       </Button>
     );
