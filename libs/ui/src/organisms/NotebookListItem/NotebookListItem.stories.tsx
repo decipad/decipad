@@ -25,8 +25,6 @@ const args: ComponentProps<typeof NotebookListItem> = {
     onChangeStatus: asyncNoop,
     onDuplicateNotebook: asyncNoop,
   },
-  onChangeStatus: () => {},
-  onMoveToSection: () => {},
   notebookId: '123',
   isArchived: false,
   workspaces: [],
