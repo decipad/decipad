@@ -25,6 +25,7 @@ export interface TopbarActions {
   readonly onToggleSidebar: () => void;
   readonly onTryDecipadClick: () => void;
   readonly onClaimNotebook: () => void;
+  readonly onDuplicateNotebook: () => void;
 
   // info
   readonly isSidebarOpen: boolean;

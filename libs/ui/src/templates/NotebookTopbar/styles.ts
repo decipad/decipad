@@ -257,6 +257,7 @@ export const AuthorsTrigger = styled.span({
 });
 
 export const SpanTinyPhoneHide = styled.span({
+  alignSelf: 'flex-end',
   [tinyPhone]: {
     display: 'none',
   },

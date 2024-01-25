@@ -120,18 +120,26 @@ const BackButton: FC<AccessInfo & TopbarActions> = ({
   );
 };
 
-const TryDecipad: FC<TopbarActions & AccessInfo> = ({
-  isGPTGenerated,
+const TryOrDuplicate: FC<TopbarActions & AccessInfo> = ({
+  isAuthenticated,
   onTryDecipadClick,
+  onDuplicateNotebook,
 }) => {
   const href = `/?redirectAfterLogin=${encodeURIComponent(
     window.location.pathname
   )}`;
-  const text = isGPTGenerated ? 'Sign up to edit' : 'Try Decipad';
+
+  if (isAuthenticated) {
+    return (
+      <Button type="primaryBrand" onClick={onDuplicateNotebook}>
+        Duplicate Notebook
+      </Button>
+    );
+  }
 
   return (
     <Button href={href} type="primaryBrand" onClick={onTryDecipadClick}>
-      {text}
+      Sign up to edit
     </Button>
   );
 };
@@ -181,7 +189,7 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({ actions, access, authors }) => {
         <Styled.RightContainer>
           <WritingAuthors {...authors} />
           <NotebookAuthors {...authors} />
-          <TryDecipad {...actions} {...access} />
+          <TryOrDuplicate {...actions} {...access} />
         </Styled.RightContainer>
       </Styled.InnerStyles>
     </Styled.DefaultTopbarWrapper>

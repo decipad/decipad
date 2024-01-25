@@ -102,6 +102,7 @@ const args: ComponentProps<typeof NotebookTopbar> = {
     onToggleSidebar: () => {},
     onTryDecipadClick: () => {},
     onClaimNotebook: () => {},
+    onDuplicateNotebook: () => {},
     isSidebarOpen: false,
   },
   authors: {
