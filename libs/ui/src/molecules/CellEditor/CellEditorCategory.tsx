@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { CodeResult, DropdownMenu } from '../../organisms';
 import { SelectItems } from 'libs/ui/src/atoms';
 import { getNode, setNodes } from '@udecode/plate-common';
-import { useTEditorRef, TableHeaderElement } from '@decipad/editor-types';
+import { useMyEditorRef, TableHeaderElement } from '@decipad/editor-types';
 import { Caret } from '../../icons';
 import { nanoid } from 'nanoid';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
@@ -17,7 +17,7 @@ export const CellEditorCategory = (cellProps: CellProps) => {
   const [open, setOpen] = useState(false);
   const [groups, setGroups] = useState<Array<SelectItems>>([]);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const computer = useComputer();
 
   const getCategories = useCallback(() => {
