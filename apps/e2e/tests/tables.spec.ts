@@ -297,6 +297,7 @@ test('Basic Table', async ({ testUser }) => {
 
   await test.step("deleting table doesn't delete block after", async () => {
     await testUser.page.getByTestId('paragraph-content').click();
+    await testUser.page.getByTestId('paragraph-content').dblclick();
     await testUser.page.keyboard.type('Hello, World');
     await testUser.notebook.deleteBlock(0);
     await expect(testUser.page.getByText('Hello, World')).toBeVisible();
