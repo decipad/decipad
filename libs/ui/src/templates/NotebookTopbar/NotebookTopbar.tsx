@@ -10,6 +10,7 @@ import { p13Bold } from '../../primitives';
 import { Anchor } from '../../utils';
 import * as Styled from './styles';
 import { GeneratedByAi } from './GeneratedByAi';
+import { PermissionType } from '@decipad/interfaces';
 
 const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>
@@ -102,6 +103,9 @@ export interface AccessInfo {
   readonly isAuthenticated: boolean;
   readonly isSharedNotebook: boolean;
   readonly hasWorkspaceAccess: boolean;
+  readonly permissionType: PermissionType;
+
+  readonly isGPTGenerated: boolean;
 }
 
 export interface TopbarActions {
@@ -113,7 +117,6 @@ export interface TopbarActions {
 
   // info
   readonly isSidebarOpen: boolean;
-  readonly isGPTGenerated: boolean;
 }
 
 const BackButton: FC<AccessInfo & TopbarActions> = ({
@@ -140,7 +143,7 @@ const BackButton: FC<AccessInfo & TopbarActions> = ({
   );
 };
 
-const TryDecipad: FC<TopbarActions> = ({
+const TryDecipad: FC<TopbarActions & AccessInfo> = ({
   isGPTGenerated,
   onTryDecipadClick,
 }) => {
@@ -184,11 +187,14 @@ export type TopbarGenericProps = {
   readonly access: AccessInfo;
   readonly actions: TopbarActions;
   readonly authors: Authors;
+
+  readonly isEmbed: boolean;
 };
 
-export const ReaderTopbar: FC<TopbarGenericProps> = ({
+const ReaderTopbar: FC<TopbarGenericProps> = ({
   UndoButtons,
   actions,
+  access,
 }) => {
   return (
     <Styled.DefaultTopbarWrapper>
@@ -206,13 +212,13 @@ export const ReaderTopbar: FC<TopbarGenericProps> = ({
           />
           {UndoButtons}
         </Styled.LeftContainer>
-        <TryDecipad {...actions} />
+        <TryDecipad {...actions} {...access} />
       </Styled.InnerStyles>
     </Styled.DefaultTopbarWrapper>
   );
 };
 
-export const EmbedTopbar: FC<TopbarGenericProps> = ({ UndoButtons }) => {
+const EmbedTopbar: FC<TopbarGenericProps> = ({ UndoButtons }) => {
   return (
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
@@ -234,7 +240,7 @@ export const EmbedTopbar: FC<TopbarGenericProps> = ({ UndoButtons }) => {
   );
 };
 
-export const WriterTopbar: FC<TopbarGenericProps> = ({
+const WriterTopbar: FC<TopbarGenericProps> = ({
   NotebookOptions,
   NotebookStatus,
   UndoButtons,
@@ -269,7 +275,7 @@ export const WriterTopbar: FC<TopbarGenericProps> = ({
   );
 };
 
-export const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access }) => {
+const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access, actions }) => {
   return (
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
@@ -288,7 +294,27 @@ export const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access }) => {
           <GeneratedByAi />
         </Styled.LeftContainer>
         <GPTUnauthed {...access} />
+        <TryDecipad {...access} {...actions} />
       </Styled.InnerStyles>
     </Styled.DefaultTopbarWrapper>
   );
+};
+
+export const NotebookTopbar: FC<TopbarGenericProps> = (props) => {
+  if (props.access.isGPTGenerated) {
+    return <AiGeneratedTopbar {...props} />;
+  }
+
+  if (props.isEmbed) {
+    return <EmbedTopbar {...props} />;
+  }
+
+  switch (props.access.permissionType) {
+    case null:
+    case 'READ':
+      return <ReaderTopbar {...props} />;
+    case 'WRITE':
+    case 'ADMIN':
+      return <WriterTopbar {...props} />;
+  }
 };
