@@ -311,15 +311,13 @@ export const SubmitForm: SubmitFormProps = ({ ...props }) => {
           workspaceId={workspaceId as string}
         />
       )}
-      {(element?.endpointUrlSecretName as string) && (
-        <Form
-          email={email}
-          formStatus={formStatus}
-          setEmail={setEmail}
-          onSubmit={handleSubmit}
-          resetForm={resetForm}
-        />
-      )}
+      <Form
+        email={email}
+        formStatus={formStatus}
+        setEmail={setEmail}
+        onSubmit={handleSubmit}
+        resetForm={resetForm}
+      />
     </div>
   );
 };
