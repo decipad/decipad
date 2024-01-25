@@ -9,6 +9,15 @@ import { useMyEditorRef, TableHeaderElement } from '@decipad/editor-types';
 import { Caret } from '../../icons';
 import { nanoid } from 'nanoid';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import { css } from '@emotion/react';
+
+const outterCellStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  width: '100%',
+});
+
+const caretStyles = css({ width: 16, height: 16, marginLeft: 'auto' });
 
 export const CellEditorCategory = (cellProps: CellProps) => {
   const { cellType, path, value, onChange } = cellProps;
@@ -21,7 +30,7 @@ export const CellEditorCategory = (cellProps: CellProps) => {
   const computer = useComputer();
 
   const getCategories = useCallback(() => {
-    const header = getNode(editor, [path[0], 1, path[2]]) as TableHeaderElement;
+    const header = getNode<TableHeaderElement>(editor, [path[0], 1, path[2]]);
     return header?.categoryValues ? Array.from(header.categoryValues) : [];
   }, [editor, path]);
 
@@ -110,17 +119,12 @@ export const CellEditorCategory = (cellProps: CellProps) => {
         groups={groups}
         isEditingAllowed={!isReadOnly}
       >
-        <div css={{ display: 'flex', alignItems: 'center' }}>
-          <div css={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-            {result?.result != null && (
-              <CodeResult
-                value={result.result.value}
-                type={result.result.type}
-              />
-            )}
-            <div css={{ width: 16, height: 16, marginLeft: 'auto' }}>
-              <Caret variant={open ? 'up' : 'down'} />
-            </div>
+        <div css={outterCellStyles}>
+          {result?.result != null && (
+            <CodeResult value={result.result.value} type={result.result.type} />
+          )}
+          <div css={caretStyles}>
+            <Caret variant={open ? 'up' : 'down'} />
           </div>
         </div>
       </DropdownMenu>
