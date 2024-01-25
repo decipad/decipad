@@ -9,7 +9,7 @@ import {
 } from '@decipad/graphql-client';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import { useEditorUndoState } from './hooks';
+import { useBackActions, useEditorUndoState } from './hooks';
 import { debounce, interval } from 'rxjs';
 import {
   AIModeSwitch,
@@ -220,6 +220,12 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         .members({}).$
     : workspaces({}).$;
 
+  const onBack = useBackActions({
+    workspace: data?.workspace,
+    userWorkspaces: meta.data?.workspaces ?? [],
+    isSharedNotebook: data?.myPermissionType == null,
+  });
+
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
@@ -299,9 +305,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         isGPTGenerated,
       }}
       actions={{
-        onBack: () => {
-          // TODO
-        },
+        onBack,
         onGalleryClick: () => {
           clientEvent({
             type: 'action',
