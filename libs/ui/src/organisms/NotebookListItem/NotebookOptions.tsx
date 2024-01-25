@@ -36,7 +36,7 @@ export interface NotebookOptionsProps {
   readonly actions: NotebookMetaActionsType;
 
   // Custom onDuplicate for redirecting purposes.
-  readonly onDuplicate: () => void;
+  readonly onDuplicate: (workspaceId?: string) => void;
   readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
 
   /* Optionals */
@@ -91,7 +91,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 <MenuItem
                   key={workspace.id}
                   onSelect={() => {
-                    onDuplicate();
+                    onDuplicate(workspace.id);
                     setIsOpen(false);
                   }}
                 >
