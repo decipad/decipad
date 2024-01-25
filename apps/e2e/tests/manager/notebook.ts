@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-wait-for-selector */
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { cleanText, Timeouts } from '../../utils/src';
 import { ControlPlus } from '../../utils/page/Editor';
@@ -889,6 +890,9 @@ export class Notebook {
     await this.page.keyboard.press('Backspace');
     await this.page.keyboard.type(identifier);
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.tableDelay);
+
     await this.page.click('div [data-testid="input-widget-name"] >> nth=-1');
     await this.page.keyboard.press('ArrowDown');
     // erase 100$, then focus goes to title, we come back down
@@ -1367,6 +1371,6 @@ export class Notebook {
 
   async deleteBlock(index: number) {
     await this.page.getByTestId('drag-handle').nth(index).click();
-    await this.page.getByRole('menuitem', { name: 'Delete Delete' }).click();
+    await this.page.getByRole('menuitem', { name: 'Delete' }).click();
   }
 }
