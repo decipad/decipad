@@ -251,7 +251,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
             />
           }
           actions={actions}
-          creationDate={data?.createdAt}
+          creationDate={new Date(data?.createdAt)}
           workspaceId={data?.workspace?.id ?? ''}
         />
       }
@@ -330,6 +330,11 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           data?.myPermissionType === 'ADMIN',
       }}
       isEmbed={isEmbed}
+      status={
+        data?.archived
+          ? 'Archived'
+          : (data?.status as TColorStatus) ?? ('Draft' as TColorStatus)
+      }
     />
   );
 };

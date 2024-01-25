@@ -199,14 +199,10 @@ export type TopbarGenericProps = {
 
   readonly isEmbed: boolean;
 
-  readonly status?: TColorStatus & 'Archived';
+  readonly status: TColorStatus | 'Archived';
 };
 
-const ReaderTopbar: FC<TopbarGenericProps> = ({
-  UndoButtons,
-  actions,
-  access,
-}) => {
+const ReaderTopbar: FC<TopbarGenericProps> = ({ actions, access, authors }) => {
   return (
     <Styled.DefaultTopbarWrapper>
       <Styled.InnerStyles>
@@ -221,9 +217,12 @@ const ReaderTopbar: FC<TopbarGenericProps> = ({
             notebookName="Decipad — smart document"
             href="https://decipad.com"
           />
-          {UndoButtons}
         </Styled.LeftContainer>
-        <TryDecipad {...actions} {...access} />
+        <Styled.RightContainer>
+          <WritingAuthors {...authors} />
+          <NotebookAuthors {...authors} />
+          <TryDecipad {...actions} {...access} />
+        </Styled.RightContainer>
       </Styled.InnerStyles>
     </Styled.DefaultTopbarWrapper>
   );
@@ -276,10 +275,9 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           {isFlagEnabled('AI_ASSISTANT_CHAT') && AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>
+          <NotebookAuthors {...authors} />
           <Templates {...actions} />
           <SidebarToggle {...actions} />
-          <WritingAuthors {...authors} />
-          <NotebookAuthors {...authors} />
           <Help />
           {NotebookPublishing}
         </Styled.RightContainer>

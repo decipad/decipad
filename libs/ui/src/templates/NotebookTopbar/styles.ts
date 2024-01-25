@@ -10,7 +10,7 @@ import { deciOverflowXStyles } from '../../styles/scrollbars';
 import { css } from '@emotion/react';
 import { closeButtonStyles } from '../../styles/buttons';
 
-export const genericTopbarStyles = css({
+const genericTopbarStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
@@ -28,9 +28,13 @@ export const genericTopbarStyles = css({
   },
 });
 
-export const DefaultTopbarWrapper = styled.div(deciOverflowXStyles, {
-  padding: '16px 0',
-});
+export const DefaultTopbarWrapper = styled.div(
+  deciOverflowXStyles,
+  genericTopbarStyles,
+  {
+    padding: '16px 0',
+  }
+);
 
 export const EmbedTopbarWrapper = styled.div(deciOverflowXStyles, {
   padding: '0',
