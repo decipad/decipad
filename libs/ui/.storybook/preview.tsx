@@ -1,8 +1,12 @@
-import { withRouter } from 'storybook-addon-react-router-v6';
+import { MemoryRouter } from 'react-router-dom';
 
 export default {
   decorators: [
-    withRouter,
+    (Story) => (
+      <MemoryRouter initialEntries={['/']}>
+        <Story />
+      </MemoryRouter>
+    ),
     (Story) => (
       <div style={{ background: '#FAFAFA' }}>
         <Story />
