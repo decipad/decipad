@@ -10,7 +10,7 @@ import { Caret } from '../../icons';
 import { nanoid } from 'nanoid';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 
-export const CellEditorCategory = (cellProps: CellProps) => {
+export const CellEditorCategory: FC<CellProps> = (cellProps) => {
   const { cellType, path, value, onChange } = cellProps;
   assertCellType(cellType!, 'category');
 
