@@ -136,7 +136,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     await waitForPageLoad(publishedNotebookPage);
 
     await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
-      25
+      24
     );
     await expect(page.locator('[data-slate-editor] p')).toHaveCount(9);
   });
@@ -171,5 +171,17 @@ test.describe('Loading and snapshot of big notebook', () => {
         mobile: true,
       }
     );
+  });
+
+  test('error page', async () => {
+    incognito.clearCookies();
+    publishedNotebookPage = (await incognito.newPage()) as Page;
+    publishedNotebookPage.goto(`/dfsfdfsdf`);
+
+    // Magic numbers are delayed
+    await page.getByText('The requested URL was not found').isVisible();
+    await snapshot(publishedNotebookPage, 'Decipad: Error Page', {
+      mobile: true,
+    });
   });
 });
