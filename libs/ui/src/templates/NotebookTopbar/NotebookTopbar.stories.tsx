@@ -16,14 +16,6 @@ const workspaceId = 'workspace id';
 
 // We can't import MenuItemButton from 'styles' without crashing storybook.
 // pretty weird.
-const customCss = {
-  cursor: 'pointer',
-  userSelect: 'none',
-  'div em': {
-    cursor: 'pointer',
-    userSelect: 'none',
-  },
-};
 
 const args: ComponentProps<typeof NotebookTopbar> = {
   NotebookOptions: (
@@ -34,7 +26,17 @@ const args: ComponentProps<typeof NotebookTopbar> = {
       isArchived={false}
       workspaces={[]}
       trigger={
-        <div css={customCss}>
+        <div
+          // eslint-disable-next-line decipad/css-prop-named-variable
+          css={{
+            cursor: 'pointer',
+            userSelect: 'none',
+            'div em': {
+              cursor: 'pointer',
+              userSelect: 'none',
+            },
+          }}
+        >
           <NotebookPath concatName notebookName={notebookName} />
           <Caret variant="down" />
         </div>
@@ -111,13 +113,29 @@ const args: ComponentProps<typeof NotebookTopbar> = {
   status: 'done',
 };
 
-const TopbarWithOptions = () => <NotebookTopbar {...args} />;
-
 export default {
   title: 'Templates / Notebook / Top Bar / Topbar',
   args,
 } as Meta;
 
-export const Normal: StoryFn<typeof args> = (props) => (
-  <TopbarWithOptions {...props} />
+export const Writer: StoryFn<typeof args> = (props) => (
+  <NotebookTopbar {...props} />
+);
+
+export const GPTGenerated: StoryFn<typeof args> = (props) => (
+  <NotebookTopbar
+    {...props}
+    access={{ ...props.access, isGPTGenerated: true }}
+  />
+);
+
+export const Embed: StoryFn<typeof args> = (props) => (
+  <NotebookTopbar {...props} isEmbed={true} />
+);
+
+export const Reader: StoryFn<typeof args> = (props) => (
+  <NotebookTopbar
+    {...props}
+    access={{ ...props.access, permissionType: 'READ' }}
+  />
 );
