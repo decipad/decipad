@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, FC } from 'react';
 import { CodeResult, DropdownMenu } from '../../organisms';
 import { SelectItems } from 'libs/ui/src/atoms';
 import { getNode, setNodes } from '@udecode/plate-common';
