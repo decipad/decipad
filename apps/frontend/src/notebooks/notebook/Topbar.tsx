@@ -1,5 +1,5 @@
 import { DocSyncEditor } from '@decipad/docsync';
-import { FC, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import {
@@ -12,6 +12,7 @@ import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useEditorUndoState } from './hooks';
 import { debounce, interval } from 'rxjs';
 import {
+  AIModeSwitch,
   NotebookOptions,
   NotebookPath,
   NotebookPublishingPopUp,
@@ -26,6 +27,8 @@ import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
 import { Caret } from 'libs/ui/src/icons';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
+import { useSession } from 'next-auth/react';
+import { ClientEventsContext } from '@decipad/client-events';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 const SNAPSHOT_NAME = 'Published 1';
@@ -166,6 +169,8 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
 
+  const clientEvent = useContext(ClientEventsContext);
+
   useEffect(() => {
     if (!meta.data?.getPadById?.isPublic || !docsync || !snapshotVersion)
       return;
@@ -199,6 +204,8 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   ]);
 
   const data = meta.data?.getPadById;
+
+  const { status: sessionStatus } = useSession();
 
   const { canInvite } = useStripeCollaborationRules(
     data?.access.users,
@@ -248,6 +255,22 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           workspaceId={data?.workspace?.id ?? ''}
         />
       }
+      UndoButtons={
+        <UndoButtons
+          canUndo={canUndo}
+          canRedo={canRedo}
+          isEmbed={isEmbed}
+          onRedo={() => docsync?.undoManager?.redo() || noop}
+          onUndo={() => docsync?.undoManager?.undo() || noop}
+          onRevertChanges={() => docsync?.clearAll()}
+        />
+      }
+      AiModeSwitch={
+        <AIModeSwitch
+          value={aiModeData.aiMode}
+          onChange={aiModeData.toggleAiMode}
+        />
+      }
       NotebookPublishing={
         <NotebookPublishingPopUp
           notebookName={notebookName}
@@ -262,22 +285,51 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           notebookId={notebookId}
           isPublished={Boolean(data?.isPublic)}
           hasUnpublishedChanges={hasUnpublishedChanges}
-          onUpdatePublish={notebookMeta}
-          onInvite={notebookAccessActions.onInviteByEmail}
-          onChange={notebookAccessActions.onChangeAccess}
-          onRemove={notebookAccessActions.onRemoveAccess}
+          onUpdatePublish={actions.onUpdatePublishState}
+          onInvite={accessActions.onInviteByEmail}
+          onChange={accessActions.onChangeAccess}
+          onRemove={accessActions.onRemoveAccess}
         />
       }
-      UndoButtons={
-        <UndoButtons
-          canUndo={canUndo}
-          canRedo={canRedo}
-          isEmbed={isEmbed}
-          onRedo={() => docsync?.undoManager?.redo() || noop}
-          onUndo={() => docsync?.undoManager?.undo() || noop}
-          onRevertChanges={() => docsync?.clearAll()}
-        />
-      }
+      access={{
+        isAuthenticated: sessionStatus === 'authenticated',
+        isSharedNotebook: data?.myPermissionType == null,
+        hasWorkspaceAccess: data?.workspace?.myPermissionType != null,
+        permissionType: data?.myPermissionType ?? undefined,
+        isGPTGenerated,
+      }}
+      actions={{
+        onBack: () => {
+          // TODO
+        },
+        onGalleryClick: () => {
+          clientEvent({
+            type: 'action',
+            action: 'notebook templates clicked',
+          });
+        },
+        onToggleSidebar: sidebarData.toggleSidebar,
+        onTryDecipadClick: () => {
+          clientEvent({
+            type: 'action',
+            action: 'try decipad',
+          });
+        },
+        onClaimNotebook: () => {
+          claimNotebook({ notebookId });
+        },
+
+        isSidebarOpen: sidebarData.sidebarOpen,
+      }}
+      authors={{
+        adminName: data?.access.users.find((u) => u.permission === 'ADMIN')
+          ?.user?.name,
+        invitedUsers: data?.access.users ?? [],
+        isWriter:
+          data?.myPermissionType === 'WRITE' ||
+          data?.myPermissionType === 'ADMIN',
+      }}
+      isEmbed={isEmbed}
     />
   );
 };

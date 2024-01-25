@@ -7,7 +7,7 @@ import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../icons';
 import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { HelpMenu } from '../../organisms';
 import { p13Bold } from '../../primitives';
-import { Anchor } from '../../utils';
+import { Anchor, TColorStatus } from '../../utils';
 import * as Styled from './styles';
 import { GeneratedByAi } from './GeneratedByAi';
 import { PermissionType } from '@decipad/interfaces';
@@ -103,7 +103,7 @@ export interface AccessInfo {
   readonly isAuthenticated: boolean;
   readonly isSharedNotebook: boolean;
   readonly hasWorkspaceAccess: boolean;
-  readonly permissionType: PermissionType;
+  readonly permissionType?: PermissionType;
 
   readonly isGPTGenerated: boolean;
 }
@@ -114,6 +114,7 @@ export interface TopbarActions {
   readonly onGalleryClick: () => void;
   readonly onToggleSidebar: () => void;
   readonly onTryDecipadClick: () => void;
+  readonly onClaimNotebook: () => void;
 
   // info
   readonly isSidebarOpen: boolean;
@@ -159,12 +160,21 @@ const TryDecipad: FC<TopbarActions & AccessInfo> = ({
   );
 };
 
-const GPTUnauthed: FC<AccessInfo> = ({ isAuthenticated }) => {
+const GPTClaim: FC<AccessInfo & TopbarActions> = ({
+  isAuthenticated,
+  onClaimNotebook,
+}) => {
   const href = `/?redirectAfterLogin=${encodeURIComponent(
     window.location.pathname
   )}`;
 
-  if (isAuthenticated) return null;
+  if (isAuthenticated) {
+    return (
+      <Button type={'primaryBrand'} onClick={onClaimNotebook}>
+        Claim notebook
+      </Button>
+    );
+  }
 
   return (
     <Styled.GPTNotification>
@@ -179,7 +189,6 @@ const GPTUnauthed: FC<AccessInfo> = ({ isAuthenticated }) => {
 export type TopbarGenericProps = {
   // Composition props;
   readonly NotebookOptions: ReactNode;
-  readonly NotebookStatus: ReactNode;
   readonly UndoButtons: ReactNode;
   readonly AiModeSwitch: ReactNode;
   readonly NotebookPublishing: ReactNode;
@@ -189,6 +198,8 @@ export type TopbarGenericProps = {
   readonly authors: Authors;
 
   readonly isEmbed: boolean;
+
+  readonly status?: TColorStatus & 'Archived';
 };
 
 const ReaderTopbar: FC<TopbarGenericProps> = ({
@@ -242,13 +253,13 @@ const EmbedTopbar: FC<TopbarGenericProps> = ({ UndoButtons }) => {
 
 const WriterTopbar: FC<TopbarGenericProps> = ({
   NotebookOptions,
-  NotebookStatus,
   UndoButtons,
   AiModeSwitch,
   NotebookPublishing,
   access,
   actions,
   authors,
+  status,
 }) => {
   return (
     <Styled.DefaultTopbarWrapper>
@@ -257,7 +268,9 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           <BackButton {...access} {...actions} />
           <Styled.TitleContainer>
             {NotebookOptions}
-            {NotebookStatus}
+            <Styled.Status data-testId="notebook-status">
+              {status}
+            </Styled.Status>
             {UndoButtons}
           </Styled.TitleContainer>
           {isFlagEnabled('AI_ASSISTANT_CHAT') && AiModeSwitch}
@@ -293,7 +306,8 @@ const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access, actions }) => {
 
           <GeneratedByAi />
         </Styled.LeftContainer>
-        <GPTUnauthed {...access} />
+
+        <GPTClaim {...access} {...actions} />
         <TryDecipad {...access} {...actions} />
       </Styled.InnerStyles>
     </Styled.DefaultTopbarWrapper>
@@ -310,6 +324,7 @@ export const NotebookTopbar: FC<TopbarGenericProps> = (props) => {
   }
 
   switch (props.access.permissionType) {
+    case undefined:
     case null:
     case 'READ':
       return <ReaderTopbar {...props} />;
