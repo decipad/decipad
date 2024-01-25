@@ -235,10 +235,10 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           {isFlagEnabled('AI_ASSISTANT_CHAT') && AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>
-          <NotebookAuthors {...authors} />
           <Templates {...actions} />
-          <SidebarToggle {...actions} />
           <Help />
+          <SidebarToggle {...actions} />
+          <NotebookAuthors {...authors} />
           {NotebookPublishing}
         </Styled.RightContainer>
       </Styled.InnerStyles>

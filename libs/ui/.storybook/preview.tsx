@@ -1,16 +1,15 @@
 import { MemoryRouter } from 'react-router-dom';
+import { GlobalStyles, GlobalThemeStyles } from '../src/index';
 
 export default {
   decorators: [
     (Story) => (
       <MemoryRouter initialEntries={['/']}>
-        <Story />
+        <GlobalStyles>
+          <GlobalThemeStyles color="Catskill" />
+          <Story />
+        </GlobalStyles>
       </MemoryRouter>
-    ),
-    (Story) => (
-      <div style={{ background: '#FAFAFA' }}>
-        <Story />
-      </div>
     ),
   ],
   parameters: {},
