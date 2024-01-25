@@ -1,16 +1,20 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { UserAccess } from '@decipad/graphql-client';
 import { docs } from '@decipad/routing';
-import { FC, ReactNode } from 'react';
+import { FC } from 'react';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
 import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../icons';
 import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { HelpMenu } from '../../organisms';
 import { p13Bold } from '../../primitives';
-import { Anchor, TColorStatus } from '../../utils';
+import { Anchor } from '../../utils';
 import * as Styled from './styles';
 import { GeneratedByAi } from './GeneratedByAi';
-import { PermissionType } from '@decipad/interfaces';
+import {
+  AccessInfo,
+  Authors,
+  TopbarActions,
+  TopbarGenericProps,
+} from './types';
 
 const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>
@@ -63,13 +67,6 @@ const SidebarToggle: FC<TopbarActions> = ({
   </Styled.HiddenFromSmallScreens>
 );
 
-export interface Authors {
-  readonly adminName: string | undefined;
-  readonly invitedUsers: Array<UserAccess>;
-
-  readonly isWriter: boolean;
-}
-
 const WritingAuthors: FC<Authors> = ({ adminName }) => {
   const text = adminName ?? 'an admin';
 
@@ -98,27 +95,6 @@ const NotebookAuthors: FC<Authors> = (props) => {
 
   return <NotebookAvatars {...props} />;
 };
-
-export interface AccessInfo {
-  readonly isAuthenticated: boolean;
-  readonly isSharedNotebook: boolean;
-  readonly hasWorkspaceAccess: boolean;
-  readonly permissionType?: PermissionType;
-
-  readonly isGPTGenerated: boolean;
-}
-
-export interface TopbarActions {
-  // Callback for clicking the back button.
-  readonly onBack: () => void;
-  readonly onGalleryClick: () => void;
-  readonly onToggleSidebar: () => void;
-  readonly onTryDecipadClick: () => void;
-  readonly onClaimNotebook: () => void;
-
-  // info
-  readonly isSidebarOpen: boolean;
-}
 
 const BackButton: FC<AccessInfo & TopbarActions> = ({
   isSharedNotebook,
@@ -184,22 +160,6 @@ const GPTClaim: FC<AccessInfo & TopbarActions> = ({
       </p>
     </Styled.GPTNotification>
   );
-};
-
-export type TopbarGenericProps = {
-  // Composition props;
-  readonly NotebookOptions: ReactNode;
-  readonly UndoButtons: ReactNode;
-  readonly AiModeSwitch: ReactNode;
-  readonly NotebookPublishing: ReactNode;
-
-  readonly access: AccessInfo;
-  readonly actions: TopbarActions;
-  readonly authors: Authors;
-
-  readonly isEmbed: boolean;
-
-  readonly status: TColorStatus | 'Archived';
 };
 
 const ReaderTopbar: FC<TopbarGenericProps> = ({ actions, access, authors }) => {

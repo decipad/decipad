@@ -5,7 +5,11 @@ import react from '@vitejs/plugin-react-swc';
 
 const viteStoryBookConfig: StorybookConfig = {
   stories: ['../src/**/*.stories.@(js|jsx|ts|tsx|mdx)'],
-  addons: ['@storybook/addon-essentials', '@storybook/addon-interactions'],
+  addons: [
+    '@storybook/addon-essentials',
+    '@storybook/addon-interactions',
+    'storybook-addon-react-router-v6',
+  ],
   framework: {
     name: '@storybook/react-vite',
     options: {},

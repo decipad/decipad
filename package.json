@@ -536,6 +536,7 @@
     "s3rver": "3.7.1",
     "serve-handler": "^6.1.5",
     "storybook": "7.6.1",
+    "storybook-addon-react-router-v6": "^2.0.10",
     "tailwindcss": "^3.4.0",
     "tailwindcss-animate": "^1.0.6",
     "ts-node": "10.9.1",
