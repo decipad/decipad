@@ -14,3 +14,11 @@ export const Editor = lazyLoad(loadEditor);
 
 const loadTabs = () => import('./Tabs');
 export const Tabs = lazyLoad(loadTabs);
+
+export const Loaders = {
+  loadTopbar,
+  loadAssistantChat,
+  loadSidebar,
+  loadEditor,
+  loadTabs,
+} as const;
