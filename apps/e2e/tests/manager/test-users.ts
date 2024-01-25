@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-wait-for-selector */
 import { type Locator, type Page, Browser, expect } from '@playwright/test';
 import { app, auth } from '@decipad/backend-config';
 import { Notebook } from './notebook';
@@ -46,6 +47,7 @@ export class User {
       await this.page.goto('/');
     }
     await this.page.waitForURL(/\/w\/(.+)/);
+    await this.page.getByTestId('new-notebook').waitFor();
     const workspaceID = this.page.url().match(/\/w\/(.+)/);
     if (workspaceID) {
       await this.workspace.updateDefaultWorkspaceID(workspaceID[1].toString());
