@@ -9,7 +9,7 @@
           {
             "name": "@udecode/plate-common",
             "importNames": ["insertText"],
-            "message": "User `replaceNodeChildren` when inserting text in tables. (this only applies to cells, use eslint ignore if you're sure)."
+            "message": "Use `replaceNodeChildren` when inserting text in tables. (this only applies to cells, use eslint ignore if you're sure)."
           }
         ]
       }

@@ -19,7 +19,7 @@ const outterCellStyles = css({
 
 const caretStyles = css({ width: 16, height: 16, marginLeft: 'auto' });
 
-export const CellEditorCategory = (cellProps: CellProps) => {
+export const CellEditorCategory: FC<CellProps> = (cellProps) => {
   const { cellType, path, value, onChange } = cellProps;
   assertCellType(cellType!, 'category');
 
