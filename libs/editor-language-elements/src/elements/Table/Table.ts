@@ -63,8 +63,9 @@ export const Table: InteractiveLanguageElement = {
         } else {
           columnAssigns.push(...errors);
         }
-
-        categoriesAssignsPromises.push(parseCategoryOptions(computer, th));
+        if (th.cellType.kind === 'category') {
+          categoriesAssignsPromises.push(parseCategoryOptions(computer, th));
+        }
       }
       categoriesAssigns.push(
         ...(await Promise.all(categoriesAssignsPromises)).flat()

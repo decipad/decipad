@@ -830,7 +830,7 @@ describe('Table', () => {
     `);
   });
 
-  it('parse table category options', async () => {
+  it('define category values only if column type is category', async () => {
     const node: TableElement = {
       id: 'table1',
       type: ELEMENT_TABLE,
@@ -901,7 +901,7 @@ describe('Table', () => {
               id: 'th2',
               type: ELEMENT_TH,
               cellType: {
-                kind: 'category',
+                kind: 'string',
               },
             },
           ],
@@ -942,292 +942,197 @@ describe('Table', () => {
         errors: ex.type === 'identified-error' && ex.error,
       }))
     ).toMatchInlineSnapshot(`
-    Array [
-      Object {
-        "blockId": "table1",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "Table",
-                1,
-              ],
-              "type": "tabledef",
-            },
-          ],
-          "type": "table",
+      Array [
+        Object {
+          "blockId": "table1",
+          "column": Object {
+            "args": Array [
+              Object {
+                "args": Array [
+                  "Table",
+                  1,
+                ],
+                "type": "tabledef",
+              },
+            ],
+            "type": "table",
+          },
+          "errors": false,
         },
-        "errors": false,
-      },
-      Object {
-        "blockId": "th1",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "Table",
-              ],
-              "type": "tablepartialdef",
-            },
-            Object {
-              "args": Array [
-                "Column1",
-              ],
-              "type": "coldef",
-            },
-            Object {
-              "args": Array [
-                Object {
-                  "args": Array [
-                    Object {
-                      "args": Array [
-                        "exprRef_categoryValue1",
-                      ],
-                      "type": "ref",
-                    },
-                  ],
-                  "type": "column-items",
+        Object {
+          "blockId": "th1",
+          "column": Object {
+            "args": Array [
+              Object {
+                "args": Array [
+                  "Table",
+                ],
+                "type": "tablepartialdef",
+              },
+              Object {
+                "args": Array [
+                  "Column1",
+                ],
+                "type": "coldef",
+              },
+              Object {
+                "args": Array [
+                  Object {
+                    "args": Array [
+                      Object {
+                        "args": Array [
+                          "exprRef_categoryValue1",
+                        ],
+                        "type": "ref",
+                      },
+                    ],
+                    "type": "column-items",
+                  },
+                ],
+                "type": "column",
+              },
+              0,
+            ],
+            "type": "table-column-assign",
+          },
+          "errors": false,
+        },
+        Object {
+          "blockId": "th2",
+          "column": Object {
+            "args": Array [
+              Object {
+                "args": Array [
+                  "Table",
+                ],
+                "type": "tablepartialdef",
+              },
+              Object {
+                "args": Array [
+                  "Column2",
+                ],
+                "type": "coldef",
+              },
+              Object {
+                "args": Array [
+                  Object {
+                    "args": Array [
+                      Object {
+                        "args": Array [
+                          "string",
+                          "categoryValue4",
+                        ],
+                        "type": "literal",
+                      },
+                    ],
+                    "type": "column-items",
+                  },
+                ],
+                "type": "column",
+              },
+              1,
+            ],
+            "type": "table-column-assign",
+          },
+          "errors": false,
+        },
+        Object {
+          "blockId": "categoryValue1",
+          "column": Object {
+            "args": Array [
+              Object {
+                "args": Array [
+                  "exprRef_categoryValue1",
+                ],
+                "type": "def",
+              },
+              Object {
+                "args": Array [
+                  "string",
+                  "1",
+                ],
+                "end": Object {
+                  "char": 2,
+                  "column": 3,
+                  "line": 1,
                 },
-              ],
-              "type": "column",
-            },
-            0,
-          ],
-          "type": "table-column-assign",
-        },
-        "errors": false,
-      },
-      Object {
-        "blockId": "th2",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "Table",
-              ],
-              "type": "tablepartialdef",
-            },
-            Object {
-              "args": Array [
-                "Column2",
-              ],
-              "type": "coldef",
-            },
-            Object {
-              "args": Array [
-                Object {
-                  "args": Array [
-                    Object {
-                      "args": Array [
-                        "exprRef_categoryValue4",
-                      ],
-                      "type": "ref",
-                    },
-                  ],
-                  "type": "column-items",
+                "start": Object {
+                  "char": 0,
+                  "column": 1,
+                  "line": 1,
                 },
-              ],
-              "type": "column",
-            },
-            1,
-          ],
-          "type": "table-column-assign",
+                "type": "literal",
+              },
+            ],
+            "type": "assign",
+          },
+          "errors": false,
         },
-        "errors": false,
-      },
-      Object {
-        "blockId": "categoryValue1",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "exprRef_categoryValue1",
-              ],
-              "type": "def",
-            },
-            Object {
-              "args": Array [
-                "string",
-                "1",
-              ],
-              "end": Object {
-                "char": 2,
-                "column": 3,
-                "line": 1,
+        Object {
+          "blockId": "categoryValue2",
+          "column": Object {
+            "args": Array [
+              Object {
+                "args": Array [
+                  "exprRef_categoryValue2",
+                ],
+                "type": "def",
               },
-              "start": Object {
-                "char": 0,
-                "column": 1,
-                "line": 1,
+              Object {
+                "args": Array [
+                  "string",
+                  "2",
+                ],
+                "end": Object {
+                  "char": 2,
+                  "column": 3,
+                  "line": 1,
+                },
+                "start": Object {
+                  "char": 0,
+                  "column": 1,
+                  "line": 1,
+                },
+                "type": "literal",
               },
-              "type": "literal",
-            },
-          ],
-          "type": "assign",
+            ],
+            "type": "assign",
+          },
+          "errors": false,
         },
-        "errors": false,
-      },
-      Object {
-        "blockId": "categoryValue2",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "exprRef_categoryValue2",
-              ],
-              "type": "def",
-            },
-            Object {
-              "args": Array [
-                "string",
-                "2",
-              ],
-              "end": Object {
-                "char": 2,
-                "column": 3,
-                "line": 1,
+        Object {
+          "blockId": "categoryValue3",
+          "column": Object {
+            "args": Array [
+              Object {
+                "args": Array [
+                  "exprRef_categoryValue3",
+                ],
+                "type": "def",
               },
-              "start": Object {
-                "char": 0,
-                "column": 1,
-                "line": 1,
+              Object {
+                "args": Array [
+                  "string",
+                  "3",
+                ],
+                "end": Object {
+                  "char": 2,
+                  "column": 3,
+                  "line": 1,
+                },
+                "start": Object {
+                  "char": 0,
+                  "column": 1,
+                  "line": 1,
+                },
+                "type": "literal",
               },
-              "type": "literal",
-            },
-          ],
-          "type": "assign",
+            ],
+            "type": "assign",
+          },
+          "errors": false,
         },
-        "errors": false,
-      },
-      Object {
-        "blockId": "categoryValue3",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "exprRef_categoryValue3",
-              ],
-              "type": "def",
-            },
-            Object {
-              "args": Array [
-                "string",
-                "3",
-              ],
-              "end": Object {
-                "char": 2,
-                "column": 3,
-                "line": 1,
-              },
-              "start": Object {
-                "char": 0,
-                "column": 1,
-                "line": 1,
-              },
-              "type": "literal",
-            },
-          ],
-          "type": "assign",
-        },
-        "errors": false,
-      },
-      Object {
-        "blockId": "categoryValue4",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "exprRef_categoryValue4",
-              ],
-              "type": "def",
-            },
-            Object {
-              "args": Array [
-                "string",
-                "a",
-              ],
-              "end": Object {
-                "char": 2,
-                "column": 3,
-                "line": 1,
-              },
-              "start": Object {
-                "char": 0,
-                "column": 1,
-                "line": 1,
-              },
-              "type": "literal",
-            },
-          ],
-          "type": "assign",
-        },
-        "errors": false,
-      },
-      Object {
-        "blockId": "categoryValue5",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "exprRef_categoryValue5",
-              ],
-              "type": "def",
-            },
-            Object {
-              "args": Array [
-                "string",
-                "b",
-              ],
-              "end": Object {
-                "char": 2,
-                "column": 3,
-                "line": 1,
-              },
-              "start": Object {
-                "char": 0,
-                "column": 1,
-                "line": 1,
-              },
-              "type": "literal",
-            },
-          ],
-          "type": "assign",
-        },
-        "errors": false,
-      },
-      Object {
-        "blockId": "categoryValue6",
-        "column": Object {
-          "args": Array [
-            Object {
-              "args": Array [
-                "exprRef_categoryValue6",
-              ],
-              "type": "def",
-            },
-            Object {
-              "args": Array [
-                "string",
-                "c",
-              ],
-              "end": Object {
-                "char": 2,
-                "column": 3,
-                "line": 1,
-              },
-              "start": Object {
-                "char": 0,
-                "column": 1,
-                "line": 1,
-              },
-              "type": "literal",
-            },
-          ],
-          "type": "assign",
-        },
-        "errors": false,
-      },
-    ]
+      ]
     `);
   });
 });
