@@ -265,8 +265,9 @@ const AiGeneratedTopbar: FC<TopbarGenericProps> = ({ access, actions }) => {
           <GeneratedByAi />
         </Styled.LeftContainer>
 
-        <GPTClaim {...access} {...actions} />
-        <TryDecipad {...access} {...actions} />
+        <Styled.RightContainer>
+          <GPTClaim {...access} {...actions} />
+        </Styled.RightContainer>
       </Styled.InnerStyles>
     </Styled.DefaultTopbarWrapper>
   );
