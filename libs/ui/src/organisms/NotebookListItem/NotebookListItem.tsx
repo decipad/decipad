@@ -145,13 +145,8 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
     isArchived,
     section,
     workspaces,
-    onDuplicate,
+    actions,
     onMoveToSection,
-    onDelete,
-    onExport,
-    onExportBackups,
-    onUnarchive,
-    onMoveWorkspace,
     onChangeStatus = noop,
     icon = 'Deci',
     iconColor = 'Catskill',
@@ -226,12 +221,7 @@ export const NotebookListItem: FC<NotebookListItemProps> = memo(
               notebookId={id}
               creationDate={creationDate}
               isArchived={isArchived}
-              onMoveWorkspace={onMoveWorkspace}
-              onDuplicate={onDuplicate}
-              onExport={onExport}
-              onExportBackups={onExportBackups}
-              onUnarchive={onUnarchive}
-              onDelete={onDelete}
+              actions={actions}
               workspaceId={workspaceId}
             />
           </Anchor>
