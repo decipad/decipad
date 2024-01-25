@@ -322,6 +322,8 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         onClaimNotebook: () => {
           claimNotebook({ notebookId });
         },
+        onDuplicateNotebook: () =>
+          actions.onDuplicateNotebook(notebookId, true),
 
         isSidebarOpen: sidebarData.sidebarOpen,
       }}

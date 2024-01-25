@@ -139,7 +139,7 @@ const TryOrDuplicate: FC<TopbarActions & AccessInfo> = ({
 
   return (
     <Button href={href} type="primaryBrand" onClick={onTryDecipadClick}>
-      Sign up to edit
+      Try Decipad
     </Button>
   );
 };
@@ -238,8 +238,8 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
             <Styled.Status data-testId="notebook-status">
               {status}
             </Styled.Status>
-            {UndoButtons}
           </Styled.TitleContainer>
+          {UndoButtons}
           {isFlagEnabled('AI_ASSISTANT_CHAT') && AiModeSwitch}
         </Styled.LeftContainer>
         <Styled.RightContainer>

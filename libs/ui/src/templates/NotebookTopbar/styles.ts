@@ -96,7 +96,7 @@ export const LeftContainer = styled.div({
 export const RightContainer = styled.div({
   display: 'flex',
   alignItems: 'center',
-  gap: '1em',
+  gap: '0.5em',
 });
 
 export const ActionButtons = styled.div({

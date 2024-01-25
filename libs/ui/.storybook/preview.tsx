@@ -7,7 +7,9 @@ export default {
       <MemoryRouter initialEntries={['/']}>
         <GlobalStyles>
           <GlobalThemeStyles color="Catskill" />
-          <Story />
+          <div style={{ width: '100%', padding: '24px' }}>
+            <Story />
+          </div>
         </GlobalStyles>
       </MemoryRouter>
     ),
