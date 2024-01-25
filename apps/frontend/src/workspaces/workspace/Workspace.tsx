@@ -136,6 +136,23 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
+  const workspacesMeta = useMemo(
+    () =>
+      allWorkspaces.map((w) => ({
+        id: w.id,
+        name: w.name,
+        isPremium: !!w.isPremium,
+        membersCount: w.membersCount ?? 1,
+        isSelected: w.id === workspaceId,
+        href: w.href,
+        sections: w.sections.map((s) => ({
+          id: s.id,
+          name: s.name,
+        })),
+      })),
+    [allWorkspaces, workspaceId]
+  );
+
   const {
     updateUsage,
     promptTokensUsed,
@@ -253,13 +270,9 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       suspenseFallback={<DashboardSidebarPlaceholder />}
     >
       <DashboardSidebar
-        showFeedback={showFeedback}
-        Heading="h1"
-        name={session?.user?.name || 'Me'}
-        email={session.user?.email || 'me@example.com'}
-        onLogout={signoutCallback}
-        activeWorkspace={currentWorkspace}
-        allWorkspaces={allWorkspaces}
+        name={session?.user?.name}
+        email={session.user?.email}
+        workspaces={workspacesMeta}
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
         }
@@ -268,21 +281,23 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         }}
         onCreateSection={createSection}
         onUpdateSection={editSection}
-        onDeleteSection={(sId: string) => {
+        onDeleteSection={(id: string) => {
           deleteSection({
             workspaceId,
-            sectionId: sId,
+            sectionId: id,
           })
             .then((res) => {
               if (res) {
-                toast('Section removed', 'success');
+                toast.success('Deleted folder');
               }
             })
             .catch((err) => {
-              console.error('Failed to remove section. Error:', err);
-              toast('Failed to remove section.', 'error');
+              console.error('Failed to remove folder. Error:', err);
+              toast.error('Failed to remove folder.');
             });
         }}
+        onShowFeedback={showFeedback}
+        onLogout={signoutCallback}
       />
     </Frame>
   );

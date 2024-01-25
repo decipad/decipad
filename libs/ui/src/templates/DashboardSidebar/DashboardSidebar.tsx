@@ -1,47 +1,94 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useWorkspacePermission } from '@decipad/graphql-client';
-import { ComponentProps, FC, useMemo, useState } from 'react';
-import { AccountAvatar } from '../../molecules';
+import {
+  CreateSectionMutation,
+  Workspace,
+  useWorkspacePermission,
+} from '@decipad/graphql-client';
+import { FC, useCallback, useMemo, useState } from 'react';
 
 import * as Styled from './styles';
 
-import {
-  AccountMenu,
-  MobileWorkspaceSelector,
-  WorkspaceLogo,
-  WorkspaceNavigation,
-  WorkspaceOptions,
-  WorkspaceSelector,
-} from '../../organisms';
+import { WorkspaceMenu, WorkspaceSelector } from '../../organisms';
 
 import { smallScreenQuery } from '../../primitives';
 
 import { Drawer } from 'vaul';
 import useMediaQuery from '../../hooks/useMediaQuery';
+import { useLocalStorage } from '@decipad/react-utils';
 
-type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
-  Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
-  Omit<ComponentProps<typeof AccountMenu>, 'onOpenSettings'> &
-  Pick<
-    ComponentProps<typeof WorkspaceNavigation>,
-    | 'onDeleteSection'
-    | 'onCreateSection'
-    | 'onUpdateSection'
-    | 'showFeedback'
-    | 'activeWorkspace'
-  >;
+type Section = {
+  id: string;
+  name: string;
+  color: string;
+};
+
+export type WorkspaceMeta = Pick<
+  Workspace,
+  'id' | 'name' | 'membersCount' | 'isPremium'
+> & {
+  readonly sections: Section[];
+} & {
+  readonly isSelected: boolean;
+};
+
+type SectionRecord = {
+  name: string;
+  color: string;
+  workspaceId: string;
+};
+
+type DashboardSidebarProps = {
+  readonly name: string | undefined;
+  readonly email: string | undefined;
+  readonly workspaces: WorkspaceMeta[];
+  readonly onCreateWorkspace: () => void;
+  readonly onClickWorkspace: (id: string) => void;
+  readonly onDeleteSection: (sectionId: string) => void;
+  readonly onCreateSection: (
+    record: SectionRecord
+  ) => Promise<void | CreateSectionMutation | undefined>;
+  readonly onUpdateSection: (
+    record: SectionRecord & { sectionId: string }
+  ) => Promise<any>;
+  readonly onShowFeedback: () => void;
+  readonly onLogout: () => void;
+};
 
 export const DashboardSidebar = ({
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
-  const permission = useWorkspacePermission(props.activeWorkspace.id);
-  const showSettingsAndMembers = permission === 'ADMIN';
+  const { workspaces } = props;
+
+  const activeWorkspace = useMemo(
+    () => workspaces.find((workspace) => workspace.isSelected) ?? workspaces[0],
+    [workspaces]
+  );
+
+  const permission = useWorkspacePermission(activeWorkspace.id);
+
+  const showAdminSettings = permission === 'ADMIN';
+
+  const SELECTED_WORKSPACE_KEY = 'selectedWorkspace';
+
   const isMobile = useMediaQuery(smallScreenQuery);
   const [snap, setSnap] = useState<number | string | null>(1);
 
+  const [, setSelectedWorkspace] = useLocalStorage(SELECTED_WORKSPACE_KEY, '');
+
+  // const handleCreateWorkspace = useCallback(() => {
+  //   props.onCreateWorkspace?.();
+  // }, [props.onCreateWorkspace]);
+
+  const handleSelectWorkspace = useCallback(
+    (id: string) => {
+      setSelectedWorkspace(id);
+    },
+    [setSelectedWorkspace]
+  );
+
   const calculatedSnap = useMemo(
-    () => props.allWorkspaces.length * 52 + 144,
-    [props.allWorkspaces.length]
+    () => workspaces.length * 52 + 144,
+    [workspaces.length]
   );
 
   if (isMobile) {
@@ -56,7 +103,6 @@ export const DashboardSidebar = ({
           <Styled.ToggleButton>Open Menu {calculatedSnap}</Styled.ToggleButton>
         </Drawer.Trigger>
         <Drawer.Portal>
-          {/* <Drawer.Overlay /> */}
           <Drawer.Content
             css={{
               position: 'fixed',
@@ -69,12 +115,12 @@ export const DashboardSidebar = ({
           >
             <Styled.DrawerContainer>
               <Styled.SidebarWrapper>
-                <MobileWorkspaceSelector {...props} isCollapsed={snap !== 1} />
+                {/* <MobileWorkspaceSelector {...props} isCollapsed={snap !== 1} /> */}
 
-                <WorkspaceNavigation
+                {/* <WorkspaceNavigation
                   {...props}
-                  enableSettingsAndMembers={showSettingsAndMembers}
-                />
+                  enableSettingsAndMembers={showAdminSettings}
+                /> */}
               </Styled.SidebarWrapper>
             </Styled.DrawerContainer>
           </Drawer.Content>
@@ -85,12 +131,24 @@ export const DashboardSidebar = ({
 
   return (
     <Styled.SidebarWrapper>
-      <WorkspaceLogo {...props} />
-      <WorkspaceSelector {...props} />
-      <WorkspaceNavigation
-        {...props}
-        enableSettingsAndMembers={showSettingsAndMembers}
+      <WorkspaceSelector
+        name={activeWorkspace.name}
+        membersCount={activeWorkspace.membersCount ?? 1}
+        isPremium={!!activeWorkspace.isPremium}
+        MenuComponent={
+          <WorkspaceMenu
+            activeWorkspace={activeWorkspace}
+            allWorkspaces={workspaces}
+            onClickWorkspace={props.onClickWorkspace}
+            onCreateWorkspace={props.onCreateWorkspace}
+            onWorkspaceNavigate={handleSelectWorkspace}
+          />
+        }
       />
+      {/* <WorkspaceNavigation
+        {...props}
+        enableSettingsAndMembers={showAdminSettings}
+      /> */}
     </Styled.SidebarWrapper>
   );
 };

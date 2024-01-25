@@ -36,8 +36,6 @@ const headingStyles = css(p14Medium, {
 });
 
 interface WorkspaceMenuProps {
-  readonly Heading: 'h1';
-
   readonly activeWorkspace: ComponentProps<typeof WorkspaceItem> & {
     sections: Section[];
   };
@@ -48,7 +46,6 @@ interface WorkspaceMenuProps {
 }
 
 export const WorkspaceMenu = ({
-  Heading,
   activeWorkspace,
   allWorkspaces,
   onCreateWorkspace = noop,
@@ -57,7 +54,7 @@ export const WorkspaceMenu = ({
   return (
     <nav css={styles}>
       <div css={headerStyles}>
-        <Heading css={headingStyles}>Workspaces</Heading>
+        <p css={headingStyles}>Workspaces</p>
       </div>
       <NavigationList>
         {allWorkspaces.map((workspace) => (

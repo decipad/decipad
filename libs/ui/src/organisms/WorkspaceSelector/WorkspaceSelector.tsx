@@ -1,65 +1,50 @@
-import { useLocalStorage } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback } from 'react';
-import { WorkspaceMenu } from '..';
+import { pluralize } from '@decipad/language-utils';
+import { FC, ReactNode } from 'react';
 import { Avatar } from '../../atoms';
 import { Caret } from '../../icons';
 import { cssVar, mediumShadow, p18Regular } from '../../primitives';
 import * as Popover from '@radix-ui/react-popover';
+import * as Styled from './styles';
 
-type WorkspaceSelectorProps = ComponentProps<typeof WorkspaceMenu>;
+type WorkspaceSelectorProps = {
+  readonly name: string;
+  readonly membersCount: number;
+  readonly isPremium: boolean;
+  readonly MenuComponent: ReactNode;
+};
 
-const SELECTED_WORKSPACE_KEY = 'selectedWorkspace';
-
-export const WorkspaceSelector = (
-  props: WorkspaceSelectorProps
-): ReturnType<FC> => {
-  const [, setSelectedWorkspace] = useLocalStorage(SELECTED_WORKSPACE_KEY, '');
-
-  const { onCreateWorkspace } = props;
-
-  const createWorkspaceAndHideMenu = useCallback(() => {
-    onCreateWorkspace?.();
-  }, [onCreateWorkspace, hideMenu]);
-
-  const saveWorkspaceAndHideMenu = useCallback(
-    (id: string) => {
-      setSelectedWorkspace(id);
-    },
-    [hideMenu, setSelectedWorkspace]
-  );
-
+export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
+  name,
+  membersCount,
+  isPremium,
+  MenuComponent,
+}): ReturnType<FC> => {
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
-        <div css={containerStyles} data-testid="workspace-selector-button">
-          <div css={nameStyles}>
-            <span css={avatarStyles}>
-              <Avatar
-                useSecondLetter={false}
-                name={props.activeWorkspace.name}
-              />
-            </span>
-            <span css={nameTextStyles}>
-              <strong>{props.activeWorkspace.name}</strong>
-            </span>
-          </div>
+        <Styled.SelectorButton data-testid="workspace-selector-button">
+          <Styled.Avatar>
+            <Avatar roundedSquare useSecondLetter={false} name={name} />
+          </Styled.Avatar>
+          <Styled.Profile>
+            <Styled.Name>{name}</Styled.Name>
+            <Styled.Description>
+              {membersCount} {pluralize('member', membersCount)}
+              <Styled.Badge isPremium={!isPremium}>
+                {isPremium ? 'Pro' : 'Free'}
+              </Styled.Badge>
+            </Styled.Description>
+          </Styled.Profile>
+
           <span css={arrowDownButtonStyles}>
             <Caret variant="down" />
           </span>
-        </div>
+        </Styled.SelectorButton>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content sideOffset={5}>
-          <div css={workspaceSelectorStyles}>
-            <WorkspaceMenu
-              Heading="h1"
-              allWorkspaces={props.allWorkspaces}
-              onCreateWorkspace={createWorkspaceAndHideMenu}
-              onWorkspaceNavigate={saveWorkspaceAndHideMenu}
-              activeWorkspace={props.activeWorkspace}
-            />
-          </div>
+          <div css={workspaceSelectorStyles}>{MenuComponent}</div>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -80,17 +65,6 @@ const workspaceSelectorStyles = css({
   boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
   borderRadius: '16px',
   overflow: 'hidden',
-});
-
-const containerStyles = css({
-  position: 'relative',
-  display: 'flex',
-  padding: '8px',
-  cursor: 'pointer',
-  overflow: 'hidden',
-  whiteSpace: 'nowrap',
-  textOverflow: 'ellipsis',
-  justifyContent: 'space-between',
 });
 
 const nameStyles = css({
