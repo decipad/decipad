@@ -34,6 +34,9 @@ export interface NotebookOptionsProps {
   readonly canDelete?: boolean;
   readonly workspaces: Array<WorkspaceSwitcherWorkspaceFragment>;
   readonly actions: NotebookMetaActionsType;
+
+  // Custom onDuplicate for redirecting purposes.
+  readonly onDuplicate: () => void;
   readonly permissionType: NotebookMetaDataFragment['myPermissionType'];
 
   /* Optionals */
@@ -53,6 +56,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
   notebookStatus,
   canDelete = true,
   actions,
+  onDuplicate,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -87,7 +91,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
                 <MenuItem
                   key={workspace.id}
                   onSelect={() => {
-                    actions.onDuplicateNotebook(id, false, workspace.id);
+                    onDuplicate();
                     setIsOpen(false);
                   }}
                 >
@@ -99,7 +103,7 @@ export const NotebookOptions: FC<NotebookOptionsProps> = ({
             <MenuItem
               icon={<Copy />}
               onSelect={() => {
-                actions.onDuplicateNotebook(id, false, workspaces[0].id);
+                onDuplicate();
                 setIsOpen(false);
               }}
             >

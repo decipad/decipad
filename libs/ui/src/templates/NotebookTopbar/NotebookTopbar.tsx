@@ -134,7 +134,7 @@ const TryOrDuplicate: FC<TopbarActions & AccessInfo> = ({
       <Button
         type="primaryBrand"
         onClick={onDuplicateNotebook}
-        data-testId="duplicate-button"
+        testId="duplicate-button"
       >
         Duplicate Notebook
       </Button>
@@ -239,7 +239,7 @@ const WriterTopbar: FC<TopbarGenericProps> = ({
           <BackButton {...access} {...actions} />
           <Styled.TitleContainer>
             {NotebookOptions}
-            <Styled.Status data-testId="notebook-status">
+            <Styled.Status data-testid="notebook-status">
               {status}
             </Styled.Status>
           </Styled.TitleContainer>
