@@ -6,7 +6,7 @@ import { EditorSidebar } from '@decipad/editor-components';
 import { FC } from 'react';
 import { useRouteParams } from 'typesafe-routes/react-router';
 
-interface SidebarProps {
+export interface SidebarProps {
   readonly docsync: DocSyncEditor | undefined;
 }
 

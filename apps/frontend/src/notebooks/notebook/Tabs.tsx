@@ -8,7 +8,7 @@ import { useTabs } from '@decipad/editor-hooks';
 import { useNavigate } from 'react-router-dom';
 import { NotebookTabs } from '@decipad/ui';
 
-interface TabsProps {
+export interface TabsProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
   readonly controller: MinimalRootEditorWithEventsAndTabs;

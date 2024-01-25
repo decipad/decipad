@@ -24,12 +24,7 @@ import { Subject } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { isFlagEnabled } from '@decipad/feature-flags';
-
-import Topbar from './Topbar';
-import Tabs from './Tabs';
-import Sidebar from './Sidebar';
-import AppEditor from './Editor';
-import AssistantChat from './AssistantChat';
+import { Topbar, Tabs, Sidebar, Editor, AssistantChat } from './LoadComponents';
 
 /**
  * Entire Application Wrapper.
@@ -69,7 +64,7 @@ export const Notebook: FC = () => {
             <NotebookPage
               notebook={
                 <Suspense fallback={<EditorPlaceholder />}>
-                  <AppEditor
+                  <Editor
                     notebookId={notebookId}
                     docsync={docsync}
                     setDocsync={setDocsync}

@@ -17,7 +17,7 @@ import { noop } from '@decipad/utils';
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 const SNAPSHOT_NAME = 'Published 1';
 
-interface TopbarProps {
+export interface TopbarProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
 }

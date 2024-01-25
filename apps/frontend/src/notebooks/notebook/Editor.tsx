@@ -10,7 +10,7 @@ import { EditorStylesContext } from '@decipad/react-contexts';
 import { Helmet } from 'react-helmet';
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 
-interface EditorProps {
+export interface EditorProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
   readonly setDocsync: (docsync: DocSyncEditor) => void;

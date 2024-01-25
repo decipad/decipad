@@ -10,7 +10,7 @@ import { useAiUsage, useNotebookMetaData } from '@decipad/react-contexts';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 
-interface AssistantChatProps {
+export interface AssistantChatProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
 }
