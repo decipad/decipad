@@ -11,8 +11,21 @@ import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useEditorUndoState } from './hooks';
 import { debounce, interval } from 'rxjs';
-import { NotebookTopbar, TopbarPlaceholder, UndoButtons } from '@decipad/ui';
+import {
+  NotebookOptions,
+  NotebookPath,
+  NotebookPublishingPopUp,
+  NotebookStatusDropdown,
+  NotebookTopbar,
+  TColorStatus,
+  TopbarPlaceholder,
+  UndoButtons,
+  p13Medium,
+} from '@decipad/ui';
 import { noop } from '@decipad/utils';
+import styled from '@emotion/styled';
+import { Caret } from 'libs/ui/src/icons';
+import { useStripeCollaborationRules } from '@decipad/react-utils';
 
 const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
 const SNAPSHOT_NAME = 'Published 1';
@@ -21,6 +34,15 @@ export interface TopbarProps {
   readonly notebookId: string;
   readonly docsync: DocSyncEditor | undefined;
 }
+
+export const MenuItemButton = styled.div(p13Medium, {
+  cursor: 'pointer',
+  userSelect: 'none',
+  'div em': {
+    cursor: 'pointer',
+    userSelect: 'none',
+  },
+});
 
 /**
  * Entire Topbar Wrapper.
@@ -176,31 +198,76 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
     meta.data?.getPadById?.isPublic,
   ]);
 
+  const data = meta.data?.getPadById;
+
+  const { canInvite } = useStripeCollaborationRules(
+    data?.access.users,
+    data?.workspace?.access?.users ?? []
+  );
+
+  const manageTeamURL = data?.workspace
+    ? workspaces({})
+        .workspace({
+          workspaceId: data.workspace.id,
+        })
+        .members({}).$
+    : workspaces({}).$;
+
   if (!meta.data?.getPadById) {
     return <TopbarPlaceholder />;
   }
 
+  const notebookName = data?.name ?? 'My Notebook';
+
+  const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
+  const hasPaywall = !canInvite && !isPremiumWorkspace;
+
   return (
     <NotebookTopbar
-      permissionType={permission}
-      hasUnpublishedChanges={hasUnpublishedChanges}
-      notebookMeta={meta.data?.getPadById}
-      userWorkspaces={allWorkspaces}
-      notebookMetaActions={actions}
-      notebookAccessActions={accessActions}
-      isNewNotebook={false}
-      onClearAll={() => {}}
-      isEmbed={isEmbed}
-      sidebarOpen={sidebarData.sidebarOpen}
-      toggleSidebar={sidebarData.toggleSidebar}
-      aiMode={aiModeData.aiMode}
-      toggleAIMode={aiModeData.toggleAiMode}
-      isGPTGenerated={isGPTGenerated}
-      onClaimNotebook={() => {
-        claimNotebook({ notebookId }).then(() => {
-          window.location.reload();
-        });
-      }}
+      NotebookOptions={
+        <NotebookOptions
+          notebookId={notebookId}
+          canDelete={false}
+          permissionType={data?.myPermissionType}
+          isArchived={Boolean(data?.archived)}
+          workspaces={allWorkspaces}
+          trigger={
+            <MenuItemButton data-testId="notebook-actions">
+              <NotebookPath concatName notebookName={notebookName} />
+              <Caret variant="down" />
+            </MenuItemButton>
+          }
+          notebookStatus={
+            <NotebookStatusDropdown
+              status={(data?.status ?? 'Draft') as TColorStatus}
+              onChangeStatus={(s) => actions.onChangeStatus(notebookId, s)}
+            />
+          }
+          actions={actions}
+          creationDate={data?.createdAt}
+          workspaceId={data?.workspace?.id ?? ''}
+        />
+      }
+      NotebookPublishing={
+        <NotebookPublishingPopUp
+          notebookName={notebookName}
+          workspaceId={data?.workspace?.id ?? ''}
+          hasPaywall={hasPaywall}
+          invitedUsers={data?.access.users}
+          nrOfTeamMembers={data?.workspace?.membersCount}
+          manageTeamURL={manageTeamURL}
+          teamName={data?.workspace?.name ?? ''}
+          isAdmin={data?.myPermissionType === 'ADMIN'}
+          snapshots={data?.snapshots ?? []}
+          notebookId={notebookId}
+          isPublished={Boolean(data?.isPublic)}
+          hasUnpublishedChanges={hasUnpublishedChanges}
+          onUpdatePublish={notebookMeta}
+          onInvite={notebookAccessActions.onInviteByEmail}
+          onChange={notebookAccessActions.onChangeAccess}
+          onRemove={notebookAccessActions.onRemoveAccess}
+        />
+      }
       UndoButtons={
         <UndoButtons
           canUndo={canUndo}
