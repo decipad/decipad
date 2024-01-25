@@ -6,6 +6,7 @@ fragment WorkspaceNotebook on Pad {
   createdAt
   archived
   isPublic
+  sectionId
   section {
     id
     name
@@ -54,6 +55,8 @@ fragment WorkspaceMembers on Workspace {
 
 fragment WorkspaceSubscriptionWithData on WorkspaceSubscription {
   paymentStatus
+  credits
+  queries
 }
 
 fragment WorkspaceExecutedQueryData on WorkspaceExecutedQuery {
@@ -65,6 +68,7 @@ fragment DashboardWorkspace on Workspace {
   id
   name
   isPremium
+  plan
   pads(page: { maxItems: 10000 }) {
     items {
       ...WorkspaceNotebook
@@ -81,6 +85,12 @@ fragment DashboardWorkspace on Workspace {
     ...WorkspaceSection
   }
   ...WorkspaceMembers
+  resourceUsages {
+    id
+    resourceType
+    consumption
+    quotaLimit
+  }
 }
 
 query GetWorkspaces {

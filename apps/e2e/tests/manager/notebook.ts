@@ -76,8 +76,11 @@ export class Notebook {
   async createTab(name: string | null = null) {
     await this.newTab.click();
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+
     if (name) {
-      await this.page.keyboard.type(name);
+      await this.page.keyboard.type(name, { delay: 200 });
     }
     await this.page.keyboard.press('Enter');
   }
@@ -231,7 +234,10 @@ export class Notebook {
     } else {
       await this.getTab(oldTab).dblclick();
     }
-    await this.page.keyboard.type(newName);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+
+    await this.page.keyboard.type(newName, { delay: 200 });
     await this.page.keyboard.press('Enter');
   }
 
@@ -516,7 +522,8 @@ export class Notebook {
    * ```
    */
   async updateNotebookTitle(title: string) {
-    await this.notebookTitle.click();
+    // make sure notebook is editable in 3s
+    await this.notebookTitle.click({ timeout: 3000 });
     await ControlPlus(this.page, 'A');
     await this.page.keyboard.press('Delete');
     await this.notebookTitle.fill(title);
@@ -1009,15 +1016,15 @@ export class Notebook {
   }
 
   /**
-   * FIX: Add parapraph.
+   * FIX: Add paragraph.
    *
    * **Usage**
    *
    * ```js
-   * await notebook.addParapraph();
+   * await notebook.addParagraph();
    * ```
    */
-  async addParapraph(text: string) {
+  async addParagraph(text: string) {
     await this.focusOnBody(-1);
     const paragraphNumber = await this.notebookParagraph.count();
     await this.page.keyboard.type(text);
@@ -1049,9 +1056,7 @@ export class Notebook {
    * ```
    */
   async waitForEditorToLoad() {
-    await expect(async () => {
-      await expect(this.notebookTitle).toBeVisible();
-    }).toPass();
+    await this.notebookTitle.waitFor({ state: 'visible' });
     await this.notebookTitle.click();
   }
 
@@ -1070,8 +1075,7 @@ export class Notebook {
     await this.page
       .locator('[aria-roledescription="enable publishing"]')
       .click();
-    // eslint-disable-next-line playwright/no-networkidle
-    await this.page.waitForLoadState('networkidle');
+    await this.page.getByTestId('copy-published-link').waitFor();
     await expect(
       this.page.getByText('Anyone with link can view')
     ).toBeVisible();
@@ -1309,11 +1313,18 @@ export class Notebook {
    * await inviteNotebookCollaborator('test-email@gmal.com')
    * ```
    */
-  async inviteNotebookCollaborator(email: string) {
+  async inviteUser(email: string, role: 'reader' | 'collaborator') {
     await this.page.getByRole('button', { name: 'Share' }).click();
     await this.page.getByPlaceholder('Enter email address').fill(email);
-    await this.page.keyboard.press('Tab');
+
+    if (role === 'reader') {
+      await this.page.keyboard.press('Tab');
+      await this.page.keyboard.press('Enter');
+      await this.page.getByTestId('notebook-reader').click();
+    }
+
     await this.page.getByTestId('send-invitation').click();
+    await this.focusOnBody();
   }
 
   /**
@@ -1339,5 +1350,23 @@ export class Notebook {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await this.page.waitForTimeout(Timeouts.syncDelay);
     return clipboardText;
+  }
+
+  async updateSlider(index: number, value: string) {
+    const sliderInput = this.page.getByTestId('widget-input').nth(index);
+    await sliderInput.waitFor({ state: 'visible' });
+
+    // Selection sometimes isn't selected fully by a single click.
+    await sliderInput.click();
+    await sliderInput.click();
+
+    await this.page.keyboard.press('Control+a');
+    await this.page.keyboard.press('Backspace');
+    await this.page.keyboard.type(value);
+  }
+
+  async deleteBlock(index: number) {
+    await this.page.getByTestId('drag-handle').nth(index).click();
+    await this.page.getByRole('menuitem', { name: 'Delete Delete' }).click();
   }
 }

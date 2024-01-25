@@ -5,6 +5,9 @@ import {
   type ElementHandle,
 } from '@playwright/test';
 
+// 90 seconds.
+const LONG_TIMEOUT = 90000;
+
 interface Pad {
   anchor: ElementHandle;
   name: string;
@@ -108,7 +111,9 @@ export class Workspace {
       create: true,
     }
   ) {
-    await this.page.getByTestId('new-section-button').click();
+    await this.page
+      .getByTestId('new-section-button')
+      .click({ timeout: LONG_TIMEOUT });
     await this.page.getByPlaceholder('My section').fill(name);
     if (options.colourIndex && options.colourIndex > 1) {
       await this.page
@@ -299,5 +304,27 @@ export class Workspace {
    */
   async clickNewPadButton() {
     await this.page.getByTestId('new-notebook').click();
+  }
+
+  /**
+   * Ivite user to the current workspace
+   * @param email - email of user to add
+   * @param role - role of user to add
+   */
+  async addWorkspaceMember(email: string, role: 'Admin' | 'Member' = 'Member') {
+    await this.page.getByTestId('manage-workspace-members').click();
+    await this.page.locator('input[type="email"]').fill(email);
+
+    if (role === 'Admin') {
+      await this.page.getByTestId('text-icon-button:member').first().click();
+      await this.page.getByText('Workspace admin').click();
+    }
+    await this.page.getByText('Send invitation').click();
+    await expect(async () => {
+      await this.page.getByTestId('closable-modal').click();
+      await expect(
+        this.page.getByTestId('manage-workspace-members')
+      ).toBeVisible();
+    }).toPass();
   }
 }

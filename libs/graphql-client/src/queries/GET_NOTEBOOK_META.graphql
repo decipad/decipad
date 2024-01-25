@@ -17,10 +17,12 @@ fragment NotebookMetaData on Pad {
   isPublic
   createdAt
   initialState
+  gist
   workspace {
     id
     name
     isPremium
+    plan
     myPermissionType
     access {
       id
@@ -29,6 +31,12 @@ fragment NotebookMetaData on Pad {
       }
     }
     membersCount
+    resourceUsages {
+      id
+      resourceType
+      consumption
+      quotaLimit
+    }
   }
   snapshots {
     snapshotName

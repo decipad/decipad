@@ -2,10 +2,10 @@ import { Expression as UIExpression } from '@decipad/ui';
 import {
   ELEMENT_EXPRESSION,
   PlateComponent,
-  useTEditorRef,
+  useMyEditorRef,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
-import type { SerializedType } from '@decipad/computer';
+import type { SerializedType } from '@decipad/remote-computer';
 import { useSelected } from 'slate-react';
 import { getNodeString, getParentNode } from '@udecode/plate-common';
 import { useNodePath } from '@decipad/editor-hooks';
@@ -50,7 +50,7 @@ export const Expression: PlateComponent = ({
   }
 
   const path = useNodePath(element);
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const parent = useMemo(
     () => path && getParentNode<VariableDefinitionElement>(editor, path)?.[0],
     [editor, path]

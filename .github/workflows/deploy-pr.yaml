@@ -31,13 +31,18 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: '18'
+          architecture: 'x64'
           cache: yarn
 
       - name: Install
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
+          DECI_IMAGE_LAMBDA_LAYER: 'arn:aws:lambda:eu-west-2:861969788890:layer:sharp:2'
         run: yarn install --ignore-engines
+
+      # - name: Install sharp
+      #   run: yarn add @img/sharp-linux-x64 --force -W
 
       - name: Cache NX things
         id: node-modules-nx-cache
@@ -64,7 +69,7 @@ jobs:
           SENTRY_PROJECT: '${{secrets.SENTRY_PROJECT}}'
           SENTRY_AUTH_TOKEN: '${{secrets.SENTRY_AUTH_TOKEN}}'
           SENTRY_ENVIRONMENT: 'development'
-          REACT_APP_ANALYTICS_WRITE_KEY: '${{secrets.DEV_ANALYTICS_WRITE_KEY}}'
+          VITE_ANALYTICS_WRITE_KEY: '${{secrets.DEV_ANALYTICS_WRITE_KEY}}'
           NEXTAUTH_URL: 'https://${{ github.event.pull_request.number }}.staging.decipad.com/api/auth'
           GITHUB_CLIENT_ID: '${{secrets.DECI_GITHUB_CLIENT_ID}}'
           GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
@@ -85,22 +90,30 @@ jobs:
           DECI_GOOGLESHEETS_API_KEY: '${{secrets.DECI_GOOGLESHEETS_API_KEY}}'
           DECI_GOOGLESHEETS_CLIENT_ID: '${{secrets.DECI_GOOGLESHEETS_CLIENT_ID}}'
           DECI_GOOGLESHEETS_CLIENT_SECRET: '${{secrets.DECI_GOOGLESHEETS_CLIENT_SECRET}}'
-          DISCORD_PUBLIC_KEY: '${{secrets.DISCORD_PUBLIC_KEY}}'
-          DISCORD_APP_ID: '${{secrets.DISCORD_APP_ID}}'
+          DECI_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
+          DECI_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
+          DISCORD_PUBLIC_KEY: '${{secrets.DEV_DISCORD_PUBLIC_KEY}}'
+          DISCORD_APP_ID: '${{secrets.DEV_DISCORD_APP_ID}}'
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=32768'
-          REACT_APP_INTERCOM_APP_ID: '${{secrets.INTERCOM_APP_ID}}'
-          REACT_APP_INTERCOM_API_BASE: '${{secrets.INTERCOM_API_BASE}}'
+          VITE_INTERCOM_APP_ID: '${{secrets.INTERCOM_APP_ID}}'
+          VITE_INTERCOM_API_BASE: '${{secrets.INTERCOM_API_BASE}}'
           INTERCOM_SECRET_ID: '${{secrets.DEV_INTERCOM_SECRET_ID}}'
           STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           STRIPE_SECRET_KEY: '${{secrets.DEV_STRIPE_SECRET_KEY}}'
+          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
+          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
           STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
-          REACT_APP_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
-          REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
+          VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
+          VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
+          VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           NOTION_TOKEN: '${{secrets.NOTION_TOKEN}}'
+          WORKSPACE_PRO_PLAN: '${{secrets.WORKSPACE_PRO_PLAN}}'
+          WORKSPACE_FREE_PLAN: '${{secrets.WORKSPACE_FREE_PLAN}}'
+          WORKSPACE_FREE_PLAN_NAME: '${{secrets.WORKSPACE_FREE_PLAN_NAME}}'
           DISCORD_FEEDBACK_CHANNEL_TOKEN: '${{secrets.DISCORD_FEEDBACK_CHANNEL_TOKEN}}'
           DISCORD_FEEDBACK_CHANNEL_ID: '${{secrets.DISCORD_FEEDBACK_CHANNEL_ID}}'
-          DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistan/*t,@decipad/backend-code-assistant,@decipad/notebook-open-api'
+          DEBUG: '@decipad/backend-notebook-assistant,@decipad/backend-notebook-assistan/*t,@decipad/backend-code-assistant,@decipad/notebook-open-api,@decipad/backend-notebook,@decipad/backend-search'
         run: |
           export SAM_BUCKET="decipad-dev-backend-sam"
           export SAM_LOCATION="s3://decipad-dev-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"
@@ -132,7 +145,7 @@ jobs:
     if: ${{ always() }} # You always want to be notified: success, failure, or cancelled
     steps:
       - name: Notify
-        uses: nobrayner/discord-webhook@v1
+        uses: decipad/discord-webhook@v5
         with:
           title: "${{ needs.deploy.result == 'success' && '💚' || needs.deploy.result == 'cancelled' &&  '🗑️' || '🔴'}} Deploy PR #${{ github.event.pull_request.number }} ${{github.event.pull_request.title }}"
           description: 'https://${{  github.event.pull_request.number  }}.staging.decipad.com'

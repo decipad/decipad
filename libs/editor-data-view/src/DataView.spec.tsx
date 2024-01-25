@@ -1,4 +1,4 @@
-import { Computer } from '@decipad/computer';
+import { RemoteComputer, getRemoteComputer } from '@decipad/remote-computer';
 import {
   DataViewElement,
   ELEMENT_DATA_VIEW,
@@ -8,14 +8,19 @@ import {
   ELEMENT_DATA_VIEW_TR,
   ELEMENT_H1,
   H1Element,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { tryImport } from '@decipad/import';
 import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { ComputerContextProvider } from '@decipad/react-contexts';
 import { getDefined, timeout } from '@decipad/utils';
 import { act, render } from '@testing-library/react';
-import { createPlateEditor, Plate, PlateEditor } from '@udecode/plate-common';
+import {
+  createPlateEditor,
+  Plate,
+  PlateContent,
+  PlateEditor,
+} from '@udecode/plate-common';
 import getPort from 'get-port';
 import { createServer, Server } from 'http';
 import path from 'path';
@@ -92,13 +97,16 @@ const createEditor = (): TestEditor => {
 };
 
 const WithProviders: FC<
-  PropsWithChildren<{ computer: Computer; editor: TestEditor }>
+  PropsWithChildren<{ computer: RemoteComputer; editor: TestEditor }>
 > = ({ computer, editor, children }) => {
   return (
     <DndProvider backend={HTML5Backend}>
       <ComputerContextProvider computer={computer}>
         <BrowserRouter>
-          <Plate editor={editor as any}>{children}</Plate>
+          <Plate editor={editor as any}>
+            <PlateContent />
+            {children}
+          </Plate>
         </BrowserRouter>
       </ComputerContextProvider>
     </DndProvider>
@@ -114,7 +122,7 @@ const WithDataViewHook: FC<WithDataViewHookProps> = ({
   element,
   onDataViewResultChange,
 }) => {
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const results = useDataView({ editor, element });
   useEffect(() => {
     onDataViewResultChange(results);
@@ -124,7 +132,7 @@ const WithDataViewHook: FC<WithDataViewHookProps> = ({
 };
 
 const loadAndPushTable = async (
-  computer: Computer,
+  computer: RemoteComputer,
   fileName: string
 ): Promise<void> => {
   const server = await createStaticServer();
@@ -170,41 +178,41 @@ const loadAndPushTable = async (
 
 interface RunTestProps {
   waitForCallbackCount?: number;
-  computer?: Computer;
+  computer?: RemoteComputer;
 }
 
 const runWithDataView = async ({
   waitForCallbackCount = 1,
-  computer = new Computer(),
+  computer = getRemoteComputer(),
 }: RunTestProps) => {
-  return new Promise<[ReturnType<typeof useDataView>, TestEditor, Computer]>(
-    (resolve, reject) => {
-      try {
-        let count = waitForCallbackCount;
-        const editor = createEditor();
-        const dataViewElement = editor.children[1];
+  return new Promise<
+    [ReturnType<typeof useDataView>, TestEditor, RemoteComputer]
+  >((resolve, reject) => {
+    try {
+      let count = waitForCallbackCount;
+      const editor = createEditor();
+      const dataViewElement = editor.children[1];
 
-        const onChange = (r: ReturnType<typeof useDataView>) => {
-          count -= 1;
-          expect(count).toBeGreaterThanOrEqual(0);
-          if (count === 0) {
-            resolve([r, editor, computer]);
-          }
-        };
+      const onChange = (r: ReturnType<typeof useDataView>) => {
+        count -= 1;
+        expect(count).toBeGreaterThanOrEqual(0);
+        if (count === 0) {
+          resolve([r, editor, computer]);
+        }
+      };
 
-        render(
-          <WithProviders computer={computer} editor={editor}>
-            <WithDataViewHook
-              element={dataViewElement}
-              onDataViewResultChange={onChange}
-            />
-          </WithProviders>
-        );
-      } catch (err) {
-        reject(err);
-      }
+      render(
+        <WithProviders computer={computer} editor={editor}>
+          <WithDataViewHook
+            element={dataViewElement}
+            onDataViewResultChange={onChange}
+          />
+        </WithProviders>
+      );
+    } catch (err) {
+      reject(err);
     }
-  );
+  });
 };
 
 interface WithLayoutDataHookProps {
@@ -254,7 +262,7 @@ const runWithLayoutData = async ({
   expandedGroups,
 }: {
   waitForCallbackCount: number;
-  computer: Computer;
+  computer: RemoteComputer;
   editor: TestEditor;
   tableName: string;
   columns: Column[];
@@ -313,7 +321,7 @@ describe('useDataView hook performance', () => {
   });
 
   it('works on a small table', async () => {
-    const computer = new Computer();
+    const computer = getRemoteComputer();
     await loadAndPushTable(computer, '/small1.csv');
     const [testResult, editor] = await runWithDataView({
       waitForCallbackCount: 5,
@@ -336,7 +344,7 @@ describe('useDataView hook performance', () => {
 
   // eslint-disable-next-line jest/no-disabled-tests
   it.skip('works on a big table', async () => {
-    const computer = new Computer();
+    const computer = getRemoteComputer();
     await loadAndPushTable(computer, '/big1.csv');
     let startTime = Date.now();
     const [testResult, editor] = await runWithDataView({

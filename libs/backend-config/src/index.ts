@@ -96,8 +96,8 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.OPENAI_API_KEY);
     case 'NEXTAUTH_URL':
       return valueOrDefault(name, process.env.NEXTAUTH_URL);
-    case 'REACT_APP_ANALYTICS_WRITE_KEY':
-      return valueOrDefault(name, process.env.REACT_APP_ANALYTICS_WRITE_KEY);
+    case 'VITE_ANALYTICS_WRITE_KEY':
+      return valueOrDefault(name, process.env.VITE_ANALYTICS_WRITE_KEY);
     case 'SENTRY_DSN':
       return valueOrDefault(name, process.env.SENTRY_DSN);
     case 'INTERCOM_SECRET_ID':
@@ -108,19 +108,34 @@ function env(name: SupportedEnvKey): string {
       return valueOrDefault(name, process.env.STRIPE_WEBHOOK_SECRET);
     case 'STRIPE_SECRET_KEY':
       return valueOrDefault(name, process.env.STRIPE_SECRET_KEY);
-    case 'REACT_APP_STRIPE_PAYMENT_LINK':
-      return valueOrDefault(name, process.env.REACT_APP_STRIPE_PAYMENT_LINK);
-    case 'REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK':
-      return valueOrDefault(
-        name,
-        process.env.REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK
-      );
+    case 'STRIPE_EXTRA_CREDITS_PRODUCT_ID':
+      return valueOrDefault(name, process.env.STRIPE_EXTRA_CREDITS_PRODUCT_ID);
+    case 'STRIPE_SUBSCRIPTIONS_PRODUCT_ID':
+      return valueOrDefault(name, process.env.STRIPE_SUBSCRIPTIONS_PRODUCT_ID);
+    case 'VITE_STRIPE_PAYMENT_LINK':
+      return valueOrDefault(name, process.env.VITE_STRIPE_PAYMENT_LINK);
+    case 'VITE_STRIPE_CUSTOMER_PORTAL_LINK':
+      return valueOrDefault(name, process.env.VITE_STRIPE_CUSTOMER_PORTAL_LINK);
     case 'NOTION_TOKEN':
       return valueOrDefault(name, process.env.NOTION_TOKEN);
     case 'DISCORD_FEEDBACK_CHANNEL_TOKEN':
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_TOKEN);
     case 'DISCORD_FEEDBACK_CHANNEL_ID':
       return valueOrDefault(name, process.env.DISCORD_FEEDBACK_CHANNEL_ID);
+    case 'DECI_MAX_CREDITS_FREE':
+      return valueOrDefault(name, process.env.DECI_MAX_CREDITS_FREE);
+    case 'DECI_MAX_CREDITS_PRO':
+      return valueOrDefault(name, process.env.DECI_MAX_CREDITS_PRO);
+    case 'DECI_TOKENS_TO_CREDITS':
+      return valueOrDefault(name, process.env.DECI_TOKENS_TO_CREDITS);
+    case 'WORKSPACE_FREE_PLAN':
+      return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN);
+    case 'WORKSPACE_PRO_PLAN':
+      return valueOrDefault(name, process.env.WORKSPACE_PRO_PLAN);
+    case 'WORKSPACE_FREE_PLAN_NAME':
+      return valueOrDefault(name, process.env.WORKSPACE_FREE_PLAN_NAME);
+    case 'OPENAI_DECIPAD_GPT_BEARER_KEY':
+      return valueOrDefault(name, process.env.OPENAI_DECIPAD_GPT_BEARER_KEY);
   }
 }
 
@@ -190,7 +205,7 @@ export function monitor() {
 
 export function analytics() {
   return {
-    secretKey: env('REACT_APP_ANALYTICS_WRITE_KEY'),
+    secretKey: env('VITE_ANALYTICS_WRITE_KEY'),
   };
 }
 
@@ -205,6 +220,30 @@ export function auth() {
       maxAge: Number(env('JWT_MAX_AGE')),
     },
     testUserSecret: env('DECI_TEST_USER_SECRET'),
+  };
+}
+
+export function plans() {
+  return {
+    free: env('WORKSPACE_FREE_PLAN'),
+    freePlanName: env('WORKSPACE_FREE_PLAN_NAME'),
+    pro: env('WORKSPACE_PRO_PLAN'),
+  };
+}
+
+export function limits() {
+  const maxCredits = {
+    free: Number(env('DECI_MAX_CREDITS_FREE')),
+    pro: Number(env('DECI_MAX_CREDITS_PRO')),
+  };
+  const TOKENS_TO_CREDITS = Number(env('DECI_TOKENS_TO_CREDITS'));
+  return {
+    maxCredits,
+    openAiTokensLimit: {
+      free: maxCredits.free * TOKENS_TO_CREDITS,
+      pro: maxCredits.pro * TOKENS_TO_CREDITS,
+    },
+    tokensToCredits: TOKENS_TO_CREDITS,
   };
 }
 
@@ -243,11 +282,15 @@ export function thirdParty() {
     },
     openai: {
       apiKey: env('OPENAI_API_KEY'),
+      decipadGptBearerKey: env('OPENAI_DECIPAD_GPT_BEARER_KEY'),
     },
     stripe: {
+      apiVersion: '2023-08-16' as const,
       webhookSecret: env('STRIPE_WEBHOOK_SECRET'),
       secretKey: env('STRIPE_SECRET_KEY'), // 'sk_test_...
       apiKey: env('STRIPE_API_KEY'), // 'pk_test_...
+      extraCreditsProdId: env('STRIPE_EXTRA_CREDITS_PRODUCT_ID'), // prod_...
+      subscriptionsProdId: env('STRIPE_SUBSCRIPTIONS_PRODUCT_ID'),
     },
     defaultTokenExpirationSeconds: Number(
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')

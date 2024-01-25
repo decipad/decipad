@@ -9,7 +9,7 @@ export const thMinHeight = 32;
 export const tdMinHeight = 36;
 export const tdMinWidth = 75;
 export const tdMaxWidth = 240;
-export const tdVerticalPadding = 8;
+export const tdVerticalPadding = 10;
 export const tdHorizontalPadding = 12;
 
 export const firstTdPaddingLeft = 34;
@@ -32,11 +32,12 @@ export const tableParentStyles = css({
 export const importTableDragHandleStyles = css({
   gridArea: 'handle',
   cursor: 'pointer',
-  borderRadius: '6px 0 0px 6px',
-  backgroundColor: componentCssVars('TableFocusColor'),
+  width: '18px',
+  height: '18px',
+  borderRadius: '4px',
 
-  ':hover': {
-    backgroundColor: componentCssVars('TableFocusColor'),
+  ':focus, :active': {
+    boxShadow: `0 0 0 1px ${componentCssVars('TableFocusColor')}`,
   },
 });
 
@@ -76,6 +77,10 @@ export const tdBaseStyles = css(p14Medium, {
   verticalAlign: 'middle',
   paddingTop: tdVerticalPadding,
   paddingBottom: tdVerticalPadding,
+
+  '> *': {
+    minHeight: '1lh',
+  },
 });
 
 export const innerTablesNoTopBorderStyles = {

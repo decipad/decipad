@@ -22,6 +22,7 @@ import {
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createIframePlugin,
+  createSubmitFormPlugin,
   createImagePlugin,
   createImportPlugin,
   createLayoutColumnsPlugin,
@@ -59,22 +60,22 @@ import {
   createTypeErrorHighlightPlugin,
   createUserEventPlugin,
   createTabSelectionPlugin,
+  createMathPlugin,
+  createTransformH1,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
+  createMyAutoformatPlugin,
+  createMyPlugins,
   ELEMENT_DRAW,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
-  MyEditor,
-  MyValue,
-  createTAutoformatPlugin,
 } from '@decipad/editor-types';
 import { noopPromise } from '@decipad/editor-utils';
 import { createVariableDefPlugin } from '@decipad/editor-variable-def';
 import type { UserInteraction } from '@decipad/react-contexts';
 import type { RemoteComputer } from '@decipad/remote-computer';
 import { createDndPlugin } from '@udecode/plate-dnd';
-import { createPlugins } from '@udecode/plate-common';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
 import { autoformatRules } from './autoformat';
@@ -88,6 +89,7 @@ import { createHeadingPlugin } from '@udecode/plate-heading';
 import { createResetNodePlugin } from '@udecode/plate-reset-node';
 import { createSelectOnBackspacePlugin } from '@udecode/plate-select';
 import { createDeserializeDocxPlugin } from '@udecode/plate-serializer-docx';
+import { createDeserializeMdPlugin } from '@udecode/plate-serializer-md';
 import { createCaptionPlugin } from '@udecode/plate-caption';
 
 interface PluginOptions {
@@ -103,7 +105,7 @@ export const plugins = ({
   readOnly,
   interactions,
 }: PluginOptions) =>
-  createPlugins<MyValue, MyEditor>(
+  createMyPlugins(
     [
       // basic blocks
       createParagraphPlugin(),
@@ -118,6 +120,7 @@ export const plugins = ({
       createIframePlugin(),
       createIntegrationPlugin(),
       createCrossBlockSelection(),
+      createSubmitFormPlugin(),
 
       // Layout blocks
       createLayoutColumnsPlugin(),
@@ -172,7 +175,7 @@ export const plugins = ({
       createCaptionPlugin({
         options: { pluginKeys: [ELEMENT_IMAGE, ELEMENT_MEDIA_EMBED] },
       }),
-      createTAutoformatPlugin({
+      createMyAutoformatPlugin({
         options: { rules: autoformatRules(computer) },
       }),
       createAutoFormatCodeLinePlugin(computer)(),
@@ -209,6 +212,7 @@ export const plugins = ({
 
       // deserializers
       createDeserializeDocxPlugin(),
+      createDeserializeMdPlugin(),
       createJuicePlugin({}),
 
       createUserEventPlugin(events),
@@ -230,6 +234,10 @@ export const plugins = ({
       createMigrateStructuredInputs(),
       createMigrateTableDropdownToId(),
       createPreventInvalidSelectionPlugin(),
+      createTransformH1(),
+
+      // math display
+      createMathPlugin(),
     ],
     {
       components: components(computer),

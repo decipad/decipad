@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { CellValueType } from '@decipad/editor-types';
-import { SerializedType, tokenRules } from '@decipad/language';
+import { SerializedType, tokenRules } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { ComponentProps, ReactNode, useCallback } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
@@ -21,9 +21,9 @@ import type {
   IdentifiedError,
   IdentifiedResult,
 } from '@decipad/remote-computer';
-import { CodeResult } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ResultFormatting } from '../../types';
+import { CodeResult } from '../CodeResult/CodeResult';
 
 type VariableEditorMenuProps = {
   readonly type?: CellValueType;

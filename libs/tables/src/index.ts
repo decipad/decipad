@@ -1,6 +1,10 @@
-import { tablesWithRetry } from './tablesWithRetry';
+import { tables } from './tables';
 
 export * from './utils';
-export default tablesWithRetry;
 export * from './timestamp';
-export * from './tables';
+
+// resource-usage table functions.
+export * from './resource-usage';
+
+export { tables };
+export default tables;

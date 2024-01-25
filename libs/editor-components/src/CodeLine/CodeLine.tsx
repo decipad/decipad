@@ -1,10 +1,10 @@
-import { Result } from '@decipad/computer';
+import { Result } from '@decipad/remote-computer';
 import {
   DisplayElement,
   ELEMENT_CODE_LINE,
   ELEMENT_DISPLAY,
   PlateComponent,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -46,7 +46,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const siblingCodeLines = useSiblingCodeLines(element);
 
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const computer = useComputer();
 
   useCodeLineClickReference(editor, selected, codeLineContent);
@@ -94,9 +94,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const isReadOnly = useIsEditorReadOnly();
 
   const handleDragStartCell = useMemo(
-    () =>
-      isReadOnly ? undefined : onDragStartTableCellResult(editor, { computer }),
-    [computer, editor, isReadOnly]
+    () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
+    [editor, isReadOnly]
   );
 
   const handleDragStartInlineResult = useMemo(
@@ -105,10 +104,9 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         ? undefined
         : onDragStartInlineResult(editor, {
             element,
-            computer,
             result: lineResult as Result.Result,
           }),
-    [computer, editor, element, isReadOnly, lineResult]
+    [editor, element, isReadOnly, lineResult]
   );
 
   const onDragEnd = useOnDragEnd();
@@ -176,6 +174,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
             onClickedResult={isReadOnly ? undefined : onClickedResult}
             hasNextSibling={!teleport && siblingCodeLines?.hasNext}
             hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}
+            element={element}
           >
             {children}
           </UICodeLine>

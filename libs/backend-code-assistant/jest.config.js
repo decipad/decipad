@@ -1,11 +1,12 @@
+const { join } = require('node:path');
 const {
   setupFilesAfterEnv = [],
   ...baseConfig
-} = require('../../jest-base.config');
+} = require('../../jest-base.swc.config');
 
 module.exports = {
   ...baseConfig,
-  rootDir: __dirname,
+  rootDir: join(__dirname),
   displayName: 'backend-code-assistant',
-  setupFilesAfterEnv: [...setupFilesAfterEnv, './jest.setup.js'],
+  setupFilesAfterEnv: [...setupFilesAfterEnv, join(__dirname, 'jest.setup.js')],
 };

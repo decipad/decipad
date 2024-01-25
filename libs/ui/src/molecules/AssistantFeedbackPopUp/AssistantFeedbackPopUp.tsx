@@ -16,7 +16,6 @@ const wrapperStyles = css({
   border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '8px',
   minWidth: '240px',
-  position: 'absolute',
   zIndex: 400,
 });
 
@@ -44,11 +43,13 @@ const inputStyles = css(p13Medium, {
 type AssistantFeedbackPopUpProps = {
   trigger: React.ReactNode;
   onSubmit: (message: string) => void;
+  container: HTMLElement | null;
 };
 
 export const AssistantFeedbackPopUp: React.FC<AssistantFeedbackPopUpProps> = ({
   onSubmit,
   trigger,
+  container,
 }) => {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
@@ -81,24 +82,35 @@ export const AssistantFeedbackPopUp: React.FC<AssistantFeedbackPopUpProps> = ({
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-      <Popover.Content sideOffset={5} css={wrapperStyles}>
-        <form onSubmit={handleSubmit} css={formStyles}>
-          <textarea
-            css={inputStyles}
-            onKeyDown={handleEnterKey}
-            placeholder="Type your feedback here..."
-            rows={3}
-            id="message"
-            name="message"
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-          />
-          <Button type="primary" submit disabled={message === ''}>
-            Submit
-          </Button>
-        </form>
-      </Popover.Content>
+      <Popover.Trigger>{trigger}</Popover.Trigger>
+      <Popover.Portal container={container}>
+        <Popover.Content
+          avoidCollisions={true}
+          css={wrapperStyles}
+          sideOffset={4}
+          collisionBoundary={container}
+          side="bottom"
+          align="start"
+          hideWhenDetached={true}
+          sticky="always"
+        >
+          <form onSubmit={handleSubmit} css={formStyles}>
+            <textarea
+              css={inputStyles}
+              onKeyDown={handleEnterKey}
+              placeholder="Type your feedback here..."
+              rows={3}
+              id="message"
+              name="message"
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+            />
+            <Button type="primary" submit disabled={message === ''}>
+              Submit
+            </Button>
+          </form>
+        </Popover.Content>
+      </Popover.Portal>
     </Popover.Root>
   );
 };

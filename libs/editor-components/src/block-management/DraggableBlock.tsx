@@ -10,7 +10,7 @@ import {
   MyEditor,
   MyElement,
   MyElementOrText,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
@@ -74,6 +74,8 @@ type DraggableBlockProps = {
   | 'onTurnInto'
   | 'turnInto'
   | 'isCentered'
+  | 'isDownloadable'
+  | 'onDownload'
 > &
   Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
@@ -104,7 +106,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
   ) => {
     const [deleted, setDeleted] = useState(false);
 
-    const editor = useTEditorRef();
+    const editor = useMyEditorRef();
     const readOnly = useIsEditorReadOnly();
     const computer = useComputer();
     const tabs = useFilteredTabs();
@@ -347,11 +349,11 @@ const insertSameNodeType = (
 };
 const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const currentLine = getNodeString(element);
-  const currentPath = findNodePath(editor, element);
-  const nextNode = getNextNode(editor, { at: currentPath });
+  let currentPath = findNodePath(editor, element);
+  if (!currentPath) return;
+  const nextNode = getNextNode(editor, { at: currentPath.slice(0, 1) });
   const [nextElement, nextPath] = nextNode || [];
   if (currentLine === '/') return;
-  if (!currentPath) return;
 
   const slashAlreadyCreated =
     currentLine !== '' && nextElement && getNodeString(nextElement) === '/';
@@ -382,6 +384,9 @@ const openSlashMenu = (editor: MyEditor, element: MyElement) => {
     select(editor, getEndPoint(editor, nextPath));
     focusEditor(editor);
   } else {
+    if (currentLine && currentPath.length > 0) {
+      currentPath = [currentPath[0] + 1];
+    }
     insertText(editor, '/', { at: currentPath });
     select(editor, getEndPoint(editor, currentPath));
     focusEditor(editor);

@@ -1,4 +1,4 @@
-import { Unit } from '@decipad/computer';
+import { type Unit } from '@decipad/remote-computer';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   CellValueType,
@@ -6,7 +6,7 @@ import {
   TableCellType,
   TableElement,
   TableHeaderElement,
-  useTEditorRef,
+  useMyEditorRef,
 } from '@decipad/editor-types';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { getNode } from '@udecode/plate-common';
@@ -38,7 +38,7 @@ export interface UseTableHeaderCellResult {
   isOver: boolean;
   dropTarget: ConnectDropTarget;
   dropDirection: 'left' | 'right' | undefined;
-  parseUnit: (text: string) => Promise<Unit[] | null>;
+  parseUnit: (text: string) => Promise<Unit.Unit[] | null>;
   columnIndex: number | undefined;
   path: Path | undefined;
   inferredType: CellValueType | undefined;
@@ -51,7 +51,7 @@ export const useTableHeaderCell = (
   element: TableHeaderElement
 ): UseTableHeaderCellResult | undefined => {
   const computer = useComputer();
-  const editor = useTEditorRef();
+  const editor = useMyEditorRef();
   const path = useNodePath(element);
   const columnIndex = path?.[path.length - 1];
   const tablePath = path && Path.parent(Path.parent(path));

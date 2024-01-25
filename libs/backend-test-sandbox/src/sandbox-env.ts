@@ -100,18 +100,22 @@ export async function createSandboxEnv(
     DECI_SEARCH_PORT: searchPort,
     DECI_APP_URL_BASE: `http://localhost:${portBase}`,
     OVERRIDE_DECI_APP_URL_BASE: `http://localhost:${portBase}`,
-    REACT_APP_DECI_WS_URL: `ws://localhost:${portBase}/ws`,
+    VITE_DECI_WS_URL: `ws://localhost:${portBase}/ws`,
     DISCORD_PUBLIC_KEY: process.env.DISCORD_PUBLIC_KEY,
     JWT_SECRET: process.env.JWT_SECRET || nanoid(),
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     STRIPE_API_KEY: process.env.STRIPE_API_KEY,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_EXTRA_CREDITS_PRODUCT_ID:
+      process.env.STRIPE_EXTRA_CREDITS_PRODUCT_ID,
     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
     NOTION_TOKEN: process.env.NOTION_TOKEN,
     DECI_BACKEND_TEST: 'true',
     DECI_SEARCH_URL: process.env.DECI_SEARCH_URL,
     DECI_SEARCH_USERNAME: process.env.DECI_SEARCH_USERNAME,
     DECI_SEARCH_PASSWORD: process.env.DECI_SEARCH_PASSWORD,
+    WORKSPACE_FREE_PLAN: process.env.WORKSPACE_FREE_PLAN,
+    WORKSPACE_PRO_PLAN: process.env.WORKSPACE_PRO_PLAN,
   };
 
   // the final sandbox environment:
