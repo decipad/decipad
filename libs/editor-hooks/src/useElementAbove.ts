@@ -23,5 +23,5 @@ export const useElementAbove = (
     )
   );
 
-  return entry && (entry[0] as unknown as Element);
+  return entry && entry[0];
 };
