@@ -7,10 +7,10 @@ import {
   p14Medium,
   p14Regular,
 } from '../../primitives';
-import { Caret, Check, Link } from '../../icons';
+import { Caret, Check, Link, Lock, World } from '../../icons';
 import { Button, Dot, Tooltip } from '../../atoms';
 import CopyToClipboard from 'react-copy-to-clipboard';
-import { FC, useContext, useState } from 'react';
+import { FC, ReactNode, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { format } from 'date-fns';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
@@ -111,6 +111,11 @@ const triggerStyles = css(p14Bold, {
   svg: { width: '16px', height: '16px' },
 });
 
+const triggerTitleIconStyles = css({
+  display: 'flex',
+  gap: '4px',
+});
+
 const publishModeWrapper = css({
   backgroundColor: cssVar('backgroundMain'),
   border: `1px solid ${cssVar('borderSubdued')}`,
@@ -144,6 +149,13 @@ const publishMode = css({
   },
   p: {
     ...p14Bold,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    svg: {
+      width: '16px',
+      height: '16px',
+    },
   },
   span: {
     ...p13Regular,
@@ -155,6 +167,12 @@ const PublishingTextMap: Record<Publish_State, string> = {
   PUBLICLY_HIGHLIGHTED: 'Public on the web',
   PUBLIC: 'Private URL',
   PRIVATE: 'Not Published',
+};
+
+const PublishingIconMap: Record<Publish_State, ReactNode> = {
+  PUBLICLY_HIGHLIGHTED: <World />,
+  PUBLIC: <Link />,
+  PRIVATE: <Lock />,
 };
 
 const PublishingWriting: FC = () => (
@@ -227,7 +245,10 @@ export const NotebookPublishTab = ({
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger>
           <div css={triggerStyles} onClick={() => setOpen(!open)}>
-            {PublishingTextMap[publishingState]}
+            <div css={triggerTitleIconStyles}>
+              {PublishingIconMap[publishingState]}
+              {PublishingTextMap[publishingState]}
+            </div>
             <Caret variant="down" />
           </div>
         </Popover.Trigger>
@@ -239,7 +260,10 @@ export const NotebookPublishTab = ({
               onClick={() => onUpdatePublish(notebookId, 'PRIVATE')}
             >
               <div>
-                <p>{PublishingTextMap.PRIVATE}</p>
+                <p>
+                  {PublishingIconMap.PRIVATE}
+                  {PublishingTextMap.PRIVATE}
+                </p>
                 <span>
                   This notebook is only accessible to collaborators and
                   workspace members.
@@ -256,7 +280,10 @@ export const NotebookPublishTab = ({
               }
             >
               <div>
-                <p>{PublishingTextMap.PUBLICLY_HIGHLIGHTED}</p>
+                <p>
+                  {PublishingIconMap.PUBLICLY_HIGHLIGHTED}
+                  {PublishingTextMap.PUBLICLY_HIGHLIGHTED}
+                </p>
                 <span>
                   Anyone can view this notebook. It will show up in search
                   engines, on your profile and in the notebook gallery on our
@@ -272,7 +299,10 @@ export const NotebookPublishTab = ({
               onClick={() => onUpdatePublish(notebookId, 'PUBLIC')}
             >
               <div>
-                <p>{PublishingTextMap.PUBLIC}</p>
+                <p>
+                  {PublishingIconMap.PUBLIC}
+                  {PublishingTextMap.PUBLIC}
+                </p>
                 <span>
                   Only people you share the link with can view this document. It
                   will not show up in search engines or on your profile, or in
