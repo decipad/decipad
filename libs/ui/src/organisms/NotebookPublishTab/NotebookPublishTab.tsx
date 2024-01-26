@@ -7,7 +7,7 @@ import {
   p14Medium,
   p14Regular,
 } from '../../primitives';
-import { Caret, Link } from '../../icons';
+import { Caret, Check, Link } from '../../icons';
 import { Button, Dot, Tooltip } from '../../atoms';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { FC, useContext, useState } from 'react';
@@ -105,6 +105,9 @@ const padLinkTextStyles = css(p13Regular, {
 const triggerStyles = css(p14Bold, {
   display: 'flex',
   justifyContent: 'space-between',
+  borderRadius: '6px',
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  padding: '8px',
   svg: { width: '16px', height: '16px' },
 });
 
@@ -242,7 +245,7 @@ export const NotebookPublishTab = ({
                   workspace members.
                 </span>
               </div>
-              {publishingState === 'PRIVATE' && 'C'}
+              {publishingState === 'PRIVATE' && <Check />}
             </div>
 
             <div
@@ -260,7 +263,7 @@ export const NotebookPublishTab = ({
                   website.
                 </span>
               </div>
-              {publishingState === 'PUBLICLY_HIGHLIGHTED' && 'C'}
+              {publishingState === 'PUBLICLY_HIGHLIGHTED' && <Check />}
             </div>
 
             <div
@@ -276,7 +279,7 @@ export const NotebookPublishTab = ({
                   the notebook gallery on our website.
                 </span>
               </div>
-              {publishingState === 'PUBLIC' && 'C'}
+              {publishingState === 'PUBLIC' && <Check />}
             </div>
           </div>
         </Popover.Content>
