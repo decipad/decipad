@@ -57,7 +57,10 @@ export type NotebookSharingPopUpProps = Pick<
   ComponentProps<typeof NotebookCollaborateTab>,
   'onInvite' | 'onRemove' | 'onChange'
 > &
-  Pick<ComponentProps<typeof NotebookPublishTab>, 'publishingState'> & {
+  Pick<
+    ComponentProps<typeof NotebookPublishTab>,
+    'publishingState' | 'isPremium'
+  > & {
     readonly snapshots: NotebookMetaDataFragment['snapshots'];
     readonly hasPaywall?: boolean;
     readonly invitedUsers?: UserAccessMetaFragment[] | null;
@@ -96,6 +99,7 @@ export const NotebookPublishingPopUp = ({
   isAdmin = false,
   notebookName,
 
+  isPremium,
   publishingState,
   notebookId,
   onUpdatePublish,
@@ -211,6 +215,7 @@ export const NotebookPublishingPopUp = ({
             <TabsContent name="Publish">
               <div css={groupStyles} className="notebook-publish-tab">
                 <NotebookPublishTab
+                  isPremium={isPremium}
                   notebookId={notebookId}
                   isAdmin={isAdmin}
                   publishingState={publishingState}

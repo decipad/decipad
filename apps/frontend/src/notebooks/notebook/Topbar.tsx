@@ -292,6 +292,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
       }
       NotebookPublishing={
         <NotebookPublishingPopUp
+          isPremium={isPremiumWorkspace}
           notebookName={notebookName}
           workspaceId={data?.workspace?.id ?? ''}
           hasPaywall={hasPaywall}

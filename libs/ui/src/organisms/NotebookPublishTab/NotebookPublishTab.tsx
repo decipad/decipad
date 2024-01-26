@@ -1,11 +1,13 @@
 /* eslint-disable camelcase */
 import { css } from '@emotion/react';
 import {
+  componentCssVars,
   cssVar,
   p13Regular,
   p14Bold,
   p14Medium,
   p14Regular,
+  p8Medium,
 } from '../../primitives';
 import { Caret, Check, Link, Lock, World } from '../../icons';
 import { Button, Dot, Tooltip } from '../../atoms';
@@ -138,7 +140,11 @@ const publishMode = css({
   padding: '12px',
   cursor: 'pointer',
 
-  ':hover, &[aria-selected="true"]': {
+  ':hover:not([aria-disabled="true"])': {
+    background: cssVar('backgroundDefault'),
+  },
+
+  '&[aria-selected="true"]:not([aria-disabled="true"])': {
     background: cssVar('backgroundDefault'),
   },
 
@@ -175,6 +181,20 @@ const PublishingIconMap: Record<Publish_State, ReactNode> = {
   PRIVATE: <Lock />,
 };
 
+const requiresUpgradeStyles = css(p8Medium, {
+  display: 'flex',
+  padding: '4px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderRadius: '4px',
+  background: componentCssVars('RequiresPremium'),
+  textTransform: 'uppercase',
+});
+
+const RequiresUpgrade: FC = () => (
+  <div css={requiresUpgradeStyles}>Requires Upgrade</div>
+);
+
 const PublishingWriting: FC = () => (
   <div css={innerPopUpStyles}>
     <div css={groupStyles}>
@@ -200,6 +220,7 @@ interface NotebookPublishTabProps {
   readonly notebookId: string;
   readonly isAdmin: boolean;
   readonly publishingState: Publish_State;
+  readonly isPremium: boolean;
   readonly hasUnpublishedChanges: boolean;
   readonly link: string;
   readonly currentSnapshot:
@@ -227,6 +248,7 @@ export const NotebookPublishTab = ({
   hasUnpublishedChanges,
   currentSnapshot,
   link,
+  isPremium,
   setShareMenuOpen,
   isPublishing,
   onUpdatePublish,
@@ -296,12 +318,17 @@ export const NotebookPublishTab = ({
             <div
               css={publishMode}
               aria-selected={publishingState === 'PUBLIC'}
-              onClick={() => onUpdatePublish(notebookId, 'PUBLIC')}
+              aria-disabled={!isPremium}
+              onClick={() => {
+                if (!isPremium) return;
+                onUpdatePublish(notebookId, 'PUBLIC');
+              }}
             >
               <div>
                 <p>
                   {PublishingIconMap.PUBLIC}
                   {PublishingTextMap.PUBLIC}
+                  {!isPremium && <RequiresUpgrade />}
                 </p>
                 <span>
                   Only people you share the link with can view this document. It
