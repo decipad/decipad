@@ -2,22 +2,20 @@
 import { css } from '@emotion/react';
 import {
   cssVar,
-  p12Medium,
-  p13Bold,
-  p13Medium,
   p13Regular,
   p14Bold,
   p14Medium,
   p14Regular,
 } from '../../primitives';
-import { Caret, Check, Link } from '../../icons';
-import { Button, Dot, Toggle, Tooltip } from '../../atoms';
+import { Caret, Link } from '../../icons';
+import { Button, Dot, Tooltip } from '../../atoms';
 import CopyToClipboard from 'react-copy-to-clipboard';
-import { useContext, useState } from 'react';
+import { FC, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { format } from 'date-fns';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { Publish_State } from '@decipad/graphql-client';
+import * as Popover from '@radix-ui/react-popover';
 
 const innerPopUpStyles = css({
   display: 'flex',
@@ -105,6 +103,10 @@ const padLinkTextStyles = css(p13Regular, {
 });
 
 const PublishModeWrapper = css({
+  backgroundColor: cssVar('backgroundMain'),
+  border: `1px solid ${cssVar('borderSubdued')}`,
+  width: '250px',
+  borderRadius: '8px',
   display: 'flex',
   overflow: 'hidden',
   flexDirection: 'column',
@@ -120,6 +122,12 @@ const PublishMode = css({
   display: 'flex',
   gap: '12px',
   padding: '12px',
+  cursor: 'pointer',
+
+  ':hover, &[aria-selected="true"]': {
+    background: cssVar('backgroundDefault'),
+  },
+
   '& > div': {
     display: 'flex',
     flexDirection: 'column',
@@ -138,6 +146,32 @@ const S = {
   PublishModeWrapper,
   PublishMode,
 };
+
+const PublishingTextMap: Record<Publish_State, string> = {
+  PUBLICLY_HIGHLIGHTED: 'Public on the web',
+  PUBLIC: 'Private URL',
+  PRIVATE: 'Not Published',
+};
+
+const PublishingWriting: FC = () => (
+  <div css={innerPopUpStyles}>
+    <div css={groupStyles}>
+      <div css={titleAndToggleStyles}>
+        <div css={titleStyles}>
+          <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
+            Publish Online
+          </p>
+          <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
+            Create a public URL and manage some settings to share your work.
+            <span css={[p14Medium, { paddingLeft: '4px' }]}>
+              Check our docs
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+);
 
 /* eslint decipad/css-prop-named-variable: 0 */
 interface NotebookPublishTabProps {
@@ -173,7 +207,6 @@ export const NotebookPublishTab = ({
   link,
   setShareMenuOpen,
   isPublishing,
-  setIsPublishing,
   onUpdatePublish,
 }: NotebookPublishTabProps) => {
   const isPublished = publishingState !== 'PRIVATE';
@@ -183,96 +216,80 @@ export const NotebookPublishTab = ({
     useState(false);
 
   const [open, setOpen] = useState(false);
-  const [toggleState, setToggleState] = useState(isPublished);
-
-  const PublishWriting = (
-    <div css={innerPopUpStyles}>
-      <div css={groupStyles}>
-        <div
-          css={[
-            titleAndToggleStyles,
-            toggleState && {
-              'button span': { left: `calc(100% - 16px) !important` },
-            },
-          ]}
-        >
-          <div css={titleStyles}>
-            <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
-              Publish Online
-            </p>
-            <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-              Create a public URL and manage some settings to share your work.
-              <span css={[p14Medium, { paddingLeft: '4px' }]}>
-                Check our docs
-              </span>
-            </p>
-          </div>
-        </div>
-        <div
-          css={[
-            p14Bold,
-            {
-              display: 'flex',
-              justifyContent: 'space-between',
-              svg: { width: '16px', height: '16px' },
-            },
-          ]}
-          onClick={() => setOpen(!open)}
-        >
-          Not Published
-          <Caret variant="down" />
-        </div>
-
-        <div css={[S.PublishModeWrapper, !open && { height: '0px' }]}>
-          <div
-            css={S.PublishMode}
-            onClick={() => onUpdatePublish(notebookId, 'PRIVATE')}
-          >
-            <div>
-              <p>Not Published</p>
-              <span>
-                This notebook is only accessible to collaborators and workspace
-                members.
-              </span>
-            </div>
-            {publishingState === 'PRIVATE' && 'C'}
-          </div>
-
-          <div
-            css={S.PublishMode}
-            onClick={() => onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED')}
-          >
-            <div>
-              <p>Public on the Web</p>
-              <span>
-                This notebook is only accessible to collaborators and workspace
-                members.
-              </span>
-            </div>
-            {publishingState === 'PUBLICLY_HIGHLIGHTED' && 'C'}
-          </div>
-
-          <div
-            css={S.PublishMode}
-            onClick={() => onUpdatePublish(notebookId, 'PUBLIC')}
-          >
-            <div>
-              <p>Private URL</p>
-              <span>
-                This notebook is only accessible to collaborators and workspace
-                members.
-              </span>
-            </div>
-            {publishingState === 'PUBLIC' && 'C'}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div css={innerPopUpStyles}>
-      {PublishWriting}
+      <PublishingWriting />
+      <Popover.Root open={open} onOpenChange={setOpen}>
+        <Popover.Trigger>
+          <div
+            css={[
+              p14Bold,
+              {
+                display: 'flex',
+                justifyContent: 'space-between',
+                svg: { width: '16px', height: '16px' },
+              },
+            ]}
+            onClick={() => setOpen(!open)}
+          >
+            {PublishingTextMap[publishingState]}
+            <Caret variant="down" />
+          </div>
+        </Popover.Trigger>
+        <Popover.Content>
+          <div css={S.PublishModeWrapper}>
+            <div
+              css={S.PublishMode}
+              aria-selected={publishingState === 'PRIVATE'}
+              onClick={() => onUpdatePublish(notebookId, 'PRIVATE')}
+            >
+              <div>
+                <p>{PublishingTextMap.PRIVATE}</p>
+                <span>
+                  This notebook is only accessible to collaborators and
+                  workspace members.
+                </span>
+              </div>
+              {publishingState === 'PRIVATE' && 'C'}
+            </div>
+
+            <div
+              css={S.PublishMode}
+              aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
+              onClick={() =>
+                onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED')
+              }
+            >
+              <div>
+                <p>{PublishingTextMap.PUBLICLY_HIGHLIGHTED}</p>
+                <span>
+                  Anyone can view this notebook. It will show up in search
+                  engines, on your profile and in the notebook gallery on our
+                  website.
+                </span>
+              </div>
+              {publishingState === 'PUBLICLY_HIGHLIGHTED' && 'C'}
+            </div>
+
+            <div
+              css={S.PublishMode}
+              aria-selected={publishingState === 'PUBLIC'}
+              onClick={() => onUpdatePublish(notebookId, 'PUBLIC')}
+            >
+              <div>
+                <p>{PublishingTextMap.PUBLIC}</p>
+                <span>
+                  Only people you share the link with can view this document. It
+                  will not show up in search engines or on your profile, or in
+                  the notebook gallery on our website.
+                </span>
+              </div>
+              {publishingState === 'PUBLIC' && 'C'}
+            </div>
+          </div>
+        </Popover.Content>
+      </Popover.Root>
       {isAdmin && true && hasUnpublishedChanges && (
         <div css={groupStyles}>
           {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
