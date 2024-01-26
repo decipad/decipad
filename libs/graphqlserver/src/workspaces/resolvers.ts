@@ -91,6 +91,16 @@ const resolvers: Resolvers = {
         })
       ).Items;
 
+      function isLocalOrDev(): boolean {
+        const url = process.env.DECI_APP_URL_BASE;
+        return (
+          url == null ||
+          url.startsWith('http://localhost') ||
+          url.startsWith('http://127.0.0.1') ||
+          url.startsWith('https://dev.decipad.com')
+        );
+      }
+
       const myWorkspaces = (
         await Promise.all(
           permissions.map((p) =>
@@ -100,7 +110,7 @@ const resolvers: Resolvers = {
       )
         .filter((w): w is Workspace => w != null)
         .map((w) => {
-          if (w.name.includes('@n1n.co')) {
+          if (isLocalOrDev() && w.name.includes('@n1n.co')) {
             w.isPremium = true;
           }
           return w;
