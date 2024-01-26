@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { pluralize } from '@decipad/language-utils';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useState } from 'react';
 import { Avatar } from '../../atoms';
 import { Caret } from '../../icons';
 import { cssVar, mediumShadow, p18Regular } from '../../primitives';
@@ -20,19 +20,26 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
   isPremium,
   MenuComponent,
 }): ReturnType<FC> => {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Popover.Root>
+    <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <Styled.SelectorButton data-testid="workspace-selector-button">
+        <Styled.SelectorButton
+          animate={open ? { scale: 0.95 } : { scale: 1 }}
+          data-testid="workspace-selector-button"
+        >
           <Styled.Avatar>
             <Avatar roundedSquare useSecondLetter={false} name={name} />
           </Styled.Avatar>
           <Styled.Profile>
             <Styled.Name>{name}</Styled.Name>
             <Styled.Description>
-              {membersCount} {pluralize('member', membersCount)}
-              <Styled.Badge isPremium={!isPremium}>
-                {isPremium ? 'Pro' : 'Free'}
+              {membersCount === 1
+                ? 'Private workspace'
+                : `${membersCount} ${pluralize('member', membersCount)}`}
+              <Styled.Badge isPremium={isPremium}>
+                {isPremium ? 'PRO' : 'FREE'}
               </Styled.Badge>
             </Styled.Description>
           </Styled.Profile>

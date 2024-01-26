@@ -1,7 +1,14 @@
 import styled from '@emotion/styled';
-import { cssVar, p10Medium, p12Medium, p16Medium } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p10Bold,
+  p12Medium,
+  p15Medium,
+} from '../../primitives';
+import { motion } from 'framer-motion';
 
-export const SelectorButton = styled.button({
+export const SelectorButton = styled(motion.button)({
   display: 'grid',
   gridTemplateColumns: '32px auto 32px',
   gap: 8,
@@ -22,14 +29,15 @@ export const Profile = styled.div({
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'flex-start',
   justifyContent: 'space-between',
+  alignItems: 'flex-start',
+  paddingTop: 2,
 });
 
-export const Name = styled.p(p16Medium, {
+export const Name = styled.p(p15Medium, {
   lineHeight: 1,
   margin: 0,
-  color: cssVar('textDefault'),
+  color: cssVar('textHeavy'),
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -49,7 +57,7 @@ type BadgeProps = {
 };
 
 export const Badge = styled.span<BadgeProps>((props) => [
-  p10Medium,
+  p10Bold,
   {
     display: 'inline-block',
     padding: '2px 4px',
@@ -57,7 +65,11 @@ export const Badge = styled.span<BadgeProps>((props) => [
     marginLeft: 4,
     lineHeight: 1,
     fontWeight: 500,
-    color: cssVar('textDefault'),
-    backgroundColor: props.isPremium ? 'red' : 'blue',
+    color: props.isPremium
+      ? componentCssVars('ButtonPrimaryDefaultText')
+      : cssVar('textDefault'),
+    backgroundColor: props.isPremium
+      ? componentCssVars('ButtonPrimaryDefaultBackground')
+      : cssVar('backgroundHeavy'),
   },
 ]);
