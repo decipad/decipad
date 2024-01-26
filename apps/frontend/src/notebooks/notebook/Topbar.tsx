@@ -1,11 +1,10 @@
 import { DocSyncEditor } from '@decipad/docsync';
-import { FC, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { FC, useContext, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import {
   useClaimNotebookMutation,
   useGetNotebookMetaQuery,
-  useGetWorkspacesQuery,
 } from '@decipad/graphql-client';
 import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useNotebookMetaData } from '@decipad/react-contexts';
@@ -58,23 +57,10 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
 
-  const [result] = useGetWorkspacesQuery();
-  const { data: workspaceData } = result;
   const [isNotebookCreated, setIsNotebookCreated] = useState(
     searchParams.get('openAiPanel') === 'true'
   );
   const isNotebookCreatedRef = useRef(false);
-
-  const allWorkspaces = useMemo(
-    () =>
-      workspaceData?.workspaces?.map((workspace) => ({
-        ...workspace,
-        href: workspaces({}).workspace({
-          workspaceId: workspace.id,
-        }).$,
-      })) ?? [],
-    [workspaceData?.workspaces]
-  );
 
   const sidebarData = useNotebookMetaData((state) => ({
     sidebarOpen: state.sidebarOpen,
@@ -204,6 +190,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   ]);
 
   const data = meta.data?.getPadById;
+  const userWorkspaces = meta.data?.workspaces ?? [];
 
   const { status: sessionStatus } = useSession();
 
@@ -243,7 +230,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           canDelete={false}
           permissionType={data?.myPermissionType}
           isArchived={Boolean(data?.archived)}
-          workspaces={allWorkspaces}
+          workspaces={userWorkspaces}
           trigger={
             <MenuItemButton data-testId="notebook-actions">
               <NotebookPath concatName notebookName={notebookName} />
