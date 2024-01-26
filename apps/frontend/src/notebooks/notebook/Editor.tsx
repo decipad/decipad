@@ -42,9 +42,7 @@ const AppEditor: FC<EditorProps> = ({
   }, [actions.error, setError]);
   useSetWorkspaceQuota(actions.notebook?.workspace);
 
-  const onNotebookTitleChange = useNotebookTitleChange(
-    actions.notebook?.id ?? 'New Notebook'
-  );
+  const onNotebookTitleChange = useNotebookTitleChange(notebookId);
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
@@ -61,9 +59,6 @@ const AppEditor: FC<EditorProps> = ({
 
   return (
     <EditorStylesContext.Provider value={{ color: actions.iconColor }}>
-      <Helmet title={pageTitle}>
-        <meta property="og:title" content={pageTitle} />
-      </Helmet>
       <GlobalThemeStyles color={actions.iconColor} />
       {!isEmbed && (
         <EditorIcon

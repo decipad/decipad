@@ -1,5 +1,3 @@
-// import { EditorAssistantChat as AssistantChat } from '@decipad/editor-ai-assistant';
-
 import { DocSyncEditor } from '@decipad/docsync';
 import { FC, useEffect } from 'react';
 import { EditorAssistantChat } from '@decipad/editor-ai-assistant';
