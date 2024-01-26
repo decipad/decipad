@@ -6,7 +6,6 @@ on:
     # future PRs.
     branches: [main]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
@@ -14,7 +13,6 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
