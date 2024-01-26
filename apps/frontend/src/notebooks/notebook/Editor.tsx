@@ -7,7 +7,6 @@ import { useNotebookTitleChange, useSetWorkspaceQuota } from './Editor.helpers';
 import { useRouteParams } from 'typesafe-routes/react-router';
 import { notebooks } from '@decipad/routing';
 import { EditorStylesContext } from '@decipad/react-contexts';
-import { Helmet } from 'react-helmet';
 import { EditorIcon, GlobalThemeStyles } from '@decipad/ui';
 
 export interface EditorProps {
