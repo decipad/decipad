@@ -1,6 +1,15 @@
 import { css } from '@emotion/react';
-import { cssVar, p13Regular, p14Medium, p14Regular } from '../../primitives';
-import { Link } from '../../icons';
+import {
+  cssVar,
+  p12Medium,
+  p13Bold,
+  p13Medium,
+  p13Regular,
+  p14Bold,
+  p14Medium,
+  p14Regular,
+} from '../../primitives';
+import { Caret, Check, Link } from '../../icons';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { useCallback, useContext, useState } from 'react';
@@ -93,6 +102,41 @@ const padLinkTextStyles = css(p13Regular, {
   padding: '0px 6px',
 });
 
+const PublishModeWrapper = css({
+  display: 'flex',
+  overflow: 'hidden',
+  flexDirection: 'column',
+  padding: '6px',
+  gap: '6px',
+  svg: {
+    width: '24px',
+    height: '24px',
+  },
+});
+
+const PublishMode = css({
+  display: 'flex',
+  gap: '12px',
+  padding: '12px',
+  '& > div': {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '4px',
+  },
+  p: {
+    ...p14Bold,
+  },
+  span: {
+    ...p13Regular,
+    color: cssVar('textSubdued'),
+  },
+});
+
+const S = {
+  PublishModeWrapper,
+  PublishMode,
+};
+
 /* eslint decipad/css-prop-named-variable: 0 */
 interface NotebookPublishTabProps {
   readonly notebookId: string;
@@ -113,6 +157,11 @@ interface NotebookPublishTabProps {
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
 }
 
+/**
+ * Publishing controls UI.
+ *
+ * Only visible to admins of the notebook.
+ */
 export const NotebookPublishTab = ({
   notebookId,
   isAdmin,
@@ -145,40 +194,92 @@ export const NotebookPublishTab = ({
     },
     [notebookId, onUpdatePublish, setIsPublishing]
   );
+
+  const [open, setOpen] = useState(false);
+
+  // return (<div css={innerPopUpStyles}>
+  //
+  // </div>);
+
+  const PublishWriting = (
+    <div css={innerPopUpStyles}>
+      <div css={groupStyles}>
+        <div
+          css={[
+            titleAndToggleStyles,
+            toggleState && {
+              'button span': { left: `calc(100% - 16px) !important` },
+            },
+          ]}
+        >
+          <div css={titleStyles}>
+            <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
+              Publish Online
+            </p>
+            <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
+              Create a public URL and manage some settings to share your work.
+              <span css={[p14Medium, { paddingLeft: '4px' }]}>
+                Check our docs
+              </span>
+            </p>
+          </div>
+        </div>
+        <div
+          css={[
+            p14Bold,
+            {
+              display: 'flex',
+              justifyContent: 'space-between',
+              svg: { width: '16px', height: '16px' },
+            },
+          ]}
+          onClick={() => setOpen(!open)}
+        >
+          Not Published
+          <Caret variant="down" />
+        </div>
+
+        <div css={[S.PublishModeWrapper, !open && { height: '0px' }]}>
+          <div css={S.PublishMode}>
+            <div>
+              <p>Not Published</p>
+              <span>
+                This notebook is only accessible to collaborators and workspace
+                members.
+              </span>
+            </div>
+            C
+          </div>
+
+          <div css={S.PublishMode}>
+            <div>
+              <p>Public on the Web</p>
+              <span>
+                This notebook is only accessible to collaborators and workspace
+                members.
+              </span>
+            </div>
+            C
+          </div>
+
+          <div css={S.PublishMode}>
+            <div>
+              <p>Private URL</p>
+              <span>
+                This notebook is only accessible to collaborators and workspace
+                members.
+              </span>
+            </div>
+            C
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div css={innerPopUpStyles}>
-      {isAdmin && (
-        <>
-          <div css={groupStyles}>
-            <div
-              css={[
-                titleAndToggleStyles,
-                toggleState && {
-                  'button span': { left: `calc(100% - 16px) !important` },
-                },
-              ]}
-            >
-              <div css={titleStyles}>
-                <p css={css(p14Medium, { color: cssVar('textHeavy') })}>
-                  Publish Online
-                </p>
-                <p css={css(p14Regular, { color: cssVar('textSubdued') })}>
-                  {!isPublished && isPublishing
-                    ? 'Creating a link...'
-                    : 'Anyone with link can view'}
-                </p>
-              </div>
-
-              <Toggle
-                ariaRoleDescription="enable publishing"
-                active={toggleState}
-                onChange={onPublishToggle}
-                disabled={isPublishing}
-              />
-            </div>
-          </div>
-        </>
-      )}
+      {PublishWriting}
       {isAdmin && isPublished && hasUnpublishedChanges && (
         <div css={groupStyles}>
           {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
