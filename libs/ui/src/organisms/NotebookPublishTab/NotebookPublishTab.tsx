@@ -102,7 +102,13 @@ const padLinkTextStyles = css(p13Regular, {
   padding: '0px 6px',
 });
 
-const PublishModeWrapper = css({
+const triggerStyles = css(p14Bold, {
+  display: 'flex',
+  justifyContent: 'space-between',
+  svg: { width: '16px', height: '16px' },
+});
+
+const publishModeWrapper = css({
   backgroundColor: cssVar('backgroundMain'),
   border: `1px solid ${cssVar('borderSubdued')}`,
   width: '250px',
@@ -118,7 +124,7 @@ const PublishModeWrapper = css({
   },
 });
 
-const PublishMode = css({
+const publishMode = css({
   display: 'flex',
   gap: '12px',
   padding: '12px',
@@ -141,11 +147,6 @@ const PublishMode = css({
     color: cssVar('textSubdued'),
   },
 });
-
-const S = {
-  PublishModeWrapper,
-  PublishMode,
-};
 
 const PublishingTextMap: Record<Publish_State, string> = {
   PUBLICLY_HIGHLIGHTED: 'Public on the web',
@@ -222,25 +223,15 @@ export const NotebookPublishTab = ({
       <PublishingWriting />
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger>
-          <div
-            css={[
-              p14Bold,
-              {
-                display: 'flex',
-                justifyContent: 'space-between',
-                svg: { width: '16px', height: '16px' },
-              },
-            ]}
-            onClick={() => setOpen(!open)}
-          >
+          <div css={triggerStyles} onClick={() => setOpen(!open)}>
             {PublishingTextMap[publishingState]}
             <Caret variant="down" />
           </div>
         </Popover.Trigger>
         <Popover.Content>
-          <div css={S.PublishModeWrapper}>
+          <div css={publishModeWrapper}>
             <div
-              css={S.PublishMode}
+              css={publishMode}
               aria-selected={publishingState === 'PRIVATE'}
               onClick={() => onUpdatePublish(notebookId, 'PRIVATE')}
             >
@@ -255,7 +246,7 @@ export const NotebookPublishTab = ({
             </div>
 
             <div
-              css={S.PublishMode}
+              css={publishMode}
               aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
               onClick={() =>
                 onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED')
@@ -273,7 +264,7 @@ export const NotebookPublishTab = ({
             </div>
 
             <div
-              css={S.PublishMode}
+              css={publishMode}
               aria-selected={publishingState === 'PUBLIC'}
               onClick={() => onUpdatePublish(notebookId, 'PUBLIC')}
             >
