@@ -32,7 +32,7 @@ export const server = async (
   // We might want to change this in the future if we want to allow others
   // to edit notebooks.
   if (
-    gptKey.length === 0 &&
+    gptKey.length > 0 &&
     event.headers.authorization !== `Bearer ${gptKey}`
   ) {
     throw unauthorized('API_KEY wrong');
