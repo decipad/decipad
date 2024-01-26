@@ -356,7 +356,7 @@
     "rxjs": "7.8.0",
     "rxjs-hooks": "0.7.0",
     "search-query-parser": "^1.6.0",
-    "sharp": "^0.32.1",
+    "sharp": "^0.33.2",
     "simple-cookie": "1.0.13",
     "slate": "0.101.5",
     "slate-history": "0.100.0",
@@ -382,7 +382,7 @@
     "use-query-params": "^2.2.0",
     "use-sync-external-store": "1.2.0",
     "utility-types": "3.11.0",
-    "vega": "5.26.1",
+    "vega": "5.27.0",
     "vega-lite": "5.14.1",
     "vega-themes": "^2.14.0",
     "wait-for-expect": "^3.0.2",
@@ -394,7 +394,7 @@
     "yjs": "13.6.2",
     "zod": "^3.22.4",
     "zod-openapi": "^2.12.0",
-    "zustand": "4.4.0"
+    "zustand": "4.5.0"
   },
   "devDependencies": {
     "@architect/deploy": "4.6.0",
