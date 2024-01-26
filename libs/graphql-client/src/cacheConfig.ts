@@ -123,6 +123,14 @@ export const graphCacheConfig: GraphCacheConfig = {
       return data.count?.toString() ?? null;
     },
   },
+  optimistic: {
+    setPadPublic() {
+      return {
+        input: true,
+        output: true,
+      };
+    },
+  },
   resolvers: {
     PadSnapshot: {
       createdAt: (parent) => {
