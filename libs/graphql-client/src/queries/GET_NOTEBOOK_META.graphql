@@ -15,6 +15,7 @@ fragment NotebookMetaData on Pad {
   status
   myPermissionType
   isPublic
+  userAllowsPublicHighlighting
   createdAt
   initialState
   gist

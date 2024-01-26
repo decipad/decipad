@@ -56,24 +56,24 @@ const groupStyles = css({
 export type NotebookSharingPopUpProps = Pick<
   ComponentProps<typeof NotebookCollaborateTab>,
   'onInvite' | 'onRemove' | 'onChange'
-> & {
-  readonly snapshots: NotebookMetaDataFragment['snapshots'];
-  readonly hasPaywall?: boolean;
-  readonly invitedUsers?: UserAccessMetaFragment[] | null;
-  readonly nrOfTeamMembers?: number | null;
-  readonly manageTeamURL?: string;
-  readonly teamName?: string;
-  readonly isAdmin?: boolean;
-  readonly onRestore?: () => void;
+> &
+  Pick<ComponentProps<typeof NotebookPublishTab>, 'publishingState'> & {
+    readonly snapshots: NotebookMetaDataFragment['snapshots'];
+    readonly hasPaywall?: boolean;
+    readonly invitedUsers?: UserAccessMetaFragment[] | null;
+    readonly nrOfTeamMembers?: number | null;
+    readonly manageTeamURL?: string;
+    readonly teamName?: string;
+    readonly isAdmin?: boolean;
+    readonly onRestore?: () => void;
 
-  readonly notebookId: string;
-  readonly notebookName: string;
-  readonly isPublished: boolean;
-  readonly hasUnpublishedChanges: boolean;
-  readonly workspaceId: string;
+    readonly notebookId: string;
+    readonly notebookName: string;
+    readonly hasUnpublishedChanges: boolean;
+    readonly workspaceId: string;
 
-  readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
-};
+    readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
+  };
 
 type TabStates = 'Collaborate' | 'Publish' | 'Embed';
 
@@ -96,7 +96,7 @@ export const NotebookPublishingPopUp = ({
   isAdmin = false,
   notebookName,
 
-  isPublished,
+  publishingState,
   notebookId,
   onUpdatePublish,
 
@@ -151,6 +151,8 @@ export const NotebookPublishingPopUp = ({
   const currentSnapshot = snapshots.find(
     (ss) => ss.snapshotName === SNAPSHOT_NAME
   );
+
+  const isPublished = publishingState !== 'PRIVATE';
 
   const popoverDiv = (
     <div css={popUpStyles}>
@@ -211,7 +213,7 @@ export const NotebookPublishingPopUp = ({
                 <NotebookPublishTab
                   notebookId={notebookId}
                   isAdmin={isAdmin}
-                  isPublished={isPublished}
+                  publishingState={publishingState}
                   link={link}
                   hasUnpublishedChanges={hasUnpublishedChanges}
                   currentSnapshot={currentSnapshot}
@@ -255,7 +257,7 @@ export const NotebookPublishingPopUp = ({
               <NotebookPublishTab
                 notebookId={notebookId}
                 isAdmin={isAdmin}
-                isPublished={isPublished}
+                publishingState={publishingState}
                 link={link}
                 hasUnpublishedChanges={hasUnpublishedChanges}
                 currentSnapshot={currentSnapshot}

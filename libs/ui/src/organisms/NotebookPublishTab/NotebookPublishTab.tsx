@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 import { css } from '@emotion/react';
 import {
   cssVar,
@@ -12,10 +13,11 @@ import {
 import { Caret, Check, Link } from '../../icons';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import CopyToClipboard from 'react-copy-to-clipboard';
-import { useCallback, useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { format } from 'date-fns';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import { Publish_State } from '@decipad/graphql-client';
 
 const innerPopUpStyles = css({
   display: 'flex',
@@ -141,7 +143,7 @@ const S = {
 interface NotebookPublishTabProps {
   readonly notebookId: string;
   readonly isAdmin: boolean;
-  readonly isPublished: boolean;
+  readonly publishingState: Publish_State;
   readonly hasUnpublishedChanges: boolean;
   readonly link: string;
   readonly currentSnapshot:
@@ -165,7 +167,7 @@ interface NotebookPublishTabProps {
 export const NotebookPublishTab = ({
   notebookId,
   isAdmin,
-  isPublished,
+  publishingState,
   hasUnpublishedChanges,
   currentSnapshot,
   link,
@@ -174,32 +176,14 @@ export const NotebookPublishTab = ({
   setIsPublishing,
   onUpdatePublish,
 }: NotebookPublishTabProps) => {
+  const isPublished = publishingState !== 'PRIVATE';
+
   const clientEvent = useContext(ClientEventsContext);
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
 
-  const [toggleState, setToggleState] = useState(isPublished);
-
-  const onPublishToggle = useCallback(
-    (newIsPublished: boolean) => {
-      setToggleState(newIsPublished);
-      setIsPublishing(true);
-      if (newIsPublished) {
-        onUpdatePublish(notebookId, 'PUBLIC').then(() =>
-          setIsPublishing(false)
-        );
-        return;
-      }
-      onUpdatePublish(notebookId, 'PRIVATE').then(() => setIsPublishing(false));
-    },
-    [notebookId, onUpdatePublish, setIsPublishing]
-  );
-
   const [open, setOpen] = useState(false);
-
-  // return (<div css={innerPopUpStyles}>
-  //
-  // </div>);
+  const [toggleState, setToggleState] = useState(isPublished);
 
   const PublishWriting = (
     <div css={innerPopUpStyles}>
@@ -240,7 +224,10 @@ export const NotebookPublishTab = ({
         </div>
 
         <div css={[S.PublishModeWrapper, !open && { height: '0px' }]}>
-          <div css={S.PublishMode}>
+          <div
+            css={S.PublishMode}
+            onClick={() => onUpdatePublish(notebookId, 'PRIVATE')}
+          >
             <div>
               <p>Not Published</p>
               <span>
@@ -248,10 +235,13 @@ export const NotebookPublishTab = ({
                 members.
               </span>
             </div>
-            C
+            {publishingState === 'PRIVATE' && 'C'}
           </div>
 
-          <div css={S.PublishMode}>
+          <div
+            css={S.PublishMode}
+            onClick={() => onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED')}
+          >
             <div>
               <p>Public on the Web</p>
               <span>
@@ -259,10 +249,13 @@ export const NotebookPublishTab = ({
                 members.
               </span>
             </div>
-            C
+            {publishingState === 'PUBLICLY_HIGHLIGHTED' && 'C'}
           </div>
 
-          <div css={S.PublishMode}>
+          <div
+            css={S.PublishMode}
+            onClick={() => onUpdatePublish(notebookId, 'PUBLIC')}
+          >
             <div>
               <p>Private URL</p>
               <span>
@@ -270,7 +263,7 @@ export const NotebookPublishTab = ({
                 members.
               </span>
             </div>
-            C
+            {publishingState === 'PUBLIC' && 'C'}
           </div>
         </div>
       </div>
@@ -280,7 +273,7 @@ export const NotebookPublishTab = ({
   return (
     <div css={innerPopUpStyles}>
       {PublishWriting}
-      {isAdmin && isPublished && hasUnpublishedChanges && (
+      {isAdmin && true && hasUnpublishedChanges && (
         <div css={groupStyles}>
           {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
             <p css={p13Regular} data-testid="version-date">

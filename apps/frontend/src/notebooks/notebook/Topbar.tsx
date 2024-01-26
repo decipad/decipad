@@ -1,8 +1,11 @@
+/* eslint-disable camelcase */
 import { DocSyncEditor } from '@decipad/docsync';
 import { FC, useContext, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
 import {
+  NotebookMetaDataFragment,
+  Publish_State,
   useClaimNotebookMutation,
   useGetNotebookMetaQuery,
 } from '@decipad/graphql-client';
@@ -45,6 +48,24 @@ export const MenuItemButton = styled.div(p13Medium, {
     userSelect: 'none',
   },
 });
+
+function getPublishingState(
+  data?: NotebookMetaDataFragment | null
+): Publish_State {
+  if (data == null) {
+    return 'PRIVATE';
+  }
+
+  if (data.userAllowsPublicHighlighting) {
+    return 'PUBLICLY_HIGHLIGHTED';
+  }
+
+  if (data.isPublic) {
+    return 'PUBLIC';
+  }
+
+  return 'PRIVATE';
+}
 
 /**
  * Entire Topbar Wrapper.
@@ -222,6 +243,8 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
   const hasPaywall = !canInvite && !isPremiumWorkspace;
 
+  const publishingState = getPublishingState(data);
+
   return (
     <NotebookTopbar
       NotebookOptions={
@@ -279,7 +302,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           isAdmin={data?.myPermissionType === 'ADMIN'}
           snapshots={data?.snapshots ?? []}
           notebookId={notebookId}
-          isPublished={Boolean(data?.isPublic)}
+          publishingState={publishingState}
           hasUnpublishedChanges={hasUnpublishedChanges}
           onUpdatePublish={actions.onUpdatePublishState}
           onInvite={accessActions.onInviteByEmail}

@@ -275,8 +275,25 @@ export const graphCacheConfig: GraphCacheConfig = {
               throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
             }
 
-            data.getPadById.isPublic = args.publishState !== 'PRIVATE';
-            return data;
+            if (args.publishState === 'PUBLICLY_HIGHLIGHTED') {
+              data.getPadById.isPublic = true;
+              data.getPadById.userAllowsPublicHighlighting = true;
+              return data;
+            }
+
+            if (args.publishState === 'PUBLIC') {
+              data.getPadById.isPublic = true;
+              data.getPadById.userAllowsPublicHighlighting = false;
+              return data;
+            }
+
+            if (args.publishState === 'PRIVATE') {
+              data.getPadById.isPublic = false;
+              data.getPadById.userAllowsPublicHighlighting = false;
+              return data;
+            }
+
+            throw new Error('Should never reach this');
           }
         );
       },
