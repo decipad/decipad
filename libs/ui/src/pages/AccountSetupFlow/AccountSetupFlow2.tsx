@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import { FormEvent, useCallback } from 'react';
 import { Button, InputField } from '../../atoms';
 import { h1, p12Medium, p16Regular } from '../../primitives';
-import { AccountSetup } from '../../templates';
+import { AccountSetup } from '../../shared/templates';
 import modelDark from './model2_dark.png';
 import modelLight from './model2_light.png';
 import { backgroundStyles } from './styles';

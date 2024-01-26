@@ -20,7 +20,7 @@ import {
   purple300,
   smallShadow,
 } from '../../primitives';
-import { AccountSetup } from '../../templates';
+import { AccountSetup } from '../../shared/templates';
 import modelDark from './model3_dark.png';
 import model3Light from './model3_light.png';
 import { backgroundStyles } from './styles';

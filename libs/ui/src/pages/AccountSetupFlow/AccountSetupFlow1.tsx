@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import { Button } from '../../atoms';
 import { Deci } from '../../icons';
 import { h1, p14Medium, p16Regular } from '../../primitives';
-import { AccountSetup } from '../../templates';
+import { AccountSetup } from '../../shared/templates';
 import calculationImgDark from './onboarding1-dark.svg';
 import calculationImgLight from './onboarding1-light.svg';
 import { backgroundStyles } from './styles';
