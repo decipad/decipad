@@ -11,7 +11,7 @@ import {
   p13Medium,
   transparency,
 } from '../../../primitives';
-import { Anchor, TextChildren } from '../../utils';
+import { Anchor, TextChildren } from '../../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { AnimatedIcon } from '../AnimatedIcon/AnimatedIcon';
 

@@ -4,8 +4,8 @@ import { FC, ReactNode } from 'react';
 import {
   mainIconButtonStyles,
   roundedSquareStyles,
-} from '../../styles/buttons';
-import { Anchor } from '../../utils';
+} from '../../../styles/buttons';
+import { Anchor } from '../../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 type IconButtonProps = {

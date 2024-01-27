@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { blockAlignment } from '../../styles';
+import { blockAlignment } from '../../../styles';
 
 const styles = css(blockAlignment.list.typography);
 

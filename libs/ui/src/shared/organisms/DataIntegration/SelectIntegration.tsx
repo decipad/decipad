@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar, p13Bold, p13Regular } from '../../../primitives';
-import { soonStyles } from '../../styles/menu';
+import { soonStyles } from '../../../styles/menu';
 
 interface SelectIntegrationProps {
   integrations: Array<{

@@ -9,7 +9,7 @@ import {
   p12Regular,
   p13Medium,
 } from '../../../primitives';
-import { PermissionType } from '../../types';
+import { PermissionType } from '../../../types';
 import { Cursor } from './NotebookAvatars.types';
 import { sortAvatars } from './sortAvatars';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';

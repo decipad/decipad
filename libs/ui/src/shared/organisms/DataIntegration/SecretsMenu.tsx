@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { MenuList } from '../../molecules';
 import { ArrowDiagonalTopRight, Caret } from '../../../icons';
-import { editorLayout } from '../../styles';
+import { editorLayout } from '../../../styles';
 import {
   componentCssVars,
   cssVar,
@@ -14,7 +14,7 @@ import {
   p13Medium,
 } from '../../../primitives';
 import { Divider, MenuItem } from '../../atoms';
-import { Anchor } from '../../utils';
+import { Anchor } from '../../../utils';
 
 interface SecretsMenuProps {
   workspaceId: string;

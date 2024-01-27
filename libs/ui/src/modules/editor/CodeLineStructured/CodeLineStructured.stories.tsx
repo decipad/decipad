@@ -2,7 +2,7 @@ import { Result } from '@decipad/remote-computer';
 import { docs } from '@decipad/routing';
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { withCode } from '../../storybook-utils';
+import { withCode } from '../../../storybook-utils';
 import { CodeLineStructured } from './CodeLineStructured';
 
 export default {

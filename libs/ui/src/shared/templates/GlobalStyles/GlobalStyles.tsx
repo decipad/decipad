@@ -1,4 +1,4 @@
-import '../../styles/globals.css';
+import '../../../styles/globals.css';
 import { CSSReset as ChakraCssReset } from '@chakra-ui/css-reset';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { Global } from '@emotion/react';

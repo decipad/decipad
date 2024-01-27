@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { FC } from 'react';
-import { MenuWrapper } from '../../test-utils';
+import { MenuWrapper } from '../../../test-utils';
 import { TriggerMenuItem } from './TriggerMenuItem';
 
 // TriggerMenuItem must be created instantiated inside a nested menu

@@ -5,7 +5,7 @@ import { FC, ReactNode, useContext } from 'react';
 import { Caret } from '../../../icons';
 import { Depth } from '../../molecules/MenuList/MenuList';
 import { grey400, p12Medium } from '../../../primitives';
-import { menu } from '../../styles';
+import { menu } from '../../../styles';
 
 const iconWrapperStyles = css({
   height: '16px',

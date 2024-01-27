@@ -5,7 +5,7 @@ import type { SerializedType, SerializedTypes } from '@decipad/remote-computer';
 import { AnyElement } from '@decipad/editor-types';
 import { CodeResult } from '..';
 import { TableData } from '../../../shared';
-import { DragHandle } from '../../icons/index';
+import { DragHandle } from '../../../icons/index';
 import { cssVar } from '../../../primitives';
 import { table } from '../../../styles';
 import { tableParentStyles } from '../../styles/table';

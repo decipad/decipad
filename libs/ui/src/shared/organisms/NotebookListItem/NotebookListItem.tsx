@@ -9,15 +9,15 @@ import * as icons from '../../../icons';
 import { Ellipsis } from '../../../icons';
 import { NotebookIcon, NotebookStatus } from '../../molecules';
 import { cssVar, p14Medium, shortAnimationDuration } from '../../../primitives';
-import { notebookList } from '../../styles';
-import { mainIconButtonStyles } from '../../styles/buttons';
+import { notebookList } from '../../../styles';
+import { mainIconButtonStyles } from '../../../styles/buttons';
 import {
   Anchor,
   AvailableSwatchColor,
   DNDItemTypes,
   getEmptyImage,
   swatchesThemed,
-} from '../../utils';
+} from '../../../utils';
 import { NotebookOptions } from './NotebookOptions';
 
 function CustomDragLayer() {

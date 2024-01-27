@@ -2,7 +2,7 @@ import { useThemeFromStore } from '@decipad/react-contexts';
 import { useEnterListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Button } from '../../atoms';
+import { Button } from '../../../shared';
 import { Deci } from '../../icons';
 import { h1, p14Medium, p16Regular } from '../../primitives';
 import { AccountSetup } from '../../shared/templates';

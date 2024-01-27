@@ -1,6 +1,6 @@
 import { ComponentProps } from 'react';
 import { ClosableModal } from './ClosableModal';
-import { renderWithRouter } from '../../test-utils/renderWithRouter';
+import { renderWithRouter } from '../../../test-utils/renderWithRouter';
 
 const props: ComponentProps<typeof ClosableModal> = {
   Heading: 'h1',

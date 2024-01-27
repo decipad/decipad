@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { withCode } from '../../storybook-utils';
+import { withCode } from '../../../storybook-utils';
 import { RangeResult } from './RangeResult';
 
 export default {

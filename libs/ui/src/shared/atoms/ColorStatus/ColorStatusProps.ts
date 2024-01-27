@@ -1,4 +1,4 @@
-import type { TColorStatus } from '../../utils';
+import type { TColorStatus } from '../../../utils';
 
 export type ColorStatusProps = {
   readonly name: TColorStatus;

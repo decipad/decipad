@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { MenuList } from '../../molecules';
-import { circleIcon } from '../../storybook-utils';
+import { circleIcon } from '../../../storybook-utils';
 import { MenuItem } from '../index';
 import { TriggerMenuItem } from './TriggerMenuItem';
 

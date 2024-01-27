@@ -4,7 +4,7 @@ import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { TestResultsProvider } from '@decipad/react-contexts';
 import type { NotebookResults } from '@decipad/remote-computer';
 
-import { runCode } from '../../test-utils';
+import { runCode } from '../../../test-utils';
 import { ColumnResult } from '..';
 
 function withResultContextWrapper(

@@ -6,7 +6,7 @@ import { QueryParamProvider } from 'use-query-params';
 import { BrowserRouter } from 'react-router-dom';
 import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
 import { NotebookListItem } from './NotebookListItem';
-import { AvailableSwatchColor, TColorStatus } from '../../utils';
+import { AvailableSwatchColor, TColorStatus } from '../../../utils';
 import { UserIconKey } from '@decipad/editor-types';
 
 const asyncNoop = async () => null as any;

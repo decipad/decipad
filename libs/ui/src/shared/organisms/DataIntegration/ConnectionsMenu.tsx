@@ -7,7 +7,7 @@ import { Divider, MenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { ArrowDiagonalTopRight, Caret } from '../../../icons';
 import { cssVar, p13Medium } from '../../../primitives';
-import { editorLayout } from '../../styles';
+import { editorLayout } from '../../../styles';
 
 interface ConnectionMenuProps {
   workspaceId: string;

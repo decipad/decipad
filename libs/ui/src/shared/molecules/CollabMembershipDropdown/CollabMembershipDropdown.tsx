@@ -10,9 +10,9 @@ import {
   cssVar,
   p13Medium,
 } from '../../../primitives';
-import { Caret } from '../../icons/Caret/Caret';
+import { Caret } from '../../../icons/Caret/Caret';
 import { MenuList } from '..';
-import { PermissionType } from '../../types';
+import { PermissionType } from '../../../types';
 
 type CollabAccessDropdownProps = {
   isActivatedAccount?: boolean;

@@ -37,12 +37,11 @@ export { RemoteAvatar } from './RemoteAvatar/RemoteAvatar';
 export { SearchBar, useSearchBarStore } from './SearchBar/SearchBar';
 export { SignUpContent } from './SignUpContent/SignUpContent';
 export { SignUpConditionsContent } from './SignupConditionsContent/SignupConditionsContent';
-export { StructuredInputLines } from './StructuredInputLines/StructuredInputLines';
-export { StructuredInputUnits } from './StructuredInputUnits/StructuredInputUnits';
+export { StructuredInputLines } from '../../modules/editor/StructuredInputLines/StructuredInputLines';
+export { StructuredInputUnits } from '../../modules/editor/StructuredInputUnits/StructuredInputUnits';
 export { SyntaxErrorHighlight } from './SyntaxErrorHighlight/SyntaxErrorHighlight';
 export { TabsRoot, TabsList, TabsTrigger, TabsContent } from './Tabs/Tabs';
 export { TextInputMenuItem } from './TextInputMenuItem/TextInputMenuItem';
 export { UnitMenuItem } from './UnitMenuItem/UnitMenuItem';
 export { WorkspaceItem } from '../../modules/workspace/WorkspaceItem/WorkspaceItem';
-
 export { AddCreditsModal } from './AddCreditsModal/AddCreditsModal';

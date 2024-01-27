@@ -7,7 +7,7 @@ import {
   p14Medium,
   smallScreenQuery,
 } from '../../../primitives';
-import { slimBlockWidth } from '../../styles/editor-layout';
+import { slimBlockWidth } from '../../../styles/editor-layout';
 import { Warning } from '../../../icons';
 
 function getText(type: ErrorBlockProps['type'], message: string) {

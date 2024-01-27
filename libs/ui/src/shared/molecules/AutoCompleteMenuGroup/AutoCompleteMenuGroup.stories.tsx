@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { AutoCompleteMenuItem } from '../../atoms';
-import { inMenu } from '../../storybook-utils';
+import { inMenu } from '../../../storybook-utils';
 import { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup';
 
 const args = {

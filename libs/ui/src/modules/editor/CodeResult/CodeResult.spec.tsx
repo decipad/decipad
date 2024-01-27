@@ -1,6 +1,6 @@
 import { timeout } from '@decipad/utils';
 import { render } from '@testing-library/react';
-import { runCode } from '../../test-utils';
+import { runCode } from '../../../test-utils';
 import { CodeResult } from './CodeResult';
 
 it('renders a number result', async () => {

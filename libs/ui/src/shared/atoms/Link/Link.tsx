@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css, SerializedStyles } from '@emotion/react';
 import { createSlotComponent } from '@udecode/plate-common';
-import { Anchor } from '../../utils';
+import { Anchor } from '../../../utils';
 import { componentCssVars } from '../../../primitives';
 import { ComponentProps } from 'react';
 

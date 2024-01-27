@@ -33,7 +33,7 @@ import {
   p16Medium,
   smallestMobile,
 } from '../../../primitives';
-import { closeButtonStyles } from '../../styles/buttons';
+import { closeButtonStyles } from '../../../styles/buttons';
 import { TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 
 type Stages = 'pick-integration' | 'connect' | 'map';

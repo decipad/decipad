@@ -5,7 +5,7 @@ import {
   render,
 } from '@testing-library/react';
 import { timeout } from '@decipad/utils';
-import { runCode } from '../../test-utils';
+import { runCode } from '../../../test-utils';
 
 import { TableResult } from '..';
 

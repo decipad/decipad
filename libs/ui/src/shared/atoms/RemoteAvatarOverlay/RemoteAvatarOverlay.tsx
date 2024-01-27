@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC, PropsWithChildren } from 'react';
 import { smallestDesktop } from '../../../primitives';
-import { slimBlockWidth } from '../../styles/editor-layout';
+import { slimBlockWidth } from '../../../styles/editor-layout';
 
 const remoteAvatarOverlayWrapperStyles = css({
   position: 'absolute',

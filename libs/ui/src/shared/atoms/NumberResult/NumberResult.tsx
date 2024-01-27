@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
 import { characterLimitStyles } from '../../styles/results';
-import { CodeResultProps } from '../../types';
+import { CodeResultProps } from '../../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { css } from '@emotion/react';
 import { useFormattedResultString } from '../../hooks';

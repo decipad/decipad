@@ -8,8 +8,8 @@ import {
   p16Regular,
   smallScreenQuery,
 } from '../../../primitives';
-import { slimBlockWidth } from '../../styles/editor-layout';
-import { CodeResultProps } from '../../types';
+import { slimBlockWidth } from '../../../styles/editor-layout';
+import { CodeResultProps } from '../../../types';
 import { formatError } from '@decipad/format';
 
 type BlockCodeErrorProps = CodeResultProps<'type-error'> & {

@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { AvailableSwatchColor } from '../../utils';
+import { AvailableSwatchColor } from '../../../utils';
 import { IconPopover } from './IconPopover';
 
 const args = {

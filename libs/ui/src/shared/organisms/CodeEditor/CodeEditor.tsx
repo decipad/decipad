@@ -30,7 +30,7 @@ import {
   jsCode,
   componentCssVars,
 } from '../../../primitives';
-import { defaultScrollbarWidth } from '../../styles/scrollbars';
+import { defaultScrollbarWidth } from '../../../styles/scrollbars';
 
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 

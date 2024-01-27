@@ -3,7 +3,7 @@ import { commonCurrencies } from '@decipad/language-units';
 import { AST, currencyUnits, UnitOfMeasure } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import {
   Caret,
   DollarCircle,
@@ -14,9 +14,9 @@ import {
   Timer,
 } from '../../../icons';
 import { p13Medium } from '../../../primitives';
-import { hideOnPrint } from '../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
-import { MenuList } from '../MenuList/MenuList';
+import { MenuList } from '../../../shared/molecules/MenuList/MenuList';
 
 export interface StructuredInputUnitsProps {
   readonly unit: AST.Expression | '%' | undefined;

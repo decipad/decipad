@@ -3,12 +3,12 @@ import { once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Tooltip } from '../../atoms';
-import { Heading1 } from '../../icons/index';
+import { Heading1 } from '../../../icons/index';
 import {
   mouseMovingOverTransitionDelay,
   shortAnimationDuration,
 } from '../../../primitives';
-import { editorLayout } from '../../styles';
+import { editorLayout } from '../../../styles';
 import { importTableDragHandleStyles } from '../../styles/table';
 
 export interface ImportTableFirstRowControlsProps {

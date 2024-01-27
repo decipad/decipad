@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { runCode } from '../../test-utils';
+import { runCode } from '../../../test-utils';
 import { InlineRowResult } from './InlineRowResult';
 
 const code = `

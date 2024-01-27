@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { codeBlock } from '../../styles';
+import { codeBlock } from '../../../styles';
 
 const styles = css(codeBlock.variableStyles, {
   padding: `4px`,

@@ -6,7 +6,7 @@ import { FC } from 'react';
 import { CollabAccessDropdown } from '..';
 import { Avatar, TextAndIconButton } from '../../atoms';
 import { ellipsis, p12Medium, p14Medium } from '../../../primitives';
-import { PermissionType } from '../../types';
+import { PermissionType } from '../../../types';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
 
 type CollabMemberUserProps = {

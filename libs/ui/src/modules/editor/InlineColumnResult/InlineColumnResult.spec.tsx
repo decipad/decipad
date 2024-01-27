@@ -1,6 +1,6 @@
 import { timeout } from '@decipad/utils';
 import { act, render } from '@testing-library/react';
-import { runCode } from '../../test-utils';
+import { runCode } from '../../../test-utils';
 import { InlineColumnResult } from './InlineColumnResult';
 
 describe('InlineColumnResult', () => {

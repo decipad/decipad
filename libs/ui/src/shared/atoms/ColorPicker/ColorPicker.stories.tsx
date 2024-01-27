@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { baseSwatches } from '../../utils';
+import { baseSwatches } from '../../../utils';
 import { ColorPicker } from './ColorPicker';
 
 const args: ComponentProps<typeof ColorPicker> = {

@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { inMenu } from '../../storybook-utils';
+import { inMenu } from '../../../storybook-utils';
 import { ASTUnitMenuItem } from './ASTUnitMenuItem';
 
 interface Args {

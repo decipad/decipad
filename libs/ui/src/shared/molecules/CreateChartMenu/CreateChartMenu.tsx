@@ -7,7 +7,7 @@ import {
   markTypes,
   shapes,
 } from '../../organisms/PlotParams/PlotParams';
-import { hideOnPrint } from '../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 import { MenuList } from '../MenuList/MenuList';
 import { Plot } from '../../../icons';
 

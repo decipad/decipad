@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import { FC, InputHTMLAttributes } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import { cssVar, p13Medium, red200 } from '../../../primitives';
-import { menu } from '../../styles';
+import { menu } from '../../../styles';
 
 const menuItemStyles = css({
   background: cssVar('backgroundMain'),

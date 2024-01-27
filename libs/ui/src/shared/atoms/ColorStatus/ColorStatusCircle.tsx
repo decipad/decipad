@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { Dot } from '..';
-import { statusColors } from '../../utils';
+import { statusColors } from '../../../utils';
 import { ColorStatusProps } from './ColorStatusProps';
 
 export const ColorStatusCircle: FC<ColorStatusProps> = ({

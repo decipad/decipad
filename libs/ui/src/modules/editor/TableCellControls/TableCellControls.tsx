@@ -3,7 +3,7 @@ import { once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { MouseEvent, forwardRef, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../../shared';
-import { DownArrow, DragHandle, Trash, UpArrow } from '../../icons/index';
+import { DownArrow, DragHandle, Trash, UpArrow } from '../../../icons/index';
 import {
   mouseMovingOverTransitionDelay,
   p12Medium,

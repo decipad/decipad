@@ -1,7 +1,7 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { AvailableColorStatus, TColorStatus } from '../../utils';
-import { AvailableSwatchColor, swatchNames } from '../../utils/swatches';
+import { AvailableColorStatus, TColorStatus } from '../../../utils';
+import { AvailableSwatchColor, swatchNames } from '../../../utils/swatches';
 import { NotebookListItem } from './NotebookListItem';
 import { UserIconKey } from '@decipad/editor-types';
 

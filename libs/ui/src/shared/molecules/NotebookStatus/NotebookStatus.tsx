@@ -4,7 +4,7 @@ import { FilterBubbles } from '..';
 import { ColorStatusCircle } from '../../atoms';
 import { Archive, Folder, Globe } from '../../../icons';
 import { tabletScreenQuery } from '../../../primitives';
-import { ColorStatusNames } from '../../utils';
+import { ColorStatusNames } from '../../../utils';
 import { NotebookStatusDropdown } from './NotebookStatusDropdown';
 
 export type NotebookStatusProps = Pick<

@@ -20,7 +20,7 @@ import {
   p13Bold,
   p15Medium,
 } from '../../../primitives';
-import { closeButtonStyles } from '../../styles/buttons';
+import { closeButtonStyles } from '../../../styles/buttons';
 import { isValidURL } from '../../../utils';
 
 interface UploadFileModalProps {

@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Create } from '../../../icons';
 import { cssVar, p13Medium } from '../../../primitives';
-import { table } from '../../styles';
+import { table } from '../../../styles';
 
 const buttonStyles = css(p13Medium, {
   cursor: 'pointer',

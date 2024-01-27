@@ -6,8 +6,8 @@ import { ReactNode, useMemo } from 'react';
 import { CodeVariableTooltip } from '..';
 import { List, Loading } from '../../../icons';
 import { cssVar } from '../../../primitives';
-import { codeBlock, results } from '../../styles';
-import { getTypeIcon } from '../../utils';
+import { codeBlock, results } from '../../../styles';
+import { getTypeIcon } from '../../../utils';
 
 interface CodeVariableProps {
   readonly children?: ReactNode;

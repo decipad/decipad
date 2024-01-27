@@ -9,7 +9,7 @@ import { css } from '@emotion/react';
 import { FC, useMemo, useReducer, useRef } from 'react';
 import { MenuItem } from '../../atoms';
 import { cssVar, p12Medium, p13Medium } from '../../../primitives';
-import { menu } from '../../styles';
+import { menu } from '../../../styles';
 
 const menuItemStyles = css({
   background: cssVar('backgroundMain'),

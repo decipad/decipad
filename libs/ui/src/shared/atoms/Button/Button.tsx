@@ -16,7 +16,7 @@ import {
   yellow500,
   componentCssVars,
 } from '../../../primitives';
-import { Anchor } from '../../utils';
+import { Anchor } from '../../../utils';
 
 const styles = css(p13Bold, {
   flexGrow: 1,

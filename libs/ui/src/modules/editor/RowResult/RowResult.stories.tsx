@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { WithCodeProps, withCode } from '../../storybook-utils';
+import { WithCodeProps, withCode } from '../../../storybook-utils';
 import { RowResult } from './RowResult';
 
 const code = `

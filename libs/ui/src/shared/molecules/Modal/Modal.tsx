@@ -8,7 +8,7 @@ import {
   smallestMobile,
   transparency,
 } from '../../../primitives';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { deciOverflowYStyles } from '../../../styles/scrollbars';
 
 const pageCoverStyles = css({
   position: 'fixed',

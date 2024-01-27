@@ -20,7 +20,7 @@ import {
   Text,
 } from '../../../icons';
 import { getDateType, getNumberType, getStringType } from '../../../utils';
-import { MagnifyingGlass } from '../../icons/MagnifyingGlass/MagnifyingGlass';
+import { MagnifyingGlass } from '../../../icons/MagnifyingGlass/MagnifyingGlass';
 import type {
   IdentifiedError,
   IdentifiedResult,

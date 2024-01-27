@@ -4,7 +4,7 @@ import {
   AvailableColorStatus,
   ColorStatusNames,
   TColorStatus,
-} from '../../utils';
+} from '../../../utils';
 import { ColorStatusCircle, MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   DropdownRootMenuListProps,

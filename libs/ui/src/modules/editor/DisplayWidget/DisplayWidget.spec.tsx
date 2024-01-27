@@ -1,7 +1,7 @@
 import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
-import { runCode } from '../../test-utils';
+import { runCode } from '../../../test-utils';
 import { DisplayWidget } from './DisplayWidget';
 
 const props: ComponentProps<typeof DisplayWidget> = {

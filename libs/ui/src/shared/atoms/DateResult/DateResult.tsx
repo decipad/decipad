@@ -1,6 +1,6 @@
 import { formatUTCDate } from '@decipad/utils';
 import { FC } from 'react';
-import { CodeResultProps } from '../../types';
+import { CodeResultProps } from '../../../types';
 
 export const DateResult = ({
   type,

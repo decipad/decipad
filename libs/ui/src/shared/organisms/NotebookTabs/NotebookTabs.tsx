@@ -29,7 +29,7 @@ import * as icons from '../../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { useToast } from '@decipad/toast';
-import { deciTabsOverflowXStyles } from '../../styles/scrollbars';
+import { deciTabsOverflowXStyles } from '../../../styles/scrollbars';
 import { UserIconKey } from '@decipad/editor-types';
 
 import { noop } from '@decipad/utils';

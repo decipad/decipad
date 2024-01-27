@@ -4,10 +4,10 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../../icons';
-import { IconPopover } from '../../molecules/IconPopover/IconPopover';
+import { IconPopover } from '../../../shared';
 import { cssVar, useThemeColor } from '../../../primitives';
 import { blockAlignment } from '../../../styles';
-import { AvailableSwatchColor } from '../../utils';
+import { AvailableSwatchColor } from '../../../utils';
 import { UserIconKey } from '@decipad/editor-types';
 
 const { callout } = blockAlignment;

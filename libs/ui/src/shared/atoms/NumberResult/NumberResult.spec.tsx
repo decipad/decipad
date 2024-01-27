@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { runCode } from '../../test-utils';
+import { runCode } from '../../../test-utils';
 import { NumberResult } from './NumberResult';
 
 describe('NumberResult', () => {

@@ -3,7 +3,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { OpaqueColor, shortAnimationDuration } from '../../../primitives';
-import { slimBlockWidth } from '../../styles/editor-layout';
+import { slimBlockWidth } from '../../../styles/editor-layout';
 import { Avatar } from '../../atoms';
 
 const avatarSize = '30px';

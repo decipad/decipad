@@ -1,7 +1,7 @@
 import { decilang, SimpleValueAST } from '@decipad/remote-computer';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MenuWrapper as wrapper } from '../../test-utils';
+import { MenuWrapper as wrapper } from '../../../test-utils';
 import { ASTUnitMenuItem } from './ASTUnitMenuItem';
 
 let user = userEvent.setup({ pointerEventsCheck: 0 });

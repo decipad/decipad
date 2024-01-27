@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Button, InputField } from '../../atoms';
+import { Button, InputField } from '../../../shared';
 import { AuthContent, SignUpConditionsContent } from '../../molecules';
 import { LoginBox } from '../../organisms/LoginBox/LoginBox';
 import { InvitationMessage } from './InvitationMessage.private';

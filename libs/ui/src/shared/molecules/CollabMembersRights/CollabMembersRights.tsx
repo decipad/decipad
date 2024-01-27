@@ -3,7 +3,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { PermissionType } from '../../types';
+import { PermissionType } from '../../../types';
 import { CollabMemberOrTeam } from './CollabMemberOrTeam';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
 

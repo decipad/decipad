@@ -3,7 +3,7 @@ import { Result } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { withCode } from '../../storybook-utils';
+import { withCode } from '../../../storybook-utils';
 import { DisplayWidget } from './DisplayWidget';
 
 const args: ComponentProps<typeof DisplayWidget> = {

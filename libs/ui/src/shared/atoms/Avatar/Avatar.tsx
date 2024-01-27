@@ -10,7 +10,7 @@ import {
   shortAnimationDuration,
   transparency,
 } from '../../../primitives';
-import { avatarColor } from '../../utils';
+import { avatarColor } from '../../../utils';
 
 const containerStyles = (variant: boolean) =>
   css([

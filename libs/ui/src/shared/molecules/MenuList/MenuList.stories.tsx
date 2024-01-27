@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { circleIcon } from '../../storybook-utils';
+import { circleIcon } from '../../../storybook-utils';
 import { MenuList } from './MenuList';
 
 const args = { open: true };

@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import fetch from 'jest-fetch-mock';
 import { SessionProvider } from 'next-auth/react';
 import { ComponentProps } from 'react';
-import { runCode } from '../../test-utils';
+import { runCode } from '../../../test-utils';
 import { CodeLine } from './CodeLine';
 
 let tabularProps: ComponentProps<typeof CodeLine>;

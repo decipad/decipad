@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { circleIcon, inMenu } from '../../storybook-utils';
+import { circleIcon, inMenu } from '../../../storybook-utils';
 import { InlineMenuItem } from './InlineMenuItem';
 
 const args = {
