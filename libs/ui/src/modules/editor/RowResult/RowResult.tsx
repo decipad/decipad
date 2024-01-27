@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { CodeResult } from '../CodeResult/CodeResult';
+import { CodeResult } from '..';
 import { Table } from '../Table/Table';
 
 import { table } from '../../../styles';

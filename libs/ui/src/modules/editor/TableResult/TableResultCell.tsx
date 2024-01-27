@@ -3,7 +3,7 @@ import { FC, useRef } from 'react';
 import { css } from '@emotion/react';
 import type { SerializedType, SerializedTypes } from '@decipad/remote-computer';
 import { AnyElement } from '@decipad/editor-types';
-import { CodeResult } from '../CodeResult/CodeResult';
+import { CodeResult } from '..';
 import { TableData } from '../TableData/TableData';
 import { DragHandle } from '../../../icons/index';
 import { cssVar } from '../../../primitives';

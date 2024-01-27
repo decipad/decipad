@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { CodeResult } from '../CodeResult/CodeResult';
+import { CodeResult } from '..';
 import { CodeResultProps } from '../../../types';
 
 export const RangeResult = ({

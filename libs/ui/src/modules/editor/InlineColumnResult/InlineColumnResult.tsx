@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { characterLimitStyles } from '../../../styles/results';
 import { CodeResultProps } from '../../../types';
 import { useMaterializedColumnResultValue } from '../../../utils/useMaterializedColumnResultValue';
-import { CodeResult } from '../CodeResult/CodeResult';
+import { CodeResult } from '..';
 
 const maxElements = 3;
 

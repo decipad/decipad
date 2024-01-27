@@ -10,7 +10,7 @@ import { useMaterializedResult } from '../../../hooks';
 import { Table } from '../Table/Table';
 import { TableRow } from '../TableRow/TableRow';
 import { TableData } from '../TableData/TableData';
-import { CodeResult } from '../CodeResult/CodeResult';
+import { CodeResult } from '..';
 import { PaginationControl } from 'libs/ui/src/shared';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {

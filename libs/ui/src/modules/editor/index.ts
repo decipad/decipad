@@ -1,4 +1,4 @@
-export * from './CodeResult/CodeResult';
+export { CodeResult } from './CodeResult/CodeResult';
 export * from './PlotParams/PlotParams';
 export * from './UploadProgressModal/UploadProgressModal';
 export * from './UploadFileModal/UploadFileModal';
