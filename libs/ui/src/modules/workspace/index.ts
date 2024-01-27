@@ -10,3 +10,6 @@ export * from './PaymentSubscriptionStatusModal/PaymentSubscriptionStatusModal';
 export * from './WorkspaceHero/WorkspaceHero';
 export * from './NotebookList/UINotebookList';
 export * from './NotebookListItem/NotebookListItem';
+export * from './DashboardTopbar/DashboardTopbar';
+export * from './WorkspaceSecrets/WorkspaceSecrets';
+export * from './EditDataConnectionsModal/EditDataConnectionsModal';

@@ -78,3 +78,4 @@ export * from './Aggregation/Aggregation';
 export * from './SmartCell/SmartCell';
 export * from './DataViewTableHeader/DataViewTableHeader';
 export * from './ColumnDndPreview/ColumnDndPreview';
+export * from './EditorIcon/EditorIcon';
