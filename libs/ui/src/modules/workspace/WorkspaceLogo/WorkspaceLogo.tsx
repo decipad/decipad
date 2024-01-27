@@ -98,7 +98,6 @@ const containerStyles = css({
   whiteSpace: 'nowrap',
   textOverflow: 'ellipsis',
   justifyContent: 'space-between',
-  backgroundColor: 'red',
 });
 
 const nameStyles = css({
