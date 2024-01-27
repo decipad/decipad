@@ -4,7 +4,7 @@ import { FC } from 'react';
 import { editorLayout } from '../../../styles';
 import { slimBlockWidth } from '../../../styles/editor-layout';
 import { Divider, Placeholder } from '../../../shared';
-import { ParagraphPlaceholder } from '../ParagraphPlaceholder/ParagraphPlaceholder';
+import { TextPlaceholder } from '../TextPlaceholder/TextPlaceholder';
 
 const wrapperStyles = css({
   paddingTop: '24px',
@@ -30,7 +30,7 @@ export const EditorPlaceholder = (): ReturnType<FC> => {
       <div role="presentation" css={{ marginBottom: '12px', display: 'grid' }}>
         <Divider />
       </div>
-      <ParagraphPlaceholder />
+      <TextPlaceholder />
     </div>
   );
 };
