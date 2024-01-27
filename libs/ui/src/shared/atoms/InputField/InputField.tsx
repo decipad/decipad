@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useId } from 'react';
 import { cssVar, p13Medium, p14Regular } from '../../../primitives';
-import { inputLabel } from '../../primitives/text';
+import { inputLabel } from '../../../primitives/text';
 
 const containerStyles = css({
   display: 'grid',

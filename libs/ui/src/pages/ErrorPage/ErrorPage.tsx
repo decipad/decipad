@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Button } from '../../../shared';
+import { Button } from '../../shared';
 import {
   banner,
   cssVar,

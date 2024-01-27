@@ -7,7 +7,7 @@ import { noop } from '@decipad/utils';
 import { Avatar } from '../../../shared/atoms';
 import { Chevron } from '../../../icons';
 import { p12Medium, shortAnimationDuration } from '../../../primitives';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 
 const avatarGridStyles = css(p12Medium, {
   display: 'grid',

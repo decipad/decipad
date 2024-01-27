@@ -2,8 +2,8 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
-import { MenuList } from '..';
-import { MenuItem, TextAndIconButton } from '../../atoms';
+import { MenuList } from '../../../shared/molecules';
+import { MenuItem, TextAndIconButton } from '../../../shared/atoms';
 import { Caret } from '../../../icons/Caret/Caret';
 import { p12Medium, p14Medium, red500 } from '../../../primitives';
 import { PermissionType } from '../../../types';

@@ -1,5 +1,5 @@
 export { AddTableRowButton } from './AddTableRowButton/AddTableRowButton';
-export { AuthContent } from './AuthContent/AuthContent';
+export { AuthContent } from '../../modules/auth/AuthContent/AuthContent';
 export { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup/AutoCompleteMenuGroup';
 export { BetaBadge } from './BetaBadge/BetaBadge';
 export { BlockCodeError } from './BlockCodeError/BlockCodeError';
@@ -7,8 +7,8 @@ export { ClosableModalHeader } from './ClosableModalHeader/ClosableModalHeader';
 export { CodeVariable } from './CodeVariable/CodeVariable';
 export { CodeVariableDefinition } from './CodeVariableDefinition/CodeVariableDefinition';
 export { CodeVariableTooltip } from './CodeVariableTooltip/CodeVariableTooltip';
-export { CollabAccessDropdown } from './CollabAccessDropdown/CollabAccessDropdown';
-export { CollabMembershipDropdown } from './CollabMembershipDropdown/CollabMembershipDropdown';
+export { CollabAccessDropdown } from '../../modules/topbar/CollabAccessDropdown/CollabAccessDropdown';
+export { CollabMembershipDropdown } from '../../modules/topbar/CollabMembershipDropdown/CollabMembershipDropdown';
 export { ColorThemeSwitch } from './ColorThemeSwitch/ColorThemeSwitch';
 export { CreateChartMenu } from '../../modules/editor/CreateChartMenu/CreateChartMenu';
 export { DeleteWithDepsMenuItem } from './DeleteWithDepsMenuItem/DeleteWithDepsMenuItem';
@@ -35,8 +35,8 @@ export { PositiveIntegerInput } from './PositiveIntegerInput/PositiveIntegerInpu
 export { PotentialFormulaHighlight } from './PotentialFormulaHighlight/PotentialFormulaHighlight';
 export { RemoteAvatar } from './RemoteAvatar/RemoteAvatar';
 export { SearchBar, useSearchBarStore } from './SearchBar/SearchBar';
-export { SignUpContent } from './SignUpContent/SignUpContent';
-export { SignUpConditionsContent } from './SignupConditionsContent/SignupConditionsContent';
+export { SignUpContent } from '../../modules/auth/SignUpContent/SignUpContent';
+export { SignUpConditionsContent } from '../../modules/auth/SignupConditionsContent/SignupConditionsContent';
 export { StructuredInputLines } from '../../modules/editor/StructuredInputLines/StructuredInputLines';
 export { StructuredInputUnits } from '../../modules/editor/StructuredInputUnits/StructuredInputUnits';
 export { SyntaxErrorHighlight } from './SyntaxErrorHighlight/SyntaxErrorHighlight';

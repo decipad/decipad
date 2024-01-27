@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
 import { noop } from '@decipad/utils';
-import { TextAndIconButton, MenuItem } from '../../atoms';
+import { TextAndIconButton, MenuItem } from '../../../shared/atoms';
 import {
   p12Medium,
   p14Medium,
@@ -11,7 +11,7 @@ import {
   p13Medium,
 } from '../../../primitives';
 import { Caret } from '../../../icons/Caret/Caret';
-import { MenuList } from '..';
+import { MenuList } from '../../../shared/molecules';
 import { PermissionType } from '../../../types';
 
 type CollabAccessDropdownProps = {

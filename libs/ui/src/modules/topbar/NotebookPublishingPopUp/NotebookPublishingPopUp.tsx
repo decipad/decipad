@@ -5,7 +5,14 @@ import { isServerSideRendering } from '@decipad/support';
 import * as Popover from '@radix-ui/react-popover';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useState } from 'react';
-import { Button, Dot } from '../../../shared';
+import {
+  Button,
+  Dot,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+} from '../../../shared';
 import { cssVar, smallScreenQuery, smallShadow } from '../../../primitives';
 import {
   NotebookMetaDataFragment,
@@ -16,7 +23,6 @@ import { NotebookMetaActionsReturn } from '@decipad/interfaces';
 import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
 import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../../shared';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 /**

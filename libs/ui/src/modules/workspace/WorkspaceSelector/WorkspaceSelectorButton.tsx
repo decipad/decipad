@@ -3,9 +3,9 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback } from 'react';
 import { Avatar } from '../../../shared';
-import { WorkspaceItem } from '../../../shared';
+import { WorkspaceItem } from '../WorkspaceItem/WorkspaceItem';
 import { purple300, smallScreenQuery } from '../../../primitives';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 
 interface WorkspaceSelectorButtonProps {
   readonly activeWorkspace: ComponentProps<typeof WorkspaceItem>;

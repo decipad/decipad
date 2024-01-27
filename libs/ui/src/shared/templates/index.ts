@@ -1,4 +1,4 @@
-export { AccountSetup } from './AccountSetup/AccountSetup';
+export { AccountSetup } from '../../modules/auth/AccountSetup/AccountSetup';
 export { ErrorModal } from './ErrorModal/ErrorModal';
 export { GlobalStyles } from './GlobalStyles/GlobalStyles';
 export { ImportFromLinkMenu } from './ImportFromLinkMenu/ImportFromLinkMenu';

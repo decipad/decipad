@@ -8,7 +8,7 @@ export { FormulasDrawer } from '../../modules/editor/FormulasDrawer/FormulasDraw
 export { HelpMenu } from './HelpMenu/HelpMenu';
 export { LiveConnectionParams } from './LiveConnectionParams/LiveConnectionParams';
 export { LiveDataSetParams } from './LiveDataSetParams/LiveDataSetParams';
-export { LoginBox } from './LoginBox/LoginBox';
+export { LoginBox } from '../../modules/auth/LoginBox/LoginBox';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookOptions } from './NotebookListItem/NotebookOptions';
 export { NumberCatalog } from '../../modules/sidebar/NumberCatalog/NumberCatalog';

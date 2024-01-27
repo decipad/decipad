@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Placeholder } from '../../../shared';
-import { NotebookListItemPlaceholder } from '../../../shared';
+import { NotebookListItemPlaceholder } from '../NotebookListItemPlaceholder/NotebookListItemPlaceholder';
 import { notebookList } from '../../../styles';
 
 const styles = css({

@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { cssVar, p13Medium } from '../../../primitives';
 import { Anchor, TextChildren } from '../../../utils';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 
 type TabButtonProps = {
   readonly text?: TextChildren;

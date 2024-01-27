@@ -7,7 +7,7 @@ import isEmpty from 'lodash.isempty';
 import md5 from 'md5';
 import { FormEvent, useCallback } from 'react';
 import Gravatar from 'react-gravatar';
-import { Button, TextareaField } from '../../../shared';
+import { Button, TextareaField } from '../../shared';
 import { Date, Loading, Sheet } from '../../icons';
 import {
   cssVar,

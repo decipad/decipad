@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { smallestDesktop } from '../../primitives/viewport';
+import { smallestDesktop } from '../../../primitives/viewport';
 
 export const useTrackWindowSize = () => {
   const [isLoading, setIsLoading] = useState(true);

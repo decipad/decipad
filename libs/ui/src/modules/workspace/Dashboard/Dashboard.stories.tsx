@@ -1,8 +1,8 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { Normal as DashboardSidebar } from '../../shared/templates/DashboardSidebar/DashboardSidebar.stories';
-import { Normal as DashboardTopbar } from '../../shared/templates/DashboardTopbar/DashboardTopbar.stories';
+import { Normal as DashboardSidebar } from '../DashboardSidebar/DashboardSidebar.stories';
+import { Normal as DashboardTopbar } from '../DashboardTopbar/DashboardTopbar.stories';
 import { Dashboard } from './Dashboard';
-import { UINotebookList } from '../../../shared/templates';
+import { UINotebookList } from '../NotebookList/UINotebookList';
 import { noop } from '@decipad/utils';
 
 export default {

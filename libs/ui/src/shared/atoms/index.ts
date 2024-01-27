@@ -67,4 +67,4 @@ export { TriggerMenuItem } from './TriggerMenuItem/TriggerMenuItem';
 export { UpdatePrompt } from './UpdatePrompt/UpdatePrompt';
 export { UpgradePlanWarning } from './UpgradePlanWarning/UpgradePlanWarning';
 export { UpgradePlanWarningTooltip } from './UpgradePlanWarning/UpgradePlanWarningTooltip';
-export * from './placeholders';
+export { Placeholder } from './Placeholder/Placeholder';

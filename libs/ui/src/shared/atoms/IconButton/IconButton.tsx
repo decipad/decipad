@@ -6,7 +6,7 @@ import {
   roundedSquareStyles,
 } from '../../../styles/buttons';
 import { Anchor } from '../../../utils';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 
 type IconButtonProps = {
   readonly children: ReactNode;
