@@ -1,6 +1,6 @@
 import { FC, PropsWithChildren } from 'react';
 import { css } from '@emotion/react';
-import { code, cssVar } from '../../primitives';
+import { code, cssVar } from '../../../primitives';
 
 const liveQueryWrapperStyles = css(code, {
   backgroundColor: cssVar('backgroundMain'),

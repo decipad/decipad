@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
 import { EditItemsOptions, SelectItem, SelectItems } from '../../atoms';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p14Medium } from '../../../primitives';
 
 type DropdownMenuGroupProps = EditItemsOptions & {
   readonly items: Array<SelectItems>;

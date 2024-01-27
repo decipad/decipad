@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 export const FloatingVerticalDivider = styled.div`
   margin-left: 8px;

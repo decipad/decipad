@@ -2,7 +2,7 @@
 import { PropsWithChildren } from 'react';
 import { css } from '@emotion/react';
 
-import { cssVar, mobileQuery } from '../../primitives';
+import { cssVar, mobileQuery } from '../../../primitives';
 
 export const LoginBox: React.FC<PropsWithChildren> = ({ children }) => {
   return (

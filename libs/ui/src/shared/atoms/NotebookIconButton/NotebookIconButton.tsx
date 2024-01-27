@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, grey200 } from '../../primitives';
+import { cssVar, grey200 } from '../../../primitives';
 
 const buttonStyles = css({
   width: '24px',

@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { cssVar, p13Bold, p13Medium } from '../../primitives';
+import { cssVar, p13Bold, p13Medium } from '../../../primitives';
 import { IconPopover, MenuList } from '../../molecules';
 import {
   AlignArrowLeftAlt,

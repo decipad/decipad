@@ -19,7 +19,7 @@ import {
   p14Medium,
   transparency,
   weakOpacity,
-} from '../../primitives';
+} from '../../../primitives';
 import { noop } from '@decipad/utils';
 
 const buttonStyles = css({

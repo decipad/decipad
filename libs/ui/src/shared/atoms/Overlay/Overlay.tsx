@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { offBlack, transparency } from '../../primitives';
+import { offBlack, transparency } from '../../../primitives';
 import { Anchor } from '../../utils';
 
 interface OverlayProps {

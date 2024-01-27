@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 const styles = css({
   border: 'none',

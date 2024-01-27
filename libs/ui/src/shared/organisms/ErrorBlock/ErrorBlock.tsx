@@ -6,7 +6,7 @@ import {
   p13Medium,
   p14Medium,
   smallScreenQuery,
-} from '../../primitives';
+} from '../../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { Warning } from '../../icons';
 

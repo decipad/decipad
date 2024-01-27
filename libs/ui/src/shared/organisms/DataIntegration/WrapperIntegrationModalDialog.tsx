@@ -32,7 +32,7 @@ import {
   p15Medium,
   p16Medium,
   smallestMobile,
-} from '../../primitives';
+} from '../../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 

@@ -9,7 +9,7 @@ import {
   transparency,
   weakOpacity,
   white,
-} from '../../primitives';
+} from '../../../primitives';
 
 const counterWrapperStyles = (
   color: string | OpaqueColor | undefined,

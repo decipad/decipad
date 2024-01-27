@@ -24,7 +24,7 @@ import {
   p12Medium,
   p12Regular,
   shortAnimationDuration,
-} from '../../primitives';
+} from '../../../primitives';
 
 export interface NotebookOptionsProps {
   readonly notebookId: string;

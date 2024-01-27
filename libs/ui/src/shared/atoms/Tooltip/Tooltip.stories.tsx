@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Meta, StoryFn } from '@storybook/react';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 import { Tooltip } from './Tooltip';
 
 const args = {

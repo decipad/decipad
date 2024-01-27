@@ -8,7 +8,7 @@ import {
   p12Medium,
   p12Regular,
   p13Bold,
-} from '../../primitives';
+} from '../../../primitives';
 
 const explanationTextStyles = css(p12Medium, {
   padding: '4px 2px',

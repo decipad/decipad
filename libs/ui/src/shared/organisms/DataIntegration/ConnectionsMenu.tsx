@@ -6,7 +6,7 @@ import { FC, useCallback, useState } from 'react';
 import { Divider, MenuItem } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { ArrowDiagonalTopRight, Caret } from '../../icons';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../../primitives';
 import { editorLayout } from '../../styles';
 
 interface ConnectionMenuProps {

@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { p8Medium } from '../../primitives';
+import { p8Medium } from '../../../primitives';
 import { Tooltip } from '../Tooltip/Tooltip';
 
 // If we get further types of labels,

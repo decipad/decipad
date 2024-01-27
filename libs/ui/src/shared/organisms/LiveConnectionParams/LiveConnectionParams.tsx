@@ -5,7 +5,7 @@ import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { Settings } from '../../icons';
 import { MenuList, TextInputMenuItem } from '../../molecules';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { JsonPath, JsonPathMenuItem } from './JsonPathMenuItem';
 

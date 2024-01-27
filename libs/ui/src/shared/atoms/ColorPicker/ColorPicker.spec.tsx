@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { brand500 } from '../../primitives';
+import { brand500 } from '../../../primitives';
 import { ColorPicker } from './ColorPicker';
 
 describe('Color picker', () => {

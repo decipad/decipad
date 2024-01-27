@@ -2,7 +2,7 @@ import type { EditorStatsStore } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { cssVar, h1, h2, smallShadow } from '../../primitives';
+import { cssVar, h1, h2, smallShadow } from '../../../primitives';
 import { ComputerStats } from './ComputerStats';
 import { DataViewStats } from './DataViewStats';
 

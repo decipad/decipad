@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Meta, StoryFn } from '@storybook/react';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 import { Dot } from './Dot';
 
 export default {

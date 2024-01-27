@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, p13Bold, p13Regular } from '../../primitives';
+import { cssVar, p13Bold, p13Regular } from '../../../primitives';
 import { soonStyles } from '../../styles/menu';
 
 interface SelectIntegrationProps {

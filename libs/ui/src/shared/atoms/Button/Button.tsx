@@ -15,7 +15,7 @@ import {
   yellow400,
   yellow500,
   componentCssVars,
-} from '../../primitives';
+} from '../../../primitives';
 import { Anchor } from '../../utils';
 
 const styles = css(p13Bold, {

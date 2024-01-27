@@ -1,4 +1,4 @@
-import { OpaqueColor } from '../../primitives';
+import { OpaqueColor } from '../../../primitives';
 
 export interface Cursor {
   data: Data;

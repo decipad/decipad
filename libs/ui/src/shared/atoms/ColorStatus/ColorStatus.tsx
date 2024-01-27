@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { noop } from '@decipad/utils';
-import { normalOpacity, transparency } from '../../primitives';
+import { normalOpacity, transparency } from '../../../primitives';
 import { statusColors } from '../../utils';
 import { ColorStatusCircle } from './ColorStatusCircle';
 import { ColorStatusProps } from './ColorStatusProps';

@@ -1,7 +1,7 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 const styles = css({
   backgroundColor: cssVar('borderSubdued'),

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { codeBlock } from '../../styles';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 // If we get further types of labels,
 // consider pulling up the bubble styles into some Bubble Label molecule

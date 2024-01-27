@@ -12,7 +12,7 @@ import {
   p12Bold,
   p12Medium,
   p13Medium,
-} from '../../primitives';
+} from '../../../primitives';
 import { Divider, MenuItem } from '../../atoms';
 import { Anchor } from '../../utils';
 

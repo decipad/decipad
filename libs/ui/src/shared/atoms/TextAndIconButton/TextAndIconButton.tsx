@@ -10,7 +10,7 @@ import {
   p12Medium,
   p13Medium,
   transparency,
-} from '../../primitives';
+} from '../../../primitives';
 import { Anchor, TextChildren } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { AnimatedIcon } from '../AnimatedIcon/AnimatedIcon';

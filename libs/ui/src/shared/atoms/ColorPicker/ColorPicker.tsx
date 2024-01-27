@@ -9,7 +9,7 @@ import {
   OpaqueColor,
   transparency,
   weakOpacity,
-} from '../../primitives';
+} from '../../../primitives';
 
 const styles = css({
   width: '27px', // 3px of border

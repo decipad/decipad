@@ -2,7 +2,7 @@
 import { css, SerializedStyles } from '@emotion/react';
 import { createSlotComponent } from '@udecode/plate-common';
 import { Anchor } from '../../utils';
-import { componentCssVars } from '../../primitives';
+import { componentCssVars } from '../../../primitives';
 import { ComponentProps } from 'react';
 
 type LinkColor = 'default' | 'danger' | 'plain';

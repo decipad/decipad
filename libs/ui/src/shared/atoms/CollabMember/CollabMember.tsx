@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { Avatar } from '..';
-import { ellipsis, p12Medium, p14Medium } from '../../primitives';
+import { ellipsis, p12Medium, p14Medium } from '../../../primitives';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
 
 export const CollabMember: React.FC<{ avatar: UserAccessMetaFragment }> = ({

@@ -9,7 +9,7 @@ import { workspaces } from '@decipad/routing';
 import { BackendUrl } from '@decipad/utils';
 import { MessageBlock } from '.';
 import { Caret, Edit, Loading, Trash, Warning } from '../../icons';
-import { cssVar, p13Bold, p14Medium, p16Bold } from '../../primitives';
+import { cssVar, p13Bold, p14Medium, p16Bold } from '../../../primitives';
 import { Button, MenuItem } from '../../atoms';
 import {
   MenuList,
