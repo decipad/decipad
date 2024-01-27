@@ -12,7 +12,7 @@ import {
   componentCssVars,
   cssVar,
   shortAnimationDuration,
-} from '../../primitives';
+} from '../../../primitives';
 
 // Skinny = true means the toggle will be in a table.
 // Therefore needs to be smaller

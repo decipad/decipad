@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 const spinnerWrapperStyles = css({
   height: '16px',

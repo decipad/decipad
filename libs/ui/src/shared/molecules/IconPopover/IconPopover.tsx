@@ -7,7 +7,7 @@ import { FC, useState } from 'react';
 import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
 import * as icons from '../../icons';
 import { Close } from '../../icons';
-import { cssVar, p13Medium, useThemeColor } from '../../primitives';
+import { cssVar, p13Medium, useThemeColor } from '../../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { deciOverflowXStyles } from '../../styles/scrollbars';
 import { AvailableSwatchColor, swatchesThemed, swatchNames } from '../../utils';

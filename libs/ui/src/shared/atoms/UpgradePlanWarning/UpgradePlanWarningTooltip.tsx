@@ -1,7 +1,7 @@
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
-import { componentCssVars, p13Regular, p14Medium } from '../../primitives';
+import { componentCssVars, p13Regular, p14Medium } from '../../../primitives';
 import { Button } from '../Button/Button';
 
 interface UpgradePlanWarningTooltipProps {

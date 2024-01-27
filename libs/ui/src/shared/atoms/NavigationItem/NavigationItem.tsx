@@ -13,7 +13,7 @@ import {
   p14Regular,
   transparency,
   weakOpacity,
-} from '../../primitives';
+} from '../../../primitives';
 import { Anchor, DNDItemTypes } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 

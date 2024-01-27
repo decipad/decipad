@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { p12Medium } from '../../primitives';
+import { p12Medium } from '../../../primitives';
 
 interface SidebarIconProps {
   readonly icon: ReactNode;

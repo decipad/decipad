@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Warning } from '../../icons/Warning/Warning';
-import { p16Medium } from '../../primitives';
+import { p16Medium } from '../../../primitives';
 import { CodeError } from '../CodeError/CodeError';
 
 const errorStyles = css(

@@ -9,7 +9,7 @@ import {
   p12Medium,
   shortAnimationDuration,
   transparency,
-} from '../../primitives';
+} from '../../../primitives';
 import { avatarColor } from '../../utils';
 
 const containerStyles = (variant: boolean) =>

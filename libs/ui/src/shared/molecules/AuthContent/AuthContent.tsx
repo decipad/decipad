@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Deci } from '../../icons';
-import { cssVar, p14Regular, p24Medium } from '../../primitives';
+import { cssVar, p14Regular, p24Medium } from '../../../primitives';
 
 const deciLogoWrapper = css({
   display: 'grid',

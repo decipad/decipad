@@ -17,7 +17,7 @@ import {
   wiggle,
   componentCssVars,
   offWhite,
-} from '../../primitives';
+} from '../../../primitives';
 
 interface DeleteWithDepsMenuItemProps {
   readonly blockInfo: BlockDependents;

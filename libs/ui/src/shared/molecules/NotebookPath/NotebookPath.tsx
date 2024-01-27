@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../../primitives';
 
 const wrapperStyles = css({
   textOverflow: 'ellipsis',

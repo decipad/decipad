@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { FC, ReactNode } from 'react';
-import { showTransition, strongOpacity } from '../../primitives';
+import { showTransition, strongOpacity } from '../../../primitives';
 
 interface DialogProps {
   open: boolean;

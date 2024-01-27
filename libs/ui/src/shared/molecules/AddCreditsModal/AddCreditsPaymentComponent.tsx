@@ -6,7 +6,7 @@ import { FormEventHandler, useCallback, useState } from 'react';
 import { useAiUsage } from '@decipad/react-contexts';
 import { getAnalytics } from '@decipad/client-events';
 import { LoadingIndicator } from '../../templates';
-import { cssVarHex } from '../../primitives';
+import { cssVarHex } from '../../../primitives';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;

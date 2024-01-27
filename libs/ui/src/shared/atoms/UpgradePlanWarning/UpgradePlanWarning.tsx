@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { workspaces } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../Button/Button';
-import { cssVar, p13Medium, p13Regular, p14Medium } from '../../primitives';
+import { cssVar, p13Medium, p13Regular, p14Medium } from '../../../primitives';
 
 interface UpgradePlanWarningProps {
   readonly quotaLimit: number;

@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode, useState } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 const spoilerStyles = css({
   backgroundColor: cssVar('textHeavy'),

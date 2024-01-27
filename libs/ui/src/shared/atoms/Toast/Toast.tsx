@@ -13,7 +13,7 @@ import {
   red700,
   yellow200,
   yellow700,
-} from '../../primitives';
+} from '../../../primitives';
 import { useLayoutEffect, useRef } from 'react';
 
 import * as ToastPrimitive from '@radix-ui/react-toast';

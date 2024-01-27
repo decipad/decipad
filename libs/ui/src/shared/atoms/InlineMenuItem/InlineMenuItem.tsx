@@ -3,7 +3,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback, useRef } from 'react';
-import { cssVar, p12Regular, p14Medium } from '../../primitives';
+import { cssVar, p12Regular, p14Medium } from '../../../primitives';
 import { soonStyles } from '../../styles/menu';
 
 const inlineMenuStyles = css({

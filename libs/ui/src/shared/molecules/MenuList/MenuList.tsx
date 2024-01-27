@@ -14,7 +14,7 @@ import {
 import { isElement } from 'react-is';
 
 import { TriggerMenuItem } from '../../atoms';
-import { cssVar, grey500, transparency } from '../../primitives';
+import { cssVar, grey500, transparency } from '../../../primitives';
 
 export const Depth = createContext(0);
 

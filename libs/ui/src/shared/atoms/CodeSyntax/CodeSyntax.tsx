@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { p14Medium, p24Medium } from '../../primitives';
+import { p14Medium, p24Medium } from '../../../primitives';
 
 const leafStylesByTokenType = {
   number: css(p24Medium, {

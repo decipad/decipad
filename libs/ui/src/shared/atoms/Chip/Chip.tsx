@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { p8Medium, red100, red700 } from '../../primitives';
+import { p8Medium, red100, red700 } from '../../../primitives';
 
 const chipWrapperStyles = css({
   display: 'flex',

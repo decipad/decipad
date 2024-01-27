@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { FC, ReactNode } from 'react';
-import { componentCssVars, cssVar } from '../../primitives';
+import { componentCssVars, cssVar } from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { Tooltip } from '../Tooltip/Tooltip';
 import styled from '@emotion/styled';

@@ -1,7 +1,7 @@
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { useCallback } from 'react';
-import { cssVar, dark600, grey100, p13Regular } from '../../primitives';
+import { cssVar, dark600, grey100, p13Regular } from '../../../primitives';
 
 export const ColorThemeSwitch = () => {
   const [, preferredMode, setModePreference] = useThemeFromStore();

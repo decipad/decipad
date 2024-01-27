@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ComponentProps, FC, ReactNode, useCallback, useState } from 'react';
 import { menu } from '../../styles';
-import { componentCssVars, cssVar } from '../../primitives';
+import { componentCssVars, cssVar } from '../../../primitives';
 import { Badge } from '../Badge/Badge';
 import { Tooltip } from '../Tooltip/Tooltip';
 

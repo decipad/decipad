@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, p12Regular } from '../../primitives';
+import { cssVar, p12Regular } from '../../../primitives';
 
 const conditionLinksWrapperStyles = css(p12Regular, {
   marginTop: '10px',

@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import * as icons from '../../icons';
-import { cssVar, shortAnimationDuration } from '../../primitives';
+import { cssVar, shortAnimationDuration } from '../../../primitives';
 
 export interface ToggleProps {
   active?: boolean;

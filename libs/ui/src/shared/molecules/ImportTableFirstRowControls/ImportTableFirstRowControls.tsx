@@ -7,7 +7,7 @@ import { Heading1 } from '../../icons/index';
 import {
   mouseMovingOverTransitionDelay,
   shortAnimationDuration,
-} from '../../primitives';
+} from '../../../primitives';
 import { editorLayout } from '../../styles';
 import { importTableDragHandleStyles } from '../../styles/table';
 

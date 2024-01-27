@@ -8,7 +8,7 @@ import {
   orange500,
   transparency,
   weakOpacity,
-} from '../../primitives';
+} from '../../../primitives';
 
 const styles = (
   color: OpaqueColor,

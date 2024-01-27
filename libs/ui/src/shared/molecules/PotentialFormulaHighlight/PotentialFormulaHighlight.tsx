@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { forwardRef, ReactNode } from 'react';
 import { KeyboardKey, Tooltip } from '../../atoms';
-import { cssVar, p12Medium } from '../../primitives';
+import { cssVar, p12Medium } from '../../../primitives';
 
 const highlightStyles = css({
   color: cssVar('textHeavy'),

@@ -4,7 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { Calendar, Formula, Number, TableSmall, Text } from '../../icons';
-import { cssVar, p12Medium } from '../../primitives';
+import { cssVar, p12Medium } from '../../../primitives';
 
 const wrapperStyles = (focused: boolean) =>
   css({

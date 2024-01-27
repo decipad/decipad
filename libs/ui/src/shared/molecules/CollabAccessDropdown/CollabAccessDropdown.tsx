@@ -5,7 +5,7 @@ import { FC, useCallback } from 'react';
 import { MenuList } from '..';
 import { MenuItem, TextAndIconButton } from '../../atoms';
 import { Caret } from '../../icons/Caret/Caret';
-import { p12Medium, p14Medium, red500 } from '../../primitives';
+import { p12Medium, p14Medium, red500 } from '../../../primitives';
 import { PermissionType } from '../../types';
 
 type CollabAccessDropdownProps = {

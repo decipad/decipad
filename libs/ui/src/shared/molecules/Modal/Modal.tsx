@@ -7,7 +7,7 @@ import {
   offBlack,
   smallestMobile,
   transparency,
-} from '../../primitives';
+} from '../../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 const pageCoverStyles = css({

@@ -3,7 +3,7 @@ import { FC, PropsWithChildren, useCallback } from 'react';
 import { Button, VoidBlock } from '../../atoms';
 import { LeftArrow, RightArrow } from '../../icons';
 import { PositiveIntegerInput } from '../../molecules';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 const paginationControlOuterWrapperStyles = css({
   display: 'flex',

@@ -7,7 +7,7 @@ import {
   componentCssVars,
   p16Regular,
   smallScreenQuery,
-} from '../../primitives';
+} from '../../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { CodeResultProps } from '../../types';
 import { formatError } from '@decipad/format';

@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Close } from '../../icons';
-import { cssVar, p14Medium, p15Medium, p16Medium } from '../../primitives';
+import { cssVar, p14Medium, p15Medium, p16Medium } from '../../../primitives';
 import { Anchor } from '../../utils';
 import { closeButtonStyles } from '../../styles/buttons';
 
