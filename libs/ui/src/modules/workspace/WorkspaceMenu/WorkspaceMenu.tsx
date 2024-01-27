@@ -2,11 +2,11 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 
 import { noop } from '@decipad/utils';
-import { NavigationList, WorkspaceItem } from '../../molecules';
-import { WorkspaceItemCreate } from '../../molecules/WorkspaceItemCreate/WorkspaceItemCreate';
-import { cssVar, p14Medium } from '../../primitives';
-import { card } from '../../styles';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { NavigationList, WorkspaceItem } from '../../../shared';
+import { WorkspaceItemCreate } from '../WorkspaceItemCreate/WorkspaceItemCreate';
+import { cssVar, p14Medium } from '../../../primitives';
+import { card } from '../../../styles';
+import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 
 const styles = css(

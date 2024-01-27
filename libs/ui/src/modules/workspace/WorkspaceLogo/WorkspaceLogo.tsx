@@ -1,10 +1,10 @@
 import { useActiveElement, useLocalStorage } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useState } from 'react';
-import { WorkspaceMenu } from '..';
-import { Avatar } from '../../atoms';
-import { Caret } from '../../icons';
-import { cssVar, mediumShadow, p18Regular } from '../../primitives';
+import { WorkspaceMenu } from '../WorkspaceMenu/WorkspaceMenu';
+import { Avatar } from '../../../shared';
+import { Caret } from '../../../icons';
+import { cssVar, mediumShadow, p18Regular } from '../../../primitives';
 
 type WorkspaceLogoProps = ComponentProps<typeof WorkspaceMenu>;
 const SELECTED_WORKSPACE_KEY = 'selectedWorkspace';

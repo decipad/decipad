@@ -1,8 +1,15 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Children, FC } from 'react';
-import { InputField, SidebarIcon } from '../../atoms';
-import { FileText, Formula, Plus, Search } from '../../icons';
+import {
+  InputField,
+  SidebarIcon,
+  TabsContent,
+  TabsList,
+  TabsRoot,
+  TabsTrigger,
+} from '../../../shared';
+import { FileText, Formula, Plus, Search } from '../../../icons';
 import {
   sidebarColumnStyles,
   sidebarContentStyles,
@@ -11,7 +18,6 @@ import {
   sidebarWrapperStyles,
 } from './styles';
 import { EditorSidebarProps, SelectedTab } from './types';
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../molecules';
 
 const AVAILABLE_TABS: SelectedTab[] = ['block', 'variable'];
 

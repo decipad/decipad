@@ -3,7 +3,7 @@ import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
-import { Avatar, NavigationItem } from '../../atoms';
+import { Avatar, NavigationItem } from '../../../shared/atoms';
 import { Check } from '../../icons';
 import { cssVar, p12Regular, p14Medium } from '../../primitives';
 

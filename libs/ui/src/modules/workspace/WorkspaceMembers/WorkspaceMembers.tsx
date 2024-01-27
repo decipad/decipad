@@ -5,9 +5,16 @@ import {
 } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, CollabMember, InputField, MenuItem } from '../../atoms';
-import { Check, Ellipsis, Loading } from '../../icons';
-import { CollabMembershipDropdown, MenuList } from '../../molecules';
+import {
+  Button,
+  CollabMember,
+  InputField,
+  MenuItem,
+  CollabMembershipDropdown,
+  MenuList,
+} from '../../../shared';
+import { Check, Ellipsis, Loading } from '../../../icons';
+
 import {
   cssVar,
   p12Medium,
@@ -16,8 +23,8 @@ import {
   p14Medium,
   red500,
   componentCssVars,
-} from '../../primitives';
-import { PermissionType } from '../../types';
+} from '../../../primitives';
+import { PermissionType } from '../../../types';
 
 export type WorkspaceMembersProps = {
   workspaceId: string;

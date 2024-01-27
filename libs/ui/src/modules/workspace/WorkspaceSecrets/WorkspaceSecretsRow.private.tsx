@@ -1,9 +1,9 @@
 import React, { useCallback, useState } from 'react';
 import { Secret } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
-import { Trash } from '../../icons';
-import { IconButton } from '../../atoms';
-import { cssVar, p14Medium } from '../../primitives';
+import { Trash } from '../../../icons';
+import { IconButton } from '../../../shared';
+import { cssVar, p14Medium } from '../../../primitives';
 
 type RowProps = {
   secret: Secret;

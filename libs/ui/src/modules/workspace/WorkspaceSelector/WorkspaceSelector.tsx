@@ -2,10 +2,10 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { IconButton, Tooltip } from '../../atoms';
-import { Create } from '../../icons';
-import { WorkspaceItem } from '../../molecules';
-import { smallScreenQuery } from '../../primitives';
+import { IconButton, Tooltip } from '../../../shared';
+import { Create } from '../../../icons';
+import { WorkspaceItem } from '../WorkspaceItem/WorkspaceItem';
+import { smallScreenQuery } from '../../../primitives';
 import { WorkspaceButtonSelector } from './WorkspaceSelectorButton';
 
 interface WorkspaceSelectorProps {

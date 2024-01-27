@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { rotation } from '../../primitives';
+import { rotation } from '../../../primitives';
 
 interface AnimatedIconProps {
   readonly icon: ReactNode;

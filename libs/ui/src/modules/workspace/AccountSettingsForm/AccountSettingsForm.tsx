@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
-import { InputField, TextareaField } from '../../atoms';
+import { InputField, TextareaField } from '../../../shared';
 
 type ModalFormProps = {
   currentUser: { name: string; username: string; bio: string };

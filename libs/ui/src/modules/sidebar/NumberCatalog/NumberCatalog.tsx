@@ -2,10 +2,10 @@
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { hideOnPrint } from '../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p14Medium } from '../../../primitives';
 
 export type NumberCatalogItemType = {
   name: string;

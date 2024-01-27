@@ -1,7 +1,7 @@
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import React from 'react';
-import { p14Medium } from '../../primitives';
+import { p14Medium } from '../../../primitives';
 import { WorkspaceSecretsAddForm } from './WorkspaceSecretsAddForm.private';
 import { WorkspaceSecretsTable } from './WorkspaceSecretsTable.private';
 

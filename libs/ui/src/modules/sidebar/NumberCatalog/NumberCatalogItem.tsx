@@ -5,9 +5,9 @@ import { formatResultPreview } from '@decipad/format';
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { DragHandle } from '../../icons';
-import { cssVar, p14Medium } from '../../primitives';
-import { CodeResult } from '../CodeResult/CodeResult';
+import { DragHandle } from '../../../icons';
+import { cssVar, p14Medium } from '../../../primitives';
+import { CodeResult } from '../../../shared/organisms/CodeResult/CodeResult';
 
 interface NumberProps {
   name: string;

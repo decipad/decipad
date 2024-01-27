@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { NumberCatalogItemType } from '../NumberCatalog/NumberCatalog';
+import type { NumberCatalogItemType } from '../NumberCatalog/NumberCatalog';
 
 export interface EditorSidebarProps {
   readonly items?: NumberCatalogItemType[];

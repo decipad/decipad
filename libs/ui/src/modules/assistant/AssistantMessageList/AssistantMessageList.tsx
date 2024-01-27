@@ -10,7 +10,7 @@ import {
   ChatEventMessage,
   ChatEventGroupMessage,
   ChatIntegrationMessage,
-} from '../../molecules';
+} from '../../../shared/molecules';
 import {
   AssistantMessage,
   Message,

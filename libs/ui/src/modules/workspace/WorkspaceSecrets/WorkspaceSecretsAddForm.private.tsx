@@ -1,9 +1,9 @@
 import React, { FormEvent, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { SecretInput } from '@decipad/graphql-client';
-import { Button, InputField } from '../../atoms';
-import { cssVar, p13Medium } from '../../primitives';
-import { Check, Loading } from '../../icons';
+import { Button, InputField } from '../../../shared';
+import { cssVar, p13Medium } from '../../../primitives';
+import { Check, Loading } from '../../../icons';
 
 type AddFormProps = {
   onAdd: (secret: SecretInput) => Promise<void>;

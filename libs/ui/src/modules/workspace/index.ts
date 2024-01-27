@@ -1,1 +1,1 @@
-export * from './WorkspaceHero/WorkspaceHero';
+export * from './Dashboard/Dashboard';

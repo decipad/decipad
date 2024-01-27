@@ -6,15 +6,15 @@ import {
   useAuthenticationState,
 } from '@decipad/graphql-client';
 import { useCallback } from 'react';
-import { ClosableModal } from '../../organisms';
+
 import { componentCssVars, p13Regular } from '../../../primitives';
 import { inputLabel } from '../../../primitives/text';
-import { Button, Link } from '../../atoms';
-import { ColorThemeSwitch } from '../../molecules';
+import { Button, Link, ColorThemeSwitch, ClosableModal } from '../../../shared';
+
 import {
   AccountSettingsForm,
   serializeAccountSettingsForm,
-} from '../../molecules/AccountSettingsForm/AccountSettingsForm';
+} from '../AccountSettingsForm/AccountSettingsForm';
 import { useSession } from 'next-auth/react';
 
 export const useEditUserModalStore = create<{

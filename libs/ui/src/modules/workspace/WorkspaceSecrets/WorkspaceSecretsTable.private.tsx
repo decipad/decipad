@@ -1,6 +1,6 @@
 import { Secret } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
-import { p14Medium } from '../../primitives';
+import { p14Medium } from '../../../primitives';
 import { WorkspaceSecretsRow } from './WorkspaceSecretsRow.private';
 
 type TableProps = {

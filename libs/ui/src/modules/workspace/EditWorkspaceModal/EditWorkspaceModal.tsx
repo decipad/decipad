@@ -3,10 +3,10 @@ import { useSafeState } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import React, { ComponentProps, useCallback, useState } from 'react';
-import { Button, InputField } from '../../atoms';
+import { Button, InputField } from '../../../shared/atoms';
 import { People } from '../../../icons';
-import { ClosableModalHeader } from '../../molecules';
-import { ClosableModal } from '../../organisms';
+import { ClosableModalHeader } from '../../../shared/molecules';
+import { ClosableModal } from '../../../shared/organisms';
 import { p13Medium, p13Regular } from '../../../primitives';
 
 type EditWorkspaceModalProps = {

@@ -3,9 +3,9 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 
 import { noop } from '@decipad/utils';
-import { Divider, NavigationItem } from '../../atoms';
+import { Divider, NavigationItem } from '../../../shared/atoms';
 import { Logout, Settings } from '../../icons';
-import { NavigationList } from '../../molecules';
+import { NavigationList } from '../../../shared/molecules';
 import { cssVar, p12Regular, p14Medium } from '../../primitives';
 
 const styles = css({

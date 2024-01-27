@@ -3,7 +3,7 @@ export { AccountAvatar } from './AccountAvatar/AccountAvatar';
 export {
   AccountSettingsForm,
   serializeAccountSettingsForm,
-} from './AccountSettingsForm/AccountSettingsForm';
+} from '../../modules/workspace/AccountSettingsForm/AccountSettingsForm';
 export { AddTableRowButton } from './AddTableRowButton/AddTableRowButton';
 export { Aggregation } from './Aggregation/Aggregation';
 export { AIModeSwitch } from './AIModeSwitch/AIModeSwitch';
@@ -83,7 +83,7 @@ export { UnitMenuItem } from './UnitMenuItem/UnitMenuItem';
 export { UnorderedList } from './UnorderedList/UnorderedList';
 export { VariableNameSelector } from './VariableNameSelector/VariableNameSelector';
 export { WidgetDisplay } from './WidgetDisplay/WidgetDisplay';
-export { WorkspaceItem } from './WorkspaceItem/WorkspaceItem';
-export type { WorkspaceItemProps } from './WorkspaceItem/WorkspaceItem';
-export { WorkspaceItemCreate } from './WorkspaceItemCreate/WorkspaceItemCreate';
+export { WorkspaceItem } from '../../modules/workspace/WorkspaceItem/WorkspaceItem';
+export type { WorkspaceItemProps } from '../../modules/workspace/WorkspaceItem/WorkspaceItem';
+export { WorkspaceItemCreate } from '../../modules/workspace/WorkspaceItemCreate/WorkspaceItemCreate';
 export { AddCreditsModal } from './AddCreditsModal/AddCreditsModal';

@@ -3,7 +3,7 @@ import { useAiUsage } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../../atoms';
+import { Button } from '../../../shared';
 import { Deci } from '../../../icons';
 import {
   componentCssVars,

@@ -12,7 +12,8 @@ import {
   ExternalHrefIcon,
   MenuItem,
   NavigationItem,
-} from '../../atoms';
+  NavigationList,
+} from '../../../shared';
 import {
   Archive,
   Chat,
@@ -24,25 +25,25 @@ import {
   Plus,
   Sparkles,
   Users,
-} from '../../icons';
-import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
-import { NavigationList } from '../../molecules';
+  DeciBoxes,
+} from '../../../icons';
+
 import {
   OpaqueColor,
   cssVar,
   hexToOpaqueColor,
   opaqueColorToHex,
   smallScreenQuery,
-} from '../../primitives';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
-import { CreateOrEditSectionModal } from '../../templates';
+} from '../../../primitives';
+import { deciOverflowYStyles } from '../../../styles/scrollbars';
+import { CreateOrEditSectionModal } from '../CreateOrEditSectionModal/CreateOrEditSectionModal';
 import {
   AvailableSwatchColor,
   DNDItemTypes,
   colorSwatches,
   hexBaseSwatches,
   swatchNames,
-} from '../../utils';
+} from '../../../utils';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 
 const workspaceNavContainerStyles = css({

@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { ArrowDiagonalTopRight } from '../../icons';
-import { cssVar, p14Medium } from '../../primitives';
+import { ArrowDiagonalTopRight } from '../../../icons';
+import { cssVar, p14Medium } from '../../../primitives';
 
 interface NumberCatalogHeadingProps {
   blockId: string;

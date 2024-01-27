@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
-import { NavigationItem } from '../../atoms';
-import { Plus } from '../../icons';
-import { cssVar, p14Medium } from '../../primitives';
+import { NavigationItem } from '../../../shared/atoms';
+import { Plus } from '../../../icons';
+import { cssVar, p14Medium } from '../../../primitives';
 
 type WorkspaceItemCreateProps = {
   readonly onClick: () => void;

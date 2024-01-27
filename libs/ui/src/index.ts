@@ -8,7 +8,8 @@ export * from './hooks';
 export * from './pages';
 export { FigCaption } from './utils/resizing';
 export * from './primitives';
-
+export * from './shared';
+export * from './modules';
 export * from './utils';
 export * from './utils/useEventNoEffect';
 export * from './images';

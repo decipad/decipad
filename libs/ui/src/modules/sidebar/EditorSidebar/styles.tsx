@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
-import { cssVar, p12Medium, p14Medium } from '../../primitives';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
-import { regularBorder } from '../Table/Table';
+import { cssVar, p12Medium, p14Medium } from '../../../primitives';
+import { deciOverflowYStyles } from '../../../styles/scrollbars';
+import { regularBorder } from '../../../shared/organisms/Table/Table';
 
 export const sidebarColumnStyles = css`
   display: flex;

@@ -2,10 +2,10 @@
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { WorkspaceMenu } from '..';
-import { Settings } from '../../icons';
-import { p15Medium } from '../../primitives';
-import { Anchor } from '../../utils';
+import { WorkspaceMenu } from '../WorkspaceMenu/WorkspaceMenu';
+import { Settings } from '../../../icons';
+import { p15Medium } from '../../../primitives';
+import { Anchor } from '../../../utils';
 
 const nameStyles = css(p15Medium, {
   maxWidth: '200px',

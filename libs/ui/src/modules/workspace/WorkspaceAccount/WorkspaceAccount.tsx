@@ -1,9 +1,9 @@
 import { User } from '@decipad/interfaces';
 import { css } from '@emotion/react';
-import { CollabMember } from '../../atoms';
-import { useEditUserModalStore } from '../../templates/EditUserModal/EditUserModal';
-import { cssVar } from '../../primitives';
-import { Settings } from '../../icons';
+import { CollabMember } from '../../../shared';
+import { useEditUserModalStore } from '../EditUserModal/EditUserModal';
+import { cssVar } from '../../../primitives';
+import { Settings } from '../../../icons';
 import { useSession } from 'next-auth/react';
 
 export const WorkspaceAccount: React.FC = () => {
