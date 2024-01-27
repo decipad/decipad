@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { css } from '@emotion/react';
-import { cssVar, p12Regular } from '../../primitives';
+import { cssVar, p12Regular } from '../../../primitives';
 
 const inputStyles = css(p12Regular, {
   width: '50px',

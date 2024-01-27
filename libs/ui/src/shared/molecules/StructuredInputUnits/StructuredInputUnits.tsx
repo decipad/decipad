@@ -13,7 +13,7 @@ import {
   Scale,
   Timer,
 } from '../../icons';
-import { p13Medium } from '../../primitives';
+import { p13Medium } from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
 import { MenuList } from '../MenuList/MenuList';

@@ -8,7 +8,7 @@ import {
   componentCssVars,
   p12Regular,
   p13Medium,
-} from '../../primitives';
+} from '../../../primitives';
 import { PermissionType } from '../../types';
 import { Cursor } from './NotebookAvatars.types';
 import { sortAvatars } from './sortAvatars';

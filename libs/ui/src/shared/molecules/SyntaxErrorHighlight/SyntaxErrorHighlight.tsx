@@ -2,7 +2,7 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { Tooltip } from '../../atoms';
-import { red600 } from '../../primitives';
+import { red600 } from '../../../primitives';
 
 const highlightStyles = css({
   borderBottom: `1px dotted ${red600.rgb}`,

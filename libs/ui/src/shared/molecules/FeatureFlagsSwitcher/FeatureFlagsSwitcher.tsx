@@ -11,7 +11,7 @@ import { css } from '@emotion/react';
 import stringify from 'json-stringify-safe';
 import { useState } from 'react';
 import { Button } from '../../atoms';
-import { cssVar, h2, smallShadow } from '../../primitives';
+import { cssVar, h2, smallShadow } from '../../../primitives';
 
 const setItem =
   'localStorage' in global

@@ -1,6 +1,6 @@
 import { SerializedStyles, css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { componentCssVars, p12Medium } from '../../primitives';
+import { componentCssVars, p12Medium } from '../../../primitives';
 
 const defaultStyles = css(
   p12Medium,

@@ -9,7 +9,7 @@ import {
   red500,
   cssVar,
   p13Medium,
-} from '../../primitives';
+} from '../../../primitives';
 import { Caret } from '../../icons/Caret/Caret';
 import { MenuList } from '..';
 import { PermissionType } from '../../types';

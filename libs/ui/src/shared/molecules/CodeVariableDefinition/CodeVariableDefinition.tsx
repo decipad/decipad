@@ -24,7 +24,7 @@ import { Formula, Number } from '../../icons';
 import { codeBlock } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { getTypeIcon } from '../../utils';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 const varStyles = css(codeBlock.structuredVariableStyles, {
   padding: '2px 8px',

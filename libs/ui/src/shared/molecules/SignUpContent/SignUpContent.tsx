@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, p13Regular, p13Bold } from '../../primitives';
+import { cssVar, p13Regular, p13Bold } from '../../../primitives';
 
 const signupContentWrapperStyles = css({
   width: '100%',
