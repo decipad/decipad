@@ -1,4 +1,4 @@
-import '../../../styles/globals.css';
+import '../globals.css';
 import { CSSReset as ChakraCssReset } from '@chakra-ui/css-reset';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { Global } from '@emotion/react';
@@ -14,7 +14,7 @@ import {
   mediumShadow,
   p13Medium,
   strongOpacity,
-} from '../../../primitives';
+} from '../../primitives';
 
 const DarkThemeStyles = (): ReturnType<React.FC> => {
   const [darkThemeAllowed] = useThemeFromStore();

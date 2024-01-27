@@ -14,5 +14,6 @@ export * from './utils';
 export * from './utils/useEventNoEffect';
 export * from './images';
 export * from './styles';
+export * from './global-styles';
 
 export const icons = allIcons;
