@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { create } from 'zustand';
 import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
-import * as icons from '../../icons';
+import * as icons from '../../../icons';
 import { tabletScreenQuery } from '../../../primitives';
 import { AvailableColorStatus, ColorStatusNames } from '../../utils';
 import { FilterBubbles } from '../FilterBubbles/FilterBubbles';

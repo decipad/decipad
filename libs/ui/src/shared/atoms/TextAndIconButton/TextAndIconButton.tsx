@@ -2,7 +2,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useEffect, useState } from 'react';
-import { Refresh } from '../../icons';
+import { Refresh } from '../../../icons';
 import {
   black,
   componentCssVars,

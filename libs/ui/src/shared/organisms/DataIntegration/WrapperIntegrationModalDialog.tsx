@@ -24,7 +24,7 @@ import {
   useState,
 } from 'react';
 import { Button, TextAndIconButton, UpgradePlanWarning } from '../../atoms';
-import { Close, Play, Sparkles } from '../../icons';
+import { Close, Play, Sparkles } from '../../../icons';
 import {
   cssVar,
   mobileQuery,

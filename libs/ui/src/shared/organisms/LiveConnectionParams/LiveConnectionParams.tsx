@@ -3,7 +3,7 @@ import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { Settings } from '../../icons';
+import { Settings } from '../../../icons';
 import { MenuList, TextInputMenuItem } from '../../molecules';
 import { cssVar, p13Medium } from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';

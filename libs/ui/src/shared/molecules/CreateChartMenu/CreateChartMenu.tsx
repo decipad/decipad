@@ -9,7 +9,7 @@ import {
 } from '../../organisms/PlotParams/PlotParams';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { MenuList } from '../MenuList/MenuList';
-import { Plot } from '../../icons';
+import { Plot } from '../../../icons';
 
 type CreateChartMenuProps = PropsWithChildren<{
   onAddChartViewButtonPress: (type: typeof markTypes[number]) => void;

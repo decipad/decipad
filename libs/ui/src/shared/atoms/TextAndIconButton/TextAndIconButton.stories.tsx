@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { Code, Settings, Show } from '../../icons';
+import { Code, Settings, Show } from '../../../icons';
 import { TextAndIconButton } from './TextAndIconButton';
 
 export default {

@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Formula } from '../../icons';
+import { Formula } from '../../../icons';
 import {
   componentCssVars,
   cssVar,

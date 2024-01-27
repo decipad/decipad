@@ -11,7 +11,7 @@ import {
   Docs,
   LightBulb,
   QuestionMark,
-} from '../../icons';
+} from '../../../icons';
 import { MenuList } from '../../molecules';
 import {
   offBlack,

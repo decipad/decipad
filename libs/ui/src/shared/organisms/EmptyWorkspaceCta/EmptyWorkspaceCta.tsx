@@ -2,7 +2,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { docs } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { FC, useCallback, useContext } from 'react';
-import { GenericCursorAdd } from '../../icons';
+import { GenericCursorAdd } from '../../../icons';
 
 import { DashboardDialogCTA } from '../../../modules/workspace/DashboardDialogCTA/DashboardDialogCTA';
 

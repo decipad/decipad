@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { CheckboxSelected, CheckboxUnselected } from '../../icons';
+import { CheckboxSelected, CheckboxUnselected } from '../../../icons';
 
 const wrapper = css({
   width: 16,

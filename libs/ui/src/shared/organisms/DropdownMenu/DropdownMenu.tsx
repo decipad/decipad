@@ -13,7 +13,7 @@ import {
   useState,
 } from 'react';
 import { EditItemsOptions, SelectItems } from '../../atoms';
-import { Plus } from '../../icons';
+import { Plus } from '../../../icons';
 import { DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium } from '../../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';

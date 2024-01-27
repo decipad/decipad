@@ -4,7 +4,7 @@ import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { MenuList } from '../../molecules';
-import { ArrowDiagonalTopRight, Caret } from '../../icons';
+import { ArrowDiagonalTopRight, Caret } from '../../../icons';
 import { editorLayout } from '../../styles';
 import {
   componentCssVars,

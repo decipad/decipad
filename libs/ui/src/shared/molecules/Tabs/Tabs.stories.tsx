@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { Code, Show } from '../../icons';
+import { Code, Show } from '../../../icons';
 import { TabsRoot, TabsList, TabsTrigger, TabsContent } from './Tabs';
 
 export default {

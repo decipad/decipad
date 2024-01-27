@@ -8,7 +8,7 @@ import {
   smallScreenQuery,
 } from '../../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
-import { Warning } from '../../icons';
+import { Warning } from '../../../icons';
 
 function getText(type: ErrorBlockProps['type'], message: string) {
   if (type === 'error') {

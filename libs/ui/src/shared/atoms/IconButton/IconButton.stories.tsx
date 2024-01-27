@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { Meta, StoryFn } from '@storybook/react';
-import { Create } from '../../icons';
+import { Create } from '../../../icons';
 import { circleIcon } from '../../storybook-utils';
 import { IconButton } from './IconButton';
 

@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Deci } from '../../icons';
+import { Deci } from '../../../icons';
 import { cssVar, p14Regular, p24Medium } from '../../../primitives';
 
 const deciLogoWrapper = css({

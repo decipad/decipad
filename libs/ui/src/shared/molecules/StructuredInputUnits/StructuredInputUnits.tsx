@@ -12,7 +12,7 @@ import {
   Ruler,
   Scale,
   Timer,
-} from '../../icons';
+} from '../../../icons';
 import { p13Medium } from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';

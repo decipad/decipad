@@ -17,7 +17,7 @@ import {
   GitBranch,
   Switch,
   Trash,
-} from '../../icons';
+} from '../../../icons';
 import { MenuList } from '../../molecules';
 import {
   cssVar,

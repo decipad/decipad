@@ -21,7 +21,7 @@ import {
   useState,
 } from 'react';
 import { Tooltip } from '../../atoms';
-import { Code, Copy } from '../../icons';
+import { Code, Copy } from '../../../icons';
 import {
   codeLog,
   cssVar,

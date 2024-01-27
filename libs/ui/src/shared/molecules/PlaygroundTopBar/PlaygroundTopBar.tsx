@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { Deci } from '../../icons';
+import { Deci } from '../../../icons';
 import { BetaBadge } from '../BetaBadge/BetaBadge';
 import { Button, Link } from '../../atoms';
 import { p14Medium } from '../../../primitives';

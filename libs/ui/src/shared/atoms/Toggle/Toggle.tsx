@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   BooleanCheckboxSelected,
   BooleanCheckboxUnselected,
-} from '../../icons';
+} from '../../../icons';
 import {
   componentCssVars,
   cssVar,

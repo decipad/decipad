@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ToastStatus, ToastType, useToastContext } from '@decipad/toast';
 import { css, keyframes } from '@emotion/react';
-import { Success, Warning } from '../../icons';
+import { Success, Warning } from '../../../icons';
 import {
   brand100,
   brand700,

@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Check } from '../../icons';
+import { Check } from '../../../icons';
 import {
   cssVar,
   normalOpacity,

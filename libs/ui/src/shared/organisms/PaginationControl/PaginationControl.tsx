@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC, PropsWithChildren, useCallback } from 'react';
 import { Button, VoidBlock } from '../../atoms';
-import { LeftArrow, RightArrow } from '../../icons';
+import { LeftArrow, RightArrow } from '../../../icons';
 import { PositiveIntegerInput } from '../../molecules';
 import { cssVar } from '../../../primitives';
 

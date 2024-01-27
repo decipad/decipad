@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { Warning } from '../../icons';
+import { Warning } from '../../../icons';
 import { FilterBubbles } from './FilterBubbles';
 
 const args = {

@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { FC, ReactNode, useContext } from 'react';
-import { Caret } from '../../icons';
+import { Caret } from '../../../icons';
 import { Depth } from '../../molecules/MenuList/MenuList';
 import { grey400, p12Medium } from '../../../primitives';
 import { menu } from '../../styles';

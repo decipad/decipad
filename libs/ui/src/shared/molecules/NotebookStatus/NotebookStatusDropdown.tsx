@@ -10,7 +10,7 @@ import {
   DropdownRootMenuListProps,
   MenuItemMenuListProps,
 } from '../MenuList/MenuList';
-import { CheckboxSelected } from '../../icons';
+import { CheckboxSelected } from '../../../icons';
 
 export interface NotebookStatusDropdownProps {
   readonly status: TColorStatus;

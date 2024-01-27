@@ -24,8 +24,8 @@ import {
   Show,
   Switch,
   Trash,
-} from '../../icons';
-import * as icons from '../../icons';
+} from '../../../icons';
+import * as icons from '../../../icons';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { useToast } from '@decipad/toast';

@@ -20,7 +20,7 @@ import {
   useState,
 } from 'react';
 import { Location } from 'slate';
-import { Formula, Number } from '../../icons';
+import { Formula, Number } from '../../../icons';
 import { codeBlock } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { getTypeIcon } from '../../utils';
