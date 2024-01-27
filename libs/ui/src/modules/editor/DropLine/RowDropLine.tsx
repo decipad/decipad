@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { DropLineDirection } from '@udecode/plate-dnd';
 import { DropLine } from './DropLine';
-import { dropLineWidth } from '../../styles/drop-line';
+import { dropLineWidth } from '../../../styles/drop-line';
 
 export const RowDropLine = ({ dropLine }: { dropLine: DropLineDirection }) => {
   return (

@@ -1,10 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
-import { characterLimitStyles } from '../../styles/results';
+import { characterLimitStyles } from '../../../styles/results';
 import { CodeResultProps } from '../../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { css } from '@emotion/react';
-import { useFormattedResultString } from '../../hooks';
+import { useFormattedResultString } from '../../../hooks';
 import { formatNumber } from '@decipad/format';
 
 export const NumberResult: FC<CodeResultProps<'number'>> = ({

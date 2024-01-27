@@ -9,7 +9,7 @@ import {
   shortAnimationDuration,
 } from '../../../primitives';
 import { editorLayout } from '../../../styles';
-import { importTableDragHandleStyles } from '../../styles/table';
+import { importTableDragHandleStyles } from '../../../styles/table';
 
 export interface ImportTableFirstRowControlsProps {
   readonly isFirstRow?: boolean;

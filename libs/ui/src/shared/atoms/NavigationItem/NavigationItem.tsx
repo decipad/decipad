@@ -15,7 +15,7 @@ import {
   weakOpacity,
 } from '../../../primitives';
 import { Anchor, DNDItemTypes } from '../../../utils';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 
 type DNDType = {
   target: string;

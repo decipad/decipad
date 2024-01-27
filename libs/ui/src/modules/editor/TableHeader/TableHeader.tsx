@@ -38,7 +38,7 @@ import { p13Medium, useThemeColor } from '../../../primitives';
 import { table } from '../../../styles';
 import { tdMinWidth } from '../../styles/table';
 import { TableStyleContext, getStringType, getTypeIcon } from '../../../utils';
-import { ColumnDropLine } from '../../../shared/atoms/DropLine/ColumnDropLine';
+import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import DropdownMenu from '../../../shared/atoms/DropdownMenu/DropdownMenu';
 import { Tooltip } from '../../../shared/atoms/Tooltip/Tooltip';
 import { UpgradePlanWarningTooltip } from '../../../shared/atoms/UpgradePlanWarning/UpgradePlanWarningTooltip';

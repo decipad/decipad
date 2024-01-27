@@ -1,14 +1,13 @@
 import { css } from '@emotion/react';
 import { FC, PropsWithChildren } from 'react';
-import { MenuItem, TextAndIconButton } from '../../atoms';
+import { MenuItem, TextAndIconButton, MenuList } from '../../../shared';
 import {
   markTypeIcons,
   markTypeNames,
   markTypes,
   shapes,
-} from '../../organisms/PlotParams/PlotParams';
+} from '../PlotParams/PlotParams';
 import { hideOnPrint } from '../../../styles/editor-layout';
-import { MenuList } from '../MenuList/MenuList';
 import { Plot } from '../../../icons';
 
 type CreateChartMenuProps = PropsWithChildren<{

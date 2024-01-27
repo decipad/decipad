@@ -10,7 +10,7 @@ export { CodeVariableTooltip } from './CodeVariableTooltip/CodeVariableTooltip';
 export { CollabAccessDropdown } from './CollabAccessDropdown/CollabAccessDropdown';
 export { CollabMembershipDropdown } from './CollabMembershipDropdown/CollabMembershipDropdown';
 export { ColorThemeSwitch } from './ColorThemeSwitch/ColorThemeSwitch';
-export { CreateChartMenu } from './CreateChartMenu/CreateChartMenu';
+export { CreateChartMenu } from '../../modules/editor/CreateChartMenu/CreateChartMenu';
 export { DeleteWithDepsMenuItem } from './DeleteWithDepsMenuItem/DeleteWithDepsMenuItem';
 export { Dialog } from './Dialog/Dialog';
 export { FeatureFlagsSwitcher } from './FeatureFlagsSwitcher/FeatureFlagsSwitcher';
