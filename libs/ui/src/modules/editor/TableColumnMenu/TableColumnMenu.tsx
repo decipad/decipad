@@ -36,7 +36,7 @@ import {
   Text,
   BulletList,
 } from '../../../icons';
-import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
+import { UnitsAction } from '../UnitMenuItem/UnitMenuItem';
 import {
   getBooleanType,
   getDateType,
@@ -44,7 +44,7 @@ import {
   getSeriesType,
   getStringType,
 } from '../../../utils';
-import { getFormulaType } from '../../utils/table';
+import { getFormulaType } from '../../../utils/table';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
 import { isFlagEnabled } from '@decipad/feature-flags';
 

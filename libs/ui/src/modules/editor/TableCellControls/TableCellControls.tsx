@@ -2,7 +2,7 @@
 import { once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { MouseEvent, forwardRef, useCallback, useState } from 'react';
-import { MenuItem, Tooltip } from '../../../shared';
+import { MenuItem, Tooltip, MenuList } from '../../../shared';
 import { DownArrow, DragHandle, Trash, UpArrow } from '../../../icons/index';
 import {
   mouseMovingOverTransitionDelay,
@@ -11,8 +11,7 @@ import {
   shortAnimationDuration,
 } from '../../../primitives';
 import { editorLayout } from '../../../styles';
-import { normalDragHandleStyles } from '../../styles/table';
-import { MenuList } from '../MenuList/MenuList';
+import { normalDragHandleStyles } from '../../../styles/table';
 
 export interface TableCellControlsProps {
   readonly onSelect?: () => void;

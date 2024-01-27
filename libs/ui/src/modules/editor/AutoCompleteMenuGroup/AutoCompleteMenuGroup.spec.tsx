@@ -1,6 +1,6 @@
 import { mockConsoleError } from '@decipad/testutils';
 import { render, screen } from '@testing-library/react';
-import { AutoCompleteMenuItem } from '../../atoms';
+import { AutoCompleteMenuItem } from '../../../shared/atoms';
 import { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup';
 
 mockConsoleError();

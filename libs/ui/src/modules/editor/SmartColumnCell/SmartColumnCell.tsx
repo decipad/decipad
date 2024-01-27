@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import { DragEvent, FC, ReactNode, RefObject, useState } from 'react';
 import { antiwiggle, cssVar, p12Regular, wiggle } from '../../../primitives';
 import { table } from '../../../styles';
-import { resultBubbleStyles } from '../../styles/results';
+import { resultBubbleStyles } from '../../../styles/results';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 const resultWrapperStyles = css({

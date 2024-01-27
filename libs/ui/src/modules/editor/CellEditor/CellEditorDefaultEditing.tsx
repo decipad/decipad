@@ -2,7 +2,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import type { CellTextEditingProps } from './types';
 import { usePipedCellPluginOption } from './usePipedCellPluginOption';
-import { tdHorizontalPadding, tdVerticalPadding } from '../../styles/table';
+import { tdHorizontalPadding, tdVerticalPadding } from '../../../styles/table';
 import { withHistory } from 'slate-history';
 import { Editable, Slate, withReact } from 'slate-react';
 import { createEditor } from 'slate';

@@ -2,7 +2,7 @@
 import { cursorStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Avatar, Tooltip } from '../../atoms';
+import { Avatar, Tooltip } from '../../../shared/atoms';
 import {
   OpaqueColor,
   componentCssVars,

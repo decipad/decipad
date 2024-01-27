@@ -3,9 +3,8 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { editorLayout } from '../../../styles';
 import { slimBlockWidth } from '../../../styles/editor-layout';
-import { Divider } from '../../../shared/atoms/Divider/Divider';
-import { Placeholder } from '../Placeholder/Placeholder';
-import { ParagraphPlaceholder } from '../../../shared/atoms/placeholders/ParagraphPlaceholder/ParagraphPlaceholder';
+import { Divider, Placeholder } from '../../../shared';
+import { ParagraphPlaceholder } from '../ParagraphPlaceholder/ParagraphPlaceholder';
 
 const wrapperStyles = css({
   paddingTop: '24px',

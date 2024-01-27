@@ -1,12 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { CodeResult, Table } from '..';
-import { TableData, TableHeader } from '../../../shared';
-import { TableHeaderRow, TableRow } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
+import { Table } from '../Table/Table';
+
 import { table } from '../../../styles';
 import { CodeResultProps } from '../../../types';
 import { isTabularType, toTableHeaderType } from '../../../utils';
+import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
+import { TableHeader } from '../TableHeader/TableHeader';
+import { TableRow } from '../TableRow/TableRow';
+import { TableData } from '../TableData/TableData';
 
 export const RowResult = ({
   parentType,

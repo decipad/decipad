@@ -5,8 +5,8 @@ import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
 import { cssVar, p14Medium } from '../../../primitives';
 import { Edit, Trash } from '../../../icons';
-import { DropdownOption } from '../../../shared/molecules';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { DropdownOption } from '../DropdownOption/DropdownOption';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { CellValueType } from '@decipad/editor-types';
 import type { SerializedType } from '@decipad/remote-computer';
 

@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Counter, Placeholder } from '../../../shared/atoms';
 
-import { p12Regular, p15Medium } from '../../primitives';
+import { p12Regular, p15Medium } from '../../../primitives';
 
 const notebookListHeaderWrapperStyles = css({
   display: 'flex',

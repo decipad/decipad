@@ -1,17 +1,11 @@
 export { ClosableModal } from './ClosableModal/ClosableModal';
 export * from './DataIntegration';
 export { DatabaseConnection } from './DatabaseConnection/DatabaseConnection';
-export { DropdownMenu } from './DropdownMenu/DropdownMenu';
+export { DropdownMenu, SelectItems } from './DropdownMenu/DropdownMenu';
 export { EmptyWorkspaceCta } from './EmptyWorkspaceCta/EmptyWorkspaceCta';
 export { ErrorBlock } from './ErrorBlock/ErrorBlock';
-export { FormulasDrawer } from '../../modules/editor/FormulasDrawer/FormulasDrawer';
 export { HelpMenu } from './HelpMenu/HelpMenu';
 export { LiveConnectionParams } from './LiveConnectionParams/LiveConnectionParams';
 export { LiveDataSetParams } from './LiveDataSetParams/LiveDataSetParams';
-export { LoginBox } from '../../modules/auth/LoginBox/LoginBox';
-export { NotebookListItem } from './NotebookListItem/NotebookListItem';
-export { NotebookOptions } from './NotebookListItem/NotebookOptions';
-export { NumberCatalog } from '../../modules/sidebar/NumberCatalog/NumberCatalog';
 export { PaginationControl } from './PaginationControl/PaginationControl';
-export { StatsPopup } from '../../modules/editor/StatsPopup/StatsPopup';
 export { NotebookTabs } from './NotebookTabs/NotebookTabs';

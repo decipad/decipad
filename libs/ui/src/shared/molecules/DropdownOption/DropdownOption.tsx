@@ -9,7 +9,7 @@ import {
   p13Medium,
 } from '../../../primitives';
 import { Warning } from '../../../icons';
-import { Tooltip } from '../../../shared';
+import { Tooltip } from '../..';
 
 const wrapperStyles = css({
   paddingRight: '6px',

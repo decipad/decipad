@@ -7,7 +7,7 @@ import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import format from 'date-fns/format';
 import { FC, ReactNode, useState } from 'react';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../../shared/atoms';
 import {
   AddToWorkspace,
   Archive,
@@ -18,7 +18,7 @@ import {
   Switch,
   Trash,
 } from '../../../icons';
-import { MenuList } from '../../molecules';
+import { MenuList } from '../../../shared/molecules';
 import {
   cssVar,
   p12Medium,

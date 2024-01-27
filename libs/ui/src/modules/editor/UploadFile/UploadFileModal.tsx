@@ -10,9 +10,9 @@ import {
   TabsList,
   TabsRoot,
   TabsTrigger,
+  modalDialogStyles,
 } from '../../../shared';
 import { Close } from '../../../icons';
-import { modalDialogStyles } from '../../molecules/Modal/Modal';
 import {
   componentCssVars,
   cssVar,

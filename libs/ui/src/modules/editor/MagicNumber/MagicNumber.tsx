@@ -5,14 +5,14 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Loading } from '../../../icons';
-import { CodeResult } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
 import { cssVar } from '../../../primitives';
 import {
   resultBubbleStyles,
   resultLoadingIconStyles,
-} from '../../styles/results';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
-import { Tooltip } from '../Tooltip/Tooltip';
+} from '../../../styles/results';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
+import { Tooltip } from '../../../shared';
 
 type MagicNumberProps = {
   readonly tempId?: string;

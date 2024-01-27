@@ -5,7 +5,7 @@ import { ELEMENT_TD, ELEMENT_TH } from '@decipad/editor-types';
 import { CodeResult } from '../../../shared';
 import { SerializedType } from '@decipad/language';
 import type { CellProps } from './types';
-import { tdHorizontalPadding, tdVerticalPadding } from '../../styles/table';
+import { tdHorizontalPadding, tdVerticalPadding } from '../../../styles/table';
 import { css } from '@emotion/react';
 
 // These result types should be flush with the parent cell

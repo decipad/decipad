@@ -3,15 +3,9 @@ import type { BlockDependents } from '@decipad/remote-computer';
 import { css, SerializedStyles } from '@emotion/react';
 import { ComponentProps, FC, HTMLProps, ReactNode, Ref, useState } from 'react';
 import { ConnectDragSource } from 'react-dnd';
-import { BlockDragHandle } from '..';
-import {
-  DropLine,
-  EditorBlock,
-  MenuItem,
-  TriggerMenuItem,
-  MenuList,
-} from '../../../shared';
-import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
+
+import { MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
+import { NewElementLine } from '../NewElementLine/NewElementLine';
 import { CircularArrow } from '../../../icons';
 import {
   cssVar,
@@ -21,8 +15,11 @@ import {
   shortAnimationDuration,
 } from '../../../primitives';
 import { blockAlignment, editorLayout } from '../../../styles';
-import { slimBlockWidth } from '../../styles/editor-layout';
+import { slimBlockWidth } from '../../../styles/editor-layout';
 import { TabElement } from '@decipad/editor-types';
+import { EditorBlock } from '../EditorBlock/EditorBlock';
+import { DropLine } from '../DropLine/DropLine';
+import { BlockDragHandle } from '../BlockDragHandle/BlockDragHandle';
 
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;

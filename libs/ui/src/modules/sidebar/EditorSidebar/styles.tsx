@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { cssVar, p12Medium, p14Medium } from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
-import { regularBorder } from '../../../shared/organisms/Table/Table';
 
 export const sidebarColumnStyles = css`
   display: flex;
@@ -80,15 +79,15 @@ export const sidebarSearchBoxStyles = css({
   width: '100%',
   gap: 6,
   borderRadius: 6,
-  border: regularBorder,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   backgroundColor: cssVar('backgroundMain'),
   color: cssVar('textSubdued'),
   input: {
     borderRadius: 0,
     border: 0,
     padding: 0,
-    borderTop: regularBorder,
-    borderBottom: regularBorder,
+    borderTop: `1px solid ${cssVar('borderSubdued')}`,
+    borderBottom: `1px solid ${cssVar('borderSubdued')}`,
   },
   '.input-field-container': {
     width: '100%',

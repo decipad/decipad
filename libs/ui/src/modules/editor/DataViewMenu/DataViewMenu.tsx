@@ -3,12 +3,11 @@ import { type SerializedType } from '@decipad/remote-computer';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactElement, useState } from 'react';
-import { MenuItem } from '../../../shared';
+import { MenuItem, MenuList } from '../../../shared';
 import { Add } from '../../../icons';
 import { cssVar } from '../../../primitives';
-import { hideOnPrint } from '../../styles/editor-layout';
-import { getTypeIcon } from '../../utils/table';
-import { MenuList } from '../MenuList/MenuList';
+import { hideOnPrint } from '../../../styles/editor-layout';
+import { getTypeIcon } from '../../../utils/table';
 
 // Data
 

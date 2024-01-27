@@ -2,7 +2,7 @@
 import { FC } from 'react';
 import { characterLimitStyles } from '../../../styles/results';
 import { CodeResultProps } from '../../../types';
-import { Tooltip } from '../Tooltip/Tooltip';
+import { Tooltip } from '../../../shared';
 import { css } from '@emotion/react';
 import { useFormattedResultString } from '../../../hooks';
 import { formatNumber } from '@decipad/format';

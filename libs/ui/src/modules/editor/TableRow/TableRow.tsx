@@ -4,9 +4,9 @@ import { css } from '@emotion/react';
 import { DropLineDirection } from '@udecode/plate-dnd';
 import { FC, forwardRef, ReactNode, RefCallback, RefObject } from 'react';
 import { noop } from 'rxjs';
-import { useMergedRef } from '../../hooks';
-import { draggingOpacity } from '../../organisms/DraggableBlock/DraggableBlock';
-import { regularBorder } from '../../organisms/Table/Table';
+import { useMergedRef } from '../../../hooks';
+import { draggingOpacity } from '../DraggableBlock/DraggableBlock';
+import { regularBorder } from '../Table/Table';
 import {
   TableCellControls,
   TableCellControlsProps,

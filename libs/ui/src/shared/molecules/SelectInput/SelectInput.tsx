@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { cssVar, p12Medium } from '../../../primitives';
-import { Label } from '../../../shared/atoms/Label/Label';
+import { Label } from '../../atoms/Label/Label';
 
 const selectFontStyles = css(p12Medium, {
   color: cssVar('textDefault'),

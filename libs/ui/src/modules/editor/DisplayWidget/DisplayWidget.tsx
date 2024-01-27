@@ -13,8 +13,13 @@ import { cssVar, p14Regular, p24Medium } from '../../../primitives';
 import { ResultFormatting } from '../../../types';
 import { UserIconKey } from '@decipad/editor-types';
 import { AvailableSwatchColor } from '../../../utils';
-import { DropdownMenu, SelectItems } from '../DropdownMenu/DropdownMenu';
-import { IconPopover, Tooltip } from '../../../shared';
+
+import {
+  DropdownMenu,
+  IconPopover,
+  SelectItems,
+  Tooltip,
+} from '../../../shared';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 const wrapperStyles = css({

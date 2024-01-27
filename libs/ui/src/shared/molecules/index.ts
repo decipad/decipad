@@ -1,16 +1,12 @@
 export { AddTableRowButton } from './AddTableRowButton/AddTableRowButton';
-export { AuthContent } from '../../modules/auth/AuthContent/AuthContent';
-export { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup/AutoCompleteMenuGroup';
+
 export { BetaBadge } from './BetaBadge/BetaBadge';
-export { BlockCodeError } from './BlockCodeError/BlockCodeError';
+
 export { ClosableModalHeader } from './ClosableModalHeader/ClosableModalHeader';
 export { CodeVariable } from './CodeVariable/CodeVariable';
 export { CodeVariableDefinition } from './CodeVariableDefinition/CodeVariableDefinition';
 export { CodeVariableTooltip } from './CodeVariableTooltip/CodeVariableTooltip';
-export { CollabAccessDropdown } from '../../modules/topbar/CollabAccessDropdown/CollabAccessDropdown';
-export { CollabMembershipDropdown } from '../../modules/topbar/CollabMembershipDropdown/CollabMembershipDropdown';
 export { ColorThemeSwitch } from './ColorThemeSwitch/ColorThemeSwitch';
-export { CreateChartMenu } from '../../modules/editor/CreateChartMenu/CreateChartMenu';
 export { DeleteWithDepsMenuItem } from './DeleteWithDepsMenuItem/DeleteWithDepsMenuItem';
 export { Dialog } from './Dialog/Dialog';
 export { FeatureFlagsSwitcher } from './FeatureFlagsSwitcher/FeatureFlagsSwitcher';
@@ -22,26 +18,22 @@ export { LabeledSelect } from './LabeledSelect/LabeledSelect';
 export { LiveConnectionPath } from './LiveConnectionPath/LiveConnectionPath';
 export { LiveQueryQuery } from './LiveQueryQuery/LiveQueryQuery';
 export { MenuList } from './MenuList/MenuList';
-export { Modal } from './Modal/Modal';
+export { Modal, modalDialogStyles } from './Modal/Modal';
 export { ModalForm } from './ModalForm/ModalForm';
 export { NavigationList } from './NavigationList/NavigationList';
-export { NotebookAvatars } from './NotebookAvatars/NotebookAvatars';
 export { NotebookIcon } from './NotebookIcon/NotebookIcon';
-export { NotebookPath } from './NotebookPath/NotebookPath';
-export { NotebookStatus } from './NotebookStatus/NotebookStatus';
-export { NotebookStatusDropdown } from './NotebookStatus/NotebookStatusDropdown';
-export { PlaygroundTopBar } from './PlaygroundTopBar/PlaygroundTopBar';
 export { PositiveIntegerInput } from './PositiveIntegerInput/PositiveIntegerInput';
+export { PlaygroundTopBar } from './PlaygroundTopBar/PlaygroundTopBar';
 export { PotentialFormulaHighlight } from './PotentialFormulaHighlight/PotentialFormulaHighlight';
 export { RemoteAvatar } from './RemoteAvatar/RemoteAvatar';
 export { SearchBar, useSearchBarStore } from './SearchBar/SearchBar';
-export { SignUpContent } from '../../modules/auth/SignUpContent/SignUpContent';
-export { SignUpConditionsContent } from '../../modules/auth/SignupConditionsContent/SignupConditionsContent';
-export { StructuredInputLines } from '../../modules/editor/StructuredInputLines/StructuredInputLines';
-export { StructuredInputUnits } from '../../modules/editor/StructuredInputUnits/StructuredInputUnits';
-export { SyntaxErrorHighlight } from './SyntaxErrorHighlight/SyntaxErrorHighlight';
+
 export { TabsRoot, TabsList, TabsTrigger, TabsContent } from './Tabs/Tabs';
 export { TextInputMenuItem } from './TextInputMenuItem/TextInputMenuItem';
-export { UnitMenuItem } from './UnitMenuItem/UnitMenuItem';
-export { WorkspaceItem } from '../../modules/workspace/WorkspaceItem/WorkspaceItem';
+
 export { AddCreditsModal } from './AddCreditsModal/AddCreditsModal';
+export { Progress } from './Progress/Progress';
+export { Select } from './Select/Select';
+export { SelectItem } from './SelectItem/SelectItem';
+export { SelectInput } from './SelectInput/SelectInput';
+export { DropdownOption } from './DropdownOption/DropdownOption';

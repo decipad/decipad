@@ -10,8 +10,11 @@ import {
 } from 'react-dnd';
 import { useMergedRef } from '../../../hooks';
 import { DragHandle as DragHandleIcon } from '../../../icons';
-import { DataViewColumnMenu } from '../../../shared';
-import { DataViewColumnMenuProps } from '../../molecules/DataViewColumnMenu/DataViewColumnMenu';
+
+import {
+  DataViewColumnMenuProps,
+  DataViewColumnMenu,
+} from '../DataViewColumnMenu/DataViewColumnMenu';
 import { componentCssVars, cssVar } from '../../../primitives';
 
 const dragHandleStyles = css({

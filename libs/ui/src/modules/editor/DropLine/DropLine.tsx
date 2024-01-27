@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { dropLineWidth } from '../../styles/drop-line';
+import { dropLineWidth } from '../../../styles/drop-line';
 import { componentCssVars } from '../../../primitives';
 
 const dropLineCommonStyles = css({

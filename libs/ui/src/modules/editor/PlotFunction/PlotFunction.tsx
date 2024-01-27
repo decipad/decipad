@@ -1,6 +1,6 @@
 import DeciNumber, { N } from '@decipad/number';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
-import { DefaultFunctionResult } from '../../../shared/atoms/DefaultFunctionResult/DefaultFunctionResult';
+import { DefaultFunctionResult } from '../DefaultFunctionResult/DefaultFunctionResult';
 
 interface PlotFunctionProps {
   fn: (n: DeciNumber) => Promise<DeciNumber | undefined>;

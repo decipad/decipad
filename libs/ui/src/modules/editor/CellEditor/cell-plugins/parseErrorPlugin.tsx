@@ -1,7 +1,8 @@
 import type { CellValueType } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
-import { SyntaxErrorHighlight } from '../../SyntaxErrorHighlight/SyntaxErrorHighlight';
+
 import type { CellPlugin } from '../types';
+import { SyntaxErrorHighlight } from '../../SyntaxErrorHighlight/SyntaxErrorHighlight';
 
 const EXCLUDE_CELL_KINDS: CellValueType['kind'][] = ['anything', 'string'];
 

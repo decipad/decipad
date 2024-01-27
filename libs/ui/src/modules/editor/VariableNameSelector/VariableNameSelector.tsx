@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { AutocompleteName } from '@decipad/remote-computer';
 import { FC } from 'react';
-import { hideOnPrint } from '../../styles/editor-layout';
-import { SelectInput } from '../../SelectInput';
+import { hideOnPrint } from '../../../styles/editor-layout';
+import { SelectInput } from '../../../shared/molecules/SelectInput/SelectInput';
 
 interface VariableNameProps {
   label?: string;

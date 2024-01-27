@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { Tooltip } from '../../atoms';
+import { Tooltip } from '../../../shared';
 import { red600 } from '../../../primitives';
 
 const highlightStyles = css({

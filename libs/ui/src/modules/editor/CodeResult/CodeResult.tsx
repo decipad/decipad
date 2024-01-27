@@ -5,28 +5,27 @@ import {
   Unknown,
 } from '@decipad/remote-computer';
 import { isDeciNumberInput } from '@decipad/number';
-import {
-  ColumnResult,
-  InlineColumnResult,
-  InlineRowResult,
-  RangeResult,
-  RowResult,
-  TableResult,
-} from '..';
-import {
-  AnyResult,
-  BooleanResult,
-  DateResult,
-  DefaultFunctionResult,
-  ExpandedFunctionResult,
-  FunctionResult,
-  NumberResult,
-  PendingResult,
-} from '../../../shared';
-import TextResult from '../../atoms/TextResult/TextResult';
-import { useMaterializedResult } from '../../hooks';
-import { BlockCodeError, InlineCodeError } from '../../../shared';
+
+import { useMaterializedResult } from '../../../hooks';
+
 import { CodeResultProps } from '../../../types';
+import { InlineCodeError } from '../InlineCodeError/InlineCodeError';
+import { AnyResult } from '../AnyResult/AnyResult';
+import { FunctionResult } from '../FunctionResult/FunctionResult';
+import { BooleanResult } from '../BooleanResult/BooleanResult';
+import { TableResult } from '../TableResult/TableResult';
+import { ColumnResult } from '../ColumnResult/ColumnResult';
+import { InlineColumnResult } from '../InlineColumnResult/InlineColumnResult';
+import { RowResult } from '../RowResult/RowResult';
+import { InlineRowResult } from '../InlineRowResult/InlineRowResult';
+import { RangeResult } from '../RangeResult/RangeResult';
+import { PendingResult } from '../PendingResult/PendingResult';
+import { NumberResult } from '../NumberResult/NumberResult';
+import { DateResult } from '../DateResult/DateResult';
+import { DefaultFunctionResult } from '../DefaultFunctionResult/DefaultFunctionResult';
+import { ExpandedFunctionResult } from '../ExpandedFunctionResult/ExpandedFunctionResult';
+import { BlockCodeError } from '../BlockCodeError/BlockCodeError';
+import TextResult from '../TextResult/TextResult';
 
 // Simple result components
 

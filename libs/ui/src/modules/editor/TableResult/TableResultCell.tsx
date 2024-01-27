@@ -3,12 +3,12 @@ import { FC, useRef } from 'react';
 import { css } from '@emotion/react';
 import type { SerializedType, SerializedTypes } from '@decipad/remote-computer';
 import { AnyElement } from '@decipad/editor-types';
-import { CodeResult } from '..';
-import { TableData } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
+import { TableData } from '../TableData/TableData';
 import { DragHandle } from '../../../icons/index';
 import { cssVar } from '../../../primitives';
 import { table } from '../../../styles';
-import { tableParentStyles } from '../../styles/table';
+import { tableParentStyles } from '../../../styles/table';
 import type { CodeResultProps } from '../../../types';
 
 interface TableResultCellProps {

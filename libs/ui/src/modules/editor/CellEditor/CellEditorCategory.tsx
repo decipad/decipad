@@ -2,8 +2,9 @@
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
 import { useState, useEffect, useCallback, FC } from 'react';
-import { CodeResult, DropdownMenu } from '../../../shared';
-import { SelectItems } from 'libs/ui/src/atoms';
+import { DropdownMenu, SelectItems } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
+
 import { getNode, setNodes } from '@udecode/plate-common';
 import { useMyEditorRef, TableHeaderElement } from '@decipad/editor-types';
 import { Caret } from '../../../icons';

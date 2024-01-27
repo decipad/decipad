@@ -4,14 +4,15 @@ import { type Result } from '@decipad/remote-computer';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
-import { LiveCode, SegmentButtons, TextAndIconButton } from '../../../shared';
-import { CodeResult } from '../../../shared';
-import { MarkType } from '../../organisms/PlotParams/PlotParams';
+import { SegmentButtons, TextAndIconButton } from '../../../shared';
+import { LiveCode } from '../LiveCode/LiveCode';
+import { CodeResult } from '../CodeResult/CodeResult';
+import { MarkType } from '../PlotParams/PlotParams';
 import { cssVar, p12Medium } from '../../../primitives';
 import {
   hideOnPrint,
   integrationBlockStyles,
-} from '../../styles/editor-layout';
+} from '../../../styles/editor-layout';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 
 type IntegrationButton =

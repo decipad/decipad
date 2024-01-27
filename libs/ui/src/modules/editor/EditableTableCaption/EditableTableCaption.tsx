@@ -4,10 +4,11 @@ import { Children, FC, PropsWithChildren, useContext } from 'react';
 import {
   SegmentButtons,
   TextAndIconButton,
-  FormulasDrawer,
+  IconPopover,
 } from '../../../shared';
 import * as icons from '../../../icons';
-import { markTypes } from '../../organisms/PlotParams/PlotParams';
+import { markTypes } from '../PlotParams/PlotParams';
+import { FormulasDrawer } from '../FormulasDrawer/FormulasDrawer';
 import {
   cssVar,
   display,
@@ -20,10 +21,9 @@ import {
   hideOnPrint,
   slimBlockWidth,
   wideBlockWidth,
-} from '../../styles/editor-layout';
+} from '../../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
-import { IconPopover } from '../IconPopover/IconPopover';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,

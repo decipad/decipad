@@ -7,7 +7,7 @@ import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { DragHandle } from '../../../icons';
 import { cssVar, p14Medium } from '../../../primitives';
-import { CodeResult } from '../../../modules/editor';
+import { CodeResult } from '../../editor';
 
 interface NumberProps {
   name: string;

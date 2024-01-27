@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Placeholder } from '../../../shared/atoms';
-import { notebookList } from '../../styles';
-import { cssVar } from '../../primitives';
+import { notebookList } from '../../../styles';
+import { cssVar } from '../../../primitives';
 
 const verticalPadding = 3;
 

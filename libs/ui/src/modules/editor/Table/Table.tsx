@@ -3,12 +3,12 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
-import { useAutoAnimate } from '../../hooks';
+import { useAutoAnimate } from '../../../hooks';
 import { cssVar } from '../../../primitives';
 import {
   innerTablesNoBottomBorderStyles,
   innerTablesNoTopBorderStyles,
-} from '../../styles/table';
+} from '../../../styles/table';
 import { tableRowCounter } from '../../../utils';
 
 export const regularBorder = `1px solid ${cssVar('borderSubdued')}`;

@@ -1,6 +1,6 @@
 import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ACItemType } from '../../atoms/AutoCompleteMenuItem/AutoCompleteMenuItem';
+import { ACItemType } from '../AutoCompleteMenuItem/AutoCompleteMenuItem';
 import { AutoCompleteMenu } from './AutoCompleteMenu';
 
 const identifiers = [

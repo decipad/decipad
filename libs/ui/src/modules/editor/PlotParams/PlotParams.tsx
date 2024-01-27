@@ -22,7 +22,7 @@ import {
   monochromeColorSchemes,
   multicolorColorSchemes,
 } from '../../../primitives';
-import { hideOnPrint } from '../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
 

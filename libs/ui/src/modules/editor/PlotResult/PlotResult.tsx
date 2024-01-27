@@ -5,7 +5,7 @@ import { FC, useRef } from 'react';
 import { VegaLite } from 'react-vega';
 import { TextAndIconButton } from '../../../shared';
 import { mobileQuery } from '../../../primitives';
-import { hideOnPrint } from '../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 import { PlotResultProps } from './PlotResult.types';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';

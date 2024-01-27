@@ -1,6 +1,5 @@
 import { FC } from 'react';
-import { Modal } from '../../../shared';
-import { Progress } from '../../molecules/Progress/Progress';
+import { Modal, Progress } from '../../../shared';
 
 interface UploadProgressModalProps {
   files: Array<{

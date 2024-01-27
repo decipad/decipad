@@ -4,7 +4,7 @@ import { FC, useCallback } from 'react';
 import { TextAndIconButton } from '../../../shared';
 import { Chevron, Show } from '../../../icons';
 import { shortAnimationDuration } from '../../../primitives';
-import { hideOnPrint } from '../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 
 const showMoreButtonWrapperStyles = css({
   display: 'flex',

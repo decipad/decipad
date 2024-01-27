@@ -24,7 +24,7 @@ import {
   ConnectDragSource,
   ConnectDropTarget,
 } from 'react-dnd';
-import { useMergedRef } from '../../hooks/index';
+import { useMergedRef } from '../../../hooks';
 import {
   AlignArrowLeft,
   AlignArrowRight,
@@ -36,12 +36,14 @@ import {
 } from '../../../icons';
 import { p13Medium, useThemeColor } from '../../../primitives';
 import { table } from '../../../styles';
-import { tdMinWidth } from '../../styles/table';
+import { tdMinWidth } from '../../../styles/table';
 import { TableStyleContext, getStringType, getTypeIcon } from '../../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
-import DropdownMenu from '../../../shared/atoms/DropdownMenu/DropdownMenu';
-import { Tooltip } from '../../../shared/atoms/Tooltip/Tooltip';
-import { UpgradePlanWarningTooltip } from '../../../shared/atoms/UpgradePlanWarning/UpgradePlanWarningTooltip';
+import {
+  DropdownMenu,
+  Tooltip,
+  UpgradePlanWarningTooltip,
+} from '../../../shared';
 
 interface DropSourceAndTargetProps {
   readonly draggingOver: boolean;

@@ -2,10 +2,9 @@
 import type { Result } from '@decipad/remote-computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
-import { CodeError } from '../../../shared';
-import { StructuredInputLines } from '../../../shared';
+
 import { grey400 } from '../../../primitives';
-import { hideOnPrint } from '../../styles/editor-layout';
+import { hideOnPrint } from '../../../styles/editor-layout';
 import { CodeResultProps } from '../../../types';
 import { useResultInfo } from '../CodeLine/CodeLine';
 import { TableButton } from '../TableButton/TableButton';
@@ -18,6 +17,8 @@ import {
   inlineStyles,
   variableNameContainerStyles,
 } from './styles';
+import { CodeError } from '../CodeError/CodeError';
+import { StructuredInputLines } from '../StructuredInputLines/StructuredInputLines';
 
 interface CodeLineStructuredProps {
   readonly highlight?: boolean;

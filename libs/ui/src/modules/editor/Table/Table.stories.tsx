@@ -1,9 +1,12 @@
 import { css } from '@emotion/react';
 import { Meta, StoryFn } from '@storybook/react';
-import { TableData, TableHeader } from '../../../shared';
-import { TableHeaderRow, TableRow } from '../../../shared';
+
 import { table } from '../../../styles';
 import { Table } from './Table';
+import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
+import { TableHeader } from '../TableHeader/TableHeader';
+import { TableData } from '../TableData/TableData';
+import { TableRow } from '../TableRow/TableRow';
 
 const cellStyles = css({
   padding: `0 ${table.tdHorizontalPadding}px`,

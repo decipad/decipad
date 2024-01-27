@@ -1,5 +1,5 @@
 import { TableCellType } from '@decipad/editor-types';
-import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
+import { UnitsAction } from '../UnitMenuItem/UnitMenuItem';
 
 export const typeFromUnitsAction = (
   action: UnitsAction | undefined

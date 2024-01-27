@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { EditItemsOptions, SelectItems } from '../../atoms';
+import { EditItemsOptions, SelectItems } from '../..';
 import { Plus } from '../../../icons';
 import { DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium } from '../../../primitives';

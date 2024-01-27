@@ -9,8 +9,11 @@ import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 import { FC, useCallback, useState } from 'react';
 import { cssVar, p12Medium } from '../../../primitives';
 import { getStringType } from '../../../utils';
-import { ContentEditableInput, ErrorMessage, LiveCode } from '../../editor';
-import { CodeResult, TableColumnMenu } from '.';
+import { LiveCode } from '../../editor/LiveCode/LiveCode';
+import { ContentEditableInput } from 'libs/ui/src/shared';
+import { CodeResult } from '../../editor';
+import { TableColumnMenu } from '../../editor/TableColumnMenu/TableColumnMenu';
+import { ErrorMessage } from '../../editor/ErrorMessage/ErrorMessage';
 
 interface ResultPreviewProps {
   result?: Result.Result;

@@ -1,7 +1,8 @@
 import { render } from '@testing-library/react';
-import { TableData } from '../../../shared';
-import { TableRow } from '../../../shared';
+import { TableData } from '../TableData/TableData';
+
 import { Table } from './Table';
+import { TableRow } from '../TableRow/TableRow';
 
 const body = (
   <>

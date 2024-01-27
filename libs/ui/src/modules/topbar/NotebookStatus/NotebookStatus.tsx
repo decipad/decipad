@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import { FilterBubbles } from '..';
-import { ColorStatusCircle } from '../../atoms';
+import { FilterBubbles } from '../../../shared/molecules';
+import { ColorStatusCircle } from '../../../shared/atoms';
 import { Archive, Folder, Globe } from '../../../icons';
 import { tabletScreenQuery } from '../../../primitives';
 import { ColorStatusNames } from '../../../utils';

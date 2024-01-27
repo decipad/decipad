@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { Children, FC } from 'react';
-import { slimBlockWidth } from '../../styles/editor-layout';
+import { slimBlockWidth } from '../../../styles/editor-layout';
 
 const styles = css({
   display: 'flex',

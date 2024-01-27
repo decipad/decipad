@@ -1,15 +1,19 @@
 import { FC, ReactNode, useMemo, useState } from 'react';
-import { MenuList } from '..';
+import { MenuList } from '../../../shared/molecules';
 import {
   AvailableColorStatus,
   ColorStatusNames,
   TColorStatus,
 } from '../../../utils';
-import { ColorStatusCircle, MenuItem, TriggerMenuItem } from '../../atoms';
+import {
+  ColorStatusCircle,
+  MenuItem,
+  TriggerMenuItem,
+} from '../../../shared/atoms';
 import {
   DropdownRootMenuListProps,
   MenuItemMenuListProps,
-} from '../MenuList/MenuList';
+} from '../../../shared/molecules/MenuList/MenuList';
 import { CheckboxSelected } from '../../../icons';
 
 export interface NotebookStatusDropdownProps {

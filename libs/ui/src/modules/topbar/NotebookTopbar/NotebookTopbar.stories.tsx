@@ -1,8 +1,9 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { NotebookTopbar } from './NotebookTopbar';
-import { NotebookOptions, NotebookPublishingPopUp } from '../../../shared';
 import {
+  NotebookOptions,
+  NotebookPublishingPopUp,
   AIModeSwitch,
   NotebookPath,
   NotebookStatusDropdown,

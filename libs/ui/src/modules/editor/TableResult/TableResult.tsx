@@ -3,16 +3,18 @@ import { SimpleTableCellType } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import pluralize from 'pluralize';
 import { FC, useMemo } from 'react';
-import { PaginationControl, Table } from '..';
-import { TableHeader } from '../../../shared';
-import { useMaterializedResult } from '../../hooks/useMaterializedResult';
-import { TableHeaderRow, TableRow } from '../../../shared';
+import { PaginationControl } from '../../../shared';
+import { Table } from '../Table/Table';
+import { TableHeader } from '../TableHeader/TableHeader';
+import { useMaterializedResult } from '../../../hooks/useMaterializedResult';
+import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
+import { TableRow } from '../TableRow/TableRow';
 import { cssVar, p13Regular } from '../../../primitives';
-import { deciOverflowStyles } from '../../styles/scrollbars';
-import { tableControlWidth } from '../../styles/table';
+import { deciOverflowStyles } from '../../../styles/scrollbars';
+import { tableControlWidth } from '../../../styles/table';
 import { CodeResultProps } from '../../../types';
 import { isTabularType, toTableHeaderType } from '../../../utils';
-import { usePagination } from '../../utils/usePagination';
+import { usePagination } from '../../../utils/usePagination';
 import {
   tableOverflowStyles,
   tableWrapperStyles,

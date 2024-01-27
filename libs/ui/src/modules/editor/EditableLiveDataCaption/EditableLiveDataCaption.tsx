@@ -14,7 +14,7 @@ import {
   yellow400,
   yellow800,
 } from '../../../primitives';
-import { slimBlockWidth } from '../../styles/editor-layout';
+import { slimBlockWidth } from '../../../styles/editor-layout';
 
 const editableLiveCaptionStyles = css({
   maxWidth: `${slimBlockWidth}px`,

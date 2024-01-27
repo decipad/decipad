@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Loading } from '../../../icons';
-import { resultLoadingIconStyles } from '../../styles/results';
+import { resultLoadingIconStyles } from '../../../styles/results';
 import { CodeResultProps } from '../../../types';
 import { Tooltip } from '../../../shared/atoms/Tooltip/Tooltip';
 

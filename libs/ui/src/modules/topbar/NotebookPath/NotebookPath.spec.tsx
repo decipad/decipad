@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { NotebookPath } from '..';
+import { NotebookPath } from '../../../shared/molecules';
 
 describe('Notebook Path', () => {
   it("doesn't link to a workspace when shared", () => {

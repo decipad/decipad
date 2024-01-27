@@ -9,9 +9,9 @@ import {
   innerTablesNoTopBorderStyles,
   tdBaseStyles,
   tdHorizontalPadding,
-} from '../../styles/table';
+} from '../../../styles/table';
 import { tableRowCounter } from '../../../utils';
-import { useMergedRef } from '../../hooks';
+import { useMergedRef } from '../../../hooks';
 
 const lineNumberWidth = '22px';
 

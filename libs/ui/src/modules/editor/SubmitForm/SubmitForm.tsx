@@ -11,6 +11,7 @@ import {
   IconButton,
   InputField,
   TextAndIconButton,
+  SelectInput,
 } from '../../../shared';
 import {
   useComputer,
@@ -25,7 +26,6 @@ import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
-import { SelectInput } from '../../SelectInput';
 import { Close, Email, Send, Spinner } from '../../../icons';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { brand200, cssVar, white } from '../../../primitives';

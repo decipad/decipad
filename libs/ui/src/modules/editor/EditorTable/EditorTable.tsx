@@ -8,16 +8,15 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
-import { Table } from '..';
+import { Table, TableWidth } from '../Table/Table';
 import { Create } from '../../../icons';
 import { AddTableRowButton } from '../../../shared';
 import { cssVar, smallScreenQuery } from '../../../primitives';
 import { editorLayout, scrollbars } from '../../../styles';
-import { slimBlockWidth } from '../../styles/editor-layout';
-import { tableControlWidth } from '../../styles/table';
+import { slimBlockWidth } from '../../../styles/editor-layout';
+import { tableControlWidth } from '../../../styles/table';
 import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
-import { TableWidth } from '../Table/Table';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 import { UserIconKey } from '@decipad/editor-types';
 import {
   findNodePath,

@@ -1,11 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode, useCallback, useState } from 'react';
-import { MenuItem, MenuList } from '../../../shared';
+import { MenuItem, MenuList } from '../..';
 import { Caret } from '../../../icons';
 import { p12Regular } from '../../../primitives';
-import { hideOnPrint } from '../../styles/editor-layout';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { hideOnPrint } from '../../../styles/editor-layout';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
 
 const selectWrapperStyles = css({
   position: 'relative',
