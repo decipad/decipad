@@ -6,7 +6,7 @@ import { notebooks, useRouteParams } from '@decipad/routing';
 import styled from '@emotion/styled';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
-import { ClosableModal } from '../../organisms';
+import { ClosableModal } from '../../../shared';
 import { cssVar, p14Regular, p18Medium } from '../../../primitives';
 import { AddCreditsPaymentComponent } from './AddCreditsPaymentComponent';
 import { env } from '@decipad/utils';

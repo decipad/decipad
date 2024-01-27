@@ -2,8 +2,9 @@
 import { css, SerializedStyles } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
-import { WorkspaceItem, WorkspaceItemCreate } from '..';
-import { NavigationItem } from '../../atoms';
+import { WorkspaceItem } from '../WorkspaceItem/WorkspaceItem';
+import { NavigationItem } from '../NavigationItem/NavigationItem';
+import { WorkspaceItemCreate } from '../WorkspaceItemCreate/WorkspaceItemCreate';
 
 const styles = css({
   display: 'grid',

@@ -16,14 +16,14 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { Link } from '../../../shared';
+import { AutoCompleteMenuFormulaTooltip } from '../AutoCompleteMenuFormulaTooltip/AutoCompleteMenuFormulaTooltip';
 import {
   type ACItemType,
-  AutoCompleteMenuFormulaTooltip,
   AutoCompleteMenuItem,
-  Link,
-} from '../../../shared';
+} from '../AutoCompleteMenuItem/AutoCompleteMenuItem';
 import { ArrowDiagonalTopRight } from '../../../icons';
-import { AutoCompleteMenuGroup } from '../../../shared';
+import { AutoCompleteMenuGroup } from '../AutoCompleteMenuGroup/AutoCompleteMenuGroup';
 import { cssVar, mediumShadow, p12Medium } from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { groupIdentifiers } from './groupIdentifiers';

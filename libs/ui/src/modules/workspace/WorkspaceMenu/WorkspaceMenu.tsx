@@ -2,7 +2,8 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 
 import { noop } from '@decipad/utils';
-import { NavigationList, WorkspaceItem } from '../../../shared';
+import { NavigationList } from '../../../shared';
+import { WorkspaceItem } from '../WorkspaceItem/WorkspaceItem';
 import { WorkspaceItemCreate } from '../WorkspaceItemCreate/WorkspaceItemCreate';
 import { cssVar, p14Medium } from '../../../primitives';
 import { card } from '../../../styles';

@@ -1,9 +1,7 @@
-import {
-  DashboardTopbar,
-  NotebookListPlaceholder,
-} from '../../../shared/templates';
 import { DashboardSidebarPlaceholder } from '../DashboardSidebarPlaceholder/DashboardSidebarPlaceholder';
 import { Dashboard } from '../Dashboard/Dashboard';
+import { DashboardTopbar } from '../DashboardTopbar/DashboardTopbar';
+import { NotebookListPlaceholder } from '../NotebookListPlaceholder/NotebookListPlaceholder';
 
 export const DashboardPlaceholder: React.FC = () => (
   <Dashboard

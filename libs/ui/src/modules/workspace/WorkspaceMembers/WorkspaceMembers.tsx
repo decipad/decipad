@@ -10,7 +10,6 @@ import {
   CollabMember,
   InputField,
   MenuItem,
-  CollabMembershipDropdown,
   MenuList,
 } from '../../../shared';
 import { Check, Ellipsis, Loading } from '../../../icons';
@@ -25,6 +24,7 @@ import {
   componentCssVars,
 } from '../../../primitives';
 import { PermissionType } from '../../../types';
+import { CollabMembershipDropdown } from '../../topbar/CollabMembershipDropdown/CollabMembershipDropdown';
 
 export type WorkspaceMembersProps = {
   workspaceId: string;

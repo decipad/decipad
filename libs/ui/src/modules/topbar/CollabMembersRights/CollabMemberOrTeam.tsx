@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import md5 from 'md5';
 import { FC } from 'react';
-import { CollabAccessDropdown } from '../../../shared/molecules';
+import { CollabAccessDropdown } from '../CollabAccessDropdown/CollabAccessDropdown';
 import { Avatar, TextAndIconButton } from '../../../shared/atoms';
 import { ellipsis, p12Medium, p14Medium } from '../../../primitives';
 import { PermissionType } from '../../../types';

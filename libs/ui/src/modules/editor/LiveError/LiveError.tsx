@@ -6,7 +6,7 @@ import { CodeError } from '../CodeError/CodeError';
 import { TextAndIconButton } from '../../../shared/atoms/TextAndIconButton/TextAndIconButton';
 import { Tooltip } from '../../../shared/atoms/Tooltip/Tooltip';
 import { Refresh } from '../../../icons';
-import { GoogleConnectButton } from '../../../shared/atoms';
+import { GoogleConnectButton } from '../GoogleConnectButton/GoogleConnectButton';
 
 interface LiveErrorProps {
   error: Error;

@@ -7,7 +7,7 @@ import {
   ImportRangeCopies,
   ImportTable,
 } from '../../../icons';
-import { InlineMenu } from '../../organisms';
+import { InlineMenu } from '../InlineMenu/InlineMenu';
 
 const sourceToName: Record<ImportElementSource, string> = {
   decipad: 'Decipad notebook',

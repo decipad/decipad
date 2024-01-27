@@ -5,7 +5,7 @@ import {
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { runCode } from '../../../test-utils';
 
-import { RowResult } from '..';
+import { RowResult } from './RowResult';
 
 const code = `
   Table = {

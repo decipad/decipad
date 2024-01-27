@@ -2,7 +2,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useMemo } from 'react';
-import { CellInput } from '../../../shared';
+import { CellInput } from '../CellInput/CellInput';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 import { initializeVega } from './initializeVega';

@@ -9,7 +9,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { useSelected } from 'slate-react';
-import { VariableEditorMenu } from '..';
+import { VariableEditorMenu } from '../VariableEditorMenu/VariableEditorMenu';
 import { Ellipsis, Virus } from '../../../icons';
 import { DatePickerWrapper, Toggle } from '../../../shared';
 import {

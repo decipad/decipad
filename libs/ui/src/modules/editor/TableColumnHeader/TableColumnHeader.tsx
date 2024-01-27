@@ -8,8 +8,8 @@ import {
   PropsWithChildren,
   useState,
 } from 'react';
-import { TableColumnMenu } from '..';
-import { TableHeader } from '../../../shared';
+import { TableColumnMenu } from '../TableColumnMenu/TableColumnMenu';
+import { TableHeader } from '../TableHeader/TableHeader';
 import { Caret } from '../../../icons';
 import { getStringType } from '../../../utils';
 

@@ -3,13 +3,6 @@ import { useWorkspacePermission } from '@decipad/graphql-client';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
-import {
-  AccountAvatar,
-  AccountMenu,
-  WorkspaceLogo,
-  WorkspaceNavigation,
-  WorkspaceOptions,
-} from '../../../shared';
 
 import { Sidebar } from '../../../icons';
 
@@ -22,6 +15,11 @@ import {
   transparency,
 } from '../../../primitives';
 import { dashboard } from '../../../styles';
+import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation';
+import { WorkspaceLogo } from '../WorkspaceLogo/WorkspaceLogo';
+import { WorkspaceOptions } from '../WorkspaceOptions/WorkspaceOptions';
+import { AccountAvatar } from '../AccountAvatar/AccountAvatar';
+import { AccountMenu } from '../AccountMenu/AccountMenu';
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &

@@ -5,13 +5,6 @@ import { LayoutGroup, motion } from 'framer-motion';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 
 import {
-  ChatAssistantMessage,
-  ChatUserMessage,
-  ChatEventMessage,
-  ChatEventGroupMessage,
-  ChatIntegrationMessage,
-} from '../../../shared/molecules';
-import {
   AssistantMessage,
   Message,
   UserMessage,
@@ -24,6 +17,11 @@ import { MyValue } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { noop } from '@decipad/utils';
 import { cssVar } from '../../../primitives';
+import { ChatAssistantMessage } from '../ChatAssistantMessage/ChatAssistantMessage';
+import { ChatUserMessage } from '../ChatUserMessage/ChatUserMessage';
+import { ChatIntegrationMessage } from '../ChatIntegrationMessage/ChatIntegrationMessage';
+import { ChatEventGroupMessage } from '../ChatEventGroupMessage/ChatEventGroupMessage';
+import { ChatEventMessage } from '../ChatEventMessage/ChatEventMessage';
 
 const wrapperStyles = css({
   position: 'relative',

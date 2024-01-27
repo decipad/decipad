@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { TableHeaderRow } from '../../../shared';
+import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
 import { getStringType } from '../../../utils';
 import { TableColumnHeader } from './TableColumnHeader';
 

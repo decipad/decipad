@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { Meta, StoryFn } from '@storybook/react';
-import { NavigationItem } from '../../atoms';
+import { NavigationItem } from '../../../shared/atoms';
 import { NavigationList } from './NavigationList';
 
 export default {

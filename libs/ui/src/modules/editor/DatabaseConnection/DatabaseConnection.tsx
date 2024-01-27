@@ -2,7 +2,7 @@ import type { Result } from '@decipad/remote-computer';
 import { FC } from 'react';
 import { css } from '@emotion/react';
 import { QuestionMark, Cloud } from '../../../icons';
-import { CodeError } from '../../atoms';
+import { CodeError } from '../CodeError/CodeError';
 
 interface DatabaseConnectionProps {
   result: Result.Result;

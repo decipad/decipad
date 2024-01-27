@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { Meta, StoryFn } from '@storybook/react';
-import { TableData } from '../../../shared';
+import { TableData } from '../TableData/TableData';
 import { table } from '../../../styles';
 import { TableRow } from './TableRow';
 

@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { InlineMenuItem } from '../InlineMenuItem/InlineMenuItem';
-import { InlineMenuGroup } from '../../../shared';
+import { InlineMenuGroup } from '../InlineMenuGroup/InlineMenuGroup';
 import { cssVar, mediumShadow, p14Regular } from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 

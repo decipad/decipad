@@ -1,7 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
-import { CodeResult, DropdownMenu, SelectItems } from '../../../shared';
+import { DropdownMenu, SelectItems } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDropdownConsumer } from '@decipad/editor-hooks';
 import { Caret } from '../../../icons';

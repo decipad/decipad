@@ -1,8 +1,8 @@
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Tooltip } from '../../atoms';
-import { CodeResult } from '../../organisms';
+import { Tooltip } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
 import { componentCssVars, p8Regular } from '../../../primitives';
 
 const goToDefStyles = css(p8Regular, {

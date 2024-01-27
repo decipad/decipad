@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { ComponentProps } from 'react';
-import { EditorIcon } from '..';
+import { EditorIcon } from './EditorIcon';
 
 const props: ComponentProps<typeof EditorIcon> = {
   icon: 'Spider',

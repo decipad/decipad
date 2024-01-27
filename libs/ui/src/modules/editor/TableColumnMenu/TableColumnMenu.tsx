@@ -18,12 +18,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-import {
-  MenuItem,
-  TriggerMenuItem,
-  MenuList,
-  UnitMenuItem,
-} from '../../../shared';
+import { MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
 import {
   AddToWorkspace,
   All,
@@ -36,7 +31,7 @@ import {
   Text,
   BulletList,
 } from '../../../icons';
-import { UnitsAction } from '../UnitMenuItem/UnitMenuItem';
+import { UnitMenuItem, UnitsAction } from '../UnitMenuItem/UnitMenuItem';
 import {
   getBooleanType,
   getDateType,

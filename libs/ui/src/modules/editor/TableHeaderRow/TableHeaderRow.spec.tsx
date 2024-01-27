@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { TableHeader } from '../../../shared';
+import { TableHeader } from '../TableHeader/TableHeader';
 import { getStringType } from '../../../utils';
 import { TableHeaderRow } from './TableHeaderRow';
 

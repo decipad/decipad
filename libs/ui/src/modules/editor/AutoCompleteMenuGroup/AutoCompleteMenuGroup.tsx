@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
-import { AutoCompleteMenuItem } from '../../../shared/atoms';
+import { AutoCompleteMenuItem } from '../AutoCompleteMenuItem/AutoCompleteMenuItem';
 import { cssVar, p13Bold } from '../../../primitives';
 
 const styles = css({

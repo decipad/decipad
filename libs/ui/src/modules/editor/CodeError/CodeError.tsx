@@ -3,7 +3,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { BracketError } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { FC, useContext } from 'react';
-import { Tooltip } from '..';
+import { Tooltip } from '../../../shared';
 import { Warning } from '../../../icons';
 import { Anchor } from '../../../utils';
 

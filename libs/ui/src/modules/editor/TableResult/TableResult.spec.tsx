@@ -7,7 +7,7 @@ import {
 import { timeout } from '@decipad/utils';
 import { runCode } from '../../../test-utils';
 
-import { TableResult } from '..';
+import { TableResult } from './TableResult';
 
 const code = 'my_table = { H1 = [1, 2], H2 = ["A", "B"]}';
 it('renders an empty table', async () => {

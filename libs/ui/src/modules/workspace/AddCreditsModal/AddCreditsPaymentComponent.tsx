@@ -1,12 +1,11 @@
 import { css } from '@emotion/react';
 import { useStripe, useElements, CardElement } from '@stripe/react-stripe-js';
-import { Button } from '../../atoms';
+import { Button, LoadingIndicator } from '../../../shared';
 import { useUpdateResourceQuotaLimitMutation } from '@decipad/graphql-client';
 import { FormEventHandler, useCallback, useState } from 'react';
 import { useAiUsage } from '@decipad/react-contexts';
 import { getAnalytics } from '@decipad/client-events';
-import { LoadingIndicator } from '../../templates';
-import { cssVarHex } from '../../../primitives';
+import { cssVarHex } from 'libs/ui/src/primitives';
 
 type AddCreditsPaymentComponentProps = {
   resourceId: string;

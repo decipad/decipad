@@ -2,7 +2,7 @@ import { FC, useEffect, useContext } from 'react';
 import { InferError } from '@decipad/remote-computer';
 import { ClientEventsContext } from '@decipad/client-events';
 import { AnyElement } from '@decipad/editor-types';
-import { CodeError } from '../../../shared';
+import { CodeError } from '../CodeError/CodeError';
 import { CodeResultProps } from '../../../types';
 import { formatError } from '@decipad/format';
 

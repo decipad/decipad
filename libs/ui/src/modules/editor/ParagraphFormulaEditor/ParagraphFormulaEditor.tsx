@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { KeyboardKey } from '..';
+import { KeyboardKey } from '../../../shared';
 import { cssVar } from '../../../primitives';
 
 type ParagraphFormulaEditorProps = {

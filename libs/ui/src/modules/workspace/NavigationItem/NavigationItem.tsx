@@ -3,9 +3,8 @@ import { noop } from '@decipad/utils';
 import { css, SerializedStyles } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { useDrop } from 'react-dnd';
-import { IconButton } from '..';
+import { IconButton, MenuList } from '../../../shared';
 import { Ellipsis } from '../../../icons';
-import { MenuList } from '../../molecules';
 import {
   cssVar,
   normalOpacity,

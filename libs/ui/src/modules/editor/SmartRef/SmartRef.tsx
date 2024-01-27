@@ -4,7 +4,7 @@ import { isTableIdentifier } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Warning } from '../../../icons';
-import { CodeVariable } from '../../../shared/molecules';
+import { CodeVariable } from '../CodeVariable/CodeVariable';
 import { cssVar } from '../../../primitives';
 
 type SmartRefProps = {

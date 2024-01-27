@@ -4,7 +4,7 @@ import { mockConsoleError } from '@decipad/testutils';
 import { noop } from '@decipad/utils';
 import { render, screen } from '@testing-library/react';
 import { FC, PropsWithChildren } from 'react';
-import { NavigationItem } from '../../atoms';
+import { NavigationItem } from '../../../shared/atoms';
 import { NavigationList } from './NavigationList';
 
 const WithProviders: FC<PropsWithChildren> = ({ children }) => (

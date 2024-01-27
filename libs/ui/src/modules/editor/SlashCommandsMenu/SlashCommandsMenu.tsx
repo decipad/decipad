@@ -28,7 +28,7 @@ import {
   Toggle,
   Value,
 } from '../../../icons';
-import { InlineMenu } from '../../organisms';
+import { InlineMenu } from '../InlineMenu/InlineMenu';
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 type Theme = 'Ocean' | 'Mint' | 'Orange' | 'Wine' | 'Daffodil';

@@ -7,7 +7,8 @@ import { ComponentProps, FC, memo, useCallback, useEffect } from 'react';
 import { XYCoord, useDrag as useCustomDrag, useDragLayer } from 'react-dnd';
 import * as icons from '../../../icons';
 import { Ellipsis } from '../../../icons';
-import { NotebookIcon, NotebookStatus } from '../../../shared/molecules';
+import { NotebookIcon } from '../../../shared';
+import { NotebookStatus } from '../../topbar/NotebookStatus/NotebookStatus';
 import { cssVar, p14Medium, shortAnimationDuration } from '../../../primitives';
 import { notebookList } from '../../../styles';
 import { mainIconButtonStyles } from '../../../styles/buttons';
@@ -18,7 +19,7 @@ import {
   getEmptyImage,
   swatchesThemed,
 } from '../../../utils';
-import { NotebookOptions } from './NotebookOptions';
+import { NotebookOptions } from '../../topbar/NotebookOptions/NotebookOptions';
 
 function CustomDragLayer() {
   const {

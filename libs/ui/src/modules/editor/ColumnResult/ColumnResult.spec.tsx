@@ -5,7 +5,7 @@ import { TestResultsProvider } from '@decipad/react-contexts';
 import type { NotebookResults } from '@decipad/remote-computer';
 
 import { runCode } from '../../../test-utils';
-import { ColumnResult } from '..';
+import { ColumnResult } from './ColumnResult';
 
 function withResultContextWrapper(
   value: Partial<NotebookResults>

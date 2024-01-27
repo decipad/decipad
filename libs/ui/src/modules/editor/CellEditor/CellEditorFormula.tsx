@@ -2,7 +2,7 @@
 import { useTableColumnFormulaResultForCell } from '@decipad/editor-hooks';
 import { isElementOfType } from '@decipad/editor-utils';
 import { ELEMENT_TD, ELEMENT_TH } from '@decipad/editor-types';
-import { CodeResult } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
 import { SerializedType } from '@decipad/language';
 import type { CellProps } from './types';
 import { tdHorizontalPadding, tdVerticalPadding } from '../../../styles/table';

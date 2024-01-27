@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import type { Result } from '@decipad/remote-computer';
 import { AnyElement } from '@decipad/editor-types';
 import { antiwiggle, cssVar, p12Medium, wiggle } from '../../../primitives';
-import { CodeResult } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
 
 const aggregationStyles = css({
   display: 'block',

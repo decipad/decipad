@@ -1,15 +1,14 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { NotebookTopbar } from './NotebookTopbar';
-import {
-  NotebookOptions,
-  NotebookPublishingPopUp,
-  AIModeSwitch,
-  NotebookPath,
-  NotebookStatusDropdown,
-} from '../../../shared';
+
 import { Caret } from '../../../icons';
 import { UndoButtons } from './UndoButtons';
+import { NotebookOptions } from '../NotebookOptions/NotebookOptions';
+import { NotebookPath } from '../NotebookPath/NotebookPath';
+import { NotebookStatusDropdown } from '../NotebookStatus/NotebookStatusDropdown';
+import { AIModeSwitch } from '../AIModeSwitch/AIModeSwitch';
+import { NotebookPublishingPopUp } from '../NotebookPublishingPopUp/NotebookPublishingPopUp';
 
 const notebookId = 'notebookId';
 const notebookName = 'my notebook';

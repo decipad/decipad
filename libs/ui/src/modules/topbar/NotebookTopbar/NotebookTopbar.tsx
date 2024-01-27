@@ -7,8 +7,6 @@ import {
   Link,
   SegmentButtons,
   Tooltip,
-  NotebookAvatars,
-  NotebookPath,
   HelpMenu,
 } from '../../../shared';
 import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../../icons';
@@ -23,6 +21,8 @@ import {
   TopbarActions,
   TopbarGenericProps,
 } from './types';
+import { NotebookAvatars } from '../NotebookAvatars/NotebookAvatars';
+import { NotebookPath } from '../NotebookPath/NotebookPath';
 
 const Templates: FC<TopbarActions> = ({ onGalleryClick }) => (
   <Styled.TemplateWrapper>

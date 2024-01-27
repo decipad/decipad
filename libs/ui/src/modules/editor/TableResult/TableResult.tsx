@@ -8,6 +8,7 @@ import { Table } from '../Table/Table';
 import { TableHeader } from '../TableHeader/TableHeader';
 import { useMaterializedResult } from '../../../hooks/useMaterializedResult';
 import { TableHeaderRow } from '../TableHeaderRow/TableHeaderRow';
+import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 import { TableRow } from '../TableRow/TableRow';
 import { cssVar, p13Regular } from '../../../primitives';
 import { deciOverflowStyles } from '../../../styles/scrollbars';
@@ -19,7 +20,6 @@ import {
   tableOverflowStyles,
   tableWrapperStyles,
 } from '../EditorTable/EditorTable';
-import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 import { TableResultCell } from './TableResultCell';
 
 const MAX_ROWS_PER_PAGE = 10;

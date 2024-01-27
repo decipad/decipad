@@ -2,7 +2,7 @@
 import { type SerializedType } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode, useEffect, useRef } from 'react';
-import { CodeError } from '../../../shared';
+import { CodeError } from '../CodeError/CodeError';
 import {
   Opacity,
   cssVar,

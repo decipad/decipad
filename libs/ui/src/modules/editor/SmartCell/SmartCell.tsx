@@ -6,7 +6,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { DragEvent, FC, useCallback } from 'react';
 import { cssVar, p14Medium } from '../../../primitives';
-import { Aggregation } from '../../../shared';
+import { Aggregation } from '../Aggregation/Aggregation';
 
 const smartCellStyles = css(p14Medium, {
   position: 'relative',

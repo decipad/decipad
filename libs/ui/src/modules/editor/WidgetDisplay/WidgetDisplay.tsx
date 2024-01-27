@@ -3,7 +3,7 @@ import type { Result } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Caret } from '../../../icons';
-import { CodeResult } from '../../../shared';
+import { CodeResult } from '../CodeResult/CodeResult';
 import { cssVar, p24Medium } from '../../../primitives';
 
 const mainStyles = (readOnly: boolean, selected: boolean) =>

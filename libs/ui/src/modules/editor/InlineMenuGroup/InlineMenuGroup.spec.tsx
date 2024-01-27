@@ -1,6 +1,6 @@
 import { mockConsoleError } from '@decipad/testutils';
 import { render, screen } from '@testing-library/react';
-import { InlineMenuItem } from '../../../shared';
+import { InlineMenuItem } from '../../../modules/editor/InlineMenuItem/InlineMenuItem';
 import { InlineMenuGroup } from './InlineMenuGroup';
 
 mockConsoleError();

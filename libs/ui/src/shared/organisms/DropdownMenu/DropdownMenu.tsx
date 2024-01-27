@@ -12,14 +12,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import { EditItemsOptions, SelectItems } from '../..';
+
 import { Plus } from '../../../icons';
-import { DropdownOption } from '../../molecules';
+import { DropdownOption, EditItemsOptions, SelectItems } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium } from '../../../primitives';
 import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { DropdownMenuGroup } from '../DropdownMenuGroup/DropdownMenuGroup';
-
-export type { SelectItems } from '../../atoms';
 
 const styles = css({
   display: 'flex',

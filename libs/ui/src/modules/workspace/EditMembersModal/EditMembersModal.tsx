@@ -6,12 +6,9 @@ import {
 import { useSession } from 'next-auth/react';
 import { User } from '@decipad/interfaces';
 import { useStripeLinks } from '@decipad/react-utils';
-import {
-  ClosableModal,
-  WorkspaceMembers,
-  ClosableModalHeader,
-} from '../../../shared';
+import { ClosableModal, ClosableModalHeader } from '../../../shared';
 import { EditMembersPaywall } from './EditMembersPaywall.private';
+import { WorkspaceMembers } from '../WorkspaceMembers/WorkspaceMembers';
 
 type EditWorkspaceModalProps = {
   readonly closeHref: string;

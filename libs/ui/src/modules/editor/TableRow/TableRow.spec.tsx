@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { TableData } from '../../../shared';
+import { TableData } from '../TableData/TableData';
 import { TableRow } from './TableRow';
 
 it('renders a table data', () => {
