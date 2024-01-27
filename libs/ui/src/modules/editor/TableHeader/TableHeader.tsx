@@ -39,11 +39,8 @@ import { table } from '../../../styles';
 import { tdMinWidth } from '../../../styles/table';
 import { TableStyleContext, getStringType, getTypeIcon } from '../../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
-import {
-  DropdownMenu,
-  Tooltip,
-  UpgradePlanWarningTooltip,
-} from '../../../shared';
+import { Tooltip, UpgradePlanWarningTooltip } from '../../../shared';
+import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
 
 interface DropSourceAndTargetProps {
   readonly draggingOver: boolean;

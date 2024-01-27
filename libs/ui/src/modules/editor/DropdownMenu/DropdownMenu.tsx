@@ -1,8 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SerializedStyles } from '@emotion/react';
 import { Dispatch, ReactElement, ReactNode, SetStateAction } from 'react';
-import { MenuList } from '../../molecules';
-import { MenuItem } from '../MenuItem/MenuItem';
+import { MenuList, MenuItem } from '../../../shared';
 
 interface DropdownItem {
   readonly label: string;
@@ -23,7 +22,7 @@ interface DropdownMenuProps {
   readonly onChangeOpen: Dispatch<SetStateAction<boolean>>;
 }
 
-const DropdownMenu = ({
+export const DropdownMenu = ({
   trigger,
   items,
   testId,
@@ -62,5 +61,3 @@ const DropdownMenu = ({
     </div>
   );
 };
-
-export default DropdownMenu;
