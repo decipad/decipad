@@ -1,11 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { cssVar } from '../../primitives';
-import { TableData } from '../../atoms';
-import { TableRow } from '../../molecules';
+import { cssVar } from '../../../primitives';
+import { TableData } from '../../../shared';
+import { TableRow } from '../../../shared';
 import { CodeResult, Table, PaginationControl } from '..';
-import { CodeResultProps } from '../../types';
+import { CodeResultProps } from '../../../types';
 import { cellLeftPaddingStyles } from '../../styles/table';
 import { useSimplePagination } from '../../utils/usePagination';
 import { useMaterializedResult } from '../../hooks';

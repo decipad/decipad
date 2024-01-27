@@ -3,10 +3,10 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import * as icons from '../../icons';
+import * as icons from '../../../icons';
 import { IconPopover } from '../../molecules/IconPopover/IconPopover';
-import { cssVar, useThemeColor } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import { cssVar, useThemeColor } from '../../../primitives';
+import { blockAlignment } from '../../../styles';
 import { AvailableSwatchColor } from '../../utils';
 import { UserIconKey } from '@decipad/editor-types';
 

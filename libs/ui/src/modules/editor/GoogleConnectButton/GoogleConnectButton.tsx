@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css, Global } from '@emotion/react';
 import { FC } from 'react';
-import { Google } from '../../icons';
-import { componentCssVars } from '../../primitives';
+import { Google } from '../../../icons';
+import { componentCssVars } from '../../../primitives';
 
 const connectButtonStyles = css({
   display: 'flex',

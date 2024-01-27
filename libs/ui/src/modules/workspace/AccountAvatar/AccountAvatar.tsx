@@ -4,9 +4,9 @@ import { nanoid } from 'nanoid';
 import { ComponentProps, useState } from 'react';
 
 import { noop } from '@decipad/utils';
-import { Avatar } from '../../atoms';
-import { Chevron } from '../../icons';
-import { p12Medium, shortAnimationDuration } from '../../primitives';
+import { Avatar } from '../../../shared/atoms';
+import { Chevron } from '../../../icons';
+import { p12Medium, shortAnimationDuration } from '../../../primitives';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const avatarGridStyles = css(p12Medium, {

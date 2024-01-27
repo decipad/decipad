@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { cssVar } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import { cssVar } from '../../../primitives';
+import { blockAlignment } from '../../../styles';
 
 const verticalPadding = '6px';
 

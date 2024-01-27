@@ -7,15 +7,14 @@ import type {
 } from '@decipad/remote-computer';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
-import { Caret } from '../../icons';
-import * as icons from '../../icons';
-import { cssVar, p14Regular, p24Medium } from '../../primitives';
-import { ResultFormatting } from '../../types';
+import { Caret } from '../../../icons';
+import * as icons from '../../../icons';
+import { cssVar, p14Regular, p24Medium } from '../../../primitives';
+import { ResultFormatting } from '../../../types';
 import { UserIconKey } from '@decipad/editor-types';
-import { AvailableSwatchColor } from '../../utils';
+import { AvailableSwatchColor } from '../../../utils';
 import { DropdownMenu, SelectItems } from '../DropdownMenu/DropdownMenu';
-import { IconPopover } from '../../molecules';
-import { Tooltip } from '../../atoms';
+import { IconPopover, Tooltip } from '../../../shared';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 const wrapperStyles = css({

@@ -22,11 +22,11 @@ import {
   FunctionResult,
   NumberResult,
   PendingResult,
-} from '../../atoms';
+} from '../../../shared';
 import TextResult from '../../atoms/TextResult/TextResult';
 import { useMaterializedResult } from '../../hooks';
-import { BlockCodeError, InlineCodeError } from '../../molecules';
-import { CodeResultProps } from '../../types';
+import { BlockCodeError, InlineCodeError } from '../../../shared';
+import { CodeResultProps } from '../../../types';
 
 // Simple result components
 

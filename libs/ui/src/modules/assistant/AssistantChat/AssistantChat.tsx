@@ -1,12 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
-import { AssistantChatHeader } from '../../molecules/AssistantChatHeader/AssistantChatHeader';
-import { AssistantMessageInput } from '../../molecules/AssistantMessageInput/AssistantMessageInput';
+import { AssistantChatHeader } from '../AssistantChatHeader/AssistantChatHeader';
+import { AssistantMessageInput } from '../AssistantMessageInput/AssistantMessageInput';
 import { AssistantMessageList } from '../AssistantMessageList/AssistantMessageList';
 
 import { css } from '@emotion/react';
 
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 import { Message, UserMessage } from '@decipad/react-contexts';
 import { MyValue } from '@decipad/editor-types';
 import { EElementOrText } from '@udecode/plate-common';

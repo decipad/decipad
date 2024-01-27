@@ -1,9 +1,12 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
-import { SegmentButtons, TextAndIconButton } from '../../atoms';
-import * as icons from '../../icons';
-import { FormulasDrawer } from '../../organisms';
+import {
+  SegmentButtons,
+  TextAndIconButton,
+  FormulasDrawer,
+} from '../../../shared';
+import * as icons from '../../../icons';
 import { markTypes } from '../../organisms/PlotParams/PlotParams';
 import {
   cssVar,
@@ -11,14 +14,14 @@ import {
   p14Regular,
   placeholderOpacity,
   getThemeColor,
-} from '../../primitives';
-import { Height, codeBlock } from '../../styles';
+} from '../../../primitives';
+import { Height, codeBlock } from '../../../styles';
 import {
   hideOnPrint,
   slimBlockWidth,
   wideBlockWidth,
 } from '../../styles/editor-layout';
-import { AvailableSwatchColor, TableStyleContext } from '../../utils';
+import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 import { IconPopover } from '../IconPopover/IconPopover';
 

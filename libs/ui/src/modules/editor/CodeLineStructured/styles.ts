@@ -6,8 +6,8 @@ import {
   mobileQuery,
   smallScreenQuery,
   wiggle,
-} from '../../primitives';
-import { codeBlock } from '../../styles';
+} from '../../../primitives';
+import { codeBlock } from '../../../styles';
 
 const { lineHeight } = codeBlock;
 

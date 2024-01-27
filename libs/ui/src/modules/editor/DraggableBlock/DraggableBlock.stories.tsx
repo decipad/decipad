@@ -1,5 +1,5 @@
 import { ArgTypes, Meta, StoryFn } from '@storybook/react';
-import { blockAlignment } from '../../styles';
+import { blockAlignment } from '../../../styles';
 import { DraggableBlock } from './DraggableBlock';
 
 const argTypes: ArgTypes = {

@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
-import { p16Regular } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import { p16Regular } from '../../../primitives';
+import { blockAlignment } from '../../../styles';
 
 const placeholderStyles = css({
   cursor: 'text',

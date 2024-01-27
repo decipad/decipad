@@ -1,10 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { User } from '@decipad/interfaces';
 import { css } from '@emotion/react';
-import { cssVar, p14Regular } from '../../primitives';
+import { cssVar, p14Regular } from '../../../primitives';
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
 import { UserMessage } from '@decipad/react-contexts';
-import { Avatar } from '../../atoms';
+import { Avatar } from '../../../shared';
 
 const wrapperStyles = css({
   display: 'flex',

@@ -2,14 +2,14 @@
 import { type SerializedType } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode, useEffect, useRef } from 'react';
-import { CodeError } from '../../atoms';
+import { CodeError } from '../../../shared';
 import {
   Opacity,
   cssVar,
   display,
   p24Medium,
   smallScreenQuery,
-} from '../../primitives';
+} from '../../../primitives';
 
 const baseWrapperStyles = css({
   width: '100%',

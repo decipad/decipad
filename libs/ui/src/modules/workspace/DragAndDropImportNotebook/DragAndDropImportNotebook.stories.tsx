@@ -4,7 +4,7 @@ import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import { p16Regular } from '../../primitives';
+import { p16Regular } from '../../../primitives';
 import { DragAndDropImportNotebook } from './DragAndDropImportNotebook';
 
 export default {

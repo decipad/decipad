@@ -2,8 +2,8 @@
 import { identity, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useEffect, useRef, useState } from 'react';
-import { p13Medium, p16Medium } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import { p13Medium, p16Medium } from '../../../primitives';
+import { blockAlignment } from '../../../styles';
 
 const inputStyles = css({
   width: '100%',

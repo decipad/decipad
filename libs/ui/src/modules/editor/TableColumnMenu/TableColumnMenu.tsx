@@ -18,7 +18,12 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
+import {
+  MenuItem,
+  TriggerMenuItem,
+  MenuList,
+  UnitMenuItem,
+} from '../../../shared';
 import {
   AddToWorkspace,
   All,
@@ -30,8 +35,7 @@ import {
   Number,
   Text,
   BulletList,
-} from '../../icons';
-import { MenuList, UnitMenuItem } from '../../molecules';
+} from '../../../icons';
 import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
 import {
   getBooleanType,
@@ -39,7 +43,7 @@ import {
   getNumberType,
   getSeriesType,
   getStringType,
-} from '../../utils';
+} from '../../../utils';
 import { getFormulaType } from '../../utils/table';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
 import { isFlagEnabled } from '@decipad/feature-flags';

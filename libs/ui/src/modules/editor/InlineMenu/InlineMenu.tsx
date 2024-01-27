@@ -2,9 +2,9 @@ import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
-import { InlineMenuItem } from '../../atoms';
-import { InlineMenuGroup } from '../../molecules';
-import { cssVar, mediumShadow, p14Regular } from '../../primitives';
+import { InlineMenuItem } from '../../../shared';
+import { InlineMenuGroup } from '../../../shared';
+import { cssVar, mediumShadow, p14Regular } from '../../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 const styles = css(

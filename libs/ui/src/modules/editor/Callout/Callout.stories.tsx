@@ -1,5 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { swatchNames } from '../../utils';
+import { swatchNames } from '../../../utils';
 import { Callout } from './Callout';
 import { UserIconKey } from '@decipad/editor-types';
 

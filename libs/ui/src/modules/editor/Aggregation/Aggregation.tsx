@@ -3,8 +3,8 @@ import { type FC, type DragEvent, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import type { Result } from '@decipad/remote-computer';
 import { AnyElement } from '@decipad/editor-types';
-import { antiwiggle, cssVar, p12Medium, wiggle } from '../../primitives';
-import { CodeResult } from '../../organisms';
+import { antiwiggle, cssVar, p12Medium, wiggle } from '../../../primitives';
+import { CodeResult } from '../../../shared';
 
 const aggregationStyles = css({
   display: 'block',

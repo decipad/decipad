@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { PropsWithChildren, useEffect, useRef, useState } from 'react';
-import { cssVar, mediumShadow } from '../../primitives';
+import { cssVar, mediumShadow } from '../../../primitives';
 
 export const CodeLineFloat: React.FC<
   PropsWithChildren<{ offsetTop: number }>

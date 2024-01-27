@@ -2,8 +2,8 @@
 
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { Divider } from '../../atoms';
-import { cssVar, display } from '../../primitives';
+import { Divider } from '../../../shared';
+import { cssVar, display } from '../../../primitives';
 
 interface EditorTitleProps {
   readonly children: ReactNode;

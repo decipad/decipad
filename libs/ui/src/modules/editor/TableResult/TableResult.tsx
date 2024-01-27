@@ -4,14 +4,14 @@ import { css } from '@emotion/react';
 import pluralize from 'pluralize';
 import { FC, useMemo } from 'react';
 import { PaginationControl, Table } from '..';
-import { TableHeader } from '../../atoms';
+import { TableHeader } from '../../../shared';
 import { useMaterializedResult } from '../../hooks/useMaterializedResult';
-import { TableHeaderRow, TableRow } from '../../molecules';
-import { cssVar, p13Regular } from '../../primitives';
+import { TableHeaderRow, TableRow } from '../../../shared';
+import { cssVar, p13Regular } from '../../../primitives';
 import { deciOverflowStyles } from '../../styles/scrollbars';
 import { tableControlWidth } from '../../styles/table';
-import { CodeResultProps } from '../../types';
-import { isTabularType, toTableHeaderType } from '../../utils';
+import { CodeResultProps } from '../../../types';
+import { isTabularType, toTableHeaderType } from '../../../utils';
 import { usePagination } from '../../utils/usePagination';
 import {
   tableOverflowStyles,

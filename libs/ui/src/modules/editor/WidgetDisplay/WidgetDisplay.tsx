@@ -2,9 +2,9 @@
 import type { Result } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Caret } from '../../icons';
-import { CodeResult } from '../../organisms';
-import { cssVar, p24Medium } from '../../primitives';
+import { Caret } from '../../../icons';
+import { CodeResult } from '../../../shared';
+import { cssVar, p24Medium } from '../../../primitives';
 
 const mainStyles = (readOnly: boolean, selected: boolean) =>
   css(p24Medium, {

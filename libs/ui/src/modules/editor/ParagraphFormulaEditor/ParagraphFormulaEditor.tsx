@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { KeyboardKey } from '..';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 type ParagraphFormulaEditorProps = {
   readonly formula: ReactNode;

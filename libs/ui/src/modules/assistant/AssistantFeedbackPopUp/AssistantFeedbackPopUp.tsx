@@ -1,8 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { cssVar, grey500, p13Medium, transparency } from '../../primitives';
+import { cssVar, grey500, p13Medium, transparency } from '../../../primitives';
 import { css } from '@emotion/react';
-import { Button } from '../../atoms';
+import { Button } from '../../../shared';
 
 const shadow1 = transparency(grey500, 0.02).rgba;
 const shadow2 = transparency(grey500, 0.08).rgba;

@@ -1,10 +1,16 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { docs } from '@decipad/routing';
 import { FC } from 'react';
-import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
+import {
+  Button,
+  IconButton,
+  Link,
+  SegmentButtons,
+  Tooltip,
+} from '../../../shared';
 import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../../icons';
-import { NotebookAvatars, NotebookPath } from '../../molecules';
-import { HelpMenu } from '../../organisms';
+import { NotebookAvatars, NotebookPath } from '../../../shared';
+import { HelpMenu } from '../../../shared';
 import { p13Bold } from '../../../primitives';
 import { Anchor } from '../../../utils';
 import * as Styled from './styles';

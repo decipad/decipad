@@ -8,7 +8,7 @@ import { XYCoord, useDrag as useCustomDrag, useDragLayer } from 'react-dnd';
 import * as icons from '../../icons';
 import { Ellipsis } from '../../icons';
 import { NotebookIcon, NotebookStatus } from '../../molecules';
-import { cssVar, p14Medium, shortAnimationDuration } from '../../primitives';
+import { cssVar, p14Medium, shortAnimationDuration } from '../../../primitives';
 import { notebookList } from '../../styles';
 import { mainIconButtonStyles } from '../../styles/buttons';
 import {

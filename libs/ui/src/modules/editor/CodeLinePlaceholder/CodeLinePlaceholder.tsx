@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { cssVar, p14Regular } from '../../primitives';
+import { cssVar, p14Regular } from '../../../primitives';
 
 export const CodeLinePlaceholder: React.FC<{
   height: number;

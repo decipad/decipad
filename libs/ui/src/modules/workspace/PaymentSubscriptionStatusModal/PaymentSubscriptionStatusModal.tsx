@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { css } from '@emotion/react';
-import { ClosableModal } from '../../organisms';
-import { Button } from '../../atoms';
+import { ClosableModal } from '../../../shared';
+import { Button } from '../../../shared';
 
 type PaymentSubscriptionStatusModalProps = {
   readonly paymentSubscriptionStatus: string;

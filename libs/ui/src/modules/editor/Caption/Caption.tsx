@@ -2,7 +2,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
-import * as icons from '../../icons';
+import * as icons from '../../../icons';
 
 import {
   display,
@@ -10,9 +10,9 @@ import {
   p14Regular,
   placeholderOpacity,
   smallScreenQuery,
-} from '../../primitives';
-import { AvailableSwatchColor } from '../../utils';
-import { IconPopover } from '../IconPopover/IconPopover';
+} from '../../../primitives';
+import { AvailableSwatchColor } from '../../../utils';
+import { IconPopover } from '../../../shared';
 import { UserIconKey } from '@decipad/editor-types';
 
 interface CaptionProps

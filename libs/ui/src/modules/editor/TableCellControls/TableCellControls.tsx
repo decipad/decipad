@@ -2,15 +2,15 @@
 import { once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { MouseEvent, forwardRef, useCallback, useState } from 'react';
-import { MenuItem, Tooltip } from '../../atoms';
+import { MenuItem, Tooltip } from '../../../shared';
 import { DownArrow, DragHandle, Trash, UpArrow } from '../../icons/index';
 import {
   mouseMovingOverTransitionDelay,
   p12Medium,
   p12Regular,
   shortAnimationDuration,
-} from '../../primitives';
-import { editorLayout } from '../../styles';
+} from '../../../primitives';
+import { editorLayout } from '../../../styles';
 import { normalDragHandleStyles } from '../../styles/table';
 import { MenuList } from '../MenuList/MenuList';
 

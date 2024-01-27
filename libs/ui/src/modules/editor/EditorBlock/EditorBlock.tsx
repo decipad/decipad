@@ -2,8 +2,8 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { forwardRef, ReactNode } from 'react';
-import { p16Regular } from '../../primitives';
-import { blockAlignment } from '../../styles';
+import { p16Regular } from '../../../primitives';
+import { blockAlignment } from '../../../styles';
 
 // Server as the base vertical space between elements. It's the same height as a 1-liner paragraph.
 const defaultVerticalSpacing = `calc(${p16Regular.lineHeight})`;

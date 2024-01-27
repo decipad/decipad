@@ -3,7 +3,7 @@ import { useComputer } from '@decipad/react-contexts';
 import { useObservable } from 'rxjs-hooks';
 import { concatMap, distinctUntilChanged } from 'rxjs';
 import { dequal } from '@decipad/utils';
-import { CodeResultProps } from '../../types';
+import { CodeResultProps } from '../../../types';
 import { LabeledColumnResult } from './LabeledColumnResult';
 import { SimpleColumnResult } from './SimpleColumnResult';
 

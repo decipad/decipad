@@ -3,13 +3,13 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { workspaces } from '@decipad/routing';
-import { ClosableModal } from '../../organisms';
+import { ClosableModal } from '../../../shared';
 import {
   ClosableModalHeader,
   TabsList,
   TabsRoot,
   TabsTrigger,
-} from '../../molecules';
+} from '../../../shared';
 
 type EditDataConnectionsModalProps = {
   readonly closeHref: string;

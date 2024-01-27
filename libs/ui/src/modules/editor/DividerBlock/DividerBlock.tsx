@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { Divider } from '../../atoms';
+import { Divider } from '../../../shared';
 
 const styles = css({});
 

@@ -4,12 +4,12 @@ import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { FC, useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, InputField } from '../../atoms';
-import { Check, Loading } from '../../icons';
+import { Button, InputField } from '../../../shared';
+import { Check, Loading } from '../../../icons';
 import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
-import { cssVar, p14Medium, p14Regular } from '../../primitives';
-import { PermissionType } from '../../types';
+import { cssVar, p14Medium, p14Regular } from '../../../primitives';
+import { PermissionType } from '../../../types';
 import { NotebookAccessActionsReturn } from '@decipad/interfaces';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
 

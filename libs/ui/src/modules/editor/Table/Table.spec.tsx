@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
-import { TableData } from '../../atoms';
-import { TableRow } from '../../molecules';
+import { TableData } from '../../../shared';
+import { TableRow } from '../../../shared';
 import { Table } from './Table';
 
 const body = (

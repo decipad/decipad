@@ -1,12 +1,12 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { NotebookTopbar } from './NotebookTopbar';
-import { NotebookOptions, NotebookPublishingPopUp } from '../../organisms';
+import { NotebookOptions, NotebookPublishingPopUp } from '../../../shared';
 import {
   AIModeSwitch,
   NotebookPath,
   NotebookStatusDropdown,
-} from '../../molecules';
+} from '../../../shared';
 import { Caret } from '../../../icons';
 import { UndoButtons } from './UndoButtons';
 

@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { Meta, StoryFn } from '@storybook/react';
-import { TableData, TableHeader } from '../../atoms';
-import { TableHeaderRow, TableRow } from '../../molecules';
-import { table } from '../../styles';
+import { TableData, TableHeader } from '../../../shared';
+import { TableHeaderRow, TableRow } from '../../../shared';
+import { table } from '../../../styles';
 import { Table } from './Table';
 
 const cellStyles = css({

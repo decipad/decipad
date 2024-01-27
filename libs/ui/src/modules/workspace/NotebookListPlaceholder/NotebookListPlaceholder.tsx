@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Placeholder } from '../../atoms';
-import { NotebookListItemPlaceholder } from '../../molecules';
+import { Placeholder } from '../../../shared';
+import { NotebookListItemPlaceholder } from '../../../shared';
 import { notebookList } from '../../../styles';
 
 const styles = css({

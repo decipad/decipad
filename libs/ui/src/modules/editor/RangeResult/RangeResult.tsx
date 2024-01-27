@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { CodeResult } from '..';
-import { CodeResultProps } from '../../types';
+import { CodeResultProps } from '../../../types';
 
 export const RangeResult = ({
   type: { rangeOf },

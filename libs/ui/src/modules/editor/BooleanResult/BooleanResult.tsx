@@ -3,8 +3,8 @@ import { FC } from 'react';
 import {
   BooleanCheckboxSelected,
   BooleanCheckboxUnselected,
-} from '../../icons';
-import { CodeResultProps } from '../../types';
+} from '../../../icons';
+import { CodeResultProps } from '../../../types';
 
 const booleanResultStyles = css({
   textOverflow: 'ellipsis',

@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { TableHeaderRow } from '../../molecules';
-import { getStringType } from '../../utils';
+import { TableHeaderRow } from '../../../shared';
+import { getStringType } from '../../../utils';
 import { TableColumnHeader } from './TableColumnHeader';
 
 export default {

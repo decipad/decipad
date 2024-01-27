@@ -4,12 +4,12 @@ import { css } from '@emotion/react';
 import type { SerializedType, SerializedTypes } from '@decipad/remote-computer';
 import { AnyElement } from '@decipad/editor-types';
 import { CodeResult } from '..';
-import { TableData } from '../../atoms';
+import { TableData } from '../../../shared';
 import { DragHandle } from '../../icons/index';
-import { cssVar } from '../../primitives';
-import { table } from '../../styles';
+import { cssVar } from '../../../primitives';
+import { table } from '../../../styles';
 import { tableParentStyles } from '../../styles/table';
-import type { CodeResultProps } from '../../types';
+import type { CodeResultProps } from '../../../types';
 
 interface TableResultCellProps {
   cellValue: any;

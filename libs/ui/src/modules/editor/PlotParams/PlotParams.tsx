@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem, MenuList } from '../../../shared';
 import {
   AreaChart,
   BarChart,
@@ -14,15 +14,14 @@ import {
   ScatterPlot,
   Settings,
   TableSmall,
-} from '../../icons';
-import { MenuList } from '../../molecules';
+} from '../../../icons';
 import {
   colorSchemes,
   cssVar,
   grey400,
   monochromeColorSchemes,
   multicolorColorSchemes,
-} from '../../primitives';
+} from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;

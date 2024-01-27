@@ -1,11 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
-import { CodeResult, DropdownMenu } from '../../organisms';
+import { CodeResult, DropdownMenu, SelectItems } from '../../../shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SelectItems } from '../../atoms';
 import { useDropdownConsumer } from '@decipad/editor-hooks';
-import { Caret } from '../../icons';
+import { Caret } from '../../../icons';
 import { focusEditor, useEditorRef } from '@udecode/plate-common';
 
 export const CellEditorDropdown = (cellProps: CellProps) => {

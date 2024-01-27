@@ -4,8 +4,8 @@ import { generateVarName } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, ReactNode } from 'react';
 import { useSelected } from 'slate-react';
-import { Spinner, Tag } from '../../atoms';
-import { Data, Zap } from '../../icons';
+import { Spinner, Tag } from '../../../shared';
+import { Data, Zap } from '../../../icons';
 import {
   normalOpacity,
   offBlack,
@@ -13,7 +13,7 @@ import {
   transparency,
   yellow400,
   yellow800,
-} from '../../primitives';
+} from '../../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
 
 const editableLiveCaptionStyles = css({

@@ -1,8 +1,13 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 
-import { Send, Stop } from '../../icons';
+import { Send, Stop } from '../../../icons';
 import { css } from '@emotion/react';
-import { componentCssVars, cssVar, p13Bold, p14Medium } from '../../primitives';
+import {
+  componentCssVars,
+  cssVar,
+  p13Bold,
+  p14Medium,
+} from '../../../primitives';
 import { ClientEventsContext } from '@decipad/client-events';
 
 const wrapperStyles = css({

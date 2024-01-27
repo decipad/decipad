@@ -4,8 +4,8 @@ import { BracketError } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { FC, useContext } from 'react';
 import { Tooltip } from '..';
-import { Warning } from '../../icons';
-import { Anchor } from '../../utils';
+import { Warning } from '../../../icons';
+import { Anchor } from '../../../utils';
 
 const iconWrapperStyles = css({
   display: 'inline-flex',

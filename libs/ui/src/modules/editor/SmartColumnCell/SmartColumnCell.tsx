@@ -3,8 +3,8 @@ import { AnyElement } from '@decipad/editor-types';
 import type { Result } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { DragEvent, FC, ReactNode, RefObject, useState } from 'react';
-import { antiwiggle, cssVar, p12Regular, wiggle } from '../../primitives';
-import { table } from '../../styles';
+import { antiwiggle, cssVar, p12Regular, wiggle } from '../../../primitives';
+import { table } from '../../../styles';
 import { resultBubbleStyles } from '../../styles/results';
 import { CodeResult } from '../CodeResult/CodeResult';
 

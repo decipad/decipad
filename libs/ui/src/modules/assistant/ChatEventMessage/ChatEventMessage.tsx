@@ -1,10 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
 import { css } from '@emotion/react';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../../primitives';
 import { EventMessage, MessageStatus } from '@decipad/react-contexts';
-import { Feedback, Refresh, Sparkles, Spinner, Warning } from '../../icons';
-import { Tooltip } from '../../atoms';
+import { Feedback, Refresh, Sparkles, Spinner, Warning } from '../../../icons';
+import { Tooltip } from '../../../shared';
 import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 import { useCallback, useState } from 'react';
 import { noop } from '@decipad/utils';

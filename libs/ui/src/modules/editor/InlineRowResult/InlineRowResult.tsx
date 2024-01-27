@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { CodeResult } from '../CodeResult/CodeResult';
-import { CodeResultProps } from '../../types';
+import { CodeResultProps } from '../../../types';
 
 export const InlineRowResult = ({
   value,

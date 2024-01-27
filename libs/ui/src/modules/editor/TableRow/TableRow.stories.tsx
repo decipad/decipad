@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { Meta, StoryFn } from '@storybook/react';
-import { TableData } from '../../atoms';
-import { table } from '../../styles';
+import { TableData } from '../../../shared';
+import { table } from '../../../styles';
 import { TableRow } from './TableRow';
 
 const cellStyles = css({

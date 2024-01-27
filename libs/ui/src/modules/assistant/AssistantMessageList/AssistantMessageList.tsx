@@ -2,7 +2,7 @@
 
 import { css } from '@emotion/react';
 import { LayoutGroup, motion } from 'framer-motion';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { deciOverflowYStyles } from '../../../styles/scrollbars';
 
 import {
   ChatAssistantMessage,
@@ -23,7 +23,7 @@ import { EElementOrText } from '@udecode/plate-common';
 import { MyValue } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { noop } from '@decipad/utils';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 const wrapperStyles = css({
   position: 'relative',

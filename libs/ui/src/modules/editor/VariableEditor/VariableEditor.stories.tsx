@@ -1,7 +1,7 @@
 import { Meta, StoryFn } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { Slider } from '../../atoms';
-import { Caption, Expression } from '../../molecules';
+import { Slider } from '../../../shared';
+import { Caption, Expression } from '../../../shared';
 import { VariableEditor } from './VariableEditor';
 
 export default {

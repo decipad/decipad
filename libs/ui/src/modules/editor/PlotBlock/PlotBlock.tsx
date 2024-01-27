@@ -2,11 +2,11 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useMemo } from 'react';
-import { CellInput } from '../../atoms';
+import { CellInput } from '../../../shared';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
 import { initializeVega } from './initializeVega';
-import { cssVar, p14Regular } from '../../primitives';
+import { cssVar, p14Regular } from '../../../primitives';
 
 const plotTitleStyles = css({
   position: 'absolute',

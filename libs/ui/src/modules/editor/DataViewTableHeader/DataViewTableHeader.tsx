@@ -2,7 +2,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, MouseEvent, ReactNode, useCallback } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 interface DataViewTableHeaderProps {
   children?: ReactNode;

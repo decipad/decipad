@@ -1,10 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode, useCallback, useState } from 'react';
-import { MenuItem } from '../../atoms';
-import { Caret } from '../../icons';
-import { MenuList } from '../../molecules';
-import { p12Regular } from '../../primitives';
+import { MenuItem, MenuList } from '../../../shared';
+import { Caret } from '../../../icons';
+import { p12Regular } from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 

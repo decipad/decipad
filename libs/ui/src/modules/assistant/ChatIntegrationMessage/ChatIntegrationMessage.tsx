@@ -11,23 +11,22 @@ import { ELEMENT_INTEGRATION, MyValue } from '@decipad/editor-types';
 import { EElementOrText } from '@udecode/plate-common';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { useWorker } from '@decipad/editor-hooks';
-import { Chevron, Code, DeciAI, Duplicate } from '../../icons';
+import { Chevron, Code, DeciAI, Duplicate } from '../../../icons';
 import {
   componentCssVars,
   cssVar,
   p13Medium,
   p14Regular,
-} from '../../primitives';
+} from '../../../primitives';
 
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
-import { Button, InputField, Tooltip } from '../../atoms';
+import { Button, InputField, Tooltip, CodeEditor } from '../../../shared';
 import {
   columnTypeCoercionsToRec,
   importFromUnknownJson,
 } from '@decipad/import';
 import { ResultPreview } from './ResultPreview';
 import { SecretInput } from './SecretInput';
-import { CodeEditor } from '../../organisms';
 import { useToast } from '@decipad/toast';
 
 const wrapperStyles = css({

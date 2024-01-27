@@ -1,7 +1,7 @@
 import { FC, ReactNode, Children, createContext, useContext } from 'react';
 import { css } from '@emotion/react';
-import { p16Regular } from '../../primitives';
-import { Bullet } from '../../icons';
+import { p16Regular } from '../../../primitives';
+import { Bullet } from '../../../icons';
 
 const Depth = createContext(0);
 

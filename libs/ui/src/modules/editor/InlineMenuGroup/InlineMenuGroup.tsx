@@ -2,8 +2,8 @@
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
-import { InlineMenuItem } from '../../atoms';
-import { cssVar, p14Medium } from '../../primitives';
+import { InlineMenuItem } from '../../../shared';
+import { cssVar, p14Medium } from '../../../primitives';
 
 const titleStyles = css(
   p14Medium,

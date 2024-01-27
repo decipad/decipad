@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { Sparkles } from '../../icons';
-import { componentCssVars, cssVar, p13Bold } from '../../primitives';
+import { Sparkles } from '../../../icons';
+import { componentCssVars, cssVar, p13Bold } from '../../../primitives';
 
 import * as Switch from '@radix-ui/react-switch';
 import { motion } from 'framer-motion';

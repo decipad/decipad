@@ -7,12 +7,12 @@ import {
 } from '@decipad/remote-computer';
 import { all as allElements } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
-import { cssVar } from '../../primitives';
-import { TableData } from '../../atoms';
-import { TableRow } from '../../molecules';
+import { cssVar } from '../../../primitives';
+import { TableData } from '../../../shared';
+import { TableRow } from '../../../shared';
 import { CodeResult, Table, PaginationControl } from '..';
-import { table } from '../../styles';
-import { CodeResultProps } from '../../types';
+import { table } from '../../../styles';
+import { CodeResultProps } from '../../../types';
 import { cellLeftPaddingStyles } from '../../styles/table';
 import { useSimplePagination } from '../../utils/usePagination';
 

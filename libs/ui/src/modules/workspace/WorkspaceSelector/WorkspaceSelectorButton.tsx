@@ -2,9 +2,9 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback } from 'react';
-import { Avatar } from '../../atoms';
-import { WorkspaceItem } from '../../molecules';
-import { purple300, smallScreenQuery } from '../../primitives';
+import { Avatar } from '../../../shared';
+import { WorkspaceItem } from '../../../shared';
+import { purple300, smallScreenQuery } from '../../../primitives';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 interface WorkspaceSelectorButtonProps {

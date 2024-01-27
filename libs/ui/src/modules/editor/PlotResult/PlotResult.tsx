@@ -3,13 +3,13 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
 import { VegaLite } from 'react-vega';
-import { TextAndIconButton } from '../../atoms';
-import { mobileQuery } from '../../primitives';
+import { TextAndIconButton } from '../../../shared';
+import { mobileQuery } from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { PlotResultProps } from './PlotResult.types';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';
-import { Download } from '../../icons';
+import { Download } from '../../../icons';
 
 export const PlotResult = ({
   spec,

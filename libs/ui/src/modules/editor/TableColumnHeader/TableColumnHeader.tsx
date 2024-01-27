@@ -9,9 +9,9 @@ import {
   useState,
 } from 'react';
 import { TableColumnMenu } from '..';
-import { TableHeader } from '../../atoms';
-import { Caret } from '../../icons';
-import { getStringType } from '../../utils';
+import { TableHeader } from '../../../shared';
+import { Caret } from '../../../icons';
+import { getStringType } from '../../../utils';
 
 const rightSlotStyles = css({
   // opacity is being set to 1 on hover by the parent

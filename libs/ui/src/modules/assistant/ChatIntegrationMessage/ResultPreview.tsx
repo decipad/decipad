@@ -7,10 +7,10 @@ import { Settings } from 'libs/ui/src/icons';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
 import { deciOverflowStyles } from 'libs/ui/src/styles/scrollbars';
 import { FC, useCallback, useState } from 'react';
-import { cssVar, p12Medium } from '../../primitives';
-import { getStringType } from '../../utils';
-import { ContentEditableInput, ErrorMessage, LiveCode } from '../../atoms';
-import { CodeResult, TableColumnMenu } from '../../organisms';
+import { cssVar, p12Medium } from '../../../primitives';
+import { getStringType } from '../../../utils';
+import { ContentEditableInput, ErrorMessage, LiveCode } from '../../editor';
+import { CodeResult, TableColumnMenu } from '.';
 
 interface ResultPreviewProps {
   result?: Result.Result;

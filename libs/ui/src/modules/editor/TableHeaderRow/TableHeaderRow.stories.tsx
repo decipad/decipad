@@ -1,6 +1,6 @@
 import { Meta, StoryFn } from '@storybook/react';
-import { TableHeader } from '../../atoms';
-import { getNumberType, getStringType } from '../../utils';
+import { TableHeader } from '../../../shared';
+import { getNumberType, getStringType } from '../../../utils';
 import { TableHeaderRow } from './TableHeaderRow';
 
 export default {

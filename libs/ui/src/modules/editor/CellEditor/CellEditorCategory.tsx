@@ -2,11 +2,11 @@
 import type { CellProps } from './types';
 import { assertCellType } from './assertCellType';
 import { useState, useEffect, useCallback, FC } from 'react';
-import { CodeResult, DropdownMenu } from '../../organisms';
+import { CodeResult, DropdownMenu } from '../../../shared';
 import { SelectItems } from 'libs/ui/src/atoms';
 import { getNode, setNodes } from '@udecode/plate-common';
 import { useMyEditorRef, TableHeaderElement } from '@decipad/editor-types';
-import { Caret } from '../../icons';
+import { Caret } from '../../../icons';
 import { nanoid } from 'nanoid';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';

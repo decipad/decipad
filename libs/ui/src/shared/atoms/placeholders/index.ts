@@ -1,5 +1,5 @@
-export { AssistantChatPlaceholder } from './AssistantChatPlaceholder/AssistantChatPlaceholder';
+export { AssistantChatPlaceholder } from '../../../modules/assistant/AssistantChatPlaceholder/AssistantChatPlaceholder';
 export { TopbarPlaceholder } from './TopbarPlaceholder/TopbarPlaceholder';
 export { NotebookIconPlaceholder } from './NotebookIconPlaceholder/NotebookIconPlaceholder';
-export { EditorPlaceholder } from './EditorPlaceholder/EditorPlaceholder';
+export { EditorPlaceholder } from '../../../modules/editor/EditorPlaceholder/EditorPlaceholder';
 export { ParagraphPlaceholder } from './ParagraphPlaceholder/ParagraphPlaceholder';

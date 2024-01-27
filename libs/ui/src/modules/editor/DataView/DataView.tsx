@@ -5,12 +5,16 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
-import { Invisible, SegmentButtons, Spinner } from '../../atoms';
-import { Move, Transpose } from '../../icons';
-import { VariableNameSelector } from '../../molecules';
-import { p14Regular, smallScreenQuery } from '../../primitives';
-import { Height, editorLayout, scrollbars } from '../../styles';
-import { AvailableSwatchColor, TableStyleContext } from '../../utils';
+import {
+  Invisible,
+  SegmentButtons,
+  Spinner,
+  VariableNameSelector,
+} from '../../../shared';
+import { Move, Transpose } from '../../../icons';
+import { p14Regular, smallScreenQuery } from '../../../primitives';
+import { Height, editorLayout, scrollbars } from '../../../styles';
+import { AvailableSwatchColor, TableStyleContext } from '../../../utils';
 import { UserIconKey } from '@decipad/editor-types';
 
 const dataViewWrapperStyles = css({

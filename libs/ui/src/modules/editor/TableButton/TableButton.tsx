@@ -1,9 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
-import { TextAndIconButton } from '../../atoms';
-import { Chevron, Show } from '../../icons';
-import { shortAnimationDuration } from '../../primitives';
+import { TextAndIconButton } from '../../../shared';
+import { Chevron, Show } from '../../../icons';
+import { shortAnimationDuration } from '../../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 const showMoreButtonWrapperStyles = css({

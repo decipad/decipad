@@ -3,7 +3,12 @@ import { CellValueType } from '@decipad/editor-types';
 import { SerializedType, tokenRules } from '@decipad/remote-computer';
 import { noop } from '@decipad/utils';
 import { ComponentProps, ReactNode, useCallback } from 'react';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
+import {
+  MenuItem,
+  TriggerMenuItem,
+  InputMenuItem,
+  MenuList,
+} from '../../../shared';
 import {
   Calendar,
   DollarCircle,
@@ -13,16 +18,15 @@ import {
   TableSmall,
   Telescope,
   Text,
-} from '../../icons';
-import { InputMenuItem, MenuList } from '../../molecules';
-import { getDateType, getNumberType, getStringType } from '../../utils';
+} from '../../../icons';
+import { getDateType, getNumberType, getStringType } from '../../../utils';
 import { MagnifyingGlass } from '../../icons/MagnifyingGlass/MagnifyingGlass';
 import type {
   IdentifiedError,
   IdentifiedResult,
 } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
-import { ResultFormatting } from '../../types';
+import { ResultFormatting } from '../../../types';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 type VariableEditorMenuProps = {

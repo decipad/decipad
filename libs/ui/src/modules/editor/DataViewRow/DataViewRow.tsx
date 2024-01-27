@@ -2,7 +2,7 @@
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar } from '../../../primitives';
 
 interface TableRowProps {
   readonly attributes?: PlateComponentAttributes;

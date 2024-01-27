@@ -1,6 +1,6 @@
 import isHotkey from 'is-hotkey';
 import { useCallback } from 'react';
-import { Toggle } from '../../atoms';
+import { Toggle } from '../../../shared';
 import type { CellProps } from './types';
 import { useCellDOMEvents } from './useCellDOMEvents';
 import { useIsCellEditable } from './useIsCellEditable';

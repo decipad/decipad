@@ -16,7 +16,7 @@ import React, {
   useState,
 } from 'react';
 import { CodeResult } from '..';
-import { CodeError } from '../../atoms';
+import { CodeError } from '../../../shared';
 import {
   antiwiggle,
   code,
@@ -26,20 +26,20 @@ import {
   smallScreenQuery,
   transparency,
   wiggle,
-} from '../../primitives';
-import { codeBlock } from '../../styles';
+} from '../../../primitives';
+import { codeBlock } from '../../../styles';
 import { resultBubbleStyles } from '../../styles/results';
 import { deciInsideNotebookOverflowXStyles } from '../../styles/scrollbars';
 import {
   innerTablesNoBottomBorderStyles,
   innerTablesNoTopBorderStyles,
 } from '../../styles/table';
-import { CodeResultProps } from '../../types';
+import { CodeResultProps } from '../../../types';
 import {
   AvailableSwatchColor,
   TableStyleContext,
   isTabularType,
-} from '../../utils';
+} from '../../../utils';
 import { bubbleColors } from '../../utils/bubbleColors';
 
 const { lineHeight } = codeBlock;

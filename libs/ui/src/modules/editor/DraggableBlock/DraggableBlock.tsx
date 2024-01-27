@@ -4,18 +4,23 @@ import { css, SerializedStyles } from '@emotion/react';
 import { ComponentProps, FC, HTMLProps, ReactNode, Ref, useState } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 import { BlockDragHandle } from '..';
-import { DropLine, EditorBlock, MenuItem, TriggerMenuItem } from '../../atoms';
+import {
+  DropLine,
+  EditorBlock,
+  MenuItem,
+  TriggerMenuItem,
+  MenuList,
+} from '../../../shared';
 import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
-import { CircularArrow } from '../../icons';
-import { MenuList } from '../../molecules';
+import { CircularArrow } from '../../../icons';
 import {
   cssVar,
   largestDesktop,
   mouseMovingOverTransitionDelay,
   Opacity,
   shortAnimationDuration,
-} from '../../primitives';
-import { blockAlignment, editorLayout } from '../../styles';
+} from '../../../primitives';
+import { blockAlignment, editorLayout } from '../../../styles';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { TabElement } from '@decipad/editor-types';
 

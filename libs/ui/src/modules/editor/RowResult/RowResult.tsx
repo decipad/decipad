@@ -2,11 +2,11 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { CodeResult, Table } from '..';
-import { TableData, TableHeader } from '../../atoms';
-import { TableHeaderRow, TableRow } from '../../molecules';
-import { table } from '../../styles';
-import { CodeResultProps } from '../../types';
-import { isTabularType, toTableHeaderType } from '../../utils';
+import { TableData, TableHeader } from '../../../shared';
+import { TableHeaderRow, TableRow } from '../../../shared';
+import { table } from '../../../styles';
+import { CodeResultProps } from '../../../types';
+import { isTabularType, toTableHeaderType } from '../../../utils';
 
 export const RowResult = ({
   parentType,

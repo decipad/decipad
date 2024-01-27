@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { TableHeader } from '../../atoms';
-import { getStringType } from '../../utils';
+import { TableHeader } from '../../../shared';
+import { getStringType } from '../../../utils';
 import { TableHeaderRow } from './TableHeaderRow';
 
 it('renders a table data', () => {

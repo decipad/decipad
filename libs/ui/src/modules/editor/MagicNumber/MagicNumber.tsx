@@ -4,9 +4,9 @@ import { AnyElement } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Loading } from '../../icons';
-import { CodeResult } from '../../organisms';
-import { cssVar } from '../../primitives';
+import { Loading } from '../../../icons';
+import { CodeResult } from '../../../shared';
+import { cssVar } from '../../../primitives';
 import {
   resultBubbleStyles,
   resultLoadingIconStyles,

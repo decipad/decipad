@@ -10,8 +10,8 @@ import { css } from '@emotion/react';
 import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { useSelected } from 'slate-react';
 import { VariableEditorMenu } from '..';
-import { Ellipsis, Virus } from '../../icons';
-import { DatePickerWrapper, Toggle } from '../../atoms';
+import { Ellipsis, Virus } from '../../../icons';
+import { DatePickerWrapper, Toggle } from '../../../shared';
 import {
   cssVar,
   grey700,
@@ -20,9 +20,13 @@ import {
   smallestDesktop,
   transparency,
   white,
-} from '../../primitives';
-import { columns } from '../../styles';
-import { AvailableSwatchColor, getTypeIcon, swatchesThemed } from '../../utils';
+} from '../../../primitives';
+import { columns } from '../../../styles';
+import {
+  AvailableSwatchColor,
+  getTypeIcon,
+  swatchesThemed,
+} from '../../../utils';
 
 const leftBarSize = 2;
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;

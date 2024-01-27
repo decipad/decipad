@@ -1,8 +1,8 @@
 import { UNKNOWN_ASSTRING } from '@decipad/number';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { CodeResultProps } from '../../types';
-import { Tooltip } from '../Tooltip/Tooltip';
+import { CodeResultProps } from '../../../types';
+import { Tooltip } from '../../../shared';
 
 const numberResultStyles = css({
   textOverflow: 'ellipsis',

@@ -6,7 +6,12 @@ import {
 import { exportProgramByVarname } from '@decipad/import';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
-import { Button, IconButton, InputField, TextAndIconButton } from '../../atoms';
+import {
+  Button,
+  IconButton,
+  InputField,
+  TextAndIconButton,
+} from '../../../shared';
 import {
   useComputer,
   useCurrentWorkspaceStore,
@@ -21,12 +26,12 @@ import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { SelectInput } from '../../SelectInput';
-import { Close, Email, Send, Spinner } from '../../icons';
+import { Close, Email, Send, Spinner } from '../../../icons';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { brand200, cssVar, white } from '../../primitives';
+import { brand200, cssVar, white } from '../../../primitives';
 import { useToast } from '@decipad/toast';
 import { wrapperStyles } from '../VariableEditor/VariableEditor';
-import { swatchesThemed } from '../../utils';
+import { swatchesThemed } from '../../../utils';
 import { TElement } from '@udecode/plate-common';
 
 const configContainerStyles = css({

@@ -21,11 +21,11 @@ import {
   AutoCompleteMenuFormulaTooltip,
   AutoCompleteMenuItem,
   Link,
-} from '../../atoms';
-import { ArrowDiagonalTopRight } from '../../icons/ArrowDiagonalTopRight/ArrowDiagonalTopRight';
-import { AutoCompleteMenuGroup } from '../../molecules';
-import { cssVar, mediumShadow, p12Medium } from '../../primitives';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
+} from '../../../shared';
+import { ArrowDiagonalTopRight } from '../../../icons';
+import { AutoCompleteMenuGroup } from '../../../shared';
+import { cssVar, mediumShadow, p12Medium } from '../../../primitives';
+import { deciOverflowYStyles } from '../../../styles/scrollbars';
 import { groupIdentifiers } from './groupIdentifiers';
 
 export type AutoCompleteGroup = Omit<

@@ -6,9 +6,9 @@ import {
   p12Bold,
   p12Medium,
   p13Medium,
-} from '../../primitives';
-import { Magic, Trash } from '../../icons';
-import { Button, Tooltip } from '../../atoms';
+} from '../../../primitives';
+import { Magic, Trash } from '../../../icons';
+import { Button, Tooltip } from '../../../shared';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCallback } from 'react';
 import { useAiCreditsStore } from '@decipad/react-contexts';

@@ -1,5 +1,5 @@
 import { Remark } from 'react-remark';
-import { code, cssVar, p14Bold, p14Regular } from '../../primitives';
+import { code, cssVar, p14Bold, p14Regular } from '../../../primitives';
 import { css } from '@emotion/react';
 
 const contentStyles = css(p14Regular, {

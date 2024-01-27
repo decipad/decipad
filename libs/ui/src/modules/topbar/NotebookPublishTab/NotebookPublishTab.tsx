@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
-import { cssVar, p13Regular, p14Medium, p14Regular } from '../../primitives';
-import { Link } from '../../icons';
-import { Button, Dot, Toggle, Tooltip } from '../../atoms';
+import { cssVar, p13Regular, p14Medium, p14Regular } from '../../../primitives';
+import { Link } from '../../../icons';
+import { Button, Dot, Toggle, Tooltip } from '../../../shared';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { useCallback, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';

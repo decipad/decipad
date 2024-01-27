@@ -5,9 +5,9 @@ import {
   p13Regular,
   p14Medium,
   p14Regular,
-} from '../../primitives';
-import { Link as LinkIcon } from '../../icons';
-import { Tooltip, Link, Badge } from '../../atoms';
+} from '../../../primitives';
+import { Link as LinkIcon } from '../../../icons';
+import { Tooltip, Link, Badge } from '../../../shared';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';

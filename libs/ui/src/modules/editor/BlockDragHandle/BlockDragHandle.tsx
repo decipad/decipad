@@ -3,7 +3,13 @@ import type { BlockDependents } from '@decipad/remote-computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
-import { MenuItem, Tooltip, TriggerMenuItem } from '../../atoms';
+import {
+  MenuItem,
+  Tooltip,
+  TriggerMenuItem,
+  DeleteWithDepsMenuItem,
+  MenuList,
+} from '../../../shared';
 import {
   Delete,
   DragHandle,
@@ -14,13 +20,12 @@ import {
   Show,
   Sparkles,
   Switch,
-} from '../../icons';
-import * as icons from '../../icons';
-import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
-import { componentCssVars, cssVar, p12Medium } from '../../primitives';
-import { editorLayout } from '../../styles';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
-import { hideOnPrint } from '../../styles/editor-layout';
+} from '../../../icons';
+import * as icons from '../../../icons';
+import { componentCssVars, cssVar, p12Medium } from '../../../primitives';
+import { editorLayout } from '../../../styles';
+import { useEventNoEffect } from '../../../utils/useEventNoEffect';
+import { hideOnPrint } from '../../../styles/editor-layout';
 import { TabElement } from '@decipad/editor-types';
 
 const gridStyles = once(() =>

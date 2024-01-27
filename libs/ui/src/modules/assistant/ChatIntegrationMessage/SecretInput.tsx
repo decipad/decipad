@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { cssVar } from '../../primitives';
-import { Button } from '../../atoms';
+import { cssVar } from '../../../primitives';
+import { Button } from '../../../shared';
 import { useCallback } from 'react';
 
 const hoveredStyles = css({

@@ -2,7 +2,7 @@ import { mockConsoleWarn } from '@decipad/testutils';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
-import { getNumberType, getStringType } from '../../utils';
+import { getNumberType, getStringType } from '../../../utils';
 import { TableColumnMenu } from './TableColumnMenu';
 
 const props: ComponentProps<typeof TableColumnMenu> = {

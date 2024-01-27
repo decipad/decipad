@@ -7,20 +7,20 @@ import {
   Refresh,
   ThumbsDown,
   ThumbsUp,
-} from '../../icons';
+} from '../../../icons';
 import {
   componentCssVars,
   cssVar,
   p12Medium,
   p13Medium,
   p14Regular,
-} from '../../primitives';
+} from '../../../primitives';
 
 import { AssistantMessage } from '@decipad/react-contexts';
 import { ChatMarkdownRenderer } from '../ChatMarkdownRenderer/ChatMarkdownRenderer';
 import { css } from '@emotion/react';
 import copyToClipboard from 'copy-to-clipboard';
-import { Tooltip } from '../../atoms';
+import { Tooltip } from '../../../shared';
 import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 import { useCallback, useContext, useState } from 'react';
 import { noop } from '@decipad/utils';

@@ -1,9 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
 import { css } from '@emotion/react';
-import { cssVar, p12Bold, p13Medium, p13Regular } from '../../primitives';
+import { cssVar, p12Bold, p13Medium, p13Regular } from '../../../primitives';
 import { MessageStatus, SingleEvent } from '@decipad/react-contexts';
-import { Caret, Check, Spinner, Warning } from '../../icons';
+import { Caret, Check, Spinner, Warning } from '../../../icons';
 import { useLayoutEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 

@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import MathJax from 'react-mathjax-preview';
-import { cssVar } from '../../primitives';
-import { Warning } from '../../icons';
+import { cssVar } from '../../../primitives';
+import { Warning } from '../../../icons';
 import { noop } from '@decipad/utils';
 
 const wrapperStyles = css({

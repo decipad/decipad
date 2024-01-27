@@ -2,7 +2,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import * as icons from '../../../icons';
-import { IconPopover } from '../../molecules';
+import { IconPopover } from '../../../shared';
 import {
   cssVar,
   p14Regular,
