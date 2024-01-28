@@ -7,3 +7,14 @@ userIconKeys.forEach((key) => {
     throw new Error(`Missing user icon ${key}`);
   }
 });
+
+// receipt
+// kiosk
+// pinonmap
+// virus (move)
+// piggubank
+// headphones
+// party
+// cocktail
+// solarpanel
+// construction

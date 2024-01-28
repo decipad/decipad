@@ -45,7 +45,7 @@ export const userIconKeys = [
   'Truck',
   'Shirt',
   'CatPaw',
-  'CPU',
+  'Cpu',
   'Switch2',
   'Wheat',
   'Guitar',
