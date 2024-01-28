@@ -1,4 +1,5 @@
 export { Airplane } from './Airplane';
+export { Announcement } from './Announcement';
 export { Bank } from './Bank';
 export { Battery } from './Battery';
 export { Bolt } from './Bolt';

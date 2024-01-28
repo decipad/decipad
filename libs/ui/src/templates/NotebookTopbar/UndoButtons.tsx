@@ -1,4 +1,4 @@
-import { CircularArrow, CurvedArrow } from '../../icons';
+import { ArrowLeft, ArrowRight, CircularArrow } from '../../icons';
 import { p12Bold } from '../../primitives';
 import * as Styled from './styles';
 
@@ -24,10 +24,10 @@ export const UndoButtons: React.FC<UndoButtonsProps> = ({
   <Styled.ActionButtons>
     <div>
       <button type="button" onClick={onUndo} disabled={!canUndo}>
-        <CurvedArrow direction="left" active={canUndo} />
+        <ArrowLeft />
       </button>
       <button type="button" onClick={onRedo} disabled={!canRedo}>
-        <CurvedArrow direction="right" active={canRedo} />
+        <ArrowRight />
       </button>
     </div>
     {isEmbed && (

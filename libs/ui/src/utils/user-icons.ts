@@ -1,5 +1,5 @@
 import { isValidElementType } from 'react-is';
-import * as icons from '../icons';
+import * as icons from '../icons/notebook-icons';
 import { userIconKeys } from '@decipad/editor-types';
 
 userIconKeys.forEach((key) => {

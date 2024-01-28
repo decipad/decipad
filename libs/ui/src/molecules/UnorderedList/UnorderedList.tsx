@@ -1,7 +1,6 @@
 import { FC, ReactNode, Children, createContext, useContext } from 'react';
 import { css } from '@emotion/react';
 import { p16Regular } from '../../primitives';
-import { Bullet } from '../../icons';
 
 const Depth = createContext(0);
 
@@ -50,7 +49,7 @@ export const UnorderedList = ({
               contentEditable={false}
               css={bulletStyles}
             >
-              <Bullet depth={depth} />
+              {/* TODO: Add bullet icon */}
             </span>
             {child}
           </li>

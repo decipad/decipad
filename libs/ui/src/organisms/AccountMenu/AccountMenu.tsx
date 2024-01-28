@@ -4,7 +4,7 @@ import { FC } from 'react';
 
 import { noop } from '@decipad/utils';
 import { Divider, NavigationItem } from '../../atoms';
-import { Logout, Settings } from '../../icons';
+import { LogOut, Settings } from '../../icons';
 import { NavigationList } from '../../molecules';
 import { cssVar, p12Regular, p14Medium } from '../../primitives';
 
@@ -54,7 +54,7 @@ export const AccountMenu = ({
         >
           Account Settings
         </NavigationItem>
-        <NavigationItem icon={<Logout />} onClick={onLogout}>
+        <NavigationItem icon={<LogOut />} onClick={onLogout}>
           <span data-testid="log out">Log out</span>
         </NavigationItem>
       </NavigationList>

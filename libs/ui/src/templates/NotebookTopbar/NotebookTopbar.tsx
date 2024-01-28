@@ -2,7 +2,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { docs } from '@decipad/routing';
 import { FC } from 'react';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
-import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../icons';
+import { Cards, Deci, LeftArrowShort, Show, Sidebar } from '../../icons';
 import { NotebookAvatars, NotebookPath } from '../../molecules';
 import { HelpMenu } from '../../organisms';
 import { p13Bold } from '../../primitives';
@@ -54,7 +54,7 @@ const SidebarToggle: FC<TopbarActions> = ({
         {
           children: (
             <Styled.SidebarToggleTrigger>
-              <SidebarOpen />
+              <Sidebar />
             </Styled.SidebarToggleTrigger>
           ),
           onClick: onToggleSidebar,

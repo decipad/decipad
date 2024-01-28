@@ -4,7 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ReactNode, useMemo } from 'react';
 import { CodeVariableTooltip } from '..';
-import { List, Loading } from '../../icons';
+import { List, Warning } from '../../icons';
 import { cssVar } from '../../primitives';
 import { codeBlock, results } from '../../styles';
 import { getTypeIcon } from '../../utils';
@@ -59,7 +59,8 @@ export const CodeVariable = ({
       <span
         css={[results.resultLoadingIconStyles, { verticalAlign: 'middle' }]}
       >
-        <Loading />
+        {/* TODO: Add <Loading /> */}
+        <Warning />
       </span>
     );
 

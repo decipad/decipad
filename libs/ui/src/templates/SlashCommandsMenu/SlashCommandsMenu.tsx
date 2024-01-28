@@ -4,7 +4,7 @@ import {
   AreaChartSlash,
   BarChartSlash,
   Blockquote,
-  CSV,
+  Csv,
   Calculations,
   Callout,
   DataView,
@@ -17,7 +17,6 @@ import {
   Image,
   ImportTable,
   Input,
-  Integrations,
   LineChartSlash,
   PieChartSlash,
   Result,
@@ -27,6 +26,7 @@ import {
   TableSlash,
   Toggle,
   Value,
+  Warning,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -42,7 +42,8 @@ const integrationCmd = (paint?: Theme) => ({
   command: 'open-integration',
   title: 'Integrations',
   description: 'Connect to existing data',
-  icon: paintIcon(<Integrations />, paint),
+  // TODO: Add integrations icon
+  icon: paintIcon(<Warning />, paint),
   enabled: true,
   extraSearchTerms: [
     'data',
@@ -171,7 +172,7 @@ const integrationsGroups = (paint: boolean) => ({
       command: 'upload-csv',
       title: 'CSV',
       description: 'Upload an CSV file',
-      icon: paintIcon(<CSV />, paint ? 'Daffodil' : undefined),
+      icon: paintIcon(<Csv />, paint ? 'Daffodil' : undefined),
       enabled: true,
       extraSearchTerms: ['upload', 'csv', 'data', 'excel'],
     },
