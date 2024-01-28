@@ -4,7 +4,7 @@ interface SVGRProps {
   title?: string;
   titleId?: string;
 }
-export const TextStyle = ({
+export const Textstyle = ({
   title,
   titleId,
   ...props
