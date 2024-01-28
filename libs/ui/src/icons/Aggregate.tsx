@@ -13,26 +13,22 @@ export const Aggregate = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
       {title ? <title id={titleId}>{title}</title> : null}
-      <rect
-        width={3}
-        height={10}
-        x={10}
-        y={3}
+      <path
         fill="currentColor"
         fillOpacity={0.1}
-        rx={1}
+        d="M12 3.5h-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M4.5 4.833V4.5c0-.736.597-1.333 1.334-1.333H11.5c.736 0 1.334.597 1.334 1.333v7c0 .736-.598 1.333-1.334 1.333H8M9.833 3.333v9.334M4.5 8v4M6.5 10h-4"
+        d="M4.5 5.334V5c0-.736.597-1.333 1.334-1.333H11.5c.737 0 1.334.597 1.334 1.333v7c0 .737-.597 1.334-1.334 1.334H8M9.833 3.833v9.333M4.5 8.5v4M6.5 10.5h-4"
       />
     </svg>
   );

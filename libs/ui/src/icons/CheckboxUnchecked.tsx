@@ -13,19 +13,15 @@ export const CheckboxUnchecked = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
       {title ? <title id={titleId}>{title}</title> : null}
-      <rect
-        width={11.8}
-        height={11.8}
-        x={2.1}
-        y={2.1}
+      <path
         stroke="currentColor"
         strokeWidth={1.2}
-        rx={2.4}
+        d="M11.5 2.6h-7A2.4 2.4 0 0 0 2.1 5v7a2.4 2.4 0 0 0 2.4 2.4h7a2.4 2.4 0 0 0 2.4-2.4V5a2.4 2.4 0 0 0-2.4-2.4Z"
       />
       <path
         stroke="currentColor"
@@ -33,7 +29,7 @@ export const CheckboxUnchecked = ({
         strokeLinejoin="round"
         strokeOpacity={0.1}
         strokeWidth={1.2}
-        d="m5.6 8.002 2 2.4 3.2-4"
+        d="m5.6 8.502 2 2.4 3.2-4"
       />
     </svg>
   );

@@ -13,32 +13,24 @@ export const Placeholder = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
       {title ? <title id={titleId}>{title}</title> : null}
-      <rect
-        width={12}
-        height={12}
-        x={2}
-        y={2}
+      <path
         fill="currentColor"
         fillOpacity={0.1}
-        rx={6}
+        d="M14 8.5a6 6 0 1 0-12 0 6 6 0 0 0 12 0"
       />
-      <rect
-        width={12}
-        height={12}
-        x={2}
-        y={2}
+      <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.114}
-        rx={6}
+        d="M14 8.5a6 6 0 1 0-12 0 6 6 0 0 0 12 0"
       />
-      <path stroke="currentColor" strokeWidth={1.114} d="M14 2 2 14" />
+      <path stroke="currentColor" strokeWidth={1.114} d="m14 2.5-12 12" />
     </svg>
   );
 };

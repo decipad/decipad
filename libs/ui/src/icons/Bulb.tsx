@@ -13,7 +13,7 @@ export const Bulb = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -25,14 +25,14 @@ export const Bulb = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M8 2.5c-2.667 0-4 2.086-4 3.983 0 3.034 2.286 3.414 2.286 4.552v1.707a.76.76 0 0 0 .762.758h1.904a.76.76 0 0 0 .762-.758v-1.708C9.714 9.897 12 9.518 12 6.483 12 4.586 10.667 2.5 8 2.5"
+        d="M8 3C5.333 3 4 5.086 4 6.983c0 3.034 2.286 3.414 2.286 4.552v1.707a.76.76 0 0 0 .762.758h1.904a.76.76 0 0 0 .762-.758v-1.708c0-1.137 2.286-1.517 2.286-4.551C12 5.086 10.667 3 8 3"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M7 11.5h2"
+        d="M7 12h2"
       />
     </svg>
   );

@@ -13,7 +13,7 @@ export const Percentage = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,13 +23,13 @@ export const Percentage = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="m12 4-8 8"
+        d="m12 4.5-8 8"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M11.048 12a.952.952 0 1 0 0-1.905.952.952 0 0 0 0 1.905M4.952 5.905a.952.952 0 1 0 0-1.905.952.952 0 0 0 0 1.905"
+        d="M11.048 12.5a.952.952 0 1 0 0-1.905.952.952 0 0 0 0 1.905M4.952 6.405a.952.952 0 1 0 0-1.905.952.952 0 0 0 0 1.905"
       />
     </svg>
   );

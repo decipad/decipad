@@ -13,7 +13,7 @@ export const ArrowRight2 = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const ArrowRight2 = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M9.166 11.5 12.833 8 9.166 4.5M3.167 8h9.5"
+        d="m9.166 12 3.667-3.5L9.166 5M3.167 8.5h9.5"
       />
     </svg>
   );

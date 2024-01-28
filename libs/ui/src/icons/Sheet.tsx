@@ -13,7 +13,7 @@ export const Sheet = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -25,14 +25,14 @@ export const Sheet = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M4.599 13.8h6.8a1.6 1.6 0 0 0 1.6-1.6V5.6L9.6 2.198h-5a1.6 1.6 0 0 0-1.6 1.6V12.2a1.6 1.6 0 0 0 1.6 1.6"
+        d="M4.599 14.3h6.8a1.6 1.6 0 0 0 1.6-1.6V6.1L9.6 2.698h-5a1.6 1.6 0 0 0-1.6 1.6V12.7a1.6 1.6 0 0 0 1.6 1.6"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M12.801 5.8h-3.4V2.4M6.2 10.6h3.6M6.2 8.2h3.6"
+        d="M12.801 6.3h-3.4V2.9M6.2 11.1h3.6M6.2 8.7h3.6"
       />
     </svg>
   );

@@ -13,7 +13,7 @@ export const AlignArrowDown = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const AlignArrowDown = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M3.167 3.167h9.666M8 12.833v-7M10.167 10.5 8 12.833 5.834 10.5"
+        d="M3.167 3.667h9.666M8 13.333v-7M10.167 11 8 13.333 5.834 11"
       />
     </svg>
   );

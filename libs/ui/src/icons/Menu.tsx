@@ -13,7 +13,7 @@ export const Menu = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const Menu = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M3.2 8.2h9.4M3.2 5h9.4M3.2 11.4h9.4"
+        d="M3.2 8.7h9.4M3.2 5.5h9.4M3.2 11.9h9.4"
       />
     </svg>
   );

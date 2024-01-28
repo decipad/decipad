@@ -13,7 +13,7 @@ export const Descending = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const Descending = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M6.733 9.722 4.455 12 2.177 9.723M4.456 6.533V12M12.2 7.444H8.1M12.2 11.089H9.011M12.2 3.8H4.455"
+        d="M6.733 10.222 4.455 12.5l-2.278-2.277M4.456 7.033V12.5M12.2 7.944H8.1M12.2 11.589H9.011M12.2 4.3H4.455"
       />
     </svg>
   );

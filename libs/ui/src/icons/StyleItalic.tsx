@@ -13,7 +13,7 @@ export const StyleItalic = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const StyleItalic = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M12 3.428H6.857M9.143 12.572H4M9.714 3.428l-3.428 9.143"
+        d="M12 3.928H6.857M9.143 13.072H4M9.714 3.928l-3.428 9.143"
       />
     </svg>
   );

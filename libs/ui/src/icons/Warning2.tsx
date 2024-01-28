@@ -13,7 +13,7 @@ export const Warning2 = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,12 +23,12 @@ export const Warning2 = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12"
+        d="M8 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12"
       />
       <path
         fill="currentColor"
         fillRule="evenodd"
-        d="M8 4.516c.457 0 .828.37.828.828V7a.828.828 0 1 1-1.656 0V5.344c0-.457.37-.828.828-.828M8.828 10.311a.828.828 0 1 1-1.656 0 .828.828 0 0 1 1.656 0"
+        d="M8 5.016c.457 0 .828.37.828.828V7.5a.828.828 0 1 1-1.656 0V5.844c0-.457.37-.828.828-.828M8.828 10.811a.828.828 0 1 1-1.656 0 .828.828 0 0 1 1.656 0"
         clipRule="evenodd"
       />
     </svg>

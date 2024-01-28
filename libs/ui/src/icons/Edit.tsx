@@ -13,7 +13,7 @@ export const Edit = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const Edit = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.313}
-        d="m9.007 4.5 2.5 2.5"
+        d="m9.007 5 2.5 2.5"
       />
       <path
         fill="currentColor"
@@ -32,7 +32,7 @@ export const Edit = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="m3 13 2.933-.69 6.865-6.865a.69.69 0 0 0 0-.976L11.53 3.202a.69.69 0 0 0-.976 0L3.69 10.067z"
+        d="m3 13.5 2.933-.69 6.865-6.865a.69.69 0 0 0 0-.976L11.53 3.702a.69.69 0 0 0-.976 0L3.69 10.567z"
       />
     </svg>
   );

@@ -13,7 +13,7 @@ export const Textstyle = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const Textstyle = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M3 13 8 3l5 10M5 10h6"
+        d="m3 13.5 5-10 5 10M5 10.5h6"
       />
     </svg>
   );

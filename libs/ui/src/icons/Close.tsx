@@ -13,7 +13,7 @@ export const Close = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -22,14 +22,14 @@ export const Close = ({
         stroke="currentColor"
         strokeLinecap="round"
         strokeWidth={1.2}
-        d="m10.829 5.172-5.657 5.657"
+        d="m10.829 5.672-5.657 5.657"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="m5.171 5.172 5.657 5.657"
+        d="m5.171 5.672 5.657 5.657"
       />
     </svg>
   );

@@ -13,7 +13,7 @@ export const Cluster = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -25,14 +25,14 @@ export const Cluster = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12"
+        d="M8 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M6.5 6.5 8 5l1.5 1.5M9.5 9.5 8 11 6.5 9.5"
+        d="M6.5 7 8 5.5 9.5 7M9.5 10 8 11.5 6.5 10"
       />
     </svg>
   );

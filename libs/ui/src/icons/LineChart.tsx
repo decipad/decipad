@@ -13,7 +13,7 @@ export const LineChart = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,14 +23,14 @@ export const LineChart = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M2 2v12h12"
+        d="M2 2.5v12h12"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="m13.5 3.5-3.389 6.27-2.444-2.462L4.5 11"
+        d="m13.5 4-3.389 6.27-2.444-2.462L4.5 11.5"
       />
     </svg>
   );

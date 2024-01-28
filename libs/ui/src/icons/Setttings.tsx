@@ -13,7 +13,7 @@ export const Setttings = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const Setttings = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M3.167 5.333h1.666M8.5 5.333h4.333M3.167 10.667h5M11.834 10.667h1"
+        d="M3.167 5.833h1.666M8.5 5.833h4.333M3.167 11.167h5M11.834 11.167h1"
       />
       <path
         fill="currentColor"
@@ -32,7 +32,7 @@ export const Setttings = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M6.667 6.833a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M10 12.167a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
+        d="M6.667 7.333a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M10 12.667a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
       />
     </svg>
   );

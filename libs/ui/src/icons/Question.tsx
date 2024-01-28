@@ -13,7 +13,7 @@ export const Question = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,14 +23,14 @@ export const Question = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12"
+        d="M8 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M6 6.036a2 2 0 0 1 3.887.667c0 1.333-2 2-2 2M7.94 11h.006"
+        d="M6 6.536a2 2 0 0 1 3.887.667c0 1.333-2 2-2 2M7.94 11.5h.006"
       />
     </svg>
   );

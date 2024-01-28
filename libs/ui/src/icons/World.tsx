@@ -13,7 +13,7 @@ export const World = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -24,20 +24,13 @@ export const World = ({
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12"
+        d="M8 14.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M11 8c0 3.724-1.853 6-3 6s-3-2.276-3-6 1.853-6 3-6 3 2.276 3 6"
-      />
-      <path fill="currentColor" fillOpacity={0.1} d="M2 8h12" />
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M2 8h12"
+        d="M11 8.5c0 3.724-1.853 6-3 6s-3-2.276-3-6 1.853-6 3-6 3 2.276 3 6M2 8.5h12"
       />
     </svg>
   );

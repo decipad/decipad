@@ -13,7 +13,7 @@ export const Flag = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const Flag = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M3.167 3.833v9"
+        d="M3.167 4.333v9"
       />
       <path
         fill="currentColor"
@@ -32,7 +32,7 @@ export const Flag = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M3.167 10.167V3.833S4 3.167 6 3.167s3 1 4.666 1c1.667 0 2.167-.334 2.167-.334L10.5 7l2.333 3.167s-.5.666-2.167.666C9 10.833 7.666 9.5 6 9.5c-1.667 0-2.833.667-2.833.667"
+        d="M3.167 10.667V4.333S4 3.667 6 3.667s3 1 4.666 1c1.667 0 2.167-.334 2.167-.334L10.5 7.5l2.333 3.167s-.5.666-2.167.666C9 11.333 7.666 10 6 10c-1.667 0-2.833.667-2.833.667"
       />
     </svg>
   );

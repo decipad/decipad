@@ -13,7 +13,7 @@ export const Key = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -24,11 +24,11 @@ export const Key = ({
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
-        d="M10.069 8.862a2.931 2.931 0 1 0-2.865-2.307L3 10.759v2.242H5.24l.517-.518v-1.207h1.207l.862-.862V9.207h1.207l.412-.411c.2.044.41.066.623.066"
+        d="M10.069 9.362a2.931 2.931 0 1 0-2.865-2.307L3 11.259v2.242H5.24l.517-.518v-1.207h1.207l.862-.862V9.707h1.207l.412-.411c.2.044.41.066.623.066"
       />
       <path
         stroke="currentColor"
-        d="M11.104 5.241a.345.345 0 1 1-.69 0 .345.345 0 0 1 .69 0Z"
+        d="M11.104 5.741a.345.345 0 1 1-.69 0 .345.345 0 0 1 .69 0Z"
       />
     </svg>
   );

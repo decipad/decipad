@@ -13,7 +13,7 @@ export const Timer = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,14 +23,14 @@ export const Timer = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0"
+        d="M14 8.5a6 6 0 1 1-12 0 6 6 0 0 1 12 0"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M8 5v2.955L10 10"
+        d="M8 5.5v2.955l2 2.045"
       />
     </svg>
   );

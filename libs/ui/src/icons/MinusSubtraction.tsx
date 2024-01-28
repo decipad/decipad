@@ -13,7 +13,7 @@ export const MinusSubtraction = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const MinusSubtraction = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.4}
-        d="M4 8h8"
+        d="M4 8.5h8"
       />
     </svg>
   );

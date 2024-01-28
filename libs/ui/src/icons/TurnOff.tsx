@@ -13,7 +13,7 @@ export const TurnOff = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,13 +23,13 @@ export const TurnOff = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M4.833 4.03a5.118 5.118 0 1 0 6.383-.094"
+        d="M4.833 4.53a5.118 5.118 0 1 0 6.383-.094"
       />
       <path
         stroke="currentColor"
         strokeLinecap="round"
         strokeWidth={1.3}
-        d="M8 3v5"
+        d="M8 3.5v5"
       />
     </svg>
   );

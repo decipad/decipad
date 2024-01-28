@@ -13,7 +13,7 @@ export const ListBulleted = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const ListBulleted = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M3.45 8.15h.3M3.45 4.95h.3M3.45 11.35h.3M6.65 8.15h5.9M6.65 4.95h5.9M6.65 11.35h5.9"
+        d="M3.45 8.65h.3M3.45 5.45h.3M3.45 11.85h.3M6.65 8.65h5.9M6.65 5.45h5.9M6.65 11.85h5.9"
       />
     </svg>
   );

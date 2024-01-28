@@ -13,7 +13,7 @@ export const Date = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const Date = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M3 5.44C3 4.645 3.618 4 4.38 4h7.24c.763 0 1.38.645 1.38 1.44v6.12c0 .795-.617 1.44-1.38 1.44H4.38C3.617 13 3 12.355 3 11.56zM5 3v2M11 3v2M5 7.5h6"
+        d="M3 5.94c0-.795.618-1.44 1.38-1.44h7.24c.763 0 1.38.645 1.38 1.44v6.12c0 .795-.617 1.44-1.38 1.44H4.38c-.762 0-1.38-.645-1.38-1.44zM5 3.5v2M11 3.5v2M5 8h6"
       />
     </svg>
   );

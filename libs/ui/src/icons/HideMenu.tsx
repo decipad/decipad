@@ -13,7 +13,7 @@ export const HideMenu = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const HideMenu = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.3}
-        d="M8 4 4 8l4 4M12 4 8 8l4 4"
+        d="m8 4.5-4 4 4 4M12 4.5l-4 4 4 4"
       />
     </svg>
   );

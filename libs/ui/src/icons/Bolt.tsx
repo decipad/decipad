@@ -13,7 +13,7 @@ export const Bolt = ({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
-      viewBox="0 0 16 16"
+      viewBox="0 0 16 17"
       aria-labelledby={titleId}
       {...props}
     >
@@ -23,7 +23,7 @@ export const Bolt = ({
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth={1.2}
-        d="M7.048 9.034H4L8.952 2v4.966H12L7.048 14V9.034"
+        d="M7.048 9.534H4L8.952 2.5v4.966H12L7.048 14.5V9.534"
       />
     </svg>
   );
