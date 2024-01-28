@@ -6,7 +6,6 @@ on:
     # future PRs.
     branches: [main]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
@@ -14,13 +13,12 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
       - 'apps/docs/**'
 env:
-  PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}
+  PERCY_PARALLEL_NONCE: ${{ github.run_id }}-${{ github.run_number }}-${{ github.run_attempt }}
 
 jobs:
   build:
@@ -41,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: buildjet/setup-node@v3
+        uses: buildjet/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
           cache: yarn
@@ -66,17 +64,17 @@ jobs:
         env:
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
+          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
+          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
           VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
-          VITE_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
-          VITE_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
           DECI_VERBOSE: true
           PERCY_PARALLEL_TOTAL: 2
         run: ./scripts/e2e.sh ${{ matrix.shard }} ${{ strategy.job-total }}
 
       - name: Upload Blob Report to GitHub Actions Artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: all-blob-reports
@@ -109,7 +107,7 @@ jobs:
         run: yarn install --ignore-engines --ignore=apps/docs
 
       - name: Download blob reports from GitHub Actions Artifacts
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: all-blob-reports
           path: all-blob-reports
@@ -120,7 +118,7 @@ jobs:
         run: npx playwright merge-reports --reporter html ./all-blob-reports
 
       - name: Upload HTML Report
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: html-report--attempt-${{ github.run_attempt }}
           path: playwright-report

@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
@@ -12,7 +11,6 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
@@ -31,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Use Node.js
-        uses: buildjet/setup-node@v3
+        uses: buildjet/setup-node@v4
         with:
           node-version: 18.x
           cache: yarn
@@ -55,15 +53,15 @@ jobs:
       - name: Run e2e & Visual Regression Tests
         env:
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
+          STRIPE_EXTRA_CREDITS_PRODUCT_ID: '${{secrets.DEV_STRIPE_EXTRA_CREDITS_PRODUCT_ID}}'
+          STRIPE_SUBSCRIPTIONS_PRODUCT_ID: '${{secrets.DEV_STRIPE_SUBSCRIPTIONS_PRODUCT_ID}}'
           VITE_STRIPE_PAYMENT_LINK: '${{secrets.DEV_STRIPE_PAYMENT_LINK}}'
           VITE_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.DEV_STRIPE_CUSTOMER_PORTAL_LINK}}'
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
-          VITE_MAX_CREDITS_FREE: '${{secrets.DECI_MAX_CREDITS_FREE}}'
-          VITE_MAX_CREDITS_PRO: '${{secrets.DECI_MAX_CREDITS_PRO}}'
           DECI_VERBOSE: false
         run: ./scripts/e2e-smoke.sh
 
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: playwright-report

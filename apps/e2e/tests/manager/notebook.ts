@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-wait-for-selector */
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { cleanText, Timeouts } from '../../utils/src';
 import { ControlPlus } from '../../utils/page/Editor';
@@ -77,10 +78,10 @@ export class Notebook {
     await this.newTab.click();
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await this.page.waitForTimeout(Timeouts.computerDelay);
+    await this.page.waitForTimeout(Timeouts.syncDelay);
 
     if (name) {
-      await this.page.keyboard.type(name, { delay: 100 });
+      await this.page.keyboard.type(name, { delay: 200 });
     }
     await this.page.keyboard.press('Enter');
   }
@@ -234,7 +235,10 @@ export class Notebook {
     } else {
       await this.getTab(oldTab).dblclick();
     }
-    await this.page.keyboard.type(newName);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.syncDelay);
+
+    await this.page.keyboard.type(newName, { delay: 200 });
     await this.page.keyboard.press('Enter');
   }
 
@@ -519,6 +523,7 @@ export class Notebook {
    * ```
    */
   async updateNotebookTitle(title: string) {
+    await expect(this.notebookTitle).toBeVisible();
     // make sure notebook is editable in 3s
     await this.notebookTitle.click({ timeout: 3000 });
     await ControlPlus(this.page, 'A');
@@ -526,9 +531,9 @@ export class Notebook {
     await this.notebookTitle.fill(title);
     await expect(this.notebookTitle).toHaveText(title);
     await expect(async () => {
-      await expect(
-        await this.page.getByText(title.substring(0, 20)).count()
-      ).toEqual(2);
+      expect(await this.page.getByText(title.substring(0, 20)).count()).toEqual(
+        2
+      );
     }).toPass();
   }
 
@@ -885,6 +890,9 @@ export class Notebook {
 
     await this.page.keyboard.press('Backspace');
     await this.page.keyboard.type(identifier);
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await this.page.waitForTimeout(Timeouts.tableDelay);
 
     await this.page.click('div [data-testid="input-widget-name"] >> nth=-1');
     await this.page.keyboard.press('ArrowDown');
@@ -1364,6 +1372,6 @@ export class Notebook {
 
   async deleteBlock(index: number) {
     await this.page.getByTestId('drag-handle').nth(index).click();
-    await this.page.getByRole('menuitem', { name: 'Delete Delete' }).click();
+    await this.page.getByRole('menuitem', { name: 'Delete' }).click();
   }
 }
