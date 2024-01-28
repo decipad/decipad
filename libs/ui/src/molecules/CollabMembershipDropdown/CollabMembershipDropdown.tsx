@@ -10,7 +10,7 @@ import {
   cssVar,
   p13Medium,
 } from '../../primitives';
-import { Caret } from '../../icons/Caret/Caret';
+import { CaretDown } from '../../icons';
 import { MenuList } from '..';
 import { PermissionType } from '../../types';
 
@@ -69,7 +69,7 @@ export const CollabMembershipDropdown: FC<CollabAccessDropdownProps> = ({
         onClick={noop}
         color={isInvitationPicker ? 'transparent' : 'default'}
       >
-        <Caret variant="down" />
+        <CaretDown />
       </TextAndIconButton>
     </div>
   );

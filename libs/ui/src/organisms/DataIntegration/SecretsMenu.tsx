@@ -56,7 +56,7 @@ export const SecretsMenu: FC<SecretsMenuProps> = ({
               Insert Secret
             </span>
             <span css={iconStyles} data-testid="insert-secret-button">
-              <Caret variant="down" />
+              <CaretDown />
             </span>
           </span>
         }

@@ -165,7 +165,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                 }}
                 data-testid="unit-picker-button"
               >
-                <Caret variant="down" />
+                <CaretDown />
               </span>
             </span>
           }

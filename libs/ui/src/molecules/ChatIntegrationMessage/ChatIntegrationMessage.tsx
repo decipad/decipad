@@ -11,7 +11,7 @@ import { ELEMENT_INTEGRATION, MyValue } from '@decipad/editor-types';
 import { EElementOrText } from '@udecode/plate-common';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { useWorker } from '@decipad/editor-hooks';
-import { Chevron, Code, DeciAI, Duplicate } from '../../icons';
+import { CaretDown, CaretUp, Code, DeciAi, Duplicate } from '../../icons';
 import {
   componentCssVars,
   cssVar,
@@ -307,7 +307,8 @@ const Integration = ({
             css={showCodeButtonStyles}
           >
             {showCode ? 'Hide' : 'Show'}
-            <Chevron type={showCode ? 'collapse' : 'expand'} />
+
+            {showCode ? <CaretUp /> : <CaretDown />}
           </button>
         </div>
         {showCode && (
@@ -425,7 +426,7 @@ export const ChatIntegrationMessage: React.FC<Props> = ({
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
-        <DeciAI />
+        <DeciAi />
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />

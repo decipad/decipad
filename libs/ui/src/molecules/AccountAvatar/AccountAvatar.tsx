@@ -5,9 +5,10 @@ import { ComponentProps, useState } from 'react';
 
 import { noop } from '@decipad/utils';
 import { Avatar } from '../../atoms';
-import { Chevron } from '../../icons';
+
 import { p12Medium, shortAnimationDuration } from '../../primitives';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { CaretDown, CaretUp } from '../../icons';
 
 const avatarGridStyles = css(p12Medium, {
   display: 'grid',
@@ -49,7 +50,7 @@ export const AccountAvatar = ({
 
       {variant && (
         <div css={chevronStyles(hoverSelector)}>
-          <Chevron type={menuOpen ? 'collapse' : 'expand'} />
+          {menuOpen ? <CaretDown /> : <CaretUp />}
         </div>
       )}
       <p></p>

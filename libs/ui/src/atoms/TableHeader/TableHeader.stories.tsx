@@ -27,7 +27,7 @@ export const WithRightSlotIcon: StoryFn<typeof args> = (props) => (
     {...props}
     menu={
       <div style={{ width: '16px', height: '16px' }}>
-        <Caret variant="down" />
+        <CaretDown />
       </div>
     }
   />

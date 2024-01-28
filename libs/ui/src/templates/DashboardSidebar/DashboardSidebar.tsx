@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 import { AccountAvatar } from '../../molecules';
 
-import { Sidebar } from '../../icons/Sidebar/Sidebar';
+import { Sidebar } from '../../icons';
 import {
   AccountMenu,
   WorkspaceLogo,

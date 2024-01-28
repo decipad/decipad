@@ -39,7 +39,7 @@ const args: ComponentProps<typeof NotebookTopbar> = {
           }}
         >
           <NotebookPath concatName notebookName={notebookName} />
-          <Caret variant="down" />
+          <CaretDown />
         </div>
       }
       notebookStatus={

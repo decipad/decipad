@@ -56,7 +56,7 @@ export const ConnectionsMenu: FC<ConnectionMenuProps> = ({
               {selectedDataSource ?? 'Data Connections'}
             </span>
             <span css={iconStyles} data-testid="insert-data-connections-button">
-              <Caret variant="down" />
+              <CaretDown />
             </span>
           </span>
         }

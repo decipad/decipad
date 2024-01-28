@@ -66,7 +66,7 @@ export const WorkspaceLogo = (props: WorkspaceLogoProps): ReturnType<FC> => {
           </span>
         </div>
         <span css={arrowDownButtonStyles}>
-          <Caret variant="down" />
+          <CaretDown />
         </span>
       </div>
     </div>

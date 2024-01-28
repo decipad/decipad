@@ -2,9 +2,9 @@
 import type { Result } from '@decipad/remote-computer';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Caret } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar, p24Medium } from '../../primitives';
+import { CaretDown, CaretUp } from '../../icons';
 
 const mainStyles = (readOnly: boolean, selected: boolean) =>
   css(p24Medium, {
@@ -70,7 +70,7 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
       {showMenu && (
         <div css={{ width: '20px' }}>
           <div css={{ width: 20, height: 20 }}>
-            <Caret variant={openMenu ? 'up' : 'down'} color="normal" />
+            {openMenu ? <CaretUp /> : <CaretDown />}
           </div>
         </div>
       )}

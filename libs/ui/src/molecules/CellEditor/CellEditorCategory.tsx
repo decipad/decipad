@@ -6,7 +6,7 @@ import { CodeResult, DropdownMenu } from '../../organisms';
 import { SelectItems } from 'libs/ui/src/atoms';
 import { getNode, setNodes } from '@udecode/plate-common';
 import { useMyEditorRef, TableHeaderElement } from '@decipad/editor-types';
-import { Caret } from '../../icons';
+import { CaretDown, CaretUp } from '../../icons';
 import { nanoid } from 'nanoid';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -123,9 +123,7 @@ export const CellEditorCategory: FC<CellProps> = (cellProps) => {
           {result?.result != null && (
             <CodeResult value={result.result.value} type={result.result.type} />
           )}
-          <div css={caretStyles}>
-            <Caret variant={open ? 'up' : 'down'} />
-          </div>
+          <div css={caretStyles}>{open ? <CaretUp /> : <CaretDown />}</div>
         </div>
       </DropdownMenu>
     </div>

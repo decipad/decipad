@@ -24,8 +24,8 @@ import {
   Plus,
   Sparkles,
   Users,
+  DeciBoxes,
 } from '../../icons';
-import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 import { NavigationList } from '../../molecules';
 import {
   OpaqueColor,

@@ -17,7 +17,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Brush,
-  Caret,
+  CaretDown,
+  CaretUp,
   Edit,
   Hide,
   Plus,
@@ -465,7 +466,7 @@ const Tab: FC<TabProps> = ({
           dropdown
           trigger={
             <IconWrapper data-testid="tab-options-button">
-              <Caret variant={open ? 'up' : 'down'} />
+              {open ? <CaretUp /> : <CaretDown />}
             </IconWrapper>
           }
           open={open}

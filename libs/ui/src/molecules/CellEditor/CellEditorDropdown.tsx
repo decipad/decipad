@@ -5,8 +5,8 @@ import { CodeResult, DropdownMenu } from '../../organisms';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SelectItems } from '../../atoms';
 import { useDropdownConsumer } from '@decipad/editor-hooks';
-import { Caret } from '../../icons';
 import { focusEditor, useEditorRef } from '@udecode/plate-common';
+import { CaretDown, CaretUp } from '../../icons';
 
 export const CellEditorDropdown = (cellProps: CellProps) => {
   const { cellType, onChange, value } = cellProps;
@@ -68,7 +68,7 @@ export const CellEditorDropdown = (cellProps: CellProps) => {
             />
           )}
           <div css={{ width: 16, height: 16, marginLeft: 'auto' }}>
-            <Caret variant={open ? 'up' : 'down'} />
+            {open ? <CaretUp /> : <CaretDown />}
           </div>
         </div>
       </DropdownMenu>

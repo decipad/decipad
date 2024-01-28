@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 
 import {
-  DeciAI,
+  DeciAi,
   Duplicate,
   Feedback,
   Refresh,
@@ -183,7 +183,7 @@ export const ChatAssistantMessage: React.FC<Props> = ({
   return (
     <div css={wrapperStyles}>
       <div css={avatarStyles}>
-        <DeciAI />
+        <DeciAi />
       </div>
       <div css={contentStyles}>
         <ChatMarkdownRenderer content={content} />

@@ -99,7 +99,7 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
                 {externalData.dataSourceName}
               </span>
               <div css={{ width: '16px' }}>
-                <Caret variant="down" />
+                <CaretDown />
               </div>
             </div>
           }
@@ -377,7 +377,7 @@ function NewDataConnection({
                       >
                         {protocol ?? placeholderList.mysql}
                         <div css={{ width: '16px' }}>
-                          <Caret variant="down" />
+                          <CaretDown />
                         </div>
                       </div>
                     }

@@ -3,7 +3,7 @@
 import { css } from '@emotion/react';
 import { cssVar, p13Medium } from '../../primitives';
 import { EventMessage, MessageStatus } from '@decipad/react-contexts';
-import { Feedback, Refresh, Sparkles, Spinner, Warning } from '../../icons';
+import { Feedback, Refresh, Sparkles, Warning } from '../../icons';
 import { Tooltip } from '../../atoms';
 import { AssistantFeedbackPopUp } from '../AssistantFeedbackPopUp/AssistantFeedbackPopUp';
 import { useCallback, useState } from 'react';
@@ -94,7 +94,8 @@ const messageMeta = (status: MessageStatus) => {
   switch (status) {
     case 'pending':
       return {
-        icon: <Spinner />,
+        // TODO: ICONS Add <Spinner /> icon
+        icon: <Warning />,
       };
     case 'error':
       return {

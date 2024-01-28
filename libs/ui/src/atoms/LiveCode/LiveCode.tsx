@@ -5,7 +5,6 @@ import {
   Bolt,
   Calendar,
   CheckboxSelected,
-  Loading,
   Number,
   TableSmall,
   Text,
@@ -63,7 +62,8 @@ const getIconForType = (type?: Kind): ReactNode => {
     case 'type-error':
       return <Warning />;
     case 'pending':
-      return <Loading />;
+      // TODO: ICONS Add <Loading />
+      return <Warning />;
     default:
       return <Bolt />;
   }

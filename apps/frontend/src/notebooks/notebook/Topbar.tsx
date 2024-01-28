@@ -234,7 +234,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           trigger={
             <MenuItemButton data-testId="notebook-actions">
               <NotebookPath concatName notebookName={notebookName} />
-              <Caret variant="down" />
+              <CaretDown />
             </MenuItemButton>
           }
           notebookStatus={

@@ -3,7 +3,7 @@
 import { css } from '@emotion/react';
 import { cssVar, p12Bold, p13Medium, p13Regular } from '../../primitives';
 import { MessageStatus, SingleEvent } from '@decipad/react-contexts';
-import { Caret, Check, Spinner, Warning } from '../../icons';
+import { CaretDown, CaretUp, Check, Warning } from '../../icons';
 import { useLayoutEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -208,7 +208,8 @@ const getEventMeta = (status: MessageStatus) => {
     case 'pending':
       return {
         label: 'Hold on, working on it...',
-        icon: <Spinner />,
+        // TODO: ICONS Add <Spinner /> icon
+        icon: <Warning />,
       };
     case 'error':
       return {
@@ -264,7 +265,7 @@ export const ChatEventGroupMessage: React.FC<Props> = ({ status, events }) => {
           >
             <span>{collapsed ? 'Open' : 'Collapse'}</span>
             <span css={collapseButtonIconStyles}>
-              <Caret variant={collapsed ? 'down' : 'up'} />
+              {collapsed ? <CaretDown /> : <CaretUp />}
             </span>
           </button>
         )}
