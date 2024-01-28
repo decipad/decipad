@@ -5,7 +5,7 @@ import { css } from '@emotion/react';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, useState } from 'react';
 import { ColorPicker, Divider, NotebookIconButton } from '../../atoms';
-import * as icons from '../../icons';
+import * as icons from '../../icons/notebook-icons';
 import { Close } from '../../icons';
 import { cssVar, p13Medium, useThemeColor } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
