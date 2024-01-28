@@ -10,7 +10,7 @@ const styles = css({
   minHeight: '100%',
   position: 'relative',
   display: 'grid',
-  padding: 24,
+  padding: 16,
   gap: 16,
   gridTemplateColumns: '256px auto',
   gridTemplateRows: 'auto',

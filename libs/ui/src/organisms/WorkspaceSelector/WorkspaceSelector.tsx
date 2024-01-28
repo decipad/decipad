@@ -35,7 +35,7 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
             <Styled.Name>{name}</Styled.Name>
             <Styled.Description>
               {membersCount === 1
-                ? 'Private workspace'
+                ? 'Private'
                 : `${membersCount} ${pluralize('member', membersCount)}`}
               <Styled.Badge isPremium={isPremium}>
                 {isPremium ? 'PRO' : 'FREE'}

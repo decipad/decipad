@@ -5,7 +5,7 @@ import {
   easingTiming,
   p10Bold,
   p12Medium,
-  p15Medium,
+  p14Medium,
 } from '../../primitives';
 import { motion } from 'framer-motion';
 
@@ -33,6 +33,10 @@ export const SelectorButton = styled(motion.button)<SelectorButtonProps>(
       '&:active': {
         backgroundColor: cssVar('backgroundHeavy'),
       },
+
+      '&:focus-visible': {
+        boxShadow: `0 0 0 2px ${cssVar('focusOutline')}`,
+      },
     },
     props.isSelected && {
       backgroundColor: cssVar('backgroundHeavy'),
@@ -58,7 +62,7 @@ export const Profile = styled.div({
   paddingTop: 2,
 });
 
-export const Name = styled.p(p15Medium, {
+export const Name = styled.p(p14Medium, {
   lineHeight: 1,
   margin: 0,
   color: cssVar('textHeavy'),
@@ -112,5 +116,6 @@ export const ToggleButton = styled.span({
 });
 
 export const MenuWrapper = styled(motion.div)({
+  width: '100%',
   maxWidth: 256,
 });
