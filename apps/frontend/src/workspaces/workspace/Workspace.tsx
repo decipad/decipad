@@ -148,6 +148,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         sections: w.sections.map((s) => ({
           id: s.id,
           name: s.name,
+          color: s.color,
         })),
       })),
     [allWorkspaces, workspaceId]
@@ -276,7 +277,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
         }
-        onClickWorkspace={(id) => {
+        onNavigateWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}
         onCreateSection={createSection}

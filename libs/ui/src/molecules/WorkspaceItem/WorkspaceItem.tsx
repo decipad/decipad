@@ -1,9 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
-import { Avatar, NavigationItem } from '../../atoms';
+import { Avatar } from '../../atoms';
 import { Check } from '../../icons';
 import { cssVar, p12Regular, p14Medium } from '../../primitives';
 
@@ -48,69 +47,58 @@ const checkmarkStyles = css({
 export interface WorkspaceItemProps {
   readonly id: string;
   readonly name: string;
-  readonly imageHash?: string;
-  readonly isActive?: boolean;
-  readonly membersCount?: number | null;
-  readonly onWorkspaceNavigate?: (id: string) => void;
+  readonly isActive: boolean;
+  readonly isPremium: boolean;
+  readonly membersCount: number | null;
+  readonly onSelect: (id: string) => void;
 }
 
 export const WorkspaceItem = ({
   id,
   name,
-  imageHash,
+  isPremium,
   isActive,
   membersCount,
-  onWorkspaceNavigate = noop,
+  onSelect = noop,
 }: WorkspaceItemProps): ReturnType<FC> => {
-  const workspacePath = workspaces({}).workspace({ workspaceId: id });
   const handleNavigate = useCallback(() => {
-    onWorkspaceNavigate(id);
-  }, [id, onWorkspaceNavigate]);
+    onSelect(id);
+  }, [id, onSelect]);
 
   return (
-    <NavigationItem
-      href={workspacePath.$}
-      onLinkClick={handleNavigate}
-      icon={
-        <Avatar name={name} imageHash={imageHash} useSecondLetter={false} />
-      }
-      iconStyles={avatarStyles}
-    >
-      <div css={gridStyles}>
-        <span css={styles}>
-          <strong
-            css={css(
-              p14Medium,
+    <div css={gridStyles} onClick={handleNavigate}>
+      <Avatar roundedSquare name={name} useSecondLetter={false} />
+      <span css={styles}>
+        <strong
+          css={css(
+            p14Medium,
 
-              {
-                textAlign: 'left',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }
-            )}
-            data-testid="workspace-picker"
-          >
-            {name}
-          </strong>
-          <span
-            css={css(p12Regular, {
+            {
               textAlign: 'left',
-              color: cssVar('textSubdued'),
-            })}
-          >
-            {membersCount === 1
-              ? 'Private workspace'
-              : `${membersCount} members`}
-          </span>
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }
+          )}
+          data-testid="workspace-picker"
+        >
+          {name}
+        </strong>
+        <span
+          css={css(p12Regular, {
+            textAlign: 'left',
+            color: cssVar('textSubdued'),
+          })}
+        >
+          {membersCount === 1 ? 'Private workspace' : `${membersCount} members`}
         </span>
+      </span>
 
-        {isActive && (
-          <span css={checkmarkStyles}>
-            <Check />
-          </span>
-        )}
-      </div>
-    </NavigationItem>
+      {isActive && (
+        <span css={checkmarkStyles}>
+          <Check />
+        </span>
+      )}
+    </div>
   );
 };

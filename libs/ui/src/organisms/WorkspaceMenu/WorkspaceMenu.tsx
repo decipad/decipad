@@ -1,73 +1,40 @@
-import { css } from '@emotion/react';
-import { ComponentProps, FC } from 'react';
+import { FC } from 'react';
 
 import { noop } from '@decipad/utils';
-import { NavigationList, WorkspaceItem } from '../../molecules';
+import { WorkspaceItem } from '../../molecules';
 import { WorkspaceItemCreate } from '../../molecules/WorkspaceItemCreate/WorkspaceItemCreate';
-import { cssVar, p14Medium } from '../../primitives';
-import { card } from '../../styles';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
-import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 
-const styles = css(
-  card.styles,
-  {
-    maxHeight: '50vh',
-    padding: '16px',
-
-    display: 'grid',
-    rowGap: '8px',
-
-    border: 0,
-  },
-  deciOverflowYStyles
-);
-
-const headerStyles = css({
-  paddingTop: '4px',
-  display: 'grid',
-  gridTemplateColumns: 'auto 16px',
-  alignItems: 'center',
-});
-
-const headingStyles = css(p14Medium, {
-  color: cssVar('textDisabled'),
-  marginLeft: '8px',
-});
+import * as Styled from './styles';
+import { WorkspaceMeta } from '../../templates/DashboardSidebar/DashboardSidebar';
 
 interface WorkspaceMenuProps {
-  readonly activeWorkspace: ComponentProps<typeof WorkspaceItem> & {
-    sections: Section[];
-  };
-  readonly allWorkspaces: ReadonlyArray<ComponentProps<typeof WorkspaceItem>>;
-  readonly onCreateWorkspace?: () => void;
-  readonly onClickWorkspace?: (id: string) => void;
-  readonly onWorkspaceNavigate?: (id: string) => void;
+  readonly workspaces: WorkspaceMeta[];
+  readonly onCreateWorkspace: () => void;
+  readonly onSelectWorkspace: (id: string) => void;
 }
 
 export const WorkspaceMenu = ({
-  activeWorkspace,
-  allWorkspaces,
+  workspaces,
   onCreateWorkspace = noop,
-  onWorkspaceNavigate = noop,
+  onSelectWorkspace = noop,
 }: WorkspaceMenuProps): ReturnType<FC> => {
   return (
-    <nav css={styles}>
-      <div css={headerStyles}>
-        <p css={headingStyles}>Workspaces</p>
-      </div>
-      <NavigationList>
-        {allWorkspaces.map((workspace) => (
-          <WorkspaceItem
-            key={workspace.id}
-            onWorkspaceNavigate={onWorkspaceNavigate}
-            {...workspace}
-            isActive={workspace.id === activeWorkspace.id}
-          />
-        ))}
+    <Styled.MenuWrapper>
+      <Styled.MenuHeader>Workspaces</Styled.MenuHeader>
 
-        <WorkspaceItemCreate key="create-new" onClick={onCreateWorkspace} />
-      </NavigationList>
-    </nav>
+      {workspaces.map((workspace) => (
+        <WorkspaceItem
+          key={workspace.id}
+          onSelect={onSelectWorkspace}
+          name={workspace.name}
+          id={workspace.id}
+          membersCount={workspace.membersCount ?? 1}
+          isPremium={!!workspace.isPremium}
+          isActive={workspace.isSelected}
+        />
+      ))}
+
+      <WorkspaceItemCreate key="create-new" onClick={onCreateWorkspace} />
+    </Styled.MenuWrapper>
   );
 };

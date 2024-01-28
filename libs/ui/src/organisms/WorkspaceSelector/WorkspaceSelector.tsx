@@ -1,9 +1,7 @@
-import { css } from '@emotion/react';
 import { pluralize } from '@decipad/language-utils';
 import { FC, ReactNode, useState } from 'react';
 import { Avatar } from '../../atoms';
 import { Caret } from '../../icons';
-import { cssVar, mediumShadow, p18Regular } from '../../primitives';
 import * as Popover from '@radix-ui/react-popover';
 import * as Styled from './styles';
 
@@ -26,6 +24,7 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
         <Styled.SelectorButton
+          isSelected={open}
           animate={open ? { scale: 0.95 } : { scale: 1 }}
           data-testid="workspace-selector-button"
         >
@@ -44,58 +43,24 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
             </Styled.Description>
           </Styled.Profile>
 
-          <span css={arrowDownButtonStyles}>
-            <Caret variant="down" />
-          </span>
+          <Styled.ToggleButton>
+            {open ? <Caret variant="up" /> : <Caret variant="down" />}
+          </Styled.ToggleButton>
         </Styled.SelectorButton>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content sideOffset={5}>
-          <div css={workspaceSelectorStyles}>{MenuComponent}</div>
-        </Popover.Content>
+        {open && (
+          <Popover.Content sideOffset={8} forceMount asChild>
+            <Styled.MenuWrapper
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 0, opacity: 0 }}
+            >
+              {MenuComponent}
+            </Styled.MenuWrapper>
+          </Popover.Content>
+        )}
       </Popover.Portal>
     </Popover.Root>
   );
 };
-
-const workspaceSelectorStyles = css({
-  position: 'absolute',
-  minWidth: '256px',
-  width: 'max-content',
-  maxWidth: '50vw',
-  top: '60px',
-  left: '8px',
-  zIndex: 2,
-  backgroundColor: cssVar('backgroundMain'),
-  border: `1px solid ${cssVar('borderDefault')}`,
-
-  boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
-  borderRadius: '16px',
-  overflow: 'hidden',
-});
-
-const nameStyles = css({
-  maxWidth: '276px',
-  display: 'flex',
-  gap: 12,
-});
-
-const nameTextStyles = css(p18Regular, {
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-});
-
-const arrowDownButtonStyles = css({
-  backgroundColor: cssVar('borderDefault'),
-  borderRadius: '50%',
-  height: '24px',
-  width: '24px',
-  padding: '2px',
-  flexShrink: 0,
-});
-
-const avatarStyles = css({
-  height: 24,
-  width: 24,
-});

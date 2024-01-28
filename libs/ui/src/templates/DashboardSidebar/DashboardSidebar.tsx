@@ -42,7 +42,7 @@ type DashboardSidebarProps = {
   readonly email: string | undefined;
   readonly workspaces: WorkspaceMeta[];
   readonly onCreateWorkspace: () => void;
-  readonly onClickWorkspace: (id: string) => void;
+  readonly onNavigateWorkspace: (id: string) => void;
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (
     record: SectionRecord
@@ -57,7 +57,7 @@ type DashboardSidebarProps = {
 export const DashboardSidebar = ({
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
-  const { workspaces } = props;
+  const { workspaces, onNavigateWorkspace, onCreateWorkspace } = props;
 
   const activeWorkspace = useMemo(
     () => workspaces.find((workspace) => workspace.isSelected) ?? workspaces[0],
@@ -82,6 +82,7 @@ export const DashboardSidebar = ({
   const handleSelectWorkspace = useCallback(
     (id: string) => {
       setSelectedWorkspace(id);
+      onNavigateWorkspace(id);
     },
     [setSelectedWorkspace]
   );
@@ -137,11 +138,9 @@ export const DashboardSidebar = ({
         isPremium={!!activeWorkspace.isPremium}
         MenuComponent={
           <WorkspaceMenu
-            activeWorkspace={activeWorkspace}
-            allWorkspaces={workspaces}
-            onClickWorkspace={props.onClickWorkspace}
-            onCreateWorkspace={props.onCreateWorkspace}
-            onWorkspaceNavigate={handleSelectWorkspace}
+            workspaces={workspaces}
+            onCreateWorkspace={onCreateWorkspace}
+            onSelectWorkspace={handleSelectWorkspace}
           />
         }
       />

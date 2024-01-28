@@ -6,6 +6,7 @@ export const SidebarWrapper = styled.div({
   flexDirection: 'column',
   height: '100%',
   width: '100%',
+  padding: '8px 0',
 });
 
 export const ToggleButton = styled.button(p13Bold, {

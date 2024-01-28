@@ -1,14 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css, SerializedStyles } from '@emotion/react';
+import { SerializedStyles } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { WorkspaceItem, WorkspaceItemCreate } from '..';
 import { NavigationItem } from '../../atoms';
-
-const styles = css({
-  display: 'grid',
-  rowGap: '2px',
-});
 
 interface NavigationListProps {
   readonly children: ReactNode;
@@ -17,10 +12,9 @@ interface NavigationListProps {
 
 export const NavigationList = ({
   children,
-  wrapperStyles,
 }: NavigationListProps): ReturnType<FC> => {
   return (
-    <ul css={[styles, wrapperStyles]}>
+    <>
       {Children.map(children, (child) => {
         if (child == null) {
           return null;
@@ -36,6 +30,6 @@ export const NavigationList = ({
         console.error('Received child that is not a navigation item', child);
         throw new Error('Expected all children to be navigation items');
       })}
-    </ul>
+    </>
   );
 };

@@ -2,19 +2,43 @@ import styled from '@emotion/styled';
 import {
   componentCssVars,
   cssVar,
+  easingTiming,
   p10Bold,
   p12Medium,
   p15Medium,
 } from '../../primitives';
 import { motion } from 'framer-motion';
 
-export const SelectorButton = styled(motion.button)({
-  display: 'grid',
-  gridTemplateColumns: '32px auto 32px',
-  gap: 8,
-  width: '100%',
-  cursor: 'pointer',
-});
+type SelectorButtonProps = {
+  isSelected: boolean;
+};
+
+export const SelectorButton = styled(motion.button)<SelectorButtonProps>(
+  (props) => [
+    {
+      display: 'grid',
+      gridTemplateColumns: '32px auto 32px',
+      gap: 8,
+      cursor: 'pointer',
+      margin: '-8px',
+      padding: '8px',
+      borderRadius: 12,
+      transition: `background-color 150ms ${easingTiming.easeOut}`,
+
+      '&:hover': {
+        '& > span:last-child': {
+          backgroundColor: cssVar('backgroundHeavy'),
+        },
+      },
+      '&:active': {
+        backgroundColor: cssVar('backgroundHeavy'),
+      },
+    },
+    props.isSelected && {
+      backgroundColor: cssVar('backgroundHeavy'),
+    },
+  ]
+);
 
 export const Avatar = styled.div({
   width: 32,
@@ -46,7 +70,7 @@ export const Name = styled.p(p15Medium, {
 export const Description = styled.p(p12Medium, {
   lineHeight: 1,
   margin: 0,
-  color: cssVar('textDefault'),
+  color: cssVar('textSubdued'),
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -73,3 +97,20 @@ export const Badge = styled.span<BadgeProps>((props) => [
       : cssVar('backgroundHeavy'),
   },
 ]);
+
+export const ToggleButton = styled.span({
+  placeSelf: 'center',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 24,
+  height: 24,
+  borderRadius: 8,
+  border: 'none',
+  cursor: 'pointer',
+  transition: `background-color 150ms ${easingTiming.easeOut}`,
+});
+
+export const MenuWrapper = styled(motion.div)({
+  maxWidth: 256,
+});
