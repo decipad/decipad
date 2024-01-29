@@ -1,12 +1,12 @@
 import { limits } from '@decipad/backend-config';
-import tables, {
+import {
   COMPLETION_TOKENS_USED,
   PROMPT_TOKENS_USED,
-  GPT_MODEL,
   getResources,
   isPremiumWorkspace,
-  updateWorkspaceAndUserResourceUsage,
 } from '@decipad/tables';
+
+export const GPT_MODEL = 'gpt-4-1106-preview';
 
 async function getWorkspaceTokensUsed(workspaceId: string): Promise<number> {
   const [promptTokens, completionTokens] = await getResources([

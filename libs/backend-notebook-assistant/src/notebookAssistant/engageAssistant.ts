@@ -26,9 +26,7 @@ import {
 } from './constants';
 import { resource } from '@decipad/backend-resources';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import { hasWorkspaceUsedAllCredits } from './limit';
-
-const GPT_MODEL = 'gpt-4-1106-preview';
+import { GPT_MODEL, hasWorkspaceUsedAllCredits } from './limit';
 
 const isDevOrStaging =
   app().urlBase.includes('staging.decipad.com') ||
