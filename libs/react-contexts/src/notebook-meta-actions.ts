@@ -78,6 +78,13 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
     },
     {
       name: 'notebook-ui-meta',
+      partialize(state) {
+        return Object.fromEntries(
+          Object.entries(state).filter(
+            ([key]) => !['hasPublished', 'canEdit', 'setCanEdit'].includes(key)
+          )
+        );
+      },
     }
   )
 );

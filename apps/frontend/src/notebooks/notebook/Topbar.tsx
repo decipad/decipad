@@ -250,11 +250,11 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
       }
       AiModeSwitch={
         <AIModeSwitch
-          value={sidebarData.component === 'ai'}
+          value={sidebarData.isSidebarOpen && sidebarData.component === 'ai'}
           onChange={(open) =>
             open
-              ? sidebarData.toggleSidebarOpen()
-              : sidebarData.toggleSidebar('ai')
+              ? sidebarData.toggleSidebar('ai')
+              : sidebarData.toggleSidebarOpen()
           }
         />
       }
