@@ -264,6 +264,7 @@ export const NotebookPublishingPopUp = ({
                 isAdmin={isAdmin}
                 publishingState={publishingState}
                 link={link}
+                isPremium={isPremium}
                 hasUnpublishedChanges={hasUnpublishedChanges}
                 currentSnapshot={currentSnapshot}
                 isPublishing={isPublishing}

@@ -82,12 +82,13 @@ const args: ComponentProps<typeof NotebookTopbar> = {
       isAdmin={true}
       snapshots={[]}
       notebookId={notebookId}
-      isPublished={false}
       hasUnpublishedChanges={false}
       onUpdatePublish={async () => {}}
       onInvite={async () => {}}
       onChange={async () => {}}
       onRemove={async () => {}}
+      publishingState={'PRIVATE'}
+      isPremium={false}
     />
   ),
   access: {

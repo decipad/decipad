@@ -34,13 +34,14 @@ describe('NotebookPublishingPopUp organism', () => {
       onRemove: noop as any,
 
       hasUnpublishedChanges: true,
-      isPublished: true,
+      publishingState: 'PRIVATE',
+      isPremium: false,
       isAdmin: true,
       onUpdatePublish: () => noop as any,
       onRestore: () => noop,
     };
 
-    const { getByRole, queryByTestId } = render(
+    const { queryByTestId } = render(
       <BrowserRouter>
         <NotebookPublishingPopUp {...props}></NotebookPublishingPopUp>
       </BrowserRouter>
@@ -53,7 +54,6 @@ describe('NotebookPublishingPopUp organism', () => {
     });
 
     expect(publishButton?.getAttribute('disabled')).toBeNull();
-    expect(getByRole('checkbox').getAttribute('aria-checked')).toBe('true');
     expect(queryByTestId('publish-changes')).not.toBeNull();
   });
 
@@ -73,7 +73,8 @@ describe('NotebookPublishingPopUp organism', () => {
       onRemove: noop as any,
       isAdmin: true,
       hasUnpublishedChanges: true,
-      isPublished: true,
+      publishingState: 'PUBLIC',
+      isPremium: false,
       onUpdatePublish: () => noop as any,
       onRestore: () => noop,
     };
@@ -108,7 +109,8 @@ describe('NotebookPublishingPopUp organism', () => {
       onInvite: noop as any,
       onRemove: noop as any,
       hasUnpublishedChanges: true,
-      isPublished: true,
+      isPremium: false,
+      publishingState: 'PUBLIC',
       isAdmin: true,
       onUpdatePublish: () => noop as any,
       onRestore: () => noop,
@@ -144,7 +146,8 @@ describe('NotebookPublishingPopUp organism', () => {
       onInvite: noop as any,
       onRemove: noop as any,
       hasUnpublishedChanges: true,
-      isPublished: true,
+      publishingState: 'PUBLIC',
+      isPremium: false,
       isAdmin: true,
       onUpdatePublish: () => noop as any,
       onRestore: () => noop,
@@ -178,14 +181,15 @@ describe('NotebookPublishingPopUp organism', () => {
       onChange: noop as any,
       onInvite: noop as any,
       onRemove: noop as any,
+      publishingState: 'PUBLIC',
       hasUnpublishedChanges: true,
-      isPublished: false,
+      isPremium: false,
       isAdmin: true,
       onUpdatePublish: () => noop as any,
       onRestore: () => noop,
     };
 
-    const { getByRole, queryByTestId } = render(
+    const { queryByTestId } = render(
       <BrowserRouter>
         <NotebookPublishingPopUp {...props}></NotebookPublishingPopUp>
       </BrowserRouter>
@@ -198,7 +202,6 @@ describe('NotebookPublishingPopUp organism', () => {
     });
 
     expect(publishButton?.getAttribute('disabled')).toBeNull();
-    expect(getByRole('checkbox').getAttribute('aria-checked')).toBe('false');
   });
 
   it('should render the proper notebook popup when it is being published', async () => {
@@ -215,13 +218,14 @@ describe('NotebookPublishingPopUp organism', () => {
       onInvite: noop as any,
       onRemove: noop as any,
       hasUnpublishedChanges: true,
-      isPublished: true,
+      publishingState: 'PUBLIC',
+      isPremium: false,
       isAdmin: true,
       onUpdatePublish: () => noop as any,
       onRestore: () => noop,
     };
 
-    const { getByRole, queryByTestId } = render(
+    const { queryByTestId } = render(
       <BrowserRouter>
         <NotebookPublishingPopUp {...props}></NotebookPublishingPopUp>
       </BrowserRouter>
@@ -234,6 +238,5 @@ describe('NotebookPublishingPopUp organism', () => {
     });
 
     expect(publishButton?.getAttribute('disabled')).toBeNull();
-    expect(getByRole('checkbox').getAttribute('aria-checked')).toBe('true');
   });
 });

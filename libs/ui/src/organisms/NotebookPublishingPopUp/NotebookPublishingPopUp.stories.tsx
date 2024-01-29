@@ -16,7 +16,8 @@ const args: NotebookSharingPopUpProps = {
   onUpdatePublish: noop as any,
   onRestore: noop as any,
   hasUnpublishedChanges: false,
-  isPublished: false,
+  isPremium: false,
+  publishingState: 'PRIVATE',
 };
 
 export default {
@@ -37,14 +38,7 @@ export const Unpublished: StoryFn<typeof args> = (props) => (
 export const Published: StoryFn<typeof args> = (props) => (
   <NotebookPublishingPopUp {...props} />
 );
-Published.args = {
-  isPublished: true,
-};
 
 export const Republish: StoryFn<typeof args> = (props) => (
   <NotebookPublishingPopUp {...props} />
 );
-Republish.args = {
-  hasUnpublishedChanges: true,
-  isPublished: true,
-};
