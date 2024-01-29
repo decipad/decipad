@@ -24,13 +24,17 @@ export interface NotebookMetaActionsType {
 
 export type SelectedTab = 'variable' | 'block';
 
+export type SidebarComponent = 'default-sidebar' | 'ai' | 'publishing';
+
 export interface NotebookMetaDataType {
-  readonly sidebarOpen: boolean;
-  readonly toggleSidebar: () => void;
+  readonly isSidebarOpen: boolean;
+  readonly toggleSidebarOpen: () => void;
+
+  readonly sidebarComponent: SidebarComponent;
+  readonly toggleSidebar: (component: SidebarComponent) => void;
+
   readonly sidebarTab: SelectedTab;
   readonly setSidebarTab: (tab: SelectedTab) => void;
-  readonly aiMode: boolean;
-  readonly toggleAIMode: () => void;
 
   // Should the user be able to alter their notebook?
   // Used for preventing errored notebooks from being editable.
@@ -47,20 +51,16 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
       return {
         hasPublished: new Subject(),
         sidebarTab: 'block',
-        sidebarOpen: isE2E(),
-        aiMode: false,
+        isSidebarOpen: isE2E(),
 
-        toggleAIMode() {
-          if (get().canEdit) {
-            set(({ aiMode }) => ({ aiMode: !aiMode, sidebarOpen: false }));
-          }
+        toggleSidebarOpen() {
+          set((s) => ({ isSidebarOpen: !s.isSidebarOpen }));
         },
 
-        toggleSidebar() {
-          set(({ sidebarOpen }) => ({
-            sidebarOpen: !sidebarOpen,
-            aiMode: false,
-          }));
+        sidebarComponent: 'default-sidebar',
+
+        toggleSidebar(sidebarComponent) {
+          set(() => ({ isSidebarOpen: true, sidebarComponent }));
         },
 
         setSidebarTab(sidebarTab: SelectedTab) {
@@ -69,8 +69,8 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
 
         canEdit: true,
         setCanEdit(canEdit) {
-          if (!canEdit && get().aiMode) {
-            get().toggleAIMode();
+          if (!canEdit && get().sidebarComponent === 'ai') {
+            get().toggleSidebar('ai');
           }
           set(() => ({ canEdit }));
         },
@@ -78,15 +78,6 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
     },
     {
       name: 'notebook-ui-meta',
-      partialize(state) {
-        return Object.fromEntries(
-          Object.entries(state).filter(
-            ([key]) =>
-              !['hasPublished', 'aiMode', 'canEdit', 'setCanEdit'].includes(key)
-          )
-        );
-      },
-      skipHydration: true,
     }
   )
 );

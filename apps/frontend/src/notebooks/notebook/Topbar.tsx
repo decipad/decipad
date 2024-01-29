@@ -84,25 +84,22 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   const isNotebookCreatedRef = useRef(false);
 
   const sidebarData = useNotebookMetaData((state) => ({
-    sidebarOpen: state.sidebarOpen,
+    isSidebarOpen: state.isSidebarOpen,
+    toggleSidebarOpen: state.toggleSidebarOpen,
     toggleSidebar: state.toggleSidebar,
     hasPublished: state.hasPublished,
-  }));
-
-  const aiModeData = useNotebookMetaData((state) => ({
-    aiMode: state.aiMode,
-    toggleAiMode: state.toggleAIMode,
+    component: state.sidebarComponent,
   }));
 
   useEffect(() => {
     if (isNotebookCreated && !isNotebookCreatedRef.current) {
       setIsNotebookCreated(false);
-      if (!aiModeData.aiMode) {
-        aiModeData.toggleAiMode();
+      if (sidebarData.component !== 'ai') {
+        sidebarData.toggleSidebar('ai');
       }
       isNotebookCreatedRef.current = true;
     }
-  }, [isNotebookCreated, aiModeData]);
+  }, [isNotebookCreated, sidebarData]);
 
   const [canUndo, canRedo] = useEditorUndoState(docsync);
 
@@ -112,43 +109,10 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const isGPTGenerated = meta.data?.getPadById?.gist === 'AI';
 
-  const permission = meta.data?.getPadById?.myPermissionType;
-
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
   const isEmbed = Boolean(_embed);
 
   const [, claimNotebook] = useClaimNotebookMutation();
-
-  /**
-   * Edge case. We default to a closed sidebar,
-   * so that in read mode we don't get any jumps on the sidebar.
-   *
-   * This is only a problem IF its the users first time writing on the platform
-   * Where we must toggle their sidebar open by default
-   */
-  useEffect(() => {
-    switch (permission) {
-      case 'ADMIN':
-      case 'WRITE': {
-        const { name } = useNotebookMetaData.persist.getOptions();
-        if (!name) return;
-        const hasStorage = localStorage.getItem(name) != null;
-        if (!hasStorage) {
-          sidebarData.toggleSidebar();
-        }
-        break;
-      }
-      default: {
-        if (sidebarData.sidebarOpen) {
-          sidebarData.toggleSidebar();
-        }
-      }
-    }
-
-    if (!useNotebookMetaData.persist.hasHydrated()) {
-      useNotebookMetaData.persist.rehydrate();
-    }
-  }, [permission, sidebarData]);
 
   const [snapshotVersion, setSnapshotVersion] = useState<string | undefined>(
     undefined
@@ -286,8 +250,12 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
       }
       AiModeSwitch={
         <AIModeSwitch
-          value={aiModeData.aiMode}
-          onChange={aiModeData.toggleAiMode}
+          value={sidebarData.component === 'ai'}
+          onChange={(open) =>
+            open
+              ? sidebarData.toggleSidebarOpen()
+              : sidebarData.toggleSidebar('ai')
+          }
         />
       }
       NotebookPublishing={
@@ -326,7 +294,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
             action: 'notebook templates clicked',
           });
         },
-        onToggleSidebar: sidebarData.toggleSidebar,
+        onToggleSidebar: sidebarData.toggleSidebarOpen,
         onTryDecipadClick: () => {
           clientEvent({
             type: 'action',
@@ -339,7 +307,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         onDuplicateNotebook: () =>
           actions.onDuplicateNotebook(notebookId, true),
 
-        isSidebarOpen: sidebarData.sidebarOpen,
+        isSidebarOpen: sidebarData.isSidebarOpen,
       }}
       authors={{
         adminName: data?.access.users.find((u) => u.permission === 'ADMIN')

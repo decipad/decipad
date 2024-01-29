@@ -97,15 +97,13 @@ export const Notebook: FC = () => {
               }
               isEmbed={isEmbed}
             />
-            {
-              <Suspense>
-                {isBuyCreditsModalOpen && (
-                  <AddCreditsModal
-                    closeAction={() => setIsBuyCreditsModalOpen(false)}
-                  />
-                )}
-              </Suspense>
-            }
+            <Suspense>
+              {isBuyCreditsModalOpen && (
+                <AddCreditsModal
+                  closeAction={() => setIsBuyCreditsModalOpen(false)}
+                />
+              )}
+            </Suspense>
           </ComputerContextProvider>
         </ControllerProvider.Provider>
       </DocsyncEditorProvider.Provider>
