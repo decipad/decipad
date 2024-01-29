@@ -22,8 +22,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   tabs,
   isEmbed = false,
 }) => {
-  const [sidebarOpen, sidebarComponent] = useNotebookMetaData((state) => [
-    state.isSidebarOpen,
+  const [sidebarComponent] = useNotebookMetaData((state) => [
     state.sidebarComponent,
   ]);
 
@@ -43,7 +42,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         <S.ArticleWrapper
           isEmbed={isEmbed}
           isAssistantOpen={sidebarComponent === 'ai'}
-          isSidebarOpen={sidebarOpen && !isEmbed}
+          isSidebarOpen={sidebarComponent !== 'closed' && !isEmbed}
           ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
@@ -59,8 +58,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
         {!isEmbed && sidebar && (
           <S.AsideWrapper
-            isSidebarOpen={sidebarOpen}
-            isAssistantOpen={sidebarOpen}
+            isSidebarOpen={sidebarComponent === 'default-sidebar'}
+            isAssistantOpen={sidebarComponent === 'ai'}
           >
             {sidebar}
           </S.AsideWrapper>

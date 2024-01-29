@@ -24,14 +24,18 @@ export interface NotebookMetaActionsType {
 
 export type SelectedTab = 'variable' | 'block';
 
-export type SidebarComponent = 'default-sidebar' | 'ai' | 'publishing';
+export type SidebarComponent = 'closed' | SidebarComponentsWithoutClosed;
+
+export type SidebarComponentsWithoutClosed =
+  | 'default-sidebar'
+  | 'ai'
+  | 'publishing';
 
 export interface NotebookMetaDataType {
-  readonly isSidebarOpen: boolean;
-  readonly toggleSidebarOpen: () => void;
-
   readonly sidebarComponent: SidebarComponent;
   readonly toggleSidebar: (component: SidebarComponent) => void;
+
+  readonly isSidebarOpen: () => boolean;
 
   readonly sidebarTab: SelectedTab;
   readonly setSidebarTab: (tab: SelectedTab) => void;
@@ -51,16 +55,21 @@ export const useNotebookMetaData = create<NotebookMetaDataType>()(
       return {
         hasPublished: new Subject(),
         sidebarTab: 'block',
-        isSidebarOpen: isE2E(),
 
-        toggleSidebarOpen() {
-          set((s) => ({ isSidebarOpen: !s.isSidebarOpen }));
+        sidebarComponent: isE2E() ? 'closed' : 'default-sidebar',
+
+        isSidebarOpen() {
+          const { sidebarComponent } = get();
+          return sidebarComponent !== 'closed';
         },
 
-        sidebarComponent: 'default-sidebar',
-
         toggleSidebar(sidebarComponent) {
-          set(() => ({ isSidebarOpen: true, sidebarComponent }));
+          const { sidebarComponent: currentComponent } = get();
+          if (sidebarComponent === currentComponent) {
+            set(() => ({ sidebarComponent: 'closed' }));
+          } else {
+            set(() => ({ sidebarComponent }));
+          }
         },
 
         setSidebarTab(sidebarTab: SelectedTab) {

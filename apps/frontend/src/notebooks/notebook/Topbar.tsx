@@ -85,7 +85,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const sidebarData = useNotebookMetaData((state) => ({
     isSidebarOpen: state.isSidebarOpen,
-    toggleSidebarOpen: state.toggleSidebarOpen,
     toggleSidebar: state.toggleSidebar,
     hasPublished: state.hasPublished,
     component: state.sidebarComponent,
@@ -250,23 +249,13 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
       }
       AiModeSwitch={
         <AIModeSwitch
-          value={sidebarData.isSidebarOpen && sidebarData.component === 'ai'}
-          onChange={(open) =>
-            open
-              ? sidebarData.toggleSidebar('ai')
-              : sidebarData.toggleSidebarOpen()
-          }
+          value={sidebarData.component === 'ai'}
+          onChange={() => sidebarData.toggleSidebar('ai')}
         />
       }
       NotebookPublishing={
         true ? (
-          <div
-            onClick={() =>
-              sidebarData.isSidebarOpen
-                ? sidebarData.toggleSidebarOpen()
-                : sidebarData.toggleSidebar('publishing')
-            }
-          >
+          <div onClick={() => sidebarData.toggleSidebar('publishing')}>
             Open publish
           </div>
         ) : (
@@ -306,10 +295,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
             action: 'notebook templates clicked',
           });
         },
-        onToggleSidebar: () =>
-          sidebarData.isSidebarOpen
-            ? sidebarData.toggleSidebarOpen()
-            : sidebarData.toggleSidebar('default-sidebar'),
+        onToggleSidebar: () => sidebarData.toggleSidebar('default-sidebar'),
         onTryDecipadClick: () => {
           clientEvent({
             type: 'action',
@@ -322,7 +308,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         onDuplicateNotebook: () =>
           actions.onDuplicateNotebook(notebookId, true),
 
-        isSidebarOpen: sidebarData.isSidebarOpen,
+        isSidebarOpen: sidebarData.component !== 'closed',
       }}
       authors={{
         adminName: data?.access.users.find((u) => u.permission === 'ADMIN')

@@ -1,5 +1,8 @@
 import { FC, Suspense } from 'react';
-import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
+import {
+  SidebarComponentsWithoutClosed,
+  useNotebookMetaData,
+} from '@decipad/react-contexts';
 import { useActiveEditor } from '@decipad/editor-hooks';
 
 import AssistantChat from './AssistantChat';
@@ -10,7 +13,10 @@ import type { SidebarComponentProps } from './types';
 
 type SidebarPropsWithoutEditor = Omit<SidebarComponentProps, 'editor'>;
 
-const SidebarComponents: Record<SidebarComponent, FC<SidebarComponentProps>> = {
+const SidebarComponents: Record<
+  SidebarComponentsWithoutClosed,
+  FC<SidebarComponentProps>
+> = {
   ai: AssistantChat,
   'default-sidebar': EditorSidebar,
   publishing: Publishing,
@@ -21,13 +27,10 @@ const SidebarComponents: Record<SidebarComponent, FC<SidebarComponentProps>> = {
  * Deciding which one to show to the user.
  */
 const Sidebar: FC<SidebarPropsWithoutEditor> = (props) => {
-  const [isOpen, component] = useNotebookMetaData((s) => [
-    s.isSidebarOpen,
-    s.sidebarComponent,
-  ]);
+  const [component] = useNotebookMetaData((s) => [s.sidebarComponent]);
   const editor = useActiveEditor(props.docsync);
 
-  if (!isOpen || editor == null) {
+  if (component === 'closed' || editor == null) {
     return null;
   }
 
