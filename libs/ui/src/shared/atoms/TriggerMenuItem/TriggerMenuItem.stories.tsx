@@ -1,4 +1,5 @@
 import { Meta, StoryFn } from '@storybook/react';
+// eslint-disable-next-line no-restricted-imports
 import { MenuList } from '../../molecules';
 import { circleIcon } from '../../../storybook-utils';
 import { MenuItem } from '../index';
