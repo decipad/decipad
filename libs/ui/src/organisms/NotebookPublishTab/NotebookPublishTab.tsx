@@ -230,7 +230,6 @@ interface NotebookPublishTabProps {
         snapshotName?: string;
       }
     | undefined;
-  readonly setShareMenuOpen: (open: boolean) => void;
   readonly isPublishing: boolean;
   readonly setIsPublishing: (isPublishing: boolean) => void;
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
@@ -249,7 +248,6 @@ export const NotebookPublishTab = ({
   currentSnapshot,
   link,
   isPremium,
-  setShareMenuOpen,
   isPublishing,
   onUpdatePublish,
 }: NotebookPublishTabProps) => {
@@ -393,7 +391,6 @@ export const NotebookPublishTab = ({
                         setCopiedPublicStatusVisible(true);
                         setTimeout(() => {
                           setCopiedPublicStatusVisible(false);
-                          setShareMenuOpen(false);
                         }, 1000);
                         // Analytics
                         clientEvent({

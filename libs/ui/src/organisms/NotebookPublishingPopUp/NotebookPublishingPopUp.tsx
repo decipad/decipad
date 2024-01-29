@@ -2,10 +2,8 @@
 
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
-import * as Popover from '@radix-ui/react-popover';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useCallback, useState } from 'react';
-import { Button, Dot } from '../../atoms';
+import { ComponentProps, FC, useState } from 'react';
 import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
 import {
   NotebookMetaDataFragment,
@@ -116,18 +114,6 @@ export const NotebookPublishingPopUp = ({
     setSelectedTab(tab);
   };
 
-  const onToggleShareMenu = useCallback(
-    (open: boolean) => {
-      if (open) {
-        setSelectedTab(hasUnpublishedChanges ? 'Publish' : 'Collaborate');
-      }
-      setShareMenuOpen(open);
-    },
-    [hasUnpublishedChanges]
-  );
-
-  const [shareMenuOpen, setShareMenuOpen] = useState(false);
-
   const activeTabId = useActiveTabId();
 
   const link = isServerSideRendering()
@@ -148,17 +134,13 @@ export const NotebookPublishingPopUp = ({
 
   const embedLink = `${link}?embed=true`;
 
-  const toggleMenuOpen = useCallback(() => {
-    setShareMenuOpen(!shareMenuOpen);
-  }, [shareMenuOpen]);
-
   const currentSnapshot = snapshots.find(
     (ss) => ss.snapshotName === SNAPSHOT_NAME
   );
 
   const isPublished = publishingState !== 'PRIVATE';
 
-  const popoverDiv = (
+  return (
     <div css={popUpStyles}>
       <div css={innerPopUpStyles}>
         {isAdmin && (
@@ -225,7 +207,6 @@ export const NotebookPublishingPopUp = ({
                   isPublishing={isPublishing}
                   setIsPublishing={setIsPublishing}
                   onUpdatePublish={onUpdatePublish}
-                  setShareMenuOpen={setShareMenuOpen}
                 />
               </div>
             </TabsContent>
@@ -235,7 +216,6 @@ export const NotebookPublishingPopUp = ({
                   isAdmin={isAdmin}
                   isPublished={isPublished}
                   embedLink={embedLink}
-                  setShareMenuOpen={setShareMenuOpen}
                 />
               </div>
             </TabsContent>
@@ -270,51 +250,11 @@ export const NotebookPublishingPopUp = ({
                 isPublishing={isPublishing}
                 setIsPublishing={setIsPublishing}
                 onUpdatePublish={onUpdatePublish}
-                setShareMenuOpen={setShareMenuOpen}
               />
             </div>
           </>
         )}
       </div>
     </div>
-  );
-
-  return (
-    <Popover.Root
-      defaultOpen
-      open={shareMenuOpen}
-      onOpenChange={onToggleShareMenu}
-    >
-      <Popover.Trigger asChild>
-        {isPublished && hasUnpublishedChanges && !isPublishing && isAdmin ? (
-          <Button
-            type="primaryBrand"
-            onClick={toggleMenuOpen}
-            testId="publish-button"
-          >
-            <span
-              css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-              data-testId="publish-notification"
-            >
-              <Dot size={8} noBorder position="relative" />
-              Share
-            </span>
-          </Button>
-        ) : (
-          <Button
-            type="primaryBrand"
-            onClick={toggleMenuOpen}
-            testId="publish-button"
-          >
-            Share
-          </Button>
-        )}
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content style={{ zIndex: '100' }} sideOffset={15}>
-          {popoverDiv}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
   );
 };

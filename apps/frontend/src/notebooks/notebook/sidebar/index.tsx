@@ -4,6 +4,7 @@ import { useActiveEditor } from '@decipad/editor-hooks';
 
 import AssistantChat from './AssistantChat';
 import EditorSidebar from './EditorSidebar';
+import Publishing from './Publishing';
 
 import type { SidebarComponentProps } from './types';
 
@@ -12,7 +13,7 @@ type SidebarPropsWithoutEditor = Omit<SidebarComponentProps, 'editor'>;
 const SidebarComponents: Record<SidebarComponent, FC<SidebarComponentProps>> = {
   ai: AssistantChat,
   'default-sidebar': EditorSidebar,
-  publishing: EditorSidebar,
+  publishing: Publishing,
 };
 
 /**

@@ -260,7 +260,15 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
       }
       NotebookPublishing={
         true ? (
-          <></>
+          <div
+            onClick={() =>
+              sidebarData.isSidebarOpen
+                ? sidebarData.toggleSidebarOpen()
+                : sidebarData.toggleSidebar('publishing')
+            }
+          >
+            Open publish
+          </div>
         ) : (
           <NotebookPublishingPopUp
             isPremium={isPremiumWorkspace}
