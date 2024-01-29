@@ -126,7 +126,9 @@ export const engageAssistant = async ({
 
   // Limit = DefaultCredits + Extra Workspace Limits (EG: Extra Credits).
   const limit =
-    limits().openAiTokensLimit[isPremium ? 'pro' : 'free'] + workspaceLimits;
+    workspaceLimits > 0
+      ? workspaceLimits
+      : limits().openAiTokensLimit[isPremium ? 'pro' : 'free'];
 
   //
   // Lets not have limits for dev/staging with n1n.co workspace names.
