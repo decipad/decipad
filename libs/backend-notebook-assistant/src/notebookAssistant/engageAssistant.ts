@@ -122,7 +122,8 @@ export const engageAssistant = async ({
 
   // Quota limits are duplicated across prompt and completion
   // So we only need to check one
-  const workspaceLimits = promptTokens?.quotaLimit ?? 0;
+  const workspaceLimits =
+    promptTokens?.quotaLimit ?? 0 * limits().tokensToCredits;
 
   // Quota limit already includes the free allowance
   const limit =
