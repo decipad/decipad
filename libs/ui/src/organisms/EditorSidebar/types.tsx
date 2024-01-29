@@ -8,7 +8,7 @@ export interface EditorSidebarProps {
   readonly setSearch: any;
   readonly sidebarTab: SelectedTab;
   readonly setSidebarTab: any;
-  readonly sidebarOpen: boolean;
+  readonly isSidebarOpen: boolean;
 }
 
 export type SelectedTab = 'variable' | 'block';

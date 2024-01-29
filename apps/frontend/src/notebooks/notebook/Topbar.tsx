@@ -259,25 +259,29 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         />
       }
       NotebookPublishing={
-        <NotebookPublishingPopUp
-          isPremium={isPremiumWorkspace}
-          notebookName={notebookName}
-          workspaceId={data?.workspace?.id ?? ''}
-          hasPaywall={hasPaywall}
-          invitedUsers={data?.access.users}
-          nrOfTeamMembers={data?.workspace?.membersCount}
-          manageTeamURL={manageTeamURL}
-          teamName={data?.workspace?.name ?? ''}
-          isAdmin={data?.myPermissionType === 'ADMIN'}
-          snapshots={data?.snapshots ?? []}
-          notebookId={notebookId}
-          publishingState={publishingState}
-          hasUnpublishedChanges={hasUnpublishedChanges}
-          onUpdatePublish={actions.onUpdatePublishState}
-          onInvite={accessActions.onInviteByEmail}
-          onChange={accessActions.onChangeAccess}
-          onRemove={accessActions.onRemoveAccess}
-        />
+        true ? (
+          <></>
+        ) : (
+          <NotebookPublishingPopUp
+            isPremium={isPremiumWorkspace}
+            notebookName={notebookName}
+            workspaceId={data?.workspace?.id ?? ''}
+            hasPaywall={hasPaywall}
+            invitedUsers={data?.access.users}
+            nrOfTeamMembers={data?.workspace?.membersCount}
+            manageTeamURL={manageTeamURL}
+            teamName={data?.workspace?.name ?? ''}
+            isAdmin={data?.myPermissionType === 'ADMIN'}
+            snapshots={data?.snapshots ?? []}
+            notebookId={notebookId}
+            publishingState={publishingState}
+            hasUnpublishedChanges={hasUnpublishedChanges}
+            onUpdatePublish={actions.onUpdatePublishState}
+            onInvite={accessActions.onInviteByEmail}
+            onChange={accessActions.onChangeAccess}
+            onRemove={accessActions.onRemoveAccess}
+          />
+        )
       }
       access={{
         isAuthenticated: sessionStatus === 'authenticated',
@@ -294,7 +298,10 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
             action: 'notebook templates clicked',
           });
         },
-        onToggleSidebar: sidebarData.toggleSidebarOpen,
+        onToggleSidebar: () =>
+          sidebarData.isSidebarOpen
+            ? sidebarData.toggleSidebarOpen()
+            : sidebarData.toggleSidebar('default-sidebar'),
         onTryDecipadClick: () => {
           clientEvent({
             type: 'action',

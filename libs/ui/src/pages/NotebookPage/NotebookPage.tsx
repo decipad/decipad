@@ -6,14 +6,12 @@ import {
 } from '../../hooks';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 interface NotebookPageProps {
   readonly notebook: ReactNode;
   readonly topbar: ReactNode;
   readonly sidebar: ReactNode;
   readonly tabs: ReactNode;
-  readonly assistant: ReactNode;
   readonly isEmbed: boolean;
 }
 
@@ -22,12 +20,11 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   notebook,
   sidebar,
   tabs,
-  assistant,
   isEmbed = false,
 }) => {
-  const [sidebarOpen, assistantOpen] = useNotebookMetaData((state) => [
-    state.sidebarOpen,
-    state.aiMode,
+  const [sidebarOpen, sidebarComponent] = useNotebookMetaData((state) => [
+    state.isSidebarOpen,
+    state.sidebarComponent,
   ]);
 
   const scrollToRef = useScrollToHash();
@@ -45,7 +42,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
       <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
         <S.ArticleWrapper
           isEmbed={isEmbed}
-          isAssistantOpen={assistantOpen}
+          isAssistantOpen={sidebarComponent === 'ai'}
           isSidebarOpen={sidebarOpen && !isEmbed}
           ref={articleRef}
           onDragEnd={onDragEnd}
@@ -60,15 +57,12 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           {tabs}
         </S.ArticleWrapper>
 
-        {!isEmbed && (!!sidebar || !!assistant) && (
+        {!isEmbed && sidebar && (
           <S.AsideWrapper
             isSidebarOpen={sidebarOpen}
-            isAssistantOpen={assistantOpen}
+            isAssistantOpen={sidebarOpen}
           >
-            <>
-              {sidebar}
-              {isFlagEnabled('AI_ASSISTANT_CHAT') ? assistant : null}
-            </>
+            {sidebar}
           </S.AsideWrapper>
         )}
       </S.MainWrapper>
