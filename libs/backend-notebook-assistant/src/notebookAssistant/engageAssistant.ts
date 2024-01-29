@@ -120,7 +120,13 @@ export const engageAssistant = async ({
   const workspaceTotalTokensUsed =
     (promptTokens?.consumption ?? 0) + (completionTokens?.consumption ?? 0);
 
-  const limit = limits().openAiTokensLimit[isPremium ? 'pro' : 'free'];
+  // Quota limits are duplicated across prompt and completion
+  // So we only need to check one
+  const workspaceLimits = promptTokens?.quotaLimit ?? 0;
+
+  // Limit = DefaultCredits + Extra Workspace Limits (EG: Extra Credits).
+  const limit =
+    limits().openAiTokensLimit[isPremium ? 'pro' : 'free'] + workspaceLimits;
 
   //
   // Lets not have limits for dev/staging with n1n.co workspace names.
