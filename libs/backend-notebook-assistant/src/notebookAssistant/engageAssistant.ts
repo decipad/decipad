@@ -124,7 +124,7 @@ export const engageAssistant = async ({
   // So we only need to check one
   const workspaceLimits = promptTokens?.quotaLimit ?? 0;
 
-  // Limit = DefaultCredits + Extra Workspace Limits (EG: Extra Credits).
+  // Quota limit already includes the free allowance
   const limit =
     workspaceLimits > 0
       ? workspaceLimits
