@@ -287,6 +287,10 @@ export const graphCacheConfig: GraphCacheConfig = {
               throw new Error('QUERY NOT FOUND, there is a bug somewhere...');
             }
 
+            if (args.state) {
+              data.getPadById.initialState = args.state;
+            }
+
             if (args.publishState === 'PUBLICLY_HIGHLIGHTED') {
               data.getPadById.isPublic = true;
               data.getPadById.userAllowsPublicHighlighting = true;

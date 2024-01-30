@@ -213,16 +213,20 @@ export function useNotebookMetaActions(
 
       const localState = await getLocalNotebookUpdates(notebookId);
 
+      const base64State =
+        localState && Buffer.from(localState).toString('base64');
+
       await createOrUpdateSnapshot({
         params: {
           notebookId,
           snapshotName: SNAPSHOT_NAME,
-          remoteState: localState && Buffer.from(localState).toString('base64'),
+          remoteState: base64State,
         },
       });
       await remoteUpdateNotebookPublishState({
         id: notebookId,
         publishState,
+        state: base64State,
       });
     },
     [createOrUpdateSnapshot, remoteUpdateNotebookPublishState]
