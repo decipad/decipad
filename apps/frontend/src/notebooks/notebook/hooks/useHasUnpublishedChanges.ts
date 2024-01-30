@@ -33,7 +33,11 @@ export function useHasUnpublishedChanges({
     variables: { id: notebookId },
   });
 
-  const publishedState: any[] = useMemo(() => {
+  const publishedState: any[] | undefined = useMemo(() => {
+    if (!meta.data?.getPadById?.isPublic) {
+      return undefined;
+    }
+
     const rawState = meta.data?.getPadById?.initialState;
 
     if (rawState == null || docsync == null) {
@@ -44,7 +48,11 @@ export function useHasUnpublishedChanges({
     applyUpdate(doc, Buffer.from(rawState, 'base64'));
 
     return doc.getArray().toJSON();
-  }, [docsync, meta.data?.getPadById?.initialState]);
+  }, [
+    docsync,
+    meta.data?.getPadById?.initialState,
+    meta.data?.getPadById?.isPublic,
+  ]);
 
   useEffect(() => {
     if (docsync == null) {
@@ -65,6 +73,9 @@ export function useHasUnpublishedChanges({
     );
 
     const s = anyChangeDelayedSubn.subscribe(() => {
+      if (publishedState == null) {
+        return;
+      }
       setHasUnpublishedChanges(!dequal(docsync.children, publishedState));
     });
 
@@ -76,9 +87,5 @@ export function useHasUnpublishedChanges({
     };
   }, [docsync, publishedState]);
 
-  if (meta.data?.getPadById?.isPublic == null) {
-    return false;
-  }
-
-  return hasUnpublishedChanges && meta.data.getPadById.isPublic;
+  return hasUnpublishedChanges;
 }

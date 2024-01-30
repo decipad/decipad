@@ -65,7 +65,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   const sidebarData = useNotebookMetaData((state) => ({
     isSidebarOpen: state.isSidebarOpen,
     toggleSidebar: state.toggleSidebar,
-    hasPublished: state.hasPublished,
     component: state.sidebarComponent,
   }));
 

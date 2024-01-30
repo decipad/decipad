@@ -20,13 +20,8 @@ import {
   useMutationResultHandler,
 } from '../utils';
 import { NotebookMetaActionsReturn } from '@decipad/interfaces';
-import { useNotebookMetaData } from '@decipad/react-contexts';
 import { getLocalNotebookUpdates } from '@decipad/docsync';
 import { captureException } from '@sentry/browser';
-import * as Y from 'yjs';
-import { toSlateDoc } from '@decipad/slate-yjs';
-import { canonicalize } from 'json-canonicalize';
-import md5 from 'md5';
 
 const SNAPSHOT_NAME = 'Published 1';
 
@@ -40,7 +35,6 @@ export function useNotebookMetaActions(
 ): NotebookMetaActionsReturn {
   const nav = useNavigate();
   const toast = useToast();
-  const [hasPublished] = useNotebookMetaData((s) => [s.hasPublished]);
 
   const deleteNotebook = useMutationResultHandler(
     useUpdateNotebookArchiveMutation()[1],
@@ -217,24 +211,13 @@ export function useNotebookMetaActions(
         return;
       }
 
-      // Let other parts of the UI know that we have published a new version
-      hasPublished.next(undefined);
       const localState = await getLocalNotebookUpdates(notebookId);
-
-      let checksumLocal: string | undefined;
-      if (localState) {
-        const doc = new Y.Doc();
-        Y.applyUpdate(doc, localState);
-        const canonicalizedObj = canonicalize(toSlateDoc(doc.getArray()));
-        checksumLocal = md5(canonicalizedObj);
-      }
 
       await createOrUpdateSnapshot({
         params: {
           notebookId,
           snapshotName: SNAPSHOT_NAME,
           remoteState: localState && Buffer.from(localState).toString('base64'),
-          localVersionHash: checksumLocal,
         },
       });
       await remoteUpdateNotebookPublishState({
@@ -242,7 +225,7 @@ export function useNotebookMetaActions(
         publishState,
       });
     },
-    [createOrUpdateSnapshot, hasPublished, remoteUpdateNotebookPublishState]
+    [createOrUpdateSnapshot, remoteUpdateNotebookPublishState]
   );
 
   return {

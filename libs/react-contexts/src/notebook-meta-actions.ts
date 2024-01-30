@@ -1,6 +1,5 @@
 import { persist } from 'zustand/middleware';
 import { create } from 'zustand';
-import { Subject } from 'rxjs';
 import { isE2E } from '@decipad/utils';
 
 export interface NotebookMetaActionsType {
@@ -44,16 +43,12 @@ export interface NotebookMetaDataType {
   // Used for preventing errored notebooks from being editable.
   readonly canEdit: boolean;
   readonly setCanEdit: (state: boolean) => void;
-
-  // More technical stuff
-  readonly hasPublished: Subject<undefined>;
 }
 
 export const useNotebookMetaData = create<NotebookMetaDataType>()(
   persist(
     (set, get) => {
       return {
-        hasPublished: new Subject(),
         sidebarTab: 'block',
 
         sidebarComponent: isE2E() ? 'closed' : 'default-sidebar',

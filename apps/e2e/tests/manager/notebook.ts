@@ -1077,13 +1077,10 @@ export class Notebook {
   async publishNotebook(notebookTitle?: string) {
     await this.page.getByRole('button', { name: 'Share' }).click();
     await this.page.getByTestId('publish-tab').click();
-    await this.page
-      .locator('[aria-roledescription="enable publishing"]')
-      .click();
-    await this.page.getByTestId('copy-published-link').waitFor();
-    await expect(
-      this.page.getByText('Anyone with link can view')
-    ).toBeVisible();
+
+    await this.page.getByTestId('publish-dropdown').click();
+    await this.page.getByTestId('publish-public').click();
+
     await this.page.getByTestId('copy-published-link').click();
     const clipboardText = (
       (await this.page.evaluate('navigator.clipboard.readText()')) as string
