@@ -1,3 +1,4 @@
+export { Annotations } from './Annotations/Annotations';
 export { AccountSetup } from './AccountSetup/AccountSetup';
 export { CreateOrEditSectionModal } from './CreateOrEditSectionModal/CreateOrEditSectionModal';
 export { CreateWorkspaceModal } from './CreateWorkspaceModal/CreateWorkspaceModal';

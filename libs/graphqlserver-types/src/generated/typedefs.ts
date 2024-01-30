@@ -65,12 +65,18 @@ type Comment {
   user_id: String!
   pad_id: String!
   block_id: String!
-  dateCreated: Int!
-  dateUpdated: Int
+  dateCreated: Float!
+  dateUpdated: Float
 }
 
 extend type Query {
   getCommentsByPadId(padId: String!): [Comment]
+}
+
+extend type Mutation {
+  createComment(content: String!, padId: String!, blockId: String!): Comment
+  updateComment(id: String!, content: String!): Comment
+  deleteComment(id: String!): Comment
 }
 scalar DateTime
 enum ExternalProvider {
@@ -259,7 +265,8 @@ type Pad {
 
   isPublic: Boolean
 
-  # Is the notebook showcased in our website?
+  # Has the user published to the internet?
+  # And allow us to feature this notebook on our website.
   userAllowsPublicHighlighting: Boolean
 
   icon: String

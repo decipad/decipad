@@ -288,7 +288,7 @@ comments
   id *String
   content String
   user_id String
-  pad_id String
+  pad_id *String
   block_id String
   dateUpdated Number
 
@@ -465,6 +465,10 @@ docsyncsnapshots
 secrets
   workspace_id *String
   name byWorkspace
+
+comments
+  pad_id *String
+  name byPadId
 
 @queues
 sendemail

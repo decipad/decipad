@@ -22,6 +22,7 @@ import {
   dndPreviewActions,
   useComputer,
   useIsEditorReadOnly,
+  useNotebookId,
 } from '@decipad/react-contexts';
 import {
   DraggableBlock as UIDraggableBlock,
@@ -58,6 +59,7 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
 import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { useBlockActions } from './hooks';
+import { useCreateCommentMutation } from '@decipad/graphql-client';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -182,6 +184,19 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
+    const notebookId = useNotebookId();
+    const [_createComment, updateComment] = useCreateCommentMutation();
+    const handleComment = useCallback(() => {
+      const comment = prompt('Comment');
+      if (comment) {
+        updateComment({
+          content: comment,
+          blockId: element.id,
+          padId: notebookId,
+        });
+      }
+    }, []);
+
     const handleDuplicate = useCallback(() => {
       event({
         type: 'action',
@@ -283,6 +298,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         isBeingDragged={isDragging || draggingIds.has(element.id)}
         onMouseDown={onMouseDown}
         onDelete={handleDelete}
+        onComment={handleComment}
         dependenciesForBlock={dependenciesForBlock}
         onDuplicate={handleDuplicate}
         onShowHide={handleShowHide}

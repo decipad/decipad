@@ -38,8 +38,8 @@ export type Comment = {
   __typename?: 'Comment';
   block_id: Scalars['String']['output'];
   content: Scalars['String']['output'];
-  dateCreated: Scalars['Int']['output'];
-  dateUpdated?: Maybe<Scalars['Int']['output']>;
+  dateCreated: Scalars['Float']['output'];
+  dateUpdated?: Maybe<Scalars['Float']['output']>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
   user_id: Scalars['String']['output'];
@@ -164,6 +164,7 @@ export type Mutation = {
   addTagToPad?: Maybe<Scalars['Boolean']['output']>;
   attachFileToPad?: Maybe<Attachment>;
   claimNotebook: Scalars['Boolean']['output'];
+  createComment?: Maybe<Comment>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
   createLogs?: Maybe<Scalars['Boolean']['output']>;
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
@@ -173,6 +174,7 @@ export type Mutation = {
   createSnapshot: Scalars['Boolean']['output'];
   createUserViaMagicLink: User;
   createWorkspace: Workspace;
+  deleteComment?: Maybe<Comment>;
   doNothing?: Maybe<Scalars['Boolean']['output']>;
   duplicatePad: Pad;
   fulfilGoal: Scalars['Boolean']['output'];
@@ -210,6 +212,7 @@ export type Mutation = {
   unsharePadWithRole?: Maybe<Scalars['Boolean']['output']>;
   unsharePadWithUser?: Maybe<Pad>;
   unshareWorkspaceWithUser?: Maybe<Workspace>;
+  updateComment?: Maybe<Comment>;
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updateExtraAiAllowance?: Maybe<NewResourceQuotaLimit>;
   updatePad: Pad;
@@ -245,6 +248,13 @@ export type MutationAttachFileToPadArgs = {
 
 export type MutationClaimNotebookArgs = {
   notebookId: Scalars['ID']['input'];
+};
+
+
+export type MutationCreateCommentArgs = {
+  blockId: Scalars['String']['input'];
+  content: Scalars['String']['input'];
+  padId: Scalars['String']['input'];
 };
 
 
@@ -293,6 +303,11 @@ export type MutationCreateUserViaMagicLinkArgs = {
 
 export type MutationCreateWorkspaceArgs = {
   workspace: WorkspaceInput;
+};
+
+
+export type MutationDeleteCommentArgs = {
+  id: Scalars['String']['input'];
 };
 
 
@@ -511,6 +526,12 @@ export type MutationUnsharePadWithUserArgs = {
 export type MutationUnshareWorkspaceWithUserArgs = {
   id: Scalars['ID']['input'];
   userId: Scalars['ID']['input'];
+};
+
+
+export type MutationUpdateCommentArgs = {
+  content: Scalars['String']['input'];
+  id: Scalars['String']['input'];
 };
 
 
@@ -1188,6 +1209,7 @@ export type ResolversTypes = {
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ResolverTypeWrapper<ExternalKey>;
   ExternalProvider: ExternalProvider;
+  Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   Gist: Gist;
   GoalFulfilmentInput: GoalFulfilmentInput;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
@@ -1266,6 +1288,7 @@ export type ResolversParentTypes = {
   ExternalDataSourceCreateInput: ExternalDataSourceCreateInput;
   ExternalDataSourceUpdateInput: ExternalDataSourceUpdateInput;
   ExternalKey: ExternalKey;
+  Float: Scalars['Float']['output'];
   GoalFulfilmentInput: GoalFulfilmentInput;
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
@@ -1342,8 +1365,8 @@ export type AttachmentResolvers<ContextType = GraphqlContext, ParentType extends
 export type CommentResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['Comment'] = ResolversParentTypes['Comment']> = {
   block_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   content?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  dateCreated?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  dateUpdated?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
+  dateCreated?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  dateUpdated?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -1417,6 +1440,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   addTagToPad?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationAddTagToPadArgs, 'padId' | 'tag'>>;
   attachFileToPad?: Resolver<Maybe<ResolversTypes['Attachment']>, ParentType, ContextType, RequireFields<MutationAttachFileToPadArgs, 'handle'>>;
   claimNotebook?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationClaimNotebookArgs, 'notebookId'>>;
+  createComment?: Resolver<Maybe<ResolversTypes['Comment']>, ParentType, ContextType, RequireFields<MutationCreateCommentArgs, 'blockId' | 'content' | 'padId'>>;
   createExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationCreateExternalDataSourceArgs, 'dataSource'>>;
   createLogs?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationCreateLogsArgs, 'input'>>;
   createOrUpdateSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateOrUpdateSnapshotArgs, 'params'>>;
@@ -1426,6 +1450,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   createSnapshot?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCreateSnapshotArgs, 'notebookId'>>;
   createUserViaMagicLink?: Resolver<ResolversTypes['User'], ParentType, ContextType, RequireFields<MutationCreateUserViaMagicLinkArgs, 'email'>>;
   createWorkspace?: Resolver<ResolversTypes['Workspace'], ParentType, ContextType, RequireFields<MutationCreateWorkspaceArgs, 'workspace'>>;
+  deleteComment?: Resolver<Maybe<ResolversTypes['Comment']>, ParentType, ContextType, RequireFields<MutationDeleteCommentArgs, 'id'>>;
   doNothing?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   duplicatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationDuplicatePadArgs, 'id' | 'targetWorkspace'>>;
   fulfilGoal?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationFulfilGoalArgs, 'props'>>;
@@ -1463,6 +1488,7 @@ export type MutationResolvers<ContextType = GraphqlContext, ParentType extends R
   unsharePadWithRole?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType, RequireFields<MutationUnsharePadWithRoleArgs, 'id' | 'roleId'>>;
   unsharePadWithUser?: Resolver<Maybe<ResolversTypes['Pad']>, ParentType, ContextType, RequireFields<MutationUnsharePadWithUserArgs, 'id' | 'userId'>>;
   unshareWorkspaceWithUser?: Resolver<Maybe<ResolversTypes['Workspace']>, ParentType, ContextType, RequireFields<MutationUnshareWorkspaceWithUserArgs, 'id' | 'userId'>>;
+  updateComment?: Resolver<Maybe<ResolversTypes['Comment']>, ParentType, ContextType, RequireFields<MutationUpdateCommentArgs, 'content' | 'id'>>;
   updateExternalDataSource?: Resolver<Maybe<ResolversTypes['ExternalDataSource']>, ParentType, ContextType, RequireFields<MutationUpdateExternalDataSourceArgs, 'dataSource' | 'id'>>;
   updateExtraAiAllowance?: Resolver<Maybe<ResolversTypes['NewResourceQuotaLimit']>, ParentType, ContextType, RequireFields<MutationUpdateExtraAiAllowanceArgs, 'paymentMethodId' | 'resourceId' | 'resourceType'>>;
   updatePad?: Resolver<ResolversTypes['Pad'], ParentType, ContextType, RequireFields<MutationUpdatePadArgs, 'id' | 'pad'>>;

@@ -36,6 +36,7 @@ import {
   NotebookTabs,
   AssistantChatPlaceholder,
   AddCreditsModal,
+  Annotations,
 } from '@decipad/ui';
 import {
   FC,
@@ -132,6 +133,7 @@ export const NewNotebook: FC = () => {
                 <NewTopbar notebookId={notebookId} />
               </Suspense>
             }
+            annotations={<Annotations notebookId={notebookId} />}
             sidebar={<NewSidebar docsync={docsync} />}
             tabs={
               !isEmbed && docsync && isFlagEnabled('TABS') ? (

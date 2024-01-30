@@ -1,4 +1,5 @@
 import attachments from './attachments';
+import comments from './comments';
 import auth from './auth';
 import base from './base';
 import date from './date';
@@ -45,6 +46,7 @@ const modules: GraphqlModule[] = [
   resourceUsage,
   notion,
   pricing,
+  comments,
 ];
 
 if (process.env.NODE_ENV !== 'production') {

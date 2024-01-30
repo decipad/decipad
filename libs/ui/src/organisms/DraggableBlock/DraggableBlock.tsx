@@ -19,6 +19,8 @@ import { blockAlignment, editorLayout } from '../../styles';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { TabElement } from '@decipad/editor-types';
 
+import { useCreateCommentMutation } from '@decipad/graphql-client';
+
 const handleWidth = 16;
 const totalSpaceWithGap = handleWidth + editorLayout.gutterGap;
 
@@ -68,6 +70,7 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
 
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onShowHide?: (action: 'show' | 'hide') => void;
+  readonly onComment?: () => void;
   readonly onDelete?: (() => void) | 'none';
   readonly onDuplicate?: () => void;
   readonly onAdd?: () => void;
@@ -117,6 +120,7 @@ export const DraggableBlock = ({
 
   onMoveToTab,
   onMouseDown,
+  onComment,
   onDelete,
   onDuplicate,
   onAdd,
@@ -230,6 +234,7 @@ export const DraggableBlock = ({
               onMouseDown={onMouseDown}
               onChangeMenuOpen={setMenuOpen}
               onPlus={onPlus}
+              onComment={onComment}
               onDelete={onDelete}
               onDuplicate={onDuplicate}
               onShowHide={onShowHide}

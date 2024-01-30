@@ -585,7 +585,7 @@ export interface CommentRecord extends TableRecordBase {
   user_id: string;
   block_id: string;
   dateCreated: number;
-  dateUpdated: number;
+  dateUpdated?: number;
 }
 
 export interface LogRecord extends TableRecordBase {
