@@ -339,7 +339,7 @@ export const NotebookPublishTab = ({
           </div>
         </Popover.Content>
       </Popover.Root>
-      {isAdmin && true && hasUnpublishedChanges && (
+      {isAdmin && hasUnpublishedChanges && (
         <div css={groupStyles}>
           {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
             <p css={p13Regular} data-testid="version-date">
