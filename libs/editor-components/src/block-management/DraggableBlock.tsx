@@ -28,6 +28,7 @@ import {
   DraggableBlock as UIDraggableBlock,
   EditorBlock,
   useMergedRef,
+  BlockAnnotations,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -60,6 +61,7 @@ import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
 import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { useBlockActions } from './hooks';
 import { useCreateCommentMutation } from '@decipad/graphql-client';
+import { createPortal } from 'react-dom';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -325,6 +327,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
             </BlockErrorBoundary>
           </BlockSelectable>
         </div>
+        {createPortal(
+          <BlockAnnotations blockId={element.id} />,
+          document.getElementById('annotations-container')!
+        )}
       </UIDraggableBlock>
     );
   }

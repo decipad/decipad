@@ -1,7 +1,6 @@
-import { resource } from '@decipad/backend-resources';
 import { CommentRecord } from '@decipad/backendtypes';
 import { Resolvers, Comment } from '@decipad/graphqlserver-types';
-import tables, { paginate } from '@decipad/tables';
+import tables, { allPages } from '@decipad/tables';
 import { nanoid } from 'nanoid';
 
 const resolvers: Resolvers = {
@@ -10,16 +9,30 @@ const resolvers: Resolvers = {
       if (context.user?.id) {
       }
       const data = await tables();
-      const comments = (
-        await data.comments.query({
-          IndexName: 'byPadId',
-          KeyConditionExpression: 'pad_id = :padId',
-          ExpressionAttributeValues: {
-            ':padId': padId,
-          },
-        })
-      ).Items;
-      return comments;
+
+      const query = {
+        IndexName: 'byPadId',
+        KeyConditionExpression: 'pad_id = :padId',
+        ExpressionAttributeValues: {
+          ':padId': padId,
+        },
+      };
+      // const comments: Comment[] = [];
+      // for await (const comment of allPages(data.comments, {
+      //   IndexName: 'byPadId',
+      //   KeyConditionExpression: 'pad_id = :padId',
+      //   ExpressionAttributeValues: {
+      //     ':padId': padId,
+      //   },
+      // })) {
+      //   if (comment) {
+      //     comments.push(comment);
+      //   }
+      // }
+      const res = await data.comments.query(query);
+      console.log('COMMENT COUNT', res.Count);
+      console.log('COMMENTS', res.Items);
+      return res.Items;
     },
   },
   Mutation: {

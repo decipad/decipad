@@ -39,8 +39,8 @@ export type Comment = {
   __typename?: 'Comment';
   block_id: Scalars['String']['output'];
   content: Scalars['String']['output'];
-  dateCreated: Scalars['Int']['output'];
-  dateUpdated?: Maybe<Scalars['Int']['output']>;
+  dateCreated: Scalars['Float']['output'];
+  dateUpdated?: Maybe<Scalars['Float']['output']>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
   user_id: Scalars['String']['output'];
@@ -2679,8 +2679,8 @@ export type GraphCacheResolvers = {
   Comment?: {
     block_id?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['String'] | string>,
     content?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['String'] | string>,
-    dateCreated?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['Int'] | string>,
-    dateUpdated?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['Int'] | string>,
+    dateCreated?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['Float'] | string>,
+    dateUpdated?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['Float'] | string>,
     id?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['ID'] | string>,
     pad_id?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['String'] | string>,
     user_id?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['String'] | string>

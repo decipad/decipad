@@ -1,11 +1,13 @@
 query GetNotebookAnnotations($notebookId: String!) {
   getCommentsByPadId(padId: $notebookId) {
-    id
-    content
-    user_id
-    pad_id
-    block_id
-    dateCreated
-    dateUpdated
+    [ 
+        id
+        content
+        user_id
+        pad_id
+        block_id
+        dateCreated
+        dateUpdated
+    ]
   }
 }

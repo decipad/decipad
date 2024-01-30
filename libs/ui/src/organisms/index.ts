@@ -3,6 +3,7 @@ export { AssistantChat } from './AssistantChat/AssistantChat';
 export { AssistantMessageList } from './AssistantMessageList/AssistantMessageList';
 export { AutoCompleteMenu } from './AutoCompleteMenu/AutoCompleteMenu';
 export { BlockDragHandle } from './BlockDragHandle/BlockDragHandle';
+export { BlockAnnotations } from './BlockAnnotations/BlockAnnotations';
 export { ClosableModal } from './ClosableModal/ClosableModal';
 export { CodeEditor } from './CodeEditor/CodeEditor';
 export { CodeLine } from './CodeLine/CodeLine';

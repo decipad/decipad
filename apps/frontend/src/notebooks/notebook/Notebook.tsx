@@ -9,6 +9,7 @@ import {
   EditorNotebookFragment,
   useClaimNotebookMutation,
   useFinishOnboarding,
+  useGetNotebookAnnotationsQuery,
   useGetNotebookMetaQuery,
   useGetWorkspacesQuery,
   useRenameNotebookMutation,
@@ -62,6 +63,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveEditor, useTabs } from '@decipad/editor-hooks';
 import { MinimalRootEditorWithEventsAndTabs } from '@decipad/editor-types';
 import { Helmet } from 'react-helmet';
+import { AnnotationsContext } from 'libs/ui/src/templates/Annotations/Annotations';
 
 export const loadEditor = () => {
   return import(/* webpackChunkName: "notebook-editor" */ './Editor');
@@ -113,51 +115,72 @@ export const NewNotebook: FC = () => {
     return getNotebookError(error);
   }
 
+  const [comments, refetch] = useGetNotebookAnnotationsQuery({
+    variables: {
+      notebookId,
+    },
+  });
+
+  useEffect(() => {
+    setInterval(() => {
+      refetch({
+        requestPolicy: 'network-only',
+        variables: {
+          notebookId,
+        },
+      });
+    }, 5000);
+  }, []);
+
   return (
     <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
       <ControllerProvider.Provider value={docsync}>
         <ComputerContextProvider computer={computer}>
-          <NotebookPage
-            notebook={
-              <Suspense fallback={<EditorPlaceholder />}>
-                <NewEditor
-                  notebookId={notebookId}
-                  setDocsync={setDocsync}
-                  setComputer={setComputer}
-                  setError={setError}
-                />
-              </Suspense>
-            }
-            topbar={
-              <Suspense fallback={<TopbarPlaceholder />}>
-                <NewTopbar notebookId={notebookId} />
-              </Suspense>
-            }
-            annotations={<Annotations notebookId={notebookId} />}
-            sidebar={<NewSidebar docsync={docsync} />}
-            tabs={
-              !isEmbed && docsync && isFlagEnabled('TABS') ? (
-                <NewTabs notebookId={notebookId} controller={docsync} />
-              ) : null
-            }
-            assistant={
-              isFlagEnabled('AI_ASSISTANT_CHAT') ? (
-                <Suspense fallback={<AssistantChatPlaceholder />}>
-                  <NewAssistant notebookId={notebookId} />
+          <AnnotationsContext.Provider
+            value={comments.data?.getCommentsByPadId}
+          >
+            <NotebookPage
+              notebook={
+                <Suspense fallback={<EditorPlaceholder />}>
+                  <NewEditor
+                    notebookId={notebookId}
+                    setDocsync={setDocsync}
+                    setComputer={setComputer}
+                    setError={setError}
+                  />
                 </Suspense>
-              ) : null
+              }
+              topbar={
+                <Suspense fallback={<TopbarPlaceholder />}>
+                  <NewTopbar notebookId={notebookId} />
+                </Suspense>
+              }
+              annotations={<Annotations />}
+              sidebar={<NewSidebar docsync={docsync} />}
+              tabs={
+                !isEmbed && docsync && isFlagEnabled('TABS') ? (
+                  <NewTabs notebookId={notebookId} controller={docsync} />
+                ) : null
+              }
+              assistant={
+                isFlagEnabled('AI_ASSISTANT_CHAT') ? (
+                  <Suspense fallback={<AssistantChatPlaceholder />}>
+                    <NewAssistant notebookId={notebookId} />
+                  </Suspense>
+                ) : null
+              }
+              isEmbed={isEmbed}
+            />
+            {
+              <Suspense>
+                {isBuyCreditsModalOpen && (
+                  <AddCreditsModal
+                    closeAction={() => setIsBuyCreditsModalOpen(false)}
+                  />
+                )}
+              </Suspense>
             }
-            isEmbed={isEmbed}
-          />
-          {
-            <Suspense>
-              {isBuyCreditsModalOpen && (
-                <AddCreditsModal
-                  closeAction={() => setIsBuyCreditsModalOpen(false)}
-                />
-              )}
-            </Suspense>
-          }
+          </AnnotationsContext.Provider>
         </ComputerContextProvider>
       </ControllerProvider.Provider>
     </DocsyncEditorProvider.Provider>
