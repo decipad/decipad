@@ -13,6 +13,7 @@ interface NotebookPageProps {
   readonly sidebar: ReactNode;
   readonly tabs: ReactNode;
   readonly isEmbed: boolean;
+  readonly isReadOnly: boolean;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
@@ -21,6 +22,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   sidebar,
   tabs,
   isEmbed = false,
+  isReadOnly,
 }) => {
   const [sidebarComponent] = useNotebookMetaData((state) => [
     state.sidebarComponent,
@@ -41,7 +43,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
       <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
         <S.ArticleWrapper
           isEmbed={isEmbed}
-          sidebarComponent={sidebarComponent}
+          sidebarComponent={isReadOnly ? 'closed' : sidebarComponent}
           ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
@@ -56,7 +58,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         </S.ArticleWrapper>
 
         {!isEmbed && sidebar && (
-          <S.AsideWrapper sidebarComponent={sidebarComponent}>
+          <S.AsideWrapper
+            sidebarComponent={isReadOnly ? 'closed' : sidebarComponent}
+          >
             {sidebar}
           </S.AsideWrapper>
         )}

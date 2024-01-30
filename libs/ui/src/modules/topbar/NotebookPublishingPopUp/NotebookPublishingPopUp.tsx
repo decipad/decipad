@@ -141,7 +141,7 @@ export const NotebookPublishingPopUp = ({
   const isPublished = publishingState !== 'PRIVATE';
 
   return (
-    <div css={popUpStyles}>
+    <div css={popUpStyles} data-testid="publishing-sidebar">
       <div css={innerPopUpStyles}>
         {isAdmin && (
           <TabsRoot defaultValue={selectedTab}>

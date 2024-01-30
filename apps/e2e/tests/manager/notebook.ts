@@ -34,6 +34,7 @@ export class Notebook {
   readonly duplicateNotebook: Locator;
   readonly topRightDuplicateNotebook: Locator;
   readonly republishNotification: Locator;
+  readonly publishingSidebar: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -62,6 +63,7 @@ export class Notebook {
       name: 'Folder Open Unarchive',
     });
     this.republishNotification = page.getByTestId('publish-notification');
+    this.publishingSidebar = page.getByTestId('publishing-sidebar');
   }
 
   /**
@@ -1316,13 +1318,19 @@ export class Notebook {
    * ```
    */
   async inviteUser(email: string, role: 'reader' | 'collaborator') {
-    await this.page.getByRole('button', { name: 'Share' }).click();
+    if (!(await this.publishingSidebar.isVisible())) {
+      await this.page.getByRole('button', { name: 'Share' }).click();
+    }
+
     await this.page.getByPlaceholder('Enter email address').fill(email);
 
+    await this.page.keyboard.press('Tab');
+    await this.page.keyboard.press('Enter');
+
     if (role === 'reader') {
-      await this.page.keyboard.press('Tab');
-      await this.page.keyboard.press('Enter');
       await this.page.getByTestId('notebook-reader').click();
+    } else {
+      await this.page.getByTestId('notebook-collaborator').click();
     }
 
     await this.page.getByTestId('send-invitation').click();

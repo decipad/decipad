@@ -93,6 +93,7 @@ export const Notebook: FC = () => {
                 ) : null
               }
               isEmbed={isEmbed}
+              isReadOnly={Boolean(docsync?.isReadOnly)}
             />
             <Suspense>
               {isBuyCreditsModalOpen && (
