@@ -2,23 +2,21 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { FC, useContext, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useNotebookAccessActions, useNotebookMetaActions } from '../../hooks';
+import { useNotebookMetaActions } from '../../hooks';
 import {
-  NotebookMetaDataFragment,
-  Publish_State,
   useClaimNotebookMutation,
   useGetNotebookMetaQuery,
 } from '@decipad/graphql-client';
-import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
+import { notebooks, useRouteParams } from '@decipad/routing';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import { useBackActions, useEditorUndoState } from './hooks';
 import { debounce, interval } from 'rxjs';
 import {
   AIModeSwitch,
   Button,
+  Dot,
   NotebookOptions,
   NotebookPath,
-  NotebookPublishingPopUp,
   NotebookStatusDropdown,
   NotebookTopbar,
   TColorStatus,
@@ -29,7 +27,6 @@ import {
 import { noop } from '@decipad/utils';
 import styled from '@emotion/styled';
 import { Caret } from 'libs/ui/src/icons';
-import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { useSession } from 'next-auth/react';
 import { ClientEventsContext } from '@decipad/client-events';
 
@@ -50,24 +47,6 @@ export const MenuItemButton = styled.div(p13Medium, {
   },
 });
 
-function getPublishingState(
-  data?: NotebookMetaDataFragment | null
-): Publish_State {
-  if (data == null) {
-    return 'PRIVATE';
-  }
-
-  if (data.userAllowsPublicHighlighting) {
-    return 'PUBLICLY_HIGHLIGHTED';
-  }
-
-  if (data.isPublic) {
-    return 'PUBLIC';
-  }
-
-  return 'PRIVATE';
-}
-
 /**
  * Entire Topbar Wrapper.
  *
@@ -77,7 +56,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   const [searchParams] = useSearchParams();
 
   const actions = useNotebookMetaActions();
-  const accessActions = useNotebookAccessActions();
 
   const [isNotebookCreated, setIsNotebookCreated] = useState(
     searchParams.get('openAiPanel') === 'true'
@@ -179,19 +157,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const { status: sessionStatus } = useSession();
 
-  const { canInvite } = useStripeCollaborationRules(
-    data?.access.users,
-    data?.workspace?.access?.users ?? []
-  );
-
-  const manageTeamURL = data?.workspace
-    ? workspaces({})
-        .workspace({
-          workspaceId: data.workspace.id,
-        })
-        .members({}).$
-    : workspaces({}).$;
-
   const onBack = useBackActions({
     workspace: data?.workspace,
     userWorkspaces: meta.data?.workspaces ?? [],
@@ -203,11 +168,6 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
   }
 
   const notebookName = data?.name ?? 'My Notebook';
-
-  const isPremiumWorkspace = Boolean(data?.workspace?.isPremium);
-  const hasPaywall = !canInvite && !isPremiumWorkspace;
-
-  const publishingState = getPublishingState(data);
 
   return (
     <NotebookTopbar
@@ -260,7 +220,17 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           onClick={() => sidebarData.toggleSidebar('publishing')}
           testId="publish-button"
         >
-          Share
+          {hasUnpublishedChanges && data?.myPermissionType === 'ADMIN' ? (
+            <span
+              css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+              data-testId="publish-notification"
+            >
+              <Dot size={8} noBorder position="relative" />
+              Share
+            </span>
+          ) : (
+            'Share'
+          )}
         </Button>
       }
       access={{
