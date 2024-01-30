@@ -164,8 +164,9 @@ test('duplicating only the published changes', async ({
 
   await test.step('add paragraph but dont publish (and checks the unpublished notification)', async () => {
     await testUserNotebook.focusOnBody(-1);
+
     await testUserPage.keyboard.type(unpublishedParagraph);
-    await expect(testUserNotebook.notebookParagraph.nth(2)).toHaveText(
+    await expect(testUserNotebook.notebookParagraph.nth(-2)).toHaveText(
       unpublishedParagraph
     );
     await expect(testUserNotebook.republishNotification).toBeVisible();
