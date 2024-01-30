@@ -4,7 +4,8 @@ import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useState } from 'react';
-import { cssVar, smallScreenQuery, smallShadow } from '../../primitives';
+import { cssVar, smallScreenQuery, smallShadow } from '../../../primitives';
+import { TabsContent, TabsList, TabsRoot, TabsTrigger } from '../../../shared';
 import {
   NotebookMetaDataFragment,
   UserAccessMetaFragment,

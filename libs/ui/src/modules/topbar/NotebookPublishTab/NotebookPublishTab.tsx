@@ -8,9 +8,9 @@ import {
   p14Medium,
   p14Regular,
   p8Medium,
-} from '../../primitives';
-import { Caret, Check, Link, Lock, World } from '../../icons';
-import { Button, Dot, Tooltip } from '../../atoms';
+} from '../../../primitives';
+import { Caret, Check, Link, Lock, World } from '../../../icons';
+import { Button, Dot, Tooltip } from '../../../shared';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { FC, ReactNode, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
