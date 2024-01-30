@@ -9,8 +9,11 @@ import {
 } from '@decipad/graphql-client';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import { useNotebookMetaData } from '@decipad/react-contexts';
-import { useBackActions, useEditorUndoState } from './hooks';
-import { debounce, interval } from 'rxjs';
+import {
+  useBackActions,
+  useEditorUndoState,
+  useHasUnpublishedChanges,
+} from './hooks';
 import {
   AIModeSwitch,
   Button,
@@ -29,9 +32,6 @@ import styled from '@emotion/styled';
 import { Caret } from 'libs/ui/src/icons';
 import { useSession } from 'next-auth/react';
 import { ClientEventsContext } from '@decipad/client-events';
-
-const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
-const SNAPSHOT_NAME = 'Published 1';
 
 export interface TopbarProps {
   readonly notebookId: string;
@@ -85,6 +85,11 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
     variables: { id: notebookId },
   });
 
+  const hasUnpublishedChanges = useHasUnpublishedChanges({
+    notebookId,
+    docsync,
+  });
+
   const isGPTGenerated = meta.data?.getPadById?.gist === 'AI';
 
   const { embed: _embed } = useRouteParams(notebooks({}).notebook);
@@ -92,65 +97,7 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
 
   const [, claimNotebook] = useClaimNotebookMutation();
 
-  const [snapshotVersion, setSnapshotVersion] = useState<string | undefined>(
-    undefined
-  );
-  useEffect(() => {
-    setSnapshotVersion((version) => {
-      if (version) return;
-      return (
-        meta.data?.getPadById?.snapshots.find(
-          (s) => s.snapshotName === SNAPSHOT_NAME
-        )?.version ?? undefined
-      );
-    });
-  }, [meta.data?.getPadById?.snapshots]);
-
-  useEffect(() => {
-    const sub = sidebarData.hasPublished.subscribe(() => {
-      setHasUnpublishedChanges(false);
-      setSnapshotVersion(docsync?.getVersionChecksum());
-    });
-    return () => {
-      sub.unsubscribe();
-    };
-  }, [docsync, sidebarData.hasPublished]);
-
-  const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
-
   const clientEvent = useContext(ClientEventsContext);
-
-  useEffect(() => {
-    if (!meta.data?.getPadById?.isPublic || !docsync || !snapshotVersion)
-      return;
-    if (!docsync.isLoadedLocally || !docsync.isLoadedRemotely) return;
-
-    setHasUnpublishedChanges(!docsync.equals(snapshotVersion));
-  }, [docsync, snapshotVersion, meta.data?.getPadById?.isPublic]);
-
-  useEffect(() => {
-    const debouncedSub = docsync?.events.pipe(
-      debounce(() => interval(DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS))
-    );
-
-    const sub = debouncedSub?.subscribe(() => {
-      if (
-        meta.data?.getPadById?.isPublic &&
-        !(snapshotVersion && docsync?.equals(snapshotVersion))
-      ) {
-        setHasUnpublishedChanges(true);
-      }
-    });
-
-    return () => {
-      sub?.unsubscribe();
-    };
-  }, [
-    docsync,
-    docsync?.events,
-    snapshotVersion,
-    meta.data?.getPadById?.isPublic,
-  ]);
 
   const data = meta.data?.getPadById;
   const userWorkspaces = meta.data?.workspaces ?? [];

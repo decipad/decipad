@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import { FC, useEffect, useState } from 'react';
+import { FC } from 'react';
 import { SidebarComponentProps } from './types';
 import { NotebookPublishingPopUp } from '@decipad/ui';
 import {
@@ -13,8 +13,7 @@ import {
   useNotebookAccessActions,
   useNotebookMetaActions,
 } from '../../../hooks';
-
-const SNAPSHOT_NAME = 'Published 1';
+import { useHasUnpublishedChanges } from '../hooks';
 
 function getPublishingState(
   data?: NotebookMetaDataFragment | null
@@ -39,23 +38,13 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
     variables: { id: notebookId },
   });
 
+  const hasUnpublishedChanges = useHasUnpublishedChanges({
+    notebookId,
+    docsync,
+  });
+
   const actions = useNotebookMetaActions();
   const accessActions = useNotebookAccessActions();
-
-  const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
-  const [snapshotVersion, setSnapshotVersion] = useState<string | undefined>(
-    undefined
-  );
-  useEffect(() => {
-    setSnapshotVersion((version) => {
-      if (version) return;
-      return (
-        meta.data?.getPadById?.snapshots.find(
-          (s) => s.snapshotName === SNAPSHOT_NAME
-        )?.version ?? undefined
-      );
-    });
-  }, [meta.data?.getPadById?.snapshots]);
 
   const data = meta.data?.getPadById;
 
@@ -71,14 +60,6 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
     data?.access.users,
     data?.workspace?.access?.users ?? []
   );
-
-  useEffect(() => {
-    if (!meta.data?.getPadById?.isPublic || !docsync || !snapshotVersion)
-      return;
-    if (!docsync.isLoadedLocally || !docsync.isLoadedRemotely) return;
-
-    setHasUnpublishedChanges(!docsync.equals(snapshotVersion));
-  }, [docsync, snapshotVersion, meta.data?.getPadById?.isPublic]);
 
   if (meta.data == null || meta.data.getPadById == null) {
     return null;

@@ -193,6 +193,10 @@ export const graphCacheConfig: GraphCacheConfig = {
               });
             }
 
+            if (args.remoteState != null) {
+              data.getPadById.initialState = args.remoteState;
+            }
+
             return data;
           }
         );
