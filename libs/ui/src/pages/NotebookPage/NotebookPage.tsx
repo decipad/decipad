@@ -36,6 +36,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   } = useDraggingScroll<HTMLDivElement>();
   const articleRef = useSetCssVarWidth('editorWidth');
 
+  const showSidebar =
+    !isEmbed && sidebar && !isReadOnly && sidebarComponent !== 'closed';
+
   return (
     <S.AppWrapper isEmbed={isEmbed}>
       {topbar && <header>{topbar}</header>}
@@ -43,7 +46,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
       <S.MainWrapper isEmbed={isEmbed} hasTabs={!!tabs} ref={scrollToRef}>
         <S.ArticleWrapper
           isEmbed={isEmbed}
-          sidebarComponent={isReadOnly ? 'closed' : sidebarComponent}
           ref={articleRef}
           onDragEnd={onDragEnd}
           onDragOver={onDragOver}
@@ -57,10 +59,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           {tabs}
         </S.ArticleWrapper>
 
-        {!isEmbed && sidebar && (
-          <S.AsideWrapper
-            sidebarComponent={isReadOnly ? 'closed' : sidebarComponent}
-          >
+        {showSidebar && (
+          <S.AsideWrapper sidebarComponent={sidebarComponent}>
             {sidebar}
           </S.AsideWrapper>
         )}

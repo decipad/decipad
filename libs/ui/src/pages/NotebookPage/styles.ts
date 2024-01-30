@@ -76,7 +76,6 @@ export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
 
 type ArticleWrapperProps = {
   isEmbed: boolean;
-  sidebarComponent: SidebarComponent;
 };
 
 const ComponentWidths: Record<SidebarComponent, string> = {
@@ -90,7 +89,7 @@ export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   position: 'relative',
   backgroundColor: cssVar('backgroundHeavy'),
   height: '100%',
-  width: `calc(100% - ${ComponentWidths[props.sidebarComponent]})`,
+  width: '100%',
   borderRadius: '16px',
   display: 'flex',
   flexDirection: 'column',
@@ -124,15 +123,13 @@ interface AsideWrapperProps {
 
 export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   position: 'relative',
-  marginRight: '-24px',
   display: 'flex',
   justifyContent: 'flex-end',
   overflowY: 'auto',
   flexShrink: 0,
-  flexBasis: ComponentWidths[props.sidebarComponent],
-  height: '100%',
-  paddingBottom: 12,
-  borderRadius: '16px 0px 0px 16px',
+  width: ComponentWidths[props.sidebarComponent],
+  height: 'calc(100% - 12px)',
+  borderRadius: '16px',
   zIndex: 40,
 
   [smallScreenQuery]: {

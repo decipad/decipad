@@ -21,16 +21,16 @@ import { isFlagEnabled } from '@decipad/feature-flags';
  * The parent div styles, this handles the position of the pop up relative to the button.
  */
 const popUpStyles = css({
-  width: '310px',
   padding: '16px',
+  height: 'fit-content',
+  borderRadius: '16px',
+  width: '100%',
+
   [smallScreenQuery]: {
     width: '250px',
   },
 
   backgroundColor: cssVar('backgroundMain'),
-  border: '1px solid',
-  borderColor: cssVar('borderDefault'),
-  borderRadius: '8px',
   boxShadow: `0px 2px 16px -4px ${smallShadow.rgba}`,
 });
 
