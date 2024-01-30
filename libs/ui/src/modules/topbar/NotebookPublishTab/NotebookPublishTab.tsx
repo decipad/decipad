@@ -264,7 +264,11 @@ export const NotebookPublishTab = ({
       <PublishingWriting />
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger>
-          <div css={triggerStyles} onClick={() => setOpen(!open)}>
+          <div
+            css={triggerStyles}
+            onClick={() => setOpen(!open)}
+            data-testid="publish-dropdown"
+          >
             <div css={triggerTitleIconStyles}>
               {PublishingIconMap[publishingState]}
               {PublishingTextMap[publishingState]}
@@ -277,7 +281,10 @@ export const NotebookPublishTab = ({
             <div
               css={publishMode}
               aria-selected={publishingState === 'PRIVATE'}
-              onClick={() => onUpdatePublish(notebookId, 'PRIVATE')}
+              onClick={() => {
+                setOpen(false);
+                onUpdatePublish(notebookId, 'PRIVATE');
+              }}
             >
               <div>
                 <p>
@@ -295,9 +302,11 @@ export const NotebookPublishTab = ({
             <div
               css={publishMode}
               aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
-              onClick={() =>
-                onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED')
-              }
+              onClick={() => {
+                setOpen(false);
+                onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
+              }}
+              data-testid="publish-public"
             >
               <div>
                 <p>
@@ -319,6 +328,7 @@ export const NotebookPublishTab = ({
               aria-disabled={!isPremium}
               onClick={() => {
                 if (!isPremium) return;
+                setOpen(false);
                 onUpdatePublish(notebookId, 'PUBLIC');
               }}
             >

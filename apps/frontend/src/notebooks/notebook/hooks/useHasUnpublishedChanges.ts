@@ -76,5 +76,9 @@ export function useHasUnpublishedChanges({
     };
   }, [docsync, publishedState]);
 
-  return hasUnpublishedChanges;
+  if (meta.data?.getPadById?.isPublic == null) {
+    return false;
+  }
+
+  return hasUnpublishedChanges && meta.data.getPadById.isPublic;
 }
