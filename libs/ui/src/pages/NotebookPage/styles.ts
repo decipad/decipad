@@ -6,6 +6,7 @@ import {
   tabletScreenQuery,
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
+import { SidebarComponent } from '@decipad/react-contexts';
 
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
@@ -75,19 +76,21 @@ export const MainWrapper = styled.main<{ isEmbed: boolean; hasTabs: boolean }>(
 
 type ArticleWrapperProps = {
   isEmbed: boolean;
-  isSidebarOpen: boolean;
-  isAssistantOpen: boolean;
+  sidebarComponent: SidebarComponent;
+};
+
+const ComponentWidths: Record<SidebarComponent, string> = {
+  'default-sidebar': SIDEBAR_WIDTH,
+  publishing: SIDEBAR_WIDTH,
+  ai: ASSISTANT_WIDTH,
+  closed: '0px',
 };
 
 export const ArticleWrapper = styled.article<ArticleWrapperProps>((props) => ({
   position: 'relative',
   backgroundColor: cssVar('backgroundHeavy'),
   height: '100%',
-  width: props.isSidebarOpen
-    ? `calc(100% - ${SIDEBAR_WIDTH})`
-    : props.isAssistantOpen
-    ? `calc(100% - ${ASSISTANT_WIDTH})`
-    : '100%',
+  width: `calc(100% - ${ComponentWidths[props.sidebarComponent]})`,
   borderRadius: '16px',
   display: 'flex',
   flexDirection: 'column',
@@ -116,8 +119,7 @@ export const NotebookSpacingWrapper = styled.div(deciOverflowYStyles, {
 });
 
 interface AsideWrapperProps {
-  readonly isSidebarOpen: boolean;
-  readonly isAssistantOpen: boolean;
+  readonly sidebarComponent: SidebarComponent;
 }
 
 export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
@@ -127,11 +129,7 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   justifyContent: 'flex-end',
   overflowY: 'auto',
   flexShrink: 0,
-  flexBasis: props.isSidebarOpen
-    ? SIDEBAR_WIDTH
-    : props.isAssistantOpen
-    ? ASSISTANT_WIDTH
-    : '0px',
+  flexBasis: ComponentWidths[props.sidebarComponent],
   height: '100%',
   paddingBottom: 12,
   borderRadius: '16px 0px 0px 16px',
