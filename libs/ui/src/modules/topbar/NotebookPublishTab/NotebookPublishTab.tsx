@@ -366,7 +366,7 @@ export const NotebookPublishTab = ({
             <Button
               size="extraSlim"
               type="tertiaryAlt"
-              onClick={() => onUpdatePublish(notebookId, 'PUBLIC')}
+              onClick={() => onUpdatePublish(notebookId, publishingState)}
               disabled={isPublishing}
               testId="publish-changes"
             >
