@@ -15,6 +15,7 @@ import { useBackActions, useEditorUndoState } from './hooks';
 import { debounce, interval } from 'rxjs';
 import {
   AIModeSwitch,
+  Button,
   NotebookOptions,
   NotebookPath,
   NotebookPublishingPopUp,
@@ -254,31 +255,13 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
         />
       }
       NotebookPublishing={
-        true ? (
-          <div onClick={() => sidebarData.toggleSidebar('publishing')}>
-            Open publish
-          </div>
-        ) : (
-          <NotebookPublishingPopUp
-            isPremium={isPremiumWorkspace}
-            notebookName={notebookName}
-            workspaceId={data?.workspace?.id ?? ''}
-            hasPaywall={hasPaywall}
-            invitedUsers={data?.access.users}
-            nrOfTeamMembers={data?.workspace?.membersCount}
-            manageTeamURL={manageTeamURL}
-            teamName={data?.workspace?.name ?? ''}
-            isAdmin={data?.myPermissionType === 'ADMIN'}
-            snapshots={data?.snapshots ?? []}
-            notebookId={notebookId}
-            publishingState={publishingState}
-            hasUnpublishedChanges={hasUnpublishedChanges}
-            onUpdatePublish={actions.onUpdatePublishState}
-            onInvite={accessActions.onInviteByEmail}
-            onChange={accessActions.onChangeAccess}
-            onRemove={accessActions.onRemoveAccess}
-          />
-        )
+        <Button
+          type="primaryBrand"
+          onClick={() => sidebarData.toggleSidebar('publishing')}
+          testId="publish-button"
+        >
+          Share
+        </Button>
       }
       access={{
         isAuthenticated: sessionStatus === 'authenticated',
