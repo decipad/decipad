@@ -2,7 +2,7 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { dequal } from '@decipad/utils';
 import { useEffect, useMemo, useState } from 'react';
-import { debounce, filter, interval, throttle } from 'rxjs';
+import { debounce, filter, interval } from 'rxjs';
 import { Doc, applyUpdate } from 'yjs';
 
 export interface Props {
@@ -65,16 +65,8 @@ export function useHasUnpublishedChanges({
       return;
     }
 
-    //
-    // Debounce. Make sure our function starts 100ms after event is piped, so docsync.children is all updated.
-    // Throttle. Don't run this more than once per 1000ms
-    //
-    // This mix makes sure that our UI is super responsive because our debounce is very low.
-    // But still efficient because of the throttle.
-    //
     const anyChangeDelayedSubn = docsync.events.pipe(
-      debounce(() => interval(100)),
-      throttle(() => interval(1000)),
+      debounce(() => interval(1000)),
       filter((e) => e.type === 'any-change')
     );
 
