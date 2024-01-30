@@ -240,3 +240,4 @@ export { Wheat } from './Wheat';
 export { World } from './World/World';
 export { Zap } from './Zap/Zap';
 export { Lock } from './Lock';
+export { Sidebar } from './Sidebar/Sidebar';
