@@ -178,23 +178,26 @@ export const graphCacheConfig: GraphCacheConfig = {
             },
           },
           (data) => {
-            if (!data?.getPadById || !args.localVersionHash) return data;
+            if (!data?.getPadById) return data;
 
             const publishedSnapshot = data.getPadById.snapshots.find(
               (s) => s.snapshotName === PUBLISHED_SNAPSHOT
             );
+
+            //
+            // Update the published snapshot to reflect the latest state.
+            // Useful for telling the user if they have unpublished changes.
+            //
             if (!publishedSnapshot) {
               data.getPadById.snapshots.push({
                 __typename: 'PadSnapshot',
                 snapshotName: PUBLISHED_SNAPSHOT,
-                version: args.localVersionHash,
                 createdAt: new Date().getTime(),
                 updatedAt: new Date().getTime(),
+                data: args.remoteState,
               });
-            }
-
-            if (args.remoteState != null) {
-              data.getPadById.initialState = args.remoteState;
+            } else {
+              publishedSnapshot.data = args.remoteState;
             }
 
             return data;

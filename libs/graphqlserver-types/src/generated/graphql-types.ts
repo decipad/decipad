@@ -43,7 +43,6 @@ export type CreateAttachmentForm = {
 
 export type CreateOrUpdateSnapshotInput = {
   forceSearchIndexUpdate?: InputMaybe<Scalars['Boolean']['input']>;
-  localVersionHash?: InputMaybe<Scalars['String']['input']>;
   notebookId: Scalars['ID']['input'];
   remoteState?: InputMaybe<Scalars['String']['input']>;
   snapshotName: Scalars['String']['input'];

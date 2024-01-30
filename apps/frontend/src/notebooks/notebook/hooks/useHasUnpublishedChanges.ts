@@ -33,25 +33,31 @@ export function useHasUnpublishedChanges({
     variables: { id: notebookId },
   });
 
+  //
+  // Get the snapshot data for the published version of the notebook.
+  // And turn it into an array for us to check equality later on.
+  //
   const publishedState: any[] | undefined = useMemo(() => {
     if (!meta.data?.getPadById?.isPublic) {
       return undefined;
     }
 
-    const rawState = meta.data?.getPadById?.initialState;
+    const publishedSnapshot = meta.data?.getPadById?.snapshots.find(
+      (s) => s.snapshotName === 'Published 1'
+    );
 
-    if (rawState == null || docsync == null) {
+    if (docsync == null || publishedSnapshot?.data == null) {
       return [];
     }
 
     const doc = new Doc();
-    applyUpdate(doc, Buffer.from(rawState, 'base64'));
+    applyUpdate(doc, Buffer.from(publishedSnapshot.data, 'base64'));
 
     return doc.getArray().toJSON();
   }, [
     docsync,
-    meta.data?.getPadById?.initialState,
     meta.data?.getPadById?.isPublic,
+    meta.data?.getPadById?.snapshots,
   ]);
 
   useEffect(() => {
