@@ -188,6 +188,7 @@ const requiresUpgradeStyles = css(p8Medium, {
   alignItems: 'center',
   borderRadius: '4px',
   background: componentCssVars('RequiresPremium'),
+  color: componentCssVars('RequiresPremiumText'),
   textTransform: 'uppercase',
 });
 

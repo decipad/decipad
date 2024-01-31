@@ -529,6 +529,7 @@ export interface ComponentCssVariables {
   //
   // ---------- Premium Indicators ------------
   RequiresPremium: string;
+  RequiresPremiumText: string;
   // -------- End Premium Indicators ----------
 }
 
@@ -648,6 +649,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AIAssistantCodeBackgroundColor: teal900.hex,
 
       RequiresPremium: brand500.hex,
+      RequiresPremiumText: blackWhiteBlack.hex,
     },
     Dark: {
       ButtonPrimaryDefaultBackground: purple300.hex,
@@ -759,6 +761,7 @@ export const ComponentColors: Record<'Light' | 'Dark', ComponentCssVariables> =
       AIAssistantCodeBackgroundColor: teal900.hex,
 
       RequiresPremium: purple300.hex,
+      RequiresPremiumText: blackWhiteBlack.hex,
     },
   } as const;
 
