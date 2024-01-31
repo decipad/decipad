@@ -1083,6 +1083,7 @@ export class Notebook {
 
     await this.page.getByTestId('publish-dropdown').click();
     await this.page.getByTestId('publish-public').click();
+    await this.page.getByTestId('publish-changes').click();
 
     await this.page.getByTestId('copy-published-link').click();
     const clipboardText = (

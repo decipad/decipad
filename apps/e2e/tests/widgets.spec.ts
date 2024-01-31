@@ -152,6 +152,7 @@ test.describe('date widget read mode', () => {
 
     await page.getByTestId('publish-dropdown').click();
     await page.getByTestId('publish-public').click();
+    await page.getByTestId('publish-changes').click();
 
     await page.getByTestId('copy-published-link').click();
     sharedPageLocation = (

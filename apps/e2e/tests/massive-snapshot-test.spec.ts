@@ -109,6 +109,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.getByTestId('publish-tab').click();
     await page.getByTestId('publish-dropdown').click();
     await page.getByTestId('publish-public').click();
+    await page.getByTestId('publish-changes').click();
 
     await page.getByTestId('copy-published-link').waitFor();
     // eslint-disable-next-line playwright/no-wait-for-timeout
