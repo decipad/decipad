@@ -36,6 +36,7 @@ export default defineConfig({
         '../../libs/live-connect/src/notebook.bundle.js',
       ],
     },
+    sourcemap: true,
     outDir: '../../dist/apps/frontend',
   },
   define: {
