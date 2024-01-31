@@ -264,7 +264,7 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
       .fill(process.env.TEST_DATABASE_USERNAME!);
     await testUser.page
       .getByPlaceholder('password')
-      .fill(process.env.TEST_DATEBASE_PASSWORD!);
+      .fill(process.env.TEST_DATABASE_PASSWORD!);
     await testUser.page
       .getByPlaceholder('mydb')
       .fill(process.env.TEST_DATABASE_NAME!);
