@@ -65,48 +65,6 @@ import { useCreateCommentMutation } from '@decipad/graphql-client';
 import { createPortal } from 'react-dom';
 import { AnnotationsContext } from 'libs/ui/src/templates/Annotations/Annotations';
 
-const useVerticalOffset = (
-  containerRef: RefObject<HTMLElement> | null,
-  childRef: RefObject<HTMLElement>
-): number => {
-  if (!containerRef) {
-    return 0;
-  }
-  const [offset, setOffset] = useState<number>(0);
-  const observer = useRef<MutationObserver | null>(null);
-
-  const calculateOffset = (): void => {
-    if (containerRef.current && childRef.current) {
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const childRect = childRef.current.getBoundingClientRect();
-      setOffset(childRect.top - containerRect.top);
-    }
-  };
-
-  useEffect(() => {
-    calculateOffset();
-
-    // Setting up the observer to listen for DOM changes
-    observer.current = new MutationObserver(calculateOffset);
-    if (containerRef.current) {
-      observer.current.observe(containerRef.current, {
-        attributes: true,
-        childList: true,
-        subtree: true,
-      });
-    }
-
-    // Clean up
-    return () => {
-      if (observer.current) {
-        observer.current.disconnect();
-      }
-    };
-  }, [containerRef, childRef]);
-
-  return offset;
-};
-
 type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
@@ -331,12 +289,6 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       );
     }
 
-    const annoationsContext = useContext(AnnotationsContext);
-    const offset = useVerticalOffset(
-      annoationsContext?.articleRef || null,
-      blockRef
-    );
-
     return (
       <UIDraggableBlock
         {...props}
@@ -378,7 +330,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           </BlockSelectable>
         </div>
         {createPortal(
-          <BlockAnnotations blockId={element.id} offset={offset} />,
+          <BlockAnnotations blockId={element.id} blockRef={blockRef} />,
           document.getElementById('annotations-container')!
         )}
       </UIDraggableBlock>
