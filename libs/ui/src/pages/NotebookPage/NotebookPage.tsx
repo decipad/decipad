@@ -4,7 +4,7 @@ import {
   useScrollToHash,
   useSetCssVarWidth,
 } from '../../hooks';
-import { useNotebookMetaData } from '@decipad/react-contexts';
+import { SidebarComponent, useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 
 interface NotebookPageProps {
@@ -13,17 +13,32 @@ interface NotebookPageProps {
   readonly sidebar: ReactNode;
   readonly tabs: ReactNode;
   readonly isEmbed: boolean;
-  readonly isReadOnly: boolean;
+  // Undefined means we haven't loaded yet
+  readonly isReadOnly: boolean | undefined;
 }
 
-export const NotebookPage: React.FC<NotebookPageProps> = ({
-  topbar,
-  notebook,
-  sidebar,
-  tabs,
-  isEmbed = false,
-  isReadOnly,
-}) => {
+/**
+ * Documentation function
+ *
+ * Serves as a place to check logic for when to and not to show a sidebar
+ */
+function getShowSidebar(
+  props: NotebookPageProps,
+  sidebarComponent: SidebarComponent
+) {
+  if (props.isEmbed) return false;
+  if (props.sidebar == null) return false;
+
+  if (props.isReadOnly == null || props.isReadOnly) return false;
+
+  if (sidebarComponent === 'closed') return false;
+
+  return true;
+}
+
+export const NotebookPage: React.FC<NotebookPageProps> = (props) => {
+  const { topbar, notebook, sidebar, tabs, isEmbed = false } = props;
+
   const [sidebarComponent] = useNotebookMetaData((state) => [
     state.sidebarComponent,
   ]);
@@ -36,8 +51,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   } = useDraggingScroll<HTMLDivElement>();
   const articleRef = useSetCssVarWidth('editorWidth');
 
-  const showSidebar =
-    !isEmbed && sidebar && !isReadOnly && sidebarComponent !== 'closed';
+  const showSidebar = getShowSidebar(props, sidebarComponent);
 
   return (
     <S.AppWrapper isEmbed={isEmbed}>
