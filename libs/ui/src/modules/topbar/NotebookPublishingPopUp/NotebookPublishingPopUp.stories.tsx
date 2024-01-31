@@ -6,6 +6,7 @@ import {
 import { noop } from '@decipad/utils';
 
 const args: NotebookSharingPopUpProps = {
+  onPublish: async () => {},
   snapshots: [],
   workspaceId: 'workspace id',
   notebookId: 'notebook id',

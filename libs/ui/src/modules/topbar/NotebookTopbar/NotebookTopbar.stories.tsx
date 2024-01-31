@@ -87,6 +87,7 @@ const args: ComponentProps<typeof NotebookTopbar> = {
       onInvite={async () => {}}
       onChange={async () => {}}
       onRemove={async () => {}}
+      onPublish={async () => {}}
       publishingState={'PRIVATE'}
       isPremium={false}
     />

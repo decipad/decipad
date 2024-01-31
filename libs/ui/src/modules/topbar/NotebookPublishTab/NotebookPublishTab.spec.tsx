@@ -14,6 +14,7 @@ describe('NotebookPublishingPopUp organism', () => {
   });
   it('should render the notebook popup with no changes to publish and the published toggle on', async () => {
     const props: ComponentProps<typeof NotebookPublishTab> = {
+      onPublish: async () => {},
       currentSnapshot: {
         createdAt: '2022-12-17T03:24:00',
         updatedAt: '2022-12-17T03:34:00',
@@ -40,6 +41,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the notebook popup with changes to publish and the published toggle on', async () => {
     const props: ComponentProps<typeof NotebookPublishTab> = {
+      onPublish: async () => {},
       currentSnapshot: {
         createdAt: '2022-12-17T03:24:00',
         updatedAt: '2022-12-17T03:34:00',
@@ -66,6 +68,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the notebook popup with changes to publish and the published toggle on but with created date', async () => {
     const props: ComponentProps<typeof NotebookPublishTab> = {
+      onPublish: async () => {},
       currentSnapshot: {
         createdAt: '2022-12-17T03:24:00',
         updatedAt: '2022-12-17T03:34:00',
@@ -92,6 +95,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
   it('should render the notebook popup with changes to publish and the published toggle on with updated date', async () => {
     const props: ComponentProps<typeof NotebookPublishTab> = {
+      onPublish: async () => {},
       currentSnapshot: {
         createdAt: '2022-12-17T03:24:00',
         updatedAt: '2022-12-17T03:34:00',

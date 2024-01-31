@@ -254,6 +254,7 @@ export const NotebookPublishingPopUp = ({
                 isPublishing={isPublishing}
                 setIsPublishing={setIsPublishing}
                 onUpdatePublish={onUpdatePublish}
+                onPublish={onPublish}
               />
             </div>
           </>
