@@ -38,6 +38,7 @@ import {
   AssistantChatPlaceholder,
   AddCreditsModal,
   Annotations,
+  useSetCssVarWidth,
 } from '@decipad/ui';
 import {
   FC,
@@ -132,12 +133,21 @@ export const NewNotebook: FC = () => {
     }, 5000);
   }, []);
 
+  const articleRef = useSetCssVarWidth('editorWidth');
+
   return (
     <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
       <ControllerProvider.Provider value={docsync}>
         <ComputerContextProvider computer={computer}>
           <AnnotationsContext.Provider
-            value={comments.data?.getCommentsByPadId}
+            value={
+              comments.data?.getCommentsByPadId
+                ? {
+                    annotations: comments.data.getCommentsByPadId,
+                    articleRef,
+                  }
+                : null
+            }
           >
             <NotebookPage
               notebook={
@@ -155,6 +165,7 @@ export const NewNotebook: FC = () => {
                   <NewTopbar notebookId={notebookId} />
                 </Suspense>
               }
+              articleRef={articleRef}
               annotations={<Annotations />}
               sidebar={<NewSidebar docsync={docsync} />}
               tabs={

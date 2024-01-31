@@ -16,6 +16,7 @@ interface NotebookPageProps {
   readonly tabs: ReactNode;
   readonly assistant: ReactNode;
   readonly isEmbed: boolean;
+  readonly articleRef: React.RefObject<HTMLElement>;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
@@ -26,6 +27,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   tabs,
   assistant,
   isEmbed = false,
+  articleRef,
 }) => {
   const [sidebarOpen, assistantOpen] = useNotebookMetaData((state) => [
     state.sidebarOpen,
@@ -38,7 +40,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     onDragEnd,
     onDragOver,
   } = useDraggingScroll<HTMLDivElement>();
-  const articleRef = useSetCssVarWidth('editorWidth');
 
   return (
     <S.AppWrapper isEmbed={isEmbed}>

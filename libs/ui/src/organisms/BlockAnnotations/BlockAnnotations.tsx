@@ -1,24 +1,43 @@
 import { useContext } from 'react';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { AnnotationsContext } from '../../templates/Annotations/Annotations';
+import { css } from '@emotion/react';
 
 const Annotation = () => {};
 
-type AnnotationArray = NonNullable<
+const blockContainerStyles = css(`
+  position: absolute;
+`);
+
+export type AnnotationArray = NonNullable<
   GetNotebookAnnotationsQuery['getCommentsByPadId']
 >;
-type Annotation = NonNullable<AnnotationArray[number]>;
 
-export const BlockAnnotations = ({ blockId }: { blockId: string }) => {
-  const annotations = useContext(AnnotationsContext);
-  if (!annotations) return <p>No annotations</p>;
+export type Annotation = NonNullable<AnnotationArray[number]>;
+
+export const BlockAnnotations = ({
+  blockId,
+  offset,
+}: {
+  blockId: string;
+  offset: number;
+}) => {
+  const ctx = useContext(AnnotationsContext);
+  if (!ctx) return null;
+
+  const { annotations, articleRef } = ctx;
 
   const blockAnnotations = annotations.filter(
     (annotation): annotation is Annotation => annotation?.block_id === blockId
   );
 
   return (
-    <div>
+    <div
+      css={blockContainerStyles}
+      style={{
+        top: offset,
+      }}
+    >
       {blockAnnotations.map((annotation) => (
         <div key={annotation.id}>{annotation.content}</div>
       ))}
