@@ -1077,7 +1077,8 @@ export class Notebook {
    * ```
    */
   async publishNotebook(notebookTitle?: string) {
-    await this.page.getByRole('button', { name: 'Share' }).click();
+    await this.openPublishingSidebar();
+
     await this.page.getByTestId('publish-tab').click();
 
     await this.page.getByTestId('publish-dropdown').click();
@@ -1338,6 +1339,23 @@ export class Notebook {
   }
 
   /**
+   * Opens the publishing sidebar
+   *
+   * Or it doesn't do anything if the publishing sidebar is already opened.
+   *
+   */
+  public async openPublishingSidebar(): Promise<void> {
+    if (await this.isPublishingSidebarOpen()) {
+      return;
+    }
+    await this.page.getByRole('button', { name: 'Share ' }).click();
+  }
+
+  public async isPublishingSidebarOpen(): Promise<boolean> {
+    return this.publishingSidebar.isVisible();
+  }
+
+  /**
    * Create Notebook Embed
    *
    * **Usage**
@@ -1348,7 +1366,9 @@ export class Notebook {
    */
   async createEmbed(notebookTitle?: string) {
     await this.publishNotebook(notebookTitle);
-    await this.page.getByRole('button', { name: 'Share' }).click();
+
+    await this.openPublishingSidebar();
+
     await this.page.getByTestId('embed-tab').click();
     await this.page.getByTestId('copy-published-link').click();
     const clipboardText = (
