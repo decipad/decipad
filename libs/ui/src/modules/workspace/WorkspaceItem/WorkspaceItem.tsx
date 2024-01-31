@@ -1,0 +1,51 @@
+/* eslint decipad/css-prop-named-variable: 0 */
+import { noop } from '@decipad/utils';
+import { FC, useCallback } from 'react';
+import { Avatar } from '../../../shared/atoms';
+
+import * as Styled from './styles';
+import pluralize from 'pluralize';
+import { Check } from '../../../icons';
+
+export interface WorkspaceItemProps {
+  readonly id: string;
+  readonly name: string;
+  readonly isActive: boolean;
+  readonly isPremium: boolean;
+  readonly membersCount: number;
+  readonly onSelect: (id: string) => void;
+}
+
+export const WorkspaceItem = ({
+  id,
+  name,
+  isPremium,
+  isActive,
+  membersCount,
+  onSelect = noop,
+}: WorkspaceItemProps): ReturnType<FC> => {
+  const handleNavigate = useCallback(() => {
+    onSelect(id);
+  }, [id, onSelect]);
+
+  return (
+    <Styled.ItemButton isSelected={isActive} onClick={handleNavigate}>
+      <Styled.Avatar>
+        <Avatar roundedSquare useSecondLetter={false} name={name} />
+      </Styled.Avatar>
+      <Styled.Profile>
+        <Styled.Name>{name}</Styled.Name>
+        <Styled.Description>
+          {membersCount === 1
+            ? 'Private'
+            : `${membersCount} ${pluralize('member', membersCount)}`}
+          <Styled.Badge isPremium={isPremium}>
+            {isPremium ? 'PRO' : 'FREE'}
+          </Styled.Badge>
+        </Styled.Description>
+      </Styled.Profile>
+
+      <Styled.Icon>{isActive && <Check />}</Styled.Icon>
+    </Styled.ItemButton>
+  );
+};

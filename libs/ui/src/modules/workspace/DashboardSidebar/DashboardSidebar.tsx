@@ -1,0 +1,154 @@
+/* eslint decipad/css-prop-named-variable: 0 */
+import {
+  CreateSectionMutation,
+  Workspace,
+  useWorkspacePermission,
+} from '@decipad/graphql-client';
+import { FC, useCallback, useMemo, useState } from 'react';
+import { useWorkspacePermission } from '@decipad/graphql-client';
+
+import { smallScreenQuery } from '../../../primitives';
+
+import * as Styled from './styles';
+
+import { WorkspaceMenu, WorkspaceSelector } from '../../organisms';
+
+import { Drawer } from 'vaul';
+import useMediaQuery from '../../hooks/useMediaQuery';
+import { useLocalStorage } from '@decipad/react-utils';
+
+type Section = {
+  id: string;
+  name: string;
+  color: string;
+};
+
+export type WorkspaceMeta = Pick<
+  Workspace,
+  'id' | 'name' | 'membersCount' | 'isPremium'
+> & {
+  readonly sections: Section[];
+} & {
+  readonly isSelected: boolean;
+};
+
+type SectionRecord = {
+  name: string;
+  color: string;
+  workspaceId: string;
+};
+
+type DashboardSidebarProps = {
+  readonly name: string | undefined;
+  readonly email: string | undefined;
+  readonly workspaces: WorkspaceMeta[];
+  readonly onCreateWorkspace: () => void;
+  readonly onNavigateWorkspace: (id: string) => void;
+  readonly onDeleteSection: (sectionId: string) => void;
+  readonly onCreateSection: (
+    record: SectionRecord
+  ) => Promise<void | CreateSectionMutation | undefined>;
+  readonly onUpdateSection: (
+    record: SectionRecord & { sectionId: string }
+  ) => Promise<any>;
+  readonly onShowFeedback: () => void;
+  readonly onLogout: () => void;
+};
+
+export const DashboardSidebar = ({
+  ...props
+}: DashboardSidebarProps): ReturnType<FC> => {
+  const { workspaces, onNavigateWorkspace, onCreateWorkspace } = props;
+
+  const activeWorkspace = useMemo(
+    () => workspaces.find((workspace) => workspace.isSelected) ?? workspaces[0],
+    [workspaces]
+  );
+
+  const permission = useWorkspacePermission(activeWorkspace.id);
+
+  const showAdminSettings = permission === 'ADMIN';
+
+  const SELECTED_WORKSPACE_KEY = 'selectedWorkspace';
+
+  const isMobile = useMediaQuery(smallScreenQuery);
+  const [snap, setSnap] = useState<number | string | null>(1);
+
+  const [, setSelectedWorkspace] = useLocalStorage(SELECTED_WORKSPACE_KEY, '');
+
+  // const handleCreateWorkspace = useCallback(() => {
+  //   props.onCreateWorkspace?.();
+  // }, [props.onCreateWorkspace]);
+
+  const handleSelectWorkspace = useCallback(
+    (id: string) => {
+      setSelectedWorkspace(id);
+      onNavigateWorkspace(id);
+    },
+    [setSelectedWorkspace]
+  );
+
+  const calculatedSnap = useMemo(
+    () => workspaces.length * 52 + 144,
+    [workspaces.length]
+  );
+
+  if (isMobile) {
+    return (
+      <Drawer.Root
+        shouldScaleBackground
+        snapPoints={[`${calculatedSnap}px`, 1]}
+        activeSnapPoint={snap}
+        setActiveSnapPoint={setSnap}
+      >
+        <Drawer.Trigger asChild>
+          <Styled.ToggleButton>Open Menu {calculatedSnap}</Styled.ToggleButton>
+        </Drawer.Trigger>
+        <Drawer.Portal>
+          <Drawer.Content
+            css={{
+              position: 'fixed',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              padding: '24px 0px 0px',
+              height: '100vh',
+            }}
+          >
+            <Styled.DrawerContainer>
+              <Styled.SidebarWrapper>
+                {/* <MobileWorkspaceSelector {...props} isCollapsed={snap !== 1} /> */}
+
+                {/* <WorkspaceNavigation
+                  {...props}
+                  enableSettingsAndMembers={showAdminSettings}
+                /> */}
+              </Styled.SidebarWrapper>
+            </Styled.DrawerContainer>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+    );
+  }
+
+  return (
+    <Styled.SidebarWrapper>
+      <WorkspaceSelector
+        name={activeWorkspace.name}
+        membersCount={activeWorkspace.membersCount ?? 1}
+        isPremium={!!activeWorkspace.isPremium}
+        MenuComponent={
+          <WorkspaceMenu
+            workspaces={workspaces}
+            onCreateWorkspace={onCreateWorkspace}
+            onSelectWorkspace={handleSelectWorkspace}
+          />
+        }
+      />
+      {/* <WorkspaceNavigation
+        {...props}
+        enableSettingsAndMembers={showAdminSettings}
+      /> */}
+    </Styled.SidebarWrapper>
+  );
+};
