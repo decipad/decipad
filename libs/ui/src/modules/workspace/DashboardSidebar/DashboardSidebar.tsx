@@ -1,20 +1,20 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { FC, useCallback, useMemo, useState } from 'react';
 import {
   CreateSectionMutation,
   Workspace,
   useWorkspacePermission,
 } from '@decipad/graphql-client';
-import { FC, useCallback, useMemo, useState } from 'react';
-import { useWorkspacePermission } from '@decipad/graphql-client';
 
 import { smallScreenQuery } from '../../../primitives';
 
 import * as Styled from './styles';
 
-import { WorkspaceMenu, WorkspaceSelector } from '../../organisms';
+import { WorkspaceMenu } from '../WorkspaceMenu/WorkspaceMenu';
+import { WorkspaceSelector } from '../WorkspaceSelector/WorkspaceSelector';
 
 import { Drawer } from 'vaul';
-import useMediaQuery from '../../hooks/useMediaQuery';
+import useMediaQuery from '../../../hooks/useMediaQuery';
 import { useLocalStorage } from '@decipad/react-utils';
 
 type Section = {
@@ -85,7 +85,7 @@ export const DashboardSidebar = ({
       setSelectedWorkspace(id);
       onNavigateWorkspace(id);
     },
-    [setSelectedWorkspace]
+    [setSelectedWorkspace, onNavigateWorkspace]
   );
 
   const calculatedSnap = useMemo(

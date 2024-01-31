@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p14Medium } from '../../../primitives';
 
 export const Button = styled.button(p14Medium, {
   width: '100%',

@@ -6,7 +6,7 @@ import {
   p10Bold,
   p12Medium,
   p14Medium,
-} from '../../primitives';
+} from '../../../primitives';
 
 type ItemButtonProps = {
   isSelected: boolean;

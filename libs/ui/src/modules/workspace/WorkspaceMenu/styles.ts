@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
-import { deciOverflowYStyles } from '../../styles/scrollbars';
-import { cssVar, p14Medium } from '../../primitives';
+import { deciOverflowYStyles } from '../../../styles/scrollbars';
+import { cssVar, p14Medium } from '../../../primitives';
 
 export const MenuWrapper = styled.div(
   {

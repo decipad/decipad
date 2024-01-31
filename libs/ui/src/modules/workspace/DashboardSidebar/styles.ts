@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { cssVar, p13Bold } from '../../primitives';
+import { cssVar, p13Bold } from '../../../primitives';
 
 export const SidebarWrapper = styled.div({
   display: 'flex',
