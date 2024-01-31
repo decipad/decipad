@@ -58,6 +58,9 @@ export const Profile = styled.div({
   justifyContent: 'space-between',
   alignItems: 'flex-start',
   paddingTop: 2,
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+  textOverflow: 'ellipsis',
 });
 
 export const Name = styled.p(p14Medium, {
