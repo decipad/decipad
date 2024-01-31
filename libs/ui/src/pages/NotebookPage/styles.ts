@@ -138,7 +138,10 @@ export const AsideWrapper = styled.aside<AsideWrapperProps>((props) => ({
   [tabletScreenQuery]: {
     position: 'fixed',
     // this is an offset to account for the header and bottom margin
-    height: 'calc(100vh - 80px)',
+    height:
+      props.sidebarComponent === 'publishing'
+        ? 'fit-content'
+        : 'calc(100vh - 80px)',
     border: `solid 1px ${cssVar('borderDefault')}`,
     borderRight: 'none',
     boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
