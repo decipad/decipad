@@ -86,6 +86,7 @@ const Publishing: FC<SidebarComponentProps> = ({ notebookId, docsync }) => {
       publishingState={publishingState}
       hasUnpublishedChanges={hasUnpublishedChanges}
       onUpdatePublish={actions.onUpdatePublishState}
+      onPublish={actions.onPublishNotebook}
       onInvite={accessActions.onInviteByEmail}
       onChange={accessActions.onChangeAccess}
       onRemove={accessActions.onRemoveAccess}

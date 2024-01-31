@@ -199,18 +199,10 @@ export function useNotebookMetaActions(
     [duplicateNotebook, nav, toast]
   );
 
-  const onUpdatePublishState = useCallback<
-    NotebookMetaActionsReturn['onUpdatePublishState']
+  const onPublishNotebook = useCallback<
+    NotebookMetaActionsReturn['onPublishNotebook']
   >(
-    async (notebookId, publishState) => {
-      if (publishState === 'PRIVATE') {
-        await remoteUpdateNotebookPublishState({
-          id: notebookId,
-          publishState,
-        });
-        return;
-      }
-
+    async (notebookId) => {
       const localState = await getLocalNotebookUpdates(notebookId);
 
       const base64State =
@@ -223,13 +215,20 @@ export function useNotebookMetaActions(
           remoteState: base64State,
         },
       });
+    },
+    [createOrUpdateSnapshot]
+  );
+
+  const onUpdatePublishState = useCallback<
+    NotebookMetaActionsReturn['onUpdatePublishState']
+  >(
+    async (notebookId, publishState) => {
       await remoteUpdateNotebookPublishState({
         id: notebookId,
         publishState,
-        state: base64State,
       });
     },
-    [createOrUpdateSnapshot, remoteUpdateNotebookPublishState]
+    [remoteUpdateNotebookPublishState]
   );
 
   return {
@@ -242,5 +241,6 @@ export function useNotebookMetaActions(
     onChangeStatus,
     onDuplicateNotebook,
     onUpdatePublishState,
+    onPublishNotebook,
   };
 }

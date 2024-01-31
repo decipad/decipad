@@ -2,7 +2,7 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
 import { dequal } from '@decipad/utils';
 import { useEffect, useMemo, useState } from 'react';
-import { debounce, filter, interval } from 'rxjs';
+import { concat, debounce, filter, interval, take } from 'rxjs';
 import { Doc, applyUpdate } from 'yjs';
 
 export interface Props {
@@ -65,12 +65,27 @@ export function useHasUnpublishedChanges({
       return;
     }
 
-    const anyChangeDelayedSubn = docsync.events.pipe(
-      debounce(() => interval(1000)),
-      filter((e) => e.type === 'any-change')
+    //
+    // We want the user to be instantly presented with the
+    // "publish changes" button as soon as they select the dropdown option
+    //
+    // But, this goes against out `debounce`, so what we do is use concat
+    // to join 2 observers.
+    //
+    // The first one `take(1)`, finishes after exactly one event. The event that
+    // happens below `docsync.events.next()`.
+    //
+    // After this we take the regular debounced calls.
+    //
+    const anyChangeDelayedSub = concat(
+      docsync.events.pipe(take(1)),
+      docsync.events.pipe(
+        debounce(() => interval(1000)),
+        filter((e) => e.type === 'any-change')
+      )
     );
 
-    const s = anyChangeDelayedSubn.subscribe(() => {
+    const s = anyChangeDelayedSub.subscribe(() => {
       if (publishedState == null) {
         return;
       }

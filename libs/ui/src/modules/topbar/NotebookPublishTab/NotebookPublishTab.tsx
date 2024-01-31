@@ -234,6 +234,7 @@ interface NotebookPublishTabProps {
   readonly isPublishing: boolean;
   readonly setIsPublishing: (isPublishing: boolean) => void;
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
+  readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
 }
 
 /**
@@ -251,6 +252,7 @@ export const NotebookPublishTab = ({
   isPremium,
   isPublishing,
   onUpdatePublish,
+  onPublish,
 }: NotebookPublishTabProps) => {
   const isPublished = publishingState !== 'PRIVATE';
 
@@ -367,7 +369,7 @@ export const NotebookPublishTab = ({
             <Button
               size="extraSlim"
               type="tertiaryAlt"
-              onClick={() => onUpdatePublish(notebookId, publishingState)}
+              onClick={() => onPublish(notebookId)}
               disabled={isPublishing}
               testId="publish-changes"
             >

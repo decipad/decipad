@@ -74,6 +74,7 @@ export type NotebookSharingPopUpProps = Pick<
     readonly workspaceId: string;
 
     readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
+    readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
   };
 
 type TabStates = 'Collaborate' | 'Publish' | 'Embed';
@@ -96,6 +97,8 @@ export const NotebookPublishingPopUp = ({
   workspaceId,
   isAdmin = false,
   notebookName,
+
+  onPublish,
 
   isPremium,
   publishingState,
@@ -207,6 +210,7 @@ export const NotebookPublishingPopUp = ({
                   isPublishing={isPublishing}
                   setIsPublishing={setIsPublishing}
                   onUpdatePublish={onUpdatePublish}
+                  onPublish={onPublish}
                 />
               </div>
             </TabsContent>
