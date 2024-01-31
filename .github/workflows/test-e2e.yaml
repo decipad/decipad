@@ -71,6 +71,11 @@ jobs:
           VITE_STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
           DECI_VERBOSE: true
           PERCY_PARALLEL_TOTAL: 2
+          TEST_DATABASE_USERNAME: '${{secrets.TEST_DATABASE_USERNAME}}'
+          TEST_DATEBASE_PASSWORD: '${{secrets.TEST_DATABASE_PASSWORD}}'
+          TEST_DATABASE_PORT: '${{secrets.TEST_DATABASE_PORT}}'
+          TEST_DATABASE_DOMAIN: '${{secrets.TEST_DATABASE_DOMAIN}}'
+          TEST_DATABASE_NAME: '${{secrets.TEST_DATABASE_NAME}}'
         run: ./scripts/e2e.sh ${{ matrix.shard }} ${{ strategy.job-total }}
 
       - name: Upload Blob Report to GitHub Actions Artifacts

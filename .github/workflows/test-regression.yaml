@@ -45,11 +45,6 @@ jobs:
           TESTMAIL_APIKEY: '${{secrets.TESTMAIL_APIKEY}}'
           TESTMAIL_NAMESPACE: '${{secrets.TESTMAIL_NAMESPACE}}'
           DECI_VERBOSE: false
-          TEST_DATABASE_USERNAME: '${{secrets.TEST_DATABASE_USERNAME}}'
-          TEST_DATEBASE_PASSWORD: '${{secrets.TEST_DATABASE_PASSWORD}}'
-          TEST_DATABASE_PORT: '${{secrets.TEST_DATABASE_PORT}}'
-          TEST_DATABASE_DOMAIN: '${{secrets.TEST_DATABASE_DOMAIN}}'
-          TEST_DATABASE_NAME: '${{secrets.TEST_DATABASE_NAME}}'
         run: ./scripts/e2e-regression.sh
 
       - uses: actions/upload-artifact@v4
