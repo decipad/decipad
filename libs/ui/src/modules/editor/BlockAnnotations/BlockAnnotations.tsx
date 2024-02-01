@@ -1,9 +1,22 @@
-import { RefObject, useContext, useEffect, useRef, useState } from 'react';
-import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
+import {
+  RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import {
+  GetNotebookAnnotationsQuery,
+  useCreateCommentMutation,
+} from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { AnnotationsContext } from '../../annotations';
 import { fromUnixTime, format } from 'date-fns';
 import { grey400, orange300 } from 'libs/ui/src/primitives';
+import { Edit } from 'libs/ui/src/icons';
+import { useNotebookId } from '@decipad/react-contexts';
+import { useToast } from '@decipad/toast';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -101,6 +114,56 @@ const Annotation = ({ user_id, content, dateCreated }: Annotation) => {
   );
 };
 
+const newAnnotationStyles = css(`
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 8px;
+  margin: 12px;
+`);
+
+const NewAnnotation = ({
+  blockId,
+  notebookId,
+}: {
+  blockId: string;
+  notebookId: string;
+}) => {
+  const toast = useToast();
+  const [comment, setComment] = useState<string>('');
+  const [, createComment] = useCreateCommentMutation();
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  return (
+    <form
+      css={newAnnotationStyles}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const res = await createComment({
+          content: comment,
+          blockId,
+          padId: notebookId,
+        });
+        if (res.error) {
+          toast.error('Error creating comment');
+          setStatus('error');
+          return;
+        }
+
+        setStatus('idle');
+        setComment('');
+      }}
+    >
+      <Edit />
+      <input
+        type="text"
+        disabled={status === 'loading'}
+        value={comment}
+        placeholder="Add a comment..."
+        onChange={(e) => setComment(e.target.value)}
+      />
+    </form>
+  );
+};
+
 const blockContainerStyles = css(`
   position: absolute;
   background: white;
@@ -121,6 +184,7 @@ export const BlockAnnotations = ({
   blockRef: React.RefObject<HTMLElement>;
 }) => {
   const ctx = useContext(AnnotationsContext);
+  const notbeookId = useNotebookId();
   if (!ctx) return null;
 
   const { annotations, articleRef } = ctx;
@@ -148,6 +212,7 @@ export const BlockAnnotations = ({
       {blockAnnotations.map((annotation) => (
         <Annotation key={annotation.id} {...annotation} />
       ))}
+      <NewAnnotation blockId={blockId} notebookId={notbeookId} />
     </div>
   );
 };

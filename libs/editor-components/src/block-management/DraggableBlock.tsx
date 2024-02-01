@@ -187,11 +187,11 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
     const notebookId = useNotebookId();
-    const [_createComment, updateComment] = useCreateCommentMutation();
+    const [, createComment] = useCreateCommentMutation();
     const handleComment = useCallback(() => {
       const comment = prompt('Comment');
       if (comment) {
-        updateComment({
+        createComment({
           content: comment,
           blockId: element.id,
           padId: notebookId,
