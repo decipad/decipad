@@ -22,7 +22,6 @@ import {
   dndPreviewActions,
   useComputer,
   useIsEditorReadOnly,
-  useNotebookId,
 } from '@decipad/react-contexts';
 import {
   DraggableBlock as UIDraggableBlock,
@@ -59,7 +58,6 @@ import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
 import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { useBlockActions } from './hooks';
-import { useCreateCommentMutation } from '@decipad/graphql-client';
 import { createPortal } from 'react-dom';
 import { BlockAnnotations } from 'libs/ui/src/modules/editor/BlockAnnotations/BlockAnnotations';
 

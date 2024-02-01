@@ -17,22 +17,27 @@ const resolvers: Resolvers = {
           ':padId': padId,
         },
       };
-      // const comments: Comment[] = [];
-      // for await (const comment of allPages(data.comments, {
-      //   IndexName: 'byPadId',
-      //   KeyConditionExpression: 'pad_id = :padId',
-      //   ExpressionAttributeValues: {
-      //     ':padId': padId,
-      //   },
-      // })) {
-      //   if (comment) {
-      //     comments.push(comment);
-      //   }
-      // }
       const res = await data.comments.query(query);
-      console.log('COMMENT COUNT', res.Count);
-      console.log('COMMENTS', res.Items);
-      return res.Items;
+
+      const usersIds = res.Items.map((item) => item.user_id);
+      const users = await data.users.batchGet(usersIds);
+
+      const comments = res.Items.map((comment) => {
+        const user = users.find((user) => user.id === comment.user_id);
+
+        return user
+          ? {
+              ...comment,
+              user: {
+                id: user.id,
+                username: user.name,
+                avatar: user.image || undefined,
+              },
+            }
+          : comment;
+      });
+
+      return comments;
     },
   },
   Mutation: {

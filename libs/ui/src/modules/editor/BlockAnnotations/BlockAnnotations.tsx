@@ -1,11 +1,4 @@
-import {
-  RefObject,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import {
   GetNotebookAnnotationsQuery,
   useCreateCommentMutation,
@@ -100,12 +93,12 @@ const annotationContentStyles = css(`
   margin: 8px;
 `);
 
-const Annotation = ({ user_id, content, dateCreated }: Annotation) => {
+const Annotation = ({ user, content, dateCreated }: Annotation) => {
   return (
     <div css={annotationContainerStyles}>
       <div css={annotationHeaderStyles}>
         <div css={avatarStyles}></div>
-        <div css={usernameStyles}>{user_id}</div>
+        <div css={usernameStyles}>{user?.username}</div>
         <div css={dateStyles}>
           {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}
         </div>

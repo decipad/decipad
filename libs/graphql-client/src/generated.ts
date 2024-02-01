@@ -43,7 +43,15 @@ export type Comment = {
   dateUpdated?: Maybe<Scalars['Float']['output']>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
+  user?: Maybe<CommentUser>;
   user_id: Scalars['String']['output'];
+};
+
+export type CommentUser = {
+  __typename?: 'CommentUser';
+  avatar?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  username: Scalars['String']['output'];
 };
 
 export type CreateAttachmentForm = {
@@ -1493,7 +1501,7 @@ export type GetNotebookAnnotationsQueryVariables = Exact<{
 }>;
 
 
-export type GetNotebookAnnotationsQuery = { __typename?: 'Query', getCommentsByPadId?: Array<{ __typename?: 'Comment', id: string, content: string, user_id: string, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null } | null> | null };
+export type GetNotebookAnnotationsQuery = { __typename?: 'Query', getCommentsByPadId?: Array<{ __typename?: 'Comment', id: string, content: string, pad_id: string, block_id: string, dateCreated: number, dateUpdated?: number | null, user?: { __typename?: 'CommentUser', id: string, username: string, avatar?: string | null } | null } | null> | null };
 
 export type NotebookSnapshotFragment = { __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null };
 
@@ -2483,11 +2491,15 @@ export const GetNotebookAnnotationsDocument = gql`
   getCommentsByPadId(padId: $notebookId) {
     id
     content
-    user_id
     pad_id
     block_id
     dateCreated
     dateUpdated
+    user {
+      id
+      username
+      avatar
+    }
   }
 }
     `;
@@ -2638,6 +2650,7 @@ export type WithTypename<T extends { __typename?: any }> = Partial<T> & { __type
 export type GraphCacheKeysConfig = {
   Attachment?: (data: WithTypename<Attachment>) => null | string,
   Comment?: (data: WithTypename<Comment>) => null | string,
+  CommentUser?: (data: WithTypename<CommentUser>) => null | string,
   CreateAttachmentForm?: (data: WithTypename<CreateAttachmentForm>) => null | string,
   CreditPricePlan?: (data: WithTypename<CreditPricePlan>) => null | string,
   CreditsPlan?: (data: WithTypename<CreditsPlan>) => null | string,
@@ -2729,7 +2742,13 @@ export type GraphCacheResolvers = {
     dateUpdated?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['Float'] | string>,
     id?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['ID'] | string>,
     pad_id?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['String'] | string>,
+    user?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, WithTypename<CommentUser> | string>,
     user_id?: GraphCacheResolver<WithTypename<Comment>, Record<string, never>, Scalars['String'] | string>
+  },
+  CommentUser?: {
+    avatar?: GraphCacheResolver<WithTypename<CommentUser>, Record<string, never>, Scalars['String'] | string>,
+    id?: GraphCacheResolver<WithTypename<CommentUser>, Record<string, never>, Scalars['ID'] | string>,
+    username?: GraphCacheResolver<WithTypename<CommentUser>, Record<string, never>, Scalars['String'] | string>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheResolver<WithTypename<CreateAttachmentForm>, Record<string, never>, Array<WithTypename<KeyValue> | string>>,
@@ -3213,7 +3232,13 @@ export type GraphCacheUpdaters = {
     dateUpdated?: GraphCacheUpdateResolver<Maybe<WithTypename<Comment>>, Record<string, never>>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Comment>>, Record<string, never>>,
     pad_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Comment>>, Record<string, never>>,
+    user?: GraphCacheUpdateResolver<Maybe<WithTypename<Comment>>, Record<string, never>>,
     user_id?: GraphCacheUpdateResolver<Maybe<WithTypename<Comment>>, Record<string, never>>
+  },
+  CommentUser?: {
+    avatar?: GraphCacheUpdateResolver<Maybe<WithTypename<CommentUser>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<CommentUser>>, Record<string, never>>,
+    username?: GraphCacheUpdateResolver<Maybe<WithTypename<CommentUser>>, Record<string, never>>
   },
   CreateAttachmentForm?: {
     fields?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateAttachmentForm>>, Record<string, never>>,

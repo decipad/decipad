@@ -42,7 +42,15 @@ export type Comment = {
   dateUpdated?: Maybe<Scalars['Float']['output']>;
   id: Scalars['ID']['output'];
   pad_id: Scalars['String']['output'];
+  user?: Maybe<CommentUser>;
   user_id: Scalars['String']['output'];
+};
+
+export type CommentUser = {
+  __typename?: 'CommentUser';
+  avatar?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  username: Scalars['String']['output'];
 };
 
 export type CreateAttachmentForm = {
@@ -1199,6 +1207,7 @@ export type ResolversTypes = {
   Attachment: ResolverTypeWrapper<Attachment>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   Comment: ResolverTypeWrapper<Comment>;
+  CommentUser: ResolverTypeWrapper<CommentUser>;
   CreateAttachmentForm: ResolverTypeWrapper<CreateAttachmentForm>;
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   CreditPricePlan: ResolverTypeWrapper<CreditPricePlan>;
@@ -1279,6 +1288,7 @@ export type ResolversParentTypes = {
   Attachment: Attachment;
   Boolean: Scalars['Boolean']['output'];
   Comment: Comment;
+  CommentUser: CommentUser;
   CreateAttachmentForm: CreateAttachmentForm;
   CreateOrUpdateSnapshotInput: CreateOrUpdateSnapshotInput;
   CreditPricePlan: CreditPricePlan;
@@ -1369,7 +1379,15 @@ export type CommentResolvers<ContextType = GraphqlContext, ParentType extends Re
   dateUpdated?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   pad_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  user?: Resolver<Maybe<ResolversTypes['CommentUser']>, ParentType, ContextType>;
   user_id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type CommentUserResolvers<ContextType = GraphqlContext, ParentType extends ResolversParentTypes['CommentUser'] = ResolversParentTypes['CommentUser']> = {
+  avatar?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  username?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
@@ -1871,6 +1889,7 @@ export type WorkspacesChangesResolvers<ContextType = GraphqlContext, ParentType 
 export type Resolvers<ContextType = GraphqlContext> = {
   Attachment?: AttachmentResolvers<ContextType>;
   Comment?: CommentResolvers<ContextType>;
+  CommentUser?: CommentUserResolvers<ContextType>;
   CreateAttachmentForm?: CreateAttachmentFormResolvers<ContextType>;
   CreditPricePlan?: CreditPricePlanResolvers<ContextType>;
   CreditsPlan?: CreditsPlanResolvers<ContextType>;

@@ -59,6 +59,12 @@ type Mutation {
 type Subscription {
   subscribeToNothing: Boolean
 }
+type CommentUser {
+  id: ID!
+  username: String!
+  avatar: String
+}
+
 type Comment {
   id: ID!
   content: String!
@@ -67,6 +73,7 @@ type Comment {
   block_id: String!
   dateCreated: Float!
   dateUpdated: Float
+  user: CommentUser
 }
 
 extend type Query {
