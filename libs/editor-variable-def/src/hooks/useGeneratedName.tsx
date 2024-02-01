@@ -1,4 +1,5 @@
 import { AnyElement, useMyEditorRef } from '@decipad/editor-types';
+import { useNotebookId } from '@decipad/react-contexts';
 import {
   findNode,
   insertText,
@@ -14,9 +15,12 @@ export const useGeneratedName = (elementId: string) => {
 
   const editor = useMyEditorRef();
 
+  const notebookId = useNotebookId();
+
   const generate = useCallback(() => {
     // name is a random string
     const name = Math.random().toString(36).substring(7);
+
     setGeneratedName(name);
     return name;
   }, []);

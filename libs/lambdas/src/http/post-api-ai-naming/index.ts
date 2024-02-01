@@ -1,136 +1,105 @@
+import { OpenAI } from 'openai';
 import Boom from '@hapi/boom';
-
-import { expectAuthenticated } from '@decipad/services/authentication';
-
-import handle from '../handle';
 import { thirdParty } from '@decipad/backend-config';
-import fs from 'fs';
-import fetch from 'node-fetch';
-import FormData from 'form-data';
-import { Message } from '@decipad/react-contexts';
-import { nanoid } from 'nanoid';
-import { User } from '@decipad/interfaces';
+import { expectAuthenticated } from '@decipad/services/authentication';
+import { resource } from '@decipad/backend-resources';
+import handle from '../handle';
+import { exportNotebookContent } from '@decipad/services/notebooks';
+import { RootDocument } from '@decipad/editor-types';
+import { verbalizeDoc } from '@decipad/doc-verbalizer';
+import { getRemoteComputer } from '@decipad/remote-computer';
 
-export interface FeedbackObject {
-  rating?: 'like' | 'dislike';
-  message?: string;
-  history: Message[];
-  user?: User;
-}
+const notebooks = resource('notebook');
 
-const DISCORD_API_URL = 'https://discord.com/api/webhooks';
-
-const CHANNEL_TOKEN = thirdParty().discord.channelToken;
-const CHANNEL_ID = thirdParty().discord.channelId;
-
-const transformToDiscordMessage = (data: FeedbackObject) => {
-  const { rating, message, user } = data;
-
-  const ratingToEmoji = {
-    like: 'Liked :thumbsup:',
-    dislike: 'Disliked :thumbsdown:',
-  };
-
-  const discordMessage = [
-    `:tada: New feedback submitted from **${user?.email ?? 'anonymous'}**`,
-    rating ? `**Rating**: ${ratingToEmoji[rating]}` : '',
-    message ? `**Message**: ${message}` : '',
-    `Message history attached below :arrow_down:`,
-  ].join('\n');
-
-  return discordMessage;
-};
+const openai = new OpenAI({
+  apiKey: thirdParty().openai.apiKey,
+});
 
 export const handler = handle(async (event) => {
-  await expectAuthenticated(event);
-
-  let { body } = event;
-
-  if (!body) {
-    throw Boom.notAcceptable('Missing request body');
+  const [{ user }] = await expectAuthenticated(event);
+  if (!event.pathParameters) {
+    throw Boom.notAcceptable('missing parameters');
   }
-  if (event.isBase64Encoded) {
-    body = Buffer.from(body, 'base64').toString('utf-8');
+  const padId = event.pathParameters.padid;
+  if (!padId) {
+    throw Boom.notAcceptable('missing parameter padid');
   }
+  await notebooks.expectAuthorized({
+    user,
+    recordId: padId,
+    minimumPermissionType: 'READ',
+  });
 
-  async function sendMessage(data: FeedbackObject, webhookUrl: string) {
-    const formData = new FormData();
+  // We can be pretty sure this'll be RootDocument as Document is converted to RootDocument when a pad is opened
+  const doc = await exportNotebookContent<RootDocument>(padId);
 
-    formData.append('content', transformToDiscordMessage(data));
+  let verbalizedDoc: string;
 
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      body: formData,
-      headers: formData.getHeaders(),
-    });
+  try {
+    const { verbalized } = verbalizeDoc(doc, getRemoteComputer());
 
-    if (!response.ok) {
-      const responseBody = await response.text();
-      console.error(
-        `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
-      );
-      throw Boom.internal(
-        `Failed to send message. Status: ${response.status}. Body: ${responseBody}`
-      );
-    }
+    verbalizedDoc = verbalized.map((v) => v.verbalized).join('\n');
+  } catch (e) {
+    throw Boom.internal('Unable to parse document');
   }
 
-  async function sendHistoryAttachment(
-    history: Message[],
-    webhookUrl: string,
-    fileId: string
-  ) {
-    const filePath = `/tmp/history-${fileId}.json`;
-    const fileContent = JSON.stringify(history, null, 2);
+  const { body: requestBodyRaw } = event;
+  let requestBodyString: string;
 
-    console.log(`Writing notebook to ${filePath}`);
-    console.log(fileContent);
+  if (event.isBase64Encoded && requestBodyRaw) {
+    requestBodyString = Buffer.from(requestBodyRaw, 'base64').toString('utf8');
+  } else if (requestBodyRaw) {
+    requestBodyString = requestBodyRaw;
+  } else {
+    throw Boom.notFound(`Missing request body`);
+  }
 
+  const payload = JSON.parse(requestBodyString);
+
+  const { currentName } = payload;
+
+  const callAgent = async () => {
     try {
-      fs.writeFileSync(filePath, fileContent, 'utf8');
-    } catch (e) {
-      console.error(e);
-      throw Boom.internal(`Failed to write notebook to file`);
+      const completion = await openai.chat.completions.create({
+        model: 'gpt-4-1106-preview',
+        messages: [
+          {
+            role: 'system',
+            content: 'Create a new name for this variable:',
+          },
+          {
+            role: 'user',
+            content: `
+              This is the existing Decipad notebook:
+              ${verbalizedDoc}
+            `,
+          },
+          {
+            role: 'user',
+            content: `
+              This is the current name of the variable:
+              ${currentName}
+            `,
+          },
+        ],
+        temperature: 0.5,
+        max_tokens: 150,
+      });
+
+      const { message } = completion.choices[0];
+
+      return {
+        statusCode: 200,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(message),
+      };
+    } catch (e: any) {
+      console.log(e);
+      throw Boom.internal(e.message);
     }
-
-    const formData = new FormData();
-
-    formData.append('file', fs.createReadStream(filePath), {
-      filename: 'history.json',
-    });
-
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      body: formData,
-      headers: formData.getHeaders(),
-    });
-
-    if (!response.ok) {
-      const responseBody = await response.text();
-      console.error(
-        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-      );
-      throw Boom.internal(
-        `Failed to send notebook attachment. Status: ${response.status}. Body: ${responseBody}`
-      );
-    }
-
-    fs.unlinkSync(filePath);
-  }
-
-  const data: FeedbackObject = JSON.parse(body);
-  const url = `${DISCORD_API_URL}/${CHANNEL_ID}/${CHANNEL_TOKEN}`;
-  const fileId = nanoid();
-
-  await sendMessage(data, url);
-
-  await sendHistoryAttachment(data.history, url, fileId);
-
-  return {
-    statusCode: 200,
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ message: 'Feedback sent' }),
   };
+
+  return callAgent();
 });
