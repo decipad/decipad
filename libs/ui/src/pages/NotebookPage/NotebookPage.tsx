@@ -1,9 +1,5 @@
 import { ReactNode } from 'react';
-import {
-  useDraggingScroll,
-  useScrollToHash,
-  useSetCssVarWidth,
-} from '../../hooks';
+import { useDraggingScroll, useScrollToHash } from '../../hooks';
 import { useNotebookMetaData } from '@decipad/react-contexts';
 import * as S from './styles';
 import { isFlagEnabled } from '@decipad/feature-flags';

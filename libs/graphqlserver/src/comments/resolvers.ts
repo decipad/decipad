@@ -1,6 +1,6 @@
 import { CommentRecord } from '@decipad/backendtypes';
-import { Resolvers, Comment } from '@decipad/graphqlserver-types';
-import tables, { allPages } from '@decipad/tables';
+import { Resolvers } from '@decipad/graphqlserver-types';
+import tables from '@decipad/tables';
 import { nanoid } from 'nanoid';
 
 const resolvers: Resolvers = {

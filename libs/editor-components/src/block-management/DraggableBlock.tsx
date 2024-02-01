@@ -28,7 +28,6 @@ import {
   DraggableBlock as UIDraggableBlock,
   EditorBlock,
   useMergedRef,
-  BlockAnnotations,
 } from '@decipad/ui';
 import { generateVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -53,7 +52,6 @@ import {
   useEffect,
   useRef,
   useState,
-  RefObject,
 } from 'react';
 import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
@@ -63,7 +61,7 @@ import { blockSelectionSelectors } from '@udecode/plate-selection';
 import { useBlockActions } from './hooks';
 import { useCreateCommentMutation } from '@decipad/graphql-client';
 import { createPortal } from 'react-dom';
-import { AnnotationsContext } from 'libs/ui/src/templates/Annotations/Annotations';
+import { BlockAnnotations } from 'libs/ui/src/modules/editor/BlockAnnotations/BlockAnnotations';
 
 type DraggableBlockProps = {
   readonly element: MyElement;

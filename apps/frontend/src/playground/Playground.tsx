@@ -1,10 +1,12 @@
 import { isServerSideRendering } from '@decipad/support';
 import {
+  Annotations,
   EditorIcon,
   EditorPlaceholder,
   GlobalThemeStyles,
   NotebookPage,
   PlaygroundTopBar,
+  useSetCssVarWidth,
 } from '@decipad/ui';
 import { ComponentProps, useState } from 'react';
 import { lazyLoad } from '@decipad/react-utils';
@@ -22,6 +24,8 @@ const Playground: React.FC = () => {
     useState<ComponentProps<typeof EditorIcon>['color']>('Catskill');
 
   useAnimateMutations();
+
+  const articleRef = useSetCssVarWidth('editorWidth');
 
   return (
     <NotebookPage
@@ -44,6 +48,8 @@ const Playground: React.FC = () => {
           </Frame>
         </div>
       }
+      articleRef={articleRef}
+      annotations={<Annotations />}
       sidebar={null}
       assistant={null}
       isEmbed={false}
