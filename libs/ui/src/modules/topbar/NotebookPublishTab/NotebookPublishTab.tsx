@@ -265,18 +265,20 @@ export const NotebookPublishTab = ({
   return (
     <div css={innerPopUpStyles}>
       <PublishingWriting />
-      <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Root
+        open={open}
+        onOpenChange={() => {
+          if (!isAdmin) return;
+          setOpen(!open);
+        }}
+      >
         <Popover.Trigger>
-          <div
-            css={triggerStyles}
-            onClick={() => setOpen(!open)}
-            data-testid="publish-dropdown"
-          >
+          <div css={triggerStyles} data-testid="publish-dropdown">
             <div css={triggerTitleIconStyles}>
               {PublishingIconMap[publishingState]}
               {PublishingTextMap[publishingState]}
             </div>
-            <Caret variant="down" />
+            {isAdmin && <Caret variant="down" />}
           </div>
         </Popover.Trigger>
         <Popover.Content>
