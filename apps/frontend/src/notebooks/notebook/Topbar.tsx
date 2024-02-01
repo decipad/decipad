@@ -166,7 +166,8 @@ const Topbar: FC<TopbarProps> = ({ notebookId, docsync }) => {
           onClick={() => sidebarData.toggleSidebar('publishing')}
           testId="publish-button"
         >
-          {hasUnpublishedChanges && data?.myPermissionType === 'ADMIN' ? (
+          {hasUnpublishedChanges !== 'up-to-date' &&
+          data?.myPermissionType === 'ADMIN' ? (
             <span
               css={{ display: 'flex', alignItems: 'center', gap: '8px' }}
               data-testId="publish-notification"

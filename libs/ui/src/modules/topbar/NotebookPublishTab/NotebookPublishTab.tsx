@@ -15,7 +15,10 @@ import CopyToClipboard from 'react-copy-to-clipboard';
 import { FC, ReactNode, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { format } from 'date-fns';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import {
+  NotebookMetaActionsReturn,
+  UnpublishedChangesType,
+} from '@decipad/interfaces';
 import { Publish_State } from '@decipad/graphql-client';
 import * as Popover from '@radix-ui/react-popover';
 
@@ -121,13 +124,15 @@ const triggerTitleIconStyles = css({
 const publishModeWrapper = css({
   backgroundColor: cssVar('backgroundMain'),
   border: `1px solid ${cssVar('borderSubdued')}`,
-  width: '250px',
+  marginTop: '8px',
+  width: 'calc(320px - 32px)',
   borderRadius: '8px',
   display: 'flex',
   overflow: 'hidden',
   flexDirection: 'column',
   padding: '6px',
   gap: '6px',
+  zIndex: 10000,
   svg: {
     width: '24px',
     height: '24px',
@@ -139,6 +144,7 @@ const publishMode = css({
   gap: '12px',
   padding: '12px',
   cursor: 'pointer',
+  borderRadius: '6px',
 
   ':hover:not([aria-disabled="true"])': {
     background: cssVar('backgroundDefault'),
@@ -216,13 +222,38 @@ const PublishingWriting: FC = () => (
   </div>
 );
 
+const PublishedDate: FC<{
+  currentSnapshot: NotebookPublishTabProps['currentSnapshot'];
+  hasUnpublishedChanges: NotebookPublishTabProps['hasUnpublishedChanges'];
+}> = ({ hasUnpublishedChanges, currentSnapshot }) => {
+  if (
+    currentSnapshot == null ||
+    currentSnapshot.createdAt == null ||
+    currentSnapshot.updatedAt == null ||
+    hasUnpublishedChanges === 'not-published'
+  ) {
+    return null;
+  }
+
+  const date = format(
+    new Date(currentSnapshot.updatedAt ?? currentSnapshot.createdAt ?? ''),
+    'LLL do, HH:mm'
+  );
+
+  return (
+    <p css={p13Regular} data-testid="version-date">
+      Current published version from {date}
+    </p>
+  );
+};
+
 /* eslint decipad/css-prop-named-variable: 0 */
 interface NotebookPublishTabProps {
   readonly notebookId: string;
   readonly isAdmin: boolean;
   readonly publishingState: Publish_State;
   readonly isPremium: boolean;
-  readonly hasUnpublishedChanges: boolean;
+  readonly hasUnpublishedChanges: UnpublishedChangesType;
   readonly link: string;
   readonly currentSnapshot:
     | {
@@ -352,23 +383,22 @@ export const NotebookPublishTab = ({
           </Popover.Root>
         </>
       )}
-      {isAdmin && hasUnpublishedChanges && (
+      {isPublished && (
+        <PublishedDate
+          currentSnapshot={currentSnapshot}
+          hasUnpublishedChanges={hasUnpublishedChanges}
+        />
+      )}
+      {isAdmin && isPublished && hasUnpublishedChanges !== 'up-to-date' && (
         <div css={groupStyles}>
-          {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
-            <p css={p13Regular} data-testid="version-date">
-              Current published version from{' '}
-              {format(
-                new Date(
-                  currentSnapshot.updatedAt ?? currentSnapshot.createdAt ?? ''
-                ),
-                'LLL do, HH:mm'
-              )}
-            </p>
-          )}
           <div css={horizontalGroupStyles}>
             <Button
               size="extraSlim"
-              type="tertiaryAlt"
+              type={
+                hasUnpublishedChanges === 'not-published'
+                  ? 'primaryBrand'
+                  : 'tertiaryAlt'
+              }
               onClick={() => onPublish(notebookId)}
               disabled={isPublishing}
               testId="publish-changes"
@@ -379,15 +409,19 @@ export const NotebookPublishTab = ({
                 <span
                   css={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}
                 >
-                  <Dot noBorder size={8} position="relative" />
-                  Publish with new changes
+                  {hasUnpublishedChanges === 'unpublished-changes' && !open && (
+                    <Dot noBorder size={8} position="relative" />
+                  )}
+                  {hasUnpublishedChanges === 'not-published'
+                    ? 'Publish'
+                    : 'Publish with new changes'}
                 </span>
               )}
             </Button>
           </div>
         </div>
       )}
-      {isPublished && (
+      {isPublished && hasUnpublishedChanges !== 'not-published' && (
         <div css={groupStyles}>
           <div css={clipboardWrapperStyles}>
             <div css={copyButtonStyles}>

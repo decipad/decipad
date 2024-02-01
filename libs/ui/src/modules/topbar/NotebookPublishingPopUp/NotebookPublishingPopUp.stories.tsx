@@ -16,7 +16,7 @@ const args: NotebookSharingPopUpProps = {
   onRemove: noop as any,
   onUpdatePublish: noop as any,
   onRestore: noop as any,
-  hasUnpublishedChanges: false,
+  hasUnpublishedChanges: 'unpublished-changes',
   isPremium: false,
   publishingState: 'PRIVATE',
 };

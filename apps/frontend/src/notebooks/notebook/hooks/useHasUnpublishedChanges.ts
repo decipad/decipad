@@ -1,5 +1,6 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { useGetNotebookMetaQuery } from '@decipad/graphql-client';
+import { UnpublishedChangesType } from '@decipad/interfaces';
 import { dequal } from '@decipad/utils';
 import { useEffect, useMemo, useState } from 'react';
 import { concat, debounce, filter, interval, take } from 'rxjs';
@@ -18,12 +19,17 @@ export interface Props {
  * - Return that boolean value
  *
  * @note it uses `useGetNotebookMetaQuery`. So be careful where you use it.
+ *
+ * @returns types note
+ * 'not-published' = first time publishing, not yet clicked the button.
+ * 'unpublished-changes' = published, but changes were made.
  */
 export function useHasUnpublishedChanges({
   notebookId,
   docsync,
-}: Props): boolean {
-  const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
+}: Props): UnpublishedChangesType {
+  const [hasUnpublishedChanges, setHasUnpublishedChanges] =
+    useState<UnpublishedChangesType>('up-to-date');
 
   //
   // Used in components where `useGetNotebookMetaQuery` is already used
@@ -32,6 +38,10 @@ export function useHasUnpublishedChanges({
   const [meta] = useGetNotebookMetaQuery({
     variables: { id: notebookId },
   });
+
+  const publishedSnapshot = meta.data?.getPadById?.snapshots.find(
+    (s) => s.snapshotName === 'Published 1'
+  );
 
   //
   // Get the snapshot data for the published version of the notebook.
@@ -42,10 +52,6 @@ export function useHasUnpublishedChanges({
       return undefined;
     }
 
-    const publishedSnapshot = meta.data?.getPadById?.snapshots.find(
-      (s) => s.snapshotName === 'Published 1'
-    );
-
     if (docsync == null || publishedSnapshot?.data == null) {
       return [];
     }
@@ -54,11 +60,7 @@ export function useHasUnpublishedChanges({
     applyUpdate(doc, Buffer.from(publishedSnapshot.data, 'base64'));
 
     return doc.getArray().toJSON();
-  }, [
-    docsync,
-    meta.data?.getPadById?.isPublic,
-    meta.data?.getPadById?.snapshots,
-  ]);
+  }, [docsync, meta.data?.getPadById?.isPublic, publishedSnapshot?.data]);
 
   useEffect(() => {
     if (docsync == null) {
@@ -89,7 +91,20 @@ export function useHasUnpublishedChanges({
       if (publishedState == null) {
         return;
       }
-      setHasUnpublishedChanges(!dequal(docsync.children, publishedState));
+
+      if (dequal(docsync.children, publishedState)) {
+        setHasUnpublishedChanges('up-to-date');
+        return;
+      }
+
+      // We are published, but dont yet have a snapshot.
+      // This means its the first time the user is publishing.
+      if (publishedSnapshot == null) {
+        setHasUnpublishedChanges('not-published');
+        return;
+      }
+
+      setHasUnpublishedChanges('unpublished-changes');
     });
 
     // Fire once when use effect is first called.
@@ -98,7 +113,7 @@ export function useHasUnpublishedChanges({
     return () => {
       s.unsubscribe();
     };
-  }, [docsync, publishedState]);
+  }, [docsync, publishedSnapshot, publishedState]);
 
   return hasUnpublishedChanges;
 }

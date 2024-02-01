@@ -11,7 +11,10 @@ import {
   UserAccessMetaFragment,
 } from '@decipad/graphql-client';
 import { useActiveTabId } from '@decipad/editor-hooks';
-import { NotebookMetaActionsReturn } from '@decipad/interfaces';
+import {
+  NotebookMetaActionsReturn,
+  UnpublishedChangesType,
+} from '@decipad/interfaces';
 import { NotebookCollaborateTab } from '../NotebookCollaborateTab/NotebookCollaborateTab';
 import { NotebookPublishTab } from '../NotebookPublishTab/NotebookPublishTab';
 import { NotebookEmbedTab } from '../NotebookEmbedTab/NotebookEmbedTab';
@@ -70,7 +73,7 @@ export type NotebookSharingPopUpProps = Pick<
 
     readonly notebookId: string;
     readonly notebookName: string;
-    readonly hasUnpublishedChanges: boolean;
+    readonly hasUnpublishedChanges: UnpublishedChangesType;
     readonly workspaceId: string;
 
     readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
@@ -88,7 +91,7 @@ const SNAPSHOT_NAME = 'Published 1';
  */
 export const NotebookPublishingPopUp = ({
   snapshots,
-  hasUnpublishedChanges = false,
+  hasUnpublishedChanges,
   hasPaywall,
   invitedUsers,
   teamName,
