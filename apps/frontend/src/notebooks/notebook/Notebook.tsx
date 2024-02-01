@@ -82,7 +82,11 @@ export const Notebook: FC = () => {
                   <Topbar {...props} />
                 </Suspense>
               }
-              sidebar={<Sidebar {...props} />}
+              sidebar={
+                <Suspense>
+                  <Sidebar {...props} />
+                </Suspense>
+              }
               tabs={
                 !isEmbed && docsync && isFlagEnabled('TABS') ? (
                   <Tabs
