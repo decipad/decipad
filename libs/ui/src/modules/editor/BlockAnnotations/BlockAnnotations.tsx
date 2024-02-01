@@ -2,6 +2,8 @@ import { RefObject, useContext, useEffect, useRef, useState } from 'react';
 import { GetNotebookAnnotationsQuery } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { AnnotationsContext } from '../../annotations';
+import { fromUnixTime, format } from 'date-fns';
+import { grey400, orange300 } from 'libs/ui/src/primitives';
 
 const useVerticalOffset = (
   containerRef: RefObject<HTMLElement>,
@@ -42,10 +44,67 @@ const useVerticalOffset = (
   return offset;
 };
 
-const Annotation = () => {};
+const annotationContainerStyles = css(`
+  padding: 8px;
+  border-bottom: solid 2px #F5F7FA; // TODO: use theme
+`);
+
+const annotationHeaderStyles = css(`
+  margin: 8px;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 8px;
+`);
+
+const avatarStyles = css(`
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: ${orange300.rgb};
+  box-shadow: 0px 2px 16px -4px rgba(0, 0, 0, 0.06);
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+
+`);
+
+const usernameStyles = css(`
+  font-weight: bold;
+  grid-column: 2 / 3;
+  grid-row: 1 / 2; 
+
+`);
+
+const dateStyles = css(`
+  color: ${grey400.rgb};
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+
+`);
+
+const annotationContentStyles = css(`
+  margin: 8px;
+`);
+
+const Annotation = ({ user_id, content, dateCreated }: Annotation) => {
+  return (
+    <div css={annotationContainerStyles}>
+      <div css={annotationHeaderStyles}>
+        <div css={avatarStyles}></div>
+        <div css={usernameStyles}>{user_id}</div>
+        <div css={dateStyles}>
+          {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}
+        </div>
+      </div>
+      <div css={annotationContentStyles}>{content}</div>
+    </div>
+  );
+};
 
 const blockContainerStyles = css(`
   position: absolute;
+  background: white;
+  border-radius: 16px;
 `);
 
 export type AnnotationArray = NonNullable<
@@ -71,6 +130,14 @@ export const BlockAnnotations = ({
     (annotation): annotation is Annotation => annotation?.block_id === blockId
   );
 
+  if (blockAnnotations.length === 0) return null;
+
+  blockAnnotations.sort((a, b) => {
+    return (
+      new Date(a.dateCreated).getTime() - new Date(b.dateCreated).getTime()
+    );
+  });
+
   return (
     <div
       css={blockContainerStyles}
@@ -79,7 +146,7 @@ export const BlockAnnotations = ({
       }}
     >
       {blockAnnotations.map((annotation) => (
-        <div key={annotation.id}>{annotation.content}</div>
+        <Annotation key={annotation.id} {...annotation} />
       ))}
     </div>
   );
