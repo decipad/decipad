@@ -252,25 +252,10 @@ test('Check sql integrations is working correctly', async ({ testUser }) => {
     await testUser.page
       .getByPlaceholder('SQL #')
       .fill('Planet Scale Intergration');
-    await testUser.page.getByRole('tab', { name: 'Manual Connection' }).click();
-    await expect(
-      testUser.page.getByTestId('connection-protocol')
-    ).toContainText('mysql');
     await testUser.page
-      .getByPlaceholder('database.com')
-      .fill(process.env.TEST_DATABASE_DOMAIN!);
-    await testUser.page
-      .getByPlaceholder('admin')
-      .fill(process.env.TEST_DATABASE_USERNAME!);
-    await testUser.page
-      .getByPlaceholder('password')
-      .fill(process.env.TEST_DATABASE_PASSWORD!);
-    await testUser.page
-      .getByPlaceholder('mydb')
-      .fill(process.env.TEST_DATABASE_NAME!);
-    await testUser.page
-      .getByPlaceholder('5432')
-      .fill(process.env.TEST_DATABASE_PORT!);
+      .getByPlaceholder('mysql://user:password@host.')
+      .fill(process.env.TEST_DATABASE!);
+
     await testUser.page
       .getByRole('button', { name: 'Test Connection' })
       .click();
