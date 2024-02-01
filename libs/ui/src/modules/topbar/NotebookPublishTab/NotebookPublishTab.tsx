@@ -265,95 +265,91 @@ export const NotebookPublishTab = ({
   return (
     <div css={innerPopUpStyles}>
       <PublishingWriting />
-      <Popover.Root
-        open={open}
-        onOpenChange={() => {
-          if (!isAdmin) return;
-          setOpen(!open);
-        }}
-      >
-        <Popover.Trigger>
-          <div css={triggerStyles} data-testid="publish-dropdown">
-            <div css={triggerTitleIconStyles}>
-              {PublishingIconMap[publishingState]}
-              {PublishingTextMap[publishingState]}
-            </div>
-            {isAdmin && <Caret variant="down" />}
-          </div>
-        </Popover.Trigger>
-        <Popover.Content>
-          <div css={publishModeWrapper}>
-            <div
-              css={publishMode}
-              aria-selected={publishingState === 'PRIVATE'}
-              onClick={() => {
-                setOpen(false);
-                onUpdatePublish(notebookId, 'PRIVATE');
-              }}
-            >
-              <div>
-                <p>
-                  {PublishingIconMap.PRIVATE}
-                  {PublishingTextMap.PRIVATE}
-                </p>
-                <span>
-                  This notebook is only accessible to collaborators and
-                  workspace members.
-                </span>
+      {isAdmin && (
+        <Popover.Root open={open} onOpenChange={setOpen}>
+          <Popover.Trigger>
+            <div css={triggerStyles} data-testid="publish-dropdown">
+              <div css={triggerTitleIconStyles}>
+                {PublishingIconMap[publishingState]}
+                {PublishingTextMap[publishingState]}
               </div>
-              {publishingState === 'PRIVATE' && <Check />}
+              {isAdmin && <Caret variant="down" />}
             </div>
+          </Popover.Trigger>
+          <Popover.Content>
+            <div css={publishModeWrapper}>
+              <div
+                css={publishMode}
+                aria-selected={publishingState === 'PRIVATE'}
+                onClick={() => {
+                  setOpen(false);
+                  onUpdatePublish(notebookId, 'PRIVATE');
+                }}
+              >
+                <div>
+                  <p>
+                    {PublishingIconMap.PRIVATE}
+                    {PublishingTextMap.PRIVATE}
+                  </p>
+                  <span>
+                    This notebook is only accessible to collaborators and
+                    workspace members.
+                  </span>
+                </div>
+                {publishingState === 'PRIVATE' && <Check />}
+              </div>
 
-            <div
-              css={publishMode}
-              aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
-              onClick={() => {
-                setOpen(false);
-                onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
-              }}
-              data-testid="publish-public"
-            >
-              <div>
-                <p>
-                  {PublishingIconMap.PUBLICLY_HIGHLIGHTED}
-                  {PublishingTextMap.PUBLICLY_HIGHLIGHTED}
-                </p>
-                <span>
-                  Anyone can view this notebook. It will show up in search
-                  engines, on your profile and in the notebook gallery on our
-                  website.
-                </span>
+              <div
+                css={publishMode}
+                aria-selected={publishingState === 'PUBLICLY_HIGHLIGHTED'}
+                onClick={() => {
+                  setOpen(false);
+                  onUpdatePublish(notebookId, 'PUBLICLY_HIGHLIGHTED');
+                }}
+                data-testid="publish-public"
+              >
+                <div>
+                  <p>
+                    {PublishingIconMap.PUBLICLY_HIGHLIGHTED}
+                    {PublishingTextMap.PUBLICLY_HIGHLIGHTED}
+                  </p>
+                  <span>
+                    Anyone can view this notebook. It will show up in search
+                    engines, on your profile and in the notebook gallery on our
+                    website.
+                  </span>
+                </div>
+                {publishingState === 'PUBLICLY_HIGHLIGHTED' && <Check />}
               </div>
-              {publishingState === 'PUBLICLY_HIGHLIGHTED' && <Check />}
-            </div>
 
-            <div
-              css={publishMode}
-              aria-selected={publishingState === 'PUBLIC'}
-              aria-disabled={!isPremium}
-              onClick={() => {
-                if (!isPremium) return;
-                setOpen(false);
-                onUpdatePublish(notebookId, 'PUBLIC');
-              }}
-            >
-              <div>
-                <p>
-                  {PublishingIconMap.PUBLIC}
-                  {PublishingTextMap.PUBLIC}
-                  {!isPremium && <RequiresUpgrade />}
-                </p>
-                <span>
-                  Only people you share the link with can view this document. It
-                  will not show up in search engines or on your profile, or in
-                  the notebook gallery on our website.
-                </span>
+              <div
+                css={publishMode}
+                aria-selected={publishingState === 'PUBLIC'}
+                aria-disabled={!isPremium}
+                onClick={() => {
+                  if (!isPremium) return;
+                  setOpen(false);
+                  onUpdatePublish(notebookId, 'PUBLIC');
+                }}
+              >
+                <div>
+                  <p>
+                    {PublishingIconMap.PUBLIC}
+                    {PublishingTextMap.PUBLIC}
+                    {!isPremium && <RequiresUpgrade />}
+                  </p>
+                  <span>
+                    Only people you share the link with can view this document.
+                    It will not show up in search engines or on your profile, or
+                    in the notebook gallery on our website.
+                  </span>
+                </div>
+                {publishingState === 'PUBLIC' && <Check />}
               </div>
-              {publishingState === 'PUBLIC' && <Check />}
             </div>
-          </div>
-        </Popover.Content>
-      </Popover.Root>
+          </Popover.Content>
+        </Popover.Root>
+      )}
       {isAdmin && hasUnpublishedChanges && (
         <div css={groupStyles}>
           {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
