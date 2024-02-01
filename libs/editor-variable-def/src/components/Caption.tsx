@@ -19,6 +19,7 @@ import { useContext, useRef } from 'react';
 import { useFocused } from 'slate-react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { useVariableEditorContext } from './VariableEditorContext';
+import { useGeneratedName } from '../hooks/useGeneratedName';
 
 export const Caption: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_CAPTION) {
@@ -28,6 +29,8 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
   const editor = useMyEditorRef();
   const focused = useFocused();
   const userEvents = useContext(ClientEventsContext);
+
+  const { generatedName, generate, accept } = useGeneratedName(element.id);
 
   const path = useNodePath(element);
   const setIcon = usePathMutatorCallback(editor, path, 'icon', 'Caption');
@@ -76,6 +79,15 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
         onChangeColor={setColor}
         icon={element.icon as UserIconKey}
         empty={getNodeString(element).length === 0}
+        GenerateNameComponent={
+          <div contentEditable="false">
+            {!generatedName ? (
+              <button onClick={generate}>Generate Name</button>
+            ) : (
+              <button onClick={accept}>Accept {generatedName}</button>
+            )}
+          </div>
+        }
       >
         {children}
       </UICaption>

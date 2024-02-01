@@ -24,6 +24,7 @@ interface CaptionProps
   icon?: UserIconKey;
   empty?: boolean;
   children: ReactNode;
+  GenerateNameComponent: ReactNode;
 }
 
 const nameWrapperStyles = css({
@@ -81,6 +82,7 @@ export const Caption: FC<CaptionProps> = ({
   icon = 'Frame',
   onChangeColor = noop,
   onChangeIcon = noop,
+  GenerateNameComponent,
 }) => {
   const Icon = icons[icon] ?? Empty;
   return (
@@ -101,6 +103,7 @@ export const Caption: FC<CaptionProps> = ({
           }
         />
       )}
+      {GenerateNameComponent}
       <div
         role="textbox"
         css={placeholderStyles}
