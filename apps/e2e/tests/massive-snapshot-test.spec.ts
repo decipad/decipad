@@ -23,6 +23,53 @@ const waitForPageLoad = async (page: Page) =>
     page.waitForSelector('text="ם עוד. על בקר"'),
   ]);
 
+test.use({ colorScheme: 'dark' });
+test('Loading and snapshot of big notebook darkmode', async ({ testUser }) => {
+  let notebookId: string;
+  let workspaceId: string;
+  let localStorageValue: string | null;
+
+  test.slow();
+
+  await test.step('setup notebook', async () => {
+    workspaceId = await createWorkspace(testUser.page);
+    notebookId = await importNotebook(
+      workspaceId,
+      Buffer.from(stringify(notebookSource), 'utf-8').toString('base64'),
+      testUser.page
+    );
+  });
+
+  await test.step('navigates to notebook and loads it', async () => {
+    await testUser.navigateToNotebook(notebookId);
+    // some time for the notebook to render
+    await testUser.notebook.waitForEditorToLoad();
+    await testUser.notebook.checkNotebookTitle(
+      'Everything, everywhere, all at once'
+    );
+
+    await testUser.notebook.waitForEditorToLoad();
+
+    await snapshot(testUser.page, 'Notebook: All elements');
+  });
+
+  await test.step('shows workspace in dark mode mode', async () => {
+    await expect(async () => {
+      localStorageValue = await testUser.page.evaluate(() => {
+        window.localStorage.setItem('deciThemePreference', 'dark');
+        return window.localStorage.getItem('deciThemePreference');
+      });
+
+      if (localStorageValue !== null) {
+        expect(localStorageValue).toMatch('dark');
+      }
+    }).toPass();
+    await testUser.page.reload({ waitUntil: 'load' });
+    await waitForPageLoad(testUser.page);
+    await snapshot(testUser.page as Page, 'Notebook: All elements Darkmode');
+  });
+});
+
 test.describe('Loading and snapshot of big notebook', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -64,24 +111,6 @@ test.describe('Loading and snapshot of big notebook', () => {
     await waitForPageLoad(page);
 
     await snapshot(page as Page, 'Notebook: All elements');
-  });
-
-  test.use({ colorScheme: 'dark' });
-
-  test('shows workspace in dark mode mode', async () => {
-    await expect(async () => {
-      localStorageValue = await page.evaluate(() => {
-        window.localStorage.setItem('deciThemePreference', 'dark');
-        return window.localStorage.getItem('deciThemePreference');
-      });
-
-      if (localStorageValue !== null) {
-        expect(localStorageValue).toMatch('dark');
-      }
-    }).toPass();
-    await page.reload({ waitUntil: 'load' });
-    await waitForPageLoad(page);
-    await snapshot(page as Page, 'Notebook: All elements Darkmode');
   });
 
   test.use({ colorScheme: 'light' });

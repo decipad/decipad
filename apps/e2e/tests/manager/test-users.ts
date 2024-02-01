@@ -1,5 +1,11 @@
 /* eslint-disable playwright/no-wait-for-selector */
-import { type Locator, type Page, Browser, expect } from '@playwright/test';
+import {
+  type Locator,
+  type Page,
+  Browser,
+  expect,
+  BrowserContext,
+} from '@playwright/test';
 import { app, auth } from '@decipad/backend-config';
 import { Notebook } from './notebook';
 import { Workspace } from './workspace';
@@ -25,13 +31,15 @@ export function genericTestEmail(): string {
 
 export class User {
   page: Page;
+  context: BrowserContext;
   email: string;
   newNotebook: Locator;
   public notebook: Notebook;
   public workspace: Workspace;
   public aiAssistant: AiAssistant;
 
-  constructor(page: Page) {
+  constructor(context: BrowserContext, page: Page) {
+    this.context = context;
     this.page = page;
     this.email = 'generic-test-user@decipad.com';
     this.notebook = new Notebook(this.page);
