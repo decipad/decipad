@@ -4,7 +4,6 @@ import { AnnotationArray } from '../editor/BlockAnnotations/BlockAnnotations';
 
 const containerStyles = css({
   width: 348,
-  padding: '0 24px',
   position: 'relative',
 });
 

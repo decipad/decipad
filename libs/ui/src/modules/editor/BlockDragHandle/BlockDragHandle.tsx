@@ -237,7 +237,9 @@ export const BlockDragHandle = ({
           )}
           {children}
           {!isMultipleSelection ? aiButton : null}
-          <MenuItem onSelect={onComment}>Comment</MenuItem>
+          <MenuItem icon={<icons.Comments />} onSelect={onComment}>
+            Comment
+          </MenuItem>
           <MenuItem disabled>
             <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>

@@ -186,18 +186,10 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       onceDeleted();
     }, [parentOnDelete, event, element, onDelete, onceDeleted]);
 
-    const notebookId = useNotebookId();
-    const [, createComment] = useCreateCommentMutation();
+    const [showNewComment, setShowNewComment] = useState<boolean>(false);
     const handleComment = useCallback(() => {
-      const comment = prompt('Comment');
-      if (comment) {
-        createComment({
-          content: comment,
-          blockId: element.id,
-          padId: notebookId,
-        });
-      }
-    }, []);
+      setShowNewComment(true);
+    }, [setShowNewComment]);
 
     const handleDuplicate = useCallback(() => {
       event({
@@ -328,7 +320,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           </BlockSelectable>
         </div>
         {createPortal(
-          <BlockAnnotations blockId={element.id} blockRef={blockRef} />,
+          <BlockAnnotations
+            blockId={element.id}
+            blockRef={blockRef}
+            showNewComment={showNewComment}
+            setShowNewComment={setShowNewComment}
+          />,
           document.getElementById('annotations-container')!
         )}
       </UIDraggableBlock>

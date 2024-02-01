@@ -60,14 +60,16 @@ const useVerticalOffset = (
 const annotationContainerStyles = css(`
   padding: 8px;
   border-bottom: solid 2px #F5F7FA; // TODO: use theme
+  width: 100%;
 `);
 
 const annotationHeaderStyles = css(`
   margin: 8px;
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: auto 1fr;
   grid-template-rows: auto 1fr;
   column-gap: 8px;
+  row-gap: 3px;
 `);
 
 const avatarStyles = css(`
@@ -78,7 +80,6 @@ const avatarStyles = css(`
   box-shadow: 0px 2px 16px -4px rgba(0, 0, 0, 0.06);
   grid-column: 1 / 2;
   grid-row: 1 / 3;
-
 `);
 
 const usernameStyles = css(`
@@ -92,7 +93,7 @@ const dateStyles = css(`
   color: ${grey400.rgb};
   grid-column: 2 / 3;
   grid-row: 2 / 3;
-
+  font-size: 12px;
 `);
 
 const annotationContentStyles = css(`
@@ -124,14 +125,30 @@ const newAnnotationStyles = css(`
 const NewAnnotation = ({
   blockId,
   notebookId,
+  showNewComment,
+  setShowNewComment,
 }: {
   blockId: string;
   notebookId: string;
+  showNewComment: boolean;
+  setShowNewComment: (value: boolean) => void;
 }) => {
   const toast = useToast();
   const [comment, setComment] = useState<string>('');
   const [, createComment] = useCreateCommentMutation();
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (showNewComment) {
+      // Forgive me for what I am about to do.
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 0);
+    }
+  }, [showNewComment]);
+
   return (
     <form
       css={newAnnotationStyles}
@@ -147,24 +164,27 @@ const NewAnnotation = ({
           setStatus('error');
           return;
         }
-
         setStatus('idle');
         setComment('');
+        setShowNewComment(false);
       }}
     >
       <Edit />
       <input
         type="text"
         disabled={status === 'loading'}
+        ref={inputRef}
         value={comment}
         placeholder="Add a comment..."
         onChange={(e) => setComment(e.target.value)}
+        onBlur={() => setShowNewComment(false)}
       />
     </form>
   );
 };
 
 const blockContainerStyles = css(`
+  width: 100%;
   position: absolute;
   background: white;
   border-radius: 16px;
@@ -179,9 +199,13 @@ export type Annotation = NonNullable<AnnotationArray[number]>;
 export const BlockAnnotations = ({
   blockId,
   blockRef,
+  showNewComment,
+  setShowNewComment,
 }: {
   blockId: string;
   blockRef: React.RefObject<HTMLElement>;
+  showNewComment: boolean;
+  setShowNewComment: (value: boolean) => void;
 }) => {
   const ctx = useContext(AnnotationsContext);
   const notbeookId = useNotebookId();
@@ -194,7 +218,27 @@ export const BlockAnnotations = ({
     (annotation): annotation is Annotation => annotation?.block_id === blockId
   );
 
-  if (blockAnnotations.length === 0) return null;
+  if (blockAnnotations.length === 0 && showNewComment) {
+    return (
+      <div
+        css={blockContainerStyles}
+        style={{
+          top: offset + 24,
+        }}
+      >
+        <NewAnnotation
+          blockId={blockId}
+          notebookId={notbeookId}
+          showNewComment={showNewComment}
+          setShowNewComment={setShowNewComment}
+        />
+      </div>
+    );
+  }
+
+  if (blockAnnotations.length === 0) {
+    return null;
+  }
 
   blockAnnotations.sort((a, b) => {
     return (
@@ -206,13 +250,18 @@ export const BlockAnnotations = ({
     <div
       css={blockContainerStyles}
       style={{
-        top: offset,
+        top: offset + 24,
       }}
     >
       {blockAnnotations.map((annotation) => (
         <Annotation key={annotation.id} {...annotation} />
       ))}
-      <NewAnnotation blockId={blockId} notebookId={notbeookId} />
+      <NewAnnotation
+        blockId={blockId}
+        notebookId={notbeookId}
+        showNewComment={showNewComment}
+        setShowNewComment={setShowNewComment}
+      />
     </div>
   );
 };
