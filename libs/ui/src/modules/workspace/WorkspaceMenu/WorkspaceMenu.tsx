@@ -2,10 +2,10 @@ import { FC } from 'react';
 
 import { noop } from '@decipad/utils';
 import { WorkspaceItem } from '../WorkspaceItem/WorkspaceItem';
-import { WorkspaceItemCreate } from '../WorkspaceItemCreate/WorkspaceItemCreate';
 
 import * as Styled from './styles';
 import { WorkspaceMeta } from '../DashboardSidebar/DashboardSidebar';
+import { Button } from 'libs/ui/src/shared';
 
 interface WorkspaceMenuProps {
   readonly workspaces: WorkspaceMeta[];
@@ -20,21 +20,23 @@ export const WorkspaceMenu = ({
 }: WorkspaceMenuProps): ReturnType<FC> => {
   return (
     <Styled.MenuWrapper>
-      <Styled.MenuHeader>Workspaces</Styled.MenuHeader>
-
-      {workspaces.map((workspace) => (
-        <WorkspaceItem
-          key={workspace.id}
-          onSelect={onSelectWorkspace}
-          name={workspace.name}
-          id={workspace.id}
-          membersCount={workspace.membersCount ?? 1}
-          isPremium={!!workspace.isPremium}
-          isActive={workspace.isSelected}
-        />
-      ))}
-
-      <WorkspaceItemCreate key="create-new" onClick={onCreateWorkspace} />
+      <Styled.MenuNav>
+        <Styled.MenuHeader>Workspaces</Styled.MenuHeader>
+        {workspaces.map((workspace) => (
+          <WorkspaceItem
+            key={workspace.id}
+            onSelect={onSelectWorkspace}
+            name={workspace.name}
+            id={workspace.id}
+            membersCount={workspace.membersCount ?? 1}
+            isPremium={!!workspace.isPremium}
+            isActive={workspace.isSelected}
+          />
+        ))}
+      </Styled.MenuNav>
+      <Button testId="create-workspace-button" onClick={onCreateWorkspace}>
+        Create workspace
+      </Button>
     </Styled.MenuWrapper>
   );
 };

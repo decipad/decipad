@@ -6,7 +6,6 @@ import {
   cssVar,
   grey700,
   orange800,
-  p13Bold,
   red800,
   transparency,
   yellow100,
@@ -15,10 +14,11 @@ import {
   yellow400,
   yellow500,
   componentCssVars,
+  p13Medium,
 } from '../../../primitives';
 import { Anchor } from '../../../utils';
 
-const styles = css(p13Bold, {
+const styles = css(p13Medium, {
   flexGrow: 1,
   lineHeight: '1rem',
   display: 'flex',

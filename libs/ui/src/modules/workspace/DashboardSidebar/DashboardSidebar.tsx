@@ -16,11 +16,18 @@ import { WorkspaceSelector } from '../WorkspaceSelector/WorkspaceSelector';
 import { Drawer } from 'vaul';
 import useMediaQuery from '../../../hooks/useMediaQuery';
 import { useLocalStorage } from '@decipad/react-utils';
+import { WorkspaceNavigation } from '../WorkspaceNavigation/WorkspaceNavigation';
 
-type Section = {
+export type Section = {
   id: string;
   name: string;
   color: string;
+};
+
+export type SectionRecord = {
+  name: string;
+  color: string;
+  workspaceId: string;
 };
 
 export type WorkspaceMeta = Pick<
@@ -30,12 +37,6 @@ export type WorkspaceMeta = Pick<
   readonly sections: Section[];
 } & {
   readonly isSelected: boolean;
-};
-
-type SectionRecord = {
-  name: string;
-  color: string;
-  workspaceId: string;
 };
 
 type DashboardSidebarProps = {
@@ -145,10 +146,11 @@ export const DashboardSidebar = ({
           />
         }
       />
-      {/* <WorkspaceNavigation
+      <WorkspaceNavigation
         {...props}
-        enableSettingsAndMembers={showAdminSettings}
-      /> */}
+        activeWorkspace={activeWorkspace}
+        showAdminSettings={showAdminSettings}
+      />
     </Styled.SidebarWrapper>
   );
 };

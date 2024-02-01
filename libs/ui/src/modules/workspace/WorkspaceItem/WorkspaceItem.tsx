@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
-import { FC, useCallback } from 'react';
-import { Avatar } from '../../../shared/atoms';
+import { FC, useCallback, useMemo } from 'react';
+import { Avatar, Tooltip } from '../../../shared/atoms';
 
 import * as Styled from './styles';
 import pluralize from 'pluralize';
@@ -28,13 +28,20 @@ export const WorkspaceItem = ({
     onSelect(id);
   }, [id, onSelect]);
 
+  // Show tooltip on truncated name
+  const isLongName = useMemo(() => name.length > 20, [name]);
+
   return (
     <Styled.ItemButton isSelected={isActive} onClick={handleNavigate}>
       <Styled.Avatar>
         <Avatar roundedSquare useSecondLetter={false} name={name} />
       </Styled.Avatar>
       <Styled.Profile>
-        <Styled.Name>{name}</Styled.Name>
+        {isLongName ? (
+          <Tooltip trigger={<Styled.Name>{name}</Styled.Name>}>{name}</Tooltip>
+        ) : (
+          <Styled.Name>{name}</Styled.Name>
+        )}
         <Styled.Description>
           {membersCount === 1
             ? 'Private'

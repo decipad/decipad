@@ -9,7 +9,7 @@ export const MenuWrapper = styled.div(
     border: `1px solid ${cssVar('borderSubdued')}`,
     display: 'flex',
     flexDirection: 'column',
-    gap: 4,
+    gap: 12,
     maxHeight: 480,
     width: '100%',
     minWidth: 256,
@@ -23,4 +23,13 @@ export const MenuHeader = styled.p(p14Medium, {
   marginTop: 4,
   padding: '0 8px',
   color: cssVar('textSubdued'),
+});
+
+export const MenuNav = styled.nav({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  margin: 0,
+  padding: 0,
 });

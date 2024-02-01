@@ -5,7 +5,7 @@ import {
   easingTiming,
   p10Bold,
   p12Medium,
-  p14Medium,
+  p13Medium,
 } from '../../../primitives';
 
 type ItemButtonProps = {
@@ -22,7 +22,7 @@ export const ItemButton = styled.button<ItemButtonProps>((props) => [
     borderRadius: 12,
     transition: `background-color 150ms ${easingTiming.easeOut}`,
 
-    '&:hover': {
+    '&:hover, &:focus': {
       backgroundColor: cssVar('backgroundSubdued'),
     },
     '&:active': {
@@ -59,13 +59,13 @@ export const Profile = styled.div({
   alignItems: 'flex-start',
   paddingTop: 2,
   overflow: 'hidden',
-  whiteSpace: 'nowrap',
-  textOverflow: 'ellipsis',
 });
 
-export const Name = styled.p(p14Medium, {
+export const Name = styled.p(p13Medium, {
   lineHeight: 1,
   margin: 0,
+  width: '100%',
+  textAlign: 'left',
   color: cssVar('textHeavy'),
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -75,6 +75,8 @@ export const Name = styled.p(p14Medium, {
 export const Description = styled.p(p12Medium, {
   lineHeight: 1,
   margin: 0,
+  width: '100%',
+  textAlign: 'left',
   color: cssVar('textSubdued'),
   overflow: 'hidden',
   textOverflow: 'ellipsis',

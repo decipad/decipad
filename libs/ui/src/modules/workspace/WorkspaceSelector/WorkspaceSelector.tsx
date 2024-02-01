@@ -1,6 +1,6 @@
 import { pluralize } from '@decipad/language-utils';
-import { FC, ReactNode, useState } from 'react';
-import { Avatar } from '../../../shared/atoms';
+import { FC, ReactNode, useMemo, useState } from 'react';
+import { Avatar, Tooltip } from '../../../shared/atoms';
 import { Caret } from '../../../icons';
 import * as Popover from '@radix-ui/react-popover';
 import * as Styled from './styles';
@@ -20,6 +20,9 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
 }): ReturnType<FC> => {
   const [open, setOpen] = useState(false);
 
+  // Show tooltip on truncated name
+  const isLongName = useMemo(() => name.length > 20, [name]);
+
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
@@ -32,7 +35,13 @@ export const WorkspaceSelector: FC<WorkspaceSelectorProps> = ({
             <Avatar roundedSquare useSecondLetter={false} name={name} />
           </Styled.Avatar>
           <Styled.Profile>
-            <Styled.Name>{name}</Styled.Name>
+            {isLongName ? (
+              <Tooltip trigger={<Styled.Name>{name}</Styled.Name>}>
+                {name}
+              </Tooltip>
+            ) : (
+              <Styled.Name>{name}</Styled.Name>
+            )}
             <Styled.Description>
               {membersCount === 1
                 ? 'Private'

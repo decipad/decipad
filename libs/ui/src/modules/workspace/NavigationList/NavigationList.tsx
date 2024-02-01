@@ -1,36 +1,35 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { SerializedStyles } from '@emotion/react';
-import { Children, FC, ReactNode } from 'react';
+import React, { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
-import { WorkspaceItem } from '../WorkspaceItem/WorkspaceItem';
 import { NavigationItem } from '../NavigationItem/NavigationItem';
-import { WorkspaceItemCreate } from '../WorkspaceItemCreate/WorkspaceItemCreate';
+import * as Styled from './styles';
 
 interface NavigationListProps {
   readonly children: ReactNode;
-  readonly wrapperStyles?: SerializedStyles;
+  readonly level?: number;
 }
 
 export const NavigationList = ({
   children,
+  level = 0,
 }: NavigationListProps): ReturnType<FC> => {
   return (
-    <>
+    <Styled.List level={level}>
       {Children.map(children, (child) => {
         if (child == null) {
           return null;
         }
-        if (
-          isElement(child) &&
-          (child.type === NavigationItem ||
-            child.type === WorkspaceItem ||
-            child.type === WorkspaceItemCreate)
-        ) {
-          return <li data-testid="navigation-list-item">{child}</li>;
+        if (isElement(child) && child.type === NavigationItem) {
+          const itemWithLevel = React.cloneElement(child, { level });
+
+          return (
+            <Styled.Item data-testid="navigation-list-item">
+              {itemWithLevel}
+            </Styled.Item>
+          );
         }
-        console.error('Received child that is not a navigation item', child);
-        throw new Error('Expected all children to be navigation items');
+        return child;
       })}
-    </>
+    </Styled.List>
   );
 };
