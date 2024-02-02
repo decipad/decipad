@@ -97,7 +97,7 @@ const Annotation = ({ user, content, dateCreated }: Annotation) => {
   return (
     <div css={annotationContainerStyles}>
       <div css={annotationHeaderStyles}>
-        <div css={avatarStyles}></div>
+        {/* <div css={avatarStyles}></div> */}
         <div css={usernameStyles}>{user?.username}</div>
         <div css={dateStyles}>
           {format(fromUnixTime(dateCreated / 1000), `HH:mm, MMM do, yyyy`)}
@@ -202,7 +202,11 @@ export const BlockAnnotations = ({
 }) => {
   const ctx = useContext(AnnotationsContext);
   const notbeookId = useNotebookId();
-  if (!ctx) return null;
+  const toast = useToast();
+  if (!ctx) {
+    toast.error('Something went wrong loading annotations');
+    return null;
+  }
 
   const { annotations, articleRef } = ctx;
   const offset = useVerticalOffset(articleRef, blockRef);

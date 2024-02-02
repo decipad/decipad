@@ -4,7 +4,10 @@ import {
   getRemoteComputer,
 } from '@decipad/remote-computer';
 import { DocSyncEditor } from '@decipad/docsync';
-import { useFinishOnboarding } from '@decipad/graphql-client';
+import {
+  useFinishOnboarding,
+  useGetNotebookAnnotationsQuery,
+} from '@decipad/graphql-client';
 import {
   ComputerContextProvider,
   ControllerProvider,
@@ -19,8 +22,9 @@ import {
   AddCreditsModal,
   Annotations,
   useSetCssVarWidth,
+  AnnotationsContext,
 } from '@decipad/ui';
-import { FC, Suspense, createContext, useState } from 'react';
+import { FC, Suspense, createContext, useEffect, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -62,55 +66,82 @@ export const Notebook: FC = () => {
     notebookId,
     docsync,
   };
+  const [comments, refetch] = useGetNotebookAnnotationsQuery({
+    variables: {
+      notebookId,
+    },
+  });
+
+  useEffect(() => {
+    setInterval(() => {
+      refetch({
+        requestPolicy: 'network-only',
+        variables: {
+          notebookId,
+        },
+      });
+    }, 5000);
+  }, []);
 
   return (
     <EditorChangeContextProvider changeSubject={changeSubject}>
       <DocsyncEditorProvider.Provider value={docsync} key={notebookId}>
         <ControllerProvider.Provider value={docsync}>
           <ComputerContextProvider computer={computer}>
-            <NotebookPage
-              notebook={
-                <Suspense fallback={<EditorPlaceholder />}>
-                  <Editor
-                    notebookId={notebookId}
-                    docsync={docsync}
-                    setDocsync={setDocsync}
-                    setComputer={setComputer}
-                    setError={setError}
+            <AnnotationsContext.Provider
+              value={
+                comments.data?.getCommentsByPadId
+                  ? {
+                      annotations: comments.data.getCommentsByPadId,
+                      articleRef,
+                    }
+                  : null
+              }
+            >
+              <NotebookPage
+                notebook={
+                  <Suspense fallback={<EditorPlaceholder />}>
+                    <Editor
+                      notebookId={notebookId}
+                      docsync={docsync}
+                      setDocsync={setDocsync}
+                      setComputer={setComputer}
+                      setError={setError}
+                    />
+                  </Suspense>
+                }
+                topbar={
+                  <Suspense fallback={<TopbarPlaceholder />}>
+                    <Topbar {...props} />
+                  </Suspense>
+                }
+                articleRef={articleRef}
+                annotations={<Annotations />}
+                sidebar={
+                  <Suspense>
+                    <Sidebar {...props} />
+                  </Suspense>
+                }
+                tabs={
+                  !isEmbed && docsync && isFlagEnabled('TABS') ? (
+                    <Tabs
+                      notebookId={notebookId}
+                      controller={docsync}
+                      docsync={docsync}
+                    />
+                  ) : null
+                }
+                isEmbed={isEmbed}
+                isReadOnly={docsync?.isReadOnly}
+              />
+              <Suspense>
+                {isBuyCreditsModalOpen && (
+                  <AddCreditsModal
+                    closeAction={() => setIsBuyCreditsModalOpen(false)}
                   />
-                </Suspense>
-              }
-              topbar={
-                <Suspense fallback={<TopbarPlaceholder />}>
-                  <Topbar {...props} />
-                </Suspense>
-              }
-              articleRef={articleRef}
-              annotations={<Annotations />}
-              sidebar={
-                <Suspense>
-                  <Sidebar {...props} />
-                </Suspense>
-              }
-              tabs={
-                !isEmbed && docsync && isFlagEnabled('TABS') ? (
-                  <Tabs
-                    notebookId={notebookId}
-                    controller={docsync}
-                    docsync={docsync}
-                  />
-                ) : null
-              }
-              isEmbed={isEmbed}
-              isReadOnly={docsync?.isReadOnly}
-            />
-            <Suspense>
-              {isBuyCreditsModalOpen && (
-                <AddCreditsModal
-                  closeAction={() => setIsBuyCreditsModalOpen(false)}
-                />
-              )}
-            </Suspense>
+                )}
+              </Suspense>
+            </AnnotationsContext.Provider>
           </ComputerContextProvider>
         </ControllerProvider.Provider>
       </DocsyncEditorProvider.Provider>
