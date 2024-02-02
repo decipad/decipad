@@ -302,42 +302,6 @@ describe('operator/implicit mul precedence', () => {
   });
 });
 
-describe('Variable with spaces', () => {
-  it('allows for identifiers with spaces', () => {
-    expect(prettyParse('a b c = 10')).toMatchInlineSnapshot(`
-          "(block
-            (assign
-              (def a b c)
-              10))"
-      `);
-  });
-
-  it('correctly identifies identifier and removes surrounding space', () => {
-    expect(prettyParse('a b         = 2')).toMatchInlineSnapshot(`
-      "(block
-        (assign
-          (def a b)
-          2))"
-    `);
-  });
-
-  it('can use them in calculations', () => {
-    expect(prettyParse('c = `a b`')).toMatchInlineSnapshot(`
-      "(block
-        (assign
-          (def c)
-          (ref a b)))"
-    `);
-
-    expect(prettyParse('c = a')).toMatchInlineSnapshot(`
-      "(block
-        (assign
-          (def c)
-          (ref a)))"
-    `);
-  });
-});
-
 async function check(sourceCode: string) {
   const codeMsg = () =>
     [`\`${sourceCode}\``, prettyPrintAST(parseBlockOrThrow(sourceCode))].join(

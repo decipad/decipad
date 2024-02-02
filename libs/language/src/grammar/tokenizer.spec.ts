@@ -180,4 +180,12 @@ describe('Variable delimiter', () => {
       `"identifier(c) ws( ) equalSign(=) ws( ) delimitedIdentifier(a b)"`
     );
   });
+
+  it('works with either side', () => {
+    expect(
+      testTokenizer('var name with spaces = `a b c` * 5')
+    ).toMatchInlineSnapshot(
+      `"identifier(var) ws( ) identifier(name) ws( ) identifier(with) ws( ) identifier(spaces) ws( ) equalSign(=) ws( ) delimitedIdentifier(a b c) ws( ) times(*) ws( ) number(5)"`
+    );
+  });
 });
