@@ -4,11 +4,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { OpaqueColor } from '@decipad/utils';
 import { Avatar, Tooltip } from '../../../shared/atoms';
-import {
-  componentCssVars,
-  p12Regular,
-  p13Medium,
-} from '../../../primitives';
+import { componentCssVars, p12Regular, p13Medium } from '../../../primitives';
 import { PermissionType } from '../../../types';
 import { sortAvatars } from './sortAvatars';
 import { UserAccessMetaFragment } from '@decipad/graphql-client';
