@@ -17,7 +17,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { format } from 'date-fns';
 import {
   NotebookMetaActionsReturn,
-  UnpublishedChangesType,
+  PublishedVersionState,
 } from '@decipad/interfaces';
 import { Publish_State } from '@decipad/graphql-client';
 import * as Popover from '@radix-ui/react-popover';
@@ -224,13 +224,13 @@ const PublishingWriting: FC = () => (
 
 const PublishedDate: FC<{
   currentSnapshot: NotebookPublishTabProps['currentSnapshot'];
-  hasUnpublishedChanges: NotebookPublishTabProps['hasUnpublishedChanges'];
-}> = ({ hasUnpublishedChanges, currentSnapshot }) => {
+  publishedVersionState: NotebookPublishTabProps['publishedVersionState'];
+}> = ({ publishedVersionState, currentSnapshot }) => {
   if (
     currentSnapshot == null ||
     currentSnapshot.createdAt == null ||
     currentSnapshot.updatedAt == null ||
-    hasUnpublishedChanges === 'not-published'
+    publishedVersionState === 'first-time-publish'
   ) {
     return null;
   }
@@ -253,7 +253,7 @@ interface NotebookPublishTabProps {
   readonly isAdmin: boolean;
   readonly publishingState: Publish_State;
   readonly isPremium: boolean;
-  readonly hasUnpublishedChanges: UnpublishedChangesType;
+  readonly publishedVersionState: PublishedVersionState;
   readonly link: string;
   readonly currentSnapshot:
     | {
@@ -262,8 +262,6 @@ interface NotebookPublishTabProps {
         snapshotName?: string;
       }
     | undefined;
-  readonly isPublishing: boolean;
-  readonly setIsPublishing: (isPublishing: boolean) => void;
   readonly onUpdatePublish: NotebookMetaActionsReturn['onUpdatePublishState'];
   readonly onPublish: NotebookMetaActionsReturn['onPublishNotebook'];
 }
@@ -277,11 +275,10 @@ export const NotebookPublishTab = ({
   notebookId,
   isAdmin,
   publishingState,
-  hasUnpublishedChanges,
+  publishedVersionState,
   currentSnapshot,
   link,
   isPremium,
-  isPublishing,
   onUpdatePublish,
   onPublish,
 }: NotebookPublishTabProps) => {
@@ -386,42 +383,37 @@ export const NotebookPublishTab = ({
       {isPublished && (
         <PublishedDate
           currentSnapshot={currentSnapshot}
-          hasUnpublishedChanges={hasUnpublishedChanges}
+          publishedVersionState={publishedVersionState}
         />
       )}
-      {isAdmin && isPublished && hasUnpublishedChanges !== 'up-to-date' && (
+      {isAdmin && isPublished && publishedVersionState !== 'up-to-date' && (
         <div css={groupStyles}>
           <div css={horizontalGroupStyles}>
             <Button
               size="extraSlim"
               type={
-                hasUnpublishedChanges === 'not-published'
+                publishedVersionState === 'first-time-publish'
                   ? 'primaryBrand'
                   : 'tertiaryAlt'
               }
               onClick={() => onPublish(notebookId)}
-              disabled={isPublishing}
               testId="publish-changes"
             >
-              {isPublishing ? (
-                <span>Publishing...</span>
-              ) : (
-                <span
-                  css={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}
-                >
-                  {hasUnpublishedChanges === 'unpublished-changes' && !open && (
-                    <Dot noBorder size={8} position="relative" />
-                  )}
-                  {hasUnpublishedChanges === 'not-published'
-                    ? 'Publish'
-                    : 'Publish with new changes'}
-                </span>
-              )}
+              <span
+                css={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}
+              >
+                {publishedVersionState === 'unpublished-changes' && !open && (
+                  <Dot noBorder size={8} position="relative" />
+                )}
+                {publishedVersionState === 'first-time-publish'
+                  ? 'Publish'
+                  : 'Publish with new changes'}
+              </span>
             </Button>
           </div>
         </div>
       )}
-      {isPublished && hasUnpublishedChanges !== 'not-published' && (
+      {isPublished && publishedVersionState !== 'first-time-publish' && (
         <div css={groupStyles}>
           <div css={clipboardWrapperStyles}>
             <div css={copyButtonStyles}>

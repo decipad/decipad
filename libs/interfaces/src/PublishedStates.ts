@@ -11,7 +11,7 @@
  * `"unpublished-changes"` = The notebook has been published in the past, but needs to be updated because
  *     the snapshot no longer matches the current notebook version.
  */
-export type UnpublishedChangesType =
+export type PublishedVersionState =
   | undefined
   | 'up-to-date'
   | 'first-time-publish'
