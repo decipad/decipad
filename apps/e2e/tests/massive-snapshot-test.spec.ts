@@ -104,13 +104,12 @@ test('Loading and snapshot of big notebook', async ({ testUser }) => {
   });
 
   await test.step('click publish button and extract text', async () => {
-    // // eslint-disable-next-line playwright/no-wait-for-timeout
-    // await testUser.page.waitForTimeout(5000);
     await testUser.page.getByRole('button', { name: 'Share' }).click();
     await testUser.page.getByTestId('publish-tab').click();
-    await testUser.page
-      .locator('[aria-roledescription="enable publishing"]')
-      .click();
+    await testUser.page.getByTestId('publish-dropdown').click();
+    await testUser.page.getByTestId('publish-public').click();
+    await testUser.page.getByTestId('publish-changes').click();
+
     await testUser.page.getByTestId('copy-published-link').waitFor();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await testUser.page.waitForTimeout(Timeouts.chartsDelay);
