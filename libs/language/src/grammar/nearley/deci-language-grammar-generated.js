@@ -2558,6 +2558,22 @@ let ParserRules = [
       }
     },
   },
+  {
+    name: 'ref',
+    symbols: [
+      tokenizer.has('delimitedIdentifier')
+        ? { type: 'delimitedIdentifier' }
+        : delimitedIdentifier,
+    ],
+    postprocess: (d, _l, reject) => {
+      const name = d[0].value;
+      if (reservedWords.has(name)) {
+        return reject;
+      } else {
+        return addLoc({ type: 'ref', args: [name] }, d[0]);
+      }
+    },
+  },
   { name: 'equalSign$subexpression$1', symbols: [{ literal: '=' }] },
   { name: 'equalSign$subexpression$1', symbols: [{ literal: 'is' }] },
   {

@@ -328,6 +328,13 @@ describe('Variable with spaces', () => {
           (def c)
           (ref a b)))"
     `);
+
+    expect(prettyParse('c = a')).toMatchInlineSnapshot(`
+      "(block
+        (assign
+          (def c)
+          (ref a)))"
+    `);
   });
 });
 
